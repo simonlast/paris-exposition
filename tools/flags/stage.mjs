@@ -32,8 +32,8 @@ await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 await page.evaluate(
   async ({ kind, design, columns, size }) => {
     const T = await import('/@id/three')
-    const { loadCloth } = await import('/src/flags/cloth.ts')
-    const { fly, hoistFlags } = await import('/src/flags/index.ts')
+    const { loadCloth } = await import('/src/kit/flags/cloth.ts')
+    const { fly, hoistFlags } = await import('/src/kit/flags/index.ts')
     await loadCloth()
     const r = new T.WebGLRenderer({
       canvas: document.querySelector('canvas'),

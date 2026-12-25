@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { reinePair } from '../src/reine.ts'
-import { pair } from '../src/reinePlan.ts'
+import { reinePair } from '../src/places/bridge/shops/reine.ts'
+import { pair } from '../src/places/bridge/shops/reinePlan.ts'
 import { reineStock } from '../tools/storefront/stock.mjs'
 
 const mat = () => new T.MeshBasicMaterial({ side: T.DoubleSide })

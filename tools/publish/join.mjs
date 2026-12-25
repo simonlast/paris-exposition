@@ -16,7 +16,7 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 <<
 const lines = (text) => text.split('\n').filter(Boolean)
 // Tools write these, so either side will do: the checks below make them again.
 const baked =
-  /^(public\/data\/sources\.json|docs\/critique\/(climb|grow)\.md|src\/(lawns|solids)\.json|src\/(ground\/(zones\.png|kerbs\.json)|[\w-]+\.(bin|png)))$/
+  /^(public\/data\/sources\.json|docs\/critique\/(climb|grow)\.md|src\/ground\/(zones\.png|kerbs\.json)|src\/baked\/([\w-]+\.(bin|png)|(lawns|solids)\.json)|src\/(light\/delza-daylight|places\/architecture|kit\/gilding|plants\/trees)\.bin)$/
 
 // Merge a catalogue entry by entry. Null when both sides changed the same one.
 function entries(path) {

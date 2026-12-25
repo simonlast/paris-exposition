@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { seedlings } from '../src/bedding.ts'
-import { flush } from '../src/kit.ts'
-import { flowerBoxes } from '../src/planter.ts'
+import { seedlings } from '../src/plants/bedding.ts'
+import { flush } from '../src/kit/kit.ts'
+import { flowerBoxes } from '../src/plants/planter.ts'
 
 test('Poiret · the boxes are planted without gaps, with a clipped ball over each post', () => {
   const before = seedlings().length

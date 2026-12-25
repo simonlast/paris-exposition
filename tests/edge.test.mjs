@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { beyond, edge, gates, inFair } from '../src/fair.ts'
-import { entrance, landing, lowest, move, openGround, overWater, sink, summit } from '../src/flight.ts'
+import { beyond, edge, gates, inFair } from '../src/world/fair.ts'
+import { entrance, landing, lowest, move, openGround, overWater, sink, summit } from '../src/app/flight.ts'
 import { canLeave } from './leave.mjs'
-import { comparisonViews } from '../src/matches.ts'
-import { clearGround, places, walkable, walkingEye } from '../src/model.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { clearGround, places, walkable, walkingEye } from '../src/world/model.ts'
 
 // Spots in the city on every side, from the kerb to the end of what is drawn.
 const outside = []

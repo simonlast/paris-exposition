@@ -4,13 +4,13 @@ Plot 53, on posts over the low quay east of the Pont Alexandre III: a dark hall 
 
 ## Evidence
 
-- **Plan.** Plan V of the official report (plate 0022, 1:400): two arms entered from the Quai d'Orsay by footbridges, and a hall with folded walls between them. The wall lines in `src/vitrail/plan.ts` are read off it to about 10 cm. The whole stands 1 m further from the street than the plan says, so that it meets our street wall.
+- **Plan.** Plan V of the official report (plate 0022, 1:400): two arms entered from the Quai d'Orsay by footbridges, and a hall with folded walls between them. The wall lines in `src/places/vitrail/plan.ts` are read off it to about 10 cm. The whole stands 1 m further from the street than the plan says, so that it meets our street wall.
 - **Outside.** A-144_0025 and A-144_0029 of 24 May 1925 show it from the street side and from the river: large lights under two rows of five small panes, a roof of rough boards, posts on the quay. The heights come from both by a flat fit and are good to about 0.7 m. The windows were not yet hung that day.
 - **Inside.** 27 Albert-Kahn colour plates of the windows, September and October 1925. They show a lining of blackened leaded panes, about 12.7 by 20.6 cm, iron bars, lit cloth below the glass and cards pinned on it. No plate shows the floor, the ceiling, the doors or two walls at once, so those are plain guesses.
 
 Two captions differ on La Pêche. Commons says the gallery of the Cour des Métiers, for the dining room of a French embassy. The museum's own caption says Galerie des Vitraux. Its dark squares, bars and lit cloth are those of the other windows here, so it hangs here.
 
-The four comparison cameras in `src/vitrail/survey.ts` were solved from the corners of the glass. With the museum's usual lens all four stand 5.2 to 5.5 m from the wall at chest height, which fits the hall and supports the sizes given to the windows.
+The four comparison cameras in `src/places/vitrail/survey.ts` were solved from the corners of the glass. With the museum's usual lens all four stand 5.2 to 5.5 m from the wall at chest height, which fits the hall and supports the sizes given to the windows.
 
 ## Which windows may be shown
 

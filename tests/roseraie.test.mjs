@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { outer, outerHit } from '../src/outer/plan.ts'
-import { bed, inside, lawns, porch, roseraieHit, walls } from '../src/outer/roseraiePlan.ts'
-import { northTrees } from '../src/northTrees.ts'
+import { outer, outerHit } from '../src/places/outer/plan.ts'
+import { bed, inside, lawns, porch, roseraieHit, walls } from '../src/places/outer/roseraiePlan.ts'
+import { northTrees } from '../src/plants/northTrees.ts'
 
 test('A visitor can walk through the porch and round the bed', () => {
   for (let x = 9; x > 4.6; x -= 0.1)

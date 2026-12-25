@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { comparisonViews } from '../src/matches.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 import { nextStep } from './notes.mjs'
 
 const root = new URL('../', import.meta.url).pathname

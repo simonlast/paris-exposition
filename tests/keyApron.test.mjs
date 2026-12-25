@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { keyCasting } from '../src/keyCasting.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 
 // Native pixel coordinates relative to the crops in cartouche/apron.md.
 // Sample only the casting, separately from the figures and backing iron.

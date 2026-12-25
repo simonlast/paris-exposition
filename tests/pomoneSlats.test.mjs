@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { walkable, groundHeight, rad, places } from '../src/model.ts'
-import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { pomoneSeats, pomonePots } from '../src/pomoneSeats.ts'
-import { flush } from '../src/kit.ts'
+import { matches } from '../src/archive/matches.ts'
+import { walkable, groundHeight, rad, places } from '../src/world/model.ts'
+import { pomoneGarden } from '../src/places/pomone/pomoneGarden.ts'
+import { pomoneSeats, pomonePots } from '../src/places/pomone/pomoneSeats.ts'
+import { flush } from '../src/kit/kit.ts'
 
 test('A47152S · the two slatted backs and two side-on folding seats are clear of the beds', () => {
   const m = matches.find((v) => v.id === 'A47152S')

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { quay } from '../src/quay.ts'
-import { flightFloor } from '../src/model.ts'
+import { quay } from '../src/places/quays/quay.ts'
+import { flightFloor } from '../src/world/model.ts'
 import { lens } from './galleryRoof.mjs'
 
 test('North quay fittings stand on the landing and clear the gate in Rol and Léon', () => {

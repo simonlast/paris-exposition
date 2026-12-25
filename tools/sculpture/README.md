@@ -1,7 +1,7 @@
 # Statues and carvings from photographs
 
 Never model a figure or a carving by hand from simple volumes. Take the form from
-a photograph, bake it to files in `public/sculpture`, and place it in `src/sculptureSites.ts`.
+a photograph, bake it to files in `public/sculpture`, and place it in `src/kit/sculptureSites.ts`.
 For a piece that exists as an open 3D scan, see [scan](scan/README.md). Otherwise there are two routes. Use the relief route for anything carved on a wall, and
 the statue route for anything seen from more than one side.
 
@@ -250,7 +250,7 @@ anatomy.
    and the garden copy, photographed from different spots, agree to about 85%.
 13. **Look at it alone, in its real stone.** `alone.mjs name picture.jpg` draws one
    statue with a sun and a sky in four seconds, against two to three minutes for
-   the garden. Tune grain and weathering here. The stone in `src/sculpture.ts`
+   the garden. Tune grain and weathering here. The stone in `src/kit/sculpture.ts`
    is shared by every statue, so check another one too.
 14. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
 

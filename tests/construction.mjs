@@ -35,7 +35,7 @@ async function trace(page) {
         const file = url.split('/src/')[1]?.split('?')[0]
         if (!file) continue
         site ??= file + ':' + (lineNumber + 1) + ' ' + functionName
-        if (file === 'district.ts' && functionName === 'district') {
+        if (file === 'places/district.ts' && functionName === 'district') {
           builders.set(site, (builders.get(site) ?? 0) + 1)
           break
         }
@@ -95,12 +95,12 @@ try {
             { loadForms },
           ] = await Promise.all([
             import('/node_modules/three/build/three.module.js'),
-            import('/src/district.ts'),
-            import('/src/streetMaterials.ts'),
-            import('/src/gilding.ts'),
-            import('/src/foliage.ts'),
-            import('/src/ironTask.ts'),
-            import('/src/architectureForms.ts'),
+            import('/src/places/district.ts'),
+            import('/src/kit/streetMaterials.ts'),
+            import('/src/kit/gilding.ts'),
+            import('/src/plants/foliage.ts'),
+            import('/src/loading/ironTask.ts'),
+            import('/src/places/architectureForms.ts'),
           ])
           const renderer = new WebGLRenderer()
           const startBuild = performance.now()

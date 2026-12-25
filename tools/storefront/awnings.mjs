@@ -1,6 +1,6 @@
 // The two canvases of the bridge's awnings, hung as real cloth between the roller above
 // the window and the bar in front: one wound out slack, one drawn tight with a valance.
-//   node awnings.mjs        hangs both and writes src/awningCloth.ts
+//   node awnings.mjs        hangs both and writes src/places/bridge/shops/awningCloth.ts
 import { writeFileSync } from 'node:fs'
 import { fall, stuffs } from './drape.mjs'
 
@@ -86,6 +86,6 @@ function hang({ drop, reach, slack, uneven, hang, seed }) {
 }
 const text = Object.entries(canvases).map(([name, c]) => `export const ${name} =\n  '${hang(c)}'\n`)
 writeFileSync(
-  new URL('../../src/awningCloth.ts', import.meta.url),
+  new URL('../../src/places/bridge/shops/awningCloth.ts', import.meta.url),
   `// Made by tools/storefront/awnings.mjs: down and out for each point of a canvas, 97 across,\n// in 16000ths of the drop and the reach. Don't edit.\n${text.join('')}`,
 )

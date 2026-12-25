@@ -1,7 +1,7 @@
 // Reads off the finished scene where visitors can walk on grass, and what stands in
 // their way elsewhere. Run it after a lawn, a bed or a building has moved:
-// node tools/lawns.mjs. Writes src/lawns.json, which src/lawnGround.ts unpacks, and
-// src/solids.json for src/solidGround.ts. About five minutes.
+// node tools/lawns.mjs. Writes src/baked/lawns.json, which src/ground/lawnGround.ts unpacks, and
+// src/baked/solids.json for src/world/solidGround.ts. About five minutes.
 // The join does the same at its geometry check.
 import { writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
@@ -19,8 +19,8 @@ try {
   const { scene, beds } = await assemble(mod)
   const solid = await bakeSolids(scene, beds, mod)
   const map = await bakeLawns(scene, beds, mod, solid.map)
-  await writeFile(new URL('../src/lawns.json', import.meta.url), map.text)
-  await writeFile(new URL('../src/solids.json', import.meta.url), solid.text)
+  await writeFile(new URL('../src/baked/lawns.json', import.meta.url), map.text)
+  await writeFile(new URL('../src/baked/solids.json', import.meta.url), solid.text)
   const area = (n) => Math.round(n * cell * cell) + ' m²'
   const open = [...map.lawn.keys()].filter((k) => !map.shut.has(k)).length
   console.log(

@@ -15,7 +15,7 @@ Plot 128 of the scene, A. 124 of the report. Architect Lucien Vaugeois, reliefs 
 
 Forty-five points of the house, seen in up to three plates, gave the three cameras and the points together. Most agree within a few pixels of the 2000 pixel scans. The scale comes from chairs, door and steps and makes the house 15% larger than the plan. A45611S was then solved on the finished house alone, and the feet of its piers, kerbs and tree were read off the ground.
 
-Since release 22 the plan sets the size: `outerSize` in `src/outer/plan.ts` scales the model and the cameras by 0.883, and six corners then agree with plan IX within 0.6 m. The table gives the units of the model.
+Since release 22 the plan sets the size: `outerSize` in `src/places/outer/plan.ts` scales the model and the cameras by 0.883, and six corners then agree with plan IX within 0.6 m. The table gives the units of the model.
 
 On 23 December the house moved 0.85 m west and 0.95 m north. The bakery beside it, solved with the inn on plan IX, shares the brick piers and the east wall, and both then fit.
 

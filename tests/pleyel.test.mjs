@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { pleyel } from '../src/pleyel.ts'
-import { piano } from '../src/pleyelPlan.ts'
+import { pleyel } from '../src/places/bridge/shops/pleyel.ts'
+import { piano } from '../src/places/bridge/shops/pleyelPlan.ts'
 import { pleyelStock } from '../tools/storefront/stock.mjs'
 
 const m = {

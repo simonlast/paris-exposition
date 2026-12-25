@@ -3,7 +3,7 @@
 import { Matrix3, Vector3 } from 'three'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
-import { projectPoint } from '../src/scoring/camera.ts'
+import { projectPoint } from '../src/archive/scoring/camera.ts'
 
 function solve(views) {
   if (views.length < 2) throw Error('Need at least two fit cameras')

@@ -1,5 +1,5 @@
 // Says in under a second whether a branch changes shapes that cast sky light, so that whoever
-// joins it knows that src/shelter.bin has to be made again. It follows the imports of the
+// joins it knows that src/baked/shelter.bin has to be made again. It follows the imports of the
 // sky light bake and names the changed files among them. It never fails.
 //   node tools/shapesTouched.mjs [branch or commit, or else the working copy]
 import { execFileSync } from 'node:child_process'
@@ -32,7 +32,7 @@ try {
   )
   if (shapes.length)
     console.log(
-      `This branch may change shapes that cast sky light, so the join has to remake src/shelter.bin:\n` +
+      `This branch may change shapes that cast sky light, so the join has to remake src/baked/shelter.bin:\n` +
         shapes.map((file) => '  ' + file).join('\n'),
     )
   else console.log('No shape that casts sky light has changed')

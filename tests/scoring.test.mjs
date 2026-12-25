@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import survey from '../research/reviews/ronde-751-m18.json' with { type: 'json' }
 import { fingerprint } from './reviewedRegion.mjs'
-import { pose, compareMasks } from '../src/scoring/metrics.ts'
-import { silhouette } from '../src/scoring/projection.ts'
-import { casting, crop, landmarks, evidenceHeight } from '../src/scoring/ronde.ts'
+import { pose, compareMasks } from '../src/archive/scoring/metrics.ts'
+import { silhouette } from '../src/archive/scoring/projection.ts'
+import { casting, crop, landmarks, evidenceHeight } from '../src/archive/scoring/ronde.ts'
 
 test('Pose diagnostics distinguish translation and articulation without moving the evidence', () => {
   const ref = [

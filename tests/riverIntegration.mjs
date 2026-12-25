@@ -27,7 +27,7 @@ const server = await createServer({
       name: 'water-control',
       enforce: 'pre',
       transform(code, id) {
-        if (!id.endsWith('/src/world.ts')) return
+        if (!id.endsWith('/src/app/world.ts')) return
         assert.ok(code.includes('return draw'))
         return code.replace('return draw', 'return Object.assign(draw, {camera, renderer, water, T})')
       },
@@ -112,7 +112,7 @@ function measure(frames, warps) {
 }
 
 async function capture({ pose, rect, viewport, time, scales }) {
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const canvas = document.querySelector('canvas')
   const draw = await world(canvas)
   const { camera, renderer, water, T } = draw

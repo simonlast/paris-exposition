@@ -2,9 +2,9 @@
 // thumbnails. `node tools/sources.mjs --check` reports what is missing and fails.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
-import { comparisonViews, photoPath, thumbPath } from '../src/matches.ts'
-import { places as plots } from '../src/model.ts'
+import { catalogue, files, licences, subjects, thumb } from '../src/archive/sources/catalogue.ts'
+import { comparisonViews, photoPath, thumbPath } from '../src/archive/matches.ts'
+import { places as plots } from '../src/world/model.ts'
 import { noteMark } from './notes.mjs'
 
 const check = process.argv.includes('--check')
@@ -152,7 +152,7 @@ for (const m of comparisonViews)
 const made = {
   // Drawn by the scene itself, computed from its own geometry, or drawn for the tab.
   computed:
-    /(-probe|-sky|court|dining-field|vitrail-(?:\w+-light|lining|ceiling|floor|plain|\w+-lean))\.(webp|png)$|^public\/(icons\/\d+\.png|ground\/wear\.jpg|light\/(plates\/)?[\w-]+\.(webp|png))$/,
+    /(-probe|-sky|court|dining-field|vitrail-(?:\w+-light|lining|ceiling|floor|plain|\w+-lean))\.(webp|png)$|^src\/(ground\/zones\.png|places\/galerie\/fascia(-relief)?\.webp)$|^public\/(icons\/\d+\.png|ground\/wear\.jpg|light\/(plates\/)?[\w-]+\.(webp|png))$/,
   // Kept only so that older releases still open.
   retired: /^public\/bridge\/(salons|merchandise|frieze|setts-\w+|paving-\w+)\.jpg$/,
 }
@@ -167,7 +167,7 @@ const walk = (dir) =>
   readdirSync(at(dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(dir + e.name + '/') : [dir + e.name],
   )
-const pictures = [...walk('public/'), ...readdirSync(at('src/')).map((f) => 'src/' + f)].filter((f) =>
+const pictures = [...walk('public/'), ...walk('src/')].filter((f) =>
   /\.(jpe?g|png|webp|gif|ktx2)$/.test(f),
 )
 for (const f of pictures) {

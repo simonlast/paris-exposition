@@ -82,8 +82,8 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'depth.html')
   const ids = await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
-    const { matches } = await import('/src/matches.ts')
+    const { world } = await import('/src/app/world.ts')
+    const { matches } = await import('/src/archive/matches.ts')
     window.draw = await world(document.querySelector('canvas'), (cam) => (window.eye = cam))
     window.plates = matches
     return matches.map((m) => m.id)

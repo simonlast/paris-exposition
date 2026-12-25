@@ -1,7 +1,7 @@
 """Lift the marble and mosaic walls of the Class VII gallery off their plates.
 
 python tools/gallery_marble.py PLATES writes public/south/gallery.webp and
-src/south/galleryAtlas.json. PLATES holds the 1520 x 2048 museum scans of
+src/places/south/galleryAtlas.json. PLATES holds the 1520 x 2048 museum scans of
 A47109S to A47113 and A45594S, and the Rijksmuseum scan RP-F-2012-96-161.
 
 Every panel is the photographed stone or mosaic, squared up from its four
@@ -290,4 +290,4 @@ Path('public/south').mkdir(exist_ok=True)
 out = (srgb(sheet) * 255 + .5).astype('u1')[..., ::-1]
 cv2.imwrite('public/south/gallery.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 80])
 cv2.imwrite('/tmp/gallery-sheet.jpg', out)
-Path('src/south/galleryAtlas.json').write_text(json.dumps(spots, indent=2) + '\n')
+Path('src/places/south/galleryAtlas.json').write_text(json.dumps(spots, indent=2) + '\n')

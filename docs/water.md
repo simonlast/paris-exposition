@@ -4,7 +4,7 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 ## Use it
 
-- A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
+- A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/places/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
 - A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
 - Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge.
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
@@ -20,12 +20,12 @@ What makes water look like water, from the photograph and a [slow film of a gard
 - Falling water is separate streaks, never a veil. A soft white ribbon looks like a ghost.
 - It is greyer than the sky and brighter than a wall. Pure white looks like paint. Only a few drops catch the sun.
 - Where drops land the surface has rings, low torn crowns and beads that leap a hand high. No lasting foam.
-- The basin is restless everywhere, most near the jets, and what it mirrors breaks up in long pieces (`src/south/fountainWater.ts`).
+- The basin is restless everywhere, most near the jets, and what it mirrors breaks up in long pieces (`src/places/south/fountainWater.ts`).
 
-- Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water. The arcs were read off that photograph: they slope down at once, at about 2 metres a second at the top and 3.4 at the foot, stay fine threads for two metres and all land 2.9 to 3.7 m from the middle.
+- Lalique's fountain (`src/places/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water. The arcs were read off that photograph: they slope down at once, at about 2 metres a second at the top and 3.4 at the foot, stay fine threads for two metres and all land 2.9 to 3.7 m from the middle.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
 - Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
-- Moser's garden (`src/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
+- Moser's garden (`src/places/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
 
 ## How it works
 

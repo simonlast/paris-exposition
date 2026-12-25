@@ -18,7 +18,7 @@ test('No finish of the ground is smoother than dry stone, sand or asphalt', () =
     const rail = value.match(/^mix\(([\d.]+),[\d.]+,way\.x\)$/)
     for (const n of rail ? [Number(rail[1])] : numbers(value)) assert.ok(n >= driest, value)
   }
-  for (const path of ['ground/loose.ts', 'ground/masonry.ts', 'ground.ts', 'backdrop/city.ts']) {
+  for (const path of ['ground/loose.ts', 'ground/masonry.ts', 'ground/ground.ts', 'places/city/city.ts']) {
     const text = read(path)
     const set = [...text.matchAll(/roughness(?:: |Factor=)([\d.]+)/g)].map((m) => Number(m[1]))
     assert.ok(set.length > 0, path)

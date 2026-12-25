@@ -7,8 +7,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import * as T from 'three'
-import { deck, groundHeight, rad, walkable } from '../src/model.ts'
-import { acropoleZ } from '../src/boutiques.ts'
+import { deck, groundHeight, rad, walkable } from '../src/world/model.ts'
+import { acropoleZ } from '../src/places/bridge/shops/boutiques.ts'
 
 const views = [
   ['both', 1260, 810, 6.68, acropoleZ, 90, -4],
@@ -96,7 +96,7 @@ const server = await createServer({
     {
       name: 'letter-control',
       transform(code, id) {
-        if (!id.endsWith('/src/boutiques.ts')) return
+        if (!id.endsWith('/src/places/bridge/shops/boutiques.ts')) return
         const key = 'const g = mergeGeometries(wires)'
         assert.equal(code.split(key).length, 2)
         return code.replace(
@@ -133,7 +133,7 @@ try {
     await page.goto(server.resolvedUrls.local[0] + 'door-test.html')
     const paths = await page.evaluate(async (b) => {
       window.blank = b
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       window.draw = await world(document.querySelector('canvas'))
       return window.paths
     }, blank)
