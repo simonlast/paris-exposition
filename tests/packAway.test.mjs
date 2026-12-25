@@ -48,12 +48,30 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
     await finish()
   }
   assert.equal(given.at(-1), 3 << 16, 'beside a picture that stands still')
-  frame(false, true, 60)
+  frame(false, true, 33)
   assert.equal(given.at(-1), 3 << 15, 'after a late frame')
-  // Every other picture misses the screen's beat: that is late however long it goes on.
+  // Every other picture misses the screen's beat: that is late however long it goes on, and
+  // then the card gets a part only now and then.
   for (let i = 0; i < 40; i++) {
+    if (i === 20) given.length = 0
     frame(false, true, i % 2 ? 16 : 33)
     await finish()
   }
-  assert.ok(given.at(-1) < 1 << 16, 'late pictures do not become the usual ones')
+  assert.ok(given.length <= 4 && given.every((dots) => dots < 1 << 17), 'late pictures become usual')
+  // The eye rests and the clouds are drawn ten times a second: the time between is used.
+  time += 300
+  frame(false, true)
+  await finish()
+  given.length = 0
+  time += 50
+  await turn(40)
+  assert.deepEqual(given, [3 << 16], 'between two pictures at rest')
+  await finish()
+  // The same wait on a walk is a late frame.
+  frame(false, false, 60)
+  await finish()
+  given.length = 0
+  time += 50
+  await turn(40)
+  assert.deepEqual(given, [], 'a late frame is no rest')
 })

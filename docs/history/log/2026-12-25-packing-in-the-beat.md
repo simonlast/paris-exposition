@@ -11,3 +11,13 @@ packing on a card that just fits into the screen's 16.7.
   four times a second.
 - **Costs:** packing takes longer beside a visitor, so the memory it gives back comes later.
 - Measured walks "at rest" fell into these ten seconds. Measure rest from second 20 on.
+
+## Second round
+
+Measured with the first change: 19.2 ms in seconds 5 to 10 (21.7 before), 22.7 in 10 to 15 (24.2), memory after
+the walk the same, all packed after 94 seconds of walking instead of 74. Two things were left:
+
+- The smallest part is a whole strip, a millisecond, and this card had none to spare. After a late picture
+  it now gets nothing for a quarter of a second if the part was already the smallest.
+- At rest only the clouds are drawn, ten times a second, and one part went with each. Half was still
+  unpacked after two minutes. The time between two such pictures is now used as well.
