@@ -26,9 +26,6 @@ const slotsWide = 1024
 const asks = 4096
 /** So many parts of a kept picture are remembered before a new round begins in any case. */
 const mostParts = 64
-// For how many answers of the card what a view needed goes after what nobody did. They come a few
-// times a second.
-const stays = 16
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
 const lookSize = 608
