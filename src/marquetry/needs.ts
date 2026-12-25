@@ -29,6 +29,10 @@ export type Counted = {
   surrounds: Float32Array<ArrayBuffer>
   /** The last answer in which somebody needed each step, or 0. */
   lately: Uint32Array<ArrayBuffer>
+  /** The same for those whose needs yield alone. */
+  passing: Uint32Array<ArrayBuffer>
+  /** The bytes of what those needed in the last `stays` answers, and nobody else does now. */
+  passes: number
   /** The bytes of all steps by how much they are missed, in notches. */
   above: Float64Array
   around: Float64Array
@@ -36,11 +40,17 @@ export type Counted = {
   views: { bytes: number; alone: number; above: number[] }[]
 }
 
-/** `before` is what the last answer gave as `lately`, and `now` the number of this one. */
+/**
+ * For how many answers of the card what a view needed goes after what nobody did. They come a few
+ * times a second.
+ */
+export const stays = 16
+
+/** `before` is what the last answer gave, and `now` the number of this one. */
 export function count(
   tables: Table[],
   { got, lists, strain, wide: far, telling }: Question,
-  before = new Uint32Array(0),
+  before?: Pick<Counted, 'lately' | 'passing'>,
   now = 1,
 ): Counted {
   const last = tables.at(-1)
@@ -48,8 +58,13 @@ export function count(
   const needed = new Float32Array(all),
     surrounds = new Float32Array(all),
     lately = new Uint32Array(all),
+    passing = new Uint32Array(all),
     yielding = new Float32Array(all)
-  lately.set(before)
+  if (before) {
+    lately.set(before.lately)
+    passing.set(before.passing)
+  }
+  let passes = 0
   const above = new Float64Array(notches + 1),
     around = new Float64Array(notches + 1)
   const views = lists.map(() => ({ bytes: 0, alone: 0, above: new Array<number>(notches + 1).fill(0) }))
@@ -76,17 +91,19 @@ export function count(
       const by = needed[step + s],
         wide = surrounds[step + s],
         soft = yielding[step + s]
-      if (!by && !wide && !soft) continue
+      if (!by && !wide && !soft && !passing[step + s]) continue
       for (const u of under[s]) {
         if (by > needed[step + u]) needed[step + u] = by
         if (wide > surrounds[step + u]) surrounds[step + u] = wide
         if (soft > yielding[step + u]) yielding[step + u] = soft
       }
       if (by > strain || wide > far || soft > strain) lately[step + s] = now
+      if (soft > strain) passing[step + s] = now
+      if (passing[step + s] > Math.max(0, now - stays) && by <= strain && wide <= far) passes += bytes[s]
       if (by > 1) above[notchOf(by)] += bytes[s]
       // The room for what is seen is counted already.
       if (wide > 1 && by <= strain) around[notchBy(wide, wideNotch)] += bytes[s]
     }
   }
-  return { needed, surrounds, lately, above, around, views }
+  return { needed, surrounds, lately, passing, passes, above, around, views }
 }

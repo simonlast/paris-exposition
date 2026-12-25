@@ -142,6 +142,8 @@ export type Wants = {
   floor: number
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
+  /** The bytes of what views need that come by turns, such as mirrors, and nobody else. */
+  passes?: number
 }
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
@@ -217,12 +219,14 @@ export function storeOf(
     wide: wideNotch ** notches,
     /** The bytes it needs of that. */
     around: 0,
+    /** And of what views need that come by turns. */
+    passes: 0,
     /** Whether something had to wait for room. */
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
     crowded: () => needed + store.read > 0.6 * line * limit,
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
-    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
     /**
@@ -601,7 +605,7 @@ export function storeOf(
     if (reader.heard() === judged) return
     judged = reader.heard()
     if (fullAt < judged - 1) short = 0
-    const { above, floor, around } = reader.wants()
+    const { above, floor, around, passes = 0 } = reader.wants()
     const needs = (from: number) => {
       let sum = needed
       for (let k = from + 1; k <= notches; k++) sum += above[k]
@@ -655,7 +659,10 @@ export function storeOf(
     lastNeeds = needs(to)
     store.read = lastNeeds - needed
     // What is around takes what is left, and gets finer only if that fits with some to spare.
-    const left = lends * fits - lastNeeds
+    // What views need that come by turns goes before that, but for the least that is held for it.
+    const all = lends * fits - lastNeeds
+    const left = all - Math.max(0, Math.min(passes, all - held))
+    store.passes = passes
     let sum = 0,
       wide = notches
     // By and by, as the views may not have told all yet.
