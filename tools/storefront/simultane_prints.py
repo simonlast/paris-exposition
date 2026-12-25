@@ -397,7 +397,7 @@ for i, (name, c) in enumerate(plain.items()):
     atlas.paste(c, (780 + i * 34, 1738, 780 + i * 34 + 32, 1770))
     rects[name] = [780 + i * 34 + 6, 1744, 20, 20]
 
-out = root / 'src'
+out = root / 'src/places/bridge/shops'
 atlas.save(out / 'simultane.webp', quality=84, method=6)
 (root / 'tools/storefront/simultane.json').write_text(
     json.dumps({n: [round(v / S, 6) for v in r] for n, r in rects.items()}, indent=1) + '\n'
