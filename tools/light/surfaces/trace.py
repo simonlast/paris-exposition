@@ -189,7 +189,7 @@ def sunlit(at, P, N, rays, kind):
 
 
 def edges(at, frames, begins, seen, sun, bent):
-    """The sun in quarters of a spot, for tiles where it is neither all there nor all gone. First one ray for each
+    """The sun in quarters of a spot, for tiles where it is neither all there nor all gone. First a look at each
     spot tells which those are, and then a few for each dot which of its dots need many."""
     def dots(i, each, some=None):
         """Places and ways of the dots of a tile, or of some of them, by number. And which part of the sun each asks."""
@@ -225,7 +225,10 @@ def edges(at, frames, begins, seen, sun, bent):
     for i, grid in bent.items():
         turned[i] = (grid[..., 3:] @ sun > .02).any()
     ask = np.flatnonzero(seen & turned & (begins[:, 3] < 4) & (begins[:, 1:3].min(1) > 1))
-    crossed = [i for i, got in of([(i, 1) for i in ask], 2) if .003 < got.mean() < .997]
+    # A board of a fence has ten spots, and flecks of sun under trees fall between them.
+    many = np.prod(begins[ask, 1:3] - 1, axis=1)
+    looks = np.where(many < 64, 4, np.where(many < 256, 2, 1))
+    crossed = [i for i, got in of(list(zip(ask, looks)), 2) if .003 < got.mean() < .997]
     masks, fine = {}, []
     for i, got in of([(i, 4) for i in crossed], 4):
         masks[i] = got = got.reshape(4 * (begins[i, 1:3] - 1))
