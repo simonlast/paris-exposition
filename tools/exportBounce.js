@@ -1,14 +1,14 @@
 import * as T from 'three'
-import { streetMaterials } from '../src/streetMaterials'
-import { castIron } from '../src/bridgeIron'
-import { district } from '../src/district'
-import { loadGilding } from '../src/gilding'
-import { loadForms } from '../src/architectureForms'
-import { foliageTexture } from '../src/foliage'
-import { insidePomone } from '../src/pomone'
-import { parisLight } from '../src/parisLight'
-import { loadCity } from '../src/backdrop/paris'
-import { loadSculpture, sculpture } from '../src/sculpture'
+import { streetMaterials } from '../src/kit/streetMaterials'
+import { castIron } from '../src/places/bridge/bridgeIron'
+import { district } from '../src/places/district'
+import { loadGilding } from '../src/kit/gilding'
+import { loadForms } from '../src/places/architectureForms'
+import { foliageTexture } from '../src/plants/foliage'
+import { insidePomone } from '../src/places/pomone/pomone'
+import { parisLight } from '../src/light/parisLight'
+import { loadCity } from '../src/places/city/paris'
+import { loadSculpture, sculpture } from '../src/kit/sculpture'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
@@ -60,9 +60,15 @@ export const painted = {
   horizon: [0.3, 0.28, 0.24],
 }
 
+<<<<<<< d4f0805cd3f498602dd95b8fd92ec005154c887e
+// Of the city around the fair the scene takes its houses and, from src/ground/landscape.ts, the trees one can
+// walk up to. Its streets lie over the ground of the fair and leave out pixels there, its fronts
+// stand once more before the plain houses, and its far trees shade nothing here.
+=======
 // Of the city around the fair the scene takes its houses and, from src/landscape.ts, the trees one can
 // walk up to. Its streets lie over the ground of the fair and leave out pixels there, and its
 // far trees shade nothing here. Where a house has a detailed front, the plain one is only a roof.
+>>>>>>> 35d9292475f46a676b97881ae976a15cf71b0de6
 const farCity = new Set([
   'Paris streets',
   'Palace lawns',

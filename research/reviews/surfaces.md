@@ -11,7 +11,7 @@ Photograph, before and after for A45525, A47136S and A45590:
 
 ## How it works
 
-- [finishes.ts](../../src/finishes.ts) reads a material from each part's paint colour. It travels in the fraction of the instance's red, so batches still share geometry and the draw count is unchanged. Wrap parts in `finish('stone', () => …)` from [kit.ts](../../src/kit.ts) to choose another material.
+- [finishes.ts](../../src/kit/finishes.ts) reads a material from each part's paint colour. It travels in the fraction of the instance's red, so batches still share geometry and the draw count is unchanged. Wrap parts in `finish('stone', () => …)` from [kit.ts](../../src/kit/kit.ts) to choose another material.
 - [facade.ts](../../src/renderer/facade.ts) draws plaster, stone, timber, zinc, slate, paint, gilding and glazing in one program. Boxes get rounded edges, and joints fitted to the size of each face.
 - Boxes painted `glass` and the gallery backs become windows. The shader continues the view ray through the flat panel to a reveal, sash, curtains and room. Sun and shadow inside the opening come from the sun's direction. No geometry changed, so the baked light data stays valid.
 - Set `rooms` to false in facade.ts to drop the interiors if a slower machine needs it.

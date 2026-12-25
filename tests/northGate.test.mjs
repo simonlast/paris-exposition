@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { OBB } from 'three/addons/math/OBB.js'
-import { northGate } from '../src/northGate.ts'
-import { closeCity } from '../src/kit.ts'
+import { northGate } from '../src/places/quays/northGate.ts'
+import { closeCity } from '../src/kit/kit.ts'
 
 const group = new T.Group()
 northGate(group)

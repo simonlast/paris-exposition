@@ -1,9 +1,9 @@
 import { owned } from '../marquetry/handed.ts'
 import * as T from 'three'
-import { arrive } from '../arrive.ts'
-import bounceGrid from '../bounceGrid.json' with { type: 'json' }
+import { arrive } from '../loading/arrive.ts'
+import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
-import { file } from '../files.ts'
+import { file } from '../loading/files.ts'
 import { loadCrowns } from './crownSun.ts'
 import { abreast, rows, tracedCorners } from './rows.ts'
 import { airAcross, airUp } from './shafts.ts'

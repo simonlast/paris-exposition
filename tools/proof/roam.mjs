@@ -1,7 +1,7 @@
 // A walk through the whole fair: every open place that a way from the entrance leads to, seen at
 // eye level. Returns the way as points, each a few metres from the next.
-import { walkable, walkingEye } from '../../src/model.ts'
-import { entrance } from '../../src/flight.ts'
+import { walkable, walkingEye } from '../../src/world/model.ts'
+import { entrance } from '../../src/app/flight.ts'
 
 // Places are looked for this many metres apart, and each is passed at half of `apart` or less.
 const step = 2,

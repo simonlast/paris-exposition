@@ -6,7 +6,7 @@
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { comparisonViews } from '../../../src/matches.ts'
+import { comparisonViews } from '../../../src/archive/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
 
 const args = process.argv.slice(2)
@@ -36,7 +36,7 @@ const patches = {
     'renderer.render(sheet, screen)',
     'renderer.render(sheet, screen);globalThis.last={renderer,mesh:sheet,screen}',
   ],
-  'src/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
+  'src/app/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
   // Below minus one, a finish tells how much it glows by itself, and below that which way it
   // faces, with every fold and grain that is drawn.
   'src/renderer/air.ts': [
@@ -51,7 +51,7 @@ const patches = {
   ],
   // The light that is there already must not get in the way.
   ...(!picture && {
-    'src/lightPlates.ts': [
+    'src/archive/surveys/lightPlates.ts': [
       'export function lightPlate(id: string): LightPlate | undefined {',
       'export function lightPlate(id: string): LightPlate | undefined {\n  if (id) return',
     ],

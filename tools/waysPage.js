@@ -4,9 +4,9 @@
 // and opens photographs, which have mirrors, shadows and a light of their own, for a second file.
 import { places } from '/tools/proof/views.mjs'
 import { viewsAlong, wayThrough } from '/tools/proof/roam.mjs'
-import { entrance } from '/src/flight.ts'
-import { lightComes } from '/src/lightPlates.ts'
-import { findMatch } from '/src/matches.ts'
+import { entrance } from '/src/app/flight.ts'
+import { lightComes } from '/src/archive/surveys/lightPlates.ts'
+import { findMatch } from '/src/archive/matches.ts'
 
 // One with traced light, still water, the river, a view from the air, and shops. After the first
 // the others add a handful together.
@@ -16,7 +16,7 @@ export async function handOver() {
   const none = () => {}
   const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
   window.renderProbe = probe
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
   const { over } = probe
   const many = () => over.makes.told.taken + over.makes.told.late + over.makes.told.unknown

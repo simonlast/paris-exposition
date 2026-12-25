@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { shopViews } from '../tools/shopViews.mjs'
-import { walkable, walkingEye } from '../src/model.ts'
-import { returnFlutes } from '../src/jamb.ts'
+import { walkable, walkingEye } from '../src/world/model.ts'
+import { returnFlutes } from '../src/places/bridge/shops/jamb.ts'
 
 test('Shop survey · all 72 openings have a separate walking view outside the glass', () => {
   const views = shopViews()

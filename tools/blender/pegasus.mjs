@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { readFile } from 'node:fs/promises'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { decodeGilding } from '../../src/gilding.ts'
-import { pylon } from '../../src/pylon.ts'
+import { decodeGilding } from '../../src/kit/gilding.ts'
+import { pylon } from '../../src/places/bridge/pylon.ts'
 import { lens } from '../lens.mjs'
-const bytes = await readFile(new URL('../../src/gilding.bin', import.meta.url))
+const bytes = await readFile(new URL('../../src/kit/gilding.bin', import.meta.url))
 const scene = new T.Scene()
 pylon(
   scene,

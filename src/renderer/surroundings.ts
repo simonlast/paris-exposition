@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { beyond } from '../fair.ts'
+import { beyond } from '../world/fair.ts'
 import { horizonGLSL } from './air.ts'
 
 // How thick the haze over the city beyond the fair gets when you look at it

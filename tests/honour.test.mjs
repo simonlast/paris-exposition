@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { honour } from '../src/honour.ts'
-import { group, flush } from '../src/kit.ts'
+import { honour } from '../src/places/honour/honour.ts'
+import { group, flush } from '../src/kit/kit.ts'
 import {
   clockGrove,
   groundHeight,
@@ -12,8 +12,8 @@ import {
   places,
   walkable,
   rad,
-} from '../src/model.ts'
-import { survey } from '../src/northSurvey.ts'
+} from '../src/world/model.ts'
+import { survey } from '../src/archive/surveys/northSurvey.ts'
 
 const p = places.find((p) => p.ref === 'H')
 const front = honourPlace.z + 1.5 * honourGate.run

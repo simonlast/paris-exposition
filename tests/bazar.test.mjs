@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { bazar } from '../src/albert/bazar.ts'
-import { alongCut, alongStreet, cut } from '../src/albert/bazarPlan.ts'
+import { walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { bazar } from '../src/places/albert/bazar.ts'
+import { alongCut, alongStreet, cut } from '../src/places/albert/bazarPlan.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 test('Bazaar · the street and the shut door', () => {

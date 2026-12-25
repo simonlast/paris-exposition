@@ -11,8 +11,8 @@ const server = await createServer({
   cacheDir: join(tmpdir(), 'cameras'),
   appType: 'custom',
 })
-const { comparisonViews } = await server.ssrLoadModule('/src/matches.ts')
-const { eyeLevel } = await server.ssrLoadModule('/src/model.ts')
+const { comparisonViews } = await server.ssrLoadModule('/src/archive/matches.ts')
+const { eyeLevel } = await server.ssrLoadModule('/src/world/model.ts')
 const { sunAt } = await server.ssrLoadModule('/src/renderer/sky.ts')
 const views = jobs.map(([id, day]) => {
   const view = comparisonViews.find((v) => v.id === id)

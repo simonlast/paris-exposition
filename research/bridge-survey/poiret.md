@@ -6,7 +6,7 @@ The [April photograph by Agence Rol](../../public/photos/full/751.jpg) shows the
 
 ## Measure the run
 
-Use the [registered Rol camera](../../src/matches.ts) with native dimensions, shift and roll. Measure local X towards the bridge, Y up from the water and Z towards the quay. To convert bow coordinates to world, add 3 m to X, rotate about Y by −2.88°, translate by (−4.63, −8, −2.35), rotate about Y by +5.71° and add (−49, 0, 56). The [hull, four standards and waterlines](iron.md) supply this frame. Use the current hull pose for all trials.
+Use the [registered Rol camera](../../src/archive/matches.ts) with native dimensions, shift and roll. Measure local X towards the bridge, Y up from the water and Z towards the quay. To convert bow coordinates to world, add 3 m to X, rotate about Y by −2.88°, translate by (−4.63, −8, −2.35), rotate about Y by +5.71° and add (−49, 0, 56). The [hull, four standards and waterlines](iron.md) supply this frame. Use the current hull pose for all trials.
 
 Back-project to the approximate Z +2.30 m plane of the side. A line from (1200,5590) to (1285,5490) spans about 0.252 m horizontally and 0.251 m vertically. For an independent pitch estimate, sample X 7.5–9.0, Y 1.20–1.65 at 300 points/m, bilinear on encoded grey. Subtract each row’s mean and average the magnitudes of the horizontal Fourier transforms. The strongest peak occurs at ten cycles per 1.5 m. There is also energy at five and fifteen cycles. A 0.15 m pitch is an approximation. The relief, shadows or alternating spacing could account for secondary peaks.
 

@@ -10,7 +10,7 @@ name: Trace the photographs
 #                         line by line a run with drawings and one of its parts. "mend" after
 #                         them mends the light there is, 0/4 takes the first of four shares.
 #   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
-#                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
+#                         the shapes. The artifact "plates" holds them and src/archive/surveys/lightPlates.json,
 #                         which has to be committed.
 #   [only again]          Beside the last: only those in again.txt.
 #   [look at photographs]  Macs draw the finished pictures with that list.
@@ -124,7 +124,7 @@ jobs:
           github-token: ${{ github.token }}
       # What there is already, to mend it.
       - if: matrix.how == 'mend'
-        run: python3 tools/light/plate/fetch.py && mkdir -p .test && mv public/light/plates .test/before && git checkout src/lightPlates.json
+        run: python3 tools/light/plate/fetch.py && mkdir -p .test && mv public/light/plates .test/before && git checkout src/archive/surveys/lightPlates.json
       # Those of the repository would replace what another part has just traced.
       - run: mkdir -p public/light/plates && rm -f public/light/plates/*.webp
       - run: |
@@ -138,7 +138,7 @@ jobs:
           name: plates-part-${{ matrix.run }}-${{ matrix.part }}${{ contains(matrix.how, '/') && format('-{0}', strategy.job-index) || '' }}
           path: |
             public/light/plates
-            src/lightPlates.json
+            src/archive/surveys/lightPlates.json
           retention-days: 3
           overwrite: true
   plates:
@@ -170,7 +170,7 @@ jobs:
           include-hidden-files: true
           path: |
             .test/plates-home
-            src/lightPlates.json
+            src/archive/surveys/lightPlates.json
           retention-days: 7
           overwrite: true
   # Photographs traced elsewhere and committed go to the bucket too. Take them out of the repository after that.
@@ -194,10 +194,10 @@ jobs:
           include-hidden-files: true
           path: |
             .test/plates-home
-            src/lightPlates.json
+            src/archive/surveys/lightPlates.json
           retention-days: 7
           overwrite: true
-  # The finished pictures of the photographs in src/lightPlates.json, to look at before they go live.
+  # The finished pictures of the photographs in src/archive/surveys/lightPlates.json, to look at before they go live.
   pictures:
     if: contains(github.event.head_commit.message, '[look at photographs]')
     strategy:

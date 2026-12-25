@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { portal as shell, support } from '../../../src/quayPortal.ts'
+import { portal as shell, support } from '../../../src/places/quays/quayPortal.ts'
 
 // Keep the survey bench isolated from the rest of the city.
 export function portal(scene: T.Scene, scan: T.MeshStandardMaterial) {

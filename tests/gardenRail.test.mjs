@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
-import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { flush } from '../src/kit.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
+import { pomoneGarden } from '../src/places/pomone/pomoneGarden.ts'
+import { flush } from '../src/kit/kit.ts'
 
 function project(lens) {
   const c = new T.PerspectiveCamera(lens.fov, 2560 / 1900, 0.12, 2500)

@@ -71,7 +71,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |
 | [Bretagne](bretagne.md) | [8 July · A45689S](../../public/photos/A45689S.jpg) and [A47993](../../public/photos/A47993.jpg) | [Tea terrace · A45611S](../../public/photos/A45611S.jpg) |
 
-[Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/places.json) · [Cameras](../../src/matches.ts) · [Candidate views](../../src/future.ts)
+[Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/world/places.json) · [Cameras](../../src/archive/matches.ts) · [Candidate views](../../src/places/bridge/shops/future.ts)
 
 ## Adding a detail
 

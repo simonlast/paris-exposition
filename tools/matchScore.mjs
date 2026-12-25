@@ -14,7 +14,7 @@
 // own earlier score, not with a perfect 100.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { comparisonViews, photoPath } from '../src/matches.ts'
+import { comparisonViews, photoPath } from '../src/archive/matches.ts'
 import { asTheSite } from './newWay.mjs'
 import { openStage } from './stage.mjs'
 

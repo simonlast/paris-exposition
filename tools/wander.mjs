@@ -2,8 +2,8 @@
 //   node tools/wander.mjs [seconds=60] [seed=3]
 // Prints every spot where the eye jolts, the way slides, or a visitor ends up
 // where no way leads on. Run it after changing how one moves, or moving a building.
-import { eyeLevel, walkable, walkingEye } from '../src/model.ts'
-import { ascend, leads, move, overWater, pace, sink, standing } from '../src/flight.ts'
+import { eyeLevel, walkable, walkingEye } from '../src/world/model.ts'
+import { ascend, leads, move, overWater, pace, sink, standing } from '../src/app/flight.ts'
 
 const [seconds = 60, start = 3] = process.argv.slice(2).map(Number)
 let seed = start

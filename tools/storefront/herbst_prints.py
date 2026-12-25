@@ -1,6 +1,6 @@
 """Draw the papers, cloths and woods of René Herbst's shop as one atlas.
 
-Writes src/herbst.webp and tools/storefront/herbst.json (regions). The wallpaper,
+Writes src/places/bridge/shops/herbst.webp and tools/storefront/herbst.json (regions). The wallpaper,
 painting and rug are redrawn from the photographs MAD Maciet 309-20-69 and 71.
 The striped wrap, the bowl and the picture on the door are taken stroke by stroke
 from the report plate XXX. Hues are inferred, since every source is grey.
@@ -336,6 +336,6 @@ if __name__ == '__main__':
         ]
     ):
         plain(name, colour, 1608 + (i % 4) * 104, 1440 + (i // 4) * 104)
-    Image.fromarray(atlas).save(root / 'src/herbst.webp', quality=90, method=6)
+    Image.fromarray(atlas).save(root / 'src/places/bridge/shops/herbst.webp', quality=90, method=6)
     out = {k: [round(v / S, 6) for v in r] for k, r in rects.items()}
     (root / 'tools/storefront/herbst.json').write_text(json.dumps(out, indent=1) + '\n')

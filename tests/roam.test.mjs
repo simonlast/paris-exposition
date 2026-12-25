@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { along, squares, viewsAlong, wayThrough } from '../tools/proof/roam.mjs'
-import { walkable } from '../src/model.ts'
+import { walkable } from '../src/world/model.ts'
 
 test('Walk through the fair · stays on open ground and passes every quarter', () => {
   const way = wayThrough()

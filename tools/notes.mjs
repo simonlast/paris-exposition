@@ -11,8 +11,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { catalogue } from '../src/sources/catalogue.ts'
-import { comparisonViews } from '../src/matches.ts'
+import { catalogue } from '../src/archive/sources/catalogue.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const at = (path) => join(root, path)

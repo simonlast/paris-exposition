@@ -1,6 +1,6 @@
 # The Maison de Tous of the French village
 
-Donat-Alfred Agache, 1925, on the Cours Albert I<sup>er</sup>: a tea room, a shop and an upper floor for the village's meetings. Code in `src/albert/tous*.ts`, all measures in `tousPlan.ts`, glazed panels by `tools/tous.py`.
+Donat-Alfred Agache, 1925, on the Cours Albert I<sup>er</sup>: a tea room, a shop and an upper floor for the village's meetings. Code in `src/places/albert/tous*.ts`, all measures in `tousPlan.ts`, glazed panels by `tools/tous.py`.
 
 ## Sources
 

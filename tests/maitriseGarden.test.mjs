@@ -1,11 +1,11 @@
-import { courtFloor } from '../src/clichySites.ts'
+import { courtFloor } from '../src/places/clichy/clichySites.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
-import { group, flush } from '../src/kit.ts'
-import { maitriseTrim } from '../src/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden, terrace, thirdJar } from '../src/maitriseGarden.ts'
-import { lawnNude } from '../src/sculptureSites.ts'
+import { group, flush } from '../src/kit/kit.ts'
+import { maitriseTrim } from '../src/places/maitrise/maitriseTrim.ts'
+import { maitriseGardenHeight, inMaitriseGarden, terrace, thirdJar } from '../src/places/maitrise/maitriseGarden.ts'
+import { lawnNude } from '../src/kit/sculptureSites.ts'
 
 const scene = new Scene()
 group(40.9, 0, 226, 0, maitriseTrim)

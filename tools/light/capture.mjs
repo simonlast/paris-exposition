@@ -76,8 +76,8 @@ try {
       const canvas = window.view
       canvas.style.width = width + 'px'
       canvas.style.height = height + 'px'
-      const draw = await (await import('/src/world.ts')).world(canvas)
-      const { eyeLevel } = await import('/src/model.ts')
+      const draw = await (await import('/src/app/world.ts')).world(canvas)
+      const { eyeLevel } = await import('/src/world/model.ts')
       window.show = ([x, z, y, yaw, pitch]) => {
         const v = { x, z, y, yaw, pitch }
         window.lightMode.value = 0

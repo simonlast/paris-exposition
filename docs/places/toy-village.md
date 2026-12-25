@@ -8,7 +8,7 @@ The Village du jouet, plan I.127 of the official report, stood on the west side 
 - Plate I of the [official plans](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c) draws every shop, column and lamp. Measure and link only.
 - Eight plates were solved together on that plan. The lens covered 39 degrees over the short side of the plate, not the 30 used for other Léon plates. The median miss is 2 to 11 pixels in 2,000.
 
-Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u runs along the oval, v across it, and the frame stands at x −175, z 132.5, turned by −6.2 degrees.
+Everything is laid out in the village's own frame, in `src/places/jouet/plan.ts`: u runs along the oval, v across it, and the frame stands at x −175, z 132.5, turned by −6.2 degrees.
 
 ## Settled
 
@@ -30,10 +30,10 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 - On its long sides it reads SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS. The end reads BÉBÉ JUMEAU, SOCIÉTÉ Fse DE Fon DE BÉBÉS ET JOUETS, 8 RUE PASTOURELLE 8. The museum's 2,000 pixel copies show every letter.
 - The painted board trees are two shapes, a dark cone with a blunt tip and a green leaf, both with long shallow scallops (A45675S). South of the mill stand three, north of it another set (A47247, A47196S).
 - Twelve trees stand where the official plan marks trunks. Estimated trees inside the ring were removed.
-- The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
+- The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/world/fair.ts`.
 
-- The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
-- The wall's name, the gate plates and the shop plates are in `src/signs/jouet.ts`, measured on A45675S and A47198S. Two shop plates carry another word that cannot be read; it is left out.
+- The café La Pergola stands left of the way in, in `src/places/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
+- The wall's name, the gate plates and the shop plates are in `src/kit/signs/jouet.ts`, measured on A45675S and A47198S. Two shop plates carry another word that cannot be read; it is left out.
 - The dark foot of the east arch in A45675S, with its notched edge, is the shadow of the café's slats. The arch has one tone.
 - The mill's house stands behind four steps 3.1 m wide, between two corners of turf (A47247, A47224S).
 - By the mill: a boarded door, a cream fence to the corner of the shop, the dark rail before it, an arched window and the oval sign LE JOUET DE PARIS (A47196S). The roof stands 0.35 m higher over the shop than over its porch.
