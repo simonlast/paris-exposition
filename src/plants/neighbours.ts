@@ -186,7 +186,13 @@ function wished(own: Room, others: Room[], x: number, y: number, z: number) {
   return Math.min(claim, light + (1 - light) * 0.5 * step(0.55, 1, mine))
 }
 /** How well the leaves of a tree grow in each cell of its block: they do where it is above 0. */
-function grown(own: Room, others: Room[], { matrix: { elements: m }, tree }: Stand, to: Uint8Array) {
+function grown(
+  own: Room,
+  others: Room[],
+  { matrix: { elements: m }, tree }: Stand,
+  share: number,
+  to: Uint8Array,
+) {
   const wide = past * tree.radius,
     [pa, pb, pc] = places
   for (let i = 0, n = 0; i < pa; i++)
@@ -218,7 +224,7 @@ function grown(own: Room, others: Room[], { matrix: { elements: m }, tree }: Sta
     asked[i] = told(grows, 1, tree.radius, a, b, c)
   }
   asked.sort()
-  const least = asked[Math.floor((1 - shareOf(own, others, tree.cover)) * asked.length)]
+  const least = asked[Math.floor((1 - share) * asked.length)]
   for (let n = 0; n < long; n++)
     to[n] = Math.round(255 * Math.min(1, Math.max(0, (grows[n] - least) / span + 0.5)))
 }
@@ -228,20 +234,29 @@ export type Growth = {
   blocks: Uint8Array<ArrayBuffer>
   /** For each tree the number of its block, from 1, or 0. */
   of: Uint16Array<ArrayBuffer>
+  /** The share of its leaves that each tree keeps. */
+  share: Float32Array<ArrayBuffer>
 }
 export function* growth(stands: Stand[]): Generator<undefined, Growth> {
   const rooms = stands.map(roomOf),
     near = around(rooms)
-  const of = new Uint16Array(stands.length)
+  const of = new Uint16Array(stands.length),
+    share = new Float32Array(stands.length).fill(1)
   let many = 0
   near.forEach((others, i) => (of[i] = others.length ? ++many : 0))
   const blocks = new Uint8Array(many * long)
   for (const [i, stand] of stands.entries()) {
-    if (of[i]) grown(rooms[i], near[i], stand, blocks.subarray((of[i] - 1) * long, of[i] * long))
+    if (of[i]) {
+      share[i] = shareOf(rooms[i], near[i], stand.tree.cover)
+      grown(rooms[i], near[i], stand, share[i], blocks.subarray((of[i] - 1) * long, of[i] * long))
+    }
     if (i % 200 === 199) yield
   }
-  return { blocks, of }
+  return { blocks, of, share }
 }
+
+/** Both numbers in one, as the card has them: the block, and behind the point the share. */
+export const blockWithShare = (of: number, share: number) => of && of + Math.min(0.99, share)
 
 const cell = (v: number, many: number) => Math.min(many - 1.001, Math.max(0, v * many - 0.5))
 /** What a block holds for a place in the crown. */
@@ -325,10 +340,12 @@ float growthAt(vec3 p,float block,float radius){
   vec3 cells=vec3(${across}.,${up}.,${deep}.);
   vec3 at=vec3(p.x/(${float(2 * past)}*radius)+.5,(p.y-${float(low)})/${float(high - low)},p.z/(${float(2 * past)}*radius)+.5);
   at=clamp(at*cells,vec3(.5),cells-.5);
-  float i=block-1.;
+  float i=floor(block)-1.;
   at.yz+=vec2(floor(i/${abreast}.)*${up}.,mod(i,${abreast}.)*${deep}.);
   return (textureLod(crownGrowth,at.zyx/vec3(textureSize(crownGrowth,0)),0.).r-.5)*${float(span)};
 }
+// Light that got past some leaves of a whole crown gets past fewer of them now.
+float letThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),fract(block)); }
 float leafGrowth(vec3 p,float block,float radius){
   if(block<1.) return 1.;
   float grows=growthAt(p,block,radius);

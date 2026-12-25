@@ -13,7 +13,7 @@ uniform float summerTime;
 // Four grown trees stand for a thousand. Each site bends its trunk, throws its
 // boughs further to some sides, and lets the skirt hang lower on others.
 // `stand` holds its habit, a number above 0 for each tree or 0 to keep the form as grown, then
-// the number of the block that says what its neighbours leave of it, and how wide its form is.
+// the block that says what its neighbours leave of it (blockWithShare), and how wide its form is.
 export const treeHabit = `
 attribute vec3 stand;
 #define habit stand.x
@@ -81,6 +81,7 @@ const plantBegin = `
   float raised=instanceMatrix[3].y>1.?instanceMatrix[3].y:0.;
   if(raised>0.) transformed.xz*=smoothstep(.08,.26,position.y*length(instanceMatrix[1].xyz));
   vLeaf=leaf;
+  vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Its own place on the tree, and which tree.
   vBark=vec4(position+habit*vec3(37.,0.,23.),habit);
   mat3 place=mat3(instanceMatrix);

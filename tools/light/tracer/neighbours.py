@@ -1,7 +1,8 @@
 """Which leaves of a tree its neighbours leave it, as src/plants/neighbours.ts tells the page.
 
 tools/fair.mjs writes the blocks of all trees to growth.bin, and the number of its block as the last
-number of the place of each tree, 0 for one that stands alone.
+number of the place of each tree, 0 for one that stands alone. Behind the point it has the share of
+its leaves that the tree keeps.
 """
 import numpy as np
 

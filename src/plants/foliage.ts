@@ -13,7 +13,7 @@ import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
-import { coverOf, growth, showGrowth } from './neighbours.ts'
+import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
 import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
 
 // So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
@@ -445,7 +445,10 @@ export function* grove(
     bole,
     clock,
     matrixOf,
-    { blocks: left.blocks, of: new Map(free.map(({ tree }, i) => [tree, left.of[i]])) },
+    {
+      blocks: left.blocks,
+      of: new Map(free.map(({ tree }, i) => [tree, blockWithShare(left.of[i], left.share[i])])),
+    },
   )
   yield
 

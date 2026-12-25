@@ -206,6 +206,7 @@ const begin = `
   #else
     vec3 transformed=bent(leftOf(position));
   #endif
+  vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Trees differ in vigour.
   vLeaf.w+=.5*fract(habit*17.3)-.25*step(.0001,habit);
   vec3 fromCentre=transformed-vec3(0.,crown.x-.35*crown.y,0.);
@@ -216,7 +217,7 @@ const begin = `
   vec2 side=normalize(ray.xz);
   vec4 near4=max(vec4(0.),vec4(side.x,side.y,-side.x,-side.y));
   near4*=near4;
-  vBeam=dot(beam,near4);
+  vBeam=letThrough(dot(beam,near4),stand.y);
   // The way out of the crown towards the sun.
   vec3 girth3=vec3(1.2*crown.y,1.1*crown.z,1.2*crown.y);
   vec3 inside=(transformed-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
@@ -631,7 +632,7 @@ type Site = {
   low: number
   hidden: number
   habit: number
-  /** The number of the block that says what its neighbours leave of it, or 0. */
+  /** The block that says what its neighbours leave of it, with the share (blockWithShare), or 0. */
   block: number
   size: number
   shown: number
@@ -961,7 +962,15 @@ export function plantCrowns(
     const list = new Float64Array(siteLong * sites.length)
     sites.forEach(({ matrix, habit, size, reach, box, block }, n) =>
       list.set(
-        [...matrix.elements, habit, size, reach, ...box.min.toArray(), ...box.max.toArray(), block],
+        [
+          ...matrix.elements,
+          habit,
+          size,
+          reach,
+          ...box.min.toArray(),
+          ...box.max.toArray(),
+          Math.floor(block),
+        ],
         siteLong * n,
       ),
     )
