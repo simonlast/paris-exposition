@@ -91,7 +91,9 @@ test('a draw may be left out until its program is made, but never for good', asy
   assert.deepEqual([...asked.keys()], ['wall'])
   const behind = makes.behind()
   await turn()
-  assert.ok(!asked.has('grass'))
+  // They come one by one, so that no picture has to wait for all of their texts.
+  assert.deepEqual([...asked.keys()], ['wall', 'sky'])
+  await new Promise((done) => setTimeout(done, 400))
   asked.get('sky').done({ code: 'sky' })
   // A card that can't make one ahead is asked again when it is drawn.
   asked.get('lamp').fail(Error('no'))
