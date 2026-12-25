@@ -769,20 +769,22 @@ const placed: Site[] = [
       reach: 45,
     }
   }),
-  // The feet of the ordinary lamps on the bridge, one casting. Neighbours are turned by a
-  // quarter, as today the ship, the eagle and the letters each face the street somewhere.
-  // Which shield faced it on which lamp in 1925 is inferred.
-  ...lampSites.map(({ x, y, z }, i): Site => ({
-    name: 'Pont Alexandre III · Lamp ' + (i + 1),
-    cast: 'bridge-lamp',
-    stuff: 'lampBronze',
-    x,
-    y,
-    z,
-    facing: 90 * (i % 4),
-    scale: ordinaryScale,
-    reach: 14,
-  })),
+  // The ordinary lamps on the bridge below their glass, two castings. The feet of neighbours
+  // are turned by a quarter, as today the ship, the eagle and the letters each face the street
+  // somewhere. Which shield faced it on which lamp in 1925 is inferred.
+  ...lampSites.flatMap(({ x, y, z }, i) =>
+    ['bridge-lamp', 'bridge-lamp-top'].map((cast): Site => ({
+      name: 'Pont Alexandre III · Lamp ' + (i + 1),
+      cast,
+      stuff: 'lampBronze',
+      x,
+      y: cast === 'bridge-lamp' ? y : y + 1.2 * ordinaryScale,
+      z,
+      facing: cast === 'bridge-lamp' ? 90 * (i % 4) : 0,
+      scale: ordinaryScale,
+      reach: 14,
+    })),
+  ),
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
