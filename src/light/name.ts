@@ -11,5 +11,10 @@ export const surfacesStart =
   surfacesName === 'fair' && fair.start
     ? fair.home + fair.start
     : `./light/surfaces/${surfacesName}/start.gz`
+/** The light on the leaves. */
+export const crownsFile =
+  surfacesName === 'fair' && fair.crowns
+    ? fair.home + fair.crowns
+    : `./light/surfaces/${surfacesName}/crowns.gz`
 /** Whether the walk's light was traced ahead, whichever way it is kept. */
 export const lightKept = !!(fineName || surfacesName)

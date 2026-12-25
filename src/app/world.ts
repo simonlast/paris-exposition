@@ -24,6 +24,7 @@ import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
 import { surfacesName } from '../light/name'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
+import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
 import treesURL from 'virtual:trees'
@@ -166,6 +167,8 @@ export async function world(
   ])
   const carved = loadSculpture(opening, lightStatues)
   const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  // Until it is there the leaves have live light.
+  void behind(loadCrownLight).catch((error) => console.warn('No light on the leaves', error))
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])

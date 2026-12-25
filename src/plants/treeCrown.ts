@@ -3,7 +3,9 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from '../renderer/crownSun.ts'
-import { fineName, fineUniforms } from '../renderer/fine.ts'
+import { fineName, fineUniforms, fineUnit } from '../renderer/fine.ts'
+import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
+import { surfacesName } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
@@ -91,6 +93,9 @@ const greatWindows = [
 const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 
+// The number of a tree's block of light, in whichever way that is kept.
+const blockOf = surfacesName ? litBlock : crownBlock
+const whenLit = surfacesName ? whenCrownsLit : whenCrowns
 const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
@@ -103,6 +108,12 @@ varying float vExit;
 #ifdef CROWN_SUN
 // The sun that gets past everything but this crown, known beforehand, or -1.
 varying float vOuter;
+#endif
+#ifdef CROWN_LIT
+// All other light on a leaf there, as logarithms.
+varying vec3 vAround;
+${crownLightGLSL}
+#elif defined(CROWN_SUN)
 ${crownSunGLSL}
 #endif
 #ifdef PULL
@@ -218,7 +229,12 @@ const begin = `
   vec3 inside=(transformed-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
   float a3=dot(onward,onward), b3=dot(inside,onward);
   vExit=max(0.,(sqrt(max(0.,b3*b3-a3*(dot(inside,inside)-1.)))-b3)/a3)+1.5;
-  #ifdef CROWN_SUN
+  #ifdef CROWN_LIT
+    // The block knows the leaf by where it hangs before this tree is bent.
+    vec4 around=crownLit(bud,block);
+    vAround=around.rgb;
+    vOuter=around.a;
+  #elif defined(CROWN_SUN)
     vOuter=sunOutside(transformed,block);
   #endif
   // How far the tree is, for a finish that changes without steps. The lens
@@ -354,10 +370,20 @@ const light = `
     #endif
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*seen;
   #endif
+  #ifdef CROWN_LIT
+    // Where the light was traced, it knows the crowns, the street and the leaves above. One
+    // leaf takes more of it than the next by the gap it faces.
+    if(vOuter>=0.){
+      vec3 around=exp2(vAround);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${fineUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
+      open=min(open,2.*around.g);
+    }
+  #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
 `
 type Pull = {
+  form: number
   picked?: number
   veins: boolean
   map: T.DataTexture
@@ -374,7 +400,11 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
-    ...(pull && { PULL: '', ...(fineName && { CROWN_SUN: 'vOuter' }) }),
+    ...(pull && {
+      PULL: '',
+      ...((fineName || surfacesName) && { CROWN_SUN: 'vOuter' }),
+      ...(surfacesName && { CROWN_LIT: '' }),
+    }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -390,7 +420,8 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.farFrom = { value: orderFrom + rowsOf(pull.listed) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
-      shader.uniforms.crownSun = crownSun
+      if (surfacesName) Object.assign(shader.uniforms, crownUniforms(pull.form))
+      else shader.uniforms.crownSun = crownSun
       shader.uniforms.fineOn = fineUniforms.fineOn
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
@@ -409,7 +440,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     if (!shader.vertexShader.includes('vec3 objectNormal'))
       shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
-      'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n' +
+      'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n#ifdef CROWN_LIT\nvarying vec3 vAround;\n#endif\n' +
       dapple +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
@@ -565,7 +596,7 @@ function reachOut(arm: Arm, sites: Site[], picked: Picked, eye: T.Vector3, list:
       [
         1,
         site.habit,
-        crownBlock(site.matrix.elements[12], site.matrix.elements[14]),
+        blockOf(site.matrix.elements[12], site.matrix.elements[14]),
         0,
         eye.x,
         eye.y,
@@ -745,9 +776,9 @@ export function plantCrowns(
       row.set([1, habit], 24 * i + 16)
     })
     trees.needsUpdate = true
-    whenCrowns(() => {
+    whenLit(() => {
       const row = trees.image.data as Float32Array
-      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = crownBlock(m[12], m[14])))
+      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = blockOf(m[12], m[14])))
       trees.needsUpdate = true
     })
     // Where the stalk of a leaf of unit size begins.
@@ -772,6 +803,7 @@ export function plantCrowns(
       const leaves = new T.InstancedMesh(
         geometry,
         crownMaterial(clock, crown, 0, {
+          form,
           map,
           trees,
           leaves: count,
@@ -828,6 +860,7 @@ export function plantCrowns(
     const fine = new T.InstancedMesh(
       single,
       crownMaterial(clock, crown, 0, {
+        form,
         map,
         trees: list,
         leaves: count,
