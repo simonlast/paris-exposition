@@ -1,4 +1,5 @@
 """The shapes of the fair with all places where they stand, as tools/makeLibrary.mjs writes them down (HAND=file)."""
+import hashlib
 import json
 
 import numpy as np
@@ -12,7 +13,36 @@ OTHERS = {'leaf'}
 
 
 def shapes(path):
-    """Gives each shape once: its mark, size, places (m), ways, triangles and matrices, columns first."""
+    """Gives each shape once: its marks, size, places (m), ways, triangles and matrices, columns first.
+
+    One list of places can be in several shapes, one for each finish, and each is then told of the copies of
+    all of them. They are one here, and it has all their marks."""
+    first, by_mark, extra = {}, {}, {}
+    for i, one in enumerate(read(path)):
+        name = json.dumps(one['mark'])
+        if name in by_mark:
+            # Two meshes of one shape.
+            extra.setdefault(by_mark[name], []).append(one['M'])
+            by_mark[i] = None
+            continue
+        gist = hashlib.md5()
+        for a in (one['P'], one['N'], one['I'], one['M']):
+            gist.update(np.ascontiguousarray(a))
+        to, marks = first.setdefault(gist.digest(), (i, []))
+        marks.append(one['mark'])
+        by_mark[name] = to
+    marks = dict(first.values())
+    for i, one in enumerate(read(path)):
+        if i not in marks:
+            continue
+        one['marks'] = marks[i]
+        one['M'] = np.concatenate([one['M'], *extra.get(i, [])])
+        # How many metres one is along each axis, in the largest copy.
+        one['size'] = np.maximum(np.linalg.norm(one['M'][:, :3, :3], axis=2).max(0), 1e-6)
+        yield one
+
+
+def read(path):
     with open(path, 'rb') as f:
         while head := f.read(8):
             data = np.frombuffer(f.read(int.from_bytes(head, 'little')), 'u1')
@@ -20,25 +50,27 @@ def shapes(path):
             told = json.loads(data[4:4 + long].tobytes())
             lists = data[4 + long:]
 
-            def read(v):
+            def list_of(v):
                 kind = np.dtype(KINDS[v['kind']])
                 return lists[v['start']:v['start'] + v['length'] * kind.itemsize].copy().view(kind)
 
             job = told['job']
             fields = {x['name'] for x in job['layout']['fields']}
-            if fields & OTHERS or 'normal' not in fields:
+            if fields & OTHERS or 'normal' not in fields or not job['count']:
+                continue
+            M = list_of(told['places']).astype('f8').reshape(-1, 4, 4)
+            # Some are put aside by making them nothing.
+            M = M[np.linalg.norm(M[:, :3, :3], axis=(1, 2)) > 1e-5]
+            if not len(M):
                 continue
             of = {x['name']: x for x in job['numbers']}
             place, way = of['position'], of['normal']
-            P = read(place['array']).reshape(-1, place['size'])[:, :3].astype('f8') / place['most']
-            N = read(way['array']).reshape(-1, way['size'])[:, :3].astype('f8') / way['most']
-            first, count = job['from'], job['count']
-            I = read(job['index']).astype('i8') if job.get('index') else np.arange(len(P))
-            M = read(told['places']).astype('f8').reshape(-1, 4, 4)
-            # How many metres one is along each axis, in the largest copy.
-            size = np.linalg.norm(M[:, :3, :3], axis=2).max(0)
+            P = list_of(place['array']).reshape(-1, place['size'])[:, :3].astype('f8') / place['most']
+            N = list_of(way['array']).reshape(-1, way['size'])[:, :3].astype('f8') / way['most']
             N = N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
-            yield dict(mark=told['mark'], P=P, N=N, I=I[first:first + count].reshape(-1, 3), M=M, size=size)
+            I = list_of(job['index']).astype('i8') if job.get('index') else np.arange(len(P))
+            I = I[job['from']:job['from'] + job['count']].reshape(-1, 3)
+            yield dict(mark=told['mark'], P=P, N=N, I=I, M=M)
 
 
 def moved(M, P):
@@ -46,6 +78,8 @@ def moved(M, P):
 
 
 def turned(M, N):
-    """Ways turn against the scale of a copy."""
-    out = N @ np.linalg.inv(M[:3, :3]).T
-    return out / np.maximum(np.linalg.norm(out, axis=-1), 1e-12)[..., None]
+    """Ways turn against the scale of a copy. This holds for flattened copies too."""
+    a, b, c = M[:3, :3]
+    across = np.stack([np.cross(b, c), np.cross(c, a), np.cross(a, b)])
+    out = N @ (across if a @ across[0] >= 0 else -across)
+    return out / np.maximum(np.linalg.norm(out, axis=-1), 1e-30)[..., None]

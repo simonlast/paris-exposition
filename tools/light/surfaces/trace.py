@@ -14,6 +14,8 @@ import sys
 import time
 
 import numpy as np
+from scipy.ndimage import minimum_filter
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tracer'))
 import photo  # noqa: E402  chooses the kind of Mitsuba
@@ -54,6 +56,116 @@ def free(at, P, N, rays=16):
     return np.where(far < 0.55, 0.01, np.maximum(clear, 0.02)).astype('f4')
 
 
+def round_about(at, P, N, rays=12, reach=3.0):
+    """How far away the things round a point are, as a harmonic mean: light changes over such a distance."""
+    n = len(P)
+    who = dr.repeat(dr.arange(mi.UInt32, n), rays)
+    p, m = dr.gather(mi.Point3f, mi.Point3f(P.T), who), dr.gather(mi.Normal3f, mi.Normal3f(N.T), who)
+    r = light.fresh(n * rays).next_2d()
+    r.x = (dr.arange(mi.UInt32, n * rays) % rays + r.x) / rays
+    ray = mi.Ray3f(p + m * 3e-3, mi.Frame3f(m).to_world(mi.warp.square_to_cosine_hemisphere(r)))
+    ray.maxt = reach
+    si = at.solid.ray_intersect(ray, mi.RayFlags.Minimal, coherent=False, active=True)
+    t = dr.maximum(dr.select(si.is_valid(), si.t, reach), 0.01)
+    return rays / np.array(dr.block_reduce(dr.ReduceOp.Add, 1 / t, rays))
+
+
+def seen(at, P, N, starts, many, eyes, tries=64):
+    """For each stretch of points whether one of those who stand near sees any of it."""
+    rng, tree = np.random.default_rng(3), cKDTree(eyes)
+    out = np.zeros(len(starts), bool)
+    for i in range(0, tries, 8):
+        left = np.repeat(np.flatnonzero(~out), 8)
+        if not len(left):
+            break
+        k = starts[left] + (rng.random(len(left)) * many[left]).astype('i8')
+        p, m = P[k] + N[k] * 0.02, N[k]
+        # Someone close by, or someone a little farther on.
+        far = np.exp(rng.uniform(np.log(.5), np.log(25), len(left)))
+        turn = rng.random(len(left)) * 2 * np.pi
+        to = np.stack([p[:, 0] + far * np.cos(turn), p[:, 1] + rng.normal(0, 1.5, len(left)), p[:, 2] + far * np.sin(turn)], 1)
+        d = eyes[tree.query(to, workers=4)[1]] - p
+        long = np.linalg.norm(d, axis=1)
+        d /= np.maximum(long, 1e-6)[:, None]
+        go = np.flatnonzero((d * m).sum(1) > 0.01)
+        if not len(go):
+            continue
+        ray = mi.Ray3f(mi.Point3f(p[go].T.astype('f4')), mi.Vector3f(d[go].T.astype('f4')))
+        ray.maxt = mi.Float(np.maximum(long[go] - .1, .01).astype('f4'))
+        # Leaves move, and hide nothing: what stands behind them counts as hidden all the same, in one try of many.
+        free_ = ~np.array(at.solid.ray_test(ray, coherent=False, active=True))
+        out[left[go[free_]]] = True
+    return out
+
+
+# Two spots may be so far apart, as a share of how far away the things round them are.
+APART = 0.5
+# A spot of at most so many metres is asked for itself only where something stands near.
+SPACES = np.array([.05, .1, .2, .4, .8])
+
+
+def sifted(at, P, N, many, begins, blocks, eyes, say):
+    """What need not be traced. Gives for each number the one whose light it shares or -1 for one that is mixed
+    from the coarser picture, and which tiles and patches somebody sees."""
+    first = np.cumsum(many, dtype='i8') - many
+    there = many > 0
+    who = np.arange(len(many))
+    # Whom nobody sees. The coarse pictures stay in any case.
+    points = lambda a, n: np.add.reduceat(np.append(many, 0).astype('i8'), np.stack([a, a + n], 1).ravel())[::2]
+    a, n = begins[:, 0], begins[:, 1] * begins[:, 2]
+    # A stretch that lies last ends at the end.
+    tile_seen = (begins[:, 3] > 2) | seen(at, P, N, first[a], points(a, n), eyes)
+    b, bn, level, space = blocks[:, 0].astype('i8'), blocks[:, 1].astype('i8'), blocks[:, 2].astype(int), blocks[:, 3]
+    block_seen = (level > 2) | seen(at, P, N, first[b], points(b, bn), eyes)
+    say(f'{tile_seen.mean():.2f} of the tiles and {block_seen.mean():.2f} of the patches are seen')
+    # How far away things are, asked once a number.
+    ask = np.zeros(len(many), bool)
+    for start, long, ok in zip(a, n, tile_seen & (begins[:, 3] < 4)):
+        ask[start:start + long] = ok
+    for start, long, ok in zip(b, bn, block_seen & (level < 4)):
+        ask[start:start + long] = ok
+    ask &= there
+    k = np.flatnonzero(ask)
+    near = np.full(len(many), 9., 'f4')
+    for some in np.array_split(k, max(1, len(k) // 1_500_000)):
+        near[some] = round_about(at, P[first[some]], N[first[some]])
+    say(len(k) / 1e6, 'M numbers looked at')
+    mixed = np.zeros(len(many), bool)
+    kept = tile_seen.copy()
+    for i in np.flatnonzero(begins[:, 3] < 4):
+        start, w, h, fine, under = begins[i]
+        k = slice(start, start + w * h)
+        if not tile_seen[i]:
+            mixed[k] = True
+            continue
+        # The nearest of nine, as twelve rays miss some things.
+        close = minimum_filter(near[k].reshape(w, h), 3, mode='nearest').ravel()
+        if under:
+            mixed[k] = close * APART > 2 * SPACES[fine]
+    coarser = np.zeros(len(blocks), int)
+    for i in range(len(blocks)):
+        start, long, l, s_ = b[i], bn[i], level[i], space[i]
+        if not block_seen[i]:
+            coarser[i] = 4 - l
+        else:
+            close = near[start:start + long]
+            while l + coarser[i] < 4 and np.quantile(close, .05) * APART > s_ * 2 ** (coarser[i] + 1):
+                coarser[i] += 1
+        # Neighbours share their light where that is so for all of them.
+        c = coarser[i]
+        if block_seen[i]:
+            close = near[start:start + long]
+            share = np.arange(long)
+            for up in range(1, 5 - l):
+                of = np.arange(long) >> (2 * up)
+                least = np.minimum.reduceat(close, np.arange(0, long, 4 ** up))[of]
+                share = np.where(least * APART > s_ * 2 ** up, of << (2 * up), share)
+        else:
+            share = np.zeros(long, 'i8')
+        who[start:start + long] = start + share
+    return who, mixed, tile_seen, coarser
+
+
 def sunlit(at, P, N, rays=16):
     who = dr.repeat(dr.arange(mi.UInt32, len(P)), rays)
     n = mi.Normal3f(N.T)
@@ -64,38 +176,42 @@ def sunlit(at, P, N, rays=16):
     return np.array(dr.block_reduce(dr.ReduceOp.Add, seen, rays)) / rays
 
 
-def edges(at, frames, begins, seen, weight, places, sun):
-    """The sun in quarters of a spot, for tiles where it is neither all there nor all gone."""
-    names, masks = [], []
+def edges(at, frames, begins, seen, sun):
+    """The sun in quarters of a spot, for tiles where it is neither all there nor all gone. First one ray for each
+    spot tells which those are."""
     rng = np.random.default_rng(5)
-    P, N, sizes = [], [], []
 
-    def go():
-        if P:
-            got = sunlit(at, np.concatenate(P).astype('f4'), np.concatenate(N).astype('f4'))
-            to = 0
-            for w, h in sizes:
-                masks.append(np.round(255 * got[to:to + w * h]).astype('u1').reshape(w, h))
-                to += w * h
-        P.clear(), N.clear(), sizes.clear()
-
-    for i, (first, w, h, level) in enumerate(begins):
-        k = slice(first, first + w * h)
-        own = seen[k][weight[k] > .3]
-        way = frames[i, 9:]
-        if level > 3 or w < 2 or h < 2 or not len(own) or way @ sun < .02 or np.ptp(own) < .1:
-            continue
-        W, H = 4 * (w - 1), 4 * (h - 1)
+    def dots(i, each):
+        w, h = begins[i, 1:3]
+        W, H = max(1, each * (w - 1)), max(1, each * (h - 1))
         x, y = np.meshgrid(np.arange(W), np.arange(H), indexing='ij')
-        x, y = (x + rng.random(x.shape)) / 4, (y + rng.random(y.shape)) / 4
+        x, y = (x + rng.random(x.shape)) / each, (y + rng.random(y.shape)) / each
         p = frames[i, :3] + x[..., None] * frames[i, 3:6] + y[..., None] * frames[i, 6:9]
-        # On the real surface, which can lie off the plane by some millimetres.
-        off = ((places[k] - frames[i, :3]) @ way).reshape(w, h)
-        p = p + off[x.astype(int), y.astype(int)][..., None] * way
-        P.append(p.reshape(-1, 3)), N.append(np.broadcast_to(way, (W * H, 3))), sizes.append((W, H)), names.append(i)
-        if sum(map(len, P)) > 1_000_000:
-            go()
-    go()
+        return p.reshape(-1, 3).astype('f4')
+
+    def of(tiles, each, rays):
+        """For some tiles at a time: their number, and the sun on their dots."""
+        some, size = [], 0
+        for n, i in enumerate(tiles):
+            some.append((i, dots(i, each)))
+            size += len(some[-1][1])
+            if size > 1_500_000 or n == len(tiles) - 1:
+                P = np.concatenate([p for _, p in some])
+                N = np.concatenate([np.broadcast_to(frames[i, 9:].astype('f4'), p.shape) for i, p in some])
+                got, to = sunlit(at, P, N, rays), 0
+                for i, p in some:
+                    yield i, got[to:to + len(p)]
+                    to += len(p)
+                some, size = [], 0
+
+    turned = frames[:, 9:] @ sun > .02
+    ask = np.flatnonzero(seen & turned & (begins[:, 3] < 4) & (begins[:, 1:3].min(1) > 1))
+    crossed = [i for i, got in of(ask, 1, 2) if .003 < got.mean() < .997]
+    names, masks = [], []
+    for i, got in of(crossed, 4, 16):
+        w, h = begins[i, 1:3]
+        names.append(i)
+        masks.append(np.round(255 * got).astype('u1').reshape(4 * (w - 1), 4 * (h - 1)))
     return names, masks
 
 
@@ -112,13 +228,40 @@ def main(folder):
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
     rays = int(photo.option('rays', 128))
-    # Which number each point is for.
+    begins, blocks = given['begins'], given['blocks']
+    who, mixed, tile_seen, coarser = sifted(at, P, N, many, begins, blocks, eyes, say)
+    # Which number each point is for, and which points are asked: of a number that others share a few.
     of = np.repeat(np.arange(len(many)), many)
-    total = {k: np.zeros((len(many), n)) for k, n in dict(light=3, way=3, sun=1, weight=1, plain=1, stray=1, place=3).items()}
+    nth = np.arange(len(of)) - np.repeat(np.cumsum(many, dtype='i8') - many, many)
+    # The finest have but one, and those beside them help.
+    finest = np.zeros(len(many), bool)
+    for first, w, h, *_ in begins[begins[:, 3] == 0]:
+        finest[first:first + w * h] = True
+    asked = ~mixed[of] & ~(finest[of] & (nth > 0))
+    of = who[of]
+    keep = np.flatnonzero(asked)
+    # Eight of a crowd are enough.
+    crowd = np.bincount(of[keep], minlength=len(many))
+    rng = np.random.default_rng(2)
+    keep = keep[rng.random(len(keep)) < 8 / np.maximum(crowd[of[keep]], 8)]
+    say(f'{len(keep) / 1e6:.2f} M of {len(P) / 1e6:.2f} M points are traced')
+    P, N = P[keep], N[keep]
+    # Only what is asked is kept, once: `lies` tells where the light of each number is, or -1.
+    names, of = np.unique(of[keep], return_inverse=True)
+    lies = np.full(len(many), -1, 'i4')
+    lies[names] = np.arange(len(names))
+    lies = np.where(mixed, -1, lies[who])
+    some = len(names)
+    del asked, nth, keep, crowd, names, who, finest
+    total = {k: np.zeros((some, n), 'f4') for k, n in dict(light=3, way=3, sun=1, weight=1, plain=1, stray=1, place=3).items()}
     order = np.lexsort(np.floor(P / 2).T)
-    for i, k in enumerate(np.array_split(order, max(1, round(len(P) / SOME)))):
+    # A trial of one place needs what lies far from it only roughly.
+    away = cKDTree(eyes).query(P[order], workers=4)[0] > float(photo.option('far', 1e9))
+    chunks = [(k, n) for some, n in ((order[~away], rays), (order[away], 16)) if len(some)
+             for k in np.array_split(some, max(1, round(len(some) * n / 128 / SOME)))]
+    for i, (k, each) in enumerate(chunks):
         n = N[k]
-        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), rays, seed=i + 1, basis=True)
+        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True)
         frame = mi.Frame3f(mi.Normal3f(n.T))
         E = coloured(w[:, 0], w[:, 1])
         bright = E @ LUMA
@@ -128,19 +271,22 @@ def main(folder):
         seen = np.where(facing > 1e-3, out[1][:, 0] / np.maximum(facing, 1e-3), 0)
         open_ = free(at, P[k], n)
         parts = dict(light=E[:, 0], way=way, sun=np.clip(seen, 0, 1), weight=1, stray=(out[3] ** 2 + (out[5] * 4.6) ** 2), place=P[k])
+        to, own = np.unique(of[k], return_inverse=True)
         for name, v in parts.items():
             v = np.broadcast_to(np.asarray(v, 'f8').reshape(len(v), -1) if np.ndim(v) else v, (len(k), total[name].shape[1]))
             for c in range(v.shape[1]):
-                total[name][:, c] += np.bincount(of[k], v[:, c] * open_, len(many))
-        total['plain'][:, 0] += np.bincount(of[k], minlength=len(many))
-        say(f'{i + 1} of {max(1, round(len(P) / SOME))} parts')
+                total[name][to, c] += np.bincount(own, v[:, c] * open_)
+        total['plain'][to, 0] += np.bincount(own)
+        if i % 5 == 4 or i + 1 == len(chunks):
+            say(f'{i + 1} of {len(chunks)} parts')
     weight = np.maximum(total['weight'], 1e-9)
     done = {k: (total[k] / weight).astype('f4') for k in ('light', 'way', 'sun', 'place')}
     done['stray'] = (np.sqrt(total['stray'] / weight / np.maximum(total['plain'], 1))).astype('f4')[:, 0]
     done['open'] = (total['weight'] / np.maximum(total['plain'], 1)).astype('f4')[:, 0]
     done['sun'] = done['sun'][:, 0]
+    done['lies'], done['mixed'], done['seen'], done['coarser'] = mixed, tile_seen, coarser.astype('u1')
     np.savez(f'{folder}/light.npz', **done)
-    names, masks = edges(at, given['frames'], given['begins'], done['sun'], done['open'], done['place'], np.asarray(walk['sun']))
+    names, masks = edges(at, given['frames'], begins, tile_seen, np.asarray(walk['sun']))
     np.savez(f'{folder}/masks.npz', names=np.array(names, 'i8'), sizes=np.array([m.shape for m in masks], 'i8').reshape(-1, 2),
              dots=np.concatenate([m.ravel() for m in masks]) if masks else np.zeros(0, 'u1'))
     say(f'{len(masks)} of {len(given["begins"])} tiles have an edge of the sun')

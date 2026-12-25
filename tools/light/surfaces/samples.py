@@ -70,18 +70,18 @@ def flat_faces(P, N, I):
         if d[-1] - d[0] > 0.05:
             continue
         of[j] = len(faces)
-        faces.append(dict(m=m, d=d[len(d) // 2], u=u, v=v, lo=lo, spots=np.maximum((hi - lo) / STEP, 0.02), j=j))
+        faces.append(dict(m=m, d=d[len(d) // 2], u=u, v=v, lo=lo, wide=hi - lo, j=j))
     return faces, of, n, area
 
 
-def numbers_of(face, size):
-    """The fourteen numbers of src/marquetry/samples.ts, for places in the shape's own space."""
+def numbers_of(face, size, unit, spots):
+    """The fourteen numbers of src/marquetry/samples.ts, for places in the shape's own space. `unit` is how
+    long a spot is along both sides, in the metres of the shape."""
     m = face['m'] * size
     long = np.linalg.norm(m)
-    u, v = face['u'] * size / STEP, face['v'] * size / STEP
-    return np.concatenate([
-        m / long, [face['d'] / long], u, [-face['lo'][0] / STEP], v, [-face['lo'][1] / STEP], face['spots'],
-    ]).astype('f4')
+    u, v = face['u'] * size / unit[0], face['v'] * size / unit[1]
+    lo = face['lo'] / unit
+    return np.concatenate([m / long, [face['d'] / long], u, [-lo[0]], v, [-lo[1]], spots]).astype('f4')
 
 
 def strewn(T, W, area, space, rng, per=5):

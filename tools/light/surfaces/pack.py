@@ -108,6 +108,14 @@ def cleaned(E, V):
     return out, turn / clean * 2.02 - 1.01
 
 
+def map_coordinates_all(a, x, y):
+    x, y = np.clip(x, 0, a.shape[0] - 1), np.clip(y, 0, a.shape[1] - 1)
+    i, j = np.minimum(x.astype(int), max(a.shape[0] - 2, 0)), np.minimum(y.astype(int), max(a.shape[1] - 2, 0))
+    k, l = np.minimum(i + 1, a.shape[0] - 1), np.minimum(j + 1, a.shape[1] - 1)
+    s, t = (x - i)[:, None], (y - j)[:, None]
+    return (a[i, j] * (1 - t) + a[i, l] * t) * (1 - s) + (a[k, j] * (1 - t) + a[k, l] * t) * s
+
+
 # ---- files
 
 def runs(patches):
@@ -195,6 +203,9 @@ def main(folder, target):
         mask_of[int(name)] = dots[to:to + w * h].reshape(w, h)
         to += w * h
     E, V, sun, clear, stray, place = (got[k] for k in ('light', 'way', 'sun', 'open', 'stray', 'place'))
+    # Where the light of each number is, as neighbours share theirs.
+    lies = got['lies']
+    mixed, seen, coarser = got['mixed'], got['seen'], got['coarser']
     del got
 
     # Samples of all copies in one go.
@@ -204,63 +215,82 @@ def main(folder, target):
     number = 0
     for s in plan:
         per = [np.diff(np.append(np.arange(0, s['many'], 4 ** l), s['many'])) for l in range(5)]
-        for before, wants, middle, _ in s['copies']:
+        for (before, wants, middle, *_), less in zip(s['copies'], s['less']):
             for level in np.unique(wants):
                 each = PATCH // 4 ** level
                 words = np.flatnonzero(wants == level)[:, None] * each + np.arange(each)
                 n = int((words < len(per[level])).sum())
-                space.append(np.repeat(STEP * 2.**(s['kinds'][wants == level] + level), each)[(words < len(per[level])).ravel()])
+                space.append(np.repeat(STEP * 2.**(s['kinds'][wants == level] + level + less), each)[(words < len(per[level])).ravel()])
                 who.append(before + np.arange(n)), copy_id.append(np.full(n, number))
                 before += n
             assert before == middle
             number += 1
     who, copy_id, space = map(np.concatenate, (who, copy_id, space))
-    E[who], V[who], sun[who] = smoothed(
-        place[who], N[first_point[who]], copy_id, space, E[who], V[who], sun[who], stray[who], clear[who],
+    ids, one = np.unique(lies[who], return_index=True)
+    one, ids = one[ids >= 0], ids[ids >= 0]
+    E[ids], V[ids], sun[ids] = smoothed(
+        place[ids], N[first_point[who[one]]], copy_id[one], space[one], E[ids], V[ids], sun[ids], stray[ids], clear[ids],
     )
-    say(len(who) / 1e6, 'M samples smoothed')
+    say(len(ids) / 1e6, 'M samples smoothed')
 
     # Pictures, each as one piece, however many tiles it has.
     tile, pages = 0, {}
     for si, s in enumerate(plan):
-        for ci, (_, _, _, tiles) in enumerate(s['copies']):
+        for ci, (*_, tiles, _) in enumerate(s['copies']):
             groups = {}
             for i, (face, level, x, y, w, h) in enumerate(tiles):
                 groups.setdefault((face, level), []).append((tile + i, x, y, w, h))
             tile += len(tiles)
-            for (face, level), some in groups.items():
+            # The coarsest first, as the finer ones are mixed from it where light changes slowly.
+            under = {}
+            for (face, level), some in sorted(groups.items(), key=lambda one: -one[0][1]):
                 xs, ys = min(t[1] for t in some), min(t[2] for t in some)
                 W = max((t[1] - xs) * TILE + t[3] for t in some)
                 H = max((t[2] - ys) * TILE + t[4] for t in some)
                 a, share = np.zeros((W, H, 7), 'f4'), np.zeros((W, H), 'f4')
+                rest = np.zeros((W, H), '?')
                 for i, x, y, w, h in some:
                     b = begins[i, 0]
                     k = slice(b, b + w * h)
+                    l = lies[k]
                     at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
-                    c = np.maximum(clear[k], 1e-6).reshape(w, h) * (given['many'][k].reshape(w, h) > 0)
-                    a[at] += np.concatenate([E[k], V[k], sun[k, None]], 1).reshape(w, h, 7) * c[..., None]
+                    c = np.where(l >= 0, np.maximum(clear[l], 1e-6), 0).reshape(w, h)
+                    a[at] += np.concatenate([E[l], V[l], sun[l, None]], 1).reshape(w, h, 7) * c[..., None]
                     share[at] += c
+                    rest[at] |= mixed[k].reshape(w, h) & seen[i]
+                own = share > .1
+                rest &= ~own
+                if rest.any() and face in under:
+                    X, Y = np.nonzero(rest)
+                    b, bx, by = under[face]
+                    a[X, Y] = map_coordinates_all(b, (X + xs * TILE) / 2 - bx, (Y + ys * TILE) / 2 - by)
+                    share[X, Y] = 1
+                    a[~rest] /= np.maximum(share[~rest], 1e-9)[:, None]
+                else:
+                    a /= np.maximum(share, 1e-9)[..., None]
                 if share.max() < .1:
-                    # All of it lies inside something, where nobody sees it.
+                    # All of it lies inside something, or nobody sees it.
                     continue
-                a /= np.maximum(share, 1e-9)[..., None]
                 a = filled(a, np.minimum(share, 1)).astype('f4')
-                a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
+                if own.any():
+                    a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
+                under[face] = a, xs * TILE, ys * TILE
                 for i, x, y, w, h in some:
                     at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
-                    if share[at].max() < .1:
+                    # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
+                    if share[at].max() < .1 or not seen[i] or not (own[at].any() or i in mask_of):
                         continue
                     pages[i] = (si, ci, face, level, x, y, a[at])
     say(len(pages), 'tiles ready of', tile)
 
     # Into cells.
     cells, copies, told, first = Cells(), 0, [], 0
-    base = []
+    base, block = [], 0
     for si, s in enumerate(plan):
         patches = -(-s['many'] // PATCH)
         middles = means(s['at'], 4)
         coarse = np.zeros((len(s['copies']), patches, 2), 'u4')
-        for ci, (before, wants, middle, _) in enumerate(s['copies']):
+        for ci, (before, wants, *_) in enumerate(s['copies']):
             M = s['M'][ci].astype('f8')
             lies = middles @ M[:3, :3] + M[3, :3]
             by = {}
@@ -269,36 +299,44 @@ def main(folder, target):
                 many = -(-s['many'] // 4 ** level)
                 for p in np.flatnonzero(wants == level):
                     n = min(each, many - p * each)
-                    k = slice(before, before + n)
+                    k = lies[before:before + n]
                     before += n
                     a, l = np.concatenate([E[k], V[k], sun[k, None]], 1), level
+                    # From here on, as neighbours say the same.
+                    from_ = level + coarser[block]
+                    block += 1
                     while l < 4:
-                        by.setdefault((int(s['kinds'][p]) + l, l), []).append((p, a))
+                        if l < from_:
+                            a, l = means(a, 1), l + 1
+                            continue
+                        fine = int(np.clip(np.ceil(s['kinds'][p] + l + s['less'][ci] - 1e-6), 0, 4))
+                        by.setdefault((fine, l), []).append((p, a))
                         a, l = means(a, 1), l + 1
                     coarse[ci, p] = words_of(a[:, :3], a[:, 3:6], a[:, 6])[0]
             p = np.flatnonzero(wants == 4)
-            k = before + np.arange(len(p))
+            block += len(p)
+            k = lies[before:before + len(p)]
             coarse[ci, p] = words_of(E[k], V[k], sun[k])
             for (fine, level), some in by.items():
                 at = {}
                 for p, a in some:
-                    x, z = np.floor(lies[p][[0, 2]] / SIDES[min(fine, 4)]).astype(int)
-                    at.setdefault((min(fine, 4), int(x), int(z)), []).append((p, a))
+                    x, z = np.floor(lies[p][[0, 2]] / SIDES[fine]).astype(int)
+                    at.setdefault((fine, int(x), int(z)), []).append((p, a))
                 for name, those in at.items():
                     cells.all.setdefault(name, dict(words=[], tiles=[]))['words'].append((si, copies + ci, level, those))
         base.append(coarse)
         runs_of = np.flatnonzero(np.diff(s['kinds'], prepend=-1))
         many = np.diff(np.append(runs_of, patches))
         told.append(dict(
-            mark=s['mark'], many=s['many'], size=np.round(s['size'], 6).tolist(), low=s['low'].tolist(), high=s['high'].tolist(),
-            faces=len(s['faces']), copies=len(s['copies']), kinds=np.stack([many, s['kinds'][runs_of]], 1).ravel().tolist(),
+            marks=s['marks'], many=s['many'], size=np.round(s['size'], 6).tolist(), low=s['low'].tolist(), high=s['high'].tolist(),
+            faces=s['faces'], copies=len(s['copies']), kinds=np.stack([many, s['kinds'][runs_of]], 1).ravel().tolist(),
         ))
         s['first'] = copies
         copies += len(s['copies'])
     for i, (si, ci, face, level, x, y, a) in pages.items():
-        f, (_, w, h, _) = frames[i], begins[i]
+        f, (_, w, h, fine, _) = frames[i], begins[i]
         middle = f[:3] + f[3:6] * (w - 1) / 2 + f[6:9] * (h - 1) / 2
-        cells.at(level, middle)['tiles'].append((i, si, plan[si]['first'] + ci, face, level, x, y, a))
+        cells.at(int(fine), middle)['tiles'].append((i, si, plan[si]['first'] + ci, face, level, x, y, a))
     say(len(cells.all), 'cells')
 
     os.makedirs(target, exist_ok=True)
@@ -330,11 +368,12 @@ def main(folder, target):
                 places.append(places_bytes(s, means(s['at'][k], level), means(s['way'][k], level)))
         numbers, faces = [], {}
         for one in cell['tiles']:
-            faces.setdefault(one[1], set()).add(one[3])
-        for si, ids in faces.items():
+            faces.setdefault((one[1], one[2]), set()).add(one[3])
+        for (si, copy), ids in faces.items():
             ids = sorted(ids)
-            head['faces'].append([si, ids])
-            numbers.append(plan[si]['faces'][ids].astype('<f4').tobytes())
+            head['faces'].append([copy, ids])
+            known = plan[si]['copies'][copy - plan[si]['first']][4]
+            numbers.append(np.stack([known[k] for k in ids]).astype('<f4').tobytes())
         laid, many = shelves([one[7].shape[:2] for one in cell['tiles']], PAGE)
         sheets = np.zeros((many, 2, PAGE, PAGE, 4), 'u1')
         edged = [one for one in cell['tiles'] if one[0] in mask_of]
@@ -366,7 +405,7 @@ def main(folder, target):
     head = dict(shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=['cells.bin'])
     first = file_of(head, [
         *[places_bytes(s, means(s['at'], 4), means(s['way'], 4)) for s in plan],
-        *[s['marks'].astype('<f4').tobytes() for s in plan],
+        *[s['known'].astype('<f4').tobytes() for s in plan],
         *[b.astype('<u4').tobytes() for b in base],
     ])
     open(f'{target}/start.gz', 'wb').write(first)

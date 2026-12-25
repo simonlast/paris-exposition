@@ -17,8 +17,8 @@ export const patchesOf = (runs: Runs) => {
 
 /** What the first file says of each shape. */
 export type Told = {
-  /** What it is known by (library.ts). */
-  mark: { name: string; numbers: number[] }
+  /** What it is known by (library.ts). It has several if it is there with several finishes. */
+  marks: { name: string; numbers: number[] }[]
   many: number
   /** How many metres one is along each axis. */
   size: number[]
@@ -49,8 +49,8 @@ export type Cell = {
   /** Where the samples of shapes lie that stand only once. */
   places: [shape: number, level: number, patches: Runs, space: number][]
   words: [copy: number, level: number, patches: Runs][]
-  /** Flat faces of shapes whose tiles are here. */
-  faces: [shape: number, faces: number[]][]
+  /** Flat faces of copies whose tiles are here. Each copy has its own size, and so its own spots. */
+  faces: [copy: number, faces: number[]][]
   pages: number
   masks: number
   /** `mask` is below nought if it has none. */
@@ -120,7 +120,7 @@ function undone(bytes: Uint8Array, side: number, channels: number) {
 
 export type Learnt = { shape: number; places: Places }
 export type Worn = { copy: number; level: number; patches: Uint32Array; words: Uint32Array }
-export type Faced = { shape: number; flats: Flats }
+export type Faced = { copy: number; flats: Flats }
 /** Pages and masks of a tile are counted within the cell. */
 export type Come = {
   places: Learnt[]
@@ -150,9 +150,9 @@ export function readCell(
     const words = new Uint32Array(take(8 * countIn(manyOf(copy), patches, level)))
     return { copy, level, patches, words }
   })
-  const faces = head.faces.map(([shape, ids]): Faced => {
+  const faces = head.faces.map(([copy, ids]): Faced => {
     const numbers = new Float32Array(take(4 * perFlat * ids.length))
-    return { shape, flats: { ids, numbers } }
+    return { copy, flats: { ids, numbers } }
   })
   const picture = (side: number, channels: number) =>
     undone(new Uint8Array(take(channels * side ** 2)), side, channels)

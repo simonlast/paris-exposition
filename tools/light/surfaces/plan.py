@@ -9,18 +9,16 @@ of every copy is asked once, as finely as that copy needs it. Tiles are asked at
 import pickle
 import sys
 import time
+from multiprocessing import Pool
 
 import numpy as np
 from scipy.spatial import cKDTree
 
-from demand import TILE, Shape
+from demand import LEAST, TILE, Shape
 from samples import PATCH, STEP, numbers_of
 from shapes import moved, shapes, turned
 
 MARK = np.array([.31, .47, .73])
-# A picture has at least so many spots along its longer side, or samples serve as well.
-LEAST = 2
-COARSEST = 4
 
 
 def copy_points(shape, copy, out):
@@ -34,22 +32,26 @@ def copy_points(shape, copy, out):
         many, begin, p, w = shape.cache[level]
         per = PATCH // 4 ** level
         words = (np.flatnonzero(wants == level)[:, None] * per + np.arange(per)).ravel()
+        those = np.flatnonzero(wants == level)
+        size = np.minimum(per, len(many) - those * per)
         words = words[words < len(many)]
         n = many[words]
+        space = STEP * 2.0 ** (shape.kinds[those] + level + shape.less[copy])
+        out.blocks.append(np.stack([out.groups + np.cumsum(size) - size, size, np.full(len(size), level), space], 1))
         i = np.repeat(begin[words], n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
         out.add(moved(M, p[i] / shape.size), turned(M, w[i] * shape.size), n)
     return wants
 
 
 def tile_points(shape, copy, out):
-    """Points for the pictures of a copy. Returns its tiles: face, level, x, y, and spots along both."""
-    M, tiles = shape.M[copy], []
-    if not shape.faces:
-        return tiles
-    for number, (f, wants) in enumerate(zip(shape.faces, shape.tile_wants(copy))):
+    """Points for the pictures of a copy. Returns its tiles: face, level, x, y, and spots along both. And the
+    numbers of its faces."""
+    M, tiles, numbers = shape.M[copy], [], {}
+    for face, unit, spots, fine, wants in shape.pictures(copy):
+        f = shape.faces[face]
         way = turned(M, (f['m'] * shape.size)[None])[0]
-        for level in range(COARSEST + 1):
-            if f['spots'].max() < LEAST * 2**level:
+        for level in range(5 - fine):
+            if spots.max() < LEAST * 2**level:
                 break
             if wants.size == 1:
                 names = [(0, 0)] if wants[0, 0] <= level else []
@@ -58,25 +60,28 @@ def tile_points(shape, copy, out):
                 names = sorted(set(zip((x >> level).tolist(), (y >> level).tolist())))
             if not names:
                 continue
-            unit = STEP * 2**level
-            for (x, y), laid in zip(names, shape.tiles_at(number, level, names)):
+            # Whether a coarser picture lies under this one.
+            coarser = int(level + 1 < 5 - fine and spots.max() >= LEAST * 2 ** (level + 1))
+            du, dv = f['u'] * unit[0] * 2**level, f['v'] * unit[1] * 2**level
+            for (x, y), laid in zip(names, shape.tiles_at(face, unit, spots, level, names)):
                 if laid is None:
                     continue
                 w, h, p, ok = laid
                 out.add(moved(M, p[ok] / shape.size), np.broadcast_to(way, (ok.sum(), 3)), ok.sum(-1).ravel())
-                corner = (f['lo'][0] + x * TILE * unit) * f['u'] + (f['lo'][1] + y * TILE * unit) * f['v']
-                corner = corner + f['d'] * f['m']
-                at = moved(M, np.stack([corner, corner + f['u'] * unit, corner + f['v'] * unit]) / shape.size)
-                tiles.append((number, level, x, y, w, h))
+                corner = f['lo'][0] * f['u'] + f['lo'][1] * f['v'] + f['d'] * f['m'] + x * TILE * du + y * TILE * dv
+                at = moved(M, np.stack([corner, corner + du, corner + dv]) / shape.size)
+                tiles.append((int(face), level, x, y, w, h))
                 out.frames.append(np.concatenate([at[0], at[1] - at[0], at[2] - at[0], way]))
-                out.begins.append((out.groups - w * h, w, h, level))
-    return tiles
+                out.begins.append((out.groups - w * h, w, h, fine + level, coarser))
+                if face not in numbers:
+                    numbers[int(face)] = numbers_of(f, shape.size, unit, spots)
+    return tiles, numbers
 
 
 class Points:
     def __init__(self):
         self.P, self.N, self.many, self.groups = [], [], [], 0
-        self.frames, self.begins = [], []
+        self.frames, self.begins, self.blocks = [], [], []
 
     def add(self, P, N, many):
         self.P.append(P.astype('f4'))
@@ -85,36 +90,54 @@ class Points:
         self.groups += len(many)
 
 
+def begin(eyes):
+    global TREE
+    TREE = cKDTree(np.load(eyes))
+
+
+def ask(given):
+    """All points for one shape, and what they are for."""
+    i, told = given
+    shape, out = Shape(told, TREE, np.random.default_rng(i)), Points()
+    shape.cache, copies = {}, []
+    for copy in range(len(shape.M)):
+        before = out.groups
+        wants = copy_points(shape, copy, out)
+        copies.append((before, wants.astype('u1'), out.groups, *tile_points(shape, copy, out)))
+    M, low, high = shape.M, shape.low, shape.high
+    about = dict(
+        marks=told['marks'], many=shape.many, size=shape.size, low=low, high=high, kinds=shape.kinds, less=shape.less,
+        at=(shape.at / shape.size).astype('f4'), way=(shape.way * shape.size).astype('f4'), M=M.astype('f4'),
+        known=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'), faces=len(shape.faces), copies=copies,
+    )
+    blocks = np.concatenate(out.blocks)
+    return about, np.concatenate(out.P), np.concatenate(out.N), np.concatenate(out.many), out.frames, out.begins, blocks
+
+
 def main(source, eyes, folder):
-    start, rng = time.time(), np.random.default_rng(1)
-    eyes = cKDTree(np.load(eyes))
-    out, plan = Points(), []
-    for i, told in enumerate(shapes(source)):
-        shape = Shape(told, eyes, rng)
-        shape.cache = {}
-        copies = []
-        for copy in range(len(shape.M)):
-            before = out.groups
-            wants = copy_points(shape, copy, out)
-            middle = out.groups
-            copies.append((before, wants.astype('u1'), middle, tile_points(shape, copy, out)))
-        M = shape.M
-        low, high = shape.low, shape.high
-        plan.append(dict(
-            mark=told['mark'], many=shape.many, size=shape.size, low=low, high=high, kinds=shape.kinds,
-            at=(shape.at / shape.size).astype('f4'), way=(shape.way * shape.size).astype('f4'), M=M.astype('f4'),
-            marks=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'),
-            faces=np.array([numbers_of(f, shape.size) for f in shape.faces], 'f4').reshape(-1, 14), copies=copies,
-        ))
-        if i % 100 == 99:
-            print(f'{time.time() - start:.0f} s: {i + 1} shapes, {sum(map(len, out.P)) / 1e6:.2f} M points', flush=True)
-    P, N = np.concatenate(out.P), np.concatenate(out.N)
-    np.savez(f'{folder}/points.npz', position=P, normal=N, many=np.concatenate(out.many),
-             frames=np.array(out.frames, 'f4').reshape(-1, 12), begins=np.array(out.begins, 'i8').reshape(-1, 4))
+    start, plan, parts = time.time(), [], []
+    groups, points, frames, begins, blocks = 0, 0, [], [], []
+    with Pool(4, begin, [eyes]) as pool:
+        for i, (about, P, N, many, f, b, own) in enumerate(pool.imap(ask, enumerate(shapes(source)))):
+            about['copies'] = [(a + groups, wants, b_ + groups, *rest) for a, wants, b_, *rest in about['copies']]
+            frames += f
+            begins += [(a + groups, *rest) for a, *rest in b]
+            own[:, 0] += groups
+            blocks.append(own)
+            groups, points = groups + len(many), points + len(P)
+            parts.append((P, N, many))
+            plan.append(about)
+            if len(P) > 5e5:
+                print(about['marks'][0]['name'], len(about['copies']), 'copies', len(P) / 1e6, 'M points,', about['many'], 'samples,', about['faces'], 'faces')
+            if i % 200 == 199:
+                print(f'{time.time() - start:.0f} s: {i + 1} shapes, {points / 1e6:.2f} M points', flush=True)
+    P, N, many = (np.concatenate([p[k] for p in parts]) for k in range(3))
+    np.savez(f'{folder}/points.npz', position=P, normal=N, many=many,
+             frames=np.array(frames, 'f4').reshape(-1, 12), begins=np.array(begins, 'i8').reshape(-1, 5), blocks=np.concatenate(blocks))
     pickle.dump(plan, open(f'{folder}/plan.pkl', 'wb'))
-    levels = np.bincount([b[3] for b in out.begins], minlength=5)
+    levels = np.bincount([b[3] for b in begins], minlength=5)
     print(f'{time.time() - start:.0f} s: {len(plan)} shapes, {sum(len(s["copies"]) for s in plan)} copies,'
-          f' {len(P) / 1e6:.2f} M points, tiles at each level {levels.tolist()}')
+          f' {len(P) / 1e6:.2f} M points for {groups / 1e6:.2f} M numbers, tiles of each fineness {levels.tolist()}')
 
 
 if __name__ == '__main__':

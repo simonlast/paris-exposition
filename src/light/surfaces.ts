@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import type { Coat, Dress, Run, Tile } from '../marquetry/coats.ts'
 import type { joining } from '../marquetry/joined.ts'
-import { coarsest, perPatch, samplesIn, type Places } from '../marquetry/samples.ts'
+import { coarsest, perFlat, perPatch, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
 import { file } from '../files.ts'
 import { arrive } from '../arrive.ts'
 import { fineUniforms, fineUnit } from '../renderer/fine.ts'
@@ -111,12 +111,13 @@ function coatFrom(shape: Shape, marks: Float32Array, words: Uint32Array[]): Coat
   }
 }
 /** Finds the light of a shape by what a library knows it by. */
-export function coatFinder(where: (mark: Told['mark']) => number[] | undefined) {
+export function coatFinder(where: (mark: Told['marks'][number]) => number[] | undefined) {
   const found = new Map<number, Coat>()
-  for (const { mark, coat } of shapes) {
-    const at = where(mark)
-    if (at) found.set(at[0], coat)
-  }
+  for (const { marks, coat } of shapes)
+    for (const mark of marks) {
+      const at = where(mark)
+      if (at) found.set(at[0], coat)
+    }
   return (at?: number[]) => (at ? found.get(at[0]) : undefined)
 }
 
@@ -190,6 +191,32 @@ export function surfacesWalk(joined?: Joined) {
     joined!.unlearn(shapes[shape].coat, 'level ' + level)
     if (one.users.every((many) => !many)) sharing.delete(shape)
   }
+  // Tells the copies of their faces. Which corners lie on a face is the same for all copies, so a shape has
+  // to learn each only once.
+  const faced = new Map<number, Set<number>>()
+  function facesOf(all: Come['faces']) {
+    const fresh = new Map<number, { ids: number[]; numbers: number[] }>()
+    for (const { copy, flats } of all) {
+      const texel = texelOf.get(copy)
+      if (texel === undefined) continue
+      const shape = copyShapes[copy]
+      coats.face(texel, shapes[shape].faces, flats)
+      let known = faced.get(shape)
+      if (!known) faced.set(shape, (known = new Set()))
+      for (let i = 0; i < flats.ids.length; i++) {
+        if (known.has(flats.ids[i])) continue
+        known.add(flats.ids[i])
+        let one = fresh.get(shape)
+        if (!one) fresh.set(shape, (one = { ids: [], numbers: [] }))
+        one.ids.push(flats.ids[i])
+        one.numbers.push(...flats.numbers.subarray(perFlat * i, perFlat * (i + 1)))
+      }
+    }
+    return [...fresh].map(([shape, { ids, numbers }]): [number, Flats] => [
+      shape,
+      { ids, numbers: Float32Array.from(numbers) },
+    ])
+  }
   async function take(cell: number, come: Come) {
     const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
     held.set(cell, one)
@@ -200,16 +227,9 @@ export function surfacesWalk(joined?: Joined) {
     await Promise.all([
       ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, [places], name)),
       ...one.shared.map(([shape, level]) => share(shape, level)),
-      ...come.faces
-        .filter(({ shape }) => stands(shape))
-        .map(({ shape, flats }) => {
-          const { coat, first, copies, faces } = shapes[shape]
-          for (let copy = first; copy < first + copies; copy++) {
-            const texel = texelOf.get(copy)
-            if (texel !== undefined) coats.face(texel, faces, flats)
-          }
-          return joined!.learn(coat, undefined, name, flats)
-        }),
+      ...facesOf(come.faces).map(([shape, flats]) =>
+        joined!.learn(shapes[shape].coat, undefined, name, flats),
+      ),
     ])
     if (one.gone) return
     const worn = come.worn.filter(({ copy }) => texelOf.has(copy))
