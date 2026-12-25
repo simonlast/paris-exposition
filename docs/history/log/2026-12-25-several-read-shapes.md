@@ -13,7 +13,7 @@ After a leap into Moser's garden it took 5 to over 8 s until the picture was who
 
 - On the Mac mini 165 MB a second reach the card, 80 before. The esplanade is whole 1.6 s after a leap instead of 2.9, from the disk 0.95. Moser still takes 6.9 s.
 - **Blocks that lie together are read from the disk in one go** (`get` in `shelf.ts`). On the Mac the fetching worker was then busy 83 % of the time, 55 with reading single blocks. A read of 10 KB takes 0.35 ms in a container and one of a megabyte 2.2. The 9,000 steps from the disk with three readers: 2.4 and 2.5 s, before 2.8 to 3.1.
-- **While one walks, no more is taken in than before.** With faster readers the fast walk along the Cours jerked: 201 frames over 50 ms on the last 1.8 km instead of 96, sending 6.8 ms a frame instead of 4.5. The larger share after a leap was given for every shape that was too rough, and a walk always has some. Now it begins at 15 % of them (`src/marquetry/joined.ts`).
+- **While one walks, half a share a picture is taken in, and four while the eye rests** (`src/marquetry/joined.ts`). With faster readers the fast walk along the Cours jerked: 201 frames over 50 ms on the last 1.8 km instead of 96, and taking shapes in cost 3.3 ms a frame instead of 1.6. The slow reader had held it back before. To begin the larger share after a leap only at 15 % of shapes too rough changed nothing.
 - Free places on the card are found with a bit for each part, in half the time and at the same places as before (`src/marquetry/room.ts`).
 
 ## Tried and dropped
