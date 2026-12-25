@@ -13,4 +13,6 @@ On a computer that has never seen them, the card's programs take most of a first
 
 The numbers of the list are from 54.1. When a shader changes, count again on a Mac, or the door waits for all that changed. In a container nothing of this can be timed: software makes one program a second, and it knows most of them by other names.
 
-Not measured yet: how much sooner one walks on the mini with programs it has never seen, and whether the first steps jerk while the others are made.
+The mini timed the first attempt (c25d36abc) three times with programs macOS has never seen: one walks after 15.6 s instead of 17.5, and nothing was missing. The programs were ready 2.8 s sooner, but the first view took 3.7 s instead of 2.7, as the others were made meanwhile. So now the card is only asked for them once one can walk. Not timed yet.
+
+Making first what a draw was left out for is no better order than the list's: the page also draws much that then shows nothing, and that would go before what shows when one turns.

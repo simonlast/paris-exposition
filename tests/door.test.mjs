@@ -68,11 +68,15 @@ test('a draw may be left out until its program is made, but never for good', asy
   // What is drawn only once can't wait.
   assert.equal(drawn('grass', false).at, 'once')
   await turn()
+  // While the first view is still drawn, the card is left alone.
+  assert.deepEqual([...asked.keys()], ['wall'])
+  const behind = makes.behind()
+  await turn()
+  assert.ok(!asked.has('grass'))
   asked.get('sky').done({ code: 'sky' })
   // A card that can't make one ahead is asked again when it is drawn.
   asked.get('lamp').fail(Error('no'))
-  asked.get('grass').done({ code: 'grass' })
-  await makes.behind()
+  await behind
   assert.ok(sky.over)
   assert.deepEqual(drawn('sky', true), { code: 'sky' })
   assert.equal(drawn('lamp', true).at, 'once')

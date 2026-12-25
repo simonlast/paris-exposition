@@ -23,7 +23,7 @@ export type Ways = {
   /** How many of them, from the first on, a page can't be shown without. All, if it doesn't say. */
   door?: number
 }
-/** Stands for a way that the card is still making. Whoever draws with it is left out meanwhile. */
+/** Stands for a way that the card has yet to make. Whoever draws with it is left out meanwhile. */
 export type Coming = { over: boolean }
 export const isComing = (way: GPURenderPipeline | Coming): way is Coming => 'over' in way
 
@@ -67,7 +67,8 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0 }
   const asked = new Set<string>()
   const coming = new Map<string, Coming>()
-  let behind: Promise<unknown> = Promise.resolve()
+  let makeRest = async () => {},
+    behind: Promise<void> | undefined
 
   function group(text: GPUBindGroupLayoutDescriptor) {
     const key = JSON.stringify(text)
@@ -223,18 +224,24 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       }
       await first
       if (!rest.length) return
-      behind = some(
-        rest.values(),
-        async (one) => {
-          await make(one)
-          coming.delete(one.key)
-          one.waits.over = true
-        },
-        Math.min(4, most),
-      )
+      makeRest = () =>
+        some(
+          rest.values(),
+          async (one) => {
+            // It may have been drawn since with something that could not wait.
+            if (!used.has(one.key)) await make(one)
+            coming.delete(one.key)
+            one.waits.over = true
+          },
+          Math.min(4, most),
+        )
     },
-    /** Ends when those are made too that the door didn't wait for. */
-    behind: () => behind,
+    /**
+     * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so
+     * call it once `ahead` has ended and the first view stands. Earlier they would only hold
+     * that up.
+     */
+    behind: () => (behind ??= makeRest()),
     /** Every way that was drawn with so far, in that order. `name` keeps a shader by a name. */
     ways: (name: (code: string) => string): Ways => ({
       layouts: texts,
