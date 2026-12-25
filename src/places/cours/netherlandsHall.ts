@@ -28,6 +28,14 @@ const y0 = holland.floor
 function shell(f: Form) {
   const { half, front: Z, back } = holland.hall
   const wing = -8.06
+  // Dark under the joints, or the ground outside would show through them.
+  f.use('wood', 0x2a1d14)
+  f.quad(
+    [-half, y0 - 0.004, Z],
+    [half, y0 - 0.004, Z],
+    [half, y0 - 0.004, back],
+    [-half, y0 - 0.004, back],
+  )
   // Parquet round the edge, darker linoleum with cream bands in the middle.
   f.use('wood', 0x7d5b3e)
   const plank = 0.11
@@ -215,7 +223,9 @@ function podium(f: Form) {
   f.box(0, y0, (-8.3 + back) / 2, 5.16, 0.3, -8.3 - back, 0.006)
   f.use('wood', 0x8a6a4a)
   f.box(0, y0 + 0.27, -8.29, 5.16, 0.035, 0.05, 0.006)
-  // Gold-coloured sheets round it, with fine dark joints.
+  // Gold-coloured sheets round it, with fine dark joints: the board behind lies just below their faces.
+  f.use('wood', 0x1c1410)
+  f.box(0, top, back - 0.019, 5.1, 2.36 - top, 0.02)
   for (let i = 0; i < 8; i++) {
     f.use('zinc', gold, f.vary(0.08))
     f.box(-2.24 + 0.64 * i, top, back - 0.02, 0.632, 1.98 - top + 0.4, 0.03, 0.002)

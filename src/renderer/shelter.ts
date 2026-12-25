@@ -68,7 +68,7 @@ export const skyExposure = `
       #endif
       if(asks){
         vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
-        traced=indirectLight(skyPoint,probeN,gaze,material.roughness,covered,mirrored);
+        traced=indirectLight(skyPoint,probeN,nonPerturbedNormal*mat3(viewMatrix),gaze,material.roughness,covered,mirrored);
       }
       // The half-metre field sharpens the coarser traced visibility.
       float tracedDetail=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);

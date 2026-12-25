@@ -525,6 +525,8 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
       if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
         mesh.userData.sheer = true
+      // The Dutch hall has its day through strips of glass, stamped slabs and the lantern.
+      if (name === 'Netherlands' && (finish === 'glass' || finish === 'tile')) mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       const reach =
