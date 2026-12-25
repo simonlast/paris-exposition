@@ -21,3 +21,8 @@ the walk the same, all packed after 94 seconds of walking instead of 74. Two thi
   it now gets nothing for a quarter of a second if the part was already the smallest.
 - At rest only the clouds are drawn, ten times a second, and one part went with each. Half was still
   unpacked after two minutes. The time between two such pictures is now used as well.
+
+Measured with it, two runs each: all packed after 77 s of standing (release 54: not after 120), 4.45 instead
+of 5.20 GB on the card after two minutes. Seconds 5 to 15 still took 19.8 and 22.2 ms (21.5 and 23.9). So
+now nothing is packed beside a picture that stands still, as it soon rests and all goes into the time
+between; only where it never rests, as beside moving water, the packing begins after 20 seconds.

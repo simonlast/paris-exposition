@@ -43,6 +43,12 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
     await finish()
   }
   assert.equal(Math.max(...given), 1 << 17, 'beside a walk')
+  given.length = 0
+  frame(false, true)
+  assert.equal(given.length, 0, 'it soon rests')
+  time += 20000
+  frame(false, true)
+  await finish()
   for (let i = 0; i < 50; i++) {
     frame(false, true)
     await finish()
