@@ -6,7 +6,7 @@ type Pack = ((dots: number) => boolean) & { ready: Promise<void> }
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 // An M4 Pro packs some 65 thousand dots in a millisecond.
-const least = 1 << 16
+const least = 1 << 15
 const walking = 1 << 17
 const standing = 3 << 16
 const unlooked = 1 << 21
@@ -25,8 +25,9 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
   let under = 0
   let from = -Infinity
   let share = least
-  // What a frame takes of late.
-  let usual = 0
+  // What the last frames took. The quicker ones tell how fast the page can be here. Their mean
+  // would rise with every frame that the packing itself holds up, until none seemed late.
+  const took: number[] = []
   void pack.ready.then(() => (ready = true))
   const unseen = () => drawn < 0 || globalThis.document?.hidden
 
@@ -53,19 +54,20 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
     /** Called for each frame that a visitor sees. `busy` while its picture still lacks something. */
     frame(busy = false, still = false) {
       const at = now()
-      const took = at - drawn
+      const time = at - drawn
       drawn = at
       if (busy) {
         from = Math.max(from, at + calm)
         share = least
-        usual = 0
+        took.length = 0
         return
       }
       if (!ready || at < from) return
-      if (took < 1000) {
-        const late = usual > 0 && took > usual * 1.4
-        usual = usual ? usual + (took - usual) * 0.05 : took
-        share = late || under >= most ? share / 2 : share * 1.2
+      if (time < 1000) {
+        const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
+        if (took.push(time) > 32) took.shift()
+        // Growing slowly, it holds up one picture in a second or two at most, and not every fourth.
+        share = time > usual * 1.4 || under >= most ? share / 2 : share * 1.01
       }
       share = Math.round(Math.min(still ? standing : walking, Math.max(least, share)))
       if (under < most) hand(share)
