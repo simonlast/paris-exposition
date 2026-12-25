@@ -334,11 +334,6 @@ export function shopWindows(
         }
         sheets.push(sheet)
       }
-      // From low in a pane, as high as somebody's eyes. The middle of a tall one stands among the
-      // leaves of the trees before it.
-      const from = pane.box.getCenter(new T.Vector3())
-      from.y = Math.min(from.y, pane.box.min.y + 1.5)
-      pane.spot = street.spotFor({ middle: from, normal: facing })
       sheet.coat ||= mesh.geometry.hasAttribute('silver')
       sheet.offset = Math.max(sheet.offset, offset)
       sheet.panes.push(pane)
@@ -347,6 +342,18 @@ export function shopWindows(
     }
     scene.remove(mesh)
   }
+  // The street is taken from low in a pane, as high as somebody's eyes. The middle of a tall one
+  // stands among the leaves of the trees before it. The lowest choose their spots first, so that
+  // no shop looks out from the floor above.
+  const seats = sheets.flatMap(({ normal, panes }) =>
+    panes.map((pane) => {
+      const middle = pane.box.getCenter(new T.Vector3())
+      middle.y = Math.min(middle.y, pane.box.min.y + 1.5)
+      return { pane, middle, normal }
+    }),
+  )
+  seats.sort((a, b) => a.middle.y - b.middle.y)
+  for (const { pane, ...place } of seats) pane.spot = street.spotFor(place)
   street.ready()
   for (const s of sheets) {
     s.material.uniforms.plane.value.set(...s.normal.toArray(), s.offset)
