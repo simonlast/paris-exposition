@@ -51,6 +51,10 @@ const smallest = 0.04
 const yields = 6
 const dark = 32
 const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
+// The first picture of a page doesn't know yet what is hidden and would draw everything there is.
+// With all shapes there from the start that is several times what any later one draws, and a Mac's
+// card keeps the room for its largest pass for good. So the first ones are coarser by this much.
+const blindly = 8
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
@@ -1677,13 +1681,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // The most that was chosen since it last gave its room back. While a scene opens that is far
     // more than later.
     const peak = [0, 0]
+    // How much coarser it is than it should be, until it is known what is hidden.
+    let blind = 1,
+      pictures = 0
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
-    function answer(back: GPUBuffer, at: number, rank: number) {
+    function answer(back: GPUBuffer, at: number, rank: number, by: number, sees: boolean) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
@@ -1707,6 +1714,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             offered: got[3] / 3,
             triangles: 0,
           })
+          if (by > 1) {
+            // Nobody may take this for a picture that has all it needs.
+            told.rough = told.plain = told.seen
+            if (sees && blind === by) blind = by > 4 ? 2.5 : 1
+          }
           const showing = lists.shows ? 10 * most : 0
           // What is drawn in the first go, and in the second.
           const drawn = got.subarray(got.length - showing - (showing ? 10 : 5) * most)
@@ -1750,6 +1762,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       choose(to: Look) {
         frame++
         for (const give of idle) give()
+        // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
+        if (!unseen) pictures = 0
+        if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
+        else if (!pictures++ && !lists.shows?.last) blind = blindly
         const numbers = [
           ...Array.from(to.sides),
           ...Array.from(to.eye).slice(0, 3),
@@ -1774,7 +1790,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const news = lists.block(to.way) || all.some((list) => list.waits())
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
-        const still = same && !news && lastVersion === version
+        const still = same && !news && lastVersion === version && blind === 1
         if (!still) settles = to.hide && lists.shows ? 3 : 0
         else if (settles > 0) settles--
         else if (frame - lastFrame < 30) return
@@ -1804,7 +1820,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
           ? alone && !reading
-          : kept || (!reading && frame - asked > (store.full() ? 0 : 20))
+          : blind === 1 && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
         // What it lacked before was for another part.
         if (to.passing) {
           missing.clear()
@@ -1847,8 +1863,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
           earlier.floor = mine.floor
         }
+        const by = blind
         told.strain = store.strain
-        lists.choose(encoder, to, to.slope, {
+        lists.choose(encoder, to, to.slope * by, {
           hide,
           twice,
           near: tells ? near : undefined,
@@ -1877,7 +1894,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             lists.draws.size,
           )
           if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 40 * most)
-          card.after(() => answer(back, at, rank))
+          card.after(() => answer(back, at, rank, by, twice))
           if (remembers) remember(encoder)
         }
         if (alone && to.passing) {
