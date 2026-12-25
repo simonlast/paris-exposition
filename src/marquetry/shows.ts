@@ -8,6 +8,7 @@
 
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
+import { programsOn, type Program } from './programs.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
@@ -323,6 +324,47 @@ const once = <T>(make: () => T) => {
   let made: T | undefined
   return () => (made ??= make())
 }
+/** Its programs, by what they do, for `programsOn`. */
+export function programs() {
+  const kind = (type: GPUBufferBindingType, binding: number): GPUBindGroupLayoutEntry => ({
+    binding,
+    visibility: GPUShaderStage.COMPUTE,
+    buffer: { type, hasDynamicOffset: !binding },
+  })
+  const texture: GPUTextureBindingLayout = { sampleType: 'unfilterable-float' }
+  return {
+    plan: { code: planning },
+    mark: (samples: number) => ({ code: marking(samples) }),
+    count: { code: gathering, entry: 'some' },
+    place: { code: placing },
+    gather: { code: gathering },
+    farthest: (samples: number, turned: boolean) => ({ code: farthest(samples, turned) }),
+    farther: { code: farther },
+    sift: {
+      code: sifting,
+      takes: [
+        { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 64 } },
+        kind('read-only-storage', 1),
+        kind('storage', 2),
+        kind('storage', 3),
+        kind('uniform', 4),
+        { binding: 5, visibility: GPUShaderStage.COMPUTE, texture },
+        kind('read-only-storage', 6),
+      ],
+    },
+    pick: {
+      code: picking,
+      takes: [
+        kind('uniform', 0),
+        kind('read-only-storage', 1),
+        kind('read-only-storage', 2),
+        kind('storage', 3),
+        kind('storage', 4),
+      ],
+    },
+  }
+}
+
 /** What the draws with names need, the same for all lists on a card. */
 export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench['group']) {
   // The card could tell which triangle it draws (`primitive-index`), and corners that are
@@ -347,16 +389,17 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   const list = new Uint32Array(numbers.getMappedRange())
   for (let g = 0; g < 2 * most; g++) list[64 * g] = g
   numbers.unmap()
-  const pipe = (code: string, entryPoint: string) =>
-    device.createComputePipeline({
-      layout: 'auto',
-      compute: { module: device.createShaderModule({ code }), entryPoint },
-    })
-  const jobs = new Map<string, GPUComputePipeline>()
-  const jobOf = (name: string, code: () => string, entry = 'main') => {
-    const job = jobs.get(name) ?? pipe(code(), entry)
-    jobs.set(name, job)
-    return job
+  const shelf = programsOn(device)
+  const mine = programs()
+  // Which program that is need not be worked out in every picture.
+  const kept = <A extends unknown[]>(program: (...how: A) => Program) => {
+    const jobs = new Map<string, GPUComputePipeline>()
+    return (...how: A) => {
+      const key = how.join()
+      const job = jobs.get(key) ?? (shelf.of(program(...how)) as GPUComputePipeline)
+      jobs.set(key, job)
+      return job
+    }
   }
   return {
     counts,
@@ -372,58 +415,22 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
           { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 32 } },
         ],
       })
-      const kind = (type: GPUBufferBindingType, binding: number): GPUBindGroupLayoutEntry => ({
-        binding,
-        visibility: GPUShaderStage.COMPUTE,
-        buffer: { type, hasDynamicOffset: !binding },
-      })
-      const picks = device.createBindGroupLayout({
-        entries: [
-          kind('uniform', 0),
-          kind('read-only-storage', 1),
-          kind('read-only-storage', 2),
-          kind('storage', 3),
-          kind('storage', 4),
-        ],
-      })
-      const sifts = device.createBindGroupLayout({
-        entries: [
-          { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 64 } },
-          kind('read-only-storage', 1),
-          kind('storage', 2),
-          kind('storage', 3),
-          kind('uniform', 4),
-          {
-            binding: 5,
-            visibility: GPUShaderStage.COMPUTE,
-            texture: { sampleType: 'unfilterable-float' },
-          },
-          kind('read-only-storage', 6),
-        ],
-      })
       return {
         layout,
         fragment: shader(numbering(counts)),
-        sifts,
-        sift: device.createComputePipeline({
-          layout: device.createPipelineLayout({ bindGroupLayouts: [sifts] }),
-          compute: { module: device.createShaderModule({ code: sifting }), entryPoint: 'main' },
-        }),
-        picks,
-        pick: device.createComputePipeline({
-          layout: device.createPipelineLayout({ bindGroupLayouts: [picks] }),
-          compute: { module: device.createShaderModule({ code: picking }), entryPoint: 'main' },
-        }),
+        sifts: shelf.layoutOf(mine.sift.takes),
+        sift: shelf.of(mine.sift),
+        picks: shelf.layoutOf(mine.pick.takes),
+        pick: shelf.of(mine.pick),
       }
     }),
-    plan: () => jobOf('plan', () => planning),
-    mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
-    count: () => jobOf('count', () => gathering, 'some'),
-    place: () => jobOf('place', () => placing),
-    gather: () => jobOf('gather', () => gathering),
-    farthest: (samples: number, turned: boolean) =>
-      jobOf(`farthest ${samples} ${turned}`, () => farthest(samples, turned)),
-    farther: () => jobOf('farther', () => farther),
+    plan: kept(() => mine.plan),
+    mark: kept(mine.mark),
+    count: kept(() => mine.count),
+    place: kept(() => mine.place),
+    gather: kept(() => mine.gather),
+    farthest: kept(mine.farthest),
+    farther: kept(() => mine.farther),
   }
 }
 export type Names = ReturnType<typeof namesOn>

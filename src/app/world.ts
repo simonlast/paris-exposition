@@ -67,6 +67,7 @@ import pieces, {
   shade as shadeFiles,
   first as firstView,
   pictures as firstPictures,
+  places as knownPlaces,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -93,6 +94,7 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
+import { stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -174,9 +176,12 @@ export async function world(
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
-    // Whoever comes back to where they stood last has a list of their own.
+    // Whoever comes back to where they stood last has a list of their own. The site has some for
+    // where others often come.
     if (opening && !view)
       void recall(pieces[0], opening)
+        .catch(() => undefined)
+        .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
@@ -940,11 +945,18 @@ export async function world(
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
-    const until = performance.now() + 30_000
+    // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
+    // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
+    const begun = performance.now()
+    const late = () => {
+      const told = joined?.told()
+      const broken = !!meanwhile && (!told || told.rough > 0.02 * told.seen)
+      return performance.now() - begun > (broken ? 300_000 : 30_000)
+    }
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
-      for (; on(n) && performance.now() < until; n++) {
+      for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
@@ -1008,6 +1020,7 @@ export async function world(
   const drawn: typeof draw = (...now) => {
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
+    reached(v)
     if (here !== last) {
       stills = 0
       since = performance.now()
@@ -1041,9 +1054,32 @@ export async function world(
     }
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
+  // Where somebody is about to be, since when, and when they came there.
+  let awaited: { view: View; since: number; there?: number } | undefined
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
+    const store = joined?.store()
+    if (!store || !library) return
+    const mine = (awaited = { view: { ...v }, since: performance.now() })
+    // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
+    // nothing on the way needs it.
+    stepsAt(knownPlaces, v)
+      .then((steps) => {
+        if (steps && awaited === mine)
+          store.bring(({ source }) => source.where && steps.get(source.where[0]), true)
+      })
+      .catch(() => {})
+  }
+  /** Once the eye has been there for a second it asks for itself. Some never arrive. */
+  function reached(v: View) {
+    if (!awaited) return
+    const { view, since } = awaited
+    const now = performance.now()
+    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2) awaited.there ??= now
+    if (now - (awaited.there ?? now) < 1000 && now - since < 10_000) return
+    awaited = undefined
+    joined?.store()?.keepNone()
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
@@ -1126,5 +1162,7 @@ export async function world(
     shades,
     shade,
     traced,
+    /** Once the card has done all it was asked for so far. */
+    idle: () => over?.idle(),
   })
 }

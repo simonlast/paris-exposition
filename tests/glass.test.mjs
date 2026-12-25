@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { behind, shopWindows, windowMirrors } from '../src/renderer/glass.ts'
+import { behind, coarserIn, shopWindows, windowMirrors } from '../src/renderer/glass.ts'
 import { oppositePictures } from '../src/renderer/opposite.ts'
 
 const plane = new T.PlaneGeometry()
@@ -426,4 +426,15 @@ test('While the picture after a leap is still rough, each window gets one mirror
   // Then all are drawn as they are by now.
   for (let i = 0; i < 40; i++) step({ ...update, anew: i === 0 })
   assert.ok(renderer.drawn.length >= 2 * meanwhile)
+})
+
+test('What glass mirrors may be coarser straight on, and not at a glancing view', () => {
+  const normal = new T.Vector3(0, 0, 1)
+  const pane = (x) => ({ box: new T.Box3(new T.Vector3(x - 1, 0, 0), new T.Vector3(x + 1, 3, 0)) })
+  const eye = new T.Vector3(0, 1.5, 3)
+  assert.equal(coarserIn([pane(0)], normal, 0, eye), 4)
+  const along = coarserIn([pane(40)], normal, 0, eye)
+  assert.ok(along >= 1 && along < 1.5)
+  // The nearest is the largest, so it says how fine all must be.
+  assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })

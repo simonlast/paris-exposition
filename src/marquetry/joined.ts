@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { budgetOf } from './budget.ts'
-import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
+import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
@@ -2070,6 +2070,8 @@ export function* joining(
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
+      // After a leap mirrors wait for what one sees straight away.
+      weight: !texel && by !== views!.eye && !probe?.sameRank && unfinished() ? 1 / 8 : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2129,7 +2131,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
-    if (unseen || store!.crowded()) return
+    if (unseen || store!.crowded() || probe?.noAhead) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
@@ -2563,7 +2565,7 @@ export function* joining(
       const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
@@ -2585,10 +2587,13 @@ export function* joining(
             shapes.set(whole, cut(jobOf(g, from, whole.count, scale, some[0].sheet!.layout)))
           }
       const last: Turns<void>[] = []
+      const rest = resting()
       await Promise.all(
         [...alike.values()].map(async (some) => {
           const found = new Map<Place, Shape>()
           for (const place of new Set(some.flatMap(({ items }) => items.map(({ whole }) => whole)))) {
+            const pause = rest()
+            if (pause) await pause
             if (place.ready) {
               const { head, source } = place.ready
               found.set(place, await store!.add(head, source))
@@ -2638,7 +2643,14 @@ export function* joining(
         }),
       )
       if (together) start.finish()
-      for (const then of last) await inTurns(then)
+      // All in one row: each is short, and by itself none would ever let others have a turn.
+      const all = function* () {
+        for (const then of last) {
+          yield* then
+          yield
+        }
+      }
+      await inTurns(all())
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },
