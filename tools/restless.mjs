@@ -1,4 +1,4 @@
-// Finds what flickers when a visitor moves. See critique/README.md, "Walking the site".
+// Finds what flickers when a visitor moves. See docs/critique/README.md, "Walking the site".
 //
 //   node tools/restless.mjs <folder> [--shard=0/3] [--only=-48,inside] [--gpu]
 //
@@ -75,7 +75,7 @@ const circle = (id, x, z, r, y, target, bearing) => {
   stops.push({ id, view, steps: frames.map((k) => at(bearing + (k * speed(y)) / r / rad)) })
 }
 places.forEach((p, i) => stroll(`place-${i}-${p.ref}`, { ...approach(p) }))
-const route = JSON.parse(readFileSync(new URL('../critique/walk.json', import.meta.url), 'utf8'))
+const route = JSON.parse(readFileSync(new URL('../docs/critique/walk.json', import.meta.url), 'utf8'))
 route.stations.forEach((p, i) =>
   stroll(`route-${i + 1}`, { x: p.x, z: p.z, y: eye, yaw: p.looks[0], pitch: 0 }),
 )

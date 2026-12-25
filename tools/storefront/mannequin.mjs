@@ -1,6 +1,6 @@
 // Shop mannequins for the baked displays: a wax head with waved hair, legs in
 // silk with strapped shoes, hands, the upper part of a coat, and fur in
-// shells. First made for Fourrures MAX. See crafts/shop-goods.md.
+// shells. First made for Fourrures MAX. See docs/crafts/shop-goods.md.
 //   const { head, legs, hand } = mannequins(kit)
 // The atlas of the shop needs the regions face, wax, hose, shoe and the hair.
 import { readFileSync } from 'node:fs'

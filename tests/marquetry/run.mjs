@@ -1,0 +1,18 @@
+// The renderer drawn in a browser, against three.js alone.
+//   npm run test:renderer -- motion       every frame while the eye moves and files come late
+//   npm run test:renderer -- webgpu       WebGPU draws what WebGL draws
+//   npm run test:renderer -- hard [name]  things added early, a full store, a lost card
+//   npm run test:renderer -- walkUp       fine ornament keeps its tone as one walks up to it
+// Without a name the first two run. What follows the name is handed on.
+import { spawnSync } from 'node:child_process'
+
+const [name, ...more] = process.argv.slice(2)
+const all = ['motion', 'webgpu', 'hard', 'walkUp']
+if (name && !all.includes(name)) {
+  console.error('Choose one of: ' + all.join(', '))
+  process.exit(1)
+}
+for (const test of name ? [name] : all.slice(0, 2)) {
+  const { status } = spawnSync('node', [`tests/marquetry/${test}.mjs`, ...more], { stdio: 'inherit' })
+  if (status !== 0) process.exit(status ?? 1)
+}

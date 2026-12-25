@@ -7,7 +7,7 @@ import { sceneFile } from '../tools/site.mjs'
 
 // Open the build as someone who was here a few hours ago. Their browser still
 // holds the last release's files under every address that has not changed.
-//   npm run build && npm run test:stale [last release, or origin/main]
+//   npm run build && node tests/stale.mjs [last release, or origin/main]
 const last = process.argv[2] ?? 'origin/main'
 const git = (...args) => execFileSync('git', args, { maxBuffer: 1 << 28 })
 git('rev-parse', '--verify', last + '^{commit}')

@@ -80,7 +80,7 @@ So 23 shops have a usable photo, 10 are partly seen and 17 have none.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
 
-Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share four faces, `tools/storefront/heads`, after figures by Siégel and others that Thérèse Bonney photographed about 1925. No photograph of the bridge shows a face clearly, so which face stood where is inferred. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
+Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share four faces, `tools/storefront/heads`, after figures by Siégel and others that Thérèse Bonney photographed about 1925. No photograph of the bridge shows a face clearly, so which face stood where is inferred. How to use it: [shop goods](../crafts/shop-goods.md), step 20.
 
 Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape), Becker, Batik and Weil are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
 

@@ -35,5 +35,5 @@ The camera of A45700S was solved on lines of equal height, scaled by the plan an
 
 ## Left out for now
 
-- **The carved clog-maker by Albert Lebeau** on the corner post: a man who carries a clog as long as himself, cut "broadly, as with axe strokes" and painted in flat tones. Two sharp pictures show it from both sides (A45700S and the profile in La Construction moderne). It needs the method in [statues](../../crafts/statues.md). A sharp crop of the profile, for measuring only, is with the project's study files.
+- **The carved clog-maker by Albert Lebeau** on the corner post: a man who carries a clog as long as himself, cut "broadly, as with axe strokes" and painted in flat tones. Two sharp pictures show it from both sides (A45700S and the profile in La Construction moderne). It needs the method in [statues](../../docs/crafts/statues.md). A sharp crop of the profile, for measuring only, is with the project's study files.
 - The name on the pale board of the orthopaedic shop. Plate 80 does not let it be read.
