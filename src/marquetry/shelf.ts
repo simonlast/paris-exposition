@@ -33,15 +33,47 @@ function sumOf(bytes: Uint8Array) {
   return sum >>> 0
 }
 
-/** `most` bytes at most. When they are full, all goes and it begins anew. */
-export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
+/**
+ * `most` bytes at most. When they are full, all goes and it begins anew. Each time something is
+ * written, whoever asks for parts waits, and thousands of small ones took most of the time in
+ * which shapes were fetched. So up to `gathers` bytes are held until `settle` puts them down at once.
+ */
+export function shelf(parts: Handle, list: Handle, most = 2.5e9, gathers = 0) {
   const places = new Map<string, { at: number; size: number; sum: number }>()
   const keyOf = (name: string) => nameOf(name).join()
   let end = 0,
     lines = 0,
     works = true,
     full = false
+  // What is not on the disk yet, one part right behind the other.
+  let fresh: { key: string; bytes: Uint8Array; row: Uint32Array }[] = [],
+    held = 0
+  function settle() {
+    if (!fresh.length) return
+    const now = fresh
+    const all = new Uint8Array(held),
+      rows = new Uint8Array(now.length * line)
+    let at = 0
+    now.forEach(({ bytes, row }, i) => {
+      all.set(bytes, at)
+      at += bytes.length
+      rows.set(new Uint8Array(row.buffer), i * line)
+    })
+    fresh = []
+    held = 0
+    try {
+      if (parts.write(all, { at: end - at }) !== at) throw Error('No room')
+      list.write(rows, { at: lines * line })
+      lines += now.length
+    } catch {
+      // The disk is full, or somebody cleared the store. What is there can still be read.
+      full = true
+      for (const { key } of now) places.delete(key)
+    }
+  }
   function clear() {
+    fresh = []
+    held = 0
     places.clear()
     end = lines = 0
     // The list goes first. Parts without a line are nothing.
@@ -65,6 +97,13 @@ export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
     get(name: string, size: number): Uint8Array<ArrayBuffer> | undefined {
       const place = works ? places.get(keyOf(name)) : undefined
       if (place?.size !== size) return
+      if (place.at >= end - held) {
+        const key = keyOf(name)
+        return fresh
+          .filter((one) => one.key === key)
+          .at(-1)
+          ?.bytes.slice()
+      }
       const bytes = new Uint8Array(size)
       try {
         if (parts.read(bytes, place) === size && sumOf(bytes) === place.sum) return bytes
@@ -73,23 +112,23 @@ export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
       }
       places.delete(keyOf(name))
     },
+    /** Forgets a part, which can then be put down anew. */
+    drop: (name: string) => void places.delete(keyOf(name)),
     put(name: string, bytes: Uint8Array) {
       const key = keyOf(name)
       if (!works || full || !bytes.length || places.has(key)) return
-      try {
-        if (end + bytes.length > most) clear()
-        const place = { at: end, size: bytes.length, sum: sumOf(bytes) }
-        if (parts.write(bytes, place) !== bytes.length) throw Error('No room')
-        const { at, size, sum } = place
-        const row = Uint32Array.of(...nameOf(name), at % 2 ** 32, Math.floor(at / 2 ** 32), size, sum)
-        list.write(new Uint8Array(row.buffer), { at: lines++ * line })
-        end += size
-        places.set(key, place)
-      } catch {
-        // The disk is full, or somebody cleared the store. What is there can still be read.
-        full = true
-      }
+      if (end + bytes.length > most) clear()
+      const place = { at: end, size: bytes.length, sum: sumOf(bytes) }
+      const { at, size, sum } = place
+      const row = Uint32Array.of(...nameOf(name), at % 2 ** 32, Math.floor(at / 2 ** 32), size, sum)
+      fresh.push({ key, bytes: gathers ? bytes.slice() : bytes, row })
+      held += size
+      end += size
+      places.set(key, place)
+      if (held >= gathers) settle()
     },
+    /** Puts down what is still held. */
+    settle,
   }
 }
 export type Shelf = ReturnType<typeof shelf>
@@ -110,7 +149,10 @@ export async function openShelf(name: string): Promise<Shelf | undefined> {
         return handle
       }),
     )
-    return shelf(parts, list)
+    const one = shelf(parts, list, undefined, 16e6)
+    // Whoever leaves early loses a second of it at most.
+    setInterval(one.settle, 1000)
+    return one
   } catch {
     for (const handle of open) handle.close()
   }
