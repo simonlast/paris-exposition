@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { bridgeLights, lampShadow } from '../src/places/bridge/bridgeLights.ts'
-import { ordinaryScale } from '../src/places/bridge/lampSites.ts'
+import { ordinaryScale } from '../src/world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
 import { groundHeight, rad } from '../src/world/model.ts'
 

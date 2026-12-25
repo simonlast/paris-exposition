@@ -9,7 +9,7 @@ import { matches } from '../src/archive/matches.ts'
 import { lampCentres, lampSeat } from '../src/places/bridge/bridgeIron.ts'
 import { groundHeight, rad } from '../src/world/model.ts'
 import { bridgePoint, railOffset } from '../src/archive/surveys/bridgeSurvey.ts'
-import { ordinaryScale } from '../src/places/bridge/lampSites.ts'
+import { ordinaryScale } from '../src/world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
 
 function closed(geometry) {
