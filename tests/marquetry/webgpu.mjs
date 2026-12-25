@@ -132,6 +132,14 @@ try {
         console.info(`groups kept for pictures that come and go: ${told.most} at most`)
         if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
       }
+      if (gpu) {
+        const { drawCoats } = await import('/tests/marquetry/coats.js')
+        const { shown, off, bare, flat } = await draw(drawCoats)
+        console.info(`coats: ${off} of ${shown} dots off, on flat faces ${flat.off} of ${flat.shown}`)
+        const wrong = off + bare + flat.off + flat.bare + flat.coarse
+        if (!shown || !flat.shown || wrong > 20 || flat.edge > 200)
+          console.error('Copies do not show their coats: ' + JSON.stringify([off, bare, flat]))
+      }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
       const { drawWindows } = await import('/tests/marquetry/windows.js')

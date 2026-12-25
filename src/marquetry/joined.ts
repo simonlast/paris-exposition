@@ -22,10 +22,12 @@ import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Steps } from './first.ts'
-import { storeOf, type Shape } from './store.ts'
+import { storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
+import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats, type Lists as Coated } from './coats.ts'
+import { mixer } from './samples.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -235,6 +237,9 @@ const lookup = `
         base=held.x;
         joinedFirst=4*int(held.y);
         joinedVertex=gl_VertexID&${(1 << cornerBits) - 1};
+        #ifdef JOINED_SAMPLES
+          joinedMixed=joinedFirst+int(held.z)+(int(held.w)+7)/8+joinedVertex;
+        #endif
         // Nobody is in it any more.
         if(base==0.){
           joinedMatrix=mat4(0.);
@@ -253,6 +258,9 @@ const lookup = `
       base=joinedRow(piece>>2)[piece&3];
     }
     int at=int(abs(base))+(base<0. ? 5 : 4)*gl_InstanceID;
+    #ifdef JOINED_SAMPLES
+      joinedCopy=at;
+    #endif
     vec4 a=joinedRow(at),b=joinedRow(at+1),c=joinedRow(at+2);
     joinedMatrix=mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);
     vec4 last=joinedRow(at+3);
@@ -301,6 +309,7 @@ type Table = {
   slots: { value: T.DataTexture }
   // Any sheet. Each draw names its own.
   corners: { value: T.Texture }
+  coats?: Coats
 }
 // The name and size of what each copy carries.
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
@@ -309,6 +318,12 @@ type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
 function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?: Layout) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
+  const samples = !!table.coats && !!layout && shader.vertexShader.includes('joinedSamples(')
+  if (samples) {
+    Object.assign(shader.uniforms, table.coats!.uniforms)
+    if (shader.fragmentShader.includes('joinedPage('))
+      shader.fragmentShader = pageGLSL + shader.fragmentShader
+  }
   // A finish may have no use for the numbers.
   if (own && shader.vertexShader.includes(own.name)) {
     const { name, size } = own
@@ -336,6 +351,7 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?:
       #endif`)
   shader.vertexShader =
     (found ? sheetLookup : '') +
+    (samples ? coatGLSL : '') +
     lookup +
     (found ? `${found.head}\nvoid joinedLoad(){\n${found.load}}\n` : '') +
     (copied ? copiedPlace : alonePlace) +
@@ -793,6 +809,12 @@ export type Options = {
   /** Things will be added later, so shapes stay in memory. */
   more?: boolean
   find?: Find
+  /**
+   * What each copy of a shape has for itself on its surface, such as its light (coats.ts), if
+   * anything. Finishes read it with `joinedSamples`. It takes up to `coatRoom` bytes on the card.
+   */
+  coats?: (g: T.BufferGeometry) => Coat | undefined
+  coatRoom?: number
   /** The height in dots that detail is chosen for, however large the window is. */
   height?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
@@ -1205,7 +1227,16 @@ export const joinParts = (renderer: T.WebGLRenderer, scene: T.Scene, options?: O
 export function* joining(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
-  { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
+  {
+    fine = false,
+    more = false,
+    find,
+    height: viewHeight = 1300,
+    isEye: eyes,
+    sunLayer,
+    coats: coatFor,
+    coatRoom = 128 * 2 ** 20,
+  }: Options = {},
 ) {
   // The camera of the first picture.
   let visitor: T.Camera | undefined
@@ -1282,7 +1313,9 @@ export function* joining(
     order: { value: orderOf(1) },
     slots: { value: orderOf(1) },
     corners: { value: none },
+    coats: coatFor && coatsOf(renderer, coatRoom),
   }
+  const coatOf = new Map<Place, Coat | undefined>()
   // The card takes as long over a piece that is left out as over a small one that
   // is drawn, and most of a scene is out of view. So a view gets lists of its own
   // that hold only what is drawn, for all groups together. Their places go to the
@@ -1640,6 +1673,7 @@ export function* joining(
     let rows = new Float32Array(2 ** 20),
       filled = 0
     const pieces: { base: number; wide: boolean }[] = []
+    const dressed: [texel: number, lists: Coated, coat: Coat][] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
     yield
@@ -1678,6 +1712,8 @@ export function* joining(
         const box = new T.Box3()
         const spheres: number[] = []
         const row = filled
+        const coat = coatFor?.(part.shapes[0])
+        if (coat) coatOf.set(whole[0], coat)
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
           pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
@@ -1690,6 +1726,8 @@ export function* joining(
             }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
+            const lists = coat?.of(Array.from({ length: 16 }, (_, k) => matrix[16 * i + k]))
+            if (lists) dressed.push([at / 4, lists, coat!])
           }
           if (cells) {
             const [g] = part.shapes
@@ -1812,6 +1850,10 @@ export function* joining(
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
       data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
+      for (const [texel, lists, { flats, placed }] of dressed) {
+        table.coats!.dress(first / 4 + texel, lists, flats)
+        placed?.(first / 4 + texel, lists)
+      }
       for (const { items } of added)
         for (const { refill, carried } of items) {
           if (refill) refill.row += first
@@ -2567,14 +2609,19 @@ export function* joining(
           for (const place of new Set(some.flatMap(({ items }) => items.map(({ whole }) => whole)))) {
             if (place.ready) {
               const { head, source } = place.ready
+              const coat = coatOf.get(place)
+              if (coat) source.mix ??= mixer(coat, some[0].sheet!.layout)
               found.set(place, await store!.add(head, source))
               continue
             }
             const made = await shapes.get(place)
             shapes.delete(place)
             if (!made) continue
-            const { head, body, source } = made
-            found.set(place, await store!.add(head, source ?? ((from, to) => body.subarray(from, to))))
+            const { head, body, source = (from: number, to: number) => body.subarray(from, to) } = made
+            const coat = coatOf.get(place)
+            const own: Source = source
+            if (coat) own.mix ??= mixer(coat, some[0].sheet!.layout)
+            found.set(place, await store!.add(head, own))
           }
           const sheet = some[0].sheet!
           const then = function* () {
@@ -2685,6 +2732,8 @@ export function* joining(
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
+    /** What copies have for themselves. `turn` and `tear` bring pages and take them away. */
+    coats: () => table.coats!,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */

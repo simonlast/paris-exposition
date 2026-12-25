@@ -737,7 +737,7 @@ fn room(group:u32,n:u32)->u32{
     var how=copies[s.x].group>>16u;
     if((how>>4u)>0u||p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
     given=Task(p.size&65535u,p.texels/wide,4u*place,4u*place+p.texels,s.x,s.w,how,wide);
-    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
+    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),f32(p.texels),f32(p.size&65535u)));
   }
   let task=workgroupUniformLoad(&given);
   if(task.n==0u){return;}

@@ -95,11 +95,11 @@ test('The words of a vertex say which samples it mixes, near and rough', () => {
     ways: Float32Array.from(rough.flat()),
     space: 0.2,
   }
-  const at = {
-    position: { word: 0, type: 'float', one: 1 },
-    normal: { word: 3, type: 'short', one: 32767 },
-  }
-  const mix = mixer({ near: samples, rough: roughly, size, ...at })
+  const fields = [
+    { name: 'position', word: 0, type: 'float', one: 1 },
+    { name: 'normal', word: 3, type: 'short', one: 32767 },
+  ]
+  const mix = mixer({ near: samples, rough: roughly, size }, { fields })
   const corners = onBall(500)
   const rows = new Uint8Array(32 * 500),
     view = new DataView(rows.buffer)
@@ -126,8 +126,12 @@ test('The words of a vertex say which samples it mixes, near and rough', () => {
     assert.deepEqual([(a >>> 20) & 63, a >>> 26], [out.second[0], out.third[0]])
     // Rough ones are those of the nearest near sample.
     const beside = dots[a & low]
+    assert.equal(d >>> 30, 1)
     far(Float32Array.from(beside), Float32Array.from(beside), out, 0)
-    assert.deepEqual([d & 16383, (d >>> 14) & 16383, (c >>> 20) | ((d >>> 28) << 12)], [...out.samples])
+    assert.deepEqual(
+      [d & 16383, (d >>> 14) & 16383, (c >>> 20) | (((d >>> 28) & 3) << 12)],
+      [...out.samples],
+    )
     assert.deepEqual([(b >>> 20) & 63, b >>> 26], [out.second[0], out.third[0]])
   }
   // A step of a shape has some ten pieces of 100 corners, and a view asks for hundreds of steps.
@@ -136,4 +140,36 @@ test('The words of a vertex say which samples it mixes, near and rough', () => {
   const each = (performance.now() - begun) / 20000
   console.log(`${(1000 * each).toFixed(2)} microseconds a corner`)
   assert.ok(each < 0.05)
+})
+
+test('A corner on a large flat face names it, whatever stands beside it', () => {
+  // The top of a slab, 20 spots a metre, and a wall that stands on it.
+  const flats = Float32Array.from(
+    [
+      [0, 1, 0, 0.2, 20, 0, 0, 160, 0, 0, 20, 70, 320, 140],
+      [0, 0, 1, -3, 20, 0, 0, 160, 0, 20, 0, -4, 320, 60],
+    ].flat(),
+  )
+  const some = {
+    places: Float32Array.from([0, 0.2, 0, 1, 0.2, 1]),
+    ways: Float32Array.from([0, 1, 0, 0, 1, 0]),
+    space: 0.5,
+  }
+  const fields = [
+    { name: 'position', word: 0, type: 'float', one: 1 },
+    { name: 'normal', word: 3, type: 'float', one: 1 },
+  ]
+  const mix = mixer({ near: some, rough: some, flats, size: [1, 1, 1] }, { fields })
+  const faceOf = (...numbers) => {
+    const words = mix(new Uint8Array(Float32Array.from([...numbers, 0, 0]).buffer), 32)
+    return words[3] >>> 30 === 2 ? words[2] & (2 ** 20 - 1) : -1
+  }
+  assert.equal(faceOf(1, 0.2, 1, 0, 1, 0), 0)
+  // Paving lies a little higher here and there, and leans.
+  assert.equal(faceOf(1, 0.215, 1, 0.02, 1, 0.01), 0)
+  assert.equal(faceOf(1, 1, -3, 0, 0, 1), 1)
+  // Beyond its end, above it, and looking down.
+  assert.equal(faceOf(9, 0.2, 1, 0, 1, 0), -1)
+  assert.equal(faceOf(1, 0.4, 1, 0, 1, 0), -1)
+  assert.equal(faceOf(1, 0.2, 1, 0, -1, 0), -1)
 })

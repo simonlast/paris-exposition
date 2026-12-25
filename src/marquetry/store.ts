@@ -17,6 +17,8 @@ export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Ar
   steps?: (s: number, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
+  /** Finds what the vertices of a piece mix (samples.ts). Then each has room for that on the card. */
+  mix?: (rows: Uint8Array, stride: number) => Uint32Array<ArrayBuffer>
 }
 export type Shape = Pieces & {
   source: Source
@@ -173,8 +175,11 @@ export function storeOf(
   const early = new Set<number>()
   // How often a step could not be read.
   const lost = new Map<number, number>()
-  const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
+  const plainOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
+  // What a vertex mixes lies behind the corners.
+  const texelsOf = (shape: Shape, i: number) =>
+    plainOf(shape, i) + (shape.source.mix && corners ? shape.vertices[i] : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
   let came: { shape: Inner; step: number; by: number; pieces: Piece[] | Parcel }[] = []
   const store = {
@@ -373,9 +378,15 @@ export function storeOf(
       store.sent += 16 * texels
       return true
     }
-    const { corner, rows: list } = piece
+    const { corner, rows: list, mix } = piece
     // Its corners lie behind its vertices already.
-    const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
+    let data = new Uint32Array(list.buffer, 0, corners ? 4 * plainOf(shape, i) : list.length / 4)
+    if (texels > plainOf(shape, i)) {
+      const longer = new Uint32Array(4 * texels)
+      longer.set(data)
+      if (mix) longer.set(mix, data.length)
+      data = longer
+    }
     const { state } = renderer
     bind()
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -408,6 +419,8 @@ export function storeOf(
     if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
   }
   function land(shape: Inner, s: number, given: Piece[] | Parcel) {
+    const { mix } = shape.source
+    if (mix && !isParcel(given)) for (const one of given) one.mix ??= mix(one.rows, shape.stride)
     const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
     const pieceAt = isParcel(pieces)
@@ -455,6 +468,8 @@ export function storeOf(
     if (high > rows) resize(Math.min(limit, high))
     await ready
     const simplest = (await shape.read(-1)) as Piece[]
+    const { mix } = source
+    if (mix) for (const one of simplest) one.mix ??= mix(one.rows, shape.stride)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
