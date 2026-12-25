@@ -28,10 +28,12 @@ declare module 'virtual:small-pictures' {
 }
 
 // The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
-// and down, and all six small in one. Empty where nobody made it.
+// and down, and all six small in one. Empty where nobody made it. With `way`, how far away all is
+// in them, and the same from places further on.
 declare module 'virtual:outlook' {
   export const faces: string[]
   export const small: string
+  export const way: import('./outlook.worker').Way | undefined
 }
 
 // The grown trees, from tools/packedFiles.mjs.

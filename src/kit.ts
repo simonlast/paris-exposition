@@ -1,3 +1,4 @@
+import { atOnce } from './marquetry/turns.ts'
 import { loftLight, pressedGlass } from './south/laliqueGlass.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
@@ -475,7 +476,8 @@ export const closeCity = 8,
   // the eye has put away.
   cityShade = 23
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
-export function flush(scene: T.Scene, ground: T.Material) {
+export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
+export function* flushing(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
   // Painted forms are pooled over the whole ground and drawn by distance.
   // Forms with a chart or a name of their own are finished in district.ts.
@@ -493,6 +495,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
+      yield
       if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
         for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
       const material =
@@ -514,28 +517,29 @@ export function flush(scene: T.Scene, ground: T.Material) {
                         ? paintedJoints
                         : shape.name.startsWith('coursed')
                           ? paintedCourses
-                        : shape.name === 'lit ceiling'
-                          ? paintedLoft
-                          : shape.name === 'lit both'
-                            ? paintedBoth
-                            : ['lit net', 'lit high net'].includes(shape.name)
-                              ? paintedNet
-                              : shape.name === 'lit crystal'
-                                ? paintedLustre
-                                : ['lit shades', 'lit pleats'].includes(shape.name)
-                                  ? paintedLamp
-                                  : shape.name.startsWith('lit')
-                                    ? paintedLight
-                                    : shape.name.startsWith('indoors glasslit')
-                                      ? glasslit
-                                      : shape.name.startsWith('indoors')
-                                        ? paintedRoom
-                                        : paint
+                          : shape.name === 'lit ceiling'
+                            ? paintedLoft
+                            : shape.name === 'lit both'
+                              ? paintedBoth
+                              : ['lit net', 'lit high net'].includes(shape.name)
+                                ? paintedNet
+                                : shape.name === 'lit crystal'
+                                  ? paintedLustre
+                                  : ['lit shades', 'lit pleats'].includes(shape.name)
+                                    ? paintedLamp
+                                    : shape.name.startsWith('lit')
+                                      ? paintedLight
+                                      : shape.name.startsWith('indoors glasslit')
+                                        ? glasslit
+                                        : shape.name.startsWith('indoors')
+                                          ? paintedRoom
+                                          : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
   }
   for (const bin of bins.values()) {
+    yield
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
     // A local diffuse field needs its own program even when the finish is shared.
     if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()

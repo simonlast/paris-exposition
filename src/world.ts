@@ -2,7 +2,7 @@ import './geometry/measures.ts'
 import { leaveCloth, loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { keepFinest } from './renderer/finest.ts'
-import { drawAlike } from './renderer/alike.ts'
+import { drawingAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
@@ -305,7 +305,7 @@ export async function world(
   scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   await turn()
-  drawAlike(scene)
+  await inTurns(drawingAlike(scene))
   probe?.begin('volumes wait')
   const [shelter, bounce] = await volumes
   const install = await lighting
@@ -373,7 +373,7 @@ export async function world(
   const kept = opening && keepPictures(renderer)
   probe?.begin('pictures')
   await turn()
-  kept?.look(scene)
+  if (kept) await inTurns(kept.looking(scene))
   await turn()
   probe?.end()
   probe?.begin('joining')
@@ -552,6 +552,7 @@ export async function world(
     nativePixels?: boolean
   }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
+    joined?.begin()
     if (probe) {
       probe.frame(v)
       renderer.info.reset()

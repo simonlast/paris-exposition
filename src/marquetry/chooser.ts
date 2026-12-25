@@ -2015,7 +2015,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     sentBefore = 0,
     // Whether not all of it could be asked for.
     again = false,
-    rested: { eye: number[]; version: number } | undefined
+    rested: { eye: number[]; version: number; forgotten: number } | undefined
   /**
    * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
    * through a part of all copies at a time, then rests until the eye has moved by `far`.
@@ -2026,6 +2026,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (
         !again &&
         rested?.version === pairs.count &&
+        rested.forgotten === store.forgotten &&
         Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) < far
       )
         return
@@ -2033,7 +2034,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (moved) sentBefore = store.sent
       // More than there is room for would only push out what came just before, for ever.
       else if (store.sent - sentBefore > store.spare()) return
-      rested = { eye: moved ? eye : rested!.eye, version: pairs.count }
+      rested = {
+        eye: moved ? eye : rested!.eye,
+        version: pairs.count,
+        forgotten: store.forgotten,
+      }
       again = false
       found = 0
     }

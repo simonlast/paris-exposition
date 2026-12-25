@@ -1,5 +1,5 @@
 // Draws trial cameras for a photograph that is not located yet, with the scene
-// position behind every pixel. See critique/README.md, "Locating a photograph".
+// position behind every pixel. See docs/critique/README.md, "Locating a photograph".
 //
 //   node tools/locate.mjs <folder> [--once] [--gpu] [--new]
 //

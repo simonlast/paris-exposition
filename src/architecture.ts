@@ -37,7 +37,7 @@ import {
 } from './kit'
 import { maumejean } from './maumejean'
 import { vitrail } from './vitrail/gallery.ts'
-import { britain } from './britain'
+import { britain } from './places/britain/index'
 import { south } from './south/index.ts'
 import { places, type Place } from './model'
 

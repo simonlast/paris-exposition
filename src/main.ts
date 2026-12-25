@@ -292,11 +292,12 @@ function advance(dt: number) {
   if (y === height) settle()
 }
 
+const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
+/** Ahead and to the right, as the keys say. */
+const heading = (): [number, number] => [axis('w', 's'), axis('d', 'a')]
 function update(dt: number) {
-  const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
   const fast = keys.has('shift')
-  const f = axis('w', 's'),
-    r = axis('d', 'a'),
+  const [f, r] = heading(),
     up = axis('e', 'q')
   if (up) scroll(up * dt * 900)
   if (!f && !r) {
@@ -576,13 +577,27 @@ canvas.addEventListener('webglcontextlost', () => {
   save()
   location.reload()
 })
-// Until the scene is there, one looks about in pictures of it. A step waits for the scene.
-const round = called ? undefined : outlook(entrance, open)
+// Until the scene is there, one looks about in pictures of it and takes the first steps there.
+// Whoever wants to go further waits for the scene.
+const round = called
+  ? undefined
+  : outlook(entrance, open, (x, z) => {
+      Object.assign(view, { x, z })
+      dirty = true
+    })
 const looking = () => screen === 'explore' && !matched
-const goes = () => !looking() || !!flying || height !== undefined || !!keys.size
+const goes = () =>
+  !looking() ||
+  !!flying ||
+  height !== undefined ||
+  keys.has('e') ||
+  keys.has('q') ||
+  (!!keys.size && !round?.walks())
 function lookRound() {
   if (draw || !round) return
-  round.look(looking() ? view : undefined, usual())
+  const [f, r] = heading()
+  const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
+  round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
   requestAnimationFrame(lookRound)
 }
 lookRound()
@@ -605,7 +620,9 @@ again(() => import('./world'))
         await new Promise(requestAnimationFrame)
         calm = scene.calm() ? calm + 1 : 0
       }
-      round.leave()
+      round.leave(() => view, usual)
+      // Whoever walks goes on at the same speed.
+      stride.step(1, ...heading(), keys.has('shift'))
       // The clouds go on from where they stand in the pictures.
       begun = performance.now()
     }

@@ -6,7 +6,17 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { root } from './library.mjs'
 
-export async function visit({ module, call, before, word, say, width = 1280, height = 800, fine = 1 }) {
+export async function visit({
+  module,
+  call,
+  before,
+  word,
+  say,
+  width = 1280,
+  height = 800,
+  fine = 1,
+  keep,
+}) {
   const server = await createServer({
     root,
     logLevel: 'error',
@@ -40,6 +50,8 @@ export async function visit({ module, call, before, word, say, width = 1280, hei
       page.on('crash', () => reject(Error('The page ran out of memory')))
     })
     page.on('console', (m) => m.text().startsWith(word) && say(m.text()))
+    // Pictures come one by one: a single answer with all of them is too large for the browser.
+    if (keep) await page.exposeFunction('keepPicture', keep)
     await page.addInitScript({ content: before })
     await page.route('**/visit.html*', (r) =>
       r.fulfill({

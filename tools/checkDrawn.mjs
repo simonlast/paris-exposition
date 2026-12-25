@@ -8,18 +8,17 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const changed = git('status', '--porcelain')
 if (changed) throw Error('Commit first, so that the result belongs to a commit:\n' + changed)
 const checks = [
-  'check:walk',
-  'test:iron-dev',
-  'test:iron-built',
-  'test:lost-worker',
-  'test:stale origin/main',
+  'tests/walk.mjs',
+  'tests/ironWorker.mjs',
+  'tests/ironWorker.mjs --built',
+  'tests/ironWorker.mjs --lost',
+  'tests/stale.mjs origin/main',
 ]
 const lines = []
 let failed = false
 for (const check of checks) {
   const from = Date.now()
-  const [name, ...rest] = check.split(' ')
-  const { status } = spawnSync('npm', ['run', name, '--', ...rest], {
+  const { status } = spawnSync('node', check.split(' '), {
     stdio: 'inherit',
     env: { CARD: '1', ...process.env },
   })

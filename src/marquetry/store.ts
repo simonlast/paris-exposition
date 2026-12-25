@@ -228,6 +228,10 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + fresh.length + away > 0,
+    /** How many steps were given up as they waited too long. Who still wants them asks again. */
+    forgotten: 0,
+    /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
+    queue: () => ({ asked: asked.length, away, came: came.length, early: early.size }),
   }
   let calls = 0,
     strained = 0,
@@ -711,6 +715,7 @@ export function storeOf(
     if (old.length) {
       asked = asked.filter(({ call }) => calls - call <= patience)
       for (const one of old) forget(one)
+      store.forgotten += old.length
       store.version++
     }
     // They would wait for ever if what they need was given up.

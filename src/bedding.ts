@@ -1,3 +1,4 @@
+import { atOnce } from './marquetry/turns.ts'
 import { cutting } from './renderer/cutting.ts'
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
@@ -2942,7 +2943,8 @@ const always = (
 }
 
 // Draw everything sown so far. Returns the per-frame choice of detail.
-export function plantBedding(scene: T.Scene, clock: { value: number }) {
+export const plantBedding = (scene: T.Scene, clock: { value: number }) => atOnce(bedding(scene, clock))
+export function* bedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
   const plots = new Map<string, { kind: Species; form: number; plants: Required<Seedling>[] }>()
   let count = 0
@@ -3062,6 +3064,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   }
   const turf: T.InstancedMesh[][] = []
   for (const { kind, form, plants } of plots.values()) {
+    yield
     const steps = ladder(kind)
     if (grasses.has(kind)) {
       const { meshes } = raise(kind, form, plants, steps)
@@ -3128,6 +3131,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     drawn.push({ near, sketches, ball, end, due: 0, away: pieces ? undefined : away(kind, plants) })
   }
   for (const group of aways.values()) {
+    yield
     const wider = group.plants.map((p) => ({ ...p, size: 1.7 * p.size, height: 1.1 * p.height }))
     const { meshes } = raise(group.kind, 0, wider, ladder(group.kind).slice(-1))
     group.mesh = meshes[0]

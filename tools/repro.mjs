@@ -157,7 +157,7 @@ try {
   process.exitCode = 1
 } finally {
   writeFileSync(dir + '/report.json', JSON.stringify(report, null, 2))
-  console.log(dir + '/report.json' + (report.restored ? ' · npm run trace' : ''))
+  console.log(dir + '/report.json' + (report.restored ? ' · npx playwright show-trace .test/repro/trace.zip' : ''))
   await browser?.close()
   await server.close()
 }
