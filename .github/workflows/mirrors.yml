@@ -1,8 +1,9 @@
 name: Pictures for mirrors
 # Takes what pools and shop windows mirror (tools/makeMirrors.mjs) and the new files go to the
 # bucket beside the shapes. Start it with a commit that has [take mirrors] in its message, or [take
-# pools] or [take windows] for one of them. The
-# artifact "mirrors" holds src/baked/pools.json and src/baked/streets.json, which have to be committed.
+# pools] or [take windows] for one of them. [send mirrors of 123] sends what the parts of run 123
+# have finished so far, while the others still draw. The artifact "mirrors" holds
+# src/baked/pools.json and src/baked/streets.json, which have to be committed.
 on:
   push:
     branches-ignore: [main]
@@ -82,9 +83,12 @@ jobs:
   send:
     needs: [pools, windows]
     # One of them alone may have been asked for.
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (contains(needs.*.result, 'success') || contains(github.event.head_commit.message, '[send mirrors of ')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -92,11 +96,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - id: from
+        run: echo "run=$(grep -oP '(?<=\[send mirrors of )\d+(?=\])' <<<"$MESSAGE" | head -1 || true)" >> "$GITHUB_OUTPUT"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
       - uses: actions/download-artifact@v8
         with:
           pattern: mirrors-*
           path: .test/pools-home
           merge-multiple: true
+          run-id: ${{ steps.from.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: node tools/makeMirrors.mjs --join
       # Named by what is in them, so nothing that a visitor uses is ever replaced.
       - run: |
