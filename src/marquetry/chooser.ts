@@ -4,7 +4,7 @@ import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
-import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
+import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { countingApart } from './counting.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
@@ -553,6 +553,8 @@ const count = /* wgsl */ `
 @group(0) @binding(1) var<storage,read_write> tally:array<u32>;
 @group(0) @binding(2) var<storage,read_write> args:array<u32>;
 @group(0) @binding(3) var<storage,read_write> draws:array<u32>;
+// The same draws for whoever finds out what shows: so many blocks in one go, as often as it takes.
+@group(0) @binding(4) var<storage,read_write> goes:array<u32>;
 ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
 @compute @workgroup_size(1) fn some(){spread(0u,tally[0]);}
@@ -579,7 +581,7 @@ fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[a
   tally[6]=many;
   // Until there is a second go, it draws nothing.
   if(arrayLength(&draws)>${5 * most}u){
-    for(var g=0u;g<look.groups;g++){draws[${5 * most}u+5u*g]=0u;draws[${5 * most + 4}u+5u*g]=0u;}
+    for(var g=0u;g<look.groups;g++){draws[${5 * most}u+5u*g]=0u;draws[${5 * most + 4}u+5u*g]=0u;goes[${5 * most}u+5u*g]=0u;}
   }
 }
 // Gives the groups in blocks their places from \`from_\` on, and tells where they end.
@@ -588,10 +590,13 @@ fn blocks(from_:u32,as_:u32,free:u32)->u32{
   let room_=min(free,${mostBlocks}u);
   for(var g=0u;g<look.groups;g++){
     let a=5u*(g+as_);
+    goes[a]=0u;goes[a+1u]=0u;goes[a+2u]=0u;goes[a+3u]=0u;goes[a+4u]=0u;
     if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}continue;}
     let n=tally[${header}u+g];
     let begin=min(at,room_);
     draws[a]=${blockOf}u*min(n,room_-begin);draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
+    let many=min(n,room_-begin);
+    goes[a]=${blockOf}u*min(many,${inOneGo}u);goes[a+1u]=(many+${inOneGo - 1}u)/${inOneGo}u;goes[a+3u]=${blockOf}u*begin;
     at+=n;
   }
   return at;
@@ -666,7 +671,8 @@ ${shared}
 struct Task{n:u32,places:u32,at:u32,to:u32,copy:u32,group:u32,how:u32,wide:u32,};
 var<workgroup> given:Task;
 var<workgroup> begin:u32;
-var<workgroup> kept:array<atomic<u32>,16>;
+// A piece has 512 triangles at most, and each may have an empty one beside it (pairs.ts).
+var<workgroup> kept:array<atomic<u32>,32>;
 // Where each vertex stands: in dots of the picture, and how far before the eye.
 var<workgroup> stand:array<vec3f,${mostPlaces}>;
 fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
@@ -758,7 +764,7 @@ fn room(group:u32,n:u32)->u32{
   workgroupBarrier();
   if(k==0u){
     var n=0u;
-    for(var i=0u;i<16u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
+    for(var i=0u;i<32u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
     begin=room(task.group,n);
   }
   let first=workgroupUniformLoad(&begin);
@@ -881,7 +887,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       compute: { module, entryPoint },
     }),
   })
-  const between = layoutOf('uwww')
+  const between = layoutOf('uwwww')
   const written = layoutOf('urrrrrwwts')
   const chunked = layoutOf('urrrrwwff'),
     chosen = layoutOf('urrrwwwwwfft')
@@ -1213,6 +1219,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const args = make(32, STORAGE | INDIRECT)
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
+    const goes = make(40 * most, STORAGE | INDIRECT)
     // What it needs of each step, if it is a view that tells. Others write into the void.
     let needs = make(16, STORAGE | COPY_SRC | COPY_DST)
     let seen: GPUBuffer | undefined,
@@ -1274,7 +1281,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       need: [(probe?.pieces ?? 262144) * share, first * share],
       picture: () => picture,
       end() {
-        const all = [look, lookAgain, left, tally, args, draws, seen, out, slots, needs]
+        const all = [look, lookAgain, left, tally, args, draws, goes, seen, out, slots, needs]
         lists.again?.end()
         shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
@@ -1431,7 +1438,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
-        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.renew()
+        if (shows?.take({ index: out!, draws, goes, slots: slots!, held })) lists.again?.renew()
         const front = how.hide ? hiding!.front : nothing
         const key = [
           ...all.map((x) => x.version),
@@ -1462,7 +1469,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               front,
               last,
             ],
-            some: [look, tally, args, draws],
+            some: [look, tally, args, draws, goes],
             pieces: [
               look,
               copies.buffer(),
@@ -1477,7 +1484,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               last,
               bounds?.createView() ?? noBounds,
             ],
-            all: [look, tally, args, draws],
+            all: [look, tally, args, draws, goes],
             corners: [
               look,
               copies.buffer(),
