@@ -178,6 +178,10 @@ def trace(folder, ID, view, rays, out):
     # The sun's own light has sharp edges, so it is cleaned apart from what is thrown back.
     clean = [np.maximum(0, denoise(a, page.paint, N)) for a in whole[:3]]
     save(out, ID, page, clean[0], clean[1] + clean[2])
+    if '--apart' in sys.argv:
+        # Every dot's light in full, to measure another store against it. `ready` dots light themselves.
+        np.savez_compressed(f'{out}/{ID}-light.npz', far=page.far, ready=page.mark == -2, leaf=leaf.reshape(page.H, page.W),
+                            **dict(zip(('sky', 'sun', 'back'), (a.astype('f2') for a in clean))))
     print(ID, f'open {opened:.0f} s, {rays} rays in {time.time() - start - opened:.0f} s', flush=True)
 
 
@@ -193,7 +197,10 @@ if __name__ == '__main__':
         ids = ids[k::n]
     out, lost = option('out', 'public/light/plates'), []
     os.makedirs(out, exist_ok=True)
-    views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs', *ids]))
+    # A view of the walk brings its camera and sun along.
+    own = {i: json.load(open(f'{folder}/{i}.json')).get('view') for i in ids}
+    views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs', *(i for i in ids if not own[i])]))
+    views.update({i: v for i, v in own.items() if v})
     for ID in ids:
         # One photograph that fails must not cost the others of a long run.
         try:

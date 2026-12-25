@@ -3,10 +3,14 @@
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.
+// --at=bridge:13,0,1.72,-90,5;…  draws views of the walk instead, to trace the light it should have:
+// name:x,z,height,yaw,pitch. photo.py finds camera and sun beside the drawing.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/archive/matches.ts'
+import { parisLight } from '../../../src/light/parisLight.ts'
+import { weatherOf } from '../../../src/light/weather.ts'
 import { openStage, tidy } from '../../stage.mjs'
 
 const args = process.argv.slice(2)
@@ -17,13 +21,23 @@ const [folder, ...named] = args.filter((a) => !a.startsWith('--'))
 const [part, parts] = option('part', '0/1').split('/').map(Number)
 const again =
   args.includes('--again') && readFileSync(new URL('again.txt', import.meta.url), 'utf8').split(/\s+/)
-const ids = named.length
-  ? named
-  : [...comparisonViews]
-      .sort((a, b) => a.z - b.z)
-      .map((m) => m.id)
-      .filter((id) => !again || again.includes(id))
-      .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
+const walks = option('at', '')
+  .split(';')
+  .filter(Boolean)
+  .map((text) => {
+    const [id, pose] = text.split(':')
+    const [x, z, y, yaw, pitch] = pose.split(',').map(Number)
+    return { id, x, z, y, yaw, pitch, walk: true, aspect: 1.6 }
+  })
+const ids = walks.length
+  ? walks.map((v) => v.id)
+  : named.length
+    ? named
+    : [...comparisonViews]
+        .sort((a, b) => a.z - b.z)
+        .map((m) => m.id)
+        .filter((id) => !again || again.includes(id))
+        .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
 const picture = args.includes('--picture')
 mkdirSync(folder, { recursive: true })
@@ -133,9 +147,12 @@ const finished = async (view) => {
   return Buffer.from(url.split(',')[1], 'base64')
 }
 async function plate(id) {
-  const view = { ...comparisonViews.find((m) => m.id === id), flat: true }
+  const view = walks.find((v) => v.id === id) ?? {
+    ...comparisonViews.find((m) => m.id === id),
+    flat: true,
+  }
   const draw = () => page.evaluate(([v, l]) => void window.locate(v, l), [view, size])
-  for (let before = -1, n = 0; n < 4; n++) {
+  for (let before = -1, n = 0; n < (view.walk ? 12 : 4); n++) {
     await draw()
     await settled()
     const now = await page.evaluate(() => window.asked)
@@ -260,7 +277,11 @@ async function plate(id) {
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
   const shapes = await page.evaluate(() => window.locate.shapes())
-  const { fov, shift = 0 } = view
+  const eye = await page.evaluate(() => {
+    const eye = window.locate.eye()
+    return { fov: eye.fov, at: eye.position.toArray() }
+  })
+  const { fov = eye.fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
   writeFileSync(
     join(folder, id + '.json'),
@@ -269,6 +290,14 @@ async function plate(id) {
       h,
       shapes,
       ray: [(tall * w) / h, tall, (-tall * w) / h / 2, -tall / 2 + shift * tall],
+      ...(view.walk && {
+        view: {
+          at: eye.at,
+          turn: [view.yaw, view.pitch, 0],
+          sun: parisLight('walk').sun.toArray(),
+          cloud: weatherOf('walk').cloud,
+        },
+      }),
     }),
   )
   console.log(id, w, h, shapes, 'shapes', said())
