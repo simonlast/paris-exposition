@@ -42,7 +42,7 @@ test('Nothing lies on another, and all is free again in the end', () => {
   for (const step of steps) for (const one of step) room.give(...one)
   assert.equal(room.take(40 * across), 0)
 })
-test('With a full card a rest is found for what fits, and nothing for what doesn't', () => {
+test('With a full card a rest is found for what fits, and nothing for what does not', () => {
   const rows = 16384
   const room = roomIn(rows)
   // Every row has one short rest, and none is free as a whole.
