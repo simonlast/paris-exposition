@@ -19,8 +19,8 @@ function clear(scene) {
   return out
 }
 
-const lists = { position: [], index: [], paint: [], uv: [], place: [], tint: [], growth: [] }
-const sizes = { position: 0, index: 0, paint: 0, uv: 0, place: 0, tint: 0, growth: 0 }
+const lists = { position: [], index: [], paint: [], uv: [], place: [], tint: [], growth: [], thick: [] }
+const sizes = { position: 0, index: 0, paint: 0, uv: 0, place: 0, tint: 0, growth: 0, thick: 0 }
 function put(name, list) {
   const at = sizes[name]
   lists[name].push(list)
@@ -198,6 +198,17 @@ async function crowns(scene) {
         index: put('index', index),
       }
     }
+    const limbs = (g) => ({
+      ...shape(g),
+      // The root of the radius of each limb, for the twigs that go with their leaves.
+      thick: put(
+        'thick',
+        Uint8Array.from(
+          { length: g.attributes.position.count },
+          (_, i) => g.attributes.leaf.array[4 * i + 1],
+        ),
+      ),
+    })
     // The index of one mesh ends at 65536 corners, so a crown comes in several.
     const leaves = (kind, some, swell) => {
       const blade = leafShape(kind, speciesOf(form))
@@ -216,9 +227,10 @@ async function crowns(scene) {
       form,
       species: speciesOf(form),
       count: tree.count,
-      wood: shape(woods.get(form)[2]),
+      radius: tree.radius,
+      wood: limbs(woods.get(form)[2]),
       // From across a street its boughs are enough.
-      boughs: shape(woods.get(form)[6]),
+      boughs: limbs(woods.get(form)[6]),
       leaves: leaves('star', tree.count, 1),
       // Far off a tenth of the leaves, as large together.
       far: leaves('fan', Math.ceil(tree.count / 10), 10 ** 0.5),
