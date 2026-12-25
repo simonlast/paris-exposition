@@ -12,6 +12,7 @@ name: Trace the photographs
 #   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
 #                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
 #                         which has to be committed.
+#   [only again]          Beside the last: only those in again.txt.
 #   [look at photographs]  Macs draw the finished pictures with that list.
 on:
   push:
@@ -129,7 +130,7 @@ jobs:
           github-token: ${{ github.token }}
       # Those of the repository would replace what another part has just traced.
       - run: rm -f public/light/plates/*.webp
-      - run: python3 tools/light/tracer/photo.py .test/plates --drawn ${{ matrix.mend && '--mend=.test/before/public/light/plates' || '' }}
+      - run: python3 tools/light/tracer/photo.py .test/plates --drawn ${{ matrix.mend && '--mend=.test/before/public/light/plates' || '' }} ${{ contains(github.event.head_commit.message, '[only again]') && '--again' || '' }}
       # What was done counts even if one photograph failed.
       - if: always()
         uses: actions/upload-artifact@v7

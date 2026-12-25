@@ -3,7 +3,8 @@
     node tools/fair.mjs                                       the fair, once
     node tools/light/plate/draw.mjs <folder> <id> …           what the page sees from each place
     python3 tools/light/tracer/photo.py <folder> <id> …       writes public/light/plates
-        [--rays=96] [--out=<folder>] [--raw], or --drawn for all in the folder
+        [--rays=96] [--out=<folder>] [--raw], or --drawn for all in the folder,
+        with --again only those of tools/light/plate/again.txt
         [--mend=<folder>]  only what the first version put under a second skin
 
 Rays start from what the page draws, at the place and with the facing it has there. What a leaf, a wall
@@ -175,6 +176,9 @@ if __name__ == '__main__':
     folder, *ids = [a for a in sys.argv[1:] if not a.startswith('--')]
     if '--drawn' in sys.argv:
         ids = sorted(f[:-5] for f in os.listdir(folder) if f.endswith('.dots'))
+        if '--again' in sys.argv:
+            named = open('tools/light/plate/again.txt').read().split()
+            ids = [i for i in ids if i in named]
     out, lost = option('out', 'public/light/plates'), []
     os.makedirs(out, exist_ok=True)
     views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs', *ids]))
