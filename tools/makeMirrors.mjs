@@ -1,7 +1,7 @@
 // Takes the pictures that mirrors show while one walks: what stands round each pool
 // (src/renderer/around.ts) and opposite each few metres of shop windows (opposite.ts). A Mac's
-// graphics card draws them in a few minutes, software takes half an hour for one pool.
-// .github/workflows/mirrors.yml has a hosted Mac do it and sends the files.
+// graphics card draws them in a few minutes, software takes half an hour for a pool and twenty
+// seconds for a window. .github/workflows/mirrors.yml does it and sends the files.
 //   node tools/makeMirrors.mjs [--gpu] [--pools|--windows] [--only=168,-183] [--all] [--part=0/6]
 //   node tools/makeMirrors.mjs --join
 // The files go to .test/light-home, where pages on this machine find them, and their names to
@@ -32,7 +32,8 @@ for (const one of [folder, sending]) mkdirSync(one, { recursive: true })
 const part = process.argv.find((a) => a.startsWith('--part='))?.slice(7)
 const [mine, parts] = (part ?? '0/1').split('/').map(Number)
 const share = (all) => all.filter((_, i) => Math.floor((i * parts) / all.length) === mine)
-const notes = path.join(sending, `part-${mine}.json`)
+const kind = ['pools', 'windows'].find(flag) ?? 'all'
+const notes = path.join(sending, `${kind}-${mine}.json`)
 const done =
   part && existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : { pools: [], windows: [] }
 const note = () => writeFileSync(notes, JSON.stringify(done))
@@ -102,7 +103,16 @@ async function pools() {
   for (const { name } of share(done.all.pools.filter(wanted))) {
     if (done.pools.some((pool) => pool.name === name)) continue
     await whole(() => page.evaluate((name) => window.lookFromPool(name), name))
-    const { seat, wide, high } = await page.evaluate((name) => window.takePool(name), name)
+    let picture
+    for (let n = 0; n < 3; n++) {
+      // Once more if the sides asked for something that nobody had seen who looked round there.
+      const asked = await page.evaluate(() => window.asked)
+      picture = await page.evaluate((name) => window.takePool(name), name)
+      await settled()
+      if ((await page.evaluate(() => window.asked)) === asked) break
+      if (n < 2) came.clear()
+    }
+    const { seat, wide, high } = picture
     const sight = given('sight'),
       far = given('far'),
       old = known.get(name)
@@ -192,7 +202,9 @@ const stage = await openStage({
   gpu: flag('gpu'),
   first: () => {
     const none = () => {}
-    window.renderProbe = { begin: none, end: none, frame: none, present: none, drawMirrors: true }
+    window.renderProbe = { begin: none, end: none, frame: none, present: none }
+    // Whoever looks round here would wait for the mirrors of every pool nearby.
+    Object.assign(window.renderProbe, { drawMirrors: true, withoutMirrors: true })
     // Counts what is on its way.
     window.asked = window.busy = 0
     for (const name of ['fetch', 'createImageBitmap']) {
