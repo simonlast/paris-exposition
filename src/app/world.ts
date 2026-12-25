@@ -545,10 +545,11 @@ export async function world(
   let arriving = !!opening
   // Whether the card still makes what only photographs need. To draw one now would hold the page
   // for as long as that takes, so it waits, and the page stays alive.
-  let unprepared = !!(over && opening && laterShaders)
+  let unprepared = !!(over && opening)
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  if (over) void risen.then(() => over.makes.behind())
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -952,6 +953,7 @@ export async function world(
           renewWindows()
           if (over)
             void risen
+              .then(() => behindTheDoor(over))
               .then(() => prepareLater(over))
               .catch((e) => console.warn(e))
               .finally(() => {
@@ -964,6 +966,15 @@ export async function world(
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined
+  }
+  // Programs that nothing showed with at the gate are made once the door is open. What needs one is
+  // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
+  const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
+    await makes.behind()
+    probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
+    if (!makes.told.left) return
+    complete = true
+    window.dispatchEvent(new Event('picture'))
   }
   // Whether the last picture still lacked pieces that anyone would miss.
   const rough = () => {
