@@ -268,11 +268,11 @@ def main(home, folder):
     # Which number each point is for, and which points are asked: of a number that others share a few.
     of = np.repeat(np.arange(len(many)), many)
     nth = np.arange(len(of)) - np.repeat(np.cumsum(many, dtype='i8') - many, many)
-    # The finest have but one, and those beside them help.
+    # The finest have but one, and those beside them help. Those narrower than a spot need all of theirs.
     finest = np.zeros(len(many), bool)
     for first, w, h, *_ in begins[begins[:, 3] == 0]:
         finest[first:first + w * h] = True
-    asked = ~mixed[of] & ~(finest[of] & (nth > 0))
+    asked = ~mixed[of] & ~(finest[of] & (nth > 0) & (many[of] <= 2))
     of = who[of]
     keep = np.flatnonzero(asked)
     # Eight of a crowd are enough.
