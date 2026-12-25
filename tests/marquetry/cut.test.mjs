@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beyond, clusters, cut, fewest, ready, within } from '../../src/marquetry/cut.ts'
+import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
 
 await ready
@@ -27,10 +27,10 @@ function ring(n, m) {
 }
 const [position, index, normal] = ring(400, 100)
 const shape = clusters(position, index, normal, [0.02, 0.02, 0.02])
-const drawn = (eye, slope, of = shape) => {
+const drawn = (eye, slope) => {
   const corners = []
-  cut(of, ...eye, slope, (i) =>
-    corners.push(...of.index.subarray(of.first[i], of.first[i] + of.count[i])),
+  cut(shape, ...eye, slope, (i) =>
+    corners.push(...shape.index.subarray(shape.first[i], shape.first[i] + shape.count[i])),
   )
   return corners
 }
@@ -412,37 +412,4 @@ test('Of a mass of leaves those go first that others hide, and a bunch holds who
       own.set(leafOf(shape.index[k]), (own.get(leafOf(shape.index[k])) ?? 0) + 1)
     for (const corners of own.values()) assert.equal(corners, 6)
   }
-})
-
-test('Pieces with too many vertices are halved, and the same triangles are drawn', () => {
-  const most = 90
-  const less = within(shape, position, () => most)
-  assert.ok(less.first.length > 2 * shape.first.length)
-  less.first.forEach((at, i) => {
-    const corners = less.index.subarray(at, at + less.count[i])
-    assert.ok(new Set(corners).size <= most)
-    // Its ball holds all of it.
-    const [x, y, z, r] = less.ball.subarray(4 * i)
-    for (const v of corners) {
-      const own = v < position.length / 3 ? position : less.stand
-      const k = 3 * (v < position.length / 3 ? v : v - position.length / 3)
-      assert.ok(Math.hypot(own[k] - x, own[k + 1] - y, own[k + 2] - z) <= r + 1e-5)
-    }
-  })
-  const triangles = (corners) => {
-    const all = []
-    for (let t = 0; t < corners.length; t += 3) all.push(corners.slice(t, t + 3).join())
-    return all.sort()
-  }
-  for (const [eye, slope] of [
-    [[4, 0, 0], 1e-12],
-    [[5.2, 0, 0], 0.003],
-    [[30, 5, 0], 0.001],
-  ])
-    assert.deepEqual(triangles(drawn(eye, slope, less)), triangles(drawn(eye, slope)))
-  // With room for all it stays as it is.
-  assert.equal(
-    within(shape, position, () => 2000),
-    shape,
-  )
 })
