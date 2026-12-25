@@ -25,7 +25,7 @@ A commit with `[trace walk light]` in its message starts "Trace the walk's light
     python3 tools/light/fine/square.py X Z RUN/part
     python3 tools/light/fine/join.py OUT RUN
 
-To publish: put the number of the run in `tools/publish/walk-light.txt`, commit with `[mend walk light]`, put the number of that run in `walk-light-healed.txt` and commit with `[join walk light]`, put the number of that one in `walk-light-agreed.txt`, commit with `[join walk light]` for a second round, add its number below the first and commit with `[send walk light]`. All of it needs the scene of the trace, which GitHub keeps for a day. After a trace of a few squares both lists get one more line and keep the older ones. The parts of those runs are joined anew and mended, and the files go to the bucket of the shapes, named by what is in them. The artifact `walk-light-list` of the sending run holds `fine.json`, the only file that goes in the repo. Take it from there: joined elsewhere, some pictures come out packed differently and get other names.
+To publish: put the number of the run in `tools/publish/walk-light.txt`, commit with `[mend walk light]`, put the number of that run in `walk-light-healed.txt` and commit with `[send walk light]`. After a trace of a few squares both lists get one more line and keep the older ones. The parts of those runs are joined anew and mended, and the files go to the bucket of the shapes, named by what is in them. The artifact `walk-light-list` of the sending run holds `fine.json`, the only file that goes in the repo. Take it from there: joined elsewhere, some pictures come out packed differently and get other names.
 
 ## What was measured
 
@@ -123,11 +123,3 @@ Each leaf already knows its own crown: four baked depths towards the sun (`beam`
 - "Without light" in the squares north of the Cours is the closed inside of the Grand Palais, where nobody comes.
 - Wait until all pictures have arrived before judging a drawing. Paving looked soft because its small version was still on it.
 - The dimmest rooms (L'Esprit Nouveau) lie at the bottom of the scale and keep faint squares, about .3 stop. The next trace needs more paths there.
-
-## Lessons of the third look close up
-
-- Mending the places that somebody names never ends. All the patches had one cause: every tile was filled from what lies in its own cube, so two tiles on one face could disagree, whether side by side, a finer beside a coarser, or for two ways of facing on a round trunk. `agree.py` finds the borders the eye meets and solves the light of a whole square at once, so that both sides say the same and stay near light traced anew.
-- `joints.py` counts hard edges on faces that run on, without tracing: `python3 tools/light/fine/joints.py places OUT STORE` looks at 40 places nobody chose. Run it before every handover. Of two stores the better one shows at once.
-- All layers have borders in common, each 1.4 m. A trunk drawn a finger beside the traced one lay beyond such a border, no layer knew it, and it showed the live light: a black patch. `fineLit` now asks 6 cm deeper, then 6 cm further out, then 16 cm both ways, before it gives up. Only faces that find nothing pay for it.
-- A sample of light that is far darker than its surroundings sees the bottom of a groove narrower than a spot. It counts for little, or the groove becomes a stain on both its sides.
-- To tell a fault of the page from one of the store, let the page draw what it reads (layer, tile, slice, way of facing) as colours.

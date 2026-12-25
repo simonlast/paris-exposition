@@ -187,8 +187,6 @@ function outfit(name: string, body: string) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.92 })
   mat.name = name
   mat.customProgramCacheKey = () => name
-  // As in houses.ts: nothing is stored for the city.
-  mat.defines = { ...mat.defines, FINE_NONE: '' }
   mat.onBeforeCompile = (s) => {
     s.vertexShader =
       vertex + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + place)

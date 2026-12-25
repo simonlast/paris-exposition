@@ -1,7 +1,7 @@
 """Light that arrives at points: from the sky, from the sun, and thrown back by everything round them.
 
 A path tracer on the rays, meshes and finishes of Mitsuba 3. Sky and sun stay apart, so that the look
-(src/look.ts) can change without a new trace. The unit is that of src/look.ts: a level place under the
+(src/light/look.ts) can change without a new trace. The unit is that of src/light/look.ts: a level place under the
 open sky gets 1 from the sky, and a face turned to the sun gets 1 from the sun.
 """
 import drjit as dr

@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { assembled, mean, drawn, painted, solid } from './exportBounce.js'
-import { insidePomone } from '../src/pomone'
-import { grownTrees } from '../src/foliage'
-import { crownGeometry, leafShape, speciesOf } from '../src/crownNumbers'
+import { insidePomone } from '../src/places/pomone/pomone'
+import { grownTrees } from '../src/plants/foliage'
+import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
 
 // The fair for tools/light/tracer: every shape once, with the places where it stands. Trees carry
 // each leaf as grown, and are bent by the tracer as the page bends them.

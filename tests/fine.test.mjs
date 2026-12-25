@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { rows, tracedCorners } from '../src/renderer/rows.ts'
+import { rows } from '../src/renderer/rows.ts'
 import { airAcross, airUp, shafts } from '../src/renderer/shafts.ts'
 
 test('squares of light share the rows of a picture and never lie on each other', () => {
@@ -43,16 +43,4 @@ test('Only shafts show in the dust, not air that is sunlit all round', () => {
   const seen = shafts(air)
   assert.ok(seen[at(51, 30, 51)] > 200)
   assert.equal(seen[at(48, 30, 51)], 0)
-})
-
-test('a place fades out only towards a side where nothing was traced', () => {
-  const corners = tracedCorners(
-    [2, 3, 4].flatMap((x) => [2, 3, 4].map((z) => [x, z])),
-    8,
-  )
-  const at = (x, z) => [...corners.subarray((z * 8 + x) * 4, (z * 8 + x) * 4 + 4)]
-  assert.deepEqual(at(3, 3), [1, 1, 1, 1])
-  assert.deepEqual(at(2, 3), [0, 1, 0, 1])
-  assert.deepEqual(at(4, 4), [1, 0, 0, 0])
-  assert.deepEqual(at(5, 4), [0, 0, 0, 0])
 })

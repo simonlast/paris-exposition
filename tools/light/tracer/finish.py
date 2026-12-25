@@ -20,7 +20,7 @@ def cloth(paint):
     return dr.minimum(1, dr.maximum(0.9 - most, 0.05) / most)
 
 
-# The mean of old and young leaves in src/treeCrown.ts.
+# The mean of old and young leaves in src/plants/treeCrown.ts.
 CROWN = (0.068, 0.099, 0.042)
 PANE = re.compile(r'pane|glass|lattice|glazing|lantern|clerestory', re.I)
 # Drawn on what lies behind them, so they are no body: lettering, labels, wires and the earth at a tree.
