@@ -5,10 +5,14 @@
 // pictures, and beside each picture one that tells how far away everything in it is. For each dot
 // of the screen the line of sight is followed through what the nearest two of these places saw.
 export type Place = [x: number, y: number, z: number]
-/** A place on the way with its six pictures in one, three beside each other, and their distances. */
-export type Step = { at: Place; sight: string; far: string }
+/**
+ * A place on the way with its six pictures in one, three beside each other, and their distances. All
+ * pictures were taken with one opening of the eye. `opens` tells how much wider the scene has it
+ * when one looks ahead, half right, right and so on all round.
+ */
+export type Step = { at: Place; opens?: number[]; sight: string; far: string }
 /** How far away all is in the first six pictures, and the places further on. */
-export type Way = { at: Place; far: string; steps: Step[] }
+export type Way = { at: Place; opens?: number[]; far: string; steps: Step[] }
 export type Order =
   | {
       canvas: OffscreenCanvas
@@ -47,7 +51,7 @@ uniform ivec2 places;
 uniform vec2 size,reach,turn;
 // The eye as seen from each of the two, and how much the second one counts.
 uniform vec3 fromA,fromB;
-uniform float share;
+uniform float share,wider;
 out vec4 colour;
 const float nearest=1.2;
 vec4 face(int i,vec2 p){
@@ -134,24 +138,35 @@ float meet(bool second,vec3 from,vec3 d,out vec3 hit){
   }
   return 0.;
 }
+// Lets more or less light in, and keeps black black and white white, as film does.
+vec3 opened(vec3 c){
+  c=pow(c,vec3(2.2));
+  return pow(c*wider/(1.+c*(wider-1.)),vec3(1./2.2));
+}
 void main(){
   vec3 d=vec3((gl_FragCoord.xy/size*2.-1.)*reach,-1.);
   vec2 a=vec2(cos(turn.x),sin(turn.x)),b=vec2(cos(turn.y),sin(turn.y));
   d=vec3(d.x,d.y*b.x-d.z*b.y,d.y*b.y+d.z*b.x);
   d=normalize(vec3(d.x*a.x-d.z*a.y,d.y,d.x*a.y+d.z*a.x));
   colour.a=1.;
-  if(places.x<0){colour.rgb=look(false,d);return;}
+  if(places.x<0){colour.rgb=opened(look(false,d));return;}
   vec3 p,q;
   float one=meet(false,fromA,d,p);
   colour.rgb=look(false,p);
-  if(places.y<0||(one==1.&&share<=0.)) return;
-  float two=meet(true,fromB,d,q);
-  if(two>=one&&two>0.) colour.rgb=mix(colour.rgb,look(true,q),two>one?1.:share);
+  if(places.y>=0&&(one<1.||share>0.)){
+    float two=meet(true,fromB,d,q);
+    if(two>=one&&two>0.) colour.rgb=mix(colour.rgb,look(true,q),two>one?1.:share);
+  }
+  colour.rgb=opened(colour.rgb);
 }`
 
-/** How far off the way one can go before the scene is there, and how far past its end. */
+/**
+ * How far off the way one can go before the scene is there, and how far past its end. Before the end
+ * one gets slower, so that nobody runs against it: `slow` is how many seconds of it are left then.
+ */
 const beside = 1.2,
-  past = 0.6
+  past = 0.6,
+  slow = 1.6
 
 async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { canvas: unknown }>) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
@@ -171,8 +186,8 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     throw Error(gl.getProgramInfoLog(program) ?? 'Cannot link')
   gl.useProgram(program)
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const [there, size, reach, turn, places, fromA, fromB, share] = [
-    ...['there', 'size', 'reach', 'turn', 'places', 'fromA', 'fromB', 'share'],
+  const [there, size, reach, turn, places, fromA, fromB, share, wider] = [
+    ...['there', 'size', 'reach', 'turn', 'places', 'fromA', 'fromB', 'share', 'wider'],
   ].map(at)
   gl.uniform1iv(at('faces'), [0, 1, 2, 3, 4, 5])
   gl.uniform1i(at('small'), 6)
@@ -210,7 +225,9 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     if (unit < 6) come |= 1 << unit
   }
   // The places that have come, the first one first. Without its distances one only looks about.
-  const known: { at: Place; far: WebGLTexture; sight?: WebGLTexture }[] = []
+  const known: { at: Place; opens?: number[]; far: WebGLTexture; sight?: WebGLTexture }[] = []
+  /** How many metres of the way one has gone. */
+  let gone = 0
   const eye: Place = way ? [...way.at] : [0, 0, 0]
   const speed = [0, 0]
   let said = ''
@@ -224,11 +241,20 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     const [first, last] = [known[0].at, known.at(-1)!.at]
     const long = Math.hypot(last[0] - first[0], last[2] - first[2])
     const [dx, dz] = [Math.sin(ahead * rad), -Math.cos(ahead * rad)]
+    const on = speed[0] * dx + speed[1] * dz
+    const most = Math.max(0, long + past - gone) / slow
+    if (on > most) {
+      speed[0] -= (on - most) * dx
+      speed[1] -= (on - most) * dz
+    }
     const [x, z] = [eye[0] + speed[0] * seconds - first[0], eye[2] + speed[1] * seconds - first[2]]
     const along = Math.max(-past, Math.min(long + past, x * dx + z * dz))
+    gone = along
     const aside = Math.max(-beside, Math.min(beside, z * dx - x * dz))
     const next = [first[0] + along * dx - aside * dz, first[2] + along * dz + aside * dx]
-    const wide = Math.hypot(next[0] - x - first[0], next[1] - z - first[2]) > 1e-4
+    const wide =
+      Math.hypot(next[0] - x - first[0], next[1] - z - first[2]) > 1e-4 ||
+      (on > most && long + past - along < 0.3)
     const k = Math.min(known.length - 1, Math.max(0, Math.floor(along / apart)))
     const [one, two] = [known[k], known[Math.min(known.length - 1, k + 1)]]
     const part = Math.max(0, Math.min(1, along / apart - k))
@@ -244,8 +270,17 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     : 1
   /** Which two places are asked, and how much the second counts. */
   function choose() {
+    // The eye follows what it looks at, as in the scene.
+    const turned = (((now!.yaw - ahead) / 360) % 1) + 1
+    const opening = (opens: number[] | undefined) => {
+      if (!opens) return 0
+      const at = (turned % 1) * opens.length
+      const [one, two] = [opens[Math.floor(at) % opens.length], opens[Math.ceil(at) % opens.length]]
+      return Math.log(one) + (Math.log(two) - Math.log(one)) * (at % 1)
+    }
     if (!known.length) {
       gl!.uniform2i(places, -1, -1)
+      gl!.uniform1f(wider, Math.exp(opening(way?.opens)))
       return
     }
     const off = known.map(({ at }) => Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]))
@@ -271,6 +306,11 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     // Halfway between two places they change over by and by.
     const near = b < 0 ? 0 : 0.5 - (off[b] - off[a]) / (0.6 * apart)
     gl!.uniform1f(share, Math.max(0, near))
+    const part = b < 0 ? 0 : off[a] / (off[a] + off[b])
+    gl!.uniform1f(
+      wider,
+      Math.exp(opening(known[a].opens) * (1 - part) + (b < 0 ? 0 : opening(known[b].opens) * part)),
+    )
   }
   const rad = Math.PI / 180
   let last = 0,
@@ -282,7 +322,8 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     now ??= { ...wanted }
     const seconds = Math.min(0.1, (time - last) / 1000)
     // The page is busy and tells of a movement late and in leaps. This follows it evenly.
-    const share = 1 - Math.exp(-Math.min(100, time - last) / 45)
+    // Beside the scene, which shows by now, it must not lag.
+    const share = wanted.eye ? 1 : 1 - Math.exp(-Math.min(100, time - last) / 45)
     last = time
     const [dy, dp] = [wanted.yaw - now.yaw, wanted.pitch - now.pitch]
     const still = Math.abs(dy) + Math.abs(dp) < 0.002
@@ -314,11 +355,14 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
   requestAnimationFrame(() => requestAnimationFrame(() => page.postMessage('ready')))
   await Promise.all([2, 5, 4].map((i) => put(faces[i], i)))
   if (!way) return
-  known.push({ at: way.at, far: await take(way.far, true) })
-  // One after the other, so that the way gets longer at its end.
-  for (const { at, ...urls } of way.steps) {
+  known.push({ at: way.at, opens: way.opens, far: await take(way.far, true) })
+  // One after the other, so that the way gets longer at its end. The last ones only for those who
+  // go there, as the fair itself is coming at the same time.
+  for (const { at, opens, ...urls } of way.steps) {
+    while (known.length > 4 && gone < (known.length - 5) * apart + 0.5)
+      await new Promise((done) => setTimeout(done, 100))
     const [sight, far] = await Promise.all([take(urls.sight), take(urls.far, true)])
-    known.push({ at, sight, far })
+    known.push({ at, opens, sight, far })
   }
 }
 

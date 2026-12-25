@@ -40,7 +40,11 @@ export async function seenFrom(eyes, size, ahead) {
     await page.goto(base + 'outlook-eyes')
     const url = (name) => `${base}tools/outlook/${name}.webp`
     const [first, ...rest] = JSON.parse(readFileSync(join(kept, 'way.json')))
-    const steps = rest.map((at, i) => ({ at, sight: url(`sight-${i + 1}`), far: url(`far-${i + 1}`) }))
+    const steps = rest.map((place, i) => ({
+      ...place,
+      sight: url(`sight-${i + 1}`),
+      far: url(`far-${i + 1}`),
+    }))
     await page.evaluate(
       (told) => {
         const canvas = document.querySelector('canvas').transferControlToOffscreen()
@@ -49,7 +53,7 @@ export async function seenFrom(eyes, size, ahead) {
       },
       {
         ...{ faces: names.slice(0, 6).map(url), small: url('small'), yaw: ahead },
-        way: { at: first, far: url('far-0'), steps },
+        way: { ...first, far: url('far-0'), steps },
       },
     )
     await page.waitForLoadState('networkidle')

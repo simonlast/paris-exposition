@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import { kept, names } from './outlook.mjs'
 
 /**
- * `places` are where they were taken, the entrance first, and `shots` the six of each: the picture
+ * `places` are where they were taken (`Way` in src/outlook.worker.ts), the entrance first, and `shots` the six of each: the picture
  * and how far away all in it is, both `side` dots wide. The entrance keeps its size, as visitors
  * stand there longest. The others are for eyes that move.
  */

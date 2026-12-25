@@ -13,7 +13,7 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
   const canvas = document.createElement('canvas')
   canvas.id = 'outlook'
   canvas.style.cssText =
-    'position:fixed;width:100%;height:100%;pointer-events:none;transition:opacity .45s linear'
+    'position:fixed;width:100%;height:100%;pointer-events:none;transition:opacity .2s linear'
   const worker = new Worker(new URL('./outlook.worker.ts', import.meta.url), { type: 'module' })
   const say = (order: Order, hand: Transferable[] = []) => worker.postMessage(order, hand)
   const whole = (url: string) => new URL(url, document.baseURI).href
@@ -42,7 +42,7 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
       way: way && {
         ...way,
         far: whole(way.far),
-        steps: way.steps.map(({ at, sight, far }) => ({ at, sight: whole(sight), far: whole(far) })),
+        steps: way.steps.map((step) => ({ ...step, sight: whole(step.sight), far: whole(step.far) })),
       },
     },
     [own],
@@ -74,7 +74,7 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
     leave(view?: () => View, fov?: () => number) {
       leads = false
       canvas.style.opacity = '0'
-      const until = performance.now() + 500
+      const until = performance.now() + 250
       const follow = () => {
         if (performance.now() > until) return end()
         if (view && fov) look(view(), fov())

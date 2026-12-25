@@ -8,8 +8,11 @@ export interface RenderProbe extends Switches {
   mark?(part: string): void
   // An isolated resolution sweep sets a fixed density before the first draw.
   walkPixels?: number
-  /** Draws how far away everything is, in place of the picture (tools/makeOutlook.mjs). */
-  far?: boolean
+  // For tools/makeOutlook.mjs. Draws how far away everything is in place of the picture, or how far
+  // the eye has opened and how much of the sun it sees.
+  tells?: 'metres' | 'light'
+  // Holds both, as pictures that lie side by side must agree on them.
+  light?: { iris: number; glare: number }
   // Draw every part by itself, to compare with joined drawing.
   apart?: boolean
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.

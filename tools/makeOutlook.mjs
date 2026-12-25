@@ -2,8 +2,9 @@
 // look about and take their first steps while the fair is still being built behind it
 // (src/outlook.ts). Run it on a Mac after the build whose view it shows, and
 // commit tools/outlook. In software (HERE=1) it takes most of an hour: only for trying things out.
-//   MARQUETRY=1 npm run build && node tools/makeOutlook.mjs [--places=7]
+//   MARQUETRY=1 npm run build && node tools/makeOutlook.mjs [--places=9]
 import { mkdirSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { root } from './library.mjs'
@@ -14,9 +15,10 @@ import { visit } from './visit.mjs'
 
 const number = (name, value) =>
   Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value)
-// One walks 1.45 m a second, and the scene is there some 8 seconds after one can begin. Nothing at
+// One walks 1.45 m a second, and the scene is there some 8 seconds after one can begin, 14 on a
+// Mac that never drew it. Nothing at
 // the gate stands nearer than some 12 m, so that places 3 m from each other are enough.
-const count = number('places', 7),
+const count = number('places', 9),
   apart = number('apart', 3),
   side = number('side', 2304)
 const more = 1.1
@@ -33,12 +35,21 @@ const checks = [
   { ahead: 10.5, right: 0, yaw: 180, pitch: 3 },
   { ahead: 13.6, right: 0.4, yaw: 0, pitch: 3 },
 ]
+const came = new Map()
+const post = createServer(async (asked, answer) => {
+  const parts = []
+  for await (const part of asked) parts.push(part)
+  came.set(asked.url.slice(1), Buffer.concat(parts))
+  answer.end()
+})
+await new Promise((done) => post.listen(0, 'localhost', done))
+const to = `http://localhost:${post.address().port}/`
 const { places, real } = await visit({
   module: '/tools/outlookPage.js',
   call: 'allRound',
   before: `const none = () => {}
 window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
-window.wanted = ${JSON.stringify({ count, apart, checks: checks.filter(({ ahead }) => ahead < (count - 1) * apart) })}
+window.wanted = ${JSON.stringify({ count, apart, to, checks: checks.filter(({ ahead }) => ahead < (count - 1) * apart) })}
 ${mac ? '' : readFileSync(join(root, 'tools/soft.js'), 'utf8')}`,
   word: 'outlook',
   say: console.log,
@@ -46,30 +57,29 @@ ${mac ? '' : readFileSync(join(root, 'tools/soft.js'), 'utf8')}`,
   height: wide,
 })
 const edge = (wide - side) / 2
-const cut = (text) =>
-  sharp(Buffer.from(text, 'base64'))
+const cut = (name) =>
+  sharp(came.get(name))
     .removeAlpha()
     .extract({ left: edge, top: edge, width: side, height: side })
     .png()
     .toBuffer()
 const shots = []
-for (const { faces } of places)
+for (const k of places.keys())
   shots.push(
     await Promise.all(
-      faces.map(async ({ sight, far }) => ({ sight: await cut(sight), far: await cut(far) })),
+      [0, 1, 2, 3, 4, 5].map(async (i) => ({
+        sight: await cut(`sight-${k}-${i}`),
+        far: await cut(`far-${k}-${i}`),
+      })),
     ),
   )
-await keepOutlook(
-  places.map(({ at }) => at),
-  shots,
-  side,
-)
+await keepOutlook(places, shots, side)
 // Left what a visitor sees who walks in the pictures, right the scene itself.
 const size = 900
 const beside = join(root, '.test/outlook')
 mkdirSync(beside, { recursive: true })
 for (const [i, mine] of (await seenFrom(real, size, entrance.yaw)).entries()) {
-  const true_ = await sharp(Buffer.from(real[i].sight, 'base64'))
+  const true_ = await sharp(came.get(`real-${i}`))
     .removeAlpha()
     .resize(size, size)
     .toBuffer()

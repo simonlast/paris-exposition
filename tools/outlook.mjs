@@ -23,10 +23,10 @@ export function outlook() {
       if (first) files.push(...[first, ...steps].map((_, i) => join(kept, `far-${i}.webp`)))
       const sights = files.length
       files.push(...steps.map((_, i) => join(kept, `sight-${i + 1}.webp`)))
-      const step = (at, i) => `{ at: ${JSON.stringify(at)}, sight: u${sights + i}, far: u${8 + i} }`
+      const step = (place, i) => `{ ...${JSON.stringify(place)}, sight: u${sights + i}, far: u${8 + i} }`
       return `${files.map((file, i) => `import u${i} from ${JSON.stringify(file + '?url&no-inline')}`).join('\n')}
 export const faces = [u0, u1, u2, u3, u4, u5], small = u6
-export const way = ${first ? `{ at: ${JSON.stringify(first)}, far: u7, steps: [${steps.map(step)}] }` : 'undefined'}`
+export const way = ${first ? `{ ...${JSON.stringify(first)}, far: u7, steps: [${steps.map(step)}] }` : 'undefined'}`
     },
   }
 }
