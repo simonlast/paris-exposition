@@ -4,7 +4,7 @@ import * as T from 'three'
 
 test('Beds that are drawn in pieces are there from every distance, each once', async () => {
   globalThis.location = { search: '?core=new' }
-  const { grow, plantBedding } = await import('../src/bedding.ts')
+  const { grow, plantBedding } = await import('../src/plants/bedding.ts')
   const { aerialDetail } = await import('../src/renderer/detail.ts')
   delete globalThis.location
   const kinds = ['salvia', 'yew', 'ivy']

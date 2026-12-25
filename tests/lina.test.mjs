@@ -2,10 +2,10 @@ import { linaStock } from '../tools/storefront/stock.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { workshop } from '../src/boutiques.ts'
-import { jamb } from '../src/jamb.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+import { workshop } from '../src/places/bridge/shops/boutiques.ts'
+import { jamb } from '../src/places/bridge/shops/jamb.ts'
+import { deck, groundHeight, rad } from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
 
 const plate = matches.find((m) => m.id === 'A47154')
 const frame = new T.Matrix4().makeRotationY(Math.PI).setPosition(-11.25, deck(0, 9.02), 9.095)

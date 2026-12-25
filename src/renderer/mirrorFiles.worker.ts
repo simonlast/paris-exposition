@@ -1,4 +1,4 @@
-import { arrive } from '../arrive.ts'
+import { arrive } from '../loading/arrive.ts'
 
 // Fetches pictures that mirrors were taken into and cuts them into strips, so that the page
 // never waits for a picture to be unpacked and never sends a large one at once.

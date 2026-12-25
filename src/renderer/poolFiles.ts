@@ -3,7 +3,7 @@ import { fetchPictures, filesOf } from './mirrorFiles.ts'
 
 // Pictures of what stands round a pool, taken when the site was built (tools/makeMirrors.mjs), so
 // that a walk past it draws nothing for its mirror. One holds the light, one the distances. Both
-// come in strips, and each frame puts one of them on the card. src/pools.json names the files.
+// come in strips, and each frame puts one of them on the card. src/baked/pools.json names the files.
 
 export type TakenPool = {
   /** The point just above the water from which they were taken. */
@@ -15,7 +15,7 @@ export type TakenPool = {
 }
 export type Strips = { sight: ImageBitmap; far: ImageBitmap }[]
 
-/** What src/pools.json says. */
+/** What src/baked/pools.json says. */
 export const poolsFrom = ({
   pools,
 }: {

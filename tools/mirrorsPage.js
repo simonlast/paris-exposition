@@ -1,6 +1,6 @@
 // The page's side of tools/makeMirrors.mjs: opens the fair, draws what the mirrors of pools and
 // windows show, and hands it over as the pictures of poolFiles.ts and opposite.ts.
-import { world } from '/src/world.ts'
+import { world } from '/src/app/world.ts'
 import { high, wide } from '/src/renderer/opposite.ts'
 import { coder } from '/tools/poolCoder.js'
 

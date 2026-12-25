@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { readFileSync } from 'node:fs'
-import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/bridgeSurvey.ts'
-import { walkingAxis, matches } from '../src/matches.ts'
+import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/archive/surveys/bridgeSurvey.ts'
+import { walkingAxis, matches } from '../src/archive/matches.ts'
 import {
   walkable,
   deck,
@@ -15,13 +15,13 @@ import {
   portals,
   pylons,
   inside,
-} from '../src/model.ts'
-import { inscription, delzaMark } from '../src/lettering.ts'
-import { carving } from '../src/carving.ts'
-import { delzaWindow } from '../src/delza.ts'
+} from '../src/world/model.ts'
+import { inscription, delzaMark } from '../src/kit/lettering.ts'
+import { carving } from '../src/kit/carving.ts'
+import { delzaWindow } from '../src/places/bridge/shops/delza.ts'
 import { refine } from '../src/renderer/surfaces.ts'
-import { acropoleZ, workshop } from '../src/boutiques.ts'
-import { drapery, delzaFrame } from '../src/drapery.ts'
+import { acropoleZ, workshop } from '../src/places/bridge/shops/boutiques.ts'
+import { drapery, delzaFrame } from '../src/places/bridge/shops/drapery.ts'
 
 // Landmarks read from uncropped A47195 at 1135 × 1530 and the landscape
 // scans at 1180 × 876. Unit of residual is percent of the full image width.
@@ -302,7 +302,7 @@ test('DELZA · both glass edges seat in the same upright and never cross', () =>
   }
 })
 
-import { arcProfile } from '../src/galleryOrnament.ts'
+import { arcProfile } from '../src/places/bridge/galleryOrnament.ts'
 
 test('Southern portal · both corners of the lip, soffit and spring register in each scan', () => {
   const { center, half, flat, high, crown, spring, westProjection } = portals.south

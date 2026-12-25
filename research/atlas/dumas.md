@@ -1,6 +1,6 @@
 # Impressions Paul Dumas
 
-[Atlas](README.md) · [Shop 29](register.md) · [Eastern row](east.md) · [Shop order](shop-order.md) · [MAD-Dumas](../../src/bridgeSources.ts)
+[Atlas](README.md) · [Shop 29](register.md) · [Eastern row](east.md) · [Shop order](shop-order.md) · [MAD-Dumas](../../src/archive/surveys/bridgeSources.ts)
 
 ## Evidence
 
@@ -14,7 +14,7 @@ Each splayed case shows two curved supports with gathered textiles, a taller gar
 
 **[Plan V](plan-v.md) confirms 29 at ES4.** Counting south from [Herbst](herbst.md) puts the model at X +8.50, Z +25.80. The exact metric fit and lamp spacing remain open. The same plan contradicts the present Acropole placement. The [frame and paving fit](../bridge-survey/dumas/README.md) estimates a 3.20 m mouth, 0.80 m door, 0.595 m recess, 26° cheeks and 145 mm tiles. The splayed installation takes up roughly 34 mm each side within the existing 3.265 m clear opening.
 
-The lamp at x1254 was withheld. Projecting the nearest [lamp stations](../../src/bridgeIron.ts) with [survey skew](../../src/bridgeSurvey.ts) and the fitted camera gives x749, 1179 and 1549 for ES3, ES4 and ES5 at Z +21.06, +25.80 and +31.00. ES4 wins locally. Nominal WN4 at −25.1125 yields x1301, closer still. Lamp pitch alone cannot identify the row. Correcting the full 0.42 m station discrepancy by shifting the shop alone would cross the northern jamb by nearly 0.39 m. Neither the shop nor the lamp has been moved to erase this difference.
+The lamp at x1254 was withheld. Projecting the nearest [lamp stations](../../src/places/bridge/bridgeIron.ts) with [survey skew](../../src/archive/surveys/bridgeSurvey.ts) and the fitted camera gives x749, 1179 and 1549 for ES3, ES4 and ES5 at Z +21.06, +25.80 and +31.00. ES4 wins locally. Nominal WN4 at −25.1125 yields x1301, closer still. Lamp pitch alone cannot identify the row. Correcting the full 0.42 m station discrepancy by shifting the shop alone would cross the northern jamb by nearly 0.39 m. Neither the shop nor the lamp has been moved to erase this difference.
 
 The official key places Studio Manuel Frères on the street at 32, WS5. Keep the opposite façades unsigned until their lettering is documented. The reflected *G. L. … FRÈRES* and *… D’URVILLE ÉTOILE* plausibly identify [Manuel frères](https://catalogue.bnf.fr/ark%3A/12148/cb401456815). A 60 mm uncertainty in pane setback spreads the inferred opposite sign centre 10.1–14.5 m south of Dumas, across the S5/S6 boundary.
 

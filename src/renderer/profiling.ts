@@ -25,8 +25,8 @@ export interface RenderProbe extends Switches {
   full?: boolean
   // Hears of the shapes of every job, before anything is built of them.
   unpacked?: (
-    from: import('../workshop/index.ts').From,
-    result: import('../workshop/jobs.ts').Result,
+    from: import('../loading/workshop/index.ts').From,
+    result: import('../loading/workshop/jobs.ts').Result,
     shapes: import('three').BufferGeometry[],
   ) => void
   // Hears of a list that was written in other numbers.

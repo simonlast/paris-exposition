@@ -1,7 +1,7 @@
 // Distance tiers for the dense painted forms on the south esplanade.
 // Each template is drawn once per tier for the eye, however many buildings use
 // it. The sun gets the whole shape, and a reduced copy of every instance stands in for mirrors.
-import { recordTiers } from '../workshop/made.ts'
+import { recordTiers } from '../loading/workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
 import { staticBatches } from './staticBatches.ts'

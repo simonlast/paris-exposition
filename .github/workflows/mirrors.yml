@@ -1,7 +1,7 @@
 name: Pictures for mirrors
 # A Mac takes what pools and shop windows mirror (tools/makeMirrors.mjs) and the new files go to the
 # bucket beside the shapes. Start it with a commit that has [take mirrors] in its message. The
-# artifact "mirrors" holds src/pools.json and src/streets.json, which have to be committed.
+# artifact "mirrors" holds src/baked/pools.json and src/baked/streets.json, which have to be committed.
 on:
   push:
     branches-ignore: [main]
@@ -70,7 +70,7 @@ jobs:
         with:
           name: mirrors
           path: |
-            src/pools.json
-            src/streets.json
+            src/baked/pools.json
+            src/baked/streets.json
           retention-days: 7
           overwrite: true

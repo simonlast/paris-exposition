@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import poses from './poses.json' with { type: 'json' }
 import { lens } from '../../../tests/galleryRoof.mjs'
-import { castingScale, bridgeCasting, castingLayers } from '../../../src/bridgeIron.ts'
-import { bridgePoint } from '../../../src/bridgeSurvey.ts'
+import { castingScale, bridgeCasting, castingLayers } from '../../../src/places/bridge/bridgeIron.ts'
+import { bridgePoint } from '../../../src/archive/surveys/bridgeSurvey.ts'
 
 const [x, y, z, yaw, pitch, roll, fov, shift] = poses.w29.pose
 const d = Math.PI / 180

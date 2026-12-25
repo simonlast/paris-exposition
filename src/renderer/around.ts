@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { closeGround } from '../ground.ts'
-import { closeCity } from '../kit.ts'
+import { closeGround } from '../ground/ground.ts'
+import { closeCity } from '../kit/kit.ts'
 import { behind, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'

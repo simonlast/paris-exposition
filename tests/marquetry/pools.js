@@ -1,7 +1,7 @@
 // A pool in a made-up garden, for tests/marquetry/webgpu.mjs: once as it is drawn while somebody
 // comes near, and once from the files that a build would have made of the same pictures.
 import * as T from 'three'
-import { stillWater } from '/src/cours/pool.ts'
+import { stillWater } from '/src/places/cours/pool.ts'
 import { aroundUniforms, poolPictures } from '/src/renderer/around.ts'
 import { renderStatic } from '/src/renderer/staticBatches.ts'
 import { coder } from '/tools/poolCoder.js'

@@ -3,7 +3,7 @@
 // belonging to one face. Retain the input winding and vertex colours.
 import * as T from 'three'
 import assert from 'node:assert/strict'
-import { bridgePoint } from '../src/bridgeSurvey.ts'
+import { bridgePoint } from '../src/archive/surveys/bridgeSurvey.ts'
 
 export function compileWeb(g, scale) {
   const p = g.attributes.position

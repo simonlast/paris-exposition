@@ -1,4 +1,4 @@
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 
 // A typo or an empty list must not silently succeed with zero inspections.
 export function selectedPlates(ids = process.env.COMPARE_IDS, west = process.argv.includes('--west')) {

@@ -1,4 +1,4 @@
-// The two shop windows of the Pavillon du Gant. Bakes src/gantDisplay.bin,
+// The two shop windows of the Pavillon du Gant. Bakes src/places/gant/gantDisplay.bin,
 // with the two carved panels above them.
 // Every place is read in the straightened plate (gant_tone.py): at(x, y, z) is
 // the point at depth z that the camera of A47967S sees at x, y in that picture.
@@ -1379,5 +1379,5 @@ for (const side of ['south', 'north', 'leap', 'ridge']) {
 }
 const raw = Buffer.concat(chunks.map((a) => Buffer.from(a.buffer)))
 const packed = gzipSync(raw, { level: 9 })
-writeFileSync(new URL('../../src/gantDisplay.bin', import.meta.url), packed)
+writeFileSync(new URL('../../src/places/gant/gantDisplay.bin', import.meta.url), packed)
 console.log(packed.length, 'bytes')

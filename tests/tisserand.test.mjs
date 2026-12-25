@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { tisserand } from '../src/albert/tisserand.ts'
-import { tisserandInside } from '../src/albert/tisserandHall.ts'
-import { heights } from '../src/albert/tisserandPlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { tisserand } from '../src/places/albert/tisserand.ts'
+import { tisserandInside } from '../src/places/albert/tisserandHall.ts'
+import { heights } from '../src/places/albert/tisserandPlan.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 test("Weaver's house · from the square through the porch into the dining room", () => {

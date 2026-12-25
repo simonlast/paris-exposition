@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { Form, XYZ } from '../../cours/form.ts'
+import type { Form, XYZ } from '../cours/form.ts'
 
 // Painting on plaster. A chart carries two wall coordinates and a height
 // above the wall into space, so the same border runs along a flat front and

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { reflectedCity } from '../kit.ts'
-import { reflectedGround } from '../ground.ts'
+import { reflectedCity } from '../kit/kit.ts'
+import { reflectedGround } from '../ground/ground.ts'
 import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'

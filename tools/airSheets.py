@@ -30,7 +30,7 @@ WIDE, HIGH = 2600, 3600
 
 
 def camera():
-    text = (ROOT / 'src/aerialSurvey.ts').read_text()
+    text = (ROOT / 'src/archive/surveys/aerialSurvey.ts').read_text()
     text = text[text.index("id: 'A-145_0002'"):]
     text = text[:text.index('},')]
     return {k: float(re.search(rf'\b{k}: (-?[\d.]+)', text)[1])

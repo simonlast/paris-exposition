@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 
 const folder = new URL('../research/atlas/', import.meta.url)
 const read = (name) => readFileSync(new URL(name, folder), 'utf8')

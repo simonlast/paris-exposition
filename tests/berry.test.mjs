@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkable } from '../src/model.ts'
-import { berryTrees, outer } from '../src/outer/plan.ts'
-import { berryFarm } from '../src/outer/berry.ts'
+import { walkable } from '../src/world/model.ts'
+import { berryTrees, outer } from '../src/places/outer/plan.ts'
+import { berryFarm } from '../src/places/outer/berry.ts'
 
 const site = (u, v) => {
   const { x, z, bearing } = outer.Berry,

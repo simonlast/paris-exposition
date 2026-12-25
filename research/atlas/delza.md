@@ -18,7 +18,7 @@ The fitted [door section](../bridge-survey/delza-door.md) uses a 46° recess. Th
 
 ## In the simulation
 
-[Door](../../src/delza.ts) · [Rod and fabric](../../src/drapery.ts) · [Letter paths](../../src/lettering.ts) · [Jamb section](../../src/jamb.ts) · [Door tests](../../tests/matches.test.mjs) · [Jamb tests](../../tests/jamb.test.mjs)
+[Door](../../src/places/bridge/shops/delza.ts) · [Rod and fabric](../../src/places/bridge/shops/drapery.ts) · [Letter paths](../../src/kit/lettering.ts) · [Jamb section](../../src/places/bridge/shops/jamb.ts) · [Door tests](../../tests/matches.test.mjs) · [Jamb tests](../../tests/jamb.test.mjs)
 
 Check D01–D08 and H04–H06 in the [register](../../docs/feedback.md). Inspect the hinge side, then walk backwards. Reject a visible gap, crossing glass, changing wire attachment or a falsely raised letter even when the face-on contours match.
 

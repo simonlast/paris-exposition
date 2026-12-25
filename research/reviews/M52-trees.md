@@ -1,6 +1,6 @@
 # Summer foliage · M52
 
-[Previous study](M50-crowns.md) · [Source regions](../foliage/light.py) · [Tree build](../../src/foliage.ts) · [Motion test](../../tests/canopy.mjs)
+[Previous study](M50-crowns.md) · [Source regions](../foliage/light.py) · [Tree build](../../src/plants/foliage.ts) · [Motion test](../../tests/canopy.mjs)
 
 ## What changed
 

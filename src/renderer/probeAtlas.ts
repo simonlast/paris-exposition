@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { arrive } from '../arrive.ts'
+import { arrive } from '../loading/arrive.ts'
 
 export type ProbeLayout = 'camera' | 'environment'
 

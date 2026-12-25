@@ -7,7 +7,7 @@ clear glass sends back only a few hundredths of what stands opposite.
 
 - **The street opposite comes from files.** Every 12 m of front share a picture to the left and one to
   the right, 384 by 240 dots, taken once by `tools/makeMirrors.mjs` on a hosted Mac together
-  with those of the pools. `src/streets.json` names them. They are fetched from 30 m on, those in view
+  with those of the pools. `src/baked/streets.json` names them. They are fetched from 30 m on, those in view
   first, and unpacked beside the page.
 - **One file holds light and distance**: light in the three colours, distance in the fourth number, in
   steps of 3 %. So one dot of the picture on the card is 4 bytes instead of 8. There is

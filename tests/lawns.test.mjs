@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eyeLevel, standHeight, walkable, walkingEye, walkStep } from '../src/model.ts'
-import { leads } from '../src/flight.ts'
-import { lawnHeight, lawnRoom } from '../src/lawnGround.ts'
-import { eastern, place, shafts, tubs, turf, western } from '../src/lambertSites.ts'
+import { eyeLevel, standHeight, walkable, walkingEye, walkStep } from '../src/world/model.ts'
+import { leads } from '../src/app/flight.ts'
+import { lawnHeight, lawnRoom } from '../src/ground/lawnGround.ts'
+import { eastern, place, shafts, tubs, turf, western } from '../src/places/lambert/lambertSites.ts'
 
 const away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 // Walks from point to point in even strides. The eye may not jolt on the way.

@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { arrive } from '../arrive.ts'
-import { file } from '../files.ts'
+import { arrive } from '../loading/arrive.ts'
+import { file } from '../loading/files.ts'
 import plan from '../../tools/light/floors.json' with { type: 'json' }
 
 // The share of the sky that each spot of the ground sees, traced every 5 or 10 cm by

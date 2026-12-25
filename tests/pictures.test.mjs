@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nextTry } from '../src/pictures.ts'
+import { nextTry } from '../src/loading/pictures.ts'
 
 test('a lost photograph is asked for three times more, each time at a new address', () => {
   const asked = []

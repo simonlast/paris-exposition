@@ -8,9 +8,9 @@
 // also depends on receivers, scene occlusion, bias and the PCF kernel.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { standard } from '../../src/bridgeCandelabrum.ts'
-import { bridgeLights, lampShadow } from '../../src/bridgeLights.ts'
-import { parisLight } from '../../src/parisLight.ts'
+import { standard } from '../../src/places/bridge/bridgeCandelabrum.ts'
+import { bridgeLights, lampShadow } from '../../src/places/bridge/bridgeLights.ts'
+import { parisLight } from '../../src/light/parisLight.ts'
 
 const scene = new T.Scene()
 bridgeLights(scene)

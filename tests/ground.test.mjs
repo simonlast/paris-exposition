@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { deck } from '../src/model.ts'
-import { bed, kerbstone, sampleBed, groundLevel } from '../src/ground.ts'
+import { deck } from '../src/world/model.ts'
+import { bed, kerbstone, sampleBed, groundLevel } from '../src/ground/ground.ts'
 test('Street and footway have actual relief, a crown and a recessed channel on both sides', () => {
   for (const reduced of [true, false]) {
     const geo = bed(0, 12.8, deck, reduced)

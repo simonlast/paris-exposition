@@ -2,7 +2,7 @@
 // pieces on the processor and draws with WebGL, and with WebGPU, where the card itself
 // looks at every piece, writes one list of corners and draws that. See cardTrial.mjs.
 import * as T from 'three'
-import { nursery, raisePlants } from '/src/bedding.ts'
+import { nursery, raisePlants } from '/src/plants/bedding.ts'
 import { aim, inView, placedAt } from '/src/marquetry/aim.ts'
 import { readPiece, readPieces, ready, together } from '/src/marquetry/file.ts'
 import { listsOf, own, slotTable } from '/src/marquetry/lists.ts'

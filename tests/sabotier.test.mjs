@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { sabotier } from '../src/albert/sabotier.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { sabotier } from '../src/places/albert/sabotier.ts'
 
 const site = (x, z) => toSite('IX', x, z)
 test("Clog-maker's house · under the balcony to the shut door", () => {

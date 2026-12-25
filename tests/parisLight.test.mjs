@@ -5,7 +5,7 @@ import { test } from 'node:test'
 // Two branches that each add a photograph join without a conflict, and then the first
 // entry silently wins over the one that was judged against the plate.
 test('every photograph has one entry in each table of the light', () => {
-  const text = readFileSync('src/parisLight.ts', 'utf8')
+  const text = readFileSync('src/light/parisLight.ts', 'utf8')
   for (const table of text.split(/^(?=(?:export )?(?:function|const) )/m)) {
     const ids = [...table.matchAll(/^\s*case '([^']+)':/gm)].map((m) => m[1])
     const twice = ids.filter((id, i) => ids.indexOf(id) !== i)

@@ -5,7 +5,7 @@
 //   node tools/makeMirrors.mjs [--gpu] [--pools|--windows] [--only=168,-183] [--all] [--part=0/6]
 //   node tools/makeMirrors.mjs --join
 // The files go to .test/light-home, where pages on this machine find them, and their names to
-// src/pools.json and src/streets.json. What hardly changed keeps its files. `--only` takes what
+// src/baked/pools.json and src/baked/streets.json. What hardly changed keeps its files. `--only` takes what
 // lies within 12 m of a place, `--all` writes what didn't change too. With `--part` it takes its
 // share, goes on where it was if the browser was lost, and `--join` makes the two lists of all
 // parts that lie in .test/pools-home.
@@ -36,7 +36,7 @@ const notes = path.join(sending, `part-${mine}.json`)
 const done =
   part && existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : { pools: [], windows: [] }
 const note = () => writeFileSync(notes, JSON.stringify(done))
-const list = (name) => JSON.parse(readFileSync(path.join(root, 'src', name), 'utf8'))
+const list = (name) => JSON.parse(readFileSync(path.join(root, 'src/baked', name), 'utf8'))
 const said = () => Math.round(process.uptime()) + ' s'
 
 async function kept(name) {
@@ -172,7 +172,7 @@ function join() {
   })
   const save = (name, of, lines) =>
     writeFileSync(
-      path.join(root, 'src', name),
+      path.join(root, 'src/baked', name),
       `{\n  "${of}": [\n${lines.map((one) => '    ' + JSON.stringify(one)).join(',\n')}\n  ]\n}\n`,
     )
   save('pools.json', 'pools', pools)

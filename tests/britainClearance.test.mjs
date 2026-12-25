@@ -2,10 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { britain, britishPlanting } from '../src/places/britain/index.ts'
-import { standards } from '../src/clippedCrown.ts'
+import { standards } from '../src/plants/clippedCrown.ts'
 import { sites } from '../src/places/britain/garden.ts'
-import { places } from '../src/model.ts'
-import { group, flush } from '../src/kit.ts'
+import { places } from '../src/world/model.ts'
+import { group, flush } from '../src/kit/kit.ts'
 
 // Keep the local axes of the entrance for the sill checks. Compare actual
 // triangles in the merged portal, never its mostly empty overall box.

@@ -2,9 +2,9 @@
 import * as T from 'three'
 import { herbst } from '../../../tools/studies.mjs'
 import { lens } from '../../../tools/lens.mjs'
-import { decorator } from '../../../src/herbstPlan.ts'
-import { herbstName } from '../../../src/herbstName.ts'
-import { deck } from '../../../src/model.ts'
+import { decorator } from '../../../src/places/bridge/shops/herbstPlan.ts'
+import { herbstName } from '../../../src/places/bridge/shops/herbstName.ts'
+import { deck } from '../../../src/world/model.ts'
 const camera = lens(herbst)
 const world = new T.Matrix4()
   .makeRotationY(-Math.PI / 2)

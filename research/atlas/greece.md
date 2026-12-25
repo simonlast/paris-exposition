@@ -1,6 +1,6 @@
 # Greek pavilion
 
-C. Skyrianos, 1925, plot 80, a country house. Code: `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`.
+C. Skyrianos, 1925, plot 80, a country house. Code: `src/places/outer/grece.ts`, measures in `src/places/outer/grecePlan.ts`.
 
 ## Evidence
 
