@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       # Releases and the walk need machines too.
-      max-parallel: 20
+      max-parallel: 3
       matrix:
         include: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest

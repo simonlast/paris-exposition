@@ -1,7 +1,7 @@
 name: The sun's own view
 # How high everything stands along the way of the walk's sun, once for the whole fair (tools/light/sunview/pages.py).
 # A commit that has [trace the sun of 123] in its message takes the scene that run 123 of "Trace the light of the
-# surfaces" made within the last three days, four shares on two machines. The artifact sun-view is what the page loads.
+# surfaces" made within the last three days, four shares, one after the other. The artifact sun-view is what the page loads.
 on:
   push:
     branches-ignore: [main]
@@ -18,7 +18,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[trace the sun of ')
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         share: [0, 1, 2, 3]
     runs-on: ubuntu-latest
