@@ -163,7 +163,8 @@ export async function world(
     there('floor', loadFloor()),
     there('city plan', plan),
     loadFine(),
-    loadSurfaces(),
+    // Without it the walk has live light.
+    loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),

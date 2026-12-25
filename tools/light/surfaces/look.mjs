@@ -31,7 +31,7 @@ writeFileSync(join(folder, `places-${part}.json`), JSON.stringify(mine, null, 1)
 const long = 1280
 for (const [name, query] of [
   ['new', '&surfaces=' + option('surfaces', 'fair')],
-  ['today', ''],
+  ['today', '&surfaces='],
 ]) {
   const { page, close } = await openStage({
     width: long + 100,
