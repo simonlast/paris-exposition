@@ -9,7 +9,7 @@ import { frameLog } from './frameLog.mjs'
 // for this, drawn on a graphics card (tools/checkDrawn.mjs). Pictures go to .test/walk.
 // In software opening takes most of the time, so it can run in five parts: 1 is the
 // entrance and the first steps, and the others open a link to their places.
-//   npm run build && npm run check:walk [1, 2, 3, 4 or 5]
+//   npm run build && node tests/walk.mjs [1, 2, 3, 4 or 5]
 const places = {
   bridge: '#0,0,-40,1.62,180,0,0,-1,explore',
   esplanade: '#0,0,300,1.62,180,0,0,-1,explore',
@@ -58,6 +58,8 @@ try {
   if (part < 2) {
     await page.goto(site)
     await page.waitForSelector('#poster.ready')
+    // Until then the pictures of the view all round hang before the scene.
+    await page.waitForSelector('#outlook', { state: 'detached' })
     await see('poster')
     await page.click('#poster')
     await page.waitForSelector('#load[hidden]', { state: 'attached' })

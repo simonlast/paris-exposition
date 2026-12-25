@@ -12,7 +12,7 @@ A change in tangent near the cap is clearer than curvature along the roof slope.
 
 ## In the simulation
 
-[Placement and seating](../../src/primaveraSites.ts) · [Tests](../../tests/primavera.test.mjs) · [Shared vegetation](environment.md) · [Feedback P01, P02, F01](../../FEEDBACK.md)
+[Placement and seating](../../src/primaveraSites.ts) · [Tests](../../tests/primavera.test.mjs) · [Shared vegetation](environment.md) · [Feedback P01, P02, F01](../../docs/feedback.md)
 
 Check the summit and shoulder from the original lens. Then walk toward the shaft to reveal any flat plant sheets, exposed understructure, unnaturally regular trails or hard edges in the curved crown.
 

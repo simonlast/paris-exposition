@@ -65,7 +65,7 @@ The last command writes the live picture, the same picture under path-traced lig
 
 1. Commit with `[draw tones <full commit>]` in the message and a change in `tools/tones`, or start `.github/workflows/tones.yml` by hand. Twenty machines draw 110 views in about 100 minutes, with the material, paint, slope and distance of each pixel. Ask the release thread first. For a few views, run `node tools/tones/draw.mjs A45488` yourself.
    Without a graphics card, a shader takes up to half a minute to translate, once for each layout of the target. So the sheets are drawn on a target like that of the view (`viewTarget`), and each machine takes photos taken near each other.
-2. Fetch the artifacts `tones-*` into `.test/tones` and run `python3 tools/tones/compare.py 36`. It takes a minute, prints the tables and writes `critique/tones/36.json`.
+2. Fetch the artifacts `tones-*` into `.test/tones` and run `python3 tools/tones/compare.py 36`. It takes a minute, prints the tables and writes `docs/critique/tones/36.json`.
 
 One fit takes the faults of the plates (exposure, contrast, cast, faded edges) apart from ours, because a plate's fault touches everything in one photo and ours comes back on the same material in many. What all plates share is listed by itself. The plates are in `tools/tones/plates.json`: add a new sunny colour photo there, as `wet` if its ground is.
 

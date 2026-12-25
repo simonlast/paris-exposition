@@ -6,7 +6,7 @@ import type { PlantTextures } from './plantAtlas.ts'
 import {
   ballRadius,
   grow,
-  plantBedding,
+  bedding,
   tuftLOD,
   tussockGLSL,
   tussocks,
@@ -198,38 +198,33 @@ type Ring = readonly (readonly [x: number, z: number])[]
 // halved by their length alone, so neighbours always meet.
 export function sheet(line: Ring, height: (x: number, z: number) => number, size: number) {
   const flat = line.map(([x, z]) => new T.Vector2(x, z))
-  let triangles = T.ShapeUtils.triangulateShape(flat, []).map((t): Ring => t.map((i) => line[i]))
   const long = (a: Ring[0], b: Ring[0]) => Math.hypot(a[0] - b[0], a[1] - b[1])
-  for (let cut = true; cut;) {
-    cut = false
-    const next: Ring[] = []
-    for (const t of triangles) {
-      const sides = [long(t[0], t[1]), long(t[1], t[2]), long(t[2], t[0])]
-      const i = sides[0] >= sides[1] && sides[0] >= sides[2] ? 0 : sides[1] >= sides[2] ? 1 : 2
-      if (sides[i] < size) {
-        next.push(t)
-        continue
-      }
-      cut = true
-      const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
-      const m: Ring[0] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-      next.push([a, m, c], [m, b, c])
-    }
-    triangles = next
+  const triangles: Ring[] = []
+  const halve = (t: Ring) => {
+    const sides = [long(t[0], t[1]), long(t[1], t[2]), long(t[2], t[0])]
+    const i = sides[0] >= sides[1] && sides[0] >= sides[2] ? 0 : sides[1] >= sides[2] ? 1 : 2
+    if (sides[i] < size) return void triangles.push(t)
+    const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
+    const m: Ring[0] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    halve([a, m, c])
+    halve([m, b, c])
   }
-  const known = new Map<string, number>(),
+  for (const t of T.ShapeUtils.triangulateShape(flat, [])) halve(t.map((i) => line[i]))
+  // Corners within a tenth of a millimetre are one.
+  const known = new Map<number, number>(),
     xyz: number[] = [],
     index: number[] = []
   for (const t of triangles) {
     const [a, b, c] = t
     const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0
     for (const [x, z] of up ? t : [a, c, b]) {
-      const key = x.toFixed(4) + ' ' + z.toFixed(4)
-      if (!known.has(key)) {
-        known.set(key, xyz.length / 3)
+      const key = Math.round(x * 1e4) * 2 ** 26 + Math.round(z * 1e4)
+      let at = known.get(key)
+      if (at === undefined) {
+        known.set(key, (at = xyz.length / 3))
         xyz.push(x, height(x, z), z)
       }
-      index.push(known.get(key)!)
+      index.push(at)
     }
   }
   const g = new T.BufferGeometry()
@@ -1034,7 +1029,7 @@ export function flowerBed(
   plant('daisy', white)
 }
 
-export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
+export function* plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
   const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
   // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
   flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
@@ -1056,7 +1051,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   }
   turfs.length = 0
   swards.clear()
-  return plantBedding(scene, clock)
+  yield
+  return yield* bedding(scene, clock)
 }
 
 function turfMaterial(map: T.Texture) {

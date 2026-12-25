@@ -1,6 +1,7 @@
 import type { Coming } from './first.ts'
 import { readPieces, type Piece } from './file.ts'
 import { packHeads, rounded, unpackHeads } from './heads.ts'
+import type { Parcel } from './packed.ts'
 import type { Job, Packed } from './shape.ts'
 import type { Source } from './store.ts'
 
@@ -459,4 +460,4 @@ export async function openLibrary(
  * missed most comes first. Asked again while it is still coming, it only changes that. With 0
  * nobody wants it any more: unless it is under way by then, it fails with an AbortError.
  */
-export type Reads = (where: number[]) => (step: number, by?: number) => Promise<Piece[]>
+export type Reads = (where: number[]) => (step: number, by?: number) => Promise<Piece[] | Parcel>

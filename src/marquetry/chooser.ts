@@ -5,7 +5,9 @@ import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
-import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
+import { countingApart } from './counting.ts'
+import { notches } from './notches.ts'
+import type { Shape, Store, Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
 // what changed takes the processor longer the more detail there is, while a card looks
@@ -104,6 +106,12 @@ export type Look = {
   way?: (group: number) => number
 }
 
+/** A little more, so that lists of about one length fit the same buffer. */
+const roomy = (size: number) => {
+  const step = 2 ** Math.max(8, Math.floor(Math.log2(size)) - 3)
+  return step * Math.ceil(size / step)
+}
+
 /** A list on the card that grows, and only sends what changed. */
 function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAGE) {
   const page = 256
@@ -178,7 +186,9 @@ export function poured(device: GPUDevice, words: number) {
   let buffer: GPUBuffer | undefined
   let fresh: Block[] = []
   const kept: Block[] = []
-  const changed = new Map<Block, [from: number, to: number]>()
+  // The parts of each block that hold something else now, `side` places each.
+  const side = 32
+  const changed = new Map<Block, Set<number>>()
   const list = {
     count: 0,
     /** Goes up when the card's list is another one. */
@@ -197,8 +207,10 @@ export function poured(device: GPUDevice, words: number) {
     /** So many places of a block, from `at` on in the list, hold something else now. */
     change(block: Block, at: number, many: number) {
       if (!many) return
-      const [from, to] = changed.get(block) ?? [Infinity, 0]
-      changed.set(block, [Math.min(from, at - block.at), Math.max(to, at - block.at + many)])
+      let parts = changed.get(block)
+      if (!parts) changed.set(block, (parts = new Set()))
+      const to = Math.floor((at - block.at + many - 1) / side)
+      for (let p = Math.floor((at - block.at) / side); p <= to; p++) parts.add(p)
     },
     waits: () => fresh.length + changed.size > 0,
     send() {
@@ -218,15 +230,24 @@ export function poured(device: GPUDevice, words: number) {
         list.version++
       }
       for (const { at, whole } of fresh) device.queue.writeBuffer(buffer, 4 * words * at, whole)
-      for (const [block, [from, to]] of changed)
-        if (!fresh.includes(block))
+      for (const [block, parts] of changed) {
+        if (fresh.includes(block)) continue
+        const order = [...parts].sort((a, b) => a - b)
+        for (let i = 0; i < order.length;) {
+          const from = side * order[i]
+          let to = order[i] + 1
+          // A call costs as much as some kilobytes, so take what lies between as well.
+          while (order[++i] - to < 4) to = order[i] + 1
+          const end = Math.min(side * to, block.whole.length / words)
           device.queue.writeBuffer(
             buffer,
             4 * words * (block.at + from),
             block.whole,
             words * from,
-            words * (to - from),
+            words * (end - from),
           )
+        }
+      }
       fresh = []
       changed.clear()
     },
@@ -806,6 +827,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     mostCorners = Math.floor(Math.min(limits.maxStorageBufferBindingSize, 2 ** 30 - 2 ** 20) / 4)
   const known = new Map<Shape, Known>()
   const byStep: Known[] = []
+  const counting = countingApart()
   const copies = poured(device, 16),
     pairs = poured(device, 2),
     shapes = growing(device, 12),
@@ -1123,6 +1145,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     one.chunks = shapes.add(one.many)
     known.set(shape, one)
     byStep.push(one)
+    counting.add({ step: one.step, bytes: shape.bytes.slice(), under: shape.under })
     if (boxed.length < parts.count) {
       const wider = new Uint8Array(2 * parts.count)
       wider.set(boxed)
@@ -1142,7 +1165,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       pr = parts.real()
     for (let i = 0; i < many; i++) {
       const at = 8 * (one.piece + i)
-      pr.set(ball.subarray(4 * i, 4 * i + 4), at)
+      // Hundreds of thousands of pieces, so no view is made for each.
+      for (let k = 0; k < 4; k++) pr[at + k] = ball[4 * i + k]
       p[at + 4] = step[i] < 0 ? 0 : one.step + step[i] + 1
       p[at + 5] = taker[i] < 0 ? 0 : one.step + taker[i] + 1
       p[at + 6] = count[i] | ((stride / 16) << 16)
@@ -1151,7 +1175,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const sr = steps.real()
     for (let s = 0; s < steady; s++) {
-      sr.set(made.subarray(5 * s, 5 * s + 5), 8 * (one.step + s))
+      for (let k = 0; k < 5; k++) sr[8 * (one.step + s) + k] = made[5 * s + k]
       store.reader!.turned(shape, s)
     }
     const cr = shapes.real(),
@@ -1651,7 +1675,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.hiding = solid[3] / 3
             enough(solid, before)
           }
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
         },
         () => {},
       )
@@ -1672,7 +1697,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       choose(to: Look) {
         frame++
         for (const give of idle) give()
-        learnUse()
         const numbers = [
           ...Array.from(to.sides),
           ...Array.from(to.eye).slice(0, 3),
@@ -1778,7 +1802,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const remembers = tells && (alone || !kept)
         // Read once all of it has been chosen.
         const listen = (encoder: GPUCommandEncoder) => {
-          const back = make((before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most, COPY_DST | MAP_READ)
+          const back = card.stock.buffer(
+            (before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most,
+            COPY_DST | MAP_READ,
+          )
           encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
           if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
           const end = back.size - 20 * most
@@ -1958,7 +1985,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     round.next = end < pairs.count ? end : 0
     const last = !round.next
     if (last) round.over = frame
-    const back = make(tallySize, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(tallySize, COPY_DST | MAP_READ)
     encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
@@ -1969,7 +1996,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           // Those on their way count as well.
           round.found += got[4]
           round.plain += got[5]
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
           if (!last) return
           round.whole = !round.found && !round.worst.least
           const { wide, heard } = round
@@ -1987,7 +2015,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     sentBefore = 0,
     // Whether not all of it could be asked for.
     again = false,
-    rested: { eye: number[]; version: number } | undefined
+    rested: { eye: number[]; version: number; forgotten: number } | undefined
   /**
    * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
    * through a part of all copies at a time, then rests until the eye has moved by `far`.
@@ -1998,6 +2026,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (
         !again &&
         rested?.version === pairs.count &&
+        rested.forgotten === store.forgotten &&
         Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) < far
       )
         return
@@ -2005,7 +2034,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (moved) sentBefore = store.sent
       // More than there is room for would only push out what came just before, for ever.
       else if (store.sent - sentBefore > store.spare()) return
-      rested = { eye: moved ? eye : rested!.eye, version: pairs.count }
+      rested = {
+        eye: moved ? eye : rested!.eye,
+        version: pairs.count,
+        forgotten: store.forgotten,
+      }
       again = false
       found = 0
     }
@@ -2019,7 +2052,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     beyond.choose(encoder, to, to.slope, { around: [next, end], rank: 0.1 })
     next = end < pairs.count ? end : 0
     const last = !next
-    const back = make(tallySize, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(tallySize, COPY_DST | MAP_READ)
     encoder.copyBufferToBuffer(beyond.tally, 0, back, 0, tallySize)
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
@@ -2027,7 +2060,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           const got = new Uint32Array(back.getMappedRange())
           ask(got)
           found = Math.max(found, got[2])
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
           // Not all of it could be asked for at once.
           if (last && found > asks) again = true
         },
@@ -2045,53 +2079,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       else hi = mid - 1
     }
     return byStep[lo]
-  }
-  // A part of the answer at each look, or every so many frames would take longer.
-  function learnUse() {
-    if (!reading) return
-    const { got, lists, above, around } = reading
-    if (!got) return
-    const end = Math.min(byStep.length, reading.next + Math.ceil(byStep.length / 8))
-    for (; reading.next < end; reading.next++) {
-      const { shape, step } = byStep[reading.next]
-      const many = shape.here.length
-      needed.fill(0, step, step + many)
-      surrounds.fill(0, step, step + many)
-      for (const { at, many: known, around } of lists) {
-        const most = around ? surrounds : needed
-        for (let s = step; s < Math.min(known, step + many); s++)
-          if (got[at + s] > most[s]) most[s] = got[at + s]
-      }
-      if (telling)
-        for (let s = 0; s < many; s++) {
-          const by = lists.filter((one) => step + s < one.many && got[one.at + step + s] > 1)
-          for (const one of by) {
-            one.bytes += shape.bytes[s]
-            one.above[notchOf(got[one.at + step + s])] += shape.bytes[s]
-          }
-          if (by.length === 1) by[0].alone += shape.bytes[s]
-        }
-      // What stands on a step needs it as well, though it may be out of view. Those come after it.
-      for (let s = many; s--;) {
-        const by = needed[step + s],
-          wide = surrounds[step + s]
-        if (!by && !wide) continue
-        for (const u of shape.under[s]) {
-          needed[step + u] = Math.max(needed[step + u], by)
-          surrounds[step + u] = Math.max(surrounds[step + u], wide)
-        }
-        if (by > 1) above[notchOf(by)] += shape.bytes[s]
-        // The room for what is seen is counted already.
-        if (wide > 1 && by <= store.strain) around[notchBy(wide, wideNotch)] += shape.bytes[s]
-      }
-    }
-    if (reading.next < byStep.length) return
-    wants = reading
-    if (telling)
-      askers = lists.map(({ called, bytes, alone, above }) => ({ called, bytes, alone, above }))
-    asOf = reading.frame
-    heard++
-    reading = undefined
   }
   // Who needs how much, counted only once somebody wants to know.
   let telling = false,
@@ -2115,58 +2102,41 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let alone = false
   const none = () => new Float64Array(notches + 1)
   let wants: Wants = { above: none(), floor: 1, around: none() }
-  let reading:
-    | (Wants & {
-        got?: Float32Array
-        frame: number
-        lists: {
-          at: number
-          many: number
-          around: boolean
-          called: string
-          bytes: number
-          alone: number
-          above: number[]
-        }[]
-        next: number
-      })
-    | undefined
+  // Whether an answer is on its way.
+  let reading = false
   function remember(encoder: GPUCommandEncoder) {
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
-    const lists = told.map(({ many, called, around }) => ({
+    const lists = told.map(({ many, around }) => ({
       around: !!around,
       at: (size += many) - many,
       many,
-      called,
-      bytes: 0,
-      alone: 0,
-      above: new Array<number>(notches + 1).fill(0),
     }))
     if (!size) return
-    const back = make(4 * size, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(roomy(4 * size), COPY_DST | MAP_READ)
     told.forEach(({ from, many }, i) =>
       encoder.copyBufferToBuffer(from()!, 0, back, 4 * lists[i].at, 4 * many),
     )
-    const mine = (reading = {
-      frame,
-      lists,
-      next: 0,
-      above: none(),
-      around: none(),
-      floor: Math.max(...told.map(({ floor }) => floor)),
-      got: undefined as Float32Array | undefined,
-    })
-    card.after(() =>
-      back.mapAsync(GPUMapMode.READ).then(
-        () => {
-          mine.got = new Float32Array(back.getMappedRange().slice(0))
-          back.destroy()
-        },
-        () => {},
-      ),
-    )
+    const at = frame,
+      floor = Math.max(...told.map(({ floor }) => floor))
+    reading = true
+    async function learn() {
+      await back.mapAsync(GPUMapMode.READ)
+      const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
+      back.unmap()
+      card.stock.give(back)
+      const counted = await counting.count({ got, lists, strain: store.strain, telling })
+      needed.set(counted.needed)
+      surrounds.set(counted.surrounds)
+      wants = { above: counted.above, around: counted.around, floor }
+      if (telling) askers = counted.views.map((view, i) => ({ called: told[i].called, ...view }))
+      asOf = at
+      heard++
+      reading = false
+    }
+    // Nothing comes any more once the card is lost.
+    card.after(() => learn().catch(() => {}))
   }
   return {
     /**
@@ -2230,19 +2200,28 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (!block) throw Error('Copies move that were not said to')
       const { real } = block,
         start = first - block.at
-      for (let i = 0; i < many; i++) {
+      // Most of what may move stands still.
+      const set = (at: number, value: number) => {
+        if (real[at] === Math.fround(value)) return
+        real[at] = value
+        moved = true
+      }
+      let moved = false
+      for (let i = 0; i < room; i++) {
         const from = 16 * i,
           to = 16 * (start + i)
-        for (let r = 0; r < 3; r++)
-          for (let c = 0; c < 4; c++) real[to + 4 * r + c] = places[from + 4 * c + r]
         let most = 0
-        for (let c = from; c < from + 12; c += 4)
-          most = Math.max(most, places[c] ** 2 + places[c + 1] ** 2 + places[c + 2] ** 2)
-        // A copy without a size is not there either.
-        real[to + 12] = Math.sqrt(most)
+        if (i < many) {
+          for (let r = 0; r < 3; r++)
+            for (let c = 0; c < 4; c++) set(to + 4 * r + c, places[from + 4 * c + r])
+          for (let c = from; c < from + 12; c += 4)
+            most = Math.max(most, places[c] ** 2 + places[c + 1] ** 2 + places[c + 2] ** 2)
+        }
+        // A copy without a size is not there.
+        set(to + 12, Math.sqrt(most))
+        if (moved) copies.change(block, first + i, 1)
+        moved = false
       }
-      for (let i = many; i < room; i++) real[16 * (start + i) + 12] = 0
-      copies.change(block, first, room)
     },
     view,
     /**

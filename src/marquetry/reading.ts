@@ -1,17 +1,24 @@
 import type { Piece } from './file.ts'
 import type { Steps } from './first.ts'
 import type { Reads } from './library.ts'
+import type { Parcel } from './packed.ts'
 import type { Answer, Ask } from './library.worker.ts'
 
 /**
  * Has a worker fetch and read the files of a library. `first` is its first file, once it is
  * there, and `view` the address of one with what the first view needs (first.ts).
  */
-export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuffer>>, view?: string) {
+export function readingApart(
+  files: string[],
+  first: Promise<Uint8Array<ArrayBuffer>>,
+  view?: string,
+  /** Whether the card lays packed pieces out by itself. */
+  packs = false,
+) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask) => worker.postMessage(ask)
   const whole = (file: string) => new URL(file, document.baseURI).href
-  post({ files: files.map(whole), view: view && whole(view) })
+  post({ files: files.map(whole), view: view && whole(view), packs })
   first.then(
     (first) => post({ first }),
     () => worker.terminate(),
@@ -21,7 +28,7 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
   first.catch(() => hand(first))
   let tell = (_: Steps) => {}
   const steps = new Promise<Steps>((done) => (tell = done))
-  const waiting = new Map<number, [(pieces: Piece[]) => void, (error: Error) => void]>()
+  const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) return tell(data.steps)
     if ('opened' in data) return hand(data.opened)
@@ -43,7 +50,7 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
   const reads: Reads = (where) => {
     const shape = shapes++
     let told = false
-    const coming = new Map<number, { id: number; by: number; pieces: Promise<Piece[]> }>()
+    const coming = new Map<number, { id: number; by: number; pieces: Promise<Piece[] | Parcel> }>()
     return (step, by = 1) => {
       const found = coming.get(step)
       if (found) {
@@ -52,7 +59,7 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
         return found.pieces
       }
       const id = asks++
-      const pieces = new Promise<Piece[]>((done, failed) => {
+      const pieces = new Promise<Piece[] | Parcel>((done, failed) => {
         waiting.set(id, [done, failed])
         // Where it lies is only said once.
         post({ id, shape, step, by, where: told ? undefined : where })

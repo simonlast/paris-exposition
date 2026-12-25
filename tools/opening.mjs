@@ -82,6 +82,9 @@ function watch() {
   requestAnimationFrame(tick)
   const started = new MutationObserver(() => {
     if (document.querySelector('#poster')?.classList.contains('ready')) {
+      seen.marks.looks ??= now()
+      // Until then the pictures of the view all round hang before the scene.
+      if (document.querySelector('#outlook')) return
       seen.marks.ready ??= now()
       started.disconnect()
     }
@@ -120,6 +123,7 @@ try {
     })
     await page.goto(site, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready')
+    await page.waitForSelector('#outlook', { state: 'detached' })
     say('ready')
     const clicked = await page.evaluate(() => performance.now())
     await page.click('#poster')
@@ -180,7 +184,8 @@ console.table(
       'poster shows': s(v.paint),
       'last file needed': s(Math.max(...before.map((f) => f[2]))),
       'drawing starts': s(v.marks.first),
-      'says Enter': s(v.marks.ready),
+      'looks about': s(v.marks.looks),
+      'scene is there': s(v.marks.ready),
       'click to walking': s(v.walking - v.clicked),
       'last upload': s(Math.max(...v.uploads.map((u) => u[1]))),
       'MB sent for it': mb(before.reduce((n, f) => n + f[3], 0)),

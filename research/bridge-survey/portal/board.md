@@ -1,6 +1,6 @@
 # L8 sign width and angle, independent review
 
-Use the original scans at [Rol 751](../../../public/photos/full/751.jpg) x7920–8180 y3940–4850, and [Léon A73764X](../../../public/photos/full/A73764X.jpg) x1935–2006 y998–1120. These are the observations used in [the fit](../../../research/bridge-survey/foreground.md). Neither is a held-out validation. A45420S confirms a later furnished quay but does not establish another measurement of these timbers.
+Use the original scans at [Rol 751](../../../public/photos/full/751.jpg) x7920–8180 y3940–4850, and [Léon A73764X](../../../public/photos/full/A73764X.jpg) x1935–2006 y998–1120. These are the observations used in [the fit](../foreground.md). Neither is a held-out validation. A45420S confirms a later furnished quay but does not establish another measurement of these timbers.
 
 ## What reads narrow
 

@@ -44,11 +44,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: unit-1, run: 'test:half-1' }
-          - { name: unit-2, run: 'test:half-2' }
-          - { name: geometry, run: 'test:geometry' }
-          - { name: assets, run: 'check:assets' }
-          - { name: ready, run: 'check:ready' }
+          - { name: unit-1, run: 'npm test -- --all --shard=1/2' }
+          - { name: unit-2, run: 'npm test -- --all --shard=2/2' }
+          - { name: geometry, run: 'npm run test:geometry' }
+          - { name: assets, run: 'npm run check:assets' }
+          - { name: ready, run: 'npm run check:ready' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -74,7 +74,7 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.before.outputs.passed != 'true'
-      - run: npm run ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
+      - run: ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
         if: steps.before.outputs.passed != 'true'
       - uses: actions/upload-artifact@v7
         if: steps.before.outputs.passed != 'true'

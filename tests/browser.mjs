@@ -54,7 +54,7 @@ async function exercise(mobile, part = 'all') {
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
 const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true }); world.world = world
+const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true, resting: () => true, calm: () => true }); world.world = world
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -81,6 +81,8 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    // A plain visit opens on pictures of the view all round, and walks once the scene is there.
+    await page.waitForSelector('#outlook', { state: 'detached' })
     await page.evaluate(() => document.fonts.ready)
   }
   const pose = async () => {

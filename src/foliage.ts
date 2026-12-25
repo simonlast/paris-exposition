@@ -410,7 +410,7 @@ export function* grove(
   yield
   if (grown.length) treeFeet(scene, trees, dug)
   yield
-  const showGardens = plantGardens(scene, plants, clock)
+  const showGardens = yield* plantGardens(scene, plants, clock)
   yield
   const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
@@ -473,7 +473,7 @@ export function* grove(
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
     }
-    if (rests) return
+    if (rests && !showTrees.late()) return
     showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
   }
   return Object.assign(advance, { material })

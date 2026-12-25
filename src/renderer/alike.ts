@@ -1,3 +1,4 @@
+import { atOnce } from '../marquetry/turns.ts'
 import * as T from 'three'
 import { fourthIsOne, plainNumbers } from '../geometry/numbers.ts'
 import { cutting } from './cutting.ts'
@@ -66,7 +67,8 @@ function group<V>(list: Iterable<V>, key: (v: V) => string) {
   return groups.values()
 }
 
-export function drawAlike(scene: T.Scene) {
+export const drawAlike = (scene: T.Scene) => atOnce(drawingAlike(scene))
+export function* drawingAlike(scene: T.Scene) {
   const drawn: Drawn[] = []
   scene.traverse((mesh) => {
     if (!(mesh instanceof T.Mesh) || Array.isArray(mesh.material)) return
@@ -76,11 +78,15 @@ export function drawAlike(scene: T.Scene) {
   })
   facets(drawn)
   backs(drawn)
+  yield
   lamps(drawn)
   lights(drawn)
+  yield
   finishes(drawn.filter(({ mesh, material }) => open(material) && mesh.geometry.hasAttribute('normal')))
+  yield
   instances(drawn)
-  layouts(drawn)
+  yield
+  yield* layouts(drawn)
 }
 
 // What else tells two programs of the same code apart.
@@ -362,7 +368,11 @@ const empty = (a: Numbers): a is T.BufferAttribute =>
 // Copy numbers into another format.
 function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
   const whole = data instanceof Int16Array
-  const { array, size: own, step } = plainNumbers(a) ?? {
+  const {
+    array,
+    size: own,
+    step,
+  } = plainNumbers(a) ?? {
     array: Float64Array.from({ length: a.count * a.itemSize }, (_, i) =>
       read(a, Math.floor(i / a.itemSize), i % a.itemSize),
     ),
@@ -397,7 +407,7 @@ function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
 
 // Bring the vertices of one program to one format. Two geometries may share an
 // attribute, and one geometry may serve two programs, so repeat until it settles.
-function layouts(drawn: Drawn[]) {
+function* layouts(drawn: Drawn[]) {
   const converted = new Map<Numbers, T.BufferAttribute>()
   const programs = [
     ...group(drawn, ({ mesh, material: m }) => program(m) + (several(mesh) ? !!mesh.instanceColor : '')),
@@ -411,6 +421,7 @@ function layouts(drawn: Drawn[]) {
     again = false
     for (const { geometries, threefold } of programs)
       for (const [name, [size, kind]] of Object.entries(formats)) {
+        yield
         const list = geometries.filter((g) => {
           const a = g.attributes[name]
           if (!a || a instanceof T.InstancedBufferAttribute) return false

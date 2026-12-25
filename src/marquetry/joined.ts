@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { dull, probe } from './switches.ts'
@@ -15,6 +16,7 @@ import {
 } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
+import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
@@ -627,7 +629,7 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
 
 // The rows of one copy: its place, its colour and what it carries.
 function writeCopy(
-  to: number[] | Float32Array,
+  to: Float32Array,
   at: number,
   i: number,
   m: ArrayLike<number>,
@@ -1635,7 +1637,9 @@ export function* joining(
           else mesh.geometry = geometry
         }
       }
-    const rows: number[] = []
+    // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
+    let rows = new Float32Array(2 ** 20),
+      filled = 0
     const pieces: { base: number; wide: boolean }[] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
@@ -1674,12 +1678,17 @@ export function* joining(
         const from = boxes.length
         const box = new T.Box3()
         const spheres: number[] = []
-        const row = rows.length
+        const row = filled
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
-          pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
+          pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
-            const at = rows.length
-            for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
+            const at = filled
+            filled += 4 * rowsFor(own)
+            if (filled > rows.length) {
+              const wider = new Float32Array(2 * rows.length)
+              wider.set(rows)
+              rows = wider
+            }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
           }
@@ -1794,7 +1803,7 @@ export function* joining(
     if (added.length) {
       // The pieces come first, then the copies.
       const head = Math.ceil(pieces.length / 4) * 4
-      const count = head + rows.length
+      const count = head + filled
       const origin = reserve(count)
       parts.push({ at: origin, count: Math.ceil(count / 4) * 4, left: new Set(added) })
       for (const group of added) group.first += origin
@@ -1802,7 +1811,7 @@ export function* joining(
       const data = texture.image.data as Float32Array
       const first = origin + head
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
-      data.set(rows, first)
+      data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
       for (const { items } of added)
         for (const { refill, carried } of items) {
@@ -2041,9 +2050,14 @@ export function* joining(
   function wayOf(number: number) {
     const m = cards[number]?.mesh.material as T.Material | undefined
     if (!m) return -1
-    const { version, transparent, depthWrite, depthTest, colorWrite, alphaTest, visible } = m
-    const traits = [transparent, depthWrite, depthTest, colorWrite, alphaTest > 0, visible]
-    return traits.reduce((n, is) => 2 * n + +is, 64 * m.id + version * 2 ** 32)
+    // Asked of every group in every picture, so nothing is made for it.
+    let traits = m.transparent ? 1 : 0
+    traits = 2 * traits + (m.depthWrite ? 1 : 0)
+    traits = 2 * traits + (m.depthTest ? 1 : 0)
+    traits = 2 * traits + (m.colorWrite ? 1 : 0)
+    traits = 2 * traits + (m.alphaTest > 0 ? 1 : 0)
+    traits = 2 * traits + (m.visible ? 1 : 0)
+    return 64 * (m.id + m.version * 2 ** 32) + traits
   }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
@@ -2085,8 +2099,11 @@ export function* joining(
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
-    if (going) return at.copy(going.to)
-    return at.addScaledVector(soon.step, 40)
+    // On a long way what stands beside it is needed too, and before the end. So it looks there and
+    // here by turns, each for as long as one round takes.
+    const passing = soon.step.length() > 0.05 && (frames >> 5) % 2
+    if (going && !passing) return at.copy(going.to)
+    return at.addScaledVector(soon.step, 60)
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
@@ -2357,6 +2374,7 @@ export function* joining(
     }
     shown.add(made)
     scene.add(mesh)
+    return made
   }
   // Nothing of a group is left. What it had on the card can go, unless others use it.
   function dissolve(group: Group) {
@@ -2415,6 +2433,7 @@ export function* joining(
   const mirroredFrom = new T.Vector3()
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
+  const budget = budgetOf()
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2492,12 +2511,21 @@ export function* joining(
       }
       held.send()
       // Once a picture is enough. Mirrors ask for shapes and get them with the eye's, which
-      // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
-      // gets shapes too.
+      // sends fewer if they took long. Whoever draws no eye at all gets shapes too.
       if (isEye(camera) || others > 20) {
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
-        if (!card || card.behind() < 48e6) store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        // While nobody sees the pictures, none of them has to be on time.
+        if (!card || card.behind() < 48e6)
+          if (unseen) store?.load(32e6, 20)
+          else {
+            // After a leap much of the picture is too rough, and a picture that comes later
+            // shows less than one that is wrong. So up to three shares more are taken in.
+            const { rough = 0, seen = 0 } = views?.eye.told ?? {}
+            const leapt = seen ? 3 * Math.min(1, rough / seen / 0.2) : 0
+            const part = budget.part() + leapt
+            store?.load(3.5e6 * part, 1.75 * part)
+          }
         others = 0
       } else others++
       pack()
@@ -2516,7 +2544,10 @@ export function* joining(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 1024 : 512) * 2 ** 20, !!card)
+      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const layer = card ? layerOf(card) : undefined
+      if (layer && probe?.packs) layer.pack = packUp
+      store ??= storeOf(renderer, unit, most, !!card, layer)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
@@ -2555,14 +2586,16 @@ export function* joining(
           }
           const sheet = some[0].sheet!
           const then = function* () {
+            const spare = new Set<Shape | undefined>(found.values())
             for (const group of some) {
-              exchange(group, found)
+              for (const { held } of exchange(group, found)?.items ?? []) spare.delete(held)
               yield
             }
-            // Some may have been taken out in the meantime.
-            const wanted = new Set(some.flatMap(({ items }) => items.map(({ held }) => held)))
-            for (const group of shown) for (const { held } of group.items) wanted.add(held)
-            for (const shape of found.values()) if (!wanted.has(shape)) store!.remove(shape)
+            // Some may have been taken out in the meantime. Seldom, and only then is it worth
+            // going through all that is shown: this runs once for every kind of finish.
+            if (spare.size)
+              for (const group of shown) for (const { held } of group.items) spare.delete(held)
+            for (const shape of spare) store!.remove(shape!)
           }
           if (!together) {
             if (found.size) inOneGo(then())
@@ -2597,6 +2630,8 @@ export function* joining(
     table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
+    /** To be told when the work on a picture begins, so that slow ones take less in. */
+    begin: budget.begin,
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
