@@ -92,6 +92,7 @@ import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { inTurns, turn } from './marquetry/turns.ts'
+import { needed, recall, remember } from './marquetry/lately.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -174,6 +175,11 @@ export async function world(
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
+    // Whoever comes back to where they stood last has a list of their own.
+    if (opening && !view)
+      void recall(pieces[0], opening)
+        .then((steps) => steps && apart.expect(steps))
+        .catch(() => {})
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
@@ -973,6 +979,21 @@ export async function world(
     since = 0,
     smooth: number | undefined,
     asked = false
+  // What a visitor's view needs, once they have stood there for a moment.
+  let noting = 0,
+    noted = ''
+  function note(v: View, here: string) {
+    if (here === noted || typeof caches === 'undefined') return
+    noted = here
+    clearTimeout(noting)
+    noting = window.setTimeout(async () => {
+      const store = joined?.store(),
+        chooser = joined?.chooser()
+      if (here !== last || !store || !chooser) return
+      const steps = await inTurns(needed(store.present(), chooser.without), 4)
+      if (here === last) await remember(pieces[0], v, steps).catch(() => {})
+    }, 3000)
+  }
   const drawn: typeof draw = (...now) => {
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
@@ -998,7 +1019,10 @@ export async function world(
     const fine = !!lens || !joined?.told()?.missed || stills >= 120
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && (!!lens || !site.fromFiles())
-    if (stills >= answers && fine && !rough() && !waits && shown) return
+    if (stills >= answers && fine && !rough() && !waits && shown) {
+      if (!lens && opening) note({ ...v }, here)
+      return
+    }
     asked = true
     const again = () => {
       asked = false

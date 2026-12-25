@@ -19,6 +19,21 @@ export type Mixes = {
   now?(rows: Uint8Array, stride: number): Uint32Array<ArrayBuffer>
 }
 
+/** What a reader of steps is told of a shape with samples, or asked. */
+export type Mixing = {
+  /** What the page calls it. */
+  shape: number
+  /** Where it lies in the library. */
+  at?: number[]
+} & (
+  | { sampled: Sampled; layout: Pick<Layout, 'fields'> }
+  | { learn: Places; name: string }
+  | { forget: string }
+  | { face: Flats }
+  | { again: number[] }
+  | { over: number }
+)
+
 type Read = (step: number) => Piece[] | Promise<Piece[]>
 /** Does the work where it is. A little at a time, so that others get their turn. */
 export function mixesHere(
