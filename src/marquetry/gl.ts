@@ -2463,7 +2463,15 @@ export async function glOver(
   let handed = 0,
     unread = 0
   function present() {
-    if (!encoder) return
+    if (encoder) onPage()
+    // Also what an early hand-over sent, or it would count as under way for ever.
+    if (!handed) return
+    const bytes = handed
+    handed = 0
+    unread += bytes
+    void queue.onSubmittedWorkDone().then(() => (unread -= bytes))
+  }
+  function onPage() {
     rest()
     forget()
     if (shows && ground.color[0]?.picture.used === epoch) {
@@ -2472,7 +2480,7 @@ export async function glOver(
         vertex: { module: back },
         fragment: { module: back, targets: [{ format: shown }] },
       })
-      const p = encoder.beginRenderPass({
+      const p = begin().beginRenderPass({
         colorAttachments: [
           { view: shows.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
         ],
@@ -2489,11 +2497,6 @@ export async function glOver(
       p.end()
     }
     submit()
-    if (!handed) return
-    const bytes = handed
-    handed = 0
-    unread += bytes
-    void queue.onSubmittedWorkDone().then(() => (unread -= bytes))
   }
 
   // ---------------------------------------------------------------- sending pictures
