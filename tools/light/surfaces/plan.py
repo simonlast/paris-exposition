@@ -46,8 +46,10 @@ def copy_points(shape, copy, out):
 
 def grid_of(p, ways, ok):
     """One place and way for each spot of a bent tile. What lies on nothing takes the nearest."""
-    grid = np.concatenate([p[:, :, 0], ways[:, :, 0]], -1)
-    there = ok[:, :, 0]
+    # What is just past the end of a triangle has a place close by.
+    use = np.where(ok[..., 2], 2, 0)[..., None, None]
+    grid = np.concatenate([np.take_along_axis(a, use, 2)[:, :, 0] for a in (p, ways)], -1)
+    there = ok[..., 2] | ok[..., 0]
     if not there.all():
         grid = grid[tuple(distance_transform_edt(~there, return_distances=False, return_indices=True))]
     return grid.astype('f4')
@@ -82,8 +84,9 @@ def tile_points(shape, copy, out):
                 else:
                     # The edges of the sun are looked for on the surface itself.
                     ways = turned(M, ways.reshape(-1, 3) * shape.size).reshape(p.shape)
-                    own = ways[ok]
                     out.bent.append((len(out.frames), grid_of(moved(M, p.reshape(-1, 3) / shape.size).reshape(p.shape), ways, ok)))
+                    p, ok, ways = p[:, :, :2], ok[..., :2], ways[:, :, :2]
+                    own = ways[ok]
                 out.add(moved(M, p[ok] / shape.size), own, ok.sum(-1).ravel())
                 corner = f['lo'][0] * f['u'] + f['lo'][1] * f['v'] + f['d'] * f['m'] + x * TILE * du + y * TILE * dv
                 at = moved(M, np.stack([corner, corner + du, corner + dv]) / shape.size)

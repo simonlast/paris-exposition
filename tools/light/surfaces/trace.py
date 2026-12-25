@@ -1,7 +1,7 @@
 """Traces the points that plan.py chose, and the edges of the sun on the pictures of flat faces.
 
     node tools/fair.mjs                                       the fair, once
-    python3 tools/light/surfaces/trace.py <folder> [--rays=128]
+    python3 tools/light/surfaces/trace.py <folder> [--rays=128] [--masks for the edges alone]
 
 Writes `light.npz` beside `points.npz`. For each number that is kept: the light with the colours of the
 look, where it comes from, how much of the sun is seen, how far the light strays by chance, and how much of
@@ -40,7 +40,8 @@ def coloured(at_sky, at_sun):
 
 
 def free(at, P, N, rays=16):
-    """How far a point is from being shut in: nought if all round it something stands within half a metre."""
+    """How far a point is from being shut in: nought if all round it something stands within half a metre, or
+    if it mostly sees the backs of things. That is so inside a body, however wide it is."""
     n = len(P)
     who = dr.repeat(dr.arange(mi.UInt32, n), rays)
     p, m = dr.gather(mi.Point3f, mi.Point3f(P.T), who), dr.gather(mi.Normal3f, mi.Normal3f(N.T), who)
@@ -48,12 +49,14 @@ def free(at, P, N, rays=16):
     r.x = (dr.arange(mi.UInt32, n * rays) % rays + r.x) / rays
     d = mi.Frame3f(m).to_world(mi.warp.square_to_uniform_hemisphere(r))
     ray = mi.Ray3f(p + m * 3e-3, d)
-    ray.maxt = 0.6
+    ray.maxt = 100
     si = at.solid.ray_intersect(ray, mi.RayFlags.Minimal, coherent=False, active=True)
-    t = dr.select(si.is_valid(), si.t, 0.6)
+    back = si.is_valid() & (dr.dot(si.n, d) > 0)
+    backs = np.array(dr.block_reduce(dr.ReduceOp.Add, dr.select(back, mi.Float(1), 0), rays)) / rays
+    t = dr.minimum(dr.select(si.is_valid(), si.t, 0.6), 0.6)
     far = np.array(dr.block_reduce(dr.ReduceOp.Max, t, rays))
     clear = np.array(dr.block_reduce(dr.ReduceOp.Add, dr.minimum(t / 0.05, 1), rays)) / rays
-    return np.where(far < 0.55, 0.01, np.maximum(clear, 0.02)).astype('f4')
+    return np.where((far < 0.55) | (backs > 0.6), 0.01, np.maximum(clear, 0.02)).astype('f4')
 
 
 def round_about(at, P, N, rays=12, reach=3.0):
@@ -234,6 +237,8 @@ def main(folder):
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
+    if '--masks' in sys.argv:
+        return suns(folder, given, at, np.load(f'{folder}/light.npz')['seen'], np.asarray(walk['sun']), say)
     rays = int(photo.option('rays', 128))
     # Walls are often made of skins some millimetres apart, and only the outermost shows.
     for k in np.array_split(np.arange(len(P)), max(1, len(P) // 4_000_000)):
@@ -279,7 +284,8 @@ def main(folder):
         way /= np.maximum(bright[:, 0], 1e-6)[:, None]
         facing = n @ np.asarray(walk['sun'])
         seen = np.where(facing > 1e-3, out[1][:, 0] / np.maximum(facing, 1e-3), 0)
-        open_ = free(at, P[k], n)
+        # Nothing in the open is as dark as what no ray at all gets to.
+        open_ = np.where(bright[:, 0] > 1e-5, free(at, P[k], n), 0.01).astype('f4')
         parts = dict(light=E[:, 0], way=way, sun=np.clip(seen, 0, 1), weight=1, stray=(out[3] ** 2 + (out[5] * 4.6) ** 2), place=P[k])
         to, own = np.unique(of[k], return_inverse=True)
         for name, v in parts.items():
@@ -296,12 +302,16 @@ def main(folder):
     done['sun'] = done['sun'][:, 0]
     done['lies'], done['mixed'], done['seen'], done['coarser'] = lies, mixed, tile_seen, coarser.astype('u1')
     np.savez(f'{folder}/light.npz', **done)
-    grids, to, bent = given['grids'], 0, {}
+    suns(folder, given, at, tile_seen, np.asarray(walk['sun']), say)
+
+
+def suns(folder, given, at, tile_seen, sun, say):
+    begins, grids, to, bent = given['begins'], given['grids'], 0, {}
     for i in given['bent'].tolist():
         w, h = begins[i, 1:3]
         bent[i] = grids[to:to + w * h].reshape(w, h, 6)
         to += w * h
-    names, masks = edges(at, given['frames'], begins, tile_seen, np.asarray(walk['sun']), bent)
+    names, masks = edges(at, given['frames'], begins, tile_seen, sun, bent)
     np.savez(f'{folder}/masks.npz', names=np.array(names, 'i8'), sizes=np.array([m.shape for m in masks], 'i8').reshape(-1, 2),
              dots=np.concatenate([m.ravel() for m in masks]) if masks else np.zeros(0, 'u1'))
     say(f'{len(masks)} of {len(given["begins"])} tiles have an edge of the sun')

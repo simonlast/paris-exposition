@@ -7,7 +7,7 @@ TRIES = 8
 
 
 @numba.njit(cache=True)
-def _laid(tri, slot, tile, wide, high, at, got, seed, bent):
+def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
     np.random.seed(seed)
     for t in range(len(tri)):
         (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri[t]
@@ -27,8 +27,8 @@ def _laid(tri, slot, tile, wide, high, at, got, seed, bent):
                             if got[s, i, j, k]:
                                 continue
                             # Spread like a tent round the spot, but never past the ends of the picture.
-                            u = tx * tile + i + np.random.random() - np.random.random()
-                            v = ty * tile + j + np.random.random() - np.random.random()
+                            u = tx * tile + i + spread * (np.random.random() - np.random.random())
+                            v = ty * tile + j + spread * (np.random.random() - np.random.random())
                             u = min(max(u, 0.02), wide - 0.02) if wide > 0.04 else wide / 2
                             v = min(max(v, 0.02), high - 0.02) if high > 0.04 else high / 2
                             b = ((u - ax) * (cy - ay) - (v - ay) * (cx - ax)) / turn
@@ -47,7 +47,7 @@ def _laid(tri, slot, tile, wide, high, at, got, seed, bent):
 
 def faces_at(face, T, W, unit, spots, names, tile):
     """For tiles (x, y): spots along both, places in the shape's metres (2 a spot), which exist, and for a
-    bent face which way each looks. `T` and `W` are the corners of its triangles and their ways."""
+    bent face which way each looks, and the very place of the spot as a third. `T` and `W` are the corners of its triangles and their ways."""
     bent = 'bent' in face
     tri = np.concatenate([face['uv'] / unit, np.zeros((len(T), 3, 1))], -1) if bent else np.stack([(T @ face['u'] - face['lo'][0]) / unit[0], (T @ face['v'] - face['lo'][1]) / unit[1], T @ face['m']], -1)
     wide, high = spots
@@ -64,6 +64,10 @@ def faces_at(face, T, W, unit, spots, names, tile):
     at = np.zeros((len(names), tile + 1, tile + 1, TRIES, 3))
     got = np.zeros(at.shape[:-1], '?')
     _laid(tri, slot, tile, wide, high, at, got, 7, bent)
+    if bent:
+        # And the very places of the spots, from which the edges of the sun are asked.
+        very, there = np.zeros((*at.shape[:3], 1, 3)), np.zeros((*got.shape[:3], 1), '?')
+        _laid(tri, slot, tile, wide, high, very, there, 7, bent, 0.0)
     out = {}
     for i, (x, y) in enumerate(names):
         w = min(tile, max(1, int(np.ceil(wide)) - x * tile)) + 1
@@ -72,10 +76,11 @@ def faces_at(face, T, W, unit, spots, names, tile):
         ok = np.take_along_axis(got[i, :w, :h], first, -1)
         q = np.take_along_axis(at[i, :w, :h], first[..., None], -2)
         if bent:
+            q = np.concatenate([q, very[i, :w, :h]], 2)
             b, c, t = q[..., :1], q[..., 1:2], q[..., 2].astype(int)
             p, way = ((1 - b - c) * a[t, 0] + b * a[t, 1] + c * a[t, 2] for a in (T, W))
             way = way / np.maximum(np.linalg.norm(way, axis=-1), 1e-9)[..., None]
-            out[x, y] = (w, h, p.astype('f4'), ok, way.astype('f4')) if ok.any() else None
+            out[x, y] = (w, h, p.astype('f4'), np.concatenate([ok, there[i, :w, :h]], 2), way.astype('f4')) if ok.any() else None
             continue
         p = (q[..., :1] * unit[0] + face['lo'][0]) * face['u'] + (q[..., 1:2] * unit[1] + face['lo'][1]) * face['v'] + q[..., 2:] * face['m']
         out[x, y] = (w, h, p.astype('f4'), ok, None) if ok.any() else None
