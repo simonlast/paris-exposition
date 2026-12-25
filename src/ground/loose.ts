@@ -118,7 +118,7 @@ const gardenPlace = `
       lying=plate.g;
       float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
       float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
-      if(pick<keep&&!moserFloor(at)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
       float dry=fract(seat.w*57.);
       looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
       if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`
@@ -175,6 +175,9 @@ ${stonePlace}
         float last=kind==3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
         size*=1.-smoothstep(last,last+(kind==3?.22:.26),away);
         if(kind!=2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
+        // Moser's garden is sunk, and brings its own floor. At the height of the ground round it,
+        // stones hung over its basin.
+        if(moserFloor(at)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);
