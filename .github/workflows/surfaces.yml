@@ -82,7 +82,9 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: pip install --break-system-packages $PACKAGES
       - if: ${{ !steps.done.outputs.there }}
-        run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 24G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
       - if: ${{ !steps.done.outputs.there }}
         id: scene
         run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
@@ -98,6 +100,8 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: |
           at=tools/light/surfaces
+          # A machine too busy to answer is given up.
+          renice -n 15 $$
           split -n l/$((${{ matrix.share }} + 1))/${{ strategy.job-total }} .test/layout/squares > .test/share
           while read square; do
             echo "== $square"
