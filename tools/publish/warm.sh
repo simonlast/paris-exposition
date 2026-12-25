@@ -10,7 +10,10 @@ begin=$SECONDS
 # The large ones stand in the shapes' home, by addresses written out in the scripts. The page asks
 # for them from its own address, and so does this.
 {
-  find "$1" -type f -printf "$site/%f\n"
+  # What still comes from the site itself.
+  find "$1" -type f -printf "$site/%f\n" | { [ -s dist/away.txt ] && grep -vE '\.(webp|jpe?g|png|bin)$' || cat; }
+  # Pictures and lists of numbers stand there too, and the build wrote down which (tools/home.mjs).
+  cat dist/away.txt 2> /dev/null
   grep -rhoE "$(cat "$(dirname "$0")/../../src/loading/shapesHome.txt")/[0-9a-f]{20}\.bin" "$1" | sort -u
 } |
   xargs -P 24 -I{} curl -sS --retry 2 --max-time 90 -H 'Origin: https://simonlast.org' -o /dev/null -w '%{http_code} %{time_total} %{size_download}\n' '{}' |
