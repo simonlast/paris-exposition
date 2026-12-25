@@ -1667,7 +1667,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
-          ask(got)
+          ask(got, called)
           worst.learn(got)
           if (kept) miss(got)
           if (before && got.length > tallySize / 4 + 5 * most + 2 * showing) {
@@ -1871,12 +1871,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return one
   }
   // Ask the store for what the card missed.
-  function ask(got: Uint32Array<ArrayBuffer>) {
+  function ask(got: Uint32Array<ArrayBuffer>, who: string) {
     const real = new Float32Array(got.buffer)
     for (let i = 0; i < Math.min(got[2], asks); i++) {
       const at = header + most + 2 * i
       const one = holder(got[at])
-      store.ask(one.shape, got[at] - one.step, real[at + 1])
+      store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
   }
   /**
@@ -1991,7 +1991,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          ask(got)
+          ask(got, 'around')
           round.worst.learn(got, aside / 2)
           // Those on their way count as well.
           round.found += got[4]
@@ -2058,7 +2058,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          ask(got)
+          ask(got, 'ahead')
           found = Math.max(found, got[2])
           back.unmap()
           card.stock.give(back)
