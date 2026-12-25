@@ -14,7 +14,7 @@ Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphic
 
 The page itself names the scripts, helpers and shaders that every visit needs, so that they come side by side ([startsWith.mjs](../tools/startsWith.mjs)). A new worker or a new file that the opening always asks for goes into its list. Otherwise a first visitor waits for it alone.
 
-The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). `tools/behind.json` names the others. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until a Mac has counted anew.
+The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). `tools/behind.json` names the others. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until a Mac has counted anew. `node tools/makeBehind.mjs shows.json` writes the list from such a count.
 
 ## Adding pictures and shapes
 

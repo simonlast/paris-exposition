@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bench, isComing } from '../src/marquetry/ahead.ts'
-import { doorOf, markOf } from '../tools/door.mjs'
+import { behindOf, doorOf, markOf } from '../tools/door.mjs'
 
 // It lets go of what it has read after some seconds, which no test waits for.
 const later = globalThis.setTimeout
@@ -27,6 +27,25 @@ test('what shows nothing at the gate comes last, in its own order', () => {
   )
   // One that changed has another mark, and the door waits for it.
   assert.equal(doorOf(file, [markOf({ ...wayOf('sky'), layout: [1] })]).door, 4)
+})
+
+test('what a Mac counted decides on what comes behind the door', () => {
+  const inEye = (name) => ({ ...wayOf(name), multisample: { count: 4 } })
+  const ways = [inEye('wall'), inEye('never'), wayOf('light'), inEye('lamp'), wayOf('joined')]
+  const no = { standing: false, gate: false, turn: false, walk: false, ms: 10 }
+  const count = [
+    { ...no, standing: true, gate: true },
+    no,
+    // Drawn only once, so it can't wait.
+    no,
+    { ...no, turn: true },
+    { ...no, gate: true },
+  ].map((way, number) => ({ ...way, number }))
+  const read = (name) => (name === 'joined' ? 'uniform joinedShift' : '')
+  const { marks, ms, soon } = behindOf({ ways }, read, count)
+  assert.deepEqual(marks, [ways[3], ways[4], ways[1]].map(markOf))
+  assert.deepEqual([ms, soon], [30, 1])
+  assert.throws(() => behindOf({ ways }, read, count.slice(1)))
 })
 
 test('a draw may be left out until its program is made, but never for good', async () => {
