@@ -2667,7 +2667,10 @@ export function* joining(
       if (!store) return
       store.bring(({ source }) => source.where && steps.get(source.where[0]))
       while (store.waits()) {
-        store.load(32e6, 20)
+        // What the card has not worked through yet, browser and driver hold a second time, and they
+        // keep that room for good. So no more goes there than it can take.
+        if (!card || card.behind() < 48e6) store.load(32e6, 20)
+        card?.weigh()
         await new Promise((done) => setTimeout(done, 4))
       }
     },
