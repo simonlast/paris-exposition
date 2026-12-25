@@ -9,7 +9,7 @@ Times are those of a cloud container with four processors.
 | `npx tsc --noEmit` | Types | 2 s |
 | `npm test -- britain` | Unit tests whose name or imports have the word in them | seconds |
 | `npm test` | All unit tests but the slow files | 3 min |
-| `npm run test:slow -- workshop` | The slow files, listed in [tools/test.mjs](../tools/test.mjs) | up to 8 min |
+| `npm run test:slow -- workshop` | The slow files, listed in [tools/test.mjs](../tools/test.mjs) | up to 10 min |
 | `npm run check:own` | Baked files, sources, statues, notes, links between the guides | 1 to 2 min |
 | `npm run photos -- A45530 --size=1400` | One photograph beside the scene, in `.test/match-scores` | 6 min the first time, then 2 |
 | `node tools/closeups.mjs .test/around A46160 --around` | The same from six places | a few min |

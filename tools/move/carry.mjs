@@ -48,7 +48,8 @@ function carried(commit, parent) {
     execFileSync('node', [join(rules, 'move.mjs')], { cwd: tree, stdio: 'inherit' })
     const inside = (...args) =>
       execFileSync('git', args, { cwd: tree, encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
-    inside('add', '-A', '--', '.', ':!node_modules')
+    rmSync(join(tree, 'node_modules'))
+    inside('add', '-A')
     const files = inside('write-tree')
     return git('commit-tree', files, ...(parent ? ['-p', parent] : []), '-m', 'Moved')
   } finally {
