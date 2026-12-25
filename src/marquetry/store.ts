@@ -171,8 +171,6 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
-  // Steps on the card with a piece longer than a row. Only their going makes room for another.
-  const tall = new Set<number>()
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -247,6 +245,8 @@ export function storeOf(
     fits = share * line * limit,
     lends = lent,
     wideAt = notches,
+    // The notch that the views would need if nothing stood around them, as far as is known.
+    lone = 0,
     // What the views leave to what stands around them.
     held = 0,
     // For how many answers in a row the views have needed a little too much.
@@ -296,7 +296,6 @@ export function storeOf(
     if (laying.has(name)) lay()
     idle.delete(name)
     early.delete(name)
-    tall.delete(name)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -341,15 +340,6 @@ export function storeOf(
       } else if (!stands(name)) return name
     }
   }
-  /** One of no use with a piece longer than a row, if there is any. */
-  function oldestTall() {
-    const { reader } = store
-    for (const name of tall) {
-      const shape = shapes[Math.floor(name / most)],
-        s = name % most
-      if (idle.has(name) && !shape.above[s] && !reader?.uses(shape, s)) return name
-    }
-  }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
   function rest(shape: Inner, s: number) {
@@ -379,13 +369,9 @@ export function storeOf(
   // Whether there was room for it.
   function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
-    let at = room.take(texels),
-      seeks = texels > across
+    let at = room.take(texels)
     while (at === undefined) {
-      // Any others would have to go by the thousand until two rows side by side are free.
-      const last = seeks ? oldestTall() : undefined
-      seeks &&= last !== undefined
-      const name = last ?? oldest()
+      const name = oldest()
       if (name === undefined) return false
       drop(name)
       at = room.take(texels)
@@ -421,9 +407,13 @@ export function storeOf(
         data,
         4 * from,
       )
-    const full = texels > across ? Math.floor(texels / across) : 0
-    if (full) send(0, across, full)
-    if (texels > full * across) send(full * across, texels - full * across, 1)
+    // To the end of its first row, then whole rows, then what is left.
+    const begin = Math.min(texels, (across - (at % across)) % across),
+      full = Math.floor((texels - begin) / across),
+      done = begin + full * across
+    if (begin) send(0, begin, 1)
+    if (full) send(begin, across, full)
+    if (texels > done) send(done, texels - done, 1)
     // A reader finds them on the card.
     if (!store.reader) shape.corner[i] = corner
     store.sent += data.byteLength
@@ -453,11 +443,6 @@ export function storeOf(
       }
     giveBack(shape, pieces)
     open(shape, s, true, store.reader?.turned)
-    for (let i = from; i < to; i++)
-      if (texelsOf(shape, i) > across) {
-        tall.add(nameOf(shape, s))
-        break
-      }
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
@@ -511,7 +496,6 @@ export function storeOf(
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
-      tall.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0
@@ -606,16 +590,25 @@ export function storeOf(
     for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
       held += around[k]
     // But with little room in all the views don't get coarser by more than `gives` for it. How
-    // fine they could be without is known down to `floor`.
-    let alone = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    // fine they could be without is told down to `floor`. If all of that would fit they might be
+    // finer still, so then it only counts as an upper end, and they get as fine as is told. Or each
+    // answer would add to the one before, and they would end three times coarser than they have to.
+    const told = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    let alone = told
     while (alone < notches && needs(alone) > fits) alone++
-    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
+    lone = alone > told ? alone : Math.min(lone, alone)
+    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, Math.max(told, lone + gives)))))
     let to = at
     while (to < notches && needs(to) > fits - held) to++
     // Right after a change other pieces hide less, and the sun's squares still want what they
-    // had. So a view that is coarser already only gets more so for a small excess that lasts.
-    if (to > at && at && needs(at) <= 1.1 * fits && ++over < lasts) to = at
-    else over = 0
+    // had. So a view that is coarser already only gets more so for a small excess that lasts, and
+    // then by one notch. How much each notch saves is known only roughly: all at once it once went
+    // from 1.6 to 4.6 times coarser, where 1.9 was enough, and would not come back.
+    if (to > at && at && needs(at) <= 1.1 * fits) {
+      const waits = ++over < lasts
+      to = waits ? at : at + 1
+      if (!waits) over = 0
+    } else over = 0
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
