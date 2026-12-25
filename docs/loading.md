@@ -81,6 +81,8 @@ That worker only fetches and says what comes first. One to four others unpack an
 
 Two things hold the page still without showing up as its own work. A program for the card that is only made when it is needed is translated in the card's process while the page waits for room there: list it in `programs()` of its file, so that `src/marquetry/programs.ts` asks for it when the card is opened. And many short jobs in a row never reach the 30 ms after which `inTurns` lets others have a turn, so put them in one generator, or ask `resting` in between.
 
+A page opened anywhere else has such a list too, if a photograph was taken about there or a stop is near (`src/marquetry/places.ts`, within 6 m and 25 degrees). `node tools/makePlaces.mjs` goes round all of them on a Mac after a build and writes `tools/places`, by the marks of the shapes. Make it anew when many shapes have changed: the build says how many are lost. Whoever comes back to where they stood last has a list of their own (`lately.ts`), which goes first.
+
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.

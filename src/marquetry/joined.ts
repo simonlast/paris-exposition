@@ -2692,6 +2692,11 @@ export function* joining(
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
+    /**
+     * Whether the eye has just leapt and its picture is still rough. A mirror drawn meanwhile
+     * only takes time and shapes away from it, and would have to be drawn again.
+     */
+    landing: () => !!views && unfinished(),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**
@@ -2744,9 +2749,10 @@ export function* joining(
     },
     /**
      * Whether a mirror should be drawn again, because it was cut short or finer pieces have
-     * come. Asked once a frame. Its picture stays while the eye rests.
+     * come. Asked once a frame. Its picture stays while the eye rests. Whoever has just leapt
+     * gets a better picture first, but not in a `still` one, which is drawn only once.
      */
-    mirrorsLate() {
+    mirrorsLate(still = false) {
       let short = false
       const waits = !!store?.waits()
       for (const { seen, used } of views?.others.values() ?? []) {
@@ -2756,6 +2762,7 @@ export function* joining(
         owed ||= behindOf(seen.told) || (waits && frames - used < 2)
       }
       if (!short && !owed) return false
+      if (!still && unfinished()) return false
       // All windows in sight may show more together than the store has room for. Each then
       // brings back what another one pushed out, and that would go on for ever.
       if (!(soon.last.distanceTo(mirroredFrom) < 1)) {

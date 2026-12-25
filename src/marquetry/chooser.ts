@@ -7,6 +7,7 @@ import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { countingApart } from './counting.ts'
+import { stays } from './needs.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
 
@@ -2223,7 +2224,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       needed.set(counted.needed)
       surrounds.set(counted.surrounds)
       lately = counted.lately
-      wants = { above: counted.above, around: counted.around, floor }
+      wants = { above: counted.above, around: counted.around, floor, passes: counted.passes }
       if (telling) askers = counted.views.map((view, i) => ({ called: told[i].called, ...view }))
       asOf = at
       heard++
