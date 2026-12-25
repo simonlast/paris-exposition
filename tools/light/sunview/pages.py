@@ -2,7 +2,7 @@
 
     node tools/fair.mjs                                                     the fair, once
     node tools/light/surfaces/eyes.mjs <folder>                             where visitors can stand
-    python3 tools/light/sunview/pages.py <folder> [--slice=0/8] [--near=x,z,metres]
+    python3 tools/light/sunview/pages.py <folder> [--slice=0/4] [--near=x,z,metres]
     python3 tools/light/sunview/pages.py <folder> --join=<out>              all shares as one, with its head
 
 The walk's sun never moves, so whether a dot is lit follows from one number for each spot of a picture taken
@@ -19,17 +19,17 @@ import zlib
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tracer'))
-
 FINE = 0.01
 SIDE, PAGES = 128, 8
 LEVELS = 8
-# A level serves dots whose own size on a screen of 1200 lines is up to two of its spots.
-REACH = [25 * 2**level for level in range(LEVELS)]
+# A level serves dots whose own size on a screen of 1200 lines is one and a quarter of its spots at most.
+REACH = [16 * 2**level for level in range(LEVELS)]
 # How finely heights are told: 2 mm, and an eighth of a spot in coarse levels.
 STEP = [max(0.002, FINE * 2**level / 8) for level in range(LEVELS)]
-# The first levels are taken together, tile by tile, with every leaf. A coarse spot is wider than a leaf.
-WHOLE = 4
+# The sun's view is taken in tiles, so that a machine holds what stands in one: small ones for the first
+# levels, with every leaf, and large ones for the rest, whose spots are wider than a leaf.
+LEAVES = 4
+TILE = [40.96] * LEAVES + [163.84] * (LEVELS - LEAVES)
 # Where the lowest ground lies, and how far above any roof the rays begin.
 LOW, HIGH = -9.0, 330.0
 NOTHING = -(2**30)
@@ -146,6 +146,19 @@ def tiles(axes, eyes, level):
     return blocks[some], keep[some]
 
 
+def rim(job):
+    """The corners of the sun's picture that these pages need."""
+    low, high = [], []
+    for level, some in job.items():
+        side = SIDE * FINE * 2**level
+        for block, here in some:
+            y, x = np.nonzero(here)
+            at = block * PAGES + np.stack([x, y], 1)
+            low.append(at.min(0) * side)
+            high.append((at.max(0) + 1) * side)
+    return np.min(low, 0), np.max(high, 0)
+
+
 def main(folder):
     from scipy.spatial import cKDTree
 
@@ -156,36 +169,38 @@ def main(folder):
         x, z, far = map(float, near.split(','))
         stand = stand[np.hypot(stand[:, 0] - x, stand[:, 2] - z) < far]
     eyes = cKDTree(stand)
-    # A job is one file of the last level that needs every leaf, with all finer ones under it.
+    # Which pages of which files lie in each tile. A page never lies in two.
     jobs = {}
-    span = 2 ** (WHOLE - 1)
+    place = np.arange(PAGES)
     for level in range(LEVELS):
         blocks, keep = tiles(axes, eyes, level)
         print(f'{100 * FINE * 2**level:.0f} cm: {keep.sum()} pages in {len(blocks)} files', flush=True)
+        ratio = round(TILE[level] / (SIDE * FINE * 2**level))
         for block, k in zip(blocks, keep):
-            to = 2 ** (WHOLE - 1 - level) if level < WHOLE else None
-            # Half as wide as a file of that level, or a machine doesn't hold the leaves.
-            key = ('near', *(np.floor_divide(block * 2, to))) if to else ('far', 0, 0)
-            jobs.setdefault(key, {}).setdefault(level, []).append((block, k))
+            tx, ty = ((block[i] * PAGES + place) // ratio for i in (0, 1))
+            for x in np.unique(tx):
+                for y in np.unique(ty):
+                    here = k & (ty == y)[:, None] & (tx == x)
+                    if here.any():
+                        jobs.setdefault((TILE[level], int(x), int(y)), {}).setdefault(level, []).append((block, here))
+    print(len(jobs), 'tiles', flush=True)
     if '--count' in sys.argv:
         return
     import mitsuba as mi
 
     mi.set_variant('llvm_ad_rgb')
-    import fair
+    from column import Fair
 
+    whole = Fair(axes)
     k, n = map(int, option('slice', '0/1').split('/'))
     os.makedirs(folder + '/sun', exist_ok=True)
-    half = SIDE * PAGES * FINE * span / 4
-    for key in sorted(jobs)[k::n]:
+    # Neighbours go together, as they share trees.
+    for key in (key for i, key in enumerate(sorted(jobs)) if i // 8 % n == k):
         start = time.time()
-        if key[0] == 'near':
-            # The middle of the column, a dozen metres up, where the crowns are.
-            at = (key[1] + 0.5) * 2 * half * U + (key[2] + 0.5) * 2 * half * V
-            at = at + (10 - at[1]) / S[1] * S
-            solid, _, _ = fair.load(at, near=half * 1.5 + 22, mid=half + 110, whole=half + 110, bends=4, say=lambda *a: None)
-        else:
-            solid, _, _ = fair.load([0, 2, 0], near=0, mid=2000, whole=2000, bends=4, say=lambda *a: None)
+        wide, *tile = key
+        solid = whole.scene(*rim(jobs[key]), wide == TILE[0])
+        if solid is None:
+            continue
         many = size = 0
         for level, some in jobs[key].items():
             for part in np.array_split(np.arange(len(some)), max(1, len(some) // 16)):
@@ -197,10 +212,28 @@ def main(folder):
                     if not kept.any():
                         continue
                     body = packed(kept, got[end - kept.sum():end])
-                    open(f'{folder}/sun/{level}_{block[0]}_{block[1]}.bin', 'wb').write(body)
+                    name = '_'.join(map(str, (level, *block, *tile)))
+                    open(f'{folder}/sun/{name}.bin', 'wb').write(body)
                     many, size = many + kept.sum(), size + len(body)
         print(key, f'{many} pages, {size / 2**20:.1f} MB, {time.time() - start:.0f} s', flush=True)
         del solid
+
+
+def together(bodies):
+    """The parts of a file that several tiles made, as one."""
+    if len(bodies) == 1:
+        return bodies[0]
+    keep, pages = np.zeros(PAGES * PAGES, bool), {}
+    for body in map(zlib.decompress, bodies):
+        there = np.unpackbits(np.frombuffer(body[:PAGES * PAGES // 8], 'u1'), bitorder='little') > 0
+        many, spots = there.sum(), SIDE * SIDE
+        head = PAGES * PAGES // 8 + 4 * many
+        for i, place in enumerate(np.flatnonzero(there)):
+            small, large = (body[at + i * spots:at + (i + 1) * spots] for at in (head, head + many * spots))
+            pages[place] = body[PAGES * PAGES // 8 + 4 * i:][:4], small, large
+        keep |= there
+    each = [pages[place] for place in np.flatnonzero(keep)]
+    return zlib.compress(np.packbits(keep, bitorder='little').tobytes() + b''.join(part for k in range(3) for part in (p[k] for p in each)), 9)
 
 
 def join(folder, out):
@@ -209,16 +242,19 @@ def join(folder, out):
 
     U, V, S = sun()
     os.makedirs(out, exist_ok=True)
-    files = [[] for _ in range(LEVELS)]
+    parts = {}
     for name in sorted(os.listdir(folder + '/sun')):
-        body = open(f'{folder}/sun/{name}', 'rb').read()
-        level, a, b = map(int, name[:-4].split('_'))
+        parts.setdefault(tuple(map(int, name[:-4].split('_')[:3])), []).append(name)
+    files, size = [[] for _ in range(LEVELS)], 0
+    for (level, a, b), names in sorted(parts.items()):
+        body = together([open(f'{folder}/sun/{name}', 'rb').read() for name in names])
         mark = hashlib.sha256(body).hexdigest()[:20]
         open(f'{out}/{mark}.bin', 'wb').write(body)
         files[level].append([a, b, mark])
-    head = {'fine': FINE, 'side': SIDE, 'pages': PAGES, 'steps': STEP, 'u': U.tolist(), 'v': V.tolist(), 'sun': S.tolist(), 'files': files}
+        size += len(body)
+    head = {'fine': FINE, 'steps': STEP, 'u': U.tolist(), 'v': V.tolist(), 'sun': S.tolist(), 'files': files}
     json.dump(head, open(out + '/sun.json', 'w'), separators=(',', ':'))
-    print(sum(map(len, files)), 'files')
+    print(sum(map(len, files)), f'files, {size / 2**20:.0f} MB')
 
 
 if __name__ == '__main__':
