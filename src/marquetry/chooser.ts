@@ -2,6 +2,7 @@ import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
+import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
@@ -819,6 +820,59 @@ type Known = {
   bends?: Bends
 }
 
+/** Its programs, by what they do, for `programsOn`. */
+export function programs() {
+  const { COMPUTE, VERTEX } = GPUShaderStage
+  const kinds: Record<string, Omit<GPUBindGroupLayoutEntry, 'binding' | 'visibility'>> = {
+    u: { buffer: { type: 'uniform' } },
+    r: { buffer: { type: 'read-only-storage' } },
+    w: { buffer: { type: 'storage' } },
+    t: { texture: { sampleType: 'uint' } },
+    b: { storageTexture: { format: 'rgba32uint' } },
+    s: { storageTexture: { format: 'rgba32float' } },
+    d: { texture: { sampleType: 'depth' } },
+    f: { texture: { sampleType: 'unfilterable-float' } },
+    p: { storageTexture: { format: 'r32float' } },
+  }
+  const given = (list: string, visibility: GPUShaderStageFlags) =>
+    [...list].map((c, binding) => ({ ...kinds[c], binding, visibility }))
+  const job = (code: string, list: string, entry = 'main') => ({
+    ...{ code, entry },
+    takes: given(list, COMPUTE),
+  })
+  const between = 'uwww',
+    written = 'urrrrrwwts',
+    chunked = 'urrrrwwff',
+    chosen = 'urrrwwwwwfft'
+  const nearest = { format: 'depth32float', depthCompare: 'less' } as const
+  // A wall that is not drawn from behind hides nothing from there either.
+  const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') => ({
+    ...{ code: solids, takes: given('urrrrt', VERTEX) },
+    draws: {
+      primitive: { topology: 'triangle-list' as const, cullMode, frontFace },
+      depthStencil: { ...nearest, depthWriteEnabled: true },
+    },
+  })
+  return {
+    chunks: job(chunks, chunked),
+    some: job(count, between, 'some'),
+    pieces: job(pieces, chosen),
+    all: job(count, between, 'all'),
+    corners: job(corners, written),
+    whole: job(whole, written),
+    boxes: job(boxing, 'rrrtb'),
+    late: job(count, between, 'late'),
+    lateChunks: job(chunks, chunked, 'late'),
+    latePieces: job(pieces, chosen, 'late'),
+    rest: job(count, between, 'rest'),
+    both: sided('none'),
+    front: sided('back'),
+    mirrored: sided('back', 'cw'),
+    farthest: job(farthest('texture_depth_2d'), 'dp'),
+    farther: job(farthest('texture_2d<f32>'), 'fp'),
+  }
+}
+
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
@@ -856,57 +910,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let marks: GPUBuffer | undefined, shown: GPUBuffer | undefined
   let work: GPUBuffer | undefined
 
-  const modules = {
-    chunks: device.createShaderModule({ code: chunks }),
-    pieces: device.createShaderModule({ code: pieces }),
-    count: device.createShaderModule({ code: count }),
-    corners: device.createShaderModule({ code: corners }),
-    whole: device.createShaderModule({ code: whole }),
-  }
-  const kinds: Record<string, GPUBindGroupLayoutEntry> = {}
-  kinds.d = { binding: 0, visibility: 0, texture: { sampleType: 'depth' } }
-  kinds.f = { binding: 0, visibility: 0, texture: { sampleType: 'unfilterable-float' } }
-  kinds.p = { binding: 0, visibility: 0, storageTexture: { format: 'r32float' } }
-  const layoutOf = (list: string, visibility: GPUShaderStageFlags = GPUShaderStage.COMPUTE) =>
-    device.createBindGroupLayout({
-      entries: list.split('').map((c, binding) => ({
-        ...kinds[c],
-        binding,
-        visibility,
-      })),
-    })
-  kinds.u = { binding: 0, visibility: 0, buffer: { type: 'uniform' } }
-  kinds.r = { binding: 0, visibility: 0, buffer: { type: 'read-only-storage' } }
-  kinds.w = { binding: 0, visibility: 0, buffer: { type: 'storage' } }
-  kinds.t = { binding: 0, visibility: 0, texture: { sampleType: 'uint' } }
-  kinds.b = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32uint' } }
-  kinds.s = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32float' } }
-  const pipe = (module: GPUShaderModule, layout: GPUBindGroupLayout, entryPoint = 'main') => ({
-    layout,
-    run: device.createComputePipeline({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-      compute: { module, entryPoint },
-    }),
+  const shelf = programsOn(device)
+  const pipe = <P extends Program>(program: P) => ({
+    layout: shelf.layoutOf(program.takes!),
+    run: shelf.of(program),
   })
-  const between = layoutOf('uwww')
-  const written = layoutOf('urrrrrwwts')
-  const chunked = layoutOf('urrrrwwff'),
-    chosen = layoutOf('urrrwwwwwfft')
+  const mine = programs()
   const jobs = {
-    chunks: pipe(modules.chunks, chunked),
-    some: pipe(modules.count, between, 'some'),
-    pieces: pipe(modules.pieces, chosen),
-    all: pipe(modules.count, between, 'all'),
-    corners: pipe(modules.corners, written),
-    whole: pipe(modules.whole, written),
+    chunks: pipe(mine.chunks),
+    some: pipe(mine.some),
+    pieces: pipe(mine.pieces),
+    all: pipe(mine.all),
+    corners: pipe(mine.corners),
+    whole: pipe(mine.whole),
   }
   // Made when a view first draws in two goes.
   let secondJobs: ReturnType<typeof makeSecond> | undefined
   const makeSecond = () => ({
-    late: pipe(modules.count, between, 'late'),
-    lateChunks: pipe(modules.chunks, chunked, 'late'),
-    latePieces: pipe(modules.pieces, chosen, 'late'),
-    rest: pipe(modules.count, between, 'rest'),
+    late: pipe(mine.late),
+    lateChunks: pipe(mine.lateChunks),
+    latePieces: pipe(mine.latePieces),
+    rest: pipe(mine.rest),
   })
   type Job = keyof typeof jobs
   type Bound = (GPUBuffer | GPUTextureView)[]
@@ -922,17 +946,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   // Made when a view first asks what hides.
   let hiding: ReturnType<typeof hider> | undefined
   function hider() {
-    const layout = layoutOf('urrrrt', GPUShaderStage.VERTEX)
-    const module = device.createShaderModule({ code: solids })
-    // A wall that is not drawn from behind hides nothing from there either.
-    const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') =>
-      device.createRenderPipeline({
-        layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-        vertex: { module, entryPoint: 'main' },
-        primitive: { topology: 'triangle-list', cullMode, frontFace },
-        depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
-      })
-    const ways = { both: sided('none'), front: sided('back'), mirrored: sided('back', 'cw') }
+    const { layout } = pipe(mine.both)
+    const ways = {
+      both: shelf.of(mine.both),
+      front: shelf.of(mine.front),
+      mirrored: shelf.of(mine.mirrored),
+    }
     const depth = device.createTexture({
       size: small,
       format: 'depth32float',
@@ -946,10 +965,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
     })
     const of = (level: number) => front.createView({ baseMipLevel: level, mipLevelCount: 1 })
-    const [first, others] = [
-      ['texture_depth_2d', 'dp'],
-      ['texture_2d<f32>', 'fp'],
-    ].map(([kind, list]) => pipe(device.createShaderModule({ code: farthest(kind) }), layoutOf(list)))
+    const [first, others] = [pipe(mine.farthest), pipe(mine.farther)]
     const steps = Array.from({ length: levels }, (_, i) => {
       const { layout, run } = i ? others : first
       return { run, group: groupOf(layout, [i ? of(i - 1) : depth.createView(), of(i)]) }
@@ -1085,7 +1101,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     if (!many) return
     list[0] = many
-    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtb'))
+    boxer ??= pipe(mine.boxes)
     const told = make(list.byteLength, STORAGE | COPY_DST)
     device.queue.writeBuffer(told, 0, list)
     card.after(() => told.destroy())

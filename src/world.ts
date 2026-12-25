@@ -66,6 +66,7 @@ import pieces, {
   shade as shadeFiles,
   first as firstView,
   pictures as firstPictures,
+  places as knownPlaces,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -90,6 +91,7 @@ import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { inTurns, turn } from './marquetry/turns.ts'
 import { needed, recall, remember } from './marquetry/lately.ts'
+import { stepsAt } from './marquetry/places.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -171,9 +173,12 @@ export async function world(
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
-    // Whoever comes back to where they stood last has a list of their own.
+    // Whoever comes back to where they stood last has a list of their own. The site has some for
+    // where others often come.
     if (opening && !view)
       void recall(pieces[0], opening)
+        .catch(() => undefined)
+        .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
@@ -907,11 +912,18 @@ export async function world(
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
-    const until = performance.now() + 30_000
+    // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
+    // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
+    const begun = performance.now()
+    const late = () => {
+      const told = joined?.told()
+      const broken = !!meanwhile && (!told || told.rough > 0.02 * told.seen)
+      return performance.now() - begun > (broken ? 300_000 : 30_000)
+    }
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
-      for (; on(n) && performance.now() < until; n++) {
+      for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
@@ -1093,5 +1105,7 @@ export async function world(
     shades,
     shade,
     traced,
+    /** Once the card has done all it was asked for so far. */
+    idle: () => over?.idle(),
   })
 }
