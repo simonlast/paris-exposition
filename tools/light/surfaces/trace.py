@@ -299,7 +299,10 @@ def main(home, folder):
     say(f'{shut.mean():.2f} of them are shut in')
     order = np.lexsort(np.floor(P / 2).T)
     order = order[~shut[order]]
-    # Those that make up one number share its rays.
+    # Those that make up one number share its rays, and each goes on where the one before it stopped.
+    by = order[np.argsort(of[order], kind='stable')]
+    turn_of = np.zeros(len(of), 'i8')
+    turn_of[by] = np.arange(len(by)) - np.searchsorted(of[by], of[by])
     shares = np.minimum(np.bincount(of)[of[order]], 8)
     chunks = [(k, each) for least, most in ((1, 1), (2, 2), (3, 4), (5, 8)) for each in [max(12, rays // most)]
               for some in [order[(shares >= least) & (shares <= most)]] if len(some)
@@ -307,7 +310,7 @@ def main(home, folder):
     say(f'{sum(len(k) * each for k, each in chunks) / 1e6:.0f} M paths')
     for i, (k, each) in enumerate(chunks):
         n = N[k]
-        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True)
+        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True, one=(np.unique(of[k], return_inverse=True)[1], turn_of[k]))
         frame = mi.Frame3f(mi.Normal3f(n.T))
         E = coloured(w[:, 0], w[:, 1])
         bright = E @ LUMA

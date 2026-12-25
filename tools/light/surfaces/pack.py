@@ -102,6 +102,32 @@ def filled(a, clear):
     return out
 
 
+def calmed(a, stray, share, reach=3):
+    """Lets each spot of a picture share its light with those round it, as far as they differ by no more than chance
+    explains. A spot of 80 cm that is off by a tenth is a cloud on the wall, as the finer ones are mixed from it where
+    light changes slowly, and what cleans grain takes it for a real one."""
+    W, H = a.shape[:2]
+    if max(W, H) < 3:
+        return a
+    Y = np.maximum(a[..., :3] @ LUMA, 1e-5)
+    off = stray / Y
+    sums, all_ = np.zeros_like(a[..., :6]), np.zeros((W, H), 'f4')
+    for i in range(-reach, reach + 1):
+        for j in range(-reach, reach + 1):
+            if abs(i) >= W or abs(j) >= H:
+                continue
+            here = np.s_[max(0, -i):W - max(0, i), max(0, -j):H - max(0, j)]
+            there = np.s_[max(0, i):W - max(0, -i), max(0, j):H - max(0, -j)]
+            apart = np.log(Y[there] / Y[here]) / (2.5 * np.hypot(off[here], off[there]) + .01)
+            w = np.exp(-(i * i + j * j) / (2 * 1.7 ** 2) - np.minimum(apart * apart, 60) / 2) * (share[there] > .1)
+            sums[here] += w[..., None] * a[there][..., :6]
+            all_[here] += w
+    ok = (share > .1) & (all_ > 0)
+    a = a.copy()
+    a[ok, :6] = sums[ok] / all_[ok, None]
+    return a
+
+
 def cleaned(E, V):
     """Takes the grain out of a picture of light."""
     if min(E.shape[:2]) < 8:
@@ -231,6 +257,7 @@ def pictures(asked):
     tiles it has, and the coarsest comes first, as finer ones are mixed from it where light changes slowly."""
     begins, lies, clear, E, V, sun, mixed, seen, edged = (
         GIVEN[k] for k in ('begins', 'lies', 'clear', 'E', 'V', 'sun', 'mixed', 'seen', 'edged'))
+    stray = GIVEN['stray']
     numbers, tiles = asked
     levels, under, out = {}, None, []
     for i, level, *one in tiles:
@@ -240,14 +267,14 @@ def pictures(asked):
         xs, ys = min(t[1] for t in some), min(t[2] for t in some)
         W = max((t[1] - xs) * TILE + t[3] for t in some)
         H = max((t[2] - ys) * TILE + t[4] for t in some)
-        a, share = np.zeros((W, H, 7), 'f4'), np.zeros((W, H), 'f4')
+        a, share = np.zeros((W, H, 8), 'f4'), np.zeros((W, H), 'f4')
         rest = np.zeros((W, H), '?')
         part = lambda x, y, w, h: np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
         for i, x, y, w, h, _ in some:
             k = slice(begins[i, 0], begins[i, 0] + w * h)
             l, at = lies[k], part(x, y, w, h)
             c = np.where(l >= 0, np.maximum(clear[l], 1e-6), 0).reshape(w, h)
-            a[at] += np.concatenate([E[l], V[l], sun[l, None]], 1).reshape(w, h, 7) * c[..., None]
+            a[at] += np.concatenate([E[l], V[l], sun[l, None], stray[l, None]], 1).reshape(w, h, 8) * c[..., None]
             share[at] += c
             rest[at] |= mixed[k].reshape(w, h) & seen[i]
         own = share > .1
@@ -263,6 +290,8 @@ def pictures(asked):
         if share.max() < .1:
             # All of it lies inside something, or nobody sees it.
             continue
+        if own.any():
+            a = calmed(a, a[..., 7], share)
         a = filled(a, np.minimum(share, 1)).astype('f4')
         if own.any():
             a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
@@ -278,7 +307,7 @@ def pictures(asked):
             at = part(x, y, w, h)
             # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
             if ours and share[at].max() >= .1 and seen[i] and (own[at].any() or i in edged):
-                out.append((i, level, x, y, a[at].astype('f2')))
+                out.append((i, level, x, y, a[at][..., :7].astype('f2')))
     return out
 
 
@@ -334,7 +363,7 @@ def main(home, folder):
                 asked.setdefault((s['shape'], ci, face), (numbers[face], []))[1].append((tile + i, *one))
             tile += len(tiles)
     global GIVEN
-    GIVEN = dict(begins=begins, lies=lies, clear=clear, E=E, V=V, sun=sun, mixed=mixed, seen=seen, edged=set(mask_of))
+    GIVEN = dict(begins=begins, lies=lies, clear=clear, E=E, V=V, sun=sun, stray=stray, mixed=mixed, seen=seen, edged=set(mask_of))
     # Those with the most spots first, as one of them can take as long as thousands of others.
     order = sorted(asked, key=lambda name: -sum(w * h for *_, w, h, _ in asked[name][1]))
     with get_context('fork').Pool(4, alone, [Value('i', 0)]) as pool:

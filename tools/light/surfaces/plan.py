@@ -110,8 +110,10 @@ def tile_points(shape, copy, square, out):
             own = {name for name, yes in zip(names, inside) if yes}
             # Beside them, and below them those that they are mixed from.
             use = own | parents | {(x + i, y + j) for x, y in own for i in (-1, 0, 1) for j in (-1, 0, 1)}
-            parents = {(x >> 1, y >> 1) for x, y in own}
             names = [name for name in names if name in use]
+            # And those that these are mixed from, up to the coarsest. Where one was missing the light of its
+            # rim was drawn across, and large walls had clouds and steps.
+            parents = {(x >> 1, y >> 1) for x, y in names}
             if not names:
                 continue
             # Whether a coarser picture lies under this one.
