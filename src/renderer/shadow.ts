@@ -1,3 +1,4 @@
+import { compileInTurns } from './prepare.ts'
 import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
@@ -86,7 +87,7 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     representative.instanceColor = instanceColor
     group.add(representative)
   })
-  return renderer.compileAsync(group, camera, scene)
+  return compileInTurns(renderer, scene, camera, group.children)
 }
 
 // The projection onto y=0 estimates the station. Over all active solar

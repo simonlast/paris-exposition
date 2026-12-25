@@ -6,7 +6,7 @@ import type { PlantTextures } from './plantAtlas.ts'
 import {
   ballRadius,
   grow,
-  plantBedding,
+  bedding,
   tuftLOD,
   tussockGLSL,
   tussocks,
@@ -1029,7 +1029,7 @@ export function flowerBed(
   plant('daisy', white)
 }
 
-export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
+export function* plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
   const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
   // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
   flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
@@ -1051,7 +1051,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   }
   turfs.length = 0
   swards.clear()
-  return plantBedding(scene, clock)
+  yield
+  return yield* bedding(scene, clock)
 }
 
 function turfMaterial(map: T.Texture) {
