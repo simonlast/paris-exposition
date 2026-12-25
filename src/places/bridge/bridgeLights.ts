@@ -2,7 +2,7 @@ import * as T from 'three'
 import { cutting } from '../../renderer/cutting.ts'
 import { staticBatches } from '../../renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
-import { lampSites, ordinaryScale } from './lampSites.ts'
+import { lampSites, ordinaryScale } from '../../world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../../kit/kit.ts'
 
 export const lampShadow = 11

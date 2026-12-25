@@ -19,7 +19,7 @@ import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
 import { outer } from '../places/outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
-import { lampSites, ordinaryScale } from '../places/bridge/lampSites.ts'
+import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
 import { floorAt, galerie } from '../places/galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from '../places/italy/plan.ts'
 import {
