@@ -51,7 +51,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/places/lambert/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop and in along its southern wall to z 218.3. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../history/log/2026-12-23-lambert-west-planting.md).
-- The street lamp south of the western garden has one lantern (`gardenLamp` in `src/places/south/avenueLamps.ts`). A45591S shows none with three.
+- The street lamp south of the western garden has one lantern (`gardenLamp` in `src/places/south/avenueLamps.ts`). A45591S shows none with three. Two more stand on the eastern kerb at z 186.8 (A47087S) and z 146.5 (A45593S), `quayLamps`. No lamp stands in the roadway of the quay.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`docs/critique/rules.md`).
 - A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
 - `src/south/number42.ts` and La Maîtrise's garden share one outline for the lawn, `figureLawn`. Do not draw a second kerb there.
