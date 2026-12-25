@@ -2129,7 +2129,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
-    if (unseen || store!.crowded()) return
+    if (unseen || store!.crowded() || probe?.noAhead) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
@@ -2556,7 +2556,7 @@ export function* joining(
       const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {

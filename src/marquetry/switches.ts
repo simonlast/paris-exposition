@@ -29,6 +29,10 @@ export interface Switches {
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
+  // The share of that room that views may fill (0.94).
+  share?: number
+  // Fetch nothing that is only needed after a turn or a step to the side.
+  noAhead?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those

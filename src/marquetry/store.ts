@@ -64,8 +64,6 @@ const least = 0.25
 const gives = 2
 // After how many answers in a row a small excess counts.
 const lasts = 4
-// The share of the room that views may fill. The rest is for what they needed a moment ago.
-const share = 0.94
 // After so many answers without room, though all should fit, it is taken for smaller.
 const settle = 8
 
@@ -153,6 +151,8 @@ export function storeOf(
   corners = false,
   /** Lays packed pieces out on the card. Without it only whole ones may come. */
   layer?: Layer,
+  /** The share of the room that views may fill. The rest is for what they needed a moment ago. */
+  share = 0.94,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
@@ -175,8 +175,10 @@ export function storeOf(
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  let asked: { shape: Inner; step: number; by: number; call: number }[] = []
-  let came: { shape: Inner; step: number; by: number; pieces: Piece[] | Parcel }[] = []
+  let asked: { shape: Inner; step: number; by: number; call: number; who: string }[] = []
+  let came: { shape: Inner; step: number; by: number; pieces: Piece[] | Parcel; who: string }[] = []
+  // The steps that came since somebody counts (`counts`).
+  const once = new Set<number>()
   const store = {
     unit,
     bind: () => bind(),
@@ -217,6 +219,11 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
+    /**
+     * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
+     * wants to know puts an empty object here.
+     */
+    counts: undefined as Record<string, { sent: number; again: number }> | undefined,
     /** How many steps were given up as they waited too long. Who still wants them asks again. */
     forgotten: 0,
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
@@ -436,6 +443,15 @@ export function storeOf(
     return true
   }
 
+  function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
+    if (!store.counts) return
+    const name = nameOf(shape, step)
+    const one = (store.counts[who] ??= { sent: 0, again: 0 })
+    one.sent += shape.bytes[step]
+    if (once.has(name)) one.again += shape.bytes[step]
+    once.add(name)
+  }
+
   /** Take a shape in. Its simplest pieces are sent at once. */
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
@@ -493,7 +509,7 @@ export function storeOf(
     store.version++
   }
   /** Ask for what a step replaces. `by` says how much it is missed. */
-  function ask(shape: Shape, step: number, by: number) {
+  function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
     if (gone || state[step]) return
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
@@ -503,8 +519,8 @@ export function storeOf(
     }
     state[step] = 1
     store.reader?.turned(shape, step)
-    asked.push({ shape: shape as Inner, step, by, call: calls })
-    askUnder(shape as Inner, step, by)
+    asked.push({ shape: shape as Inner, step, by, call: calls, who })
+    askUnder(shape as Inner, step, by, who)
   }
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
@@ -517,7 +533,7 @@ export function storeOf(
         shape.state[step] = 1
         store.reader?.turned(shape, step)
         // The simpler ones first.
-        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity })
+        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity, who: 'first' })
       }
   }
   /** What is there of each shape beyond its simplest pieces. */
@@ -531,8 +547,8 @@ export function storeOf(
   }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
-  function askUnder(shape: Inner, step: number, by: number) {
-    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by)
+  function askUnder(shape: Inner, step: number, by: number, who?: string) {
+    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by, who)
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -665,19 +681,22 @@ export function storeOf(
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.pieces)
+        if (!full) counted(next)
         continue
       }
-      const { shape, step, by } = asked.pop()!
+      const { shape, step, by, who } = asked.pop()!
       const part = shape.read(step, by)
-      if (!(part instanceof Promise)) full = !land(shape, step, part)
-      else {
+      if (!(part instanceof Promise)) {
+        full = !land(shape, step, part)
+        if (!full) counted({ shape, step, who })
+      } else {
         away++
         const name = nameOf(shape, step)
         part
           .then(
             (pieces) => {
               lost.delete(name)
-              came.push({ shape, step, by, pieces })
+              came.push({ shape, step, by, pieces, who })
             },
             (error) => {
               // A line that drops is back soon. A file that is not there is asked for less and less.
