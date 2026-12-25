@@ -6,7 +6,7 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 - A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/places/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
 - A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
-- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge.
+- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge. Where plants stand in the water, `userData.seat` of the sheet names a point well away from them, in its own frame: from close beside leaves the mirror is all streaks (`moserWater`).
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
 - Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
 - Don't paint the mirror. The code below finds what each pool shows.
