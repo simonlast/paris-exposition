@@ -76,7 +76,7 @@ int side(vec3 d,out vec2 p,out float m){
 }
 vec3 look(bool second,vec3 d){
   vec2 p;float m;int i=side(d,p,m);
-  if((second?places.y:places.x)==0) return face(i,p).rgb;
+  if((second?places.y:places.x)<=0) return face(i,p).rgb;
   vec2 cell=vec2(second?textureSize(sightB,0):textureSize(sightA,0))/vec2(3.,2.);
   vec2 at=(clamp(vec2(.5+.5*p.x,.5-.5*p.y),.5/cell,1.-.5/cell)+vec2(i%3,i/3))/vec2(3.,2.);
   return second?textureLod(sightB,at,0.).rgb:textureLod(sightA,at,0.).rgb;
