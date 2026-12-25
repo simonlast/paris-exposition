@@ -190,6 +190,7 @@ jobs:
   # or [look at surfaces 6] for six places. The shapes have to be cut first, as the light hangs on those, unless
   # [look at surfaces, run 123 cut them] names a run of the last three days that did. With
   # [look at surfaces, run 456 joined them, run 123 cut them] the light comes from run 456 and not from the bucket.
+  # [only the new light] beside it leaves out today's, which takes as long again.
   cut:
     if: contains(github.event.head_commit.message, '[look at surfaces') && !contains(github.event.head_commit.message, 'cut them]')
     runs-on: ubuntu-latest
@@ -229,8 +230,7 @@ jobs:
     if: always() && contains(github.event.head_commit.message, '[look at surfaces') && (needs.cut.result == 'success' || needs.cut.result == 'skipped')
     strategy:
       fail-fast: false
-      # Tracing goes first.
-      max-parallel: 4
+      max-parallel: 14
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     # In software, some ten minutes for a picture. The whole fair is more than the card of a hosted Mac holds.
@@ -267,7 +267,7 @@ jobs:
       - run: |
           many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
           export CHROME=$(node -p "require('playwright').chromium.executablePath()")
-          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }}
+          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }} ${{ contains(github.event.head_commit.message, '[only the new light]') && '--only=new' || '' }}
         env:
           # The shapes and shadows as the job before has them.
           LIBRARY: near

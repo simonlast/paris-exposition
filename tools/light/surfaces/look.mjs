@@ -1,6 +1,6 @@
 // Draws random places at eye height with the light of the surfaces and with today's, one beside the other in
 // name, to look for dark patches and hard edges that chosen views miss.
-//   node tools/light/surfaces/look.mjs <folder> [--gpu | --new] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair]
+//   node tools/light/surfaces/look.mjs <folder> [--gpu | --new] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair] [--only=new]
 // Each place gives NN-new.jpg and NN-today.jpg, and places.json tells where it is.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -33,6 +33,7 @@ for (const [name, query] of [
   ['new', '&surfaces=' + option('surfaces', 'fair')],
   ['today', '&surfaces='],
 ]) {
+  if (option('only', name) !== name) continue
   const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: 60 })
   const { page, close } = await openStage({
     width: long + 100,
