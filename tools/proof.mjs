@@ -1055,6 +1055,16 @@ async function arriving() {
         save()
         from = to
       }
+      // What the slow ones waited for, a line for each quarter of a second.
+      for (const [name, { ready, trace }] of Object.entries(report.leaps))
+        if (ready === null || ready > 1000) {
+          sofar('', `${name}: ms, pictures, too rough of seen, MB sent, asked, being read, come, early`)
+          for (const [i, t] of trace.entries())
+            if (i % 3 === 0 && t.ms < (ready ?? 8000) + 300)
+              sofar(
+                [t.ms, t.i, `${t.rough}/${t.seen}`, t.sent, t.asked, t.away, t.came, t.early].join(' '),
+              )
+        }
     }
     report.footprint = await footprint(browser)
   } finally {

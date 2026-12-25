@@ -7,7 +7,7 @@ It is a real bow. It comes straight out of the wall for nearly a metre and is th
 from one slanted photograph is wrong from everywhere else. Three open photographs of the south face (Panoramax 0aefc123
 of 2024, 9235b081 and dbe90998 of 2025, Immergis for the City of Paris, Etalab 2.0) were set by the pylon's corners and
 fourteen points of the carving. The stem, the figurehead and the console lie on the axis, so one view gives their
-outline. log/2026-12-23-pylon-trophies.md has the numbers, and what is inferred.
+outline. docs/history/log/2026-12-23-pylon-trophies.md has the numbers, and what is inferred.
 
 Metres: x along the wall, y up from the pedestal's foot, o out from the wall."""
 

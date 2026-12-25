@@ -2,6 +2,7 @@ import type * as T from 'three'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
+import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 
@@ -53,12 +54,6 @@ const urgent = 4
 const hurry = 2
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
-// When a view does not fit, everything gets coarser by whole notches of so much.
-const notch = 1.1
-export const notches = 36
-// What stands around the views has notches of its own, wide ones, as it has to do with whatever
-// room is left.
-export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -69,9 +64,6 @@ const least = 0.25
 const gives = 2
 // After how many answers in a row a small excess counts.
 const lasts = 4
-/** The first notch at which nobody needs a step that is missed by so much. */
-export const notchOf = (by: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
 // The share of the room that views may fill. The rest is for what they needed a moment ago.
 const share = 0.94
 // After so many answers without room, though all should fit, it is taken for smaller.
@@ -150,9 +142,6 @@ export type Wants = {
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
 }
-/** How many notches coarser than it should be something is, where a notch is so many times. */
-export const notchBy = (by: number, size: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(size) - 1e-6)))
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
  * follow its vertices, two in every word, for a card that makes its own lists.
@@ -182,6 +171,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // Steps on the card with a piece longer than a row. Only their going makes room for another.
+  const tall = new Set<number>()
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -228,6 +219,10 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
+    /** How many steps were given up as they waited too long. Who still wants them asks again. */
+    forgotten: 0,
+    /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
+    queue: () => ({ asked: asked.length, away, came: came.length, early: early.size }),
   }
   let calls = 0,
     strained = 0,
@@ -294,6 +289,7 @@ export function storeOf(
     if (laying.has(name)) lay()
     idle.delete(name)
     early.delete(name)
+    tall.delete(name)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -338,6 +334,15 @@ export function storeOf(
       } else if (!stands(name)) return name
     }
   }
+  /** One of no use with a piece longer than a row, if there is any. */
+  function oldestTall() {
+    const { reader } = store
+    for (const name of tall) {
+      const shape = shapes[Math.floor(name / most)],
+        s = name % most
+      if (idle.has(name) && !shape.above[s] && !reader?.uses(shape, s)) return name
+    }
+  }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
   function rest(shape: Inner, s: number) {
@@ -367,9 +372,13 @@ export function storeOf(
   // Whether there was room for it.
   function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
-    let at = room.take(texels)
+    let at = room.take(texels),
+      seeks = texels > across
     while (at === undefined) {
-      const name = oldest()
+      // Any others would have to go by the thousand until two rows side by side are free.
+      const last = seeks ? oldestTall() : undefined
+      seeks &&= last !== undefined
+      const name = last ?? oldest()
       if (name === undefined) return false
       drop(name)
       at = room.take(texels)
@@ -437,6 +446,11 @@ export function storeOf(
       }
     giveBack(shape, pieces)
     open(shape, s, true, store.reader?.turned)
+    for (let i = from; i < to; i++)
+      if (texelsOf(shape, i) > across) {
+        tall.add(nameOf(shape, s))
+        break
+      }
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
@@ -481,6 +495,7 @@ export function storeOf(
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
+      tall.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0
@@ -654,6 +669,7 @@ export function storeOf(
     if (old.length) {
       asked = asked.filter(({ call }) => calls - call <= patience)
       for (const one of old) forget(one)
+      store.forgotten += old.length
       store.version++
     }
     // They would wait for ever if what they need was given up.

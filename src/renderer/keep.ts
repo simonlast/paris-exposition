@@ -6,6 +6,7 @@
 //
 // Large pictures also arrive that way: first a small version, and the full one from
 // here, those in view first. Nothing needs to be told which pictures those are.
+import { atOnce as inOneGo } from '../marquetry/turns.ts'
 import * as T from 'three'
 import { boxRound, plainNumbers } from '../geometry/numbers.ts'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
@@ -152,20 +153,34 @@ export function levelFor(
   focal: number,
   ahead = 0,
 ) {
-  let level = most
-  for (const { box, across, up, more } of places) {
+  if (most <= 0) return most
+  // This runs for thousands of places in every picture, so it goes by plain numbers, and works
+  // out the level once, for the place where the dots lie widest apart.
+  let least = Infinity
+  for (let i = 0; i < places.length; i++) {
+    const {
+      box: { min, max },
+      across,
+      up,
+      more,
+    } = places[i]
     // The card goes by the denser side, or with slanted reading by the other one.
     const fine = Math.max(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
     )
-    for (const eye of eyes) {
-      const away = Math.max(0.3, box.distanceToPoint(eye) - ahead)
-      level = Math.min(level, Math.floor(Math.log2((fine * away) / focal)))
+    for (let k = 0; k < eyes.length; k++) {
+      const { x, y, z } = eyes[k]
+      const a = x < min.x ? min.x - x : x > max.x ? x - max.x : 0,
+        b = y < min.y ? min.y - y : y > max.y ? y - max.y : 0,
+        c = z < min.z ? min.z - z : z > max.z ? z - max.z : 0
+      const away = Math.max(0.3, Math.sqrt(a * a + b * b + c * c) - ahead)
+      const one = (fine * away) / focal
+      if (one < least) least = one
     }
-    if (level <= 0) return 0
+    if (least < 2) return 0
   }
-  return level
+  return Math.min(most, Math.floor(Math.log2(least)))
 }
 
 const one = new T.Matrix4()
@@ -237,13 +252,20 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
 
   /** Find out where each picture hangs. The shapes must still be there. */
-  function look(root: T.Object3D) {
+  function* looking(root: T.Object3D) {
     const shapes = new Map<string, Place[] | undefined>()
-    root.traverse((mesh) => {
-      if (!(mesh instanceof T.Mesh)) return
+    const meshes: T.Mesh[] = []
+    root.traverse((o) => {
+      if (o instanceof T.Mesh) meshes.push(o)
+    })
+    for (const mesh of meshes) {
+      yield
       const filled = mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage !== T.StaticDrawUsage
       const material = mesh.material as T.MeshStandardMaterial | T.Material[]
-      if (Array.isArray(material)) return material.forEach((one) => leave(one, mesh))
+      if (Array.isArray(material)) {
+        for (const one of material) leave(one, mesh)
+        continue
+      }
       known.add(material)
       const told = reads(material)
       for (const map of told.others) {
@@ -285,7 +307,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           kept.places.push(...placesOf(mesh, laid))
         }
       }
-    })
+    }
     forgetTexts()
   }
   // Keep the pictures of a finish whole.
@@ -719,6 +741,17 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
   /** Whether the view of the last frame has every picture as sharp as it needs. */
   const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
-  const keeper = { expect, open, look, leave, step, told, found, room, sharpest }
+  const keeper = {
+    expect,
+    open,
+    look: (root: T.Object3D) => inOneGo(looking(root)),
+    looking,
+    leave,
+    step,
+    told,
+    found,
+    room,
+    sharpest,
+  }
   return keeper
 }

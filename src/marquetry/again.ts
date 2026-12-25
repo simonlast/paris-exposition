@@ -153,6 +153,8 @@ export function againOn(device: GPUDevice) {
       turn = 0,
       frame = 0,
       watching = false,
+      /** Whether a name is watched by fewer than two, so that whoever comes may be needed. */
+      few = true,
       /** Everything is drawn the usual way: in this frame, and in the next one. */
       whole = false,
       wholeNext = false,
@@ -165,7 +167,36 @@ export function againOn(device: GPUDevice) {
     // What draws hold together, by name, and where the card writes it. All values lie in one
     // list, so that they go to the card as they are.
     let held: (Held[] | undefined)[] = []
-    let pool = new Int32Array(0)
+    let pool = new Int32Array(1 << 12),
+      pooled = 0,
+      // How much of it belongs to values that nobody holds any more.
+      wasted = 0
+    // What the card is told: where a value goes among the numbers, and where it is in the list.
+    let aims = new Uint32Array(1 << 14)
+    /** Room for a value in the list. */
+    function placeFor(length: number): Held {
+      if (pooled + length > pool.length) {
+        // Make room for twice as much as is in use, and leave out what is not.
+        const old = held
+        pool = new Int32Array(2 * (pooled - wasted + length) + 1024)
+        pooled = wasted = 0
+        for (const all of old)
+          for (const one of all ?? []) {
+            pool.set(one.value, pooled)
+            one.at = pooled
+            one.value = pool.subarray(pooled, (pooled += one.value.length))
+          }
+      }
+      const at = pooled
+      pooled += length
+      return { value: pool.subarray(at, pooled), many: 0, at }
+    }
+    function heldAnew() {
+      // Whoever still holds a value of the old list keeps it.
+      held = []
+      pool = new Int32Array(pool.length)
+      pooled = wasted = 0
+    }
     let joined = false,
       listed = false,
       turned = false
@@ -191,7 +222,7 @@ export function againOn(device: GPUDevice) {
           return true
         })
         if (!one) {
-          one = { value: new Int32Array(words.length), many: 0, at: 0 }
+          one = placeFor(words.length)
           for (let i = 0; i < words.length; i++) one.value[i] = numbers[at + words[i]]
           all.push(one)
         }
@@ -209,40 +240,44 @@ export function againOn(device: GPUDevice) {
         for (const { stage, words } of places)
           for (let i = 0; i < words.length; i++) numbers[k.at[stage] + words[i]] = one.value[i]
         const all = held[id]
-        if (!--one.many && all?.includes(one)) all.splice(all.indexOf(one), 1)
+        if (--one.many || !all?.includes(one)) return
+        all.splice(all.indexOf(one), 1)
+        wasted += one.value.length
       })
       k.holds = undefined
       listed = false
     }
     function joinAll() {
       for (const k of kept.values()) if (k.holds) part(k)
-      held = []
+      heldAnew()
       for (const k of kept.values()) if (repeated(k)) join(k)
       joined = true
     }
     // Where the card writes what is held together.
     function lay() {
-      const to: number[] = []
-      let size = 0
-      for (const all of held)
-        for (const one of all ?? []) {
-          one.at = size
-          size += one.value.length
+      // This runs in nearly every picture while somebody walks, so it makes no lists of its own.
+      let n = 0
+      for (const k of kept.values()) {
+        if (!k.holds) continue
+        for (let f = 0; f < k.holds.length; f++) {
+          const one = k.holds[f]
+          if (!one) continue
+          for (const { stage, words } of k.fields[f].places) {
+            const to = k.at[stage],
+              { length } = words
+            if (n + 2 * length > aims.length) {
+              const more = new Uint32Array(2 * aims.length + 2 * length)
+              more.set(aims)
+              aims = more
+            }
+            for (let i = 0; i < length; i++) {
+              aims[n++] = to + words[i]
+              aims[n++] = one.at + i
+            }
+          }
         }
-      pool = new Int32Array(size)
-      for (const all of held)
-        for (const one of all ?? []) {
-          const { at, value } = one
-          pool.set(value, at)
-          one.value = pool.subarray(at, at + value.length)
-        }
-      for (const k of kept.values())
-        k.holds?.forEach((one, f) => {
-          if (!one) return
-          for (const { stage, words } of k.fields[f].places)
-            for (let i = 0; i < words.length; i++) to.push(k.at[stage] + words[i], one.at + i)
-        })
-      targets = to.length / 2
+      }
+      targets = n / 2
       const room = (old: GPUBuffer | undefined, bytes: number) => {
         if (old && old.size >= bytes && old.size < 4 * bytes) return old
         old?.destroy()
@@ -251,15 +286,15 @@ export function againOn(device: GPUDevice) {
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
         })
       }
-      places = room(places, 4 * to.length)
-      values = room(values, 4 * size)
-      if (to.length) device.queue.writeBuffer(places, 0, new Uint32Array(to))
+      places = room(places, 4 * n)
+      values = room(values, 4 * pooled)
+      if (n) device.queue.writeBuffer(places, 0, aims, 0, n)
       writes = undefined
       listed = turned = true
     }
     function write() {
       if (!targets) return
-      device.queue.writeBuffer(values!, 0, pool)
+      device.queue.writeBuffer(values!, 0, pool, 0, pooled)
       pipeline ??= device.createComputePipeline({
         layout: 'auto',
         compute: { module: device.createShaderModule({ code: spread }) },
@@ -307,6 +342,7 @@ export function againOn(device: GPUDevice) {
         for (const field of best.fields) if (lacks(field)) watched[field.id]!.push(best)
       }
       for (const [n, k] of kept) if (k.watched !== before.has(k)) bundles[n % parts] = undefined
+      few = watched.some((some) => some && some.length < 2)
     }
     // Whether two values in the log are the same.
     function agree(a: number, b: number, length: number) {
@@ -385,7 +421,7 @@ export function againOn(device: GPUDevice) {
       if (places) places.push(k.at)
       else empty.set(program, [k.at])
       bundles[n % parts] = uses = undefined
-      watching = false
+      if (k.watched) watching = false
     }
     const list = {
       told,
@@ -408,14 +444,14 @@ export function againOn(device: GPUDevice) {
         told.usual = logged = 0
         whole = wholeNext
         wholeNext = false
-        for (const [n, k] of kept) {
+        kept.forEach((k, n) => {
           const before = repeated(k)
           if (k.own) k.own--
           if (k.leaves) k.own = rest
           k.leaves = false
           k.ripe = k.times > 1
           if (before !== repeated(k)) bundles[n % parts] = undefined
-        }
+        })
         if (!watching) watch()
         if (whole) joined = false
         else if (!joined) joinAll()
@@ -521,7 +557,7 @@ export function againOn(device: GPUDevice) {
         // Only its own numbers are new. All of them are some megabytes in a large scene.
         touched.add(one)
         bundles[n % parts] = undefined
-        watching = false
+        if (few) watching = false
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {

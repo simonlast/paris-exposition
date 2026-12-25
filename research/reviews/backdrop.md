@@ -1,6 +1,6 @@
 # River and backdrop
 
-Stream G of [REALISM.md](../../REALISM.md). Before views are M95 (8cb536c).
+Stream G of [REALISM.md](../../docs/history/REALISM.md). Before views are M95 (8cb536c).
 
 | View | Link |
 | --- | --- |

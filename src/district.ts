@@ -5,23 +5,23 @@ import { hangSigns } from './signs/relief.ts'
 import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
-import { britishLamp } from './britishLamp.ts'
+import { britishLamp } from './places/britain/lamp.ts'
 import { delicesFinish } from './delices.ts'
 import { carnationFinish } from './carnations.ts'
 import { bowFinish } from './bowSeat.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
-import { britishBanners } from './britishBanners.ts'
-import { britishCrown } from './britishCrown.ts'
-import { britishSide } from './britishSide.ts'
-import { britishLantern } from './britishLantern.ts'
+import { britishBanners } from './places/britain/banners.ts'
+import { britishCrown } from './places/britain/crown.ts'
+import { britishSide } from './places/britain/side.ts'
+import { britishLantern } from './places/britain/lantern.ts'
 import * as T from 'three'
 import { paleShadow } from './south/cathedralGlass.ts'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
-import { flush } from './kit'
+import { flushing } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
@@ -145,7 +145,7 @@ export function* pavilions(
   yield
   vitrailHall(scene)
   yield
-  flush(scene, finishes.bank)
+  yield* flushing(scene, finishes.bank)
   yield
   hangPaintings(scene, finishes.limestone)
   yield

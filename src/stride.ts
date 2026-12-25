@@ -46,5 +46,7 @@ export function createStride() {
     elapsed = Math.min(end, ramp)
     return distance / length
   }
-  return { step, stop, held: () => held }
+  /** Metres a second at full speed. */
+  const speed = (fast: boolean) => (fast ? quick : walk)
+  return { step, stop, speed, held: () => held }
 }
