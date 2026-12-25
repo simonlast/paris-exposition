@@ -660,10 +660,12 @@ export function* landscape(
         end = s > 0 ? eastApron.underHall : underTerraces.end
       // The deck of the amusement park takes the place of the parapet (outer/parkDeck.ts).
       const park = [-714, -221.5]
+      // The parapet begins at the balustrade of the Pont des Invalides, whose footway lies open.
+      const bridgeEnd = -215.35
       if (s > 0)
         for (const [a, b] of [
           [-landWest, park[0]],
-          [park[1], start],
+          [bridgeEnd, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else

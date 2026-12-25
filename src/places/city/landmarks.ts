@@ -171,10 +171,10 @@ export function westBridges(m: Mass) {
   // D-117_0024, from the air on 9 October 1925, gives the axis within a metre and the
   // blocks of the parapet over the piers, 36.3 m apart. The straight-down plate of May
   // agrees once its scale, 2 % too large, is taken off. The last arch runs in under the
-  // deck of the left bank.
+  // deck of the left bank, and the balustrades end at the parapet of the quay.
   m.at(-228.1, 0, 27.4, 83.87, () => {
     // Its road with two tram tracks (A-144_0024) is ground, see landscape.ts.
-    arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 127.8, -9, 62, false)
+    arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 124.36, -10.72, 62, false)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
   // Pont de l'Alma, 1856: three wide arches. A soldier of the Crimean war, 5 m tall, stood
