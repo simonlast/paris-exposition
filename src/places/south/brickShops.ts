@@ -104,6 +104,7 @@ function plinth() {
     slab(0, floor + 0.3, 0.62, w + 0.12, 0.08, 0.78, 0x2c241c),
   )
 }
+const foot = () => slab(0, 0, 0.02, shops.half - door, 2.15, 0.06, black)
 // Stepped brick cornice round a block of the given half sizes.
 function cornice(w: number, d: number, y: number, k: number) {
   const parts: T.BufferGeometry[] = []
@@ -185,7 +186,10 @@ function gallery() {
       if (bearing === 270) whole('name', name, 0, 0, 0.02)
       for (const i of both) {
         const m = (i * (shops.half + door)) / 2
-        whole('plinth', plinth, m)
+        // No terrace runs along the west side, and no photograph shows it. The black foot of the wall
+        // goes on to the ground there, without tubs.
+        if (bearing === 90) whole('foot', foot, m)
+        else whole('plinth', plinth, m)
         if (bearing !== 90)
           for (let k = -2; k <= 2; k++)
             planting(
