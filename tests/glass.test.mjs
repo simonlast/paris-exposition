@@ -381,3 +381,31 @@ test('A window asks for what stands behind the visitor, and not for the rest', (
   mirrors(update)
   assert.equal(mirrors.plan(update), undefined)
 })
+
+test('While the picture after a leap is still rough, each window gets one mirror and no second', () => {
+  const { scene, sheets } = street(
+    [8.5, 2, 0, 3, 3, -Math.PI / 2],
+    [14, 2, 5, 3, 3, Math.PI / 2],
+    [11, 2, 7, 3, 3, Math.PI],
+  )
+  const renderer = recorder(),
+    mirrors = windowMirrors(scene, sheets),
+    step = drawnBy(mirrors)
+  const eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000)
+  eye.position.set(10, 2, 2)
+  const update = { renderer, scene, eye, frustum: look(eye, [11, 2, 7]), light: 'walk', still: false }
+  let most = 0
+  for (let i = 0; i < 90; i++) {
+    const before = renderer.drawn.length
+    // Shapes keep coming, so that every mirror could be a little better.
+    step({ ...update, anew: i % 10 === 9, landing: true })
+    most = Math.max(most, renderer.drawn.length - before)
+  }
+  const meanwhile = new Set(renderer.drawn.map((d) => d.target)).size
+  assert.ok(meanwhile > 0)
+  assert.equal(renderer.drawn.length, meanwhile)
+  assert.ok(most <= 1)
+  // Then all are drawn as they are by now.
+  for (let i = 0; i < 40; i++) step({ ...update, anew: i === 0 })
+  assert.ok(renderer.drawn.length >= 2 * meanwhile)
+})

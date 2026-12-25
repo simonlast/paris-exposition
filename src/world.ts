@@ -517,7 +517,7 @@ export async function world(
       frustum,
       light,
       still,
-      busy: arriving,
+      busy: arriving || !!joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
@@ -715,7 +715,7 @@ export async function world(
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
-    const again = (mirrorsWait = !!joined?.mirrorsLate())
+    const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) {
@@ -750,6 +750,7 @@ export async function world(
       still: !!lens,
       anew: again,
       opening: arriving,
+      landing: joined?.landing(),
       hidden,
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
