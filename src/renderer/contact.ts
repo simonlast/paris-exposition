@@ -536,6 +536,7 @@ export function contactPass() {
   }
   const steady = steadyPass(uniforms, contactShade)
   Object.assign(uniforms, steady.uniforms)
+  let away: T.Mesh | undefined
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -649,9 +650,32 @@ export function contactPass() {
     uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
     if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
-    renderer.render(quad, screen)
+    if (probe?.far) renderer.render((away ??= farAway(uniforms)), screen)
+    else renderer.render(quad, screen)
     probe?.end()
   }
+}
+// Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
+// the sky. src/outlook.worker.ts reads it.
+function farAway({ zBuffer, depth }: Record<string, T.IUniform>) {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { zBuffer, depth },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform sampler2D zBuffer;uniform vec2 depth;
+   void main(){
+    float z=texelFetch(zBuffer,ivec2(gl_FragCoord.xy),0).x;
+    float metres=abs(1./(depth.x*z+depth.y));
+    float n=z>=1.?0.:1.+floor(clamp(log2(metres/.5)/13.,0.,1.)*4094.+.5);
+    gl_FragColor=vec4(floor(n/16.)/255.,mod(n,16.)/255.,0.,1.);
+   }`,
+    }),
+  )
+  mesh.frustumCulled = false
+  return mesh
 }
 
 /** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
