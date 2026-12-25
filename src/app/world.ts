@@ -83,6 +83,8 @@ import streets from '../baked/streets.json' with { type: 'json' }
 import { owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes } from '../renderer/late'
+import type { Card } from '../marquetry/gl'
+import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
@@ -212,6 +214,7 @@ export async function world(
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   sendBy(over?.idle)
+  if ((over?.gl.getExtension('MARQUETRY_card') as Card | null)?.blocks) keepBlocks()
   const renderer = new T.WebGLRenderer({
     canvas,
     context: over?.gl,

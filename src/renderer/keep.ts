@@ -13,6 +13,8 @@ import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../loading/arrive.ts'
+import type { Card, Lay } from '../marquetry/gl.ts'
+import { blocksOf, putBlocks } from './keptBlocks.ts'
 import {
   askedFirst,
   cameFrom,
@@ -48,7 +50,7 @@ type Kept = {
   /** What it hangs on, until the first view is there. */
   on: Set<T.Mesh>
 }
-type Job = { kept: Kept; level: number; image: ImageBitmap; load?: Load }
+type Job = { kept: Kept; level: number; load?: Load } & ({ image: ImageBitmap } | { lay: Lay })
 
 /** How fine a picture lies on a shape, a stretch of triangles at a time. */
 export function stretches(g: T.BufferGeometry, channel: string, long = 512): Place[] | undefined {
@@ -226,6 +228,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const { state, properties } = renderer
   const parts = carrier(renderer)
+  const { blocks } = (gl.getExtension('MARQUETRY_card') as Card | null) ?? {}
   const found = new Map<T.Texture['source'], Kept>()
   const known = new WeakSet<T.Material>()
   // Where things hang only matters until the first view is there.
@@ -367,18 +370,96 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     later = few(2)
   // One picture is sent to its end before the next, so that few are on the card twice.
   const alone = few(1)
+  // As many bytes in blocks as a frame sends of a picture that comes the usual way.
+  const aFrame = 4 * portion
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
   // which a visitor first comes there.
   async function grow(map: T.Texture, opening: boolean) {
     const { url, flip } = originOf(map)!
+    const known = blocks && (await blocksFor([...(found.get(map.source)?.maps ?? [map])]))
+    if (known instanceof Uint8Array && (await layInstead(map, known, opening))) return
     const file = await full(url).catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 3000))
       return packed(url)
     })
     const hands = opening ? behindPoster : later
     await hands(async () => replace(map, await again(() => decoded(file, flip)), opening))
+    if (known === 'no') for (const one of found.get(map.source)?.maps ?? [map]) never(one)
+  }
+  // Pictures that were packed on an earlier visit. One that is read both as colour and as
+  // numbers comes the usual way.
+  const kindOf = (maps: T.Texture[]) => {
+    const kinds = new Set(maps.map(formatOf))
+    const { url, flip, width, height } = originOf(maps[0])!
+    if (!blocks || kinds.size > 1 || !maps.every(usual) || !width) return
+    return { url, flip, width, height, colour: kinds.has(gl.SRGB8_ALPHA8) }
+  }
+  async function blocksFor(maps: T.Texture[]) {
+    const which = kindOf(maps)
+    return which && blocksOf(which)
+  }
+  const never = (map: T.Texture) => {
+    const card = cardOf(map)
+    if (card) blocks?.never(card)
+  }
+  blocks?.kept((card, w, h, read) => {
+    for (const { maps } of found.values()) {
+      const list = [...maps]
+      if (!list.some((map) => cardOf(map) === card)) continue
+      const which = originOf(list[0]) && kindOf(list)
+      // Smaller versions are cut from the full one when they are needed.
+      if (which?.width !== w || which.height !== h) return
+      if (read) void read().then((blocks) => putBlocks(which, blocks))
+      else putBlocks(which, 'no')
+      return
+    }
+  })
+  // As `replace`, but the picture comes in blocks. What three.js holds stays the same.
+  async function layInstead(map: T.Texture, bytes: Uint8Array<ArrayBuffer>, opening: boolean) {
+    const hung = () => [...(found.get(map.source)?.maps ?? [map])]
+    const { url, flip, width, height, colour } = kindOf(hung())!
+    const { level } = originOf(map)!
+    // The small version goes first if it is still on its way. The blocks take its place.
+    const small = map.source.data as ImageBitmap
+    const cardNow = () => {
+      const maps = hung()
+      const late = maps.filter((one) => !cardOf(one) || one.onUpdate)
+      if (late.length) {
+        if (!small.width) return
+        for (const one of late) one.onUpdate = null
+        for (const one of late) renderer.initTexture(one)
+      }
+      return kindOf(maps)?.colour === colour ? oneCard(maps) : undefined
+    }
+    const card = cardNow()
+    if (!card) return false
+    const lay = blocks!.lay(bytes, width, height, colour)
+    if (opening) {
+      await roomToSend(bytes.length)
+      lay.step(Infinity)
+    } else
+      await alone(async () => {
+        do await sendTurn()
+        while (!lay.step(aFrame))
+      })
+    // Another use may have come meanwhile, for which there are no blocks.
+    if (cardNow() !== card) {
+      lay.end()
+      return false
+    }
+    small.close()
+    lay.place(card)
+    cameFrom(map, url, flip, { width, height })
+    if (!opening) blurred.set(card, level)
+    globalThis.dispatchEvent?.(new Event('picture'))
+    return true
+  }
+  // What a picture is on the card, if all its uses share it.
+  const oneCard = (maps: Iterable<T.Texture>) => {
+    const [card, ...more] = new Set([...maps].map(cardOf))
+    return more.length ? undefined : card
   }
   async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
@@ -611,7 +692,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     jobs.set(kept, undefined)
     try {
       const { url, flip } = originOf([...kept.maps][0])!
-      jobs.set(kept, { kept, level, image: await picture(url, flip) })
+      const known = blocks && (await blocksFor([...kept.maps]))
+      if (known instanceof Uint8Array) {
+        const { width, height, colour } = kindOf([...kept.maps])!
+        jobs.set(kept, { kept, level, lay: blocks!.lay(known, width, height, colour, level) })
+      } else jobs.set(kept, { kept, level, image: await picture(url, flip) })
     } catch (e) {
       console.warn(e)
       jobs.delete(kept)
@@ -621,6 +706,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   // Send a part of what has come. True once a picture is whole again.
   function send(job: Job) {
+    if ('lay' in job) return sendBlocks(job.kept, job.level, job.lay)
     const { kept, image } = job
     const { width, height } = kept
     // A picture that is read as colour and as numbers is on the card twice.
@@ -636,6 +722,21 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     parts.whole(job.load, (whole) =>
       exchange(kept, () => cut(kept, whole, 0, job.level, format), job.level),
     )
+    return true
+  }
+
+  function sendBlocks(kept: Kept, level: number, lay: Lay) {
+    if (!lay.step(aFrame)) return false
+    const card = oneCard(kept.maps)
+    if (card) {
+      lay.place(card)
+      if (level < kept.level) blurred.set(card, kept.level - level)
+      kept.level = level
+    } else {
+      kept.whole = true
+      ready.delete(kept)
+      lay.end()
+    }
     return true
   }
 
@@ -661,7 +762,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       let whole = send(job)
       while (unseen && !whole) whole = send(job)
       if (whole) {
-        job.image.close()
+        if ('image' in job) job.image.close()
         jobs.delete(kept)
       }
       if (!unseen) break
@@ -726,7 +827,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     spare.sort((a, b) => b.saves - a.saves)
     for (const { kept, level, saves } of spare.slice(0, 4)) {
       if (bytes <= keeper.room) break
-      exchange(kept, (old, format) => cut(kept, old, kept.level, level, format), level)
+      // One in blocks stays so.
+      const card = oneCard(kept.maps)
+      if (card && blocks?.shrink(card, level - kept.level)) kept.level = level
+      else exchange(kept, (old, format) => cut(kept, old, kept.level, level, format), level)
       bytes -= saves
     }
     Object.assign(told, {

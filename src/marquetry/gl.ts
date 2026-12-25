@@ -4,7 +4,7 @@
 import { stockOf, type Stock } from './stock.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
-import { blockPacker, type Off, type Packing } from './blocks.ts'
+import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
@@ -77,6 +77,22 @@ type Way = { next: Map<number, Way>; bound?: Bound }
 /** How often groups that nobody needs are looked for, and when one counts as such, in epochs. */
 const groupRound = 1200,
   groupRest = 6000
+/**
+ * Told of a picture and its size, and how to have its blocks if they will do. Ask for them at
+ * once or not at all.
+ */
+export type KeepsBlocks = (
+  picture: WebGLTexture,
+  w: number,
+  h: number,
+  blocks?: () => Promise<Uint8Array<ArrayBuffer>>,
+) => void
+/** Kept blocks on their way to the card. */
+export type Lay = {
+  step(count: number): boolean
+  place(picture: WebGLTexture): void
+  end(): void
+}
 /** A way to the card itself, past WebGL. */
 export type Card = {
   device: GPUDevice
@@ -92,6 +108,12 @@ export type Card = {
   stock: Stock
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
+  blocks?: {
+    kept(by: KeepsBlocks): void
+    lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip?: number): Lay
+    never(picture: WebGLTexture): void
+    shrink(picture: WebGLTexture, sizes: number): boolean
+  }
   drawIndirect(
     index: GPUBuffer,
     args: GPUBuffer,
@@ -765,6 +787,8 @@ export async function glOver(
   const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
   // A sample of a picture says no only where the whole hardly could say yes.
   const hopeless = ({ mean, far }: Off) => mean > 8 || far > 0.01
+  // Who keeps packed pictures for the next visit.
+  let keepsBlocks: KeepsBlocks | undefined
   let packing: { p: Picture; told: number; work: Packing; judged?: boolean } | undefined
   const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
   const mayPack = (p: Picture, rested: number) =>
@@ -779,6 +803,13 @@ export async function glOver(
     !(p.w % 4 || p.h % 4) &&
     p.w * p.h >= 128 * 128 &&
     p.levels === 1 + Math.floor(Math.log2(Math.max(p.w, p.h)))
+  // The picture lies on the card in blocks from now on.
+  function swap(p: Picture, gpu: GPUTexture) {
+    drop(p.gpu)
+    Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height, levels: gpu.mipLevelCount })
+    loose.delete(p)
+    renew(p)
+  }
   /**
    * Pack about so many dots of pictures at rest, the largest first. They then take a quarter
    * of the room and look the same, or else they stay as they are. At rest is what nobody has
@@ -827,6 +858,7 @@ export async function glOver(
               packing = undefined
               packs.tried++
               packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+              if (same()) keepsBlocks?.(p as WebGLTexture, p.w, p.h)
               drop({ destroy: work.end })
             }),
         )
@@ -842,16 +874,20 @@ export async function glOver(
           if (!same()) return work.end()
           if (!fine(off)) {
             packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+            if (same()) keepsBlocks?.(p as WebGLTexture, p.w, p.h)
             return work.end()
           }
           rest()
+          if (p.kind === '2d' && p.d === 1)
+            keepsBlocks?.(p as WebGLTexture, p.w, p.h, () => {
+              const back = work.read(begin())
+              return new Promise((done) => void later.push(() => done(back())))
+            })
           const made = work.place(begin())
           packs.pictures++
           packs.bytes += weight(p) / 4
           packs.saved += (weight(p) * 3) / 4
-          drop(p.gpu)
-          Object.assign(p, { gpu: made, format: made.format })
-          renew(p)
+          swap(p, made)
           doomed.push({ destroy: work.end })
         }),
     )
@@ -2857,6 +2893,39 @@ export async function glOver(
         if (was) renew(p)
         p.set[C.TEXTURE_MIN_FILTER] = p.set[C.TEXTURE_MAG_FILTER] = C.NEAREST
         return p
+      },
+      /** Pictures in blocks that were kept, where the card knows such. */
+      blocks: pack && {
+        /** Says who is told of each picture that was packed, or that can't be. */
+        kept: (by: KeepsBlocks) => void (keepsBlocks = by),
+        lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip = 0) {
+          const { gpu, step } = layBlocks(device, bytes, w, h, colour, skip)
+          return {
+            step(count: number) {
+              handed += count
+              return step(count)
+            },
+            /** Has a picture on the card be this one from now on. */
+            place(picture: WebGLTexture) {
+              rest()
+              const p = picture as Picture
+              wrote(p)
+              swap(p, gpu)
+            },
+            end: () => gpu.destroy(),
+          }
+        },
+        /** This one is known to look worse in blocks, so it isn't tried. */
+        never: (picture: WebGLTexture) => void ((picture as Picture).tried = (picture as Picture).told),
+        /** Lets go of the finest sizes of a packed picture. False, and nothing done, where that can't be. */
+        shrink(picture: WebGLTexture, sizes: number) {
+          const p = picture as Picture & { gpu: GPUTexture }
+          if (!p.gpu || !p.format.startsWith('bc') || p.kind !== '2d' || p.d > 1) return false
+          if (sizes >= p.levels || (p.w >> sizes) % 4 || (p.h >> sizes) % 4) return false
+          rest()
+          swap(p, fewerBlocks(device, begin(), p, sizes))
+          return true
+        },
       },
       /** Draw as many triangles as the card has counted. */
       drawIndirect(
