@@ -107,6 +107,8 @@ export type Look = {
    * its shapes. It takes what room is left, and never makes the others coarser.
    */
   passing?: boolean
+  /** How much what it lacks counts beside what others lack (1). */
+  weight?: number
   /** Changes for a group when the way it is drawn may have. */
   way?: (group: number) => number
 }
@@ -1681,7 +1683,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
-    function answer(back: GPUBuffer, at: number) {
+    function answer(back: GPUBuffer, at: number, rank: number) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
@@ -1715,7 +1717,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
           ask(got, called)
-          worst.learn(got)
+          worst.learn(got, rank)
           if (kept) miss(got)
           if (before && got.length > tallySize / 4 + 5 * most + 2 * showing) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
@@ -1847,10 +1849,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           twice,
           near: tells ? near : undefined,
           least: Math.max(worst.least, unseen ? soft : 0),
+          rank: to.weight,
         })
         lists.shows?.by(to.hide)
         const { shows } = lists
-        const at = frame
+        const at = frame,
+          rank = to.weight ?? 1
         const remembers = tells && (alone || !kept)
         // Read once all of it has been chosen.
         const listen = (encoder: GPUCommandEncoder) => {
@@ -1869,7 +1873,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             lists.draws.size,
           )
           if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 20 * most)
-          card.after(() => answer(back, at))
+          card.after(() => answer(back, at, rank))
           if (remembers) remember(encoder)
         }
         if (alone && to.passing) {

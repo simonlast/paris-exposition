@@ -12,7 +12,7 @@ export interface Switches {
   lists?: boolean
   // Also draw what stands behind something else.
   unhidden?: boolean
-  // After a leap ask for what stands around the eye as early as at any other time.
+  // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean

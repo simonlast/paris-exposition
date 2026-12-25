@@ -26,6 +26,8 @@ it. How much is saved with the size of the fair is not known before the Mac has 
   what is needed.
 - `store.bring(steps, true)` keeps steps until others are brought so, or `keepNone`: for the end of a
   flight.
+- After a leap what a mirror lacks counts an eighth until the picture is there (`Look.weight`). On the leap
+  to Moser's garden mirrors had asked for 1.03 of 1.60 GB, as early as the eye. Not timed yet.
 
 ## Did not work
 
