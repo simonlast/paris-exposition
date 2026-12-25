@@ -145,19 +145,19 @@ def places_bytes(shape, at, way):
 
 
 def named(place):
-    """What `nameOf` in src/marquetry/samples.ts makes of the four bytes of three numbers."""
-    bits = (np.asarray(place, '<f4') + 0.).astype('<f4').view('<u4').reshape(-1, 3).astype('u8')
-    h = np.full(len(bits), 0x9e3779b9, 'u8')
+    """What `nameOf` in src/marquetry/samples.ts makes of places in metres."""
+    cells = np.floor(np.asarray(place, 'f8') / .002).astype('i8') & 0xffffffff
+    h = np.full(len(cells), 0x9e3779b9, 'u8')
     for k in range(3):
-        h = (h ^ bits[:, k]) * 0x85ebca6b & 0xffffffff
+        h = (h ^ cells[:, k].astype('u8')) * 0x85ebca6b & 0xffffffff
         h ^= h >> 13
     return h.astype('<u4')
 
 
-def corners_bytes(corners):
+def corners_bytes(corners, size):
     """The corners of a bent face: name, way, and how far round."""
     out = np.zeros((len(corners['place']), 8), 'u1')
-    out[:, :4] = named(corners['place']).view('u1').reshape(-1, 4)
+    out[:, :4] = named(corners['place'] * np.round(size, 6)).view('u1').reshape(-1, 4)
     out[:, 4:6] = eight_sides(corners['way']).view('u1')
     out[:, 6:] = np.round(np.clip(corners['round'], 0, 1) * 16383).astype('<u2').view('u1').reshape(-1, 2)
     return out[np.lexsort(out.T[::-1])].tobytes()
@@ -432,7 +432,7 @@ def main(folder, target):
     bent = 0
     for si in sorted({one[1] for cell in cells.all.values() for one in cell['tiles'] if one[3] < len(plan[one[1]]['bent'])}):
         lists = plan[si]['bent']
-        file = file_of([len(one['place']) for one in lists], [corners_bytes(one) for one in lists])
+        file = file_of([len(one['place']) for one in lists], [corners_bytes(one, plan[si]['size']) for one in lists])
         out.write(file)
         told[si]['bent'] = [0, at, at + len(file)]
         at += len(file)

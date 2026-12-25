@@ -272,21 +272,21 @@ export type Bent = {
 export const roundest = 2 ** 14 - 1
 const mostFaces = 2 ** 18
 
-const floats = new Float32Array(3)
-const bits = new Uint32Array(floats.buffer)
-/** A number for a place, from all its bits. Shapes keep their corners as they are in all their steps. */
-export function nameOf(p: ArrayLike<number>) {
+// Places are told in steps of two millimetres. A piece keeps them to an eighth of one.
+const grid = 0.002,
+  off = 0.0003
+/** A number for a place, in metres. */
+export const nameOf = (p: ArrayLike<number>) => named([0, 1, 2].map((k) => Math.floor(p[k] / grid)))
+function named(cells: ArrayLike<number>) {
   let h = 0x9e3779b9
   for (let k = 0; k < 3; k++) {
-    // Nought has two ways to be written.
-    floats[k] = p[k] + 0
-    h = Math.imul(h ^ bits[k], 0x85ebca6b)
+    h = Math.imul(h ^ cells[k], 0x85ebca6b)
     h ^= h >>> 13
   }
   return h >>> 0
 }
 /** Tells the bent face of a corner and how far round it lies, as one number, or -1. */
-function bentFinder() {
+function bentFinder(size: ArrayLike<number>) {
   const first = new Map<number, number>()
   let known: Bent | undefined
   return {
@@ -307,16 +307,23 @@ function bentFinder() {
     },
     find(p: ArrayLike<number>, way: ArrayLike<number>) {
       if (!known) return -1
-      const name = nameOf(p)
       const { names, faces, ways, rounds } = known
       let best = -1,
         most = 0.9
-      for (let i = first.get(name) ?? names.length; names[i] === name; i++) {
-        const like = ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]
-        if (like <= most) continue
-        most = like
-        best = faces[i] + rounds[i] * mostFaces
-      }
+      // Close to the side of a cell it can be in either.
+      const low = [0, 1, 2].map((k) => Math.floor((p[k] * size[k] - off) / grid))
+      const high = [0, 1, 2].map((k) => Math.floor((p[k] * size[k] + off) / grid))
+      for (let x = low[0]; x <= high[0]; x++)
+        for (let y = low[1]; y <= high[1]; y++)
+          for (let z = low[2]; z <= high[2]; z++) {
+            const name = named([x, y, z])
+            for (let i = first.get(name) ?? names.length; names[i] === name; i++) {
+              const like = ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]
+              if (like <= most) continue
+              most = like
+              best = faces[i] + rounds[i] * mostFaces
+            }
+          }
       return best
     },
   }
@@ -447,7 +454,7 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
   if (!position || !normal) throw Error('Only a shape with normals can have samples')
   if (many > most) throw Error('A shape has too many samples')
   const faces = flatFinder(size)
-  const rounds = bentFinder()
+  const rounds = bentFinder(size)
   const { learn, forget, knows, find } = finder(many, size)
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   const corner = [0, 0, 0],

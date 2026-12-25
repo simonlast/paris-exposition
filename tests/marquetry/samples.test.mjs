@@ -297,7 +297,8 @@ test('A corner of a face that bends is known by its place and its way', () => {
   const rows = new Uint8Array(16 * asked.length)
   asked.forEach(([place, way], i) => {
     const view = new DataView(rows.buffer, 16 * i)
-    place.forEach((v, k) => view.setFloat32(4 * k, v, true))
+    // Pieces round a little.
+    place.forEach((v, k) => view.setFloat32(4 * k, v - 0.0001, true))
     way.forEach((v, k) => view.setInt8(12 + k, 127 * v))
   })
   const words = mix(rows, 16)
@@ -309,7 +310,10 @@ test('A corner of a face that bends is known by its place and its way', () => {
   })
   // pack.py makes the same names.
   assert.deepEqual(
-    [nameOf([0, -0, 1.5]), nameOf([-3.25, Math.fround(1e-3), 7])],
-    [4224043117, 3987662620],
+    [
+      [0, -0, 1.5001],
+      [-3.2505, 0.0011, 70.0013],
+    ].map(nameOf),
+    [3842355495, 4059453529],
   )
 })

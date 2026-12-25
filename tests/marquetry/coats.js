@@ -4,6 +4,7 @@
 import * as T from 'three'
 import { joinParts } from '../../src/marquetry/joined.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
+import { nameOf, roundest } from '../../src/marquetry/samples.ts'
 
 const wide = 480,
   high = 320
@@ -101,13 +102,13 @@ export async function drawCoats(canvas, context, read, wait) {
       shader.uniforms.sampled = sampled
       shader.uniforms.flats = { value: flats }
       shader.vertexShader =
-        `varying float vCoat;varying vec3 vAt,vWay;varying vec2 vSpot,vSame;flat varying vec2 vFirst;flat varying int vFace;\n` +
+        `varying float vCoat;varying vec3 vAt,vWay;varying vec3 vSpot;varying vec2 vSame;flat varying vec2 vFirst;flat varying int vFace;\n` +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         vAt=(modelMatrix*vec4(position,1.)).xyz;
         vWay=normalize(mat3(modelMatrix)*normal);
-        vCoat=-1.;vSpot=vec2(0.);vFace=-1;vSame=vec2(-1.);
+        vCoat=-1.;vSpot=vec3(0.);vFace=-1;vSame=vec2(-1.);
         #ifdef JOINED_SAMPLES
           uvec2 one,two,three;vec3 share;
           if(joinedSamples(one,two,three,share))
@@ -119,7 +120,7 @@ export async function drawCoats(canvas, context, read, wait) {
         vFirst=vSame;`,
         )
       shader.fragmentShader =
-        `uniform float sampled,flats;varying float vCoat;varying vec3 vAt,vWay;varying vec2 vSpot,vSame;flat varying vec2 vFirst;flat varying int vFace;${lightGLSL}\n` +
+        `uniform float sampled,flats;varying float vCoat;varying vec3 vAt,vWay;varying vec3 vSpot;varying vec2 vSame;flat varying vec2 vFirst;flat varying int vFace;${lightGLSL}\n` +
         shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           `outgoingLight=sampled>.5 ? vec3(vCoat<0. ? 1. : vCoat,vCoat<0. ? 0. : vCoat,0.) : vec3(lightAt(vAt,normalize(vWay)));
@@ -188,6 +189,19 @@ export async function drawCoats(canvas, context, read, wait) {
       14 * i,
     ),
   )
+  // The first side is told as one that was rolled out: its corners by name, and how far along each lies.
+  const told = { ids: [0, 1, 2, 3, 4, 5], numbers: flats.slice() }
+  told.numbers.fill(0, 0, 8)
+  const { position, normal } = slab.attributes
+  const upper = [...Array(position.count).keys()].filter((i) => normal.getY(i) > 0.9)
+  told.bent = {
+    names: Uint32Array.from(upper, (i) =>
+      nameOf([position.getX(i), position.getY(i), position.getZ(i)]),
+    ),
+    faces: new Uint32Array(upper.length),
+    ways: Float32Array.from(upper.flatMap(() => [0, 1, 0])),
+    rounds: Uint16Array.from(upper, (i) => Math.round((position.getX(i) / 16 + 0.5) * roundest)),
+  }
   const slabs = []
   const own = strewn(slab, 0.5, 1)
   const flatCoat = {
@@ -241,7 +255,6 @@ export async function drawCoats(canvas, context, read, wait) {
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const { turn, tear, lay, lift, face, page, mask } = joined.coats()
-  const told = { ids: [0, 1, 2, 3, 4, 5], numbers: flats }
   joined.learn(flatCoat, [own.levels[4]], 'all', told)
   for (const [copy] of slabs) face(copy, 6, told)
   // From far away each patch has one light. Then copies at the back get it four times as coarse.
