@@ -549,6 +549,7 @@ export async function world(
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  if (over) void risen.then(() => over.makes.behind())
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -966,8 +967,8 @@ export async function world(
     if (sendRest) void sendRest()
     sendRest = undefined
   }
-  // Programs that nothing showed with at the gate are still being made. What needs one is left
-  // out until then. The view asks again by itself, but shadows and mirrors that stay do not.
+  // Programs that nothing showed with at the gate are made once the door is open. What needs one is
+  // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
   const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
     await makes.behind()
     probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
