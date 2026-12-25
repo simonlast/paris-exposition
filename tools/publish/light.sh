@@ -4,7 +4,7 @@
 #
 #   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. bash tools/publish/light.sh FOLDER [folder there] [bucket]
 #
-# The light of the surfaces goes to `surfaces`, the older cubes went to `light`.
+# The light of the surfaces goes to `surfaces`. The older cubes went to `light`.
 set -euo pipefail
 from=$1 to=${2:-light} bucket=${3:-paris-exhibition}
 export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
