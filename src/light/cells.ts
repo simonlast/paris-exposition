@@ -52,8 +52,9 @@ export type Cell = {
   /** Flat faces of copies whose tiles are here. Each copy has its own size, and so its own spots. */
   faces: [copy: number, faces: number[]][]
   pages: number
+  /** Pictures with four masks in one another. */
   masks: number
-  /** `mask` is below nought if it has none. */
+  /** `mask` is below nought if it has none, and else four times the picture and then the channel. */
   tiles: [
     copy: number,
     face: number,
@@ -160,7 +161,7 @@ export function readCell(
     const one = picture(pageSize, 4)
     return { one, two: picture(pageSize, 4) }
   })
-  const masks = Array.from({ length: head.masks }, () => picture(4 * pageSize, 1))
+  const masks = Array.from({ length: head.masks }, () => picture(4 * pageSize, 4))
   const tiles = head.tiles.map(
     ([copy, face, level, x, y, page, left, top, mask, maskLeft, maskTop]): Tile => ({
       ...{ copy, face, level, x, y, page, at: [left, top] },

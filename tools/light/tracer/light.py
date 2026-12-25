@@ -98,7 +98,7 @@ def arriving(at, o, d):
         seg.maxt = dr.select(hit, si.t, 4000)
         left *= at.through(seg, mi.Bool(True))
         kind, rough, metal, paint = at.finish(si, hit)
-        # The page draws lamps in their own light (DRAWN of tools/light/plate/trace.py).
+        # The page draws lamps in their own light.
         lamp = hit & (kind == finish.LAMP)
         sky = dr.select(hit, dr.select(lamp, left * paint * 0.825, 0), left * at.shine(ray.d))
         dr.scatter_add(out[0], sky, who, ~hit | lamp)
@@ -204,7 +204,15 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None)
 
 
 def at_surface(at, P, N, active):
-    """A point of the page can lie a little inside the exported shape. It starts from the outside of that."""
-    si = at.solid.ray_intersect(mi.Ray3f(P, N), mi.RayFlags.Minimal, coherent=False, active=active)
-    buried = active & si.is_valid() & (si.t < 0.3) & (dr.dot(si.n, N) > 0.7)
-    return dr.select(buried, P + N * si.t, P)
+    """A point of the page can lie a little inside the exported shape. It starts from the outside of that.
+
+    Walls are often built of skins some millimetres apart. What the page shows is the outermost.
+    """
+    for turn in range(4):
+        si = at.solid.ray_intersect(mi.Ray3f(P, N), mi.RayFlags.Minimal, coherent=False, active=active)
+        c = dr.dot(si.n, N)
+        deep = si.is_valid() & (((c > 0.7) & (si.t < (0.03 if turn else 0.3))) | ((dr.abs(c) > 0.5) & (si.t < 0.03)))
+        active = active & deep
+        P = dr.select(active, P + N * (si.t + 1e-4), P)
+        dr.eval(P, active)
+    return P

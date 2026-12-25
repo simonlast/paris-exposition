@@ -75,7 +75,9 @@ export function readingApart(
       coming.set(step, { id, by, pieces })
       return pieces
     }
-    read.mixesOf = (sampled, { fields }) => {
+    read.mixesOf = ({ many, size, faces }, { fields }) => {
+      // It may come with more that no worker can be sent.
+      const sampled = { many, size, faces }
       post({ shape, sampled, layout: { fields }, where: told ? undefined : where })
       told = true
       return {

@@ -77,7 +77,7 @@ def smoothed(at, way, copy, space, E, V, sun, stray, clear, k=12):
 
 def filled(a, clear):
     """What a picture lacks, from what lies nearest, by halves."""
-    if min(a.shape[:2]) < 1:
+    if clear.min() >= .15:
         return a
     shares, sums = [clear[..., None]], [a * clear[..., None]]
     while max(shares[-1].shape[:2]) > 1:
@@ -127,7 +127,7 @@ def runs(patches):
 
 
 def eight_sides(n):
-    n = n / np.abs(n).sum(1, keepdims=True)
+    n = n / np.maximum(np.abs(n).sum(1, keepdims=True), 1e-9)
     x, y = n[:, 0], n[:, 1]
     under = n[:, 2] < 0
     sign = lambda v: np.where(v < 0, -1, 1)
@@ -154,7 +154,7 @@ def picture(a):
 
 
 def file_of(head, parts):
-    text = json.dumps(head, separators=(',', ':')).encode()
+    text = json.dumps(head, separators=(',', ':'), default=lambda v: v.item()).encode()
     raw = len(text).to_bytes(4, 'little') + text
     raw += b'\0' * (-len(raw) % 8)
     return gzip.compress(raw + b''.join(parts), 7, mtime=0)
@@ -216,7 +216,7 @@ def main(folder, target):
     for s in plan:
         per = [np.diff(np.append(np.arange(0, s['many'], 4 ** l), s['many'])) for l in range(5)]
         for (before, wants, middle, *_), less in zip(s['copies'], s['less']):
-            for level in np.unique(wants):
+            for level in np.unique(wants).tolist():
                 each = PATCH // 4 ** level
                 words = np.flatnonzero(wants == level)[:, None] * each + np.arange(each)
                 n = int((words < len(per[level])).sum())
@@ -275,6 +275,9 @@ def main(folder, target):
                 if own.any():
                     a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
                 under[face] = a, xs * TILE, ys * TILE
+                # Far off there are hundreds of thousands of small faces, and their samples do as well.
+                if begins[some[0][0], 3] > 2 and max(W, H) < 6:
+                    continue
                 for i, x, y, w, h in some:
                     at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
                     # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
@@ -292,7 +295,7 @@ def main(folder, target):
         coarse = np.zeros((len(s['copies']), patches, 2), 'u4')
         for ci, (before, wants, *_) in enumerate(s['copies']):
             M = s['M'][ci].astype('f8')
-            lies = middles @ M[:3, :3] + M[3, :3]
+            stands = middles @ M[:3, :3] + M[3, :3]
             by = {}
             for level in range(4):
                 each = PATCH // 4 ** level
@@ -320,7 +323,7 @@ def main(folder, target):
             for (fine, level), some in by.items():
                 at = {}
                 for p, a in some:
-                    x, z = np.floor(lies[p][[0, 2]] / SIDES[fine]).astype(int)
+                    x, z = np.floor(stands[p][[0, 2]] / SIDES[fine]).astype(int)
                     at.setdefault((fine, int(x), int(z)), []).append((p, a))
                 for name, those in at.items():
                     cells.all.setdefault(name, dict(words=[], tiles=[]))['words'].append((si, copies + ci, level, those))
@@ -378,7 +381,9 @@ def main(folder, target):
         sheets = np.zeros((many, 2, PAGE, PAGE, 4), 'u1')
         edged = [one for one in cell['tiles'] if one[0] in mask_of]
         cut, count = shelves([tuple(np.array(mask_of[one[0]].shape) // 4) for one in edged], PAGE)
-        masks = np.zeros((count, 4 * PAGE, 4 * PAGE), 'u1')
+        # Four in one another, one in each channel.
+        fours = -(-count // 4)
+        masks = np.zeros((4 * fours, 4 * PAGE, 4 * PAGE), 'u1')
         where = {}
         for one, (m, left, top) in zip(edged, cut):
             a = mask_of[one[0]].T
@@ -390,8 +395,8 @@ def main(folder, target):
             sheets[page, 0, top:top + h, left:left + w] = one.transpose(1, 0, 2)
             sheets[page, 1, top:top + h, left:left + w] = two.transpose(1, 0, 2)
             head['tiles'].append([copy, face, level, x, y, page, left, top, *where.get(i, (-1, 0, 0))])
-        head['pages'], head['masks'] = many, count
-        file = file_of(head, [*places, *words, *numbers, *[picture(p) for sheet in sheets for p in sheet], *map(picture, masks)])
+        head['pages'], head['masks'] = many, fours
+        file = file_of(head, [*places, *words, *numbers, *[picture(p) for sheet in sheets for p in sheet], *[picture(np.moveaxis(m, 0, -1)) for m in masks.reshape(-1, 4, 4 * PAGE, 4 * PAGE)]])
         out.write(file)
         spans.append([*name, 0, at, at + len(file)])
         at += len(file)

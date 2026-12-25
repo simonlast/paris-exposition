@@ -34,11 +34,15 @@ const step = pageSize - 1,
   fine = 4,
   abreast = across / pageSize,
   masksAbreast = across / (fine * pageSize)
+// All of it is one texture with three layers, as a finish can only have so many.
+const layers = 3
 /** `one` and `two` have four bytes for each of 64 x 64 spots. */
 export type Page = { one: Uint8Array; two: Uint8Array }
 /** Which tile of a copy: the number of the face, how often it is halved, and column and row. */
 export type Where = { face: number; level: number; x: number; y: number }
-/** A tile, the page it lies in, and where. The same for its mask, in fours of quarter spots. */
+/** A tile, the page it lies in, and where. The same for its mask, in fours of quarter
+ * spots. Four masks lie in one another, one in each channel, so theirs is four times the number of the place
+ * and then the channel. */
 export type Tile = Where & {
   copy: number
   page: number
@@ -49,7 +53,7 @@ export type Tile = Where & {
 export const pagesAlong = (spots: number) => Math.max(1, Math.ceil(spots / step))
 
 /** The coats of all copies in one room on the card, `bytes` large at most. */
-export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = 512) {
+export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = 256) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const limit = Math.max(1, Math.floor(bytes / (8 * across)))
   const room = roomIn(limit)
@@ -65,11 +69,9 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     return texture
   }
   const lists = new T.ExternalTexture()
-  const pictures = [0, 1, 2].map(() => new T.ExternalTexture())
+  const pictures = new T.ExternalTexture()
   const uniforms = {
-    joinedPagesOne: { value: pictures[0] as T.Texture },
-    joinedPagesTwo: { value: pictures[1] as T.Texture },
-    joinedMasks: { value: pictures[2] as T.Texture },
+    joinedPages: { value: pictures as T.Texture },
     joinedCoats: { value: placed() },
     joinedLists: { value: lists as T.Texture },
   }
@@ -142,38 +144,29 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       i += many
     }
   }
-  const kinds = [
-    [abreast, pages, gl.RGBA8],
-    [abreast, pages, gl.RGBA8],
-    [masksAbreast, masks, gl.R8],
-  ]
-  pictures.forEach((picture, k) => {
-    const [along, many, kind] = kinds[k]
-    const texture = gl.createTexture()!
-    renderer.state.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, kind, across, Math.ceil(many / along) * (across / along))
-    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-      gl.texParameteri(gl.TEXTURE_2D, side, gl.LINEAR)
-    picture.sourceTexture = texture
-  })
-  const free = { pages: [...Array(pages).keys()].reverse(), masks: [...Array(masks).keys()].reverse() }
-  function paint(k: number, number: number, numbers: Uint8Array) {
-    const [along] = kinds[k]
-    const side = across / along
-    renderer.state.bindTexture(gl.TEXTURE_2D, pictures[k].sourceTexture as WebGLTexture)
-    renderer.state.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-    gl.texSubImage2D(
-      gl.TEXTURE_2D,
-      0,
-      (number % along) * side,
-      Math.floor(number / along) * side,
-      side,
-      side,
-      k === 2 ? gl.RED : gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      numbers,
+  {
+    const high = Math.max(
+      Math.ceil(pages / abreast) * pageSize,
+      Math.ceil(masks / masksAbreast) * fine * pageSize,
     )
-    renderer.state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    const texture = gl.createTexture()!
+    renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY, texture)
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, across, high, layers)
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, side, gl.LINEAR)
+    pictures.sourceTexture = texture
+  }
+  const free = { pages: [...Array(pages).keys()].reverse(), masks: [...Array(masks).keys()].reverse() }
+  function paint(layer: number, number: number, numbers: Uint8Array) {
+    const along = layer === 2 ? masksAbreast : abreast
+    const side = across / along
+    const { state } = renderer
+    state.bindTexture(gl.TEXTURE_2D_ARRAY, pictures.sourceTexture as WebGLTexture)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    const at = [(number % along) * side, Math.floor(number / along) * side, layer] as const
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, ...at, side, side, 1, gl.RGBA, gl.UNSIGNED_BYTE, numbers)
   }
   // For each face six texels: where its tiles begin and how many lie side by side, how large it is, and
   // what tells where a place of the shape lies in its picture. Then the tiles have a texel each.
@@ -345,7 +338,7 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       paint(1, page, two)
       return page
     },
-    /** The same for 256 x 256 quarter spots with masks. */
+    /** The same for 256 x 256 quarter spots with four masks in one another. */
     mask(numbers: Uint8Array) {
       const mask = free.masks.pop()
       if (mask !== undefined) paint(2, mask, numbers)
@@ -372,7 +365,7 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       free.masks.push(...masks)
     },
     end() {
-      for (const picture of pictures) gl.deleteTexture(picture.sourceTexture as WebGLTexture)
+      gl.deleteTexture(pictures.sourceTexture as WebGLTexture)
       gl.deleteTexture(lists.sourceTexture as WebGLTexture)
       uniforms.joinedCoats.value.dispose()
     },
@@ -435,9 +428,7 @@ export const coatGLSL = `
 export const pageGLSL = `
   #define JOINED_PAGES
   uniform highp usampler2D joinedLists;
-  uniform highp sampler2D joinedPagesOne;
-  uniform highp sampler2D joinedPagesTwo;
-  uniform highp sampler2D joinedMasks;
+  uniform highp sampler2DArray joinedPages;
   uvec2 joinedList(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
   bool joinedPage(int face,vec2 spot,out vec4 one,out vec4 two,out float mask){
     one=two=vec4(0.);
@@ -452,15 +443,18 @@ export const pageGLSL = `
     int level=int(found.x>>28),number=int(found.x&65535u)-1;
     vec2 inside=clamp(spot/float(1<<level)-vec2(tile>>level)*${step}.,0.,${step}.);
     vec2 at=vec2((found.x>>16)&63u,(found.x>>22)&63u)+.5+inside;
-    at=(vec2(number%${abreast},number/${abreast})*${pageSize}.+at)/vec2(textureSize(joinedPagesOne,0));
-    one=textureLod(joinedPagesOne,at,0.);
-    two=textureLod(joinedPagesTwo,at,0.);
+    at=(vec2(number%${abreast},number/${abreast})*${pageSize}.+at)/vec2(textureSize(joinedPages,0).xy);
+    one=textureLod(joinedPages,vec3(at,0.),0.);
+    two=textureLod(joinedPages,vec3(at,1.),0.);
     if(found.y>0u){
       number=int(found.y&65535u)-1;
       vec2 last=min(vec2(${step}.),ceil(uintBitsToFloat(joinedList(face+1))/float(1<<level))-vec2(tile>>level)*${step}.);
       // A dot of the mask stands for a quarter of the way between two spots, and lies in its middle.
       at=vec2((found.y>>16)&63u,(found.y>>22)&63u)*${fine}.+clamp(inside*${fine}.,vec2(.5),last*${fine}.-.5);
-      mask=textureLod(joinedMasks,(vec2(number%${masksAbreast},number/${masksAbreast})*${fine * pageSize}.+at)/vec2(textureSize(joinedMasks,0)),0.).r;
+      int place=number>>2;
+      at=(vec2(place%${masksAbreast},place/${masksAbreast})*${fine * pageSize}.+at)/vec2(textureSize(joinedPages,0).xy);
+      vec4 four=textureLod(joinedPages,vec3(at,2.),0.);
+      mask=four[number&3];
     }
     return true;
   }

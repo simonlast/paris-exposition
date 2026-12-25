@@ -296,10 +296,18 @@ export async function drawCoats(canvas, context, read, wait) {
     } else numbers = Object.assign([0, 0], { pages: made })
     return { ...where, copy, at, maskAt: at, numbers }
   })
-  for (const numbers of new Set(tiles.map(({ numbers }) => numbers))) {
-    numbers[0] = page(numbers.pages)
-    numbers[1] = mask(numbers.pages.mask)
-    full &&= numbers[0] !== undefined && numbers[1] !== undefined
+  const every = [...new Set(tiles.map(({ numbers }) => numbers))]
+  for (let i = 0; i < every.length; i += 4) {
+    const some = every.slice(i, i + 4)
+    // Four masks lie in one another.
+    const four = new Uint8Array(4 * 256 * 256)
+    some.forEach(({ pages }, k) => pages.mask.forEach((v, n) => (four[4 * n + k] = v)))
+    const place = mask(four)
+    some.forEach((numbers, k) => {
+      numbers[0] = page(numbers.pages)
+      numbers[1] = 4 * place + k
+      full &&= numbers[0] !== undefined && place !== undefined
+    })
   }
   for (const tile of tiles) [tile.page, tile.mask] = tile.numbers
   turn(tiles)

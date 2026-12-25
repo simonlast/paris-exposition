@@ -257,8 +257,10 @@ export const perFlat = 14
 const aligned = 0.995,
   close = 0.03
 
-// Faces by where they are and the way they look, wherever a corner that belongs to one may ask.
-const apart = 8
+// Faces by where they are and the way they look, wherever a corner that belongs to one may ask. The cells
+// are so many metres wide, and twice that as often as it takes for a large face to lie in few of them.
+const apart = 8,
+  across = 16
 /** Tells which face a corner lies on, or -1. That hangs on nothing but the corner and the faces it knows. */
 function flatFinder(size: ArrayLike<number>) {
   const cells = 8,
@@ -266,7 +268,8 @@ function flatFinder(size: ArrayLike<number>) {
   // Two that share a name are both looked at, which does no harm.
   const name = (at: number, x: number, y: number, z: number) =>
     Math.imul(at, 31) + (x + 16) * 1024 + (y + 16) * 32 + z + 16
-  const cellOf = (v: number, k: number) => Math.floor((v * size[k]) / apart)
+  const cellOf = (v: number, k: number, wide: number) => Math.floor((v * size[k]) / wide)
+  const widths: number[] = []
   type Face = { id: number; numbers: Float32Array; long: number }
   const known = new Set<number>()
   const like = new Map<number, Face[]>()
@@ -283,15 +286,20 @@ function flatFinder(size: ArrayLike<number>) {
         const face = { id: ids[i], numbers: own, long }
         // Its four ends, from what tells where a place lies in its picture.
         const [uu, vv] = [ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz]
-        const at = [0, 1, 2].map((k) => {
+        const ends = [0, 1, 2].map((k) => {
           const a = own[4 + k] / uu,
             b = own[8 + k] / vv
           const four = [0, wide].flatMap((u) =>
             [0, high].map((v) => own[k] * d + (u - u0) * a + (v - v0) * b),
           )
           const off = (2 * close) / size[k]
-          return [cellOf(Math.min(...four) - off, k), cellOf(Math.max(...four) + off, k)]
+          return [Math.min(...four) - off, Math.max(...four) + off]
         })
+        const longest = Math.max(...ends.map(([from, to], k) => (to - from) * size[k]))
+        let width = apart
+        while (longest > across * width) width *= 2
+        if (!widths.includes(width)) widths.push(width)
+        const at = ends.map((both, k) => both.map((v) => cellOf(v, k, width)))
         const way = [x, y, z].map((v) => [-reach, reach].map((off) => Math.floor((v + off) * cells)))
         const names = new Set<number>()
         for (let a = at[0][0]; a <= at[0][1]; a++)
@@ -299,7 +307,8 @@ function flatFinder(size: ArrayLike<number>) {
             for (let c = at[2][0]; c <= at[2][1]; c++)
               for (let p = way[0][0]; p <= way[0][1]; p++)
                 for (let q = way[1][0]; q <= way[1][1]; q++)
-                  for (let r = way[2][0]; r <= way[2][1]; r++) names.add(name(mixed(a, b, c), p, q, r))
+                  for (let r = way[2][0]; r <= way[2][1]; r++)
+                    names.add(name(mixed(a, b, c) + width, p, q, r))
         for (const key of names) {
           const list = like.get(key)
           if (list) list.push(face)
@@ -308,26 +317,28 @@ function flatFinder(size: ArrayLike<number>) {
       }
     },
     find(p: ArrayLike<number>, way: ArrayLike<number>) {
-      const list = like.get(
-        name(
-          mixed(cellOf(p[0], 0), cellOf(p[1], 1), cellOf(p[2], 2)),
-          Math.floor(way[0] * cells),
-          Math.floor(way[1] * cells),
-          Math.floor(way[2] * cells),
-        ),
-      )
-      if (!list) return -1
       // The first of those it could belong to, whichever came first.
       let best = -1
-      for (const { id, numbers: n, long } of list) {
-        if (best >= 0 && id > best) continue
-        if (way[0] * n[0] + way[1] * n[1] + way[2] * n[2] < aligned) continue
-        if (Math.abs(p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - n[3]) * long > close) continue
-        const u = p[0] * n[4] + p[1] * n[5] + p[2] * n[6] + n[7]
-        if (u < -edge || u > n[12] + edge) continue
-        const v = p[0] * n[8] + p[1] * n[9] + p[2] * n[10] + n[11]
-        if (v < -edge || v > n[13] + edge) continue
-        best = id
+      for (const width of widths) {
+        const list = like.get(
+          name(
+            mixed(cellOf(p[0], 0, width), cellOf(p[1], 1, width), cellOf(p[2], 2, width)) + width,
+            Math.floor(way[0] * cells),
+            Math.floor(way[1] * cells),
+            Math.floor(way[2] * cells),
+          ),
+        )
+        if (!list) continue
+        for (const { id, numbers: n, long } of list) {
+          if (best >= 0 && id > best) continue
+          if (way[0] * n[0] + way[1] * n[1] + way[2] * n[2] < aligned) continue
+          if (Math.abs(p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - n[3]) * long > close) continue
+          const u = p[0] * n[4] + p[1] * n[5] + p[2] * n[6] + n[7]
+          if (u < -edge || u > n[12] + edge) continue
+          const v = p[0] * n[8] + p[1] * n[9] + p[2] * n[10] + n[11]
+          if (v < -edge || v > n[13] + edge) continue
+          best = id
+        }
       }
       return best
     },

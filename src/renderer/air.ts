@@ -209,7 +209,8 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
-          const floor = traced && hasRoom(mat, s.fragmentShader)
+          // Light kept by the surfaces holds what the floor's picture would add, and leaves its room to the finish.
+          const floor = traced && !surfacesName && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale

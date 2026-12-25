@@ -231,3 +231,32 @@ test('A corner on a large flat face names it, whatever stands beside it', () => 
   assert.equal(faceOf(1, 0.4, 1, 0, 1, 0), -1)
   assert.equal(faceOf(1, 0.2, 1, 0, -1, 0), -1)
 })
+
+test('A face of many kilometres is found as quickly as a small one', () => {
+  const many = 256
+  const layout = {
+    fields: [
+      { name: 'position', word: 0, size: 3, type: 'float', one: 1 },
+      { name: 'normal', word: 3, size: 3, type: 'float', one: 1 },
+    ],
+  }
+  const { learn, face, mix } = mixer({ many, size: [1, 1, 1], faces: 2 }, layout)
+  const places = new Float32Array(3 * many).map(() => 100 * next())
+  const ways = Float32Array.from({ length: 3 * many }, (_, i) => +(i % 3 === 1))
+  learn({ level: 0, patches: [0], places, ways, space: 1 })
+  // Level ground 12 km wide with 80 cm spots, and a slab a metre above it.
+  const ground = [0, 1, 0, 0, 1.25, 0, 0, 7500, 0, 0, 1.25, 7500, 15000, 15000]
+  const slab = [0, 1, 0, 1, 1.25, 0, 0, 0, 0, 0, 1.25, 0, 5, 5]
+  const start = performance.now()
+  face({ ids: [0, 1], numbers: Float32Array.from([...ground, ...slab]) })
+  assert.ok(performance.now() - start < 200)
+  const corners = Float32Array.from([
+    ...[-5999, 0, 5999, 0, 1, 0],
+    ...[2, 1, 2, 0, 1, 0],
+    ...[2, 0.5, 2, 0, 1, 0],
+    ...[2, 0, 2, 1, 0, 0],
+  ])
+  const words = mix(new Uint8Array(corners.buffer), 24)
+  const faces = [0, 1, 2, 3].map((i) => (words[4 * i] >>> 30 === 2 ? words[4 * i + 3] : -1))
+  assert.deepEqual(faces, [0, 1, -1, -1])
+})

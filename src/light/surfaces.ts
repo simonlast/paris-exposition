@@ -285,7 +285,8 @@ export function surfacesWalk(joined?: Joined) {
             const page = pages[tile.page]
             // Without room for it the coarser light stays.
             if (page === undefined) continue
-            const mask = tile.mask === undefined ? undefined : masks[tile.mask]
+            const four = tile.mask === undefined ? undefined : masks[tile.mask >> 2]
+            const mask = four === undefined ? undefined : 4 * four + (tile.mask! & 3)
             one.tiles.push({ ...tile, copy: texelOf.get(tile.copy)!, page, mask })
           }
           coats.turn(one.tiles)

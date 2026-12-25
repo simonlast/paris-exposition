@@ -228,6 +228,9 @@ def main(folder):
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
     rays = int(photo.option('rays', 128))
+    # Walls are often made of skins some millimetres apart, and only the outermost shows.
+    for k in np.array_split(np.arange(len(P)), max(1, len(P) // 4_000_000)):
+        P[k] = np.array(light.at_surface(at, mi.Point3f(P[k].T), mi.Normal3f(N[k].T), mi.Bool(True))).T
     begins, blocks = given['begins'], given['blocks']
     who, mixed, tile_seen, coarser = sifted(at, P, N, many, begins, blocks, eyes, say)
     # Which number each point is for, and which points are asked: of a number that others share a few.
@@ -257,8 +260,8 @@ def main(folder):
     order = np.lexsort(np.floor(P / 2).T)
     # A trial of one place needs what lies far from it only roughly.
     away = cKDTree(eyes).query(P[order], workers=4)[0] > float(photo.option('far', 1e9))
-    chunks = [(k, n) for some, n in ((order[~away], rays), (order[away], 16)) if len(some)
-             for k in np.array_split(some, max(1, round(len(some) * n / 128 / SOME)))]
+    chunks = [(k, n) for some, n in ((order[~away], rays), (order[away], 8)) if len(some)
+             for k in np.array_split(some, max(1, round(len(some) / SOME)))]
     for i, (k, each) in enumerate(chunks):
         n = N[k]
         out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True)
@@ -284,7 +287,7 @@ def main(folder):
     done['stray'] = (np.sqrt(total['stray'] / weight / np.maximum(total['plain'], 1))).astype('f4')[:, 0]
     done['open'] = (total['weight'] / np.maximum(total['plain'], 1)).astype('f4')[:, 0]
     done['sun'] = done['sun'][:, 0]
-    done['lies'], done['mixed'], done['seen'], done['coarser'] = mixed, tile_seen, coarser.astype('u1')
+    done['lies'], done['mixed'], done['seen'], done['coarser'] = lies, mixed, tile_seen, coarser.astype('u1')
     np.savez(f'{folder}/light.npz', **done)
     names, masks = edges(at, given['frames'], begins, tile_seen, np.asarray(walk['sun']))
     np.savez(f'{folder}/masks.npz', names=np.array(names, 'i8'), sizes=np.array([m.shape for m in masks], 'i8').reshape(-1, 2),
