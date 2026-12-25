@@ -5,9 +5,23 @@ import type { Layout } from './sheet.ts'
 // the shape has. Every corner mixes the three samples nearest to it that look its way. Which they
 // are follows from where the corner lies and nothing else, so a corner finds the same ones in every
 // piece that has it, and pieces meet without a seam.
+//
+// Samples come in patches of 256 neighbours. Within a patch every four in a row lie close together,
+// and so do every sixteen of them, and so on. So one number stands for four at the next level, and at
+// the last for the whole patch. Each patch is known as finely as it is needed where it stands.
 
-/** Samples of one density: places and directions in the shape's own space, three numbers each. */
-export type Samples = {
+/** How many samples a patch has. */
+export const perPatch = 256
+/** The levels are 0 to `coarsest`. Each has a quarter as many as the one before. */
+export const coarsest = 4
+/** How many a patch of a shape with so many samples has at a level. */
+export const samplesIn = (many: number, patch: number, level: number) =>
+  Math.ceil(Math.min(perPatch, many - patch * perPatch) / 4 ** level)
+/** Where the samples of some patches lie, one patch after the other. */
+export type Places = {
+  level: number
+  patches: ArrayLike<number>
+  /** Places and directions in the shape's own space, three numbers each. */
   places: Float32Array
   ways: Float32Array
   /** How far they are apart, about, in metres. */
@@ -24,18 +38,50 @@ const furthest = 4
 const mixed = (x: number, y: number, z: number) =>
   Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)
 
-/** `size` is how many metres one is along each axis of the shape. */
-export function finder({ places, ways, space }: Samples, size: ArrayLike<number>) {
+// The corner that is looked at, in metres, and the way it looks. Then the three best so far, the best
+// first. This runs a million times for a new view, and is a third slower with an object for it.
+let x = 0,
+  y = 0,
+  z = 0,
+  wx = 0,
+  wy = 0,
+  wz = 0
+let a = 0,
+  b = 0,
+  c = 0,
+  fa = Infinity,
+  fb = Infinity,
+  fc = Infinity
+
+type Grid = { level: number; look(): void; all(): void }
+/** Samples that came together, by where they lie. `finest` tells how finely each patch is known. */
+function gridOf(
+  { level, patches, places, ways, space }: Places,
+  size: ArrayLike<number>,
+  shape: number,
+  finest: Uint8Array,
+): Grid {
   const many = places.length / 3
   const [sx, sy, sz] = [size[0], size[1], size[2]]
+  const names = new Uint32Array(many)
+  let filled = 0
+  for (let i = 0; i < patches.length; i++)
+    for (let k = 0; k < samplesIn(shape, patches[i], level); k++)
+      names[filled++] = patches[i] * perPatch + k * 4 ** level
+  if (filled !== many) throw Error('Samples do not fit their patches')
   // Samples by cell, one list behind the other.
   const slots = 2 ** Math.ceil(Math.log2(Math.max(2, 2 * many)))
   const begin = new Uint32Array(slots + 1),
     order = new Uint32Array(many),
     slotOf = new Uint32Array(many)
-  // Counted from a corner of the shape, so that a cell is a small whole number.
-  const low = [Infinity, Infinity, Infinity]
-  for (let i = 0; i < 3 * many; i++) low[i % 3] = Math.min(low[i % 3], places[i] * size[i % 3])
+  // Counted from a corner of them all, so that a cell is a small whole number.
+  const low = [Infinity, Infinity, Infinity],
+    high = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < 3 * many; i++) {
+    const v = places[i] * size[i % 3]
+    low[i % 3] = Math.min(low[i % 3], v)
+    high[i % 3] = Math.max(high[i % 3], v)
+  }
   const [lx, ly, lz] = low.map((v) => (v === Infinity ? 0 : v))
   const cell = (v: number, from: number) => Math.floor((v - from) / space)
   for (let i = 0; i < many; i++) {
@@ -49,29 +95,20 @@ export function finder({ places, ways, space }: Samples, size: ArrayLike<number>
   for (let i = 0; i < many; i++) order[next[slotOf[i]]++] = i
   // Six numbers for each in that order: the place in metres, and the way as long as it counts.
   const bend = turned * space
-  const all = new Float64Array(6 * many)
+  const all = new Float32Array(6 * many)
+  const name = new Uint32Array(many)
   for (let n = 0; n < many; n++) {
     const i = 3 * order[n]
+    name[n] = names[order[n]]
     all[6 * n] = places[i] * sx
     all[6 * n + 1] = places[i + 1] * sy
     all[6 * n + 2] = places[i + 2] * sz
     for (let k = 0; k < 3; k++) all[6 * n + 3 + k] = ways[i + k] * bend
   }
-
-  // The three best so far, the best first.
-  let a = 0,
-    b = 0,
-    c = 0,
-    fa = Infinity,
-    fb = Infinity,
-    fc = Infinity
-  let x = 0,
-    y = 0,
-    z = 0,
-    u = 0,
-    v = 0,
-    w = 0
   function through(from: number, to: number) {
+    const u = wx * bend,
+      v = wy * bend,
+      w = wz * bend
     for (let n = from, at = 6 * from; n < to; n++, at += 6) {
       const dx = all[at] - x,
         dy = all[at + 1] - y,
@@ -83,7 +120,9 @@ export function finder({ places, ways, space }: Samples, size: ArrayLike<number>
         dw = all[at + 5] - w
       far += du * du + dv * dv + dw * dw
       if (far > fc) continue
-      const i = order[n]
+      const i = name[n]
+      // The patch is known more finely by now.
+      if (finest[i >> 8] !== level) continue
       // Equal ones go by their number, so that the answer never hangs on the way through the cells.
       if (far < fa || (far === fa && i < a)) {
         c = b
@@ -105,16 +144,9 @@ export function finder({ places, ways, space }: Samples, size: ArrayLike<number>
       }
     }
   }
-  /** Finds the samples of one corner, and writes them down as number `to`. */
-  return (corner: ArrayLike<number>, way: ArrayLike<number>, out: Mix, to: number) => {
-    a = b = c = 0
-    fa = fb = fc = Infinity
-    x = corner[0] * sx
-    y = corner[1] * sy
-    z = corner[2] * sz
-    u = way[0] * bend
-    v = way[1] * bend
-    w = way[2] * bend
+  const beside = (v: number, k: number) => Math.max(low[k] - v, v - high[k], 0)
+  function look() {
+    if (beside(x, 0) ** 2 + beside(y, 1) ** 2 + beside(z, 2) ** 2 > fc) return
     const cx = cell(x, lx),
       cy = cell(y, ly),
       cz = cell(z, lz)
@@ -149,22 +181,62 @@ export function finder({ places, ways, space }: Samples, size: ArrayLike<number>
         }
       }
     }
-    // Far from all samples: better any than none.
-    if (fa === Infinity) through(0, many)
-    if (fb === Infinity) b = a
-    if (fc === Infinity) c = a
-    // The third fades out before another takes its place, so the mix has no steps.
-    const reach = 1.32 * (fc === Infinity ? 4 * fb : fc) || 1
-    const worth = (far: number) => (far < reach ? (1 - far / reach) ** 2 : 0)
-    const first = worth(fa) || 1,
-      second = fb === Infinity ? 0 : worth(fb),
-      third = fc === Infinity ? 0 : worth(fc)
-    const sum = first + second + third
-    out.samples[3 * to] = a
-    out.samples[3 * to + 1] = b
-    out.samples[3 * to + 2] = c
-    out.second[to] = Math.round((63 * second) / sum)
-    out.third[to] = Math.round((63 * third) / sum)
+  }
+  return { level, look, all: () => through(0, many) }
+}
+
+/**
+ * Finds the samples of any corner of a shape with so many of them, from the patches it was told of.
+ * `size` is how many metres one is along each axis of the shape.
+ */
+export function finder(many: number, size: ArrayLike<number>) {
+  const finest = new Uint8Array(Math.ceil(many / perPatch)).fill(255)
+  // The finest first, as they leave the least to do for the others.
+  let grids: (Grid & { patches: ArrayLike<number>; name: string })[] = []
+  return {
+    /** `name` is what `forget` knows them by. */
+    learn(some: Places, name = '') {
+      const grid = gridOf(some, size, many, finest)
+      for (let i = 0; i < some.patches.length; i++)
+        finest[some.patches[i]] = Math.min(finest[some.patches[i]], some.level)
+      grids.push({ ...grid, patches: some.patches, name })
+      grids.sort((a, b) => a.level - b.level)
+    },
+    forget(name: string) {
+      grids = grids.filter((grid) => grid.name !== name)
+      finest.fill(255)
+      for (const { level, patches } of grids)
+        for (let i = 0; i < patches.length; i++) finest[patches[i]] = Math.min(finest[patches[i]], level)
+    },
+    knows: () => grids.length > 0,
+    /** Finds the samples of one corner, and writes them down as number `to`. */
+    find(corner: ArrayLike<number>, way: ArrayLike<number>, out: Mix, to: number) {
+      a = b = c = 0
+      fa = fb = fc = Infinity
+      x = corner[0] * size[0]
+      y = corner[1] * size[1]
+      z = corner[2] * size[2]
+      wx = way[0]
+      wy = way[1]
+      wz = way[2]
+      for (const { look } of grids) look()
+      // Far from all samples: better any than none.
+      if (fa === Infinity) for (const { all } of grids) all()
+      if (fb === Infinity) b = a
+      if (fc === Infinity) c = a
+      // The third fades out before another takes its place, so the mix has no steps.
+      const reach = 1.32 * (fc === Infinity ? 4 * fb : fc) || 1
+      const worth = (far: number) => (far < reach ? (1 - far / reach) ** 2 : 0)
+      const first = worth(fa) || 1,
+        second = fb === Infinity ? 0 : worth(fb),
+        third = fc === Infinity ? 0 : worth(fc)
+      const sum = first + second + third
+      out.samples[3 * to] = a
+      out.samples[3 * to + 1] = b
+      out.samples[3 * to + 2] = c
+      out.second[to] = Math.round((63 * second) / sum)
+      out.third[to] = Math.round((63 * third) / sum)
+    },
   }
 }
 
@@ -232,96 +304,66 @@ function flatFinder(flats: Flats, size: ArrayLike<number>) {
 }
 
 type Told = Layout['fields'][number]
-/** All samples of a shape: near ones, and rough ones for copies far away. */
-export type Shape = {
-  near: Samples
-  rough: Samples
-  flats?: Flats
+/** What there is to know of a shape with samples but for where they lie. */
+export type Sampled = {
+  /** How many samples it has at the finest level. */
+  many: number
   /** How many metres one is along each axis. */
   size: ArrayLike<number>
+  flats?: Flats
 }
 const reads: Record<string, [bytes: number, read: (from: DataView, at: number) => number]> = {
   float: [4, (from, at) => from.getFloat32(at, true)],
   short: [2, (from, at) => from.getInt16(at, true)],
   byte: [1, (from, at) => from.getInt8(at)],
 }
-/** How many near and rough samples a shape can have at most. */
-export const mostNear = 2 ** 20,
-  mostRough = 2 ** 14
+/** How many samples a shape can have at most. */
+export const most = 2 ** 24
 
 /**
  * Finds the samples for the vertices of any piece of a shape. Four words for each:
- *   near 0 | second << 20 | third << 26
- *   near 1 | the same of the rough ones
- *   near 2 | the lower 12 bits of rough 2 << 20
- *   rough 0 | rough 1 << 14 | the rest of rough 2 << 28 | 1 << 30, as nought stands for no mix
- * On a large flat face near 2 is the number of the face, and it ends with 2 << 30.
+ *   sample 0 | second << 24 | kind << 30
+ *   sample 1 | third << 24
+ *   sample 2
+ *   the large flat face it lies on
+ * Its kind is 1, or 2 on a flat face. Nought stands for no mix.
  */
-export function mixer(
-  { near, rough, flats = new Float32Array(0), size }: Shape,
-  { fields }: Pick<Layout, 'fields'>,
-) {
+export function mixer({ many, size, flats }: Sampled, { fields }: Pick<Layout, 'fields'>) {
   const [position, normal] = ['position', 'normal'].map((name) => fields.find((f) => f.name === name)!)
   if (!position || !normal) throw Error('Only a shape with normals can have samples')
-  const flatOf = flatFinder(flats, size)
-  if (near.places.length > 3 * mostNear || rough.places.length > 3 * mostRough)
-    throw Error('A shape has too many samples')
-  const find = finder(near, size)
+  if (many > most) throw Error('A shape has too many samples')
+  const flatOf = flatFinder(flats ?? new Float32Array(0), size)
+  const { learn, forget, knows, find } = finder(many, size)
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
-  // Rough ones are so far apart that a corner may take those of the near sample beside it.
-  const many = near.places.length / 3
-  const roughly = {
-    samples: new Uint32Array(3 * many),
-    second: new Uint8Array(many),
-    third: new Uint8Array(many),
-  }
-  const findRough = finder(rough, size)
-  for (let i = 0; i < 3 * many; i += 3)
-    findRough(near.places.subarray(i, i + 3), near.ways.subarray(i, i + 3), roughly, i / 3)
   const corner = [0, 0, 0],
     way = [0, 0, 0]
   const read = (view: DataView, at: number, { word, type, one }: Told, to: number[]) => {
     const [bytes, get] = reads[type]
     for (let k = 0; k < 3; k++) to[k] = get(view, at + 4 * word + k * bytes) / one
   }
-  return (rows: Uint8Array, stride: number) => {
-    const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
-    const many = rows.length / stride
-    const out = new Uint32Array(4 * many)
-    for (let v = 0; v < many; v++) {
-      read(view, v * stride, position, corner)
-      read(view, v * stride, normal, way)
-      const long = Math.hypot(way[0], way[1], way[2]) || 1
-      for (let k = 0; k < 3; k++) way[k] /= long
-      const to = 4 * v
-      const flat = flatOf(corner, way)
-      find(corner, way, mix, 0)
-      const i = mix.samples[0]
-      // The face takes the place of the third sample, and the other two share what that counts.
-      const [second, third] = [mix.second[0], mix.third[0]]
-      if (flat < 0) out[to] = i | (second << 20) | (third << 26)
-      else out[to] = i | (Math.round((63 * second) / Math.max(1, 63 - third)) << 20)
-      out[to + 1] = mix.samples[1] | (roughly.second[i] << 20) | (roughly.third[i] << 26)
-      const c = roughly.samples[3 * i + 2]
-      out[to + 2] = (flat < 0 ? mix.samples[2] : flat) | ((c & 4095) << 20)
-      out[to + 3] =
-        roughly.samples[3 * i] |
-        (roughly.samples[3 * i + 1] << 14) |
-        ((c >>> 12) << 28) |
-        ((flat < 0 ? 1 : 2) << 30)
-    }
-    return out
+  return {
+    learn,
+    forget,
+    /** The words for these vertices, all nought while it knows no samples. */
+    mix(rows: Uint8Array, stride: number, vertices = rows.length / stride) {
+      const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
+      const out = new Uint32Array(4 * vertices)
+      if (!knows()) return out
+      for (let v = 0; v < vertices; v++) {
+        read(view, v * stride, position, corner)
+        read(view, v * stride, normal, way)
+        const long = Math.hypot(way[0], way[1], way[2]) || 1
+        for (let k = 0; k < 3; k++) way[k] /= long
+        const flat = flatOf(corner, way)
+        find(corner, way, mix, 0)
+        const to = 4 * v
+        out[to] = mix.samples[0] | (mix.second[0] << 24) | ((flat < 0 ? 1 : 2) << 30)
+        out[to + 1] = mix.samples[1] | (mix.third[0] << 24)
+        out[to + 2] = mix.samples[2]
+        out[to + 3] = Math.max(0, flat)
+      }
+      return out
+    },
   }
 }
-/** The same words read again in a shader: which samples, and how much of each. */
-export const mixGLSL = `
-  void mixOf(uvec4 words,bool near,out ivec3 samples,out vec3 share){
-    uint shares;
-    if(near){ samples=ivec3(words.xyz&1048575u);shares=words.x>>20; }
-    else{ samples=ivec3(words.w&16383u,(words.w>>14)&16383u,(words.z>>20)|(((words.w>>28)&3u)<<12));shares=words.y>>20; }
-    share.yz=vec2(shares&63u,shares>>6)/63.;
-    share.x=1.-share.y-share.z;
-    // The third is a face, and counts nothing.
-    if(near&&(words.w>>30)==2u) samples.z=samples.x;
-  }
-`
+export type Mixer = ReturnType<typeof mixer>

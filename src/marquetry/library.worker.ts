@@ -3,6 +3,9 @@ import { fetcher, unpackSmall } from './files.ts'
 import { readFirst, type Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
+import { mixesHere, type Mixes } from './mixes.ts'
+import type { Places, Sampled } from './samples.ts'
+import type { Layout } from './sheet.ts'
 import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
@@ -19,11 +22,17 @@ export type Ask =
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
   | { ahead: number }
+  /** What the corners of a shape mix (mixes.ts): what there is to know of it, or a question. */
+  | { shape: number; where?: number[]; sampled: Sampled; layout: Pick<Layout, 'fields'> }
+  | { shape: number; learn: Places; name: string }
+  | { shape: number; forget: string }
+  | { shape: number; again: number[] }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 /** What the first view needs, once that is known. */
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
   | { steps: Steps }
+  | { shape: number; step: number; mix: Uint32Array }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
 
@@ -120,6 +129,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     early.clear()
     return void ahead(data.ahead).catch(() => {})
   }
+  if ('shape' in data && !('id' in data)) return void mixing(data)
   const { id, by } = data
   if ('step' in data) {
     const { shape, where, step } = data
@@ -129,7 +139,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
 }
 const places = new Map<number, number[]>()
 type Read = { pieces: Piece[] | Parcel; move: Transferable[] }
-async function stepOf(where: number[], step: number): Promise<Read> {
+async function knownAt(where: number[]) {
   const { at } = (await Promise.all([library!, ready]))[0]
   let known = shapes.get(where[0])
   if (!known) {
@@ -137,15 +147,40 @@ async function stepOf(where: number[], step: number): Promise<Read> {
     const told = readPieces(head)
     shapes.set(where[0], (known = { told, read: readerOf(told, source) }))
   }
+  return known
+}
+const mixers = new Map<number, Promise<Required<Mixes>>>()
+type Mixing = Extract<Ask, { shape: number }>
+async function mixing(ask: Exclude<Mixing, { id: number }>) {
+  const { shape } = ask
+  if ('sampled' in ask) {
+    const { where, sampled, layout } = ask
+    if (where) places.set(shape, where)
+    const known = knownAt(places.get(shape)!)
+    mixers.set(
+      shape,
+      known.then(({ told, read }) => mixesHere(sampled, layout, told, read)),
+    )
+    return
+  }
+  const mixes = await mixers.get(shape)!
+  if ('learn' in ask) mixes.learn(ask.learn, ask.name)
+  else if ('forget' in ask) mixes.forget(ask.forget)
+  else mixes.again(ask.again, (step, mix) => post({ shape, step, mix }, [mix.buffer]))
+}
+async function stepOf(where: number[], step: number, mixes?: Required<Mixes>): Promise<Read> {
+  const known = await knownAt(where)
   // What was read stays here, as finer steps are written against it.
-  const list = await known.read(step)
+  let list = await known.read(step)
+  if (mixes) list = list.map((one) => ({ ...one, mix: mixes.now(one.rows, known.told.stride) }))
   if (packs) {
     const parcel = packUp(list, known.told)
     return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
   }
-  const pieces = list.map(({ corner, rows }): Piece => {
+  const pieces = list.map(({ corner, rows, mix }): Piece => {
     const buffer = rows.buffer.slice(0)
     return {
+      mix,
       rows: new Uint8Array(buffer, 0, rows.length),
       corner: new Uint16Array(buffer, rows.length, corner.length),
     }
@@ -184,7 +219,9 @@ async function bring(id: number, shape: number, step: number) {
   try {
     const where = places.get(shape)!
     const name = `${where[0]} ${step}`
-    const read = early.get(name) ?? stepOf(where, step)
+    const mixes = await mixers.get(shape)
+    // What was read early knows no samples.
+    const read = (!mixes && early.get(name)) || stepOf(where, step, mixes)
     early.delete(name)
     const { pieces, move } = await read
     post({ id, pieces }, move)

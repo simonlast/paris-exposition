@@ -32,6 +32,7 @@ export function readingApart(
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) return tell(data.steps)
     if ('opened' in data) return hand(data.opened)
+    if ('mix' in data) return mixed.get(data.shape)?.(data.step, data.mix)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -45,13 +46,14 @@ export function readingApart(
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
+  const mixed = new Map<number, (step: number, words: Uint32Array) => void>()
   let shapes = 0,
     asks = 0
   const reads: Reads = (where) => {
     const shape = shapes++
     let told = false
     const coming = new Map<number, { id: number; by: number; pieces: Promise<Piece[] | Parcel> }>()
-    return (step, by = 1) => {
+    const read: ReturnType<Reads> = (step, by = 1) => {
       const found = coming.get(step)
       if (found) {
         if (found.by !== by) post({ id: found.id, by })
@@ -68,6 +70,19 @@ export function readingApart(
       coming.set(step, { id, by, pieces })
       return pieces
     }
+    read.mixesOf = (sampled, { fields }) => {
+      post({ shape, sampled, layout: { fields }, where: told ? undefined : where })
+      told = true
+      return {
+        learn: (learn, name) => post({ shape, learn, name }),
+        forget: (forget) => post({ shape, forget }),
+        again(again, tell) {
+          mixed.set(shape, tell)
+          post({ shape, again })
+        },
+      }
+    }
+    return read
   }
   return {
     reads,

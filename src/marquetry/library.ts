@@ -449,7 +449,10 @@ export async function openLibrary(
         await Promise.all(wanted)
         return out
       }
-      if (reads) source.steps = reads(where)
+      if (reads) {
+        source.steps = reads(where)
+        source.mixesOf = source.steps.mixesOf
+      }
       source.where = where
       return { head, source }
     },
@@ -460,4 +463,6 @@ export async function openLibrary(
  * missed most comes first. Asked again while it is still coming, it only changes that. With 0
  * nobody wants it any more: unless it is under way by then, it fails with an AbortError.
  */
-export type Reads = (where: number[]) => (step: number, by?: number) => Promise<Piece[] | Parcel>
+export type Reads = (where: number[]) => ((step: number, by?: number) => Promise<Piece[] | Parcel>) & {
+  mixesOf?: Source['mixesOf']
+}

@@ -1,21 +1,26 @@
 import * as T from 'three'
 import { roomIn } from './room.ts'
 import { across } from './sheet.ts'
-import { mixGLSL, perFlat, type Flats, type Shape } from './samples.ts'
+import { perFlat, perPatch, samplesIn, type Flats, type Sampled } from './samples.ts'
 
 // What each copy of a shape has for itself on its surface, such as the light that falls on it: its
 // coat. Copies share a shape and all its pieces, but a wall in the sun and one in the shade
-// are not alike. So the shape says where its samples lie (samples.ts), and each copy has a list
-// with two words for each. What the words mean is up to the finish that reads them.
+// are not alike. So the shape says where its samples lie (samples.ts), and each copy has two words
+// for each. What the words mean is up to the finish that reads them.
+//
+// Two words that stand for a whole patch of samples are there from the start. Finer levels come and
+// go with the distance: `lay` puts those of a neighbourhood on the card, `lift` takes them away.
 
-/** Two words for each sample of a copy, in the order of the shape's samples. */
-export type Lists = { near?: Uint32Array; rough?: Uint32Array }
 /** A shape with samples. Tells what a copy with that matrix has, or nothing. */
-export type Coat = Shape & {
-  of(matrix: ArrayLike<number>): Lists | undefined
-  /** Hears by which number `turn` and `tear` know the copy that got these lists. */
-  placed?(copy: number, lists: Lists): void
+export type Coat = Sampled & {
+  of(matrix: ArrayLike<number>): Dress | undefined
+  /** Hears by which number `lay`, `turn` and `tear` know the copy that got this. */
+  placed?(copy: number, dress: Dress): void
 }
+/** Two words for each patch of a copy, which stand for all its samples. */
+export type Dress = { words: Uint32Array }
+/** Samples of one level for some patches of a copy. */
+export type Run = { copy: number; level: number; patches: ArrayLike<number> }
 
 const width = 1024
 
@@ -39,8 +44,8 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
   const gl = renderer.getContext() as WebGL2RenderingContext
   const limit = Math.max(1, Math.floor(bytes / (8 * across)))
   const room = roomIn(limit)
-  // Where the lists of each copy begin, by where its place is in the table of copies. A list never
-  // begins at nought.
+  // Where the patches of each copy begin, by where its place is in the table of copies, and then the
+  // pages and the frames of its faces. Nothing ever begins at nought.
   let places = new Int32Array(4 * width)
   const placed = () => {
     const texture = new T.DataTexture(places, width, places.length / 4 / width)
@@ -182,6 +187,29 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     held: Map<string, Held>
   }
   const faces = new Map<number, Faces>()
+  type Wearer = {
+    many: number
+    at: number
+    table: Uint32Array
+    finer: Map<number, { number: number; level: number; at: number }[]>
+  }
+  const wearers = new Map<number, Wearer>()
+  const laid = new Map<number, { runs: Run[]; at: number; many: number }>()
+  let numbers = 1
+  // Has these patches read from the finest samples that are there.
+  function show({ at, table, finer }: Wearer, patches: ArrayLike<number>) {
+    for (let i = 0; i < patches.length;) {
+      const first = patches[i]
+      let last = first
+      do {
+        last = patches[i++]
+        let best: { level: number; at: number } | undefined
+        for (const one of finer.get(last) ?? []) if (!best || one.level < best.level) best = one
+        table[4 * last] = best ? best.at | (best.level << 28) : 0
+      } while (patches[i] === last + 1)
+      send(at + 2 * first, table.subarray(4 * first, 4 * (last + 1)))
+    }
+  }
   const nameOf = ({ face, level, x, y }: Where) => [face, level, x, y].join()
   // Has each of the finest pages below this one read from the best that is there.
   function point(all: Faces, { face, level, x, y }: Where) {
@@ -219,8 +247,8 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     uniforms,
     /** Bytes on the card. */
     size: () => 8 * across * rows + places.byteLength,
-    /** Gives the copy whose place begins at this texel of the table its coat. */
-    dress(texel: number, { near, rough }: Lists, flats?: Flats) {
+    /** Gives the copy whose place begins at this texel of the table its coat, if there is room. */
+    dress(texel: number, { many: samples, flats }: Sampled, { words }: Dress) {
       const to = 4 * (texel >> 2)
       if (to >= places.length) {
         const wider = new Int32Array(4 * width * Math.ceil((2 * (to + 4)) / (4 * width)))
@@ -229,8 +257,14 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
         uniforms.joinedCoats.value.dispose()
         uniforms.joinedCoats.value = placed()
       }
-      places[to] = (near && put(near)) ?? 0
-      places[to + 1] = (rough && put(rough)) ?? 0
+      // For each patch where its samples lie and how fine they are, and then what stands for all.
+      const patches = Math.ceil(samples / perPatch)
+      const table = new Uint32Array(4 * patches)
+      for (let i = 0; i < patches; i++) table.set(words.subarray(2 * i, 2 * i + 2), 4 * i + 2)
+      const begin = put(table)
+      if (begin === undefined) return false
+      places[to] = begin
+      wearers.set(texel, { many: samples, at: begin, table, finer: new Map() })
       const many = flats ? flats.length / perFlat : 0
       const frames = many ? (framed.get(flats!) ?? frame(flats!)) : undefined
       if (frames !== undefined) {
@@ -254,6 +288,61 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
         }
       }
       uniforms.joinedCoats.value.needsUpdate = true
+      return true
+    },
+    /** Takes all of that away. */
+    undress(texel: number) {
+      const to = 4 * (texel >> 2)
+      const wearer = wearers.get(texel)
+      if (!wearer) return
+      const own = faces.get(texel)
+      for (const name of own?.held.keys() ?? []) {
+        const [face, level, x, y] = name.split(',').map(Number)
+        tear(texel, { face, level, x, y })
+      }
+      room.give(wearer.at, wearer.table.length / 2)
+      if (own) room.give(own.at, own.list.length / 2)
+      wearers.delete(texel)
+      faces.delete(texel)
+      places.fill(0, to, to + 4)
+      uniforms.joinedCoats.value.needsUpdate = true
+    },
+    /**
+     * Puts finer samples on the card, two words for each, patch by patch. Tells by which number
+     * `lift` knows them, or nothing if there is no room.
+     */
+    lay(runs: Run[], words: Uint32Array) {
+      const at = put(words)
+      if (at === undefined) return
+      const number = numbers++
+      let from = at
+      for (const { copy, level, patches } of runs) {
+        const wearer = wearers.get(copy)!
+        for (let i = 0; i < patches.length; i++) {
+          const some = wearer.finer.get(patches[i]) ?? []
+          wearer.finer.set(patches[i], [...some, { number, level, at: from }])
+          from += samplesIn(wearer.many, patches[i], level)
+        }
+        show(wearer, patches)
+      }
+      laid.set(number, { runs, at, many: words.length / 2 })
+      return number
+    },
+    /** Takes them away. What is coarser takes their place. */
+    lift(number: number) {
+      const { runs, at, many } = laid.get(number)!
+      laid.delete(number)
+      for (const { copy, patches } of runs) {
+        const wearer = wearers.get(copy)
+        if (!wearer) continue
+        for (let i = 0; i < patches.length; i++) {
+          const rest = (wearer.finer.get(patches[i]) ?? []).filter((one) => one.number !== number)
+          if (rest.length) wearer.finer.set(patches[i], rest)
+          else wearer.finer.delete(patches[i])
+        }
+        show(wearer, patches)
+      }
+      room.give(at, many)
     },
     /** Puts a page of a copy on the card. Tells whether there was room for it. */
     turn(texel: number, where: Where, { one, two, mask }: Page) {
@@ -291,36 +380,39 @@ export const coatGLSL = `
   int joinedCopy=0,joinedMixed=-1;
   // The flat face that the corner lies on, and where its frame is.
   int joinedFace=-1,joinedFrame=0;
-  ${mixGLSL}
+  uvec2 joinedWords(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
+  // The patch that was asked for last, and where its samples lie.
+  int joinedPatch=-1;
+  uint joinedLies=0u;
+  uvec2 joinedSample(int from,int which){
+    int entry=from+2*(which>>${Math.log2(perPatch)});
+    if(entry!=joinedPatch){ joinedPatch=entry;joinedLies=joinedWords(entry).x; }
+    if(joinedLies==0u) return joinedWords(entry+1);
+    return joinedWords(int(joinedLies&268435455u)+((which&${perPatch - 1})>>int(2u*(joinedLies>>28))));
+  }
   bool joinedSamples(out uvec2 a,out uvec2 b,out uvec2 c,out vec3 share){
     a=b=c=uvec2(0u);
     share=vec3(1.,0.,0.);
     if(joinedMixed<0) return false;
     uvec4 words=texelFetch(joinedCorners,ivec2(joinedMixed&${across - 1},joinedMixed/${across}),0);
-    uint kind=words.w>>30;
+    uint kind=words.x>>30;
     if(kind!=1u&&kind!=2u) return false;
     int copy=joinedCopy>>2;
     ivec4 coat=texelFetch(joinedCoats,ivec2(copy&${width - 1},copy>>10),0);
+    if(coat.x<=0) return false;
     if(kind==2u&&coat.z>0){
-      joinedFace=coat.z+int(words.z&1048575u);
-      joinedFrame=coat.w+4*int(words.z&1048575u);
+      joinedFace=coat.z+int(words.w);
+      joinedFrame=coat.w+4*int(words.w);
     }
-    int from=coat.x>0 ? coat.x : coat.y;
-    if(from<=0) return false;
-    ivec3 which;
-    mixOf(words,coat.x>0,which,share);
-    which+=from;
-    a=texelFetch(joinedLists,ivec2(which.x&${across - 1},which.x/${across}),0).rg;
-    b=texelFetch(joinedLists,ivec2(which.y&${across - 1},which.y/${across}),0).rg;
-    c=texelFetch(joinedLists,ivec2(which.z&${across - 1},which.z/${across}),0).rg;
+    share.yz=vec2((words.x>>24)&63u,(words.y>>24)&63u)/63.;
+    share.x=1.-share.y-share.z;
+    a=joinedSample(coat.x,int(words.x&16777215u));
+    b=joinedSample(coat.x,int(words.y&16777215u));
+    c=joinedSample(coat.x,int(words.z&16777215u));
     return true;
   }
   // Where a corner lies in the picture of its face, once \`joinedSamples\` was asked.
-  vec4 joinedNumbers(int at){
-    return uintBitsToFloat(uvec4(
-      texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg,
-      texelFetch(joinedLists,ivec2((at+1)&${across - 1},(at+1)/${across}),0).rg));
-  }
+  vec4 joinedNumbers(int at){ return uintBitsToFloat(uvec4(joinedWords(at),joinedWords(at+1))); }
   vec2 joinedSpot(vec3 at){
     if(joinedFace<0) return vec2(0.);
     return vec2(dot(joinedNumbers(joinedFrame),vec4(at,1.)),dot(joinedNumbers(joinedFrame+2),vec4(at,1.)));

@@ -1,0 +1,66 @@
+import type { Piece, Pieces } from './file.ts'
+import { mixer, type Places, type Sampled } from './samples.ts'
+import type { Layout } from './sheet.ts'
+
+// What the corners of a shape mix (samples.ts), for whoever holds its pieces. Finer samples come as
+// one walks up to a shape. Then the pieces that are on the card already learn which of those are theirs.
+
+export type Mixes = {
+  /** Finer samples of some patches. `name` is what `forget` knows them by. */
+  learn(places: Places, name: string): void
+  forget(name: string): void
+  /** What the pieces of these steps mix by now, all vertices of a step in a row. -1 is the simplest. */
+  again(steps: number[], tell: (step: number, words: Uint32Array) => void): void
+  /** The same for one piece at once, where the samples are at hand. */
+  now?(rows: Uint8Array, stride: number): Uint32Array<ArrayBuffer>
+}
+
+type Read = (step: number) => Piece[] | Promise<Piece[]>
+/** Does the work where it is. A little at a time, so that others get their turn. */
+export function mixesHere(
+  sampled: Sampled,
+  layout: Pick<Layout, 'fields'>,
+  { stride, begin, vertices }: Pick<Pieces, 'stride' | 'begin' | 'vertices'>,
+  read: Read,
+): Required<Mixes> {
+  const { learn, forget, mix } = mixer(sampled, layout)
+  // Steps that wait, so that one asked for twice is only looked at once more.
+  let waiting = new Set<number>()
+  let tell_: Parameters<Mixes['again']>[1] = () => {}
+  let busy = false
+  async function work() {
+    busy = true
+    let since = performance.now()
+    for (const step of waiting) {
+      waiting.delete(step)
+      try {
+        const list = await read(step)
+        const many = step < 0 ? 0 : begin[step]
+        const all = new Uint32Array(4 * list.reduce((sum, _, i) => sum + vertices[many + i], 0))
+        let to = 0
+        for (const { rows } of list) {
+          const words = mix(rows, stride)
+          all.set(words, to)
+          to += words.length
+        }
+        tell_(step, all)
+      } catch {
+        // The step went away, or its file could not be read. It gets its mix when it comes again.
+      }
+      if (performance.now() - since < 8) continue
+      await new Promise((done) => setTimeout(done))
+      since = performance.now()
+    }
+    busy = false
+  }
+  return {
+    learn,
+    forget,
+    now: mix,
+    again(steps, tell) {
+      tell_ = tell
+      for (const step of steps) waiting.add(step)
+      if (!busy) void work()
+    },
+  }
+}

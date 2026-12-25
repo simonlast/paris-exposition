@@ -34,7 +34,48 @@ export function strewn(g, space, size) {
     places.push(...p.toArray())
     ways.push(...n.toArray())
   }
-  return { places: Float32Array.from(places), ways: Float32Array.from(ways), space }
+  return patched(places, ways, space, size)
+}
+// Puts samples in an order in which every four in a row are neighbours, and so are every sixteen and so on.
+// Then tells the places of each level.
+function patched(places, ways, space, size) {
+  const many = places.length / 3
+  const halve = (list, share) => {
+    if (list.length <= 1) return list
+    // By the way they look as much as by place, as far as that counts among so many.
+    const bend = 1.5 * space * Math.sqrt(list.length)
+    const values = [0, 1, 2, 3, 4, 5].map(
+      (k) => (i) => (k < 3 ? places[3 * i + k] * size : ways[3 * i + k - 3] * bend),
+    )
+    let best = values[0],
+      most = -1
+    for (const value of values) {
+      const all = list.map(value)
+      const long = Math.max(...all) - Math.min(...all)
+      if (long > most) [best, most] = [value, long]
+    }
+    while (share >= list.length) share /= 2
+    const half = share * Math.ceil(list.length / share / 2)
+    const sorted = list.toSorted((a, b) => best(a) - best(b))
+    return [...halve(sorted.slice(0, half), share), ...halve(sorted.slice(half), share)]
+  }
+  const order = halve([...Array(many).keys()], 2 ** 30)
+  const patches = [...Array(Math.ceil(many / 256)).keys()]
+  return {
+    many,
+    levels: [0, 1, 2, 3, 4].map((level) => {
+      const each = 4 ** level,
+        out = { level, patches, space: space * 2 ** level, places: [], ways: [] }
+      for (let from = 0; from < many; from += each) {
+        const some = order.slice(from, from + each)
+        for (let k = 0; k < 3; k++) {
+          out.places.push(some.reduce((sum, i) => sum + places[3 * i + k], 0) / some.length)
+          out.ways.push(some.reduce((sum, i) => sum + ways[3 * i + k], 0) / some.length)
+        }
+      }
+      return { ...out, places: Float32Array.from(out.places), ways: Float32Array.from(out.ways) }
+    }),
+  }
 }
 const lightAt = (p, n) => 0.45 + 0.25 * Math.sin(0.9 * p.x + 0.4 * p.z) * Math.cos(0.7 * p.y) + 0.2 * n.y
 const lightGLSL = `
@@ -100,29 +141,27 @@ export async function drawCoats(canvas, context, read, wait) {
   const paint = paintOf(0)
   const knot = new T.TorusKnotGeometry(1, 0.35, 700, 60)
   const size = 0.8
-  const near = strewn(knot, 0.05, size),
-    rough = strewn(knot, 0.2, size)
-  let onlyRough = false
+  const { many, levels } = strewn(knot, 0.05, size)
+  const listOf = ({ places, ways }, m) => {
+    const out = new Float32Array((2 * places.length) / 3)
+    const p = new T.Vector3(),
+      n = new T.Vector3()
+    for (let i = 0; i < places.length / 3; i++)
+      out[2 * i] = lightAt(
+        p.fromArray(places, 3 * i).applyMatrix4(m),
+        n.fromArray(ways, 3 * i).transformDirection(m),
+      )
+    return new Uint32Array(out.buffer)
+  }
+  const knots = []
   const coat = {
-    near,
-    rough,
+    many,
     size: [size, size, size],
     of(matrix) {
       const m = new T.Matrix4().fromArray(matrix)
-      const list = ({ places, ways }) => {
-        const out = new Float32Array((2 * places.length) / 3)
-        const p = new T.Vector3(),
-          n = new T.Vector3()
-        for (let i = 0; i < places.length / 3; i++)
-          out[2 * i] = lightAt(
-            p.fromArray(places, 3 * i).applyMatrix4(m),
-            n.fromArray(ways, 3 * i).transformDirection(m),
-          )
-        return new Uint32Array(out.buffer)
-      }
-      // Copies at the back have rough lists only, as they would in a large scene.
-      return { near: onlyRough || m.elements[14] < -7 ? undefined : list(near), rough: list(rough) }
+      return { words: listOf(levels[4], m), m }
     },
+    placed: (copy, { m }) => knots.push([copy, m]),
   }
   for (let i = 0; i < 24; i++) {
     const mesh = new T.Mesh(knot, paint)
@@ -152,11 +191,10 @@ export async function drawCoats(canvas, context, read, wait) {
   const slabs = []
   const own = strewn(slab, 0.5, 1)
   const flatCoat = {
-    near: own,
-    rough: own,
+    many: own.many,
     size: [1, 1, 1],
     flats,
-    of: (matrix) => ({ near: new Uint32Array((2 * own.places.length) / 3), matrix }),
+    of: (matrix) => ({ words: new Uint32Array(2 * Math.ceil(own.many / 256)), matrix }),
     placed: (copy, { matrix }) => slabs.push([copy, matrix]),
   }
   const tiled = paintOf(1)
@@ -202,7 +240,10 @@ export async function drawCoats(canvas, context, read, wait) {
   const joined = joinParts(renderer, scene, { fine: true, coats: (g) => (g === slab ? flatCoat : coat) })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
-  const { turn, tear } = joined.coats()
+  const { turn, tear, lay, lift } = joined.coats()
+  joined.learn(flatCoat, own.levels[4], 'all')
+  // From far away each patch has one light. Then copies at the back get it four times as coarse.
+  joined.learn(coat, levels[4], 'all')
   const all = []
   for (const [copy, matrix] of slabs)
     for (let face = 0; face < 6; face++)
@@ -230,7 +271,16 @@ export async function drawCoats(canvas, context, read, wait) {
     }
     return Array.from(await read(wide, high))
   }
+  const far = await settle()
+  joined.learn(coat, levels[0], 'near')
+  const laid = knots.map(([copy, m]) => {
+    const { level, patches, ...some } = levels[m.elements[14] < -7 ? 1 : 0]
+    return lay([{ copy, level, patches }], listOf(some, m))
+  })
   const found = await settle()
+  // Taken away, it looks as before.
+  for (const one of laid) lift(one)
+  const again = await settle()
   // Without its fine pages a face shows its coarse ones.
   for (const [copy, , where] of all) if (!where.level) tear(copy, where)
   const coarse = await settle()
@@ -239,7 +289,9 @@ export async function drawCoats(canvas, context, read, wait) {
   const sides_ = { shown: 0, off: 0, bare: 0, edge: 0, coarse: 0 }
   let shown = 0,
     off = 0,
-    bare = 0
+    bare = 0,
+    farOff = 0,
+    unlike = 0
   for (let i = 0; i < found.length; i += 4) {
     if (!right[i]) continue
     if (right[i + 1] === 0) {
@@ -251,6 +303,8 @@ export async function drawCoats(canvas, context, read, wait) {
       continue
     }
     shown++
+    if (Math.abs(far[i] - right[i]) > 40) farOff++
+    if (Math.abs(far[i] - again[i]) > 40) unlike++
     if (found[i] === 255 && !found[i + 1]) bare++
     else if (Math.abs(found[i] - right[i]) > 8) off++
   }
@@ -258,8 +312,9 @@ export async function drawCoats(canvas, context, read, wait) {
     shown,
     off,
     bare,
-    samples: near.places.length / 3,
-    rough: rough.places.length / 3,
+    farOff,
+    unlike,
+    samples: many,
     flat: sides_,
     found,
     right,

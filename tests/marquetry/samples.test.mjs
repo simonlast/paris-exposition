@@ -14,10 +14,18 @@ const onBall = (many) =>
   })
 const size = [0.5, 0.8, 0.5]
 const dots = onBall(4000)
+const patches = [...Array(Math.ceil(dots.length / 256)).keys()]
 const samples = {
+  level: 0,
+  patches,
   places: Float32Array.from(dots.flat()),
   ways: Float32Array.from(dots.flat()),
   space: 0.03,
+}
+const finderOf = (...some) => {
+  const found = finder(dots.length, size)
+  for (const one of some) found.learn(one)
+  return found.find
 }
 const mix = (many) => ({
   samples: new Uint32Array(3 * many),
@@ -36,7 +44,7 @@ const far = (i, [x, y, z]) => {
 }
 
 test('A corner finds the three samples nearest to it', () => {
-  const find = finder(samples, size)
+  const find = finderOf(samples)
   const corners = onBall(300)
   const out = mix(300)
   corners.forEach((corner, i) => find(corner, corner, out, i))
@@ -48,7 +56,7 @@ test('A corner finds the three samples nearest to it', () => {
 })
 
 test('What changes slowly over a shape is mixed closely and without steps', () => {
-  const find = finder(samples, size)
+  const find = finderOf(samples)
   const light = dots.map(([x, y]) => 1 + 0.5 * x + 0.3 * y)
   const out = mix(1)
   const read = (corner) => {
@@ -75,10 +83,14 @@ test('A thin sheet has two sides, and a corner far from all samples still gets s
       places.push(i % 10, 0, Math.floor(i / 10))
       ways.push(0, way, 0)
     }
-  const find = finder(
-    { places: Float32Array.from(places), ways: Float32Array.from(ways), space: 1 },
-    [1, 1, 1],
-  )
+  const { find, learn } = finder(200, [1, 1, 1])
+  learn({
+    level: 0,
+    patches: [0],
+    places: Float32Array.from(places),
+    ways: Float32Array.from(ways),
+    space: 1,
+  })
   const out = mix(3)
   find([4.2, 0, 4.3], [0, 1, 0], out, 0)
   find([4.2, 0, 4.3], [0, -1, 0], out, 1)
@@ -88,18 +100,67 @@ test('A thin sheet has two sides, and a corner far from all samples still gets s
   assert.equal(out.samples[6], 99)
 })
 
-test('The words of a vertex say which samples it mixes, near and rough', () => {
-  const rough = onBall(300)
-  const roughly = {
-    places: Float32Array.from(rough.flat()),
-    ways: Float32Array.from(rough.flat()),
-    space: 0.2,
+// Every level of the ball: what stands for four samples in a row lies between them.
+const levels = [0, 1, 2, 3, 4].map((level) => {
+  const each = 4 ** level
+  const list = Array.from({ length: Math.ceil(dots.length / each) }, (_, i) => {
+    const some = dots.slice(each * i, each * (i + 1))
+    return [0, 1, 2].map((k) => some.reduce((sum, dot) => sum + dot[k], 0) / some.length)
+  }).flat()
+  return {
+    level,
+    patches,
+    places: Float32Array.from(list),
+    ways: Float32Array.from(list),
+    space: 0.03 * 2 ** level,
   }
+})
+test('Each patch is read as finely as it is known, and forgotten again', () => {
+  const { find, learn, forget } = finder(dots.length, size)
+  const part = ({ patches, ...rest }, some) => {
+    const each = 3 * 4 ** (4 - rest.level)
+    const cut = (list) =>
+      Float32Array.from(some.flatMap((p) => [...list.slice(each * p, each * (p + 1))]))
+    return { ...rest, patches: some, places: cut(rest.places), ways: cut(rest.ways) }
+  }
+  learn(levels[4], 'all')
+  learn(part(levels[0], [2, 5]), 'near')
+  learn(part(levels[2], [5, 7]), 'beside')
+  const check = (levelOf) => {
+    const all = patches.flatMap((p) => {
+      const level = levelOf(p)
+      const { places, space } = levels[level]
+      return Array.from(
+        { length: Math.ceil(Math.min(256, dots.length - 256 * p) / 4 ** level) },
+        (_, k) => {
+          const at = 3 * (p * 4 ** (4 - level) + k)
+          return { name: 256 * p + k * 4 ** level, dot: [...places.slice(at, at + 3)], space }
+        },
+      )
+    })
+    const out = mix(1)
+    for (const corner of onBall(200)) {
+      find(corner, corner, out, 0)
+      const far = ({ dot, space }) =>
+        dot.reduce((sum, v, k) => sum + (v - corner[k]) ** 2 * (size[k] ** 2 + (1.5 * space) ** 2), 0)
+      const known = new Set(all.map(({ name }) => name))
+      assert.ok(out.samples.every((name) => known.has(name)))
+      // One is only looked for some of its own distances away.
+      const [best] = all.toSorted((a, b) => far(a) - far(b))
+      if (far(best) < (4 * best.space) ** 2) assert.equal(out.samples[0], best.name)
+    }
+  }
+  check((p) => (p === 2 || p === 5 ? 0 : p === 7 ? 2 : 4))
+  forget('near')
+  check((p) => (p === 5 || p === 7 ? 2 : 4))
+})
+
+test('The words of a vertex say which samples it mixes', () => {
   const fields = [
     { name: 'position', word: 0, type: 'float', one: 1 },
     { name: 'normal', word: 3, type: 'short', one: 32767 },
   ]
-  const mix = mixer({ near: samples, rough: roughly, size }, { fields })
+  const { learn, mix } = mixer({ many: dots.length, size }, { fields })
   const corners = onBall(500)
   const rows = new Uint8Array(32 * 500),
     view = new DataView(rows.buffer)
@@ -109,8 +170,10 @@ test('The words of a vertex say which samples it mixes, near and rough', () => {
       view.setInt16(32 * i + 12 + 2 * k, Math.round(32767 * v), true)
     }),
   )
+  assert.ok(mix(rows, 32).every((word) => !word))
+  learn(samples)
   const words = mix(rows, 32)
-  const [near, far] = [finder(samples, size), finder(roughly, size)]
+  const find = finderOf(samples)
   const out = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   for (let i = 0; i < 500; i++) {
     const [a, b, c, d] = words.subarray(4 * i, 4 * i + 4)
@@ -120,19 +183,10 @@ test('The words of a vertex say which samples it mixes, near and rough', () => {
     ]
     const long = Math.hypot(...way)
     const plain = way.map((v) => v / long)
-    near(place, plain, out, 0)
-    const low = 2 ** 20 - 1
-    assert.deepEqual([a & low, b & low, c & low], [...out.samples])
-    assert.deepEqual([(a >>> 20) & 63, a >>> 26], [out.second[0], out.third[0]])
-    // Rough ones are those of the nearest near sample.
-    const beside = dots[a & low]
-    assert.equal(d >>> 30, 1)
-    far(Float32Array.from(beside), Float32Array.from(beside), out, 0)
-    assert.deepEqual(
-      [d & 16383, (d >>> 14) & 16383, (c >>> 20) | (((d >>> 28) & 3) << 12)],
-      [...out.samples],
-    )
-    assert.deepEqual([(b >>> 20) & 63, b >>> 26], [out.second[0], out.third[0]])
+    find(place, plain, out, 0)
+    const low = 2 ** 24 - 1
+    assert.deepEqual([a & low, b & low, c & low, d], [...out.samples, 0])
+    assert.deepEqual([a >>> 30, (a >>> 24) & 63, b >>> 24], [1, out.second[0], out.third[0]])
   }
   // A step of a shape has some ten pieces of 100 corners, and a view asks for hundreds of steps.
   const begun = performance.now()
@@ -151,6 +205,8 @@ test('A corner on a large flat face names it, whatever stands beside it', () => 
     ].flat(),
   )
   const some = {
+    level: 0,
+    patches: [0],
     places: Float32Array.from([0, 0.2, 0, 1, 0.2, 1]),
     ways: Float32Array.from([0, 1, 0, 0, 1, 0]),
     space: 0.5,
@@ -159,10 +215,11 @@ test('A corner on a large flat face names it, whatever stands beside it', () => 
     { name: 'position', word: 0, type: 'float', one: 1 },
     { name: 'normal', word: 3, type: 'float', one: 1 },
   ]
-  const mix = mixer({ near: some, rough: some, flats, size: [1, 1, 1] }, { fields })
+  const { learn, mix } = mixer({ many: 2, flats, size: [1, 1, 1] }, { fields })
+  learn(some)
   const faceOf = (...numbers) => {
     const words = mix(new Uint8Array(Float32Array.from([...numbers, 0, 0]).buffer), 32)
-    return words[3] >>> 30 === 2 ? words[2] & (2 ** 20 - 1) : -1
+    return words[0] >>> 30 === 2 ? words[3] : -1
   }
   assert.equal(faceOf(1, 0.2, 1, 0, 1, 0), 0)
   // Paving lies a little higher here and there, and leans.
