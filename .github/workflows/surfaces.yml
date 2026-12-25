@@ -155,9 +155,10 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
   # Random places with the new light and with today's (look.mjs). Only when the commit has [look at surfaces],
-  # or [look at surfaces 6] for six places. The shapes have to be cut first, as the light hangs on those.
+  # or [look at surfaces 6] for six places. The shapes have to be cut first, as the light hangs on those, unless
+  # [look at surfaces, run 123 cut them] names a run of the last three days that did.
   cut:
-    if: contains(github.event.head_commit.message, '[look at surfaces')
+    if: contains(github.event.head_commit.message, '[look at surfaces') && !contains(github.event.head_commit.message, 'cut them]')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -192,6 +193,7 @@ jobs:
           overwrite: true
   look:
     needs: cut
+    if: always() && contains(github.event.head_commit.message, '[look at surfaces') && (needs.cut.result == 'success' || needs.cut.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
@@ -207,12 +209,18 @@ jobs:
           cache: npm
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
+      - id: cut
+        run: echo "run=$(sed -n 's/.*\[look at surfaces.* run \([0-9]*\) cut them\].*/\1/p' <<< "$TOLD")" >> $GITHUB_OUTPUT
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
       - uses: actions/download-artifact@v8
         with:
           name: surfaces-library
           path: node_modules/.cache/library
+          run-id: ${{ steps.cut.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: |
-          many=$(sed -n 's/.*\[look at surfaces \([0-9]*\)\].*/\1/p' <<< "$TOLD")
+          many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
           node tools/light/surfaces/look.mjs .test/look --gpu --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42}
         env:
           TOLD: ${{ github.event.head_commit.message }}

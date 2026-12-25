@@ -53,8 +53,8 @@ for (const [name, query] of [
       throw e
     }
   }
-  // On a new machine Vite may find a package while the page loads, and what it gave before then is
-  // void. The second time it knows them all.
+  // On a new machine the shapes that open the fair are made while the page asks for them, which takes
+  // some five minutes, and a browser waits no longer. The second time they are there.
   const { page, close } = await open().catch((e) => {
     console.warn('Once more, as the page did not open:', e.message)
     return open()

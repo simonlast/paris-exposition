@@ -62,6 +62,8 @@ def smoothed(at, way, copy, space, E, V, sun, stray, clear, k=12):
     """Samples that lie inside something take the light of those round them. The others lose their grain:
     neighbours count as far as they differ by no more than chance can explain."""
     six = np.concatenate([at / space[:, None], way * 1.5, copy[:, None] * 1e4], 1)
+    if not len(six):
+        return E, V, sun
     far, who = cKDTree(six).query(six, k=min(k, len(six)), distance_upper_bound=6, workers=4)
     if far.ndim == 1:
         return E, V, sun
