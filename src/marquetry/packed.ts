@@ -35,7 +35,14 @@ const fields = new Float64Array(6 * 64)
 let used = 0
 let held: Int32Array[] = []
 function add(word: number, shift: number, mode: number, base: number, bits: number, step: number) {
-  if (bits || base) fields.set([word, shift, mode, base, bits, step], 6 * used++)
+  if (!bits && !base) return
+  const at = 6 * used++
+  fields[at] = word
+  fields[at + 1] = shift
+  fields[at + 2] = mode
+  fields[at + 3] = base
+  fields[at + 4] = bits
+  fields[at + 5] = step
 }
 
 /** Packs the pieces of a step. What does not fit its grain to the last bit is kept as it is. */
@@ -48,11 +55,12 @@ export function packUp(list: Piece[], { stride, grains }: Pick<Pieces, 'stride' 
       sum + intro + 4 * each * words + rows.length / 4 + Math.ceil(corner.length / 2) + 2,
     0,
   )
-  const data = new Uint32Array(most)
+  const data = new Uint32Array(most),
+    whole = new Int32Array(data.buffer)
   let to = 0
   list.forEach(({ rows, corner }, k) => {
     at[k] = to
-    to = packOne(data, to, rows, corner, words, grains)
+    to = packOne(whole, to, rows, corner, words, grains)
   })
   at[list.length] = to
   return { data: data.slice(0, to), at }
@@ -97,7 +105,7 @@ function shorts(from: Int16Array, first: number, words: number, step: number, ma
 // The least and the most of a part of every `words`th word, in `ends`.
 const ends = new Float64Array(2 * 7)
 function range(
-  from: Uint32Array,
+  from: Int32Array,
   first: number,
   words: number,
   many: number,
@@ -130,31 +138,119 @@ const ways = [
   ],
 ]
 const maskOf = (bits: number) => (bits === 32 ? -1 : 2 ** bits - 1)
-function parted(from: Uint32Array, first: number, words: number, many: number) {
+/** Fills `ends` for a word as a whole, for its halves and for its four parts, in one go. */
+function allEnds(from: Int32Array, first: number, words: number, many: number) {
+  // Whole words are held against each other with the first bit turned, as numbers with a sign
+  // are far quicker.
+  let a = 0x7fffffff,
+    z = -0x80000000
+  let a0 = 0xffff,
+    z0 = 0,
+    a1 = 0xffff,
+    z1 = 0
+  let p0 = 255,
+    q0 = 0,
+    p1 = 255,
+    q1 = 0,
+    p2 = 255,
+    q2 = 0,
+    p3 = 255,
+    q3 = 0
+  for (let v = 0, i = first; v < many; v++, i += words) {
+    const one = from[i] | 0,
+      turned = one ^ -0x80000000
+    if (turned < a) a = turned
+    if (turned > z) z = turned
+    const low = one & 0xffff,
+      high = one >>> 16
+    if (low < a0) a0 = low
+    if (low > z0) z0 = low
+    if (high < a1) a1 = high
+    if (high > z1) z1 = high
+    const b0 = one & 255,
+      b1 = low >>> 8,
+      b2 = high & 255,
+      b3 = high >>> 8
+    if (b0 < p0) p0 = b0
+    if (b0 > q0) q0 = b0
+    if (b1 < p1) p1 = b1
+    if (b1 > q1) q1 = b1
+    if (b2 < p2) p2 = b2
+    if (b2 > q2) q2 = b2
+    if (b3 < p3) p3 = b3
+    if (b3 > q3) q3 = b3
+  }
+  ends[0] = (a ^ -0x80000000) >>> 0
+  ends[1] = (z ^ -0x80000000) >>> 0
+  ends[2] = a0
+  ends[3] = z0
+  ends[4] = a1
+  ends[5] = z1
+  ends[6] = p0
+  ends[7] = q0
+  ends[8] = p1
+  ends[9] = q1
+  ends[10] = p2
+  ends[11] = q2
+  ends[12] = p3
+  ends[13] = q3
+}
+function parted(from: Int32Array, first: number, words: number, many: number) {
+  // Many words are the same in all vertices of a piece.
+  const one = from[first] >>> 0
+  let same = true
+  for (let v = 1, i = first + words; same && v < many; v++, i += words) same = from[i] >>> 0 === one
+  if (same) return add(first, 0, plain, one, 0, 1)
+  allEnds(from, first, words, many)
   let best = 0,
     fewest = Infinity
   for (let way = 0, k = 0; way < 3; way++) {
     let bits = 0
-    for (const [shift, wide] of ways[way]) {
-      range(from, first, words, many, shift, maskOf(wide), k)
+    for (let n = 0; n < ways[way].length; n++, k++) {
       const own = bitsFor(ends[2 * k + 1] - ends[2 * k])
       if (own || ends[2 * k]) bits += own + 1
-      k++
     }
-    if (bits < fewest) [best, fewest] = [way, bits]
-    // The same number everywhere, which no part makes shorter.
-    if (bits < 2) break
+    if (bits < fewest) {
+      best = way
+      fewest = bits
+    }
   }
-  ways[best].forEach(([shift], n) => {
+  for (let n = 0; n < ways[best].length; n++) {
     const k = 2 * (n + (best && 2 * best - 1))
-    add(first, shift, plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
-  })
+    add(first, ways[best][n][0], plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
+  }
 }
 
-// Writes one field of every vertex, `wide` bits apart.
-function lay(out: Uint32Array, first: number, wide: number, list: Int32Array, f: number, many: number) {
+// The same for a part of a word of every vertex, which is not kept in a list first.
+function layPart(
+  out: Int32Array,
+  bit: number,
+  wide: number,
+  from: Int32Array,
+  first: number,
+  words: number,
+  f: number,
+  many: number,
+) {
   const base = fields[f + 3] | 0,
-    bits = fields[f + 4]
+    bits = fields[f + 4] | 0,
+    part = fields[f + 1] | 0
+  if (!bits) return
+  // What stands above the part goes, as what is left has no more than so many bits.
+  const next = f + 6 < 6 * used && fields[f + 6] === fields[f] ? fields[f + 7] : 32,
+    mask = maskOf(next - part) | 0
+  for (let v = 0, i = first; v < many; v++, i += words, bit += wide) {
+    const value = (((from[i] >>> part) & mask) - base) | 0,
+      to = bit >>> 5,
+      shift = bit & 31
+    out[to] |= value << shift
+    if (shift + bits > 32) out[to + 1] |= value >>> (32 - shift)
+  }
+}
+// Writes one field of every vertex, `wide` bits apart.
+function lay(out: Int32Array, first: number, wide: number, list: Int32Array, f: number, many: number) {
+  const base = fields[f + 3] | 0,
+    bits = fields[f + 4] | 0
   if (!bits) return
   for (let v = 0, bit = first; v < many; v++, bit += wide) {
     const value = (list[v] - base) | 0,
@@ -165,8 +261,24 @@ function lay(out: Uint32Array, first: number, wide: number, list: Int32Array, f:
   }
 }
 
+// Corners come one after the other, so a word is written once it is full.
+function layCorners(out: Int32Array, to: number, corner: Uint16Array, small: number) {
+  let word = 0,
+    shift = 0
+  for (let c = 0; c < corner.length; c++) {
+    const one = corner[c]
+    word |= one << shift
+    shift += small
+    if (shift < 32) continue
+    out[to++] = word
+    shift -= 32
+    word = shift ? one >>> (small - shift) : 0
+  }
+  if (shift) out[to] = word
+}
+
 function packOne(
-  out: Uint32Array,
+  out: Int32Array,
   start: number,
   rows: Uint8Array,
   corner: Uint16Array,
@@ -174,7 +286,7 @@ function packOne(
   grains: Pieces['grains'],
 ) {
   const many = rows.length / 4 / words
-  const whole = new Uint32Array(rows.buffer, rows.byteOffset, rows.length / 4),
+  const whole = new Int32Array(rows.buffer, rows.byteOffset, rows.length / 4),
     floats = new Float32Array(rows.buffer, rows.byteOffset, rows.length / 4),
     halves = new Int16Array(rows.buffer, rows.byteOffset, rows.length / 2)
   if (!held.length || held[0].length < many)
@@ -213,23 +325,11 @@ function packOne(
   out[start + 1] = corner.length | (small << 16)
   out[start + 2] = wide | (used << 16)
   for (let f = 0, bit = 32 * to; f < 6 * used; bit += fields[f + 4], f += 6) {
-    const list = held[f / 6]
-    if (fields[f + 2] === plain) {
-      const shift = fields[f + 1],
-        next = f + 6 < 6 * used && fields[f + 6] === fields[f] ? fields[f + 7] : 32,
-        mask = maskOf(next - shift)
-      for (let v = 0, i = fields[f]; v < many; v++, i += words) list[v] = (whole[i] >>> shift) & mask
-    }
-    lay(out, bit, wide, list, f, many)
+    if (fields[f + 2] === plain) layPart(out, bit, wide, whole, fields[f], words, f, many)
+    else lay(out, bit, wide, held[f / 6], f, many)
   }
   to += Math.ceil((many * wide) / 32)
-  if (small)
-    for (let c = 0, bit = 32 * to; c < corner.length; c++, bit += small) {
-      const i = bit >>> 5,
-        shift = bit & 31
-      out[i] |= corner[c] << shift
-      if (shift + small > 32) out[i + 1] |= corner[c] >>> (32 - shift)
-    }
+  if (small) layCorners(out, to, corner, small)
   return to + Math.ceil((corner.length * small) / 32)
 }
 
