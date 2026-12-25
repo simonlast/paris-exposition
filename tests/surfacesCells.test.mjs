@@ -117,9 +117,9 @@ test('The corners of bent faces come out with their names, ways and places round
     return out
   }
   const lists = [corner(4e9, 127, 0, 0), corner(7, 0, 0, 16383), corner(9, 0, 127, 5)]
-  const { names, faces, ways, rounds } = readBent(fileOf([1, 2], ...lists))
+  const { names, faces, ways, rounds } = readBent(fileOf([1, 2], ...lists), 7)
   assert.deepEqual([...names], [4e9, 7, 9])
-  assert.deepEqual([...faces], [0, 1, 1])
+  assert.deepEqual([...faces], [7, 8, 8])
   assert.deepEqual([...rounds], [0, 16383, 5])
   assert.deepEqual([...ways], [1, 0, 0, 0, 0, 1, 0, 1, 0])
 })

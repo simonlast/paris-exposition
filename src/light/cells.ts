@@ -32,8 +32,8 @@ export type Told = {
   kinds: Runs
   /** The file with all its samples, for a shape that stands more than once. */
   shared?: Span
-  /** The file with the corners of its bent faces, which are its first ones. */
-  bent?: Span
+  /** Its first faces are the bent ones. Files with their corners, each from one face up to that of the next. */
+  bent?: [face: number, ...Span][]
 }
 /** A file, and where in it. */
 export type Span = [file: number, from: number, to: number]
@@ -84,8 +84,8 @@ export function opened<Head>(file: Uint8Array<ArrayBuffer>) {
   return { head, take }
 }
 
-/** The corners of the bent faces of a shape, 8 bytes each: name, way, and how far round. */
-export function readBent(file: Uint8Array<ArrayBuffer>): Bent {
+/** The corners of some bent faces from `first` on, 8 bytes each: name, way, and how far round. */
+export function readBent(file: Uint8Array<ArrayBuffer>, first: number): Bent {
   const { head, take } = opened<number[]>(file)
   const many = head.reduce((sum, n) => sum + n, 0)
   const bytes = take(8 * many)
@@ -94,7 +94,7 @@ export function readBent(file: Uint8Array<ArrayBuffer>): Bent {
   for (let i = 0; i < many; i++) ways.set(wayFrom(turns[8 * i + 4], turns[8 * i + 5]), 3 * i)
   return {
     names: Uint32Array.from({ length: many }, (_, i) => words[2 * i]),
-    faces: Uint32Array.from(head.flatMap((n, face) => Array(n).fill(face))),
+    faces: Uint32Array.from(head.flatMap((n, face) => Array(n).fill(first + face))),
     rounds: Uint16Array.from({ length: many }, (_, i) => shorts[4 * i + 3]),
     ways,
   }

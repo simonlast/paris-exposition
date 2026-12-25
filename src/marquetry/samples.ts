@@ -250,7 +250,7 @@ export type Flats = {
   /** The number of each face in its shape. */
   ids: ArrayLike<number>
   numbers: Float32Array
-  /** The corners of faces that bend, once for the shape. */
+  /** The corners of faces that bend. They may come in parts, each once. */
   bent?: Bent
 }
 export const perFlat = 14
@@ -287,27 +287,41 @@ function named(cells: ArrayLike<number>) {
 }
 /** Tells the bent face of a corner and how far round it lies, as one number, or -1. */
 function bentFinder(size: ArrayLike<number>) {
-  const first = new Map<number, number>()
-  let known: Bent | undefined
+  // A road has hundreds of thousands of corners, and they come in parts. `heads` tells the last of those
+  // whose names end alike, and `before` the one that came before each.
+  let many = 0
+  let heads = new Int32Array(1024).fill(-1)
+  let names = new Uint32Array(1024),
+    faces = new Uint32Array(1024),
+    before = new Int32Array(1024),
+    ways = new Int8Array(3 * 1024)
+  const link = (i: number) => {
+    const end = names[i] & (heads.length - 1)
+    before[i] = heads[end]
+    heads[end] = i
+  }
+  function grow(to: number) {
+    const long = 2 ** Math.ceil(Math.log2(to))
+    const longer = <A extends { set(from: A): void }>(from: A, next: A) => (next.set(from), next)
+    names = longer(names, new Uint32Array(long))
+    faces = longer(faces, new Uint32Array(long))
+    ways = longer(ways, new Int8Array(3 * long))
+    before = new Int32Array(long)
+    heads = new Int32Array(long).fill(-1)
+    for (let i = 0; i < many; i++) link(i)
+  }
   return {
     learn(bent: Bent) {
-      known = bent
-      first.clear()
-      // Those with one name follow one another within a face, but another face can have it too.
-      const order = Array.from(bent.names, (_, i) => i).sort((a, b) => bent.names[a] - bent.names[b])
-      const at = <A extends Uint32Array | Uint16Array>(from: A) =>
-        from.map((_, i) => from[order[i]]) as A
-      known = {
-        names: at(bent.names),
-        faces: at(bent.faces),
-        rounds: at(bent.rounds),
-        ways: bent.ways.map((_, i) => bent.ways[3 * order[Math.floor(i / 3)] + (i % 3)]),
+      if (many + bent.names.length > names.length) grow(many + bent.names.length)
+      for (let i = 0; i < bent.names.length; i++, many++) {
+        names[many] = bent.names[i]
+        faces[many] = bent.faces[i] + bent.rounds[i] * mostFaces
+        for (let k = 0; k < 3; k++) ways[3 * many + k] = Math.round(127 * bent.ways[3 * i + k])
+        link(many)
       }
-      known.names.forEach((name, i) => first.has(name) || first.set(name, i))
     },
     find(p: ArrayLike<number>, way: ArrayLike<number>) {
-      if (!known) return -1
-      const { names, faces, ways, rounds } = known
+      if (!many) return -1
       let best = -1,
         most = 0.9
       // Close to the side of a cell it can be in either.
@@ -317,17 +331,22 @@ function bentFinder(size: ArrayLike<number>) {
         for (let y = low[1]; y <= high[1]; y++)
           for (let z = low[2]; z <= high[2]; z++) {
             const name = named([x, y, z])
-            for (let i = first.get(name) ?? names.length; names[i] === name; i++) {
-              const like = ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]
-              if (like <= most) continue
+            for (let i = heads[name & (heads.length - 1)]; i >= 0; i = before[i]) {
+              if (names[i] !== name) continue
+              const like =
+                (ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]) / 127
+              // Where two faces meet it is the first one's, whichever was learnt first.
+              const same = Math.abs(like - most) < 1e-6 && best >= 0
+              if (same ? faces[i] % mostFaces >= best % mostFaces : like <= most) continue
               most = like
-              best = faces[i] + rounds[i] * mostFaces
+              best = faces[i]
             }
           }
       return best
     },
   }
 }
+
 // A corner belongs to a face if it looks nearly the same way and lies this close to it, in metres.
 // Paving rises and falls by millimetres and is one face all the same.
 const aligned = 0.995,

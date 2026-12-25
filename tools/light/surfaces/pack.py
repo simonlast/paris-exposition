@@ -19,6 +19,8 @@ LUMA = np.array([.2126, .7152, .0722], 'f4')
 # Side of the cells for each fineness, 5 cm to 80 cm a spot.
 SIDES = [8, 16, 32, 64, 256]
 PAGE = TILE + 1
+# Corners of bent faces in one part of a file.
+PART = 8000
 
 
 # ---- numbers
@@ -429,14 +431,28 @@ def main(folder, target):
         out.write(file)
         told[si]['shared'] = [0, at, at + len(file)]
         at += len(file)
-    bent = 0
-    for si in sorted({one[1] for cell in cells.all.values() for one in cell['tiles'] if one[3] < len(plan[one[1]]['bent'])}):
-        lists = plan[si]['bent']
-        file = file_of([len(one['place']) for one in lists], [corners_bytes(one, plan[si]['size']) for one in lists])
-        out.write(file)
-        told[si]['bent'] = [0, at, at + len(file)]
-        at += len(file)
-        bent += len(file)
+    # The corners of bent faces, in parts that the page fetches as it comes near.
+    bent, near_by = 0, {}
+    for cell in cells.all.values():
+        for one in cell['tiles']:
+            if one[3] < len(plan[one[1]]['bent']):
+                near_by.setdefault(one[1], set()).add(one[3])
+    for si in sorted(near_by):
+        lists, parts, face = plan[si]['bent'], [], 0
+        while face < len(lists):
+            first, many = face, 0
+            while face < len(lists) and (not many or many + len(lists[face]['place']) <= PART):
+                many += len(lists[face]['place'])
+                face += 1
+            if near_by[si].isdisjoint(range(first, face)):
+                continue
+            some = lists[first:face]
+            file = file_of([len(one['place']) for one in some], [corners_bytes(one, plan[si]['size']) for one in some])
+            out.write(file)
+            parts.append([first, 0, at, at + len(file)])
+            at += len(file)
+            bent += len(file)
+        told[si]['bent'] = parts
     out.close()
     head = dict(shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=['cells.bin'])
     first = file_of(head, [

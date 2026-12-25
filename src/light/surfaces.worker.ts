@@ -7,11 +7,11 @@ export type Ask =
   | { shapes: Told[]; copyShapes: Uint32Array; files: string[] }
   | { cell: number; span: Span }
   | { shape: number; span: Span }
-  | { bent: number; span: Span }
+  | { bent: string; first: number; span: Span }
 export type Answer =
   | { cell: number; come?: Come }
   | { shape: number; levels?: Places[][] }
-  | { bent: number; corners?: Bent }
+  | { bent: string; corners?: Bent }
 
 let known: Extract<Ask, { files: string[] }>
 async function bring([file, from, to]: Span) {
@@ -39,7 +39,7 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
         ...come.masks.map(({ buffer }) => buffer),
       ])
     } else if ('bent' in data) {
-      post({ bent: data.bent, corners: readBent(await bring(data.span)) })
+      post({ bent: data.bent, corners: readBent(await bring(data.span), data.first) })
     } else {
       const { shape, span } = data
       post({ shape, levels: readShared(await bring(span), known.shapes[shape]) })

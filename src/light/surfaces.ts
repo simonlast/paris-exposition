@@ -225,26 +225,24 @@ export function surfacesWalk(joined?: Joined) {
       { ids, numbers: Float32Array.from(numbers) },
     ])
   }
-  // The corners of the bent faces of a shape, told once when the first of them is needed.
-  const bending = new Map<number, (corners?: Bent) => void>()
-  const bends = new Map<number, Promise<void>>()
-  const bend = (shape: number) => {
-    const span = shapes[shape].bent
-    if (!span) return
-    let one = bends.get(shape)
+  // The corners of bent faces, told in parts when the first face of a part is needed.
+  const bending = new Map<string, (corners?: Bent) => void>()
+  const bends = new Map<string, Promise<void>>()
+  function bend(shape: number, face: number) {
+    const parts = shapes[shape].bent ?? []
+    const part = parts.filter(([first]) => first <= face).length - 1
+    if (part < 0) return
+    const name = shape + ' ' + part
+    let one = bends.get(name)
     if (!one) {
-      const corners = new Promise<Bent | undefined>((done) => bending.set(shape, done))
-      post({ bent: shape, span })
-      one = corners.then(
-        (bent) =>
-          bent &&
-          joined!.learn(shapes[shape].coat, undefined, 'bent', {
-            ids: [],
-            numbers: new Float32Array(),
-            bent,
-          }),
-      )
-      bends.set(shape, one)
+      const [first, ...span] = parts[part]
+      const corners = new Promise<Bent | undefined>((done) => bending.set(name, done))
+      post({ bent: name, first, span })
+      one = corners.then((bent) => {
+        const flats = { ids: [], numbers: new Float32Array(), bent }
+        if (bent) return joined!.learn(shapes[shape].coat, undefined, 'bent', flats)
+      })
+      bends.set(name, one)
     }
     return one
   }
@@ -258,7 +256,13 @@ export function surfacesWalk(joined?: Joined) {
     await Promise.all([
       ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, [places], name)),
       ...one.shared.map(([shape, level]) => share(shape, level)),
-      ...[...new Set(come.faces.map(({ copy }) => copyShapes[copy]))].map(bend),
+      ...come.faces.flatMap(({ copy, flats }) =>
+        Array.from(flats.ids, (face, i) => {
+          // The first three numbers of a flat face tell which way it looks.
+          const flat = flats.numbers.subarray(perFlat * i, perFlat * i + 3).some((v) => v)
+          if (!flat && texelOf.has(copy)) return bend(copyShapes[copy], face)
+        }),
+      ),
       ...facesOf(come.faces).map(([shape, flats]) =>
         joined!.learn(shapes[shape].coat, undefined, name, flats),
       ),

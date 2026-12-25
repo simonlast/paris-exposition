@@ -317,3 +317,46 @@ test('A corner of a face that bends is known by its place and its way', () => {
     [3842355495, 4059453529],
   )
 })
+
+test('Bent faces are learnt in parts, and where two meet the first has the corner', () => {
+  const layout = {
+    fields: [
+      { name: 'position', word: 0, type: 'float', one: 1 },
+      { name: 'normal', word: 3, type: 'byte', one: 127 },
+    ],
+  }
+  const samples = {
+    ...{ level: 0, patches: [0], space: 1 },
+    ...{ places: new Float32Array(3), ways: Float32Array.of(0, 1, 0) },
+  }
+  // Four strips of 1,500 corners each, which share those between them.
+  const place = (i) => [i % 50, 0.01 * (i % 7), Math.floor(i / 50)]
+  const parts = [0, 1, 2, 3].map((face) => {
+    const some = Array.from({ length: 1500 }, (_, i) => place(1450 * face + i))
+    return {
+      names: Uint32Array.from(some, nameOf),
+      faces: new Uint32Array(1500).fill(face),
+      ways: Float32Array.from(some.flatMap(() => [0, 1, 0])),
+      rounds: new Uint16Array(1500),
+    }
+  })
+  const rows = new Uint8Array(16 * 5850)
+  const view = new DataView(rows.buffer)
+  for (let i = 0; i < 5850; i++) {
+    place(i).forEach((v, k) => view.setFloat32(16 * i + 4 * k, v, true))
+    view.setInt8(16 * i + 13, 127)
+  }
+  for (const order of [
+    [0, 1, 2, 3],
+    [3, 1, 0, 2],
+  ]) {
+    const { learn, face, mix } = mixer({ many: 1, size: [1, 1, 1] }, layout)
+    learn(samples)
+    for (const part of order) face({ ids: [], numbers: new Float32Array(), bent: parts[part] })
+    const words = mix(rows, 16)
+    for (let i = 0; i < 5850; i++) {
+      assert.equal(words[4 * i] >>> 30, 2)
+      assert.equal(words[4 * i + 3], Math.max(0, Math.ceil((i - 49) / 1450) - 1), 'corner ' + i)
+    }
+  }
+})
