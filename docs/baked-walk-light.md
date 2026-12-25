@@ -1,5 +1,7 @@
 # The walk's light, worked out beforehand
 
+**The store told here ended on 24 December 2026. It never went live. `light-on-surfaces.md` tells what takes its place, and why.**
+
 Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-bake like amazing quality light, you know, like shadows and maybe even ... rays of light that you can see through a slight haze", and "all really efficient and high frame rate". 24 December: "get it fully baked and high quality while preserving perf on the new renderer". It is in the sun of 21 June, 9:30. Every visitor gets it. `?fine=` in the address leaves it out, and a name there reads another folder of `public/light/fine`. Only the list, `fair/fine.json`, is in the repo; the files lie at the home of the shapes. A page on localhost gets them through `tools/lightHome.mjs`, which keeps them in `.test/light-home`.
 
 ## How it is stored

@@ -45,15 +45,15 @@ Mend what you find by the rule below: with evidence if there is some, in the pla
 2. **None, and nobody would miss it:** leave it out. Close the door, leave out the painting, the poster, the sign.
 3. **None, and the gap would break the illusion:** continue what is known in the plainest way. Repeat the front's pattern on the unseen back. Add no feature, ornament or art, and write "inferred" on the place page.
 
-| Thing without evidence | Do |
-|---|---|
-| Room behind a door | Close the door, or keep it dark if a photograph shows the door open |
-| Room behind an open archway | Plain walls and shade, no furniture |
-| Painting, relief, poster, statue | Leave it out. An empty wall is honest |
-| Sign or shop name | Leave it out, unless a plan or list of the time gives the name and a photograph shows there was lettering |
-| Back or side of a building | The same material, openings and mouldings as the seen side, without its ornament |
-| Far side of a statue | The plainest form that agrees with the seen sides |
-| Goods in a window | Only what a photograph shows |
+| Thing without evidence           | Do                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Room behind a door               | Close the door, or keep it dark if a photograph shows the door open                                       |
+| Room behind an open archway      | Plain walls and shade, no furniture                                                                       |
+| Painting, relief, poster, statue | Leave it out. An empty wall is honest                                                                     |
+| Sign or shop name                | Leave it out, unless a plan or list of the time gives the name and a photograph shows there was lettering |
+| Back or side of a building       | The same material, openings and mouldings as the seen side, without its ornament                          |
+| Far side of a statue             | The plainest form that agrees with the seen sides                                                         |
+| Goods in a window                | Only what a photograph shows                                                                              |
 
 Simon made one exception: bridge shops without a photograph have a minimal case with real objects of the period. If someone thinks a thing is invented and its maker doesn't, the evidence decides.
 
@@ -87,34 +87,34 @@ Check for these before you hand anything over.
 
 A request goes to the owner of that craft, place or shared job. A new thread starts only when nobody fits.
 
-| Owner | Has |
-|---|---|
-| Statues | Statues, reliefs and carving, everywhere |
-| Murals | Paintings, frescoes and posters, everywhere |
-| Signs | Signs and lettering, everywhere |
-| Shop windows | Clothes, mannequins, shoes and shop goods, and the bridge |
-| Trees | Trees and all living plants |
-| Ground | Roads, kerbs, paving, lawns |
-| River | The Seine, the city, the sky and the view from above |
-| Outline | The edge of the fair, its gates and fences |
-| South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout |
-| Interface | Everything on screen that is not the scene |
-| Loading | Load time and how shapes and pictures are built |
-| Releases | Combining branches, shared light, publishing |
-| Sources and log | The source catalogue, this folder, `crafts/README.md` and `log/README.md` |
+| Owner                                                      | Has                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Statues                                                    | Statues, reliefs and carving, everywhere                                  |
+| Murals                                                     | Paintings, frescoes and posters, everywhere                               |
+| Signs                                                      | Signs and lettering, everywhere                                           |
+| Shop windows                                               | Clothes, mannequins, shoes and shop goods, and the bridge                 |
+| Trees                                                      | Trees and all living plants                                               |
+| Ground                                                     | Roads, kerbs, paving, lawns                                               |
+| River                                                      | The Seine, the city, the sky and the view from above                      |
+| Outline                                                    | The edge of the fair, its gates and fences                                |
+| South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout                                                |
+| Interface                                                  | Everything on screen that is not the scene                                |
+| Loading                                                    | Load time and how shapes and pictures are built                           |
+| Releases                                                   | Combining branches, shared light, publishing                              |
+| Sources and log                                            | The source catalogue, this folder, `crafts/README.md` and `log/README.md` |
 
 Place owners use the craft owners' methods. A craft owner may work in any place, after telling its owner.
 
 ## Who writes what, and when
 
-| Page | Who | When |
-|---|---|---|
-| `log/` | Whoever did the work | In the same branch |
-| Craft page | The craft's owner, and anyone who used the method elsewhere | When a method wins or loses, or Simon comments |
-| Place page | The place's owner | When a position is settled, a trap is found, or an open point closes |
-| `critique/` | Whoever judged a round, and the release thread | After each round, and at each release |
-| FEEDBACK.md | Whoever Simon told | The same day. Change the state when a fix is live, and close it only when Simon is happy |
-| This page | Sources and log thread | When the way of working changes |
+| Page        | Who                                                         | When                                                                                     |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `log/`      | Whoever did the work                                        | In the same branch                                                                       |
+| Craft page  | The craft's owner, and anyone who used the method elsewhere | When a method wins or loses, or Simon comments                                           |
+| Place page  | The place's owner                                           | When a position is settled, a trap is found, or an open point closes                     |
+| `critique/` | Whoever judged a round, and the release thread              | After each round, and at each release                                                    |
+| FEEDBACK.md | Whoever Simon told                                          | The same day. Change the state when a fix is live, and close it only when Simon is happy |
+| This page   | Sources and log thread                                      | When the way of working changes                                                          |
 
 Write what the next person needs and cannot see in the code. Replace what is no longer true instead of adding to it. Keep a page under about 100 lines. `check:assets` fails when a link here leads nowhere.
 
@@ -131,37 +131,38 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 
 ## Places
 
-| Page | Covers |
-|---|---|
-| [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
-| [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
-| [Cours Albert I<sup>er</sup>](places/cours-albert.md) | The French village, Horticulture and the colonial pavilions, with a traced plan of every building |
-| [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
-| [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
-| [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
-| [Bridge](places/bridge.md) | The two rows of shops |
-| [Gardens by the bridge](places/gardens.md) | Lambert, Ganterie, Pomone, Clichy, and period furniture |
-| [South esplanade](places/south-esplanade.md) | Wine towers, galleries and pavilions south of z 120 |
-| [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
-| [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
-| [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
-| [Ville de Paris](places/ville-de-paris.md) | The city's own pavilion, its fountain, the garden of the birds and the marble works of Saint-Pons |
-| [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
+| Page                                                       | Covers                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Finding positions](places/positions.md)                   | The 1925 air photographs, plans and camera fitting. Read it before placing anything               |
+| [Outline, gates and fences](places/outline.md)             | The edge of the fair, every entrance, the fence round the esplanade                               |
+| [Cours Albert I<sup>er</sup>](places/cours-albert.md)      | The French village, Horticulture and the colonial pavilions, with a traced plan of every building |
+| [Toy village](places/toy-village.md)                       | The Village du jouet on the west side of the esplanade                                            |
+| [Rooms and doors](places/interiors.md)                     | Public rooms we have photographs of, and which can be entered                                     |
+| [Ground](places/ground.md)                                 | Roads, kerbs, lawns, paving                                                                       |
+| [Bridge](places/bridge.md)                                 | The two rows of shops                                                                             |
+| [Gardens by the bridge](places/gardens.md)                 | Lambert, Ganterie, Pomone, Clichy, and period furniture                                           |
+| [South esplanade](places/south-esplanade.md)               | Wine towers, galleries and pavilions south of z 120                                               |
+| [Cours-la-Reine](places/cours-la-reine.md)                 | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate                         |
+| [Pavillon du Vitrail](places/vitrail.md)                   | The dark hall of stained glass on the south quay, and which windows may be shown                  |
+| [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions                                            |
+| [Ville de Paris](places/ville-de-paris.md)                 | The city's own pavilion, its fountain, the garden of the birds and the marble works of Saint-Pons |
+| [River and city](places/river-and-city.md)                 | The Seine, Paris around the site, the sky, the view from above                                    |
 
 ## How things run
 
-| Page | Covers |
-|---|---|
-| [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
-| [Stored light](baked-walk-light.md)                 | The walk's sun, shade and rays traced ahead: study and plan            |
-| [Shop windows](glass.md) | One glass with true reflections, and how to use it |
-| [Pools](water.md) | Dark still water that mirrors what stands around it, and how to use it |
-| [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
-| [Interface](interface.md) | Flights, the archive and their checks |
-| [Proof](proof.md) | Whether one version draws faster, or looks better, than another |
-| [Benchmark](bench.md) | The renderer's two scores, speed and closeness to full detail, at fixed places |
-| [One way of drawing](one-way-of-drawing.md) | What the new renderer does not draw yet, ranked |
-| [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |
-| [Loading and speed](loading.md) | What the wait is made of, and the traps |
-| [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check |
-| [REALISM.md](../REALISM.md) | The plan |
+| Page                                                | Covers                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Light and exposure](light.md)                      | Sun, bounced light, rooms, exposure and checking against exact light           |
+| [Stored light](baked-walk-light.md)                 | The walk's sun, shade and rays traced ahead: study and plan                    |
+| [Light on surfaces](light-on-surfaces.md)           | How each surface keeps its own light: the walk's new store, with proof         |
+| [Shop windows](glass.md)                            | One glass with true reflections, and how to use it                             |
+| [Pools](water.md)                                   | Dark still water that mirrors what stands around it, and how to use it         |
+| [Materials](materials.md)                           | Wood, wool and plaster that hold up close, and how to use them                 |
+| [Interface](interface.md)                           | Flights, the archive and their checks                                          |
+| [Proof](proof.md)                                   | Whether one version draws faster, or looks better, than another                |
+| [Benchmark](bench.md)                               | The renderer's two scores, speed and closeness to full detail, at fixed places |
+| [One way of drawing](one-way-of-drawing.md)         | What the new renderer does not draw yet, ranked                                |
+| [Publishing](publishing.md)                         | Checks, going live, and putting an earlier release back                        |
+| [Loading and speed](loading.md)                     | What the wait is made of, and the traps                                        |
+| [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check                                              |
+| [REALISM.md](../REALISM.md)                         | The plan                                                                       |
