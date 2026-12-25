@@ -42,6 +42,9 @@ for (const [name, query] of [
       asSite: true,
       query,
     })
+    // An import that fails names only the first file of all, so the one at fault is told here.
+    stage.page.on('response', (r) => r.status() >= 400 && console.warn(r.status(), r.url()))
+    stage.page.on('requestfailed', (r) => console.warn(r.failure()?.errorText, r.url()))
     try {
       await stage.page.evaluate(async (first) => {
         const { start } = await import('/tools/locatePage.js')

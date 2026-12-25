@@ -135,7 +135,7 @@ def sifted(at, P, N, many, begins, blocks, eyes, say):
     ask &= there
     k = np.flatnonzero(ask)
     near = np.full(len(many), 9., 'f4')
-    for some in np.array_split(k, max(1, len(k) // 1_500_000)):
+    for some in np.array_split(k, max(1, len(k) // 1_500_000)) if len(k) else []:
         near[some] = round_about(at, P[first[some]], N[first[some]])
     say(len(k) / 1e6, 'M numbers looked at')
     mixed = np.zeros(len(many), bool)
@@ -293,7 +293,7 @@ def main(home, folder):
     del asked, nth, keep, crowd, names, who, finest
     total = {k: np.zeros((some, n), 'f4') for k, n in dict(light=3, way=3, sun=1, weight=1, plain=1, stray=1, place=3).items()}
     # What is shut in counts for nothing beside others, and paths in there never end. Ground under slabs is half of all.
-    clear = np.concatenate([free(at, P[k], N[k]) for k in np.array_split(np.arange(len(P)), max(1, len(P) // 1_000_000))])
+    clear = np.concatenate([free(at, P[k], N[k]) for k in np.array_split(np.arange(len(P)), max(1, len(P) // 1_000_000))]) if len(P) else np.zeros(0, 'f4')
     shut = clear <= SHUT
     to = of[shut]
     for name, v in dict(weight=np.full(shut.sum(), SHUT), plain=np.ones(shut.sum()), **{f'place{c}': P[shut, c] * SHUT for c in range(3)}).items():
