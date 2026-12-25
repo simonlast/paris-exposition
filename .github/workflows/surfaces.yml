@@ -4,7 +4,7 @@ name: Trace the light of the surfaces
 # named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
-# stopped and go on later. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. `join` keeps the files that the page loads as surfaces-light. The log of `send` tells the names for src/baked/surfaces.json.
+# stopped and go on later, and shares that failed run again. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. `join` keeps the files that the page loads as surfaces-light. The log of `send` tells the names for src/baked/surfaces.json.
 on:
   push:
     branches-ignore: [main]
