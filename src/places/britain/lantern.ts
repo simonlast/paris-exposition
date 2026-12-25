@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { layer, Mold } from './geometry/mold.ts'
-import { britishMetal } from './britishMetal.ts'
+import { layer, Mold } from '../../geometry/mold.ts'
+import { britishMetal } from './metal.ts'
 
 // A45536 fixes the three visible corner spires and glass roof. A45525
 // corroborates the opposite elevation. A46152S shows the openwork passing

@@ -1,4 +1,4 @@
-import plan from './places.json' with { type: 'json' }
+import plan from '../../places.json' with { type: 'json' }
 
 // Placement in the entrance frame. The two plates constrain crown tops and
 // spread. A46152S separates the blue vessels beside the fountain.

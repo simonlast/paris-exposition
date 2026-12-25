@@ -37,7 +37,7 @@ try {
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
-  const { britishLantern } = await mod('britishLantern')
+  const { britishLantern } = await mod('places/britain/lantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
   const { shopLighting } = await mod('shopLighting')

@@ -114,7 +114,7 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
 ## Britain (plot 76)
 
-Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/britishPlan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
+Plaster in `src/places/britain/body.ts`, rooms in `src/places/britain/rooms.ts` and `src/places/britain/plan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
 - Every thin cloth and the small roof over the gallery (`britishRidge`) carry `userData.sheer`. The light bakes skip them, and the roof still casts its sun shadow. Without this the gallery bakes black. After any change there, run `node tools/bounce.mjs && python3 tools/bounce.py 160`.

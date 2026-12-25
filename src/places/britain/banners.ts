@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { mastSite } from './britainGarden.ts'
-import { britishFrame, tintedCasting } from './britishMetal.ts'
-import { badges, type DesignName } from './flags/bunting.ts'
-import { fly, sheets } from './flags/index.ts'
-import { layer, type Mold } from './geometry/mold.ts'
+import { mastSite } from './garden.ts'
+import { britishFrame, tintedCasting } from './metal.ts'
+import { badges, type DesignName } from '../../flags/bunting.ts'
+import { fly, sheets } from '../../flags/index.ts'
+import { layer, type Mold } from '../../geometry/mold.ts'
 
 // Four banners hang from bars on the masts beside the British pavilion: Wales,
 // England and Ireland on the three side masts of A45534, and a pale one on the

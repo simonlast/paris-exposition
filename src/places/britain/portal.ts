@@ -1,8 +1,8 @@
-import { layer, type Mold } from './geometry/mold.ts'
-import inlays from './britishInlays.json' with { type: 'json' }
-import { sconces } from './britishStandards.ts'
+import { layer, type Mold } from '../../geometry/mold.ts'
+import inlays from './inlays.json' with { type: 'json' }
+import { sconces } from './standards.ts'
 import * as T from 'three'
-import { box, both, relief, group } from './kit.ts'
+import { box, both, relief, group } from '../../kit.ts'
 
 const tau = Math.PI * 2
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -407,7 +407,7 @@ function threshold(m: Map<number, Mold>) {
   for (const x of [-1.2, 1.2]) field.span(1, (i) => [base(x, !!i, false), base(x, !!i, true)], x < 0)
 }
 
-// Upright case in A45534 and A45535. Its table is in britishRooms.ts. No assertion
+// Upright case in A45534 and A45535. Its table is in rooms.ts. No assertion
 // about the unresolved objects on the cross bars. Depth estimated.
 function casework(m: Map<number, Mold>) {
   const caseTrim = layer(m, butter),

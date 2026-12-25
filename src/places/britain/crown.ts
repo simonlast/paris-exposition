@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { layer, Mold } from './geometry/mold.ts'
-import { britishFrame, tintedCasting } from './britishMetal.ts'
+import { layer, Mold } from '../../geometry/mold.ts'
+import { britishFrame, tintedCasting } from './metal.ts'
 
 type P = [number, number, number]
 const V = ([x, y, z]: P) => new T.Vector3(x, y, z)

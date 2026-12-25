@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Form, type XYZ } from './cours/form.ts'
+import { Form, type XYZ } from '../../cours/form.ts'
 import {
   between,
   curve,
@@ -10,11 +10,11 @@ import {
   stroke,
   type Chart,
   type Point,
-} from './britishPaint.ts'
-import { britishSite } from './britishMetal.ts'
-import { bays, fountainSill } from './britishSide.ts'
-import { grassPlot } from './gardens.ts'
-import { lights } from './britishPlan.ts'
+} from './paint.ts'
+import { britishSite } from './metal.ts'
+import { bays, fountainSill } from './side.ts'
+import { grassPlot } from '../../gardens.ts'
+import { lights } from './plan.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
 // the entrance: +z out of the door, the river to the left (-x). Measured from

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { layer, type Mold } from './geometry/mold.ts'
+import { layer, type Mold } from '../../geometry/mold.ts'
 
 // A45534, right standard x1398–1465, y1165–1490. A45535 repeats the
 // five bays. A45536 shows the rounded projecting edges and the narrowing

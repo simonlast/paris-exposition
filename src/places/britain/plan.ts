@@ -1,6 +1,6 @@
 // Rooms of the British pavilion that the public could enter, in the frame of the
 // entrance: +z out of the door, the river to the left (-x), metres from the axis
-// of the street door. The drawing of them is in britishRooms.ts.
+// of the street door. The drawing of them is in rooms.ts.
 export const floor = 1
 export const hall = { half: 6.85, near: -2.05, far: -10.2, top: 7.6 }
 export const opening = { half: 1.37, top: 3.87, back: -10.62 }

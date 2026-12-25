@@ -1,6 +1,6 @@
 # src
 
-The site. [Architecture](../docs/architecture.md) says how it fits together. `src/renderer` and `src/marquetry` have rules of their own.
+The site. [Architecture](../docs/architecture.md) says how it fits together. `src/places`, `src/renderer` and `src/marquetry` have rules of their own.
 
 ## Order
 

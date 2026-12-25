@@ -23,7 +23,7 @@ A folder may use those below it, never those above. `tests/tidy.test.mjs` holds 
 | Map | Where things stand, where one may walk | `places.json`, `model.ts`, `fair.ts` |
 | Library | Draws any scene | `marquetry` |
 
-The loose files move into `src/places/<place>` and the other folders in one step. Until then, put new files into the folder of their place.
+[Britain](../src/places/britain/index.ts) shows how a place looks in its folder. The other loose files follow in one step. Until then, put new files into the folder of their place.
 
 ## What is made ahead
 

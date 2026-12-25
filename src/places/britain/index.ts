@@ -1,12 +1,12 @@
-import { chair } from './life/index.ts'
-import { fountainSill } from './britishSide.ts'
-import { lobby, portal } from './britishPortal.ts'
-import type { StandardPlanting } from './clippedCrown.ts'
-import { britishArms } from './britishArms.ts'
-import { beam, both, box, drum, group, groundForm, oval, trim, relief } from './kit.ts'
-import type { Place } from './model.ts'
-import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
-export { britishTrees } from './britainGarden.ts'
+import { chair } from '../../life/index.ts'
+import { fountainSill } from './side.ts'
+import { lobby, portal } from './portal.ts'
+import type { StandardPlanting } from '../../clippedCrown.ts'
+import { britishArms } from './arms.ts'
+import { beam, both, box, drum, group, groundForm, oval, trim, relief } from '../../kit.ts'
+import type { Place } from '../../model.ts'
+import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
+export { britishTrees } from './garden.ts'
 import * as T from 'three'
 
 // Easton & Robertson, Architects' Journal, 20 Aug 1924 pp. 266 and 269.
@@ -173,7 +173,7 @@ function entrance() {
   // The fifth tread meets the inset floor in hallBase.
   for (let i = 0; i < 4; i++)
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)
-  // The plaster front stands in britishBody.ts.
+  // The plaster front stands in body.ts.
   portal()
 }
 
@@ -209,7 +209,7 @@ function hallBase(radius: number) {
 }
 
 function hall() {
-  // Floors behind the plaster shell, which stands in britishBody.ts.
+  // Floors behind the plaster shell, which stands in body.ts.
   hallBase(1.34)
   // The masts flank the opening. See britishSide for the ceramic lining.
   group(-7.5, 0, -7, 90, () => {
@@ -263,7 +263,7 @@ export function britain(p: Place) {
       back = -41.75
     box(0, 0, (rear + back) / 2, p.d - 0.76, 8.8, rear - back - 0.2, 0x4b4640)
     box(0, 0, (back - length + 1.4) / 2, 9.8, 6.6, length + back - 1.4, 0x4b4640)
-    // Floor of the gallery. Its rooms are in britishRooms.ts.
+    // Floor of the gallery. Its rooms are in rooms.ts.
     box(0, 0, (rear - 11.84) / 2, p.d - 0.76, 1, -11.84 - rear, 0x4b4640)
     concertHall(p.d)
     for (const z of [-4.3, -9.7]) {

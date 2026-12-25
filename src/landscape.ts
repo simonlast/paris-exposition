@@ -51,10 +51,10 @@ import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
 import { trimmed } from './treeTrim.ts'
-import { britishPots } from './britainGarden.ts'
+import { britishPots } from './places/britain/garden.ts'
 import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
-import { britishPlanting, britishTrees } from './britain'
+import { britishPlanting, britishTrees } from './places/britain/index'
 import { grove, treeForm, type Planting } from './foliage.ts'
 import {
   groundBox,

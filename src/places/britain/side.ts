@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { layer, Mold } from './geometry/mold.ts'
-import { britishMetal, britishSite } from './britishMetal.ts'
+import { layer, Mold } from '../../geometry/mold.ts'
+import { britishMetal, britishSite } from './metal.ts'
 
 // Side wall coordinates. The three measured window centres are in A45536.
 // The August views A46152S and A46153S resolve the glazing and openwork.
@@ -181,7 +181,7 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
 }
 
 // The niche of the fountain. Its hood and frame are plaster and stand in
-// britishBody.ts. The gilded slats at the back are here.
+// body.ts. The gilded slats at the back are here.
 export const fountainSill = { centre: -6.8, plane: 7.5, half: 1.343, inset: 0.358 }
 
 function niche(m: Colours) {

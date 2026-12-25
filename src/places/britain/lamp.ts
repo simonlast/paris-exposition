@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { layer, Mold } from './geometry/mold.ts'
-import { britishFrame, tintedCasting } from './britishMetal.ts'
-import { lampSite } from './britainGarden.ts'
+import { layer, Mold } from '../../geometry/mold.ts'
+import { britishFrame, tintedCasting } from './metal.ts'
+import { lampSite } from './garden.ts'
 
 // In A45534 the nearer glass is both higher in the frame and larger.
 // The opposed arms run across the verge, almost along the optical axis.

@@ -41,7 +41,8 @@ function entries(path) {
 }
 function merge(ref) {
   try {
-    git('merge', '--no-edit', ref)
+    // New files in a folder that main has moved follow it.
+    git('-c', 'merge.directoryRenames=true', 'merge', '--no-edit', ref)
   } catch {
     const left = []
     for (const path of lines(git('diff', '--name-only', '--diff-filter=U'))) {

@@ -10,7 +10,7 @@ A walkable reconstruction of the 1925 Paris exposition in Three.js. It should lo
 
 | Folder | Holds | Rules |
 |---|---|---|
-| `src/` | The site | [src/CLAUDE.md](src/CLAUDE.md), and one more each in `renderer` and `marquetry` |
+| `src/` | The site | [src/CLAUDE.md](src/CLAUDE.md), and one more each in `places`, `renderer` and `marquetry` |
 | `tools/` | Build, bakes, photo comparisons, speed, publishing | [tools/CLAUDE.md](tools/CLAUDE.md) |
 | `tests/` | Unit tests, and tests that draw | [tests/CLAUDE.md](tests/CLAUDE.md) |
 | `docs/` | [How we work](docs/README.md), a page per place, crafts, critique | [docs/CLAUDE.md](docs/CLAUDE.md) |

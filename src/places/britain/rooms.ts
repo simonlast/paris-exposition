@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { Form, type XYZ } from './cours/form.ts'
-import { between, curve, face, fill, sheet, stroke, type Chart, type Point } from './britishPaint.ts'
-import { bays } from './britishSide.ts'
-import { columns, floor, gallery, hall, lights, opening } from './britishPlan.ts'
+import { Form, type XYZ } from '../../cours/form.ts'
+import { between, curve, face, fill, sheet, stroke, type Chart, type Point } from './paint.ts'
+import { bays } from './side.ts'
+import { columns, floor, gallery, hall, lights, opening } from './plan.ts'
 
 // The hall of honour and the gallery of the British pavilion, open to the
 // public. From the colour plate A47908 of 2 November 1925, which looks from the
@@ -10,7 +10,7 @@ import { columns, floor, gallery, hall, lights, opening } from './britishPlan.ts
 // vanishing point give the sizes, with the piers a window apart. What stands
 // behind the camera is inferred: the other half of the gallery repeats the half
 // that we see. See research/atlas/britain.md. Sizes are in
-// britishPlan.ts.
+// plan.ts.
 const F = floor
 const both = [-1, 1]
 const lime = 0xd3ccbf,
