@@ -1,9 +1,11 @@
-import { perFlat, perPatch, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
+import { perFlat, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
 import { pageSize, type Page, type Tile } from '../marquetry/coats.ts'
 
 // The files of the light that every surface keeps for itself (docs/light-on-surfaces.md). A file is
 // a list in JSON, how long that is before it, and numbers behind it. tools/light/surfaces writes them.
 
+/** How far the finest samples and spots are apart, in metres. */
+export const finest = 0.05
 /** Patches as first and count, one run after the other. */
 type Runs = number[]
 export const patchesOf = (runs: Runs) => {
@@ -26,6 +28,8 @@ export type Told = {
   /** How many flat faces it has. */
   faces: number
   copies: number
+  /** Patches in a row and how sparse they are: samples are 5 cm apart for 0, and twice that for each more. */
+  kinds: Runs
   /** The file with all its samples, for a shape that stands more than once. */
   shared?: Span
 }
@@ -165,12 +169,18 @@ export function readCell(
   )
   return { places, worn, faces, pages, masks, tiles, shared: head.shared }
 }
-/** All samples of a shape that stands more than once, at every level but the coarsest. */
-export function readShared(file: Uint8Array<ArrayBuffer>, shape: number, told: Told) {
-  const { head, take } = opened<{ space: number }>(file)
-  const patches = Uint32Array.from({ length: Math.ceil(told.many / perPatch) }, (_, i) => i)
-  return [0, 1, 2, 3].map((level): Learnt => {
+/** Where all samples of a shape lie at one level, in one part for each distance between them. */
+export function levelFrom(take: (bytes: number) => ArrayBuffer, told: Told, level: number): Places[] {
+  const parts: Places[] = []
+  for (let i = 0, first = 0; i < told.kinds.length; first += told.kinds[i], i += 2) {
+    const patches = patchesOf([first, told.kinds[i]])
     const lies = placesFrom(take(8 * countIn(told.many, patches, level)), told)
-    return { shape, places: { level, patches, ...lies, space: head.space * 2 ** level } }
-  })
+    parts.push({ level, patches, ...lies, space: finest * 2 ** (told.kinds[i + 1] + level) })
+  }
+  return parts
+}
+/** All samples of a shape that stands more than once, at every level but the coarsest. */
+export function readShared(file: Uint8Array<ArrayBuffer>, told: Told) {
+  const { take } = opened(file)
+  return [0, 1, 2, 3].map((level) => levelFrom(take, told, level))
 }

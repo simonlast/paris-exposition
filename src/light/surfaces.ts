@@ -1,14 +1,14 @@
 import type * as T from 'three'
 import type { Coat, Dress, Run, Tile } from '../marquetry/coats.ts'
 import type { joining } from '../marquetry/joined.ts'
-import { perPatch, samplesIn } from '../marquetry/samples.ts'
+import { coarsest, perPatch, samplesIn, type Places } from '../marquetry/samples.ts'
 import { file } from '../files.ts'
 import { arrive } from '../arrive.ts'
 import { fineUniforms, fineUnit } from '../renderer/fine.ts'
 import {
+  levelFrom,
   opened,
   patchesOf,
-  placesFrom,
   type Come,
   type Learnt,
   type Span,
@@ -25,9 +25,9 @@ import type { Answer, Ask } from './surfaces.worker.ts'
 
 // How near the visitor a cell of each level is needed, in metres. It is fetched some way ahead of that,
 // and stays until the visitor is well away.
-const reach = [12, 28, 65, 150]
-const ahead = 1.25,
-  behind = 1.6
+const reach = [8, 18, 40, 100, 700]
+const ahead = 1.4,
+  behind = 1.8
 // Cells on their way at once, and how much goes to the card in a frame.
 const atOnce = 8
 const perFrame = 1.2e6
@@ -38,7 +38,7 @@ let start: Start | undefined
 let shapes: Shape[] = []
 let copyShapes = new Uint32Array(0)
 // What each patch of every shape is like: where it lies, and for each copy its light.
-let bases: { shape: number; places: ReturnType<typeof placesFrom> }[] = []
+let bases: Places[][] = []
 // The number of each copy on the card, once it stands there.
 const texelOf = new Map<number, number>()
 
@@ -59,10 +59,7 @@ export async function loadSurfaces() {
     copies += told.copies
     return { ...told, first, coat: undefined! }
   })
-  bases = shapes.map((shape, i) => ({
-    shape: i,
-    places: placesFrom(all.take(8 * patchesIn(shape)), shape),
-  }))
+  bases = shapes.map((shape) => levelFrom(all.take, shape, coarsest))
   copyShapes = new Uint32Array(copies)
   const marks = shapes.map((shape) => new Float32Array(all.take(12 * shape.copies)))
   shapes.forEach((shape, i) => {
@@ -146,7 +143,6 @@ export function surfacesWalk(joined?: Joined) {
     copyShapes,
     files: files.map((name) => new URL(name, base).href),
   })
-  const patches = (shape: Shape) => patchesOf([0, Math.ceil(shape.many / perPatch)])
   // Only shapes that stand here can learn.
   const stands = (i: number) => {
     const { first, copies } = shapes[i]
@@ -154,12 +150,7 @@ export function surfacesWalk(joined?: Joined) {
     return false
   }
   const begun = Promise.all(
-    bases.map(({ shape, places }) => {
-      const one = shapes[shape]
-      if (!stands(shape)) return
-      const level = 4
-      return joined.learn(one.coat, { level, patches: patches(one), ...places, space: 0.8 }, 'all')
-    }),
+    bases.map((places, i) => stands(i) && joined.learn(shapes[i].coat, places, 'all')),
   )
   let opening = true
   void begun.then(() => {
@@ -173,22 +164,22 @@ export function surfacesWalk(joined?: Joined) {
   let jobs: { cell: number; bytes: number; does: () => void }[] = []
   // The samples of shapes that stand more than once: all levels, and how many cells need each.
   type SharedShape = {
-    levels: Promise<Learnt[] | undefined>
+    levels: Promise<Places[][] | undefined>
     users: number[]
     known: (Promise<void> | undefined)[]
   }
   const sharing = new Map<number, SharedShape>()
-  const waiting = new Map<number, (levels?: Learnt[]) => void>()
+  const waiting = new Map<number, (levels?: Places[][]) => void>()
   async function share(shape: number, level: number) {
     let one = sharing.get(shape)
     if (!one) {
-      const levels = new Promise<Learnt[] | undefined>((done) => waiting.set(shape, done))
+      const levels = new Promise<Places[][] | undefined>((done) => waiting.set(shape, done))
       sharing.set(shape, (one = { levels, users: [0, 0, 0, 0], known: [] }))
       post({ shape, span: shapes[shape].shared! })
     }
     one.users[level]++
     one.known[level] ??= one.levels.then((levels) => {
-      if (levels) return joined!.learn(shapes[shape].coat, levels[level].places, 'level ' + level)
+      if (levels) return joined!.learn(shapes[shape].coat, levels[level], 'level ' + level)
     })
     await one.known[level]
   }
@@ -207,7 +198,7 @@ export function surfacesWalk(joined?: Joined) {
     one.shared = come.shared.filter(([shape]) => stands(shape))
     const name = 'cell ' + cell
     await Promise.all([
-      ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, places, name)),
+      ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, [places], name)),
       ...one.shared.map(([shape, level]) => share(shape, level)),
       ...come.faces
         .filter(({ shape }) => stands(shape))

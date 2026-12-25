@@ -2762,11 +2762,11 @@ export function* joining(
      * Tells a shape where finer samples and flat faces lie, once `refine` is done. `unlearn` knows them by the name.
      * Over when all that is there of the shape mixes them.
      */
-    async learn(coat: Coat, places: Samples | undefined, name: string, flats?: Flats) {
+    async learn(coat: Coat, places: Samples[] | undefined, name: string, flats?: Flats) {
       const all = wearing.get(coat) ?? []
       for (const { source } of all) {
         if (flats) source.mixes?.face(flats)
-        if (places) source.mixes?.learn(places, name)
+        for (const some of places ?? []) source.mixes?.learn(some, name)
       }
       await Promise.all(all.map((shape) => store!.mixAgain(shape)))
     },

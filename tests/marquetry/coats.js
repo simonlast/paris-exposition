@@ -242,10 +242,10 @@ export async function drawCoats(canvas, context, read, wait) {
   await joined.refine((job) => cutShape(job))
   const { turn, tear, lay, lift, face, page, mask } = joined.coats()
   const told = { ids: [0, 1, 2, 3, 4, 5], numbers: flats }
-  joined.learn(flatCoat, own.levels[4], 'all', told)
+  joined.learn(flatCoat, [own.levels[4]], 'all', told)
   for (const [copy] of slabs) face(copy, 6, told)
   // From far away each patch has one light. Then copies at the back get it four times as coarse.
-  joined.learn(coat, levels[4], 'all')
+  joined.learn(coat, [levels[4]], 'all')
   const all = []
   for (const [copy, matrix] of slabs)
     for (let face = 0; face < 6; face++)
@@ -319,7 +319,7 @@ export async function drawCoats(canvas, context, read, wait) {
     return Array.from(await read(wide, high))
   }
   const far = await settle()
-  joined.learn(coat, levels[0], 'near')
+  joined.learn(coat, [levels[0]], 'near')
   const laid = knots.map(([copy, m]) => {
     const { level, patches, ...some } = levels[m.elements[14] < -7 ? 1 : 0]
     return lay([{ copy, level, patches }], listOf(some, m))
