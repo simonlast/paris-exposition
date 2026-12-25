@@ -77,6 +77,13 @@ def flat_faces(P, N, I):
 def numbers_of(face, size, unit, spots):
     """The fourteen numbers of src/marquetry/samples.ts, for places in the shape's own space. `unit` is how
     long a spot is along both sides, in the metres of the shape."""
+    if 'bent' in face:
+        # No plane tells which corners are its own: the first three are nought, and the fourth says that it
+        # is a ring. Across what is rolled out each corner knows its place by itself.
+        u, v = (face[k] * size / unit[i] for i, k in enumerate('uv'))
+        lo = face['lo'] / unit
+        across = np.zeros(4) if face['rolled'] else np.append(u, -lo[0])
+        return np.concatenate([[0, 0, 0, face['round']], across, v, [-lo[1]], spots]).astype('f4')
     m = face['m'] * size
     long = np.linalg.norm(m)
     u, v = face['u'] * size / unit[0], face['v'] * size / unit[1]

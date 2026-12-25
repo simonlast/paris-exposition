@@ -7,7 +7,7 @@ TRIES = 8
 
 
 @numba.njit(cache=True)
-def _laid(tri, slot, tile, wide, high, at, got, seed):
+def _laid(tri, slot, tile, wide, high, at, got, seed, bent):
     np.random.seed(seed)
     for t in range(len(tri)):
         (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri[t]
@@ -36,15 +36,26 @@ def _laid(tri, slot, tile, wide, high, at, got, seed):
                             if b < 0 or c < 0 or b + c > 1:
                                 continue
                             got[s, i, j, k] = True
+                            if bent:
+                                # Which triangle it lies on, and where.
+                                at[s, i, j, k, 0], at[s, i, j, k, 1], at[s, i, j, k, 2] = b, c, t
+                                continue
                             at[s, i, j, k, 0] = u
                             at[s, i, j, k, 1] = v
                             at[s, i, j, k, 2] = az + b * (bz - az) + c * (cz - az)
 
 
-def faces_at(face, T, unit, spots, names, tile):
-    """For tiles (x, y): spots along both, places in the shape's metres (2 a spot), and which exist."""
-    tri = np.stack([(T @ face['u'] - face['lo'][0]) / unit[0], (T @ face['v'] - face['lo'][1]) / unit[1], T @ face['m']], -1)
+def faces_at(face, T, W, unit, spots, names, tile):
+    """For tiles (x, y): spots along both, places in the shape's metres (2 a spot), which exist, and for a
+    bent face which way each looks. `T` and `W` are the corners of its triangles and their ways."""
+    bent = 'bent' in face
+    tri = np.concatenate([face['uv'] / unit, np.zeros((len(T), 3, 1))], -1) if bent else np.stack([(T @ face['u'] - face['lo'][0]) / unit[0], (T @ face['v'] - face['lo'][1]) / unit[1], T @ face['m']], -1)
     wide, high = spots
+    if bent and face['round']:
+        # What crosses the cut is there on both sides of it.
+        over = np.flatnonzero(tri[..., 0].max(1) > wide + 1e-6)
+        tri = np.concatenate([tri, tri[over] - [wide, 0, 0]])
+        T, W = np.concatenate([T, T[over]]), np.concatenate([W, W[over]])
     # Two that turn against each other in the plane are both found.
     across = np.maximum(np.ceil(np.array([wide, high]) / tile), 1).astype(int)
     slot = np.full(across, -1)
@@ -52,7 +63,7 @@ def faces_at(face, T, unit, spots, names, tile):
         slot[x, y] = i
     at = np.zeros((len(names), tile + 1, tile + 1, TRIES, 3))
     got = np.zeros(at.shape[:-1], '?')
-    _laid(tri, slot, tile, wide, high, at, got, 7)
+    _laid(tri, slot, tile, wide, high, at, got, 7, bent)
     out = {}
     for i, (x, y) in enumerate(names):
         w = min(tile, max(1, int(np.ceil(wide)) - x * tile)) + 1
@@ -60,6 +71,12 @@ def faces_at(face, T, unit, spots, names, tile):
         first = np.argsort(~got[i, :w, :h], axis=-1, kind='stable')[..., :2]
         ok = np.take_along_axis(got[i, :w, :h], first, -1)
         q = np.take_along_axis(at[i, :w, :h], first[..., None], -2)
+        if bent:
+            b, c, t = q[..., :1], q[..., 1:2], q[..., 2].astype(int)
+            p, way = ((1 - b - c) * a[t, 0] + b * a[t, 1] + c * a[t, 2] for a in (T, W))
+            way = way / np.maximum(np.linalg.norm(way, axis=-1), 1e-9)[..., None]
+            out[x, y] = (w, h, p.astype('f4'), ok, way.astype('f4')) if ok.any() else None
+            continue
         p = (q[..., :1] * unit[0] + face['lo'][0]) * face['u'] + (q[..., 1:2] * unit[1] + face['lo'][1]) * face['v'] + q[..., 2:] * face['m']
-        out[x, y] = (w, h, p.astype('f4'), ok) if ok.any() else None
+        out[x, y] = (w, h, p.astype('f4'), ok, None) if ok.any() else None
     return out

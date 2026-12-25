@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { finder, mixer } from '../../src/marquetry/samples.ts'
+import { finder, mixer, nameOf, roundest } from '../../src/marquetry/samples.ts'
 
 // A ball of samples, and corners on it.
 const random = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0), seed / 2 ** 32)
@@ -259,4 +259,57 @@ test('A face of many kilometres is found as quickly as a small one', () => {
   const words = mix(new Uint8Array(corners.buffer), 24)
   const faces = [0, 1, 2, 3].map((i) => (words[4 * i] >>> 30 === 2 ? words[4 * i + 3] : -1))
   assert.deepEqual(faces, [0, 1, -1, -1])
+})
+
+test('A corner of a face that bends is known by its place and its way', () => {
+  const { learn, face, mix } = mixer(
+    { many: 1, size: [1, 1, 1] },
+    {
+      fields: [
+        { name: 'position', word: 0, type: 'float', one: 1 },
+        { name: 'normal', word: 3, type: 'byte', one: 127 },
+      ],
+    },
+  )
+  learn({
+    level: 0,
+    patches: [0],
+    places: new Float32Array(3),
+    ways: Float32Array.of(0, 1, 0),
+    space: 1,
+  })
+  // A ring round z whose corners share their places with the edge of something else.
+  const corners = [
+    [[1, 0, 0], [1, 0, 0], 0],
+    [[-0, 1, 0.3], [0, 1, 0], 0.25],
+    [[-1, 0, 0.1], [-1, 0, 0], 0.5],
+  ]
+  const bent = {
+    names: Uint32Array.from(corners, ([place]) => nameOf(place)),
+    faces: Uint32Array.of(2, 2, 2),
+    ways: Float32Array.from(corners.flatMap(([, way]) => way)),
+    rounds: Uint16Array.from(corners, ([, , round]) => Math.round(round * roundest)),
+  }
+  // Its own numbers must not catch every corner.
+  const numbers = Float32Array.of(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 9, 9)
+  face({ ids: [2], numbers, bent })
+  const asked = [...corners, [[1, 0, 0], [0, 0, 1], -1], [[0, 0, 0], [1, 0, 0], -1]]
+  const rows = new Uint8Array(16 * asked.length)
+  asked.forEach(([place, way], i) => {
+    const view = new DataView(rows.buffer, 16 * i)
+    place.forEach((v, k) => view.setFloat32(4 * k, v, true))
+    way.forEach((v, k) => view.setInt8(12 + k, 127 * v))
+  })
+  const words = mix(rows, 16)
+  asked.forEach(([, , round], i) => {
+    assert.equal(words[4 * i] >>> 30, round < 0 ? 1 : 2)
+    if (round < 0) return
+    assert.equal(words[4 * i + 3] & (2 ** 18 - 1), 2)
+    assert.ok(Math.abs((words[4 * i + 3] >>> 18) / roundest - round) < 1e-4)
+  })
+  // pack.py makes the same names.
+  assert.deepEqual(
+    [nameOf([0, -0, 1.5]), nameOf([-3.25, Math.fround(1e-3), 7])],
+    [4224043117, 3987662620],
+  )
 })

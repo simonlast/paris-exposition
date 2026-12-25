@@ -250,8 +250,77 @@ export type Flats = {
   /** The number of each face in its shape. */
   ids: ArrayLike<number>
   numbers: Float32Array
+  /** The corners of faces that bend, once for the shape. */
+  bent?: Bent
 }
 export const perFlat = 14
+/**
+ * Faces that bend without an edge, such as a road over a crest or a flute, have pictures as well. No plane tells
+ * which corners are theirs, so every corner is named. The first three numbers of such a face are nought, and
+ * the fourth is 1 if it is a ring. A face that is rolled out has no first direction: there each corner says
+ * how far round it lies.
+ */
+export type Bent = {
+  /** `nameOf` for each corner, and the face it belongs to. */
+  names: Uint32Array
+  faces: Uint32Array
+  /** Which way it looks, three numbers each. */
+  ways: Float32Array
+  /** How far round it lies, from 0 to `roundest`. */
+  rounds: Uint16Array
+}
+export const roundest = 2 ** 14 - 1
+const mostFaces = 2 ** 18
+
+const floats = new Float32Array(3)
+const bits = new Uint32Array(floats.buffer)
+/** A number for a place, from all its bits. Shapes keep their corners as they are in all their steps. */
+export function nameOf(p: ArrayLike<number>) {
+  let h = 0x9e3779b9
+  for (let k = 0; k < 3; k++) {
+    // Nought has two ways to be written.
+    floats[k] = p[k] + 0
+    h = Math.imul(h ^ bits[k], 0x85ebca6b)
+    h ^= h >>> 13
+  }
+  return h >>> 0
+}
+/** Tells the bent face of a corner and how far round it lies, as one number, or -1. */
+function bentFinder() {
+  const first = new Map<number, number>()
+  let known: Bent | undefined
+  return {
+    learn(bent: Bent) {
+      known = bent
+      first.clear()
+      // Those with one name follow one another within a face, but another face can have it too.
+      const order = Array.from(bent.names, (_, i) => i).sort((a, b) => bent.names[a] - bent.names[b])
+      const at = <A extends Uint32Array | Uint16Array>(from: A) =>
+        from.map((_, i) => from[order[i]]) as A
+      known = {
+        names: at(bent.names),
+        faces: at(bent.faces),
+        rounds: at(bent.rounds),
+        ways: bent.ways.map((_, i) => bent.ways[3 * order[Math.floor(i / 3)] + (i % 3)]),
+      }
+      known.names.forEach((name, i) => first.has(name) || first.set(name, i))
+    },
+    find(p: ArrayLike<number>, way: ArrayLike<number>) {
+      if (!known) return -1
+      const name = nameOf(p)
+      const { names, faces, ways, rounds } = known
+      let best = -1,
+        most = 0.9
+      for (let i = first.get(name) ?? names.length; names[i] === name; i++) {
+        const like = ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]
+        if (like <= most) continue
+        most = like
+        best = faces[i] + rounds[i] * mostFaces
+      }
+      return best
+    },
+  }
+}
 // A corner belongs to a face if it looks nearly the same way and lies this close to it, in metres.
 // Paving rises and falls by millimetres and is one face all the same.
 const aligned = 0.995,
@@ -280,6 +349,8 @@ function flatFinder(size: ArrayLike<number>) {
         if (known.has(ids[i])) continue
         known.add(ids[i])
         const own = numbers.slice(perFlat * i, perFlat * (i + 1))
+        // Bent faces are found by their corners.
+        if (!own[0] && !own[1] && !own[2]) continue
         const [x, y, z, d, ux, uy, uz, u0, vx, vy, vz, v0, wide, high] = own
         // How long one is along the way it looks, in metres.
         const long = 1 / Math.hypot(x / size[0], y / size[1], z / size[2])
@@ -368,7 +439,7 @@ export const most = 2 ** 24
  *   sample 0 | second << 24 | kind << 30
  *   sample 1 | third << 24
  *   sample 2
- *   the flat face it lies on
+ *   the face with a picture that it lies on | how far round it lies << 18
  * Its kind is 1, or 2 on a flat face. Nought stands for no mix.
  */
 export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'>) {
@@ -376,6 +447,7 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
   if (!position || !normal) throw Error('Only a shape with normals can have samples')
   if (many > most) throw Error('A shape has too many samples')
   const faces = flatFinder(size)
+  const rounds = bentFinder()
   const { learn, forget, knows, find } = finder(many, size)
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   const corner = [0, 0, 0],
@@ -387,7 +459,10 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
   return {
     learn,
     forget,
-    face: faces.learn,
+    face(flats: Flats) {
+      if (flats.bent) rounds.learn(flats.bent)
+      faces.learn(flats)
+    },
     /** The words for these vertices, all nought while it knows no samples. */
     mix(rows: Uint8Array, stride: number, vertices = rows.length / stride) {
       const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
@@ -398,7 +473,8 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
         read(view, v * stride, normal, way)
         const long = Math.hypot(way[0], way[1], way[2]) || 1
         for (let k = 0; k < 3; k++) way[k] /= long
-        const flat = faces.find(corner, way)
+        const bent = rounds.find(corner, way)
+        const flat = bent < 0 ? faces.find(corner, way) : bent
         find(corner, way, mix, 0)
         const to = 4 * v
         out[to] = mix.samples[0] | (mix.second[0] << 24) | ((flat < 0 ? 1 : 2) << 30)

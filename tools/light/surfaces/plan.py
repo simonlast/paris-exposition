@@ -12,6 +12,7 @@ import time
 from multiprocessing import Pool
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 
 from demand import LEAST, TILE, Shape
@@ -43,6 +44,15 @@ def copy_points(shape, copy, out):
     return wants
 
 
+def grid_of(p, ways, ok):
+    """One place and way for each spot of a bent tile. What lies on nothing takes the nearest."""
+    grid = np.concatenate([p[:, :, 0], ways[:, :, 0]], -1)
+    there = ok[:, :, 0]
+    if not there.all():
+        grid = grid[tuple(distance_transform_edt(~there, return_distances=False, return_indices=True))]
+    return grid.astype('f4')
+
+
 def tile_points(shape, copy, out):
     """Points for the pictures of a copy. Returns its tiles: face, level, x, y, and spots along both. And the
     numbers of its faces."""
@@ -66,8 +76,15 @@ def tile_points(shape, copy, out):
             for (x, y), laid in zip(names, shape.tiles_at(face, unit, spots, level, names)):
                 if laid is None:
                     continue
-                w, h, p, ok = laid
-                out.add(moved(M, p[ok] / shape.size), np.broadcast_to(way, (ok.sum(), 3)), ok.sum(-1).ravel())
+                w, h, p, ok, ways = laid
+                if ways is None:
+                    own = np.broadcast_to(way, (ok.sum(), 3))
+                else:
+                    # The edges of the sun are looked for on the surface itself.
+                    ways = turned(M, ways.reshape(-1, 3) * shape.size).reshape(p.shape)
+                    own = ways[ok]
+                    out.bent.append((len(out.frames), grid_of(moved(M, p.reshape(-1, 3) / shape.size).reshape(p.shape), ways, ok)))
+                out.add(moved(M, p[ok] / shape.size), own, ok.sum(-1).ravel())
                 corner = f['lo'][0] * f['u'] + f['lo'][1] * f['v'] + f['d'] * f['m'] + x * TILE * du + y * TILE * dv
                 at = moved(M, np.stack([corner, corner + du, corner + dv]) / shape.size)
                 tiles.append((int(face), level, x, y, w, h))
@@ -81,7 +98,7 @@ def tile_points(shape, copy, out):
 class Points:
     def __init__(self):
         self.P, self.N, self.many, self.groups = [], [], [], 0
-        self.frames, self.begins, self.blocks = [], [], []
+        self.frames, self.begins, self.blocks, self.bent = [], [], [], []
 
     def add(self, P, N, many):
         self.P.append(P.astype('f4'))
@@ -110,16 +127,27 @@ def ask(given):
         at=(shape.at / shape.size).astype('f4'), way=(shape.way * shape.size).astype('f4'), M=M.astype('f4'),
         known=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'), faces=len(shape.faces), copies=copies,
     )
+    about['bent'] = [corners_of(shape, f) for f in shape.faces[:shape.bent]]
     blocks = np.concatenate(out.blocks)
-    return about, np.concatenate(out.P), np.concatenate(out.N), np.concatenate(out.many), out.frames, out.begins, blocks
+    return about, np.concatenate(out.P), np.concatenate(out.N), np.concatenate(out.many), out.frames, out.begins, blocks, out.bent
+
+
+def corners_of(shape, face):
+    """What the page is told of the corners of a bent face: places as the shape has them, ways, and how far
+    round each lies."""
+    i, first = np.unique(shape.I[face['j']], return_index=True)
+    round_ = face['uv'][..., 0].ravel()[first] / face['wide'][0] if face['rolled'] else np.zeros(len(i))
+    # On a ring the end is the beginning.
+    return dict(place=shape.told['P'][i].astype('f4'), way=shape.told['N'][i], round=round_ % 1 if face['round'] else round_)
 
 
 def main(source, eyes, folder):
     start, plan, parts = time.time(), [], []
-    groups, points, frames, begins, blocks = 0, 0, [], [], []
+    groups, points, frames, begins, blocks, bent = 0, 0, [], [], [], []
     with Pool(4, begin, [eyes]) as pool:
-        for i, (about, P, N, many, f, b, own) in enumerate(pool.imap(ask, enumerate(shapes(source)))):
+        for i, (about, P, N, many, f, b, own, round_) in enumerate(pool.imap(ask, enumerate(shapes(source)))):
             about['copies'] = [(a + groups, wants, b_ + groups, *rest) for a, wants, b_, *rest in about['copies']]
+            bent += [(a + len(frames), grid) for a, grid in round_]
             frames += f
             begins += [(a + groups, *rest) for a, *rest in b]
             own[:, 0] += groups
@@ -133,7 +161,8 @@ def main(source, eyes, folder):
                 print(f'{time.time() - start:.0f} s: {i + 1} shapes, {points / 1e6:.2f} M points', flush=True)
     P, N, many = (np.concatenate([p[k] for p in parts]) for k in range(3))
     np.savez(f'{folder}/points.npz', position=P, normal=N, many=many,
-             frames=np.array(frames, 'f4').reshape(-1, 12), begins=np.array(begins, 'i8').reshape(-1, 5), blocks=np.concatenate(blocks))
+             frames=np.array(frames, 'f4').reshape(-1, 12), begins=np.array(begins, 'i8').reshape(-1, 5), blocks=np.concatenate(blocks),
+             bent=np.array([a for a, _ in bent], 'i8'), grids=np.concatenate([g.reshape(-1, 6) for _, g in bent] or [np.zeros((0, 6), 'f4')]))
     pickle.dump(plan, open(f'{folder}/plan.pkl', 'wb'))
     levels = np.bincount([b[3] for b in begins], minlength=5)
     print(f'{time.time() - start:.0f} s: {len(plan)} shapes, {sum(len(s["copies"]) for s in plan)} copies,'

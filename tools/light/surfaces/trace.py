@@ -176,7 +176,7 @@ def sunlit(at, P, N, rays=16):
     return np.array(dr.block_reduce(dr.ReduceOp.Add, seen, rays)) / rays
 
 
-def edges(at, frames, begins, seen, sun):
+def edges(at, frames, begins, seen, sun, bent):
     """The sun in quarters of a spot, for tiles where it is neither all there nor all gone. First one ray for each
     spot tells which those are."""
     rng = np.random.default_rng(5)
@@ -186,8 +186,13 @@ def edges(at, frames, begins, seen, sun):
         W, H = max(1, each * (w - 1)), max(1, each * (h - 1))
         x, y = np.meshgrid(np.arange(W), np.arange(H), indexing='ij')
         x, y = (x + rng.random(x.shape)) / each, (y + rng.random(y.shape)) / each
+        if i in bent:
+            k, l = np.minimum(x.astype(int), max(w - 2, 0)), np.minimum(y.astype(int), max(h - 2, 0))
+            s, t, g = (x - k)[..., None], (y - l)[..., None], bent[i]
+            both = (g[k, l] * (1 - s) + g[k + 1, l] * s) * (1 - t) + (g[k, l + 1] * (1 - s) + g[k + 1, l + 1] * s) * t
+            return both.reshape(-1, 6).astype('f4')
         p = frames[i, :3] + x[..., None] * frames[i, 3:6] + y[..., None] * frames[i, 6:9]
-        return p.reshape(-1, 3).astype('f4')
+        return np.concatenate([p, np.broadcast_to(frames[i, 9:], p.shape)], -1).reshape(-1, 6).astype('f4')
 
     def of(tiles, each, rays):
         """For some tiles at a time: their number, and the sun on their dots."""
@@ -197,14 +202,16 @@ def edges(at, frames, begins, seen, sun):
             size += len(some[-1][1])
             if size > 1_500_000 or n == len(tiles) - 1:
                 P = np.concatenate([p for _, p in some])
-                N = np.concatenate([np.broadcast_to(frames[i, 9:].astype('f4'), p.shape) for i, p in some])
-                got, to = sunlit(at, P, N, rays), 0
+                N = P[:, 3:] / np.maximum(np.linalg.norm(P[:, 3:], axis=1), 1e-9)[:, None]
+                got, to = sunlit(at, P[:, :3], N, rays), 0
                 for i, p in some:
                     yield i, got[to:to + len(p)]
                     to += len(p)
                 some, size = [], 0
 
     turned = frames[:, 9:] @ sun > .02
+    for i, grid in bent.items():
+        turned[i] = (grid[..., 3:] @ sun > .02).any()
     ask = np.flatnonzero(seen & turned & (begins[:, 3] < 4) & (begins[:, 1:3].min(1) > 1))
     crossed = [i for i, got in of(ask, 1, 2) if .003 < got.mean() < .997]
     names, masks = [], []
@@ -289,7 +296,12 @@ def main(folder):
     done['sun'] = done['sun'][:, 0]
     done['lies'], done['mixed'], done['seen'], done['coarser'] = lies, mixed, tile_seen, coarser.astype('u1')
     np.savez(f'{folder}/light.npz', **done)
-    names, masks = edges(at, given['frames'], begins, tile_seen, np.asarray(walk['sun']))
+    grids, to, bent = given['grids'], 0, {}
+    for i in given['bent'].tolist():
+        w, h = begins[i, 1:3]
+        bent[i] = grids[to:to + w * h].reshape(w, h, 6)
+        to += w * h
+    names, masks = edges(at, given['frames'], begins, tile_seen, np.asarray(walk['sun']), bent)
     np.savez(f'{folder}/masks.npz', names=np.array(names, 'i8'), sizes=np.array([m.shape for m in masks], 'i8').reshape(-1, 2),
              dots=np.concatenate([m.ravel() for m in masks]) if masks else np.zeros(0, 'u1'))
     say(f'{len(masks)} of {len(given["begins"])} tiles have an edge of the sun')

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { patchesOf, readCell, readShared } from '../src/light/cells.ts'
+import { patchesOf, readBent, readCell, readShared } from '../src/light/cells.ts'
 
 // Files as tools/light/surfaces/pack.py writes them.
 const fileOf = (head, ...parts) => {
@@ -106,4 +106,20 @@ test('A shape that stands often tells its samples with the distance between them
     ],
   )
   assert.deepEqual([...patchesOf([3, 2, 9, 1])], [3, 4, 9])
+})
+
+test('The corners of bent faces come out with their names, ways and places round', () => {
+  const corner = (name, u, v, round) => {
+    const out = new Uint8Array(8)
+    new Uint32Array(out.buffer)[0] = name
+    new Int8Array(out.buffer).set([u, v], 4)
+    new Uint16Array(out.buffer)[3] = round
+    return out
+  }
+  const lists = [corner(4e9, 127, 0, 0), corner(7, 0, 0, 16383), corner(9, 0, 127, 5)]
+  const { names, faces, ways, rounds } = readBent(fileOf([1, 2], ...lists))
+  assert.deepEqual([...names], [4e9, 7, 9])
+  assert.deepEqual([...faces], [0, 1, 1])
+  assert.deepEqual([...rounds], [0, 16383, 5])
+  assert.deepEqual([...ways], [1, 0, 0, 0, 0, 1, 0, 1, 0])
 })

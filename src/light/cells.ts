@@ -1,4 +1,4 @@
-import { perFlat, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
+import { perFlat, samplesIn, type Bent, type Flats, type Places } from '../marquetry/samples.ts'
 import { pageSize, type Page, type Tile } from '../marquetry/coats.ts'
 
 // The files of the light that every surface keeps for itself (docs/light-on-surfaces.md). A file is
@@ -32,6 +32,8 @@ export type Told = {
   kinds: Runs
   /** The file with all its samples, for a shape that stands more than once. */
   shared?: Span
+  /** The file with the corners of its bent faces, which are its first ones. */
+  bent?: Span
 }
 /** A file, and where in it. */
 export type Span = [file: number, from: number, to: number]
@@ -82,6 +84,30 @@ export function opened<Head>(file: Uint8Array<ArrayBuffer>) {
   return { head, take }
 }
 
+/** The corners of the bent faces of a shape, 8 bytes each: name, way, and how far round. */
+export function readBent(file: Uint8Array<ArrayBuffer>): Bent {
+  const { head, take } = opened<number[]>(file)
+  const many = head.reduce((sum, n) => sum + n, 0)
+  const bytes = take(8 * many)
+  const [words, shorts, turns] = [new Uint32Array(bytes), new Uint16Array(bytes), new Int8Array(bytes)]
+  const ways = new Float32Array(3 * many)
+  for (let i = 0; i < many; i++) ways.set(wayFrom(turns[8 * i + 4], turns[8 * i + 5]), 3 * i)
+  return {
+    names: Uint32Array.from({ length: many }, (_, i) => words[2 * i]),
+    faces: Uint32Array.from(head.flatMap((n, face) => Array(n).fill(face))),
+    rounds: Uint16Array.from({ length: many }, (_, i) => shorts[4 * i + 3]),
+    ways,
+  }
+}
+// A way on the eight sides of a die laid flat.
+function wayFrom(a: number, b: number) {
+  let x = a / 127,
+    y = b / 127
+  const z = 1 - Math.abs(x) - Math.abs(y)
+  if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]
+  const long = Math.hypot(x, y, z) || 1
+  return [x / long, y / long, z / long]
+}
 /** Places and ways of samples, 8 bytes each. */
 export function placesFrom(bytes: ArrayBuffer, { low, high }: Pick<Told, 'low' | 'high'>) {
   const shorts = new Uint16Array(bytes),
@@ -92,13 +118,7 @@ export function placesFrom(bytes: ArrayBuffer, { low, high }: Pick<Told, 'low' |
   for (let i = 0; i < many; i++) {
     for (let k = 0; k < 3; k++)
       places[3 * i + k] = low[k] + (shorts[4 * i + k] / 65535) * (high[k] - low[k])
-    // The way on the eight sides of a die laid flat.
-    let x = turns[8 * i + 6] / 127,
-      y = turns[8 * i + 7] / 127
-    const z = 1 - Math.abs(x) - Math.abs(y)
-    if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]
-    const long = Math.hypot(x, y, z) || 1
-    ways.set([x / long, y / long, z / long], 3 * i)
+    ways.set(wayFrom(turns[8 * i + 6], turns[8 * i + 7]), 3 * i)
   }
   return { places, ways }
 }

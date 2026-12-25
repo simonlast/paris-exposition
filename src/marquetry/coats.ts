@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { roomIn } from './room.ts'
 import { across } from './sheet.ts'
-import { perFlat, perPatch, samplesIn, type Flats, type Sampled } from './samples.ts'
+import { perFlat, perPatch, roundest, samplesIn, type Flats, type Sampled } from './samples.ts'
 
 // What each copy of a shape has for itself on its surface, such as the light that falls on it: its
 // coat. Copies share a shape and all its pieces, but a wall in the sun and one in the shade
@@ -322,8 +322,10 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
         const list = new Uint32Array(2 * columns * rows)
         own.known.set(id, { columns, rows, at, list, held: new Map() })
         const head = new Uint32Array(2 * perFace)
-        head.set([at, columns | (rows << 16)])
         const told = numbers.subarray(perFlat * i, perFlat * (i + 1))
+        // A ring says so in the last bit.
+        const ring = told[3] === 1 && !told[0] && !told[1] && !told[2]
+        head.set([at, (columns | (rows << 16) | (+ring << 31)) >>> 0])
         const floats = new Float32Array(head.buffer)
         floats.set([told[12], told[13], ...told.subarray(4, 12)], 2)
         send(own.at + perFace * id, head)
@@ -383,8 +385,9 @@ export const coatGLSL = `
   uniform highp usampler2D joinedLists;
   // Where the place of the copy is in the table, and what its corner mixes. Below nought: nothing.
   int joinedCopy=0,joinedMixed=-1;
-  // The flat face that the corner lies on.
+  // The face with a picture that the corner lies on, and how far round, from 0 to 1.
   int joinedFace=-1;
+  float joinedRound=0.;
   uvec2 joinedWords(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
   // The patch that was asked for last, and where its samples lie.
   int joinedPatch=-1;
@@ -405,7 +408,10 @@ export const coatGLSL = `
     int copy=joinedCopy>>2;
     ivec4 coat=texelFetch(joinedCoats,ivec2(copy&${width - 1},copy>>10),0);
     if(coat.x<=0) return false;
-    if(kind==2u&&coat.z>0) joinedFace=coat.z+6*int(words.w);
+    if(kind==2u&&coat.z>0){
+      joinedFace=coat.z+6*int(words.w&262143u);
+      joinedRound=float(words.w>>18)/${roundest}.;
+    }
     share.yz=vec2((words.x>>24)&63u,(words.y>>24)&63u)/63.;
     share.x=1.-share.y-share.z;
     a=joinedSample(coat.x,int(words.x&16777215u));
@@ -415,9 +421,13 @@ export const coatGLSL = `
   }
   // Where a corner lies in the picture of its face, once \`joinedSamples\` was asked.
   vec4 joinedNumbers(int at){ return uintBitsToFloat(uvec4(joinedWords(at),joinedWords(at+1))); }
-  vec2 joinedSpot(vec3 at){
-    if(joinedFace<0) return vec2(0.);
-    return vec2(dot(joinedNumbers(joinedFace+2),vec4(at,1.)),dot(joinedNumbers(joinedFace+4),vec4(at,1.)));
+  // The third number is another way to say the first for a ring, without a leap where that has one.
+  vec3 joinedSpot(vec3 at){
+    if(joinedFace<0) return vec3(0.);
+    float wide=uintBitsToFloat(joinedWords(joinedFace+1).x);
+    vec2 spot=vec2(dot(joinedNumbers(joinedFace+2),vec4(at,1.)),dot(joinedNumbers(joinedFace+4),vec4(at,1.)));
+    spot.x+=joinedRound*wide;
+    return vec3(spot,(fract(joinedRound+.5)-.5)*wide);
   }
 `
 
@@ -430,31 +440,34 @@ export const pageGLSL = `
   uniform highp usampler2D joinedLists;
   uniform highp sampler2DArray joinedPages;
   uvec2 joinedList(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
-  bool joinedPage(int face,vec2 spot,out vec4 one,out vec4 two,out float mask){
+  bool joinedPage(int face,vec3 at,out vec4 one,out vec4 two,out float mask){
     one=two=vec4(0.);
     mask=-1.;
     uvec2 head=joinedList(face);
     if(head.x==0u) return false;
-    ivec2 many=ivec2(head.y&65535u,head.y>>16);
-    spot=clamp(spot,vec2(0.),uintBitsToFloat(joinedList(face+1)));
+    ivec2 many=ivec2(head.y&65535u,(head.y>>16)&32767u);
+    vec2 size=uintBitsToFloat(joinedList(face+1)),spot=at.xy;
+    // A triangle that crosses the cut of a ring leaps in one way of saying it, and not in the other.
+    float leap=fwidth(at.x),other=fwidth(at.z);
+    if(head.y>>31>0u&&other<.99*leap) spot.x=at.z<0. ? at.z+size.x : at.z;
+    spot=clamp(spot,vec2(0.),size);
     ivec2 tile=clamp(ivec2(floor(spot/${step}.)),ivec2(0),many-1);
     uvec2 found=joinedList(int(head.x)+tile.y*many.x+tile.x);
     if(found.x==0u) return false;
     int level=int(found.x>>28),number=int(found.x&65535u)-1;
     vec2 inside=clamp(spot/float(1<<level)-vec2(tile>>level)*${step}.,0.,${step}.);
-    vec2 at=vec2((found.x>>16)&63u,(found.x>>22)&63u)+.5+inside;
-    at=(vec2(number%${abreast},number/${abreast})*${pageSize}.+at)/vec2(textureSize(joinedPages,0).xy);
-    one=textureLod(joinedPages,vec3(at,0.),0.);
-    two=textureLod(joinedPages,vec3(at,1.),0.);
+    vec2 place=vec2((found.x>>16)&63u,(found.x>>22)&63u)+.5+inside;
+    place=(vec2(number%${abreast},number/${abreast})*${pageSize}.+place)/vec2(textureSize(joinedPages,0).xy);
+    one=textureLod(joinedPages,vec3(place,0.),0.);
+    two=textureLod(joinedPages,vec3(place,1.),0.);
     if(found.y>0u){
       number=int(found.y&65535u)-1;
-      vec2 last=min(vec2(${step}.),ceil(uintBitsToFloat(joinedList(face+1))/float(1<<level))-vec2(tile>>level)*${step}.);
+      vec2 last=min(vec2(${step}.),ceil(size/float(1<<level))-vec2(tile>>level)*${step}.);
       // A dot of the mask stands for a quarter of the way between two spots, and lies in its middle.
-      at=vec2((found.y>>16)&63u,(found.y>>22)&63u)*${fine}.+clamp(inside*${fine}.,vec2(.5),last*${fine}.-.5);
-      int place=number>>2;
-      at=(vec2(place%${masksAbreast},place/${masksAbreast})*${fine * pageSize}.+at)/vec2(textureSize(joinedPages,0).xy);
-      vec4 four=textureLod(joinedPages,vec3(at,2.),0.);
-      mask=four[number&3];
+      place=vec2((found.y>>16)&63u,(found.y>>22)&63u)*${fine}.+clamp(inside*${fine}.,vec2(.5),last*${fine}.-.5);
+      int four=number>>2;
+      place=(vec2(four%${masksAbreast},four/${masksAbreast})*${fine * pageSize}.+place)/vec2(textureSize(joinedPages,0).xy);
+      mask=textureLod(joinedPages,vec3(place,2.),0.)[number&3];
     }
     return true;
   }

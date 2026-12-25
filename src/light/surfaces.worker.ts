@@ -1,5 +1,5 @@
-import type { Places } from '../marquetry/samples.ts'
-import { readCell, readShared, type Come, type Span, type Told } from './cells.ts'
+import type { Bent, Places } from '../marquetry/samples.ts'
+import { readBent, readCell, readShared, type Come, type Span, type Told } from './cells.ts'
 
 // Fetches cells of light and unpacks them beside the page.
 
@@ -7,7 +7,11 @@ export type Ask =
   | { shapes: Told[]; copyShapes: Uint32Array; files: string[] }
   | { cell: number; span: Span }
   | { shape: number; span: Span }
-export type Answer = { cell: number; come?: Come } | { shape: number; levels?: Places[][] }
+  | { bent: number; span: Span }
+export type Answer =
+  | { cell: number; come?: Come }
+  | { shape: number; levels?: Places[][] }
+  | { bent: number; corners?: Bent }
 
 let known: Extract<Ask, { files: string[] }>
 async function bring([file, from, to]: Span) {
@@ -34,12 +38,15 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
         ...come.pages.flatMap(({ one, two }) => [one.buffer, two.buffer]),
         ...come.masks.map(({ buffer }) => buffer),
       ])
+    } else if ('bent' in data) {
+      post({ bent: data.bent, corners: readBent(await bring(data.span)) })
     } else {
       const { shape, span } = data
       post({ shape, levels: readShared(await bring(span), known.shapes[shape]) })
     }
   } catch (error) {
     console.warn('Light of a place is missing', error)
-    post('cell' in data ? { cell: data.cell } : { shape: data.shape })
+    if ('bent' in data) post({ bent: data.bent })
+    else post('cell' in data ? { cell: data.cell } : { shape: data.shape })
   }
 }

@@ -1,7 +1,15 @@
 import type * as T from 'three'
 import type { Coat, Dress, Run, Tile } from '../marquetry/coats.ts'
 import type { joining } from '../marquetry/joined.ts'
-import { coarsest, perFlat, perPatch, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
+import {
+  coarsest,
+  perFlat,
+  perPatch,
+  samplesIn,
+  type Bent,
+  type Flats,
+  type Places,
+} from '../marquetry/samples.ts'
 import { file } from '../files.ts'
 import { arrive } from '../arrive.ts'
 import { fineUniforms, fineUnit } from '../renderer/fine.ts'
@@ -217,6 +225,29 @@ export function surfacesWalk(joined?: Joined) {
       { ids, numbers: Float32Array.from(numbers) },
     ])
   }
+  // The corners of the bent faces of a shape, told once when the first of them is needed.
+  const bending = new Map<number, (corners?: Bent) => void>()
+  const bends = new Map<number, Promise<void>>()
+  const bend = (shape: number) => {
+    const span = shapes[shape].bent
+    if (!span) return
+    let one = bends.get(shape)
+    if (!one) {
+      const corners = new Promise<Bent | undefined>((done) => bending.set(shape, done))
+      post({ bent: shape, span })
+      one = corners.then(
+        (bent) =>
+          bent &&
+          joined!.learn(shapes[shape].coat, undefined, 'bent', {
+            ids: [],
+            numbers: new Float32Array(),
+            bent,
+          }),
+      )
+      bends.set(shape, one)
+    }
+    return one
+  }
   async function take(cell: number, come: Come) {
     const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
     held.set(cell, one)
@@ -227,6 +258,7 @@ export function surfacesWalk(joined?: Joined) {
     await Promise.all([
       ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, [places], name)),
       ...one.shared.map(([shape, level]) => share(shape, level)),
+      ...[...new Set(come.faces.map(({ copy }) => copyShapes[copy]))].map(bend),
       ...facesOf(come.faces).map(([shape, flats]) =>
         joined!.learn(shapes[shape].coat, undefined, name, flats),
       ),
@@ -306,6 +338,10 @@ export function surfacesWalk(joined?: Joined) {
     for (const [shape, level] of one.shared) unshare(shape, level)
   }
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    if ('bent' in data) {
+      bending.get(data.bent)?.(data.corners)
+      return void bending.delete(data.bent)
+    }
     if ('shape' in data) {
       waiting.get(data.shape)?.(data.levels)
       return void waiting.delete(data.shape)
@@ -403,7 +439,7 @@ export const surfacesVertex = {
         addLit(c,share.z);
         vLitFace=joinedFace;
         // A triangle has a picture if its corners all name the same.
-        vLitSpot=vec4(joinedSpot(position),vec2(joinedFace&1023,(joinedFace*337)&1023));
+        vLitSpot=vec4(joinedSpot(position),(joinedFace*337)&8191);
       }
     }
   #endif
@@ -437,7 +473,7 @@ export const surfacesGLSL = `
       fineWay=vLitWay.xyz;
       vec4 one,two;
       float mask;
-      if(vLitFace>=0&&all(lessThan(abs(vLitSpot.zw-vec2(vLitFace&1023,(vLitFace*337)&1023)),vec2(.01)))&&joinedPage(vLitFace,vLitSpot.xy,one,two,mask)){
+      if(vLitFace>=0&&abs(vLitSpot.w-float((vLitFace*337)&8191))<.02&&joinedPage(vLitFace,vLitSpot.xyz,one,two,mask)){
         got=vec4(litFrom(one.r,one.gb),mask<0. ? two.a : mask);
         fineWay=two.xyz*2.008-1.008;
         fineSharp=true;

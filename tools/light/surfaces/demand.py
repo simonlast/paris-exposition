@@ -5,6 +5,7 @@ A visitor stands at `eyes`. What none of them comes near gets few samples and sm
 import numpy as np
 from scipy.ndimage import minimum_filter
 
+from bent import bent_faces
 from raster import faces_at
 from samples import PATCH, STEP, flat_faces, in_patches, strewn, thinned
 from shapes import moved
@@ -22,6 +23,9 @@ MOST = 12
 LEAST = 2
 # All copies of a shape have about so many patches together, or one each.
 PATCHES = 4000
+# A face so wide, in metres, is looked at triangle by triangle, and one with more tiles gets none.
+WIDE = 150
+HUGE = 40_000
 # So many copies of a wide shape are looked at one by one.
 NEAREST = 8
 
@@ -39,9 +43,13 @@ class Shape:
         P, I = told['P'] * self.size, told['I']
         N = told['N'] / self.size
         N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
-        self.P, self.I = P, I
+        self.P, self.N, self.I = P, N, I
         self.low, self.high = told['P'].min(0), told['P'].max(0)
-        self.faces, of, n, area = flat_faces(P, N, I)
+        flat, of, n, area = flat_faces(P, N, I)
+        bent, own = bent_faces(P, N, I)
+        # Those that bend come first, and take what is flat in them.
+        self.bent, self.faces = len(bent), bent + flat
+        of = np.where(own >= 0, own, np.where(of >= 0, of + len(bent), -1))
         # The same box can be a house in one place and a lath in another. `size` is that of the largest.
         # In stops, how much smaller each copy is.
         own = np.linalg.norm(self.M[:, :3, :3], axis=2)
@@ -144,16 +152,22 @@ class Shape:
         i = starts[who] + ((nth + .5) * within[who] / many[who]).astype('i8')
         return many, self.at[i], self.way[i]
 
+    def place(self, f, uv):
+        """About where a place of a picture lies. What is rolled out counts as being on its line."""
+        if f.get('rolled'):
+            line = self.P[self.I[f['j']]].mean((0, 1))
+            return line + (uv[..., 1:] - line @ f['v']) * f['v']
+        return uv[..., :1] * f['u'] + uv[..., 1:] * f['v'] + f['d'] * f['m']
+
     def pictures(self, copy):
-        """The flat faces of a copy that somebody comes near enough to. For each its number, how long a spot
+        """The faces of a copy that somebody comes near enough to. For each its number, how long a spot
         is along both sides, how many there are, how fine it is, and the finest level that each tile needs."""
         if not self.faces:
             return
         M = self.M[copy]
         if self.about is None:
-            middle = [f['lo'] + f['wide'] / 2 for f in self.faces]
             self.about = (
-                np.stack([c[0] * f['u'] + c[1] * f['v'] + f['d'] * f['m'] for c, f in zip(middle, self.faces)]) / self.size,
+                np.stack([self.place(f, f['lo'] + f['wide'] / 2) for f in self.faces]) / self.size,
                 *(np.stack([f[k] for f in self.faces]) / self.size for k in 'uv'), np.stack([f['wide'] for f in self.faces]),
             )
         middle, u, v, wide = self.about
@@ -161,18 +175,26 @@ class Shape:
         own = np.stack([np.linalg.norm(a @ M[:3, :3], axis=1) for a in (u, v)], 1)
         long = wide * own
         near = self.eyes.query(moved(M, middle))[0] - np.linalg.norm(long, axis=1) / 2
+        # The country round the fair is one piece and kilometres wide, and what lies near may be a hole in it.
+        for i in np.flatnonzero((long.max(1) > WIDE) & (near < REACH[-1])):
+            T = self.P[self.I[self.faces[i]['j']]]
+            mid = T.mean(1)
+            reach = np.linalg.norm(T - mid[:, None], axis=-1).max(1) * 2.0 ** self.less[copy]
+            near[i] = (self.eyes.query(moved(M, mid / self.size))[0] - reach).min()
         fine = fineness(np.maximum(near, 0))
         for i in np.flatnonzero((fine < 5) & (long.max(1) >= LEAST * STEP * 2.0 ** fine)):
             f, e = self.faces[i], int(fine[i])
             unit = STEP * 2.0 ** e / np.maximum(own[i], 1e-9)
             spots = np.maximum(wide[i] / unit, 0.02)
             many = np.maximum(np.ceil(spots / TILE), 1).astype(int)
+            if many.prod() > HUGE:
+                continue
             wants = np.zeros(many, int)
             if many.max() > 1:
                 # Where the edges and the middles of tiles are.
                 k = np.stack(np.meshgrid(*[np.arange(2 * n + 1) for n in many], indexing='ij'), -1)
                 uv = np.minimum(k * TILE / 2, spots) * unit + f['lo']
-                p = uv[..., :1] * f['u'] + uv[..., 1:] * f['v'] + f['d'] * f['m']
+                p = self.place(f, uv)
                 far = self.eyes.query(moved(M, p.reshape(-1, 3) / self.size), workers=4 if p.size > 6e4 else 1)[0]
                 far = minimum_filter(far.reshape(k.shape[:2]), 3, mode='nearest')[1::2, 1::2]
                 # Between those places it can be a little less.
@@ -186,5 +208,5 @@ class Shape:
         new = [name for name in names if name not in known]
         if new:
             face = self.faces[number]
-            known.update(faces_at(face, self.P[self.I[face['j']]], unit * 2**level, spots / 2**level, new, TILE))
+            known.update(faces_at(face, self.P[self.I[face['j']]], self.N[self.I[face['j']]], unit * 2**level, spots / 2**level, new, TILE))
         return [known[name] for name in names]

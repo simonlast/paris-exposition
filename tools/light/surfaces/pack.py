@@ -144,6 +144,25 @@ def places_bytes(shape, at, way):
     return out.tobytes()
 
 
+def named(place):
+    """What `nameOf` in src/marquetry/samples.ts makes of the four bytes of three numbers."""
+    bits = (np.asarray(place, '<f4') + 0.).astype('<f4').view('<u4').reshape(-1, 3).astype('u8')
+    h = np.full(len(bits), 0x9e3779b9, 'u8')
+    for k in range(3):
+        h = (h ^ bits[:, k]) * 0x85ebca6b & 0xffffffff
+        h ^= h >> 13
+    return h.astype('<u4')
+
+
+def corners_bytes(corners):
+    """The corners of a bent face: name, way, and how far round."""
+    out = np.zeros((len(corners['place']), 8), 'u1')
+    out[:, :4] = named(corners['place']).view('u1').reshape(-1, 4)
+    out[:, 4:6] = eight_sides(corners['way']).view('u1')
+    out[:, 6:] = np.round(np.clip(corners['round'], 0, 1) * 16383).astype('<u2').view('u1').reshape(-1, 2)
+    return out[np.lexsort(out.T[::-1])].tobytes()
+
+
 def picture(a):
     """Channel by channel, each number as its difference to the one on the left."""
     a = a[..., None] if a.ndim == 2 else a
@@ -274,6 +293,10 @@ def main(folder, target):
                 a = filled(a, np.minimum(share, 1)).astype('f4')
                 if own.any():
                     a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
+                spots = np.ceil(s['copies'][ci][4][face][12] / 2 ** level - 1e-4)
+                if s['copies'][ci][4][face][:4].tolist() == [0, 0, 0, 1] and not xs and W == spots + 1:
+                    # A ring ends where it begins.
+                    a[0] = a[-1] = (a[0] + a[-1]) / 2
                 under[face] = a, xs * TILE, ys * TILE
                 # Far off there are hundreds of thousands of small faces, and their samples do as well.
                 if begins[some[0][0], 3] > 2 and max(W, H) < 6:
@@ -406,6 +429,14 @@ def main(folder, target):
         out.write(file)
         told[si]['shared'] = [0, at, at + len(file)]
         at += len(file)
+    bent = 0
+    for si in sorted({one[1] for cell in cells.all.values() for one in cell['tiles'] if one[3] < len(plan[one[1]]['bent'])}):
+        lists = plan[si]['bent']
+        file = file_of([len(one['place']) for one in lists], [corners_bytes(one) for one in lists])
+        out.write(file)
+        told[si]['bent'] = [0, at, at + len(file)]
+        at += len(file)
+        bent += len(file)
     out.close()
     head = dict(shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=['cells.bin'])
     first = file_of(head, [
@@ -415,7 +446,7 @@ def main(folder, target):
     ])
     open(f'{target}/start.gz', 'wb').write(first)
     sizes = {f: sum(b - a for e, _, _, _, a, b in spans if e == f) for f in range(5)}
-    say(f'first file {len(first) / 1e6:.2f} MB, cells {at / 1e6:.1f} MB', {k: round(v / 1e6, 2) for k, v in sizes.items()})
+    say(f'first file {len(first) / 1e6:.2f} MB, cells {at / 1e6:.1f} MB, corners of what bends {bent / 1e6:.2f} MB', {k: round(v / 1e6, 2) for k, v in sizes.items()})
 
 
 if __name__ == '__main__':
