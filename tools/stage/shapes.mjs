@@ -23,9 +23,9 @@ import { gzip } from 'node:zlib'
 // What each kind of job in src/loading/workshop/jobs.ts calls. All that these files import, however
 // far down, counts too.
 const calls = {
-  plants: ['bedding.ts'],
-  esplanade: ['architecture.ts', 'places/south/index.ts', 'pomoneHall.ts', 'kit.ts', 'renderer/tiers.ts'],
-  lambert: ['lambert.ts', 'kit.ts', 'renderer/tiers.ts'],
+  plants: ['plants/bedding.ts'],
+  esplanade: ['places/architecture.ts', 'places/south/index.ts', 'places/pomone/pomoneHall.ts', 'kit/kit.ts', 'renderer/tiers.ts'],
+  lambert: ['places/lambert/lambert.ts', 'kit/kit.ts', 'renderer/tiers.ts'],
   monuments: ['places/city/index.ts'],
   italy: ['places/italy/index.ts'],
   cours: ['places/cours/index.ts'],
