@@ -32,6 +32,20 @@ export async function handOver() {
     }
     return [...some].sort((a, b) => a - b)
   }
+  // How many times rougher than anyone may see it is without each step, or without what stands on it.
+  const missedBy = ({ shape }, steps) => {
+    const by = new Map(steps.map((s) => [s, 0]))
+    const pass = (s, much) => {
+      if (!(by.get(s) < much)) return
+      by.set(s, much)
+      for (const u of shape.under[s]) pass(u, much)
+    }
+    for (const s of steps) {
+      const { seen, around } = without(shape, s)
+      pass(s, Math.max(seen / soft, around / coarse))
+    }
+    return steps.map((s) => +by.get(s).toPrecision(3))
+  }
   const long = (view, around) =>
     held.reduce(
       (sum, one) => sum + wanted(one, view, around).reduce((n, s) => n + one.shape.bytes[s], 0),
@@ -50,7 +64,8 @@ export async function handOver() {
     )
   const { askedFirst } = await import('/src/renderer/pictures.ts')
   const steps = held
-    .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse)])
+    .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse), one])
     .filter(([where, steps]) => where !== undefined && steps.length)
+    .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
   return { steps, pictures: [...askedFirst].sort() }
 }

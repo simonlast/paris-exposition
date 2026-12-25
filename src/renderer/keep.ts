@@ -362,6 +362,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
   }
 
+  // Somebody may walk before all pictures of the first view are there. Then the rest go to the
+  // card a part a frame, as all later ones do.
+  let walked = false
   // Pictures that came small and are being fetched in full.
   const growing = new Set<T.Texture['source']>()
   // An unpacked picture of 2048 pixels takes 16 MB. A hundred can come at once, so only a
@@ -379,13 +382,14 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   async function grow(map: T.Texture, opening: boolean) {
     const { url, flip } = originOf(map)!
     const known = blocks && (await blocksFor([...(found.get(map.source)?.maps ?? [map])]))
-    if (known instanceof Uint8Array && (await layInstead(map, known, opening))) return
+    if (known instanceof Uint8Array && (await layInstead(map, known, opening && !walked))) return
     const file = await full(url).catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 3000))
       return packed(url)
     })
-    const hands = opening ? behindPoster : later
-    await hands(async () => replace(map, await again(() => decoded(file, flip)), opening))
+    const hidden = opening && !walked
+    const hands = hidden ? behindPoster : later
+    await hands(async () => replace(map, await again(() => decoded(file, flip)), hidden))
     if (known === 'no') for (const one of found.get(map.source)?.maps ?? [map]) never(one)
   }
   // Pictures that were packed on an earlier visit. One that is read both as colour and as
@@ -848,6 +852,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const keeper = {
     expect,
     open,
+    walked: () => void (walked = true),
     look: (root: T.Object3D) => inOneGo(looking(root)),
     looking,
     leave,

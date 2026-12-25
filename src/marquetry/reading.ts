@@ -1,5 +1,5 @@
 import type { Piece } from './file.ts'
-import type { Steps } from './first.ts'
+import type { Known, Steps } from './first.ts'
 import type { Reads } from './library.ts'
 import type { Parcel } from './packed.ts'
 import type { Answer, Ask } from './library.worker.ts'
@@ -39,11 +39,11 @@ export function readingApart(
   let hand = (_: typeof first | Awaited<typeof first>) => {}
   const opened: typeof first = new Promise((done) => (hand = done))
   first.catch(() => hand(first))
-  let tell = (_: Steps) => {}
-  const steps = new Promise<Steps>((done) => (tell = done))
+  let tell = (_: Known) => {}
+  const known = new Promise<Known>((done) => (tell = done))
   const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
   const take = ({ data }: MessageEvent<Answer>) => {
-    if ('steps' in data) return tell(data.steps)
+    if ('steps' in data) return tell(data)
     if ('opened' in data) return hand(data.opened)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
@@ -91,11 +91,11 @@ export function readingApart(
     /** The first file with its heads unpacked, which the worker needs as well. */
     opened,
     /** What the first view needs of each shape, if there is a list. */
-    steps,
+    known,
     /** The same, where the page knows it from an earlier visit (lately.ts). */
-    expect(known: Steps) {
-      post({ known })
-      tell(known)
+    expect(steps: Steps) {
+      post({ known: steps })
+      tell({ steps })
     },
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
