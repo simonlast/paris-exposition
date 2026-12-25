@@ -21,7 +21,7 @@ import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
-import { flush } from './kit'
+import { flushing } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
@@ -145,7 +145,7 @@ export function* pavilions(
   yield
   vitrailHall(scene)
   yield
-  flush(scene, finishes.bank)
+  yield* flushing(scene, finishes.bank)
   yield
   hangPaintings(scene, finishes.limestone)
   yield

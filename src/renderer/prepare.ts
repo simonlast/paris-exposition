@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { turn } from '../marquetry/turns.ts'
 import { groundHeight, rad, type View } from '../model.ts'
 import { atOnce, roomToSend, sendTurn } from './pictures.ts'
 
@@ -43,17 +44,33 @@ function sort(scene: T.Scene, opening: View) {
   return { near, far }
 }
 
-// The renderer only walks what it is given. Lights still come from the scene.
-function compile(
+// The renderer only walks what it is given. Lights still come from the scene. Between two stretches
+// of `most` milliseconds others have a turn, who may draw to another kind of target.
+export async function compileInTurns(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
   camera: T.Camera,
   objects: readonly T.Object3D[],
+  most = 30,
 ) {
+  const target = renderer.getRenderTarget()
+  const ready: Promise<unknown>[] = []
   const group = new T.Group()
-  group.traverse = (visit) => objects.forEach(visit)
+  let next = 0
+  group.traverse = (visit) => {
+    const until = performance.now() + most
+    do visit(objects[next++])
+    while (next < objects.length && performance.now() < until)
+  }
   group.traverseVisible = () => {}
-  return renderer.compileAsync(group, camera, scene)
+  while (next < objects.length) {
+    if (next) await turn()
+    const bound = renderer.getRenderTarget()
+    renderer.setRenderTarget(target)
+    ready.push(renderer.compileAsync(group, camera, scene))
+    renderer.setRenderTarget(bound)
+  }
+  await Promise.all(ready)
 }
 
 // Compile the surfaces of the opening view. The promise settles when they can
@@ -74,11 +91,11 @@ export async function prepareSurfaces(
   // A program also depends on the kind of target it draws to.
   const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
-  await compile(renderer, scene, camera, near)
+  await compileInTurns(renderer, scene, camera, near)
   return async () => {
     const bound = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
-    const rest = compile(renderer, scene, camera, far)
+    const rest = compileInTurns(renderer, scene, camera, far, 8)
     renderer.setRenderTarget(bound)
     await rest
     await settle(renderer)
@@ -96,7 +113,7 @@ export async function prepareLate(
 ) {
   const bound = renderer.getRenderTarget()
   renderer.setRenderTarget(target)
-  const ready = compile(renderer, scene, camera, [object])
+  const ready = compileInTurns(renderer, scene, camera, [object])
   renderer.setRenderTarget(bound)
   await ready
   finishReady(renderer)

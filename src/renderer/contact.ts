@@ -536,6 +536,7 @@ export function contactPass() {
   }
   const steady = steadyPass(uniforms, contactShade)
   Object.assign(uniforms, steady.uniforms)
+  let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -634,6 +635,16 @@ export function contactPass() {
     iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? eyeRange(camera.position) : 1
     renderer.setRenderTarget(next)
     renderer.render(iris, screen)
+    if (probe?.light)
+      for (const [target, held] of [
+        [next, probe.light.iris] as const,
+        [disc, probe.light.glare] as const,
+      ]) {
+        holding ??= holder()
+        holding.material.uniforms.held.value = held
+        renderer.setRenderTarget(target)
+        renderer.render(holding, screen)
+      }
     uniforms.opened.value = next.texture
     eyes.reverse()
     // A photograph is compared as a single exact frame.
@@ -649,9 +660,56 @@ export function contactPass() {
     uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
     if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
-    renderer.render(quad, screen)
+    if (probe?.tells) {
+      telling ??= teller(uniforms)
+      telling.material.uniforms.light.value = probe.tells === 'light'
+      renderer.render(telling, screen)
+    } else renderer.render(quad, screen)
     probe?.end()
   }
+}
+// Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
+// the sky. src/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16
+// to 16, and the share of the sun in sight.
+function teller({ zBuffer, depth, opened, meter }: Record<string, T.IUniform>) {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { zBuffer, depth, opened, meter, light: { value: false } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform highp sampler2D zBuffer,opened,meter;uniform vec2 depth;uniform bool light;
+   void main(){
+    if(light){
+     float iris=texelFetch(opened,ivec2(0),0).x;
+     gl_FragColor=vec4(log2(iris)/8.+.5,texelFetch(meter,ivec2(0),0).x,0.,1.);
+     return;
+    }
+    float z=texelFetch(zBuffer,ivec2(gl_FragCoord.xy),0).x;
+    float metres=abs(1./(depth.x*z+depth.y));
+    float n=z>=1.?0.:1.+floor(clamp(log2(metres/.5)/13.,0.,1.)*4094.+.5);
+    gl_FragColor=vec4(floor(n/16.)/255.,mod(n,16.)/255.,0.,1.);
+   }`,
+    }),
+  )
+  mesh.frustumCulled = false
+  return mesh
+}
+/** Fills a target with one number. */
+function holder() {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { held: { value: 0 } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: 'uniform float held;void main(){gl_FragColor=vec4(held,0.,0.,1.);}',
+    }),
+  )
+  mesh.frustumCulled = false
+  return mesh
 }
 
 /** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */

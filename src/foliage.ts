@@ -410,7 +410,7 @@ export function* grove(
   yield
   if (grown.length) treeFeet(scene, trees, dug)
   yield
-  const showGardens = plantGardens(scene, plants, clock)
+  const showGardens = yield* plantGardens(scene, plants, clock)
   yield
   const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)

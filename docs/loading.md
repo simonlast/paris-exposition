@@ -73,9 +73,11 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 
 From the main gate a visitor looks about in six pictures of the fair (`tools/outlook/*.webp`, `src/outlook.ts`) while the fair itself is built behind them. They come from the very scene, so **every release that changes what the gate shows, its light or its lens needs them anew**, on a Mac: `MARQUETRY=1 npm run build && node tools/makeOutlook.mjs`, and commit `tools/outlook`. Old ones do no harm but for a change that shows as they fade. Without them the site opens as before, once the scene is there. A visit with a place in its address never uses them.
 
+The same tool takes six pictures every 3 m along the way, each with the distances of all that is in it, so that one can walk the first 24 m while the fair is built. All are taken with one opening of the eye and without the sun's dazzle, or an edge shows where two meet; `way.json` holds the places and how much wider the eye is there as one turns. Look at `.test/outlook/walk-*.jpg` before you keep them: left what a walker sees, right the scene itself.
+
 After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape files to the visitor's disk, 600 MB of them and coarse ones first, whenever nothing is wanted at once.
 
-The same worker reads what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too.
+That worker only fetches and says what comes first. One to four others unpack and decode (`src/marquetry/steps.ts`), each with shapes, or parts of large ones, of its own. They read what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
 
 ## Limits
 

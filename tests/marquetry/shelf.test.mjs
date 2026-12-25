@@ -76,3 +76,26 @@ test('It begins anew when it is full, and does without when the disk is', () => 
   none.put('c', some(7, 10))
   assert.equal(none.get('c', 10), undefined)
 })
+test('Small parts are put down together, and are there before that', () => {
+  const [parts, list] = [file(), file()]
+  let writes = 0
+  const { write } = parts
+  parts.write = function (...all) {
+    writes++
+    return write.apply(this, all)
+  }
+  const first = shelf(parts, list, undefined, 250)
+  first.put('a', some(3))
+  first.put('b', some(5))
+  assert.equal(writes, 0)
+  assert.deepEqual(first.get('b', 100), some(5))
+  first.put('c', some(7))
+  assert.equal(writes, 1)
+  first.put('d', some(9))
+  assert.deepEqual(first.get('a', 100), some(3))
+  assert.equal(shelf(parts, list).get('d', 100), undefined)
+  first.settle()
+  const next = shelf(parts, list)
+  for (const [name, n] of Object.entries({ a: 3, b: 5, c: 7, d: 9 }))
+    assert.deepEqual(next.get(name, 100), some(n))
+})

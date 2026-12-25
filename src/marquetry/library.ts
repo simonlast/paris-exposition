@@ -253,6 +253,8 @@ export type BlockStore = {
   has(file: number, block: number, size: number): boolean
   get(file: number, block: number, size: number): Uint8Array<ArrayBuffer> | undefined
   put(file: number, block: number, packed: Uint8Array): void
+  /** Forgets one that turned out to be broken. */
+  drop?(file: number, block: number): void
 }
 
 /**
@@ -309,6 +311,7 @@ export async function openLibrary(
   // What is asked for in one moment is fetched together.
   type Ask = { done: (bytes: Uint8Array<ArrayBuffer>) => void; failed: (error: unknown) => void }
   let asked = new Map<number, Map<number, Ask>>()
+  /** Brings a block, still packed. */
   const ask = (file: number, block: number): Bytes =>
     new Promise((done, failed) => {
       if (!asked.size) setTimeout(bringAll)
@@ -339,15 +342,21 @@ export async function openLibrary(
       for (let k = first, at = 0; k <= last; at += long[k++]) {
         const one = some.get(k)
         if (!one) continue
-        const block = packed.subarray(at, at + long[k])
-        unpack!(block).then((bytes) => {
-          one.done(bytes)
-          store?.put(file, k, block)
-        }, one.failed)
+        const block = packed.slice(at, at + long[k])
+        one.done(block)
+        store?.put(file, k, block)
       }
     } catch (error) {
       for (let k = first; k <= last; k++) some.get(k)?.failed(error)
     }
+  }
+  /** A block as it is packed, from wherever it is soonest there. */
+  const packedOf = async (file: number, k: number): Bytes =>
+    (await (await given)?.take(file, k)) ?? (await kept)?.get(file, k, blocks[file][k]) ?? ask(file, k)
+  // Whoever could not unpack it asks again and gets it anew.
+  const broken = async (file: number, k: number) => {
+    parts.delete(`packed ${file} ${k}`)
+    ;(await kept)?.drop?.(file, k)
   }
   /** Copies bytes of a file, from `from` on, into `out`. */
   async function copy(file: number, from: number, out: Uint8Array) {
@@ -361,9 +370,13 @@ export async function openLibrary(
     for (let k = Math.floor(from / blockSize); k * blockSize < to; k++)
       some.push(
         part(`${file} ${k}`, async () => {
-          const here =
-            (await (await given)?.take(file, k)) ?? (await kept)?.get(file, k, blocks[file][k])
-          return here ? unpack!(here) : ask(file, k)
+          const here = await packedOf(file, k)
+          try {
+            return await unpack!(here)
+          } catch (error) {
+            await broken(file, k)
+            throw error
+          }
         }).then((bytes) => {
           const start = k * blockSize,
             a = Math.max(from, start)
@@ -381,6 +394,10 @@ export async function openLibrary(
   return {
     /** How long each packed block of each file is. */
     packed: blocks,
+    /** One such block as it is, for whoever unpacks it elsewhere (steps.ts). It stays here a while. */
+    block: (file: number, k: number) => part(`packed ${file} ${k}`, () => packedOf(file, k)),
+    /** Tells that a block could not be unpacked. */
+    broken,
     /** Where each shape lies that is cut, as `at` takes it. */
     all: () =>
       Object.values(shapes).flatMap((alike) =>
