@@ -40,15 +40,25 @@ function filled(rows, turns, often) {
 test('Nothing lies on another, and all is free again in the end', () => {
   const { room, steps } = filled(40, 4000, 0.01)
   for (const step of steps) for (const one of step) room.give(...one)
-  assert.equal(room.take(40 * across), 0)
+  // But for what is kept for long ones.
+  assert.ok(room.take(19 * across) !== undefined)
 })
 test('With a full card a rest is found for what fits, and nothing for what does not', () => {
   const rows = 16384
   const room = roomIn(rows)
-  // Every row has one short rest, and none is free as a whole.
-  for (let row = 0; row < rows; row++) room.take(across - 48)
+  // Every row has one short rest, and none is free as a whole but for those that are set aside.
+  let filled = 0
+  while (room.take(across - 48) !== undefined) filled++
+  assert.ok(filled < rows && filled > 0.98 * rows)
+  const long = []
+  for (let at; (at = room.take(across + 9)) !== undefined;) long.push(at)
+  assert.equal(filled + 2 * long.length, rows)
   for (let i = 0; i < 200; i++) assert.equal(room.take(2 * across), undefined)
   for (let i = 0; i < 200; i++) assert.equal(room.take(56), undefined)
-  for (let row = 0; row < rows; row++) assert.ok(room.take(48) !== undefined)
+  for (let row = 0; row < filled; row++) assert.ok(room.take(48) !== undefined)
   assert.equal(room.take(48), undefined)
+  // Where a long one was, only a long one goes.
+  room.give(long[0], across + 9)
+  assert.equal(room.take(48), undefined)
+  assert.equal(room.take(across + 500), long[0])
 })

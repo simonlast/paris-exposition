@@ -171,6 +171,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // Steps on the card with a piece longer than a row. Only their going makes room for another.
+  const tall = new Set<number>()
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -287,6 +289,7 @@ export function storeOf(
     if (laying.has(name)) lay()
     idle.delete(name)
     early.delete(name)
+    tall.delete(name)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -331,6 +334,15 @@ export function storeOf(
       } else if (!stands(name)) return name
     }
   }
+  /** One of no use with a piece longer than a row, if there is any. */
+  function oldestTall() {
+    const { reader } = store
+    for (const name of tall) {
+      const shape = shapes[Math.floor(name / most)],
+        s = name % most
+      if (idle.has(name) && !shape.above[s] && !reader?.uses(shape, s)) return name
+    }
+  }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
   function rest(shape: Inner, s: number) {
@@ -360,9 +372,13 @@ export function storeOf(
   // Whether there was room for it.
   function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
-    let at = room.take(texels)
+    let at = room.take(texels),
+      seeks = texels > across
     while (at === undefined) {
-      const name = oldest()
+      // Any others would have to go by the thousand until two rows side by side are free.
+      const last = seeks ? oldestTall() : undefined
+      seeks &&= last !== undefined
+      const name = last ?? oldest()
       if (name === undefined) return false
       drop(name)
       at = room.take(texels)
@@ -430,6 +446,11 @@ export function storeOf(
       }
     giveBack(shape, pieces)
     open(shape, s, true, store.reader?.turned)
+    for (let i = from; i < to; i++)
+      if (texelsOf(shape, i) > across) {
+        tall.add(nameOf(shape, s))
+        break
+      }
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
@@ -474,6 +495,7 @@ export function storeOf(
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
+      tall.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0

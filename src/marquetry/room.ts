@@ -2,6 +2,9 @@ import { across } from './sheet.ts'
 
 // Which parts of a picture are taken. A piece lies within one row, so that it can be
 // sent at once, or takes whole rows. What is given back joins what is free beside it.
+// With a full card two free rows side by side are hardly ever found again: 919 pieces just longer
+// than a row once had 28 GB of others thrown out for them. So rows that such a piece had are kept
+// for the next one, and some are set aside from the start.
 const part = 8
 const parts = across / part
 const words = parts / 32
@@ -87,6 +90,9 @@ export function roomIn(rows: number) {
     } else whole[row >> 5] |= 1 << (row & 31)
     longest[row] = best
   }
+  // Where long pieces were, by how many rows they take, and how many rows that may be.
+  const kept: number[][] = []
+  let spare = rows >> 4
   const mark = (at: number, texels: number, as: boolean) => {
     const from = at / part,
       to = from + Math.ceil(texels / part)
@@ -105,9 +111,10 @@ export function roomIn(rows: number) {
     from = from === begin || !bits ? begin : (word << 5) + 32 - Math.clz32(bits)
     if (to - from > longest[row]) know(row, to - from)
   }
-  return {
+  const room = {
     /** The texels that so many take up. */
-    size: (texels: number) => part * Math.ceil(texels / part),
+    size: (texels: number) =>
+      texels > across ? across * Math.ceil(texels / across) : part * Math.ceil(texels / part),
     /** Where so many texels may go, or nothing. */
     take(texels: number): number | undefined {
       const wanted = Math.ceil(texels / part)
@@ -144,14 +151,19 @@ export function roomIn(rows: number) {
         know(best, Math.max(other, least - wanted))
         top = Math.max(top, best + 1)
         return part * at
-      } else
-        for (let from = nextIn(whole, 0, rows, true); from < rows && at === undefined;) {
-          const to = nextIn(whole, from, rows, false)
-          if (to - from >= high) at = from * parts
-          from = nextIn(whole, to, rows, true)
-        }
+      }
+      const last = kept[high]?.pop()
+      if (last !== undefined) {
+        spare += high
+        return last
+      }
+      for (let from = nextIn(whole, 0, rows, true); from < rows && at === undefined;) {
+        const to = nextIn(whole, from, rows, false)
+        if (to - from >= high) at = from * parts
+        from = nextIn(whole, to, rows, true)
+      }
       if (at === undefined) return
-      mark(part * at, texels, true)
+      mark(part * at, high * across, true)
       top = Math.max(top, Math.floor(at / parts) + high)
       return part * at
     },
@@ -159,11 +171,20 @@ export function roomIn(rows: number) {
       const from = at / part,
         to = from + Math.ceil(texels / part),
         row = Math.floor(from / parts)
-      if (to > (row + 1) * parts) return mark(at, texels, false)
+      if (texels > across) {
+        const high = Math.ceil(texels / across)
+        if (spare < high) return mark(at, high * across, false)
+        spare -= high
+        return void (kept[high] ??= []).push(at)
+      }
       fill(from, to, false)
       join(row, from, to)
     },
     /** The rows that were ever used. */
     rows: () => top,
   }
+  // Two rows each, as nearly all long pieces are only a little longer than one.
+  const first = Array.from({ length: rows >> 7 }, () => room.take(2 * across)!)
+  for (const at of first) room.give(at, 2 * across)
+  return room
 }
