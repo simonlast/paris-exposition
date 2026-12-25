@@ -46,3 +46,26 @@ test('A camera is given what is on its layers, whatever changes', () => {
   late[0].layers.mask = 2
   right()
 })
+
+test('What has nothing to draw is passed over until something comes', () => {
+  const scene = new T.Scene()
+  const [mesh, near, far] = [new T.Mesh(), new T.Object3D(), new T.Object3D()]
+  const lod = new T.LOD().addLevel(near, 0).addLevel(far, 10)
+  // One that chooses in a way of its own has to hear of the eye.
+  class Own extends T.LOD {
+    update() {}
+  }
+  const own = new Own()
+  scene.add(mesh, lod, new T.Group(), new T.Object3D(), own, new T.PointLight())
+  const names = () => onLayers(scene, new T.Layers()).map((o) => scene.children.indexOf(o))
+  assert.deepEqual(names(), [0, 4, 5])
+  const deep = new T.Group()
+  far.add(deep)
+  assert.deepEqual(names(), [0, 4, 5])
+  deep.add(new T.Mesh())
+  assert.deepEqual(names(), [0, 1, 4, 5])
+  deep.clear()
+  own.autoUpdate = false
+  scene.add(new T.Mesh())
+  assert.deepEqual(names(), [0, 5, 6])
+})
