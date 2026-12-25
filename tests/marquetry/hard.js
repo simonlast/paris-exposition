@@ -258,6 +258,7 @@ export const cases = {
         quiet = it.joined.store().waits() ? 0 : quiet + 1
       }
       look(camera, x, z, yaw)
+      const sent = it.joined?.store().sent
       // The very first picture, before the card can ask for anything.
       it.renderer.shadowMap.needsUpdate = true
       it.draw()
@@ -270,7 +271,19 @@ export const cases = {
         ...(known ? { mostRough: 1 } : {}),
       }
       if (known) pictures[name] = await it.picture()
-      else await it.rest()
+      else {
+        // How much comes until the picture is as fine as it should be, and how much in all.
+        for (let k = 0; !plain && k < 600; k++) {
+          it.draw()
+          await it.turn()
+          const { rough, seen } = it.joined.told()
+          if (k < 5 || rough > 0.005 * seen) continue
+          told[name].finished = { pictures: k, sent: (it.joined.store().sent - sent) / 1e6 }
+          break
+        }
+        await it.rest()
+        if (!plain) told[name].sent = (it.joined.store().sent - sent) / 1e6
+      }
     }
     return pictures
   },

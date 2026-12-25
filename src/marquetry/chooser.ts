@@ -1930,8 +1930,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const { clear } = round
     return (round.surrounds ||= !!clear && clear.wide <= store.wide && heard > clear.heard)
   }
-  /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
-  function about(to: Look, far = 1) {
+  /**
+   * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
+   * `later` what is in view goes first, unless it is several times less rough.
+   */
+  function about(to: Look, { far = 1, later = false } = {}) {
+    const rank = later ? aside / 16 : aside / 2
     if (!pairs.count) return
     const { now, then } = round
     const eye = Array.from(to.eye).slice(0, 3)
@@ -1987,7 +1991,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       near: store.wide,
       least: Math.max(round.worst.least, unseen ? coarse : 0),
       // What is in view goes first if both are about as rough.
-      rank: aside / 2,
+      rank,
     })
     round.next = end < pairs.count ? end : 0
     const last = !round.next
@@ -1999,7 +2003,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         () => {
           const got = new Uint32Array(back.getMappedRange())
           ask(got)
-          round.worst.learn(got, aside / 2)
+          round.worst.learn(got, rank)
           // Those on their way count as well.
           round.found += got[4]
           round.plain += got[5]
