@@ -132,12 +132,21 @@ class Pile:
         return mi.load_dict({'type': 'scene', **self.done, **more}) if self.done else None
 
 
-def load(eye, near=30, mid=120, whole=120, bends=None, say=print):
+def kept(V, F, share):
+    """Some of the leaves, whole ones. The triangles of a leaf share their first corner, so its place decides."""
+    if share >= 1:
+        return slice(None)
+    spot = np.round(V[F[:, 0]] * 1000).astype('i8') @ np.array([73856093, 19349663, 83492791])
+    return (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < share
+
+
+def load(eye, near=30, mid=120, whole=120, bends=None, leaves=1, say=print):
     """Scenes for the light of what stands round `eye`: what is solid or thin, and clear panes by themselves.
 
     Trees within `near` metres have every leaf where the page has it. From there a tenth of the leaves
     stand for all, and beyond `mid` metres the crown keeps the form as grown. With `bends` the trees with every leaf
     share so many crowns of each form. That takes a tenth of the room, and moves the rim of a crown by some decimetres.
+    `leaves` is the share of all leaves that light meets.
     """
     L = Lists()
     store = Store()
@@ -210,7 +219,8 @@ def load(eye, near=30, mid=120, whole=120, bends=None, say=print):
             white, as_ = np.ones((len(those), 3), 'f4'), lambda V: bent(V, habit)
             stand(f"b{tree['form']}-{n}", BRANCH, as_(wood[0]), wood[1], BARK, those, white)
             for k, s in enumerate(tree['leaves']):
-                stand(f"c{tree['form']}-{n}-{k}", CROWN, as_(L.corners(s)), L.faces(s), LEAVES, those, white)
+                V, F = L.corners(s), L.faces(s)
+                stand(f"c{tree['form']}-{n}-{k}", CROWN, as_(V), F[kept(V, F, leaves)], LEAVES, those, white)
         if far:
             white = np.ones((len(far), 3), 'f4')
             stand(f"w{tree['form']}", BRANCH, *boughs, BARK, far, white)

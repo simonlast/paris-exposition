@@ -103,6 +103,9 @@ def seen(at, P, N, starts, many, eyes, tries=64):
 
 # Two spots may be so far apart, as a share of how far away the things round them are.
 APART = 0.5
+# Our crowns have 9 square metres of leaf over each of ground, a chestnut walk has 4 to 5. With all of them hardly a
+# fleck of sun reaches the ground, and on A46147S and A46201 the ground of the groves shows clearly.
+LEAVES = 0.5
 # What a point counts that is shut in.
 SHUT = 0.01
 # A spot of at most so many metres is asked for itself only where something stands near.
@@ -250,7 +253,7 @@ def main(home, folder):
     beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
     near = float(photo.option('near', half + 25 if beside else 0))
     far = max(near, half) + 90
-    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, bends=4, say=say)
+    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, bends=4, leaves=LEAVES, say=say)
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
