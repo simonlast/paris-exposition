@@ -10,6 +10,8 @@
 //   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
 //   node tools/proof.mjs roam --new=... [--from=0 --to=12000] [--speed=8] [--gpu]   every frame of a
 //     walk through the whole fair, 12 km and 25 minutes, and where it is slowest
+//   node tools/proof.mjs arriving --new=... [--gpu]   how much a visitor sees arriving on a fast
+//     flight and walk, and how long a leap takes until the picture stays
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -51,12 +53,12 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile', 'roam'].includes(mode) ||
-  !(option('old') || mode === 'roam') ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile', 'roam', 'arriving'].includes(mode) ||
+  !(option('old') || mode === 'roam' || mode === 'arriving') ||
   !option('new')
 ) {
   console.error(
-    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile|roam --old=<commit> --new=<commit>',
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile|roam|arriving --old=<commit> --new=<commit>',
   )
   process.exit(1)
 }
@@ -993,6 +995,74 @@ async function roam() {
   }
   console.log(lines.join('\n'))
 }
+// How much a visitor sees arriving. Files come from this machine, so the network has no part in it.
+async function arriving() {
+  const { leaps, sums, views, ways } = await import('./proof/arriving.mjs')
+  const server = await serve(sides.new, 'speed')
+  const browser = await launch()
+  const only = option('part')?.split(',')
+  const wants = (name) => !only || only.includes(name)
+  try {
+    const { page } = await open(browser, server.base, sides.new)
+    sofar(
+      `## What a visitor sees arriving, ${sides.new.name}, ${machine()}`,
+      '',
+      '| Way | Dots off, mean % | Middle | 95 % under | Worst | Between two whole pictures | Longest frame, ms |',
+      '|---|---:|---:|---:|---:|---:|---:|',
+    )
+    for (const [name, points] of Object.entries(ways)) {
+      if (!wants(name)) continue
+      const list = views(points)
+      await page.arrive(list[0])
+      const got = await page.evaluate((o) => window.proof.arriving(o), {
+        views: list,
+        each: 10,
+        every: 500,
+        worst: 4,
+      })
+      const s = sums(got.list.map((p) => p.off)),
+        floor = sums(got.floor)
+      for (const [i, p] of got.pictures.entries())
+        for (const kind of ['seen', 'whole'])
+          writeFileSync(join(out, `${name}-${i + 1}-${kind}.jpg`), Buffer.from(p[kind], 'base64'))
+      ;(report.arriving ??= {})[name] = {
+        ...got,
+        pictures: got.pictures.map(({ ms, off }) => ({ ms, off })),
+      }
+      sofar(
+        `| ${name} | ${s.mean} | ${s.middle} | ${s.late} | ${s.worst} at second ${(got.pictures[0].ms / 1000).toFixed(1)} | ${floor.mean} | ${Math.max(...got.frames).toFixed(0)} |`,
+      )
+      save()
+    }
+    if (wants('leaps')) {
+      sofar(
+        '',
+        '| Leap to | Seconds until it stays | Dots off at first, % | Longest frame, ms |',
+        '|---|---:|---:|---:|',
+      )
+      let from = leaps.at(-1)
+      for (const to of leaps) {
+        const got = await page.evaluate((o) => window.proof.leap(o), {
+          from: from.view,
+          to: to.view,
+          seconds: 8,
+          least: 0.005,
+        })
+        ;(report.leaps ??= {})[to.name] = got
+        sofar(
+          `| ${to.name} | ${got.ready === null ? 'over 8' : (got.ready / 1000).toFixed(2)} | ${(100 * got.first).toFixed(1)} | ${got.longest.toFixed(0)} |`,
+        )
+        save()
+        from = to
+      }
+    }
+    report.footprint = await footprint(browser)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+  console.log(lines.join('\n'))
+}
 // Microseconds of every function in a CPU profile, by itself and with what it calls.
 function times({ nodes, samples, timeDeltas }) {
   const byId = new Map(nodes.map((n) => [n.id, n])),
@@ -1378,7 +1448,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins, profile, roam }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile, roam, arriving }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

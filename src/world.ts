@@ -102,10 +102,10 @@ async function openCard(canvas: HTMLCanvasElement) {
   return openWebGPU(canvas, { show: !probe?.unseen, kept })
 }
 
-// What only photographs need. The first of them would wait for a hundred programs, made one
-// after the other while the page stands still. So the card makes them once the visitor walks,
-// a few at a time.
-async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
+// What is first needed farther on in the fair, or only by photographs. They would wait for up to a
+// hundred programs, made one after the other while the page stands still. So the card makes them
+// once the visitor walks, a few at a time.
+async function prepareLater(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
   const { readBeside } = await import('./marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
@@ -124,6 +124,8 @@ export async function world(
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
   // Where the visitor starts. Without it, every shader is ready before the first view.
   opening?: View,
+  // Someone who looks about in pictures meanwhile: which way, and whether they want to go.
+  meanwhile?: { view: () => View; goes: () => boolean },
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
@@ -166,7 +168,8 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const apart = readingApart(pieces, first, fromTheGate ? firstView : undefined)
+    const view = fromTheGate ? firstView : undefined
+    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
@@ -859,7 +862,7 @@ export async function world(
           renewWindows()
           if (over)
             void risen
-              .then(() => preparePhotographs(over))
+              .then(() => prepareLater(over))
               .catch((e) => console.warn(e))
               .finally(() => {
                 unprepared = false
@@ -898,11 +901,11 @@ export async function world(
   // they turn round is there at least a little coarser.
   if (library && opening) {
     const until = performance.now() + 30_000
-    const wait = async (stage: string, on: (n: number) => boolean) => {
+    const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
       for (; on(n) && performance.now() < until; n++) {
-        draw(opening, performance.now())
+        draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
@@ -912,10 +915,15 @@ export async function world(
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
     await wait('first view', plain)
-    await wait('surroundings', () => plain() || !joined?.surrounded())
+    // Whoever wants to go need not wait for what is behind them. It comes as they walk.
+    const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
+    await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
     aroundPools.ready(renderer)
-    library.ahead(150e6)
+    // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
+    // on the disk of this machine, nobody who flies there waits for the line.
+    const { connection } = navigator as { connection?: { saveData?: boolean } }
+    library.ahead(connection?.saveData ? 150e6 : 600e6)
   }
   rise()
   // Whether a photograph's view may be seen: once nothing in it will change that anyone would
@@ -994,6 +1002,11 @@ export async function world(
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /**
+   * Whether nothing in view is on its way. Some of it may still be coarser than wanted and stay
+   * so for good, for which nobody should wait.
+   */
+  const calm = () => !siteWaits && !!joined?.told() && !joined.told()!.missed
+  /**
    * Finishes the large shadow map where it falls into the photograph drawn last, without drawing
    * that again. In software each square takes ten seconds and more, and the fair has 64.
    */
@@ -1051,6 +1064,7 @@ export async function world(
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
     resting,
+    calm,
     shades,
     shade,
     traced,

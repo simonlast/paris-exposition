@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -167,4 +167,32 @@ test('A function that shaders share reads the same in each, whatever stands befo
   // Where a new name is taken, the function keeps those it has.
   const taken = shared(5, 1).replace('other_2', 'sum_n0')
   assert.equal(numbered(taken), taken)
+})
+
+test('a list of fixed numbers stands once, and not at every step of a loop', () => {
+  const all = 'array<vec2<f32>, 2>(vec2<f32>(1f, -2.5f), vec2<f32>(3e-5f, 4f))'
+  const shader = (value, more = '') =>
+    `fn walls(k: i32) -> f32 {
+    var kept: array<vec2<f32>, 2>;
+    var kept_1: array<vec2<f32>, 2>;
+
+    kept = ${value};
+    let _e1 = kept[k];
+    kept_1 = ${value};
+    let _e2 = kept_1[k];
+${more}    return (_e1.x + _e2.y);
+}
+`
+  const made = lists(shader(all))
+  assert.equal(made.split(all).length, 2)
+  assert.match(made, /^const (list_\w+) = array/)
+  const name = made.match(/^const (\w+)/)[1]
+  assert.equal(made.split(`${name}[k]`).length, 3)
+  assert.doesNotMatch(made, /kept/)
+  // Lists that hold something worked out, or that are changed afterwards, stay where they are.
+  const worked = shader('array<vec2<f32>, 2>(vec2<f32>(a_1, 1f), vec2<f32>(3f, 4f))')
+  assert.equal(lists(worked), worked)
+  assert.match(lists(shader(all, '    kept[0] = vec2<f32>(0f, 0f);\n')), /    kept = array/)
+  assert.match(lists(shader(all, '    kept[0].x = 1f;\n')), /    kept = array/)
+  assert.match(lists(shader(all, '    change((&kept));\n')), /    kept = array/)
 })

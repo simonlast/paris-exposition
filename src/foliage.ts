@@ -473,7 +473,7 @@ export function* grove(
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
     }
-    if (rests) return
+    if (rests && !showTrees.late()) return
     showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
   }
   return Object.assign(advance, { material })

@@ -324,6 +324,50 @@ export const remainders = (wgsl: string) =>
 export const alike = (wgsl: string) =>
   wgsl.replace(/(?<!@invariant )@builtin\(position\)/g, '@invariant @builtin(position)')
 
+// A name that only its own text decides, so that functions many shaders share stay the same.
+function nameOfList(text: string) {
+  let sum = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) sum = Math.imul(sum ^ text.charCodeAt(i), 0x01000193)
+  return 'list_' + (sum >>> 0).toString(36)
+}
+
+/**
+ * Lists of fixed numbers stand once in the shader, outside its functions. The translator writes
+ * the whole list into a variable each time one entry is read, so a loop over 46 walls wrote 46
+ * walls at every step, for every dot. Only lists that are written once, whole, and with nothing
+ * but numbers are moved.
+ */
+export function lists(wgsl: string) {
+  const made = new Map<string, string>()
+  const text = wgsl.replace(/^fn \w+\([^\n]*\{\n[\s\S]*?\n\}$/gm, (whole) => {
+    let own = whole
+    for (const [line, name, value] of whole.matchAll(
+      /^ +(\w+) = (array<[^;\n]*, \d+u?>\([^;\n]*\));\n/gm,
+    )) {
+      // Types aside, nothing in it has a name.
+      const rest = value
+        .replace(/\b(?:array|vec[234]|mat[234]x[234])\b/g, '')
+        .replace(/<[^()]*?>(?=\()/g, '')
+        .replace(/-?\b\d[\w.]*(?:[-+]\d+[fh]?)?/g, '')
+      if (/[A-Za-z_]/.test(rest)) continue
+      const declared = new RegExp(`^ +var ${name}: array<[^;\\n]*;\\n`, 'm')
+      if (!declared.test(own)) continue
+      const without = own.replace(line, '').replace(declared, '')
+      // Every other use has to read one entry.
+      const uses = without.match(new RegExp(`\\b${name}\\b`, 'g'))?.length ?? 0
+      const reads = without.match(new RegExp(`(?<!&)\\b${name}\\[`, 'g'))?.length ?? 0
+      const writes = new RegExp(`^ +${name}\\[[^\\n]*\\] *(?:\\.\\w+ *)?=[^=]`, 'm').test(without)
+      if (uses !== reads || writes) continue
+      const list = nameOfList(value)
+      made.set(list, value)
+      own = without.replace(new RegExp(`\\b${name}\\[`, 'g'), `${list}[`)
+    }
+    return own
+  })
+  // Each apart, as the file of stored shaders holds every part once.
+  return [...made].map(([name, value]) => `const ${name} = ${value};\n\n`).join('') + text
+}
+
 /**
  * Numbers what a function holds from its own start. The translator counts through the whole text,
  * so a function that many shaders share has other names in each, and nothing of it is the same.

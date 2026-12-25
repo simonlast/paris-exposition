@@ -205,7 +205,7 @@ test('Every leaf is drawn once at any distance, and the share of leaves never ju
     assert.equal(new Set(all).size, all.length, 'twice at ' + d)
     // Close by as clusters, and further off as many as the share asks for.
     assert.ok(
-      share < 1 ? all.every((v) => v % 2 === 0) : all.length === whole && all.every((v) => v % 2),
+      share < 1 ? all.every((v) => !(v & 2048)) : all.length === whole && all.every((v) => v & 2048),
       'at ' + d,
     )
     assert.ok(16 * (all.length + 1) >= share * grown[0].count, 'at ' + d)
@@ -280,7 +280,7 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
   // As three.js asks before each draw.
   const ballsOf = (mesh) => {
     let told
-    const gl = { getExtension: () => ({ stays: (balls) => (told = balls.at) }) }
+    const gl = { getExtension: () => ({ stays: (balls) => (told = balls) }) }
     mesh.onBeforeRender({ getContext: () => gl })
     return told
   }
@@ -307,10 +307,11 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
         ...Array.from({ length: shape.count }, (_, i) => leaf.fromBufferAttribute(shape, i).length()),
       )
       for (let b = 0; b < mesh.count; b += 7) {
-        const [tree, part, cluster] = [list[b] >> 12, (list[b] >> 1) & 2047, list[b] & 1]
+        const [tree, part, cluster] = [list[b] >> 12, list[b] & 2047, list[b] & 2048]
         const [share, habit] = rows.slice(24 * tree + 16)
         stands.fromArray(rows, 24 * tree)
-        const [x, y, z, r] = balls.slice(4 * b, 4 * b + 4)
+        const at = 4 * (balls.at[list[b] >> 11] + part)
+        const [x, y, z, r] = balls.at.slice(at, at + 4)
         for (let k = 0; k < 16; k++) {
           const i = (cluster ? order : outer)[16 * part + k]
           const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
@@ -327,6 +328,28 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
     if (measured && far <= 100)
       assert.ok(wide[i] < 0.7 * wide[i - 6], `${far} m: ${wide[i]} of ${wide[i - 6]}`)
   }
+})
+
+test('Balls are sent once, and one who rests loses none', () => {
+  let balls
+  const gl = { getExtension: () => ({ stays: (told) => (balls = told) }) }
+  const { scene, advance } = plot([sample(3, 9), sample(60, 4), sample(-150, -5)])
+  const at = (x) => advance(0, new T.Vector3(x, 1.62, 6), everything)
+  const changed = () => {
+    scene.children.find((m) => m.count && /pair/.test(m.name)).onBeforeRender({ getContext: () => gl })
+    return balls.changed.splice(0).length
+  }
+  for (let k = 0; k < 40; k++) at(8 + (k % 2) / 100)
+  assert.ok(changed() > 0)
+  for (let k = 0; k < 200; k++) at(8)
+  at(8.01)
+  assert.equal(changed(), 0)
+  // A walk out of the crowns and back gives their room back and takes it again.
+  const room = balls.used
+  for (let k = 0; k < 120; k++) at(900 + k)
+  for (let k = 0; k < 40; k++) at(8 + (k % 2) / 100)
+  assert.ok(changed() > 0)
+  assert.ok(balls.used <= 1.5 * room, `${balls.used} of ${room}`)
 })
 
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {

@@ -114,6 +114,8 @@ async function visit(gpu, ...scripts) {
   await page.route('**/early.json', (r) => r.fulfill({ json: programs }))
   await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' })
   await page.waitForSelector('#poster.ready')
+  // Until then the pictures of the view all round hang before the scene.
+  await page.waitForSelector('#outlook', { state: 'detached' })
   const times = await page.evaluate(() => window.times)
   const found = await page.evaluate(() => window.programs)
   await browser.close()

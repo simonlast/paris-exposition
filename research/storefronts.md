@@ -34,7 +34,7 @@ Then redraw the recovered cell as sharp shapes, at the size of the real cloth (`
 
 `node tools/storefront/simultane.mjs` writes `src/simultane.bin`: 75,000 triangles in 0.8 MB with their own occlusion. One 2048-pixel atlas serves three materials, so the whole display adds three draw calls. The glass uses a baked street probe, `node tools/probe.mjs --simultane`.
 
-Moving parts of a shop also needs `npm run shelter`.
+Moving parts of a shop also needs `npm run bake -- shelter`.
 
 ## 6. Say what is known
 

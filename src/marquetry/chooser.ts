@@ -104,6 +104,12 @@ export type Look = {
   way?: (group: number) => number
 }
 
+/** A little more, so that lists of about one length fit the same buffer. */
+const roomy = (size: number) => {
+  const step = 2 ** Math.max(8, Math.floor(Math.log2(size)) - 3)
+  return step * Math.ceil(size / step)
+}
+
 /** A list on the card that grows, and only sends what changed. */
 function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAGE) {
   const page = 256
@@ -1142,7 +1148,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       pr = parts.real()
     for (let i = 0; i < many; i++) {
       const at = 8 * (one.piece + i)
-      pr.set(ball.subarray(4 * i, 4 * i + 4), at)
+      // Hundreds of thousands of pieces, so no view is made for each.
+      for (let k = 0; k < 4; k++) pr[at + k] = ball[4 * i + k]
       p[at + 4] = step[i] < 0 ? 0 : one.step + step[i] + 1
       p[at + 5] = taker[i] < 0 ? 0 : one.step + taker[i] + 1
       p[at + 6] = count[i] | ((stride / 16) << 16)
@@ -1151,7 +1158,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const sr = steps.real()
     for (let s = 0; s < steady; s++) {
-      sr.set(made.subarray(5 * s, 5 * s + 5), 8 * (one.step + s))
+      for (let k = 0; k < 5; k++) sr[8 * (one.step + s) + k] = made[5 * s + k]
       store.reader!.turned(shape, s)
     }
     const cr = shapes.real(),
@@ -1651,7 +1658,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.hiding = solid[3] / 3
             enough(solid, before)
           }
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
         },
         () => {},
       )
@@ -1778,7 +1786,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const remembers = tells && (alone || !kept)
         // Read once all of it has been chosen.
         const listen = (encoder: GPUCommandEncoder) => {
-          const back = make((before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most, COPY_DST | MAP_READ)
+          const back = card.stock.buffer(
+            (before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most,
+            COPY_DST | MAP_READ,
+          )
           encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
           if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
           const end = back.size - 20 * most
@@ -1958,7 +1969,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     round.next = end < pairs.count ? end : 0
     const last = !round.next
     if (last) round.over = frame
-    const back = make(tallySize, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(tallySize, COPY_DST | MAP_READ)
     encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
@@ -1969,7 +1980,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           // Those on their way count as well.
           round.found += got[4]
           round.plain += got[5]
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
           if (!last) return
           round.whole = !round.found && !round.worst.least
           const { wide, heard } = round
@@ -2019,7 +2031,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     beyond.choose(encoder, to, to.slope, { around: [next, end], rank: 0.1 })
     next = end < pairs.count ? end : 0
     const last = !next
-    const back = make(tallySize, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(tallySize, COPY_DST | MAP_READ)
     encoder.copyBufferToBuffer(beyond.tally, 0, back, 0, tallySize)
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
@@ -2027,7 +2039,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           const got = new Uint32Array(back.getMappedRange())
           ask(got)
           found = Math.max(found, got[2])
-          back.destroy()
+          back.unmap()
+          card.stock.give(back)
           // Not all of it could be asked for at once.
           if (last && found > asks) again = true
         },
@@ -2145,7 +2158,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       above: new Array<number>(notches + 1).fill(0),
     }))
     if (!size) return
-    const back = make(4 * size, COPY_DST | MAP_READ)
+    const back = card.stock.buffer(roomy(4 * size), COPY_DST | MAP_READ)
     told.forEach(({ from, many }, i) =>
       encoder.copyBufferToBuffer(from()!, 0, back, 4 * lists[i].at, 4 * many),
     )
@@ -2161,8 +2174,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
         () => {
-          mine.got = new Float32Array(back.getMappedRange().slice(0))
-          back.destroy()
+          mine.got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
+          back.unmap()
+          card.stock.give(back)
         },
         () => {},
       ),
