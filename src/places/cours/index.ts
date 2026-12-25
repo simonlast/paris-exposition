@@ -182,6 +182,7 @@ import {
   tall as tallLamp,
 } from '../gates/fence.ts'
 import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
+import { palaceWall } from '../gates/gardenWall.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
 import { greatLamp, thinPost, lampForm, lampRows } from '../gates/streetLamps.ts'
@@ -346,6 +347,7 @@ export const coursForms = {
   Souks: soukCourt,
   'Maison isotherme': insulatedHouse,
   'Fence stretch': fenceStretch,
+  'Garden wall': palaceWall,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
@@ -602,6 +604,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   )
   add('Poiret fence', posterFrame())
   add('Barge quay', bankFrame())
+  add('Garden wall', new T.Matrix4())
   within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
