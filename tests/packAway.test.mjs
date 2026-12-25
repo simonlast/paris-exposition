@@ -7,34 +7,47 @@ const turn = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms))
 // It looks for new pictures for as long as the page is open.
 after(() => void setTimeout(() => process.exit(), 50))
 
-test('No part of a picture is packed before the card is done with the last, nor after a leap', async () => {
+test('Parts wait for a late card and for the picture after a leap, and grow while it is calm', async () => {
   let time = 5000
   const given = []
-  let done
+  const done = []
   const pack = Object.assign((dots) => (given.push(dots), true), { ready: Promise.resolve() })
-  const away = packAway(pack, () => new Promise((resolve) => (done = resolve)), () => time)
-  away.frame()
-  await turn()
-  given.length = 0
-  done?.()
-  await turn()
-  away.frame()
-  await turn()
-  assert.deepEqual(given, [1 << 16])
-  // The card is late: frames go on, nothing more is handed over.
-  for (let i = 0; i < 5; i++) {
-    time += 100
-    away.frame()
+  const away = packAway(
+    pack,
+    () => new Promise((resolve) => done.push(resolve)),
+    () => time,
+  )
+  const finish = async () => {
+    await turn()
+    while (done.length) done.pop()()
     await turn()
   }
-  assert.equal(given.length, 1)
-  done()
-  await turn()
-  away.frame(true)
-  time += 1400
-  away.frame()
-  assert.equal(given.length, 1, 'too soon after a leap')
-  time += 200
-  away.frame()
-  assert.equal(given.length, 2)
+  const frame = (busy, still, ms = 16) => ((time += ms), away.frame(busy, still))
+  frame(false)
+  await finish()
+  given.length = 0
+  // The card is late: frames go on, and it gets no third part.
+  for (let i = 0; i < 6; i++) {
+    frame(false)
+    await turn()
+  }
+  assert.deepEqual(given.length, 2)
+  await finish()
+  frame(true)
+  frame(false, false, 900)
+  frame(false, false, 500)
+  assert.equal(given.length, 2, 'too soon after a leap')
+  given.length = 0
+  for (let i = 0; i < 40; i++) {
+    frame(false, false, i ? 16 : 200)
+    await finish()
+  }
+  assert.equal(Math.max(...given), 1 << 17, 'beside a walk')
+  for (let i = 0; i < 20; i++) {
+    frame(false, true)
+    await finish()
+  }
+  assert.equal(given.at(-1), 1 << 19, 'beside a picture that stands still')
+  frame(false, true, 60)
+  assert.equal(given.at(-1), 1 << 18, 'after a late frame')
 })
