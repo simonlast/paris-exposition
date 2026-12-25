@@ -178,6 +178,7 @@ export async function world(
     loadReliefs(),
     again(loadCloth),
   ])
+  const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = loadSculpture(opening, lightStatues)
   const behind = <R>(get: () => Promise<R>) => begins.then(get)
   // What the view from the entrance needs is known, and comes in one file.
@@ -188,7 +189,8 @@ export async function world(
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
-    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
+    const free = Promise.all([first, fair, volumes])
+    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     if (opening && !view)
@@ -200,7 +202,7 @@ export async function world(
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
-    return { ...library, known: apart.known, ahead: apart.ahead }
+    return { ...library, known: apart.known, came: apart.came, ahead: apart.ahead }
   })
   // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
   const [lightNear, lightFar] = bounceParts
@@ -217,9 +219,10 @@ export async function world(
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
-  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened, volumes]))
+  // Shapes go first: a picture shows blurred until all of it is there, but a wall not at all.
+  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened.then((all) => all?.came), volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -465,6 +468,7 @@ export async function world(
   }
   // What each part of the wait was for.
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
+  await ground
   await unlessGone(sharp)
   probe?.mark?.('sharp pictures there')
   // The first garden reflection sees the shops even from a blank plaza.

@@ -19,6 +19,8 @@ export type Ask =
   | { first: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
+  /** The line is free for the file of the first view. */
+  | { look: true }
   | { ahead: number }
   | { known: Steps }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
@@ -26,6 +28,8 @@ export type Ask =
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
   | Known
+  /** The file of the first view is there, or won't come. */
+  | { came: true }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
 
@@ -106,6 +110,8 @@ const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 let coming: Coming | undefined
 // Until it is known what lies in the file of the first view, nothing is read from elsewhere.
 let looked: Promise<unknown> | undefined
+let go = () => {}
+const free = new Promise<void>((done) => (go = done))
 async function look(view: string) {
   const { ok, status, body } = await fetch(view)
   if (!ok || !body) throw Error(`${status} for ${view}`)
@@ -122,7 +128,12 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
     const { view } = data
     // Without it, what is needed is fetched block by block.
-    if (view) looked = look(view).catch((error) => console.warn(`No list of the first view: ${error}`))
+    if (view) {
+      looked = free
+        .then(() => look(view))
+        .catch((error) => console.warn(`No list of the first view: ${error}`))
+      void looked.then(() => coming?.whole).then(() => post({ came: true }))
+    }
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one.
       keep: 48e6,
@@ -149,6 +160,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
+  if ('look' in data) return go()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)

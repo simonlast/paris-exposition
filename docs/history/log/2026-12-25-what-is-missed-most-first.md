@@ -11,3 +11,9 @@ Counted on the live site from the first request to the first picture: 216 MB. Th
 Tried: bigger parts save nothing (46.5 MB at 512 KB). Brotli saves 2 %.
 
 Needs a new list of the first view, as each step now has a number that says how much it is missed. Not yet timed on a real card.
+
+The order of the whole line changed as well, as everything used to come at once:
+
+- The file of the first view waits for what the page builds from: transfers, reliefs, cloth, the first file of the library, the light. In a trial copy at 20 Mbit/s building the city began after 42 s instead of 67. Some 16 s of that are only because the earlier copy was served unpacked, so about 9 s are gained.
+- Full pictures wait for the shapes. A blurred picture is easier to bear than a missing wall.
+- The two large pictures of the ground, 10 MB, held up all building, though nothing is built from them. They now come beside it (`bring` in `src/ground/textures.ts`), and only the first picture waits for them.
