@@ -1,6 +1,7 @@
 // Draws random places at eye height with the light of the surfaces and with today's, one beside the other in
 // name, to look for dark patches and hard edges that chosen views miss.
 //   node tools/light/surfaces/look.mjs <folder> [--gpu | --new] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair] [--only=new] [--pages=16384]
+//     [--truth]  as a third, light traced for every dot, from public/light/truth (truth.py)
 //     [--at=bridge:13,0,1.72,-90,5;…]  places of one's own and larger pictures: name:x,z,height,yaw,pitch
 // Each place gives NN-new.jpg and NN-today.jpg, and places.json tells where it is.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -37,12 +38,15 @@ const mine = places
 mkdirSync(folder, { recursive: true })
 writeFileSync(join(folder, `places-${part}.json`), JSON.stringify(mine, null, 1))
 const long = at ? 1920 : 1280
-for (const [name, query] of [
+for (const [name, query, those = mine] of [
   [
     'new',
     '&surfaces=' + option('surfaces', 'fair') + (option('pages') ? '&pages=' + option('pages') : ''),
   ],
   ['today', '&surfaces='],
+  ...(args.includes('--truth')
+    ? mine.map((one) => ['truth', '&surfaces=fair&truth=' + one.name, [one]])
+    : []),
 ]) {
   if (option('only', name) !== name) continue
   const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: 60 })
@@ -59,8 +63,8 @@ for (const [name, query] of [
   await page.evaluate(async (first) => {
     const { start } = await import('/tools/locatePage.js')
     window.locate = await start(window.view, first)
-  }, view(mine[0]))
-  for (const one of mine) {
+  }, view(those[0]))
+  for (const one of those) {
     const { picture } = await page.evaluate(([v, l]) => window.locate(v, l), [view(one), long])
     writeFileSync(join(folder, `${one.name}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
     console.log(one.name, name, Math.round(process.uptime()) + ' s')
