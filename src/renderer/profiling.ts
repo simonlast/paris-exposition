@@ -45,6 +45,16 @@ export interface RenderProbe extends Switches {
   spread?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
+  // Leaves the pictures round pools that were taken ahead, and draws them as one comes near.
+  drawPools?: boolean
+  // Draws what stands round a pool, for tools/makePools.mjs.
+  pools?: {
+    all: import('./around.ts').Water[]
+    take(
+      pool: import('./around.ts').Water,
+    ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
+    renderer: import('three').WebGLRenderer
+  }
   // What draws with WebGPU, and reads its picture back.
   over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void
