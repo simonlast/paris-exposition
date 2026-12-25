@@ -51,7 +51,7 @@ uniform ivec2 places;
 uniform vec2 size,reach,turn;
 // The eye as seen from each of the two, and how much the second one counts.
 uniform vec3 fromA,fromB;
-uniform float share,wider;
+uniform float share,wider,fine;
 out vec4 colour;
 const float nearest=1.2;
 vec4 face(int i,vec2 p){
@@ -110,7 +110,8 @@ bool stained(bool second,vec3 q){
   return false;
 }
 // Follows the line of sight. Finds what it meets, and how sure that is: 0 if it only went past the
-// edge of a thing, behind which nobody looked from there.
+// edge of a thing, behind which nobody looked from there. Then it is what stands right beside that
+// edge, or the thing would show a second time.
 float meet(bool second,vec3 from,vec3 d,out vec3 hit){
   // In parts as long as they look from there.
   vec3 across=from-d*dot(from,d);
@@ -119,13 +120,15 @@ float meet(bool second,vec3 from,vec3 d,out vec3 hit){
   if(off<.004) return 1.;
   float wide=float((second?textureSize(farB,0):textureSize(farA,0)).x)/3.;
   float most=atan(off/nearest);
-  int many=clamp(int(most*wide*.45),6,144);
+  int many=clamp(int(most*wide*fine),6,int(320.*fine));
   float last=1./nearest;
   bool behind=false;
+  vec3 clear=d,further=d,beside=d;
   for(int i=0;i<many;i++){
     float w=i==many-1?0.:tan(most*(1.-(float(i)+.5)/float(many)))/off;
     float b=before(second,from*w+d,w);
     if(b>=.9995){
+      if(!behind) beside=further;
       if(!behind||b<1.02){
         float a=last,c=w;
         for(int j=0;j<7;j++){float e=.5*(a+c);if(before(second,from*e+d,e)>=.9995)c=e;else a=e;}
@@ -133,9 +136,15 @@ float meet(bool second,vec3 from,vec3 d,out vec3 hit){
         if(before(second,q,c)<1.018){hit=q;return stained(second,q)?.5:1.;}
       }
       behind=true;
-    }else behind=false;
+    }else{
+      behind=false;
+      // Two steps back, as the dots at an edge have some of its colour.
+      further=clear;
+      clear=from*last+d;
+    }
     last=w;
   }
+  hit=beside;
   return 0.;
 }
 // Lets more or less light in, and keeps black black and white white, as film does.
@@ -186,8 +195,8 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     throw Error(gl.getProgramInfoLog(program) ?? 'Cannot link')
   gl.useProgram(program)
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const [there, size, reach, turn, places, fromA, fromB, share, wider] = [
-    ...['there', 'size', 'reach', 'turn', 'places', 'fromA', 'fromB', 'share', 'wider'],
+  const [there, size, reach, turn, places, fromA, fromB, share, wider, fine] = [
+    ...['there', 'size', 'reach', 'turn', 'places', 'fromA', 'fromB', 'share', 'wider', 'fine'],
   ].map(at)
   gl.uniform1iv(at('faces'), [0, 1, 2, 3, 4, 5])
   gl.uniform1i(at('small'), 6)
@@ -313,6 +322,9 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     )
   }
   const rad = Math.PI / 180
+  // How long a picture takes, in milliseconds, and how many steps go to a dot of the distances.
+  let pace = 16,
+    steps = 0.9
   let last = 0,
     now: { yaw: number; pitch: number } | undefined
   const step = (time: number) => {
@@ -321,6 +333,10 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     const { width, height, fov } = wanted
     now ??= { ...wanted }
     const seconds = Math.min(0.1, (time - last) / 1000)
+    // The scene is being prepared on the same card. Where that is too much, steps get longer. A page
+    // that nobody looks at draws seldom, which tells nothing.
+    if (time - last < 200) pace += (time - last - pace) / 30
+    if (pace > 24) steps = 0.45
     // The page is busy and tells of a movement late and in leaps. This follows it evenly.
     // Beside the scene, which shows by now, it must not lag.
     const share = wanted.eye ? 1 : 1 - Math.exp(-Math.min(100, time - last) / 45)
@@ -343,6 +359,7 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
     choose()
     gl.viewport(0, 0, width, height)
     gl.uniform1i(there, come)
+    gl.uniform1f(fine, steps)
     gl.uniform2f(size, width, height)
     const high = Math.tan((fov / 2) * rad)
     gl.uniform2f(reach, (high * width) / height, high)
