@@ -4,10 +4,33 @@ import { across } from './sheet.ts'
 // sent at once, or takes whole rows. What is given back joins what is free beside it.
 const part = 8
 const parts = across / part
+const words = parts / 32
 
 export function roomIn(rows: number) {
-  const taken = new Uint8Array(rows * parts),
-    fours = new Uint32Array(taken.buffer)
+  // A bit for each part. Thousands are taken and given back in a picture while shapes come in, and
+  // a row is looked through each time, so it goes from one end of a run to the next.
+  const taken = new Int32Array(rows * words)
+  /** The next part from `from` on that is taken, or that is free, or `end`. */
+  function next(from: number, end: number, free: boolean) {
+    if (from >= end) return end
+    const flip = free ? -1 : 0
+    let word = from >> 5,
+      bits = (taken[word] ^ flip) & (-1 << (from & 31))
+    while (!bits) {
+      if (++word << 5 >= end) return end
+      bits = taken[word] ^ flip
+    }
+    return Math.min(end, (word << 5) + 31 - Math.clz32(bits & -bits))
+  }
+  function fill(from: number, to: number, as: boolean) {
+    for (let word = from >> 5; word << 5 < to; word++) {
+      const first = Math.max(from - (word << 5), 0),
+        last = Math.min(to - (word << 5), 32)
+      const bits = (last - first === 32 ? -1 : (1 << (last - first)) - 1) << first
+      if (as) taken[word] |= bits
+      else taken[word] &= ~bits
+    }
+  }
   // The longest free run in each row.
   const longest = new Uint16Array(rows).fill(parts)
   // The rows by how long that is, or finding one would mean to look at all. Rows that are
@@ -19,11 +42,13 @@ export function roomIn(rows: number) {
   let top = 0,
     first = 0
   function measure(row: number) {
-    let best = 0,
-      run = 0
-    for (let i = row * parts; i < (row + 1) * parts; i++)
-      if (taken[i]) run = 0
-      else if (++run > best) best = run
+    const end = (row + 1) * parts
+    let best = 0
+    for (let at = next(row * parts, end, true); at < end;) {
+      const to = next(at, end, false)
+      best = Math.max(best, to - at)
+      at = next(to, end, true)
+    }
     know(row, best)
   }
   function know(row: number, best: number) {
@@ -39,18 +64,22 @@ export function roomIn(rows: number) {
     } else first = Math.min(first, row)
     longest[row] = best
   }
-  const mark = (at: number, texels: number, as: number) => {
+  const mark = (at: number, texels: number, as: boolean) => {
     const from = at / part,
       to = from + Math.ceil(texels / part)
-    taken.fill(as, from, to)
+    fill(from, to, as)
     for (let row = Math.floor(from / parts); row * parts < to; row++) measure(row)
   }
   // What is free now joins what is free beside it, and nothing else in its row changes.
   function join(row: number, from: number, to: number) {
     const begin = row * parts,
       end = begin + parts
-    while (from > begin && !taken[from - 1]) from--
-    while (to < end && !taken[to]) to++
+    to = next(to, end, false)
+    // The last one before it that is taken.
+    let word = (from - 1) >> 5,
+      bits = from & 31 ? taken[word] & ((1 << (from & 31)) - 1) : taken[word]
+    while (!bits && word << 5 > begin) bits = taken[--word]
+    from = from === begin || !bits ? begin : (word << 5) + 32 - Math.clz32(bits)
     if (to - from > longest[row]) know(row, to - from)
   }
   return {
@@ -78,25 +107,18 @@ export function roomIn(rows: number) {
         let least = Infinity,
           // The longest run but for the one it goes to.
           other = 0
-        for (let i = best * parts, free = 0; i <= end; i++) {
-          // Most is taken, so four at a time.
-          if (!free && !(i & 3) && fours[i >> 2] === 0x01010101) {
-            i += 3
-            continue
-          }
-          if (i < end && !taken[i]) {
-            free++
-            continue
-          }
+        for (let from = next(best * parts, end, true); from < end;) {
+          const to = next(from, end, false),
+            free = to - from
           if (free >= wanted && free < least) {
             if (least < Infinity) other = Math.max(other, least)
             least = free
-            at = i - free
+            at = from
           } else if (free > other) other = free
-          free = 0
+          from = next(to, end, true)
         }
         if (at === undefined) return
-        taken.fill(1, at, at + wanted)
+        fill(at, at + wanted, true)
         know(best, Math.max(other, least - wanted))
         top = Math.max(top, best + 1)
         return part * at
@@ -106,7 +128,7 @@ export function roomIn(rows: number) {
           if (run === high) at = (row + 1 - high) * parts
         }
       if (at === undefined) return
-      mark(part * at, texels, 1)
+      mark(part * at, texels, true)
       top = Math.max(top, Math.floor(at / parts) + high)
       return part * at
     },
@@ -114,8 +136,8 @@ export function roomIn(rows: number) {
       const from = at / part,
         to = from + Math.ceil(texels / part),
         row = Math.floor(from / parts)
-      if (to > (row + 1) * parts) return mark(at, texels, 0)
-      taken.fill(0, from, to)
+      if (to > (row + 1) * parts) return mark(at, texels, false)
+      fill(from, to, false)
       join(row, from, to)
     },
     /** The rows that were ever used. */

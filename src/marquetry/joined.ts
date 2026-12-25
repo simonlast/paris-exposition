@@ -2520,9 +2520,10 @@ export function* joining(
           if (unseen) store?.load(32e6, 20)
           else {
             // After a leap much of the picture is too rough, and a picture that comes later
-            // shows less than one that is wrong. So up to three shares more are taken in.
+            // shows less than one that is wrong. So up to three shares more are taken in. A walk
+            // always has some that are too rough, and is to stay even.
             const { rough = 0, seen = 0 } = views?.eye.told ?? {}
-            const leapt = seen ? 3 * Math.min(1, rough / seen / 0.2) : 0
+            const leapt = seen ? 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2) : 0
             const part = budget.part() + leapt
             store?.load(3.5e6 * part, 1.75 * part)
           }
