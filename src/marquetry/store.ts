@@ -526,7 +526,7 @@ export function storeOf(
   function land(shape: Inner, s: number, given: Piece[] | Parcel) {
     const { mixes } = shape.source
     if (mixes?.now && !isParcel(given))
-      for (const one of given) one.mix ??= mixes.now(one.rows, shape.stride)
+      for (const one of given) one.mix ??= mixes.now(one.rows, shape.stride, one.corner)
     const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
     const pieceAt = isParcel(pieces)
@@ -583,7 +583,8 @@ export function storeOf(
     if (high > rows) resize(Math.min(limit, high))
     await ready
     const simplest = (await shape.read(-1)) as Piece[]
-    if (source.mixes?.now) for (const one of simplest) one.mix = source.mixes.now(one.rows, shape.stride)
+    if (source.mixes?.now)
+      for (const one of simplest) one.mix = source.mixes.now(one.rows, shape.stride, one.corner)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape

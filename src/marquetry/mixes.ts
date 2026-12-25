@@ -16,7 +16,7 @@ export type Mixes = {
   /** Tells when all that was asked for up to now has been answered. */
   over(tell: () => void): void
   /** The same for one piece at once, where the samples are at hand. */
-  now?(rows: Uint8Array, stride: number): Uint32Array<ArrayBuffer>
+  now?(rows: Uint8Array, stride: number, corners?: ArrayLike<number>): Uint32Array<ArrayBuffer>
 }
 
 /** What a reader of steps is told of a shape with samples, or asked. */
@@ -58,8 +58,8 @@ export function mixesHere(
         const many = step < 0 ? 0 : begin[step]
         const all = new Uint32Array(4 * list.reduce((sum, _, i) => sum + vertices[many + i], 0))
         let to = 0
-        for (const { rows } of list) {
-          const words = mix(rows, stride)
+        for (const { rows, corner } of list) {
+          const words = mix(rows, stride, corner)
           all.set(words, to)
           to += words.length
         }

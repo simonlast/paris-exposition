@@ -232,6 +232,40 @@ test('A corner on a large flat face names it, whatever stands beside it', () => 
   assert.equal(faceOf(1, 0.2, 1, 0, -1, 0), -1)
 })
 
+test('Boards that touch each keep their picture', () => {
+  // Three boards side by side, a metre high and 0.2 wide, that look along z.
+  const board = (x) => [0, 0, 1, 0, 20, 0, 0, -20 * x, 0, 20, 0, 0, 4, 20]
+  const fields = [
+    { name: 'position', word: 0, type: 'float', one: 1 },
+    { name: 'normal', word: 3, type: 'float', one: 1 },
+  ]
+  const { learn, face, mix } = mixer({ many: 1, faces: 3, size: [1, 1, 1] }, { fields })
+  learn({
+    level: 0,
+    patches: [0],
+    places: Float32Array.from([0, 0, 0]),
+    ways: Float32Array.from([0, 0, 1]),
+    space: 0.5,
+  })
+  face({ ids: [0, 1, 2], numbers: Float32Array.from([0, 0.2, 0.4].flatMap(board)) })
+  const rows = [],
+    corners = []
+  for (const x of [0, 0.2, 0.4]) {
+    const v = rows.length
+    for (const [i, y] of [
+      [0, 0],
+      [0.2, 0],
+      [0.2, 1],
+      [0, 1],
+    ])
+      rows.push([x + i, y, 0, 0, 0, 1, 0, 0])
+    corners.push(v, v + 1, v + 2, v, v + 2, v + 3)
+  }
+  const words = mix(new Uint8Array(Float32Array.from(rows.flat()).buffer), 32, corners)
+  const faces = rows.map((_, v) => (words[4 * v] >>> 30 === 2 ? words[4 * v + 3] : -1))
+  assert.deepEqual(faces, [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2])
+})
+
 test('A face of many kilometres is found as quickly as a small one', () => {
   const many = 256
   const layout = {

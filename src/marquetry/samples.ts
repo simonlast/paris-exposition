@@ -285,7 +285,7 @@ function named(cells: ArrayLike<number>) {
   }
   return h >>> 0
 }
-/** Tells the bent face of a corner and how far round it lies, as one number, or -1. */
+/** Tells the bent faces of a corner, and with each how far round it lies as one number. The first is the likeliest. */
 function bentFinder(size: ArrayLike<number>) {
   // A road has hundreds of thousands of corners, and they come in parts. `heads` tells the last of those
   // whose names end alike, and `before` the one that came before each.
@@ -320,10 +320,10 @@ function bentFinder(size: ArrayLike<number>) {
         link(many)
       }
     },
-    find(p: ArrayLike<number>, way: ArrayLike<number>) {
-      if (!many) return -1
-      let best = -1,
-        most = 0.9
+    find(p: ArrayLike<number>, way: ArrayLike<number>, found: number[]) {
+      found.length = 0
+      if (!many) return
+      let most = 0.9
       // Close to the side of a cell it can be in either.
       const low = [0, 1, 2].map((k) => Math.floor((p[k] * size[k] - off) / grid))
       const high = [0, 1, 2].map((k) => Math.floor((p[k] * size[k] + off) / grid))
@@ -335,14 +335,17 @@ function bentFinder(size: ArrayLike<number>) {
               if (names[i] !== name) continue
               const like =
                 (ways[3 * i] * way[0] + ways[3 * i + 1] * way[1] + ways[3 * i + 2] * way[2]) / 127
-              // Where two faces meet it is the first one's, whichever was learnt first.
-              const same = Math.abs(like - most) < 1e-6 && best >= 0
-              if (same ? faces[i] % mostFaces >= best % mostFaces : like <= most) continue
-              most = like
-              best = faces[i]
+              // Where two faces meet it is on both.
+              const same = Math.abs(like - most) < 1e-6 && found.length > 0
+              if (!same) {
+                if (like <= most) continue
+                most = like
+                found.length = 0
+              }
+              if (!found.some((one) => one % mostFaces === faces[i] % mostFaces)) found.push(faces[i])
             }
           }
-      return best
+      if (found.length > 1) found.sort((a, b) => (a % mostFaces) - (b % mostFaces))
     },
   }
 }
@@ -356,7 +359,7 @@ const aligned = 0.995,
 // are so many metres wide, and twice that as often as it takes for a large face to lie in few of them.
 const apart = 8,
   across = 16
-/** Tells which face a corner lies on, or -1. That hangs on nothing but the corner and the faces it knows. */
+/** Tells which faces a corner lies on. That hangs on nothing but the corner and the faces it knows. */
 function flatFinder(size: ArrayLike<number>) {
   const cells = 8,
     reach = Math.sqrt(2 - 2 * aligned)
@@ -413,9 +416,8 @@ function flatFinder(size: ArrayLike<number>) {
         }
       }
     },
-    find(p: ArrayLike<number>, way: ArrayLike<number>) {
-      // The first of those it could belong to, whichever came first.
-      let best = -1
+    find(p: ArrayLike<number>, way: ArrayLike<number>, found: number[]) {
+      found.length = 0
       for (const width of widths) {
         const list = like.get(
           name(
@@ -427,17 +429,17 @@ function flatFinder(size: ArrayLike<number>) {
         )
         if (!list) continue
         for (const { id, numbers: n, long } of list) {
-          if (best >= 0 && id > best) continue
           if (way[0] * n[0] + way[1] * n[1] + way[2] * n[2] < aligned) continue
           if (Math.abs(p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - n[3]) * long > close) continue
           const u = p[0] * n[4] + p[1] * n[5] + p[2] * n[6] + n[7]
           if (u < -edge || u > n[12] + edge) continue
           const v = p[0] * n[8] + p[1] * n[9] + p[2] * n[10] + n[11]
           if (v < -edge || v > n[13] + edge) continue
-          best = id
+          if (!found.includes(id)) found.push(id)
         }
       }
-      return best
+      // In the order of their numbers, whichever was learnt first.
+      if (found.length > 1) found.sort((a, b) => a - b)
     },
   }
 }
@@ -477,7 +479,8 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
   const { learn, forget, knows, find } = finder(many, size)
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   const corner = [0, 0, 0],
-    way = [0, 0, 0]
+    way = [0, 0, 0],
+    found: number[] = []
   const read = (view: DataView, at: number, { word, type, one }: Told, to: number[]) => {
     const [bytes, get] = reads[type]
     for (let k = 0; k < 3; k++) to[k] = get(view, at + 4 * word + k * bytes) / one
@@ -489,24 +492,48 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
       if (flats.bent) rounds.learn(flats.bent)
       faces.learn(flats)
     },
-    /** The words for these vertices, all nought while it knows no samples. */
-    mix(rows: Uint8Array, stride: number, vertices = rows.length / stride) {
+    /**
+     * The words for these vertices, all nought while it knows no samples. The boards of a fence touch, so a
+     * corner between two lies on both. `corners`, three for each triangle, then tell which one is meant: a triangle has a
+     * picture only if all three name the same.
+     */
+    mix(rows: Uint8Array, stride: number, corners?: ArrayLike<number>) {
+      const vertices = rows.length / stride
       const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
       const out = new Uint32Array(4 * vertices)
       if (!knows()) return out
+      const several = new Map<number, number[]>()
       for (let v = 0; v < vertices; v++) {
         read(view, v * stride, position, corner)
         read(view, v * stride, normal, way)
         const long = Math.hypot(way[0], way[1], way[2]) || 1
         for (let k = 0; k < 3; k++) way[k] /= long
-        const bent = rounds.find(corner, way)
-        const flat = bent < 0 ? faces.find(corner, way) : bent
+        rounds.find(corner, way, found)
+        if (!found.length) faces.find(corner, way, found)
+        if (found.length > 1) several.set(v, [...found])
+        const flat = found.length ? found[0] : -1
         find(corner, way, mix, 0)
         const to = 4 * v
         out[to] = mix.samples[0] | (mix.second[0] << 24) | ((flat < 0 ? 1 : 2) << 30)
         out[to + 1] = mix.samples[1] | (mix.third[0] << 24)
         out[to + 2] = mix.samples[2]
         out[to + 3] = Math.max(0, flat)
+      }
+      if (!several.size || !corners) return out
+      const of = (v: number) => several.get(v) ?? (out[4 * v] >>> 30 === 2 ? [out[4 * v + 3]] : [])
+      const settled = new Set<number>()
+      for (let c = 0; c < corners.length; c += 3) {
+        const three = [corners[c], corners[c + 1], corners[c + 2]]
+        if (!three.some((v) => several.has(v))) continue
+        const [a, b, d] = three.map(of)
+        const names = (one: number) => (other: number) => other % mostFaces === one % mostFaces
+        const face = a.find((one) => b.some(names(one)) && d.some(names(one)))
+        if (face === undefined) continue
+        for (const v of three) {
+          if (!several.has(v) || settled.has(v)) continue
+          settled.add(v)
+          out[4 * v + 3] = several.get(v)!.find(names(face))!
+        }
       }
       return out
     },

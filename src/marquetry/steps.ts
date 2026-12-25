@@ -190,7 +190,7 @@ export function steps({
     const { told, read } = await shapeOf(where)
     // What was read stays here, as finer steps are written against it.
     let list = await read(step)
-    if (mixes) list = list.map((one) => ({ ...one, mix: mixes.now(one.rows, told.stride) }))
+    if (mixes) list = list.map((one) => ({ ...one, mix: mixes.now(one.rows, told.stride, one.corner) }))
     if (packs) {
       const parcel = packUp(list, told)
       return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
