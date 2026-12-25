@@ -72,7 +72,8 @@ def dots(page, at):
     si = at.solid.ray_intersect(mi.Ray3f(mi.Point3f(*map(float, page.at)), mi.Vector3f(way.T)))
     t = np.nan_to_num(np.array(si.t), posinf=1e5)
     same = np.abs(t - far) < 0.02 * far
-    thin = np.isin(np.array(at.finish(si, si.is_valid())[0]), (finish.LEAF, finish.CLOTH))
+    kind, _, _, paint = at.finish(si, si.is_valid())
+    thin = np.isin(np.array(kind), (finish.LEAF, finish.CLOTH))
     # Green that only the page has there is a leaf of a finer plant.
     green = page.mark.ravel() >= 0
     leaf = seen & green & (~same | thin)
@@ -88,7 +89,7 @@ def dots(page, at):
     solid_ = ~leaf & told
     N[solid_] -= way[solid_] * np.maximum(0, c[solid_] + 0.02)[:, None]
     N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]
-    through = leaf[:, None] * np.float32(finish.THROUGH[finish.LEAF]) + cloth[:, None] * np.float32(finish.THROUGH[finish.CLOTH])
+    through = leaf[:, None] * np.float32(finish.LEAVES) + (cloth * np.array(finish.cloth(paint)))[:, None]
     # Where the export has a skin a little before the one of the page, that is what the eye sees.
     outer = same & solid_ & (t < far) & (far - t < 0.06)
     return page.at + way * np.where(outer, t, far)[:, None], N, through, leaf

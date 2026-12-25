@@ -64,7 +64,11 @@ export async function exportFair() {
     const { position, uv, color } = g.attributes
     const vc = mat.vertexColors ? color : null
     const toned = vc && mat.userData.toned
-    const albedo = mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()]
+    // Milk glass has a purple in `albedo` that takes the green of leaves out in the old bake.
+    const milk = mat.userData.sheer && mat.userData.albedo
+    const albedo = milk
+      ? [0.46, 0.45, 0.43]
+      : (mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()])
     const paper = mean(mat.map)
     const { shade: left, roots } = mat.userData
     const shade =
