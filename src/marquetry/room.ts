@@ -1,124 +1,109 @@
 import { across } from './sheet.ts'
 
-// Which parts of a picture are taken. A piece lies within one row, so that it can be
-// sent at once, or takes whole rows. What is given back joins what is free beside it.
+// Which parts of the store are taken. Pieces lie one behind the other in it, and a piece may go on
+// in the next row. What is given back joins what is free before and behind it. A new piece goes to
+// the shortest free run that holds it, so that long ones stay whole.
+//
+// Pieces once had to lie within a row. Then the ends of rows were lost, and one that was a little
+// longer than a row had thousands of others thrown out until two rows side by side were free.
 const part = 8
-const parts = across / part
+// Runs up to this long have a list for each length, longer ones for each power of two.
+const exact = 1024
+const lists = exact + 32
 
 export function roomIn(rows: number) {
-  const taken = new Uint8Array(rows * parts),
-    fours = new Uint32Array(taken.buffer)
-  // The longest free run in each row.
-  const longest = new Uint16Array(rows).fill(parts)
-  // The rows by how long that is, or finding one would mean to look at all. Rows that are
-  // free as a whole are only known by the first, since those to the front go first.
-  const like = Array.from({ length: parts }, () => new Set<number>())
-  // A bit for each length that some row has. With a full store a place is looked for again after
-  // each thing that goes, so the next length has to be found at once.
-  const some = new Uint32Array(Math.ceil(parts / 32))
-  let top = 0,
-    first = 0
-  function measure(row: number) {
-    let best = 0,
-      run = 0
-    for (let i = row * parts; i < (row + 1) * parts; i++)
-      if (taken[i]) run = 0
-      else if (++run > best) best = run
-    know(row, best)
+  const parts = (rows * across) / part
+  // The free runs, by number from 1 on: where each begins, how long it is, and who is before and
+  // behind it in the list of its length.
+  let from = new Int32Array(1024),
+    long = new Int32Array(1024),
+    before = new Int32Array(1024),
+    behind = new Int32Array(1024)
+  let many = 1
+  const unused: number[] = []
+  // The number of the free run at its first and at its last part.
+  const ends = new Int32Array(parts)
+  const first = new Int32Array(lists),
+    last = new Int32Array(lists)
+  // A bit for each list with something in it.
+  const some = new Int32Array(Math.ceil(lists / 32))
+  let top = 0
+  const listOf = (length: number) => (length < exact ? length : exact + 31 - Math.clz32(length))
+
+  function enter(at: number, length: number) {
+    const one = unused.pop() ?? many++
+    if (one >= from.length)
+      [from, long, before, behind] = [from, long, before, behind].map((old) => {
+        const more = new Int32Array(2 * old.length)
+        more.set(old)
+        return more
+      })
+    from[one] = at
+    long[one] = length
+    ends[at] = ends[at + length - 1] = one
+    const list = listOf(length)
+    before[one] = last[list]
+    behind[one] = 0
+    if (last[list]) behind[last[list]] = one
+    else first[list] = one
+    last[list] = one
+    some[list >> 5] |= 1 << (list & 31)
   }
-  function know(row: number, best: number) {
-    const was = longest[row]
-    if (best === was) return
-    if (was < parts) {
-      like[was].delete(row)
-      if (!like[was].size) some[was >> 5] &= ~(1 << (was & 31))
+  function leave(one: number) {
+    const at = from[one],
+      length = long[one],
+      list = listOf(length)
+    if (before[one]) behind[before[one]] = behind[one]
+    else first[list] = behind[one]
+    if (behind[one]) before[behind[one]] = before[one]
+    else last[list] = before[one]
+    if (!first[list]) some[list >> 5] &= ~(1 << (list & 31))
+    ends[at] = ends[at + length - 1] = 0
+    unused.push(one)
+  }
+  /** The next list from this one on that has something in it. */
+  function next(list: number) {
+    for (let k = list >> 5; k < some.length; k++) {
+      const bits = k === list >> 5 ? some[k] & (-1 << (list & 31)) : some[k]
+      if (bits) return 32 * k + 31 - Math.clz32(bits & -bits)
     }
-    if (best < parts) {
-      like[best].add(row)
-      some[best >> 5] |= 1 << (best & 31)
-    } else first = Math.min(first, row)
-    longest[row] = best
+    return lists
   }
-  const mark = (at: number, texels: number, as: number) => {
-    const from = at / part,
-      to = from + Math.ceil(texels / part)
-    taken.fill(as, from, to)
-    for (let row = Math.floor(from / parts); row * parts < to; row++) measure(row)
-  }
-  // What is free now joins what is free beside it, and nothing else in its row changes.
-  function join(row: number, from: number, to: number) {
-    const begin = row * parts,
-      end = begin + parts
-    while (from > begin && !taken[from - 1]) from--
-    while (to < end && !taken[to]) to++
-    if (to - from > longest[row]) know(row, to - from)
-  }
+  enter(0, parts)
   return {
     /** The texels that so many take up. */
     size: (texels: number) => part * Math.ceil(texels / part),
     /** Where so many texels may go, or nothing. */
     take(texels: number): number | undefined {
       const wanted = Math.ceil(texels / part)
-      const high = Math.ceil(wanted / parts)
-      let at: number | undefined
-      if (high === 1) {
-        // Where the least is left over, or the room falls into parts too small for anything.
-        let best: number | undefined
-        for (let k = wanted >> 5; k < some.length && best === undefined; k++) {
-          const bits = k === wanted >> 5 ? some[k] & (-1 << (wanted & 31)) : some[k]
-          // The lowest of them.
-          if (bits) best = like[32 * k + 31 - Math.clz32(bits & -bits)].values().next().value
+      for (let list = next(listOf(wanted)); list < lists; list = next(list + 1))
+        for (let one = first[list]; one; one = behind[one]) {
+          const at = from[one],
+            rest = long[one] - wanted
+          // Of long runs only the length to a power of two is known.
+          if (rest < 0) continue
+          leave(one)
+          if (rest) enter(at + wanted, rest)
+          top = Math.max(top, at + wanted)
+          return part * at
         }
-        if (best === undefined) {
-          while (first < rows && longest[first] < parts) first++
-          if (first === rows) return
-          best = first
-        }
-        const end = (best + 1) * parts
-        let least = Infinity,
-          // The longest run but for the one it goes to.
-          other = 0
-        for (let i = best * parts, free = 0; i <= end; i++) {
-          // Most is taken, so four at a time.
-          if (!free && !(i & 3) && fours[i >> 2] === 0x01010101) {
-            i += 3
-            continue
-          }
-          if (i < end && !taken[i]) {
-            free++
-            continue
-          }
-          if (free >= wanted && free < least) {
-            if (least < Infinity) other = Math.max(other, least)
-            least = free
-            at = i - free
-          } else if (free > other) other = free
-          free = 0
-        }
-        if (at === undefined) return
-        taken.fill(1, at, at + wanted)
-        know(best, Math.max(other, least - wanted))
-        top = Math.max(top, best + 1)
-        return part * at
-      } else
-        for (let row = first, run = 0; row < rows && at === undefined; row++) {
-          run = longest[row] === parts ? run + 1 : 0
-          if (run === high) at = (row + 1 - high) * parts
-        }
-      if (at === undefined) return
-      mark(part * at, texels, 1)
-      top = Math.max(top, Math.floor(at / parts) + high)
-      return part * at
     },
     give(at: number, texels: number) {
-      const from = at / part,
-        to = from + Math.ceil(texels / part),
-        row = Math.floor(from / parts)
-      if (to > (row + 1) * parts) return mark(at, texels, 0)
-      taken.fill(0, from, to)
-      join(row, from, to)
+      let start = at / part,
+        end = start + Math.ceil(texels / part)
+      const left = start && ends[start - 1],
+        right = end < parts ? ends[end] : 0
+      if (left) {
+        start = from[left]
+        leave(left)
+      }
+      if (right) {
+        end += long[right]
+        leave(right)
+      }
+      enter(start, end - start)
     },
     /** The rows that were ever used. */
-    rows: () => top,
+    rows: () => Math.ceil((top * part) / across),
   }
 }

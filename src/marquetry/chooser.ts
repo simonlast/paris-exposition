@@ -33,8 +33,9 @@ const boxesWide = 1024
 /** So many hidden pieces can wait for the second go. */
 const mostLeft = 2 ** 18
 // With too little room, the main view also tells of what is finer than drawn by this much, or
-// nobody would know what more room could hold.
-const spare = 1.25
+// nobody would know what more room could hold. That is three notches: two that it may be coarser
+// for what stands around it, and the next (`gives` in store.ts).
+const spare = 1.34
 const header = 16
 // What hides is drawn small, and coarser by this much. So whatever could look past an
 // edge of it has to be in view by as much.

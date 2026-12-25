@@ -245,6 +245,8 @@ export function storeOf(
     fits = share * line * limit,
     lends = lent,
     wideAt = notches,
+    // The notch that the views would need if nothing stood around them, as far as is known.
+    lone = 0,
     // What the views leave to what stands around them.
     held = 0,
     // For how many answers in a row the views have needed a little too much.
@@ -405,9 +407,13 @@ export function storeOf(
         data,
         4 * from,
       )
-    const full = texels > across ? Math.floor(texels / across) : 0
-    if (full) send(0, across, full)
-    if (texels > full * across) send(full * across, texels - full * across, 1)
+    // To the end of its first row, then whole rows, then what is left.
+    const begin = Math.min(texels, (across - (at % across)) % across),
+      full = Math.floor((texels - begin) / across),
+      done = begin + full * across
+    if (begin) send(0, begin, 1)
+    if (full) send(begin, across, full)
+    if (texels > done) send(done, texels - done, 1)
     // A reader finds them on the card.
     if (!store.reader) shape.corner[i] = corner
     store.sent += data.byteLength
@@ -584,16 +590,25 @@ export function storeOf(
     for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
       held += around[k]
     // But with little room in all the views don't get coarser by more than `gives` for it. How
-    // fine they could be without is known down to `floor`.
-    let alone = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    // fine they could be without is told down to `floor`. If all of that would fit they might be
+    // finer still, so then it only counts as an upper end, and they get as fine as is told. Or each
+    // answer would add to the one before, and they would end three times coarser than they have to.
+    const told = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    let alone = told
     while (alone < notches && needs(alone) > fits) alone++
-    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
+    lone = alone > told ? alone : Math.min(lone, alone)
+    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, Math.max(told, lone + gives)))))
     let to = at
     while (to < notches && needs(to) > fits - held) to++
     // Right after a change other pieces hide less, and the sun's squares still want what they
-    // had. So a view that is coarser already only gets more so for a small excess that lasts.
-    if (to > at && at && needs(at) <= 1.1 * fits && ++over < lasts) to = at
-    else over = 0
+    // had. So a view that is coarser already only gets more so for a small excess that lasts, and
+    // then by one notch. How much each notch saves is known only roughly: all at once it once went
+    // from 1.6 to 4.6 times coarser, where 1.9 was enough, and would not come back.
+    if (to > at && at && needs(at) <= 1.1 * fits) {
+      const waits = ++over < lasts
+      to = waits ? at : at + 1
+      if (!waits) over = 0
+    } else over = 0
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
