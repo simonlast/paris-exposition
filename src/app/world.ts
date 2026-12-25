@@ -629,7 +629,6 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    packing?.frame()
     kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
@@ -730,6 +729,7 @@ export async function world(
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all. A photograph holds still.
     stale.shift()?.()
+    packing?.frame(arriving || !!joined?.landing(), !moved)
     const settled = complete && !late.left() && !moved
     if (settled) {
       complete = false

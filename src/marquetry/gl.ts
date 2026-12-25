@@ -761,7 +761,9 @@ export async function glOver(
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
   const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
-  let packing: { p: Picture; told: number; work: Packing } | undefined
+  // A sample of a picture says no only where the whole hardly could say yes.
+  const hopeless = ({ mean, far }: Off) => mean > 8 || far > 0.01
+  let packing: { p: Picture; told: number; work: Packing; judged?: boolean } | undefined
   const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
   const mayPack = (p: Picture, rested: number) =>
     p.gpu &&
@@ -811,7 +813,24 @@ export async function glOver(
     rest()
     const all = work.step(begin(), dots, doomed)
     p.used = epoch
-    if (!all) return true
+    if (!all) {
+      if (!packing.judged && work.sampled()) {
+        packing.judged = true
+        const now = packing
+        const off = work.judge(begin())
+        later.push(
+          () =>
+            void off().then((off) => {
+              if (packing !== now || !hopeless(off)) return
+              packing = undefined
+              packs.tried++
+              packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+              drop({ destroy: work.end })
+            }),
+        )
+      }
+      return true
+    }
     packing = undefined
     const off = work.judge(begin())
     later.push(
