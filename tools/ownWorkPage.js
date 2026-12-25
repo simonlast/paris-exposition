@@ -6,8 +6,20 @@ import { entrance } from '/src/flight.ts'
 const none = () => {}
 const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
 
-/** Opens the fair, and gives a function that walks from so many metres before the end. */
-export async function ready(metres, each, asks = 0) {
+// To and fro along where one looks, 25 mm a picture, which is a slow walk.
+const toAndFro = ([x, z, yaw]) =>
+  Array.from({ length: 3000 }, (_, i) => {
+    const t = (i / 140) % 4
+    const along = 3.5 * (t < 1 ? t : t < 3 ? 2 - t : t - 4)
+    const a = (yaw * Math.PI) / 180
+    return { x: x + along * Math.sin(a), z: z - along * Math.cos(a), y: 1.62, yaw, pitch: -6 }
+  })
+
+/**
+ * Opens the fair, and gives a function that walks from so many metres before the end, or to and fro
+ * at one place.
+ */
+export async function ready(metres, each, asks = 0, at = undefined) {
   Object.assign(probe, window.renderProbe)
   window.renderProbe = probe
   const { world } = await import('/src/world.ts')
@@ -43,8 +55,8 @@ export async function ready(metres, each, asks = 0) {
     return ms
   }
   for (const { view } of places) for (let i = 0; i < 3; i++) await step(view)
-  const views = viewsAlong(wayThrough(), each)
-  const from = Math.max(300, views.length - Math.round(metres / each))
+  const views = at ? toAndFro(at) : viewsAlong(wayThrough(), each)
+  const from = at ? 300 : Math.max(300, views.length - Math.round(metres / each))
   // What comes in the first pictures of a new place is no walk yet.
   for (const view of views.slice(from - 300, from)) await step(view)
   window.walk = async (many) => {

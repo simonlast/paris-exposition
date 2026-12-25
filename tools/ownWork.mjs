@@ -2,9 +2,11 @@
 // The card is a pretend one (pretend.js), so its own time is not in it, and all takes about three
 // times as long as on the Mac mini. It is for comparing two versions, and for finding what is dear.
 //   node tools/ownWork.mjs [pictures=600] [metres before the end=1800] [--asks=40] [--of=<function>]
+//     [--at=183.6,-182.9,268]
 // As the pretend card misses nothing, so many steps of shapes are asked for in each picture by
 // chance, with a full store. --of lists only what happens inside one function. The profile stays in
-// .test/ownWork.cpuprofile. Needs the shapes of makeLibrary.mjs.
+// .test/ownWork.cpuprofile. --at walks to and fro at one place instead, 7 m long, given as x, z and
+// yaw. Needs the shapes of makeLibrary.mjs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -17,6 +19,11 @@ const numbers = process.argv.slice(2).filter((a) => /^\d+$/.test(a))
 const [many = 600, metres = 1800] = numbers.map(Number)
 const inside = process.argv.find((a) => a.startsWith('--of='))?.slice(5)
 const asks = Number(process.argv.find((a) => a.startsWith('--asks='))?.slice(7) ?? 40)
+const at = process.argv
+  .find((a) => a.startsWith('--at='))
+  ?.slice(5)
+  .split(',')
+  .map(Number)
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 const server = await createServer({
@@ -50,8 +57,8 @@ await page.route('**/walk.html*', (r) =>
 await page.goto(server.resolvedUrls.local[0] + 'walk.html?gpu&core=new')
 page.on('console', (m) => m.text().startsWith('store') && say(m.text()))
 await page.evaluate(
-  ([m, asks]) => import('/tools/ownWorkPage.js').then((page) => page.ready(m, 0.27, asks)),
-  [metres, asks],
+  ([m, asks, at]) => import('/tools/ownWorkPage.js').then((page) => page.ready(m, 0.27, asks, at)),
+  [metres, asks, at],
 )
 say('open')
 const cdp = await page.context().newCDPSession(page)
