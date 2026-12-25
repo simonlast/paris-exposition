@@ -4,7 +4,7 @@ name: Trace the light of the surfaces
 # named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
-# stopped and go on later. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. The files that the page loads then go to the bucket of the shapes. The log of `join` tells the name for src/baked/surfaces.json.
+# stopped and go on later. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. `join` keeps the files that the page loads as surfaces-light. Its log tells the name for src/baked/surfaces.json.
 on:
   push:
     branches-ignore: [main]
@@ -124,6 +124,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+      # The parts and what they are joined into are some gigabytes each.
+      - run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+          df -h / /mnt
       - run: pip install --break-system-packages $PACKAGES
       - id: scene
         run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
@@ -150,8 +155,25 @@ jobs:
             mv .test/light/$one.gz .test/light/$name
             echo "$one $name"
           done
-          bash tools/publish/light.sh .test/light
+      - uses: actions/upload-artifact@v7
+        with:
+          name: surfaces-light
+          include-hidden-files: true
+          path: .test/light
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+  # The bucket costs money by its size, so [send light of 123] sends what run 123 joined, and nothing else does.
+  send:
+    if: contains(github.event.head_commit.message, '[send light of ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: gh run download "$(grep -oP '\[send light of \K\d+' <<< "$TOLD")" -n surfaces-light -D .test/light && bash tools/publish/light.sh .test/light
         env:
+          TOLD: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
   # Random places with the new light and with today's (look.mjs). Only when the commit has [look at surfaces],
