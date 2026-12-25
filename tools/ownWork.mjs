@@ -2,11 +2,12 @@
 // The card is a pretend one (pretend.js), so its own time is not in it, and all takes about three
 // times as long as on the Mac mini. It is for comparing two versions, and for finding what is dear.
 //   node tools/ownWork.mjs [pictures=600] [metres before the end=1800] [--asks=40] [--of=<function>]
-//     [--at=183.6,-182.9,268]
+//     [--at=183.6,-182.9,268] [--garbage]
 // As the pretend card misses nothing, so many steps of shapes are asked for in each picture by
 // chance, with a full store. --of lists only what happens inside one function. The profile stays in
 // .test/ownWork.cpuprofile. --at walks to and fro at one place instead, 7 m long, given as x, z and
-// yaw. Needs the shapes of makeLibrary.mjs.
+// yaw. --garbage tells who
+// makes what the browser has to clear up again, instead of times. Needs the shapes of makeLibrary.mjs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -62,6 +63,31 @@ await page.evaluate(
 )
 say('open')
 const cdp = await page.context().newCDPSession(page)
+if (process.argv.includes('--garbage')) {
+  await cdp.send('HeapProfiler.startSampling', {
+    samplingInterval: 131072,
+    includeObjectsCollectedByMajorGC: true,
+    includeObjectsCollectedByMinorGC: true,
+  })
+  await page.evaluate((n) => window.walk(n), many)
+  const { profile } = await cdp.send('HeapProfiler.stopSampling')
+  const by = new Map()
+  const visit = ({ callFrame: { functionName, lineNumber, url }, selfSize, children }, way) => {
+    const file = url.split('/').pop().split('?')[0]
+    const name = `${functionName || 'line ' + (lineNumber + 1)} (${file})`
+    // Who called what belongs to nobody in particular.
+    const whole = file ? name : `${name} < ${way}`
+    by.set(whole, (by.get(whole) ?? 0) + selfSize / 1024 / many)
+    for (const child of children) visit(child, name)
+  }
+  visit(profile.head, '')
+  const list = [...by].sort((a, b) => b[1] - a[1])
+  console.log(`KB a picture: ${list.reduce((n, [, kb]) => n + kb, 0).toFixed(0)}`)
+  for (const [one, kb] of list.slice(0, 50)) console.log(kb.toFixed(1).padStart(8), one)
+  await browser.close()
+  await server.close()
+  process.exit()
+}
 await cdp.send('Profiler.enable')
 await cdp.send('Profiler.setSamplingInterval', { interval: 200 })
 await cdp.send('Profiler.start')
