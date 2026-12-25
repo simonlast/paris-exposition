@@ -19,9 +19,13 @@ work can be found in a container. Its times are about three times those of the M
 - **One budget of time per picture** (`src/marquetry/budget.ts`). A picture that took longer than
   usual before its shapes come takes in as little as a quarter of the usual share, a quick one up to
   twice as much. Together it is as much as before.
-- **"Told before" on GitHub's Macs** ended with 1.6 to 4.1 % of its pieces too rough. The test
-  stopped waiting between two rounds of asking, when nothing waits for a moment. With 20 quiet
-  pictures as the end of the wait it is 0 again.
+- **Steps that got lost on the way.** On GitHub's Macs a leap to a place that was told before ended
+  with 1.6 to 4.1 % of its pieces too rough. What waits for more than 30 pictures is given up, so
+  that whoever still misses it asks again. But what is fetched ahead of a leap was asked for once
+  only. Some 300 steps were lost so. Now it looks again after such a loss, and the test is at 0.
+- **More at once after a leap.** While much of the picture is too rough, up to four times as many
+  shapes are taken in, though each picture then takes longer. Not measured on the Mac yet.
+  `node tools/proof.mjs arriving` tells now what a slow leap waited for.
 
 ## Did not work
 

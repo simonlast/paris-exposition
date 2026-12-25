@@ -266,6 +266,7 @@ export const cases = {
       told[name] = {
         rough: +((100 * rough) / seen).toFixed(2),
         held: it.joined?.store().used,
+        forgotten: it.joined?.store().forgotten,
         ...(known ? { mostRough: 1 } : {}),
       }
       if (known) pictures[name] = await it.picture()

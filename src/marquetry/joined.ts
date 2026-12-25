@@ -2519,7 +2519,11 @@ export function* joining(
         if (!card || card.behind() < 48e6)
           if (unseen) store?.load(32e6, 20)
           else {
-            const part = budget.part()
+            // After a leap much of the picture is too rough, and a picture that comes later
+            // shows less than one that is wrong. So up to three shares more are taken in.
+            const { rough = 0, seen = 0 } = views?.eye.told ?? {}
+            const leapt = seen ? 3 * Math.min(1, rough / seen / 0.2) : 0
+            const part = budget.part() + leapt
             store?.load(3.5e6 * part, 1.75 * part)
           }
         others = 0
