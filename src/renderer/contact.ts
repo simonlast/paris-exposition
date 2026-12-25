@@ -848,9 +848,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float far=metres(st);
      vec3 light=lightAt(st,far);
      if(ready)c*=.66;
-     // Dark glass shows what the scene drew in it.
-     else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
-     else c=p*light;
+     else{
+      // Dark glass and lacquer show what the scene drew in them. That is brighter than dull paint
+      // as dark as this could be in full sun, or a dark wall would turn blotchy (A48037S).
+      float dull=dot(p*(skyLight+sunLight),grey)+.002;
+      float mirrored=(1.-smoothstep(.02,.05,max(p.r,max(p.g,p.b))))*smoothstep(1.,2.,dot(c,grey)/dull);
+      c=mix(p*light,max(p*light,c*1.08),mirrored);
+     }
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
      // Mist is lit by the shaded wood round it, as in renderer/air.ts.
      c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));
