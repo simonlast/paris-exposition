@@ -24,6 +24,7 @@ import { loadBounce, moreBounce } from './renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
 import bounceParts from 'virtual:bounce'
+import takenPools from 'virtual:pools'
 import treesURL from 'virtual:trees'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture, grownTrees } from './foliage'
@@ -305,7 +306,7 @@ export async function world(
   )
   const jets = fairJets()
   scene.add(...jets.meshes)
-  const aroundPools = poolPictures(scene)
+  const aroundPools = poolPictures(scene, probe?.drawPools ? [] : takenPools)
   await turn()
   await inTurns(drawingAlike(scene))
   probe?.begin('volumes wait')
@@ -517,7 +518,7 @@ export async function world(
       frustum,
       light,
       still,
-      busy: arriving,
+      busy: arriving || !!joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
@@ -526,6 +527,21 @@ export async function world(
       },
     })
   }
+  if (probe)
+    probe.pools = {
+      all: aroundPools.pools,
+      renderer,
+      take(pool) {
+        water.material.uniforms.indirect.value = true
+        const plant = (eye: T.Vector3, all: T.Frustum) => {
+          elsewhere = true
+          advanceTrees(0, eye, all, undefined, undefined, undefined, true)
+        }
+        const picture = aroundPools.take({ renderer, scene, plant }, pool)
+        water.material.uniforms.indirect.value = false
+        return picture
+      },
+    }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -715,7 +731,7 @@ export async function world(
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
-    const again = (mirrorsWait = !!joined?.mirrorsLate())
+    const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) {
@@ -750,6 +766,7 @@ export async function world(
       still: !!lens,
       anew: again,
       opening: arriving,
+      landing: joined?.landing(),
       hidden,
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that

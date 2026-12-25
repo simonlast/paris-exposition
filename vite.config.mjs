@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import { library } from './tools/library.mjs'
 import { lightHome } from './tools/lightHome.mjs'
 import { outlook } from './tools/outlook.mjs'
+import { pools } from './tools/pools.mjs'
 import { lightParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
@@ -86,6 +87,7 @@ export default defineConfig(({ command, isPreview }) => {
       treeFile(),
       lightHome(),
       outlook(),
+      pools(),
       {
         name: 'release',
         apply: 'build',

@@ -2091,11 +2091,20 @@ export function* joining(
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
+  // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
+  // picture is finished first, and what stands around it comes then.
+  let landed = -Infinity
+  function unfinished() {
+    const { rough, seen } = views!.eye.told
+    const since = frames - landed
+    return since < 20 || (since < 600 && rough > 0.01 * seen)
+  }
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
     const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
     // One leap is no movement.
+    if (moved >= 20) landed = frames
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
@@ -2119,7 +2128,7 @@ export function* joining(
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     }
-    chooser!.about(look)
+    chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
     if (unseen || store!.crowded()) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
@@ -2671,6 +2680,11 @@ export function* joining(
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
+    /**
+     * Whether the eye has just leapt and its picture is still rough. A mirror drawn meanwhile
+     * only takes time and shapes away from it, and would have to be drawn again.
+     */
+    landing: () => !!views && unfinished(),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**
@@ -2723,9 +2737,10 @@ export function* joining(
     },
     /**
      * Whether a mirror should be drawn again, because it was cut short or finer pieces have
-     * come. Asked once a frame. Its picture stays while the eye rests.
+     * come. Asked once a frame. Its picture stays while the eye rests. Whoever has just leapt
+     * gets a better picture first, but not in a `still` one, which is drawn only once.
      */
-    mirrorsLate() {
+    mirrorsLate(still = false) {
       let short = false
       const waits = !!store?.waits()
       for (const { seen, used } of views?.others.values() ?? []) {
@@ -2735,6 +2750,7 @@ export function* joining(
         owed ||= behindOf(seen.told) || (waits && frames - used < 2)
       }
       if (!short && !owed) return false
+      if (!still && unfinished()) return false
       // All windows in sight may show more together than the store has room for. Each then
       // brings back what another one pushed out, and that would go on for ever.
       if (!(soon.last.distanceTo(mirroredFrom) < 1)) {
