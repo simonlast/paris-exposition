@@ -4,6 +4,7 @@
     node tools/light/plate/draw.mjs <folder> <id> …           what the page sees from each place
     python3 tools/light/tracer/photo.py <folder> <id> …       writes public/light/plates
         [--rays=96] [--out=<folder>] [--raw], or --drawn for all in the folder
+        [--mend=<folder>]  only what the first version put under a second skin
 
 Rays start from what the page draws, at the place and with the facing it has there. What a leaf, a wall
 or a pane does with light is told in finish.py, and Open Image Denoise takes the last grain out.
@@ -15,6 +16,7 @@ import sys
 import time
 
 import cv2
+import drjit as dr
 import mitsuba as mi
 import numpy as np
 from PIL import Image
@@ -87,7 +89,9 @@ def dots(page, at):
     N[solid_] -= way[solid_] * np.maximum(0, c[solid_] + 0.02)[:, None]
     N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]
     through = leaf[:, None] * np.float32(finish.THROUGH[finish.LEAF]) + cloth[:, None] * np.float32(finish.THROUGH[finish.CLOTH])
-    return page.at + way * far[:, None], N, through, leaf
+    # Where the export has a skin a little before the one of the page, that is what the eye sees.
+    outer = same & solid_ & (t < far) & (far - t < 0.06)
+    return page.at + way * np.where(outer, t, far)[:, None], N, through, leaf
 
 
 def denoise(light_, paint, N):
@@ -109,6 +113,22 @@ def save(out, ID, page, sky_, sun_):
     Image.fromarray(np.stack([ready, code, code], -1)).save(f'{out}/{ID}-depth.webp', lossless=True, method=5)
 
 
+def told(folder, ID):
+    """The light of an earlier trace: sky and sun."""
+    read = lambda k: np.asarray(Image.open(f'{folder}/{ID}-{k}.webp').convert('RGB')).astype('f4')
+    return [2 ** (read(k) / 255 * 9 - 8) for k in ('sky', 'sun')]
+
+
+def misplaced(page, at, P, N, leaf):
+    """Dots that the first version of this tracer left under a second skin."""
+    was = mi.Point3f((page.at + page.way.reshape(-1, 3) * page.far.reshape(-1, 1)).T.astype('f4'))
+    n, active = mi.Normal3f(N.T.astype('f4')), mi.Bool(~leaf)
+    si = at.solid.ray_intersect(mi.Ray3f(was, n), mi.RayFlags.Minimal, coherent=False, active=active)
+    was = dr.select(active & si.is_valid() & (si.t < 0.3) & (dr.dot(si.n, n) > 0.7), was + n * si.t, was)
+    now = light.at_surface(at, mi.Point3f(P.T.astype('f4')), n, active)
+    return ~leaf & (np.array(dr.norm(now - was)) > 0.002)
+
+
 def trace(folder, ID, view, rays, out):
     start = time.time()
     page = Drawn(folder, ID, view)
@@ -116,9 +136,25 @@ def trace(folder, ID, view, rays, out):
     at = light.Place(solid, panes, store, sky(view['sun'], view['cloud']), view['sun'], np.radians(0.27 + 8 * view['cloud'] ** 6))
     P, N, through, leaf = dots(page, at)
     ask = page.seen.ravel() & (page.mark.ravel() != -2)
+    before = option('mend', '')
+    if before and not os.path.exists(f'{before}/{ID}-sky.webp'):
+        before = ''
+    if before:
+        had = told(before, ID)
+        ask &= misplaced(page, at, P, N, leaf)
     opened = time.time() - start
     got = light.gather(at, P[ask], N[ask], through[ask], rays)
     whole = []
+    if before:
+        # Around what is new the old light stays, so that cleaning has its neighbours.
+        full = [had[0].reshape(-1, 3).copy(), had[1].reshape(-1, 3).copy()]
+        full[0][ask], full[1][ask] = got[0], got[1] + got[2]
+        N = N.reshape(page.H, page.W, 3)
+        clean = [np.maximum(0, denoise(a.reshape(page.H, page.W, 3), page.paint, N)) for a in full]
+        fresh = ask.reshape(page.H, page.W)[..., None]
+        save(out, ID, page, *(np.where(fresh, a, b) for a, b in zip(clean, had)))
+        print(ID, f'open {opened:.0f} s, {ask.mean() * 100:.1f} % mended in {time.time() - start - opened:.0f} s', flush=True)
+        return
     for a in got:
         b = np.zeros((len(P), *a.shape[1:]), 'f4')
         b[ask] = a
