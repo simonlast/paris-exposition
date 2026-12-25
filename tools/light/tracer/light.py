@@ -98,7 +98,7 @@ def arriving(at, o, d):
         seg.maxt = dr.select(hit, si.t, 4000)
         left *= at.through(seg, mi.Bool(True))
         kind, rough, metal, paint = at.finish(si, hit)
-        # The page draws lamps in their own light (DRAWN of tools/light/plate/trace.py).
+        # The page draws lamps in their own light.
         lamp = hit & (kind == finish.LAMP)
         sky = dr.select(hit, dr.select(lamp, left * paint * 0.825, 0), left * at.shine(ray.d))
         dr.scatter_add(out[0], sky, who, ~hit | lamp)
