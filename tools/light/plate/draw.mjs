@@ -1,9 +1,10 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
 // how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
+// --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -14,11 +15,14 @@ const option = (name, fallback) =>
 const [folder, ...named] = args.filter((a) => !a.startsWith('--'))
 // Neighbours go together, as they share most of what has to be loaded.
 const [part, parts] = option('part', '0/1').split('/').map(Number)
+const again =
+  args.includes('--again') && readFileSync(new URL('again.txt', import.meta.url), 'utf8').split(/\s+/)
 const ids = named.length
   ? named
   : [...comparisonViews]
       .sort((a, b) => a.z - b.z)
       .map((m) => m.id)
+      .filter((id) => !again || again.includes(id))
       .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
 const picture = args.includes('--picture')
