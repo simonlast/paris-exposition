@@ -30,12 +30,12 @@ def load(name, dtype=None):
 
 
 # ---- Image conditioning: DINOv3 ViT-L/16 -------------------------------------------------
-def conditions(path, sizes):
+def conditions(path, sizes, room=1.0):
     import timm
     im = Image.open(path).convert('RGBA')
     a = np.asarray(im)[..., 3] > 0.8 * 255
     ys, xs = np.where(a)
-    cx, cy, s = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, max(np.ptp(xs), np.ptp(ys)) // 2
+    cx, cy, s = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, max(np.ptp(xs), np.ptp(ys)) * room // 2
     im = im.crop((int(cx - s), int(cy - s), int(cx + s), int(cy + s)))
     x = np.asarray(im).astype(np.float32) / 255
     im = Image.fromarray((x[..., :3] * x[..., 3:] * 255).astype(np.uint8))
@@ -248,20 +248,25 @@ if __name__ == '__main__':
     p.add_argument('--also', nargs='*', default=[], help='other views of the same piece')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--res', type=int, default=1024, choices=(512, 1024))
+    p.add_argument('--room', type=float, default=1.0, help='1.2 leaves a tenth free all round, for a piece whose top or foot comes out cut off')
     p.add_argument('--ss', help='reuse the coarse stage of an earlier run')
+    p.add_argument('--coarse', type=int, nargs='*', help='only the coarse stage, for each of these seeds: choose the one that has the pose right, then hand it to --ss')
     a = p.parse_args()
     torch.set_grad_enabled(False)
-    low, high = zip(*[conditions(q, (512, 1024)) for q in (a.image, *a.also)])
+    low, high = zip(*[conditions(q, (512, 1024), a.room) for q in (a.image, *a.also)])
     mean, std = torch.tensor(MEAN), torch.tensor(STD)
     if a.ss:
         coords = torch.tensor(np.load(a.ss)['coords'])
     else:
         box = torch.cartesian_prod(*[torch.arange(16)] * 3)
-        z = sample(Flow('ss_flow_img_dit_1_3B_64_bf16'), box, 8, low, 5, 0.7, seed=a.seed)
-        full = occupancy(z) > 0
-        coords = torch.argwhere(F.max_pool3d(full[None].float(), 2)[0] > 0.5)
-        np.savez(a.out.replace('.npz', '-ss.npz'), coords=coords.numpy(), full=full.numpy())
-        log('occupied', len(coords))
+        for seed in a.coarse or [a.seed]:
+            z = sample(Flow('ss_flow_img_dit_1_3B_64_bf16'), box, 8, low, 5, 0.7, seed=seed)
+            full = occupancy(z) > 0
+            coords = torch.argwhere(F.max_pool3d(full[None].float(), 2)[0] > 0.5)
+            np.savez(a.out.replace('.npz', f'-ss{seed if a.coarse else ""}.npz'), coords=coords.numpy(), full=full.numpy())
+            log('occupied', len(coords))
+        if a.coarse:
+            raise SystemExit
     x = sample(Flow('slat_flow_img2shape_dit_1_3B_512_bf16'), coords, 32, low, 3, 0.5, seed=a.seed) * std + mean
     decode = Decoder()
     v, f = mesh(*decode(x, coords), 512)
