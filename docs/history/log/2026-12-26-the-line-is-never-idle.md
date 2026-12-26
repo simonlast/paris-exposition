@@ -17,6 +17,9 @@
 - **All trees flashed pale** as the door of 55.16 opened, for 0.3 s. The light on the leaves is only asked for behind the first view's file, so it came after the door. It comes in time now,
   and the door waits for it as well, within the 6 s that it may wait for shadows.
 - The list from three windows is only 5 % longer than from one. So the window isn't what makes the eye ask for pieces beside the file; that is still open.
+- **What the eye asks for beside the file,** 43 MB on the line and about 4 s, are mostly pieces that no list names. Read from the mini's requests: they stand straight ahead, 350 to 900 m away. When
+  the list is made they count as hidden behind nearer things, and when a visitor arrives as seen. That this is because less is known at first of what hides what is a guess.
+- So the list is **made in two rounds** (`tools/makeFirst.mjs`). The second opens the scene with the file of the first, as a visitor does, and adds what is missed on the way to the door. Not yet timed.
 - `tools/makeFirst.mjs` gives up after three minutes. It had waited for the very list that it was making.
 
 ## Looked at and left
