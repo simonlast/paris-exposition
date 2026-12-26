@@ -481,6 +481,8 @@ export async function world(
       }
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
+      const store = joined.store()
+      if (library && opening && store) store.mends = false
       // While shaders are made, the shapes of the first view go to the card.
       void library?.known.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
@@ -569,6 +571,7 @@ export async function world(
   let unprepared = !!(over && opening)
   // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
   let hurried: Promise<void> | undefined
+  let behindDoor = !!opening && !!library
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
@@ -835,6 +838,16 @@ export async function world(
       poolsLeft = true
       renewSite()
     }
+    // Until one can walk, only the shade that they see comes from the files.
+    if (behindDoor)
+      site.only(
+        shadeInView(
+          site.uniforms,
+          sun.position.clone().sub(sun.target.position).normalize(),
+          new T.Frustum().setFromProjectionMatrix(projection),
+          camera.position,
+        ).map(({ i }) => i),
+      )
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
       !stored &&
@@ -1097,6 +1110,10 @@ export async function world(
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
   kept?.walked()
+  behindDoor = false
+  site.only()
+  const store = joined?.store()
+  if (store) store.mends = true
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

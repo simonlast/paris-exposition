@@ -231,6 +231,11 @@ export function storeOf(
     reader: undefined as Reader | undefined,
     /** Bytes of what the reader needs. */
     read: 0,
+    /**
+     * Whether the gaps in steps that came for one place are filled while nobody waits for anything.
+     * Nobody meets them before they walk.
+     */
+    mends: true,
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
     /** Bytes in use, and bytes sent so far. */
@@ -1091,7 +1096,7 @@ export function storeOf(
     const before = store.sent
     let full = false
     calls++
-    if (gappy.size && !probe?.gaps && !store.waits() && !store.crowded()) mend(16e6)
+    if (gappy.size && store.mends && !probe?.gaps && !store.waits() && !store.crowded()) mend(16e6)
     if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
