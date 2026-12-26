@@ -26,6 +26,7 @@ import {
 } from './crownWork.ts'
 import { crownsBeside } from './crownsBeside.ts'
 import { ballPages } from '../marquetry/balls.ts'
+import type { Everywhere } from '../marquetry/store.ts'
 import { crownGrowth, growthGLSL, type Growth } from './neighbours.ts'
 import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './limbs.worker.ts'
@@ -553,9 +554,15 @@ const crownOf = (tree: Tree, form: number) =>
     form === clippedCone ? 1 : form === tuftedChestnut ? -0.45 : darkness[speciesOf(form)],
   )
 
+// The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
+// finds them there. In metres of error. From 0.75 on a crown throws the shadow of a block, twice as
+// large as its own. At 0.5 it is as large and in three quarters of it right, for 40 kB a shape.
+const shadowsStay: Everywhere = { outline: 0.3, later: 0.15 }
+const woodStays: Everywhere = { later: 0.5 }
 // The same buffers with room for attributes of another set of instances.
-function shell(whole: T.BufferGeometry) {
+function shell(whole: T.BufferGeometry, everywhere: Everywhere) {
   const g = new T.BufferGeometry()
+  g.userData.everywhere = everywhere
   for (const [name, attribute] of Object.entries(whole.attributes)) g.setAttribute(name, attribute)
   g.setIndex(whole.index)
   g.boundingBox = whole.boundingBox
@@ -871,7 +878,7 @@ export function plantCrowns(
         sites.length,
       )
       if (!limbs.has(wood)) limbs.set(wood, limbsFrom(tree, limb))
-      const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
+      const stems = new T.InstancedMesh(shell(limbs.get(wood)!, woodStays), bark, sites.length)
       const stands = new T.InstancedBufferAttribute(new Float32Array(3 * sites.length), 3)
       stands.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('stand', stands)
@@ -960,7 +967,7 @@ export function plantCrowns(
           ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
           : group
         if (!shown.length) continue
-        const mesh = new T.InstancedMesh(shell(g), m, shown.length)
+        const mesh = new T.InstancedMesh(shell(g, shadowsStay), m, shown.length)
         mesh.geometry.setAttribute(
           'stand',
           new T.InstancedBufferAttribute(
