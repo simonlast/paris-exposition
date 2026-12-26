@@ -1260,6 +1260,8 @@ export async function world(
     foresee,
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    /** Whether nothing in the picture drawn last will get finer. */
+    sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
     calm,
     shades,
