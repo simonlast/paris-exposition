@@ -1,0 +1,106 @@
+{
+ "why": "Ten photographs drawn by lot that have no file of their own, beside the twenty of stretch.json, which all have one.",
+ "photographs": [
+  {
+   "id": "A47920",
+   "name": "Porte d’honneur · Banded mast",
+   "stop": 8,
+   "x": 30.077,
+   "z": -141.723,
+   "y": 1.72,
+   "yaw": -46.86,
+   "pitch": 0.008
+  },
+  {
+   "id": "A45409S",
+   "name": "Garden of the birds · Ville de Paris",
+   "stop": 0,
+   "x": 262.795,
+   "z": -190.746,
+   "y": 2.102,
+   "yaw": -46.141,
+   "pitch": 0
+  },
+  {
+   "id": "A45405",
+   "name": "French West Africa",
+   "stop": 0,
+   "x": -653.516,
+   "z": -39.609,
+   "y": 1.62,
+   "yaw": 106.37,
+   "pitch": 0.07
+  },
+  {
+   "id": "A47901SX",
+   "name": "Porch of the village church",
+   "stop": 0,
+   "x": -352.684,
+   "z": -44.518,
+   "y": 1.62,
+   "yaw": -4.732,
+   "pitch": 0
+  },
+  {
+   "id": "A47107",
+   "name": "Tower of the village church",
+   "stop": 0,
+   "x": -340.591,
+   "z": -43.533,
+   "y": 1.62,
+   "yaw": -64.367,
+   "pitch": 0
+  },
+  {
+   "id": "A45673S",
+   "name": "Patio of the Porte Saint-Dominique-Constantine",
+   "stop": 0,
+   "x": 115.006,
+   "z": 431.009,
+   "y": 1.62,
+   "yaw": 344.196,
+   "pitch": 0.141
+  },
+  {
+   "id": "A45401S",
+   "name": "Czechoslovakia · Prow and fountain",
+   "stop": 7,
+   "x": 320.474,
+   "z": -132.298,
+   "y": 1.72,
+   "yaw": -108.3321,
+   "pitch": -0.6091
+  },
+  {
+   "id": "A73775XS",
+   "name": "Cour des Métiers · Marret’s paintings lit at night",
+   "stop": 5,
+   "x": -11.0226,
+   "z": 545.5177,
+   "y": 1.62,
+   "yaw": 91.4816,
+   "pitch": -1.611
+  },
+  {
+   "id": "A45582",
+   "name": "Avenue · Laurel, Sèvres and the wine tower",
+   "stop": 3,
+   "x": -13.495,
+   "z": 365.401,
+   "y": 1.62,
+   "yaw": 16.862,
+   "pitch": 4.302
+  },
+  {
+   "id": "CNAM-III-5",
+   "name": "Porte d’honneur · Last gateway",
+   "stop": 0,
+   "x": 30.217,
+   "z": -215.177,
+   "y": 1.72,
+   "yaw": -178.084,
+   "pitch": -1.379
+  }
+ ],
+ "spots": []
+}
