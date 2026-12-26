@@ -370,7 +370,7 @@ export function contactPass() {
     // Only what is smaller than its cells of half a metre is left to add.
     // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
     float known=walk>0.?softHere*(1.-looked.y)*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
-    return mix(near,1.,.5*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
+    return mix(near,1.,.25*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
     // Sixteen turns, each once in every block of four by four.
@@ -490,8 +490,11 @@ export function contactPass() {
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     if(looked.x>0.&&walk>0.)wanted=mix(lookExposure(looked.x),wanted,looked.y);
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // and back finds the picture as it was, and not a darker one that opens for three seconds.
+    float slow=wanted>before?.9:.4;
+    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
+    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
