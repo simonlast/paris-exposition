@@ -49,4 +49,20 @@ test('the browser is asked to clear up until it has looked, and not for ever', (
   assert.equal(count(), 2 * 6)
   held = false
   assert.equal(count(), 2 * 3)
+  // While somebody moves it waits, though half a minute at most.
+  let quiet = false
+  asked = 0
+  clearUp(() => quiet)
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(500)
+  assert.equal(asked, 0)
+  quiet = true
+  t.mock.timers.tick(500)
+  assert.equal(asked, 2)
+  for (let i = 0; i < 9; i++) t.mock.timers.tick(10_000)
+  asked = 0
+  clearUp(() => false)
+  for (let i = 0; i < 59; i++) t.mock.timers.tick(500)
+  assert.equal(asked, 0)
+  t.mock.timers.tick(500)
+  assert.equal(asked, 2)
 })
