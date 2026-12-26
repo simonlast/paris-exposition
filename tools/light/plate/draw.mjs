@@ -75,7 +75,7 @@ const patches = {
         'sunView?.follow(x, y, z, true)',
         'const stops = lens',
         'globalThis.air=air;const stops = lens',
-        'const plate = lens?.id ? lightPlate(lens.id) : undefined',
+        "const plate = lens?.id ? lightPlate(lens.id) : truth ? lightPlate('walk') : undefined",
         'const plate = globalThis.lit ? lightPlate(globalThis.lit) : undefined',
       ],
       'src/archive/surveys/lightPlates.ts': [
