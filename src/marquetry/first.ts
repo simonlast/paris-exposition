@@ -4,28 +4,34 @@
 // steps of each shape, and their bytes, what is missed most first. The blocks of the library would
 // be twice as many, as they hold other steps too.
 
+import type { Drawn } from './drawn.ts'
+
 /** The steps that are needed of each shape, by where its head lies in the library. */
 export type Steps = Map<number, number[]>
 /** For each step of a shape the part of the file it lies in and where it begins there. */
 export type Lies = { part: number[]; from: number[] }
 /**
- * What is needed, and where the file has it. A step that lies in part -1 is not in there, nor is one
- * whose part comes after the last. Those are missed least, and come once all that is there has.
+ * What is needed, and where the file has it. A step that lies in part -1 is not in there.
  */
-export type Known = { steps: Steps; lies?: Map<number, Lies> }
+export type Known = {
+  steps: Steps
+  lies?: Map<number, Lies>
+  /** Instead of whole steps a file of a place has only what is drawn there (drawn.ts). */
+  drawn?: Drawn
+  /** Which such file that is. */
+  of?: number
+}
 /** A step with its bytes. */
 export type Cutting = { where: number; step: number; bytes: Uint8Array }
 
 /**
  * `cuttings` go into the file in the order in which they are given, `size` bytes or more in a part.
- * Once the parts have `most` bytes the others stay out.
  */
 export function writeFirst(
   steps: Steps,
   cuttings: Cutting[],
   pack: (bytes: Uint8Array) => Uint8Array,
   size = 2 ** 15,
-  most = Infinity,
 ) {
   const lies = new Map(
     [...steps].map(([where, some]): [number, Lies] => [
@@ -35,22 +41,16 @@ export function writeFirst(
   )
   const parts: Uint8Array[] = []
   let open: Uint8Array[] = [],
-    long = 0,
-    packed = 0,
-    // How many parts there would be.
-    many = 0
+    long = 0
   const close = () => {
-    if (long) {
-      if (packed < most) packed += parts[parts.push(pack(joined(open, long))) - 1].length
-      many++
-    }
+    if (long) parts.push(pack(joined(open, long)))
     open = []
     long = 0
   }
   for (const { where, step, bytes } of cuttings) {
     const i = steps.get(where)!.indexOf(step)
     const { part, from } = lies.get(where)!
-    part[i] = many
+    part[i] = parts.length
     from[i] = long
     open.push(bytes)
     long += bytes.length
@@ -81,7 +81,7 @@ function joined(some: Uint8Array[], long: number) {
 }
 
 /** What a file with the first view's needs hands out while it still comes. */
-export type Coming = Required<Known> & {
+export type Coming = Required<Pick<Known, 'steps' | 'lies'>> & {
   /** Ends once the last part is there, or the file broke off. */
   whole: Promise<void>
   /** A packed part, once it is there, or nothing if the file broke off before it. */

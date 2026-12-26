@@ -102,7 +102,6 @@ import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
 import type { Known } from '../marquetry/first.ts'
-import type { Shape } from '../marquetry/store.ts'
 import { nearest, stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
@@ -198,12 +197,20 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const view = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
+    const view = fromTheGate ? firstView : undefined
+    // Some places have a file with all that is drawn there.
+    const place = !fromTheGate && opening && nearest(knownPlaces, opening)?.[5]
     const free = Promise.all([first, fair, volumes])
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
-    if (opening && !view)
+    const expected = place
+      ? apart.goTo(place).then(async (known): Promise<Known> => {
+          if (known.drawn) return known
+          return { steps: (await stepsAt(knownPlaces, opening)) ?? new Map() }
+        })
+      : undefined
+    if (opening && !view && !place)
       void recall(pieces[0], opening)
         .catch(() => undefined)
         .then((steps) => steps ?? stepsAt(knownPlaces, opening))
@@ -214,8 +221,8 @@ export async function world(
     })
     return {
       ...library,
-      known: apart.known,
-      came: apart.came,
+      known: expected ?? apart.known,
+      came: expected?.then(apart.free) ?? apart.came,
       ahead: apart.ahead,
       goTo: apart.goTo,
       free: apart.free,
@@ -1195,24 +1202,18 @@ export async function world(
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
-    const store = joined?.store()
-    if (!store || !library) return
+    if (!joined?.store() || !library) return
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
-      .then(async (known) => (known?.steps.size ? known : { steps: await stepsAt(knownPlaces, v) }))
-      .then(({ steps, lies }: Partial<Known>) => {
-        if (!steps || going !== mine) return
-        const of = ({ source }: Shape) => source.where?.[0] ?? -1
-        store.bring(
-          (shape) => steps.get(of(shape)),
-          // Who has been there for a while asks for what is needed there, and may turn away.
-          awaited === mine,
-          (shape) => lies?.get(of(shape))?.part,
-        )
+      .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))
+      .then(({ steps = new Map(), ...known }: Partial<Known>) => {
+        if (going !== mine) return
+        // Who has been there for a while asks for what is needed there, and may turn away.
+        return joined.bring({ steps, ...known }, awaited === mine)
       })
       .catch(() => {})
   }

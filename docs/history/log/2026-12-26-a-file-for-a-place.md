@@ -1,5 +1,7 @@
 # A file for a place
 
+> Its form is another one since the same day: [only the drawn pieces](2026-12-26-only-the-drawn-pieces.md).
+
 26 December 2026
 
 The aim is a complete picture within a second of a jump anywhere, on a line of 100 Mbit/s, which brings 12 MB in that time.

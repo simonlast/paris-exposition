@@ -15,6 +15,8 @@ export type Chunk = [part: number, from: number, many: number]
  * those of the lots before them are there, as `drawnOf` counts them.
  */
 export type Lot = { steps: number[]; chunks: Chunk[] }
+/** A chunk as whoever reads it is told: the file of which place, and which pieces those are. */
+export type Cut = { of: number; part: number; from: number; which: number[] }
 /** The lots of each shape, by where its head lies in the library. */
 export type Drawn = Map<number, Lot[]>
 

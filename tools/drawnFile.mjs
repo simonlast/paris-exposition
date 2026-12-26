@@ -1,0 +1,74 @@
+import { gzipSync } from 'node:zlib'
+import { MeshoptEncoder } from 'meshoptimizer/encoder'
+import { drawnOf, standing, writeDrawn } from '../src/marquetry/drawn.ts'
+import { reader, readPieces, ready } from '../src/marquetry/file.ts'
+
+await Promise.all([ready, MeshoptEncoder.ready])
+
+// The first picture is so many times rougher than the full one, or more where it would take longer
+// than most of a second on a line of 100 Mbit/s.
+const rough = 4,
+  firstBytes = 9e6
+// What a vertex and a triangle take in such a file, about.
+const bytesOf = ({ vertices, count, stride }, i) => (8.5 * vertices[i] * stride) / 32 + 0.19 * count[i]
+
+/**
+ * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
+ * little rougher, for all shapes, and then those of the full picture. `steps` has for each shape
+ * where it lies, which steps it needs, and how much each of them is missed, if a card told that.
+ */
+export async function drawnFile(library, steps) {
+  const byHead = new Map(library.all().map((where) => [where[0], where]))
+  const shapes = []
+  const read = reader()
+  for (const [where, listed, told] of steps) {
+    const { head, source } = library.at(byHead.get(where))
+    const pieces = readPieces(head)
+    const stepOf = read(pieces, source)
+    // Otherwise by how far off the shape is without a step. The finest one that the view needs is
+    // just missed there, so this tells how many times rougher the view is without each of the others.
+    const off = (s) => pieces.steps[5 * s + 4]
+    const least = listed.reduce((least, s) => Math.min(least, off(s) || Infinity), Infinity)
+    const much = new Map(listed.map((s, i) => [s, told ? told[i] : off(s) / least]))
+    const all = standing(pieces, listed)
+    const taker = new Int32Array(pieces.count.length).fill(-1)
+    for (let s = 0; s + 1 < pieces.begin.length; s++) taker.fill(s, pieces.begin[s], pieces.begin[s + 1])
+    const firstOf = (rough) =>
+      standing(
+        pieces,
+        listed.filter((s) => much.get(s) > rough),
+      )
+    shapes.push({ where, pieces, stepOf, much, all, taker, firstOf })
+  }
+  const weigh = (rough) =>
+    shapes.reduce(
+      (sum, { pieces, firstOf }) =>
+        drawnOf(pieces, firstOf(rough)).reduce((sum, i) => sum + bytesOf(pieces, i), sum),
+      0,
+    )
+  let times = rough
+  while (weigh(times) > firstBytes && times < 1e3) times *= Math.SQRT2
+  const lots = []
+  for (const { where, pieces, stepOf, much, all, taker, firstOf } of shapes) {
+    const first = firstOf(times)
+    const before = new Set(first)
+    let come = []
+    for (const [round, lot] of [first, all.filter((s) => !before.has(s))].entries()) {
+      if (!lot.length) continue
+      const known = come
+      come = [...come, ...lot]
+      const by = lot.reduce((most, s) => Math.max(most, much.get(s) ?? 0), 0)
+      const drawn = async () => {
+        const some = []
+        for (const i of drawnOf(pieces, lot, known)) {
+          const s = taker[i]
+          some.push((await stepOf(s))[i - pieces.begin[s]])
+        }
+        return some
+      }
+      lots.push({ round, by, where, steps: lot, pieces, drawn })
+    }
+  }
+  lots.sort((a, b) => a.round - b.round || b.by - a.by)
+  return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
+}

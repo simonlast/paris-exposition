@@ -112,6 +112,14 @@ export function readingApart(
       coming.set(step, { id, by, pieces })
       return pieces
     }
+    read.cut = (cut, by = 1) => {
+      const id = asks++
+      return new Promise((done, failed) => {
+        waiting.set(id, [done, failed])
+        post({ id, shape, cut, by, where: told ? undefined : where })
+        told = true
+      })
+    }
     read.mixesOf = ({ many, size, faces }, { fields }) => {
       // It may come with more that no worker can be sent.
       const sampled = { many, size, faces }
@@ -149,7 +157,7 @@ export function readingApart(
     },
     /**
      * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
-     * Its steps are read from it from then on. Another one takes its place.
+     * Another one takes its place, and what is still asked of the one before fails.
      */
     goTo: (file: string) =>
       new Promise<Known>((done) => {

@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import { drawnOf, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
@@ -17,7 +18,9 @@ import { probe } from './switches.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
-  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'mixesOf'>
+  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'mixesOf' | 'cut'>
+  /** Reads pieces from the file of a place (drawn.ts). */
+  cut?: (cut: Cut, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
   /** What the vertices mix (mixes.ts), for shapes with samples. Then each has room for that on the card. */
@@ -231,6 +234,7 @@ export function storeOf(
     bring,
     keepNone,
     fill,
+    bringDrawn,
     /** Whether steps are there of which some pieces never came. */
     gaps: () => gappy.size > 0,
     present,
@@ -256,7 +260,7 @@ export function storeOf(
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
-    waits: () => asked.length + came.length + fresh.length + away > 0,
+    waits: () => coming.length + asked.length + came.length + fresh.length + away > 0,
     /**
      * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
      * wants to know puts an empty object here.
@@ -539,12 +543,15 @@ export function storeOf(
       const next = came.find((one) => one.shape === shape && one.step === s)
       // What has not come yet will know it.
       if (next) next.mix = words
+      for (const one of coming) if (one.shape === shape) one.mix.set(s, words)
       return
     }
     if (laying.has(nameOf(shape, s))) lay()
     for (let i = from, at = 0; i < to; i++) {
       const texels = shape.vertices[i],
         data = words.subarray(at, (at += 4 * texels))
+      // It never came (`fill`).
+      if (shape.place[i] < 0) continue
       const behind = 4 * shape.place[i] + plainOf(shape, i)
       // A row at a time, as it may begin anywhere in one.
       for (let k = 0; k < texels;) {
@@ -627,14 +634,15 @@ export function storeOf(
    */
   function fill(
     into: Shape,
-    lots: { step: number; which: ArrayLike<number>; pieces: Piece[] | Parcel }[],
+    steps: number[],
+    some: { which: ArrayLike<number>; pieces: Piece[] | Parcel }[],
   ) {
     const shape = into as Inner
     const { begin, step, taker, under, here, state, place } = shape
     if (shape.gone || !store.reader) return false
-    const all = new Set(lots.map((one) => one.step)),
+    const all = new Set(steps),
       there = (s: number) => !!here[s] || all.has(s)
-    const comes = new Set(lots.flatMap(({ which }) => Array.from(which)))
+    const comes = new Set(some.flatMap(({ which }) => Array.from(which)))
     for (const s of all) {
       if (!under[s].every(there)) return false
       for (let i = begin[s]; i < begin[s + 1]; i++)
@@ -645,7 +653,7 @@ export function storeOf(
     for (const s of holds) hold(shape, s)
     const mine: number[] = []
     let roomy = true
-    for (const { which, pieces: given } of lots) {
+    for (const { which, pieces: given } of some) {
       const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
       for (let k = 0; k < which.length && roomy; k++) {
         const i = which[k]
@@ -684,6 +692,100 @@ export function storeOf(
     }
     for (const s of holds) letGo(shape, s)
     return roomy
+  }
+  // Steps from the file of a place, those of one shape in their order.
+  type Lots = {
+    shape: Inner
+    lots: Lot[]
+    /** The first lot that is not on the card yet, and its pieces once they are there. */
+    next: number
+    pieces: ({ which: number[]; pieces: Piece[] | Parcel }[] | undefined)[]
+    /** What was said about their mixes while they were on their way. */
+    mix: Map<number, Uint32Array>
+    gone?: boolean
+  }
+  let coming: Lots[] = []
+  /**
+   * Brings what the file of a place has (drawn.ts). It takes the place of any such file before it.
+   * With `keep` nothing of it goes until `keepNone`.
+   */
+  function bringDrawn(of: number, drawn: (shape: Shape) => Lot[] | undefined, keep = false) {
+    if (keep) keepNone()
+    for (const one of [...coming]) giveUp(one)
+    for (const shape of shapes) {
+      const cut = shape.source.cut
+      const told = (!shape.gone && cut && drawn(shape)) || []
+      // One that went back to before its finest steps has other numbers.
+      if (!cut || !told.length || told.some(({ steps }) => steps.some((s) => s >= shape.here.length)))
+        continue
+      const steps = told.flatMap((lot) => lot.steps)
+      if (keep) for (const s of steps) kept.add(nameOf(shape, s))
+      // Whoever was here before still has it.
+      if (steps.every((s) => shape.here[s])) continue
+      const one: Lots = { shape, lots: told, next: 0, pieces: [], mix: new Map() }
+      coming.push(one)
+      const before: number[] = []
+      for (const [n, lot] of told.entries()) {
+        const all = drawnOf(shape, lot.steps, before)
+        before.push(...lot.steps)
+        for (const s of lot.steps)
+          if (!shape.state[s]) {
+            shape.state[s] = 1
+            store.reader?.turned(shape, s)
+          }
+        if (lot.steps.every((s) => shape.here[s])) {
+          one.pieces[n] = []
+          continue
+        }
+        let at = 0
+        const parts = lot.chunks.map(async ([part, from, many]) => {
+          const which = all.slice(at, (at += many))
+          // As the file has them. What the views miss far too much goes before.
+          return { which, pieces: await cut({ of, part, from, which }, 1 + 1 / (1 + part)) }
+        })
+        Promise.all(parts).then(
+          (pieces) => void (one.pieces[n] = pieces),
+          () => giveUp(one),
+        )
+      }
+    }
+  }
+  /** What has not come of it can be asked for by whoever misses it. */
+  function giveUp(one: Lots) {
+    if (one.gone) return
+    one.gone = true
+    coming = coming.filter((other) => other !== one)
+    // Another may have asked for some before.
+    const others = new Set(
+      [...asked, ...came].flatMap(({ shape, step }) => (shape === one.shape ? [step] : [])),
+    )
+    for (const { steps } of one.lots.slice(one.next))
+      for (const step of steps)
+        if (one.shape.state[step] === 1 && !others.has(step)) forget({ shape: one.shape, step })
+    store.version++
+  }
+  /** Takes in the lots that are there, those first that the file has first. */
+  function takeIn(enough: () => boolean) {
+    for (const one of [...coming]) {
+      const { shape, lots, pieces, mix } = one
+      while (!one.gone && pieces[one.next]) {
+        if (enough()) return
+        const { steps } = lots[one.next]
+        const some = pieces[one.next]!
+        pieces[one.next] = undefined
+        if (some.length && !fill(shape, steps, some)) {
+          giveUp(one)
+          break
+        }
+        for (const s of steps) {
+          const words = mix.get(s)
+          if (words) mixed(shape, s, words)
+        }
+        if (++one.next < lots.length) continue
+        one.gone = true
+        coming = coming.filter((other) => other !== one)
+      }
+    }
   }
   /** Asks for what is missing in steps that came with gaps, for when nobody waits for anything else. */
   function mend(bytes: number) {
@@ -750,6 +852,8 @@ export function storeOf(
     whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
+    for (const one of coming) if (one.shape === mine) one.gone = true
+    coming = coming.filter((one) => one.shape !== mine)
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
@@ -799,7 +903,10 @@ export function storeOf(
     keep = false,
     comes?: (shape: Shape) => number[] | undefined,
   ) {
-    if (keep) keepNone()
+    if (keep) {
+      keepNone()
+      for (const one of [...coming]) giveUp(one)
+    }
     for (const shape of shapes) {
       const when = comes?.(shape)
       const some = (!shape.gone && steps(shape)) || []
@@ -1005,6 +1112,7 @@ export function storeOf(
       done?.()
     }
     fresh.splice(0, some)
+    takeIn(() => store.sent - before >= bytes || (long < Infinity && performance.now() > until))
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {

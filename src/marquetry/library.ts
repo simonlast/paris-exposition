@@ -451,6 +451,7 @@ export async function openLibrary(
       if (reads) {
         source.steps = reads(where)
         source.mixesOf = source.steps.mixesOf
+        source.cut = source.steps.cut
       }
       source.where = where
       return { head, source }
@@ -464,4 +465,5 @@ export async function openLibrary(
  */
 export type Reads = (where: number[]) => ((step: number, by?: number) => Promise<Piece[] | Parcel>) & {
   mixesOf?: Source['mixesOf']
+  cut?: Source['cut']
 }

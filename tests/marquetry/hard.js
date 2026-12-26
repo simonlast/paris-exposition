@@ -188,11 +188,11 @@ export const cases = {
           for (let i = begin[step]; i < begin[step + 1]; i++)
             if (!needs.has(shape.step[i])) which.push(i)
           const pieces = await shape.read(step)
-          lots.push({ step, which, pieces: which.map((i) => pieces[i - begin[step]]) })
+          lots.push({ which, pieces: which.map((i) => pieces[i - begin[step]]) })
           came += which.length
           all += begin[step + 1] - begin[step]
         }
-        if (!store.fill(shape, lots)) throw Error('It does not fit')
+        if (!store.fill(shape, [...needs], lots)) throw Error('It does not fit')
       }
       window.renderProbe.gaps = true
       Object.assign(told, { came, all, gaps: store.gaps() })

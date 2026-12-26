@@ -473,7 +473,7 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
   for (const s of all) {
     const pieces = await shape.read(s)
     const which = [...pieces.keys()].map((k) => begin[s] + k).filter((i) => !all.has(step[i]))
-    lots.push({ step: s, which, pieces: which.map((i) => pieces[i - begin[s]]) })
+    lots.push({ which, pieces: which.map((i) => pieces[i - begin[s]]) })
   }
   const missing = () => {
     let sum = 0
@@ -482,26 +482,17 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
     return sum
   }
   // Without a step that others stand on, or a piece that is drawn, nothing is taken.
+  const steps = [...all]
   const last = Math.min(...all)
-  assert.equal(
-    store.fill(
-      shape,
-      lots.filter((one) => one.step !== last),
-    ),
-    false,
+  const without = steps.filter((s) => s !== last)
+  assert.equal(store.fill(shape, without, lots), false)
+  const short = lots.map((one, n) =>
+    n ? one : { which: one.which.slice(1), pieces: one.pieces.slice(1) },
   )
-  assert.equal(
-    store.fill(
-      shape,
-      lots.map((one, n) =>
-        n ? one : { ...one, which: one.which.slice(1), pieces: one.pieces.slice(1) },
-      ),
-    ),
-    false,
-  )
+  assert.equal(store.fill(shape, steps, short), false)
   assert.equal(store.used > 0 && here.some(Boolean), false)
 
-  assert.equal(store.fill(shape, lots), true)
+  assert.equal(store.fill(shape, steps, lots), true)
   assert.ok(store.gaps() && missing() > 0)
   // Whatever replaces a missing piece has to be drawn from everywhere.
   for (const s of all)

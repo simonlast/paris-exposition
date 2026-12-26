@@ -1,3 +1,4 @@
+import { readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
 import type { Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import { readFirst, type Coming, type Known, type Steps } from './first.ts'
@@ -21,11 +22,13 @@ export type Ask =
   | { files: string[]; view?: string; readers: MessagePort[] }
   | { first: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
+  /** The same for pieces from the file of a place. */
+  | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
   | { id: number; by: number }
   /** The line is free for the file of the first view. */
   | { look: true }
   | { ahead: number }
-  /** Somebody goes to a place that has a file like that of the first view. They are numbered from 1. */
+  /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number }
   | { known: Steps }
   /** What the corners of a shape mix (mixes.ts): what there is to know of it, or a question. */
@@ -34,7 +37,7 @@ export type Ask =
 /** What the first view needs, once that is known. */
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
-  | (Known & { of?: number })
+  | Known
   /** Of the file of the first view all is there that anyone would miss, or it won't come. */
   | { came: true }
   /** The file of the place with that number is there, or won't come. */
@@ -171,7 +174,7 @@ let looked: Promise<unknown> | undefined
 let go = () => {}
 const free = new Promise<void>((done) => (go = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: Coming; stop: AbortController } | undefined
+let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
 /** Has it read as it comes. Nothing that nobody asked for is on the line meanwhile. */
 async function goTo(place: string, of: number) {
   goal?.stop.abort()
@@ -179,13 +182,12 @@ async function goTo(place: string, of: number) {
   onLine++
   try {
     const { signal } = mine.stop
-    const all = await readFirst(await wholeFile(place, await store, { signal, priority: 'high' }))
+    const file = await wholeFile(place, await store, { signal, priority: 'high' })
+    const all = await readDrawn(file, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
-    const { steps, lies, whole } = all
-    for (const port of readers) port.postMessage({ first: { steps, lies }, of } satisfies Order)
-    post({ steps, lies, of })
-    await whole
+    post({ steps: new Map(), drawn: all.drawn, of })
+    await all.whole
   } catch (error) {
     // Its shapes come block by block.
     if (goal === mine) console.warn(`No file of a place: ${error}`)
@@ -276,10 +278,10 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('known' in data) return void readEarly({ steps: data.known }).catch(() => {})
   if ('shape' in data && !('id' in data)) return mixing(data)
   const { id, by } = data
-  if ('step' in data) {
-    const { shape, where, step } = data
+  if ('step' in data || 'cut' in data) {
+    const { shape, where } = data
     if (where) places.set(shape, where)
-    wanted.add(id, by, () => bring(id, shape, step))
+    wanted.add(id, by, () => bring(id, shape, 'cut' in data ? data.cut : data.step))
   } else if (wanted.rank(id, by)) post({ id, dropped: true })
 }
 const places = new Map<number, Where>()
@@ -328,13 +330,24 @@ async function readEarly({ steps, lies }: Known) {
   for (const [, where, step] of inTurn) shares[readerOf(where, step)].push([where, [step]])
   shares.forEach((early, i) => early.length && readers[i].postMessage({ early } satisfies Order))
 }
-const bring = (id: number, shape: number, step: number) =>
+const bring = (id: number, shape: number, what: number | Cut) =>
   new Promise<void>((done) => {
     under.set(id, done)
     void Promise.all([library!, looked]).then(
       () => {
         const where = places.get(shape)!
-        readers[readerOf(where, step)].postMessage({ read: id, shape, where, step } satisfies Order)
+        if (typeof what === 'number') {
+          const order: Order = { read: id, shape, where, step: what }
+          return readers[readerOf(where, what)].postMessage(order)
+        }
+        // Any of those who know the shape can read it, and what it mixes.
+        const some = readerOf.all(where)
+        readers[some[id % some.length]].postMessage({
+          read: id,
+          shape,
+          where,
+          cut: what,
+        } satisfies Order)
       },
       () => {
         under.delete(id)

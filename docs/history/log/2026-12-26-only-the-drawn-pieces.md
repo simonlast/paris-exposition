@@ -12,4 +12,24 @@ Tested in the scene of examples (`node tests/marquetry/hard.mjs "only the pieces
 
 A fault on the way: a step that was on its way when it also came by `fill` was given up later and counted as away, though it was there. It stays now.
 
-Nothing on the site uses this yet. The file for one place has to hold such pieces first, coded alone, without the coarser ones they are otherwise read from.
+## The file
+
+`src/marquetry/drawn.ts` writes and reads it, `tools/drawnFile.mjs` makes one for a place from its list. Each piece in it is written alone. First come the pieces of a picture four times rougher, for all shapes, or rougher still where that would be more than 9 MB. Then come those of the full picture. The page hands a shape to the card once all its pieces of a round are there.
+
+Made from the live files of release 54:
+
+|                                                   | Entrance | Moser's garden | One of the heaviest, near the gate |
+| ------------------------------------------------- | -------- | -------------- | ---------------------------------- |
+| First picture, MB                                 | 2.1      | 8.7            | 7.1                                |
+| All, MB                                           | 9.9      | 29             | 48                                 |
+| Whole steps instead, MB                           |          | 50             | 65                                 |
+| Laid out on the card, MB                          | 48       | 125            | 260                                |
+| Read and packed on one core of a cloud machine, s | 0.4      | 1.0            | 1.8                                |
+
+In a browser there, with one reader and no line to wait for, the entrance took 0.7 s from setting out to the last piece, and Moser's garden 1.6 s. No call on the page took more than 5 ms. The gaps were filled 1.6 and 3.8 s later.
+
+- A line of 100 Mbit/s brings 12 MB in a second. So the first picture fits in it everywhere, and all of the heaviest place does not fit in three.
+- Vertices take most of the file, 8 bytes each, and there are 1.3 for every triangle. A newer form of the coder saves nothing, as it is the one in use.
+- A page opened at such a place uses its file too.
+
+Not timed on the Mac mini yet.

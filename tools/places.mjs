@@ -93,7 +93,7 @@ export async function placeFiles(start, folder, files) {
   // Those of the build before stay if nothing about them is new.
   const from = createHash('sha256')
     .update(start)
-    .update(readFileSync(join(import.meta.dirname, 'placeWorker.mjs')))
+    .update(readFileSync(join(import.meta.dirname, 'drawnFile.mjs')))
     .digest('hex')
   for (const [i, { at, steps }] of places.entries()) {
     const own = steps.flatMap(([mark, runs, much]) => {
