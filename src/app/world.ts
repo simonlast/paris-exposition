@@ -259,10 +259,12 @@ export async function world(
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   // It comes after the shapes, and until it is there the leaves have live light.
+  let leavesDark = true
   void opened
     .then((all) => all?.came)
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
+    .finally(() => (leavesDark = false))
   // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
   // way: that alone leaves a quarter of a fast line idle, and they would only begin at its end.
   // While the first view's list is being made there is none to wait for.
@@ -1159,9 +1161,14 @@ export async function world(
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
-    // One sees at once if a tree throws the shadow of a block.
+    // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
+    // green. A few pictures more, so that nothing of the change is left to see.
     const since = performance.now()
-    const dim = () => performance.now() - since < 6000 && !!joined?.shadeLacks()
+    let used = 0
+    const dim = () => {
+      used = leavesDark ? 0 : used + 1
+      return performance.now() - since < 6000 && (used < 5 || !!joined?.shadeLacks())
+    }
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     joined?.unseen(false)

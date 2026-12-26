@@ -14,6 +14,8 @@
 - **55.16 opened after 20.0 and 21.4 s,** no sooner than without. The pictures were there by 11 s in place of 13, but the first picture had only ever waited for the shapes because its pictures did. So it was
   drawn without them, the eye asked for 84 MB piece by piece, and the file of the first view, beside all that, was through only after 19 s in place of 13.
 - **Now** the first picture waits for that file itself (`filed` in `src/app/world.ts`). Whoever wants to go still waits 2.5 s at most.
+- **All trees flashed pale** as the door of 55.16 opened, for 0.3 s. The light on the leaves is only asked for behind the first view's file, so it came after the door. It comes in time now,
+  and the door waits for it as well, within the 6 s that it may wait for shadows.
 - The list from three windows is only 5 % longer than from one. So the window isn't what makes the eye ask for pieces beside the file; that is still open.
 - `tools/makeFirst.mjs` gives up after three minutes. It had waited for the very list that it was making.
 
