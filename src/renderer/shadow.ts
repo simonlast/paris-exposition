@@ -1027,13 +1027,6 @@ function bindFade(
         face = size > 1e-12 ? face / size * sign(dot(face, smooth_) + 1e-9) : smooth_;
         if (dot(face, smooth_) < .7) face = smooth_;
         if (dot(smooth_, solarDirection) > 0.) sunKnown = sunSeen(${point}, face, length(vViewPosition));
-        // Four neighbouring dots share what their rays found, where only chance parts them: none sees
-        // all of the sun or nothing of it.
-        vec2 other = 1. - 2. * mod(floor(gl_FragCoord.xy), 2.);
-        float next = sunKnown + dFdx(sunKnown) * other.x;
-        if (abs(sunKnown - .5) < .49 && abs(next - .5) < .49) sunKnown = mix(sunKnown, next, .5);
-        next = sunKnown + dFdy(sunKnown) * other.y;
-        if (abs(sunKnown - .5) < .49 && abs(next - .5) < .49) sunKnown = mix(sunKnown, next, .5);
       }
       #endif
     `

@@ -270,7 +270,6 @@ export function sunGLSL() {
     float height=float(told.y+int(texelFetch(sunHeights,slot,0).r))*sunSteps[level];
     return height-at.z-dot(slope,(vec2(cell)+.5)*spot-at.xy);
   }
-  float sunGrain(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
   // \`n\` is the face itself, without the grain of its finish, and \`far\` how far off the dot is.
   float sunSeen(vec3 p,vec3 n,float far){
     if(sunViewOn<.5) return -1.;
@@ -290,24 +289,27 @@ export function sunGLSL() {
     // Pavements lie in two skins, up to 7 mm apart.
     float bias=.009+.12*spot*(1.+min(sqrt(max(0.,1.-ahead*ahead))/ahead,8.));
     const float disc=.0046531;
-    float turn=6.2831853*sunGrain(gl_FragCoord.xy);
-    vec2 start=vec2(sunGrain(gl_FragCoord.xy+17.3),sunGrain(gl_FragCoord.yx+31.7));
-    // What throws the shade, within this spot and out to where the disc of the sun widens over 25 m.
+    // All dots ask at the same places, or an edge would be a line of grains. A little chance, a
+    // thirtieth of the soft edge, hides that 32 rays give only 33 greys.
+    float chance=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+    // What may throw the shade: all that stands above within this spot and out to where the disc of the
+    // sun widens over 25 m. What the sun's disc can hide behind counts most.
     float sum=0.,hits=0.;
     for(int k=0;k<16;k++){
-      float r=k<4 ? spot*sqrt((float(k)+.5)/4.) : .12*sqrt((float(k)-3.5)/12.),a=turn+float(k)*2.39996;
+      float r=k<4 ? spot*sqrt((float(k)+.5)/4.) : .12*sqrt((float(k)-3.5)/12.),a=float(k)*2.39996;
       float h=sunAbove(level,spot,at,slope,r*vec2(cos(a),sin(a)));
-      if(h>bias&&r<=1.2*max(h*disc,spot)){ sum+=h;hits+=1.; }
+      if(h>bias){ float share=r<=1.2*max(h*disc,spot) ? 1. : .05;sum+=share*h;hits+=share; }
     }
-    if(hits==0.) return sunAbove(level,spot,at,slope,vec2(0.))>bias ? 0. : 1.;
-    // Rays over the disc, each through another part of the spot, so that spots have no corners. Any
-    // first few are spread over all of it, and where eight agree the others would say the same.
+    if(hits==0.) return 1.;
+    // Rays over the disc, each through another part of the spot, so that spots have no corners. Six at
+    // the rim and two in the middle go first: where they agree the others would say the same.
     float mean=sum/hits,lit=0.;
     for(int k=0;k<32;k++){
       if(k==8&&(lit==0.||lit==8.)) return lit*.125;
-      vec2 shift=(fract(start+float(k)*vec2(.7548777,.5698403))-.5)*spot*1.5;
-      float a=turn+float(k)*2.39996;
-      vec2 ray=sqrt(fract((float(k)+.5)*.618034))*disc*vec2(cos(a),sin(a));
+      vec2 shift=(fract(.5+float(k)*vec2(.7548777,.5698403))-.5)*spot*1.5;
+      int place=(k&3)==3 ? 31-(k>>2) : k-(k>>2);
+      float a=float(place)*2.39996;
+      vec2 ray=(sqrt(1.-(float(place)+.5)/32.)*vec2(cos(a),sin(a))+.06*chance)*disc;
       float h=sunAbove(level,spot,at,slope,mean*ray+shift);
       if(h<=bias){ lit+=1.;continue; }
       float g=sunAbove(level,spot,at,slope,h*ray+shift);
