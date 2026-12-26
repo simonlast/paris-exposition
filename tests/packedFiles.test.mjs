@@ -4,8 +4,8 @@ import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { cut, planesOfTrees, runsOf } from '../tools/packedFiles.mjs'
 import { bounceTexels, slicesOf } from '../src/renderer/bounceTexels.ts'
-import { readTrees } from '../src/treeMesh.ts'
-import grid from '../src/bounceGrid.json' with { type: 'json' }
+import { readTrees } from '../src/plants/treeMesh.ts'
+import grid from '../src/baked/bounceGrid.json' with { type: 'json' }
 
 test('the light in two files is the light in one', () => {
   const small = {
@@ -57,7 +57,7 @@ test('every slice of the fair lies in one of the two', () => {
 })
 
 test('the trees packed tighter are the same trees', () => {
-  const plain = new Uint8Array(gunzipSync(readFileSync(new URL('../src/trees.bin', import.meta.url))))
+  const plain = new Uint8Array(gunzipSync(readFileSync(new URL('../src/plants/trees.bin', import.meta.url))))
   const packed = new Uint8Array(planesOfTrees(plain))
   assert.equal(packed.length, plain.length)
   const [as, was] = [packed, plain].map((bytes) => readTrees(bytes.buffer).slice(0, 15))

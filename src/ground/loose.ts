@@ -2,17 +2,17 @@ import * as T from 'three'
 import { groundPars } from './tiling.ts'
 import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
-import { groundPicture } from '../backdrop/groundPicture.ts'
-import { inGardens } from '../meadow.ts'
-import { moserFloor } from '../outer/moserPlan.ts'
-import { court } from '../south/gardenSites.ts'
+import { groundPicture } from '../places/city/groundPicture.ts'
+import { inGardens } from '../plants/meadow.ts'
+import { moserFloor } from '../places/outer/moserPlan.ts'
+import { court } from '../places/south/gardenSites.ts'
 import { clichyFloorGLSL } from './clichyFloor.ts'
 import { gravelBank } from './porch.ts'
-import { axis, frames, yard } from '../south/courtSites.ts'
-import { corner, leg } from '../south/guevrekianPlan.ts'
-import { nearVille, origin, villeFrame, villeGravel } from '../outer/villePlan.ts'
+import { axis, frames, yard } from '../places/south/courtSites.ts'
+import { corner, leg } from '../places/south/guevrekianPlan.ts'
+import { nearVille, origin, villeFrame, villeGravel } from '../places/outer/villePlan.ts'
 import { worn, wornGLSL } from '../renderer/worn.ts'
-import { lilies } from '../south/sevresSites.ts'
+import { lilies } from '../places/south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
 // place in a square tile of ground that repeats across both banks. The vertex
@@ -155,7 +155,9 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4
     s.vertexShader =
       common +
       moserFloor +
-      '\n' + wornGLSL + 'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      '\n' +
+      wornGLSL +
+      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -312,7 +314,8 @@ function chip() {
   const g = new T.OctahedronGeometry(1, 0)
   const p = g.getAttribute('position')
   g.setIndex(Array.from({ length: p.count }, (_, i) => i))
-  for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
+  for (const name of Object.keys(g.attributes))
+    if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
   return g
 }
 
@@ -379,7 +382,16 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
     (x, z) => !onGravel(x, z) && !(worn && nearVille(x, z, 8)),
   )
   if (worn)
-    add(scene, 'Court gravel', [chip(), 150000, 19250607], finish(maps, litter, 4), sides[4], 8, layer, (x, z) => !nearVille(x, z, 15))
+    add(
+      scene,
+      'Court gravel',
+      [chip(), 150000, 19250607],
+      finish(maps, litter, 4),
+      sides[4],
+      8,
+      layer,
+      (x, z) => !nearVille(x, z, 15),
+    )
   if (!trees.length) return
   add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)
   if (!groundPicture.value) return

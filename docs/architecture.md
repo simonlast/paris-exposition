@@ -4,26 +4,26 @@ The site is static: TypeScript, Three.js and WebGPU, built by Vite. There is no 
 
 ## From the address to the picture
 
-1. `src/main.ts` opens the page, reads the view from the address and runs the interface.
-2. `src/world.ts` makes the renderer, the light, the river and the sky, and asks `district.ts` and `architecture.ts` for the fair.
-3. Each place has a builder that puts meshes into a kit (`src/kit.ts`), which gathers parts of one finish. Slow shapes come ready-made from the build, unpacked by the workers in `src/workshop`.
+1. `src/app/main.ts` opens the page, reads the view from the address and runs the interface.
+2. `src/app/world.ts` makes the renderer, the light, the river and the sky, and asks `src/places/district.ts` and `src/places/architecture.ts` for the fair.
+3. Each place has a builder that puts meshes into a kit (`src/kit/kit.ts`), which gathers parts of one finish. Slow shapes come ready-made from the build, unpacked by the workers in `src/loading/workshop`.
 4. [Marquetry](../src/marquetry/README.md) takes the finished scene over. It draws every shape from small pieces and lets the graphics card choose among them in each frame.
 
 ## Order
 
 A folder may use those below it, never those above. `tests/tidy.test.mjs` holds the exceptions of today, and the list may only shrink.
 
-| Layer | Holds | In `src` today |
+| Layer | Folder in `src` | Holds |
 |---|---|---|
-| App | Page, controls, archive, comparisons | `main.ts`, `shell.ts`, `pair.ts`, `controls.ts`, `scoring`, `sources` |
-| Scene | Puts everything together | `world.ts`, `district.ts`, `architecture.ts` |
-| Places | One building, garden or shop each | `cours`, `south`, `italy`, `outer`, `albert`, `gates`, …, and many files still loose |
-| Shared parts | Used by several places | `kit.ts`, `signs`, `flags`, `life`, `ground`, `foliage.ts`, `bedding.ts` |
-| Drawing | Light, water, finishes, order of loading | `renderer`, `workshop`, `geometry` |
-| Map | Where things stand, where one may walk | `places.json`, `model.ts`, `fair.ts` |
-| Library | Draws any scene | `marquetry` |
+| App | `app` | Page, controls, movement, and `world.ts`, which puts the scene together |
+| Archive | `archive` | Comparisons, notes, sources, and the cameras of the photographs in `surveys` |
+| Places | `places` | A folder for each building, garden or shop, or for a quarter of the fair. `district.ts` and `architecture.ts` place them |
+| Shared parts | `kit`, `plants`, `ground` | What several places use: finishes, signs, flags, furniture, sculpture, planting, paving |
+| Drawing | `renderer`, `light`, `loading`, `geometry` | Finishes, sun and sky, the order in which things come, shapes |
+| Map | `world` | Where things stand and where one may walk: `places.json`, `model.ts`, `fair.ts` |
+| Library | `marquetry` | Draws any scene |
 
-[Britain](../src/places/britain/index.ts) shows how a place looks in its folder. The other loose files follow in one step. Until then, put new files into the folder of their place.
+`baked` holds what tools make from the whole fair.
 
 ## What is made ahead
 

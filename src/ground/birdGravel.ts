@@ -1,5 +1,5 @@
 import { standingGLSL } from '../renderer/standing.ts'
-import { origin, parterre, strip, villeFrame } from '../outer/villePlan.ts'
+import { origin, parterre, strip, villeFrame } from '../places/outer/villePlan.ts'
 import { worn } from '../renderer/worn.ts'
 
 // The path in the garden of the birds, read from A45409S at full size: crushed limestone from

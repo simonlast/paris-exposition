@@ -366,7 +366,7 @@ broad = cv2.GaussianBlur(maroc.mean(2), (0, 0), 160)[..., None]
 maroc *= (92 / broad) ** 0.8
 
 
-# The lattice, rivets, letters and knockers are built in src/albert/marocDoor.ts, with the
+# The lattice, rivets, letters and knockers are built in src/places/albert/marocDoor.ts, with the
 # same measures in pixels of a sheet 1250 wide. Only the stains of the bronze stay in the picture.
 def bare(door):
     s = W / 1250

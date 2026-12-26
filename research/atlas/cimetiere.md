@@ -1,6 +1,6 @@
 # The graveyard of the French village
 
-Plot 120 Q, behind the choir of the church: two rows of tombs on an alley, a funeral chapel by Hector Guimard, a stone cloth hung over four posts, trellis and hedge all round, a granite arch to the village place and a gate beside the marble mason's house. Code in `src/albert/cimetiere*.ts`, all measures in `cimetierePlan.ts`.
+Plot 120 Q, behind the choir of the church: two rows of tombs on an alley, a funeral chapel by Hector Guimard, a stone cloth hung over four posts, trellis and hedge all round, a granite arch to the village place and a gate beside the marble mason's house. Code in `src/places/albert/cimetiere*.ts`, all measures in `cimetierePlan.ts`.
 
 ## Sources
 

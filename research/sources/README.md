@@ -38,13 +38,13 @@ Entries live in one JSON file per area. Each file is an object keyed by source i
 
 - `type`: `photograph`, `film`, `plan`, `plate`, `article`, `scan`, `material` or `drawing`.
 - `licence`: a key of `licences.json`. That file also says whether the scene may show the picture. For a photograph that may only be linked, leave `image` out.
-- `supports`: ids from `subjects.json`, or a plan number from `src/places.json`. A general source can use `"*"`.
+- `supports`: ids from `subjects.json`, or a plan number from `src/world/places.json`. A general source can use `"*"`.
 - `image`: the picture under `public/`. Thumbnails are made from it.
 - `large`: a picture held by its archive, when there is no local copy.
 - `files`: anything else in `public/` made from the source, such as a texture cut from it.
 - `shows`: one plain sentence on what can be seen. Say what it settles, not what it suggests.
 
-**Do not repeat a fact that is already recorded.** For an id in `public/data/images.json`, or one listed in `src/future.ts`, the title, maker, date, link, licence and picture are read from there. The entry then needs only `supports`, and `shows` if it helps.
+**Do not repeat a fact that is already recorded.** For an id in `public/data/images.json`, or one listed in `src/places/bridge/shops/future.ts`, the title, maker, date, link, licence and picture are read from there. The entry then needs only `supports`, and `shows` if it helps.
 
 ## Buildings that still stand
 

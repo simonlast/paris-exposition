@@ -1,6 +1,6 @@
 # Hôtel des Invalides: the front and its gate
 
-22 December 2026. The palace and its gate still stand, so IGN's laser survey (tile 0649_6863, frame of `axes/survey.py`) measures them. `settle` in `src/backdrop/frame.ts` carries the places to the frame of the fair. Heights are above the drive under the iron arch.
+22 December 2026. The palace and its gate still stand, so IGN's laser survey (tile 0649_6863, frame of `axes/survey.py`) measures them. `settle` in `src/places/city/frame.ts` carries the places to the frame of the fair. Heights are above the drive under the iron arch.
 
 | Part | Laser survey | In the scene |
 | --- | --- | --- |

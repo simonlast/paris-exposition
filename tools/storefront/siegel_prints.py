@@ -1,6 +1,6 @@
 """Draw the boards, cloths and small wares of Siegel, plot 26, as one atlas.
 
-Writes src/siegel.webp and tools/storefront/siegel.json (regions). The plate,
+Writes src/places/bridge/shops/siegel.webp and tools/storefront/siegel.json (regions). The plate,
 Maciet 309-20-39, is a link only, so nothing is cut from it: the tones of the
 little relief are traced as outlines at eight depths. Hues follow the
 autochrome A47154 for the painted boards and are inferred for the rest.
@@ -131,7 +131,7 @@ beaten = tone + 0.03 * noise(H, W, 2.4) + 0.02 * noise(H, W, 0.8)
 place('relief', rgb(52, 47, 44) * (1 - np.clip(beaten, 0, 1))[..., None] + rgb(222, 214, 196) * np.clip(beaten, 0, 1)[..., None], 780, 1110)
 
 # Face, skin, hair and shoes of Fourrures MAX.
-old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
+old = np.asarray(Image.open(root / 'src/places/bridge/shops/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
 for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None), ('hose', 1496, 1356, None), ('shoe', 1630, 1356, (214, 202, 182)), ('hair', 1108, 1700, (56, 39, 32))):
     a, b, c, d = (round(q * S) for q in regions[name])
@@ -141,5 +141,5 @@ for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None)
         im = rgb(*colour) * np.clip(0.5 + 0.5 * tone / tone.mean(), 0.45, 1.35)
     place(name, im, x, y)
 
-Image.fromarray(atlas).save(root / 'src/siegel.webp', quality=90, method=6, exact=True)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/siegel.webp', quality=90, method=6, exact=True)
 (root / 'tools/storefront/siegel.json').write_text(json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n')

@@ -1,6 +1,6 @@
 # The washrooms of the French village
 
-Plot 120 L, named Groupe sanitaire on plate IX, on the avenue side of the village street opposite the inn: a low house of cream stucco with cut corners, a foot that spreads in a curve, a wide eave on a hollow with two tiers over it, and an urn. `120l` in `src/places.json`. Code in `src/albert/sanitaire.ts`, measures in `sanitairePlan.ts`.
+Plot 120 L, named Groupe sanitaire on plate IX, on the avenue side of the village street opposite the inn: a low house of cream stucco with cut corners, a foot that spreads in a curve, a wide eave on a hollow with two tiers over it, and an urn. `120l` in `src/world/places.json`. Code in `src/places/albert/sanitaire.ts`, measures in `sanitairePlan.ts`.
 
 ## Sources
 

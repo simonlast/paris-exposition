@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { lens } from '../tools/lens.mjs'
-import { deck, galleryAt } from '../src/model.ts'
-import { shopShift } from '../src/awning.ts'
-import { insetShop, quayWindow, quayInset, quayShift } from '../src/quayWindow.ts'
+import { deck, galleryAt } from '../src/world/model.ts'
+import { shopShift } from '../src/places/bridge/shops/awning.ts'
+import { insetShop, quayWindow, quayInset, quayShift } from '../src/places/quays/quayWindow.ts'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()

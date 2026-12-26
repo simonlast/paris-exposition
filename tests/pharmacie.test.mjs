@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { pharmacie } from '../src/albert/pharmacie.ts'
-import { pharmacieInside } from '../src/albert/pharmacieRooms.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { pharmacie } from '../src/places/albert/pharmacie.ts'
+import { pharmacieInside } from '../src/places/albert/pharmacieRooms.ts'
 
 const site = (x, z) => toSite('IX', x, z)
 // No photograph shows the room behind the shop, so the door is shut.

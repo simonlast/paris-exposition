@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { unzipBeside } from '../beside.ts'
-import grid from '../bounceGrid.json' with { type: 'json' }
-import { galleryAt } from '../model.ts'
+import { unzipBeside } from '../loading/beside.ts'
+import grid from '../baked/bounceGrid.json' with { type: 'json' }
+import { galleryAt } from '../world/model.ts'
 import type { Run } from './bounceTexels.ts'
 import { onlyOnCard } from './pictures.ts'
 

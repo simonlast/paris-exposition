@@ -1,10 +1,10 @@
 import * as T from 'three'
 // Offline check of the diffuse field at the Pomone stair. See reviews/M84-gate.md.
-import { pomone } from '../src/pomone.ts'
+import { pomone } from '../src/places/pomone/pomone.ts'
 import { MeshBVH } from 'three-mesh-bvh'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
-import { lower, extent, counts } from '../src/skyGrid.ts'
+import { lower, extent, counts } from '../src/light/skyGrid.ts'
 const s = new T.Scene()
 pomone(
   s,
@@ -45,7 +45,7 @@ hall.children.forEach((mesh, i) => {
 })
 geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
 const mesh = new MeshBVH(geo)
-const grid = gunzipSync(readFileSync('src/shelter.bin')).subarray(32)
+const grid = gunzipSync(readFileSync('src/baked/shelter.bin')).subarray(32)
 function shader(p, n) {
   const uv = p
     .clone()

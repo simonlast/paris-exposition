@@ -108,7 +108,7 @@ export function terminal(scene) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { quay } = await repo('src/quay.ts')
+  const { quay } = await repo('src/places/quays/quay.ts')
   const scene = new T.Scene()
   quay(scene, new T.MeshStandardMaterial(), new T.Texture())
   for (const row of terminal(scene)) {

@@ -1,7 +1,7 @@
 """Copy Joseph Bouchon's three cut plaster panels from A45403.
 
 Sgraffito has two tones, so the photograph is reduced to one number per point:
-how far the pale coat is cut away. src/paintings.ts turns that number into
+how far the pale coat is cut away. src/kit/paintings.ts turns that number into
 colour and depth. The lines are the artist's. Only the parts behind the trees
 are filled, with plain palm fibre taken from the same panel and kept soft.
 

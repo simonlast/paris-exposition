@@ -85,9 +85,9 @@
   ],
   "shows": "Delza’s round sign, recessed door and bowed window. Across the street, the fronts of GIMEL, L. Duranton and a white one with small panes.",
   "files": [
-   "src/gimel.webp",
-   "src/soffitPaint.webp",
-   "src/soffitRelief.json"
+   "src/places/bridge/shops/gimel.webp",
+   "src/places/bridge/shops/soffitPaint.webp",
+   "src/places/bridge/shops/soffitRelief.json"
   ]
  },
  "A47154": {
@@ -100,7 +100,7 @@
    "sculpture/arch-shade.webp",
    "sculpture/pier-normal.webp",
    "sculpture/pier-shade.webp",
-   "src/lina.webp"
+   "src/places/bridge/shops/lina.webp"
   ]
  },
  "A47155S": {
@@ -127,9 +127,9 @@
   ],
   "shows": "Two recessed doors between three projecting cases.",
   "files": [
-   "src/acropole.webp",
-   "src/acropole.bin",
-   "src/acropoleGoods.webp",
+   "src/places/bridge/shops/acropole.webp",
+   "src/places/bridge/shops/acropole.bin",
+   "src/places/bridge/shops/acropoleGoods.webp",
    "sculpture/acropole-normal.webp",
    "sculpture/acropole-shade.webp"
   ]
@@ -284,7 +284,7 @@
    "61"
   ],
   "files": [
-   "src/kiss.webp"
+   "src/places/bridge/shops/kiss.webp"
   ]
  },
  "CNAM-II-6": {
@@ -336,7 +336,7 @@
    "61"
   ],
   "files": [
-   "src/jourdain.webp"
+   "src/places/bridge/shops/jourdain.webp"
   ]
  },
  "CNAM-V-21": {
@@ -369,7 +369,7 @@
    "61"
   ],
   "files": [
-   "src/weil.webp"
+   "src/places/bridge/shops/weil.webp"
   ]
  },
  "CNAM-XI-12": {
@@ -383,7 +383,7 @@
    "61"
   ],
   "files": [
-   "src/batik.webp"
+   "src/places/bridge/shops/batik.webp"
   ]
  },
  "CNAM-XI-17": {
@@ -391,7 +391,7 @@
    "61"
   ],
   "files": [
-   "src/enamel.webp"
+   "src/places/bridge/shops/enamel.webp"
   ]
  },
  "CNAM-XI-21": {
@@ -399,7 +399,7 @@
    "61"
   ],
   "files": [
-   "src/cecil.webp"
+   "src/places/bridge/shops/cecil.webp"
   ]
  },
  "CNAM-XI-23": {
@@ -407,7 +407,7 @@
    "61"
   ],
   "files": [
-   "src/max.webp"
+   "src/places/bridge/shops/max.webp"
   ]
  },
  "CNAM-XI-26": {
@@ -420,7 +420,7 @@
    "61"
   ],
   "files": [
-   "src/herbst.webp"
+   "src/places/bridge/shops/herbst.webp"
   ]
  },
  "Collas-Becker": {
@@ -428,7 +428,7 @@
    "61"
   ],
   "files": [
-   "src/becker.webp"
+   "src/places/bridge/shops/becker.webp"
   ],
   "licence": "Link only"
  },
@@ -507,8 +507,8 @@
    "61"
   ],
   "files": [
-   "src/acropole.webp",
-   "src/acropole.bin"
+   "src/places/bridge/shops/acropole.webp",
+   "src/places/bridge/shops/acropole.bin"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -517,7 +517,7 @@
    "61"
   ],
   "files": [
-   "src/alexandre.webp"
+   "src/places/bridge/shops/alexandre.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -557,7 +557,7 @@
    "61"
   ],
   "files": [
-   "src/dumas.webp"
+   "src/places/bridge/shops/dumas.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -566,7 +566,7 @@
    "61"
   ],
   "files": [
-   "src/reine.webp"
+   "src/places/bridge/shops/reine.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -624,7 +624,7 @@
    "61"
   ],
   "files": [
-   "src/pleyel.webp"
+   "src/places/bridge/shops/pleyel.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -633,7 +633,7 @@
    "61"
   ],
   "files": [
-   "src/siegel.webp"
+   "src/places/bridge/shops/siegel.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -648,8 +648,8 @@
    "61"
   ],
   "files": [
-   "src/tetard.bin",
-   "src/tetard.webp"
+   "src/places/bridge/shops/tetard.bin",
+   "src/places/bridge/shops/tetard.webp"
   ],
   "licence": "Link only · MAD Paris"
  },
@@ -687,7 +687,7 @@
    "61"
   ],
   "files": [
-   "src/simultane.webp"
+   "src/places/bridge/shops/simultane.webp"
   ]
  },
  "panoramax-pont-alexandre-prow": {

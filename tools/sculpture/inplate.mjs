@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
-import { comparisonViews } from '../../src/matches.ts'
+import { comparisonViews } from '../../src/archive/matches.ts'
 
 const [cast, id, box, out, file = `public/photos/${id}.jpg`] = process.argv.slice(2)
 if (!out) throw Error('Give a cast, a plate, a box and a picture to write')
@@ -33,9 +33,9 @@ await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 const picture = await page.evaluate(
   async ({ cast, view, box, plate }) => {
     const T = await import('/@id/three')
-    const { sculpture, loadSculpture } = await import('/src/sculpture.ts')
-    const { sites } = await import('/src/sculptureSites.ts')
-    const { closeCity } = await import('/src/kit.ts')
+    const { sculpture, loadSculpture } = await import('/src/kit/sculpture.ts')
+    const { sites } = await import('/src/kit/sculptureSites.ts')
+    const { closeCity } = await import('/src/kit/kit.ts')
     const site = sites.find((s) => s.cast === cast)
     if (!site) throw Error('No statue ' + cast)
     const photo = new Image()

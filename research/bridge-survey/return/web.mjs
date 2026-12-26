@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { bridgeCasting, underBridge, castingScale } from '../../../src/bridgeIron.ts'
-import { bridgePoint } from '../../../src/bridgeSurvey.ts'
-import access from '../../../src/ironAccess.json' with { type: 'json' }
+import { bridgeCasting, underBridge, castingScale } from '../../../src/places/bridge/bridgeIron.ts'
+import { bridgePoint } from '../../../src/archive/surveys/bridgeSurvey.ts'
+import access from '../../../src/baked/ironAccess.json' with { type: 'json' }
 import { lens } from '../../../tests/galleryRoof.mjs'
 
 const u = bridgePoint(castingScale, 0),

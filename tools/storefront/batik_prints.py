@@ -1,6 +1,6 @@
 """Draw the cloths, iron and papers of Le Batik Français as one atlas.
 
-Writes src/batik.webp and tools/storefront/batik.json (regions). Patterns are
+Writes src/places/bridge/shops/batik.webp and tools/storefront/batik.json (regions). Patterns are
 redrawn from the report plate XV and the frontal photograph EALP 0 223, and
 hues are inferred. Face, hair and shoes come from the atlas of Fourrures MAX.
 Usage: python tools/storefront/batik_prints.py
@@ -446,7 +446,7 @@ for x0 in range(14, 240, 26):
 place('beaded', im, 1808, 1304)
 
 # Face, hair, skin and shoes are those of Fourrures MAX.
-old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
+old = np.asarray(Image.open(root / 'src/places/bridge/shops/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
 for name, x, y in (('face', 0, 1510), ('wax', 244, 1510), ('hair', 368, 1510), ('hose', 612, 1530), ('shoe', 736, 1530)):
     a, b, c, d = (round(q * S) for q in regions[name])
@@ -457,7 +457,7 @@ for name, x, y in (('face', 0, 1510), ('wax', 244, 1510), ('hair', 368, 1510), (
         im = rgb(206, 170, 118) * np.clip(0.55 + 0.45 * tone / tone.mean(), 0.45, 1.35)
     place(name, im, x, y)
 
-Image.fromarray(atlas).save(root / 'src/batik.webp', quality=90, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/batik.webp', quality=90, method=6)
 (root / 'tools/storefront/batik.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

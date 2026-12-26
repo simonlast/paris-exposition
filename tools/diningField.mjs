@@ -8,11 +8,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
-import { diningField } from '../src/diningField.ts'
+import { diningField } from '../src/places/quays/diningField.ts'
 
 async function capture({ centre }) {
-  const { world } = await import('/src/world.ts')
-  const { showcase } = await import('/src/streetMaterials.ts')
+  const { world } = await import('/src/app/world.ts')
+  const { showcase } = await import('/src/kit/streetMaterials.ts')
   const field = showcase(centre[0], centre[2], { exposure: 1 })
   field.material.uniforms.centre.value.fromArray(centre)
   let renderer
@@ -64,7 +64,7 @@ assert(
   args.length === 0 || (args.length === 1 && args[0] === '--check'),
   'Expected --check or no arguments',
 )
-const out = 'src/dining-field.webp'
+const out = 'src/places/quays/dining-field.webp'
 const server = await createServer({
   configFile: false,
   // The receiver cannot sample a previous copy of the field during its bake.

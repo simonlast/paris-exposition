@@ -2,10 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { walkProbes } from '../src/walkProbes.ts'
+import { walkProbes } from '../src/light/walkProbes.ts'
 
 test('Every baked walk probe has a unique scene receiver and an asset', () => {
-  const files = readdirSync(new URL('../src/', import.meta.url)).filter((f) => f.endsWith('-probe.webp'))
+  const files = readdirSync(new URL('../src/light/', import.meta.url)).filter((f) => f.endsWith('-probe.webp'))
   assert.deepEqual(walkProbes.map((s) => s.id + '-probe.webp').sort(), files.sort())
   for (const { eye, layout } of walkProbes) {
     assert.ok(['camera', 'environment'].includes(layout))

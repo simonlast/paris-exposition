@@ -1,6 +1,6 @@
 # The church of the French village
 
-Jacques Droz for the Société de Saint-Jean, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/albert/eglise*.ts`, letters in `src/signs/eglise.ts`, casts in `src/sculptureSites.ts`.
+Jacques Droz for the Société de Saint-Jean, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/places/albert/eglise*.ts`, letters in `src/kit/signs/eglise.ts`, casts in `src/kit/sculptureSites.ts`.
 
 ## Sources
 

@@ -4,10 +4,10 @@
 // The stone and paving reflectances are estimates, uniform within each strip.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { quayPlan } from '../src/bridgeSurvey.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { quayPlan } from '../src/archive/surveys/bridgeSurvey.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 
-const output = new URL('../src/vault.json', import.meta.url)
+const output = new URL('../src/baked/vault.json', import.meta.url)
 const { radius, springHeight: spring, depth: length } = quayPlan
 const pavingAlbedo = 0.39
 const wall = 4,

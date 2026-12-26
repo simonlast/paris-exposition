@@ -6,10 +6,10 @@ import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import { worn, wornGLSL } from './worn.ts'
 import { birdGravelGLSL } from '../ground/birdGravel.ts'
-import { walks } from '../outer/clubPlan.ts'
-import { origin, parterre } from '../outer/villePlan.ts'
+import { walks } from '../places/outer/clubPlan.ts'
+import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
-import { basin, fit, garden } from '../south/sevresSites.ts'
+import { basin, fit, garden } from '../places/south/sevresSites.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
 // its own tone, worn edges and dirt packed in the joints (A47096S).

@@ -4,7 +4,7 @@
 
 relief.npz, its -flat.png and mask.png come from relief.py. fill.f32 holds the earlier traced
 heights in millimetres on the same grid, for the strip behind the lamp hood
-that no photograph shows. Writes src/acropoleCast.ts, one byte per grid point,
+that no photograph shows. Writes src/places/bridge/shops/acropoleCast.ts, one byte per grid point,
 and public/sculpture/acropole-normal.webp and -shade.webp for finer tool marks.
 The shade is the photograph's own local tone: creases, chips and stains.
 """
@@ -45,7 +45,7 @@ Image.fromarray(np.round(tone / 1.25 * 255).astype(np.uint8)).convert('RGB').sav
 grid = cv2.resize(cv2.GaussianBlur(h, (0, 0), 1), (NX + 1, NY + 1), interpolation=cv2.INTER_AREA)
 unit = float(grid.max()) / 255
 text = base64.b64encode(np.round(grid / unit).clip(0, 255).astype(np.uint8).tobytes()).decode()
-open('src/acropoleCast.ts', 'w').write(
+open('src/places/bridge/shops/acropoleCast.ts', 'w').write(
     '// Heights of the cast over the bridge shops, solved from A47195 by\n'
     '// tools/sculpture/acropole.py. One byte per point of a 361 by 227 grid.\n'
     f'export const acropoleUnit = {unit * 1000:.5f} // millimetres\n'

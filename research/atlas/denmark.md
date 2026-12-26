@@ -1,6 +1,6 @@
 # Danish pavilion
 
-Kay Fisker, 1925, plot 79. Code: `src/outer/danemark.ts`, measures in `src/outer/danemarkPlan.ts`.
+Kay Fisker, 1925, plot 79. Code: `src/places/outer/danemark.ts`, measures in `src/places/outer/danemarkPlan.ts`.
 
 ## Evidence
 

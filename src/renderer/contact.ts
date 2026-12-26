@@ -1,6 +1,6 @@
-import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../look.ts'
-import type { LightPlate } from '../lightPlates.ts'
-import { daylight } from '../daylight.ts'
+import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../light/look.ts'
+import type { LightPlate } from '../archive/surveys/lightPlates.ts'
+import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { beamsPass } from './beams.ts'
@@ -669,7 +669,7 @@ export function contactPass() {
   }
 }
 // Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
-// the sky. src/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16
+// the sky. src/loading/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16
 // to 16, and the share of the sun in sight.
 function teller({ zBuffer, depth, opened, meter }: Record<string, T.IUniform>) {
   const mesh = new T.Mesh(

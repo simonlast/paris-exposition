@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { habit, needled, nursery, raisePlants } from '../src/bedding.ts'
-import { needles } from '../src/sprigs.ts'
+import { habit, needled, nursery, raisePlants } from '../src/plants/bedding.ts'
+import { needles } from '../src/plants/sprigs.ts'
 
 // Conifers up close, as they are drawn once their needles have grown.
 const drawn = ({ kind, level }, g) => (needled.has(kind) && level.fine ? needles(g) : g)

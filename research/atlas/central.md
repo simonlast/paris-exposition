@@ -1,6 +1,6 @@
 # The telephone exchange
 
-Plot 82, G 112 on plate VII, by Thomson-Houston: the exchange that joined the telephones of the exhibition. It stands between the two arms of the garden by the Pont des Invalides. Code in `src/outer/central.ts`, measures in `centralPlan.ts`.
+Plot 82, G 112 on plate VII, by Thomson-Houston: the exchange that joined the telephones of the exhibition. It stands between the two arms of the garden by the Pont des Invalides. Code in `src/places/outer/central.ts`, measures in `centralPlan.ts`.
 
 ## Sources
 

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
-import { grove } from '../src/foliage.ts'
+import { grove } from '../src/plants/foliage.ts'
 import { atOnce } from '../src/marquetry/turns.ts'
-import { readTrees } from '../src/treeMesh.ts'
-import { crownGeometry, leafShape, speciesOf } from '../src/treeCrown.ts'
+import { readTrees } from '../src/plants/treeMesh.ts'
+import { crownGeometry, leafShape, speciesOf } from '../src/plants/treeCrown.ts'
 
-const raw = gunzipSync(readFileSync(new URL('../src/trees.bin', import.meta.url)))
+const raw = gunzipSync(readFileSync(new URL('../src/plants/trees.bin', import.meta.url)))
 export const grown = readTrees(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength))
 export const everything = new T.Frustum()
 for (const plane of everything.planes) plane.constant = 1e4

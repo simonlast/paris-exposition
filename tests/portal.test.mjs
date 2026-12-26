@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { britain } from '../src/places/britain/index.ts'
-import { group, flush } from '../src/kit.ts'
+import { group, flush } from '../src/kit/kit.ts'
 import { britishPlaster } from './britishScene.mjs'
-import { places, rad, groundHeight } from '../src/model.ts'
-import { findMatch } from '../src/matches.ts'
+import { places, rad, groundHeight } from '../src/world/model.ts'
+import { findMatch } from '../src/archive/matches.ts'
 
 const site = places.find((p) => p.ref === '76' && p.w > 40)
 const meshes = []

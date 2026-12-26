@@ -1,6 +1,6 @@
 # The school of the French village
 
-Plot 132, on the river side of the walk, opposite the town hall: a low house in one warm grey cement, with a porch on two round columns, a flat roof far out over it with a string of pear-shaped bulbs, and an octagon with panels of glazed tile at the corner. Behind the octagon stands a taller wing. Our own place table names Paul Génuys as its architect; the museum only says that the village was built under Charles Genuys. Code in `src/albert/ecole*.ts`, all measures in `ecolePlan.ts`.
+Plot 132, on the river side of the walk, opposite the town hall: a low house in one warm grey cement, with a porch on two round columns, a flat roof far out over it with a string of pear-shaped bulbs, and an octagon with panels of glazed tile at the corner. Behind the octagon stands a taller wing. Our own place table names Paul Génuys as its architect; the museum only says that the village was built under Charles Genuys. Code in `src/places/albert/ecole*.ts`, all measures in `ecolePlan.ts`.
 
 ## Sources
 

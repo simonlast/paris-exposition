@@ -398,7 +398,7 @@
    "plants/trees.webp",
    "plants/trees-slope.webp",
    "bridge/foliage.png",
-   "src/sprays.png"
+   "src/plants/sprays.png"
   ]
  },
  "LeafSet025": {
@@ -556,7 +556,7 @@
    "61"
   ],
   "files": [
-   "src/rosewood.webp"
+   "src/places/bridge/shops/rosewood.webp"
   ]
  },
  "sunflowers_puresky": {
