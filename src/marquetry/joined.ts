@@ -16,6 +16,7 @@ import {
 } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
+import type { Sight } from './shows.ts'
 import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
@@ -1481,6 +1482,7 @@ export function* joining(
   const repeating = new Map<T.Camera, Repeats>()
   const repeats = ({ number, mesh }: Group) =>
     number !== undefined && !mesh.renderOrder && !(mesh.material as T.Material).transparent
+  let watcher: ((seen: Sight) => void) | undefined
   // Comes after all that is not seen through, and draws what was not drawn one by one.
   const player = new T.Mesh(
     new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)),
@@ -1495,7 +1497,9 @@ export function* joining(
     const list = repeating.get(camera)
     if (!list) return
     repeating.delete(camera)
-    card!.repeat(list, seenBy(camera).shows)
+    const { shows } = seenBy(camera)
+    if (watcher && isEye(camera)) shows?.watch(watcher)
+    card!.repeat(list, shows)
     renderer.info.render.calls += list.told.repeated
   }
   // Comes before everything else. From there on draws of many triangles wait for the player.
@@ -2751,6 +2755,13 @@ export function* joining(
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
+    /**
+     * Has somebody look at what shows in each picture of the eye, before anything in it has its
+     * finish. A picture that isn't drawn by lists that repeat is not told.
+     */
+    watch(then: (seen: Sight) => void) {
+      watcher = then
+    },
     /**
      * Whether the eye has just leapt and its picture is still rough. A mirror drawn meanwhile
      * only takes time and shapes away from it, and would have to be drawn again.

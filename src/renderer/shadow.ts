@@ -1,3 +1,4 @@
+import { sunDotGLSL, sunDotUniforms } from '../light/sunPass.ts'
 import { compileInTurns } from './prepare.ts'
 import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
@@ -11,6 +12,7 @@ import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
 import { parisLight } from '../light/parisLight.ts'
+import { sunName } from '../light/sunView.ts'
 import {
   eastApron,
   farBank,
@@ -1002,12 +1004,31 @@ function bindFade(
         if (ownRoom < 1.) softKnown = (1. - ownRoom) * softLight(${point}, softFace, softGot);
       #endif
     `
+    // What a dot sees of the sun was worked out before its finish (src/light/sunPass.ts). A leaf lets light
+    // through from behind, so it asks for the side that the sun sees, whichever that is. Where something
+    // else has the dot, and at corners (src/marquetry/corners.ts), the maps answer.
+    // Without it the text stays as it is, as the release brings programs made from that text.
+    const own = !!sunName
+    const seen = `
+      float sunKnown = -1.;
+      #if defined(SUN_DOTS) && !defined(FINISH_AT_CORNERS)
+      {
+        vec3 smooth_ = nonPerturbedNormal * mat3(viewMatrix), face = cross(dFdx(eyeOffset), dFdy(eyeOffset));
+        float size = length(face), nearer = 1. / vViewPosition.z;
+        vec2 run = vec2(dFdx(nearer), dFdy(nearer));
+        face = size > 1e-12 ? face / size * sign(dot(face, smooth_) + 1e-9) : smooth_;
+        ${through ? 'face *= dot(face, solarDirection) < 0. ? -1. : 1.;' : 'if (dot(face, smooth_) < .7) face = smooth_;'}
+        ${through ? '' : 'if (dot(smooth_, solarDirection) > 0.) '}sunKnown = sunDone(nearer, run, face);
+      }
+      #endif
+    `
     return (
       soft +
+      (own ? seen : '') +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : ${own ? `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : ` : ''}throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
       )
     )
   }
@@ -1044,10 +1065,12 @@ function bindFade(
       shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
       Object.assign(shader.uniforms, site.uniforms)
-      const { chunk, bridge, quay } =
-        variants[/directLight\s*\.\s*color/.test(shader.fragmentShader) ? 1 : 0]
+      const through = /directLight\s*\.\s*color/.test(shader.fragmentShader)
+      const { chunk, bridge, quay } = variants[through ? 1 : 0]
+      if (sunName) Object.assign(shader.uniforms, sunDotUniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
+        (sunName ? sunDotGLSL : '') +
         sunShadow +
         siteLight +
         (deck ? deckLight : bank ? bankLight : '') +

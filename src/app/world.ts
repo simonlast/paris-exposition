@@ -23,6 +23,8 @@ import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { airWalk, expectAir, loadAir, walking } from '../light/air.ts'
 import { truth } from '../light/name'
+import { sunPass } from '../light/sunPass'
+import { loadSunView, sunWalk } from '../light/sunView'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
@@ -185,6 +187,7 @@ export async function world(
     there('city plan', plan),
     // Without it the walk has live light.
     loadAir(opening).catch((error) => console.warn('No soft light', error)),
+    loadSunView().catch((error) => console.warn('No shade of the sun', error)),
   ])
   begins.then(begun, begun)
   const growing = building.then(() => there('trees', grownTrees(treesURL)))
@@ -461,6 +464,8 @@ export async function world(
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
+  const sunView = sunWalk(renderer)
+  const sunDots = sunView && joined && sunPass(renderer, joined)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -845,6 +850,7 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       soft?.follow([x, y, z], !!probe)
+      sunView?.follow(x, y, z, rough() || !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -965,6 +971,8 @@ export async function world(
     const { smoke, mist } = air.uniforms
     const thick = [smoke.value, mist.value]
     if (plate) smoke.value = mist.value = 0
+    const { width: across, height: down } = renderer.domElement
+    sunDots?.ready(camera, across, down, !lens?.id)
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(

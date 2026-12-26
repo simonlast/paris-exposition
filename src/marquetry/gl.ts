@@ -277,6 +277,7 @@ const formats: Record<string, GPUTextureFormat> = {
   RG32UI: 'rg32uint',
   RGBA32UI: 'rgba32uint',
   R32I: 'r32sint',
+  RG32I: 'rg32sint',
   RGBA32I: 'rgba32sint',
   DEPTH_COMPONENT: 'depth32float',
   DEPTH_COMPONENT16: 'depth16unorm',

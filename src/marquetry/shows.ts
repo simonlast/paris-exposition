@@ -354,6 +354,18 @@ const once = <T>(make: () => T) => {
   let made: T | undefined
   return () => (made ??= make())
 }
+/**
+ * What shows in a picture of the eye, once that is known and before anything has its finish: for each
+ * sample the name of its triangle, or 0, and how far off it is. With `turned`, near is 1.
+ */
+export type Sight = {
+  encoder: GPUCommandEncoder
+  names: GPUTexture
+  depth: GPUTexture
+  view: ArrayLike<number>
+  projection: ArrayLike<number>
+  turned: boolean
+}
 /** Its programs, by what they do, for `programsOn`. */
 export function programs() {
   const kind = (type: GPUBufferBindingType, binding: number): GPUBindGroupLayoutEntry => ({
@@ -493,7 +505,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
   let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
-    listens: ((encoder: GPUCommandEncoder) => void) | undefined
+    listens: ((encoder: GPUCommandEncoder) => void) | undefined,
+    watches: ((seen: Sight) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
@@ -652,6 +665,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** Told what to do once this picture is through. */
     after(then: typeof listens) {
       listens = then
+    },
+    /** Told of every picture what shows in it. It may read that with `encoder`. */
+    watch(then: typeof watches) {
+      watches = then
     },
     /** Who looks in the next picture, if later ones want to know how far one saw in it. */
     by(eye: Eye | undefined) {
@@ -893,6 +910,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       listens?.(encoder)
       listens = undefined
       if (!look) return void (last = undefined)
+      watches?.({ encoder, names: picture!, depth: depth!, ...look, turned: around })
       measure(encoder)
     },
     close() {
