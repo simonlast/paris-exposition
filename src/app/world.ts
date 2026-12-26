@@ -1167,6 +1167,8 @@ export async function world(
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
+  /** Whether nobody would see that anything in view is missing. */
+  const clear = () => !!joined?.told() && !plain()
   /**
    * Whether all that is missing in view has been asked for. It may still be on its way, and what
    * is there by then is good enough to be seen (`plain`).
@@ -1230,6 +1232,7 @@ export async function world(
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
     resting,
+    clear,
     calm,
     shades,
     shade,
