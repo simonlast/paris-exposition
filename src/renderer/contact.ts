@@ -3,8 +3,7 @@ import type { LightPlate } from '../archive/surveys/lightPlates.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { beamsPass } from './beams.ts'
-import { fineUnit } from './fine.ts'
+import { softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
@@ -40,9 +39,6 @@ export const look = {
   knee: 0.45,
   colour: 0.92,
 }
-
-// How much of the sun a metre of dusty air throws aside.
-const dust = 0.003
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -152,12 +148,8 @@ export function contactPass() {
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
-    looked: { value: new T.Vector2(lightKept ? fineUnit / Math.PI : 0, 0) },
-    beams: { value: null as T.Texture | null },
-    beaming: { value: 0 },
+    looked: { value: new T.Vector2(lightKept ? softUnit / Math.PI : 0, 0) },
   }
-  const beams = beamsPass(uniforms)
-  if (beams) uniforms.beams.value = beams.texture
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
   const plated = plateQuad({
@@ -177,7 +169,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,beaming;uniform sampler2D beams;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -269,10 +261,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     // Light that is kept by the surfaces knows what is near, and would be darkened twice. Only
-     // rooms have none.
-     float known=walk>0.&&looked.x>0.?1.-looked.y:0.;
-     rgb*=mix(mix(walk>0.?held.a:settled(),1.,lit*.7),1.,known);
+     rgb*=mix(walk>0.?held.a:settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -280,13 +269,6 @@ export function contactPass() {
      rgb=recede(rgb,metres,eye,recession);
     }
     // A block of four by four holds every start of the march once.
-    if(beaming>0.){
-     float sum=0.;
-     for(int y=0;y<4;y++)for(int x=0;x<4;x++)sum+=textureLod(beams,st+pixels*2.*(vec2(x,y)-1.5),0.).x;
-     vec3 lit=beaming*sum/16.*vec3(1.,.9,.74);
-     source+=lit;
-     rgb+=lit;
-    }
     vec3 c=gain*iris*mix(source,rgb,strength);
     if(walk>0.){
      // A wide open eye would turn the veil into fog.
@@ -668,9 +650,6 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
-    // The eye opens in a room, and what little dust shines there lay over it as a grey veil.
-    uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
-    if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
     if (probe?.tells) {
       telling ??= teller(uniforms)

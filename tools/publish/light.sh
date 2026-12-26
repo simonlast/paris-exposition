@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Sends the stored light of the walk to the bucket that also holds the shapes. A file is named
-# by what is in it (tools/light/fine/name.py), so old ones stay for visitors with an older page.
+# by what is in it, so old ones stay for visitors with an older page.
 #
 #   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. bash tools/publish/light.sh FOLDER [folder there] [bucket]
 #
-# The light of the surfaces goes to `surfaces`, the older cubes went to `light`.
+# The soft light of the walk goes to `surfaces` (docs/soft-light.md). `light` holds what releases before 54 used.
 set -euo pipefail
-from=$1 to=${2:-light} bucket=${3:-paris-exhibition}
+from=$1 to=${2:-surfaces} bucket=${3:-paris-exhibition}
 export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
 home=(--endpoint-url "$(cat "$(dirname "$0")/bucket.txt")")
 aws configure set default.s3.max_concurrent_requests 20
