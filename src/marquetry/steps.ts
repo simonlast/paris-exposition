@@ -33,40 +33,36 @@ export type Need =
 export type Read = { pieces: Piece[] | Parcel; move: Transferable[] }
 
 /**
- * Which of `many` readers has a step. Neighbours share blocks, so small shapes that lie together
- * go to the same one. A large one is shared out: a step is written against simpler ones, so each
- * of its rough steps goes to a reader with all that comes from it.
+ * Shares shapes out among `many` readers. Each has whole shapes, as a step is written against
+ * simpler ones of its own: shared among several, those were read once by each. Whoever has the
+ * least to do gets a shape when it is first asked for, and keeps it, since what is read of it stays
+ * there for a while. A shape that nobody asked for in the last `rests` steps is shared out anew, or
+ * after some places one reader could have most of the next.
  */
-export function sharer(many: number, headOf: (where: Where) => Uint32Array<ArrayBuffer>) {
-  const roots = 8 * many
-  const shares = new Map<number, Uint32Array | undefined>()
-  function share(where: Where) {
-    const { begin, step } = readPieces(headOf(where))
-    const steps = begin.length - 1
-    if (steps < 2 * roots) return
-    // The first simpler step under each. The simplest pieces of all belong to none.
-    const under = new Int32Array(steps).fill(-1)
-    for (let s = 0; s < steps; s++)
-      for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) under[step[i]] = s
-    const of = new Uint32Array(steps)
-    for (let s = 0; s < steps; s++) of[s] = s < roots || under[s] < 0 ? s % many : of[under[s]]
-    return of
+export function sharer(many: number, rests = 20000) {
+  const has = new Map<number, { reader: number; busy: number; last: number }>()
+  const busy = new Array<number>(many).fill(0)
+  let count = 0
+  return {
+    /** The reader of a shape, which gets so many steps of it to read. */
+    give(where: Where, steps = 1) {
+      count += steps
+      let one = has.get(where[0])
+      if (!one) has.set(where[0], (one = { reader: -1, busy: 0, last: count }))
+      if (one.reader < 0 || (!one.busy && count - one.last > rests))
+        one.reader = busy.indexOf(Math.min(...busy))
+      one.last = count
+      one.busy += steps
+      busy[one.reader] += steps
+      return one.reader
+    },
+    /** It has read them. */
+    done(where: Where, steps = 1) {
+      const one = has.get(where[0])!
+      one.busy -= steps
+      busy[one.reader] -= steps
+    },
   }
-  function of(where: Where, step: number) {
-    if (many < 2) return 0
-    if (!shares.has(where[0])) shares.set(where[0], share(where))
-    const own = shares.get(where[0])
-    if (own) return own[step]
-    // The finest stretch of its body comes last: its end, its file and where it begins there.
-    const file = where.length > 5 ? where[where.length - 2] : 0
-    return (file || where[0] >> 4) % many
-  }
-  /** All that have some of its steps. */
-  const all = (where: Where) => {
-    const first = of(where, 0)
-    return shares.get(where[0]) ? Array.from({ length: many }, (_, i) => i) : [first]
-  }
-  return Object.assign(of, { all })
 }
 
 export function steps({
