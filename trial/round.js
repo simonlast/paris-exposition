@@ -13,7 +13,7 @@ window.roundTold = async (places = {
     location.hash = hash
     await wait(9000)
     const of = () => {
-      const { above, around, passes } = joined.chooser().wants()
+      const { above, around, passes } = store.reader.wants()
       const { rough, missed, seen, plain } = joined.told() ?? {}
       return {
         // What the views need as fine as it should be, and what one would need besides on turning.
