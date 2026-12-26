@@ -33,9 +33,10 @@ export const airUniforms: Record<string, T.IUniform> = {
   fineOn: fineUniforms.fineOn,
 }
 
-// How finely each of the seven numbers is told.
-const steps = [255, 63, 63, 1, 63, 63, 63]
-/** Cells as the card wants them, four bytes for the light and four for the way. The file has them number by
+// How finely each of the eight numbers is told.
+const steps = [255, 63, 63, 1, 63, 63, 63, 63]
+/** Cells as the card wants them, four bytes for the light and four for the way and
+ * how much bluer it is from above. The file has them number by
  * number, each as its difference to the middle one of the three beside it that came before (`bytes_of` in
  * tools/light/air/air.py). */
 export function readCells(file: Uint8Array, [w, h, d]: number[]) {
@@ -43,7 +44,7 @@ export function readCells(file: Uint8Array, [w, h, d]: number[]) {
   const light = new Uint8Array(4 * size),
     way = new Uint8Array(4 * size)
   let from = 0
-  for (let number = 0; number < 7; number++) {
+  for (let number = 0; number < 8; number++) {
     const [to, k] = number < 4 ? [light, number] : [way, number - 4]
     const begin = from
     for (let z = 0; z < d; z++)
@@ -237,7 +238,7 @@ export function airLightGLSL() {
     vec2 off=abs(p.xz-airEye);
     float away=max(off.x,off.y),left=1.;
     vec4 light=vec4(0.);
-    vec3 way=vec3(0.);
+    vec4 way=vec4(0.);
     for(int level=0;level<${cells.length};level++){
       float cell=cells[level];
       // Half a cell before the wall, or what lies behind it shines through.
@@ -249,13 +250,16 @@ export function airLightGLSL() {
       vec4 one=textureLod(airCells,at,0.);
       if(one.a<=0.) continue;
       light+=left*here*one;
-      way+=left*here*textureLod(airCells,at+vec3(0.,${f(block / halves)},0.),0.).xyz;
+      way+=left*here*textureLod(airCells,at+vec3(0.,${f(block / halves)},0.),0.);
       left*=1.-here*one.a;
       if(left<.004) break;
     }
     if(light.a<.02) return 0.;
     light/=light.a;
-    fineWay=way/max(1.-left,.02)*2.-1.;
+    way/=max(1.-left,.02);
+    fineWay=way.xyz*2.-1.;
+    // Light from above is bluer than what walls and ground throw back (TILT in air.py).
+    light.gb=clamp(light.gb+(way.w-.5)*.5*n.y*vec2(-.5,1.),0.,1.);
     got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(fineUnit)};
     return min(1.,(1.-left)*1.02);
   }
