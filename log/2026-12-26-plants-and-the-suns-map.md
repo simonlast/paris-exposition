@@ -11,3 +11,10 @@ trees have always made do with 8.
 Seen: a bed of pelargoniums and roses under a leafy crown, from 0.8 and 1.6 m. The same flecks of sun lie in the same
 places; dots differ by 3 and 2 of 255 on average, 2 and 1 of a hundred by more than 24, mostly at the rim of a fleck.
 Not yet known: what it saves on a real card.
+
+## The shade of the ground, where the light was traced
+
+Where all light of a spot is stored (`fineKnown` is 1), the finish still looked up which of seven places the ground
+belongs to and read three pictures of its shade, and then used none of it. It no longer does. The colour is the same by
+the sums themselves, so no pictures were compared. The derivatives are taken before the condition, as a card only knows
+them where all four dots of a block go the same way.
