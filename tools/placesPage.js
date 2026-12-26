@@ -2,9 +2,32 @@
 // shapes the view there needs, once it has come to rest. A shape is told by where it lies in the
 // library.
 import { entrance } from '/src/app/flight.ts'
+import { coarse, soft } from '/src/marquetry/chooser.ts'
 import { needed } from '/src/marquetry/lately.ts'
-import { runsOf } from '/src/marquetry/places.ts'
+import { runsOf, toldMuch } from '/src/marquetry/places.ts'
 import { atOnce } from '/src/marquetry/turns.ts'
+
+// How many times rougher than anyone may see it the view is without each step, or without what
+// stands on it. What is not in view counts too, but far less: it is missed once somebody turns.
+function missedBy(held, without) {
+  const all = new Map()
+  for (const { shape, steps } of held) {
+    const where = shape.source.where?.[0]
+    if (where === undefined) continue
+    const by = all.get(where) ?? new Map()
+    all.set(where, by)
+    const pass = (s, much) => {
+      if ((by.get(s) ?? 0) >= much) return
+      by.set(s, much)
+      for (const u of shape.under[s]) pass(u, much)
+    }
+    for (const s of steps) {
+      const { seen, around } = without(shape, s)
+      pass(s, Math.max(seen / soft, around / coarse / 8))
+    }
+  }
+  return all
+}
 
 export async function goRound() {
   const { places, most } = window.wanted
@@ -25,8 +48,15 @@ export async function goRound() {
       await Promise.all([draw.idle(), new Promise((done) => setTimeout(done, 8))])
       calm = n > 20 && draw.calm() && draw.resting() && probe.joined.surrounded() ? calm + 1 : 0
     }
-    const steps = atOnce(needed(probe.joined.store().present(), probe.joined.chooser().without))
-    const list = [...steps].map(([where, some]) => [where, runsOf(some)])
+    const held = probe.joined.store().present(),
+      { without } = probe.joined.chooser()
+    const steps = atOnce(needed(held, without)),
+      much = missedBy(held, without)
+    const list = [...steps].map(([where, some]) => [
+      where,
+      runsOf(some),
+      toldMuch(some.map((s) => much.get(where).get(s) ?? 0)),
+    ])
     found.push(list)
     const { missed, rough, strain } = probe.joined.told()
     const many = [...steps.values()].reduce((sum, { length }) => sum + length, 0)

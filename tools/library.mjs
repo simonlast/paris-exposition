@@ -78,15 +78,16 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
-// What the first view needs, in one file (makeFirst.mjs). Its blocks go by their numbers in the
-// files, whose first is named by all that is in it. What decides which are needed is told apart, as
-// a list may come from another machine.
+// What the first view needs, in one file (makeFirst.mjs). It tells shapes by where they lie in the
+// first file of the library, which is named by all that is in it. What decides which are needed and
+// how they are written is told apart, as a list may come from another machine.
 const early = join(folder, 'first')
 export const firstMark = () =>
   digest(
     [
       'src/marquetry/chooser.ts',
-      'src/marquetry/first.ts',
+      'src/marquetry/drawn.ts',
+      'tools/drawnFile.mjs',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
       'tools/visit.mjs',
@@ -241,7 +242,11 @@ export function library() {
       }
       const places = process.env.WITHOUT_FIRST
         ? []
-        : await placeFiles(readFileSync(join(folder, files[0])), join(folder, 'places'))
+        : await placeFiles(
+            readFileSync(join(folder, files[0])),
+            join(folder, 'places'),
+            files.map((file) => join(folder, file)),
+          )
       return (
         ['shaders', 'later']
           .map((name) =>
@@ -255,9 +260,16 @@ export function library() {
           : 'const first = ""\n') +
         urls.map((url, i) => `import u${i} from ${url}\n`).join('') +
         places
-          .map(({ file }, i) => `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`)
+          .flatMap(({ file, steps, url }, i) => [
+            `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`,
+            steps
+              ? `import s${i} from ${JSON.stringify(steps + '?url&no-inline')}\n`
+              : url
+                ? `const s${i} = ${JSON.stringify(url)}\n`
+                : '',
+          ])
           .join('') +
-        `export const places = [${places.map(({ at }, i) => `[${at}, p${i}]`)}]\n` +
+        `export const places = [${places.map(({ at, steps, url }, i) => `[${at}, p${i}${steps || url ? `, s${i}` : ''}]`)}]\n` +
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first }\n' +

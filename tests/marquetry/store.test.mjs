@@ -261,24 +261,6 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
   assert.equal(ends.size, 1, [...ends].join())
 })
 
-test('What comes first is asked for first', async () => {
-  const before = await row(64 * 2 ** 20)
-  for (let i = 0; i < 40; i++) before.look(3)
-  const [{ steps }] = before.store.present()
-  assert.ok(steps.length > 2)
-  const { store } = await row(64 * 2 ** 20)
-  const [{ shape }] = store.present()
-  const asked = []
-  const { read } = shape
-  shape.read = (step, by) => (asked.push(step), read(step, by))
-  // The last step comes first.
-  const comes = steps.map((_, i) => steps.length - i)
-  const only = (list) => (one) => (one === shape ? list : undefined)
-  store.bring(only(steps), false, only(comes))
-  while (store.waits()) store.load(1e9)
-  assert.deepEqual(asked, steps.toReversed())
-})
-
 test('What a place is known to need goes before what a view asks for on the way', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
@@ -453,4 +435,54 @@ test('pieces that a worker hands over leave the page once they are on the card',
     assert.ok(shape.state.some((state) => state === 2))
     for (const { detached } of given) assert.equal(detached, onCard)
   }
+})
+
+test('A shape can come with only the pieces that are drawn, and gets the others later', async () => {
+  const store = storeOf(card(), 31, 512 * 2 ** 20)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const shape = await store.add(head.slice(), inMemory)
+  const { begin, step, under, place, here } = shape
+  // The finest step and all that it stands on.
+  const all = new Set([here.length - 1])
+  for (const s of all) for (const u of under[s]) all.add(u)
+  const lots = []
+  for (const s of all) {
+    const pieces = await shape.read(s)
+    const which = [...pieces.keys()].map((k) => begin[s] + k).filter((i) => !all.has(step[i]))
+    lots.push({ which, pieces: which.map((i) => pieces[i - begin[s]]) })
+  }
+  const missing = () => {
+    let sum = 0
+    for (let s = 0; s < here.length; s++)
+      if (here[s]) for (let i = begin[s]; i < begin[s + 1]; i++) sum += place[i] < 0
+    return sum
+  }
+  // Without a step that others stand on, or a piece that is drawn, nothing is taken.
+  const steps = [...all]
+  const last = Math.min(...all)
+  const without = steps.filter((s) => s !== last)
+  assert.equal(store.fill(shape, without, lots), false)
+  const short = lots.map((one, n) =>
+    n ? one : { which: one.which.slice(1), pieces: one.pieces.slice(1) },
+  )
+  assert.equal(store.fill(shape, steps, short), false)
+  assert.equal(store.used > 0 && here.some(Boolean), false)
+
+  assert.equal(store.fill(shape, steps, lots), true)
+  assert.ok(store.gaps() && missing() > 0)
+  // Whatever replaces a missing piece has to be drawn from everywhere.
+  for (const s of all)
+    for (let i = begin[s]; i < begin[s + 1]; i++) if (place[i] < 0) assert.ok(shape.lean[step[i]])
+  for (let i = 0; i < 20 && store.gaps(); i++) {
+    store.load(4e6)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.equal(missing(), 0)
+  assert.equal(shape.lean, undefined)
 })

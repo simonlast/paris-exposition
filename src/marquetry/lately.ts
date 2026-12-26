@@ -5,7 +5,7 @@ import type { Turns } from './turns.ts'
 
 // What the view needs in which somebody stood last. Whoever comes back there, by the address in
 // the browser or by loading the page anew, has it read while the scene is built, as the first view
-// from the entrance is by a list that comes with the site (first.ts). The card tells what it lacks
+// from the entrance is by a list that comes with the site (drawn.ts). The card tells what it lacks
 // picture by picture, so without a list that takes seconds.
 
 type Told = { shape: Shape; steps: number[] }
