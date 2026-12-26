@@ -152,6 +152,8 @@ export function readingApart(
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),
+    /** Keeps all that nobody waits for off the line, or no longer. */
+    hold: (on: boolean) => post({ hold: on }),
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */

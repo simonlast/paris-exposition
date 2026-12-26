@@ -30,3 +30,17 @@ test('Without it the rough steps of everything come, up to so many bytes and not
   some.touch(6)
   assert.deepEqual(all(some, 2, true), ['6 0-1', '6 2-3'])
 })
+
+test('What had to stop is told again, and counts only once', () => {
+  const some = nearby(sizes, () => false, 80, 30)
+  const part = some.next(3, false)
+  assert.deepEqual([part.file, part.first, part.last], [1, 0, 2])
+  assert.equal(some.next(4, false).file, 1)
+  assert.equal(some.next(4, false).file, 2)
+  some.back({ ...part, first: 1 })
+  assert.deepEqual(all(some, 4, false), ['1 1-2'])
+  some.touch(6)
+  const beside = some.next(3, true)
+  some.back(beside)
+  assert.deepEqual(all(some, 3, true), ['6 0-2'])
+})

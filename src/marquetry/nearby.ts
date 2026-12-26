@@ -3,7 +3,7 @@
 // was just asked for is what a visitor sees a few steps further on.
 
 /** A stretch of blocks in a file, the last one included. */
-export type Part = { file: number; first: number; last: number }
+export type Part = { file: number; first: number; last: number; beside?: true }
 
 /**
  * `sizes` says how long each block of each file is, `has` whether one is there. `far` is how many
@@ -44,7 +44,7 @@ export function nearby(
         const part = missing(file + away, most)
         if (!part) continue
         for (let k = part.first; k <= part.last; k++) near -= sizes[part.file][k]
-        return part
+        return { ...part, beside: true as const }
       }
   }
   function rough(most: number) {
@@ -55,6 +55,14 @@ export function nearby(
     }
   }
   return {
+    /** Of a part that `next` told these blocks didn't come after all, and are told again. */
+    back({ file, first, last, beside }: Part) {
+      taken[file].fill(0, first, last + 1)
+      done.delete(file)
+      if (beside) for (let k = first; k <= last; k++) near += sizes[file][k]
+      // Whoever goes through the files from the first one on starts there again.
+      while (rest > file) far += lengths[--rest]
+    },
     /** Somebody asked for a block of this file. */
     touch(file: number) {
       touched.delete(file)

@@ -241,6 +241,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      hold: apart.hold,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
       free: apart.free,
@@ -1369,6 +1370,9 @@ export async function world(
     if (!joined?.store() || !library) return
     if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
+    // Nothing else is on the line until the view there is whole. Whoever goes on elsewhere sees to it.
+    library.hold(true)
+    void seesAll().then(() => going === mine && library.hold(false))
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]

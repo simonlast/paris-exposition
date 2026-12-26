@@ -5,6 +5,7 @@ import type { Known, Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
 import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
+import { spareLine } from './spare.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
 import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
@@ -36,6 +37,8 @@ export type Ask =
   | { outlines: string | true }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
+  /** Whether all that nobody waits for has to stay off the line for now. */
+  | { hold: boolean }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
   | { rest: true }
   | { known: Steps }
@@ -95,11 +98,11 @@ async function serve(port: MessagePort, need: Need) {
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
 let around: ReturnType<typeof nearby> | undefined
-// How many parts that somebody waits for are on the line.
-let onLine = 0
+// What nobody waits for yet comes while the line is free.
+const spare = spareLine()
 // Several at a time, or most of it would be waiting for answers.
 const hands = 6
-// So long may a part take that nobody asked for. Whoever asks for something waits no longer.
+// So long may a part take that nobody asked for.
 const moment = 120
 /**
  * Fetches what lies around the visitor and the rough steps of the whole scene while the line is
@@ -122,41 +125,59 @@ async function ahead(bytes: number) {
   const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
-      while (onLine || likely.length) await new Promise((done) => setTimeout(done, 20))
+      while (!spare.free() || likely.length) await new Promise((done) => setTimeout(done, 20))
       const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
-      if (!part) await new Promise((done) => setTimeout(done, 1000))
-      else await bringPart(part, near)
+      if (!part || !(await bringPart(part, near))) await new Promise((done) => setTimeout(done, 1000))
     }
   }
-  async function bringPart({ file, first, last }: Part, near: boolean) {
+  /** Tells whether the line is all right. */
+  async function bringPart(part: Part, near: boolean) {
+    const { file, first, last } = part
     const long = packed[file]
     const from = long.slice(0, first).reduce((a, b) => a + b, 0)
     const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
     if (!near) quarter -= to - from
-    try {
-      const answer = await fetch(files[file], {
-        ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
-        priority: 'low',
-        cache: shelf ? 'no-store' : 'default',
-      })
-      if (!answer.ok) return
+    // A server that knows nothing of parts sends the whole file.
+    let bytes = new Uint8Array(to),
+      n = 0,
       // How far away the server is says nothing about the line.
-      const began = performance.now()
-      const bytes = new Uint8Array(await answer.arrayBuffer())
-      if (!shelf) return
-      // A server that knows nothing of parts sends the whole file.
-      let at = answer.status === 206 ? 0 : from
-      if (bytes.length < at + to - from) return
-      for (let k = first; k <= last; k++)
-        shelf.put(`${files[file]} ${k}`, bytes.subarray(at, (at += long[k])))
+      began = 0
+    const got = (some: Uint8Array) => {
+      began ||= performance.now()
+      const fits = some.subarray(0, Math.max(0, bytes.length - n))
+      bytes.set(fits, n)
+      n += fits.length
+    }
+    const { status, stopped, whole } = await spare.part(
+      files[file],
+      {
+        ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
+        cache: shelf ? 'no-store' : 'default',
+      },
+      got,
+    )
+    if (!shelf) return whole || stopped
+    const start = status === 200 ? from : 0
+    let at = start
+    bytes = bytes.subarray(0, n)
+    for (let k = first; k <= last; at += long[k++]) {
+      if (at + long[k] > n) {
+        // Of what was stopped the rest comes another time.
+        if (stopped) {
+          around!.back({ ...part, first: k })
+          if (!near) quarter += to - from - (at - start)
+        }
+        break
+      }
+      shelf.put(`${files[file]} ${k}`, bytes.slice(at, at + long[k]))
+    }
+    if (whole) {
       const took = performance.now() - began
       run = Math.min(32, Math.max(2, run * Math.min(2, Math.max(0.5, moment / took))))
-    } catch {
-      // It is asked for again once somebody needs it, and the line may be back by then.
-      await new Promise((done) => setTimeout(done, 1000))
     }
+    return whole || stopped
   }
   await Promise.all(Array.from({ length: hands }, (_, i) => some(i)))
 }
@@ -165,6 +186,12 @@ let likely: string[] = [],
   fetching = false
 // The first complete picture of nine places in ten is in so many bytes.
 const picture = 8 << 20
+/** For a whole part of a file that can wait. What has come of it is lost if it has to stop. */
+const inSpare: typeof fetch = async (url, init = {}) => {
+  const some: Uint8Array<ArrayBuffer>[] = []
+  const { status, whole } = await spare.part(String(url), init, (bytes) => some.push(bytes))
+  return whole ? new Response(new Blob(some), { status }) : Response.error()
+}
 /** Puts their first pictures on the shelf, a part at a time, so that whoever goes there waits for none. */
 async function bringLikely() {
   if (fetching) return
@@ -172,10 +199,12 @@ async function bringLikely() {
   const kept = await store
   while (likely.length) {
     if (!kept) likely = []
-    else if (onLine) await new Promise((done) => setTimeout(done, 20))
+    else if (!spare.free()) await new Promise((done) => setTimeout(done, 20))
     else {
       const file = likely[0]
-      const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
+      const more = await fetchHead(file, kept, picture, {}, inSpare).catch(() => false)
+      // Somebody needed the line, so it goes on from there later.
+      if (!more && !spare.free()) continue
       // Another list may have come meanwhile.
       if (!more) likely = likely.filter((one) => one !== file)
     }
@@ -239,7 +268,7 @@ let restOfThem = () => {}
 // shapes.
 const plainest = 5 * 2 ** 20
 async function outline(file: string) {
-  onLine++
+  spare.take()
   try {
     const rest = new Promise<void>((done) => (restOfThem = done))
     const line = await wholeFile(file, await store, { priority: 'low' }, inTwo(plainest, rest))
@@ -250,13 +279,13 @@ async function outline(file: string) {
     if (!outlines) post({ steps: new Map(), of: 0 })
     console.warn(`No file of outlines: ${error}`)
   } finally {
-    onLine--
+    spare.give()
   }
 }
 async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
-  onLine++
+  spare.take()
   try {
     const { signal } = mine.stop
     await rush
@@ -278,7 +307,7 @@ async function goTo(place: string, of: number, later = false) {
     if (goal === mine) console.warn(`No file of a place: ${error}`)
     post({ steps: new Map(), of })
   } finally {
-    onLine--
+    spare.give()
     post({ there: of })
   }
 }
@@ -293,8 +322,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       keep: 192e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => {
-        onLine++
-        return fetched(files[i], [from, to], shelf?.open()).finally(() => onLine--)
+        spare.take()
+        return fetched(files[i], [from, to], shelf?.open()).finally(spare.give)
       },
       unpack: unpackSmall,
       kept: store.then(
@@ -320,6 +349,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
+  if ('hold' in data) return spare.hold(data.hold)
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)
