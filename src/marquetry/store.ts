@@ -192,7 +192,11 @@ export function storeOf(
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  let asked: { shape: Inner; step: number; by: number; call: number; who: string }[] = []
+  type Asked = { shape: Inner; step: number; by: number; call: number; who: string }
+  let asked: Asked[] = []
+  // Of these the ones from a list, by name, and whether whoever set out for its place is there.
+  const listed = new Map<number, Asked>()
+  let arrived = true
   type Came = {
     shape: Inner
     step: number
@@ -222,6 +226,7 @@ export function storeOf(
     leave,
     load,
     bring,
+    arrive,
     keepNone,
     fill,
     bringDrawn,
@@ -809,7 +814,16 @@ export function storeOf(
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone || state[step]) return
+    if (gone) return
+    if (state[step]) {
+      // What a place is known to need waits in the measure of its list. The view knows better.
+      const known = state[step] === 1 && arrived ? listed.get(nameOf(shape as Inner, step)) : undefined
+      if (known && known.by < by) {
+        known.by = by
+        askUnder(shape as Inner, step, by, who)
+      }
+      return
+    }
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
     if (starved && store.reader) {
       if (store.reader.heard() === fullAt) return
@@ -828,6 +842,8 @@ export function storeOf(
    * hidden, several times as much.
    */
   function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
+    arrived = !keep
+    listed.clear()
     if (keep) {
       keepNone()
       for (const one of [...coming]) giveUp(one)
@@ -840,9 +856,20 @@ export function storeOf(
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        asked.push({ shape, step, by: roughness(shape, step), call: Infinity, who: 'first' })
+        const one = { shape, step, by: roughness(shape, step), call: Infinity, who: 'first' }
+        listed.set(nameOf(shape, step), one)
+        asked.push(one)
       }
     }
+  }
+  /**
+   * Whoever set out is there. From now on the views tell what is missed, and what was only known to
+   * be needed counts no more than they say of anything as rough. Much of it may be hidden.
+   */
+  function arrive() {
+    if (arrived) return
+    arrived = true
+    for (const one of asked) if (one.who === 'first') one.by /= first
   }
   /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
   function keepNone() {
@@ -883,7 +910,7 @@ export function storeOf(
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
   function askUnder(shape: Inner, step: number, by: number, who?: string) {
-    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by, who)
+    for (const u of shape.under[step]) if (shape.state[u] < 2) ask(shape, u, 1.01 * by, who)
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
