@@ -4,8 +4,9 @@
 # until tools/publish/tidy.txt holds the sum of just that list.
 #
 # Kept: whatever the newest releases and the build of this branch name, whatever the list of cut
-# shapes names, anything younger than six hours, and every folder but light/. That one held the
-# walk's first stored light, off since release 45.
+# shapes names, anything younger than six hours, and every folder but two. light/ held the walk's first
+# stored light, off since release 45. surfaces/ held its second, off since release 55, and of that
+# folder tidy.keep.txt names what the soft light still reads.
 #
 #   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. GH_TOKEN=.. bash tools/publish/tidy.sh [releases]
 set -euo pipefail
@@ -33,6 +34,7 @@ aws s3 cp "s3://$bucket/cuts.json" "$work/cuts.json" "${home[@]}" --only-show-er
 grep -oE "$name" "$work/cuts.json" | sort -u > "$work/of"
 echo "The list of cuts names $(wc -l < "$work/of") files"
 cat "$work/of" >> "$work/named"
+grep -v '^#' "$here/tidy.keep.txt" >> "$work/named"
 sort -u "$work/named" -o "$work/named"
 
 aws s3api list-objects-v2 --bucket "$bucket" "${home[@]}" --query 'Contents[].[Key,Size,LastModified]' \
@@ -41,9 +43,9 @@ absent=$(cut -f1 "$work/there" | sort | comm -13 - "$work/named" | wc -l)
 echo "$absent files that are named are not there"
 since=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%S)
 awk -F '\t' -v since="$since" 'NR == FNR { named[$1]; next }
-  $3 < since && ($1 ~ /^light\// || ($1 ~ /^[0-9a-f]{20}\.bin$/ && !($1 in named)))' \
+  $3 < since && ($1 ~ /^(light|surfaces)\// && !($1 in named) || ($1 ~ /^[0-9a-f]{20}\.bin$/ && !($1 in named)))' \
   "$work/named" "$work/there" > "$work/old"
-awk -F '\t' '{ k = $1 ~ /^light\// ? "light/" : "shapes and build files"; n[k]++; mb[k] += $2 / 1e6 }
+awk -F '\t' '{ k = $1 ~ /\// ? substr($1, 1, index($1, "/")) : "shapes and build files"; n[k]++; mb[k] += $2 / 1e6 }
   END { for (k in n) printf "Old: %d files, %d MB, %s\n", n[k], mb[k], k }' "$work/old"
 awk -F '\t' '{ mb += $2 / 1e6 } END { printf "In all: %d files, %d MB\n", NR, mb }' "$work/there"
 [ -s "$work/old" ] || exit 0
