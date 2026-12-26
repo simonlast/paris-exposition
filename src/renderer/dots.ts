@@ -16,13 +16,16 @@ export function ratioFor(w: number, h: number, screen: number, rests: boolean, s
   const { dots, ratio } = rests ? resting : (more[stage] ?? resting)
   return Math.min(screen, ratio, Math.sqrt(dots / (w * h)))
 }
-/** Follows an eye by its numbers, once a picture. Tells whether it rests, and whether it soon may. */
+/**
+ * Follows an eye by its numbers, once a picture. Tells whether it rests, and whether it soon may.
+ * Whoever `pushes` on doesn't rest, even if a wall holds them.
+ */
 export function restOf() {
   let last = '',
     since = 0
-  return (eye: (number | string | undefined)[], now: number) => {
+  return (eye: (number | string | undefined)[], now: number, pushes = false) => {
     const text = eye.join()
-    if (text !== last) since = now
+    if (text !== last || pushes) since = now
     last = text
     return { rests: now - since >= calm, soon: now - since < calm }
   }

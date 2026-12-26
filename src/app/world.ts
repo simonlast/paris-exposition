@@ -651,6 +651,7 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
+  let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
   // Whether the last picture was one at rest, and when the card was done with it.
@@ -683,6 +684,7 @@ export async function world(
     const { rests: still, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
       begun,
+      pushes && !lens,
     )
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
     rested = still
@@ -1337,6 +1339,8 @@ export async function world(
     kept,
     expect,
     foresee,
+    /** Whether somebody holds a key to go on. */
+    push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
     /** Whether nothing in the picture drawn last will get finer. */
