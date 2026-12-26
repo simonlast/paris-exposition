@@ -55,24 +55,29 @@ def copies_in(head):
     return {c for k in ('words', 'faces', 'tiles') for c, *_ in head[k]}
 
 
+def sizes_of(told, many_of, many_of_copy):
+    """How many bytes each entry of a cell has behind its list, in the order in which they lie there."""
+    def count(many, runs, level):
+        p = np.concatenate([np.arange(a, a + n) for a, n in zip(runs[::2], runs[1::2])])
+        return int((-(-np.minimum(PATCH, many - p * PATCH) // 4 ** level)).sum())
+
+    return dict(
+        places=[8 * count(many_of(s), runs, level) for s, level, runs, _ in told['places']],
+        words=[8 * count(many_of_copy(c), runs, level) for c, level, runs in told['words']],
+        faces=[56 * len(ids) for _, ids in told['faces']],
+        pages=[8 * PAGE ** 2] * told['pages'], masks=[4 * (4 * PAGE) ** 2] * told['masks'],
+    )
+
+
 def one_of(files, manys):
     """One cell of several. `manys` tells how many samples the shape of a copy has, and how many a shape has."""
     head = dict(places=[], words=[], faces=[], pages=0, masks=0, tiles=[], shared=[])
     parts = {k: [] for k in ('places', 'words', 'faces', 'pages', 'masks')}
     many_of_copy, many_of = manys
 
-    def count(many, runs, level):
-        p = np.concatenate([np.arange(a, a + n) for a, n in zip(runs[::2], runs[1::2])])
-        return int((-(-np.minimum(PATCH, many - p * PATCH) // 4 ** level)).sum())
-
     for file in files:
         told, raw = opened(file)
-        sizes = dict(
-            places=sum(8 * count(many_of(s), runs, level) for s, level, runs, _ in told['places']),
-            words=sum(8 * count(many_of_copy(c), runs, level) for c, level, runs in told['words']),
-            faces=sum(56 * len(ids) for _, ids in told['faces']),
-            pages=8 * PAGE ** 2 * told['pages'], masks=4 * (4 * PAGE) ** 2 * told['masks'],
-        )
+        sizes = {k: sum(v) for k, v in sizes_of(told, many_of, many_of_copy).items()}
         assert sum(sizes.values()) == len(raw)
         at = 0
         for k, size in sizes.items():
