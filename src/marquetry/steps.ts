@@ -3,6 +3,7 @@
 // shapes of its own (steps.worker.ts). One other worker fetches for all of them and says what
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
+import { aside } from './aside.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import type { Known } from './first.ts'
 import { blockSize } from './library.ts'
@@ -212,6 +213,10 @@ export function steps({
     }
     return found
   }
+  // Steps that somebody waits for. Until they are there, finding mixes anew gets little time: a wall
+  // that is still rough is worse than light on it that comes a moment later.
+  let reading = 0
+  const turns = aside(() => reading > 0)
   // What the corners of a shape mix, by what the page calls it. Whoever asks waits for what was said before.
   const mixers = new Map<number, Promise<Required<Mixes>>>()
   async function mixing(ask: Mixing) {
@@ -290,7 +295,7 @@ export function steps({
     if (!('read' in order)) {
       if (!('sampled' in order)) return void mixing(order)
       const { shape, sampled, layout, at } = order
-      const own = shapeOf(at!).then(({ told, read }) => mixesHere(sampled, layout, told, read))
+      const own = shapeOf(at!).then(({ told, read }) => mixesHere(sampled, layout, told, read, turns))
       own.catch(() => {})
       return void mixers.set(shape, own)
     }
@@ -302,6 +307,7 @@ export function steps({
       ? mixes.then((mixes) => stepOf(where, step, mixes))
       : (early.get(name) ?? stepOf(where, step))
     early.delete(name)
+    reading++
     read
       .then(
         (read) => give(id, read),
@@ -310,6 +316,9 @@ export function steps({
           give(id)
         },
       )
-      .finally(() => tell({ read: id }))
+      .finally(() => {
+        reading--
+        tell({ read: id })
+      })
   }
 }
