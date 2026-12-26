@@ -1,16 +1,33 @@
 // Opens the fair as for a visitor, goes to the places of the benchmark, and hands over every
-// way of drawing that was asked for, those of the first view first. Then it walks through the
-// whole fair, as a way that is first needed somewhere on a walk holds up a picture for up to 0.3 s,
-// and opens photographs, which have mirrors, shadows and a light of their own, for a second file.
+// way of drawing that was asked for, those of the first view first. Then it stands still by the
+// water, walks through the whole fair and turns round now and then, as a way that is first needed
+// somewhere on a walk holds up a picture for up to 0.3 s, and opens photographs, which have mirrors, shadows and a light of their own, for a second file.
 import { places } from '/tools/proof/views.mjs'
 import { viewsAlong, wayThrough } from '/tools/proof/roam.mjs'
 import { entrance } from '/src/app/flight.ts'
+import { walkingEye } from '/src/world/model.ts'
 import { lightComes } from '/src/archive/surveys/lightPlates.ts'
 import { findMatch } from '/src/archive/matches.ts'
 
 // One with traced light, still water, the river, a view from the air, and shops. After the first
 // the others add a handful together.
 const photographs = ['A45530', 'A46160', 'A45420S', 'A47152S', 'A47920', 'A45553', 'A45557S']
+
+// Water draws a true mirror for whoever stands still by it for a moment. The first is a pool on
+// the esplanade, the second one of the Cours.
+const water = [
+  [0.4, 257.6, 180, 3],
+  [118.2, -128.8, 0, -10],
+]
+// Seen from inside or from close by only, and off the way through the fair: the hall of stained
+// glass, and a surface that mirrors what stands opposite.
+const inside = [
+  [104.4, 45.4, 75, -15],
+  [-3.3, -37, -198, 3],
+]
+const viewOf = ([x, z, yaw, pitch]) => ({ x, z, y: walkingEye, yaw, pitch })
+// Long enough for the mirrors of the pools in view, which are drawn a part at a time.
+const stands = 80
 
 export async function handOver() {
   const none = () => {}
@@ -32,10 +49,25 @@ export async function handOver() {
   for (const { view } of places) await show(view, performance.now())
   console.info(`ways: ${many()} at the places`)
   const walk = over.keep()
-  // One picture every twelve metres, two minutes in all.
-  for (const view of viewsAlong(wayThrough(), 12)) {
+  const once = async (view) => {
     draw(view, performance.now())
     await drawn()
+  }
+  const turnRound = async (view) => {
+    for (let turn = 60; turn < 360; turn += 60) await once({ ...view, yaw: view.yaw + turn })
+  }
+  // These are needed soonest, so the card makes them first of all that comes later.
+  for (const at of water) for (let i = 0; i < stands; i++) await once(viewOf(at))
+  console.info(`ways: ${many()} by the water`)
+  for (const view of inside.map(viewOf)) {
+    await show(view, performance.now())
+    await turnRound(view)
+  }
+  console.info(`ways: ${many()} inside`)
+  // One picture every twelve metres, and every 120 the rest of a full turn.
+  for (const [i, view] of viewsAlong(wayThrough(), 12).entries()) {
+    await once(view)
+    if (i % 10 === 0) await turnRound(view)
   }
   console.info(`ways: ${many()} on a walk through the fair`)
   for (const id of photographs) {

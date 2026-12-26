@@ -6,6 +6,7 @@ type Pack = ((dots: number) => boolean) & { ready: Promise<void> }
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 // An M4 Pro packs some 65 thousand dots in a millisecond.
+// The smallest part is one strip of a picture, whatever is asked for.
 const least = 1 << 16
 const walking = 1 << 17
 const standing = 3 << 16
@@ -14,6 +15,12 @@ const unlooked = 1 << 21
 const most = 6
 /** How long nothing is packed after the eye has leapt: what it sees now comes first. */
 const calm = 1500
+/** A picture that stands still and is older than this isn't late: nothing asked for a new one. */
+const restful = 40
+/** How long the packing waits for an eye that stands still to have its picture drawn less often. */
+const patience = 20000
+/** How long nothing is packed after a late picture, where even the smallest part is too much. */
+const rest = 250
 
 /**
  * `idle` ends when the card has done all it was handed. It gets no more than
@@ -22,11 +29,14 @@ const calm = 1500
 export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => performance.now()) {
   let ready = false
   let drawn = -Infinity
+  let stands = false
+  let moved = -Infinity
   let under = 0
   let from = -Infinity
   let share = least
-  // What a frame takes of late.
-  let usual = 0
+  // What the last frames took. The quicker ones tell how fast the page can be here. Their mean
+  // would rise with every frame that the packing itself holds up, until none seemed late.
+  const took: number[] = []
   void pack.ready.then(() => (ready = true))
   const unseen = () => drawn < 0 || globalThis.document?.hidden
 
@@ -43,8 +53,9 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
     await pack.ready
     for (;;) {
       const nobody = unseen()
-      // A picture that stands still may not be drawn again for a while. A late frame isn't that.
-      const rests = nobody || now() - drawn > 1000
+      // While the eye rests, only the clouds ask for a new picture, ten times a second. The card
+      // has the time between. A late frame of a walk isn't that.
+      const rests = nobody || now() - drawn > (stands ? restful : 1000)
       if (rests && !under && now() >= from) hand(nobody ? unlooked : standing)
       await pause(nobody ? 4 : 16)
     }
@@ -53,22 +64,31 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
     /** Called for each frame that a visitor sees. `busy` while its picture still lacks something. */
     frame(busy = false, still = false) {
       const at = now()
-      const took = at - drawn
+      const time = at - drawn
+      const rested = time > (stands ? restful : 1000)
       drawn = at
+      stands = still
+      if (!still || busy || moved < 0) moved = at
       if (busy) {
         from = Math.max(from, at + calm)
         share = least
-        usual = 0
+        took.length = 0
         return
       }
       if (!ready || at < from) return
-      if (took < 1000) {
-        const late = usual > 0 && took > usual * 1.4
-        usual = usual ? usual + (took - usual) * 0.05 : took
-        share = late || under >= most ? share / 2 : share * 1.2
+      // Soon only the clouds move, and then there is time between the pictures. Beside water that
+      // never comes.
+      if (still && !rested && at - moved < patience) return
+      if (!rested) {
+        const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
+        if (took.push(time) > 32) took.shift()
+        // Growing slowly, it holds up one picture in a second or two at most, and not every fourth.
+        const late = time > usual * 1.4
+        if (late && share < least * 1.5) from = at + rest
+        share = late || under >= most ? share / 2 : share * 1.01
       }
       share = Math.round(Math.min(still ? standing : walking, Math.max(least, share)))
-      if (under < most) hand(share)
+      if (under < most && at >= from) hand(share)
     },
   }
 }
