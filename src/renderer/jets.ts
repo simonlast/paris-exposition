@@ -60,9 +60,8 @@ export function fairJets() {
 const start = `
   uniform float picture,breeze;
   vec3 jetGo(vec3 push,float left,float own){
-    vec3 sway=vec3(sin(left*5.1+own*1.7),0.,sin(left*4.3+own*4.1))
-      +.5*vec3(sin(left*12.7+own),0.,sin(left*11.3+own*3.));
-    return push*(1.+.012*sin(left*7.3+own*2.9)+.008*sin(left*17.+own))+sway*length(push)*.009;
+    vec3 sway=vec3(sin(left*3.9+own*1.7),0.,sin(left*3.1+own*4.1));
+    return push*(1.+.01*sin(left*4.3+own*2.9)+.003*sin(left*9.+own))+sway*length(push)*.006;
   }
   vec3 jetDice(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yzz)*p.zyx);}\n`
 
@@ -201,18 +200,27 @@ const ribbonMaterial = (shared: Shared) =>
       vec3 go=jetGo(push,left,own);
       vec3 transformed=position+go*age;transformed.y-=${(pull / 2).toFixed(3)}*age*age;
       vec3 toEye=normalize(cameraPosition-transformed);
-      vec3 across=cross(go-vec3(0.,${pull.toFixed(2)}*age-1e-4,0.),toEye);
-      // Seen along its flight a ribbon would fold up into a zigzag.
-      float turned=length(across)/length(go-vec3(0.,${pull.toFixed(2)}*age-1e-4,0.));
-      // A jet that falls back beside itself keeps its left and right.
-      across*=dot(across,cross(go,toEye))<0.?-1.:1.;
+      vec3 goes=go-vec3(0.,${pull.toFixed(2)}*age-1e-4,0.),across=cross(goes,toEye);
+      float turned=length(across)/length(goes);
       across=normalize(across+vec3(1e-5,0.,0.));
+      // Which side of a ribbon is left must not change along the jet, or it folds into a zigzag.
+      // Seen across, that follows from the way it goes. Seen from in front or behind, where it
+      // turns past the eye, the plane it flies in says so. A steep jet falls back beside itself.
+      vec3 square=normalize(vec3(-push.z,0.,push.x)+vec3(1e-5,0.,0.));
+      bool ahead=abs(dot(normalize(cameraPosition-position),square))<.5;
+      vec3 left_=push.y>.95*length(push)?cross(push,toEye):ahead?square:across;
+      across*=dot(across,left_)<0.?-1.:1.;
+      if(ahead){
+        vec3 flat_=square-toEye*dot(square,toEye);
+        flat_*=dot(flat_,left_)<0.?-1.:1.;
+        across=normalize(mix(normalize(flat_),across,smoothstep(.55,.9,turned)));
+      }
       float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
       float wide=run.z*1.3+abs(run.y)*max(0.,age-.1),half_=wide+pixel,side=sign(run.y);
       transformed+=across*side*half_;
       vJetAt=transformed;
       vJet=vec4(side*half_,wide,pixel,run.z);
-      vShown=vec4(age,left/${lasts.toFixed(2)}+own*.37+astray*.51,astray,smoothstep(.05,.3,turned));`,
+      vShown=vec4(age,left/${lasts.toFixed(2)}+own*.37+astray*.51,astray,smoothstep(.05,.35,turned));`,
     ],
     `float age=vShown.x,x=vJet.x,wide=vJet.y,pixel=vJet.z;
     float v=x/wide,inside=smoothstep(1.,.94,abs(v));

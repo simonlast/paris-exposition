@@ -895,7 +895,7 @@ function fountain() {
   // One pipe, but no jet this strong stays whole: its strands lean apart and reach unequal
   // heights, so that the top is ragged.
   for (let k = 0; k < 9; k++) {
-    const lean = 0.02 + 0.13 * Math.sqrt(k / 8),
+    const lean = 0.02 + 0.08 * Math.sqrt(k / 8),
       turn = 2.4 * k + 0.6
     addJet({
       from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
