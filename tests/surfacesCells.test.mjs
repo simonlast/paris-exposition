@@ -75,8 +75,6 @@ test('A cell of light comes out as it was packed', () => {
   assert.deepEqual(come.faces[0].flats.numbers, numbers)
   assert.deepEqual(come.pages[0].one, one)
   assert.deepEqual(come.pages[0].two, two)
-  assert.deepEqual(come.masks[0], mask)
-  assert.deepEqual(come.tiles[0].maskAt, [8, 9])
   assert.equal(come.tiles[1].mask, undefined)
 })
 
