@@ -163,9 +163,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match, ...others: Match[]) {
+function foresee(m: Match, others: Match[] = [], guess = false) {
   for (const one of [m, ...others]) new Image().src = photoPath(one)
-  void draw?.foresee(m, others)
+  void draw?.foresee(m, others, guess)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -411,7 +411,7 @@ function frame(time: number) {
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one, and some back.
-        foresee(plates.step(1), plates.step(-1))
+        foresee(plates.step(1), [plates.step(-1)], true)
       }
       if (news) {
         tabs()

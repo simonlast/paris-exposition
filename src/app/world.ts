@@ -1239,13 +1239,25 @@ export async function world(
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
-  /** Fetch what a photograph needs that may be opened next, and the light of `others` too. */
-  async function foresee(next: Match, others: Match[] = []) {
+  /**
+   * Fetch what a photograph needs that may be opened next, and the light of `others` too. A mere
+   * guess waits until all is there of the place where somebody is.
+   */
+  async function foresee(next: Match, others: Match[] = [], guess = false) {
     expectLight([next, ...others].map((m) => m.id))
     if (!library) return
+    const mine = ++fetching
+    if (guess) {
+      const here = going
+      const on = () => mine === fetching && here === going
+      await library.free()
+      // What has come goes to the card first.
+      for (let n = 0; n < 180 && on() && joined?.store()?.waits(); n++)
+        await new Promise((done) => setTimeout(done, 16))
+      if (!on()) return
+    }
     const { x, y, z, yaw, pitch } = next
     expect({ x, y, z, yaw, pitch })
-    const mine = ++fetching
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
       joined?.fetchAhead()
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
