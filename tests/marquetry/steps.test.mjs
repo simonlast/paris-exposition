@@ -196,10 +196,20 @@ test('Every reader of a shape knows what its corners mix', async () => {
     assert.deepEqual(now, await mixes(step))
     assert.ok(now[0].some((v) => v))
   }
-  // Pieces that are on the card are looked through again.
+  // Pieces that are on the card are looked through again, but only if something has changed for them.
   for (const step of wanted) all.readers[all.readerOf(where, step)]({ shape: 7, again: [step] })
-  for (const tell of readers) tell({ shape: 7, over: 3 })
-  while (all.over.length < readers.length) await new Promise((done) => setTimeout(done, 5))
+  const over = async (id) => {
+    const before = all.over.length
+    for (const tell of readers) tell({ shape: 7, over: id })
+    while (all.over.length < before + readers.length) await new Promise((done) => setTimeout(done, 5))
+  }
+  await over(2)
+  assert.equal(all.mixed.length, 0)
+  const others = { ...places, ways: ways.map((v) => -v) }
+  known.learn(others)
+  for (const tell of readers) tell({ shape: 7, learn: others, name: 'others' })
+  for (const step of wanted) all.readers[all.readerOf(where, step)]({ shape: 7, again: [step] })
+  await over(3)
   assert.equal(all.mixed.length, wanted.length)
   for (const [shape, step, mix] of all.mixed) {
     assert.equal(shape, 7)
