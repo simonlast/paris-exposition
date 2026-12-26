@@ -4,6 +4,7 @@ import { readFirst, type Coming, type Known, type Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
 import type { Mixing } from './mixes.ts'
 import type { Parcel } from './packed.ts'
+import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
 import { wishes } from './wishes.ts'
@@ -71,6 +72,7 @@ async function serve(port: MessagePort, need: Need) {
     return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
+  if ('block' in need) around?.touch(need.file)
   if ('broken' in need) return all.broken(...need.broken)
   try {
     const bytes =
@@ -86,39 +88,69 @@ async function serve(port: MessagePort, need: Need) {
   }
 }
 
-// Files hold the rough steps first. Those of the whole scene come while nothing else is asked
-// for, so that a visitor who goes far in a moment finds them in the store.
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
+let around: ReturnType<typeof nearby> | undefined
+// How many parts that somebody waits for are on the line.
+let onLine = 0
 // Several at a time, or most of it would be waiting for answers.
+const hands = 6
+// So long may a part take that nobody asked for. Whoever asks for something waits no longer.
+const moment = 120
+/**
+ * Fetches what lies around the visitor and the rough steps of the whole scene while the line is
+ * free, so that those who walk on or go far in a moment find them in the store.
+ */
 async function ahead(bytes: number) {
   shelf = await store
-  const { stock, stocked } = await library!
-  let next = 1
-  const some = async () => {
+  const { packed } = await library!
+  // Without a store of its own the browser's has to do, and that wants whole files.
+  const has = (file: number, block: number) =>
+    !!shelf?.has(`${files[file]} ${block}`, packed[file][block])
+  around = nearby(
+    files.map((_, file) => (file && packed[file]) || []),
+    has,
+    bytes,
+  )
+  let run = 8
+  const some = async (near: boolean) => {
     // What a full disk can't take would be fetched for nothing.
-    while (next < files.length && bytes > 0 && (!shelf || shelf.open())) {
-      const i = next++
-      const there = await stocked(i)
-      bytes -= there
-      if (there) continue
-      while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
-      try {
-        const answer = await fetch(files[i], {
-          priority: 'low',
-          cache: shelf ? 'no-store' : 'default',
-        })
-        if (!answer.ok) continue
-        const packed = new Uint8Array(await answer.arrayBuffer())
-        bytes -= packed.length
-        await stock(i, packed)
-      } catch {
-        // It is asked for again once somebody needs it, and the line may be back by then.
-        await new Promise((done) => setTimeout(done, 1000))
-      }
+    while (!shelf || shelf.open()) {
+      while (onLine) await new Promise((done) => setTimeout(done, 20))
+      const part = around!.next(shelf ? Math.round(run) : Infinity, near)
+      // As the visitor walks on there is more to fetch.
+      if (!part) await new Promise((done) => setTimeout(done, 1000))
+      else await bringPart(part)
     }
   }
-  await Promise.all(Array.from({ length: 6 }, some))
+  async function bringPart({ file, first, last }: Part) {
+    const long = packed[file]
+    const from = long.slice(0, first).reduce((a, b) => a + b, 0)
+    const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
+    try {
+      const answer = await fetch(files[file], {
+        ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
+        priority: 'low',
+        cache: shelf ? 'no-store' : 'default',
+      })
+      if (!answer.ok) return
+      // How far away the server is says nothing about the line.
+      const began = performance.now()
+      const bytes = new Uint8Array(await answer.arrayBuffer())
+      if (!shelf) return
+      // A server that knows nothing of parts sends the whole file.
+      let at = answer.status === 206 ? 0 : from
+      if (bytes.length < at + to - from) return
+      for (let k = first; k <= last; k++)
+        shelf.put(`${files[file]} ${k}`, bytes.subarray(at, (at += long[k])))
+      const took = performance.now() - began
+      run = Math.min(32, Math.max(2, run * Math.min(2, Math.max(0.5, moment / took))))
+    } catch {
+      // It is asked for again once somebody needs it, and the line may be back by then.
+      await new Promise((done) => setTimeout(done, 1000))
+    }
+  }
+  await Promise.all(Array.from({ length: hands }, (_, i) => some(i % 3 < 2)))
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
@@ -153,7 +185,10 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       // Blocks stay as they are packed, for two readers that need the same one.
       keep: 48e6,
       // Without a store of its own, or with a full one, the browser's has to do.
-      spans: (i, from, to) => fetched(files[i], [from, to], shelf?.open()),
+      spans: (i, from, to) => {
+        onLine++
+        return fetched(files[i], [from, to], shelf?.open()).finally(() => onLine--)
+      },
       unpack: unpackSmall,
       kept: store.then(
         (all) =>

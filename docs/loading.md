@@ -79,7 +79,7 @@ From the main gate a visitor looks about in six pictures of the fair (`tools/out
 
 The same tool takes six pictures every 3 m along the way, each with the distances of all that is in it, so that one can walk the first 24 m while the fair is built. All are taken with one opening of the eye and without the sun's dazzle, or an edge shows where two meet; `way.json` holds the places and how much wider the eye is there as one turns. Look at `.test/outlook/walk-*.jpg` before you keep them: left what a walker sees, right the scene itself.
 
-After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape files to the visitor's disk, 600 MB of them and coarse ones first, whenever nothing is wanted at once.
+After opening, `ahead` in `src/marquetry/library.worker.ts` brings shapes to the visitor's disk whenever the line is free: what lies beside whatever was asked for last (`src/marquetry/nearby.ts`), and 600 MB of the coarse files of the whole fair. It goes in parts so small that whoever wants something waits a tenth of a second for them at most.
 
 That worker only fetches and says what comes first. One to four others unpack and decode (`src/marquetry/steps.ts`), each with shapes, or parts of large ones, of its own. They read what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). That comes in one file (`src/marquetry/first.ts`), what is missed most first, and with nothing in it that the view can do without. What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
 
