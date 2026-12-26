@@ -9,6 +9,7 @@ import { withDoor } from './door.mjs'
 import { apart, nameAway } from './home.mjs'
 import { outlineFile } from './outlineFile.mjs'
 import { placeFiles } from './places.mjs'
+import { shaderTexts } from './shaderTexts.mjs'
 import { readyShapes } from './shapes.mjs'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
@@ -55,7 +56,7 @@ const fits = () => existsSync(list) && (near || (laidOut() && unchanged(cutFrom(
 /** One mark for all that went into the shapes of this machine. */
 export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
-// What makes the shaders of the card from those of the page.
+// What makes the shaders of the card from those of the page, and those of the page themselves.
 export const translators = () =>
   digest(
     [
@@ -66,6 +67,7 @@ export const translators = () =>
       'package-lock.json',
     ]
       .map(digestOf)
+      .concat(JSON.stringify(shaderTexts(root)))
       .join(),
   )
 // What decides on the ways of drawing, besides the scene.
