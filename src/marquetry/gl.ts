@@ -3132,19 +3132,33 @@ export async function glOver(
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
           shows.alone(alone.map(({ draw }) => draw))
-          const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
-          frame(pass)
-          const bare = bundles.flatMap(({ bare }) => bare ?? [])
-          if (bare.length) pass.executeBundles(bare)
+          // All but the last part in passes of their own, where there are several.
+          const inParts = (pass: GPURenderPassEncoder, all: GPURenderBundle[]) => {
+            const each = Math.ceil(all.length / shows.passes)
+            frame(pass)
+            for (let i = 0; i < all.length; i += each) {
+              if (i) {
+                pass.end()
+                pass = shows.further(encoder)
+                frame(pass)
+              }
+              pass.executeBundles(all.slice(i, i + each))
+            }
+            return pass
+          }
+          const pass = inParts(
+            shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw)),
+            bundles.flatMap(({ bare }) => bare ?? []),
+          )
           single(pass, true)
           singly(pass, true)
           pass.end()
           // Pieces and copies that did not show in the last picture, but may in this one.
           if (shows.twice) {
-            const pass = shows.more(encoder)
-            frame(pass)
-            const second = bundles.flatMap(({ second }) => second ?? [])
-            if (second.length) pass.executeBundles(second)
+            const pass = inParts(
+              shows.more(encoder),
+              bundles.flatMap(({ second }) => second ?? []),
+            )
             single(pass, true, true)
             singly(pass, true, true)
             pass.end()

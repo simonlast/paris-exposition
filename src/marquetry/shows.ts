@@ -496,6 +496,12 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   // for more only once so many showed.
   const crowd = 3
   let shown = 0
+  // So many metres from one picture to the next are a jump, and after so many pictures it is known
+  // what is hidden there.
+  const leap = 20,
+    settles = 6
+  let stood: number[] | undefined,
+    leapt = 0
   let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
     listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
@@ -660,6 +666,12 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** Who looks in the next picture, if later ones want to know how far one saw in it. */
     by(eye: Eye | undefined) {
       look = eye && { view: Array.from(eye.view), projection: Array.from(eye.projection) }
+      if (leapt) leapt--
+      if (!look) return
+      const v = look.view
+      const at = [0, 1, 2].map((i) => -(v[4 * i] * v[12] + v[4 * i + 1] * v[13] + v[4 * i + 2] * v[14]))
+      if (stood && Math.hypot(...at.map((n, i) => n - stood![i])) > leap) leapt = settles
+      stood = at
     },
     /** What showed last, and for whom. Its steps hold the farthest of four, again and again. */
     get last() {
@@ -800,7 +812,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           view: depth!.createView(),
           depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
-          depthStoreOp: look ? 'store' : 'discard',
+          depthStoreOp: look || leapt ? 'store' : 'discard',
         },
       })
     },
@@ -817,8 +829,20 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       measure(encoder)
       if (sifts) sift(encoder, 1)
       follows?.(encoder)
+      return this.further(encoder, 'shows: bare, second go')
+    },
+    /**
+     * Into how many passes each go is split. A card that draws in tiles keeps room for the triangles of
+     * its largest pass, for good. Where somebody has just jumped nobody knows what is hidden, and all
+     * there is would be in one.
+     */
+    get passes() {
+      return leapt ? 4 : 1
+    },
+    /** Begin a pass that goes on where the last one ended. */
+    further(encoder: GPUCommandEncoder, label = 'shows: bare, further') {
       return encoder.beginRenderPass({
-        label: 'shows: bare, second go',
+        label,
         colorAttachments: [{ view: picture!.createView(), loadOp: 'load', storeOp: 'store' }],
         depthStencilAttachment: {
           view: depth!.createView(),
