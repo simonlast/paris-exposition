@@ -46,7 +46,7 @@ test('the browser is asked to clear up until it has looked, and not for ever', (
     for (let i = 0; i < 9; i++) t.mock.timers.tick(10_000)
     return asked
   }
-  assert.equal(count(), 4)
+  assert.equal(count(), 2 * 6)
   held = false
-  assert.equal(count(), 2)
+  assert.equal(count(), 2 * 3)
 })
