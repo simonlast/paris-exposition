@@ -45,7 +45,7 @@ export const walkSky = 0.8
 export const walkAir = 0.45
 // `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
 // at what suits a photograph, whose frame seldom holds so much of them.
-const walkHold = 0.68
+const walkHold = 0.76
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.

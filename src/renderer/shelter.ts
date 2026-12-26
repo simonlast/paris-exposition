@@ -64,11 +64,15 @@ export const skyExposure = `
       vec3 mirrored=vec3(1.);
       vec4 traced=vec4(0.,0.,0.,1.);
       bool asks=true;
+      float pitted=1.;
       #ifdef SOFT_READ
         // Where the light was traced ahead, only something smooth still asks the volume what it
         // mirrors. On rough stone the light that falls on it stands for that.
         asks=softKnown<1.||material.roughness<=.55;
         mirrored=min(vec3(1.),softGot.rgb/${openSky});
+        // A scan of plaster dims the whole wall by a tenth, not only its pits. The traced light knows
+        // the wall, so of the scan only what is darker than the rest is left.
+        pitted+=.13*softKnown;
       #endif
       if(asks){
         vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
@@ -91,7 +95,7 @@ export const skyExposure = `
         indirect=mix(indirect,softGot.rgb*softRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),softKnown);
       #endif
       #ifdef USE_AOMAP
-        indirect*=ambientOcclusion;
+        indirect*=min(1.,ambientOcclusion*pitted);
       #endif
       // West of the traced light, in the French village, on the Cours Albert and in the toy
       // village, the shade has the same colour, and the ground its own traced sky.
