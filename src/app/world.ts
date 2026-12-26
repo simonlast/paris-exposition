@@ -51,6 +51,7 @@ import {
   riverFarFromDeck,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
+import { ratioFor, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -619,6 +620,7 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
+  const eyeRests = restOf()
   let previousLight = ''
 
   type Crop = {
@@ -638,19 +640,23 @@ export async function world(
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    // Fix the walking sample budget for the entire route. No resize while
-    // moving. Allow extra pixel density for frozen comparisons and crops.
+    // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
+    // A page that is drawn only when asked has to come back for that.
+    const { rests: still, soon } = eyeRests(
+      [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
+      performance.now(),
+    )
+    if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false))
+      queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
     // The offline measurement pass requests exactly one output sample
     // per CSS pixel. Rescaling a scan invalidates its landmark coordinates.
     const ratio =
       lens && crop?.nativePixels
         ? 1
-        : Math.min(
-            devicePixelRatio,
-            sweep ? 2 : 1.5,
-            Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
-          )
+        : sweep
+          ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
+          : ratioFor(w, h, devicePixelRatio, still)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h

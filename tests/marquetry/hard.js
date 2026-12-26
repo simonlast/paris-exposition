@@ -147,6 +147,37 @@ export const cases = {
     }
     return pictures
   },
+  // At rest a picture gets all the dots of the screen, and fewer again once one moves.
+  async 'more dots at rest'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    const { camera } = it.world
+    const pictures = {}
+    look(camera, 0, 9, 0)
+    await it.rest()
+    for (const [name, by, x] of [
+      ['at rest', 1.6, 0],
+      ['moving again', 1, 1],
+      ['at rest again', 1.6, 1],
+    ]) {
+      look(camera, x, 9, 0)
+      it.draw()
+      await it.turn()
+      const before = it.joined?.told().triangles
+      it.size(wide * by, high * by)
+      const drawn = []
+      for (let k = 0; k < 3; k++) {
+        it.draw()
+        await it.turn()
+        drawn.push(it.joined?.told().triangles)
+      }
+      // What is hidden is known from the picture before, whatever its size.
+      if (Math.max(...drawn) > 1.2 * before) throw Error(`${drawn} triangles after ${before}`)
+      told[name] = { before, drawn }
+      pictures[name] = await it.picture()
+    }
+    return pictures
+  },
   async 'things added while others load'(plain, told) {
     const it = await open(plain)
     const { finishes } = it.world
