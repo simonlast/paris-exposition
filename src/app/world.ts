@@ -259,10 +259,12 @@ export async function world(
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   // It comes after the shapes, and until it is there the leaves have live light.
+  let leavesDark = true
   void opened
     .then((all) => all?.came)
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
+    .finally(() => (leavesDark = false))
   // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
   // way: that alone leaves a quarter of a fast line idle, and they would only begin at its end.
   // While the first view's list is being made there is none to wait for.
@@ -476,6 +478,8 @@ export async function world(
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
+  // Ends when the file of the first view is on the card.
+  let filed: Promise<unknown> | undefined
   const joined = probe?.apart
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
@@ -502,7 +506,9 @@ export async function world(
       const store = joined.store()
       if (library && opening && store) store.mends = false
       // While shaders are made, the shapes of the first view go to the card.
-      void library?.known.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
+      const brought = library?.known.then(joined.bring)
+      void brought?.then(() => probe?.mark?.('shapes of the first view'))
+      if (fromTheGate && firstView) filed = brought
     }
   }
   await turn()
@@ -532,8 +538,10 @@ export async function world(
   // What each part of the wait was for.
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
   await ground
-  await unlessGone(sharp)
-  probe?.mark?.('sharp pictures there')
+  if (sharp) void sharp.then(() => probe?.mark?.('sharp pictures there'))
+  // Without its file the first picture would ask for all that it lacks, piece by piece, and take the
+  // line from that very file.
+  await unlessGone(Promise.all([sharp, filed]))
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
@@ -1153,9 +1161,14 @@ export async function world(
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
-    // One sees at once if a tree throws the shadow of a block.
+    // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
+    // green. A few pictures more, so that nothing of the change is left to see.
     const since = performance.now()
-    const dim = () => performance.now() - since < 6000 && !!joined?.shadeLacks()
+    let used = 0
+    const dim = () => {
+      used = leavesDark ? 0 : used + 1
+      return performance.now() - since < 6000 && (used < 5 || !!joined?.shadeLacks())
+    }
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     joined?.unseen(false)
