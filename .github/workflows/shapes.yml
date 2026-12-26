@@ -52,3 +52,39 @@ jobs:
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  # The files of all places, once for as long as their shapes and lists stay (tools/sendPlaces.mjs).
+  # Made from what is live. The list that comes out is committed as tools/places/sent.json.
+  places:
+    needs: look
+    if: contains(github.event.head_commit.message, '[send places]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      SHAPES: https://paris-exhibition-shapes.simonlast.org
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            node_modules/.cache/library
+            node_modules/.cache/pieces
+          key: cut-${{ github.sha }}
+          restore-keys: cut-
+      - run: npx playwright install --with-deps chromium
+      - run: HOME_OF_SHAPES=$SHAPES bash tools/publish/build.sh
+      - run: df -h . && node tools/sendPlaces.mjs && du -sh dist-shapes
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sent
+          path: tools/places/sent.json
+      - run: bash tools/publish/shapes.sh
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
