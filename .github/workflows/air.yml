@@ -109,8 +109,9 @@ jobs:
       - run: |
           gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
           python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
-          python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
-          for one in air crowns; do
+          # A trial of a few squares may have no leaves.
+          ls -d .test/parts/*/*/ && python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
+          for one in $(cd .test/light && ls *.gz | cut -d. -f1); do
             name=$(sha256sum .test/light/$one.gz | cut -c1-20).light
             mv .test/light/$one.gz ".test/light/$name"
             echo "$one: $name" >> .test/names

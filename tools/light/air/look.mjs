@@ -2,6 +2,7 @@
 // in name, to look for dark patches and hard edges that chosen views miss.
 //   node tools/light/air/look.mjs <folder> [--gpu | --new] --air=NAME [--part=0/3] [--places=42] [--seed=7] [--only=air]
 //     [--truth]  as a third, light traced for every dot, from public/light/truth (truth.py)
+//     [--rest=240]  frames until the picture is taken: in software the light needs more to come in whole
 //     [--at=bridge:13,0,1.72,-90,5;…]  places of one's own and larger pictures: name:x,z,height,yaw,pitch
 // Each place gives NN-air.jpg and NN-today.jpg, and places.json tells where it is.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -44,7 +45,7 @@ for (const [name, query, those = mine] of [
   ...(args.includes('--truth') ? mine.map((one) => ['truth', '&truth=' + one.name, [one]]) : []),
 ]) {
   if (option('only', name) !== name) continue
-  const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: 60 })
+  const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: Number(option('rest', 60)) })
   const { page, close } = await openStage({
     width: long + 100,
     height: long / 1.6 + 100,
