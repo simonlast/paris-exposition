@@ -677,9 +677,12 @@ function throughGlass() {
 
 const sunShadow = `
   // Leaves set fewer. Their own texture hides the grain, and their normals
-  // are those of the crown, so they keep to a plain step off the leaf.
+  // are those of the crown, so they keep to a plain step off the leaf. Garden plants have
+  // normals of their own: they set SUN_STEP to 0 beside it and compare along the leaf's plane.
   #ifdef SUN_TAPS
+  #ifndef SUN_STEP
   #define SUN_STEP 1.
+  #endif
   #else
   #define SUN_TAPS 16
   #define SUN_STEP 0.
@@ -689,8 +692,13 @@ const sunShadow = `
   // and the block then shares the mean. A turn that varied across the screen
   // drew woven dots on plain walls instead.
   float quadCorner(){
-    vec2 odd=mod(floor(gl_FragCoord.xy),2.);
-    return odd.x+2.*odd.y;
+    // The corner of a triangle has no block. Its samples stay the same wherever it is seen.
+    #ifdef FINISH_AT_CORNERS
+      return 0.;
+    #else
+      vec2 odd=mod(floor(gl_FragCoord.xy),2.);
+      return odd.x+2.*odd.y;
+    #endif
   }
   // Zero on one side of a difference hands the other side to every corner.
   // This also holds where a card takes one difference for the whole block. The
