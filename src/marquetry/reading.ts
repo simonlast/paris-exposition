@@ -43,6 +43,8 @@ export function readingApart(
   // Who waits for the file of a place, by its number.
   const goals = new Map<number, (known: Known) => void>()
   let places = 0
+  // Who points at a photograph and then opens it asks twice for the same file.
+  let last: { file: string; known: Promise<Known> } | undefined
   let way = Promise.resolve(),
     arrived = () => {},
     seen = way,
@@ -121,21 +123,30 @@ export function readingApart(
     },
     /**
      * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
-     * Another one takes its place, and what is still asked of the one before fails.
+     * Another one takes its place, and what is still asked of the one before fails. The same one
+     * goes on coming.
      */
-    goTo: (file: string) =>
-      new Promise<Known>((done) => {
+    goTo(file: string) {
+      if (last?.file === file) return last.known
+      const known = new Promise<Known>((done) => {
         goals.set(++places, done)
         complete()
         arrived()
         seen = new Promise((done) => (complete = done))
         way = new Promise((done) => (arrived = done))
         post({ place: whole(file), of: places })
-      }),
+      })
+      const mine = (last = { file, known })
+      // One that didn't come is asked for again.
+      void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
+      return known
+    },
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */
     free: () => way,
+    /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
+    near: (files: string[]) => post({ near: files.map(whole) }),
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

@@ -55,6 +55,24 @@ export function nearest(places: Place[], at: Stood) {
   }
   return best
 }
+/**
+ * The files of the places that somebody is most likely to go to from here, the likeliest first:
+ * those close by, and what lies ahead rather than behind.
+ */
+export function likely(places: Place[], at: Stood, many = 3, reach = 80) {
+  const here = nearest(places, at)
+  const [ax, az] = [Math.sin((at.yaw * Math.PI) / 180), -Math.cos((at.yaw * Math.PI) / 180)]
+  return places
+    .flatMap((place) => {
+      const [dx, dy, dz] = [place[0] - at.x, place[1] - at.y, place[2] - at.z]
+      const far = Math.hypot(dx, dy, dz)
+      if (!place[5] || place === here || far > reach) return []
+      return [{ file: place[5], by: far * (1.5 - (dx * ax + dz * az) / Math.max(far, 1)) }]
+    })
+    .sort((a, b) => a.by - b.by)
+    .slice(0, many)
+    .map(({ file }) => file)
+}
 /** What is needed there, or nothing where no list is near or it doesn't come. */
 export async function stepsAt(places: Place[], at: Stood): Promise<Steps | undefined> {
   const place = nearest(places, at)

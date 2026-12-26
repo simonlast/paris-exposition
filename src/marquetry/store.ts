@@ -635,14 +635,19 @@ export function storeOf(
     pieces: ({ which: number[]; pieces: Piece[] | Parcel }[] | undefined)[]
     gone?: boolean
   }
-  let coming: Lots[] = []
+  let coming: Lots[] = [],
+    // The number of that file.
+    comesOf = -1
   /**
    * Brings what the file of a place has (drawn.ts). It takes the place of any such file before it.
    * With `keep` nothing of it goes until `keepNone`.
    */
   function bringDrawn(of: number, drawn: (shape: Shape) => Lot[] | undefined, keep = false) {
     if (keep) keepNone()
-    for (const one of [...coming]) giveUp(one)
+    // Of the same file what is on its way goes on coming.
+    if (of !== comesOf) for (const one of [...coming]) giveUp(one)
+    comesOf = of
+    const comes = new Set(coming.map(({ shape }) => shape))
     for (const shape of shapes) {
       const cut = shape.source.cut
       const told = (!shape.gone && cut && drawn(shape)) || []
@@ -652,7 +657,7 @@ export function storeOf(
       const steps = told.flatMap((lot) => lot.steps)
       if (keep) for (const s of steps) kept.add(nameOf(shape, s))
       // Whoever was here before still has it.
-      if (steps.every((s) => shape.here[s])) continue
+      if (comes.has(shape) || steps.every((s) => shape.here[s])) continue
       const one: Lots = { shape, lots: told, next: 0, pieces: [] }
       coming.push(one)
       const before: number[] = []
