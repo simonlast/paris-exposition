@@ -69,7 +69,8 @@ for (let round = 0; round < +option('rounds', 1); round++)
     const { ways, layouts } = kept.ahead
     let sum = 0,
       many = 0
-    const seen = new Set()
+    const seen = new Set(),
+      numbers = new Map()
     for (const [i, way] of ways.entries()) {
       const pair = way.vertex.module + way.fragment?.module
       if (seen.has(pair)) continue
@@ -78,6 +79,22 @@ for (let round = 0; round < +option('rounds', 1); round++)
         fragment = way.fragment && read(way.fragment.module)
       const big = (fragment?.length ?? 0) > 50000
       if ((only === 'big' && !big) || (only === 'small' && big)) continue
+      // A surface that was met with other corners keeps its number.
+      const met = numbers.has(way.fragment?.module)
+      if (!met) numbers.set(way.fragment?.module, n++)
+      const mine = numbers.get(way.fragment?.module)
+      // First with a surface of one colour, so that what is left is the price of the surface.
+      const entry = way.fragment?.entryPoint
+      const plain =
+        big &&
+        (await page.evaluate((of) => window.compile(of), {
+          layouts,
+          way: { ...way, fragment: { ...way.fragment, constants: undefined } },
+          vertex,
+          fragment: `@fragment fn ${entry}() -> @location(0) vec4<f32> { return vec4<f32>(0.${1000 + mine}f); }`,
+          n: mine,
+        }))
+      if (plain.wrong) console.log(i, 'plain', plain.wrong)
       const { ms, wrong } = await page.evaluate((of) => window.compile(of), {
         layouts,
         way,
@@ -86,7 +103,7 @@ for (let round = 0; round < +option('rounds', 1); round++)
         n: n++,
       })
       if (wrong) console.log(i, way.fragment?.module, wrong)
-      sum += ms ?? 0
+      sum += (ms ?? 0) + (plain.ms ?? 0)
       many++
       out.push({
         file,
@@ -98,7 +115,7 @@ for (let round = 0; round < +option('rounds', 1); round++)
         ms,
       })
       console.log(
-        `${way.name ?? way.fragment?.module ?? '-'} ${vertex.length} ${fragment?.length ?? 0} ${ms?.toFixed(0)} ms`,
+        `${way.name ?? way.fragment?.module ?? '-'} ${vertex.length} ${fragment?.length ?? 0} ${plain.ms?.toFixed(0) ?? '-'} + ${ms?.toFixed(0)} ms${met ? ', surface known' : ''}`,
       )
     }
     console.log(
