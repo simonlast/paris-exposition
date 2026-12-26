@@ -223,6 +223,7 @@ function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
 
 /** Read a head. */
 // (Whatever stands below this line changes no file, see tools/pieces.mjs.)
+export type { Encoder }
 /** How a head begins: how many pieces and steps it has, and where the lists of them start. */
 export const startOf = (head: Uint32Array) => ({
   many: head[0],
@@ -331,6 +332,57 @@ export function readPiece(
     }
   }
   return { corner, rows }
+}
+
+/**
+ * Writes a piece so that it can be read without any other one (`readAlone`): how long its corners and
+ * its vertices are, then both.
+ */
+export function alone(
+  { corner, rows }: Piece,
+  { stride, grains }: Pick<Pieces, 'stride' | 'grains'>,
+  { encodeIndexBuffer, encodeVertexBuffer }: Encoder,
+) {
+  const whole = rows.slice()
+  round(whole, stride, grains)
+  const parts = [
+    encodeIndexBuffer(new Uint8Array(corner.slice().buffer), corner.length, 2),
+    encodeVertexBuffer(whole, rows.length / stride, stride),
+  ]
+  const out = new Uint8Array(8 + parts[0].length + parts[1].length)
+  const view = new DataView(out.buffer)
+  parts.forEach(({ length }, i) => view.setUint32(4 * i, length, true))
+  out.set(parts[0], 8)
+  out.set(parts[1], 8 + parts[0].length)
+  return out
+}
+/** Reads pieces that were written alone, one behind the other from byte `from` on. */
+export function readAlone(
+  { count, vertices, stride, grains }: Pick<Pieces, 'count' | 'vertices' | 'stride' | 'grains'>,
+  which: ArrayLike<number>,
+  body: Uint8Array,
+  from = 0,
+): Piece[] {
+  const view = new DataView(body.buffer, body.byteOffset, body.length)
+  return Array.from(which, (i) => {
+    const n = vertices[i],
+      corners = count[i]
+    const long = [view.getUint32(from, true), view.getUint32(from + 4, true)]
+    const take = (length: number) => body.subarray(from, (from += length))
+    from += 8
+    const buffer = new ArrayBuffer(16 * Math.ceil((n * stride + 2 * corners) / 16))
+    const rows = new Uint8Array(buffer, 0, n * stride)
+    MeshoptDecoder.decodeIndexBuffer(
+      new Uint8Array(buffer, n * stride, 2 * corners),
+      corners,
+      2,
+      take(long[0]),
+    )
+    const corner = inOrder(new Uint16Array(buffer, n * stride, corners))
+    MeshoptDecoder.decodeVertexBuffer(rows, n, stride, take(long[1]))
+    back(rows, stride, grains)
+    return { corner, rows }
+  })
 }
 
 /** The vertices of some pieces, one after the other. */

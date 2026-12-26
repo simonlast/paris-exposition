@@ -88,14 +88,33 @@ export type Coming = Required<Known> & {
   part(i: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
 }
 
+type Line = ReadableStream<Uint8Array<ArrayBuffer>>
+/** Reads such a file as it comes, so that the first steps needn't wait for the last. */
+export async function readFirst(stream: Line, patience?: number): Promise<Coming> {
+  type Told = { steps: [where: number, steps: number[], lies: Lies][]; parts: number[] }
+  const {
+    told: { steps },
+    whole,
+    part,
+  } = await readParts<Told>(stream, patience)
+  return {
+    steps: new Map(steps.map(([where, some]) => [where, some])),
+    lies: new Map(steps.map(([where, , lies]) => [where, lies])),
+    whole,
+    part,
+  }
+}
+
 /**
- * Reads such a file as it comes, so that the first steps needn't wait for the last. Gives up on a
- * line that is silent for `patience` milliseconds.
+ * Any file that tells first which parts it has, and then has them one behind the other. Gives up on
+ * a line that is silent for `patience` milliseconds.
  */
-export async function readFirst(
-  stream: ReadableStream<Uint8Array<ArrayBuffer>>,
+export async function readParts<Told extends { parts: number[] }>(
+  stream: Line,
   patience = 20_000,
-): Promise<Coming> {
+  /** What it tells may be packed. */
+  unpack: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array | Promise<Uint8Array> = (bytes) => bytes,
+) {
   const reader = stream.getReader()
   let rest = new Uint8Array(0)
   async function more() {
@@ -124,8 +143,8 @@ export async function readFirst(
     }
   }
   const [long] = new Uint32Array((await next(4)).buffer)
-  type Told = { steps: [where: number, steps: number[], lies: Lies][]; parts: number[] }
-  const { steps, parts }: Told = JSON.parse(new TextDecoder().decode(await next(long)))
+  const told: Told = JSON.parse(new TextDecoder().decode(await unpack(await next(long))))
+  const { parts } = told
   const order = parts.map((size) => {
     let done = (_?: Uint8Array<ArrayBuffer>) => {}
     const bytes = new Promise<Uint8Array<ArrayBuffer> | undefined>((give) => (done = give))
@@ -145,10 +164,5 @@ export async function readFirst(
             }),
       )
   })()
-  return {
-    steps: new Map(steps.map(([where, some]) => [where, some])),
-    lies: new Map(steps.map(([where, , lies]) => [where, lies])),
-    whole,
-    part: (i) => order[i]?.bytes,
-  }
+  return { told, whole, part: (i: number) => order[i]?.bytes }
 }
