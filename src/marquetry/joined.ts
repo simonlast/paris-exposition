@@ -2175,8 +2175,6 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false,
-    // How often what is drawn began to be seen.
-    doors = 0,
     doorway: T.PerspectiveCamera | undefined
   // From this share of what is seen that is far too rough on, it is a leap and no walk.
   const leapt = 0.15
@@ -2819,9 +2817,7 @@ export function* joining(
       else store.bring((shape) => steps.get(of(shape)), keep)
       // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
       if (keep) return
-      // So it does for whoever goes in before all of it has come.
-      const before = doors
-      while (store.waits() && doors === before) {
+      while (store.waits()) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
         if (!card || card.behind() < 48e6) store.load(32e6, 20)
@@ -2858,7 +2854,6 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
-      if (opens) doors++
       store?.deaf.clear()
       if (so) store?.deaf.add('mirror')
       unseen = so
