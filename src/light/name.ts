@@ -3,9 +3,8 @@ import { fineName } from '../renderer/fine.ts'
 import fair from '../baked/surfaces.json' with { type: 'json' }
 
 const asked = typeof location === 'undefined' ? undefined : new URLSearchParams(location.search)
-// ?air=NAME takes the soft light in public/light/air/NAME (air.ts).
+// ?air=NAME takes the soft light in public/light/air/NAME (air.ts), or what was sent home when NAME is a file there.
 export const airName = asked?.get('air') ?? ''
-export const airStart = `./light/air/${airName}/air.gz`
 
 // ?surfaces=NAME takes the light in public/light/surfaces/NAME, and ?surfaces=fair that of the whole fair, which
 // lies where src/baked/surfaces.json says. Once that names a first file, everybody gets it who draws with
@@ -18,6 +17,8 @@ export const leavesLit = !!(airName || surfacesName)
 const away =
   typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
 const home = away ? new URL('./surfaces/home/', location.href).href : fair.home
+/** The first file of the soft light in the air. The other one lies beside it. */
+export const airStart = airName.endsWith('.light') ? home + airName : `./light/air/${airName}/air.gz`
 /** The first file, which names all others. They lie beside it. */
 export const surfacesStart =
   surfacesName === 'fair' && fair.start ? home + fair.start : `./light/surfaces/${surfacesName}/start.gz`

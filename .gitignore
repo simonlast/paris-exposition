@@ -9,3 +9,4 @@ research/raw/
 *.log
 __pycache__/
 /public/light/truth
+/public/light/air

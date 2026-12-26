@@ -10,6 +10,7 @@ people walk and grow with the distance. The sun itself is not in it, as its shad
 says why, src/light/air.ts reads the files.
 """
 import gzip
+import hashlib
 import json
 import os
 import subprocess
@@ -196,7 +197,7 @@ def bytes_of(a):
 
 def join(folder, *files):
     """`air.gz` has the widest cells, all that a window of five blocks holds, and where the blocks of the others lie
-    in `air.bin`."""
+    in the other file, which is named by what is in it."""
     parts, last = [dict(np.load(f)) for f in files], len(CELLS) - 1
     for p in parts:
         p.update({k: rounded(smooth(p[k])) for k in p if k != 'at'})
@@ -227,7 +228,9 @@ def join(folder, *files):
                     blocks.append([level, i, j, begin, out.tell()])
             if level < last:
                 print(f'{CELLS[level]} m: {len(many)} blocks,', round(sum(b - a for l, *_, a, b in blocks if l == level) / 1e6, 2), 'MB')
-    head = json.dumps(dict(cells=CELLS, low=LOW, file='air.bin', blocks=blocks), separators=(',', ':')).encode()
+    file = hashlib.sha256(open(f'{folder}/air.bin', 'rb').read()).hexdigest()[:20] + '.light'
+    os.replace(f'{folder}/air.bin', f'{folder}/{file}')
+    head = json.dumps(dict(cells=CELLS, low=LOW, file=file, blocks=blocks), separators=(',', ':')).encode()
     head += b' ' * (-(4 + len(head)) % 8)
     with open(f'{folder}/air.gz', 'wb') as out:
         out.write(gzip.compress(len(head).to_bytes(4, 'little') + head + bytes_of(all_), 9, mtime=0))
