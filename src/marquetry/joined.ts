@@ -2866,7 +2866,7 @@ export function* joining(
       // Whoever has just leapt, or waits for the door, sees the first shadows from what little was there: a tree throws that of a
       // block. So there they are drawn again as soon as the last ones are through.
       const lands = unseen || (frames - landed < 300 && !probe?.sameRank)
-      const pause = told.short ? 3 : lands ? 15 : (store!.waits() ? 120 : 30) * often
+      const pause = told.short ? 3 : (lands ? 15 : store!.waits() ? 120 : 30) * often
       if (frames - recastAt < pause) return false
       recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
       recastAt = frames
