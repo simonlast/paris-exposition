@@ -6,6 +6,7 @@ import {
   globalLook,
   walkAir,
   walkSky,
+  walkWhites,
 } from '../light/look.ts'
 import type { LightPlate } from '../archive/surveys/lightPlates.ts'
 import { daylight } from '../light/daylight.ts'
@@ -295,7 +296,7 @@ export function contactPass() {
      // Corners finer than the cells of the soft light stay a little too light in it. Beside light
      // that was traced for every dot, only the darkest tones of the walk were off.
      float dim=dot(c,vec3(.2126,.7152,.0722));
-     plate=lookFilm(c*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
