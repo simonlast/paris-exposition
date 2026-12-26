@@ -111,6 +111,19 @@ for (const [place, at] of places) {
           .slice(0, 4)
           .join(' ')}`,
       )
+  console.log(
+    'group go pieces, those of which nothing shows, and the blocks in them | blocks whose box is',
+    `hidden, by looks across and room in metres: ${told.tests.map((test) => test.join('/')).join(', ')}`,
+  )
+  for (const row of rows.toSorted((a, b) => b.blocks - a.blocks).slice(0, 5))
+    console.log(
+      `${row.group}`.padStart(5) + ` ${row.go}`,
+      ...[row.pieces, row.away, row.blocksAway].map(k),
+      '|',
+      ...row.hidden.map(k),
+      '| of those that show',
+      ...row.wrong.map(k),
+    )
   await page.close()
 }
 await browser.close()

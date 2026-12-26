@@ -21,6 +21,14 @@ export function installFates() {
   keep('createBuffer', (how) =>
     how.usage & GPUBufferUsage.MAP_READ ? how : { ...how, usage: how.usage | GPUBufferUsage.COPY_SRC },
   )
+  const texture = card.createTexture
+  let farthest
+  card.createTexture = function (how) {
+    const far = how.label?.startsWith('farthest')
+    const one = texture.call(this, far ? { ...how, usage: how.usage | GPUTextureUsage.COPY_SRC } : how)
+    if (far) farthest = [...(farthest ?? []), one]
+    return one
+  }
   const view = GPUTexture.prototype.createView
   GPUTexture.prototype.createView = function (...how) {
     const one = view.apply(this, how)
@@ -91,14 +99,16 @@ export function installFates() {
 
   // Each triangle becomes a point of its own in a picture, by its number among all in the list.
   const wide = 4096,
-    high = 8192
+    high = 8192,
+    deep = high / 16
   const kinds = 9
   /** The same vertex shader, asked for all three corners of a triangle at once. */
   function shaderFor(code, size, cull, face) {
     const own = code.match(/@vertex\s*\nfn main\(.*\) -> VertexOutput \{/)
     const [, group] = code.match(/@group\(3\) @binding\(0\)\s*var<uniform> (\w+)/) ?? []
     const [, draws] = code.match(/@group\(3\) @binding\(1\)\s*var<storage[^>]*> (\w+)/) ?? []
-    if (!own || !group || !draws) return
+    const [, theirs] = code.match(/@group\(3\) @binding\(2\)\s*var<storage[^>]*> (\w+)/) ?? []
+    if (!own || !group || !draws || !theirs) return
     return `${code.replace(own[0], 'fn oneCorner(gl_VertexIndex:u32,gl_InstanceIndex:u32)->VertexOutput {')}
 struct Fate{@builtin(position) at:vec4f,@location(0) @interpolate(flat) kind:u32,};
 const dots=vec2f(${size.map((n) => n + '.').join()});
@@ -143,7 +153,54 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
   let at=(vec2f(vec2u(n%${wide}u,n/${wide}u))+.5)/vec2f(${wide}.,${high}.);
   return Fate(vec4f(at.x*2.-1.,1.-at.y*2.,.5,1.),fateOf(a,b,c));
 }
+// The same for a block of 16: where it stands in the picture, how near it comes, and its piece.
+struct Box{@builtin(position) at:vec4f,@location(0) @interpolate(flat) box:vec4u,};
+@vertex fn boxes(@builtin(vertex_index) i:u32)->Box{
+  let of_=5u*${group}.group.x;
+  let first=${draws}.draws[of_+2u]/48u+i;
+  if(48u*i>=${draws}.draws[of_]){return Box(vec4f(2.,2.,2.,1.),vec4u(0u));}
+  var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
+  for(var k=0u;k<48u;k++){
+    let c=oneCorner(48u*first+k,0u).gl_Position;
+    near=min(near,c.w);
+    let p=c.xy/max(c.w,1e-3)*vec2f(.5,-.5)+.5;
+    lo=min(lo,p);hi=max(hi,p);
+  }
+  let at=(vec2f(vec2u(first%${wide}u,first/${wide}u))+.5)/vec2f(${wide}.,${deep}.);
+  return Box(vec4f(at.x*2.-1.,1.-at.y*2.,.5,1.),
+    vec4u(pack2x16unorm(lo),pack2x16unorm(hi),bitcast<u32>(near),(${theirs}.theirs[first]>>6u)+1u));
+}
+@fragment fn boxed(@location(0) @interpolate(flat) box:vec4u)->@location(0) vec4u{return box;}
 @fragment fn told(@location(0) @interpolate(flat) kind:u32)->@location(0) vec4u{return vec4u(kind,0u,0u,0u);}`
+  }
+
+  // Looks across a box, and room for the wind in metres.
+  const tests = [3, 7, 15].flatMap((looks) => [0, 0.02, 0.05].map((room) => [looks, room]))
+  /** Whether one sees past something in a picture of the farthest, as `seesIn` in shows.ts asks. */
+  function looksInto(first, width, height) {
+    const steps = [{ width, height, far: first }]
+    while (width > 1 || height > 1) {
+      const last = steps.at(-1)
+      ;[width, height] = [width, height].map((n) => Math.max(1, n / 2))
+      const far = new Float32Array(width * height)
+      for (let y = 0; y < last.height; y++)
+        for (let x = 0; x < last.width; x++) {
+          const to = Math.min(y >> 1, height - 1) * width + Math.min(x >> 1, width - 1)
+          far[to] = Math.max(far[to], last.far[y * last.width + x])
+        }
+      steps.push({ width, height, far })
+    }
+    return (x0, y0, x1, y1, near, looks) => {
+      const [a, b] = [Math.max(0, x0), Math.max(0, y0)]
+      const [c, d] = [Math.min(steps[0].width - 1, x1), Math.min(steps[0].height - 1, y1)]
+      const level = Math.max(0, Math.ceil(Math.log2(Math.max(c - a, d - b) / looks)))
+      const step = steps[level]
+      if (!step) return true
+      for (let y = b >> level; y <= d >> level; y++)
+        for (let x = a >> level; x <= c >> level; x++)
+          if (step.far[y * step.width + x] >= near) return true
+      return false
+    }
   }
 
   window.proofFates = async () => {
@@ -191,15 +248,17 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
       }
       const module = device.createShaderModule({ code })
       const { constants } = how.vertex
-      jobs.set(
-        pipeline,
-        await device.createRenderPipelineAsync({
+      const job = (vertex, fragment, format) =>
+        device.createRenderPipelineAsync({
           layout: how.layout,
-          vertex: { module, entryPoint: 'fates', ...(constants ? { constants } : {}) },
-          fragment: { module, entryPoint: 'told', targets: [{ format: 'r8uint' }] },
+          vertex: { module, entryPoint: vertex, ...(constants ? { constants } : {}) },
+          fragment: { module, entryPoint: fragment, targets: [{ format }] },
           primitive: { topology: 'point-list' },
-        }),
-      )
+        })
+      jobs.set(pipeline, {
+        fates: await job('fates', 'told', 'r8uint'),
+        boxes: await job('boxes', 'boxed', 'rgba32uint'),
+      })
     }
     const encoder = device.createCommandEncoder()
     encoder.copyBufferToBuffer(draws, 0, counts, 0, draws.size)
@@ -211,24 +270,51 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
       0,
       new Uint32Array(4 * list.length + 4).fill(1).map((_, i) => +(i % 4 === 1)),
     )
-    const pass = encoder.beginRenderPass({
-      colorAttachments: [
-        { view: told.createView(), clearValue: [0, 0, 0, 0], loadOp: 'clear', storeOp: 'store' },
-      ],
+    const boxes = device.createTexture({
+      size: [wide, deep],
+      format: 'rgba32uint',
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
     })
-    list.forEach(({ pipeline, groups }, i) => {
-      const job = jobs.get(pipeline)
-      if (!job) return
-      pass.setPipeline(job)
-      groups.forEach((one, k) => one && pass.setBindGroup(k, ...one))
-      pass.drawIndirect(orders, 16 * i)
-    })
-    pass.end()
+    for (const [kind, to] of Object.entries({ fates: told, boxes })) {
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [
+          { view: to.createView(), clearValue: [0, 0, 0, 0], loadOp: 'clear', storeOp: 'store' },
+        ],
+      })
+      list.forEach(({ pipeline, groups }, i) => {
+        const job = jobs.get(pipeline)
+        if (!job) return
+        pass.setPipeline(job[kind])
+        groups.forEach((one, k) => one && pass.setBindGroup(k, ...one))
+        pass.drawIndirect(orders, 16 * i)
+      })
+      pass.end()
+    }
     encoder.copyTextureToBuffer({ texture: told }, { buffer: back, bytesPerRow: wide }, [wide, high])
+    const boxBack = buffer(16 * wide * deep, COPY_DST | MAP_READ)
+    const row = 16 * wide
+    encoder.copyTextureToBuffer({ texture: boxes }, { buffer: boxBack, bytesPerRow: row }, [wide, deep])
+    // How far one sees in this picture, in squares of two by two dots.
+    const half = [picture.width, picture.height].map((n) => Math.ceil(n / 2))
+    const steps = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
+    const far = farthest?.findLast(({ width, height }) => width === steps[0] && height === steps[1])
+    const farBack = far && buffer(4 * far.width * far.height, COPY_DST | MAP_READ)
+    if (far)
+      encoder.copyTextureToBuffer({ texture: far }, { buffer: farBack, bytesPerRow: 4 * far.width }, [
+        far.width,
+        far.height,
+      ])
     device.queue.submit([encoder.finish()])
-    await Promise.all([counts, shown, back].map((one) => one.mapAsync(GPUMapMode.READ)))
+    await Promise.all(
+      [counts, shown, back, boxBack, ...(far ? [farBack] : [])].map((one) =>
+        one.mapAsync(GPUMapMode.READ),
+      ),
+    )
     const [count, bit] = [counts, shown].map((one) => new Uint32Array(one.getMappedRange()))
     const fate = new Uint8Array(back.getMappedRange())
+    const box = new Uint32Array(boxBack.getMappedRange()),
+      nearest = new Float32Array(box.buffer)
+    const sees = far && looksInto(new Float32Array(farBack.getMappedRange()), far.width, far.height)
     const rows = list.map(({ pipeline, at, go }) => {
       const first = count[at / 4 + 2] / 3,
         many = Math.min(count[at / 4] / 3, wide * high - first)
@@ -239,6 +325,11 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
       let blocks = 0,
         unseen = 0,
         empty = 0
+      // Pieces, those of which nothing shows, and the blocks in those. Then the blocks whose box is
+      // hidden, for so many looks across and so much room for the wind, in metres.
+      const pieces = new Map()
+      const hidden = tests.map(() => 0),
+        wrong = tests.map(() => 0)
       for (let b = 0; b < many; b += 16) {
         let shows = false,
           stays = false
@@ -251,6 +342,26 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
         }
         blocks++
         unseen += +!shows
+        const at = first / 16 + b / 16
+        const piece = box[4 * at + 3]
+        const one = pieces.get(piece) ?? { blocks: 0, shows: false }
+        one.blocks++
+        one.shows ||= shows
+        pieces.set(piece, one)
+        if (sees)
+          tests.forEach(([looks, room], i) => {
+            const near = nearest[4 * at + 2] - room
+            if (near <= 0.1) return
+            const more = (0.9 * half[1] * room) / near
+            const [x0, y0, x1, y1] = [box[4 * at], box[4 * at + 1]].flatMap((v) => [
+              ((v & 65535) / 65535) * half[0],
+              ((v >>> 16) / 65535) * half[1],
+            ])
+            if (x1 <= 0 || y1 <= 0 || x0 >= half[0] || y0 >= half[1]) return
+            if (sees(x0 - more, y0 - more, x1 + more, y1 + more, near * 0.999, looks)) return
+            hidden[i]++
+            wrong[i] += +shows
+          })
         empty += +!stays
       }
       const { how } = made.get(pipeline)
@@ -265,9 +376,17 @@ fn fateOf(a4:vec4f,b4:vec4f,c4:vec4f)->u32{
         blocks,
         unseen,
         empty,
+        pieces: pieces.size,
+        away: [...pieces.values()].filter(({ shows }) => !shows).length,
+        blocksAway: [...pieces.values()].reduce(
+          (sum, { blocks, shows }) => sum + (shows ? 0 : blocks),
+          0,
+        ),
+        hidden,
+        wrong,
       }
     })
-    for (const one of [counts, shown, back, orders, told]) one.destroy()
-    return { rows, left, size: [picture.width, picture.height] }
+    for (const one of [counts, shown, back, orders, told, boxBack, boxes, farBack]) one?.destroy()
+    return { rows, tests, left, size: [picture.width, picture.height] }
   }
 }
