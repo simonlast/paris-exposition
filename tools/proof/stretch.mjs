@@ -1,6 +1,6 @@
 // The bars of the stretch, measured as a visitor meets them: on a published site, full screen, on a line of
 // 100 Mbit/s, from the film of what the page shows. What each number means: docs/proof.md, "The stretch".
-//   node tools/proof/stretch.mjs --url=https://…  [--only=visit,photos,places,walk,shadows] [--some=3] [--file=others.json]
+//   node tools/proof/stretch.mjs --url=https://…  [--only=visit,early,photos,places,walk,shadows] [--some=3] [--file=others.json]
 //        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1]
 import { chromium } from 'playwright'
 import { createServer, connect } from 'node:net'
@@ -11,7 +11,7 @@ const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value
 let site = option('url')
 if (!site) throw Error('--url= is missing')
-const parts = option('only', 'visit,photos,places,walk,shadows').split(',')
+const parts = option('only', 'visit,early,photos,places,walk,shadows').split(',')
 const ratio = +option('ratio', 2),
   mbits = +option('mbits', 100)
 const out = join(option('out', '.test/stretch'), option('name', 'now'))
@@ -86,6 +86,7 @@ const newVisitor = () => browser.newContext({ viewport: size, deviceScaleFactor:
 async function open(visitor) {
   const page = await visitor.newPage()
   page.setDefaultTimeout(400000)
+  listen(page)
   page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
   const begun = performance.now(),
@@ -103,6 +104,22 @@ async function open(visitor) {
     told: { ready: seconds(ready), walks: seconds(performance.now()), MB: Math.round(bytes / 1e6) },
   }
 }
+// What came over the line for the page and its workers, by kind.
+const kinds = ['shapes', 'pictures', 'light', 'rest']
+const kindOf = (address) => {
+  const path = new URL(address).pathname
+  if (/\/(light|plates|surfaces|air|sun)\//.test(path)) return 'light'
+  if (/\.(webp|jpe?g|png|ktx2)$/.test(path)) return 'pictures'
+  return path.endsWith('.bin') ? 'shapes' : 'rest'
+}
+let came = []
+function listen(page) {
+  page.on('requestfinished', async (request) => {
+    const at = Date.now()
+    const size = await request.sizes().catch(() => undefined)
+    if (size) came.push({ at, address: request.url(), bytes: size.responseBodySize })
+  })
+}
 const drawn = (page) =>
   page.evaluate(() => {
     const view = document.querySelector('canvas#view')
@@ -118,6 +135,7 @@ async function film(page, does, seconds) {
   })
   await cast.send('Page.startScreencast', { format: 'jpeg', quality: 85 })
   const before = brought
+  came = []
   const begun = await does()
   await wait(seconds * 1000)
   // What stands still sends no frame, so the last one is what still shows.
@@ -133,7 +151,27 @@ async function film(page, does, seconds) {
     next = at + (at < 5 ? 0.045 : 0.245)
     return true
   })
-  return { frames: list, MB: Math.round((brought - before) / 1e6), dots: await drawn(page) }
+  const byKind = Object.fromEntries(
+    kinds.map((kind) => {
+      const bytes = came
+        .filter((one) => kindOf(one.address) === kind)
+        .reduce((n, one) => n + one.bytes, 0)
+      return [kind, +(bytes / 1e6).toFixed(1)]
+    }),
+  )
+  const files = came.map(({ at, address, bytes }) => [
+    +((at - begun) / 1000).toFixed(2),
+    kindOf(address),
+    bytes,
+    new URL(address).pathname.split('/').slice(-2).join('/'),
+  ])
+  return {
+    frames: list,
+    MB: +((brought - before) / 1e6).toFixed(1),
+    byKind,
+    files,
+    dots: await drawn(page),
+  }
 }
 /**
  * Compares each frame with the last. `off` is the share of the picture that lacks something large: dots of a small copy
@@ -251,13 +289,14 @@ const go = (page, hash) => () =>
     return Date.now()
   }, hash)
 /** Leaps to one place after the other. */
-async function leaps(page, hashOf, name, seconds) {
+async function leaps(page, hashOf, name, seconds, list = chosen) {
   const rows = []
-  for (const one of chosen) {
-    const { frames, MB, dots } = await film(page, go(page, hashOf(one)), seconds)
+  for (const one of list) {
+    const { frames, MB, byKind, files, dots } = await film(page, go(page, hashOf(one)), seconds)
     const box = await page.locator('canvas#view').boundingBox()
     const told = await compared(frames, box)
     save(join(name, one.id), frames, told)
+    writeFileSync(join(out, name, one.id, 'came.json'), JSON.stringify(files))
     const all = Math.round(box.width * ratio) * Math.round(box.height * ratio)
     rows.push({
       id: one.id,
@@ -268,6 +307,7 @@ async function leaps(page, hashOf, name, seconds) {
       moving: +(100 * (told[0]?.moving ?? 0)).toFixed(1),
       dots: +(dots / all).toFixed(2),
       MB,
+      ...byKind,
       frames: frames.length,
     })
     results[name] = rows
@@ -291,6 +331,15 @@ try {
     console.table(results.visit)
     keep()
     await visitor.close()
+  }
+  if (parts.includes('early')) {
+    // Whoever has just come in clicks at once.
+    for (const one of chosen.slice(0, 2)) {
+      const visitor = await newVisitor()
+      const { page } = await open(visitor)
+      await leaps(page, (one) => `${poseOf(one)}&match=${one.id}`, `early ${one.id}`, 20, [one])
+      await visitor.close()
+    }
   }
   for (const [part, hashOf] of [
     ['photos', (one) => `${poseOf(one)}&match=${one.id}`],

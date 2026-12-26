@@ -78,6 +78,8 @@ insides, so it works with every release. `--only=photos,walk` and `--some=3` mak
   `sharp` when no more than 1 % of the small squares at full size still differ from the picture after 15 s. `dots` is the share of the
   screen's dots that are drawn. `moving` was left out, as it never rests. Whether a picture is torn or black only eyes can tell: look at the
   pictures it keeps.
+- What came over the line in those seconds stands beside each jump in MB: all, then shapes, pictures, light and the rest, and each file in `came.json`.
+- `early` opens each of the first two photographs with a new profile, the moment one can enter.
 - `walk`: keys and wheel at the entrance, the bridge and Moser's garden. Walk, rise, fly, come down. The times of frames are taken without the film, and
   the step from moving to rest from a second round with it.
 - `shadows`: the brightness of the same patch of ground from 2, 6, 20 and 40 m.
