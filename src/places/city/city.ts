@@ -241,7 +241,7 @@ const streets = `
   // Between the lawns of the palace gardens lie pale gravel in the open and
   // trodden dark earth with moss below the trees (A47891, A47191S).
   float garden=max((1.-smoothstep(-5.6,-5.,road))*(1.-flank)*(1.-beyond)*(1.-refuge),island), under=1.-smoothstep(.5,.92,plate.r);
-  float bare=0., lawn=0., tall=.5; vec3 tread=vec3(0.);
+  float bare=0., lawn=0.; vec3 tread=vec3(0.);
   if(garden>0.) {
     float damp=clamp(under*(.75+.7*noise2(other*.33))+.55*smoothstep(.12,.45,plate.g),0.,1.);
     vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
@@ -276,7 +276,6 @@ ${walks('vGround')}
   vec3 facing=normalize(vNormal);
   if(plate.g>.2) {
     vec4 sod=tussock(vGround);
-    tall=sod.x;
     vec2 mown=mownTurf(vGround,gx,gy,sod.x);
     float fallen=.68*mown.x;
     float steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
@@ -434,9 +433,8 @@ export function city(scene: T.Scene) {
             #ifdef SOFT_READ
               // The blades hand on light to each other, and that light is green. The traced cells know
               // only the ground below them. As in the gardens' own turf (gardens.ts).
-              vec3 above=fromAbove(abs(dot(normalize(vNormal),vViewPosition)),tall);
-              reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.12,1.22,.92)*above,lawn*softKnown);
-              reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.35,1.45,1.1)*above,lawn*softKnown);
+              reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.12,1.22,.92),lawn*softKnown);
+              reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.35,1.45,1.1),lawn*softKnown);
             #endif`,
           )
           .replace('#include <opaque_fragment>', distantAir())
