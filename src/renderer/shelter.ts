@@ -76,13 +76,7 @@ export const skyExposure = `
       #ifdef LOCAL_SKY
         if(localSky>=0.) openShare=localSky;
       #endif
-      vec3 ground=vec3(0.,1.,0.);
-      vec4 groundRun=vec4(dFdx(skyPoint.xz),dFdy(skyPoint.xz));
-      #ifdef FINE_READ
-        // Nothing below takes the picture of the ground where all of the light was traced.
-        if(fineKnown<1.||covered<1.)
-      #endif
-      ground=floorLight(skyPoint,probeN,groundRun);
+      vec3 ground=floorLight(skyPoint,probeN);
       openShare=mix(openShare,ground.x,ground.z);
       // Whatever hides the sky close by hides the lit walls as well.
       traced.rgb*=mix(1.,ground.y,ground.z);
