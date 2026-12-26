@@ -63,11 +63,6 @@ export function readingApart(
     if ('came' in data) return all()
     if ('there' in data) return void (data.there === places && arrived())
     if ('opened' in data) return hand(data.opened)
-    if ('over' in data) {
-      overs.get(data.over)?.()
-      return void overs.delete(data.over)
-    }
-    if ('mix' in data) return mixed.get(data.shape)?.(data.step, data.mix)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -83,8 +78,6 @@ export function readingApart(
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
-  const mixed = new Map<number, (step: number, words: Uint32Array) => void>()
-  const overs = new Map<number, () => void>()
   for (const one of [worker, ...readers]) {
     one.onmessage = take
     one.onerror = stopped
@@ -119,26 +112,6 @@ export function readingApart(
         post({ id, shape, cut, by, where: told ? undefined : where })
         told = true
       })
-    }
-    read.mixesOf = ({ many, size, faces }, { fields }) => {
-      // It may come with more that no worker can be sent.
-      const sampled = { many, size, faces }
-      post({ shape, sampled, layout: { fields }, where: told ? undefined : where })
-      told = true
-      return {
-        learn: (learn, name) => post({ shape, learn, name }),
-        forget: (forget) => post({ shape, forget }),
-        face: (face) => post({ shape, face }),
-        again(again, tell) {
-          mixed.set(shape, tell)
-          post({ shape, again })
-        },
-        over(tell) {
-          const id = asks++
-          overs.set(id, tell)
-          post({ shape, over: id })
-        },
-      }
     }
     return read
   }

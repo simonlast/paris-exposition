@@ -450,7 +450,6 @@ export async function openLibrary(
       }
       if (reads) {
         source.steps = reads(where)
-        source.mixesOf = source.steps.mixesOf
         source.cut = source.steps.cut
       }
       source.where = where
@@ -464,6 +463,5 @@ export async function openLibrary(
  * nobody wants it any more: unless it is under way by then, it fails with an AbortError.
  */
 export type Reads = (where: number[]) => ((step: number, by?: number) => Promise<Piece[] | Parcel>) & {
-  mixesOf?: Source['mixesOf']
   cut?: Source['cut']
 }
