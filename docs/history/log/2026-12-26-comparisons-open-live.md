@@ -14,6 +14,7 @@
   while one looks. The fixed waits were up to 3 s and then 0.8 s, now 1.5 s and 0.2 s.
 - **Ways to draw.** For some time after the door opens the card still makes those that only few places need, four at a
   time, and no photograph is drawn before they are there. While somebody waits for one, twelve go at a time.
+- **Neighbours.** They are asked for once the open one is as sharp as it gets, or they would take the line from it.
 - **Links.** A link to a photograph or to the archive shows it at once. It hung behind the poster until the fair stood.
 
 `node tools/proof/opened.mjs A46160 …` tells for each photograph what it waited for and until when.

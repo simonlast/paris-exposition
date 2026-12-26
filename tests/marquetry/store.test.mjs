@@ -279,6 +279,44 @@ test('What comes first is asked for first', async () => {
   assert.deepEqual(asked, steps.toReversed())
 })
 
+test('What a place is known to need goes before what a view asks for on the way', async () => {
+  const before = await row(64 * 2 ** 20)
+  for (let i = 0; i < 40; i++) before.look(3)
+  const [{ steps }] = before.store.present()
+  const { store } = await row(64 * 2 ** 20)
+  const [{ shape: there }, { shape: here }] = store.present()
+  const asked = []
+  for (const [name, one] of Object.entries({ there, here })) {
+    const { read } = one
+    one.read = (step, by) => (asked.push([name, step]), read(step, by))
+  }
+  const last = there.here.length - 1
+  store.ask(here, 0, 2)
+  store.bring((one) => (one === there ? steps : undefined), true)
+  // It can't be drawn without what it stands on, so that has to come before it.
+  while (store.waits()) store.load(1e9)
+  const own = asked.filter(([name]) => name === 'there').map(([, step]) => step)
+  assert.deepEqual(
+    [...own].sort((a, b) => a - b),
+    steps,
+  )
+  own.forEach((step, i) =>
+    assert.ok(
+      there.under[step].every((u) => own.indexOf(u) < i),
+      `${step} before what it stands on`,
+    ),
+  )
+  assert.deepEqual(asked.at(-1), ['here', 0])
+  // Whoever turns back on the way doesn't wait for the rest of it.
+  asked.length = 0
+  store.bring((one) => (one === there ? [last] : undefined), true)
+  assert.equal(there.state[last], 1)
+  store.keepNone()
+  assert.equal(there.state[last], 0)
+  store.load(1e9)
+  assert.deepEqual(asked, [])
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
