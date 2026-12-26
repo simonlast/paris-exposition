@@ -113,7 +113,10 @@ rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
   mkdirSync(join(folder, 'first'), { recursive: true })
   // What is missed most comes first, so that a visitor soon sees all in its shape.
-  const all = await drawnFile(library, steps)
+  const all = await drawnFile(
+    library,
+    steps.map(([head, some, much]) => [marks.get(head), some, much]),
+  )
   const file = `${digest(all).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'first', file), all)
   writeFileSync(
