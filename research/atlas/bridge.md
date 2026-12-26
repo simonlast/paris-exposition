@@ -16,7 +16,7 @@ The [plan](../README.md) supplies the coordinate convention. The [street study](
 
 ## In the simulation
 
-[Gallery](../../src/street.ts) · [Cross sections](../../src/portals.json) · [Roof checks](../../tests/galleryRoof.mjs) · [Feedback G01–G06, Q01–Q07](../../FEEDBACK.md)
+[Gallery](../../src/street.ts) · [Cross sections](../../src/portals.json) · [Roof checks](../../tests/galleryRoof.mjs) · [Feedback G01–G06, Q01–Q07](../../docs/feedback.md)
 
 Run the two close arch views and A73764X together. Keep the right-hand passage and west key crops separate. Walk down from the street to check sill, curb and contacts in motion.
 

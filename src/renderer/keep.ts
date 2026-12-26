@@ -6,10 +6,27 @@
 //
 // Large pictures also arrive that way: first a small version, and the full one from
 // here, those in view first. Nothing needs to be told which pictures those are.
+import { atOnce as inOneGo } from '../marquetry/turns.ts'
 import * as T from 'three'
+import { boxRound, plainNumbers } from '../geometry/numbers.ts'
+import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
-import { reads, slots } from './reads.ts'
-import { cameFrom, originOf, picture, starting, sendTurn } from './pictures.ts'
+import { forgetTexts, reads, slots } from './reads.ts'
+import { again, few } from '../arrive.ts'
+import {
+  askedFirst,
+  cameFrom,
+  decoded,
+  full,
+  nameOf,
+  opened,
+  originOf,
+  packed,
+  picture,
+  roomToSend,
+  sendTurn,
+  starting,
+} from './pictures.ts'
 
 /**
  * Something a picture hangs on, and how often its width and height fit in a metre
@@ -28,6 +45,8 @@ type Kept = {
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
+  /** What it hangs on, until the first view is there. */
+  on: Set<T.Mesh>
 }
 type Job = { kept: Kept; level: number; image: ImageBitmap; load?: Load }
 
@@ -36,42 +55,92 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
   const at = g.attributes.position,
     uv = g.attributes[channel]
   if (!at || !uv) return
-  const corner = (i: number) => (g.index ? g.index.getX(i) : i)
+  if ([at, uv, g.index].some((a) => a instanceof T.BufferAttribute && isEmptied(a))) {
+    const told = toldOf(at, g.index, uv) as number[] | undefined
+    return told && fromNumbers(told)
+  }
+  const index = g.index?.array
   const count = Math.floor((g.index ?? at).count / 3)
-  const [a, b, c, d] = [0, 1, 2, 3].map(() => new T.Vector3())
   const list: Place[] = []
+  // Where a corner lies, and which part of the picture it shows. Three asks for each number
+  // how it is kept, which takes far longer than the sums.
+  const placed = plainNumbers(at),
+    shown = plainNumbers(uv)
+  const reads = (a: typeof at, plain: typeof placed) =>
+    plain?.step === 1
+      ? (i: number, k: number) => plain.array[i * plain.size + k]
+      : (i: number, k: number) => a.getComponent(i, k)
+  const place = reads(at, placed),
+    show = reads(uv, shown)
+  // Of every triangle its size and how fine the picture lies across and up, `many` so far.
+  const found = new Float64Array(3 * Math.min(long, count))
   for (let start = 0; start < count; start += long) {
     const box = new T.Box3()
-    const found: [number, number, number][] = []
-    let largest = 0
-    for (let i = start; i < Math.min(count, start + long); i++) {
-      const [p, q, r] = [corner(3 * i), corner(3 * i + 1), corner(3 * i + 2)]
-      box.expandByPoint(a.fromBufferAttribute(at, p))
-      box.expandByPoint(b.fromBufferAttribute(at, q))
-      box.expandByPoint(c.fromBufferAttribute(at, r))
-      b.sub(a)
-      c.sub(a)
-      const area = d.crossVectors(b, c).length()
+    let many = 0,
+      largest = 0
+    const end = Math.min(count, start + long)
+    const corners = new Uint32Array(3 * (end - start))
+    for (let i = 0; i < corners.length; i++) corners[i] = index ? index[3 * start + i] : 3 * start + i
+    boxRound(box, at, corners)
+    for (let i = 0; i < corners.length; i += 3) {
+      const p = corners[i],
+        q = corners[i + 1],
+        r = corners[i + 2]
+      const x = place(p, 0),
+        y = place(p, 1),
+        z = place(p, 2)
+      const bx = place(q, 0) - x,
+        by = place(q, 1) - y,
+        bz = place(q, 2) - z
+      const cx = place(r, 0) - x,
+        cy = place(r, 1) - y,
+        cz = place(r, 2) - z
+      const nx = by * cz - bz * cy,
+        ny = bz * cx - bx * cz,
+        nz = bx * cy - by * cx
+      const area = Math.sqrt(nx * nx + ny * ny + nz * nz)
       if (!area) continue
       largest = Math.max(largest, area)
-      const crossing = [0, 1].map((k) => {
-        const from = uv.getComponent(p, k)
-        d.copy(c).multiplyScalar(uv.getComponent(q, k) - from)
-        return d.addScaledVector(b, from - uv.getComponent(r, k)).length() / area
-      })
-      found.push([area, crossing[0], crossing[1]])
+      found[many] = area
+      for (let k = 0; k < 2; k++) {
+        const from = show(p, k)
+        const s = show(q, k) - from,
+          t = from - show(r, k)
+        const dx = cx * s + bx * t,
+          dy = cy * s + by * t,
+          dz = cz * s + bz * t
+        found[many + 1 + k] = Math.sqrt(dx * dx + dy * dy + dz * dz) / area
+      }
+      many += 3
     }
-    // Slivers show nothing.
-    const wide = found.filter(([area]) => area > 1e-4 * largest)
-    const least = (of: (one: [number, number, number]) => number) =>
-      wide.reduce((low, one) => Math.min(low, of(one)), Infinity)
-    if (wide.length)
-      list.push({
-        box,
-        across: least((one) => one[1]),
-        up: least((one) => one[2]),
-        more: least((one) => Math.max(one[1], one[2])),
-      })
+    let across = Infinity,
+      up = Infinity,
+      more = Infinity,
+      any = false
+    for (let i = 0; i < many; i += 3) {
+      // Slivers show nothing.
+      if (!(found[i] > 1e-4 * largest)) continue
+      any = true
+      across = Math.min(across, found[i + 1])
+      up = Math.min(up, found[i + 2])
+      more = Math.min(more, Math.max(found[i + 1], found[i + 2]))
+    }
+    if (any) list.push({ box, across, up, more })
+  }
+  return list
+}
+
+// As plain numbers, for shapes that come without their own.
+export const toNumbers = (list: Place[]) =>
+  list.flatMap(({ box: { min, max }, across, up, more }) =>
+    [...min.toArray(), ...max.toArray(), across, up, more].map((n) => +n.toPrecision(7)),
+  )
+function fromNumbers(told: number[]) {
+  const list: Place[] = []
+  for (let i = 0; i < told.length; i += 9) {
+    const [across, up, more] = told.slice(i + 6)
+    const [min, max] = [0, 3].map((k) => new T.Vector3().fromArray(told, i + k))
+    list.push({ box: new T.Box3(min, max), across, up, more })
   }
   return list
 }
@@ -84,20 +153,34 @@ export function levelFor(
   focal: number,
   ahead = 0,
 ) {
-  let level = most
-  for (const { box, across, up, more } of places) {
+  if (most <= 0) return most
+  // This runs for thousands of places in every picture, so it goes by plain numbers, and works
+  // out the level once, for the place where the dots lie widest apart.
+  let least = Infinity
+  for (let i = 0; i < places.length; i++) {
+    const {
+      box: { min, max },
+      across,
+      up,
+      more,
+    } = places[i]
     // The card goes by the denser side, or with slanted reading by the other one.
     const fine = Math.max(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
     )
-    for (const eye of eyes) {
-      const away = Math.max(0.3, box.distanceToPoint(eye) - ahead)
-      level = Math.min(level, Math.floor(Math.log2((fine * away) / focal)))
+    for (let k = 0; k < eyes.length; k++) {
+      const { x, y, z } = eyes[k]
+      const a = x < min.x ? min.x - x : x > max.x ? x - max.x : 0,
+        b = y < min.y ? min.y - y : y > max.y ? y - max.y : 0,
+        c = z < min.z ? min.z - z : z > max.z ? z - max.z : 0
+      const away = Math.max(0.3, Math.sqrt(a * a + b * b + c * c) - ahead)
+      const one = (fine * away) / focal
+      if (one < least) least = one
     }
-    if (level <= 0) return 0
+    if (least < 2) return 0
   }
-  return level
+  return Math.min(most, Math.floor(Math.log2(least)))
 }
 
 const one = new T.Matrix4()
@@ -145,6 +228,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const parts = carrier(renderer)
   const found = new Map<T.Texture['source'], Kept>()
   const known = new WeakSet<T.Material>()
+  // Where things hang only matters until the first view is there.
+  let begun = false
+  const hang = ({ on }: Kept, mesh: T.Mesh) => void (begun || on.add(mesh))
   const keptOf = (map: T.Texture) => {
     let kept = found.get(map.source)
     if (!kept) {
@@ -157,6 +243,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         most: 0,
         slant: 1,
         whole: false,
+        on: new Set(),
       }
       found.set(map.source, kept)
     }
@@ -165,22 +252,34 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
 
   /** Find out where each picture hangs. The shapes must still be there. */
-  function look(root: T.Object3D) {
+  function* looking(root: T.Object3D) {
     const shapes = new Map<string, Place[] | undefined>()
-    root.traverse((mesh) => {
-      if (!(mesh instanceof T.Mesh)) return
+    const meshes: T.Mesh[] = []
+    root.traverse((o) => {
+      if (o instanceof T.Mesh) meshes.push(o)
+    })
+    for (const mesh of meshes) {
+      yield
       const filled = mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage !== T.StaticDrawUsage
       const material = mesh.material as T.MeshStandardMaterial | T.Material[]
-      if (Array.isArray(material)) return material.forEach(leave)
+      if (Array.isArray(material)) {
+        for (const one of material) leave(one, mesh)
+        continue
+      }
       known.add(material)
       const told = reads(material)
-      for (const map of told.others) keptOf(map).whole = true
+      for (const map of told.others) {
+        const kept = keptOf(map)
+        kept.whole = true
+        hang(kept, mesh)
+      }
       // Leaves let light through by the same picture, in ways of their own.
       const odd = filled || !mesh.frustumCulled || material.alphaTest > 0 || !!mesh.customDepthMaterial
       for (const slot of slots) {
         const map = material[slot]
         if (!map) continue
         const kept = keptOf(map)
+        hang(kept, mesh)
         const list = kept.whole || odd || !originOf(map) ? undefined : told.how(slot)
         if (!list) {
           kept.whole = true
@@ -208,16 +307,19 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           kept.places.push(...placesOf(mesh, laid))
         }
       }
-    })
+    }
+    forgetTexts()
   }
   // Keep the pictures of a finish whole.
-  function leave(material: T.Material) {
-    if (known.has(material)) return
+  function leave(material: T.Material, mesh?: T.Mesh) {
+    if (known.has(material) && !mesh) return
     known.add(material)
-    for (const map of reads(material).others) keptOf(map).whole = true
-    for (const slot of slots) {
-      const map = (material as T.MeshStandardMaterial)[slot]
-      if (map) keptOf(map).whole = true
+    const own = slots.map((slot) => (material as T.MeshStandardMaterial)[slot])
+    for (const map of [...reads(material).others, ...own]) {
+      if (!map) continue
+      const kept = keptOf(map)
+      kept.whole = true
+      if (mesh) hang(kept, mesh)
     }
   }
 
@@ -259,24 +361,28 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   // Pictures that came small and are being fetched in full.
   const growing = new Set<T.Texture['source']>()
+  // An unpacked picture of 2048 pixels takes 16 MB. A hundred can come at once, so only a
+  // few are unpacked: behind the poster, and later one that is sent and one that is next.
+  const behindPoster = few(8),
+    later = few(2)
   // One picture is sent to its end before the next, so that few are on the card twice.
-  let line: Promise<unknown> = Promise.resolve()
-  const alone = (work: () => Promise<void>) => {
-    const done = line.then(work)
-    line = done.catch(() => {})
-    return done
-  }
+  const alone = few(1)
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
   // which a visitor first comes there.
   async function grow(map: T.Texture, opening: boolean) {
+    const { url, flip } = originOf(map)!
+    const file = await full(url).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      return packed(url)
+    })
+    const hands = opening ? behindPoster : later
+    await hands(async () => replace(map, await again(() => decoded(file, flip)), opening))
+  }
+  async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
     const { url, flip, level } = originOf(map)!
-    const image = await picture(url, flip).catch(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-      return picture(url, flip)
-    })
     // A closed picture has no size any more.
     const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]
@@ -291,6 +397,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         }
       })
     else if (!opening) await sendTurn()
+    else await roomToSend(4 * width * height * new Set(hung().map(formatOf)).size)
     const maps = hung()
     // Another use may have come meanwhile, of a kind that was not sent.
     const sent = loads.size > 0 && maps.every((one) => usual(one) && loads.has(formatOf(one)))
@@ -328,6 +435,40 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     } else for (const { plain } of loads.values()) plain.dispose()
     globalThis.dispatchEvent?.(new Event('picture'))
   }
+  // Whether all that a picture hangs on is so far away that its small version, 256 dots long, does
+  // until the full one is there. At 100 m a dot of the screen covers 7 cm, as much as a dot of the
+  // small version if it is spread over 18 m.
+  const ball = new T.Sphere()
+  const roundOf = (shape: T.BufferGeometry) => {
+    const { boundingSphere, boundingBox } = shape
+    if (boundingSphere) return boundingSphere
+    if (boundingBox) return boundingBox.getBoundingSphere(new T.Sphere())
+    const at = shape.attributes.position
+    // One without its numbers can't be measured.
+    if (!(at instanceof T.BufferAttribute) || isEmptied(at)) return
+    shape.computeBoundingSphere()
+    return shape.boundingSphere!
+  }
+  const distant = ({ on }: Kept, eyes: T.Vector3[]) => {
+    const near = (round: T.Sphere, matrix: T.Matrix4) => {
+      ball.copy(round).applyMatrix4(matrix)
+      return !eyes.every((eye) => ball.distanceToPoint(eye) > 100)
+    }
+    for (const mesh of on) {
+      const { geometry, matrixWorld } = mesh
+      // What a shader moves about may be anywhere.
+      if (!mesh.frustumCulled) return false
+      const round = roundOf(geometry)
+      if (!round) return false
+      if (mesh instanceof T.InstancedMesh) {
+        if (mesh.instanceMatrix.usage !== T.StaticDrawUsage || !mesh.count) return false
+        const { array } = mesh.instanceMatrix
+        for (let i = 0; i < Math.min(mesh.count, array.length / 16); i++)
+          if (near(round, one.fromArray(array, 16 * i).premultiply(matrixWorld))) return false
+      } else if (near(round, matrixWorld)) return false
+    }
+    return on.size > 0
+  }
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
   // that hang nowhere yet. Those that come later get some time to be hung.
@@ -348,18 +489,26 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         lack -= levelFor(kept, eyes, focal * Math.SQRT2, 5)
         if (lack <= 0) continue
       }
-      lacking.push({ map, lack, wait: judged || !late })
+      lacking.push({ map, lack, wait: judged || !(late || (kept && all && distant(kept, eyes))) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
     const waited: Promise<void>[] = []
-    for (const { map, wait } of lacking) {
+    const fetch = (map: T.Texture, opening: boolean, after?: Promise<unknown>) => {
       const { source } = map
       growing.add(source)
-      const done = grow(map, all && wait)
+      return Promise.resolve(after)
+        .then(() => grow(map, opening))
         .catch((e) => console.warn(e))
         .finally(() => growing.delete(source))
-      if (wait) waited.push(done)
     }
+    for (const { map, wait } of lacking) {
+      if (!wait) continue
+      if (all) askedFirst.add(nameOf(originOf(map)!.url))
+      waited.push(fetch(map, all))
+    }
+    // What nobody waits for doesn't hold up what somebody does.
+    const first = waited.length ? Promise.all(waited) : undefined
+    for (const { map, wait } of lacking) if (!wait) void fetch(map, false, first)
     return waited
   }
   /**
@@ -368,8 +517,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
    */
   async function open(eye: T.Vector3, focal: number) {
     const waited = settle([eye], focal, true)
+    begun = true
+    for (const { on } of found.values()) on.clear()
     parts.prepare()
     await Promise.all(waited)
+    opened()
   }
   const sizeOf = ({ width, height, maps }: Kept, level: number) => {
     const cards = new Set([...maps].map(cardOf)).size
@@ -495,27 +647,39 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let before = 0,
     drawn = 0,
     turn = 0,
+    // The lens for which it was last judged what is lacking, in pixels.
+    near = 0,
     lacks = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
   const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
-  /** Called for each frame, before it is drawn. */
-  function step(camera: T.PerspectiveCamera, height: number, now = performance.now()) {
+  /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
+  function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
     for (const [kept, job] of jobs) {
       if (!job) continue
-      if (send(job)) {
+      let whole = send(job)
+      while (unseen && !whole) whole = send(job)
+      if (whole) {
         job.image.close()
         jobs.delete(kept)
       }
-      break
+      if (!unseen) break
     }
-    sharpen(Math.min(0.1, (now - drawn) / 1000))
+    sharpen(unseen ? Infinity : Math.min(0.1, (now - drawn) / 1000))
     drawn = now
-    if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
-    if (turn++ % 6) {
-      // A still view is drawn once. Come back for what it lacks.
-      if (lacks || starting.size || eye.distanceTo(last) > 0.01)
+    // One that is still on its way asks once it is there. Until then nothing changes.
+    if (blurred.size || [...jobs.values()].some(Boolean))
+      globalThis.dispatchEvent?.(new Event('picture'))
+    const focal = (camera.projectionMatrix.elements[5] * height) / 2
+    if (turn++ % 6 && !unseen) {
+      // A still view is drawn once. Come back for what it lacks, also after a closer look.
+      if (
+        (lacks && jobs.size < 6) ||
+        starting.size ||
+        eye.distanceTo(last) > 0.01 ||
+        focal > 1.01 * near
+      )
         globalThis.dispatchEvent?.(new Event('picture'))
       return
     }
@@ -526,8 +690,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     last.copy(eye)
     before = now
     if (ahead && eye.distanceTo(ahead) < 3) ahead = undefined
+    near = focal
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
-    const focal = (camera.projectionMatrix.elements[5] * height) / 2
     settle(eyes, focal, false)
     arrivals()
     let bytes = 0,
@@ -575,6 +739,19 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
-  const keeper = { expect, open, look, leave, step, told, found, room }
+  /** Whether the view of the last frame has every picture as sharp as it needs. */
+  const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
+  const keeper = {
+    expect,
+    open,
+    look: (root: T.Object3D) => inOneGo(looking(root)),
+    looking,
+    leave,
+    step,
+    told,
+    found,
+    room,
+    sharpest,
+  }
   return keeper
 }

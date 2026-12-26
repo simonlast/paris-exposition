@@ -24,7 +24,7 @@ const rounded = (row) =>
 const machine = soak || sweep || process.argv[2] === '--m5'
 const route = soak ? 'orbit' : process.argv[machine ? 3 : 2]
 // Opt in to the same sight line with the opposite physical traversal. Keep
-// the ordinary sweep unchanged. Save positions for tools/shadowPacing.mjs.
+// the ordinary sweep unchanged.
 const avenueReturn = process.argv[2] === '--m5' && route === 'avenueReturn'
 // A single named tree pass can be replayed with the same inputs as the suite.
 const treeRoutes = [

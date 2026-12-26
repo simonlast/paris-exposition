@@ -2,9 +2,10 @@ import { castShadows } from './cast.ts'
 import * as T from 'three'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
+import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
-import { joinedIn, trimsOnly, type Hidden } from './joined.ts'
+import { isWatched, joinedIn, trimsOnly, type Hidden } from './joined.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -305,6 +306,7 @@ const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, turn?: Turn) {
   const joined = joinedIn(scene)
+  const { children } = scene
   // Shadows first, so that the picture can leave out what is out of view.
   if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene, camera)
   const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
@@ -328,6 +330,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         for (const item of still(scene)) {
           const { mesh } = item
           if (!mesh.visible || !mesh.layers.test(camera.layers) || !unseen(item, view, cover)) continue
+          if (isWatched(mesh)) continue
           restore.push(mesh)
           mesh.visible = false
         }
@@ -335,7 +338,8 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
       hidden = (box, mesh) => {
-        const backing = supports.get(mesh)
+        // Mirrors ask this of every group of things, so look up only what is used.
+        const backing = backings || walls ? supports.get(mesh) : undefined
         return (
           (backings && backing && covered(backing, camera, view.planes[5])) ||
           (walls && backing && walls.hiddenCast(backing.footprint)) ||
@@ -347,6 +351,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       }
       for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
+        if (isWatched(mesh)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
         if (pose) {
           if (mesh.geometry !== geometry || view.intersectsBox(bounds)) continue
@@ -371,8 +376,11 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       })
     }
     joined?.prepare(camera, hidden, casting)
+    // What casts may be on any layer.
+    if (!casting && !scene.matrixWorldAutoUpdate) scene.children = onLayers(scene, camera.layers)
     renderer.render(scene, camera)
   } finally {
+    scene.children = children
     joined?.done()
     for (const { layers, mask } of away) layers.mask = mask
     away.length = 0

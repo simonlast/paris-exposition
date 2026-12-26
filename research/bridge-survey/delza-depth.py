@@ -80,7 +80,7 @@ def residuals(cam, hull):
 
 
 def held(cam):
-    # British lantern. Coordinates follow britishFrame and britishLantern.ts.
+    # British lantern. Coordinates follow britishFrame and places/britain/lantern.ts.
     az = np.deg2rad(-5.71)
     c, s = np.cos(az), np.sin(az)
     x, z = [-54.05, -91.65] + (52.17 / 2 - 1.75 - 37.65) * np.array([c, s])

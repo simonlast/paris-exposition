@@ -307,9 +307,9 @@ export const stuffs = {
   // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
   // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
   courtGilt: {
-    colour: 0xb9ae90,
-    bloom: 0xc6bfa6,
-    hollow: 0x94876a,
+    colour: 0xa9a18a,
+    bloom: 0xc2bca8,
+    hollow: 0x7c735c,
     roughness: 0.6,
     metalness: 0.18,
     weather: 0.75,
@@ -562,6 +562,7 @@ export const toned = new Set<string>([
   'court-elephant',
   'court-elephant-tusks',
   'gallery-basket-girl',
+  'court-builder',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
 const [trophyFoot, prowFoot] = [9.982, 1.681]
@@ -684,7 +685,7 @@ const placed: Site[] = [
   ...dancers,
   ...slabs,
   // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
-  // honour to the gallery (A47908). Its board is in britishRooms.ts.
+  // honour to the gallery (A47908). Its board is in places/britain/rooms.ts.
   {
     name: 'Britain · Arms of Elizabeth I',
     cast: 'elizabeth-arms',

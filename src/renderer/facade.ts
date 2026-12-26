@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
+import { onlyOnCard } from './pictures.ts'
 import { loadScans, scanGLSL } from './scans.ts'
 import { arrive } from '../arrive.ts'
 import { worn } from './worn.ts'
@@ -109,7 +110,7 @@ export async function loadFacade() {
   scans.generateMipmaps = true
   scans.anisotropy = 4
   scans.needsUpdate = true
-  return { scans, wear, stone: await stone }
+  return { scans: onlyOnCard(scans), wear, stone: await stone }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 

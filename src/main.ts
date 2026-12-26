@@ -1,8 +1,12 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { outlook } from './outlook'
 import { again } from './arrive.ts'
+import { keepAsking } from './pictures'
 import { archive } from './archive'
+import { noWebGPU } from './marquetry/support.ts'
+import { goOld } from './renderer/cutting'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -26,7 +30,7 @@ import {
   type Flight,
 } from './flight'
 import { el } from './icons'
-import { departure, findMatch, type Match } from './matches'
+import { departure, findMatch, photoPath, type Match } from './matches'
 import {
   approach,
   dist,
@@ -87,7 +91,7 @@ function fly(to: View) {
   halt()
   stride.stop()
   widening = true
-  draw?.kept?.expect(to.x, to.y, to.z)
+  draw?.expect(to)
   if (reduceMotion.matches) {
     view = { ...to }
     zoom = undefined
@@ -137,6 +141,20 @@ function nearest() {
   describe()
 }
 
+// Someone may open this photograph next.
+let resting = 0
+function foresee(m: Match) {
+  new Image().src = photoPath(m)
+  void draw?.foresee(viewOf(m))
+}
+const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
+// A pointer that only passes by asks for nothing.
+document.addEventListener('pointerover', (e) => {
+  clearTimeout(resting)
+  const over = e.target instanceof Element && e.target.closest<HTMLElement>('.photo-orb, .tile')
+  const m = over && findMatch(over.dataset.photo ?? null)
+  if (m) resting = window.setTimeout(() => foresee(m), 120)
+})
 const wall = archive(align, (p) => {
   site = p
   fly({ ...approach(p), y: walkingEye })
@@ -159,9 +177,10 @@ function align(m: Match) {
   site = places
     .filter((p) => p.ref === m.ref)
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
-  view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+  view = viewOf(m)
   plates.show(m)
   describe()
+  remember()
 }
 // Notes name other photographs. Going back returns to the same line.
 function follow(id: string) {
@@ -273,11 +292,12 @@ function advance(dt: number) {
   if (y === height) settle()
 }
 
+const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
+/** Ahead and to the right, as the keys say. */
+const heading = (): [number, number] => [axis('w', 's'), axis('d', 'a')]
 function update(dt: number) {
-  const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
   const fast = keys.has('shift')
-  const f = axis('w', 's'),
-    r = axis('d', 'a'),
+  const [f, r] = heading(),
     up = axis('e', 'q')
   if (up) scroll(up * dt * 900)
   if (!f && !r) {
@@ -300,27 +320,39 @@ function update(dt: number) {
   nearest()
 }
 
-// Copying the address shares the view. Write it only at rest.
+// Copying the address shares the view. Write it only at rest. A view at rest is
+// drawn again while its pieces arrive, which must not put the writing off.
+let noted = ''
 function remember() {
+  const hash = address()
+  if (hash === noted) return
+  noted = hash
   clearTimeout(saved)
   saved = window.setTimeout(save, 500)
 }
-function save() {
-  clearTimeout(saved)
-  saved = 0
+function address() {
   const params = new URLSearchParams()
   if (matched) {
     params.set('match', matched.id)
     plates.save(params)
   } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
   const at = flying ? flying.to : view
-  const hash = bookmark({ index, view: at, site, screen }, params)
+  return bookmark({ index, view: at, site, screen }, params)
+}
+function save() {
+  clearTimeout(saved)
+  saved = 0
+  const hash = address()
   if (hash !== location.hash) history.replaceState(history.state, '', location.search + hash)
 }
 window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // When the scene's own clock, which moves its clouds, started.
+  begun = 0,
+  // Frames since the photograph is there and the ring turns beside it.
+  rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
 function frame(time: number) {
@@ -343,12 +375,24 @@ function frame(time: number) {
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
     if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
-      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
-      if (dirty) {
+      // The scene may ask for another frame while it draws this one. A comparison is drawn
+      // only when asked, so that must not be lost, or its pictures stay as they opened.
+      const news = dirty
+      dirty = false
+      const waits = matched && document.body.classList.contains('unready')
+      // The first picture of a place can hold the page. Both have to be on the screen by then.
+      rings = waits && plates.there() ? rings + 1 : 0
+      if (waits && rings < 3) dirty = true
+      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+      if (waits && rings > 2 && draw.shown()) {
+        plates.ready(true)
+        // Most go on to the next one.
+        foresee(plates.step(1))
+      }
+      if (news) {
         tabs()
         remember()
       }
-      dirty = false
       renderTime = time
     }
   }
@@ -501,6 +545,8 @@ window.addEventListener('resize', () => {
 })
 restore()
 
+keepAsking()
+
 // The poster hangs in front until the scene is ready and someone clicks it. A
 // link to a view opens that view by itself.
 const poster = el('poster')
@@ -518,26 +564,79 @@ poster.onclick = enter
 
 function displayError(text: string) {
   draw = undefined
+  round?.leave()
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
   el('load').onclick = () => location.reload()
 }
-canvas.addEventListener('webglcontextlost', () =>
-  displayError('3D connection lost. Click to restart the exhibition.'),
-)
+// Start again where the visitor stands, unless it was lost right after a start.
+canvas.addEventListener('webglcontextlost', () => {
+  if (performance.now() < 60_000)
+    return displayError('3D connection lost. Click to restart the exhibition.')
+  save()
+  location.reload()
+})
+// Until the scene is there, one looks about in pictures of it and takes the first steps there.
+// Whoever wants to go further waits for the scene.
+const round = called
+  ? undefined
+  : outlook(entrance, open, (x, z) => {
+      Object.assign(view, { x, z })
+      dirty = true
+    })
+const looking = () => screen === 'explore' && !matched
+const goes = () =>
+  !looking() ||
+  !!flying ||
+  height !== undefined ||
+  keys.has('e') ||
+  keys.has('q') ||
+  (!!keys.size && !round?.walks())
+function lookRound() {
+  if (draw || !round) return
+  const [f, r] = heading()
+  const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
+  round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
+  requestAnimationFrame(lookRound)
+}
+lookRound()
+function open() {
+  el('load').hidden = true
+  ready = true
+  poster.classList.add('ready')
+  if (called) enter()
+}
 again(() => import('./world'))
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align), undefined, view)
-    el('load').hidden = true
+    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
+    const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
+    if (round) {
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
+      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      const until = performance.now() + 800
+      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+        scene(view, 0)
+        await new Promise(requestAnimationFrame)
+        calm = scene.calm() ? calm + 1 : 0
+      }
+      round.leave(() => view, usual)
+      // Whoever walks goes on at the same speed.
+      stride.step(1, ...heading(), keys.has('shift'))
+      // The clouds go on from where they stand in the pictures.
+      begun = performance.now()
+    }
+    draw = scene
     frame(performance.now())
-    ready = true
-    poster.classList.add('ready')
-    if (called) enter()
+    open()
   })
   .catch((e) => {
     console.error(e)
+    const none = e instanceof Error && e.message === noWebGPU
+    if (none && goOld()) return
     displayError(
-      'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+      none
+        ? 'This exhibition needs a browser with WebGPU.'
+        : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
     )
   })

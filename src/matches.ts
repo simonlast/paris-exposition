@@ -66,7 +66,7 @@ export const matches: Match[] = [
   {
     stop: 1,
     id: 'A47154',
-    ev: 0.95,
+    ev: 0.6,
     name: 'Lina Mouton',
     x: 2.9465,
     z: -3.705,
@@ -202,6 +202,8 @@ export const comparisonViews: Match[] = [
     ),
   ...survey,
 ]
+// The small copy, up to 480 px and 40 KB. tools/sources.mjs makes one of every photograph.
+export const thumbPath = (m: Match) => './photos/thumbs/' + m.id + '.webp'
 export const photoPath = (m: Match, full = false) =>
   './photos/' + (m.plate ? 'plates/' : full && !m.preview ? 'full/' : '') + m.id + '.jpg'
 export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)

@@ -15,9 +15,9 @@ from embreex.mesh_construction import TriangleMesh
 TRIANGLES, INDICES, VERTICES, FLOAT3, UINT3 = 0, 0, 1, 0x9003, 0x5003
 
 
-def open_scene(tris):
+def open_scene(tris, compact=130e6):
     try:
-        return shared(tris)
+        return shared(tris, compact)
     except Exception as e:
         print('Copying the mesh, about three minutes:', e, flush=True)
         scene = rtcs.EmbreeScene()
@@ -25,7 +25,7 @@ def open_scene(tris):
         return scene
 
 
-def shared(tris):
+def shared(tris, compact):
     # Embree reads four bytes past the last corner. A mapped file has them unless
     # it ends exactly on a page.
     if tris.nbytes % 4096 == 0 or tris.nbytes % 4096 > 4080:
@@ -61,7 +61,7 @@ def shared(tris):
     # The usual tree takes 69 bytes a triangle and the compact one 43, for rays about
     # 1.6 times slower. With 150 million triangles the usual one no longer fits in the
     # 16 GB of a free machine: release 33's first trace was killed while building it.
-    if len(tris) > 130e6:
+    if len(tris) > compact:
         call('rtcSetSceneFlags', None, P, C.c_int)(handle, 2)
     error = call('rtcGetDeviceError', C.c_int, P)(device)
     if error:

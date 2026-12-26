@@ -2,7 +2,18 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { keepPictures } from '../src/renderer/keep.ts'
-import { cameFrom, nameOf, originOf, starting, takeOver } from '../src/renderer/pictures.ts'
+import {
+  cameFrom,
+  expectPictures,
+  full,
+  nameOf,
+  opened,
+  openSmall,
+  originOf,
+  smallOf,
+  starting,
+  takeOver,
+} from '../src/renderer/pictures.ts'
 import { halved } from '../tools/smallPictures.mjs'
 
 // Where a colour picture is made of its numbers.
@@ -62,7 +73,7 @@ test('The scene opens with full pictures only where they show, or where that can
   const near = hang('near', 3)
   const far = hang('far', 300)
   const loose = hang('loose')
-  const numbers = hang('numbers', 300)
+  const numbers = hang('numbers', 90)
   numbers.colorSpace = T.NoColorSpace
   scene.updateMatrixWorld(true)
   const kept = keepPictures(renderer)
@@ -185,4 +196,164 @@ test('A full picture goes to the texture that took over its small one, not besid
   while (!sent.length) await new Promise((resolve) => setTimeout(resolve, 5))
   assert.deepEqual(sent, [used])
   assert.equal(used.image.width, 512)
+})
+
+test('Of many pictures that come at once, few are unpacked at a time', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  let open = 0,
+    most = 0,
+    made = 0
+  globalThis.createImageBitmap = async () => {
+    most = Math.max(most, ++open)
+    made++
+    const image = { width: 1024, height: 1024 }
+    image.close = () => void open--
+    return image
+  }
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  for (let i = 0; i < 30; i++) {
+    const map = new T.Texture({ width: 64, height: 64, close() {} })
+    cameFrom(map, 'many' + i, true, { width: 1024, height: 1024, level: 4 })
+    starting.set(map.source, { map, since: -Infinity })
+  }
+  keepPictures(renderer).step(new T.PerspectiveCamera(), 900)
+  while (made < 30 || open) await new Promise((resolve) => setTimeout(resolve, 5))
+  assert.equal(most, 2)
+})
+
+test('A still view that is drawn only when asked gets what it lacks, also after a closer look', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(url)
+    return { ok: true, blob: async () => url }
+  })
+  globalThis.createImageBitmap = async () => ({ width: 1024, height: 1024, close() {} })
+  let asked = false
+  globalThis.dispatchEvent = () => (asked = true)
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.dispatchEvent
+  })
+  const own = { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) }
+  const gl = new Proxy(own, {
+    get: (own, name) => own[name] ?? (/^[A-Z]/.test(name) ? name : () => {}),
+  })
+  const cards = new Map()
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: {
+      get: (map) => (cards.has(map) ? cards : cards.set(map, { __webglTexture: {} })).get(map),
+    },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  const scene = new T.Scene()
+  const hang = (name, away) => {
+    const map = new T.Texture({ width: 128, height: 128, close() {} })
+    map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 1024, height: 1024, level: 3, colour: true })
+    starting.set(map.source, { map, since: performance.now() })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map }))
+    wall.position.z = -away
+    scene.add(wall)
+  }
+  hang('painting', 4)
+  hang('across the street', 60)
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  const camera = new T.PerspectiveCamera(50)
+  // As the page does with a comparison: it draws when something changed, and then only
+  // when the scene has asked, also while it was drawn.
+  const look = async () => {
+    asked = true
+    for (let idle = 0; idle < 20; idle++) {
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      if (!asked) continue
+      asked = false
+      idle = 0
+      kept.step(camera, 600)
+    }
+  }
+  await look()
+  assert.deepEqual(fetched, ['painting'])
+  camera.zoom = 12
+  camera.updateProjectionMatrix()
+  await look()
+  assert.deepEqual(fetched, ['painting', 'across the street'])
+})
+
+test('What the first view is known to need in full is asked for early, and once', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url))
+    const response = new Response(new Blob(['x']))
+    return response
+  })
+  globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const place = [0, 1, 3, 2048, 2048, 1]
+  openSmall('small.bin', { 'a.webp': place, 'b.webp': place, 'c.webp': place })
+  let begin
+  expectPictures(['a.webp', 'c.webp', 'gone.webp'], new Promise((done) => (begin = done)))
+  const rest = () => new Promise((done) => setTimeout(done, 5))
+  await Promise.all(['./a.webp', './b.webp'].map((url) => smallOf(url, true)))
+  await rest()
+  assert.deepEqual(fetched, ['small.bin'])
+  begin()
+  await rest()
+  assert.deepEqual(fetched, ['small.bin', './a.webp'])
+  await full('./a.webp')
+  assert.equal(fetched.length, 2)
+  // The first is used up, and the others come when they are asked for.
+  await Promise.all(['./a.webp', './b.webp'].map(full))
+  assert.equal(fetched.length, 4)
+  opened()
+  await smallOf('./c.webp', true)
+  await rest()
+  assert.equal(fetched.length, 4)
+})
+
+test('The door does not wait for a picture that only hangs far away', async (t) => {
+  const asked = []
+  t.mock.method(globalThis, 'fetch', (url) => {
+    asked.push(url)
+    return url === 'near' ? Promise.resolve(new Response(new Blob(['x']))) : new Promise(() => {})
+  })
+  globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture() {},
+    ...targets,
+  }
+  const scene = new T.Scene()
+  const hang = (name, away) => {
+    const map = new T.Texture({ width: 256, height: 256, close() {} })
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3 })
+    starting.set(map.source, { map, since: performance.now() })
+    // Nobody can tell how a finish reads a picture of its own.
+    const finish = new T.ShaderMaterial({ uniforms: { own: { value: map } } })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), finish)
+    wall.geometry.computeBoundingSphere()
+    wall.position.z = -away
+    scene.add(wall)
+  }
+  hang('near', 60)
+  hang('far', 160)
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  await kept.open(new T.Vector3(), 900)
+  assert.deepEqual(asked.sort(), ['far', 'near'])
 })

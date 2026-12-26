@@ -5,6 +5,7 @@
 // from the postcard pc-esplanade-general. The doors on the other sides and the
 // bars of their windows are inferred.
 import * as T from 'three'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
 import { dice, fuse, hewn, hedge, painted, sheet, slab, softSlab, type V3 } from '../southKit.ts'
@@ -37,6 +38,7 @@ const plaster = 0xf2efe9,
   glass = 0x35424a,
   brown = 0x6d5b45,
   cement = 0xc6c8ca,
+  shutter = 0xe9e4da,
   deep = 0.32
 
 // An opening in a wall, from its middle and its foot. Heads are square, or
@@ -160,7 +162,33 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
         if (o.bare) continue
         const frame = o.white ? pale : brown
         if (o.shut) {
-          parts.push(slab(o.x, o.y, -0.12, o.w, o.h, 0.06, cream))
+          // Two painted shutters in a frame, a hand's breadth back, with their gap and hinges.
+          const leaf = o.w / 2 - 0.045
+          parts.push(slab(o.x, o.y, -0.17, o.w, o.h, 0.04, 0x4c453c))
+          for (const [y, h] of [
+            [o.y, 0.04],
+            [o.y + o.h - 0.04, 0.04],
+          ])
+            parts.push(slab(o.x, y, -0.12, o.w, h, 0.08, pale))
+          for (const i of both) {
+            const x = o.x + i * (leaf / 2 + 0.006)
+            parts.push(slab(o.x + i * (o.w / 2 - 0.017), o.y, -0.12, 0.034, o.h, 0.08, pale))
+            // Three upright boards to a leaf, held by two battens.
+            for (const k of [-1, 0, 1])
+              parts.push(
+                slab(
+                  x + (k * leaf) / 3,
+                  o.y + 0.046,
+                  -0.13,
+                  leaf / 3 - 0.005,
+                  o.h - 0.092,
+                  0.03,
+                  shutter,
+                ),
+              )
+            for (const q of [0.16, 0.76])
+              parts.push(softSlab(x, o.y + q * o.h, -0.105, leaf - 0.02, 0.06, 0.022, shutter))
+          }
           continue
         }
         if (!o.door && !o.white && !o.flush)
@@ -908,10 +936,53 @@ function douceFrance() {
   })
 }
 
+// The same skin with every edge that is longer than `most` along x halved until it is not.
+// A board drawn with corners at its ends alone would cut across the bend as a straight
+// chord, half a metre inside the tiles. Both faces beside an edge halve it at the same point.
+function divided(g: T.BufferGeometry, most: number) {
+  const flat = g.index ? g.toNonIndexed() : g,
+    names = Object.keys(flat.attributes),
+    from = names.map((n) => flat.attributes[n]),
+    out = names.map((): number[] => [])
+  type Corner = number[][]
+  const corner = (i: number): Corner =>
+    from.map((a) => Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k)))
+  const place = names.indexOf('position')
+  const cut = (t: [Corner, Corner, Corner]) => {
+    const wide = [0, 1, 2].map((k) => Math.abs(t[k][place][0] - t[(k + 1) % 3][place][0])),
+      k = wide.indexOf(Math.max(...wide))
+    if (wide[k] <= most) {
+      for (const c of t) c.forEach((v, n) => out[n].push(...v))
+      return
+    }
+    const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]],
+      m = a.map((v, n) => v.map((q, j) => (q + b[n][j]) / 2))
+    cut([a, m, c])
+    cut([m, b, c])
+  }
+  for (let i = 0; i < flat.attributes.position.count; i += 3)
+    cut([corner(i), corner(i + 1), corner(i + 2)])
+  const fine = new T.BufferGeometry()
+  names.forEach((n, i) => {
+    // Colours are bytes: read as fractions above, they go back the way they came.
+    const { itemSize, normalized } = from[i],
+      a = new T.BufferAttribute(
+        new (from[i].array.constructor as Float32ArrayConstructor)(out[i].length),
+        itemSize,
+        normalized,
+      )
+    out[i].forEach((v, k) => a.setComponent(Math.floor(k / itemSize), k % itemSize, v))
+    fine.setAttribute(n, a)
+  })
+  // Only a shape with an index is drawn with its own paint (`tiered` in kit.ts).
+  const whole = mergeVertices(fine)
+  whole.name = g.name
+  return whole
+}
 // The gallery's own eave, bent round the corner. The inner run looks toward
 // the middle of the curve and the outer one away from it.
 function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
-  const g = awning(1, brown).clone(),
+  const g = divided(awning(1, brown), pitch / 16 + 0.001),
     p = g.attributes.position,
     q = g.attributes.normal,
     v = new T.Vector3()

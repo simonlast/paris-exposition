@@ -102,6 +102,7 @@ import { sevresMarble } from './south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
+import { cutting } from './renderer/cutting'
 import { reflectedRow } from './renderer/detail'
 import {
   deck,
@@ -312,7 +313,10 @@ export async function streetMaterials(
       '#include <bumpmap_pars_fragment>',
       T.ShaderChunk.bumpmap_pars_fragment.replace(
         'return vec2( dBx, dBy );',
-        'return vec2( dBx, dBy ) * min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );',
+        `float bumpFade = min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );
+        dBx *= bumpFade;
+        dBy *= bumpFade;
+        return vec2( dBx, dBy );`,
       ),
     )
   }
@@ -389,7 +393,9 @@ export async function streetMaterials(
        #define cloud(at) clamp((texture2D(wear,at).g-.5)*50.,-2.,2.)
        float broad=cloud(run*vec2(.071,.093));
        float patchy=cloud(run*.29+.37);
-       diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       // The dust left the wall yellower than either plate: red over blue 1.35 beside the
+       // road, against 1.22 in A45530 and 1.11 in A47154.
+       diffuseColor.rgb*=vec3(.721,.738,.80)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
        // Handfuls of the float, a few to the metre, still show from across the street.
        float float_=cloud(run*1.63+.61);
        diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
@@ -438,11 +444,10 @@ export async function streetMaterials(
   }
   const limestone = stucco.clone()
   limestone.onBeforeCompile = limewash(0)
-  // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
-  // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  // All three plates of it, A47195 too, are a sixth redder than the road against
-  // green, never a fifth. More red than this looks pink on the walk.
-  stucco.color.setRGB(0.446, 0.44, 0.427)
+  // Pale sandstone, not brown (Simon, 23 December 2026). Beside the dry road a sunlit
+  // wall has 0.70 of its light in A45530 and 0.78 in A47154, and it is a tenth to a
+  // seventh redder than the road against green. At 0.44 the walk had only 0.60.
+  stucco.color.setRGB(0.573, 0.565, 0.548)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -500,11 +505,20 @@ export async function streetMaterials(
   // Blend the geometry and lighting of the carved surfaces before the
   // index change. A zero target marks shared vertices. Reflections
   // reuse only these. The shadow pass retains the original depth mesh.
+  // How dark a hollow is. Shapes in pieces bring the simpler ones their own.
+  const hollow = cutting ? 'color.x' : 'mix(color.x,target.w,weight)'
   const fold = relief.clone()
   fold.customProgramCacheKey = () => 'carved-grid'
   fold.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true
+    if (cutting) {
+      s.vertexShader = s.vertexShader.replace(
+        '#include <color_vertex>',
+        `vColor=vec4(instanceColor*${hollow},1.);`,
+      )
+      return
+    }
     s.vertexShader =
       'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
       s.vertexShader
@@ -516,10 +530,7 @@ export async function streetMaterials(
         #include <uv_vertex>`,
         )
         .replace('sheet=uv*span.xy;', 'sheet=(uv+vec2(0.,shift.x))*span.xy;')
-        .replace(
-          '#include <color_vertex>',
-          'vColor=vec4(instanceColor*mix(color.x,target.w,weight),1.);',
-        )
+        .replace('#include <color_vertex>', `vColor=vec4(instanceColor*${hollow},1.);`)
         .replace(
           '#include <beginnormal_vertex>',
           '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
@@ -549,15 +560,11 @@ export async function streetMaterials(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         castChart=${chart};
-        castCover=${cover ? 'mix(color.x,target.w,weight)' : '1.'};
+        castCover=${cover ? hollow : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
         )
-      if (cover)
-        s.vertexShader = s.vertexShader.replace(
-          'instanceColor*mix(color.x,target.w,weight)',
-          'instanceColor',
-        )
+      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*' + hollow, 'instanceColor')
       s.fragmentShader =
         'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
         s.fragmentShader

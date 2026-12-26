@@ -96,7 +96,10 @@ try {
         'vec3 iblRadiance=geometryNormal;',
       )
     const bounce = (f) =>
-      f.replace(/vec4 traced=indirectLight\([^;]*;/, 'vec4 traced=vec4(probeN,1.);covered=1.;mirrored=vec3(1.);')
+      f.replace(
+        /vec4 traced=indirectLight\([^;]*;/,
+        'vec4 traced=vec4(probeN,1.);covered=1.;mirrored=vec3(1.);',
+      )
     const air = (f) => {
       const at = f.lastIndexOf('void main')
       return f.slice(0, at) + f.slice(at).replace(/gl_FragColor\.rgb=throughAir\([^;]*;/, '')

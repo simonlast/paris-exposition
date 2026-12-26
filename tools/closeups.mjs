@@ -1,5 +1,5 @@
 // Cuts matched close-ups of a photograph and the scene, and looks at the main objects
-// from walking distance, for the critics and judges. See critique/README.md.
+// from walking distance, for the critics and judges. See docs/critique/README.md.
 //
 //   node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>]
 //   node tools/closeups.mjs <folder> <id> … --around [--gpu]
@@ -9,8 +9,10 @@
 // as one sheet, <folder>/<id>-around.jpg. It needs no details, and prints each place.
 // A place that is drawn already is skipped, and "all" stands for every comparison.
 // --gpu draws with a Mac's graphics card instead of in software, far faster.
+// With it the scene is drawn as the site does, with Marquetry; --old draws in the way before.
+// In software that takes a quarter of an hour and more, so only with --new.
 //
-// critique/details.json holds the details of each photograph: a name, what to check, and
+// docs/critique/details.json holds the details of each photograph: a name, what to check, and
 // a box as left, top, right and bottom in fractions of the picture. "walk" adds a view
 // from that many metres away, straight on and from the side.
 //
@@ -19,12 +21,11 @@
 // pictures behind them in parts/, and walk-<nn-name>-front.jpg and -side.jpg.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
 import { comparisonViews, photoPath } from '../src/matches.ts'
 import { walkable, walkingEye } from '../src/model.ts'
+import { asTheSite } from './newWay.mjs'
+import { openStage, tidy } from './stage.mjs'
 
 const root = new URL('../', import.meta.url).pathname
 const args = process.argv.slice(2)
@@ -37,7 +38,7 @@ if (!folder || !ids.length) {
 }
 const [shard, shards] = option('shard', '0/1').split('/').map(Number)
 const scans = option('scans', '/mnt/project-files/kahn-full')
-const details = JSON.parse(readFileSync(join(root, 'critique/details.json'), 'utf8'))
+const details = JSON.parse(readFileSync(join(root, 'docs/critique/details.json'), 'utf8'))
 const around = args.includes('--around')
 const long = 1000
 const rad = Math.PI / 180
@@ -53,41 +54,12 @@ const jobs = (ids[0] === 'all' ? comparisonViews.map((m) => m.id) : ids)
   .map((id) => {
     const view = comparisonViews.find((m) => m.id === id)
     if (!view) throw new Error(`${id} is not a comparison`)
-    if (!around && !details[id]) throw new Error(`${id} has no details in critique/details.json`)
+    if (!around && !details[id]) throw new Error(`${id} has no details in docs/critique/details.json`)
     return { id, view, details: details[id] ?? [] }
   })
 
-const server = await createServer({
-  logLevel: 'silent',
-  server: { port: 5300 + shard, host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'closeups-' + shard),
-})
-await server.listen()
-const browser = await chromium.launch({
-  // The small headless browser has no graphics card, the full one does.
-  ...(process.env.CHROME
-    ? { executablePath: process.env.CHROME }
-    : args.includes('--gpu')
-      ? { channel: 'chromium' }
-      : {}),
-  args: args.includes('--gpu')
-    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : [
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
-        '--ignore-gpu-blocklist',
-        '--js-flags=--expose-gc',
-      ],
-})
-const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } })
-page.setDefaultTimeout(600000)
-page.on('pageerror', (e) => console.error(e.message))
-const url = server.resolvedUrls.local[0] + 'closeups.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
 // A painting is fetched and decoded when it is first drawn, so count all of it.
-await page.addInitScript(() => {
+const countRequests = () => {
   window.asked = window.busy = 0
   for (const name of ['fetch', 'createImageBitmap']) {
     const plain = window[name].bind(window)
@@ -114,6 +86,13 @@ await page.addInitScript(() => {
       src.set.call(this, value)
     },
   })
+}
+const { page, close } = await openStage({
+  width: 1300,
+  height: 1300,
+  gpu: args.includes('--gpu'),
+  first: countRequests,
+  asSite: true,
 })
 const asked = () => page.evaluate(() => window.asked)
 const settled = async () => {
@@ -122,27 +101,20 @@ const settled = async () => {
     calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
   }
 }
-await page.goto(url)
-await page.evaluate(async () => {
-  const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(document.querySelector('#view'))
-})
+await page.evaluate(
+  async (first) => {
+    const { start } = await import('/tools/locatePage.js')
+    window.locate = await start(window.view, first)
+  },
+  asTheSite ? jobs[0]?.view : undefined,
+)
 await settled()
-// Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
-// a machine with 16 GB runs out of memory within a few pictures.
-const tidy = () =>
-  page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) {
-      globalThis.gc?.()
-      await new Promise((done) => setTimeout(done, 700))
-    }
-  })
-await tidy()
+await tidy(page)
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   let before = await asked(),
     r = await take()
-  for (let i = 0; i < 3 && before !== (await asked()); i++) {
+  for (let i = 0; i < 3 && !asTheSite && before !== (await asked()); i++) {
     before = await asked()
     await settled()
     r = await take()
@@ -234,7 +206,7 @@ const lookAround = async (id, view) => {
 }
 
 for (const { id, view, details } of jobs) {
-  await tidy()
+  await tidy(page)
   if (around) {
     try {
       await lookAround(id, view)
@@ -254,8 +226,10 @@ for (const { id, view, details } of jobs) {
     join(scans, id + '.jpg'),
     join(root, 'public', photoPath(view)),
   ].find((path) => existsSync(path))
-  const whole = await draw(view, 1200, join(parts, 'whole.scene.jpg'))
-  const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
+  // Only a walk up to something needs to know where in the scene each pixel lies.
+  const walks = details.some((d) => d.walk)
+  const whole = await draw({ ...view, flat: !walks }, 1200, join(parts, 'whole.scene.jpg'))
+  const points = walks && new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
   const list = [{ name: 'whole', box: [0, 0, 1, 1], scene: join(parts, 'whole.scene.jpg') }]
   for (const [i, d] of details.entries()) {
     const name = `${String(i + 1).padStart(2, '0')}-${slug(d.name)}`
@@ -272,6 +246,7 @@ for (const { id, view, details } of jobs) {
       h: Math.round((b - t) * height),
     }
     const scene = join(parts, name + '.scene.jpg')
+    await tidy(page)
     await draw({ ...view, crop, flat: true }, long, scene)
     list.push({ name, box: d.box, scene })
     if (!d.walk) continue
@@ -304,5 +279,4 @@ for (const { id, view, details } of jobs) {
       .trim(),
   )
 }
-await browser.close()
-await server.close()
+await close()

@@ -1,8 +1,11 @@
+import { compileInTurns } from './prepare.ts'
+import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../bridgeSurvey.ts'
+import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
-import { leavesOut, trimsOnly } from './joined.ts'
+import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
@@ -17,10 +20,13 @@ import {
   type View,
 } from '../model.ts'
 
-// A single cached map. Its origin moves in blocks of 128 / 256 texels
-// (1024 / 2048 maps), always along the light's axes. The fractional UV of
-// every stationary receiver therefore survives a move, even on a diagonal.
+// A single map around the visitor, kept in square tiles. When the visitor walks on, the
+// map moves by whole tiles along the light's axes and only those that are new are drawn,
+// in place of those left behind: the picture runs on from one edge at the other. So the
+// place of a wall in it stays the same, and no step costs a whole map.
 const street = 48
+const tiles = 16
+const tile = (2 * street) / tiles
 const fadeEnd = 38 / (2 * street)
 
 // Three copies the colour map onto the depth draw. Opaque solid casters
@@ -81,7 +87,7 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     representative.instanceColor = instanceColor
     group.add(representative)
   })
-  return renderer.compileAsync(group, camera, scene)
+  return compileInTurns(renderer, scene, camera, group.children)
 }
 
 // The projection onto y=0 estimates the station. Over all active solar
@@ -130,8 +136,8 @@ const bankLight = `
   }
 `
 
-// Three gives each shadow map a colour picture four bytes deep that nothing
-// reads. One byte is the least the browser accepts, and saves 150 MB here.
+// Three gives each shadow map a colour picture that nothing reads. `onlyDepth` lets go of it
+// before the first drawing.
 function shadowTarget(
   { mapSize: { x, y } }: T.LightShadow,
   type: T.TextureDataType = T.UnsignedIntType,
@@ -155,14 +161,36 @@ const fairCorners = outline.flatMap(([x, z]) => [new T.Vector3(x, -9, z), new T.
 const cityCorners = [-1500, 1100].flatMap((x) =>
   [-1200, 1500].flatMap((z) => [new T.Vector3(x, -9, z), new T.Vector3(x, 60, z)]),
 )
-function siteSun(light: T.DirectionalLight) {
+// How many times larger an error may be in it than in the map round the visitor, and metres
+// from the visitor beyond which it may be larger still, as nobody can see it from there.
+const soft = 2,
+  fromAfar = 200,
+  mostAfar = 2.5
+type Tile = {
+  part: number
+  /** Of the part, in shares of its width and height. */
+  x: number
+  y: number
+  middle: T.Vector3
+  /** How far off its shapes were when it was finished, or 0. */
+  done: number
+}
+/** The depths of each part of the large map, as they were found when the site was built. */
+export type MadeShade = {
+  /** Towards the sun. For any other they are of no use. */
+  sun: T.Vector3
+  tile(i: number): Promise<Uint16Array<ArrayBuffer>>
+}
+/** Tells how a map of the sun is doing that is drawn a part at a time. */
+type PartOf = NonNullable<ReturnType<typeof joinParts>>['partOf']
+function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   const { shadow } = new T.DirectionalLight()
   const position = new T.Vector3(),
     centre = new T.Vector3()
   // Parts that change with distance are as they look from high up.
-  const high = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
-  high.position.set(0, 3000, 0)
-  high.updateMatrixWorld()
+  const above = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
+  above.position.set(0, 3000, 0)
+  above.updateMatrixWorld()
   const uniforms = {
     siteMap: { value: null as T.Texture | null },
     siteMatrix: { value: new T.Matrix4() },
@@ -171,6 +199,10 @@ function siteSun(light: T.DirectionalLight) {
     cityTexel: { value: new T.Vector3() },
   }
   shadow.mapSize.set(siteSize, siteSize)
+  // What it lights is looked up at least 9 cm off its surface (siteLight), so a shape may be
+  // two fifths of a dot off and still not stand in its own shade.
+  softer.set(shadow.camera, soft)
+  byParts.add(shadow.camera)
   const map = (shadow.map = shadowTarget(shadow, T.UnsignedShortType))
   // Each part clears and fills its own band.
   map.scissorTest = true
@@ -182,6 +214,8 @@ function siteSun(light: T.DirectionalLight) {
       texel: uniforms.siteTexel,
       from: 0,
       height: share,
+      wide: 8,
+      high: 6,
     },
     {
       corners: cityCorners,
@@ -189,6 +223,8 @@ function siteSun(light: T.DirectionalLight) {
       texel: uniforms.cityTexel,
       from: share,
       height: 1 - share,
+      wide: 8,
+      high: 2,
     },
   ]
   const corner = new T.Vector3()
@@ -201,7 +237,8 @@ function siteSun(light: T.DirectionalLight) {
     turned = new T.Quaternion(),
     // Some metres more than that, as a receiver looks a little to the side.
     inset = new T.Vector3(-25, -25, 0)
-  let cityPart = false
+  let cityPart = false,
+    begun = false
   leavesOut(shadow.camera, (box) => {
     if (!cityPart) return false
     const m = shadow.camera.matrixWorldInverse.elements
@@ -219,14 +256,221 @@ function siteSun(light: T.DirectionalLight) {
       middle.z + reach(2) < alone.max.z
     )
   })
-  function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
+  const direction = new T.Vector3()
+  // At first all is drawn at once from what is there. Then one tile after the other gets the
+  // shapes that it lacks and is drawn again. It is kept from then on, so they may go: all
+  // that casts a shadow here would take more room than a card has.
+  const tiles = parts.flatMap(({ wide, high }, part) =>
+    Array.from({ length: wide * high }, (_, k): Tile => ({
+      part,
+      x: (k % wide) / wide,
+      y: Math.floor(k / wide) / high,
+      middle: new T.Vector3(),
+      done: 0,
+    })),
+  )
+  function render(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    towards: T.Vector3,
+    layers: T.Layers,
+    /** Only lay the map out, where every tile is waited for. */
+    bare = false,
+  ) {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
+    direction.copy(towards)
+    shadow.camera.layers.mask = layers.mask
+    softer.set(shadow.camera, soft)
+    written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
+    come.length = 0
+    underWay = new Set()
+    renew()
+    // What comes from files soon is not drawn before: a whole fair takes long, however rough.
+    whole = !bare && !written
+    cast(renderer, scene, undefined, !whole)
+    if (!whole) {
+      const before = renderer.getRenderTarget()
+      map.scissor.set(0, 0, siteSize, siteSize)
+      renderer.setRenderTarget(map)
+      renderer.clear(false, true, false)
+      renderer.setRenderTarget(before)
+    }
+    uniforms.siteMap.value = map.depthTexture
+  }
+  /** Something new casts a shadow. */
+  function renew() {
+    for (const tile of tiles) tile.done = 0
+    now = undefined
+    whole = false
+  }
+  // Which tiles have their depths from the files, or nothing where another sun shines.
+  let written: boolean[] | undefined
+  // Those asked for and not written yet. One that has come and waits for its turn is among
+  // them, or it would be fetched again in every frame.
+  let underWay = new Set<number>()
+  const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
+  let filled = 0
+  const write = depthPainter()
+  const square = ({ part, x, y }: Tile) => ({
+    x: x * siteSize,
+    y: (parts[part].from + y * parts[part].height) * siteSize,
+    size: siteSize / parts[part].wide,
+  })
+  /** Fetch what is nearest, and write one tile a frame. */
+  function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
+    filled = performance.now()
+    const next = come.shift()
+    if (next) {
+      write(renderer, map, square(tiles[next.i]), next.depths)
+      spent(next.depths.buffer)
+      asked[next.i] = true
+      underWay.delete(next.i)
+    }
+    const left = tiles
+      .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
+      .filter(({ i }) => !asked[i])
+    if (!left.length) return false
+    left.sort((a, b) => a.away - b.away)
+    for (const { i } of left) {
+      if (underWay.size >= 6) break
+      if (underWay.has(i)) continue
+      underWay.add(i)
+      made!.tile(i).then(
+        (depths) => {
+          if (written !== asked) return
+          come.push({ i, depths })
+          // Somebody who stands still sees a few pictures a second, which is enough to write
+          // them all. Where nothing moves at all, ask for one.
+          setTimeout(() => {
+            if (come.length && performance.now() - filled > 200)
+              globalThis.dispatchEvent?.(new Event('picture'))
+          }, 250)
+        },
+        // Without its files the map gets its shapes after all.
+        () => {
+          if (written !== asked) return
+          written = undefined
+          globalThis.dispatchEvent?.(new Event('picture'))
+        },
+      )
+    }
+    return true
+  }
+  // Whether all was drawn at once since the last news.
+  let whole = false
+  // The tile that is under way, and which parts of it are still to do: all of it, unless it needs
+  // more than there is room for. `all` counts the frames of the first part.
+  type Part = { x: number; y: number; share: number }
+  let now:
+    { tile: Tile; far: number; goes: number; frames: number; all: number; parts: Part[] } | undefined
+  /**
+   * Go on with one tile, if any lacks something. `free` says that the visitor's own shapes
+   * have come and leave room. Tells whether there is more to do.
+   */
+  function step(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    /** Nothing where every tile should be as it is beside the visitor. */
+    eye: T.Vector3 | undefined,
+    partOf: PartOf | undefined,
+    free: boolean,
+  ) {
+    if (written && eye) return fill(renderer, eye, written)
+    const state = partOf?.(shadow.camera)
+    if (!state) {
+      // Where the card does not choose, every shape is there and all is drawn at once.
+      if (!whole) render(renderer, scene, direction, shadow.camera.layers)
+      return false
+    }
+    if (now) {
+      now.frames++
+      now.all++
+      if (!state.known) return true
+      // A visitor gets it by and by. What is kept for all of them has to lack nothing.
+      const [goes, frames] = eye ? [8, 90] : [40, 2000]
+      const whole = state.whole && (!!eye || state.exact)
+      // How coarse the last part had to be is only forgotten some frames later.
+      const full = !eye && state.full && now.all > 30
+      if (!whole && !full && now.goes < goes) {
+        // What it lacks is on its way.
+        if (!state.came && now.frames < frames) return true
+        draw(now.tile, true)
+        now.goes++
+        now.frames = 0
+        return true
+      }
+      const [part] = now.parts
+      if (!eye) {
+        const { x, y, share } = part
+        if (!whole) {
+          if (share < 1 / 16) throw Error('A square of the large shadow map lacks shapes')
+          const half = share / 2
+          const four = [0, 1, 2, 3].map((k) => ({
+            x: x + (k & 1) * half,
+            y: y + (k >> 1) * half,
+            share: half,
+          }))
+          Object.assign(now, { goes: 0, frames: 0, all: 0, parts: [...four, ...now.parts.slice(1)] })
+          draw(now.tile, true)
+          return true
+        }
+        console.info(`shade: a ${1 / share}th of a side, drawn ${now.goes} times before`)
+      }
+      draw(now.tile)
+      now.parts.shift()
+      if (now.parts.length) {
+        Object.assign(now, { goes: 0, frames: 0, all: 0 })
+        draw(now.tile, true)
+        return true
+      }
+      now.tile.done = now.far
+      now = undefined
+      return true
+    }
+    const farOf = ({ middle }: Tile) =>
+      eye ? Math.min(mostAfar, Math.max(1, middle.distanceTo(eye) / fromAfar)) : 1
+    let next: Tile | undefined,
+      away = Infinity
+    for (const tile of tiles) {
+      if (tile.done && tile.done < 1.4 * farOf(tile)) continue
+      // The city comes last.
+      const d = (eye ? tile.middle.distanceTo(eye) : 0) + 1e4 * tile.part
+      if (d < away) [next, away] = [tile, d]
+    }
+    if (!next) return false
+    if (!free) return true
+    now = {
+      tile: next,
+      far: farOf(next),
+      goes: 0,
+      frames: 0,
+      all: 0,
+      parts: [{ x: 0, y: 0, share: 1 }],
+    }
+    draw(next, true)
+    return true
+    // Until it lacks nothing it is only asked for: the old picture stays, which may be finer.
+    function draw(tile: Tile, asks = false) {
+      softer.set(shadow.camera, soft * now!.far)
+      cast(renderer, scene, tile, asks, now!.parts[0])
+    }
+  }
+  function cast(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    tile?: Tile,
+    asks = false,
+    /** Of the tile. */
+    some: Part = { x: 0, y: 0, share: 1 },
+  ) {
     const { camera } = shadow
     const near = light.shadow
     position.copy(light.position)
     centre.copy(light.target.position)
     light.shadow = shadow
-    camera.layers.mask = layers.mask
-    for (const { corners, matrix, texel, from, height } of parts) {
+    for (const [part, { corners, matrix, texel, from, height, wide, high }] of parts.entries()) {
+      if (tile && tile.part !== part && part) continue
       new T.Box3().setFromPoints(corners).getCenter(light.target.position)
       light.position.copy(light.target.position).addScaledVector(direction, 1500)
       light.updateMatrixWorld()
@@ -269,20 +513,58 @@ function siteSun(light: T.DirectionalLight) {
         1 / (box.max.y - box.min.y),
         1 / (camera.far - camera.near),
       )
-      viewport.set(0, from, 1, height)
-      map.scissor.set(0, from * siteSize, siteSize, height * siteSize)
-      renderer.shadowMap.needsUpdate = true
-      castShadows(renderer, scene, high)
+      if (tile && tile.part !== part) continue
+      const [w, h] = tile ? [some.share / wide, some.share / high] : [1, 1]
+      const [x, y] = tile ? [tile.x + some.x / wide, tile.y + some.y / high] : [0, 0]
+      viewport.set(x, from + y * height, w, h * height)
+      map.scissor.set(viewport.x, viewport.y, viewport.z, viewport.w).multiplyScalar(siteSize)
+      if (asks) map.scissor.set(0, 0, 0, 0)
+      if (tile) {
+        const { left, bottom } = camera,
+          across = camera.right - left,
+          up = camera.top - bottom
+        Object.assign(camera, {
+          left: left + x * across,
+          right: left + (x + w) * across,
+          bottom: bottom + y * up,
+          top: bottom + (y + h) * up,
+        })
+        camera.updateProjectionMatrix()
+      }
+      if (tile || !asks) {
+        renderer.shadowMap.needsUpdate = true
+        castShadows(renderer, scene, above)
+        // Where nothing is drawn, nothing may be asked for either: a map that is kept goes on
+        // asking for the shapes it was last chosen with, and those of the whole fair are most
+        // of what there is.
+      } else shadow.updateMatrices(light)
+      if (tile) continue
       matrix.value.copy(shadow.matrix)
+      // Where the light through the middle of each tile meets the ground.
+      const back = matrix.value.clone().invert()
+      for (const one of tiles) {
+        if (one.part !== part) continue
+        const { middle } = one
+        middle.set(one.x + 0.5 / wide, one.y + 0.5 / high, 0.5).applyMatrix4(back)
+        middle.addScaledVector(direction, -middle.y / direction.y)
+      }
     }
     light.shadow = near
     light.position.copy(position)
     light.target.position.copy(centre)
     light.updateMatrixWorld()
     light.target.updateMatrixWorld()
-    uniforms.siteMap.value = map.depthTexture
   }
-  return { uniforms, render }
+  return {
+    uniforms,
+    render,
+    renew,
+    /** Whether all it still lacks comes from files, by itself. */
+    fromFiles: () => !!written,
+    step,
+    map,
+    squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
+  }
 }
 // The filter spans about 0.2 m, close to the penumbra of a lamp or cornice at
 // this distance. siteTexel converts metres to map units.
@@ -452,6 +734,14 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
+  #ifdef CROWN_SUN
+  varying float CROWN_SUN;
+  #endif
+  // Metres that stay free of shade between a surface and what stands before it. A finish may
+  // set it before the light is worked out. A #define of its own comes too late for this.
+  float sunOff=0.;
+  #define SUN_OFF sunOff
+  uniform vec2 shadowShift;
   uniform float sunBlur;
 ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
@@ -468,10 +758,90 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
   }
   vec3 offSun(vec3 n,vec3 sun){return vec3(alongMap(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
+  // The most sun that any of the rings met.
+  float ringSun=0.;
+  float sunRing(sampler2DShadow map,vec3 s,float r,float beyond,vec2 k,vec2 j){
+    s.z-=beyond;
+    vec4 a=vec4(texture(map,vec3(s.xy+r*k,s.z)),texture(map,vec3(s.xy-r*k,s.z)),
+      texture(map,vec3(s.xy+r*j,s.z)),texture(map,vec3(s.xy-r*j,s.z)));
+    ringSun=max(ringSun,max(max(a.x,a.y),max(a.z,a.w)));
+    return min(1.,2.*(1.-min(min(a.x,a.y),min(a.z,a.w))));
+  }
+  // The map holds an edge as a stair: beside a long ledge each step runs on for a
+  // dozen dots, and no blur of a few dots hides that. So this follows the step on which the
+  // spot lies to both its ends, and draws the line that the stair stands for. The run is
+  // taken along one side of the map's dots. Returns the light there, the length of the
+  // step, or 0 where there is none, and how sure it is that this is a line.
+  vec3 stairLine(sampler2DShadow map,vec3 s,vec2 size,vec2 along,vec2 level,float half_){
+    vec2 up=along.yx,at=s.xy*size,own=floor(at)+.5;
+    float y=dot(at,up),first=floor(y-.5);
+    // The four rows around it, and the border between two that differ which lies nearest.
+    vec4 row;
+    for(int i=0;i<4;i++){
+      vec2 to=own*along+(first-.5+float(i))*up;
+      row[i]=step(.5,texture(map,vec3(to/size,s.z+dot(level,to-at))));
+    }
+    float border=0.,above=0.,best=9.;
+    for(int i=0;i<3;i++){
+      float line=first+float(i),off=abs(y-line);
+      if(row[i]!=row[i+1]&&off<best){best=off;border=line;above=row[i+1];}
+    }
+    if(best>8.)return vec3(0.);
+    // Read on the border itself, two dots give a half as long as they differ.
+    vec2 from_=own*along+border*up,ends=vec2(16.),turn=vec2(0.);
+    for(int side=0;side<2;side++){
+      float way=side==0 ? -1. : 1.;
+      for(int i=0;i<8;i++){
+        float far=1.5+2.*float(i);
+        vec2 to=from_+way*far*along;
+        float two=texture(map,vec3(to/size,s.z+dot(level,to-at)));
+        if(abs(two-.5)<.1)continue;
+        to=from_+way*(far-.5)*along;
+        float one=texture(map,vec3(to/size,s.z+dot(level,to-at)));
+        bool goes=abs(one-.5)<.1;
+        if(goes)one=2.*two-.5;
+        ends[side]=far-(goes ? 0. : 1.);
+        // The row that gave way tells whether the next step lies higher or lower.
+        turn[side]=(one>.5)==(above>.5) ? -.5 : .5;
+        break;
+      }
+    }
+    // Leaves and all else that is round have short steps, or steps that turn back on themselves.
+    // There is no line to follow there, and the soft light of the map is right.
+    float sure=smoothstep(4.,8.,(ends.x+ends.y)*(turn.x*turn.y>0. ? .5 : 1.));
+    if(sure<=0.)return vec3(0.);
+    // Where a face runs into what shades it, as a wall into the underside of a ledge, the map
+    // cannot tell the two apart for the last few centimetres. That is shade as well.
+    // A face that is in the map itself is as near everywhere, and a bar no thicker than that is
+    // its own neighbour. So the dots further off, on both sides, tell which it is.
+    float out_=above>.5 ? 1. : -1.;
+    vec2 lit=own*along+(border+.5*out_)*up;
+    float touch=.06*shadowSpan.y;
+    bool meets=false;
+    if(texture(map,vec3(lit/size,s.z+dot(level,lit-at)+touch))<.5){
+      float inside=0.;
+      for(int i=0;i<2;i++){
+        vec2 off_=lit+(2.+2.*float(i))*out_*up,in_=lit-(3.+2.*float(i))*out_*up;
+        if(texture(map,vec3(off_/size,s.z+dot(level,off_-at)+touch))>.5)meets=true;
+        inside+=texture(map,vec3(in_/size,s.z+dot(level,in_-at)));
+      }
+      if(meets)return inside>.5 ? vec3(-1.) : vec3(0.,99.,sure);
+    }
+    // What shades it so closely may be the back of the same thin bar.
+    vec2 dark=lit-out_*up;
+    if(texture(map,vec3(dark/size,s.z+dot(level,dark-at)-touch))>.5)return vec3(-1.);
+    float x=dot(at-own,along),t=clamp((x+ends.x)/(ends.x+ends.y),0.,1.);
+    float line=turn.x*turn.y>0. ? turn.x*abs(2.*t-1.) : mix(turn.x,turn.y,t);
+    float lean=(turn.y-turn.x)/(ends.x+ends.y);
+    float off=(y-border-line)/sqrt(1.+lean*lean);
+    return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,sure);
+  }
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
-    s.z+=bias-SUN_CLEAR*shadowSpan.y;
+    s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
+    // From here on where it lies in the picture, which repeats.
+    s.xy+=shadowShift;
     // A pixel that covers a long strip keeps its own light, see sharedSun. All four then
     // take the same samples, or patches of sun come out woven.
     float corner=SUN_TAPS<16&&length(stretch.xy)<.25*shadowSpan.x ? quadCorner() : 0.;
@@ -488,20 +858,51 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
     s+=mix(lift*clear,.12*offSun(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
+    // Leaves ask at three points.
+    #if SUN_TAPS<16
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
+    #else
+    // All else in rings as wide as the blur they would give, or the rim of a thin post's shadow
+    // is soft from within and hard from without.
+    vec3 far=vec3(${sunEdges
+      .map(
+        ({ beyond, radius }) =>
+          `sunRing(map,s,${radius.toFixed(3)}*shadowSpan.x*shadowSpan.z,${beyond.toFixed(1)}*shadowSpan.y,k,j)`,
+      )
+      .join(',\n      ')});
+    #endif
     float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
     float least=radius/size.x;
+    // The face's own depth beside this spot, for a map unit across and along.
+    vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
-    // B-spline in four samples keeps an edge at a slant from climbing in stairs.
-    if(wide<=0.&&pixel*shadowSpan.x<1.5/size.x){
+    // B-spline in four samples tells whether an edge is near at all.
+    bool crisp=wide<=0.;
+    #if SUN_TAPS>=16
+      crisp=wide*shadowSpan.x<=1./size.x;
+    #endif
+    if(crisp&&pixel*shadowSpan.x<1.5/size.x){
       vec2 at=s.xy*size-.5,f=fract(at),g=1.-f;
       vec2 low=g*g*g/6.+2./3.-.5*f*f*(2.-f),high=1.-low;
       vec2 p=(floor(at)-.5+(2./3.-.5*f*f*(2.-f))/low)/size,q=(floor(at)+1.5+f*f*f/6./high)/size;
-      return low.y*(low.x*texture(map,vec3(p,s.z))+high.x*texture(map,vec3(q.x,p.y,s.z)))
+      float soft=low.y*(low.x*texture(map,vec3(p,s.z))+high.x*texture(map,vec3(q.x,p.y,s.z)))
         +high.y*(low.x*texture(map,vec3(p.x,q.y,s.z))+high.x*texture(map,vec3(q,s.z)));
+      #if SUN_TAPS>=16
+      // A face that the sun only grazes stretches each dot to a hand's width, and stays soft.
+      if(soft>.002&&soft<.998&&dot(n,sun)>.25){
+        float half_=clamp(max(wide*shadowSpan.x*size.x,.7*pixel*shadowSpan.x*size.x),.5,1.);
+        vec2 level=(1.-room)*fall/size;
+        vec3 a=stairLine(map,s,size,vec2(1.,0.),level,half_),b=stairLine(map,s,size,vec2(0.,1.),level,half_);
+        // As before where nothing is certain.
+        if(max(a.y,b.y)<90.&&min(a.x,b.x)<0.)return soft;
+        vec3 line=a.y>=b.y ? a : b;
+        return mix(soft,line.x,line.z);
+      }
+      #endif
+      return soft;
     }
     #ifdef SUN_CARVED
     // A carved face turns away within the width of the disc. Its plane would run far up
@@ -520,7 +921,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // Indoors that plane runs on through the next wall and out into the sun, which
     // drew a strip of light down the corner. There the small disc stays level.
     vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
-    vec2 slope=(1.-SUN_STEP)*(1.-room)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
+    vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
     float light=0.;
     #if SUN_TAPS<16
       // Each corner has a full disc of its own, turned and shifted to fall
@@ -536,9 +937,11 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       }
       return light/float(SUN_TAPS);
     #else
-      // A spiral of 48, every third first. In plain sun or shade these agree and are
-      // enough. In the soft rim all are taken, or a gap between leaves the size of a
-      // hand falls apart into a rosette of dots.
+      // A spiral of 48, every third first. In plain shade, where the rings met no sun either,
+      // these are enough. A small gap between leaves falls through between them, and the fleck
+      // of dim light that it throws would end in steps. So elsewhere two in three have to
+      // agree. In the soft rim all are taken, or a gap the size of a hand falls apart into a
+      // rosette of dots.
       for(int turn=0;turn<3;turn++){
         a=2.39996*float(turn);
         k=vec2(cos(a),sin(a));
@@ -549,7 +952,8 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
           light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
           k=k*.60847+vec2(-k.y,k.x)*.79358;
         }
-        if(turn==0&&(light<.01||light>15.99))return light/16.;
+        float met=float(16*turn+16);
+        if((turn==1||ringSun<.01)&&(light<.01||light>met-.01))return light/met;
       }
       return light/48.;
     #endif
@@ -559,7 +963,13 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
-function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: ReturnType<typeof siteSun>) {
+function bindFade(
+  scene: T.Scene,
+  origin: T.Vector3,
+  span: T.Vector4,
+  shift: T.Vector2,
+  site: ReturnType<typeof siteSun>,
+) {
   // A photograph has no fade radius. It hands over at the edge of its map.
   const fade = `farWeight(vDirectionalShadowCoord[ i ].xy)`
   const lights = T.ShaderChunk.lights_fragment_begin
@@ -572,10 +982,43 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    return lights.replace(
-      /getShadow\( directionalShadowMap[^)]+\)/,
-      // Where one map has all the weight, the other is not read.
-      `throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
+    // Where the light was traced ahead, no map of shadows is read, but for walls close by.
+    const fine = `
+      vec4 fineGot = vec4(0.);
+      #ifndef CROWN_SUN
+        #define CROWN_SUN -1.
+      #endif
+      float fineKnown = 0.;
+      #ifdef FINE
+        #define FINE_READ
+        #ifdef FINE_TURF
+          // A blade of grass has the light of the ground it stands on, which lies in the same
+          // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
+          if (FINE_TURF) {
+            fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
+            if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
+          }
+        #elif !defined(CROWN_LIGHT)
+          // Rooms keep their own probes, which know their lamps and were judged by their photographs.
+          float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
+          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+        #endif
+      #endif
+      // Fluting and beading are finer than the stored spots, and close up their edges of sun came out
+      // as dashes. There the crisp map draws them. The ground is flat and keeps what is stored,
+      // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
+      float fineSun = fineKnown;
+      #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
+      #endif
+    `
+    return (
+      fine +
+      lights.replace(
+        /getShadow\( directionalShadowMap[^)]+\)/,
+        // Where one map has all the weight, the other is not read.
+        `CROWN_SUN >= 0. ? CROWN_SUN : fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+      )
     )
   }
   const variants = [false, true].map((through) => ({
@@ -608,6 +1051,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
       shader.uniforms.shadowSpan = { value: span }
+      shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
       Object.assign(shader.uniforms, site.uniforms)
       const { chunk, bridge, quay } =
@@ -654,26 +1098,58 @@ function spread({ x, y, z }: View) {
   return T.MathUtils.lerp(1, indoors, within)
 }
 
-export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
+export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
   const focus = new T.Vector3()
   // Map units per metre, across the light and along it, then how wide a shadow spreads,
   // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
   // leaf's shadow, which has to soften to match or it breaks up into dashes.
   const span = new T.Vector4(0, 0, 1, 0)
-  const site = siteSun(sun)
-  bindFade(scene, focus, span, site)
+  // Where the map begins in its picture.
+  const shift = new T.Vector2()
+  const site = siteSun(sun, made)
+  bindFade(scene, focus, span, shift, site)
   const right = new T.Vector3(),
     up = new T.Vector3(),
     direction = new T.Vector3()
   const incoming = new T.Vector3(),
     ground = new T.Vector3()
   const { shadow, target } = sun
-  shadow.map = shadowTarget(shadow)
+  const map = (shadow.map = shadowTarget(shadow))
+  map.scissorTest = true
+  const { depthTexture } = map
+  depthTexture!.wrapS = depthTexture!.wrapT = T.RepeatWrapping
   const camera = shadow.camera
+  const viewport = shadow.getViewport(0)
+  // The middle of the map in tiles, the tile that lies first in its picture, and how far the
+  // sun stands from the middle.
   let cx = 0,
     cy = 0,
-    cz = 0
+    fromX = 0,
+    fromY = 0,
+    away = 270,
+    reach = street
+  // Which tile each square of the picture holds, and those that finer shapes have come for.
+  const held = new Array<string>(tiles * tiles).fill('')
+  const old = new Set<number>()
+  let whole = true
   let wasPhoto = false
+  // Whether every tile is there and drawn from the finest shapes that have come.
+  let complete = false
+  const wrap = (n: number) => ((n % tiles) + tiles) % tiles
+  const frame = (left: number, bottom: number, wide: number, high: number) => {
+    Object.assign(camera, { left, right: left + wide, bottom, top: bottom + high })
+    camera.updateProjectionMatrix()
+  }
+  // The whole map, by which the finishes find their place in it.
+  const settle = () => {
+    frame(-reach, -reach, 2 * reach, 2 * reach)
+    viewport.set(0, 0, 1, 1)
+    sun.position.copy(target.position).addScaledVector(direction, away)
+    sun.updateMatrixWorld()
+    target.updateMatrixWorld()
+    shadow.updateMatrices(sun)
+  }
+  /** Lay the map around a view. Tells whether it moved. */
   const update = (v: View, lens?: Match) => {
     const photo = !!lens
     // Under a veiled sky the light comes from a wide glow round the sun, and nothing
@@ -693,6 +1169,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       direction.copy(incoming)
       right.crossVectors(camera.up, direction).normalize()
       up.crossVectors(direction, right)
+      whole = true
     }
     let r = street
     if (photo) {
@@ -707,54 +1184,147 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
         const a = (v.yaw * Math.PI) / 180
         ground.set(v.x + Math.sin(a) * 24, 0, v.z - Math.cos(a) * 24)
       }
-      if (!reset && r === camera.right && target.position.equals(ground)) return false
+      if (!reset && r === reach && target.position.equals(ground)) return false
       target.position.copy(ground)
       focus.set(0.5, 0.5, 0)
+      shift.set(0, 0)
+      whole = true
+      away = 270
+      Object.assign(camera, { near: 5, far: 540 })
     } else {
       ground.set(v.x, 0, v.z)
-      const x = ground.dot(right),
-        y = ground.dot(up),
-        z = ground.dot(direction)
-      const tile = r / 4,
-        threshold = tile * 0.75
-      const refresh =
-        reset ||
-        r !== camera.right ||
-        (v.y < 26 &&
-          (Math.abs(x - cx) > threshold || Math.abs(y - cy) > threshold || Math.abs(z - cz) > 96))
+      const x = ground.dot(right) / tile,
+        y = ground.dot(up) / tile
+      const refresh = reset || (v.y < 26 && (Math.abs(x - cx) > 0.75 || Math.abs(y - cy) > 0.75))
       if (refresh) {
-        cx = Math.round(x / tile) * tile
-        cy = Math.round(y / tile) * tile
-        cz = Math.round(z / 128) * 128
+        // Beyond half the map hardly anything of it can stay.
+        whole ||= Math.max(Math.abs(Math.round(x) - cx), Math.abs(Math.round(y) - cy)) > tiles / 2
+        cx = Math.round(x)
+        cy = Math.round(y)
+        if (whole) {
+          fromX = cx
+          fromY = cy
+        }
+        shift.set(wrap(cx - fromX) / tiles, wrap(cy - fromY) / tiles)
         target.position
           .copy(right)
-          .multiplyScalar(cx)
-          .addScaledVector(up, cy)
-          .addScaledVector(direction, cz)
+          .multiplyScalar(cx * tile)
+          .addScaledVector(up, cy * tile)
       }
       // On the way up the crisp circle closes in and leaves the fixed map of the
       // whole site, so nothing switches and a flight never redraws a shadow.
       const coverage = T.MathUtils.lerp(street, 0.01, T.MathUtils.smoothstep(v.y, 6, 26))
-      focus.set(0.5 + (x - cx) / (2 * r), 0.5 + (y - cy) / (2 * r), r / coverage)
+      focus.set(0.5 + ((x - cx) * tile) / (2 * r), 0.5 + ((y - cy) * tile) / (2 * r), r / coverage)
       if (!refresh) return false
+      complete = false
+      if (reset) {
+        // Deep enough for the whole fair, so that a tile holds wherever the visitor goes.
+        away = 60 + Math.max(...fairCorners.map((c) => Math.abs(c.dot(direction))))
+        Object.assign(camera, { near: 5, far: 2 * away })
+      }
     }
     const detail = r === 22 || r === 32
+    const deep = camera.far - camera.near
     shadow.normalBias = detail ? 0.004 : photo ? 0.022 : 0.009
-    shadow.bias = detail ? -0.000011 : photo ? -0.000046 : -0.000022
+    // In metres along the light.
+    shadow.bias = -(detail ? 0.0059 : photo ? 0.0246 : 0.0118) / deep
     shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
-    Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
-    camera.updateProjectionMatrix()
-    span.set(1 / (2 * r), 1 / (camera.far - camera.near), span.z, span.w)
-    sun.position.copy(target.position).addScaledVector(direction, 270)
+    span.set(1 / (2 * r), 1 / deep, span.z, span.w)
+    reach = r
+    settle()
     return true
   }
+  let begun = false
+  const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
+    renderer.shadowMap.needsUpdate = true
+    castShadows(renderer, scene, eye)
+  }
+  /**
+   * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the
+   * rim, where the map of the whole site still has all the weight. So one patch a frame will
+   * do, unless the visitor is so fast that a tile is needed at once.
+   */
+  const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
+    const { x: size } = shadow.mapSize
+    if (whole || (wasPhoto && again)) {
+      settle()
+      map.scissor.set(0, 0, size, size)
+      cast(renderer, eye)
+      whole = false
+      complete = true
+      old.clear()
+      const [i, j] = [cx - tiles / 2, cy - tiles / 2]
+      for (let k = 0; k < held.length; k++)
+        held[k] = wasPhoto ? '' : `${i + (k % tiles)},${j + Math.floor(k / tiles)}`
+      return
+    }
+    if (wasPhoto || (complete && !again)) return
+    if (again) for (let k = 0; k < held.length; k++) old.add(k)
+    // The tile that belongs in a square of the picture.
+    const place = (square: number, from: number, middle: number) => {
+      const first = middle - tiles / 2
+      return first + wrap(square + from - tiles / 2 - first)
+    }
+    const at = (k: number) => [place(k % tiles, fromX, cx), place(Math.floor(k / tiles), fromY, cy)]
+    const lacks = (k: number) => held[k] !== at(k).join()
+    let drew = false
+    for (;;) {
+      const missing = [...held.keys()].filter(lacks)
+      // In tiles from the visitor's place to the nearest corner of a tile.
+      const [ex, ey] = [cx + (focus.x - 0.5) * tiles, cy + (focus.y - 0.5) * tiles]
+      const near = missing.some((k) => {
+        const [i, j] = at(k)
+        const dx = Math.max(i - ex, ex - i - 1, 0),
+          dy = Math.max(j - ey, ey - j - 1, 0)
+        return Math.hypot(dx, dy) * focus.z < fadeEnd * tiles + 0.5
+      })
+      if (drew && !near) break
+      const wanted = missing.length ? new Set(missing) : old
+      const [first] = wanted
+      complete = first === undefined
+      if (complete) break
+      const most = missing.length ? tiles : tiles / 2
+      // As many squares side by side, then as many rows, as go together.
+      const goes = (k: number, i: number, j: number) => {
+        const [x, y] = at(k)
+        const [a, b] = at(first)
+        return wanted.has(k) && x === a + i && y === b + j
+      }
+      const column = first % tiles,
+        row = Math.floor(first / tiles)
+      let wide = 1,
+        high = 1
+      while (wide < most && column + wide < tiles && goes(first + wide, wide, 0)) wide++
+      const line = (j: number) =>
+        Array.from({ length: wide }, (_, i) => goes(first + i + j * tiles, i, j))
+      while (high < most && row + high < tiles && line(high).every(Boolean)) high++
+      settle()
+      const [i, j] = at(first)
+      frame((i - cx) * tile, (j - cy) * tile, wide * tile, high * tile)
+      viewport.set(column / tiles, row / tiles, wide / tiles, high / tiles)
+      const dots = size / tiles
+      map.scissor.set(column * dots, row * dots, wide * dots, high * dots)
+      cast(renderer, eye)
+      drew = true
+      for (let y = 0; y < high; y++)
+        for (let x = 0; x < wide; x++) {
+          const k = first + x + y * tiles
+          held[k] = at(k).join()
+          old.delete(k)
+        }
+      settle()
+    }
+  }
   // Redraw the site map after the light direction changes.
-  const drawSite = (renderer: T.WebGLRenderer) =>
+  const drawSite = (renderer: T.WebGLRenderer, bare?: boolean) =>
     site.render(
       renderer,
       scene,
       new T.Vector3().subVectors(sun.position, target.position).normalize(),
       camera.layers,
+      bare,
     )
-  return { update, drawSite }
+  return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
 }

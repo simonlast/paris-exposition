@@ -32,7 +32,7 @@ export const limits = {
   triangles: 9e6,
   textures: 1200,
   // Graphics pipelines in one frame. Chrome on a Mac keeps about 85 and rebuilds
-  // the rest every frame, which costs 25 to 40 ms. See ENGINE.md.
+  // the rest every frame, which costs 25 to 40 ms. See docs/rendering.md.
   pipelines: 80,
   // The same ceiling as tools/geometry.mjs, in MB on the GPU.
   buffers: 300,
@@ -48,7 +48,7 @@ export const softwareWeight = 0.3
 export function estimate(view, now, was, software) {
   const ratio = now.ms / was.ms
   // A processor pays far more for texture filtering than a GPU does, so the
-  // software ratio exaggerates a change. See the calibration in PERF.md.
+  // software ratio exaggerates a change. See the calibration in docs/performance.md.
   return view.mac * (software ? 1 + softwareWeight * (ratio - 1) : ratio)
 }
 

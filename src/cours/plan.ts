@@ -26,6 +26,16 @@ const at = (ref: string): [number, number] => {
   return [x, z]
 }
 export const japanSite = { x: 28.3, z: -93.1 }
+// The garden's bamboo paling: two bundles of canes stand at the second and third corner,
+// with a low gate between them. Measured on A45712S as far as x = 17, then inferred.
+export const paling: [number, number][] = [
+  [12.2, 2.75],
+  [14.95, 3.25],
+  [17.2, 4],
+  [19.5, 3.4],
+  [22.4, 1.2],
+  [25.6, -0.8],
+]
 // The foot of its flag mast. See src/flags/stray.ts.
 export const japanMast = { x: 17.2, z: -101.75 }
 // Metres on the ground for one unit of each model. The fits left size and
@@ -110,11 +120,15 @@ function polishRooms(x: number, z: number, pad: number) {
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4,
         out = x * Math.sin(a) + d * Math.cos(a),
+        along = Math.abs(x * Math.cos(a) - d * Math.sin(a)),
         b = a + Math.PI / 8
-      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad)
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad * 0.65)
         return false
-      // The benches stand 65 cm out from six of the walls.
-      if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
+      if (k % 4 === 0) continue
+      // Benches along four walls and a table along two. The corners beside them are free.
+      const [half, deep] = k % 4 === 2 ? [1.05, 0.52] : [1.2, 0.65]
+      if (out > hall.wall - pad * 0.6) return false
+      if (along < half + pad * 0.5 && out > hall.wall - deep - pad * 0.5) return false
     }
     return true
   }
@@ -159,7 +173,7 @@ function sweden(x: number, z: number, pad: number) {
     if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
   }
   // Cauldrons beside the avenue door and the lamp on the river side.
-  if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
+  if (z < -2 && [-3.25, -8.35].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
   if (Math.hypot(x + 4.72, z + 7.4) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
@@ -175,7 +189,7 @@ function sweden(x: number, z: number, pad: number) {
     box(x, z, -0.9, 0.56, 15.84, 18.06, pad - 0.15) ||
     box(x, z, 7.5, 8.15, 1.7, 2.35, pad - 0.15) ||
     box(x, z, 7.5, 8.05, 8.3, 14.6, pad - 0.15) ||
-    box(x, z, 7, 9.2, -3.25, -2.65, pad - 0.15) ||
+    box(x, z, 7.75, 9.95, -3.25, -2.65, pad - 0.15) ||
     Math.hypot(x - 5.24, z - 21.65) < 0.38 + pad ||
     Math.hypot(x - 4.84, z - 10.5) < 0.13 + pad ||
     Math.hypot(x + 5, z - 21.65) < 0.38 + pad ||
@@ -186,14 +200,7 @@ function sweden(x: number, z: number, pad: number) {
 function japan(x: number, z: number, pad: number) {
   if (box(x, z, -5.15, 4.46, -9.8, 4.35, pad) || box(x, z, 4.4, 12, -11.9, 2.2, pad)) return true
   // Bamboo paling along the garden, taken as straight between its corners.
-  const line = [
-    [4.46, 4.2],
-    [11.4, 2.3],
-    [13.4, 1.1],
-    [16, 0.1],
-    [21, -0.5],
-    [25.6, -0.8],
-  ]
+  const line = [[4.46, 4.2], ...paling]
   if (x < 4.46 - pad || x > 25.7 + pad || z < -12 - pad) return false
   const u = Math.min(25.6, Math.max(4.46, x))
   const i = Math.max(
@@ -372,7 +379,9 @@ export function coursHeight(x: number, z: number) {
   // The landing on the river side and the steps to the shut door on the avenue.
   if (u < -3.4 && v > -9.4 && v < -3)
     return size.sweden * 0.32 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
-  if (u > 3.4 && v > -8.9 && v < -2.7) return size.sweden * 0.52 * ramp(u, 6.8, 7.7)
+  // The top step ends before the cauldrons, which stand one lower.
+  if (u > 3.4 && v > -8.9 && v < -2.7)
+    return size.sweden * 0.52 * ramp(u, 6.8, 7.7) * (2 / 3 + ramp(Math.abs(v + 5.8), 1.9, 2.1) / 3)
   return 0
 }
 
@@ -494,7 +503,7 @@ export const coursWalls = [
   solid([limoges.site.x, limoges.site.z], limoges.kiosk.x, limoges.kiosk.z, 3.6, 3.6, 2.7),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
-  solid(japan0, 4.5, -4.1, 9, 8.3, 8),
+  solid(japan0, 4.57, -4.2, 9.15, 8.4, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
-  solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),
+  solid(japan0, 11.5, -5.65, 11.4, 6.1, 3.7),
 ]

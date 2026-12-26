@@ -78,3 +78,28 @@ test('Conifer sprigs within reach turn into single needles of the same area', ()
     assert.ok(Math.abs(after / before - 1) < 0.08, `${species} area ${after / before}`)
   }
 })
+
+test('Leaves within reach may come some at a time, the nearest first, and none is missing meanwhile', () => {
+  const shape = raisePlants()[nursery.findIndex(({ kind, level }) => kind === 'olive' && level.fine)]
+  const { first, root } = leavesOf(shape)
+  const near = new NearLeaves(new T.Scene(), new T.MeshBasicMaterial())
+  const plants = [{ shape, matrix: new Float32Array(new T.Matrix4().elements), at: 0, shade: 0 }]
+  const eye = new T.Vector3(1.2, 1.6, 0.6)
+  let rounds = 0,
+    more = true
+  while (more) {
+    const before = near.held.size
+    more = near.sort(eye, plants, 60)
+    assert.ok(near.held.size - before <= 60)
+    // The shrub leaves out what lies within reach of the eye, and just that is made.
+    let left = 0
+    for (let i = 0; i < first.length; i++)
+      if (eye.distanceTo(new T.Vector3(root[3 * i], root[3 * i + 1], root[3 * i + 2])) < reached.value.w) left++
+    assert.equal(left, near.held.size)
+    assert.ok(++rounds < 20)
+  }
+  const { size } = near.held
+  assert.ok(rounds > 2 && size > 120)
+  near.sort(eye, plants)
+  assert.equal(near.held.size, size)
+})

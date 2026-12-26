@@ -72,5 +72,5 @@ A plan number can have an entry here too, to give its `documented` and `guessed`
 
 ## Commands
 
-- `npm run sources` sorts the files, makes missing thumbnails and builds `public/data/sources.json`. After a merge conflict in that file, take either side and run this again.
-- `npm run check:sources` fails when an entry has no licence or link, when a comparison view, picture or texture in the scene has no entry, or when a picture is shown that may only be linked.
+- `npm run bake -- sources` sorts the files, makes missing thumbnails and builds `public/data/sources.json`. After a merge conflict in that file, take either side and run this again.
+- `node tools/sources.mjs --check` fails when an entry has no licence or link, when a comparison view, picture or texture in the scene has no entry, or when a picture is shown that may only be linked.

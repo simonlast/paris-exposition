@@ -14,7 +14,7 @@ comes back in photo after photo on the same material. So one fit takes both apar
                 + what all plates share + material by tone + distance by tone + rest
 
 What all plates share cannot be told apart from the taste of the process, so it is
-listed on its own. Writes critique/tones/<release>.json and prints the tables.
+listed on its own. Writes docs/critique/tones/<release>.json and prints the tables.
 """
 import glob, gzip, json, os, sys
 import numpy as np
@@ -208,6 +208,6 @@ if __name__ == '__main__':
         lv = C[F['cols']['plate', (i, 'level')]], C[F['cols']['plate', (i, 'contrast')]]
         out['photos_'][i] = dict(difference=round(size(Y[sel], W[sel]), 1), ours=round(size(ours[sel], W[sel]), 1),
                                  plate=np.round(lv[0], 1).tolist(), contrast=np.round(lv[1], 1).tolist())
-    os.makedirs('critique/tones', exist_ok=True)
-    json.dump(out, open(f'critique/tones/{release}.json', 'w'), indent=1, ensure_ascii=False)
+    os.makedirs('docs/critique/tones', exist_ok=True)
+    json.dump(out, open(f'docs/critique/tones/{release}.json', 'w'), indent=1, ensure_ascii=False)
     json.dump([dict(r, off=o.round(1).tolist()) for r, o in zip(R, ours)], open(f'{src}/rows.json', 'w'))

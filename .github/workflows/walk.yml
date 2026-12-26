@@ -4,7 +4,7 @@ name: Walk without a graphics card
 #   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=<branch>
 #
 # With a release number it draws the 230 fixed and random views of the walk instead, for
-# critics and for critique/walk.md, on twelve machines in about 15 minutes:
+# critics and for docs/critique/walk.md, on twelve machines in about 15 minutes:
 #   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches \
 #     -f ref=<branch> -f 'inputs[release]=32'
 # Not while a release is being checked: that needs the same machines.
@@ -63,7 +63,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run check:walk ${{ matrix.part }}
+      - run: node tests/walk.mjs ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

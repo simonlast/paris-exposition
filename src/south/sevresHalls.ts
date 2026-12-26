@@ -98,44 +98,56 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
-// Narrow tiles, 25 cm high, in broken bond with raised pale joints. `at` gives the place
-// for a distance along the wall and a height.
+// Narrow upright strips between thin pale fillets that stand out from them. The plates
+// show no level joints. `at` gives the place for a distance along the wall, a height and
+// how far out it stands.
 function bond(
-  at: (q: number, y: number) => [number, number, number],
+  at: (q: number, y: number, out: number) => [number, number, number],
   count: number,
   pitch: number,
   high: number,
   back = false,
 ) {
-  const joint = 0.0075,
-    tall = 0.25,
+  const fillet = 0.015,
+    proud = 0.011,
     pale = 0xf4f1ec,
     parts: T.BufferGeometry[] = []
-  const patch = (q0: number, q1: number, y0: number, y1: number, paint: number) => {
-    const [u0, u1] = back ? [q1, q0] : [q0, q1]
-    parts.push(
-      sheet(
-        1,
-        1,
-        (u, v) => at(u0 + (u1 - u0) * u, y0 + (y1 - y0) * v),
-        () => paint,
-      ),
-    )
+  const patch = (
+    [q0, o0]: [number, number],
+    [q1, o1]: [number, number],
+    tone: (y: number) => number,
+    rows: number[],
+  ) => {
+    const [a, b] = back
+      ? [
+          [q1, o1],
+          [q0, o0],
+        ]
+      : [
+          [q0, o0],
+          [q1, o1],
+        ]
+    for (let r = 1; r < rows.length; r++)
+      parts.push(
+        sheet(
+          1,
+          1,
+          (u, v) => at(u ? b[0] : a[0], v ? rows[r] : rows[r - 1], u ? b[1] : a[1]),
+          (_x, y) => tone(y),
+        ),
+      )
   }
+  const rows = [0, 0.5, high].filter((y) => y <= high)
   for (let i = 0; i < count; i++) {
     const q = i * pitch
-    patch(q, q + joint, 0, high, pale)
-    // Each upright row starts at its own height, and each tile has its own tone.
-    let y = -tall * noise(i * 3.7, 2)
-    for (let k = 0; y < high; k++, y += tall) {
-      const foot = Math.max(0, y),
-        head = Math.min(high, y + tall - joint)
-      const tone = mix(0xe5e1d9, 0xded8ce, noise(i * 5.3, k * 3.1))
-      if (head > foot)
-        patch(q + joint, q + pitch, foot, head, mix(tone, 0x9c9486, 0.2 * ease(0.5, 0, foot)))
-      if (y + tall > 0 && y + tall - joint < high)
-        patch(q + joint, q + pitch, Math.max(0, y + tall - joint), Math.min(high, y + tall), pale)
-    }
+    const own = mix(0xd0cabf, 0xc9c3b7, noise(i * 5.3, 2.2))
+    patch([q + fillet, 0], [q + pitch, 0], (y) => mix(own, 0x8f887b, 0.25 * ease(0.5, 0, y)), rows)
+    for (const [a, b] of [
+      [0, 0.003],
+      [0.003, fillet - 0.003],
+      [fillet - 0.003, fillet],
+    ])
+      patch([q + a, a ? proud : 0], [q + b, b < fillet ? proud : 0], () => pale, [0, high])
   }
   return fuse(...parts)
 }
@@ -150,7 +162,9 @@ function tiledWalls(path: P2[], skip: (x: number, z: number) => boolean) {
     const count = Math.round(l / 0.083),
       pitch = l / count
     const [tx, tz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
-    parts.push(bond((q, y) => [a[0] + tx * q, y, a[1] + tz * q], count, pitch, dado))
+    parts.push(
+      bond((q, y, out) => [a[0] + tx * q - tz * out, y, a[1] + tz * q + tx * out], count, pitch, dado),
+    )
     for (const y of [1.82, dado])
       for (let k = 0; k < count; k += 2) {
         const q = (k + 0.54) * pitch
@@ -232,9 +246,8 @@ function openFront(court: boolean) {
     (z, y) => mix(wash(z + 20, y, lip), 0xf1efeb, 0.35),
   )
   const parts = [front]
-  // Narrow tiles, 25 cm high, in broken bond, with raised pale joints. A47066 counts 24
-  // of them across a field, and both plates show three broad swells of eight tiles,
-  // dark on the side that turns from the light.
+  // Upright strips between raised fillets. A47066 counts 24 of them across a field, with
+  // three very slight swells of eight strips each.
   const arc = mouth.field - mouth.turn + (mouth.turn * Math.PI) / 2
   const n = Math.round(arc / 0.083),
     pitch = arc / n
@@ -260,10 +273,10 @@ function openFront(court: boolean) {
       }
     }
     const total = n + 7
-    const at = (q: number, y: number): [number, number, number] => {
+    const at = (q: number, y: number, proud: number): [number, number, number] => {
       const { p, n: out } = path(q)
       const t = ((q / pitch) % 8) / 8
-      const lift = q < long ? 0.065 * (1 - (2 * t - 1) ** 2) : 0.006
+      const lift = proud + (q < long ? 0.006 + 0.012 * (1 - (2 * t - 1) ** 2) : 0.006)
       return [p[0] + out[0] * lift, y, p[1] + out[1] * lift]
     }
     parts.push(bond(at, total, pitch, lip, s > 0))

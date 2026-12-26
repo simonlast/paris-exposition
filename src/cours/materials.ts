@@ -4,35 +4,22 @@ import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { made } from '../workshop/made.ts'
+import { beforehand } from '../beforehand/index.ts'
+import { daub, pebbles, wicker } from './fields.ts'
 import { scanGLSL } from '../renderer/scans.ts'
 import { crooked, crookedPars } from '../renderer/worn.ts'
 import { siteOf } from '../renderer/site.ts'
 
-// Repeating height fields drawn in code. Red is relative albedo, green the
-// height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
-type Paint = (u: number, v: number) => [number, number, number?]
-function paint(size: number, at: Paint) {
-  const data = new Uint8Array(size * size * 4)
-  for (let j = 0; j < size; j++)
-    for (let i = 0; i < size; i++) {
-      const [tone, height, mark = 0] = at(i / size, j / size)
-      const k = 4 * (j * size + i)
-      data[k] = 255 * Math.min(1, Math.max(0, tone))
-      data[k + 1] = 255 * Math.min(1, Math.max(0, height))
-      data[k + 2] = 255 * Math.min(1, Math.max(0, mark))
-      data[k + 3] = 255
-    }
-  return data
-}
-const field = (size: number, at: Paint) => texture(paint(size, at), size)
-// The same for a field that takes long to draw, made by the build.
-function slowField(name: string, size: number, at: Paint) {
+// Fields that take longest come with the build, others from a worker at every visit, as they
+// would be large to fetch.
+function slowField(name: string, draw: () => Uint8Array<ArrayBuffer>) {
   const { shapes } = made('field ' + name, () => ({
-    shapes: [new T.BufferGeometry().setAttribute('texel', new T.BufferAttribute(paint(size, at), 4))],
+    shapes: [new T.BufferGeometry().setAttribute('texel', new T.BufferAttribute(draw(), 4))],
   }))
-  return texture(shapes[0].attributes.texel.array as Uint8Array<ArrayBuffer>, size)
+  return texture(shapes[0].attributes.texel.array as Uint8Array<ArrayBuffer>)
 }
-function texture(data: Uint8Array<ArrayBuffer>, size: number) {
+function texture(data: Uint8Array<ArrayBuffer>) {
+  const size = Math.sqrt(data.length / 4)
   const map = new T.DataTexture(data, size, size)
   map.wrapS = map.wrapT = T.RepeatWrapping
   map.magFilter = T.LinearFilter
@@ -42,172 +29,6 @@ function texture(data: Uint8Array<ArrayBuffer>, size: number) {
   map.needsUpdate = true
   return map
 }
-// Periodic value noise.
-const hash = (x: number, y: number) => {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-function noise(u: number, v: number, nx: number, ny: number, salt = 0) {
-  const x = u * nx,
-    y = v * ny,
-    i = Math.floor(x),
-    j = Math.floor(y)
-  const s = (t: number) => t * t * (3 - 2 * t)
-  const fx = s(x - i),
-    fy = s(y - j)
-  const g = (a: number, b: number) =>
-    hash((((i + a) % nx) + nx) % nx, ((((j + b) % ny) + ny) % ny) + salt * 131)
-  return (g(0, 0) * (1 - fx) + g(1, 0) * fx) * (1 - fy) + (g(0, 1) * (1 - fx) + g(1, 1) * fx) * fy
-}
-// Grain runs along u. One repeat covers 1.6 m by 0.4 m.
-const grain = () =>
-  field(512, (u, v) => {
-    const wander = 0.035 * (noise(u, v, 3, 4, 1) - 0.5)
-    const y = (((v + wander) % 1) + 1) % 1
-    const ring = 0.5 + 0.5 * Math.sin(2 * Math.PI * (9 * y + 1.6 * noise(u, y, 2, 5, 2)))
-    const fibre = noise(u, y, 14, 190, 3)
-    const pore = Math.max(0, noise(u, y, 40, 240, 4) - 0.72) * 2.4
-    const tone = 0.4 + 0.19 * ring + 0.22 * fibre - 0.3 * pore
-    return [tone, 0.5 + 0.25 * fibre + 0.12 * ring - 0.6 * pore]
-  })
-// Split bamboo in a two-over-two twill. One repeat is four strips each way.
-const wicker = () =>
-  field(256, (u, v) => {
-    const n = 8
-    const i = Math.floor(u * n),
-      j = Math.floor(v * n)
-    const over = (i + j) % 4 < 2
-    const across = over ? v * n - j : u * n - i
-    const along = over ? u * n : v * n
-    const edge = Math.min(1, 7 * Math.min(across, 1 - across))
-    const crown = Math.sin(Math.PI * across)
-    const fibre = noise(over ? u : v, over ? v : u, 12, 96, 5)
-    const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
-    return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
-  })
-// Twilled wool, thick threads over a coarse warp. One repeat is 24 cm.
-// Slow marks run with u, the way people walk on it.
-const druggetField = () =>
-  field(1024, (u, v) => {
-    const n = 96
-    const lean = (((u * n + v * n) % 1) + 1) % 1
-    const rib = Math.sin(Math.PI * lean)
-    const fuzz = noise(u, v, 256, 256, 7)
-    const yarn = noise(u, v, 24, 96, 8)
-    const mark = 0.6 * noise(u, v, 9, 9, 9) + 0.4 * noise(u, v, 23, 23, 10)
-    return [
-      0.42 + 0.2 * rib + 0.2 * (fuzz - 0.5) + 0.16 * (yarn - 0.5),
-      0.3 + 0.4 * rib + 0.25 * fuzz,
-      mark,
-    ]
-  })
-// Lime mortar with gravel in it, thrown at the wall and left. One repeat is 90 cm. Clots
-// of three sizes lie over one another, thick in some places and thin in others, and
-// their edges are torn. Between them shows the sandy coat below.
-const pebbles = () =>
-  slowField('pebbles', 512, (u, v) => {
-    const tear = 0.016 * (noise(u, v, 61, 61, 6) - 0.5) + 0.007 * (noise(u, v, 149, 149, 5) - 0.5)
-    const rip = 0.016 * (noise(u, v, 61, 61, 7) - 0.5) + 0.007 * (noise(u, v, 149, 149, 4) - 0.5)
-    const cover = noise(u, v, 7, 7, 11)
-    let height = 0,
-      tint = 0.5
-    for (const [n, share, tall, salt] of clots) {
-      const x = (u + tear) * n,
-        y = (v + rip) * n
-      const [i, j] = [Math.floor(x), Math.floor(y)]
-      for (let b = -1; b <= 1; b++)
-        for (let a = -1; a <= 1; a++) {
-          const p = ((i + a + n) % n) + salt,
-            q = (j + b + n) % n
-          if (hash(p, q + 300) > share * (0.5 + cover)) continue
-          const r = 0.34 + 0.6 * hash(p, q + 700) ** 2
-          const turn = 3.14 * hash(p, q + 400),
-            [c, s] = [Math.cos(turn), Math.sin(turn)]
-          const dx = x - i - a - hash(p, q + 500),
-            dy = y - j - b - hash(p, q + 600)
-          const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
-          if (d > 1) continue
-          const h =
-            tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
-          if (h > height) [height, tint] = [h, hash(p, q + 900)]
-        }
-    }
-    const sand = noise(u, v, 210, 210, 8),
-      crust = noise(u, v, 88, 88, 3)
-    const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
-    return [
-      0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5),
-      relief,
-    ]
-  })
-// Cells in one repeat, share of them that are filled, height, and the start of the dice.
-const clots = [
-  [23, 0.4, 1, 0],
-  [47, 0.55, 0.62, 3000],
-  [96, 0.6, 0.36, 7000],
-] as const
-// Mud render laid on by hand in short dabs, dragged sideways and left ragged
-// (A45405 shows strokes of 3 to 8 cm). One repeat covers 1.7 m. Mean height
-// .245, as the lime scan.
-const daub = () =>
-  slowField('daub', 1024, (u, v) => {
-    const a = u + 0.02 * (noise(u, v, 11, 11, 7) - 0.5) + 0.006 * (noise(u, v, 90, 90, 6) - 0.5),
-      b = v + 0.02 * (noise(u, v, 9, 12, 8) - 0.5) + 0.006 * (noise(u, v, 90, 90, 5) - 0.5)
-    let height = 0
-    for (const [nx, ny, share, tall, salt] of dabs) {
-      const x = a * nx,
-        y = b * ny,
-        i = Math.floor(x),
-        j = Math.floor(y)
-      for (let q = -1; q <= 1; q++)
-        for (let p = -1; p <= 1; p++) {
-          const c = ((i + p + nx) % nx) + salt,
-            r = (j + q + ny) % ny
-          if (hash(c, r + 300) > share) continue
-          const lean = 0.7 * (hash(c, r + 400) - 0.5),
-            size = 0.55 + 0.4 * hash(c, r + 700)
-          const dx = x - i - p - hash(c, r + 500),
-            dy = y - j - q - hash(c, r + 600) + lean * dx
-          const d = Math.hypot(dx, dy) / size
-          if (d < 1)
-            height = Math.max(
-              height,
-              tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy),
-            )
-        }
-    }
-    const swell = noise(a + 1, b + 1, 13, 15, 9),
-      crust = noise(u, v, 88, 104, 12),
-      grit = noise(u, v, 230, 230, 11)
-    const h = 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
-    return [h, 0.245 + 0.85 * (h - 0.53)]
-  })
-// Cells across and up in one repeat, share that is filled, height, start of the dice.
-const dabs = [
-  [29, 36, 0.6, 1, 0],
-  [55, 66, 0.7, 0.75, 3000],
-  [109, 124, 0.65, 0.5, 7000],
-] as const
-// Smooth lime coat laid on with a steel float: wide shallow swells, the faint
-// edges of its strokes, and a few pinholes. One repeat covers 2.6 m.
-const floated = () =>
-  field(1024, (u, v) => {
-    const a = u + 0.04 * (noise(u, v, 5, 5, 21) - 0.5),
-      b = v + 0.04 * (noise(u, v, 5, 5, 22) - 0.5)
-    const swell = noise(a + 1, b + 1, 7, 8, 23) * 0.6 + noise(a + 1, b + 1, 17, 15, 24) * 0.4
-    const edge = (nx: number, ny: number, salt: number) =>
-      Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
-    const stroke = edge(9, 23, 25) * noise(u, v, 11, 11, 26)
-    const pit = Math.max(0, noise(u, v, 210, 210, 27) - 0.93) * 6
-    const h =
-      0.7 * (swell - 0.5) +
-      0.09 * stroke +
-      0.05 * noise(u, v, 180, 180, 28) +
-      0.035 * noise(u, v, 61, 97, 29) -
-      0.2 * pit
-    return [0.5 + h, 0.245 + 0.2 * h]
-  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -224,7 +45,7 @@ function leading() {
       data[k + 2] = 255 * lead
       data[k + 3] = 255
     }
-  return texture(data, size)
+  return texture(data)
 }
 
 // Restore the compact attributes that Form.geometry writes. Finishes that need
@@ -473,7 +294,7 @@ const shades = `
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
   // Both thrown plasters read one map.
-  const pebbled = pebbles()
+  const pebbled = slowField('pebbles', pebbles)
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
@@ -600,8 +421,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.
-  const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
-  const limewash = render(0.385, 0.45, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.45, 0.9] })
+  const mud = render(0.59, 0.9, 0, 0.97, { map: slowField('daub', daub), relief: 1.9 })
+  const limewash = render(0.385, 0.45, 0, 0.94, {
+    map: texture(beforehand('floated')),
+    relief: 2.4,
+    tone: [0.45, 0.9],
+  })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
   const stucco = finish(
@@ -610,12 +435,18 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
   const spatter = finish(
-    { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
+    { kind: 'thrown', map: pebbled, scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
     { roughness: 0.96 },
   )
   const stone = render(1.7, 0, 1, 0.86)
   const wood = finish(
-    { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
+    {
+      kind: 'toned',
+      map: texture(beforehand('grain')),
+      scale: [0.625, 2.5],
+      tone: [0.32, 1.25],
+      relief: 1.1,
+    },
     { roughness: 0.82 },
   )
   // Solid oak, plain or black from centuries in a river. The paint gives the
@@ -625,11 +456,17 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { roughness: 0.5 },
   )
   const weave = finish(
-    { kind: 'toned', map: wicker(), scale: [2.1, 2.1], tone: [0.2, 1.35], relief: 1.6 },
+    { kind: 'toned', map: texture(wicker()), scale: [2.1, 2.1], tone: [0.2, 1.35], relief: 1.6 },
     { roughness: 0.78 },
   )
   const drugget = finish(
-    { kind: 'drugget', map: druggetField(), scale: [4.2, 4.2], tone: [0.15, 1.75], relief: 1.2 },
+    {
+      kind: 'drugget',
+      map: texture(beforehand('drugget')),
+      scale: [4.2, 4.2],
+      tone: [0.15, 1.75],
+      relief: 1.2,
+    },
     { roughness: 1 },
   )
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
