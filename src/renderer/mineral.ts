@@ -722,8 +722,16 @@ ${soil}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).
+        vec3 soil_=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
         if(!upright&&surfacePoint.y<-5.5&&surfacePoint.x<-66.&&surfacePoint.x>-222.&&surfacePoint.z<0.)
-          diffuseColor.rgb*=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
+          diffuseColor.rgb*=soil_;
+        // Across the river the path is pale. The earth thrown up along the poster fence and the slope
+        // behind it, up to the wall of the street, are browner (A45420S).
+        if(!upright&&surfacePoint.y<-4.&&surfacePoint.x<-40.&&surfacePoint.x>-178.&&surfacePoint.z>56.){
+          vec2 shore_=vec2(surfacePoint.x-.1*(surfacePoint.z-56.),surfacePoint.z-56.+.1*surfacePoint.x)*.99504;
+          float planted_=smoothstep(-104.,-102.,shore_.x)*(1.-smoothstep(-67.,-65.,shore_.x));
+          diffuseColor.rgb*=mix(vec3(1.),soil_,smoothstep(-.35,.35,shore_.y-mix(12.8,7.3,planted_)+1.2*(midWear.g-.5)));
+        }
       `,
         )
         .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')

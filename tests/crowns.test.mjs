@@ -74,6 +74,15 @@ const pictures = (both, x, rests = false) => {
 }
 /** How far the eye is from where a tree's nearest leaves were picked. */
 const behind = (row) => new T.Vector3().fromArray(row, 20).distanceTo(eye)
+/**
+ * The same bunches of the same trees. Those far off of which neighbours left nothing are listed until
+ * the worker has told so.
+ */
+function sameBunches(b, a) {
+  for (const bunch of a.levels.keys()) assert.ok(b.levels.has(bunch), `${bunch} is missing`)
+  for (const bunch of b.levels.keys())
+    assert.ok(a.levels.has(bunch) || !(bunch.split(' ')[1] & 2048), `${bunch} is too many`)
+}
 const settled = () => new Promise((done) => setImmediate(done))
 
 test('While somebody walks no leaf is missing or late, though a worker lists them', async () => {
@@ -86,9 +95,10 @@ test('While somebody walks no leaf is missing or late, though a worker lists the
     asked = 0
   for (let k = 1; k < 280; k++) {
     ;[a, b] = pictures(both, -55 + 0.25 * k)
-    // The same bunches of the same trees, and as many leaves of those far off.
-    assert.deepEqual([...b.levels.keys()].sort(), [...a.levels.keys()].sort())
+    // And as many leaves of those far off.
+    sameBunches(b, a)
     for (const [bunch, level] of b.levels) {
+      if (!a.levels.has(bunch)) continue
       all++
       const off = Math.abs(level - a.levels.get(bunch))
       assert.ok(off <= 1, `${off} levels off`)
@@ -130,7 +140,7 @@ test('A worker that fails leaves the trees to the page', async () => {
   both.hand.answer()
   for (let k = 1; k < 30; k++) {
     const [a, b] = pictures(both, 0.5 + 0.2 * k)
-    assert.deepEqual([...b.levels.keys()].sort(), [...a.levels.keys()].sort())
+    sameBunches(b, a)
     assert.deepEqual(b.rows, a.rows)
     await settled()
   }

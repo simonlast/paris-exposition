@@ -103,9 +103,6 @@ def seen(at, P, N, starts, many, eyes, tries=64):
 
 # Two spots may be so far apart, as a share of how far away the things round them are.
 APART = 0.5
-# Square metres of leaf over each of ground, as in a real chestnut walk. Ours have 19 to 24 in the groves, and with
-# all of them the ground is black, where A46147S and A46201 show it clearly.
-LEAVES = 5
 # What a point counts that is shut in.
 SHUT = 0.01
 # A spot of at most so many metres is asked for itself only where something stands near.
@@ -256,7 +253,7 @@ def main(home, folder):
     beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
     near = float(photo.option('near', half + 25 if beside else 0))
     far = max(near, half) + 90
-    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, bends=4, most=LEAVES, say=say)
+    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, bends=4, say=say)
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
@@ -302,7 +299,10 @@ def main(home, folder):
     say(f'{shut.mean():.2f} of them are shut in')
     order = np.lexsort(np.floor(P / 2).T)
     order = order[~shut[order]]
-    # Those that make up one number share its rays.
+    # Those that make up one number share its rays, and each goes on where the one before it stopped.
+    by = order[np.argsort(of[order], kind='stable')]
+    turn_of = np.zeros(len(of), 'i8')
+    turn_of[by] = np.arange(len(by)) - np.searchsorted(of[by], of[by])
     shares = np.minimum(np.bincount(of)[of[order]], 8)
     chunks = [(k, each) for least, most in ((1, 1), (2, 2), (3, 4), (5, 8)) for each in [max(12, rays // most)]
               for some in [order[(shares >= least) & (shares <= most)]] if len(some)
@@ -310,7 +310,7 @@ def main(home, folder):
     say(f'{sum(len(k) * each for k, each in chunks) / 1e6:.0f} M paths')
     for i, (k, each) in enumerate(chunks):
         n = N[k]
-        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True)
+        out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True, one=(np.unique(of[k], return_inverse=True)[1], turn_of[k]))
         frame = mi.Frame3f(mi.Normal3f(n.T))
         E = coloured(w[:, 0], w[:, 1])
         bright = E @ LUMA

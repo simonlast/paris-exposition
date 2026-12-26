@@ -33,8 +33,6 @@ const step = pageSize - 1,
   fine = 4,
   abreast = across / pageSize,
   masksAbreast = across / (fine * pageSize)
-// All of it is one texture with three layers, as a finish can only have so many.
-const layers = 3
 /** `one` and `two` have four bytes for each of 64 x 64 spots. */
 export type Page = { one: Uint8Array; two: Uint8Array }
 /** Which tile of a copy: the number of the face, how often it is halved, and column and row. */
@@ -52,7 +50,7 @@ export type Tile = Where & {
 export const pagesAlong = (spots: number) => Math.max(1, Math.ceil(spots / step))
 
 /** The coats of all copies in one room on the card, `bytes` large at most. */
-export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = pages / 16) {
+export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = 0) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const limit = Math.max(1, Math.floor(bytes / (8 * across)))
   const room = roomIn(limit)
@@ -179,9 +177,10 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       Math.ceil(pages / abreast) * pageSize,
       Math.ceil(masks / masksAbreast) * fine * pageSize,
     )
+    // All of it is one texture, as a finish can only have so many. The masks are its third layer.
     const texture = gl.createTexture()!
     renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY, texture)
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, across, high, layers)
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, across, high, masks ? 3 : 2)
     for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, side, gl.LINEAR)
     pictures.sourceTexture = texture
@@ -474,15 +473,16 @@ export const coatGLSL = `
 
 /**
  * For the finish itself. `joinedPage` reads the picture of a face at a spot. The mask is below nought
- * if there is none.
+ * if there is none, and `wide` tells how many dots of the screen one dot of it covers.
  */
 export const pageGLSL = `
   #define JOINED_PAGES
   uniform highp usampler2D joinedLists;
   uniform highp sampler2DArray joinedPages;
   uvec2 joinedList(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
-  bool joinedPage(int face,vec3 at,out vec4 one,out vec4 two,out float mask){
+  bool joinedPage(int face,vec3 at,out vec4 one,out vec4 two,out float mask,out float wide){
     one=two=vec4(0.);
+    wide=0.;
     mask=-1.;
     uvec2 head=joinedList(face);
     if(head.x==0u) return false;
@@ -490,6 +490,7 @@ export const pageGLSL = `
     vec2 size=uintBitsToFloat(joinedList(face+1)),spot=at.xy;
     // A triangle that crosses the cut of a ring leaps in one way of saying it, and not in the other.
     float leap=fwidth(at.x),other=fwidth(at.z);
+    vec2 across=dFdx(at.xy),down=dFdy(at.xy);
     if(head.y>>31>0u&&other<.99*leap) spot.x=at.z<0. ? at.z+size.x : at.z;
     spot=clamp(spot,vec2(0.),size);
     ivec2 tile=clamp(ivec2(floor(spot/${step}.)),ivec2(0),many-1);
@@ -502,6 +503,7 @@ export const pageGLSL = `
     one=textureLod(joinedPages,vec3(place,0.),0.);
     two=textureLod(joinedPages,vec3(place,1.),0.);
     if(found.y>0u){
+      wide=float(1<<level)/(${fine}.*max(1e-6,min(length(across),length(down))));
       number=int(found.y&65535u)-1;
       vec2 last=min(vec2(${step}.),ceil(size/float(1<<level))-vec2(tile>>level)*${step}.);
       // A dot of the mask stands for a quarter of the way between two spots, and lies in its middle.

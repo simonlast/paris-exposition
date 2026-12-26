@@ -1010,11 +1010,11 @@ function bindFade(
       // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
       float fineSun = fineKnown;
       #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        #ifdef FINE_SHARP
-          if (!fineSharp) fineSun *= smoothstep(4., 8., length(vViewPosition));
-        #else
-          if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-        #endif
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
+      #endif
+      #ifdef SUN_LIVE
+        // What surfaces keep is only the light of the shade (docs/light-on-surfaces.md).
+        fineSun = 0.;
       #endif
     `
     return (

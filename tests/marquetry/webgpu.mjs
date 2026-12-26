@@ -141,6 +141,8 @@ try {
           console.error(
             'Copies do not show their coats: ' + JSON.stringify([off, bare, farOff, unlike, flat]),
           )
+      }
+      if (gpu) {
         const { drawBehind } = await import('/tests/marquetry/behind.js')
         const told = await drawBehind(openWebGPU)
         console.info(`before all programs were made ${told.missing} dots were missing`)
