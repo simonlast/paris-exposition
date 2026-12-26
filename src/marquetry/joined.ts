@@ -26,7 +26,6 @@ import type { Known, Steps } from './first.ts'
 import { offWithout, storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
-import { castsInto, sharpestTwo } from './shadeSides.ts'
 import './levels.ts'
 import { reader, readPieces } from './file.ts'
 
@@ -2079,7 +2078,6 @@ export function* joining(
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
-    if (doorway && by === views!.sun) onlyShadeOf(doorway, camera)
     by.choose({
       sides: planes,
       eye: [at[12], at[13], at[14]],
@@ -2090,7 +2088,11 @@ export function* joining(
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
-      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 : 0.5) * waits() : 1,
+      // The same before the scene is first shown, which waits for the eye's own picture alone.
+      weight:
+        by !== views!.eye && !probe?.sameRank && (unseen || unfinished())
+          ? (texel ? 1 : 0.5) * waits()
+          : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2141,8 +2143,7 @@ export function* joining(
     return at.addScaledVector(soon.step, 60)
   }
   // Whether nobody sees the pictures yet.
-  let unseen = false,
-    doorway: T.PerspectiveCamera | undefined
+  let unseen = false
   // From this share of what is seen that is far too rough on, it is a leap and no walk.
   const leapt = 0.15
   let feeding: ReturnType<typeof setTimeout> | undefined
@@ -2193,17 +2194,6 @@ export function* joining(
       planes[4 * i + 2] = normal.z
       planes[4 * i + 3] = constant
     })
-  }
-  // Before the scene is shown the sun's map holds only what throws a shadow into the picture, as all
-  // that is in the map is also asked for. Its near and far side leave out next to nothing, so they make
-  // room for two that follow the light into the picture.
-  function onlyShadeOf(eye: T.PerspectiveCamera, map: T.Camera) {
-    if (!(map instanceof T.OrthographicCamera)) return
-    const sun = new T.Vector3().setFromMatrixColumn(map.matrixWorld, 2).normalize()
-    const two = sharpestTwo(castsInto(eye, sun), map, eye.matrixWorld.elements[13])
-    two.forEach(({ normal, constant }, i) =>
-      planes.set([normal.x, normal.y, normal.z, constant], 16 + 4 * i),
-    )
   }
   // Mark what the card may choose from.
   function mark(pass: 'colour' | 'shadow', eye: T.Camera, view: T.Frustum, hidden?: Hidden) {
@@ -2790,22 +2780,10 @@ export function* joining(
       lookAhead(visitor)
       gl.flush()
     },
-    /**
-     * Whether nobody sees the pictures yet. Then nothing comes that can wait for the open door, and
-     * shadows only where `through` sees them.
-     */
-    unseen(so: boolean, through?: T.PerspectiveCamera) {
-      doorway = so ? through : undefined
-      const opens = unseen && !so
-      if (store) store.deaf = so ? 'mirror' : undefined
+    /** Whether nobody sees the pictures yet. Then nothing comes that can wait for the open door. */
+    unseen(so: boolean) {
       unseen = so
       chooser?.unseen(so)
-      if (!opens || !views) return
-      // Until now mirrors could not ask for shapes, and the sun only for a few (`onlyShadeOf`). Both
-      // are drawn once and stay, so they are drawn again now and ask.
-      for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
-        told.came++
-      recastAt = mirroredAt = -Infinity
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => store?.outlinesNow(),
@@ -2851,21 +2829,18 @@ export function* joining(
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
-    /** Whether a shadow in the picture may still be coarse, before anybody sees it. */
-    shadeLacks: () =>
-      !!views && (behindOf(views.sun.told) || views.sun.lacks() > 0 || frames - recastAt < 10),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
-      if (!told || !(behindOf(told) || (unseen && views!.sun.lacks()))) return false
+      if (!told || !behindOf(told)) return false
       // One that was cut short for want of room has holes, so it is drawn again as soon as
       // there is more. What came late only makes it finer: that waits while more is on its
       // way. With a full store what comes for one part of the scene may push out that of
       // another, so there it gets ever more seldom.
       const often = store!.crowded() ? 2 ** Math.min(8, Math.max(0, recasts - 6)) : 1
-      // Whoever has just leapt, or waits for the door, sees the first shadows from what little was there: a tree throws that of a
+      // Whoever has just leapt sees the first shadows from what little was there: a tree throws that of a
       // block. So there they are drawn again as soon as the last ones are through.
-      const lands = unseen || (frames - landed < 300 && !probe?.sameRank)
+      const lands = frames - landed < 300 && !probe?.sameRank
       const pause = told.short ? 3 : lands ? 15 : (store!.waits() ? 120 : 30) * often
       if (frames - recastAt < pause) return false
       recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
