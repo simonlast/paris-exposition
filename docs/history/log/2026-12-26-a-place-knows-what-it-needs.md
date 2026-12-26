@@ -13,3 +13,5 @@ Counted from the live files of release 54, for the middle one of 289 places: a p
 One core of a cloud machine unpacks, decodes and packs about 100 MB of laid out shapes a second, and four workers share that on a page. So neither the reading nor the card is what a leap waits for once only what is needed comes.
 
 Not timed on the Mac mini yet.
+
+On the Mac mini a far first jump was complete after 2.4 s instead of 5.5. But a return to the same place seemed slower (sharp after 7.2 and 1.4 s instead of 0.4 and 0.3, one run each). Nearly all of it is there then, and the little that is missing in view had to wait for all that the list has, hidden or not. Now the list goes first only on the way. Once one is there it counts no more than what the view asks for, and a step that both name goes by whichever is more. Not proven on the Mac mini yet.

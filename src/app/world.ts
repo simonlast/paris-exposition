@@ -1233,7 +1233,8 @@ export async function world(
       .then(({ steps = new Map(), ...known }: Partial<Known>) => {
         if (going !== mine) return
         // Who has been there for a while asks for what is needed there, and may turn away.
-        return joined.bring({ steps, ...known }, awaited === mine)
+        void joined.bring({ steps, ...known }, awaited === mine)
+        if (!awaited || awaited.there) joined.store()?.arrive()
       })
       .catch(() => {})
   }
@@ -1242,7 +1243,10 @@ export async function world(
     if (!awaited) return
     const { view, since } = awaited
     const now = performance.now()
-    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2) awaited.there ??= now
+    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2 && !awaited.there) {
+      awaited.there = now
+      joined?.store()?.arrive()
+    }
     if (now - (awaited.there ?? now) < 1000 && now - since < 10_000) return
     awaited = undefined
     joined?.store()?.keepNone()

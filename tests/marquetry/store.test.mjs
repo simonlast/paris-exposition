@@ -299,6 +299,29 @@ test('What a place is known to need goes before what a view asks for on the way'
   assert.deepEqual(asked, [])
 })
 
+test('Once one is there the view tells what is missed first, also of what a list has', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const [{ shape: there }, { shape: here }] = store.present()
+  const asked = []
+  for (const [name, one] of Object.entries({ there, here })) {
+    const { read } = one
+    one.read = (step, by) => (asked.push([name, step]), read(step, by))
+  }
+  const steps = [...there.here.keys()]
+  store.bring((one) => (one === there ? steps : undefined), true)
+  store.arrive()
+  const seen = steps[steps.length >> 1]
+  const first = new Set([seen])
+  for (const step of first) for (const u of there.under[step]) first.add(u)
+  assert.ok(first.size < steps.length)
+  store.ask(there, seen, 1e6)
+  store.ask(here, 1, 1e5)
+  while (store.waits()) store.load(1e9)
+  assert.deepEqual(new Set(asked.slice(0, first.size).map(([, step]) => step)), first)
+  assert.equal(asked.findIndex(([name]) => name === 'here') >= first.size, true)
+  assert.ok(asked.findIndex(([name]) => name === 'here') < asked.length - 1)
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
