@@ -1,4 +1,5 @@
-import { el } from '../app/icons'
+import { el } from './icons'
+import { held } from './held'
 import { comparisonViews, findMatch, photoPath, type Match } from './matches'
 import { notes } from './notes'
 import { credit, sources } from './sources'
@@ -23,6 +24,8 @@ export function pair(
   let zoom = 1,
     cx = 0.5,
     cy = 0.5
+  const before = held(canvas, changed)
+  const part = () => ({ zoom, cx, cy })
   const reader = notes({ follow, moved: layout })
 
   function layout() {
@@ -35,7 +38,7 @@ export function pair(
     const short = innerHeight < 480
     const side = innerWidth < innerHeight * 0.92 ? 8 : 20,
       gap = 8,
-      top = short ? 12 : 56,
+      top = short ? 48 : 56,
       bottom = short ? (beside ? 80 : 58) : innerWidth < 600 ? 140 : 112
     const width = innerWidth - beside - side * 2,
       room = innerHeight - top - bottom,
@@ -52,7 +55,8 @@ export function pair(
     const height = open && upright ? (stacked ? 2 * h + gap : h) : room
     const x = Math.round((innerWidth - beside - (stacked ? w : 2 * w + gap)) / 2),
       y = Math.round(top + (height - (stacked ? 2 * h + gap : h)) / 2)
-    for (const [i, pane] of [frame, canvas, el('wait')].entries())
+    const resized = w !== canvas.clientWidth || h !== canvas.clientHeight
+    for (const [i, pane] of [frame, canvas, el('wait'), before.pane].entries())
       Object.assign(pane.style, {
         left: x + (stacked || !i ? 0 : w + gap) + 'px',
         top: y + (stacked && i ? h + gap : 0) + 'px',
@@ -64,6 +68,7 @@ export function pair(
         top: beside ? '0' : top + height + 12 + 'px',
         height: beside ? '100%' : room - height - 12 + 'px',
       })
+    if (resized) before.turn(part())
     changed()
   }
   function magnify(z: number, x = 0.5, y = 0.5) {
@@ -73,6 +78,7 @@ export function pair(
     cx = clamp(cx + (x - 0.5) * (1 / zoom - 1 / next), edge, 1 - edge)
     cy = clamp(cy + (y - 0.5) * (1 / zoom - 1 / next), edge, 1 - edge)
     zoom = next
+    before.turn(part())
     photo.style.transform =
       zoom === 1
         ? ''
@@ -95,6 +101,7 @@ export function pair(
   }
   function show(m: Match) {
     match = m
+    before.clear()
     zoom = 1
     cx = cy = 0.5
     photo.src = photoPath(m)
@@ -127,6 +134,7 @@ export function pair(
   }
   function hide() {
     match = undefined
+    before.clear()
     ready(true)
     reader.set(false)
     document.body.classList.remove('paired', 'enlarged')
@@ -197,6 +205,8 @@ export function pair(
     reader,
     ready,
     there: () => there,
+    turning: before.turning,
+    drawn: (complete: boolean) => before.drawn(part(), complete),
     show,
     hide,
     layout,

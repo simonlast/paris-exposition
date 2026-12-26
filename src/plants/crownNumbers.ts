@@ -44,7 +44,18 @@ const needles: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
   const pair = Math.ceil(i / 2)
   return [0, i ? 0.78 - 0.1 * pair : 0.72, i ? (i % 2 ? 0.85 : -0.85) : 0, 0.24 + 0.016 * pair, 0.13]
 })
-const leaflets = [chestnut, elm, locust, needles]
+// The hanging twigs of the old elm at the garden of the birds: leaves half as large, one after
+// the other with daylight between them (A45409S).
+const slender: Leaflet[] = [
+  [0.01, 0.66, 0.2, 0.34, 0.35],
+  [0.01, 0.52, 1.25, 0.31, 0.36],
+  [-0.01, 0.4, -0.8, 0.37, 0.34],
+  [0.02, 0.12, 0.75, 0.38, 0.35],
+  [-0.01, 0.0, -1.3, 0.33, 0.37],
+  [0.01, -0.3, 1.1, 0.3, 0.36],
+  [-0.01, -0.4, -0.65, 0.29, 0.35],
+]
+const leaflets = [chestnut, elm, locust, needles, slender]
 // Up close the same sprig is a flat spray of twigs, each set with tufts of short
 // stiff needles: foot, direction and length of each twig.
 const spray: [number, number, number][] = [
@@ -130,13 +141,14 @@ const widthAt = (outline: Outline, t: number) => {
 }
 // Leaf area as a share of the square of its length.
 /** How much a leaf of unit size covers, for each species. */
-export const leafArea = [0.44, 0.33, 0.16, 0.16]
+export const leafArea = [0.44, 0.33, 0.16, 0.16, 0.27]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [
   [0, 0.19, 0.17, 0.14],
   [0, 0.35, 0.15, 0.22],
   [0, 0.32, 0.1, 0.2],
   [0.01, 0.55, 0.16, 0.25],
+  [0, 0.24, 0.16, 0.3],
 ]
 // `whole` gives a leaflet across the street both its halves. The shadows and the
 // far trees make do with one.
@@ -195,7 +207,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else if (kind === 'fine') {
     // A leaf at arm's length: every leaflet curves down from its root, folds up
     // from its midrib and has the outline and teeth of its kind.
-    const [outline, teeth, from, turned, fold] = finery[species]
+    const [outline, teeth, from, turned, fold] = finery[species === 4 ? 1 : species]
     for (const [px, py, a, length, slim] of leaflets[species]) {
       const x = Math.sin(a),
         y = Math.cos(a)
@@ -313,7 +325,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
-    species > 1 &&
+    (species === 2 || species === 3) &&
     (kind === 'hand' || kind === 'chip' || kind === 'pair' || kind === 'plate')
   ) {
     // One sliver along the sprig and one across it, for its reach both ways.
@@ -372,8 +384,14 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
-      star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], whole ? [5, 1.45, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      star: species === 4 ? [7, 1.1, 1] : species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
+      fan: [
+        [5, 1.5, 1.25],
+        whole ? [5, 1.45, 1] : [3, 1.64, 1],
+        [7, 1.9, 0.9],
+        [7, 2.2, 0.8],
+        [7, 1.5, 1],
+      ][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2,
@@ -394,7 +412,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
-      if (species === 1 && kind === 'star') {
+      if ((species === 1 || species === 4) && kind === 'star') {
         // An elm leaf is oval with a point, folded along its midrib. Leaves
         // within 5 m have a finer mesh of their own, so four corners will do.
         const at = (t: number, w: number) => {
@@ -440,6 +458,13 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     }
   }
   const blades = s.index.length
+  // The twig that its leaves hang from.
+  if (species === 4 && (kind === 'star' || kind === 'fan'))
+    s.index.push(
+      put(0.008, -0.5, 0.05, 0, 0, 2),
+      put(-0.008, -0.5, 0.05, 0, 0, 2),
+      put(0, 0.82, -0.02, 0, 0, 2),
+    )
   if (kind === 'fine' || (!species && kind === 'star')) {
     // The stalk, back towards the twig and nearly level while the leaf hangs
     // from its end, round and swollen at its foot up close.
@@ -528,7 +553,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
 }
 export const bunch = 16
 export const speciesOf = (form: number) =>
-  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0][form]
 
 /** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
 function halver({ leaves, count }: Tree) {

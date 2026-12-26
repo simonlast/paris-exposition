@@ -119,7 +119,7 @@ export function firstRound(drawn: Drawn) {
 }
 
 /** Such a file while it still comes. */
-export type ComingDrawn = Pick<Coming, 'whole' | 'part'> & { drawn: Drawn }
+export type ComingDrawn = Pick<Coming, 'whole' | 'part' | 'ends'> & { drawn: Drawn }
 /** Reads it as it comes. `whereOf` knows the shapes of the library at hand. */
 export async function readDrawn(
   stream: ReadableStream<Uint8Array<ArrayBuffer>>,
@@ -127,11 +127,11 @@ export async function readDrawn(
   unpack: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array | Promise<Uint8Array>,
   patience?: number,
 ): Promise<ComingDrawn> {
-  const { told, whole, part } = await readParts<Told>(stream, patience, unpack)
+  const { told, ...coming } = await readParts<Told>(stream, patience, unpack)
   const drawn: Drawn = new Map()
   for (const [mark, lots] of told.drawn) {
     const where = whereOf(mark)
     if (where) drawn.set(where[0], lots)
   }
-  return { drawn, whole, part }
+  return { drawn, ...coming }
 }
