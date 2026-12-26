@@ -23,6 +23,8 @@ import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
 import { lightPages, surfacesName, truth } from '../light/name'
+import { sunPass } from '../light/sunPass'
+import { loadSunView, sunWalk } from '../light/sunView'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
@@ -179,6 +181,7 @@ export async function world(
     loadFine(),
     // Without it the walk has live light.
     loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
+    loadSunView().catch((error) => console.warn('No shade of the sun', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -445,6 +448,8 @@ export async function world(
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const surfaces = surfacesWalk(joined)
+  const sunView = sunWalk(renderer)
+  const sunDots = sunView && joined && sunPass(renderer, joined)
   const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
@@ -805,6 +810,7 @@ export async function world(
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
       const e = camera.matrixWorld.elements
+      sunView?.follow(x, y, z, rough() || !!probe)
       surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
     }
     updateShadow(v, lens)
@@ -926,6 +932,8 @@ export async function world(
     const { smoke, mist } = air.uniforms
     const thick = [smoke.value, mist.value]
     if (plate) smoke.value = mist.value = 0
+    const { width: across, height: down } = renderer.domElement
+    sunDots?.ready(camera, across, down, !lens?.id)
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
