@@ -43,3 +43,26 @@ test('Packed pieces come out bit by bit as they were', () => {
   const before = list.reduce((sum, { rows }) => sum + rows.buffer.byteLength, 0)
   assert.ok(parcel.data.byteLength < 0.65 * before, `${parcel.data.byteLength} of ${before}`)
 })
+
+test('What each vertex mixes goes along and ends up behind the corners', () => {
+  for (const stride of [16, 32, 48, 64]) {
+    const list = [1, 7, 64, 130].map((many) => ({
+      ...piece(many, stride, 3 * many, (view, corner) => {
+        for (let i = 0; i < many * stride; i += 4)
+          view.setUint32(i, Math.floor(2 ** 32 * chance()), true)
+        for (let c = 0; c < corner.length; c++) corner[c] = Math.floor(many * chance())
+      }),
+      mix: Uint32Array.from({ length: 4 * many }, (_, i) =>
+        i % 4 === 3 ? 2 ** 32 * chance() : 5000 + 300 * chance(),
+      ),
+    }))
+    const parcel = packUp(list, { stride, grains: [] })
+    list.forEach(({ rows, mix }, k) =>
+      assert.deepEqual(
+        [...unpacked(parcel, parcel.at[k])],
+        [...new Uint32Array(rows.buffer), ...mix],
+        `piece ${k}, ${stride} bytes`,
+      ),
+    )
+  }
+})

@@ -1,3 +1,4 @@
+import type { Coat } from './coats.ts'
 import * as T from 'three'
 import type { Source } from './store.ts'
 import { jobOf } from './shape.ts'
@@ -22,7 +23,12 @@ export type About = {
   box: number[]
   triangles: number
 }
-export type Ready = { head: Uint32Array<ArrayBuffer>; source: Source }
+export type Ready = {
+  head: Uint32Array<ArrayBuffer>
+  source: Source
+  /** What its copies have for themselves (coats.ts). */
+  coat?: Coat
+}
 const files = new WeakMap<T.BufferGeometry, Ready>()
 /** The pieces that a geometry stands for. */
 export const readyIn = (g: T.BufferGeometry) => files.get(g)

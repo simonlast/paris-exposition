@@ -39,6 +39,9 @@ export const arrive = (url: string | URL, waits?: number[]) =>
 export async function unzip(url: string | URL) {
   const response = await arrive(url)
   if (!response.ok) throw Error('Cannot load ' + url)
+  // Some servers say so and the browser unpacks it.
+  if (response.headers.get('content-encoding') === 'gzip')
+    return new Uint8Array(await response.arrayBuffer())
   const file = await response.blob()
   // There can be too little memory for a moment, while much else comes.
   return again(async () => {
