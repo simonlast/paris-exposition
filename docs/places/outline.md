@@ -49,6 +49,7 @@ West of the Pont des Invalides. The front is in `src/places/outer/parkFront.ts`,
 - Three autochromes captioned "la porte Grenelle-Fabert ?" (A73233X, A48046S, A48047S) show the Porte Université-Fabert.
 - The red doors of the Porte Université-Fabert are shut, as in A73233X, with daylight from the garden end behind their glass. No photograph shows the hall inside, so nobody can walk in.
 - The title over the Porte Université-Fabert lies level with the wall in three sunk bands. It is not raised.
+- Its corner pylons have eight flat sides with sharp edges (A48046S). The buttresses between the windows are drawn alike, which is inferred.
 - The banner "Passage de piétons" in A48046S was put up after the fair closed. It is missing in A73233X. The bill behind it is shown instead.
 - The porch of the Porte Saint-Dominique-Fabert is a straight tunnel 2.8 m deep with a flat back. It is not splayed.
 - The painted vine paper repeats every 3.09 m. Stacking the repeats recovered one clean length, see [paintings](../../research/paintings.md).

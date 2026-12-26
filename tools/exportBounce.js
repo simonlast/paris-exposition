@@ -153,16 +153,34 @@ export function solid(scene) {
   return meshes
 }
 
+/** Which copies of a mesh stand within a distance of a place, in metres. Without a place, all. */
+function copies(m, near) {
+  const all = Array.from({ length: m.isInstancedMesh ? m.count : 1 }, (_, c) => c)
+  if (!near) return all
+  const [x, z, reach] = near
+  const g = m.userData.masses ?? m.geometry
+  g.computeBoundingSphere()
+  const at = new T.Matrix4(),
+    ball = new T.Sphere()
+  return all.filter((c) => {
+    at.identity()
+    if (m.isInstancedMesh) m.getMatrixAt(c, at)
+    ball.copy(g.boundingSphere).applyMatrix4(at.premultiply(m.matrixWorld))
+    return Math.hypot(ball.center.x - x, ball.center.z - z) < ball.radius + reach
+  })
+}
+
 // Flatten the assembled district to world triangles with one linear albedo
 // each. Cutout cards are thinned to their average coverage, so crowns pass
-// light in proportion. Glass is omitted.
-export async function exportScene() {
+// light in proportion. Glass is omitted. With `near`, [x, z, metres], only what stands there.
+export async function exportScene(near) {
   const scene = await assembled()
   const meshes = solid(scene)
+  const standing = new Map(meshes.map(([m]) => [m, copies(m, near)]))
   let total = 0
-  for (const [m] of meshes) {
+  for (const [m, which] of standing) {
     const g = m.userData.masses ?? m.geometry
-    total += ((g.index ?? g.attributes.position).count / 3) * (m.isInstancedMesh ? m.count : 1)
+    total += ((g.index ?? g.attributes.position).count / 3) * which.length
   }
   const positions = new Float32Array(total * 9)
   const colours = new Uint8Array(total * 3)
@@ -201,7 +219,7 @@ export async function exportScene() {
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
     const verts = new Float32Array(pos.count * 3)
-    for (let c = 0; c < (m.isInstancedMesh ? m.count : 1); c++) {
+    for (const c of standing.get(m)) {
       world.copy(m.matrixWorld)
       if (m.isInstancedMesh) {
         m.getMatrixAt(c, local)

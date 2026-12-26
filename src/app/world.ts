@@ -51,10 +51,11 @@ import {
   riverFarFromDeck,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
+import { ratioFor, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
-import { lightComes, lightPlate } from '../archive/surveys/lightPlates'
+import { expectLight, lightComes, lightPlate, lightStored } from '../archive/surveys/lightPlates'
 import { exposed, parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
@@ -117,11 +118,11 @@ async function openCard(canvas: HTMLCanvasElement) {
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
 // hundred programs, made one after the other while the page stands still. So the card makes them
 // once the visitor walks, a few at a time.
-async function prepareLater(over: Awaited<ReturnType<typeof openCard>>) {
+async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4) {
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
-  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), 4)
+  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), most)
 }
 
 // Tell whoever times the opening when something it waits for has come.
@@ -130,6 +131,7 @@ const there = <R>(name: string, coming: Promise<R>) => {
   return coming
 }
 
+export { expectLight }
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
@@ -548,6 +550,8 @@ export async function world(
   // Whether the card still makes what only photographs need. To draw one now would hold the page
   // for as long as that takes, so it waits, and the page stays alive.
   let unprepared = !!(over && opening)
+  // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
+  let hurried: Promise<void> | undefined
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
@@ -612,7 +616,10 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
-  let previousLight = ''
+  const eyeRests = restOf()
+  let previousLight = '',
+    // Whose sun the large shadow maps were drawn for.
+    shadowsOf = ''
 
   type Crop = {
     width: number
@@ -631,19 +638,23 @@ export async function world(
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    // Fix the walking sample budget for the entire route. No resize while
-    // moving. Allow extra pixel density for frozen comparisons and crops.
+    // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
+    // A page that is drawn only when asked has to come back for that.
+    const { rests: still, soon } = eyeRests(
+      [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
+      performance.now(),
+    )
+    if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false))
+      queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
     // The offline measurement pass requests exactly one output sample
     // per CSS pixel. Rescaling a scan invalidates its landmark coordinates.
     const ratio =
       lens && crop?.nativePixels
         ? 1
-        : Math.min(
-            devicePixelRatio,
-            sweep ? 2 : 1.5,
-            Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
-          )
+        : sweep
+          ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
+          : ratioFor(w, h, devicePixelRatio, still)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -763,7 +774,15 @@ export async function world(
         ]),
       )
       tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
+    }
+    // The light of nearly every photograph is stored, and the sun's shadows with it. Then the shadows
+    // of the walk stay as they are, for the little that is still lit here, such as what stands in a
+    // mirror. To draw the whole fair from another sun took seconds, and again on the way out.
+    const stored = !!lens?.id && lightStored(lens.id)
+    const casts = stored && shadowsOf ? shadowsOf : light
+    if (casts !== shadowsOf) {
       probe?.begin('sun shadow', gl)
+      shadowsOf = casts
       for (const draw of keptShadows) draw()
       drawSite(renderer)
       shaded = false
@@ -775,9 +794,9 @@ export async function world(
     // Shapes that were on their way when a shadow was drawn, or late statues and plants once
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all. A photograph holds still.
-    stale.shift()?.()
+    if (!stored) stale.shift()?.()
     packing?.frame(arriving || !!joined?.landing(), !moved)
-    const settled = complete && !late.left() && !moved
+    const settled = complete && !late.left() && !moved && !stored
     if (settled) {
       complete = false
       aroundPools.renew()
@@ -788,17 +807,19 @@ export async function world(
     }
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
+      !stored &&
       !(lens && shaded) &&
       ((lens && !rough() && stepShade()) ||
         stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
-    if (lens) for (const draw of stale.splice(0)) draw()
+    if (lens && !stored) for (const draw of stale.splice(0)) draw()
     fineUniforms.fineOn.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
-      surfaces?.follow(x, y, z, rough() || !!probe)
+      const e = camera.matrixWorld.elements
+      surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -962,8 +983,10 @@ export async function world(
               .then(() => behindTheDoor(over))
               .then(() => prepareLater(over))
               .catch((e) => console.warn(e))
+              .then(() => hurried)
               .finally(() => {
                 unprepared = false
+                probe?.mark?.('photographs can be drawn')
                 window.dispatchEvent(new Event('picture'))
               })
           // A still view is drawn once, so ask for its small mirrors.
@@ -1041,22 +1064,27 @@ export async function world(
     library.ahead(connection?.saveData ? 150e6 : 600e6)
   }
   rise()
-  // Whether a photograph's view may be seen: once nothing in it will change that anyone would
-  // notice. What can't be told to end, such as the last fine steps where there is little room,
-  // gets a moment and no more. Only a view that is plainly broken or waits for its light may
-  // take longer, on a slow line.
-  const whole = (id: string) => {
-    if (stills < (library ? answers : 1)) return false
+  // What a photograph's view still waits for before it may be seen, if anything. It shows once it
+  // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
+  // for good: each has its time.
+  const lacking = (id: string) => {
+    if (stills < (library ? answers : 1)) return 'first pictures'
     const told = library && joined?.told()
-    const now = performance.now()
-    const broken = !!told && told.rough > 0.02 * told.seen
-    if (broken || !roomsLit || lightComes(id)) return now - since > 12_000
-    if (rough()) return now - since > 3000
+    const now = performance.now(),
+      gone = now - since
+    if (gone < 12_000) {
+      if (told && told.rough > 0.02 * told.seen) return 'shapes'
+      if (lightComes(id)) return 'its light'
+      if (!roomsLit) return 'light of the rooms'
+    }
+    if (gone < 1500 && plain()) return 'finer shapes'
     smooth ??= now
-    const last = !!told && told.missed > 0
-    if (last || siteWaits || mirrorsWait || unsharp || poolsLeft || (kept && !kept.sharpest()))
-      return now - smooth > 800
-    return true
+    // Without light of its own its shadows are drawn here, and one would see them come.
+    const own = lightStored(id)
+    if (now - smooth > (own ? 200 : 800)) return
+    if (!own && siteWaits) return 'shadows'
+    if (mirrorsWait || unsharp || poolsLeft) return 'mirrors'
+    if (kept && !kept.sharpest()) return 'pictures'
   }
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
@@ -1080,6 +1108,12 @@ export async function world(
       if (here === last) await remember(pieces[0], v, steps).catch(() => {})
     }, 3000)
   }
+  // For whoever times it (tools/proof/opened.mjs).
+  let waited: string | undefined
+  const waitsFor = (what: string | undefined) => {
+    if (what !== waited) probe?.mark?.(what ? 'photograph waits: ' + what : 'photograph shows')
+    waited = what
+  }
   const drawn: typeof draw = (...now) => {
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
@@ -1092,13 +1126,17 @@ export async function world(
     }
     last = here
     if (lens && unprepared) {
+      if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
+      waitsFor('ways to draw')
       since = performance.now()
       return
     }
     draw(...now)
     if (!shown) {
       joined?.store()?.load(64e6)
-      shown = whole(lens!.id)
+      const lacks = lacking(lens!.id)
+      waitsFor(lacks)
+      shown = !lacks
     }
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
@@ -1146,10 +1184,12 @@ export async function world(
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
-  /** Fetch what a view needs that may be opened next. */
-  async function foresee(v: View) {
-    if (!library || !shown) return
-    expect(v)
+  /** Fetch what a photograph needs that may be opened next, and the light of `others` too. */
+  async function foresee(next: Match, others: Match[] = []) {
+    expectLight([next, ...others].map((m) => m.id))
+    if (!library) return
+    const { x, y, z, yaw, pitch } = next
+    expect({ x, y, z, yaw, pitch })
     const mine = ++fetching
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
       joined?.fetchAhead()
@@ -1168,6 +1208,8 @@ export async function world(
    * that again. In software each square takes ten seconds and more, and the fair has 64.
    */
   async function shades() {
+    // One whose light is stored does without.
+    if (shadowsOf !== previousLight) return
     const view = new T.Frustum().setFromProjectionMatrix(projection)
     const sunward = sun.position.clone().sub(sun.target.position).normalize()
     for (const { i, middle } of shadeInView(site.uniforms, sunward, view, camera.position))
@@ -1220,6 +1262,8 @@ export async function world(
     foresee,
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    /** Whether nothing in the picture drawn last will get finer. */
+    sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
     calm,
     shades,

@@ -439,10 +439,10 @@ function course(f: Form) {
   f.box(to + kerb / 2, level - 0.3, 0, kerb, 0.345 - level, 2 * half + 2 * kerb, 0.008)
   for (const e of [-1, 1])
     f.box(
-      (from + to) / 2,
+      (from + to + kerb) / 2,
       0,
       e * ((half + kerb + margin) / 2),
-      to - from,
+      to + kerb - from,
       0.04,
       margin - half - kerb,
       0.006,
@@ -594,24 +594,26 @@ export function slabs(f: Form, floor: Floor & { seed?: number }, low: number, th
 const margin = 0.81
 // The gravel of the fair lies a finger high here, so the earth in the joints stands over it.
 const joint = 0.036
+// Behind the end of the canal the slabs begin at once (A45406S).
+const begins = canal.to + canal.kerb
 const walks: readonly Point[][] = [
   [
     [paved.left, paved.north],
-    [canal.to + 0.4, paved.north],
-    [canal.to + 0.4, -margin],
+    [begins, paved.north],
+    [begins, -margin],
     [paved.left, -margin],
   ],
   [
     [paved.left, margin],
-    [canal.to + 0.4, margin],
-    [canal.to + 0.4, paved.south],
+    [begins, margin],
+    [begins, paved.south],
     [paved.left, paved.south],
   ],
   [
-    [canal.to + 0.4, -2.6],
+    [begins, -2.6],
     [paved.right, -2.6],
     [paved.right, 2.6],
-    [canal.to + 0.4, 2.6],
+    [begins, 2.6],
   ],
 ]
 const clear = (x: number, z: number) =>
@@ -655,16 +657,11 @@ const inner = {
   },
 }
 function paving(f: Form) {
-  const soil = () => f.use('mud', 0x5c6539)
-  soil()
-  // The strip between the end of the canal and the second pool.
-  const [end, from] = [canal.to + canal.kerb, canal.to + 0.4]
-  f.quad([end, 0.018, -0.46], [end, 0.018, 0.46], [from, 0.018, 0.46], [from, 0.018, -0.46])
   for (const floor of outer) {
     const { line } = floor
     const [[l, t], , [r, b]] = line
     const step = 0.15
-    soil()
+    f.use('mud', 0x5c6539)
     // Earth in the joints, left out over the water.
     for (let x = Math.min(l, r); x < Math.max(l, r) - 0.01; x += step)
       for (let z = Math.min(t, b); z < Math.max(t, b) - 0.01; z += step) {

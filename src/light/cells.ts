@@ -75,9 +75,8 @@ export type Cell = {
   /** Flat faces of copies whose tiles are here. Each copy has its own size, and so its own spots. */
   faces: [copy: number, faces: number[]][]
   pages: number
-  /** Pictures with four masks in one another. */
+  /** Masks of the sun may follow the pages, and are not read: its shadows are drawn live. */
   masks: number
-  /** `mask` is below nought if it has none, and else four times the picture and then the channel. */
   tiles: [
     copy: number,
     face: number,
@@ -87,12 +86,12 @@ export type Cell = {
     page: number,
     left: number,
     top: number,
-    mask: number,
-    maskLeft: number,
-    maskTop: number,
+    ...unread: number[],
   ][]
   /** Shapes that stand more than once, whose samples lie in files of their own. */
   shared: [shape: number, level: number][]
+  /** Whether words and pages are told as finely as anybody can see, and number by number (tools/light/surfaces/join.py). */
+  tight?: boolean
 }
 
 /** The list a file begins with, and the numbers behind it. */
@@ -163,13 +162,12 @@ function undone(bytes: Uint8Array, side: number, channels: number) {
 export type Learnt = { shape: number; places: Places }
 export type Worn = { copy: number; level: number; patches: Uint32Array; words: Uint32Array }
 export type Faced = { copy: number; flats: Flats }
-/** Pages and masks of a tile are counted within the cell. */
+/** The page of a tile is counted within the cell. */
 export type Come = {
   places: Learnt[]
   worn: Worn[]
   faces: Faced[]
   pages: Page[]
-  masks: Uint8Array<ArrayBuffer>[]
   tiles: Tile[]
   shared: Cell['shared']
 }
@@ -187,9 +185,15 @@ export function readCell(
     const lies = placesFrom(take(8 * countIn(told.many, patches, level)), told)
     return { shape, places: { level, patches, ...lies, space } }
   })
-  const worn = head.words.map(([copy, level, runs]): Worn => {
+  const row = (length: number) => new Uint8Array(take(length))
+  const counts = head.words.map(([copy, level, runs]) => {
     const patches = patchesOf(runs)
-    const words = new Uint32Array(take(8 * countIn(manyOf(copy), patches, level)))
+    return { copy, level, patches, long: 2 * countIn(manyOf(copy), patches, level) }
+  })
+  const all = head.tight && wordsFrom(row, counts.reduce((sum, { long }) => sum + long, 0) / 2)
+  let from = 0
+  const worn = counts.map(({ copy, level, patches, long }): Worn => {
+    const words = all ? all.slice(from, (from += long)) : new Uint32Array(take(4 * long))
     return { copy, level, patches, words }
   })
   const faces = head.faces.map(([copy, ids]): Faced => {
@@ -198,19 +202,76 @@ export function readCell(
   })
   const picture = (side: number, channels: number) =>
     undone(new Uint8Array(take(channels * side ** 2)), side, channels)
-  const pages = Array.from({ length: head.pages }, (): Page => {
-    const one = picture(pageSize, 4)
-    return { one, two: picture(pageSize, 4) }
-  })
-  const masks = Array.from({ length: head.masks }, () => picture(4 * pageSize, 4))
-  const tiles = head.tiles.map(
-    ([copy, face, level, x, y, page, left, top, mask, maskLeft, maskTop]): Tile => ({
-      ...{ copy, face, level, x, y, page, at: [left, top] },
-      ...(mask >= 0 && { mask, maskAt: [maskLeft, maskTop] }),
-    }),
-  )
-  return { places, worn, faces, pages, masks, tiles, shared: head.shared }
+  const pages = head.tight
+    ? pagesFrom(row, head.pages)
+    : Array.from({ length: head.pages }, (): Page => {
+        const one = picture(pageSize, 4)
+        return { one, two: picture(pageSize, 4) }
+      })
+  const tiles = head.tiles.map(([copy, face, level, x, y, page, left, top]): Tile => ({
+    copy,
+    face,
+    level,
+    x,
+    y,
+    page,
+    at: [left, top],
+  }))
+  return { places, worn, faces, pages, tiles, shared: head.shared }
 }
+// Where each number of a sample goes in its two words, how large it can be in a file, and how large it is there.
+const fields = (bright: number) => [
+  [0, 0, bright, 4095],
+  [0, 12, 127, 1023],
+  [0, 22, 127, 1023],
+  ...[0, 8, 16, 24].map((shift) => [1, shift, 63, 255]),
+]
+/** The words of samples, number by number, each as its difference to the one before. */
+function wordsFrom(row: (length: number) => Uint8Array, many: number, bright = 1023) {
+  const words = new Uint32Array(2 * many)
+  for (const [word, shift, most, whole] of fields(bright)) {
+    const low = row(many)
+    const high = most > 255 ? row(many) : undefined
+    const ready = Uint32Array.from(
+      { length: most + 1 },
+      (_, v) => Math.round((v * whole) / most) << shift,
+    )
+    if (high)
+      for (let i = 0, last = 0; i < many; i++)
+        words[2 * i + word] |= ready[(last = (last + low[i] + (high[i] << 8)) & 65535)]
+    else
+      for (let i = 0, last = 0; i < many; i++)
+        words[2 * i + word] |= ready[(last = (last + low[i]) & 255)]
+  }
+  return words
+}
+/** Pages channel by channel: brightness and two hues, then the way and the sun. */
+function pagesFrom(row: (length: number) => Uint8Array, many: number) {
+  const size = 4 * pageSize ** 2
+  const pages = Array.from({ length: many }, (): Page => ({
+    one: new Uint8Array(size),
+    two: new Uint8Array(size),
+  }))
+  for (const [which, channel, most] of [
+    ...[255, 127, 127].map((most, c) => ['one', c, most] as const),
+    ...[0, 1, 2, 3].map((c) => ['two', c, 63] as const),
+  ]) {
+    const whole = Uint8Array.from({ length: 256 }, (_, v) => Math.round((v * 255) / most))
+    const steps = row(many * pageSize ** 2)
+    let i = 0
+    for (const page of pages) {
+      const out = page[which]
+      for (let y = 0, first = 0, to = channel; y < pageSize; y++) {
+        let last = (first = (first + steps[i++]) & 255)
+        out[to] = whole[last]
+        to += 4
+        for (let x = 1; x < pageSize; x++, to += 4) out[to] = whole[(last = (last + steps[i++]) & 255)]
+      }
+    }
+  }
+  return pages
+}
+
 /** Reads what a neighbourhood looks like from afar. Bytes are told by how much they differ from the last. */
 export function readNear(file: Uint8Array<ArrayBuffer>, shapes: Told[]): Near {
   const { head, take } = opened<{ shapes: Near['shapes']; own: number[] }>(file)
@@ -230,21 +291,7 @@ export function readNear(file: Uint8Array<ArrayBuffer>, shapes: Told[]): Near {
     const [a, b, c] = [row(many), row(many), row(many)]
     for (let i = 0; i < many; i++) known[3 * i + k] = (a[i] + 256 * b[i] + 65536 * c[i]) / 500 - 16384
   }
-  const words = new Uint32Array(2 * patches)
-  // Where each byte goes in the two words, how large it can be, and how large it is there.
-  const fields = [
-    [0, 0, 255, 4095],
-    [0, 12, 127, 1023],
-    [0, 22, 127, 1023],
-    ...[0, 8, 16, 24].map((shift) => [1, shift, 63, 255]),
-  ]
-  for (const [word, shift, most, whole] of fields) {
-    const steps = row(patches)
-    for (let i = 0, last = 0; i < patches; i++) {
-      last = (last + steps[i]) & 255
-      words[2 * i + word] |= Math.round((last * whole) / most) << shift
-    }
-  }
+  const words = wordsFrom(row, patches, 255)
   const places = head.own.map((shape): Near['places'][number] => [
     shape,
     levelFrom(take, shapes[shape], coarsest),

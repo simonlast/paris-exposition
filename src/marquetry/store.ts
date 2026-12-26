@@ -58,6 +58,8 @@ const atOnce = 512
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
+// How much more a step counts that a place is known to need.
+const first = 4
 const hurry = 2
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
@@ -222,7 +224,7 @@ export function storeOf(
     leave,
     load,
     bring,
-    keepNone: () => kept.clear(),
+    keepNone,
     present,
     mixAgain,
     /**
@@ -637,26 +639,57 @@ export function storeOf(
    * Ask for steps before any view misses them, such as those that a first view is known to need.
    * They wait for as long as it takes. With `keep` they also stay while anything else can go,
    * those that are there already as well, until they are brought anew with others or `keepNone`.
-   * `comes` tells for each step when it will be there, where that is known.
+   * `comes` tells for each step when it will be there, where that is known. Without it the steps are
+   * those of a place that somebody is on the way to, and go before what the views ask for: a view
+   * that has only just come there also misses what is hidden, several times as much.
    */
   function bring(
     steps: (shape: Shape) => number[] | undefined,
     keep = false,
     comes?: (shape: Shape) => number[] | undefined,
   ) {
-    if (keep) kept.clear()
+    if (keep) keepNone()
     for (const shape of shapes) {
       const when = comes?.(shape)
-      for (const [i, step] of ((!shape.gone && steps(shape)) || []).entries()) {
+      const some = (!shape.gone && steps(shape)) || []
+      const roughness = roughnessIn(some)
+      for (const [i, step] of some.entries()) {
         if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
         // Only so many are on their way at once, so none may wait for the end of a file while
         // others are there. Where nothing is known of that, the simpler ones go first.
-        const by = 1 + 1 / (1 + Math.max(0, when?.[i] ?? step))
+        const by = comes ? 1 + 1 / (1 + Math.max(0, when?.[i] ?? step)) : roughness(shape, step)
         asked.push({ shape, step, by, call: Infinity, who: 'first' })
       }
+    }
+  }
+  /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
+  function keepNone() {
+    if (!kept.size) return
+    asked = asked.filter((one) => {
+      const waits = one.who !== 'first' || !kept.has(nameOf(one.shape, one.step))
+      if (!waits) forget(one)
+      return waits
+    })
+    kept.clear()
+  }
+  /**
+   * How much a step of a place is missed there, in the measure of the views. The finest that a
+   * shape needs there is about as fine as one can see, and the others are that much rougher.
+   */
+  function roughnessIn(some: number[]) {
+    const errorOf = ({ steps }: Shape, s: number) => steps[5 * s + 4]
+    let finest: number | undefined
+    return (shape: Shape, step: number) => {
+      finest ??= some.reduce(
+        (least, s) => (s < shape.state.length ? Math.min(least, errorOf(shape, s)) : least),
+        Infinity,
+      )
+      const by = Math.min(1e3, errorOf(shape, step) / Math.max(finest, 1e-9))
+      // What others stand on comes before them. Simpler steps have lower numbers.
+      return first * by * (1 - (1e-3 * step) / shape.state.length)
     }
   }
   /** What is there of each shape beyond its simplest pieces. */

@@ -162,8 +162,26 @@ const nextFrame = () =>
     if (typeof requestAnimationFrame === 'undefined') setTimeout(resolve)
     else requestAnimationFrame(() => resolve())
   })
+// While somebody walks a frame sends so many bytes of pictures, which takes it up to 5 ms. Who stands
+// still doesn't notice a longer frame, but does see what is blurred.
+const aFrame = 4 << 20
+let still = false,
+  spent = Infinity
+/** Tell whether the eye rests. */
+export const eyeRests = (rests: boolean) => void (still = rests)
+/** How many bytes of pictures a frame may send by now. */
+export const perFrame = () => (still ? 3 : 1) * aFrame
+/** Wait for a frame that has room for so many bytes. Small pictures share one. */
+export const roomInFrame = (bytes: number) =>
+  (last = last.then(async () => {
+    if (spent + bytes > perFrame()) {
+      await nextFrame()
+      spent = 0
+    }
+    spent += bytes
+  }))
 /** Wait for a frame in which no other picture is sent. */
-export const sendTurn = () => (last = last.then(nextFrame))
+export const sendTurn = () => roomInFrame(Infinity)
 // The browser needs room for all that is on its way to a WebGPU card, in the page and beside
 // the card, and never gives it back. All pictures of the fair in one go took a gigabyte for
 // good. So a portion goes at a time, and the card has to be done with it before the next.

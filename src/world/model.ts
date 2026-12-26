@@ -1138,11 +1138,12 @@ export function clearGround(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  // West of the Pont des Invalides the low quay and its boats have edges of their own.
+  // The Pont des Invalides, between its balustrades: the axis of `westBridges`. West of it the
+  // low quay and its boats have edges of their own.
   if (
     river < 58 &&
     u > railOffset - 0.665 &&
-    Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45 &&
+    Math.abs(x + 228.1 - 0.1074 * (z - 27.4)) > 8 &&
     bankHeight(x, z) === undefined &&
     boatHeight(x, z) === undefined
   )

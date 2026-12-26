@@ -32,8 +32,9 @@ import type { Answer, Ask } from './surfaces.worker.ts'
 // neighbourhoods first, and stays. Finer light comes in cells around the visitor, and goes again behind them.
 
 // How near the visitor a cell of each level is needed, in metres: 5, 10, 20, 40, 80 and 160 cm a spot. It is fetched some way ahead of that,
-// and stays until the visitor is well away.
-const reach = [8, 18, 40, 100, 160, 700]
+// and stays until the visitor is well away. The light of the shade changes slowly over a wall, so this is a third
+// of what the edges of the sun would ask for.
+const reach = [3, 8, 18, 40, 100, 400]
 const ahead = 1.2,
   behind = 1.4
 // Cells on their way at once, and how much goes to the card in a frame.
@@ -111,7 +112,6 @@ type Held = {
   laid?: number
   tiles: Tile[]
   pages: number[]
-  masks: number[]
   learnt: Learnt[]
   shared: Come['shared']
   gone?: boolean
@@ -283,7 +283,7 @@ export function surfacesWalk(joined?: Joined) {
   // Cells whose faces and corners are being told, before their pictures get in line.
   let telling = 0
   async function take(cell: number, come: Come) {
-    const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
+    const one: Held = { tiles: [], pages: [], learnt: [], shared: [] }
     held.set(cell, one)
     // Its copies need their coats first.
     await Promise.all(near.needs[cells[cell][6]].map((i) => nears[i].there))
@@ -330,8 +330,8 @@ export function surfacesWalk(joined?: Joined) {
       })
     const tiles = come.tiles.filter(({ copy }) => dressed(copy))
     if (tiles.length) {
-      // Pages and masks first. Their tiles show once all of them are there.
-      const [pages, masks]: (number | undefined)[][] = [[], []]
+      // Pages first. Their tiles show once all of them are there.
+      const pages: (number | undefined)[] = []
       for (const page of come.pages)
         jobs.push({
           cell,
@@ -343,17 +343,6 @@ export function surfacesWalk(joined?: Joined) {
             else one.short = true
           },
         })
-      for (const mask of come.masks)
-        jobs.push({
-          cell,
-          bytes: mask.length,
-          does() {
-            const at = coats.mask(mask)
-            masks.push(at)
-            if (at !== undefined) one.masks.push(at)
-            else one.short = true
-          },
-        })
       jobs.push({
         cell,
         bytes: 16 * tiles.length,
@@ -362,9 +351,7 @@ export function surfacesWalk(joined?: Joined) {
             const page = pages[tile.page]
             // Without room for it the coarser light stays.
             if (page === undefined) continue
-            const four = tile.mask === undefined ? undefined : masks[tile.mask >> 2]
-            const mask = four === undefined ? undefined : 4 * four + (tile.mask! & 3)
-            one.tiles.push({ ...tile, copy: texelOf.get(tile.copy)!, page, mask })
+            one.tiles.push({ ...tile, copy: texelOf.get(tile.copy)!, page })
           }
           coats.turn(one.tiles)
         },
@@ -378,7 +365,7 @@ export function surfacesWalk(joined?: Joined) {
     one.gone = true
     jobs = jobs.filter((job) => job.cell !== cell)
     if (one.laid !== undefined) coats.lift(one.laid)
-    coats.tear(one.tiles, one.pages, one.masks)
+    coats.tear(one.tiles, one.pages, [])
     for (const { shape } of one.learnt) joined!.unlearn(shapes[shape].coat, 'cell ' + cell)
     for (const [shape, level] of one.shared) unshare(shape, level)
   }
@@ -403,7 +390,7 @@ export function surfacesWalk(joined?: Joined) {
       void take(data.cell, data.come).finally(() => telling--)
     }
     // It is not asked for again before the visitor has left and come back.
-    else held.set(data.cell, { tiles: [], pages: [], masks: [], learnt: [], shared: [] })
+    else held.set(data.cell, { tiles: [], pages: [], learnt: [], shared: [] })
   }
   const far = (cell: number, x: number, y: number, z: number) => {
     const [level, cx, cz] = cells[cell]
@@ -413,12 +400,22 @@ export function surfacesWalk(joined?: Joined) {
     // From high up all of it is far away.
     return Math.hypot(dx, dz, Math.max(0, y - 12)) / reach[level]
   }
+  // Whether all of a cell lies behind the visitor.
+  const behindThem = (cell: number, x: number, z: number, east: number, south: number) => {
+    const [level, cx, cz] = cells[cell]
+    const side = sides[level]
+    const most = (from: number, way: number) => Math.max(from * way, (from + side) * way)
+    return most(origin[0] + cx * side - x, east) + most(origin[1] + cz * side - z, south) < 0
+  }
   let wanted = 0,
     nearby = near.all.length,
     missing = nearby
   return {
-    /** Before each frame. Sends about a megabyte, or all there is behind the poster. */
-    follow(x: number, y: number, z: number, all = false) {
+    /** Before each frame, with where the visitor stands and which way they look over the ground. Sends about a
+     * megabyte, or all there is behind the poster. While shapes are on their way they go first (`busy`): a wall
+     * with the plainer live shade looks better than a rough one. */
+    follow([x, y, z]: number[], [east, south]: number[], all = false, busy = false) {
+      const together = busy && !all ? 1 : atOnce
       // If the card has no room for what is needed here, what is only near goes at once.
       const short = [...held].flatMap(([cell, one]) =>
         one.short && far(cell, x, y, z) < 1 ? [cell] : [],
@@ -426,21 +423,24 @@ export function surfacesWalk(joined?: Joined) {
       let left = 0
       for (const cell of held.keys()) {
         if (far(cell, x, y, z) <= (short.length ? 1 : behind)) continue
-        left += held.get(cell)!.pages.length + held.get(cell)!.masks.length
+        left += held.get(cell)!.pages.length
         leave(cell)
       }
       // And it is asked for again.
       if (left) short.forEach(leave)
-      if (asked.size < atOnce) {
+      if (asked.size < together) {
         const next: [cell: number, by: number][] = []
         cells.forEach(([level], cell) => {
           if (held.has(cell) || asked.has(cell)) return
           const by = far(cell, x, y, z)
-          // The coarse ones first: they answer for everything while the finer ones come.
-          if (by < (short.length ? 1 : ahead)) next.push([cell, by + (by < 1 ? 0 : 10) - level / 4])
+          if (by >= (short.length ? 1 : ahead)) return
+          // What is in the picture first, and of that the coarse ones: they answer for everything while the finer
+          // ones come. What is only near comes last.
+          const late = by >= 1 ? 10 : behindThem(cell, x, z, east, south) ? 5 : 0
+          next.push([cell, by + late - level / 4])
         })
         next.sort((a, b) => a[1] - b[1])
-        const now = next.slice(0, atOnce - asked.size)
+        const now = next.slice(0, together - asked.size)
         wanted = next.length - now.length
         for (const [cell] of now) {
           asked.add(cell)
@@ -525,11 +525,10 @@ export const surfacesVertex = {
 /** For the fragment shader: the same functions as `fineGLSL` of src/renderer/fine.ts has. */
 export const surfacesGLSL = `
   #define FINE
-  #define FINE_SHARP
+  #define SUN_LIVE
   uniform float fineOn;
-  // The mean direction of the light along the face, and whether its sun is as sharp as it should be.
+  // The mean direction of the light along the face.
   vec3 fineWay=vec3(0.);
-  bool fineSharp=false;
   #ifdef JOINED_PAGES
   varying vec4 vLit;
   varying vec4 vLitWay;
@@ -549,11 +548,10 @@ export const surfacesGLSL = `
       got=vec4(vLit.rgb,vLitWay.a);
       fineWay=vLitWay.xyz;
       vec4 one,two;
-      float mask;
-      if(vLitFace>=0&&abs(vLitSpot.w-float((vLitFace*337)&8191))<.02&&joinedPage(vLitFace,vLitSpot.xyz,one,two,mask)){
-        got=vec4(litFrom(one.r,one.gb),mask<0. ? two.a : mask);
+      float mask,wide;
+      if(vLitFace>=0&&abs(vLitSpot.w-float((vLitFace*337)&8191))<.02&&joinedPage(vLitFace,vLitSpot.xyz,one,two,mask,wide)){
+        got=vec4(litFrom(one.r,one.gb),two.a);
         fineWay=two.xyz*2.008-1.008;
-        fineSharp=true;
       }
       // From the unit of the open sky to the light that falls here.
       got.rgb*=${f(fineUnit)};

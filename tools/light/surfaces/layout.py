@@ -1,15 +1,18 @@
 """Lays out the samples and pictures of every shape, once for the whole fair, so that each square finds the same.
 
-    python3 tools/light/surfaces/layout.py <shapes> <eyes.npy> <folder>
+    python3 tools/light/surfaces/layout.py <shapes> <eyes.npy> <folder> [<older folder>]
 
 `eyes` are all places where a visitor can stand. Writes `layout.bin`, every shape as demand.py has it, and
-`layout.pkl`, which says where in it each lies, where its copies stand and what the page knows it by.
+`layout.pkl`, which says where in it each lies, where its copies stand and what the page knows it by. A shape that
+an older layout has keeps its samples and faces, so that light traced for those still fits (changes.py).
 """
+import hashlib
 import pickle
 import sys
 import time
 import zlib
 from multiprocessing import Pool
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -21,13 +24,46 @@ from shapes import marks_of, moved, shapes
 MARK = np.array([.31, .47, .73])
 
 
-def begin(eyes):
-    global TREE
+def begin(eyes, older):
+    global TREE, OLDER, KNOWN
     TREE = cKDTree(np.load(eyes))
+    OLDER, KNOWN = older and Layout(older[0]), older and older[1]
+
+
+def gist_of(shape):
+    """What only a shape with the same triangles and the same size has."""
+    gist = hashlib.md5()
+    for a, kind in ((shape.told['P'], 'f4'), (shape.told['N'], 'f4'), (shape.I, 'i4'), (np.round(shape.size, 5), 'f4')):
+        gist.update(np.ascontiguousarray(a, kind))
+    return gist.hexdigest()
+
+
+def laid_of(shape):
+    """And only one whose samples lie in the same places and order."""
+    return gist_of(shape) + hashlib.md5(np.ascontiguousarray(shape.at, 'f4')).hexdigest()
+
+
+def gist_in(i):
+    return gist_of(OLDER.shape(i))
+
+
+def rows(M):
+    return [m.tobytes() for m in np.round(np.asarray(M, 'f8') * 1000).astype('i8')]
 
 
 def lay(given):
     i, told = given
+    if OLDER:
+        fresh = SimpleNamespace(told=told, I=told['I'], size=told['size'])
+        same = KNOWN.get(gist_of(fresh))
+        if same:
+            # Several finishes can share the triangles, each with copies of its own.
+            own = set(rows(told['M']))
+            shape = OLDER.shape(max(same, key=lambda j: len(own.intersection(rows(OLDER.heads[j]['M'])))))
+            shape.told.update({k: told[k] for k in ('marks', 'P', 'N')})
+            shape.M, shape.size = told['M'], told['size']
+            shape.less = np.log2(np.maximum((np.linalg.norm(shape.M[:, :3, :3], axis=2) / shape.size).max(1), 1e-6))
+            return packed(shape)
     return packed(Shape(told, TREE, np.random.default_rng(i)))
 
 
@@ -39,6 +75,7 @@ def packed(shape):
         marks=shape.told['marks'], many=shape.many, size=shape.size, low=low, high=high, kinds=shape.kinds.astype('i1'), less=shape.less,
         M=M.astype('f4'), middle=np.stack([moved(m, (low + high) / 2) for m in M]), wide=wide,
         known=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'), faces=len(shape.faces), bent=shape.bent,
+        laid=laid_of(shape),
         middles=means((shape.at / shape.size).astype('f4'), 4), ways=means((shape.way * shape.size).astype('f4'), 4),
     )
     body = {k: v for k, v in vars(shape).items() if k not in ('eyes', 'rng', 'told', 'P', 'N')}
@@ -87,9 +124,17 @@ def shorten(source, heads):
         head['marks'] = [dict(name=m['name'], numbers=m['numbers'][:many[m['name']]]) for m in head['marks']]
 
 
-def main(source, eyes, folder):
+def main(source, eyes, folder, older=None):
     start, heads, spans, at = time.time(), [], [], 0
-    with Pool(4, begin, [eyes]) as pool, open(f'{folder}/layout.bin', 'wb') as out:
+    if older:
+        some = range(len(Layout(older).heads))
+        with Pool(4, begin, [eyes, (older, {})]) as pool:
+            known = {}
+            for i, gist in zip(some, pool.imap(gist_in, some, chunksize=16)):
+                known.setdefault(gist, []).append(i)
+            older = older, known
+        print(f'{time.time() - start:.0f} s: {len(older[1])} shapes known', flush=True)
+    with Pool(4, begin, [eyes, older]) as pool, open(f'{folder}/layout.bin', 'wb') as out:
         for i, (head, body) in enumerate(pool.imap(lay, enumerate(shapes(source)))):
             heads.append(head)
             out.write(body)
@@ -106,4 +151,4 @@ def main(source, eyes, folder):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

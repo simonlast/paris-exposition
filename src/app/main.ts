@@ -75,6 +75,25 @@ let zoom: number | undefined,
   widening = false
 const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
 
+// The poster hangs in front until the scene is ready and someone clicks it. A link to a view opens
+// that view by itself. One to a photograph or the archive shows that at once, as neither needs the scene.
+const poster = el('poster')
+let ready = false,
+  called = !!location.hash
+function enter() {
+  called = true
+  uncover()
+}
+function uncover() {
+  const away = called && (ready || !!matched || screen === 'archive')
+  if (away === poster.classList.contains('gone')) return
+  poster.classList.toggle('gone', away)
+  if (!away) return
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
+  document.body.style.background = ''
+  if (document.activeElement === poster) poster.blur()
+}
+
 function halt() {
   flying = height = undefined
 }
@@ -119,6 +138,7 @@ function change(name: string) {
   canvas.hidden = name !== 'explore'
   if (name === 'archive') wall.open()
   tabs()
+  uncover()
   dirty = true
   remember()
 }
@@ -143,9 +163,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match) {
-  new Image().src = photoPath(m)
-  void draw?.foresee(viewOf(m))
+function foresee(m: Match, ...others: Match[]) {
+  for (const one of [m, ...others]) new Image().src = photoPath(one)
+  void draw?.foresee(m, others)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -179,6 +199,10 @@ function align(m: Match) {
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   view = viewOf(m)
   plates.show(m)
+  showing = 0
+  // Its shapes and its light set out before the photograph is on the page.
+  foresee(m)
+  uncover()
   describe()
   remember()
 }
@@ -212,6 +236,7 @@ function leavePair() {
   zoom = fov
   widening = false
   matched = undefined
+  uncover()
   plates.hide()
   tabs()
 }
@@ -351,6 +376,8 @@ let lastTime: number | undefined,
   renderTime = -1e4,
   // When the scene's own clock, which moves its clouds, started.
   begun = 0,
+  // When the scene came up beside a photograph, until the neighbours of that are asked for.
+  showing = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
@@ -359,6 +386,11 @@ function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
+  // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
+  if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
+    showing = 0
+    foresee(plates.step(1), plates.step(-1))
+  }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
     // advance by at most one bounded frame, never the entire pause.
@@ -386,8 +418,7 @@ function frame(time: number) {
       else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
-        // Most go on to the next one.
-        foresee(plates.step(1))
+        showing = time
       }
       if (news) {
         tabs()
@@ -547,19 +578,6 @@ restore()
 
 keepAsking()
 
-// The poster hangs in front until the scene is ready and someone clicks it. A
-// link to a view opens that view by itself.
-const poster = el('poster')
-let ready = false,
-  called = !!location.hash
-function enter() {
-  called = true
-  if (!ready) return
-  poster.classList.add('gone')
-  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
-  document.body.style.background = ''
-  if (document.activeElement === poster) poster.blur()
-}
 poster.onclick = enter
 
 function displayError(text: string) {
@@ -608,8 +626,14 @@ function open() {
   if (called) enter()
 }
 again(() => import('./world'))
-  .then(async ({ world }) => {
-    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
+  .then(async ({ world, expectLight }) => {
+    if (matched) expectLight([matched.id])
+    // Whoever opens a photograph by its address doesn't see what is behind them.
+    const [from, meanwhile] = round
+      ? [{ ...entrance }, { view: () => view, goes }]
+      : matched
+        ? [view, { view: () => view, goes: () => !!matched }]
+        : [view]
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
       // It changes over once the scene has what is to be seen this way, or somebody wants to go.

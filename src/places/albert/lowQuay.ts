@@ -149,7 +149,9 @@ export function albertQuay() {
   // The bank closes against both bridges.
   for (const x of [reach.west, reach.east]) {
     const plate = x === reach.west ? 'XI' : 'IX'
-    const u = toPlate(plate, x, x === reach.west ? 5 : -45)[0]
+    // At the Pont de l'Alma the ground beyond ends in line with the river, some 5 m in from
+    // `reach` and a third of a degree off the plate. The wall stands just in front of it.
+    const u = x === reach.west ? -205.27 : toPlate(plate, x, -45)[0]
     const part = bank.find((b) => b.plate === plate)!
     const [p, q] = [lineAt(part.parapet, u), lineAt(part.lip, u) + (x === reach.west ? 12 : lipWidth)]
     inFrame(plate, () => {

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { bunch } from './crownNumbers.ts'
+import { leafGrowth } from './neighbours.ts'
 
 // What has to be worked out about trees while somebody walks, and what nobody can see come a
 // picture or two late. A worker does it beside the page (crowns.worker.ts). Where there is none,
@@ -24,12 +25,14 @@ export type FormFacts = {
   thick: number
   /** Up to which distance each level goes. */
   levels: number[]
-  /** For each tree its matrix, then habit, size and reach, and its box. */
+  /** For each tree its matrix, then habit, size and reach, its box, and the number of its block. */
   sites: Float64Array
+  /** What neighbours leave of each tree (neighbours.ts), the same list for all forms. */
+  blocks: Uint8Array
   /** How far a leaf of unit size reaches from its bud in the finest shape. */
   widest: number
 }
-export const siteLong = 25
+export const siteLong = 26
 /** The clusters of a tree by level, one level after the other. */
 export type Sorted = { bunches: Float32Array; from: Uint16Array }
 /** The leaves that are drawn one by one, and the balls they stay in. */
@@ -83,13 +86,40 @@ export function crownWork(forms: FormFacts[]) {
     back = new T.Matrix4(),
     placed = new T.Matrix4(),
     extent = new T.Box3(),
-    bent = new Float32Array(3 * bunch)
+    bent = new Float32Array(3 * bunch),
+    sizes = new Uint16Array(bunch)
   const readLeaf = (leaves: DataView, q: number) =>
     p
       .set(leaves.getInt16(q, true), leaves.getInt16(q + 2, true), leaves.getInt16(q + 4, true))
       .divideScalar(2000)
 
-  /** The smallest balls round some bunches of a tree, four numbers each. */
+  /** How much of a leaf its neighbours leave it, from 0 to 1. */
+  function grows({ leaves, radius, sites, blocks }: FormFacts, row: number, leaf: number) {
+    const block = sites[siteLong * row + 25]
+    if (!block) return 1
+    const { x, y, z } = readLeaf(leaves, 20 * leaf)
+    return leafGrowth(blocks, block, radius, x, y, z)
+  }
+  // The clusters of each tree of which nothing is left, told once.
+  const gone = forms.map(() => new Map<number, Uint8Array>())
+  function goneOf(form: number, row: number) {
+    const facts = forms[form]
+    if (!facts.sites[siteLong * row + 25]) return
+    let bare = gone[form].get(row)
+    if (!bare) {
+      bare = new Uint8Array(facts.many).fill(1)
+      for (let b = 0; b < facts.many; b++)
+        for (let k = 0; bare[b] && k < bunch; k++)
+          if (grows(facts, row, facts.order[b * bunch + k])) bare[b] = 0
+      gone[form].set(row, bare)
+    }
+    return bare
+  }
+
+  /**
+   * The smallest balls round some bunches of a tree, four numbers each. One that has no leaves left
+   * has a ball of no size.
+   */
   function fit({ form, row, far: isFar, begin, end }: Fit) {
     const facts = forms[form]
     const { leaves, order, far, swells, sites } = facts
@@ -103,16 +133,21 @@ export function crownWork(forms: FormFacts[]) {
       while (isFar && swells[layer][0] <= b) layer++
       const swell = isFar ? swells[layer][1] : 1
       extent.makeEmpty()
+      let left = 0
       for (let k = 0; k < bunch; k++) {
-        extent.expandByPoint(bend(readLeaf(leaves, 20 * list[b * bunch + k])).applyMatrix4(matrix))
-        p.toArray(bent, 3 * k)
+        const leaf = list[b * bunch + k]
+        if (!grows(facts, row, leaf)) continue
+        extent.expandByPoint(bend(readLeaf(leaves, 20 * leaf)).applyMatrix4(matrix))
+        p.toArray(bent, 3 * left)
+        sizes[left++] = leaves.getUint16(20 * leaf + 6, true)
       }
+      if (!left) continue
       const o = 4 * (b - begin)
       extent.getCenter(p).toArray(to, o)
       let reach = 0
-      for (let k = 0; k < bunch; k++) {
+      for (let k = 0; k < left; k++) {
         const [dx, dy, dz] = [bent[3 * k] - p.x, bent[3 * k + 1] - p.y, bent[3 * k + 2] - p.z]
-        const size = swell * scale * leaves.getUint16(20 * list[b * bunch + k] + 6, true)
+        const size = swell * scale * sizes[k]
         reach = Math.max(reach, Math.sqrt(dx * dx + dy * dy + dz * dz) + size)
       }
       to[o + 3] = reach + swings
@@ -131,12 +166,14 @@ export function crownWork(forms: FormFacts[]) {
       scale = m[18] / radius
     p.copy(eye).applyMatrix4(back.fromArray(m).invert())
     const { x: ex, y: ey, z: ez } = p
+    const bare = goneOf(form, row)
     const from = new Uint16Array(levels.length + 1),
       level = new Uint8Array(many)
     const wide = 1.1 * radius,
       tall = 0.55 * (top - base),
       middle = 0.5 * (top + base)
     for (let b = 0; b < many; b++) {
+      if (bare?.[b]) continue
       const x = balls[4 * b],
         y = balls[4 * b + 1],
         z = balls[4 * b + 2]
@@ -165,8 +202,8 @@ export function crownWork(forms: FormFacts[]) {
     }
     for (let i = 1; i < from.length; i++) from[i] += from[i - 1]
     const next = from.slice(),
-      bunches = new Float32Array(many)
-    for (let b = 0; b < many; b++) bunches[next[level[b]]++] = 4096 * row + 2048 + b
+      bunches = new Float32Array(from[levels.length])
+    for (let b = 0; b < many; b++) if (!bare?.[b]) bunches[next[level[b]]++] = 4096 * row + 2048 + b
     return { bunches, from }
   }
 
@@ -175,12 +212,14 @@ export function crownWork(forms: FormFacts[]) {
   type Bent = { at: Float32Array; balls: Float32Array; ready: Uint8Array }
   const kept = forms.map(() => new Map<number, Bent>())
   function bendCluster(
-    { leaves, order, count, balls: clustered }: FormFacts,
+    facts: FormFacts,
+    row: number,
     matrix: T.Matrix4,
     habit: number,
     { at, balls, ready }: Bent,
     c: number,
   ) {
+    const { leaves, order, count, balls: clustered } = facts
     const bend = bender(habit),
       scale = matrix.getMaxScaleOnAxis()
     const end = Math.min(count, (c + 1) * bunch)
@@ -193,7 +232,7 @@ export function crownWork(forms: FormFacts[]) {
       bend(readLeaf(leaves, o))
         .applyMatrix4(matrix)
         .toArray(at, 4 * n)
-      at[4 * n + 3] = (leaves.getUint16(o + 6, true) / 10000) * scale
+      at[4 * n + 3] = (leaves.getUint16(o + 6, true) / 10000) * scale * grows(facts, row, order[n])
       reach = Math.max(reach, Math.hypot(at[4 * n] - x, at[4 * n + 1] - y, at[4 * n + 2] - z))
     }
     balls[4 * c + 3] = reach + 0.001
@@ -248,7 +287,7 @@ export function crownWork(forms: FormFacts[]) {
             Math.abs(clustered[b + 2] - local.z) > most
           )
             continue
-          bendCluster(facts, matrix, sites[siteLong * row + 16], one, c)
+          bendCluster(facts, row, matrix, sites[siteLong * row + 16], one, c)
         }
         const dx = balls[b] - eye.x,
           dy = balls[b + 1] - eye.y,
@@ -257,6 +296,8 @@ export function crownWork(forms: FormFacts[]) {
         if (dx * dx + dy * dy + dz * dz > most * most) continue
         for (let n = c * bunch; n < Math.min(count, (c + 1) * bunch); n++) {
           const o = 4 * n
+          // Neighbours have left nothing of it.
+          if (!at[o + 3]) continue
           const lx = at[o] - eye.x,
             ly = at[o + 1] - eye.y,
             lz = at[o + 2] - eye.z
