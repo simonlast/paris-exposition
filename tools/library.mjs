@@ -241,7 +241,9 @@ export function library() {
       }
       const places = process.env.WITHOUT_FIRST
         ? []
-        : await placeFiles(readFileSync(join(folder, files[0])), join(folder, 'places'))
+        : await placeFiles(readFileSync(join(folder, files[0])), join(folder, 'places'), (i) =>
+            readFileSync(join(folder, files[i])),
+          )
       return (
         ['shaders', 'later']
           .map((name) =>
@@ -255,9 +257,12 @@ export function library() {
           : 'const first = ""\n') +
         urls.map((url, i) => `import u${i} from ${url}\n`).join('') +
         places
-          .map(({ file }, i) => `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`)
+          .flatMap(({ file, steps }, i) => [
+            `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`,
+            steps ? `import s${i} from ${JSON.stringify(steps + '?url&no-inline')}\n` : '',
+          ])
           .join('') +
-        `export const places = [${places.map(({ at }, i) => `[${at}, p${i}]`)}]\n` +
+        `export const places = [${places.map(({ at, steps }, i) => `[${at}, p${i}${steps ? `, s${i}` : ''}]`)}]\n` +
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first }\n' +

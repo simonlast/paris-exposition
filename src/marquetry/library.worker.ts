@@ -24,6 +24,8 @@ export type Ask =
   /** The line is free for the file of the first view. */
   | { look: true }
   | { ahead: number }
+  /** Somebody goes to a place that has a file like that of the first view. They are numbered from 1. */
+  | { place: string; of: number }
   | { known: Steps }
   /** What the corners of a shape mix (mixes.ts): what there is to know of it, or a question. */
   | (Mixing & { where?: number[] })
@@ -31,9 +33,11 @@ export type Ask =
 /** What the first view needs, once that is known. */
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
-  | Known
+  | (Known & { of?: number })
   /** The file of the first view is there, or won't come. */
   | { came: true }
+  /** The file of the place with that number is there, or won't come. */
+  | { there: number }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
   /** What the vertices of a step mix, piece after piece. */
@@ -68,7 +72,9 @@ async function serve(port: MessagePort, need: Need) {
     return post({ over: need.over })
   }
   if ('part' in need) {
-    const bytes = await coming?.part(need.part)
+    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : coming)?.part(
+      need.part,
+    )
     return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
@@ -159,6 +165,32 @@ let coming: Coming | undefined
 let looked: Promise<unknown> | undefined
 let go = () => {}
 const free = new Promise<void>((done) => (go = done))
+// The file of the place somebody goes to. Only the last one counts.
+let goal: { of: number; coming?: Coming; stop: AbortController } | undefined
+/** Has it read as it comes. Nothing that nobody asked for is on the line meanwhile. */
+async function goTo(place: string, of: number) {
+  goal?.stop.abort()
+  const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
+  onLine++
+  try {
+    const { ok, status, body } = await fetch(place, { signal: mine.stop.signal, priority: 'high' })
+    if (!ok || !body) throw Error(`${status} for ${place}`)
+    const all = await readFirst(body)
+    if (goal !== mine) return
+    mine.coming = all
+    const { steps, lies, whole } = all
+    for (const port of readers) port.postMessage({ first: { steps, lies }, of } satisfies Order)
+    post({ steps, lies, of })
+    await whole
+  } catch (error) {
+    // Its shapes come block by block.
+    if (goal === mine) console.warn(`No file of a place: ${error}`)
+    post({ steps: new Map(), of })
+  } finally {
+    onLine--
+    post({ there: of })
+  }
+}
 async function look(view: string) {
   const { ok, status, body } = await fetch(view)
   if (!ok || !body) throw Error(`${status} for ${view}`)
@@ -211,6 +243,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('look' in data) return go()
+  if ('place' in data) return void goTo(data.place, data.of)
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)

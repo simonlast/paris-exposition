@@ -5,8 +5,11 @@ import type { Stood } from './lately.ts'
 // can tell, as only it knows what hides what, and it tells picture by picture. So a machine with one
 // goes round once (tools/makePlaces.mjs), and whoever opens the page there has it read meanwhile.
 
-/** A place whose list lies in a file: where it is, how one looks, and that file's address. */
-export type Place = [x: number, y: number, z: number, yaw: number, url: string]
+/**
+ * A place whose list lies in a file: where it is, how one looks, and that file's address. Some have
+ * another one with the steps themselves, those that are missed most first (first.ts).
+ */
+export type Place = [x: number, y: number, z: number, yaw: number, url: string, steps?: string]
 /** The steps of each shape as runs, the first and how many, by where its head lies in the library. */
 export type Runs = [where: number, runs: number[]][]
 

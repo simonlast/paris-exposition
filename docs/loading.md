@@ -87,6 +87,8 @@ Two things hold the page still without showing up as its own work. A program for
 
 A page opened anywhere else has such a list too, if a photograph was taken about there or a stop is near (`src/marquetry/places.ts`, within 6 m and 25 degrees). `node tools/makePlaces.mjs` goes round all of them on a Mac after a build and writes `tools/places`, by the marks of the shapes. Make it anew when many shapes have changed: the build says how many are lost. Whoever comes back to where they stood last has a list of their own (`lately.ts`), which goes first.
 
+Some places have the shapes themselves in one file too, in the form of the first view's: what is missed most first, 12 MB of it, which is what 100 Mbit/s bring in a second (`placeFiles` in `tools/places.mjs`; `tools/places/whole.json` names those places). The page asks for it at the click (`expect` in `world.ts`, `goTo` in `reading.ts`), and nothing that nobody asked for is on the line meanwhile. What did not fit comes from the blocks right after.
+
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.

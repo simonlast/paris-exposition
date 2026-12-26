@@ -101,7 +101,9 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
-import { stepsAt } from '../marquetry/places.ts'
+import type { Known } from '../marquetry/first.ts'
+import type { Shape } from '../marquetry/store.ts'
+import { nearest, stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -198,7 +200,7 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const view = fromTheGate ? firstView : undefined
+    const view = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
     const free = Promise.all([first, fair, volumes])
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
@@ -212,7 +214,14 @@ export async function world(
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
-    return { ...library, known: apart.known, came: apart.came, ahead: apart.ahead }
+    return {
+      ...library,
+      known: apart.known,
+      came: apart.came,
+      ahead: apart.ahead,
+      goTo: apart.goTo,
+      free: apart.free,
+    }
   })
   // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
   const [lightNear, lightFar] = bounceParts
@@ -517,7 +526,7 @@ export async function world(
   const packing = opening && over && !probe?.spread ? packAway(over.pack, over.idle) : undefined
   renderer.setRenderTarget(null)
   // What the first view does without.
-  const late = lateShapes(camera)
+  const late = lateShapes(camera, 4, library?.free)
   // Whether shadows still lack what came late.
   let complete = false
   let sendRest =
@@ -1157,18 +1166,28 @@ export async function world(
   }
   // Where somebody is about to be, since when, and when they came there.
   let awaited: { view: View; since: number; there?: number } | undefined
+  let going: typeof awaited
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
     const store = joined?.store()
     if (!store || !library) return
-    const mine = (awaited = { view: { ...v }, since: performance.now() })
+    const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
-    // nothing on the way needs it.
-    stepsAt(knownPlaces, v)
-      .then((steps) => {
-        if (steps && awaited === mine)
-          store.bring(({ source }) => source.where && steps.get(source.where[0]), true)
+    // nothing on the way needs it. Some places have a file with the shapes too, in one go.
+    const file = nearest(knownPlaces, v)?.[5]
+    const known = file ? library.goTo(file) : Promise.resolve(undefined)
+    known
+      .then(async (known) => (known?.steps.size ? known : { steps: await stepsAt(knownPlaces, v) }))
+      .then(({ steps, lies }: Partial<Known>) => {
+        if (!steps || going !== mine) return
+        const of = ({ source }: Shape) => source.where?.[0] ?? -1
+        store.bring(
+          (shape) => steps.get(of(shape)),
+          // Who has been there for a while asks for what is needed there, and may turn away.
+          awaited === mine,
+          (shape) => lies?.get(of(shape))?.part,
+        )
       })
       .catch(() => {})
   }

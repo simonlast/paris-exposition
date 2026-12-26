@@ -48,10 +48,20 @@ export function readingApart(
   first.catch(() => (all(), hand(first)))
   let tell = (_: Known) => {}
   const known = new Promise<Known>((done) => (tell = done))
+  // Who waits for the file of a place, by its number.
+  const goals = new Map<number, (known: Known) => void>()
+  let places = 0
+  let way = Promise.resolve(),
+    arrived = () => {}
   const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
   const take = ({ data }: MessageEvent<Answer>) => {
-    if ('steps' in data) return tell(data)
+    if ('steps' in data) {
+      if (!data.of) return tell(data)
+      goals.get(data.of)?.(data)
+      return void goals.delete(data.of)
+    }
     if ('came' in data) return all()
+    if ('there' in data) return void (data.there === places && arrived())
     if ('opened' in data) return hand(data.opened)
     if ('over' in data) {
       overs.get(data.over)?.()
@@ -68,6 +78,7 @@ export function readingApart(
   // It asks again after a while, which is all that can be done here.
   const stopped = () => {
     all()
+    arrived()
     hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
@@ -136,6 +147,19 @@ export function readingApart(
       post({ known: steps })
       tell({ steps })
     },
+    /**
+     * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
+     * Its steps are read from it from then on. Another one takes its place.
+     */
+    goTo: (file: string) =>
+      new Promise<Known>((done) => {
+        goals.set(++places, done)
+        arrived()
+        way = new Promise((done) => (arrived = done))
+        post({ place: whole(file), of: places })
+      }),
+    /** Ends once the file of a place is there, if one is on its way. */
+    free: () => way,
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }
