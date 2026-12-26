@@ -4,6 +4,7 @@ import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
 import { drawnOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
 import { readAlone, reader, readPieces } from '../../src/marquetry/file.ts'
+import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
@@ -125,4 +126,55 @@ test('A shape comes from the file of a place, and whatever breaks off comes as e
   other.store.bring(() => all)
   await settled(other.store)
   assert.ok(all.every((s) => other.shape.here[s]))
+})
+
+test('Whoever asks again for the same file loses nothing of what is on its way', async () => {
+  const { drawn, part } = await open()
+  let cuts = 0
+  const { store, shape } = await shop(async ({ part: n, from, which }) => {
+    cuts++
+    return readAlone(pieces, which, await part(n), from)
+  })
+  store.bringDrawn(1, () => drawn.get(7))
+  const once = cuts
+  store.bringDrawn(1, () => drawn.get(7), true)
+  assert.equal(cuts, once)
+  await settled(store)
+  assert.ok(all.every((s) => shape.here[s]))
+})
+
+test('The file of a place is asked for once, and again only if it did not come', async (t) => {
+  const posted = []
+  const workers = []
+  globalThis.Worker = class {
+    constructor() {
+      workers.push(this)
+    }
+    postMessage = (data) => 'place' in data && posted.push(data)
+    terminate() {}
+  }
+  globalThis.document = { baseURI: 'https://fair.test/' }
+  t.after(() => {
+    delete globalThis.Worker
+    delete globalThis.document
+  })
+  const { goTo } = readingApart([], new Promise(() => {}))
+  const answer = (steps) => workers[0].onmessage({ data: { steps: new Map(), ...steps } })
+  const first = goTo('a.bin')
+  assert.equal(goTo('a.bin'), first)
+  answer({ of: 1, drawn: new Map() })
+  await first
+  assert.equal(goTo('a.bin'), first)
+  goTo('b.bin')
+  answer({ of: 2 })
+  await new Promise((done) => setTimeout(done))
+  goTo('b.bin')
+  assert.deepEqual(
+    posted.map(({ place, of }) => [place.slice(-5), of]),
+    [
+      ['a.bin', 1],
+      ['b.bin', 2],
+      ['b.bin', 3],
+    ],
+  )
 })
