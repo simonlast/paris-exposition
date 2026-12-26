@@ -1,4 +1,3 @@
-import { worn } from '../../renderer/worn.ts'
 import { Vector3 } from 'three'
 import { grow, type Seedling } from '../../plants/bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
@@ -328,7 +327,7 @@ function fence(f: Form, long: number) {
 }
 
 // Mortar takes up earth at its foot, which made the whole of a low kerb brown. The plate shows it pale.
-const kerbStone = worn ? 'limewash' : 'stucco'
+const kerbStone = 'limewash'
 // Low kerbs of pale brick, a path of white flags and a row of small plants round five square beds.
 const inner = { left: 44.2, right: 62.75, back: -7.75, front: -3.7 }
 const square = 1.22
@@ -549,13 +548,7 @@ function dome(f: Form, h: number, rim: number) {
 function edges(f: Form) {
   for (const [a, b] of kerb.runs)
     for (let z = a + 0.035; z < b; z += 0.07) {
-      f.use(
-        kerbStone,
-        (worn ? [0xe0d9c8, 0xd6cdb9, 0xe8e2d3] : [0xb7a37d, 0xa8946f, 0xc3b28e])[
-          Math.floor(f.random() * 3)
-        ],
-        f.vary(0.12),
-      )
+      f.use(kerbStone, [0xe0d9c8, 0xd6cdb9, 0xe8e2d3][Math.floor(f.random() * 3)], f.vary(0.12))
       f.box(kerb.x, 0, z, 0.11, 0.155 + 0.006 * f.random(), 0.062, 0.006)
     }
 }

@@ -4,7 +4,6 @@ import { dustRoad } from '../ground/dust.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
-import { worn, wornGLSL } from './worn.ts'
 import { birdGravelGLSL } from '../ground/birdGravel.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
@@ -389,7 +388,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${bank && worn ? '#define STANDING\n' + birdGravelGLSL : ''}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${bank ? '#define STANDING\n' + birdGravelGLSL : ''}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -688,23 +687,23 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-        if(WORN>0.&&!upright&&zone.y>.05&&paved<.5){
+        if(!upright&&zone.y>.05&&paved<.5){
           // A garden path is raked once and then trodden: grit of many tones, and only broad, faint
           // patches. Anything a hand to a pace wide would lie flat before the eye as a streak.
           vec2 q=surfacePoint.xz;
           float w3=texture2D(wearMap,q*.071+.3).b,bare=smoothstep(.35,.65,w3);
           vec2 bed_=mat2(${Math.cos((origin.bearing * Math.PI) / 180).toFixed(5)},-${Math.sin((origin.bearing * Math.PI) / 180).toFixed(5)},${Math.sin((origin.bearing * Math.PI) / 180).toFixed(5)},${Math.cos((origin.bearing * Math.PI) / 180).toFixed(5)})*(q-vec2(${origin.x},${origin.z}));
-          float raked_=step(39.,bed_.x)*step(bed_.x,68.)*step(-11.,bed_.y)*step(bed_.y,9.)*min(WORN,1.);
+          float raked_=step(39.,bed_.x)*step(bed_.x,68.)*step(-11.,bed_.y)*step(bed_.y,9.);
           float lum=dot(diffuseColor.rgb,vec3(.33));
-          diffuseColor.rgb*=mix(clamp(1.+WORN*.25*(lum/.5-1.),.5,1.1)*(1.-min(WORN,3.)*.10*bare),1.,raked_);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.89,.89),min(WORN,2.)*.5);
+          diffuseColor.rgb*=mix(clamp(1.+.25*(lum/.5-1.),.5,1.1)*(1.-.10*bare),1.,raked_);
+          diffuseColor.rgb*=vec3(.95,.945,.945);
           float seen_=1.-smoothstep(.004,.014,length(fwidth(q)));
           for(int k=0;k<2;k++){
             vec2 g_=q*(k==0?5.3:9.7)+float(k)*7.3,id_=floor(g_),in_=fract(g_)-.5;
             vec4 roll=fract(sin(vec4(dot(id_,vec2(127.1,311.7)),dot(id_,vec2(269.5,183.3)),dot(id_,vec2(419.2,371.9)),dot(id_,vec2(71.7,157.3))))*43758.5453);
             vec2 way=vec2(cos(roll.x*6.3),sin(roll.x*6.3));in_-=.5*(roll.yz-.5);
             vec2 o_=vec2(dot(in_,way),dot(in_,vec2(-way.y,way.x)));
-            float bit=(1.-smoothstep(.7,1.,length(o_/vec2(.12+.14*roll.y,.035+.05*roll.z))))*step(1.-.05*min(WORN,3.)*(.5+bare),roll.w);
+            float bit=(1.-smoothstep(.7,1.,length(o_/vec2(.12+.14*roll.y,.035+.05*roll.z))))*step(1.-.05*(.5+bare),roll.w);
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
           #ifdef STANDING

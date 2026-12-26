@@ -1,6 +1,5 @@
 import { standingGLSL } from '../renderer/standing.ts'
 import { origin, parterre, strip, villeFrame } from '../places/outer/villePlan.ts'
-import { worn } from '../renderer/worn.ts'
 
 // The path in the garden of the birds, read from A45409S at full size: crushed limestone from
 // nearly white to dark grey, single stones the size of a walnut, leaf scraps and twigs, and two
@@ -81,12 +80,10 @@ vec3 birdGravel(vec2 q,vec2 bed,vec3 look,float dot_,out vec3 tilt){
 // fresh green in broad soft patches, half as bright as the other lawns of the fair, and no blade
 // stands out as straw. `tuft` is tussock() at the place, `blade` how light this blade is.
 export const birdLawn = (colour: string, at: string, tuft: string, blade: string) =>
-  worn
-    ? `{
+  `{
       vec2 bed_=${villeFrame}*(${at}-vec2(${origin.x},${origin.z}));
       if(bed_.x>${strip.left.toFixed(2)}&&bed_.x<${strip.right.toFixed(2)}&&bed_.y>${(strip.lawn - 0.1).toFixed(2)}&&bed_.y<${(strip.hedge + 0.2).toFixed(2)}){
         float broad_=.5+.28*sin(1.9*bed_.x+1.3*sin(2.7*bed_.y+.8*bed_.x))+.22*sin(4.3*bed_.x-3.1*bed_.y+2.);
         ${colour}=mix(vec3(.090,.100,.036),vec3(.132,.147,.049),smoothstep(.1,.9,broad_))*(.86+.28*${tuft}.x)*${blade};
       }
     }`
-    : ''

@@ -11,7 +11,6 @@ import { gravelBank } from './porch.ts'
 import { axis, frames, yard } from '../places/south/courtSites.ts'
 import { corner, leg } from '../places/south/guevrekianPlan.ts'
 import { nearVille, origin, villeFrame, villeGravel } from '../places/outer/villePlan.ts'
-import { worn, wornGLSL } from '../renderer/worn.ts'
 import { lilies } from '../places/south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
@@ -100,8 +99,8 @@ const gravelPlace = `
       // The garden of the birds (A45409S): crushed stone of many tones, pale and nearly black
       // side by side. A second, coarser layer reaches on where the first one ends.
       vec2 ville=${villeFrame}*(at-vec2(${origin.x},${origin.z}));
-      bool ville_=WORN>0.&&(${villeGravel});
-      if(ville_&&pick<(.62+.6*smoothstep(.2,.65,lies_))*min(1.,.45+.55*WORN)){
+      bool ville_=${villeGravel};
+      if(ville_&&pick<(.62+.6*smoothstep(.2,.65,lies_))){
         size=(kind==4?mix(.0065,.0165,grade*grade):metres)*vec3(1.,.5+.4*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
         float shade_=fract(seat.w*57.);
         tone=shade_<.3?mix(.13,.27,shade_*3.3):shade_<.7?mix(.31,.38,(shade_-.3)*2.5):mix(.42,.50,(shade_-.7)*3.3);
@@ -155,9 +154,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4
     s.vertexShader =
       common +
       moserFloor +
-      '\n' +
-      wornGLSL +
-      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      '\nuniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -382,19 +379,18 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
     sides[3],
     6,
     layer,
-    (x, z) => !onGravel(x, z) && !(worn && nearVille(x, z, 8)),
+    (x, z) => !onGravel(x, z) && !nearVille(x, z, 8),
   )
-  if (worn)
-    add(
-      scene,
-      'Court gravel',
-      [chip(), 150000, 19250607],
-      finish(maps, litter, 4),
-      sides[4],
-      8,
-      layer,
-      (x, z) => !nearVille(x, z, 15),
-    )
+  add(
+    scene,
+    'Court gravel',
+    [chip(), 150000, 19250607],
+    finish(maps, litter, 4),
+    sides[4],
+    8,
+    layer,
+    (x, z) => !nearVille(x, z, 15),
+  )
   if (!trees.length) return
   add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)
   if (!groundPicture.value) return

@@ -40,7 +40,7 @@ Scans are CC0 from [Poly Haven](https://polyhaven.com/textures) (P) and [ambient
 
 ## Found so far
 
-**Plaster (1), on trial behind `?worn`.** The grain on our plaster came from a scan of cast concrete. `tools/plaster_scan.py` packs a scan of real floated plaster, with tone and slopes from the same spot, into channels of the `wear` picture that nobody read, so it costs no picture. `floatedPlaster` in `src/renderer/scans.ts` lays it on: arcs of the float, and torn sand between them. It covers boxes in `PLASTER` and `COAT` and the `plaster` of the `Form` pavilions. It does not reach forms with their own paint yet, because carved ones would get trowel marks. From across the street A45579S is nearly even, so clouds of tone on new staff are held to a third. On that plate the walls measure .49 with red over blue 1.2 to 1.3, ours .17 to .22 and 1.0: that is the light, not the paint.
+**Plaster (1).** The grain on our plaster came from a scan of cast concrete. `tools/plaster_scan.py` packs a scan of real floated plaster, with tone and slopes from the same spot, into channels of the `wear` picture that nobody read, so it costs no picture. `floatedPlaster` in `src/renderer/scans.ts` lays it on: arcs of the float, and torn sand between them. It covers boxes in `PLASTER` and `COAT` and the `plaster` of the `Form` pavilions. It does not reach forms with their own paint yet, because carved ones would get trowel marks. From across the street A45579S is nearly even, so clouds of tone on new staff are held to a third. On that plate the walls measure .49 with red over blue 1.2 to 1.3, ours .17 to .22 and 1.0: that is the light, not the paint.
 
 **Round shafts:** choose the plane of the scan grain by grain, or the change of plane is a ruled line down the column.
 

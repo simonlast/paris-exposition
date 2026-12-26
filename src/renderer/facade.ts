@@ -4,7 +4,6 @@ import { finishes, steps } from '../kit/finishes.ts'
 import { onlyOnCard } from './pictures.ts'
 import { loadScans, scanGLSL } from './scans.ts'
 import { arrive } from '../loading/arrive.ts'
-import { worn } from './worn.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -98,9 +97,8 @@ export async function loadFacade() {
   ctx.globalAlpha = 0.5
   ctx.setTransform(0, 1, 1, 0, 0, 0)
   coat()
-  const wear = worn ? await trowelled(canvas, linear) : new T.CanvasTexture(canvas)
+  const wear = await trowelled(canvas, linear)
   wear.wrapS = wear.wrapT = T.RepeatWrapping
-  if (!worn) wear.colorSpace = T.SRGBColorSpace
   colour.close()
   relief.close()
   const scans = new T.DataArrayTexture(grain, size, size, layers)
@@ -315,7 +313,7 @@ float whiteness=smoothstep(.56,.70,vColor.g);
 bool box=vKind.y>.5;
 vec3 facing=abs(vSide);
 // On a round shaft the plane of the scan changes grain by grain, not along a ruled line.
-if(WORN>0.&&!box) facing+=.16*(scanDice(floor(vPlace.xz*110.)+floor(vPlace.y*110.)*vec2(7.,3.)).x-.5)*vec3(1.,0.,-1.);
+if(!box) facing+=.16*(scanDice(floor(vPlace.xz*110.)+floor(vPlace.y*110.)*vec2(7.,3.)).x-.5)*vec3(1.,0.,-1.);
 int axis=facing.x>max(facing.y,facing.z)?0:(facing.y>facing.z?1:2);
 vec3 along=axis==0?vec3(0.,0.,1.):vec3(1.,0.,0.);
 vec3 across=axis==1?vec3(0.,0.,1.):vec3(0.,1.,0.);
@@ -550,7 +548,7 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
-    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
+    if((skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
       // New white staff was nearly even from across the street (A45579S). Its life is in the relief.
       usedShare=skin==PLASTER||skin==COAT?.3:1.;
       wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
@@ -558,11 +556,11 @@ if(kind!=PLAIN){
         // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
         vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
         vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
-        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
-        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*max(0.,bite.b-.62)-.02*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
       }
     }
-    if(WORN>0.&&(skin==PLASTER||skin==COAT)){
+    if((skin==PLASTER||skin==COAT)){
       vec3 wall=floatedPlaster(wear,uv+shift*3.,dx,dy,px);
       float much=skin==COAT?.6:1.;
       tone+=much*(wall.z+.14*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.));

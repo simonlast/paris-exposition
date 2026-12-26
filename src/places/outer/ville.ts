@@ -1,4 +1,3 @@
-import { worn } from '../../renderer/worn.ts'
 import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { heap } from '../../plants/flowerBeds.ts'
@@ -30,7 +29,7 @@ import {
 // A47657S and A47658S in colour; the ministry's 00159085 and 00159086. The carved figures
 // rest with the others: their panels are left plain.
 // The front stands at three quarters of the brightest gravel in A45409S, a light warm cream.
-const white = worn ? 0xc5c2b7 : 0xd6cfc0
+const white = 0xc5c2b7
 const iron = 0x3c444e
 type P = number[]
 const rect = (l: number, r: number, b: number, t: number): P[] => [
@@ -247,7 +246,7 @@ function side(f: Form, w: Wall) {
   cornice(f, 0, long, ends, eave)
   for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w.steps, long < 20))
   // The short walls beside the eight-sided ends have no gilt tiles in the plate.
-  if (!w.plain && !(worn && long < 2.5))
+  if (!w.plain && long >= 2.5)
     for (const [a, b] of marble(w))
       for (const x of [a + 0.42, b - 0.42])
         if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
@@ -337,15 +336,7 @@ function window_(f: Form, steps: boolean, end: boolean) {
     f.box(e * (half + 0.06), level.plinth, 0.02, 0.11, 4.86 - level.plinth, 0.07, 0.006)
     f.box(e * (r - 0.06), level.plinth, 0.03, 0.12, 4.86 - level.plinth, 0.1, 0.008)
     for (let i = 0; i < 5; i++)
-      f.box(
-        e * (half + 0.155 + 0.072 * i),
-        level.plinth,
-        0.034,
-        worn ? 0.069 : 0.052,
-        4.36 - level.plinth,
-        0.06,
-        worn ? 0.017 : 0.014,
-      )
+      f.box(e * (half + 0.155 + 0.072 * i), level.plinth, 0.034, 0.069, 4.36 - level.plinth, 0.06, 0.017)
     f.box(e * (half + 0.3), 4.36, 0.03, 0.4, 0.5, 0.12, 0.01)
     f.use('limewash', white, 0.96)
     for (let i = 0; i < 4; i++)
@@ -420,11 +411,11 @@ function flower(f: Form, x: number, y: number, z: number, r: number) {
 }
 // Square tile with gilt scrolls: a disc between four corners (A45409S).
 function tile(f: Form) {
-  f.use('glaze', worn ? 0xc4a468 : 0xa8864b)
+  f.use('glaze', 0xc4a468)
   f.slab(rect(-0.21, 0.21, -0.21, 0.21), 0, 0.03, [rect(-0.18, 0.18, -0.18, 0.18)])
-  f.use('glaze', worn ? 0xa07f52 : 0x6d4a26)
+  f.use('glaze', 0xa07f52)
   f.slab(rect(-0.185, 0.185, -0.185, 0.185), 0, 0.01)
-  f.use('glaze', worn ? 0xd3b478 : 0xb8965a)
+  f.use('glaze', 0xd3b478)
   f.box(0, -0.05, 0.02, 0.1, 0.1, 0.03, 0.006)
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -1185,7 +1176,7 @@ function veins() {
     const [du, dv, s] = [(k * 0.37) % 1, (k * 0.61) % 1, k % 2 ? 1 : -1]
     line.forEach(([x, y]) => {
       points.push(...place(x, y))
-      uv.push(du + (s * x) / (worn ? 3.42 : 1.9), dv + y / 1.62)
+      uv.push(du + (s * x) / 3.42, dv + y / 1.62)
     })
     const shape = line.map(([x, y]) => new Vector2(x, y))
     for (const [a, b, c] of ShapeUtils.triangulateShape(shape, [])) index.push(at + a, at + b, at + c)
@@ -1198,8 +1189,7 @@ function veins() {
       y,
       w.a[1] + x * Math.sin(a) + 0.014 * Math.cos(a),
     ]
-    const slab =
-      worn && birdWalls.some(([x, z]) => Math.hypot(w.a[0] - x, w.a[1] - z) < 0.01) ? birds : panel
+    const slab = birdWalls.some(([x, z]) => Math.hypot(w.a[0] - x, w.a[1] - z) < 0.01) ? birds : panel
     // Joints about every metre and a half.
     for (const [p, q] of marble(w)) {
       const n = Math.max(1, Math.round((q - p) / 1.55))
@@ -1226,7 +1216,7 @@ function veins() {
     }
     if (slab === birds) from += w.long
   }
-  paper(worn ? 'ville-marble-quiet' : 'ville-marble', points, uv, index, {
+  paper('ville-marble-quiet', points, uv, index, {
     tone: 0xcbbfa8,
     oil: true,
     mirror: true,
