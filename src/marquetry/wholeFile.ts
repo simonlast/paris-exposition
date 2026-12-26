@@ -109,6 +109,52 @@ const without = (first: number) =>
     },
   })
 
+/**
+ * Asks for the first `bytes` of a file at once, and for the rest only `until` something has come that
+ * is needed sooner. To whoever reads it that is one answer.
+ */
+export const inTwo =
+  (bytes: number, until: Promise<unknown>, bring: typeof fetch = fetch): typeof fetch =>
+  async (url, init = {}) => {
+    const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
+    const ask = (Range: string, more?: RequestInit) =>
+      bring(url, { ...init, ...more, headers: { Range } })
+    const head = from < bytes ? await ask(`bytes=${from}-${bytes - 1}`) : undefined
+    // A server that knows nothing of parts sends all of it, and one that fails says so.
+    if (head && head.status !== 206) return head
+    let reader = head?.body?.getReader(),
+      free = false,
+      last = false
+    until.then(
+      () => (free = true),
+      () => (free = true),
+    )
+    const body = new ReadableStream<Bytes>({
+      async pull(out) {
+        while (true) {
+          const { done, value } = (await reader?.read()) ?? { done: true }
+          if (!done) return out.enqueue(value!)
+          if (last) return out.close()
+          if (!free) {
+            await Promise.race([until.catch(() => {}), new Promise((done) => setTimeout(done, 5000))])
+            // Nothing is wrong with the line, so nobody should give it up as silent.
+            if (!free) return out.enqueue(new Uint8Array(0))
+          }
+          last = true
+          const rest = await ask(`bytes=${Math.max(from, bytes)}-`, { priority: 'low' })
+          // The first part was all of it.
+          if (rest.status === 416) return out.close()
+          if (!rest.ok || !rest.body) throw Error(`${rest.status} for ${url}`)
+          reader = (
+            rest.status === 206 ? rest.body : rest.body.pipeThrough(without(Math.max(from, bytes)))
+          ).getReader()
+        }
+      },
+      cancel: (why) => reader?.cancel(why),
+    })
+    return new Response(body, { status: 206 })
+  }
+
 /** Fetches the next part that the shelf lacks among the first `bytes`. False if there is none. */
 export async function fetchHead(
   url: string,

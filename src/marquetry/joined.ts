@@ -2081,8 +2081,9 @@ export function* joining(
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
-      // After a leap mirrors wait for what one sees straight away.
-      weight: !texel && by !== views!.eye && !probe?.sameRank && unfinished() ? 1 / 8 : 1,
+      // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
+      // may need as much again: a shadow that is a little coarse shows less than a leaf that is.
+      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 / 4 : 1 / 8) : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2747,10 +2748,8 @@ export function* joining(
       unseen = so
       chooser?.unseen(so)
     },
-    /** Has every shape of the scene get its outline while nobody waits for anything else. */
-    outlines() {
-      if (store) store.outlined = true
-    },
+    /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
+    outlines: () => store?.outlinesNow(),
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */

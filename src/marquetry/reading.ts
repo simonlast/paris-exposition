@@ -124,9 +124,9 @@ export function readingApart(
     /**
      * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
      * Another one takes its place, and what is still asked of the one before fails. The same one
-     * goes on coming.
+     * goes on coming. With `later` no more than its first complete picture comes before `rest`.
      */
-    goTo(file: string) {
+    goTo(file: string, later = false) {
       if (last?.file === file) return last.known
       const known = new Promise<Known>((done) => {
         goals.set(++places, done)
@@ -134,13 +134,14 @@ export function readingApart(
         arrived()
         seen = new Promise((done) => (complete = done))
         way = new Promise((done) => (arrived = done))
-        post({ place: whole(file), of: places })
+        post({ place: whole(file), of: places, later })
       })
       const mine = (last = { file, known })
       // One that didn't come is asked for again.
       void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
       return known
     },
+    rest: () => post({ rest: true }),
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */

@@ -68,15 +68,15 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
     })
     return obey
   })
-  const readerOf = sharer(many, (where) => library.at(where).head)
+  const share = sharer(many)
   let ids = 0
   const read = (where, step) =>
     new Promise((done) => {
       under++
-      waiting.set(ids, done)
-      readers[readerOf(where, step)]({ read: ids++, where, step })
+      waiting.set(ids, (pieces) => (share.done(where), done(pieces)))
+      readers[share.give(where)]({ read: ids++, where, step })
     })
-  return { library, readers, readerOf, read, asked, under: () => under }
+  return { library, readers, read, asked, under: () => under }
 }
 const stepsOf = ({ library }) =>
   library.all().flatMap((where) => {
@@ -111,22 +111,21 @@ for (const packs of [false, true])
     assert.equal(all.under(), 0)
   })
 
-test('A large shape is shared out, and each step goes with one that it is written against', async () => {
-  const { library } = await apart(1, false)
-  for (const where of library.all()) {
-    const { head } = library.at(where)
-    const { begin, step } = readPieces(head)
-    const readerOf = sharer(3, () => head)
-    const many = [0, 0, 0]
-    for (let s = 0; s < begin.length - 1; s++) many[readerOf(where, s)]++
-    if (begin.length > 200) assert.ok(Math.min(...many) > 0.1 * begin.length, many.join())
-    for (let s = 24; s < begin.length - 1; s++) {
-      const under = []
-      for (let t = 0; t < s; t++)
-        if (step.slice(begin[t], begin[t + 1]).includes(s)) under.push(readerOf(where, t))
-      if (under.length) assert.ok(under.includes(readerOf(where, s)))
-    }
-  }
+test('A shape stays with one reader, whoever has least to do gets the next, and an old one goes anew', () => {
+  const { give, done } = sharer(3, 50)
+  assert.deepEqual([give([1]), give([1]), give([2]), give([3]), give([4])], [0, 0, 1, 2, 1])
+  // The first reader is through, but what it began stays there.
+  done([1], 2)
+  assert.equal(give([2]), 1)
+  assert.equal(give([5]), 0)
+  assert.equal(give([1], 60), 0)
+  // The second shape still waits, the third doesn't.
+  done([3])
+  assert.equal(give([2]), 1)
+  assert.equal(give([6]), 2)
+  done([1], 60)
+  done([5])
+  assert.equal(give([3]), 0)
 })
 
 test('Steps read early are handed over when they are asked for, each once', async () => {

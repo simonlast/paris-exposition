@@ -314,6 +314,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
+  // The only ones that are wanted for now, if not all are.
+  let only: Set<number> | undefined
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
     x: x * siteSize,
@@ -336,6 +338,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (!left.length) return false
     left.sort((a, b) => a.away - b.away)
     for (const { i } of left) {
+      if (only && !only.has(i)) continue
       if (underWay.size >= 6) break
       if (underWay.has(i)) continue
       underWay.add(i)
@@ -565,6 +568,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     /** Whether all it still lacks comes from files, by itself. */
     fromFiles: () => !!written,
     step,
+    /** Fetch no other tiles from the files until this is called again without any. */
+    only: (some?: number[]) => void (only = some && new Set(some)),
     map,
     squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
   }

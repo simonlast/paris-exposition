@@ -71,6 +71,7 @@ const judgeIn = await browser.newContext()
 const judge = await judgeIn.newPage()
 
 const newVisitor = () => browser.newContext({ viewport: size, deviceScaleFactor: ratio })
+let visits = 0
 /** Opens the page. Tells the seconds until one can enter, and until the scene shows. */
 async function open(visitor) {
   const page = await visitor.newPage()
@@ -79,10 +80,20 @@ async function open(visitor) {
   page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
   const begun = performance.now(),
     before = brought
+  const files = []
+  page.on('requestfinished', async (one) => {
+    const { startTime, responseEnd } = one.timing()
+    const { responseBodySize: bytes } = await one.sizes().catch(() => ({}))
+    const at = Math.round(startTime - Date.now() + performance.now() - begun)
+    const end = Math.round(at + responseEnd)
+    files.push({ url: one.url(), range: one.headers().range, at, end, bytes })
+  })
   await page.goto(site, { waitUntil: 'commit' })
   await page.waitForSelector('#poster.ready')
   const ready = performance.now()
   const bytes = brought - before
+  // What came until then, and what for: file, part of it, milliseconds since the start.
+  writeFileSync(join(out, `files-${++visits}.json`), JSON.stringify(files))
   await page.click('#poster')
   // Until then the pictures of the view all round hang before the scene.
   await page.waitForSelector('#outlook', { state: 'detached' })
