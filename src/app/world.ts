@@ -654,9 +654,9 @@ export async function world(
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
-  // Whether the last picture was one at rest, and when the card was done with it.
+  // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
-    doneAt = 0
+    before = 0
   let previousLight = '',
     // Whose sun the large shadow maps were drawn for.
     shadowsOf = ''
@@ -687,6 +687,9 @@ export async function world(
       pushes && !lens,
     )
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
+    // Not while a place is still coming, as that takes time of its own.
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
+    before = begun
     rested = still
     const stage = lens ? 0 : stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
@@ -1017,13 +1020,6 @@ export async function world(
     ;[smoke.value, mist.value] = thick
     riverGlimpse.stop()
     markers?.(camera)
-    // Not while a place is still coming, as that takes time of its own.
-    if (over && !lens && !still && !joined?.landing())
-      void over.idle().then(() => {
-        const now = performance.now()
-        stages.took(now - Math.max(begun, doneAt), now)
-        doneAt = now
-      })
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest()
