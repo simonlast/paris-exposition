@@ -268,6 +268,8 @@ export function storeOf(
      * Nobody meets them before they walk.
      */
     mends: true,
+    /** Who asks in vain, while others are waited for. */
+    deaf: undefined as string | undefined,
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
     /** Bytes in use, and bytes sent so far. */
@@ -316,6 +318,9 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether anything is on its way that this one asked for. */
+    brings: (who: string) =>
+      came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
     /**
      * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
      * wants to know puts an empty object here.
@@ -911,7 +916,7 @@ export function storeOf(
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone) return
+    if (gone || who === store.deaf) return
     if (state[step]) {
       // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
       // it can't be drawn before it is there, so it comes no later than that. What a place is known

@@ -91,7 +91,7 @@ import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
+import { expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -263,9 +263,10 @@ export async function world(
     .then((all) => all?.came)
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
-  // Shapes go first until none is missing: a picture shows blurred until all of it is there, but a
-  // wall not at all.
-  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened.then((all) => all?.came), volumes]))
+  // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
+  // way: that alone leaves a quarter of a fast line idle, and they would only begin at its end.
+  if (fromTheGate)
+    expectPictures(firstPictures, Promise.all([opened.then((all) => all?.known), volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
@@ -457,7 +458,7 @@ export async function world(
   probe?.begin('joining')
   const library = await opened
   // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
-  if (fromTheGate) void expectedCame().then(library?.rest)
+  if (fromTheGate) library?.rest()
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it.
@@ -1130,7 +1131,7 @@ export async function world(
       probe?.end()
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
-    joined?.unseen(true)
+    joined?.unseen(true, camera)
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
@@ -1145,6 +1146,11 @@ export async function world(
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
+    // One sees at once if a tree throws the shadow of a block.
+    const since = performance.now()
+    const dim = () => performance.now() - since < 6000 && !!joined?.shadeLacks()
+    await wait('shade', dim, meanwhile?.view)
+    await probe?.door?.(() => draw(opening, performance.now()))
     joined?.unseen(false)
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that

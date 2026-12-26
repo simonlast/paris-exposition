@@ -123,8 +123,6 @@ const aFew = few(8)
 export function expectPictures(names: string[], after: Promise<unknown>) {
   expected = { names: new Set(names), after: after.catch(() => {}) }
 }
-/** Ends once those are there that somebody has asked for by now. */
-export const expectedCame = () => Promise.allSettled(early.values())
 /** What the first view did ask for in full, by name. */
 export const askedFirst = new Set<string>()
 /** The first view has all it needs, so what came for nothing can go. */
