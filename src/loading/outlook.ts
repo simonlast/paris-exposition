@@ -17,15 +17,18 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
   const worker = new Worker(new URL('./outlook.worker.ts', import.meta.url), { type: 'module' })
   const say = (order: Order, hand: Transferable[] = []) => worker.postMessage(order, hand)
   const whole = (url: string) => new URL(url, document.baseURI).href
+  let come = () => {}
+  const near = new Promise<void>((done) => (come = done))
   const end = () => {
     worker.terminate()
     canvas.remove()
+    come()
   }
   worker.onerror = end
   let wide = false,
     leads = true
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-    if (data === 'ready') return ready()
+    if (data === 'ready') return (come(), ready())
     if (data === 'failed') return end()
     if (!leads) return
     wide = data.wide
@@ -68,6 +71,8 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
   }
   return {
     look,
+    /** Once the first pictures hang, or never will. Until then little else should be on the line. */
+    near,
     /** Whether one can go on in it, or has come to the end of what the pictures show. */
     walks: () => !!way && !wide,
     /** Give way to the scene, which stands behind it by now, and follow it while fading. */
