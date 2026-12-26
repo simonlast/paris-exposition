@@ -1,6 +1,7 @@
 // The bars of the stretch, measured as a visitor meets them: on a published site, full screen, on a line of
 // 100 Mbit/s, from the film of what the page shows. What each number means: docs/proof.md, "The stretch".
 //   node tools/proof/stretch.mjs --url=https://…  [--only=visit,early,photos,places,walk,shadows] [--some=3] [--file=others.json]
+//   --asks also tells for whom shapes were fetched before the door, and takes stills after it.
 //        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1]
 import { chromium } from 'playwright'
 import { createServer, connect } from 'node:net'
@@ -124,6 +125,8 @@ function listen(page) {
   })
 }
 
+const asks = process.argv.includes('--asks')
+let doors = 0
 const newVisitor = () => browser.newContext({ viewport: size, deviceScaleFactor: ratio })
 /** Opens the page. Tells the seconds until one can enter, and until the scene shows. */
 async function open(visitor) {
@@ -132,6 +135,48 @@ async function open(visitor) {
   listen(page)
   page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
+  // Who asks for shapes before the door: --asks. Every quarter of a second what each view has got so far.
+  if (asks)
+    await page.addInitScript(() => {
+      const none = () => {}
+      const stages = [],
+        rows = []
+      const now = () => Math.round(performance.now())
+      window.asksTold = { stages, rows }
+      let seen
+      const probe = {
+        frame: none,
+        present: none,
+        end: none,
+        begin: (name) => stages.push([now(), name]),
+        mark: (name) => stages.push([now(), '= ' + name]),
+        set joined(joined) {
+          seen = joined
+        },
+        get joined() {
+          return seen
+        },
+      }
+      window.renderProbe = probe
+      const timer = setInterval(() => {
+        const store = seen?.store()
+        if (!store) return
+        store.counts ??= {}
+        const told = seen.told?.()
+        const mb = Object.entries(store.counts).map(([who, { sent, again }]) => [
+          who,
+          +(sent / 1e6).toFixed(1),
+          +(again / 1e6).toFixed(1),
+        ])
+        rows.push([
+          now(),
+          told && [told.plain, told.rough, told.missed, told.seen, +told.strain?.toFixed(2)],
+          +(store.sent / 1e6).toFixed(1),
+          mb,
+        ])
+        if (rows.length > 400) clearInterval(timer)
+      }, 250)
+    })
   const begun = performance.now(),
     clock = Date.now(),
     before = brought
@@ -144,17 +189,33 @@ async function open(visitor) {
   // Until then the pictures of the view all round hang before the scene.
   await page.waitForSelector('#outlook', { state: 'detached' })
   const seconds = (at) => +((at - begun) / 1000).toFixed(1)
-  return {
+  const entered = performance.now()
+  const all = {
     page,
     told: {
       ready: seconds(ready),
-      walks: seconds(performance.now()),
+      walks: seconds(entered),
       posterMB: +(poster / 1e6).toFixed(1),
       MB: +((brought - before) / 1e6).toFixed(1),
       ...byKind(),
     },
     files: filesSince(clock),
   }
+  if (asks) {
+    const visit = ++doors
+    writeFileSync(
+      join(out, `asks-${visit}.json`),
+      JSON.stringify(await page.evaluate(() => window.asksTold)),
+    )
+    // What may still arrive late: the first seconds after the door.
+    for (const after of [0, 500, 1000]) {
+      await wait(Math.max(0, entered + after - performance.now()))
+      const at = Math.round(performance.now() - entered)
+      await page.screenshot({ path: join(out, `door-${visit}-${after}.png`) })
+      console.log(`door ${visit}: still for ${after} ms begun at ${at} ms`)
+    }
+  }
+  return all
 }
 const drawn = (page) =>
   page.evaluate(() => {
