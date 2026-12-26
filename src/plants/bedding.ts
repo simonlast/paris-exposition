@@ -2378,6 +2378,22 @@ export function tussocks() {
   return tufts
 }
 
+// The sun rises fast from the root of a blade of grass and shines on most of its length. Between
+// corners it can only rise evenly, and the lawn came out 7 % darker. So a root gives what it lacks
+// for the mean of the blade to be right: a blade narrows to its tip, which sees 2.2 times the sky.
+const rootSun = `
+  float rootMore(float open,vec2 rises){
+    #ifdef FINISH_AT_CORNERS
+      if(abs(vPlant.y-4.)<.5&&vPlant.z<.25) {
+        vec4 along=smoothstep(vec4(rises.x),vec4(rises.y),open*(1.+1.2*vec4(.1,.3,.5,.75)));
+        float tip=smoothstep(rises.x,rises.y,2.2*open);
+        return 1.5*dot(along,vec4(.36,.28,.2,.16))-.5*tip-smoothstep(rises.x,rises.y,open);
+      }
+    #endif
+    return 0.;
+  }
+`
+
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   // Planting stays when small things go, seen from the air: see `aerialDetail`.
@@ -2411,9 +2427,9 @@ function beddingMaterial(clock: { value: number }) {
           // The share of the blades that stands at this distance.
           float cover=${standingGLSL};
           float rank=normal.y, wide=min(4.,pow(cover,-.45));
-          // The palace gardens, the only grass that travels, follow the city's
+          // The palace gardens (meadow.ts) follow the city's
           // ground picture: grass in green, tree shade in red.
-          if(dot(abs(modelMatrix[3].xz),vec2(1.))>.5) {
+          if(dim.w>.5) {
             grove=textureLod(cityPlan,(root.xz+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
@@ -2500,6 +2516,7 @@ function beddingMaterial(clock: { value: number }) {
       '#pragma centroid\n#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
+      rootSun +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -2620,7 +2637,8 @@ function beddingMaterial(clock: { value: number }) {
             kept=softKnown;
           #endif
           #if NUM_DIR_LIGHTS > 0
-            float beam=mix(.12*(1.-kept),1.,smoothstep(mix(.1,0.,kept),mix(.62,.4,kept),open));
+            vec2 rises=vec2(mix(.1,0.,kept),mix(.62,.4,kept));
+            float beam=mix(.12*(1.-kept),1.,smoothstep(rises.x,rises.y,open)+rootMore(open,rises));
             float pixel=length(fwidth(vViewPosition));
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
