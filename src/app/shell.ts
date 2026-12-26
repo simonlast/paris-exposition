@@ -10,6 +10,7 @@ export const shell = `
 </main>
 <section id="pair" hidden>
  <div id="frame"><img id="original" alt="" decoding="sync" draggable="false"></div>
+ <div id="held" aria-hidden="true"></div>
  <div id="wait" role="status" aria-label="Loading"></div>
  <button id="openNotes" aria-controls="notes" hidden>Notes</button>
  ${button('closePair', 'Close', 'X')}

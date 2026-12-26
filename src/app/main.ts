@@ -406,7 +406,12 @@ function frame(time: number) {
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
-    if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
+    // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
+    const turning = !!matched && plates.turning()
+    if (
+      !turning &&
+      (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs))
+    ) {
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
       const news = dirty
@@ -422,6 +427,8 @@ function frame(time: number) {
         // Most go on to the next one, and some back.
         foresee(plates.step(1), [plates.step(-1)], true)
       }
+      if (matched && draw.shown() && !document.body.classList.contains('unready'))
+        plates.drawn(draw.finished())
       if (news) {
         tabs()
         remember()

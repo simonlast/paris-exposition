@@ -54,7 +54,7 @@ async function exercise(mobile, part = 'all') {
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
 const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
+const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -571,6 +571,45 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await page.waitForSelector('body.enlarged')
     const crop = () => page.locator('#original').evaluate((e) => e.style.transform)
     const zoomed = await crop()
+    // The last whole picture stands before the scene until that is drawn whole at its new size.
+    const holds = (is) =>
+      page.waitForFunction((is) => (document.querySelector('#held.holds') ? is : !is), is, {
+        timeout: 3000,
+      })
+    await holds(false)
+    await page.evaluate(() => (window.whole = false))
+    const box = await page.locator('#view').boundingBox()
+    await page
+      .locator('#view')
+      .evaluate(
+        (e, [x, y]) =>
+          e.dispatchEvent(
+            new WheelEvent('wheel', { deltaY: -100, clientX: x, clientY: y, cancelable: true }),
+          ),
+        [box.x + box.width / 3, box.y + box.height / 3],
+      )
+    await holds(true)
+    assert.deepEqual(await page.locator('#held').boundingBox(), box)
+    const shift = (s) =>
+      page
+        .locator(s)
+        .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).toFloat64Array().join())
+    assert.ok(await page.isVisible('#held canvas:visible'))
+    // It moves with the photograph, the whole of it and the part that was drawn last.
+    const [whole, photo] = (
+      await Promise.all(['#held canvas:visible >> nth=0', '#original'].map(shift))
+    ).map((s) => s.split(',').map(Number))
+    whole.forEach((n, i) => assert.ok(Math.abs(n - photo[i]) < 0.6, [whole, photo].join(' ')))
+    await page.waitForTimeout(400)
+    await holds(true)
+    await page.evaluate(() => {
+      window.whole = true
+      dispatchEvent(new Event('picture'))
+    })
+    await holds(false)
+    await click('#frame')
+    await click('#frame')
+    await holds(false)
     assert.match(await reload(), /match=A45530&detail=A45530%2C2.5/)
     assert.equal(await crop(), zoomed)
     await click('#frame')
