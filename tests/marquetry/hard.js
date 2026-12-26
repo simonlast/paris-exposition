@@ -212,7 +212,7 @@ export const cases = {
     look(camera, ...places[0])
     await it.rest()
     for (let n = 0; joined?.store().gaps(); n++) {
-      if (n > 200) throw Error('Something never came')
+      if (n > 600) throw Error('Something never came')
       it.draw()
       await it.turn()
     }

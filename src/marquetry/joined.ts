@@ -2077,8 +2077,9 @@ export function* joining(
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
-      // After a leap mirrors wait for what one sees straight away.
-      weight: !texel && by !== views!.eye && !probe?.sameRank && unfinished() ? 1 / 8 : 1,
+      // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
+      // may need as much again: a shadow that is a little coarse shows less than a leaf that is.
+      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 / 4 : 1 / 8) : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
