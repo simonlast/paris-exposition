@@ -289,6 +289,9 @@ const copiedPlace = `
   #define instanceColor joinedColor
 `
 const alonePlace = `
+  // Read by others that share the shader.
+  #define instanceMatrix joinedMatrix
+  #define instanceColor joinedColor
   #define modelMatrix joinedMatrix
   #define modelViewMatrix (viewMatrix*joinedMatrix)
   #define normalMatrix joinedNormal
@@ -318,7 +321,14 @@ type Table = {
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
 type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
-function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?: Layout) {
+function placed(
+  shader: Code,
+  table: Table,
+  copied: boolean,
+  own?: Own,
+  layout?: Layout,
+  several = false,
+) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
   const samples = !!table.coats && !!layout && shader.vertexShader.includes('joinedSamples(')
@@ -340,7 +350,7 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?:
         return others.length ? kind + type + others + ';' : ''
       })
   }
-  const found = layout && lookUp(shader.vertexShader, layout)
+  const found = layout && lookUp(shader.vertexShader, layout, several)
   if (found) shader.vertexShader = found.text
   const start =
     '$&\n joinedPlace();' +
@@ -417,7 +427,7 @@ function finishFrom(
     // With a sheet nobody declares it.
     if (blend && !layout)
       shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
-    placed(shader, table, copied, own, layout)
+    placed(shader, table, copied, own, layout, !!blend)
   }
   return joined
 }
@@ -1693,10 +1703,14 @@ export function* joining(
             material: mesh.material as T.MeshStandardMaterial,
             // As it is drawn: joining may have changed how many numbers a tone has.
             geometry: made.get(sets.get(key)!)!.geometry,
-            layout: made.get(sets.get(key)!)!.layout,
+            // Looked up from a sheet, they are the same to the finish however they lie there.
+            layout: made.get(sets.get(key)!)!.sheet ? '' : made.get(sets.get(key)!)!.layout,
             copied,
             colour: !!colour,
-            apart: [own && own.name + own.size, mesh.receiveShadow].join(),
+            apart: [
+              !made.get(sets.get(key)!)!.sheet && own && own.name + own.size,
+              mesh.receiveShadow,
+            ].join(),
           },
         ]),
       ),

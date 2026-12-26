@@ -1,7 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { add, blendOf, judge, pictures, share, statements, write } from '../src/marquetry/blend.ts'
+import {
+  add,
+  blendOf,
+  judge,
+  pictures,
+  share,
+  statements,
+  useShared,
+  write,
+} from '../src/marquetry/blend.ts'
 import { hasRoom } from '../src/renderer/blend.ts'
 
 const none = new Set()
@@ -108,7 +117,14 @@ test('plain finishes of one layout share a shader, others do not', () => {
 test('colours of the corners are named once, whoever names them', () => {
   const geometry = new T.BoxGeometry()
   geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(4 * 24), 4))
-  const drawn = (material) => ({ material, geometry, layout: 'a', copied: false, colour: false, apart: '' })
+  const drawn = (material) => ({
+    material,
+    geometry,
+    layout: 'a',
+    copied: false,
+    colour: false,
+    apart: '',
+  })
   const own = new T.MeshStandardMaterial()
   own.onBeforeCompile = (s) => {
     s.vertexShader =
@@ -138,4 +154,60 @@ test('a function that would only answer behind switches keeps finishes apart', (
   assert.ok(
     write(add(a, lines('float f() { float k=1.; k*=2.; return k; } void main() { x=f(); }'), 20)),
   )
+})
+
+test('what a finish calls its own takes the place of what another has', () => {
+  const textured = (name, places) => {
+    const m = new T.MeshStandardMaterial()
+    m.onBeforeCompile = (s) => {
+      s.uniforms[name] = { value: name }
+      s.uniforms.size = { value: 1 }
+      s.vertexShader =
+        `varying vec2 v${name};\n` +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>\nv${name}=position.xz;`,
+        )
+      s.fragmentShader =
+        `uniform sampler2D ${name}; uniform ${places} size; varying vec2 v${name};\n` +
+        s.fragmentShader.replace(
+          '#include <color_fragment>',
+          `diffuseColor*=texture2D(${name},v${name}*${places === 'float' ? 'size' : 'size.xy'});`,
+        )
+    }
+    return m
+  }
+  const drawn = (material) => ({
+    material,
+    geometry: new T.BoxGeometry(),
+    layout: '',
+    copied: false,
+    colour: false,
+    apart: '',
+  })
+  const brick = textured('brick', 'float'),
+    slate = textured('slate', 'vec2')
+  const found = share(
+    new Map([
+      ['brick', drawn(brick)],
+      ['slate', { ...drawn(slate), copied: true }],
+    ]),
+    {},
+  )
+  assert.equal(found.size, 2)
+  const [a, b] = [found.get('brick'), found.get('slate')]
+  assert.equal(a.id, b.id)
+  // One picture and one place on it, whichever of the two is drawn.
+  const own = (text) =>
+    text.match(/uniform sampler2D (?:brick|slate)\b|varying vec2 v(?:brick|slate)\b/g)
+  assert.equal(own(a.fragmentShader).length, 2)
+  const names = new Map([...a.called, ...b.called])
+  assert.deepEqual([...names.keys()].sort(), ['size', 'slate', 'vslate'].sort())
+  // And each is told its own numbers by the names of the shader.
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' }
+  slate.onBeforeCompile({ ...shader, vertexShader: '', fragmentShader: '' })
+  const uniforms = { slate: { value: 'slate' }, size: { value: 2 } }
+  useShared({}, slate, b)({ ...shader, uniforms })
+  assert.equal(uniforms.brick.value, 'slate')
+  assert.equal(uniforms[names.get('size')].value, 2)
 })

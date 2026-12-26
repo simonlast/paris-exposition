@@ -87,7 +87,7 @@ const bits: Record<string, number> = { short: 16, ushort: 16, byte: 8, ubyte: 8 
 function numbers({ word, size, type, one }: Field) {
   const wordAt = (w: number) => `joinedWords${(word + w) >> 2}.${parts[(word + w) & 3]}`
   return Array.from({ length: 4 }, (_, k) => {
-    if (k >= size) return k === 3 ? '1.' : '0.'
+    if (k >= size) return k === 3 && size ? '1.' : '0.'
     if (type === 'half') return `unpackHalf2x16(${wordAt(k >> 1)}).${parts[k & 1]}`
     const wide = bits[type] ?? 32
     const shift = (k * wide) % 32
@@ -100,12 +100,24 @@ function numbers({ word, size, type, one }: Field) {
 /**
  * Have a vertex shader look its numbers up in a sheet. The answer goes before
  * the shader and into its start, where `joinedVertex` holds the number of the vertex.
+ * `spare`: the shader is for several finishes, some of which need numbers that this shape lacks.
+ * They are 0 and nobody reads them.
  */
-export function lookUp(text: string, { fields, texels }: Layout) {
+export function lookUp(text: string, { fields, texels }: Layout, spare = false) {
   let head = '',
     load = ''
   for (let t = 0; t < texels; t++) load += `uvec4 joinedWords${t}=joinedCorner(joinedVertex,${t});\n`
-  for (const field of fields) {
+  const others: Field[] = []
+  if (spare) {
+    const declared = [
+      ...text.matchAll(/^[ \t]*attribute\s+(?:(?:high|medium|low)p\s+)?\w+\s+([\w\s,]+);/gm),
+    ].flatMap(([, names]) => names.split(',').map((name) => name.trim()))
+    const there = new Set(fields.map(({ name }) => name))
+    for (const name of new Set([...declared, ...Object.keys(known), 'color']))
+      if (!there.has(name) && !/^instance/.test(name))
+        others.push({ name, word: 0, size: 0, type: 'float', one: 1 })
+  }
+  for (const field of [...fields, ...others]) {
     const { name } = field
     if (!new RegExp(`\\b${name}\\b`).test(whole(text))) continue
     let type = known[name]
@@ -115,8 +127,8 @@ export function lookUp(text: string, { fields, texels }: Layout) {
       ),
       (_all, kind: string, found: string, names: string) => {
         type = found
-        const others = names.split(',').filter((other) => other.trim() !== name)
-        return others.length ? 'attribute' + kind + others + ';' : ''
+        const rest = names.split(',').filter((other) => other.trim() !== name)
+        return rest.length ? 'attribute' + kind + rest + ';' : ''
       },
     )
     const list = numbers(field)

@@ -351,26 +351,14 @@ function switched(lines: Line[], all: number) {
     let end = i
     while (end < lines.length && lines[end].who === some) end++
     const later = lines.slice(end).filter((line) => line.who & some)
-    const first: string[] = [],
-      body: string[] = []
-    for (const { text } of lines.slice(i, end)) {
-      // What a condition declares cannot be seen from here.
-      if (text.startsWith('#if'))
-        for (const inner of text.split('\n')) {
-          const name = typed.exec(inner)?.[4]
-          if (name && later.some((line) => uses(line.text, name))) return
-        }
+    const first: string[] = []
+    /** A statement as it stands behind the switch, or nothing if that is not possible. */
+    const behind = (text: string): string[] | undefined => {
       const [start, , fine = '', type, , next] = typed.exec(text) ?? []
-      if (!start) {
-        body.push(text)
-        continue
-      }
+      if (!start) return [text]
       const pieces = parts(text.slice(text.indexOf(type) + type.length + 1, -1))
       const names = pieces.map((piece) => /^\w+/.exec(piece)![0])
-      if (!names.some((name) => later.some((line) => uses(line.text, name)))) {
-        body.push(text)
-        continue
-      }
+      if (!names.some((name) => later.some((line) => uses(line.text, name)))) return [text]
       if (next === '[' || text.includes('\n')) return
       for (const name of names) {
         const known = ahead.get(name)
@@ -378,7 +366,18 @@ function switched(lines: Line[], all: number) {
         if (!known) first.push(`${fine}${type} ${name};`)
         ahead.set(name, type)
       }
-      for (const piece of pieces) if (piece.includes('=')) body.push(piece + ';')
+      return pieces.filter((piece) => piece.includes('=')).map((piece) => piece + ';')
+    }
+    const body: string[] = []
+    for (const { text } of lines.slice(i, end)) {
+      // What a condition declares is seen after it, but not what a block inside it does.
+      let deep = 0
+      for (const line of text.startsWith('#if') ? text.split('\n') : [text]) {
+        const found = deep || line.startsWith('#') ? [line] : behind(line)
+        if (!found) return
+        body.push(...found)
+        if (text !== line) deep += depth(line)
+      }
     }
     out.push(...first, `if ( ( ( ${some} >> joinedKind ) & 1 ) == 1 ) {`, ...body, '}')
     i = end
@@ -401,13 +400,20 @@ const never =
   'PHYSICAL FLIP_SIDED FLAT_SHADED FOG_EXP2 DITHERING PREMULTIPLIED_ALPHA ALPHA_TO_COVERAGE USE_FOG USE_LIGHTMAP USE_ALPHAMAP USE_ALPHATEST USE_ALPHAHASH USE_DISPLACEMENTMAP USE_TANGENT USE_BATCHING USE_BATCHING_COLOR USE_INSTANCING_MORPH USE_SKINNING USE_MORPHTARGETS USE_MORPHNORMALS USE_MORPHCOLORS USE_CLEARCOAT USE_CLEARCOATMAP USE_CLEARCOAT_NORMALMAP USE_CLEARCOAT_ROUGHNESSMAP USE_SHEEN USE_SHEEN_COLORMAP USE_SHEEN_ROUGHNESSMAP USE_IRIDESCENCE USE_IRIDESCENCEMAP USE_IRIDESCENCE_THICKNESSMAP USE_ANISOTROPY USE_ANISOTROPYMAP USE_TRANSMISSION USE_TRANSMISSIONMAP USE_THICKNESSMAP USE_DISPERSION USE_SPECULARMAP USE_SPECULAR_COLORMAP USE_SPECULAR_INTENSITYMAP USE_LOGARITHMIC_DEPTH_BUFFER USE_CLIP_DISTANCE'.split(
     ' ',
   )
+// Names that are declared together would keep apart what is the same, so each gets a line.
+const oneEach = (lines: readonly string[]) =>
+  lines.flatMap((line) => {
+    const [, start, list] =
+      /^((?:\w+ )*(?:uniform|varying) (?:\w+ )*?\w+) ?([\w ,[\]]*,[\w ,[\]]*);$/.exec(line) ?? []
+    return start ? parts(list).map((name) => `${start} ${name};`) : [line]
+  })
 const channel = (map: T.Texture) => (map.channel ? 'uv' + map.channel : 'uv')
 
 /** A finish as it is drawn: the material, the shape and what the drawing adds. */
 export type Drawn = {
   material: T.MeshStandardMaterial
   geometry: T.BufferGeometry
-  /** The numbers of each vertex as the card gets them. */
+  /** The numbers of each vertex as the card gets them, if it is the card that takes them apart. */
   layout: string
   copied: boolean
   colour: boolean
@@ -422,6 +428,8 @@ export type Shared = Code & {
   maps: ReadonlySet<Slot>
   /** What the others tell their part of the shader. */
   uniforms: Record<string, T.IUniform>
+  /** The names of this finish that are called otherwise in the shader of several. */
+  called: [own: string, there: string][]
 }
 type Read = {
   /** Its texts, and which names hold in each. */
@@ -473,8 +481,8 @@ function read(
     ),
     apart: [
       layout,
-      copied,
-      colour,
+      // Where the shader looks its corners up itself, it finds the places of the copies there too.
+      (layout || object || /\bnormalMatrix\b/.test(shader.fragmentShader)) && [copied, colour],
       apart,
       env && `${env.mapping}/${env.image?.height}`,
       !!m.normalMap && object,
@@ -502,46 +510,117 @@ const passed = (text: string) =>
   text.split('\n').filter((line) => /^(?:\w+ )*varying /.test(line)).length
 
 type Family = {
+  place: string
   v: Blend
   f: Blend
   text?: Code
   /** Those that come to the same words, by their place in the list. */
-  kinds: { same: string; members: number[] }[]
+  kinds: { members: number[]; called: Map<string, string>; pictures: number; passed: number }[]
 }
+const linked = /^(?:\w+ )*(uniform|varying) (?:\w+ )*?(\w+) (\w+) ?;$/
+const wordsOf = (text: string) => text.match(/[A-Za-z_]\w*/g) ?? []
+const usualNames = new Set([
+  ...Object.keys(T.ShaderLib.physical.uniforms),
+  ...wordsOf('modelMatrix modelViewMatrix projectionMatrix viewMatrix normalMatrix cameraPosition'),
+  ...wordsOf('isOrthographic toneMappingExposure receiveShadow'),
+])
+/**
+ * How a finish should call its own things so that it fits beside others, or nothing if it can't.
+ * Its pictures, and what its corners hand on, take the places of some that it doesn't use itself:
+ * a draw has one finish only, and so a shader for several reads no more than its richest one.
+ */
+export function fitted(tops: readonly Top[], more: readonly Top[]) {
+  const called = new Map<string, string>()
+  const words = new Set(
+    more.flatMap(({ text, body }) =>
+      wordsOf([text, ...(body ?? []).map((line) => line.text)].join('\n')),
+    ),
+  )
+  const theirs = new Map<string, string>()
+  const free: { name: string; as: string }[] = []
+  for (const { text, body } of tops) {
+    if (body) continue
+    for (const name of said(text)) theirs.set(name, text)
+    const [, , type, name] = linked.exec(text) ?? []
+    if (
+      name &&
+      !words.has(name) &&
+      !usualNames.has(name) &&
+      (/sampler/.test(type) || /\bvarying\b/.test(text))
+    )
+      free.push({ name, as: text.replace(name, '?') })
+  }
+  for (const { text: line, body } of more) {
+    if (body) continue
+    const [, , , single] = linked.exec(line) ?? []
+    for (const name of said(line)) {
+      if (called.has(name) || theirs.get(name) === line) continue
+      const there =
+        single && !usualNames.has(name) ? free.findIndex(({ as }) => as === line.replace(name, '?')) : -1
+      if (there >= 0 && !theirs.has(name)) called.set(name, free.splice(there, 1)[0].name)
+      else if (theirs.has(name)) {
+        if (usualNames.has(name) || /^attribute\b/.test(line) || /^attribute\b/.test(theirs.get(name)!))
+          return
+        let other = name + '_'
+        while (words.has(other) || theirs.has(other)) other += '_'
+        called.set(name, other)
+      }
+    }
+  }
+  return called
+}
+export const renamed = (lines: readonly string[], called: ReadonlyMap<string, string>) =>
+  called.size
+    ? lines.map((line) => line.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) => called.get(word) ?? word))
+    : lines
+
 function familiesOf(all: Read[], most: number) {
   const { fragmentShader: usual } = T.ShaderLib.physical
-  const sets = new Map<string, Family[]>()
-  all.forEach(({ texts, flags, unset, apart }, i) => {
+  const texts = new Map<string, { place: string; v: string[]; f: string[]; members: number[] }>()
+  all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart }, i) => {
     // A shader for several always has the colours of the corners from three.js (useShared), so
     // one that names them itself would name them twice.
-    const v = statements(texts.vertexShader, flags.v, unset).filter(
+    const v = oneEach(statements(vertexShader, flags.v, unset)).filter(
       (line) => !/^attribute vec[34] color ?;$/.test(line),
     )
-    const f = statements(texts.fragmentShader, flags.f, unset)
+    const f = oneEach(statements(fragmentShader, flags.f, unset))
     // A shader that may drop a pixel is slower for everything it draws.
     const place = apart + (drops(f) > drops(statements(usual, flags.f, unset)))
-    const list = sets.get(place) ?? []
-    sets.set(place, list)
-    const same = v.join('\n') + f.join('\n')
-    const kind = { same, members: [i] }
-    const joined = list.some((family) => {
-      const twin = family.kinds.find((other) => other.same === same)
-      if (twin) return twin.members.push(i)
-      if (family.kinds.length === 30) return false
-      const both = add(family.v, v, most),
-        pixels = both && add(family.f, f, most)
-      if (!pixels) return false
+    const key = [place, ...v, '', ...f].join('\n')
+    const found = texts.get(key)
+    if (found) found.members.push(i)
+    else texts.set(key, { place, v, f, members: [i] })
+  })
+  const list: Family[] = []
+  // The plainest first, and each beside those that it adds least to.
+  for (const { place, v, f, members } of [...texts.values()].sort((a, b) => a.f.length - b.f.length)) {
+    const own = { members, pictures: pictures(f), passed: passed(f.join('\n')) }
+    const tops = [...blendOf(v).tops, ...blendOf(f).tops]
+    let best: (Family & { text: Code; adds: number; at: Family }) | undefined
+    for (const at of list) {
+      if (at.place !== place || at.kinds.length === 30) continue
+      const called = fitted([...at.v.tops, ...at.f.tops], tops)
+      const both = called && add(at.v, renamed(v, called), most),
+        pixels = both && add(at.f, renamed(f, called), most)
+      if (!pixels) continue
       const vertexShader = write(both),
         fragmentShader = write(pixels)
-      if (!vertexShader || !fragmentShader) return false
-      if (pictures(fragmentShader.split('\n')) > 16 || passed(fragmentShader) > 26) return false
-      Object.assign(family, { v: both, f: pixels, text: { vertexShader, fragmentShader } })
-      return family.kinds.push(kind)
-    })
-    if (!joined) list.push({ v: blendOf(v), f: blendOf(f), kinds: [kind] })
-  })
+      if (!vertexShader || !fragmentShader) continue
+      const kinds = [...at.kinds, { ...own, called }]
+      if (
+        pictures(fragmentShader.split('\n')) > Math.max(...kinds.map((kind) => kind.pictures)) ||
+        passed(fragmentShader) > Math.max(26, ...kinds.map((kind) => kind.passed))
+      )
+        continue
+      const adds = fragmentShader.length - (at.text?.fragmentShader ?? '').length
+      if (!best || adds < best.adds)
+        best = { place, at, adds, v: both, f: pixels, kinds, text: { vertexShader, fragmentShader } }
+    }
+    if (best) Object.assign(best.at, { v: best.v, f: best.f, kinds: best.kinds, text: best.text })
+    else list.push({ place, v: blendOf(v), f: blendOf(f), kinds: [{ ...own, called: new Map() }] })
+  }
   cut.clear()
-  return [...sets.values()].flat().filter(({ text }) => text)
+  return list.filter(({ text }) => text)
 }
 
 let families = 0
@@ -576,20 +655,36 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
   const [found, ...texts] = once(words.join('\n// and\n'), () => {
     const made = familiesOf(all, most)
     return [
-      JSON.stringify(made.map(({ kinds }) => kinds.map(({ members }) => members))),
+      JSON.stringify(
+        made.map(({ kinds }) => kinds.map(({ members, called }) => ({ members, called: [...called] }))),
+      ),
       ...made.flatMap(({ text }) => [text!.vertexShader, text!.fragmentShader]),
     ]
   })
   const answer = new Map<K, Shared>()
-  ;(JSON.parse(found) as number[][][]).forEach((kinds, i) => {
-    const id = families++
-    const used = new Set(maps.filter((slot) => kinds.some(([first]) => materials[first][slot])))
-    const uniforms = Object.assign({}, ...kinds.map(([first]) => all[first].uniforms))
-    const text = { vertexShader: texts[2 * i], fragmentShader: texts[2 * i + 1] }
-    kinds.forEach((members, kind) => {
-      for (const m of members) answer.set(keys[m], { ...text, id, kind, maps: used, uniforms })
-    })
-  })
+  ;(JSON.parse(found) as Pick<Shared & Family['kinds'][0], 'members' | 'called'>[][]).forEach(
+    (kinds, i) => {
+      const id = families++
+      const used = new Set(
+        maps.filter((slot) => kinds.some(({ members: [first] }) => materials[first][slot])),
+      )
+      const uniforms = Object.assign(
+        {},
+        ...kinds.map(({ members: [first], called }) =>
+          Object.fromEntries(
+            Object.entries(all[first].uniforms).map(([name, uniform]) => [
+              called.find(([own]) => own === name)?.[1] ?? name,
+              uniform,
+            ]),
+          ),
+        ),
+      )
+      const text = { vertexShader: texts[2 * i], fragmentShader: texts[2 * i + 1] }
+      kinds.forEach(({ members, called }, kind) => {
+        for (const m of members) answer.set(keys[m], { ...text, id, kind, maps: used, uniforms, called })
+      })
+    },
+  )
   return answer
 }
 
@@ -599,7 +694,7 @@ white.needsUpdate = true
 export function useShared(
   stand: T.Material,
   material: T.MeshStandardMaterial,
-  { id, kind, maps: used, uniforms, vertexShader, fragmentShader }: Shared,
+  { id, kind, maps: used, uniforms, called, vertexShader, fragmentShader }: Shared,
 ) {
   // Every finish in the family tells three.js the same, so that it finds the same
   // shader. The maps that one lacks are never read.
@@ -613,6 +708,10 @@ export function useShared(
   })
   stand.customProgramCacheKey = () => 'shared-' + id
   return (shader: { uniforms: Record<string, T.IUniform> } & Code) => {
+    const own = called.filter(([name]) => name in shader.uniforms)
+    const values = own.map(([name]) => shader.uniforms[name])
+    for (const [name] of own) delete shader.uniforms[name]
+    own.forEach(([, there], i) => void (shader.uniforms[there] = values[i]))
     for (const [name, uniform] of Object.entries(uniforms)) shader.uniforms[name] ??= uniform
     shader.uniforms.joinedKind = { value: kind }
     Object.assign(shader, { vertexShader, fragmentShader })
