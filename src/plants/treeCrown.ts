@@ -332,6 +332,9 @@ const light = `
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
+    // Leaves lie every way, and take half of the sun in the mean. The round of a crown that stands
+    // for them far off would take it all on its bright side.
+    beamed*=1.-.6*roundness*kept;
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
@@ -379,15 +382,16 @@ const light = `
   #endif
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
-    // leaf takes more of it than the next by the gap it faces.
+    // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
+    // its dark inside than anyone sees.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.6,1.1,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.6*kept);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.85*kept);
 `
 type Pull = {
   form: number
