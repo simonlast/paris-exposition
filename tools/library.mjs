@@ -78,15 +78,16 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
-// What the first view needs, in one file (makeFirst.mjs). Its blocks go by their numbers in the
-// files, whose first is named by all that is in it. What decides which are needed is told apart, as
-// a list may come from another machine.
+// What the first view needs, in one file (makeFirst.mjs). It tells shapes by where they lie in the
+// first file of the library, which is named by all that is in it. What decides which are needed and
+// how they are written is told apart, as a list may come from another machine.
 const early = join(folder, 'first')
 export const firstMark = () =>
   digest(
     [
       'src/marquetry/chooser.ts',
-      'src/marquetry/first.ts',
+      'src/marquetry/drawn.ts',
+      'tools/drawnFile.mjs',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
       'tools/visit.mjs',

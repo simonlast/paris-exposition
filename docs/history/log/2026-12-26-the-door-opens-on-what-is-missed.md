@@ -14,3 +14,9 @@ Counted here at 100 Mbit/s without a card: 98 MB come before the first shapes of
 The 98 MB are the next thing to cut: heads of all shapes 15, stored light 11, pictures of the way round 13, the ground's two pictures 10, wood of the trees 8, small versions of all pictures 5, scripts 9.
 
 The two pictures of the ground (10 MB) now come at half their size first, in 1.3 MB beside the other small versions, and in full once the door is open (`sharpen` in `src/ground/textures.ts`). Held against each other layer by layer in a browser: the mean of each layer differs by 0.2 to 1.9 of 255. Not looked at yet on a card: whether the change shows, and how long the frame is in which the full ones go to the card.
+
+## The gate's file in the form of a place's
+
+Whoever built the first view's file wrote whole steps, 47 MB. In the form of the files of places (only the pieces that are drawn, each written alone) the same list takes 31 MB, and the first 7.5 of them give a complete picture. Full pictures begin after those and not after 14 MB, so `writeFirst`, `readFirst` and the reading by `lies` are gone.
+
+A list that was made with other code is used now instead of failing the build. It may name a few steps too many or too few, and the page asks for what is missing by itself.
