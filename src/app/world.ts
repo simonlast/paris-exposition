@@ -90,7 +90,7 @@ import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { expectPictures, openSmall } from '../renderer/pictures'
+import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
@@ -212,7 +212,7 @@ export async function world(
     const go = async (place: string): Promise<Known> => {
       // Behind what the page can't begin without.
       if (fromTheGate) await Promise.all([first, fair, volumes])
-      const known = await apart.goTo(place)
+      const known = await apart.goTo(place, fromTheGate)
       if (known.drawn) return known
       return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
     }
@@ -234,6 +234,7 @@ export async function world(
       ahead: apart.ahead,
       near: apart.near,
       goTo: apart.goTo,
+      rest: apart.rest,
       free: apart.free,
     }
   })
@@ -450,6 +451,8 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
+  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
+  if (fromTheGate) void expectedCame().then(library?.rest)
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
