@@ -328,7 +328,14 @@ const light = `
     // the few that are drawn stand for many.
     // Half of what was asked for would do before the light was traced. The trace takes it at its word.
     float chance=.04+mix(.46,.92,kept)*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
-    float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),mix(smoothstep(0.,.42,vBeam),vBeam,kept),smoothstep(35.,110.,vFar.x)));
+    // What the crowns around take of the sun they take in whole leaves too. As a share of the light it
+    // left a faint glow on every leaf of a grove and none of them bright.
+    float past=1.;
+    #ifdef CROWN_LIT
+      past=mix(1.,clamp(vOuter,.02,1.),kept);
+    #endif
+    float fleck=mix(.03*(1.-kept),1.,smoothstep(chance-.17,chance+.17,vBeam*past))/past;
+    float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),smoothstep(35.,110.,vFar.x));
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
@@ -360,7 +367,9 @@ const light = `
   float place=dot(reflectedLight.indirectDiffuse,vec3(PI))/max(.003,diffuseColor.r+diffuseColor.g+diffuseColor.b);
   float clearing=smoothstep(.2,1.5,place);
   open*=.6+.4*clearing;
-  float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  // In traced light it is as bright from below as from above, for what falls on one side comes through
+  // on the other. Without that a grove is black over one's head.
+  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
@@ -386,6 +395,10 @@ const light = `
     // its dark inside than anyone sees.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
+      // Held against light traced for every dot, the darker the place the more its cells fell short: they
+      // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
+      // through many leaves is greener too.
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.9,1.03,.76);
       reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.6,1.1,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }

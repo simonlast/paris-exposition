@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import sys
+from multiprocessing import Pool
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt
@@ -231,6 +232,28 @@ def filled(a, most=21):
     return out
 
 
+def alone(a, most=8, few=6):
+    """In the finest cells a dark corner can be as small as one. But the wall behind it is dark too, so it is never
+    alone. A cell that is darker than all but a few of those around it lay badly by chance, and made a smudge on a
+    smooth wall. It takes the light of the brighter half around it. `most` is three eighths of a stop."""
+    a, known = a.astype('f4'), a[..., 3] > 0
+    light = np.where(known, a[..., 0], np.nan)
+    wide = np.pad(light, 1, constant_values=np.nan)
+    n = light.shape
+    around = np.stack([wide[i:i + n[0], j:j + n[1], k:k + n[2]]
+                       for i in range(3) for j in range(3) for k in range(3) if (i, j, k) != (1, 1, 1)])
+    # Unknown ones sort to the end.
+    around = np.sort(around, 0)
+    many = np.isfinite(around).sum(0)
+    spots = np.argwhere(known & (many > 12) & (light < around[few] - most))
+    out = a.copy()
+    for i, j, k in spots:
+        box = tuple(slice(max(0, c - 1), c + 2) for c in (i, j, k))
+        middle = around[many[i, j, k] // 2, i, j, k]
+        out[i, j, k] = a[box][known[box] & (light[box] >= middle)].mean(0)
+    return out
+
+
 def smooth(a, turns=6):
     """Takes chance out of the cells of a square: each moves towards those beside it, as far as they are alike."""
     a, known = a.astype('f4'), a[..., 3] > 0
@@ -262,12 +285,16 @@ def bytes_of(a):
     return (a - np.median(before, 0).astype('i2')).astype('u1').tobytes()
 
 
+def cleaned(file):
+    p = dict(np.load(file))
+    return {k: p[k] if k == 'at' else rounded(smooth((alone if k == 'level0' else filled)(p[k]))) for k in p}
+
+
 def join(folder, *files):
     """`air.gz` has the widest cells, all that a window of five blocks holds, and where the blocks of the others lie
     in the other file, which is named by what is in it."""
-    parts, last = [dict(np.load(f)) for f in files], len(CELLS) - 1
-    for p in parts:
-        p.update({k: rounded(smooth(p[k] if k == 'level0' else filled(p[k]))) for k in p if k != 'at'})
+    with Pool() as pool:
+        parts, last = pool.map(cleaned, files), len(CELLS) - 1
     all_, blocks = np.zeros((5 * BLOCK, BLOCK, 5 * BLOCK, 8), 'u1'), []
     os.makedirs(folder, exist_ok=True)
     with open(f'{folder}/air.bin', 'wb') as out:
@@ -309,6 +336,6 @@ if __name__ == '__main__':
     if given[0] == 'join':
         join(*given[1:])
     elif given[0] == 'squares':
-        squares(given[1])
+        squares(np.load(given[1]))
     else:
         main(*given)
