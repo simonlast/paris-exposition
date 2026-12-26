@@ -14,10 +14,18 @@ export const trials = [
   'all looks',
   // The edge that follows a line (`stairLine`) gone, the longest part of the text.
   'no lines',
+  // As 'rims lit', but only for garden plants, hedges and lawns, or only for all else.
+  'rims lit on plants',
+  'rims lit but on plants',
+  // The wide disc takes 16 looks at most in place of 48.
+  'small disc on plants',
+  'small disc but on plants',
 ]
+// By the function that draws the veins of a garden plant's leaf.
+export const plants = /\bfn leafVeins/
 
 // Runs in the page before its own scripts.
-export function installTrial(trial) {
+export function installTrial([trial, planted]) {
   window.partsCut = 0
   if (!trial || !window.GPUDevice) return
   /** `write` gets the head of a function, its name and those of what it is given. */
@@ -53,8 +61,21 @@ fn ${own}_own(${list}) -> ${gives} {`
     'all looks': ['sunSame', always('-1')],
     'no lines': ['stairLine', always('0')],
   }
+  // The turns of the spiral in the function itself.
+  const fewer = (code) =>
+    code.replace(/\bfn sunShadow[^]*?\n}/g, (own) =>
+      own.replace(/(turn\w* = 0i;\s*loop \{[^]*?< )3i/, (_, before) => {
+        window.partsCut++
+        return `${before}1i`
+      }),
+    )
+  const [, kind, but] = trial.match(/^(.*?)(?: (but )?on plants)?$/)
+  const some = trial.endsWith('on plants')
   const make = GPUDevice.prototype.createShaderModule
   GPUDevice.prototype.createShaderModule = function (how) {
-    return make.call(this, { ...how, code: change(how.code, ...changes[trial]) })
+    let { code } = how
+    if (!some || RegExp(planted).test(code) !== !!but)
+      code = kind === 'small disc' ? fewer(code) : change(code, ...changes[kind])
+    return make.call(this, { ...how, code })
   }
 }

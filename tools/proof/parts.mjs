@@ -6,14 +6,14 @@
 // `--at` takes places as x, z, height, yaw and pitch. Every place is timed as
 // it is, and the first also without each part. `all` leaves out all finishes.
 // `--sun` times what the sun's shadow is made of instead (sunTrials.js), at every place, and
-// counts the dots whose answer needs all looks.
+// counts the dots whose answer needs all looks. `--trials=nothing,rims lit` takes only those.
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { installFinishes } from './finishes.js'
 import { installPasses } from './passes.js'
-import { installTrial, trials } from './sunTrials.js'
+import { installTrial, plants, trials } from './sunTrials.js'
 
 const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value
@@ -32,6 +32,7 @@ const less = option(
   .filter(Boolean)
 const finishes = process.argv.includes('--finishes')
 const sun = process.argv.includes('--sun')
+const wanted = option('trials', trials.join()).split(',')
 const out = option('out', '.test/parts')
 mkdirSync(out, { recursive: true })
 
@@ -80,7 +81,7 @@ async function time(place, at, without) {
   try {
     await page.addInitScript(installPasses)
     if (finishes) await page.addInitScript(installFinishes)
-    if (sun) await page.addInitScript(installTrial, without)
+    if (sun) await page.addInitScript(installTrial, [without, plants.source])
     else if (without) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
@@ -189,7 +190,7 @@ async function differ(...paths) {
 }
 if (sun) {
   for (const [place, at] of places) {
-    for (const trial of [undefined, ...trials, undefined])
+    for (const trial of [undefined, ...wanted, undefined])
       await time(place, at, trial).catch((e) => say(place, trial, 'failed:', e.message))
     const [lit, dark] = ['rims lit', 'rims dark'].map((name) => join(out, `${place}-${name}.png`))
     if (existsSync(lit) && existsSync(dark))
