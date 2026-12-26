@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, idle, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -230,4 +230,15 @@ void main(){lit=tone;gl_Position=view*turn*vec4(position,1.);}`,
   assert.match(text, /turn\[3\]=vec4\([^;]*reads_\[4\]\.x\+copy_\*reads_\[4\]\.y/)
   assert.match(text, /tone=vec4\([^;]*reads_\[5\]\.x/)
   assert.match(text, /copy_=uint\(gl_VertexIndex\)>>reads_\[16\]\.x/)
+})
+
+test('a function can be made to give 1 at once, for timing', () => {
+  const text = `float other(float a){return a;}
+vec4 light(vec3 p,float a,out float edge,inout vec3 seen){
+  edge=2.;seen=p;return vec4(a);}
+void main(){}`
+  const quick = idle(text, 'light')
+  assert.match(quick, /seen\)\{edge=float\(1\.\);seen=vec3\(1\.\);if\(true\) return vec4\(1\.\);/)
+  assert.match(quick, /float other\(float a\)\{return a;\}/)
+  assert.equal(idle(text, 'none'), text)
 })

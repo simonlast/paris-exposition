@@ -890,3 +890,12 @@ export function toVulkan(
     throw Error('A finish at the corners reads what the usual one does not')
   return { stages: corners, reflection }
 }
+
+/** For timing: a shader whose function of this name gives 1 at once, and 1 for all it hands back. */
+export function idle(text: string, name: string) {
+  const head = new RegExp(`\\b(float|vec[234])\\s+${name}\\s*\\(([^)]*)\\)\\s*\\{`)
+  return text.replace(head, (all, kind: string, given: string) => {
+    const back = [...given.matchAll(/\b(?:in)?out\s+(?:(?:high|medium|low)p\s+)?(\w+)\s+(\w+)/g)]
+    return `${all}${back.map(([, of, one]) => `${one}=${of}(1.);`).join('')}if(true) return ${kind}(1.);`
+  })
+}

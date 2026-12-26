@@ -51,6 +51,7 @@ export interface Switches {
   pieces?: number
   // For timing: `dull=<name of a material>` set to true lays that finish on in one colour, the
   // same dots with next to no work. `dull=unnamed` takes those without a name, `dull=all` all.
+  // For timing: `less=<name of a function>` set to true has it give 1 at once in every finish.
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
@@ -64,6 +65,8 @@ export const probe =
 export const dull = named('dull=')
 /** Finishes to lay on at their corners, for timing. */
 export const cornered = named('corners=')
+/** Functions of the finishes that give 1 at once, for timing. */
+export const less = named('less=')
 function named(kind: string) {
   return Object.keys(probe ?? {}).flatMap((k) => (k.startsWith(kind) ? [k.slice(kind.length)] : []))
 }
