@@ -3,7 +3,7 @@
 import * as T from 'three'
 import { rippleUniforms } from '../../renderer/ripples.ts'
 import { waterGLSL, waterUniforms } from '../../renderer/water.ts'
-import { basinMiddle, fountainWaterGLSL, inBasin } from './fountainWater.ts'
+import { basinMiddle, fountainWaterGLSL, inBasin, stirredBasinsGLSL } from './fountainWater.ts'
 
 export function pondWater() {
   const m = new T.MeshStandardMaterial({ roughness: 0.05, vertexColors: true })
@@ -24,7 +24,8 @@ export function pondWater() {
     s.fragmentShader =
       `varying vec3 pondAt;
        ${waterGLSL}
-       ${fountainWaterGLSL}\n` +
+       ${fountainWaterGLSL}
+       ${stirredBasinsGLSL}\n` +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
@@ -46,6 +47,12 @@ export function pondWater() {
              if(runs){
                stir=stirred(p,nextX,nextY);
                up=normalize(vec3(-stir.x,1.,-stir.y));
+             }else{
+               vec4 drips=smallBasin(pondAt.xz);
+               if(drips.w>0.){
+                 vec2 slope=stirredBasin(pondAt.xz-drips.xy,drips,nextX,nextY);
+                 up=normalize(up-vec3(slope.x,0.,slope.y));
+               }
              }
              vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
              ray=normalize(vec3(ray.x+1e-5,max(ray.y,.002),ray.z));

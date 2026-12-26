@@ -34,18 +34,25 @@ const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2
 const soon = 150
 const splashes = 26,
   near = 16
+// A thread that only drips splashes less than a jet of this bore.
+const full = 0.005
+const strength = ({ bore }: Jet) => Math.min(1, bore / full)
 // Half the width to which drops spread each second: of the heart, and of those that stray. Drops
 // grow with it, so a strong jet is made of several beside each other, not of a wider one.
 const spread = (push: T.Vector3) => 0.034 + 0.016 * Math.min(3.4, push.length()),
   strays = (push: T.Vector3) => 0.07 + 0.045 * Math.min(3.4, push.length())
 
-// One drawing for all jets that run at the same times.
+// One drawing for all jets of a place that run at the same times.
 export function fairJets() {
-  const kinds = new Set(all.map(({ off = [] }) => off.join()))
-  const groups = [...kinds].map((kind) => {
-    const jets = all.filter(({ off = [] }) => off.join() === kind)
-    return { meshes: jetMeshes(jets), off: jets[0].off }
-  })
+  const places: Jet[][] = []
+  for (const jet of all) {
+    const near = places.find(
+      ([first]) => first.from.distanceTo(jet.from) < 30 && first.off?.join() === jet.off?.join(),
+    )
+    if (near) near.push(jet)
+    else places.push([jet])
+  }
+  const groups = places.map((jets) => ({ meshes: jetMeshes(jets), off: jets[0].off }))
   return {
     meshes: groups.flatMap(({ meshes }) => meshes),
     show(photograph?: string) {
@@ -148,6 +155,7 @@ export function jetMeshes(jets: Jet[]) {
     return mesh
   }
   const { geometry, uniforms } = landings(jets)
+  const most = Math.ceil(splashes * Math.max(...jets.map(strength)))
   let basins = [...new Set(jets.flatMap(({ basin }) => basin ?? []))]
   return [
     finish(ribbons(jets), ribbonMaterial({ picture: height }), 'Fountain jets'),
@@ -157,8 +165,8 @@ export function jetMeshes(jets: Jet[]) {
         basins = []
       }
       const share = Math.min(1, Math.max(0.2, near / Math.max(1, eye.distanceTo(middle) - 6)))
-      geometry.instanceCount = jets.length * Math.ceil(share * splashes)
-      uniforms.weight.value = splashes / Math.ceil(share * splashes)
+      geometry.instanceCount = jets.length * Math.ceil(share * most)
+      uniforms.weight.value = most / Math.ceil(share * most)
     }),
   ]
 }
@@ -170,9 +178,12 @@ function ribbons(jets: Jet[]) {
     index: number[] = []
   for (const layer of [1, 0])
     jets.forEach((jet, own) => {
+      // Hardly a drop strays from a thread.
+      if (layer && strength(jet) < 0.4) return
       const whole = flight(jet.push.y, Math.max(0.01, jet.from.y - jet.floor)),
         wide = (layer ? strays : spread)(jet.push),
-        steps = Math.ceil(whole * 40)
+        // A thread that falls straight down needs few.
+        steps = Math.ceil(whole * (14 + 26 * Math.min(1, jet.push.length() / 0.8)))
       for (let i = 0; i <= steps; i++)
         for (const side of [-1, 1]) {
           const j = run.length / 4
@@ -225,7 +236,7 @@ const ribbonMaterial = (shared: Shared) =>
     `float age=vShown.x,x=vJet.x,wide=vJet.y,pixel=vJet.z;
     float v=x/wide,inside=smoothstep(1.,.94,abs(v));
     float row=mix(${(heart / 2 / tall).toFixed(5)}+v*${(heart / 2 / tall).toFixed(5)},${((heart + stray / 2) / tall).toFixed(5)}+v*${(stray / 2 / tall).toFixed(5)},vShown.z);
-    wet=texture2D(jetWater,vec2(vShown.y,row)).xyz*inside;
+    wet=texture2D(jetWater,vec2(vShown.y,row)).xyz*inside*min(1.,.3+.7*vJet.w/${full.toFixed(4)});
     // The rod of clear water before it breaks. It thins as it falls faster and swells into
     // beads. Light runs along it in threads.
     vec3 ripple=texture2D(jetWater,vec2(vShown.y*.5+.3,row*.2+.15)).xyz;
@@ -242,8 +253,10 @@ const ribbonMaterial = (shared: Shared) =>
 
 function landings(jets: Jet[]) {
   const rows: number[] = []
-  jets.forEach((jet, own) => rows.push(...jet.from, jet.floor, ...jet.push, own))
-  // Where each jet starts and how fast: two dots a jet.
+  jets.forEach((jet, own) =>
+    rows.push(...jet.from, jet.floor, ...jet.push, own * 2 + 0.99 * strength(jet)),
+  )
+  // Where each jet starts, how fast, its name and how hard it splashes: two dots a jet.
   const table = new T.DataTexture(new Float32Array(rows), 2, jets.length, T.RGBAFormat, T.FloatType)
   table.needsUpdate = true
   const geometry = new T.InstancedBufferGeometry()
@@ -264,7 +277,7 @@ const splashMaterial = (shared: Shared) =>
       `const float g=${pull.toFixed(2)};
       int many=textureSize(jets,0).y,row=gl_InstanceID%many;
       vec4 jetFrom=texelFetch(jets,ivec2(0,row),0),jetPush=texelFetch(jets,ivec2(1,row),0);
-      float one=float(gl_InstanceID/many),own=jetPush.w,drop=jetFrom.y-jetFrom.w;
+      float one=float(gl_InstanceID/many),own=floor(jetPush.w*.5),hard=(jetPush.w-2.*own)/.99,drop=jetFrom.y-jetFrom.w;
       // One in two is a crown, the others are beads. Each lives, ends and starts elsewhere.
       float crown=mod(one,2.),life=mix(.42,.17,crown);
       float turn=breeze/life+fract(one*.618034+own*.37),s=fract(turn);
@@ -279,7 +292,7 @@ const splashMaterial = (shared: Shared) =>
       vec3 toEye=normalize(cameraPosition-transformed),across=normalize(vec3(toEye.z,0.,-toEye.x)+vec3(1e-5,0.,0.));
       float here=weight;
       if(crown>.5){
-        float wide=(.02+.05*more.y*more.y)*(.7+.5*s),high=wide*2.*(.75+.5*more.x);
+        float wide=(.02+.05*more.y*more.y)*(.7+.5*s)*(.35+.65*hard),high=wide*2.*(.75+.5*more.x);
         // From above a crown is lower than it is wide.
         vec3 up=normalize(cross(toEye,across)*-1.);up=normalize(mix(up,vec3(0.,1.,0.),.7));
         transformed+=across*position.x*wide+up*position.y*high-up*.05*high;
@@ -292,7 +305,7 @@ const splashMaterial = (shared: Shared) =>
         // A bead that leaps up beside it and falls back.
         float hop=s*.42;
         vec3 speed=vec3(cos(astray*3.),0.,sin(astray*3.))*(.1+.55*more.y);
-        speed.y=.5+1.3*more.x*more.x;
+        speed.y=.5+1.3*more.x*more.x;speed*=.5+.5*hard;
         here*=step(hop*g,2.*speed.y);
         transformed+=speed*hop;transformed.y-=.5*g*hop*hop;speed.y-=g*hop;
         float size=.0016+.0028*dice.y*dice.y,reach=size+.006*length(speed);
