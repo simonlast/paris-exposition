@@ -107,15 +107,28 @@ async function time(place, at, without) {
       return { all, frames, cut: window.partsCut, size: [canvas.width, canvas.height] }
     })
     if (finishes) {
-      const { card, all, list } = await page.evaluate(() =>
+      const told = await page.evaluate(() =>
         window.proofFinishes(() => {
           window.dispatchEvent(new Event('picture'))
           return new Promise((d) => requestAnimationFrame(d))
         }),
       )
-      say(place, `card ${card.toFixed(1)} ms, all ${list.length} finishes ${all.toFixed(1)}. Without:`)
-      for (const { id, own, ms } of list.slice(0, 40))
-        console.log('        ', ms.toFixed(2).padStart(6), String(id).padStart(4), own.join(' '))
+      say(
+        place,
+        `card ${told.card.toFixed(1)} ms, all at the speed at which the last film takes ${told.pace.toFixed(2)}`,
+      )
+      for (const [kind, name] of [
+        ['lit', 'finishes'],
+        ['bare', 'bare draws'],
+      ]) {
+        const { ms, all, list } = told[kind]
+        say(
+          place,
+          `${ms.toFixed(1)} ms for ${list.length} ${name}, ${all.toFixed(1)} less without all. Without:`,
+        )
+        for (const { id, own, ms } of list.slice(0, 40))
+          console.log('        ', ms.toFixed(2).padStart(6), String(id).padStart(4), own.join(' '))
+      }
     }
     await page.screenshot({ path: join(out, `${place}-${without ?? 'plain'}.png`) })
     const passes = new Map()
