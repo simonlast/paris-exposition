@@ -32,6 +32,11 @@ const triangles = [
   '8 million triangles, place only, in 8 passes',
   '8 million triangles, place only, outside the picture',
   '8 million triangles, place only, 4 samples',
+  // As the bare draws of the fair: a number for each triangle, three looks into a picture for
+  // each corner. Once each corner by itself, once two triangles share an edge, once all share.
+  '4 million triangles, looked up, 4 samples, corners alone',
+  '4 million triangles, looked up, 4 samples, two by two',
+  '4 million triangles, looked up, 4 samples, all shared',
 ]
 const large = [
   'sent dots',
@@ -83,6 +88,7 @@ for (const way of ways) {
   )
   const page = await browser.newPage()
   page.on('pageerror', (e) => console.log(e.message))
+  page.on('console', (m) => console.log(m.text()))
   await page.goto('http://localhost:5197/')
   await page.evaluate(async () => {
     const adapter = await navigator.gpu.requestAdapter()
@@ -173,10 +179,20 @@ for (const way of ways) {
     if (way.includes('triangles')) {
       // A million triangles of a net, each about a dot in size, as often as it takes.
       const million = new Uint32Array(3e6),
-        across = 1000
+        across = 1000,
+        looks = way.includes('looked up'),
+        alone = way.includes('alone'),
+        paired = way.includes('two by two')
       for (let i = 0; i < 5e5; i++) {
         const a = i + Math.floor(i / across)
-        million.set([a, a + 1, a + across + 1, a + 1, a + across + 2, a + across + 1], 6 * i)
+        const b = a + across + 1
+        // Of six corners the third and fourth are the same, and so are the first and last.
+        if (alone || paired)
+          million.set(
+            alone ? [0, 1, 2, 3, 4, 5].map((k) => 6 * i + k) : [0, 1, 2, 2, 4, 0].map((k) => 6 * i + k),
+            6 * i,
+          )
+        else million.set([a + 1, b, a, b, a + 1, b + 1], 6 * i)
       }
       const index = device.createBuffer({
         size: million.byteLength,
@@ -189,26 +205,39 @@ for (const way of ways) {
         passes = way.includes('passes') ? 8 : 1
       const each = (line) => Array.from({ length: numbers }, (_, i) => line(i)).join(' ')
       const module = device.createShaderModule({
-        code: `struct Corner { @builtin(position) at: vec4f, ${each((i) => `@location(${i}) n${i}: vec4f,`)} }
-          @vertex fn v(@builtin(vertex_index) i: u32, @builtin(instance_index) k: u32) -> Corner {
+        code: `@group(0) @binding(0) var held: texture_2d<u32>;
+          struct Corner { ${looks ? '@location(0) @interpolate(flat) name: u32,' : ''} @builtin(position) at: vec4f, ${each((i) => `@location(${i}) n${i}: vec4f,`)} }
+          fn look(i: u32) -> u32 { return textureLoad(held, vec2u(i & 2047u, (i >> 11u) & 2047u), 0).x; }
+          @vertex fn v(@builtin(vertex_index) i_: u32, @builtin(instance_index) k: u32) -> Corner {
             var o: Corner;
+            var i = i_;
+            ${alone || paired ? 'let q = i / 6u; let a = q + q / 1000u; i = array<u32, 6>(a + 1, a + 1001, a, a, a + 1002, a + 1)[i % 6u];' : ''}
+            ${looks ? 'o.name = i_ + k; i += look(i ^ look(i_ + 4096u * k + look(i_ / 48u)));' : ''}
             let x = f32(i % 1001) / 500 - 1; let y = f32(i / 1001) / 250 - 1;
             o.at = vec4f(x + ${way.includes('outside') ? '3' : '0'}, y, f32(k) / 100, 1);
             ${each((i) => `o.n${i} = vec4f(x, y, x * y, ${i});`)}
             return o; }
-          @fragment fn f(o: Corner) -> @location(0) vec4f {
+          @fragment fn f(o: Corner) -> @location(0) ${looks ? 'vec4u { return vec4u(o.name & 65535, o.name >> 16, 0, 0); }' : 'vec4f {'}
+          ${looks ? 'fn unused(o: Corner) -> vec4f {' : ''}
             return o.at / 2000 ${each((i) => `+ o.n${i} / 9`)}; }`,
       })
+      const format = looks ? 'rg16uint' : 'rgba8unorm'
       const pipeline = await device.createRenderPipelineAsync({
         layout: 'auto',
         vertex: { module },
-        fragment: { module, targets: [{ format: 'rgba8unorm' }] },
+        fragment: { module, targets: [{ format }] },
         depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
         multisample: { count: samples },
       })
       const usage = GPUTextureUsage.RENDER_ATTACHMENT
-      const target = texture({ size: [2048, 1024], sampleCount: samples, usage }),
+      const target = texture({ size: [2048, 1024], sampleCount: samples, usage, format }),
         depth = texture({ size: [2048, 1024], sampleCount: samples, usage, format: 'depth32float' })
+      const tables =
+        looks &&
+        device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: texture({ format: 'rgba32uint' }).createView() }],
+        })
       const began = performance.now()
       for (let picture = 0; picture < 60; picture++) {
         const e = device.createCommandEncoder()
@@ -225,6 +254,7 @@ for (const way of ways) {
           })
           pass.setPipeline(pipeline)
           pass.setIndexBuffer(index, 'uint32')
+          if (looks) pass.setBindGroup(0, tables)
           pass.drawIndexed(3e6, small / passes, 0, 0, (k * small) / passes)
           pass.end()
         }

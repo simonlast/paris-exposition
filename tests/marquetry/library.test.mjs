@@ -3,7 +3,6 @@ import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { readPieces } from '../../src/marquetry/file.ts'
-import { readFirst, writeFirst } from '../../src/marquetry/first.ts'
 import { packHeads, rounded, unpackHeads } from '../../src/marquetry/heads.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
@@ -177,76 +176,4 @@ test('Heads take little room, and still hold what they held', async () => {
       }
     }
   })
-})
-
-// A file as a line brings it.
-const comes = (file) => new Blob([file]).stream()
-
-test('What the first view needs comes in one file, and only the rest is fetched', async () => {
-  const pack = (file) =>
-    Array.from({ length: Math.ceil(file.length / blockSize) }, (_, k) =>
-      gzipSync(file.subarray(k * blockSize, (k + 1) * blockSize)),
-    )
-  const blocks = files.map((file, i) => (i ? pack(file) : []))
-  const begin = joined(laid.begin(blocks.map((some) => some.map(({ length }) => length))))
-  const packed = blocks.map(joined)
-  const plain = await openLibrary(async () => begin)
-  const { head, source } = plain.find(markOf(jobs[1]))
-  const { at, begin: steps } = readPieces(head)
-  const last = steps.length - 2
-  const some = plain.blocksOf(source.where, at[steps[last]], at[steps[last + 1]])
-  assert.ok(some.length)
-  const file = writeFirst(
-    new Map([[source.where[0], [last]]]),
-    some.map(([i, k]) => [i, k, blocks[i][k]]),
-  )
-  let asked = 0
-  const library = await openLibrary(async () => begin, {
-    spans: async (i, from, to) => (asked++, packed[i].slice(from, to)),
-    unpack: async (bytes) => new Uint8Array(gunzipSync(bytes)),
-    given: readFirst(comes(file)),
-  })
-  assert.deepEqual([...(await readFirst(comes(file))).steps], [[source.where[0], [last]]])
-  const { body } = cuts[1]
-  const same = async (from, to) =>
-    assert.ok(
-      Buffer.from(await library.at(source.where).source(from, to)).equals(body.subarray(from, to)),
-    )
-  await same(at[steps[last]], at[steps[last + 1]])
-  assert.equal(asked, 0)
-  await same(0, body.length)
-  assert.ok(asked)
-})
-
-test('The first view is read while its file still comes', async () => {
-  const block = (n) => new Uint8Array(3000).fill(n)
-  const file = writeFirst(new Map([[7, [0, 1]]]), [
-    [1, 0, block(1)],
-    [1, 4, block(2)],
-    [2, 0, block(3)],
-  ])
-  const open = () => {
-    let line
-    const stream = new ReadableStream({ start: (c) => void (line = c) })
-    return { line, coming: readFirst(stream, 50) }
-  }
-  const { line, coming } = open()
-  for (let at = 0; at < file.length - 5000; at += 700)
-    line.enqueue(file.slice(at, Math.min(at + 700, file.length - 5000)))
-  const { steps, take } = await coming
-  assert.deepEqual([...steps], [[7, [0, 1]]])
-  assert.deepEqual(await take(1, 0), block(1))
-  // Each is handed out once, and what the file has not is said at once.
-  assert.equal(take(1, 0), undefined)
-  assert.equal(take(9, 0), undefined)
-  // The line falls silent. Nobody waits for ever.
-  assert.equal(await take(1, 4), undefined)
-  assert.equal(await take(2, 0), undefined)
-  // It breaks off.
-  const other = open()
-  other.line.enqueue(file.slice(0, -10))
-  other.line.close()
-  const rest = await other.coming
-  assert.deepEqual(await rest.take(1, 4), block(2))
-  assert.equal(await rest.take(2, 0), undefined)
 })

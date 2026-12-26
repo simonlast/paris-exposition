@@ -5,10 +5,9 @@ import layers from './layers.json' with { type: 'json' }
 
 // One picture per map, with the layers stacked top to bottom. WebGL 2 reads
 // consecutive slices of the array straight from the decoded image.
-async function stack(name: string, colour: boolean) {
+function stack(name: string, colour: boolean) {
   const depth = Object.keys(layers).length
-  const { image } = await new Pictures().loadAsync('./ground/' + name + '.jpg', undefined, false, true)
-  const map = new T.DataArrayTexture(image as never, 1024, 1024, depth)
+  const map = new T.DataArrayTexture(null, 1024, 1024, depth)
   map.format = T.RGBAFormat
   map.type = T.UnsignedByteType
   if (colour) map.colorSpace = T.SRGBColorSpace
@@ -17,19 +16,27 @@ async function stack(name: string, colour: boolean) {
   map.minFilter = T.LinearMipmapLinearFilter
   map.generateMipmaps = true
   map.anisotropy = colour ? 4 : 2
-  map.needsUpdate = !!image
-  map.onUpdate = () => {
-    map.onUpdate = null
-    ;(image as Partial<ImageBitmap>).close?.()
+  async function bring() {
+    const { image } = await new Pictures().loadAsync('./ground/' + name + '.jpg', undefined, false, true)
+    if (!image) return
+    map.image.data = image as never
+    map.needsUpdate = true
+    map.onUpdate = () => {
+      map.onUpdate = null
+      ;(image as Partial<ImageBitmap>).close?.()
+    }
   }
-  return map
+  return { map, bring }
 }
 
+/**
+ * The two large ones take 10 MB, and nothing is built from them. So they stay empty until `bring`,
+ * which whoever draws must wait for.
+ */
 export async function groundTextures() {
   const loader = new Pictures()
-  const [groundColour, groundRelief, wearMap, zoneMap] = await Promise.all([
-    stack('colour', true),
-    stack('relief', false),
+  const [colour, relief] = [stack('colour', true), stack('relief', false)]
+  const [wearMap, zoneMap] = await Promise.all([
     loader.loadAsync('./ground/wear.jpg'),
     loader.loadAsync(zonesURL, undefined, false),
   ])
@@ -37,6 +44,12 @@ export async function groundTextures() {
   wearMap.anisotropy = 2
   zoneMap.generateMipmaps = false
   zoneMap.minFilter = T.LinearFilter
-  return { groundColour, groundRelief, wearMap, zoneMap }
+  return {
+    groundColour: colour.map,
+    groundRelief: relief.map,
+    wearMap,
+    zoneMap,
+    bring: () => Promise.all([colour.bring(), relief.bring()]),
+  }
 }
 export type GroundTextures = Awaited<ReturnType<typeof groundTextures>>

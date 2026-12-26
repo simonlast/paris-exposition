@@ -1,24 +1,66 @@
 // What the first view needs, in one file. The card tells what it lacks picture by picture, as
 // each step of a shape only shows once the simpler one is there. A visitor starts where all
 // others start, so the build can find that out and write it down (tools/makeFirst.mjs): the
-// steps of each shape, and the packed blocks of the library that hold them.
+// steps of each shape, and their bytes, what is missed most first. The blocks of the library would
+// be twice as many, as they hold other steps too.
 
 /** The steps that are needed of each shape, by where its head lies in the library. */
 export type Steps = Map<number, number[]>
-/** A packed block, by its file and its number there. */
-export type Block = [file: number, block: number, bytes: Uint8Array]
+/** For each step of a shape the part of the file it lies in and where it begins there. */
+export type Lies = { part: number[]; from: number[] }
+/** What is needed, and where the file has it. A step that lies in part -1 is not in there. */
+export type Known = { steps: Steps; lies?: Map<number, Lies> }
+/** A step with its bytes. */
+export type Cutting = { where: number; step: number; bytes: Uint8Array }
 
-export function writeFirst(steps: Steps, blocks: Block[]) {
+/** `cuttings` go into the file in the order in which they are given, `size` bytes or more in a part. */
+export function writeFirst(
+  steps: Steps,
+  cuttings: Cutting[],
+  pack: (bytes: Uint8Array) => Uint8Array,
+  size = 2 ** 15,
+) {
+  const lies = new Map(
+    [...steps].map(([where, some]): [number, Lies] => [
+      where,
+      { part: some.map(() => -1), from: some.map(() => 0) },
+    ]),
+  )
+  const parts: Uint8Array[] = []
+  let open: Uint8Array[] = [],
+    long = 0
+  const close = () => {
+    if (long) parts.push(pack(joined(open, long)))
+    open = []
+    long = 0
+  }
+  for (const { where, step, bytes } of cuttings) {
+    const i = steps.get(where)!.indexOf(step)
+    const { part, from } = lies.get(where)!
+    part[i] = parts.length
+    from[i] = long
+    open.push(bytes)
+    long += bytes.length
+    if (long >= size) close()
+  }
+  close()
   const told = {
-    steps: [...steps],
-    blocks: blocks.map(([file, block, { length }]) => [file, block, length]),
+    steps: [...steps].map(([where, some]) => [where, some, lies.get(where)]),
+    parts: parts.map(({ length }) => length),
   }
   const text = new TextEncoder().encode(JSON.stringify(told))
-  const all = new Uint8Array(blocks.reduce((sum, [, , { length }]) => sum + length, 4 + text.length))
-  new DataView(all.buffer).setUint32(0, text.length, true)
-  all.set(text, 4)
-  let at = 4 + text.length
-  for (const [, , bytes] of blocks) {
+  const begin = new Uint8Array(4)
+  new DataView(begin.buffer).setUint32(0, text.length, true)
+  const all = [begin, text, ...parts]
+  return joined(
+    all,
+    all.reduce((sum, { length }) => sum + length, 0),
+  )
+}
+function joined(some: Uint8Array[], long: number) {
+  const all = new Uint8Array(long)
+  let at = 0
+  for (const bytes of some) {
     all.set(bytes, at)
     at += bytes.length
   }
@@ -26,13 +68,11 @@ export function writeFirst(steps: Steps, blocks: Block[]) {
 }
 
 /** What a file with the first view's needs hands out while it still comes. */
-export type Coming = {
-  steps: Steps
-  /**
-   * A packed block, once it is there, or nothing if the file has it not or broke off before it.
-   * It is handed out once: whoever took it keeps it.
-   */
-  take(file: number, block: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
+export type Coming = Required<Known> & {
+  /** Ends once the last part is there, or the file broke off. */
+  whole: Promise<void>
+  /** A packed part, once it is there, or nothing if the file broke off before it. */
+  part(i: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
 }
 
 /**
@@ -71,15 +111,14 @@ export async function readFirst(
     }
   }
   const [long] = new Uint32Array((await next(4)).buffer)
-  const told = JSON.parse(new TextDecoder().decode(await next(long)))
-  type Packed = Uint8Array<ArrayBuffer> | undefined
-  const blocks = new Map<string, Promise<Packed>>()
-  const order = (told.blocks as number[][]).map(([file, block, size]) => {
-    let done = (_: Packed) => {}
-    blocks.set(`${file} ${block}`, new Promise<Packed>((give) => (done = give)))
-    return { size, done }
+  type Told = { steps: [where: number, steps: number[], lies: Lies][]; parts: number[] }
+  const { steps, parts }: Told = JSON.parse(new TextDecoder().decode(await next(long)))
+  const order = parts.map((size) => {
+    let done = (_?: Uint8Array<ArrayBuffer>) => {}
+    const bytes = new Promise<Uint8Array<ArrayBuffer> | undefined>((give) => (done = give))
+    return { size, bytes, done }
   })
-  void (async () => {
+  const whole = (async () => {
     let broken = false
     for (const { size, done } of order)
       done(
@@ -94,12 +133,9 @@ export async function readFirst(
       )
   })()
   return {
-    steps: new Map(told.steps),
-    take(file, block) {
-      const name = `${file} ${block}`
-      const found = blocks.get(name)
-      blocks.delete(name)
-      return found
-    },
+    steps: new Map(steps.map(([where, some]) => [where, some])),
+    lies: new Map(steps.map(([where, , lies]) => [where, lies])),
+    whole,
+    part: (i) => order[i]?.bytes,
   }
 }

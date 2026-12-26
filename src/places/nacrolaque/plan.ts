@@ -1,9 +1,10 @@
 // The kiosk of the Nacrolaque Jean Paisseau, by Pierre Patout. Plain data, no three.js.
-// Place, octagon, disc and turn come from R. 54 on plan VII of the official report. Heights were
+// Place, octagon and disc come from R. 54 on plan VII of the official report. Heights were
 // solved from the ministry's photograph 00159555, taken from the west with the Élégance behind:
-// the disc of the plan, 8.4 m across, gives its scale and its camera 1.6 m above the ground.
+// the disc of the plan, 8.4 m across, gives its scale. The name faces the south-west there,
+// 25 degrees off the wall behind, while the plan draws the octagon square to it.
 // The origin is the middle on the ground, x to the east and z to the south.
-export const nacrolaque = { x: 37.2, z: -173.3, bearing: -1.4 } as const
+export const nacrolaque = { x: 37.2, z: -173.3, bearing: -26.5 } as const
 export const disc = { r: 4.2, top: 0.11 } as const
 // Half the distance between two opposite sides, foot and top.
 export const plinth = [

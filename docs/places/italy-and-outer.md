@@ -15,6 +15,7 @@ Code in `src/places/honour/honour.ts` and `src/places/honour/honour/`, cameras i
 - That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [docs/crafts/flags.md](../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
+- East of the last gateway a pale wall 2.3 m high ran to the Petit Palais: plan VII gives its line, CNAM-III-5 its coping and the slots under it (`src/places/gates/gardenWall.ts`). The two bills on it cannot be read and are left out. The small building with six cells behind it on the plan is in no photograph and is left out too.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
@@ -40,12 +41,11 @@ Code in `src/places/intransigeant/`, carvings from [the maker's prints](../../to
 
 Code in `src/places/nacrolaque/`. By Pierre Patout for Jean Paisseau, who made an acetate that looks like mother of pearl. [Ministry photograph 00159555](https://pop.culture.gouv.fr/notice/memoire/00159555) shows it from the west in spring, [a printed one](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2813) from closer by in full leaf.
 
-- Place, octagon, disc and turn are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The Élégance and the trunk behind the kiosk at (41.6, -176) then fall where they stand.
+- Place, octagon and disc are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The side with the name faces south-west there, 25 degrees off the wall of the Élégance behind, while the plan draws the octagon square to it: the photograph counts.
 - Two rings of eight ovals, each of fifteen sheets, hang in front of a glazed cabin whose sides have an oval window each. The kiosk was built round a tree. The name is known on the west side only.
 - Both photographs are black and white: the clouds in the sheets and the differences between them are from the print, the tint of pearl is inferred. So are the plain timber behind the ovals and the flat roof.
 - On the table stand only things that the photographs show, the clock and two small lamps. The rest is too blurred to name.
 - Plan VII draws every tree here. Four guessed trunks are gone, and the scene plants none of its own (`surveyed` in `src/ground/landscape.ts`).
-- Open: the west wall of the Élégance behind it. 00159555 shows a balcony over a door with an iron grille, a row of upper windows and a broad fluted pilaster. Ours is plain.
 
 ## The pavilion of L'Illustration (60i, plan VII R. 60)
 

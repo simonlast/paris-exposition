@@ -3,6 +3,8 @@
 # scripts of its own release. Add those of the release that is live now, and of any
 # that was replaced in the last six hours. A lost download only costs a visitor
 # with an old page a reload, so it never stops a release.
+# The list of the first view (tools/makeFirst.mjs, twelve letters and digits) stays out: it takes
+# 90 MB in every release, GitHub wants no more than 1 GB in all, and an old page does without it.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
@@ -28,7 +30,8 @@ for entry in "${wanted[@]}"; do
     old=$old/assets
   fi
   before=$(find dist/assets -type f | wc -l)
-  find "$old" -maxdepth 1 -type f -exec cp --update=none {} dist/assets/ \;
+  find "$old" -maxdepth 1 -type f -regextype posix-extended \
+    ! -regex '.*/[0-9a-f]{12}-[A-Za-z0-9_-]{8}\.bin' -exec cp --update=none {} dist/assets/ \;
   echo "Kept $(($(find dist/assets -type f | wc -l) - before)) files of run $run"
 done
 exit 0
