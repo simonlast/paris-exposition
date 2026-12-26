@@ -368,8 +368,9 @@ const light = `
   float clearing=smoothstep(.2,1.5,place);
   open*=.6+.4*clearing;
   // In traced light it is as bright from below as from above, for what falls on one side comes through
-  // on the other. Without that a grove is black over one's head.
-  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  // on the other. Without that a grove is black over one's head. Its leaves differ less, too: where some
+  // were left darker than any in the trace, a crown against the light was black between its bright rims.
+  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*fract(sin(vLeaf.w*431.3)*613.1),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
@@ -398,8 +399,8 @@ const light = `
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too.
-      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.9,1.03,.76);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.6,1.1,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.92,1.1,.62);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }
   #endif

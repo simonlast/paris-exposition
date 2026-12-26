@@ -93,7 +93,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
-import { walkAir } from '../light/look.ts'
+import { walkAir, walkBlue } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
@@ -783,6 +783,7 @@ export async function world(
         ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed
         : heldSky()
       air.uniforms.skyHeld.value = lens ? sky.held.value : heldSky(walkAir)
+      sky.blue.value = lens ? 1 : heldSky(walkBlue)
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -888,6 +889,7 @@ export async function world(
     if (!lens?.id) {
       air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
       sky.held.value = heldSky()
+      sky.blue.value = heldSky(walkBlue)
       air.uniforms.skyHeld.value = heldSky(walkAir)
     }
     const seconds = lens ? 0 : time * 0.001
