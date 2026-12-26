@@ -132,6 +132,8 @@ function cutUp(text: string, flags: Names, unset: ReadonlySet<string>): string[]
         if (word === 'define' && name && !value && sure()) {
           told.flags.set(name, '')
           told.unset.delete(name)
+          // The renderer looks for these in the text.
+          if (atCorners.test(name)) put(`#define ${name}`)
         } else {
           if (word === 'define') told.unset.delete(name)
           put(`#${word} ${rest}`.trim())
@@ -514,6 +516,9 @@ function read(
   flags.set('DOUBLE_SIDED', '')
   for (const [name, value] of Object.entries(m.defines ?? {}))
     if (name !== 'STANDARD' && value !== false) flags.set(name, value === '' ? '' : `${value}`)
+  const asked = [...flags.keys()]
+    .filter((name) => atCorners.test(name))
+    .map((name) => `#define ${name}\n`)
   const { vertexShader, fragmentShader, uniforms } = T.ShaderLib.physical
   const shader = { vertexShader, fragmentShader, uniforms: T.UniformsUtils.clone(uniforms), defines: {} }
   m.onBeforeCompile(shader as never, renderer)
@@ -521,7 +526,7 @@ function read(
   const f = colour ? new Map(flags).set('USE_COLOR', '') : flags
   const env = m.envMap as (T.Texture & { image?: { height?: number } }) | null
   const found: Read = {
-    texts: { vertexShader: shader.vertexShader, fragmentShader: shader.fragmentShader },
+    texts: { vertexShader: shader.vertexShader, fragmentShader: asked.join('') + shader.fragmentShader },
     flags: { v: flags, f },
     unset,
     uniforms: Object.fromEntries(
@@ -659,7 +664,7 @@ function familiesOf(all: Read[], most: number) {
     const f = aside(oneEach(statements(fragmentShader, flags.f, unset)))
     // A shader that may drop a pixel is slower for everything it draws.
     // Nor may one finish decide for others how the card fills their triangles.
-    const fills = f.filter((line) => /^#pragma centroid|^#define SMALL_AT_CORNERS/.test(line))
+    const fills = f.filter((line) => /^#pragma centroid|^#define (?:FINISH|SMALL)_AT_CORNERS/.test(line))
     const place = apart + (drops(f) > drops(statements(usual, flags.f, unset))) + fills
     const key = [place, ...v, '', ...f].join('\n')
     const found = texts.get(key)
@@ -724,7 +729,8 @@ export function aside(lines: readonly string[]) {
   )
 }
 // Asked for by the renderer.
-const kept = /^(?:JOINED_|FINISH_AT_CORNERS|SMALL_AT_CORNERS)/
+const atCorners = /^(?:FINISH|SMALL)_AT_CORNERS$/
+const kept = /^(?:JOINED_|(?:FINISH|SMALL)_AT_CORNERS)/
 
 let families = 0
 /** Put finishes together that can share a shader. Those that cannot are not in the answer. */
