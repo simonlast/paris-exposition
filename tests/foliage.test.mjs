@@ -17,7 +17,9 @@ import {
   speciesOf,
   treesPerForm,
 } from '../src/plants/treeCrown.ts'
-import { clusters, layered } from '../src/plants/crownNumbers.ts'
+import { clusters, layered, leafArea } from '../src/plants/crownNumbers.ts'
+import { atOnce } from '../src/marquetry/turns.ts'
+import { coverOf, growth, leafGrowth } from '../src/plants/neighbours.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -291,6 +293,13 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
   const { far: outer } = layered(grown[0])
   const leaf = new T.Vector3(),
     stands = new T.Matrix4()
+  // Neighbours take some leaves away, and a ball leaves those out.
+  let blocks
+  const shared = (rows) => {
+    const tree = { ...grown[0], cover: coverOf(grown[0], leafArea[speciesOf(0)]) }
+    const stand = (_, i) => ({ matrix: new T.Matrix4().fromArray(rows, 24 * i), tree })
+    return atOnce(growth(trees.map(stand))).blocks
+  }
   // At once with room to spare, and again when the balls have been made as small as they can be.
   const wide = []
   for (const [i, far] of [8, 25, 45, 100, 200, 400, 8, 25, 45, 100, 200, 400, 60].entries()) {
@@ -304,19 +313,22 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
       const balls = ballsOf(mesh),
         rows = mesh.userData.trees.image.data
       const shape = mesh.geometry.getAttribute('position')
+      blocks ??= shared(rows)
       const reach = Math.max(
         ...Array.from({ length: shape.count }, (_, i) => leaf.fromBufferAttribute(shape, i).length()),
       )
       for (let b = 0; b < mesh.count; b += 7) {
         const [tree, part, cluster] = [list[b] >> 12, list[b] & 2047, list[b] & 2048]
-        const [share, habit] = rows.slice(24 * tree + 16)
+        const [share, habit, , block] = rows.slice(24 * tree + 16)
         stands.fromArray(rows, 24 * tree)
         const at = 4 * (balls.at[list[b] >> 11] + part)
         const [x, y, z, r] = balls.at.slice(at, at + 4)
         for (let k = 0; k < 16; k++) {
           const i = (cluster ? order : outer)[16 * part + k]
           const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
-          bentPoint(leaf.fromArray(place(grown[0], i)), habit).applyMatrix4(stands)
+          leaf.fromArray(place(grown[0], i))
+          if (!leafGrowth(blocks, block, grown[0].radius, ...leaf)) continue
+          bentPoint(leaf, habit).applyMatrix4(stands)
           const out = leaf.distanceTo(new T.Vector3(x, y, z)) + reach * size * stands.getMaxScaleOnAxis()
           assert.ok(out < r, `${far} m, ${mesh.name}: ${out} of ${r}`)
         }

@@ -288,7 +288,7 @@ function quickset(w: Weave) {
 // a broad cone with a blunt head, whose brown-green sprays all hang over (A46154).
 function cypress(w: Weave, weeping = false) {
   const deep: Rgb = weeping ? [0.03, 0.031, 0.018] : [0.024, 0.05, 0.026],
-    fresh: Rgb = weeping ? [0.1, 0.1, 0.046] : [0.1, 0.15, 0.065]
+    fresh: Rgb = weeping ? [0.082, 0.09, 0.04] : [0.1, 0.15, 0.065]
   const H = 2
   w.stem(
     shoot(w, V(0, 0, 0), up, weeping ? H - 0.1 : H, 8, 0.03, 0),
@@ -301,8 +301,7 @@ function cypress(w: Weave, weeping = false) {
   const reach = (y: number, a: number) => {
     // Widest a quarter of the way up. Whole boughs stand out or fall short.
     const lobe = 1 + 0.16 * Math.sin(3 * a + 9 * y) + 0.12 * Math.sin(2 * a - 17 * y)
-    if (weeping)
-      return 0.31 * (1 - (0.76 * y) / H) * (0.3 + 0.7 * lobe) * smooth(0.2 + (9 * (H - y)) / H)
+    if (weeping) return 0.4 * (1 - (0.82 * y) / H) * (0.3 + 0.7 * lobe) * smooth(0.2 + (9 * (H - y)) / H)
     return 0.38 * Math.pow(1 - y / H, 0.72) * smooth(0.55 + (1.8 * y) / H) * lobe + 0.02
   }
   // Old foliage round the stem keeps daylight out of the middle.
