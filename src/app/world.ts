@@ -84,7 +84,7 @@ import { unzipBeside } from '../loading/beside.ts'
 import lightGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import pools from '../baked/pools.json' with { type: 'json' }
 import streets from '../baked/streets.json' with { type: 'json' }
-import { owned } from '../marquetry/handed.ts'
+import { clearUp, owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
@@ -1124,6 +1124,8 @@ export async function world(
     site.only()
     const store = joined?.store()
     if (store) store.mends = true
+    // What the opening leaves behind is as large as the scene itself.
+    setTimeout(clearUp, 10_000)
   })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it

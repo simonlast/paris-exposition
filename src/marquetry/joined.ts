@@ -833,12 +833,12 @@ const fitsShort = (shapes: T.BufferGeometry[]) =>
   })
 /**
  * The bytes that shapes may take on the card. What is near takes up to a gigabyte in the view alone,
- * and as much again behind one's back. A computer with less memory gets by with half, and sees some
- * of it come when it turns.
+ * and as much again behind one's back. A computer with 8 GB of memory or less, or one that doesn't
+ * say, gets by with half, and sees some of it come when it turns.
  */
 const roomFor = (chooses: boolean) => {
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
-  return (chooses ? (deviceMemory < 8 ? 1 : 2) : 0.5) * 2 ** 30
+  return (chooses ? (deviceMemory > 8 ? 2 : 1) : 0.5) * 2 ** 30
 }
 // The lists that a joined shape will have, without a number in them.
 function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
