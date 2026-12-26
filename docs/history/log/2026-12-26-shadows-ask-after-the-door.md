@@ -16,5 +16,18 @@
   whoever turns round at once may see coarse shadows there.
 - Tests: whatever is seen, and all between it and the sun, lies inside the sides, for three suns and all directions. The 18 % were worked out
   for the entrance and today's sun. How many bytes that is, and how it looks, only a real card can tell.
-- **Next:** the 1,200 to 1,500 pieces that the first view still lacks once its file is there. The list for it is made in a window of 1440 x 900, the mini's
-  visitor has 1512 x 982, so all is asked for a tenth finer. A list made anew also holds what these shadows need.
+
+## What the mini found, and what changed
+
+Two visits with 6171cdbaa: the shadows are right from the first moment, but the door opens after 22.6 s, 1.3 s later than live. And
+whoever turns to the right at once sees the bed of roses before the Grand Palais in large shards for a second.
+
+- **The wait for the shadows always took its full 2.5 s,** as the map went on lacking steps that nobody was fetching. Now it ends once nothing is on its
+  way for the sun (`brings` in `store.ts`). On a slow line it may take 6 s.
+- **The sun took the first 28 MB again,** since its share of the map counted as much as the eye. It counts a 64th again.
+- **The roses:** what stands around the eye may be 32 dots off before the door, and had only been finer because the sun's whole map asked for it. Now all within 30 m is asked for as
+  if it were in view, but two times coarser, and the door waits for it (`lookAround` in `joined.ts`).
+- **The file of the first view** was 48 MB in that build and 39 in the live one, and the eye still lacked 2,007 pieces beside it, 666 live. The list for it
+  was written after the door, when the sun had begun to ask for all again. Now it is written just before (`door` in `tools/firstPage.js`), after 90
+  more pictures, so it also holds what stands close around. That the time of writing explains all of the difference is a guess.
+- Not seen with real shapes yet: a container has none that fit.

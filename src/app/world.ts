@@ -1130,8 +1130,9 @@ export async function world(
     await wait('surroundings', all, meanwhile?.view)
     // One sees at once if a tree throws the shadow of a block.
     const since = performance.now()
-    const dim = () => performance.now() - since < 2500 && !!joined?.shadeLacks()
+    const dim = () => performance.now() - since < 6000 && !!joined?.shadeLacks()
     await wait('shade', dim, meanwhile?.view)
+    await probe?.door?.(() => draw(opening, performance.now()))
     joined?.unseen(false)
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that

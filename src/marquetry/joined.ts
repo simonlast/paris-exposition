@@ -1249,6 +1249,8 @@ export function* joining(
     | {
         eye: Seen
         sun: Seen
+        /** What stands close around, until the scene is first shown. */
+        close?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
       }
@@ -2090,7 +2092,10 @@ export function* joining(
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
-      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 : 0.5) * waits() : 1,
+      weight:
+        by !== views!.eye && !probe?.sameRank && (unseen || unfinished())
+          ? (texel ? 1 : 0.5) * waits()
+          : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2172,6 +2177,7 @@ export function* joining(
   // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
     if (!(eye instanceof T.PerspectiveCamera)) return
+    if (unseen) lookAround(eye)
     const to = whereTo(eye)
     const far = to.distanceTo(soon.last) > 2
     const look = {
@@ -2185,6 +2191,28 @@ export function* joining(
     if (unseen || store!.crowded() || probe?.noAhead || (landing && !probe?.mixed)) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
+  }
+  // Before the scene is first shown: whoever turns round at once must not find a bed of roses in shards.
+  // `about` is content with much less, as it goes for the whole scene, and what it lacks comes within the
+  // turn once the eye is on its way. So all that stands this close is asked for almost as if it were in view.
+  const close = 30,
+    less = 2
+  function lookAround(eye: T.PerspectiveCamera) {
+    const seen = (views!.close ??= chooser!.view(0.1, true, false, 'close'))
+    const at = new T.Vector3().setFromMatrixPosition(eye.matrixWorld).toArray()
+    seen.choose({
+      sides: [0, 1, 2].flatMap((i) =>
+        [1, -1].flatMap((way) => {
+          const side = [0, 0, 0, close - way * at[i]]
+          side[i] = way
+          return side
+        }),
+      ),
+      eye: at,
+      slope: less * slopeFor(eye),
+      weight: 4 * waits(),
+      shown: all.showing(eye.layers).bits,
+    })
   }
   function sidesOf(view: T.Frustum) {
     view.planes.forEach(({ normal, constant }, i) => {
@@ -2801,6 +2829,8 @@ export function* joining(
       unseen = so
       chooser?.unseen(so)
       if (!opens || !views) return
+      views.close?.end()
+      views.close = undefined
       // Until now mirrors could not ask for shapes, and the sun only for a few (`onlyShadeOf`). Both
       // are drawn once and stay, so they are drawn again now and ask.
       for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
@@ -2810,7 +2840,11 @@ export function* joining(
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => store?.outlinesNow(),
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
-    surrounded: () => !chooser || chooser.surrounded(),
+    surrounded: () => {
+      if (!chooser) return true
+      const { frame, plain, seen } = views?.close?.told ?? { frame: 0, plain: 0, seen: 0 }
+      return chooser.surrounded() && (!unseen || (frame > 0 && plain <= 0.002 * seen))
+    },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
     /**
@@ -2851,9 +2885,13 @@ export function* joining(
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
-    /** Whether a shadow in the picture may still be coarse, before anybody sees it. */
+    /**
+     * Whether a shadow in the picture may still get finer, before anybody sees it. The map is drawn
+     * again every 15 pictures as long as it lacks something, and asks each time. If nothing is on its
+     * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
+     */
     shadeLacks: () =>
-      !!views && (behindOf(views.sun.told) || views.sun.lacks() > 0 || frames - recastAt < 10),
+      !!views && (store!.brings('sun') || views.sun.told.came > 0 || frames - recastAt < 10),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
