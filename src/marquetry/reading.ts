@@ -140,7 +140,7 @@ export function readingApart(
     opened,
     /** What the first view needs of each shape, if there is a list. */
     known,
-    /** Ends once the file of the first view is there, or it is known not to come. */
+    /** Ends once all that anyone would miss of the first view is there, or it is known not to come. */
     came,
     /** The same, where the page knows it from an earlier visit (lately.ts). */
     expect(steps: Steps) {

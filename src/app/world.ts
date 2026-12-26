@@ -144,9 +144,9 @@ export async function world(
   meanwhile?: { view: () => View; goes: () => boolean },
 ) {
   // On a slow line it can take minutes until all is as fine as the eye can tell. Whoever stays looks
-  // about in pictures of it meanwhile. Whoever wants to go further than they reach has waited long
-  // enough after a few seconds, and what is still missing comes as they walk.
-  const hurries = (since: number) => !!meanwhile?.goes() && performance.now() - since > 4000
+  // about in pictures of it meanwhile. Whoever wants to go further than they reach waits a moment for
+  // full pictures, and what is still missing comes as they walk.
+  const hurries = (since: number) => !!meanwhile?.goes() && performance.now() - since > 2500
   const unlessGone = async (coming: unknown) => {
     const begun = performance.now()
     let there = false
@@ -1060,7 +1060,7 @@ export async function world(
     }
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', () => plain() && (broken() || !hurries(begun)))
+    await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)

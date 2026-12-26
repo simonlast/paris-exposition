@@ -7,6 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
+import { wholeFile } from './wholeFile.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -34,7 +35,7 @@ export type Ask =
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
   | (Known & { of?: number })
-  /** The file of the first view is there, or won't come. */
+  /** Of the file of the first view all is there that anyone would miss, or it won't come. */
   | { came: true }
   /** The file of the place with that number is there, or won't come. */
   | { there: number }
@@ -177,9 +178,8 @@ async function goTo(place: string, of: number) {
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
-    const { ok, status, body } = await fetch(place, { signal: mine.stop.signal, priority: 'high' })
-    if (!ok || !body) throw Error(`${status} for ${place}`)
-    const all = await readFirst(body)
+    const { signal } = mine.stop
+    const all = await readFirst(await wholeFile(place, await store, { signal, priority: 'high' }))
     if (goal !== mine) return
     mine.coming = all
     const { steps, lies, whole } = all
@@ -195,10 +195,18 @@ async function goTo(place: string, of: number) {
     post({ there: of })
   }
 }
+// What is missed most comes first. After so many bytes nothing is missing any more, only less fine.
+const plenty = 14e6
+/** Ends once so much of a file is there, or the file broke off or ended. */
+async function most({ part }: Coming) {
+  for (let i = 0, bytes = 0; bytes < plenty; i++) {
+    const packed = await part(i)
+    if (!packed) return
+    bytes += packed.length
+  }
+}
 async function look(view: string) {
-  const { ok, status, body } = await fetch(view)
-  if (!ok || !body) throw Error(`${status} for ${view}`)
-  coming = await readFirst(body)
+  coming = await readFirst(await wholeFile(view, await store))
   const { steps, lies } = coming
   post({ steps, lies })
   for (const port of readers) port.postMessage({ first: { steps, lies } } satisfies Order)
@@ -215,7 +223,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       looked = free
         .then(() => look(view))
         .catch((error) => console.warn(`No list of the first view: ${error}`))
-      void looked.then(() => coming?.whole).then(() => post({ came: true }))
+      void looked.then(() => coming && most(coming)).then(() => post({ came: true }))
     }
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one.
