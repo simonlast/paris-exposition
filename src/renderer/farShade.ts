@@ -19,20 +19,27 @@ export function shadeFromFiles(files: string[], rough: string) {
   let there = new Set<number>(),
     under = new Set<number>(),
     come: [i: number, depths: Uint16Array<ArrayBuffer>][] = []
-  let whole = !roughOf
+  let alone = !roughOf
+  // Those that are in the map in full, or will be with one of the next pictures.
+  let fine = new Set<number>()
   return {
     async tile(i: number) {
-      const now = there
+      const now = there,
+        whole = fine
       const depths = await full(i)
       now.add(i)
+      whole.add(i)
       return depths
     },
     /** The map is empty again. */
     begin() {
       there = new Set()
+      fine = new Set()
       under = new Set()
       come = []
     },
+    /** Whether all of these are there in full. */
+    has: (squares: number[]) => squares.every((i) => fine.has(i)),
     /** Puts in some rough squares of these, in their order. Tells whether one of them is still missing. */
     fill(
       renderer: T.WebGLRenderer,
@@ -41,7 +48,7 @@ export function shadeFromFiles(files: string[], rough: string) {
       order: number[],
       most: number,
     ) {
-      if (whole) return false
+      if (alone) return false
       for (const [i, depths] of come.splice(0, most)) {
         // What came in full meanwhile stays.
         if (!there.has(i)) write(renderer, map, squares[i], depths)
@@ -58,7 +65,7 @@ export function shadeFromFiles(files: string[], rough: string) {
         roughOf!(i).then(
           (depths) => now.push([i, depths]),
           // Without that file each square comes in full, as it does anyway.
-          () => (whole = true),
+          () => (alone = true),
         )
       }
       return left.length > 0

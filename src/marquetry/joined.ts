@@ -2848,7 +2848,8 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
-      if (store) store.deaf = so ? 'mirror' : undefined
+      store?.deaf.clear()
+      if (so) store?.deaf.add('mirror')
       unseen = so
       chooser?.unseen(so)
       if (!opens || !views) return
@@ -2859,6 +2860,14 @@ export function* joining(
       for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
         told.came++
       recastAt = mirroredAt = -Infinity
+    },
+    /**
+     * Until the door opens the sun asks for nothing either, where another map has the shade meanwhile.
+     * It asks once `unseen` ends.
+     */
+    sunRests(so: boolean) {
+      if (unseen && so) store?.deaf.add('sun')
+      else store?.deaf.delete('sun')
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => store?.outlinesNow(),

@@ -100,8 +100,9 @@ import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
+import { sunCircle } from '../renderer/sunCircle'
 import { shadeFromFiles, shadeNear } from '../renderer/farShade'
-import { fairSquares, shadeInView } from '../renderer/shadeInView'
+import { fairSquares, shadeAround, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
 import type { Known } from '../marquetry/first.ts'
@@ -420,6 +421,7 @@ export async function world(
     update: updateShadow,
     draw: drawShadow,
     drawSite,
+    crispness,
     renewSite,
     stepSite,
     site,
@@ -602,6 +604,13 @@ export async function world(
   // Whether that door is still shut, and whether something in view has no shade from far away yet.
   let doorShut = behindDoor,
     farShadeLacks = false
+  // The crisp shadows around the visitor, and where they stood in the last picture.
+  const circle = sunCircle()
+  const stoodAt = new T.Vector3(Infinity, 0, 0)
+  // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
+  const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
+  // Whether it has all of that.
+  const shadeStands = () => !!madeShade && site.fromFiles() && madeShade.has(shadeClose())
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
@@ -902,7 +911,7 @@ export async function world(
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.only(first.map(({ i }) => i))
+      site.only([...shadeClose(), ...first.map(({ i }) => i)])
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
@@ -925,6 +934,15 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       soft?.follow([x, y, z], !!probe)
+    }
+    if (!lens && joined) {
+      const fresh = doorShut || stoodAt.distanceTo(camera.position) >= 20
+      stoodAt.copy(camera.position)
+      const lacks = circle.moves() && joined.shadeLacks()
+      const ready = !fresh || shadeStands()
+      if (doorShut) joined.sunRests(ready)
+      crispness(circle.share(performance.now(), { fresh, ready, lacks }))
+      if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -1121,10 +1139,13 @@ export async function world(
     return !!told && told.rough > 0.002 * told.seen
   }
   // Whether anyone would see that it did. The last fine steps may come behind the open door.
-  const plain = () => {
+  const plain = (most = 0.002) => {
     const told = library && joined?.told()
-    return !!told && told.plain > 0.002 * told.seen
+    return !!told && told.plain > most * told.seen
   }
+  // Behind the first view's file only pieces of far things are missing. In a film of
+  // everything behind the poster the picture looked the same without them, and they take seconds.
+  const doorWaits = () => plain(0.01)
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
@@ -1168,7 +1189,7 @@ export async function world(
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
+    await wait('first view', () => doorWaits() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
     library.allOutlines()
     const filed = async () => {
@@ -1177,7 +1198,7 @@ export async function world(
     }
     if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
-    const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
+    const all = () => !meanwhile?.goes() && (doorWaits() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
     // green. A few pictures more, so that nothing of the change is left to see.
@@ -1185,7 +1206,8 @@ export async function world(
     let used = 0
     const dim = () => {
       used = leavesDark ? 0 : used + 1
-      const lacks = farShadeLacks || !!joined?.shadeLacks()
+      // What the large map shows is enough until the crisp shadows are whole.
+      const lacks = farShadeLacks || (!shadeStands() && !!joined?.shadeLacks())
       return performance.now() - since < 6000 && (used < 5 || lacks)
     }
     await wait('shade', dim, meanwhile?.view)
