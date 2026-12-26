@@ -13,7 +13,7 @@ type Field = { name: string; word: number; size: number; type: string; one: numb
 export type Layout = { fields: Field[]; texels: number }
 export type Sheet = { layout: Layout; data: Uint32Array<ArrayBuffer>; texture?: T.ExternalTexture }
 
-export const across = 4096
+export const across = 8192
 const types: Record<string, [type: string, one: number]> = {
   Float32Array: ['float', 1],
   Uint32Array: ['uint', 1],
