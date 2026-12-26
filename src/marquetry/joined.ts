@@ -306,6 +306,26 @@ const alonePlace = `
   #define modelViewMatrix (viewMatrix*joinedMatrix)
   #define normalMatrix joinedNormal
 `
+// For finishes that share a shader, some of which are copied and some of which stand alone.
+const eitherPlace = `
+  uniform bool joinedAlone;
+  mat4 joinedModel,joinedModelView;
+  void joinedStand(){
+    joinedModel=modelMatrix;
+    joinedModelView=modelViewMatrix;
+    joinedNormal=normalMatrix;
+    if(joinedAlone){
+      joinedModel=joinedMatrix;
+      joinedModelView=viewMatrix*joinedMatrix;
+      joinedNormal=transpose(inverse(mat3(joinedModelView)));
+    }
+  }
+  #define instanceMatrix joinedMatrix
+  #define instanceColor joinedColor
+  #define modelMatrix joinedModel
+  #define modelViewMatrix joinedModelView
+  #define normalMatrix joinedNormal
+`
 // For each piece in the lists of a view, where the places of its copies begin.
 function orderOf(room: number) {
   const height = Math.ceil(room / (4 * width))
@@ -331,6 +351,8 @@ type Table = {
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
 type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
+/** Every way in which the shapes of finishes with the same shader lie, and whether only some are copied. */
+type Lying = { ways: readonly Laid[]; either: boolean }
 function placed(
   shader: Code,
   table: Table,
@@ -338,6 +360,7 @@ function placed(
   own?: Own,
   layout?: Layout,
   laid?: readonly Laid[],
+  either = false,
 ) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
@@ -367,9 +390,11 @@ function placed(
   const start =
     '$&\n joinedPlace();' +
     (found ? 'joinedLoad();' : '') +
-    (copied
-      ? ''
-      : `
+    (either
+      ? 'joinedStand();'
+      : copied
+        ? ''
+        : `
       joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));
       #ifdef USE_NORMALMAP_OBJECTSPACE
         joinedTurn=joinedNormal;
@@ -379,7 +404,7 @@ function placed(
     (samples ? coatGLSL : '') +
     lookup +
     (found ? `${found.head}\nvoid joinedLoad(){\n${found.load}}\n` : '') +
-    (copied ? copiedPlace : alonePlace) +
+    (either ? eitherPlace : copied ? copiedPlace : alonePlace) +
     shader.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, start)
   // The normal map of a statue is in the directions of the cast itself. Three
   // turns it per pixel, so the pixel needs the turn of its own piece.
@@ -411,8 +436,7 @@ function finishFrom(
   own?: Own,
   shared?: Shared,
   layout?: Layout,
-  // Every way in which the shapes of finishes with the same shader lie.
-  all?: readonly Laid[],
+  all?: Lying,
 ) {
   const joined = Object.create(material) as T.Material
   const { id, uuid } = new T.Material()
@@ -432,10 +456,18 @@ function finishFrom(
     })
   const blend = shared && useShared(joined, material as T.MeshStandardMaterial, shared)
   const key = blend ? joined.customProgramCacheKey : () => material.customProgramCacheKey()
-  const laid = blend && layout && all
+  const laid = blend && layout && all?.ways,
+    either = !!laid && all!.either
   const lies = layout && nameOfLaid({ layout, own })
   const more =
-    '-joined' + (laid ? laid.map(nameOfLaid).join(';') : layout ? lies : own ? own.name + own.size : '')
+    '-joined' +
+    (laid
+      ? (either ? 'either' : '') + laid.map(nameOfLaid).join(';')
+      : layout
+        ? lies
+        : own
+          ? own.name + own.size
+          : '')
   joined.customProgramCacheKey = () => key() + more
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
@@ -444,7 +476,8 @@ function finishFrom(
     // With a sheet nobody declares it.
     if (blend && !layout)
       shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
-    placed(shader, table, copied, own, layout, laid)
+    placed(shader, table, copied, own, layout, laid, either)
+    if (either) shader.uniforms.joinedAlone = { value: !copied }
     if (laid) shader.uniforms.joinedLaid = { value: laid.findIndex((one) => nameOfLaid(one) === lies) }
   }
   return joined
@@ -1737,22 +1770,24 @@ export function* joining(
       ),
       renderer,
     )
-    const laid = new Map<number, Map<string, Laid>>()
+    const families = new Map<number, { laid: Map<string, Laid>; copied: Set<boolean> }>()
     for (const [key, members] of sets) {
       const family = shared.get(key),
         { sheet } = made.get(members)!
       if (!family || !sheet) continue
-      const one = { layout: sheet.layout, own: members[0].own }
-      if (!laid.has(family.id)) laid.set(family.id, new Map())
-      laid.get(family.id)!.set(nameOfLaid(one), one)
+      const [{ own, copied }] = members
+      const one = { layout: sheet.layout, own }
+      if (!families.has(family.id)) families.set(family.id, { laid: new Map(), copied: new Set() })
+      const all = families.get(family.id)!
+      all.laid.set(nameOfLaid(one), one)
+      all.copied.add(copied)
     }
-    // In the same order whichever shape came first.
-    const lying = new Map(
-      [...laid].map(([id, all]) => [
-        id,
-        [...all].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, one]) => one),
-      ]),
-    )
+    const lying = new Map<number, Lying>()
+    for (const [id, { laid, copied }] of families) {
+      // In the same order whichever shape came first.
+      const ways = [...laid].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, one]) => one)
+      lying.set(id, { ways, either: copied.size > 1 })
+    }
     const leaving = new Set<T.Object3D>()
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { lookUpAny, sheetOf } from '../src/marquetry/sheet.ts'
 import {
   add,
   blendOf,
@@ -145,12 +146,11 @@ test('colours of the corners are named once, whoever names them', () => {
   assert.match(vertexShader, /vColor ?= ?color/)
 })
 
-test('a function that would only answer behind switches keeps finishes apart', () => {
+test('a function always answers, whichever finish comes to its end', () => {
   const a = blendOf(lines('float f() { float k=1.; return k; } void main() { x=f(); }'))
-  assert.equal(
-    write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20)),
-    undefined,
-  )
+  const text = write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20))
+  assert.equal(text.match(/joinedKind \)/g).length, 1)
+  assert.match(text, /\{\nreturn k(?:\*2\.)?;\n\}\n\}/)
   assert.ok(
     write(add(a, lines('float f() { float k=1.; k*=2.; return k; } void main() { x=f(); }'), 20)),
   )
@@ -210,4 +210,44 @@ test('what a finish calls its own takes the place of what another has', () => {
   useShared({}, slate, b)({ ...shader, uniforms })
   assert.equal(uniforms.brick.value, 'slate')
   assert.equal(uniforms[names.get('size')].value, 2)
+})
+
+test('shapes that lie in different ways share the words that look their corners up', () => {
+  const shape = (extra) => {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3))
+    for (const [name, list] of Object.entries(extra)) g.setAttribute(name, list)
+    return sheetOf(g).layout
+  }
+  const plain = { layout: shape({}) },
+    toned = { layout: shape({ color: new T.BufferAttribute(new Uint8Array(12), 4, true) }) },
+    // Each copy brings its own soot, where another shape has it at its corners.
+    carried = { ...plain, own: { name: 'soot', size: 1 } },
+    sooty = { layout: shape({ soot: new T.BufferAttribute(new Float32Array(3), 1) }) }
+  const text = 'attribute float soot;\nvoid main(){ vec3 a=position+color+color4.rgb*soot; }'
+  const all = lookUpAny(text, [plain, toned, carried, sooty])
+  assert.match(all.head, /uniform int joinedLaid;/)
+  assert.doesNotMatch(all.text, /attribute/)
+  const ways = all.load.split(/(?:else )?if\(joinedLaid==\d\)/).slice(1)
+  assert.equal(ways.length, 4)
+  const soot = ways.map((way) => /joinedIn_soot=float\((.*)\);|joinedIn_soot=(joinedOwn\.r);/.exec(way))
+  assert.deepEqual(
+    soot.map((found) => found?.[1] ?? found?.[2]),
+    ['0.', '0.', 'joinedOwn.r', 'uintBitsToFloat(joinedWords0.w)'],
+  )
+  // Tones with and without opacity, each under its own name.
+  assert.match(ways[1], /joinedIn_color=vec3\([^;]*255\.[^;]*\);\njoinedIn_color4=vec4\(/)
+  assert.match(ways[0], /joinedIn_color=vec3\(0\.\);/)
+  // One way needs no choice.
+  assert.doesNotMatch(lookUpAny(text, [plain]).load, /joinedLaid/)
+})
+
+test('a variable of one finish does not hide what another calls by the same name', () => {
+  const leaf = blendOf(lines('attribute vec3 stand; void main() { x=1.; w=1.; y=stand.y; }'))
+  const grass = lines('void main() { x=1.; float stand=2.; if(x>0.) stand*=3.; w=1.; z=stand; }')
+  const text = write(add(leaf, grass, 20))
+  assert.match(text, /y=stand\.y;/)
+  assert.doesNotMatch(text, /float stand;/)
+  const [, own] = /float (stand_\d+);/.exec(text)
+  for (const line of [`${own}=2.;`, `${own}*=3.;`, `z=${own};`]) assert.ok(text.includes(line), line)
 })

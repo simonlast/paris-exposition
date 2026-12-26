@@ -132,7 +132,10 @@ function cutUp(text: string, flags: Names, unset: ReadonlySet<string>): string[]
         if (word === 'define' && name && !value && sure()) {
           told.flags.set(name, '')
           told.unset.delete(name)
-        } else put(`#${word} ${rest}`.trim())
+        } else {
+          if (word === 'define') told.unset.delete(name)
+          put(`#${word} ${rest}`.trim())
+        }
       }
       continue
     }
@@ -259,6 +262,8 @@ function beside(lines: Line[], more: string[], own: number, most: number) {
 const said = (text: string) => {
   const name = /^#define (\w+)/.exec(text)?.[1] ?? /^struct (\w+)/.exec(text)?.[1]
   if (name) return [name]
+  // Either way of a condition that is still open.
+  if (text.startsWith('#if')) return [...text.matchAll(/^#define (\w+)/gm)].map(([, name]) => name)
   if (/^(?:precision\b|#)/.test(text)) return []
   return parts(text.replace(/;$/, '')).map((part, i) =>
     i ? /^\w+/.exec(part)![0] : (declared.exec(part)?.[1] ?? part),
@@ -324,24 +329,24 @@ const uses = (text: string, name: string) => new RegExp(`\\b${name}\\b`).test(te
 /** One text for all, with switches on `joinedKind`, or nothing where that is not possible. */
 export function write({ tops }: Blend): string | undefined {
   const out = ['uniform highp int joinedKind;']
+  const outside = new Set(tops.flatMap(({ text, body }) => (body ? [] : said(text))))
   for (const { text, who, body } of tops) {
     out.push(text)
     if (!body) continue
-    const inside = switched(body, who)
+    const inside = switched(body, who, outside)
     if (!inside) return
     out.push(...inside, '}')
   }
   return out.join('\n')
 }
-function switched(from: Line[], all: number) {
+/** `outside`: what the shader calls by a name at its top. */
+function switched(from: Line[], all: number, outside: ReadonlySet<string>) {
   const lines = [...from]
   const out: string[] = []
-  // A function that only answers behind switches is refused by WebGPU.
-  if (
-    lines.at(-1)?.who !== all &&
-    lines.some(({ text }) => /^return\b./.test(text) && !/^return ?;/.test(text))
-  )
-    return
+  // WebGPU refuses a function that only answers behind switches. Whoever comes to the last
+  // statement needs it, so it can go without one.
+  const answers = lines.some(({ text }) => /^return\b(?! ?;)/m.test(text))
+  if (answers && lines.at(-1)?.who !== all && !/^return\b(?! ?;)/m.test(lines.at(-1)!.text)) return
   // Variables that are declared ahead of a switch, for what follows it.
   let ahead = new Map<string, string>()
   run: for (let i = 0; i < lines.length;) {
@@ -366,8 +371,8 @@ function switched(from: Line[], all: number) {
       if (next === '[' || text.includes('\n')) return
       for (const name of names) {
         const known = ahead.get(name)
-        if (known && known !== type) {
-          // Another finish has something else by that name. If only these use it, it gets a new one.
+        if ((known && known !== type) || outside.has(name)) {
+          // Another finish may have something else by that name. If only these use it, it gets a new one.
           if (later.some((line) => line.who & ~some && uses(line.text, name))) return
           const own = new Map([[name, name + '_' + i]])
           for (let k = i; k < lines.length; k++)
@@ -396,7 +401,9 @@ function switched(from: Line[], all: number) {
         if (text !== line) deep += depth(line)
       }
     }
-    out.push(...first, `if ( ( ( ${some} >> joinedKind ) & 1 ) == 1 ) {`, ...body, '}')
+    const asks =
+      answers && end === lines.length ? '{' : `if ( ( ( ${some} >> joinedKind ) & 1 ) == 1 ) {`
+    out.push(...first, asks, ...body, '}')
     i = end
   }
   return out
@@ -453,7 +460,7 @@ type Read = {
   /** Its texts, and which names hold in each. */
   texts: Code
   flags: { v: Names; f: Names }
-  unset: ReadonlySet<string>
+  unset: Set<string>
   uniforms: Record<string, T.IUniform>
   apart: string
   /** It looks its corners up in a sheet. */
@@ -612,12 +619,12 @@ function familiesOf(all: Read[], most: number) {
   all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart, looksUp }, i) => {
     // A shader for several always has the colours of the corners from three.js (useShared), so
     // one that names them itself would name them twice.
-    const lines = oneEach(statements(vertexShader, flags.v, unset)).filter(
-      (line) => !/^attribute vec[34] color ?;$/.test(line),
-    )
+    const all = oneEach(statements(vertexShader, flags.v, unset))
+    const four = flags.v.has('USE_COLOR_ALPHA') || all.includes('attribute vec4 color;')
+    const lines = all.filter((line) => !/^attribute vec[34] color ?;$/.test(line))
     // Beside finishes whose tones have no opacity, one that has it needs a name for all four.
     const v =
-      looksUp && flags.v.has('USE_COLOR_ALPHA')
+      looksUp && four
         ? lines.map((line) =>
             // Not the part of a light of that name.
             line === 'vec3 color;' ? line : renamed([line], new Map([['color', toneOfFour]]))[0],
@@ -679,18 +686,23 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
     materials.push(one.material)
     all.push(read(one, renderer))
   }
+  // What one finish defines for itself, the others are known to do without.
+  const defined = new Set(materials.flatMap((m) => Object.keys(m.defines ?? {})))
+  defined.delete('STANDARD')
+  for (const { flags, unset } of all) for (const name of defined) if (!flags.v.has(name)) unset.add(name)
   // Hundreds of finishes come to a few texts, so each is only said once.
   const numbers = new Map<string, number>()
   const numberOf = (text: string) => {
     if (!numbers.has(text)) numbers.set(text, numbers.size)
     return numbers.get(text)
   }
-  const list = all.map(({ texts, flags, apart, looksUp }) =>
+  const list = all.map(({ texts, flags, unset, apart, looksUp }) =>
     [
       texts.vertexShader,
       texts.fragmentShader,
       JSON.stringify([...flags.v]),
       JSON.stringify([...flags.f]),
+      JSON.stringify([...unset]),
     ]
       .map(numberOf)
       .concat(numberOf(apart + looksUp)),
