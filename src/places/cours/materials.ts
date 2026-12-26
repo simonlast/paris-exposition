@@ -160,6 +160,8 @@ const shades = `
   if(skin<=0.&&(finish==1||finish==8||finish==9)){
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
     vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
+    // Mud dries in patches a pace wide, dark and pale (A45405).
+    stainShare=finish==1&&tone.x>.8?1.5:finish==1?.36:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
       max(length(wx),length(wy)),along,across,diffuseColor.rgb,skinBump);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);

@@ -48,6 +48,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground/ground.ts` and `src/ground/g
 
 ## Open
 
+- **Loose stones that stand up** (`src/ground/grit.ts`) are drawn everywhere near the visitor, but not timed or judged yet: [where it stopped and what comes next](../history/log/2026-12-23-standing-stones.md).
 - From the air view: three dark lawns with cut corners and oval beds on each side, x 13 to 38 and -13 to -40, z 122 to 218. Hedge strips on the south avenue at x 11 and -13. A tram loop near (-5, 90). A clean oval with a pale kerb round the Sèvres garden.
 - The north square's road reaches 0.73 of the brightness of the wall beside it, against 1.01 in A45534. The tone curve limits it.
 - Baked shop reflections still show the old pavement.

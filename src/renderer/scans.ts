@@ -92,7 +92,10 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
 // What use and one season do to a wall beyond the grain: coats that dried unevenly from
 // a hand to three metres wide, a face that was never quite flat, dust on ledges, and
 // grey smears where people and brooms reach. 'uv' is metres along and up. No runs of rain.
-float usedShare=1.;
+// stainShare: how far the slow coats and dirt go, usedShare everything else. Measured on the
+// plates in patches a foot wide, less the fall of light: pale plaster strays by 4 % of its tone
+// (A45534), stone by more, mud by 12 % and over (A45405).
+float usedShare=1.,stainShare=.5;
 void wornStone(sampler2D scans,vec3 at,vec3 out_,vec2 uv,vec2 dx,vec2 dy,float px,vec3 along,vec3 across,inout vec3 paint,inout vec3 bump){
   // Turned, so that no patch follows the courses or comes back with the picture.
   const mat2 t1=mat2(.8,.6,-.6,.8),t2=mat2(.342,.94,-.94,.342);
@@ -103,10 +106,12 @@ void wornStone(sampler2D scans,vec3 at,vec3 out_,vec2 uv,vec2 dx,vec2 dy,float p
   vec2 vu=vec2(uv.y,-uv.x),ex=vec2(dx.y,-dx.x),ey=vec2(dy.y,-dy.x);
   b=.7*(b+textureGrad(scans,t2*vu*.37+.21,t2*ex*.37,t2*ey*.37).a*2.-1.);
   c=.7*(c+textureGrad(scans,t1*vu*.91+.77,t1*ex*.91,t1*ey*.91).a*2.-1.);
-  float tone=.26*a+.25*b+.16*c;
+  // The scan strays by a twentieth only. Stretched, it has bare patches and soiled ones.
+  a=clamp(5.*a,-1.,1.); b=clamp(5.*b,-1.,1.); c=clamp(5.*c,-1.,1.);
+  float tone=.32*a+.25*b+.14*c;
   // Dirt gathers in some patches with a ragged rim, the rest stays as it was painted.
   float soiled=smoothstep(.12,.75,.55*b+.45*a+.35*c);
-  paint*=max(vec3(.2),1.+usedShare*(tone-.13*soiled)*vec3(.92,1.,1.13));
+  paint*=max(vec3(.2),1.+stainShare*(tone-.13*soiled)*vec3(.92,1.,1.13));
   float ledge=smoothstep(.55,.9,out_.y);
   paint=mix(paint,vec3(.36,.335,.285),clamp(usedShare*ledge*(.22+.4*b+.25*c),0.,.8));
   float up=at.y-clichyFloor(at.xz),reach=(1.-smoothstep(.15,.95+.5*b,up))*(1.-ledge)*step(-.05,up);

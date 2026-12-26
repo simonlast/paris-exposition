@@ -51,3 +51,11 @@ Scans are CC0 from [Poly Haven](https://polyhaven.com/textures) (P) and [ambient
 3. **Gravel** (2), by the ground thread, from the stones of A45409S.
 
 The trees thread takes leaves and bark at the same time. Each counts as done when a blind judge prefers it at eye height and at 50 cm, its time is measured, and its line here says what was found.
+
+## Where this stopped
+
+Paused on 26 December 2026 for the stretch that puts solid and instant before detail. All of it lies on branch `claude/project-thread-jdzap6`, not live, not timed and not judged blind.
+
+- **Done:** the trial switch is gone and its finishes are fixed. Slow stains are set to what the plates measure: pale plaster strays by 4 % of its tone in patches a foot wide, mud by 12 % and more, ours were at 1 and 3 (`stainShare` in `src/renderer/scans.ts`). The scan of stains strays by a twentieth only, so it is stretched five times first. Gravel stands up in three sizes (`src/ground/grit.ts`), and the larger ones are faded by a dot's width ACROSS the line of sight, so they still show across a road.
+- **Looked at:** A45579S gains most, then A45561S, CNAM-II-80, A45409S, A47096S, A45534, A45405, and the ground of the north square from standing height.
+- **Next:** mud still lacks patches several metres wide (A45405). Streaks lie over the tops of the bridge's plinths (14.7, -8.7). The village, the avenue (A45504S) and the grove have not been looked at. The ground's shader does up to 30 steps more for each dot, so time it first.

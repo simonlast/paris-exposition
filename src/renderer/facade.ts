@@ -549,8 +549,8 @@ if(kind!=PLAIN){
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
     if((skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
-      // New white staff was nearly even from across the street (A45579S). Its life is in the relief.
-      usedShare=skin==PLASTER||skin==COAT?.3:1.;
+      // New white staff keeps cleaner ledges than stone.
+      usedShare=skin==PLASTER||skin==COAT?.45:1.; stainShare=skin==STONE?.5:.36;
       wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
       if(box){
         // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.

@@ -73,9 +73,10 @@ const stonePlace = `
         zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
       // Footways are swept.
       keep*=1.-.9*footway(at,zone.x,.5);
-      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
-      float tone=.28+.3*fract(seat.w*57.);
-      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
+      if(pick<keep) size=metres*vec3(1.,.45+.25*fract(seat.w*23.),.62+.5*pick);
+      // Under the same dust as the ground they lie on.
+      float tone=.31+.24*fract(seat.w*57.);
+      looseColour=tone*mix(vec3(1.,.95,.855),vec3(.95,.97,1.),fract(seat.w*91.)*.35)*mix(.82,1.05,smoothstep(-.7,.3,position.y));`
 // The paths along the two long galleries were loose gravel, coarse and close (A45557S,
 // A45594S). Its stones lie thinner where feet have worn it, and gather against the kerb.
 export const gravelPaths = { from: 300, to: 490, east: [29, 38.68], west: [-41.17, -29] } as const
@@ -192,7 +193,7 @@ ${stonePlace}
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);
         // Pale ground all round lights the shaded side of so small a stone.
-        if(kind>=3) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
+        if(kind>=3||kind==0) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
         )
         .replace(
           '#include <begin_vertex>',
@@ -370,7 +371,7 @@ function litterMap(trees: Tree[]) {
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
   const litter = litterMap(trees)
-  add(scene, 'Loose gravel', [pebble(), 7000, 19250428], finish(maps, litter, 0), sides[0], 3, layer)
+  add(scene, 'Loose gravel', [pebble(0.3), 7000, 19250428], finish(maps, litter, 0), sides[0], 3, layer)
   add(
     scene,
     'Path gravel',
