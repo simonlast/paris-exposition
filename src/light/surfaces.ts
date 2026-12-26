@@ -413,12 +413,20 @@ export function surfacesWalk(joined?: Joined) {
     // From high up all of it is far away.
     return Math.hypot(dx, dz, Math.max(0, y - 12)) / reach[level]
   }
+  // Whether all of a cell lies behind the visitor.
+  const behindThem = (cell: number, x: number, z: number, east: number, south: number) => {
+    const [level, cx, cz] = cells[cell]
+    const side = sides[level]
+    const most = (from: number, way: number) => Math.max(from * way, (from + side) * way)
+    return most(origin[0] + cx * side - x, east) + most(origin[1] + cz * side - z, south) < 0
+  }
   let wanted = 0,
     nearby = near.all.length,
     missing = nearby
   return {
-    /** Before each frame. Sends about a megabyte, or all there is behind the poster. */
-    follow(x: number, y: number, z: number, all = false) {
+    /** Before each frame, with where the visitor stands and which way they look over the ground. Sends about a
+     * megabyte, or all there is behind the poster. */
+    follow([x, y, z]: number[], [east, south]: number[], all = false) {
       // If the card has no room for what is needed here, what is only near goes at once.
       const short = [...held].flatMap(([cell, one]) =>
         one.short && far(cell, x, y, z) < 1 ? [cell] : [],
@@ -436,8 +444,11 @@ export function surfacesWalk(joined?: Joined) {
         cells.forEach(([level], cell) => {
           if (held.has(cell) || asked.has(cell)) return
           const by = far(cell, x, y, z)
-          // The coarse ones first: they answer for everything while the finer ones come.
-          if (by < (short.length ? 1 : ahead)) next.push([cell, by + (by < 1 ? 0 : 10) - level / 4])
+          if (by >= (short.length ? 1 : ahead)) return
+          // What is in the picture first, and of that the coarse ones: they answer for everything while the finer
+          // ones come. What is only near comes last.
+          const late = by >= 1 ? 10 : behindThem(cell, x, z, east, south) ? 5 : 0
+          next.push([cell, by + late - level / 4])
         })
         next.sort((a, b) => a[1] - b[1])
         const now = next.slice(0, atOnce - asked.size)
