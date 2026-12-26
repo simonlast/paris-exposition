@@ -394,3 +394,18 @@ test('Bent faces are learnt in parts, and where two meet the first has the corne
     }
   }
 })
+
+test('What a corner finds hangs neither on the corner before it nor on what lies far away', () => {
+  const coarse = { ...levels[2], patches }
+  const some = { ...samples, patches: [0, 1, 2], places: samples.places.slice(0, 3 * 768) }
+  some.ways = some.places
+  const find = finderOf(coarse, some)
+  const corners = [...onBall(400), ...onBall(20).map((p) => p.map((v) => 3 * v))]
+  const [one, other] = [mix(corners.length), mix(corners.length)]
+  corners.forEach((p, i) => find(p, p, one, i))
+  for (let i = corners.length - 1; i >= 0; i--) find(corners[i], corners[i], other, i)
+  assert.deepEqual(one, other)
+  // Each by a finder that was never asked before.
+  corners.forEach((p, i) => i % 40 || finderOf(coarse, some)(p, p, other, i))
+  assert.deepEqual(one, other)
+})

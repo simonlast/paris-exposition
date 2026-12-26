@@ -32,7 +32,7 @@ export type Mix = { samples: Uint32Array; second: Uint8Array; third: Uint8Array 
 
 // A sample that looks another way is as good as one so many times the usual distance away.
 const turned = 1.5
-// Cells round the corner's own that are looked through, at most.
+// How far off a sample may lie, along each axis, in distances between samples.
 const furthest = 4
 
 const mixed = (x: number, y: number, z: number) =>
@@ -52,6 +52,63 @@ let a = 0,
   fa = Infinity,
   fb = Infinity,
   fc = Infinity
+
+// Where those three lie: the numbers of their grid, from which one on, how long a way counts there, and
+// how wide its cells are. The next corner is mostly their neighbour, so it begins with them.
+const none = new Float32Array(6)
+let ia = none,
+  ib = none,
+  ic = none,
+  na = 0,
+  nb = 0,
+  nc = 0,
+  ba = 0,
+  bb = 0,
+  bc = 0,
+  sa = 0,
+  sb = 0,
+  sc = 0
+const farFrom = (all: Float32Array, at: number, bend: number) => {
+  const dx = all[at] - x,
+    dy = all[at + 1] - y,
+    dz = all[at + 2] - z,
+    du = all[at + 3] - wx * bend,
+    dv = all[at + 4] - wy * bend,
+    dw = all[at + 5] - wz * bend
+  return dx * dx + dy * dy + dz * dz + (du * du + dv * dv + dw * dw)
+}
+// Only one that the search would have come to by itself, or the answer would hang on what was asked before.
+const within = (all: Float32Array, at: number, space: number) => {
+  const reach = furthest * space
+  return (
+    space > 0 &&
+    Math.abs(all[at] - x) <= reach &&
+    Math.abs(all[at + 1] - y) <= reach &&
+    Math.abs(all[at + 2] - z) <= reach
+  )
+}
+/** Begins with the three of the corner before, as far as they may count for this one. */
+function beginAgain() {
+  fa = within(ia, na, sa) ? farFrom(ia, na, ba) : Infinity
+  fb = within(ib, nb, sb) ? farFrom(ib, nb, bb) : Infinity
+  fc = within(ic, nc, sc) ? farFrom(ic, nc, bc) : Infinity
+  if (fb < fa || (fb === fa && b < a)) {
+    ;[a, b, fa, fb, na, nb, ba, bb, sa, sb] = [b, a, fb, fa, nb, na, bb, ba, sb, sa]
+    ;[ia, ib] = [ib, ia]
+  }
+  if (fc < fb || (fc === fb && c < b)) {
+    ;[b, c, fb, fc, nb, nc, bb, bc, sb, sc] = [c, b, fc, fb, nc, nb, bc, bb, sc, sb]
+    ;[ib, ic] = [ic, ib]
+    if (fb < fa || (fb === fa && b < a)) {
+      ;[a, b, fa, fb, na, nb, ba, bb, sa, sb] = [b, a, fb, fa, nb, na, bb, ba, sb, sa]
+      ;[ia, ib] = [ib, ia]
+    }
+  }
+}
+const forgetThree = () => void (sa = sb = sc = 0)
+
+/** Whose samples those three are, by its list. */
+let last: Uint8Array | undefined
 
 type Grid = { level: number; look(): void; all(): void }
 /** Samples that came together, by where they lie. `finest` tells how finely each patch is known. */
@@ -83,7 +140,11 @@ function gridOf(
     high[i % 3] = Math.max(high[i % 3], v)
   }
   const [lx, ly, lz] = low.map((v) => (v === Infinity ? 0 : v))
-  const cell = (v: number, from: number) => Math.floor((v - from) / space)
+  // Most of the space round a surface is empty, so a cell is wider than the samples are apart.
+  const wide = 3 * space,
+    rings = Math.ceil((furthest * space) / wide)
+  const cell = (v: number, from: number) => Math.floor((v - from) / wide)
+  const [ex, ey, ez] = high.map((v, k) => (v < low[k] ? -1 : cell(v, low[k])))
   for (let i = 0; i < many; i++) {
     const x = cell(places[3 * i] * sx, lx),
       y = cell(places[3 * i + 1] * sy, ly),
@@ -105,7 +166,7 @@ function gridOf(
     all[6 * n + 2] = places[i + 2] * sz
     for (let k = 0; k < 3; k++) all[6 * n + 3 + k] = ways[i + k] * bend
   }
-  function through(from: number, to: number) {
+  function through(from: number, to: number, reach: number) {
     const u = wx * bend,
       v = wy * bend,
       w = wz * bend
@@ -120,6 +181,9 @@ function gridOf(
         dw = all[at + 5] - w
       far += du * du + dv * dv + dw * dw
       if (far > fc) continue
+      // Cells of far away may share a slot with those that are looked through. What counts must not
+      // hang on that, nor on the corner before, and so ends at a set distance.
+      if (Math.abs(dx) > reach || Math.abs(dy) > reach || Math.abs(dz) > reach) continue
       const i = name[n]
       // The patch is known more finely by now.
       if (finest[i >> 8] !== level) continue
@@ -127,62 +191,111 @@ function gridOf(
       if (far < fa || (far === fa && i < a)) {
         c = b
         fc = fb
+        ic = ib
+        nc = nb
+        bc = bb
+        sc = sb
         b = a
         fb = fa
+        ib = ia
+        nb = na
+        bb = ba
+        sb = sa
         a = i
         fa = far
+        ia = all
+        na = at
+        ba = bend
+        sa = space
       } else if (far < fb || (far === fb && i < b)) {
         // Cells that share a slot are met twice.
         if (i === a) continue
         c = b
         fc = fb
+        ic = ib
+        nc = nb
+        bc = bb
+        sc = sb
         b = i
         fb = far
+        ib = all
+        nb = at
+        bb = bend
+        sb = space
       } else if (i !== a && i !== b && (far < fc || i < c)) {
         c = i
         fc = far
+        ic = all
+        nc = at
+        bc = bend
+        sc = space
       }
     }
   }
-  const beside = (v: number, k: number) => Math.max(low[k] - v, v - high[k], 0)
+  // A place is kept a little less finely than its cell was found.
+  const slack = 1e-3 * space + 1e-4
+  const beside = (v: number, k: number) => Math.max(low[k] - v - slack, v - high[k] - slack, 0)
   function look() {
-    if (beside(x, 0) ** 2 + beside(y, 1) ** 2 + beside(z, 2) ** 2 > fc) return
+    const [outX, outY, outZ] = [beside(x, 0), beside(y, 1), beside(z, 2)]
+    if (outX * outX + outY * outY + outZ * outZ > fc) return
+    if (Math.max(outX, outY, outZ) > furthest * space) return
     const cx = cell(x, lx),
       cy = cell(y, ly),
       cz = cell(z, lz)
     // How far the corner is from the sides of its cell.
-    const px = x - lx - cx * space,
-      py = y - ly - cy * space,
-      pz = z - lz - cz * space
+    const px = x - lx - cx * wide,
+      py = y - ly - cy * wide,
+      pz = z - lz - cz * wide
     const off = (step: number, inside: number) =>
-      step === 0 ? 0 : step > 0 ? step * space - inside : inside - (step + 1) * space
-    for (let ring = 0; ring <= furthest; ring++) {
-      // Whatever is in this shell is at least so far away.
-      const near = (ring - 1) * space + Math.min(px, py, pz, space - px, space - py, space - pz)
-      if (ring && fc <= near * near) break
-      for (let i = -ring; i <= ring; i++) {
-        const ox = off(i, px),
-          farX = ox * ox
-        if (farX > fc) continue
+      step === 0
+        ? 0
+        : Math.max(0, (step > 0 ? step * wide - inside : inside - (step + 1) * wide) - slack)
+    const slotAt = (i: number, j: number, k: number) => {
+      const slot = mixed(cx + i, cy + j, cz + k) & (slots - 1)
+      const from = begin[slot],
+        end = begin[slot + 1]
+      if (from < end) through(from, end, furthest * space)
+    }
+    // With none to begin with: its own cell and those round it, until there are three.
+    let ring = 0
+    for (; ring <= rings && fc === Infinity; ring++)
+      for (let i = -ring; i <= ring; i++)
         for (let j = -ring; j <= ring; j++) {
-          const oy = off(j, py),
-            farY = farX + oy * oy
-          if (farY > fc) continue
           // Only the shell of the cube, as what is inside was looked through before.
           const step = i === ring || i === -ring || j === ring || j === -ring ? 1 : 2 * ring
-          for (let k = -ring; k <= ring; k += step || 1) {
-            const oz = off(k, pz)
-            if (farY + oz * oz > fc) continue
-            const slot = mixed(cx + i, cy + j, cz + k) & (slots - 1)
-            const from = begin[slot],
-              end = begin[slot + 1]
-            if (from < end) through(from, end)
-          }
+          for (let k = -ring; k <= ring; k += step || 1) slotAt(i, j, k)
+        }
+    if (fc === Infinity) return
+    // Then all others that something closer may lie in. Beyond the samples there is none.
+    const reach = Math.sqrt(fc) + slack
+    const from = (p: number, c: number) => Math.max(-rings, -c, Math.floor((p - reach) / wide))
+    const to = (p: number, c: number, last: number) =>
+      Math.min(rings, last - c, Math.floor((p + reach) / wide))
+    const [i1, j0, j1, k0, k1] = [
+      to(px, cx, ex),
+      from(py, cy),
+      to(py, cy, ey),
+      from(pz, cz),
+      to(pz, cz, ez),
+    ]
+    for (let i = from(px, cx); i <= i1; i++) {
+      const ox = off(i, px),
+        farX = ox * ox
+      if (farX > fc) continue
+      for (let j = j0; j <= j1; j++) {
+        const oy = off(j, py),
+          farY = farX + oy * oy
+        if (farY > fc) continue
+        const inside = Math.abs(i) < ring && Math.abs(j) < ring
+        for (let k = k0; k <= k1; k++) {
+          if (inside && Math.abs(k) < ring) continue
+          const oz = off(k, pz)
+          if (farY + oz * oz <= fc) slotAt(i, j, k)
         }
       }
     }
   }
-  return { level, look, all: () => through(0, many) }
+  return { level, look, all: () => through(0, many, Infinity) }
 }
 
 /**
@@ -201,29 +314,40 @@ export function finder(many: number, size: ArrayLike<number>) {
         finest[some.patches[i]] = Math.min(finest[some.patches[i]], some.level)
       grids.push({ ...grid, patches: some.patches, name })
       grids.sort((a, b) => a.level - b.level)
+      last = undefined
     },
     forget(name: string) {
       grids = grids.filter((grid) => grid.name !== name)
       finest.fill(255)
+      last = undefined
       for (const { level, patches } of grids)
         for (let i = 0; i < patches.length; i++) finest[patches[i]] = Math.min(finest[patches[i]], level)
     },
     knows: () => grids.length > 0,
     /** Finds the samples of one corner, and writes them down as number `to`. */
     find(corner: ArrayLike<number>, way: ArrayLike<number>, out: Mix, to: number) {
-      a = b = c = 0
-      fa = fb = fc = Infinity
       x = corner[0] * size[0]
       y = corner[1] * size[1]
       z = corner[2] * size[2]
       wx = way[0]
       wy = way[1]
       wz = way[2]
+      if (last !== finest) {
+        forgetThree()
+        last = finest
+      }
+      beginAgain()
       for (const { look } of grids) look()
       // Far from all samples: better any than none.
       if (fa === Infinity) for (const { all } of grids) all()
-      if (fb === Infinity) b = a
-      if (fc === Infinity) c = a
+      if (fb === Infinity) {
+        b = a
+        sb = 0
+      }
+      if (fc === Infinity) {
+        c = a
+        sc = 0
+      }
       // The third fades out before another takes its place, so the mix has no steps.
       const reach = 1.32 * (fc === Infinity ? 4 * fb : fc) || 1
       const worth = (far: number) => (far < reach ? (1 - far / reach) ** 2 : 0)
