@@ -1,0 +1,29 @@
+name: What programs cost to compile on a Mac GPU
+# tools/compileCost.mjs. Needs no build. The Mac is a virtual M1: compare its times with each other.
+on:
+  push:
+    branches: ['claude/project-thread-jdzap6']
+    paths: ['.github/workflows/compile.yml', 'tools/compileCost.mjs', 'tools/compileCost/**']
+permissions:
+  contents: read
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci)
+      - run: npx playwright install chromium
+      - run: node tools/compileCost.mjs $(ls tools/compileCost/*.json 2>/dev/null) | tee compile.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: compile
+          path: compile.txt
