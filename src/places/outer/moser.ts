@@ -892,11 +892,14 @@ const lilac = [0xc9c6e6, 0xd6d3ec, 0xbcb8de, 0xd0cce9],
 // dark pipe. Its top is above the edge of that plate, over 2.6 m up. A45406S, in the misty
 // morning, shows the round without it.
 function fountain() {
-  for (let k = 0; k < 3; k++) {
-    const lean = 0.02 + 0.012 * k
+  // One pipe, but no jet this strong stays whole: its strands lean apart and reach unequal
+  // heights, so that the top is ragged.
+  for (let k = 0; k < 9; k++) {
+    const lean = 0.02 + 0.13 * Math.sqrt(k / 8),
+      turn = 2.4 * k + 0.6
     addJet({
       from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
-      push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
+      push: new Vector3(lean * Math.cos(turn), 8 - 0.2 * ((k * 5) % 9), lean * Math.sin(turn)),
       floor: ring.paved - drop,
       bore: 0.006,
       off: ['A45406S'],

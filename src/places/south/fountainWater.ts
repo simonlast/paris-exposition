@@ -1,61 +1,91 @@
 // The water of Lalique's basin, never at rest: sixteen jets land in each of eight places round
-// the shaft. Each drop sends out a ring, and from each place low waves run to the rim. Where
-// the drops are thickest the water is full of air and pale.
+// the shaft. Its waves are worked out ahead (src/renderer/rippleLoop.ts), those of the whole
+// basin from the places where the jets land, and the small rings of single drops.
+import type { Drop } from '../../renderer/rippleLoop.ts'
+import { rippleGLSL, type Ripples } from '../../renderer/ripples.ts'
 import { fountain } from './courtSites.ts'
 
 const f = (x: number) => x.toFixed(4)
-// Needs waterDice, waterNoise and breeze of src/renderer/water.ts.
-export const fountainWaterGLSL = `
-  // How thickly drops fall here, 1 in the middle of a place. xy is the way to that middle.
-  vec3 fallHere(vec2 p){
-    float eighth=.7853982,turn=(floor(atan(p.x,p.y)/eighth)+.5)*eighth;
-    vec2 out_=vec2(sin(turn),cos(turn)),side=vec2(out_.y,-out_.x);
-    float along=dot(p,out_)-3.42,across=dot(p,side);
-    return vec3(p-3.42*out_,exp(-along*along*6.-across*across*11.));
+const eighth = Math.PI / 4
+const roll = (n: number) => {
+  const v = Math.sin(n * 127.1 + 3) * 43758.5453
+  return v - Math.floor(v)
+}
+// How far from the middle the jets land.
+const lands = 3.42,
+  rim = fountain.rim * Math.cos(eighth / 2)
+
+function falls() {
+  const drops: Drop[] = []
+  for (let i = 0; i < 720; i++) {
+    const turn = ((i % 8) + 0.5) * eighth,
+      out = lands + 0.45 * (roll(i) + roll(i + 0.2) - 1),
+      aside = 0.4 * (roll(i + 0.4) - 0.5),
+      at = 4.8 * roll(i + 0.7),
+      hits = 0.3 + roll(i + 0.9)
+    const x = Math.sin(turn) * out + aside * Math.cos(turn),
+      z = Math.cos(turn) * out - aside * Math.sin(turn)
+    drops.push({ x, z, at, hits })
+    // The rim throws waves back, as if they came from as far behind it.
+    for (const side of [Math.floor(i % 8), (i % 8) + 1]) {
+      const nx = Math.sin(side * eighth),
+        nz = Math.cos(side * eighth),
+        far = 2 * (rim - x * nx - z * nz)
+      drops.push({ x: x + far * nx, z: z + far * nz, at, hits: 0.7 * hits })
+    }
   }
-  // The slope of the water at \`p\` metres from the shaft, and in z the air in it. \`pixel\` is the
-  // size of a pixel there: what is finer than that is left out. w is how far the crests
-  // gather the light on the floor.
-  vec4 stirred(vec2 p,float pixel){
-    vec2 slope=vec2(0.);float focus=0.;
-    vec3 here=fallHere(p);
-    // One drop at a time in each square of a hand's width, three squares deep.
-    float grid=.17,fine=smoothstep(.03,.01,pixel);
-    if(fine>0.&&length(here.xy)<1.5){
-      vec2 cell=floor(p/grid);
-      for(int i=0;i<9;i++){
-        vec2 own=cell+vec2(i%3-1,i/3-1);
-        float dice=waterDice(own+3.),beat=breeze*(1.5+dice)+7.*dice,since=fract(beat);
-        vec2 at=own+vec2(floor(beat)*.37,dice);
-        vec2 way=p-(own+.15+.7*vec2(waterDice(at+1.),waterDice(at+9.)))*grid;
-        float d=max(length(way),.001),front=.2*since;
-        float falls=step(waterDice(at+5.),3.*fallHere((own+.5)*grid).z+.01);
-        float ring=sin((d-front)*190.)*exp(-pow((d-front)*42.,2.))*(1.-since)*smoothstep(0.,.1,since);
-        slope+=falls*fine*.42*ring*way/d;
-      }
-    }
-    // Waves that run out from the three places nearest to here and cross each other.
-    float eighth=.7853982,round_=atan(p.x,p.y)/eighth,first=floor(round_)+.5;
-    float broad=smoothstep(.16,.04,pixel);
-    for(int i=-1;i<=1;i++){
-      float turn=(first+float(i))*eighth,name=mod(first+float(i)+8.,8.);
-      // The farthest of the three counts for nothing, so there is no seam where they change.
-      float part_=smoothstep(1.5,.8,abs(first+float(i)-round_));
-      vec2 way=p-3.42*vec2(sin(turn),cos(turn));
-      float d=length(way),own=waterNoise(p*2.3+name*7.+breeze*.5),swell=waterNoise(p*vec2(3.1,2.7)-way/max(d,.05)*breeze*.9+name*3.);
-      float fall=smoothstep(.1,.5,d)*exp(-.5*d)*swell*swell*2.2;
-      float quick=d*47.-breeze*15.+11.*own,slow=d*23.-breeze*10.+8.*own+name*3.;
-      fall*=broad*part_*1.45;
-      slope+=way/max(d,.05)*fall*(.075*sin(quick)+.06*sin(slow));
-      focus+=fall*(.4*cos(quick)+.3*cos(slow));
-    }
-    // Between them a small chop that keeps no direction.
-    float e=.03;
-    vec2 q=p*6.5+vec2(.9,-.7)*breeze+waterNoise(p*2.+breeze*.5);
-    float n=waterNoise(q);
-    slope-=vec2(waterNoise(q+vec2(e,0.))-n,waterNoise(q+vec2(0.,e))-n)/e*broad*(.07+.16*here.z);
+  return drops
+}
+export const fountainRipples = (): Ripples => ({
+  small: {
+    size: 256,
+    wide: 1.6,
+    frames: 64,
+    seconds: 1.6,
+    dent: 0.0055,
+    fade: 1.8,
+    steep: 0.15,
+    drops: Array.from({ length: 260 }, (_, i) => ({
+      x: 1.6 * roll(i + 0.1),
+      z: 1.6 * roll(i + 0.3),
+      at: 1.6 * roll(i + 0.7),
+      hits: 0.25 + roll(i + 0.9) ** 2,
+    })),
+  },
+  whole: {
+    size: 256,
+    wide: 18,
+    frames: 64,
+    seconds: 4.8,
+    dent: 0.055,
+    fade: 0.3,
+    steep: 0.085,
+    drops: falls(),
+    chop: { steep: 0.055, from: 0.15, to: 0.9 },
+  },
+})
+
+// Needs waterNoise and breeze of src/renderer/water.ts.
+export const fountainWaterGLSL = `${rippleGLSL(fountainRipples())}
+  // How thickly drops fall here, 1 in the middle of a place.
+  float fallHere(vec2 p){
+    float turn=(floor(atan(p.x,p.y)/${f(eighth)})+.5)*${f(eighth)};
+    vec2 out_=vec2(sin(turn),cos(turn));
+    float along=dot(p,out_)-${f(lands)},across=dot(p,vec2(out_.y,-out_.x));
+    return exp(-along*along*3.-across*across*5.);
+  }
+  // The slope of the water at \`p\` metres from the shaft, and in z the air in it. \`dx\` and
+  // \`dy\` are how far the next pixels lie.
+  vec3 stirred(vec2 p,vec2 dx,vec2 dy){
+    float here=fallHere(p);
+    vec2 slope=rippleWhole(p,breeze,dx,dy);
+    // Rings of single drops: dense where the jets land, and none a few steps farther out. The
+    // second layer lies turned and runs at another pace, so nothing is seen to repeat.
+    const mat2 turned=mat2(.8,.6,-.6,.8);
+    slope+=1.2*here*ripple(p,breeze,dx,dy);
+    slope+=.8*here*(ripple(turned*p*.83+.37,breeze*.91+.5,turned*dx*.83,turned*dy*.83)*turned);
     float froth=waterNoise(p*31.+vec2(3.,-2.)*breeze)*.6+.4*waterNoise(p*67.-vec2(4.,3.)*breeze);
-    return vec4(slope,here.z*smoothstep(.75-.5*here.z,1.,froth+.25*here.z),focus);
+    return vec3(slope,here*smoothstep(.75-.5*here,1.,froth+.25*here));
   }`
 export const inBasin = `length(p)<${f(fountain.rim * 1.1)}`
 export const basinMiddle = `vec2(${f(fountain.x)},${f(fountain.z)})`

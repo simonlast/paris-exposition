@@ -14,14 +14,22 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 ## Jets
 
-`addJet({ from, push, floor, bore })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. A clear thread leaves the pipe and wavers. After half a second it is 400 single drops, each a streak as long as a film would see it. A drop lands where and when it must and leaps up again as a bead or a short crown. The graphics card works all of it out from the time. From farther than 16 m fewer drops are drawn and each counts for more. The jets are not in the mirror, where they would stand still.
+`addJet({ from, push, floor, bore, basin })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. `basin` is called once, when somebody first comes near.
+
+Each jet is two ribbons along its arc, turned to the eye: its heart, and the drops that stray. Their water is one picture, `src/renderer/jetPicture.ts`, painted once in the page in about 0.15 s. Across it runs the time at which water left the pipe. A drop keeps that time while it flies, so it keeps its place in the picture, and the picture only slides along the arc. Streaks grow longer as the water falls faster without any further work. Thousands of drops cost as much as the ribbon, and the smaller copies of the picture hold the right mean from afar, so nothing flickers. The first half second is a clear rod. Where a jet lands, crowns from the same picture and beads leap up. The fountain with 128 jets takes a fifth of the triangles of the version with single drops. Drops grow with the width of a ribbon, so a strong jet is several jets beside each other. The jets are not in the mirror, where they would stand still.
 
 What makes water look like water, from the photograph and a [slow film of a garden fountain](https://archive.org/details/4k-free-stock-footage-mariojrmatos-water-jet-fountain) (Mário J. R. Matos, CC BY 4.0):
 
 - Falling water is separate streaks, never a veil. A soft white ribbon looks like a ghost.
 - It is greyer than the sky and brighter than a wall. Pure white looks like paint. Only a few drops catch the sun.
 - Where drops land the surface has rings, low torn crowns and beads that leap a hand high. No lasting foam.
-- The basin is restless everywhere, most near the jets, and what it mirrors breaks up in long pieces (`src/places/south/fountainWater.ts`).
+- The basin is restless everywhere, most near the jets, and what it mirrors breaks up in long pieces.
+
+## Waves under jets
+
+`src/renderer/rippleLoop.ts` works out the waves of a basin from the drops that fall into it. Every wavelength runs at its own speed, by weight and surface tension, so rings send fine waves ahead and pass through each other, as real ones do. The result is a loop without a seam, kept as pictures of slopes: one of the whole basin, 18 m wide and 4.8 s long, with the places where the jets land and the rim that throws waves back, and one of single drops, 1.6 m wide and 1.6 s long, for where the jets land. A worker makes both in two to four seconds when somebody first comes within 150 m, and they take 22 MB on the card. A dot of water then reads six pictures at most, instead of working out some sixty noises. `fountainRipples` in `src/places/south/fountainWater.ts` holds the numbers for Lalique's basin.
+
+Tried and dropped: rings painted with sines (they look like contour lines or syrup), faint rings of single drops over the whole basin (it seems to rain), and the pictures enlarged or shrunk for a third layer (giant rings, or landing places where no jet lands).
 
 - Lalique's fountain (`src/places/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water. The arcs were read off that photograph: they slope down at once, at about 2 metres a second at the top and 3.4 at the foot, stay fine threads for two metres and all land 2.9 to 3.7 m from the middle.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.

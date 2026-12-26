@@ -9,6 +9,7 @@ import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, Vector3
 import { grassGround, turfed } from '../../plants/gardens.ts'
 import { box, group, placement, relief, sized } from '../../kit/kit.ts'
 import { addJet } from '../../renderer/jets.ts'
+import { prepareRipples } from '../../renderer/ripples.ts'
 import {
   ball,
   blend,
@@ -24,6 +25,7 @@ import {
 } from '../../kit/southKit.ts'
 import { prism } from './courtArt.ts'
 import { fountain } from './courtSites.ts'
+import { fountainRipples } from './fountainWater.ts'
 import { mix } from './plumet.ts'
 
 const rings = [
@@ -522,6 +524,7 @@ function band(inset: number): [number, number][] {
 // taken by day with the water shut off.
 // `y` is the height of the rail, and `up` and `r` place the mouth of the pipe on it.
 let springs = 0
+const stir = () => prepareRipples(fountainRipples())
 function spring(y: number, up: number, r: number) {
   const frame = placement(),
     k = frame.getMaxScaleOnAxis(),
@@ -532,7 +535,7 @@ function spring(y: number, up: number, r: number) {
   const from = new Vector3(0, up, r).applyMatrix4(frame)
   const out = new Vector3(aside, 0, 1).transformDirection(frame).multiplyScalar(speed)
   out.y = -0.22 * speed
-  addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005 })
+  addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005, basin: stir })
 }
 function standing() {
   for (let i = 0; i < 4; i++) relief('lalique-base', quarter, 0, 0.1, 0, 1, 1, 1, 0xffffff, i * 90 - 2)
