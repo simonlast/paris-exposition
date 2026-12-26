@@ -246,7 +246,11 @@ export async function drawCoats(canvas, context, read, wait) {
   scene.matrixWorldAutoUpdate = false
   camera.position.set(0, 0.5, 11)
   camera.updateMatrixWorld()
-  const joined = joinParts(renderer, scene, { fine: true, coats: (g) => (g === slab ? flatCoat : coat) })
+  const joined = joinParts(renderer, scene, {
+    fine: true,
+    coats: (g) => (g === slab ? flatCoat : coat),
+    coatMasks: 256,
+  })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const { dress, dressed, turn, tear, lay, lift, face, page, mask } = joined.coats()

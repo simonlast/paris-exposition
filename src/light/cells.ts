@@ -75,9 +75,8 @@ export type Cell = {
   /** Flat faces of copies whose tiles are here. Each copy has its own size, and so its own spots. */
   faces: [copy: number, faces: number[]][]
   pages: number
-  /** Pictures with four masks in one another. */
+  /** Masks of the sun may follow the pages, and are not read: its shadows are drawn live. */
   masks: number
-  /** `mask` is below nought if it has none, and else four times the picture and then the channel. */
   tiles: [
     copy: number,
     face: number,
@@ -87,9 +86,7 @@ export type Cell = {
     page: number,
     left: number,
     top: number,
-    mask: number,
-    maskLeft: number,
-    maskTop: number,
+    ...unread: number[],
   ][]
   /** Shapes that stand more than once, whose samples lie in files of their own. */
   shared: [shape: number, level: number][]
@@ -165,13 +162,12 @@ function undone(bytes: Uint8Array, side: number, channels: number) {
 export type Learnt = { shape: number; places: Places }
 export type Worn = { copy: number; level: number; patches: Uint32Array; words: Uint32Array }
 export type Faced = { copy: number; flats: Flats }
-/** Pages and masks of a tile are counted within the cell. */
+/** The page of a tile is counted within the cell. */
 export type Come = {
   places: Learnt[]
   worn: Worn[]
   faces: Faced[]
   pages: Page[]
-  masks: Uint8Array<ArrayBuffer>[]
   tiles: Tile[]
   shared: Cell['shared']
 }
@@ -212,14 +208,16 @@ export function readCell(
         const one = picture(pageSize, 4)
         return { one, two: picture(pageSize, 4) }
       })
-  const masks = Array.from({ length: head.masks }, () => picture(4 * pageSize, 4))
-  const tiles = head.tiles.map(
-    ([copy, face, level, x, y, page, left, top, mask, maskLeft, maskTop]): Tile => ({
-      ...{ copy, face, level, x, y, page, at: [left, top] },
-      ...(mask >= 0 && { mask, maskAt: [maskLeft, maskTop] }),
-    }),
-  )
-  return { places, worn, faces, pages, masks, tiles, shared: head.shared }
+  const tiles = head.tiles.map(([copy, face, level, x, y, page, left, top]): Tile => ({
+    copy,
+    face,
+    level,
+    x,
+    y,
+    page,
+    at: [left, top],
+  }))
+  return { places, worn, faces, pages, tiles, shared: head.shared }
 }
 // Where each number of a sample goes in its two words, how large it can be in a file, and how large it is there.
 const fields = (bright: number) => [

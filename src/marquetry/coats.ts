@@ -33,8 +33,6 @@ const step = pageSize - 1,
   fine = 4,
   abreast = across / pageSize,
   masksAbreast = across / (fine * pageSize)
-// All of it is one texture with three layers, as a finish can only have so many.
-const layers = 3
 /** `one` and `two` have four bytes for each of 64 x 64 spots. */
 export type Page = { one: Uint8Array; two: Uint8Array }
 /** Which tile of a copy: the number of the face, how often it is halved, and column and row. */
@@ -52,7 +50,7 @@ export type Tile = Where & {
 export const pagesAlong = (spots: number) => Math.max(1, Math.ceil(spots / step))
 
 /** The coats of all copies in one room on the card, `bytes` large at most. */
-export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = pages / 16) {
+export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = 0) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const limit = Math.max(1, Math.floor(bytes / (8 * across)))
   const room = roomIn(limit)
@@ -179,9 +177,10 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       Math.ceil(pages / abreast) * pageSize,
       Math.ceil(masks / masksAbreast) * fine * pageSize,
     )
+    // All of it is one texture, as a finish can only have so many. The masks are its third layer.
     const texture = gl.createTexture()!
     renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY, texture)
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, across, high, layers)
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, across, high, masks ? 3 : 2)
     for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, side, gl.LINEAR)
     pictures.sourceTexture = texture

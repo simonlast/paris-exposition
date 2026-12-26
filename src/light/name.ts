@@ -32,7 +32,3 @@ export const lightPages =
   typeof location === 'undefined'
     ? undefined
     : Number(new URLSearchParams(location.search).get('pages')) || undefined
-/** Where something came or went since the light was traced: from and to along the way of the sun, and from and to
- * across it, in metres (tools/light/surfaces/changes.py). There the shadows are drawn live. */
-export const stale: number[][] =
-  surfacesName === 'fair' && 'stale' in fair ? (fair.stale as number[][]) : []
