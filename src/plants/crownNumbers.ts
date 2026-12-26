@@ -309,8 +309,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       // Rounded off at its end. With a point there, which bends down out of
       // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
-      s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
+        [a0, a1, tip, b1, b0] = [at(0.66, 1), at(0.89, 0.74), at(1, 0), at(0.89, -0.74), at(0.66, -1)]
+      s.index.push(root, a0, a1, root, a1, tip, root, tip, b1, root, b1, b0)
     }
   } else if (
     species > 1 &&
