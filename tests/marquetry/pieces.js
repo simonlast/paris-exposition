@@ -287,22 +287,34 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
-  // Who comes to another place sees all of it in the first picture, not only from the next on:
-  // as much as if nothing was left out because it is hidden.
+  // Who comes to another place sees all of it. The first two pictures are coarser, as it is not known
+  // yet what is hidden, but nothing is missing in them. The third is as good as if nothing was
+  // left out because it is hidden.
   const leap = async (all, from, to) => {
     if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: all, unhidden: all })
     stand(places[from])
     for (let i = 0; i < 6; i++) (draw(), await wait())
     stand(places[to])
     draw()
-    return read(wide, high)
+    const first = await read(wide, high)
+    draw()
+    draw()
+    return [first, await read(wide, high)]
   }
   // Round the corner, and back before the wall, where what the shader carries stands above it.
   for (const [from, to] of [
     [0, 3],
     [3, 0],
   ]) {
-    const [some, all] = [await leap(false, from, to), await leap(true, from, to)]
+    const [[first, some], [, all]] = [await leap(false, from, to), await leap(true, from, to)]
+    let rough = 0
+    for (let i = 0; i < all.length; i += 4)
+      if ([0, 1, 2].some((k) => Math.abs(first[i + k] - all[i + k]) > 24)) rough++
+    const share = (400 * rough) / all.length
+    console.info(
+      `the first picture after a leap: ${share.toFixed(2)} % of the pixels are unlike the third`,
+    )
+    if (share > 5) console.error('Something is missing in the first picture after a leap')
     let off = 0
     for (let i = 0; i < some.length; i += 4) if ([0, 1, 2].some((k) => some[i + k] !== all[i + k])) off++
     // Where two surfaces lie at the same depth, the one that the card lists last is seen, and that

@@ -56,6 +56,13 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // card keeps the room for its largest pass for good. So the first ones are coarser by this much.
 const blindly = 8
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
+// After a leap it is the same, as the last picture tells nothing of the new place. By then people
+// look, so it is known after one picture and as good as fine in the next.
+const leaps = 20
+/** Whether the eye is all at once somewhere else, or looks another way. */
+const leapt = (view: ArrayLike<number>, before: ArrayLike<number>, eye: number[], was: number[]) =>
+  Math.hypot(...eye.map((n, i) => n - was[i])) >= leaps ||
+  view[2] * before[2] + view[6] * before[6] + view[10] * before[10] < 0.3
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
 /**
@@ -1683,7 +1690,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const peak = [0, 0]
     // How much coarser it is than it should be, until it is known what is hidden.
     let blind = 1,
-      pictures = 0
+      pictures = 0,
+      stood: { eye: number[]; view: number[] } | undefined
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
@@ -1717,7 +1725,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           if (by > 1) {
             // Nobody may take this for a picture that has all it needs.
             told.rough = told.plain = told.seen
-            if (sees && blind === by) blind = by > 4 ? 2.5 : 1
+            if (sees && unseen && blind === by) blind = by > 4 ? 2.5 : 1
           }
           const showing = lists.shows ? 10 * most : 0
           // What is drawn in the first go, and in the second.
@@ -1762,10 +1770,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       choose(to: Look) {
         frame++
         for (const give of idle) give()
-        // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
-        if (!unseen) pictures = 0
-        if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
-        else if (!pictures++ && !lists.shows?.last) blind = blindly
+        if (bare && to.hide) {
+          const now = { eye: Array.from(to.eye).slice(0, 3), view: Array.from(to.hide.view) }
+          const far = !!stood && leapt(now.view, stood.view, now.eye, stood.eye)
+          stood = now
+          if (!unseen) {
+            pictures = 0
+            blind = far ? blindly : blind > 4 ? 2.5 : 1
+          } else if (pictures > 40)
+            // Not for ever where nothing tells what is hidden.
+            blind = 1
+          else if (!pictures++ && !lists.shows?.last) blind = blindly
+        } else blind = 1
         const numbers = [
           ...Array.from(to.sides),
           ...Array.from(to.eye).slice(0, 3),
