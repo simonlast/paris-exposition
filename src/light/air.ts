@@ -31,8 +31,11 @@ export const airUniforms: Record<string, T.IUniform> = {
   fineOn: fineUniforms.fineOn,
 }
 
+// How finely each of the seven numbers is told.
+const steps = [255, 63, 63, 1, 63, 63, 63]
 /** Cells as the card wants them, four bytes for the light and four for the way. The file has them number by
- * number, each as its difference to the one beside it. */
+ * number, each as its difference to the middle one of the three beside it that came before (`bytes_of` in
+ * tools/light/air/air.py). */
 export function readCells(file: Uint8Array, [w, h, d]: number[]) {
   const size = w * h * d
   const light = new Uint8Array(4 * size),
@@ -40,13 +43,18 @@ export function readCells(file: Uint8Array, [w, h, d]: number[]) {
   let from = 0
   for (let number = 0; number < 7; number++) {
     const [to, k] = number < 4 ? [light, number] : [way, number - 4]
+    const begin = from
     for (let z = 0; z < d; z++)
-      for (let y = 0, last = 0; y < h; y++)
+      for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++, from++) {
-          const at = 4 * ((z * h + y) * w + x) + k
-          if (!x) last = y ? to[at - 4 * w] : 0
-          to[at] = last = (last + file[from]) & 255
+          const a = x ? file[from - 1] : 0,
+            b = y ? file[from - w] : 0,
+            c = z ? file[from - w * h] : 0
+          const middle = a > b ? (b > c ? b : a > c ? c : a) : a > c ? a : b > c ? c : b
+          file[from] += middle
         }
+    const full = 255 / steps[number]
+    for (let i = 0; i < size; i++) to[4 * i + k] = Math.round(file[begin + i] * full)
   }
   return { light, way }
 }

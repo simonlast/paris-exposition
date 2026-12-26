@@ -1,6 +1,7 @@
 // Draws random places at eye height with the light of the surfaces and with today's, one beside the other in
 // name, to look for dark patches and hard edges that chosen views miss.
 //   node tools/light/surfaces/look.mjs <folder> [--gpu | --new] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair] [--only=new] [--pages=16384]
+//     [--air=NAME] as another, the soft light in public/light/air/NAME
 //     [--truth]  as a third, light traced for every dot, from public/light/truth (truth.py)
 //     [--at=bridge:13,0,1.72,-90,5;…]  places of one's own and larger pictures: name:x,z,height,yaw,pitch
 // Each place gives NN-new.jpg and NN-today.jpg, and places.json tells where it is.
@@ -44,6 +45,8 @@ for (const [name, query, those = mine] of [
     '&surfaces=' + option('surfaces', 'fair') + (option('pages') ? '&pages=' + option('pages') : ''),
   ],
   ['today', '&surfaces='],
+  // The soft light in the air (docs/soft-light.md).
+  ...(option('air') ? [['air', '&air=' + option('air')]] : []),
   ...(args.includes('--truth')
     ? mine.map((one) => ['truth', '&surfaces=fair&truth=' + one.name, [one]])
     : []),
