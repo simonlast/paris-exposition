@@ -33,3 +33,5 @@ A block is 32 cells along each side, and five by five blocks of each level lie a
     python3 tools/light/air/air.py join public/light/air/<name> <file.npz> ...
 
 The page draws with it at `?air=<name>`.
+
+`[send air of RUN]` joins what a run traced and sends it to the bucket, beside the other light. The end of its log says the name, and `?air=<that>.light` draws with it from anywhere.

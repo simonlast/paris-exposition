@@ -2,6 +2,8 @@ name: Trace the soft light in the air
 # The soft light of the walk in cells of the air (docs/soft-light.md), square by square on some hosted Linux machines.
 # [trace air of 123] in the message of a commit that changes a file named below traces the whole fair, with the shapes
 # that the job `scene` of run 123 of surfaces.yml has kept. [air squares 0,-64,64 64,-64,64] beside it takes only those.
+# [send air of 456] joins what run 456 traced and sends it to the bucket beside the other light. Its log says the
+# name for ?air=NAME.light.
 # The artifact air-light holds the two files of the page. Eight machines at once, so that a release finds a free one.
 on:
   push:
@@ -71,3 +73,20 @@ jobs:
           include-hidden-files: true
           path: .test/light
           retention-days: 14
+  send:
+    if: contains(github.event.head_commit.message, '[send air of ')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install --break-system-packages numpy scipy
+      - run: |
+          gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
+          python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
+          name=$(sha256sum .test/light/air.gz | cut -c1-20).light
+          mv .test/light/air.gz ".test/light/$name"
+          sha256sum .test/light/* && ls -l .test/light
+          bash tools/publish/light.sh .test/light surfaces
+          echo "?air=$name"
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
