@@ -7,6 +7,7 @@ import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 import { probe } from './switches.ts'
+import { foremost } from './wishes.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -75,7 +76,6 @@ const beforehand = 20
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
-const foremost = 1e5
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
@@ -269,6 +269,7 @@ export function storeOf(
     use,
     leave,
     load,
+    feed,
     bring,
     arrive,
     keepNone,
@@ -276,6 +277,8 @@ export function storeOf(
     bringDrawn,
     outline,
     outlinesNow,
+    /** Whether an outline is on its way that all else waits for. */
+    urges: () => urges,
     /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
     outlined: false,
     /** Whether steps are there of which some pieces never came. */
@@ -1137,8 +1140,6 @@ export function storeOf(
       long *= hurry
     }
     const until = performance.now() + long
-    const before = store.sent
-    let full = false
     calls++
     if (gappy.size && store.mends && !probe?.gaps && calls - wished > settled && !store.waits())
       if (!store.crowded()) mend(1e6)
@@ -1163,7 +1164,20 @@ export function storeOf(
         if (shape.here[s]) early.delete(name)
         else askUnder(shape, s, 1)
       }
-    takeIn(() => store.sent - before >= bytes || (long < Infinity && performance.now() > until))
+    return send(bytes, until)
+  }
+  /**
+   * Go on with it before the next picture, for when much of this one is too rough: whoever reads
+   * runs out of work long before a picture of 40 ms is over. What to ask for next is only judged
+   * with a picture.
+   */
+  function feed(bytes: number, long: number) {
+    return send(bytes, performance.now() + long)
+  }
+  function send(bytes: number, until: number) {
+    const before = store.sent
+    let full = false
+    takeIn(() => store.sent - before >= bytes || performance.now() > until)
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
@@ -1172,7 +1186,7 @@ export function storeOf(
       return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
     }
     while ((came.length || goes()) && store.sent - before < bytes && !full) {
-      if (long < Infinity && performance.now() > until) break
+      if (performance.now() > until) break
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.pieces)
