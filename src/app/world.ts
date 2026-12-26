@@ -165,12 +165,13 @@ export async function world(
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
-  // Workers need seconds to make the wood of the trees.
-  const growing = grownTrees(treesURL)
+  // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
+  // long to prepare. The trees are large, so they come while the bridge is built, and what is
+  // needed later comes behind them.
+  let begun = () => {}
+  const building = new Promise<void>((done) => (begun = done))
   const { plan, houses } = loadCity()
   void there('houses', houses)
-  // Building can't begin without these, so they have the line to themselves at first. A file
-  // that can come while the page builds waits for them.
   const begins = Promise.all([
     there('finishes', streetMaterials()),
     there('gilding', loadGilding()),
@@ -180,14 +181,17 @@ export async function world(
     // Without it the walk has live light.
     loadAir(opening).catch((error) => console.warn('No soft light', error)),
   ])
+  begins.then(begun, begun)
+  const growing = building.then(() => there('trees', grownTrees(treesURL)))
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
     loadReliefs(),
     again(loadCloth),
   ])
+  void there('reliefs and cloth', fair)
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
-  const carved = loadSculpture(opening, lightStatues)
-  const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  const carved = there('statues', loadSculpture(opening, lightStatues))
+  const behind = <R>(get: () => Promise<R>) => growing.then(get)
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
@@ -269,9 +273,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = foliageTexture(renderer, growing)
+  const green = building.then(() => foliageTexture(renderer, growing))
   green.catch(() => {})
-  const lighting = reverse ? undefined : there('lighting', loadLighting())
+  const lighting = reverse ? undefined : there('lighting', behind(loadLighting))
   lighting?.catch(() => {})
   const [finishes, gilding] = await begins
   probe?.end()
