@@ -2052,10 +2052,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   }
   /**
    * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
-   * `later` what is in view goes first, unless it is several times less rough.
+   * `later` what is in view goes first: this counts only so much.
    */
-  function about(to: Look, { far = 1, later = false } = {}) {
-    const rank = later ? aside / 16 : aside / 2
+  function about(to: Look, { far = 1, later }: { far?: number; later?: number } = {}) {
+    const rank = aside * (later ?? 1 / 2)
     if (!pairs.count) return
     const { now, then } = round
     const eye = Array.from(to.eye).slice(0, 3)
