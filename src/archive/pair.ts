@@ -105,7 +105,7 @@ export function pair(
       changed()
     }
     photo.decode().then(comes, comes)
-    setTimeout(comes, 1500)
+    setTimeout(comes, 600)
     photo.alt = m.name + ' in 1925'
     el('historical').textContent = m.name
     el('pairCredit').textContent = ''
