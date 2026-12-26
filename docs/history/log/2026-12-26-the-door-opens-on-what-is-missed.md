@@ -37,3 +37,5 @@ The last one stays. The second and third left the line idle while workers prepar
 The file of small pictures (6.9 MB) hands out each picture as soon as it is there, and the ground's, which are its largest and needed last, are at its end.
 
 In such a trial the page also loads 2.6 MB of builders (`jobs-*.js`), because the stored shapes are older than the code and three beds are missing. A release has them all.
+
+The first form of this kept the page from opening. `behind` handed what it had waited for to the function it was given, so the light of the walk took the trees for its list of places and failed. I had taken the missing stage in my own trial for the end of the time I had given it. **A trial of the opening counts only once it has reached the door.**
