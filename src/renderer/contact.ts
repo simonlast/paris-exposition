@@ -170,7 +170,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,softHere;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -282,7 +282,10 @@ export function contactPass() {
     }
     vec3 plate;
     if(looked.x>0.&&walk>0.){
-     plate=lookFilm(c);
+     // Corners finer than the cells of the soft light stay a little too light in it. Beside light
+     // that was traced for every dot, only the darkest tones of the walk were off.
+     float dim=dot(c,vec3(.2126,.7152,.0722));
+     plate=lookFilm(c*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.

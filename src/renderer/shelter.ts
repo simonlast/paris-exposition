@@ -145,8 +145,9 @@ export const skyExposure = `
         dustedPaint=mix(dustedPaint,vec3(1.),roomAir);
       #endif
       #ifdef SOFT_READ
-        // The dark heart of a hedge is no paint. With dust on it it shows brown between the leaves.
-        dustedPaint=mix(dustedPaint,vec3(1.),softKnown*smoothstep(1.2,1.4,duskyPaint.g/max(duskyPaint.r,duskyPaint.b)));
+        // It made up for shade that was too bright and dull around them. In traced light dark
+        // things are as dark as in the photographs' own.
+        dustedPaint=mix(dustedPaint,vec3(1.),softKnown);
       #endif
       // Water, glass and lacquer stay black.
       dustedPaint=mix(vec3(1.),dustedPaint,smoothstep(.22,.42,material.roughness));
