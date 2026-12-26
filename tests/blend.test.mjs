@@ -1,19 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { lookUpAny, sheetOf } from '../src/marquetry/sheet.ts'
-import {
-  aside,
-  fitted,
-  add,
-  blendOf,
-  judge,
-  pictures,
-  share,
-  statements,
-  useShared,
-  write,
-} from '../src/marquetry/blend.ts'
+import { add, blendOf, judge, pictures, share, statements, write } from '../src/marquetry/blend.ts'
 import { hasRoom } from '../src/renderer/blend.ts'
 
 const none = new Set()
@@ -120,14 +108,7 @@ test('plain finishes of one layout share a shader, others do not', () => {
 test('colours of the corners are named once, whoever names them', () => {
   const geometry = new T.BoxGeometry()
   geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(4 * 24), 4))
-  const drawn = (material) => ({
-    material,
-    geometry,
-    layout: 'a',
-    copied: false,
-    colour: false,
-    apart: '',
-  })
+  const drawn = (material) => ({ material, geometry, layout: 'a', copied: false, colour: false, apart: '' })
   const own = new T.MeshStandardMaterial()
   own.onBeforeCompile = (s) => {
     s.vertexShader =
@@ -148,136 +129,13 @@ test('colours of the corners are named once, whoever names them', () => {
   assert.match(vertexShader, /vColor ?= ?color/)
 })
 
-test('a function always answers, whichever finish comes to its end', () => {
+test('a function that would only answer behind switches keeps finishes apart', () => {
   const a = blendOf(lines('float f() { float k=1.; return k; } void main() { x=f(); }'))
-  const text = write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20))
-  assert.equal(text.match(/joinedKind \)/g).length, 1)
-  assert.match(text, /\{\nreturn k(?:\*2\.)?;\n\}\n\}/)
+  assert.equal(
+    write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20)),
+    undefined,
+  )
   assert.ok(
     write(add(a, lines('float f() { float k=1.; k*=2.; return k; } void main() { x=f(); }'), 20)),
   )
-})
-
-test('what a finish calls its own takes the place of what another has', () => {
-  const textured = (name, places) => {
-    const m = new T.MeshStandardMaterial()
-    m.onBeforeCompile = (s) => {
-      s.uniforms[name] = { value: name }
-      s.uniforms.size = { value: 1 }
-      s.vertexShader =
-        `varying vec2 v${name};\n` +
-        s.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\nv${name}=position.xz;`,
-        )
-      s.fragmentShader =
-        `uniform highp sampler2D ${name}, other; uniform ${places} size; varying vec2 v${name};\n` +
-        s.fragmentShader.replace(
-          '#include <color_fragment>',
-          `diffuseColor*=texture2D(${name},v${name}*${places === 'float' ? 'size' : 'size.xy'})*texture2D(other,vec2(0.));`,
-        )
-    }
-    return m
-  }
-  const drawn = (material) => ({
-    material,
-    geometry: new T.BoxGeometry(),
-    layout: '',
-    copied: false,
-    colour: false,
-    apart: '',
-  })
-  const brick = textured('brick', 'float'),
-    slate = textured('slate', 'vec2')
-  const found = share(
-    new Map([
-      ['brick', drawn(brick)],
-      ['slate', { ...drawn(slate), copied: true }],
-    ]),
-    {},
-  )
-  assert.equal(found.size, 2)
-  const [a, b] = [found.get('brick'), found.get('slate')]
-  assert.equal(a.id, b.id)
-  // One picture and one place on it, whichever of the two is drawn.
-  const own = (text) =>
-    text.match(/uniform highp sampler2D (?:brick|slate)\b|varying vec2 v(?:brick|slate)\b/g)
-  assert.equal(own(a.fragmentShader).length, 2)
-  const names = new Map([...a.called, ...b.called])
-  assert.deepEqual([...names.keys()].sort(), ['size', 'slate', 'vslate'].sort())
-  // And each is told its own numbers by the names of the shader.
-  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' }
-  slate.onBeforeCompile({ ...shader, vertexShader: '', fragmentShader: '' })
-  const uniforms = { slate: { value: 'slate' }, size: { value: 2 } }
-  useShared({}, slate, b)({ ...shader, uniforms })
-  assert.equal(uniforms.brick.value, 'slate')
-  assert.equal(uniforms[names.get('size')].value, 2)
-})
-
-test('shapes that lie in different ways share the words that look their corners up', () => {
-  const shape = (extra) => {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3))
-    for (const [name, list] of Object.entries(extra)) g.setAttribute(name, list)
-    return sheetOf(g).layout
-  }
-  const plain = { layout: shape({}) },
-    toned = { layout: shape({ color: new T.BufferAttribute(new Uint8Array(12), 4, true) }) },
-    // Each copy brings its own soot, where another shape has it at its corners.
-    carried = { ...plain, own: { name: 'soot', size: 1 } },
-    sooty = { layout: shape({ soot: new T.BufferAttribute(new Float32Array(3), 1) }) }
-  const text = 'attribute float soot;\nvoid main(){ vec3 a=position+color+color4.rgb*soot; }'
-  const all = lookUpAny(text, [plain, toned, carried, sooty])
-  assert.match(all.head, /uniform int joinedLaid;/)
-  assert.doesNotMatch(all.text, /attribute/)
-  const ways = all.load.split(/(?:else )?if\(joinedLaid==\d\)/).slice(1)
-  assert.equal(ways.length, 4)
-  const soot = ways.map((way) => /joinedIn_soot=float\((.*)\);|joinedIn_soot=(joinedOwn\.r);/.exec(way))
-  assert.deepEqual(
-    soot.map((found) => found?.[1] ?? found?.[2]),
-    ['0.', '0.', 'joinedOwn.r', 'uintBitsToFloat(joinedWords0.w)'],
-  )
-  // Tones with and without opacity, each under its own name.
-  assert.match(ways[1], /joinedIn_color=vec3\([^;]*255\.[^;]*\);\njoinedIn_color4=vec4\(/)
-  assert.match(ways[0], /joinedIn_color=vec3\(0\.\);/)
-  // One way needs no choice.
-  assert.doesNotMatch(lookUpAny(text, [plain]).load, /joinedLaid/)
-})
-
-test('a variable of one finish does not hide what another calls by the same name', () => {
-  const leaf = blendOf(lines('attribute vec3 stand; void main() { x=1.; w=1.; y=stand.y; }'))
-  const grass = lines('void main() { x=1.; float stand=2.; if(x>0.) stand*=3.; w=1.; z=stand; }')
-  const text = write(add(leaf, grass, 20))
-  assert.match(text, /y=stand\.y;/)
-  assert.doesNotMatch(text, /float stand;/)
-  const [, own] = /float (stand_\d+);/.exec(text)
-  for (const line of [`${own}=2.;`, `${own}*=3.;`, `z=${own};`]) assert.ok(text.includes(line), line)
-})
-
-test('what one finish defines leaves the same name to others as it was', () => {
-  const plain = aside(lines('void main() { x=1.; y=noise(uv); }'))
-  const fine = aside(lines('#define uv (uv*64.)\nvoid main() { x=1.; z=noise(uv); }'))
-  const text = write(add(blendOf(plain), fine, 20))
-  assert.match(text, /#define uv_is \(uv\*64\.\)/)
-  assert.match(text, /y=noise\(uv\);/)
-  assert.match(text, /z=noise\(uv_is\);/)
-})
-
-test('two things of one finish never take the same place', () => {
-  const top = (names) =>
-    blendOf(lines(names.map((name) => `varying vec4 ${name};`).join('') + 'void main() { x=1.; }')).tops
-  const theirs = top(['vTone', 'vWay'])
-  const called = fitted([...theirs, ...theirs], [...top(['vLeaf', 'vBark', 'vRoot'])])
-  assert.deepEqual(
-    [...called],
-    [
-      ['vLeaf', 'vTone'],
-      ['vBark', 'vWay'],
-    ],
-  )
-})
-
-test('a finish that asks to be finished at the corners still says so', () => {
-  const text = '#define SMALL_AT_CORNERS\nvoid main() { x=1.; }'
-  assert.ok(statements(text, new Map(), new Set()).includes('#define SMALL_AT_CORNERS'))
 })

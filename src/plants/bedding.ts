@@ -3224,9 +3224,9 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
-  const lawns = (eye: T.Vector3) => {
+  const lawns = (eye: T.Vector3, forPool = false) => {
     roam(eye)
-    plotted(eye)
+    plotted(eye, forPool)
   }
   // Whether the lawns are laid out for a pool just now, and not for the visitor.
   let elsewhere = false
@@ -3234,7 +3234,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
     if (forPool && pieces) {
       elsewhere = true
-      return lawns(eye)
+      return lawns(eye, true)
     }
     // All of it only depends on where the visitor stands.
     if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {
