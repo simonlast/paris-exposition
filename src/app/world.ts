@@ -604,10 +604,9 @@ export async function world(
   // Whether that door is still shut, and whether something in view has no shade from far away yet.
   let doorShut = behindDoor,
     farShadeLacks = false
-  // The crisp shadows around the visitor, and where they stood in the last picture.
+  // The crisp shadows around the visitor.
   const circle = sunCircle()
   let circleShut = false
-  const stoodAt = new T.Vector3(Infinity, 0, 0)
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
   // Whether it has all of that.
@@ -937,8 +936,9 @@ export async function world(
       soft?.follow([x, y, z], !!probe)
     }
     if (!lens && joined) {
-      const fresh = doorShut || stoodAt.distanceTo(camera.position) >= 20
-      stoodAt.copy(camera.position)
+      // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
+      // the trees otherwise than the crisp one, and the change is plain to see.
+      const fresh = doorShut && !!fromTheGate
       const lacks = circle.moves() && joined.shadeLacks()
       const ready = !fresh || shadeStands()
       const share = circle.share(performance.now(), { fresh, ready, lacks })
@@ -1213,7 +1213,7 @@ export async function world(
     const dim = () => {
       used = leavesDark ? 0 : used + 1
       // What the large map shows is enough until the crisp shadows are whole.
-      const lacks = farShadeLacks || (!shadeStands() && !!joined?.shadeLacks())
+      const lacks = farShadeLacks || (!(fromTheGate && shadeStands()) && !!joined?.shadeLacks())
       return performance.now() - since < 6000 && (used < 5 || lacks)
     }
     await wait('shade', dim, meanwhile?.view)
