@@ -5,6 +5,7 @@
 // --missing leaves out what is drawn already, to go on after the browser was lost.
 // --at=bridge:13,0,1.72,-90,5;…  draws views of the walk instead, to trace the light it should have:
 // name:x,z,height,yaw,pitch. photo.py finds camera and sun beside the drawing.
+// --query=sun=bridge  is what stands behind the ? of the address, to try something out.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
 // Views of the walk take it from public/light/plates: --at=bridge:…;bridge-other:… lays two lights on one view.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -68,6 +69,10 @@ const patches = {
   ...(picture &&
     walks.length && {
       'src/app/world.ts': [
+        'const sunView = sunWalk(renderer)',
+        'const sunView = sunWalk(renderer);globalThis.sunView=sunView',
+        'sunView?.follow(x, y, z, rough() || !!probe)',
+        'sunView?.follow(x, y, z, true)',
         'const stops = lens',
         'globalThis.air=air;const stops = lens',
         'const plate = lens?.id ? lightPlate(lens.id) : undefined',
@@ -123,13 +128,17 @@ const settled = async () => {
   await page.waitForLoadState('networkidle')
   for (let calm = 0; calm < 3;) {
     await page.waitForTimeout(150)
-    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
+    calm = (await page.evaluate(() => window.busy + (window.sunView?.asked() ?? 0))) > 0 ? 0 : calm + 1
   }
 }
-await page.evaluate(async () => {
-  const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(window.view)
-})
+await page.evaluate(
+  async (query) => {
+    if (query) history.replaceState(null, '', '?' + query)
+    const { start } = await import('/tools/locatePage.js')
+    window.locate = await start(window.view)
+  },
+  option('query', ''),
+)
 await settled()
 const said = () => Math.round(process.uptime()) + ' s'
 console.log('open', said())
@@ -179,7 +188,7 @@ async function plate(id) {
   for (let before = -1, n = 0; n < (view.walk ? 12 : 4); n++) {
     await draw()
     await settled()
-    const now = await page.evaluate(() => window.asked)
+    const now = await page.evaluate(() => window.asked + (window.sunView?.waits() ?? 0))
     if (now === before) break
     before = now
   }

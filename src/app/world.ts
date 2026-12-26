@@ -23,6 +23,7 @@ import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
 import { surfacesName } from '../light/name'
+import { loadSunView, sunWalk } from '../light/sunView'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
@@ -178,6 +179,7 @@ export async function world(
     loadFine(),
     // Without it the walk has live light.
     loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
+    loadSunView().catch((error) => console.warn('No shade of the sun', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -442,6 +444,7 @@ export async function world(
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const surfaces = surfacesWalk(joined)
+  const sunView = sunWalk(renderer)
   const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
@@ -792,6 +795,7 @@ export async function world(
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
       surfaces?.follow(x, y, z, rough() || !!probe)
+      sunView?.follow(x, y, z, rough() || !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)

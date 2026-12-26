@@ -50,7 +50,11 @@ A view of the walk can be traced like a photograph, in the walk's own light, to 
 
 ### The sun in a view of its own
 
-Trial of 25 December 2026, not on the site yet. The walk's sun stands still, so its shadow is kept once, as heights seen from the sun, 1 cm a spot, in pages of 128 x 128, coarser with distance. Beside the long trace, dots off by more than half the sun within 8 m were 0.01 % at the bridge's shadow, in 0.8 ms on the Mac mini. What stays on the surfaces is the light of sky and walls, in 10 cm spots that keep its direction. Lessons: hold a dot against its own plane under the middle of the spot, then 6 mm of bias is enough. Take that plane from the neighbouring dots, not from the finish's bumps, or the soft edges get dark flecks. Look for what throws the shade within one spot too, and let every ray fall elsewhere in it, or edges get teeth.
+Trial of 25 December 2026, not on the site yet. The walk's sun stands still, so its shadow is kept once, as heights seen from the sun, 1 cm a spot, in pages of 128 x 128, coarser with distance. Beside the long trace, dots off by more than half the sun within 8 m were 0.01 % at the bridge's shadow, in 0.8 ms on the Mac mini with 16 rays (1.2 to 1.5 ms with 32, before they stopped early). What stays on the surfaces is the light of sky and walls, in 10 cm spots that keep its direction.
+
+`?sun=NAME` draws the walk with the files in `public/light/sun/NAME` (`src/light/sunView.ts`). `tools/light/sunview/pages.py` makes them from `node tools/fair.mjs`, with `--near=3,-5,6` for one place; a commit with `[trace the sun of RUN]` makes the whole fair on GitHub, about 1.6 GB, of which a place needs some 17 MB. It loads for each tile only what a beam of the sun meets (`column.py`): the whole neighbourhood took ten times the memory. To draw it, `node tools/light/plate/draw.mjs <folder> --at=shadow:3,-5,1.62,45,-4 --picture --query=sun=bridge`.
+
+Lessons: hold a dot against its own plane under the middle of the spot, then 9 mm of bias is enough; the bridge's pavement lies in two skins 6 mm apart, which 6 mm showed as small floating shadows. Take that plane from the neighbouring dots, not from the finish's bumps, or the soft edges get dark flecks. Look for what throws the shade within one spot too, and let every ray fall elsewhere in it, or edges get teeth.
 
 - Four cores make about half a million paths a second for a photograph under trees, a million for shops. It needs 12 GB of memory.
 - Four rays to the sun for each path made it more than twice as slow under trees. One is right.

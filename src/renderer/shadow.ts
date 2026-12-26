@@ -10,6 +10,7 @@ import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
 import { parisLight } from '../light/parisLight.ts'
+import { sunGLSL, sunName, sunUniforms } from '../light/sunView.ts'
 import {
   eastApron,
   farBank,
@@ -1016,12 +1017,33 @@ function bindFade(
         #endif
       #endif
     `
+    // The sun's own view knows its shade everywhere, but light that comes through a leaf asks the maps.
+    const seen = `
+      float sunKnown = -1.;
+      #ifdef SUN_VIEW
+      {
+        vec3 smooth_ = nonPerturbedNormal * mat3(viewMatrix), face = cross(dFdx(eyeOffset), dFdy(eyeOffset));
+        float size = length(face);
+        face = size > 1e-12 ? face / size * sign(dot(face, smooth_) + 1e-9) : smooth_;
+        if (dot(face, smooth_) < .7) face = smooth_;
+        if (dot(smooth_, solarDirection) > 0.) sunKnown = sunSeen(${point}, face, length(vViewPosition));
+        // Four neighbouring dots share what their rays found, where only chance parts them: none sees
+        // all of the sun or nothing of it.
+        vec2 other = 1. - 2. * mod(floor(gl_FragCoord.xy), 2.);
+        float next = sunKnown + dFdx(sunKnown) * other.x;
+        if (abs(sunKnown - .5) < .49 && abs(next - .5) < .49) sunKnown = mix(sunKnown, next, .5);
+        next = sunKnown + dFdy(sunKnown) * other.y;
+        if (abs(sunKnown - .5) < .49 && abs(next - .5) < .49) sunKnown = mix(sunKnown, next, .5);
+      }
+      #endif
+    `
     return (
       fine +
+      (through ? '' : seen) +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : ${through ? '' : `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : `}fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
       )
     )
   }
@@ -1058,10 +1080,12 @@ function bindFade(
       shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
       Object.assign(shader.uniforms, site.uniforms)
-      const { chunk, bridge, quay } =
-        variants[/directLight\s*\.\s*color/.test(shader.fragmentShader) ? 1 : 0]
+      const through = /directLight\s*\.\s*color/.test(shader.fragmentShader)
+      const { chunk, bridge, quay } = variants[through ? 1 : 0]
+      if (sunName && !through) Object.assign(shader.uniforms, sunUniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
+        (through ? '' : sunGLSL()) +
         sunShadow +
         siteLight +
         (deck ? deckLight : bank ? bankLight : '') +
