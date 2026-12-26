@@ -234,7 +234,7 @@ let outlines: ComingDrawn | undefined
 async function outline(file: string) {
   onLine++
   try {
-    const line = await wholeFile(file, await store, { priority: 'high' })
+    const line = await wholeFile(file, await store, { priority: 'low' })
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
     await outlines.whole
