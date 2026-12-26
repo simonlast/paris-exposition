@@ -6,7 +6,6 @@
 import type { Cut } from './drawn.ts'
 import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
-import { mixesHere, type Mixes, type Mixing } from './mixes.ts'
 import { packUp, type Parcel } from './packed.ts'
 
 type Bytes = Uint8Array<ArrayBuffer>
@@ -14,11 +13,9 @@ type Bytes = Uint8Array<ArrayBuffer>
 export type Where = number[]
 /** What a reader is told, and what it gets when it asked for something itself. */
 export type Order =
-  /** `shape` is what the page calls it: two of its shapes can lie in the same place and mix differently. */
-  | { read: number; shape: number; where: Where; step: number }
+  | { read: number; where: Where; step: number }
   /** The same for pieces from the file of a place. */
-  | { read: number; shape: number; where: Where; cut: Cut }
-  | Mixing
+  | { read: number; where: Where; cut: Cut }
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
   /** What was read early and not asked for can go. */
@@ -33,7 +30,6 @@ export type Need =
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
-  | { over: number }
 export type Read = { pieces: Piece[] | Parcel; move: Transferable[] }
 
 /**
@@ -76,7 +72,6 @@ export function sharer(many: number, headOf: (where: Where) => Uint32Array<Array
 export function steps({
   tell,
   give,
-  mixed,
   unpack,
   blocks,
   packs = false,
@@ -86,8 +81,6 @@ export function steps({
   tell: (need: Need) => void
   /** Hands on what was read, or nothing if that failed. */
   give: (id: number, read?: Read) => void
-  /** Hands on what the vertices of a step mix by now. */
-  mixed?: (shape: number, step: number, mix: Uint32Array<ArrayBuffer>) => void
   unpack: (packed: Bytes) => Promise<Bytes>
   /** Whether a file comes in packed blocks. */
   blocks: (file: number) => boolean
@@ -194,44 +187,24 @@ export function steps({
     }
     return found
   }
-  // What the corners of a shape mix, by what the page calls it. Whoever asks waits for what was said before.
-  const mixers = new Map<number, Promise<Required<Mixes>>>()
-  async function mixing(ask: Mixing) {
-    const { shape } = ask
-    const mixes = (await mixers.get(shape))!
-    if ('learn' in ask) mixes.learn(ask.learn, ask.name)
-    else if ('forget' in ask) mixes.forget(ask.forget)
-    else if ('face' in ask) mixes.face(ask.face)
-    else if ('over' in ask) mixes.over(() => tell({ over: ask.over }))
-    else if ('again' in ask)
-      mixes.again(ask.again, (step, mix) => mixed?.(shape, step, mix as Uint32Array<ArrayBuffer>))
-  }
-  async function stepOf(where: Where, step: number, mixes?: Required<Mixes>): Promise<Read> {
+  async function stepOf(where: Where, step: number): Promise<Read> {
     const { told, read } = await shapeOf(where)
     // What was read stays here, as finer steps are written against it.
-    let list = await read(step)
-    if (mixes) {
-      const words = mixes.step(step, list)
-      list = list.map((one, i) => ({ ...one, mix: words[i] }))
-    }
-    return handed(list, told)
+    return handed(await read(step), told)
   }
   /** Pieces from the file of a place. Nothing is written against them, so none stay. */
-  async function cutOf(where: Where, { of, part, from, which }: Cut, mixes?: Required<Mixes>) {
+  async function cutOf(where: Where, { of, part, from, which }: Cut) {
     const { told } = await shapeOf(where)
-    const list = readAlone(told, which, await partOf(of, part), from)
-    if (mixes) for (const one of list) one.mix = mixes.now(one.rows, told.stride, one.corner)
-    return handed(list, told)
+    return handed(readAlone(told, which, await partOf(of, part), from), told)
   }
   function handed(list: Piece[], told: Pieces): Read {
     if (packs) {
       const parcel = packUp(list, told)
       return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
     }
-    const pieces = list.map(({ corner, rows, mix }): Piece => {
+    const pieces = list.map(({ corner, rows }): Piece => {
       const buffer = rows.buffer.slice(0)
       return {
-        mix,
         rows: new Uint8Array(buffer, 0, rows.length),
         corner: new Uint16Array(buffer, rows.length, corner.length),
       }
@@ -274,19 +247,10 @@ export function steps({
     }
     if ('early' in order) return void readEarly(order.early)
     if ('late' in order) return early.clear()
-    if (!('read' in order)) {
-      if (!('sampled' in order)) return void mixing(order)
-      const { shape, sampled, layout, at } = order
-      const own = shapeOf(at!).then(({ told, read }) => mixesHere(sampled, layout, told, read))
-      own.catch(() => {})
-      return void mixers.set(shape, own)
-    }
-    const { read: id, shape, where } = order
-    const mixes = mixers.get(shape)
+    const { read: id, where } = order
     if ('cut' in order) {
       const { cut } = order
-      return void (mixes ?? Promise.resolve(undefined))
-        .then((mixes) => cutOf(where, cut, mixes))
+      return void cutOf(where, cut)
         .then(
           (read) => give(id, read),
           // Its steps come block by block then, which was said once for all.
@@ -296,10 +260,7 @@ export function steps({
     }
     const { step } = order
     const name = `${where[0]} ${step}`
-    // What was read early knows no samples.
-    const read = mixes
-      ? mixes.then((mixes) => stepOf(where, step, mixes))
-      : (early.get(name) ?? stepOf(where, step))
+    const read = early.get(name) ?? stepOf(where, step)
     early.delete(name)
     read
       .then(

@@ -273,8 +273,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
 export type Piece = {
   corner: Uint16Array<ArrayBuffer>
   rows: Uint8Array<ArrayBuffer>
-  /** Four words for each vertex: which samples it mixes (samples.ts). They have a buffer of their own. */
-  mix?: Uint32Array<ArrayBuffer>
 }
 
 /**

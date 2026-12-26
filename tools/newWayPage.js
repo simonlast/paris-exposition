@@ -18,6 +18,12 @@ export async function stills(canvas, first, camera) {
   }
   if (!byCard)
     return async (view, lens, tile) => {
+      // Light in the air comes over the net. Without waiting only its coarsest cells are on the picture.
+      if (!lens?.id)
+        do {
+          draw.traced?.follow([view.x, view.y, view.z], true)
+          await new Promise((done) => setTimeout(done, 25))
+        } while (draw.traced?.waits())
       // The second frame has the reflections and shadows of this station.
       draw(view, 0, lens, tile)
       draw(view, 0, lens, tile)

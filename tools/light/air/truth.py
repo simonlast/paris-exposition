@@ -1,9 +1,9 @@
 """Light traced for every dot of a walker's view, as files for the page (?truth=NAME) to lay on its paint.
 
-    python3 tools/light/surfaces/truth.py <NAME-light.npz> …       writes public/light/truth, never committed
+    python3 tools/light/air/truth.py <NAME-light.npz> …       writes public/light/truth, never committed
 
-node tools/light/surfaces/look.mjs <folder> --gpu --truth --at=NAME:x,z,height,yaw,pitch then draws the
-place with the light of the surfaces, with today's and with this.
+node tools/light/air/look.mjs <folder> --gpu --truth --at=NAME:x,z,height,yaw,pitch then draws the
+place with today's light and with this.
 """
 import os
 import sys
