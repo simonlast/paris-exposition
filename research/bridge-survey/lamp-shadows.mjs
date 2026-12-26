@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { standard } from '../../src/places/bridge/bridgeCandelabrum.ts'
 import { bridgeLights, lampShadow } from '../../src/places/bridge/bridgeLights.ts'
-import { parisLight } from '../../src/light/parisLight.ts'
+import { parisLight } from '../../tools/light/photoHours.ts'
 
 const scene = new T.Scene()
 bridgeLights(scene)

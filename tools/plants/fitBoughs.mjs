@@ -60,7 +60,7 @@ const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
 const views = [view]
 if (sunny) {
   // The court as the sun sees it, filling a second picture.
-  const { sun } = (await mod('light/parisLight')).parisLight(id, true)
+  const { sun } = (await import('../light/photoHours.ts')).parisLight(id, true)
   console.log(
     'sun',
     sun
