@@ -32,9 +32,16 @@ const eyeOf = (lens) => {
   return best
 }
 
+// Where a comparison leaves out what stood before its camera, a visitor walks past it. The same
+// framing from there, fitted to the bridge, its columns, the barges and the quay within 1.2 pixels.
+const steppedUp = {
+  A73764X: { x: -219, eye: 1.4518, z: 39.94344, yaw: 89.89779, pitch: 0.0275, fov: 22.86341 },
+}
+
 const jobs = ids.map((id) => {
   const lens = comparisonViews.find((m) => m.id === id)
   if (!lens) throw new Error(`${id} is not a comparison`)
+  const visitor = { ...lens, ...steppedUp[id] }
   const width = Math.round(lens.aspect > 1 ? long : long * lens.aspect)
   const height = Math.round(lens.aspect > 1 ? long / lens.aspect : long)
   // A visitor's eye has no shifted plate and no roll, so the walk is drawn larger and cut.
@@ -47,16 +54,16 @@ const jobs = ids.map((id) => {
     width,
     height,
     walk: {
-      x: lens.x,
-      z: lens.z,
-      y: eyeOf(lens),
-      yaw: lens.yaw,
-      pitch: lens.pitch ?? 0,
+      x: visitor.x,
+      z: visitor.z,
+      y: eyeOf(visitor),
+      yaw: visitor.yaw,
+      pitch: visitor.pitch ?? 0,
       rest: 60,
     },
     high: Math.round(height * more),
     wide: Math.round(width * (1 + 2 * tilt)),
-    fov: (2 * Math.atan(Math.tan((lens.fov * rad) / 2) * more)) / rad,
+    fov: (2 * Math.atan(Math.tan((visitor.fov * rad) / 2) * more)) / rad,
   }
 })
 mkdirSync(folder, { recursive: true })
