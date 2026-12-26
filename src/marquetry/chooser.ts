@@ -633,6 +633,8 @@ fn blocks(from_:u32,as_:u32,free:u32)->u32{
   spread(4u,(min(tally[8],${mostLeft}u)+63u)/64u);
 }
 @compute @workgroup_size(1) fn rest(){
+  // While the eye rests the same choice is drawn again, and its second go made anew each time.
+  for(var g=0u;g<look.groups;g++){kept[${most}u+g]=0u;}
   spread(4u,(min(tally[1],look.seen)-tally[6]+3u)/4u);
   tally[3]=blocks(tally[9],${most}u,tally[10])+look.corners-tally[10];
   spread(8u,(min(kept[${3 * most}u],${mostBlocksLeft}u)+63u)/64u);
@@ -777,13 +779,15 @@ fn hidden(s:vec4u,b:u32)->bool{
   }
   workgroupBarrier();
   if(blocks>0u){
-    let first=draws[5u*s.w+2u]/${blockOf}u+begin[t];
+    let its=draws[5u*s.w+2u]/${blockOf}u;let first=its+begin[t];
+    // No group may write into the room of the next.
+    let end=min(its+draws[5u*s.w]/${blockOf}u,tally[10]);
     let low=atomicLoad(&stays[2u*t]);let high=atomicLoad(&stays[2u*t+1u]);
     for(var b=k&15u;b<blocks;b+=16u){
-      let bit=1u<<(b&31u);let its=select(low,high,b>31u);
-      if((its&bit)==0u){continue;}
-      let at=first+countOneBits(its&(bit-1u))+select(0u,countOneBits(low),b>31u);
-      if(at<tally[10]){out[at]=(slot<<${blockBits}u)|b;}
+      let bit=1u<<(b&31u);let half=select(low,high,b>31u);
+      if((half&bit)==0u){continue;}
+      let at=first+countOneBits(half&(bit-1u))+select(0u,countOneBits(low),b>31u);
+      if(at<end){out[at]=(slot<<${blockBits}u)|b;}
     }
     return;
   }
@@ -806,8 +810,8 @@ fn hidden(s:vec4u,b:u32)->bool{
   let s=seen[one>>${blockBits}u];
   if(hidden(s,one&${2 ** blockBits - 1}u)){return;}
   let group=s.w+${most}u;
-  let at=draws[5u*group+2u]/${blockOf}u+atomicAdd(&kept[group],1u);
-  if(at<tally[10]){out[at]=one;}
+  let nth=atomicAdd(&kept[group],1u);let at=draws[5u*group+2u]/${blockOf}u+nth;
+  if(nth<draws[5u*group]/${blockOf}u&&at<tally[10]){out[at]=one;}
 }`
 // The corners of what was chosen, but only of triangles that make a dot in the picture. The
 // rest would cost the card as much as any other: those that face away, those beside the
