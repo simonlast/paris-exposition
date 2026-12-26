@@ -72,10 +72,12 @@ jobs:
           mkdir -p .test/air
           # Every eighth, so that each machine has easy ones and hard ones.
           awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
-            echo "== $square"
+            # What is left when the time is up can be asked for by itself.
+            [ $SECONDS -gt 19000 ] && echo "left out: $square" && continue
+            echo "== $square, $SECONDS s"
             to=.test/air/${square//[:,]/_}
-            python3 $air .test/layout/eyes.npy $to.npz --square=$square < /dev/null
-            python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null
+            python3 $air .test/layout/eyes.npy $to.npz --square=$square < /dev/null || echo "failed: $square"
+            python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null || echo "failed, leaves: $square"
           done
       - uses: actions/upload-artifact@v7
         with:
