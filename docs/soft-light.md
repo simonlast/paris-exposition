@@ -47,3 +47,12 @@ A leaf turns in the wind and is thinner than any cell, so each tree has a small 
 ## Holding it against the truth
 
 `hold.py <folder> <NAME-light.npz>` mixes the finished files over their levels as the page does and tells how far each dot of a view is from light traced for that dot alone. Mind that the truth keeps the sky and what is thrown back apart, before the colours of the day are on them: a sum without `coloured` looks as if every wall were half a stop too bright.
+
+## What else must agree
+
+The stored light was right long before the picture was. Beside pictures with light traced for every dot, these were off:
+
+- The eye. It took three seconds to open after a turn, so a place looked darker to somebody who came back to it. With the soft light it follows in a fraction of a second.
+- Haze has a brightness of its own (`walkAir`), apart from that of the drawn sky (`walkSky`). When both shared one number, dark roofs 500 m off turned pale.
+- Scans of plaster and the shade that the page finds on the screen both darken what the trace has already darkened. Only what is finer than a cell may be added.
+- Light that isn't traced yet is nearly black under trees in this look. Never switch it on for a part of the fair.
