@@ -1019,6 +1019,8 @@ function bindFade(
       #endif
     `
     // The sun's own view knows its shade everywhere, but light that comes through a leaf asks the maps.
+    // Without it the text stays as it is, as the release brings programs made from that text.
+    const own = sunName && !through
     const seen = `
       float sunKnown = -1.;
       #ifdef SUN_VIEW
@@ -1033,11 +1035,11 @@ function bindFade(
     `
     return (
       fine +
-      (through ? '' : seen) +
+      (own ? seen : '') +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : ${through ? '' : `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : `}fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : ${own ? `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : ` : ''}fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
       )
     )
   }
@@ -1079,7 +1081,7 @@ function bindFade(
       if (sunName && !through) Object.assign(shader.uniforms, sunUniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
-        (through ? '' : sunGLSL()) +
+        (sunName && !through ? sunGLSL() : '') +
         sunShadow +
         siteLight +
         (deck ? deckLight : bank ? bankLight : '') +
