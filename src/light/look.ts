@@ -44,8 +44,13 @@ export const globalLook = {
 export const walkSky = 0.65
 // The film pales the blue of the walk's sky with everything else that is bright. So much more colour
 // gives it back, and leaves the clouds white.
-export const walkBlue = 1.25
+export const walkBlue = 1.18
 export const walkAir = 0.45
+// The sun of the walk as red, green and blue, and the white balance of its film. With the warm sun and
+// film of the photographs, which mostly lie under cloud, white stone in full sun came out cream.
+// Simon found that too warm on 26 December 2026.
+export const walkSun = [0.905, 0.87, 0.815] as const
+export const walkWhites = [0.99, 1.01, 1.05] as const
 // `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
 // at what suits a photograph, whose frame seldom holds so much of them.
 const walkHold = 0.76
