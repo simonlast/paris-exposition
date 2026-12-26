@@ -672,6 +672,13 @@ export function toVulkan(
       )
       let at = 0
       const read = whichRead ?? reached(s)
+      // Three.js names what is told of each copy first, a shader for copies and single shapes later.
+      const copies: string[] = []
+      outside(/(?<=^|[;}\n])\s*in\s+(mat4 instanceMatrix|vec3 instanceColor);/g, (what) => {
+        copies.push(`in ${what};\n`)
+        return ''
+      })
+      s = copies.join('') + s
       outside(/(?<=^|[;}\n])\s*(?:layout\s*\([^)]*\)\s*)?in\s+(\w+)\s+([\w\s,]+);/g, (type, list) =>
         names(list)
           .map((name) => {
