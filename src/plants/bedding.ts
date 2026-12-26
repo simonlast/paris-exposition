@@ -7,7 +7,6 @@ import { groundPicture } from '../places/city/groundPicture.ts'
 import { officeCourtGLSL } from '../ground/layout.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { moserFloor } from '../places/outer/moserPlan.ts'
-import { birdLawn } from '../ground/birdGravel.ts'
 import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -2453,7 +2452,6 @@ function beddingMaterial(clock: { value: number }) {
           vTone*=mix(.34,1.12,grove.r);
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
-          ${birdLawn('vTone', '(modelMatrix*instanceMatrix*vec4(position,1.)).xz', 'tuft', '(.45+.62*tone.w)*(.72+.56*fract(normal.y*917.))')}
         }
         // A twig thinner than a pixel would break up into dots. Pieces find by themselves
         // how wide it must be, and their round twigs would come out twice too thick.

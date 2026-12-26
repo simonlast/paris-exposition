@@ -10,7 +10,6 @@ import { clichyFloorGLSL } from './clichyFloor.ts'
 import { gravelBank } from './porch.ts'
 import { axis, frames, yard } from '../places/south/courtSites.ts'
 import { corner, leg } from '../places/south/guevrekianPlan.ts'
-import { nearVille, origin, villeFrame, villeGravel } from '../places/outer/villePlan.ts'
 import { lilies } from '../places/south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
@@ -73,10 +72,9 @@ const stonePlace = `
         zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
       // Footways are swept.
       keep*=1.-.9*footway(at,zone.x,.5);
-      if(pick<keep) size=metres*vec3(1.,.45+.25*fract(seat.w*23.),.62+.5*pick);
-      // Under the same dust as the ground they lie on.
-      float tone=.31+.24*fract(seat.w*57.);
-      looseColour=tone*mix(vec3(1.,.95,.855),vec3(.95,.97,1.),fract(seat.w*91.)*.35)*mix(.82,1.05,smoothstep(-.7,.3,position.y));`
+      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
+      float tone=.28+.3*fract(seat.w*57.);
+      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
 // The paths along the two long galleries were loose gravel, coarse and close (A45557S,
 // A45594S). Its stones lie thinner where feet have worn it, and gather against the kerb.
 export const gravelPaths = { from: 300, to: 490, east: [29, 38.68], west: [-41.17, -29] } as const
@@ -97,15 +95,6 @@ const gravelPlace = `
       float bank_=max(0.,1.-min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)})))/${gravelBank.width.toFixed(2)});
       if(path_) raised=${gravelBank.height.toFixed(3)}*bank_*bank_;
       float tone=.34+.3*fract(seat.w*57.);
-      // The garden of the birds (A45409S): crushed stone of many tones, pale and nearly black
-      // side by side. A second, coarser layer reaches on where the first one ends.
-      vec2 ville=${villeFrame}*(at-vec2(${origin.x},${origin.z}));
-      bool ville_=${villeGravel};
-      if(ville_&&pick<(.62+.6*smoothstep(.2,.65,lies_))){
-        size=(kind==4?mix(.0065,.0165,grade*grade):metres)*vec3(1.,.5+.4*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
-        float shade_=fract(seat.w*57.);
-        tone=shade_<.3?mix(.13,.27,shade_*3.3):shade_<.7?mix(.31,.38,(shade_-.3)*2.5):mix(.42,.50,(shade_-.7)*3.3);
-      }
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
 const leafPlace = `
@@ -136,9 +125,9 @@ const gardenPlace = `
 
 // Stones and leaves share one program, so both show their backs. Stones are
 // closed and hide them.
-function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4) {
+function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9, side: T.DoubleSide })
-  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden', 'loose-path', 'loose-court'][kind]
+  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden', 'loose-path'][kind]
   mat.customProgramCacheKey = () => 'loose'
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
@@ -173,7 +162,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4
         float raised=0.;
         float lying=0.;
         looseColour=vec3(0.);
-        if(kind>=3){
+        if(kind==3){
 ${gravelPlace}
         } else if(kind==2){
 ${gardenPlace}
@@ -183,8 +172,8 @@ ${leafPlace}
 ${stonePlace}
         }
         // Path stones thin out one by one, so no line shows where they end.
-        float last=kind>=3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
-        size*=1.-smoothstep(last,last+(kind>=3?.22:.26),away);
+        float last=kind==3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
+        size*=1.-smoothstep(last,last+(kind==3?.22:.26),away);
         if(kind!=2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
         // Moser's garden is sunk, and brings its own floor. At the height of the ground round it,
         // stones hung over its basin.
@@ -193,7 +182,7 @@ ${stonePlace}
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);
         // Pale ground all round lights the shaded side of so small a stone.
-        if(kind>=3||kind==0) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
+        if(kind==3) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
         )
         .replace(
           '#include <begin_vertex>',
@@ -260,7 +249,7 @@ export function fieldPlaces(k: number, parts: number, side: number, x: number, z
 }
 
 // Metres a side of the tile of each kind.
-const sides = [13, 30, 26, 15, 30]
+const sides = [13, 30, 26, 15]
 function add(
   scene: T.Scene,
   name: string,
@@ -308,16 +297,6 @@ function pebble(broken = 0) {
   out.setIndex(index)
   out.computeVertexNormals()
   return out
-}
-
-// A crushed stone of eight faces, for the coarse grit that is seen from some way off.
-function chip() {
-  const g = new T.OctahedronGeometry(1, 0)
-  const p = g.getAttribute('position')
-  g.setIndex(Array.from({ length: p.count }, (_, i) => i))
-  for (const name of Object.keys(g.attributes))
-    if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
-  return g
 }
 
 // A blade folded along the midrib, with a curled tip and a short stalk.
@@ -371,7 +350,7 @@ function litterMap(trees: Tree[]) {
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
   const litter = litterMap(trees)
-  add(scene, 'Loose gravel', [pebble(0.3), 7000, 19250428], finish(maps, litter, 0), sides[0], 3, layer)
+  add(scene, 'Loose gravel', [pebble(), 7000, 19250428], finish(maps, litter, 0), sides[0], 3, layer)
   add(
     scene,
     'Path gravel',
@@ -380,17 +359,7 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
     sides[3],
     6,
     layer,
-    (x, z) => !onGravel(x, z) && !nearVille(x, z, 8),
-  )
-  add(
-    scene,
-    'Court gravel',
-    [chip(), 150000, 19250607],
-    finish(maps, litter, 4),
-    sides[4],
-    8,
-    layer,
-    (x, z) => !nearVille(x, z, 15),
+    (x, z) => !onGravel(x, z),
   )
   if (!trees.length) return
   add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)

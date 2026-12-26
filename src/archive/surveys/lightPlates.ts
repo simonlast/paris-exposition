@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../../loading/files.ts'
 import type { Weather } from '../../light/look.ts'
+import { truth } from '../../light/name.ts'
 import { parisLight } from '../../light/parisLight.ts'
 import { weatherOf } from '../../light/weather.ts'
 import traced from './lightPlates.json'
@@ -38,7 +39,7 @@ async function picture(url: string) {
 
 // Undefined until the plate is there. The view is asked for again once it is.
 export function lightPlate(id: string): LightPlate | undefined {
-  const mark = (traced.photos as Record<string, string>)[id]
+  const mark = id === 'walk' ? '' : (traced.photos as Record<string, string>)[id]
   if (mark === undefined) return
   const held = kept.get(id)
   if (held) return typeof held === 'string' ? undefined : held
@@ -46,7 +47,11 @@ export function lightPlate(id: string): LightPlate | undefined {
   // Named by what is in them where they lie beside the shapes, or else a file of the site.
   const at = (part: string) =>
     picture(
-      mark ? `${traced.home}${id}-${mark}-${part}.webp` : file(`./light/plates/${id}-${part}.webp`),
+      mark
+        ? `${traced.home}${id}-${mark}-${part}.webp`
+        : file(
+            id === 'walk' ? `./light/truth/${truth}-${part}.webp` : `./light/plates/${id}-${part}.webp`,
+          ),
     )
   Promise.all([at('sky'), at('sun'), at('depth')])
     .then(([sky, sun, depth]) => {

@@ -2,7 +2,7 @@
 // joined as for a visitor, and hands over every shape that it would cut (libraryPage.js).
 // They are cut here and written to files (src/marquetry/library.ts). So whatever makes or
 // changes a shape on the page needs no word about it. The whole fair takes about 10 GB.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { availableParallelism, totalmem } from 'node:os'
 import { join, relative } from 'node:path'
 import { promisify } from 'node:util'
@@ -70,8 +70,20 @@ function clear(bytes) {
   arrived = 0
   tidy()
 }
+// HAND=file writes down every shape as it came, and ONLY=x,z,x,z takes those of one place alone.
+// CUT=no leaves it at that and cuts nothing.
+const { HAND, ONLY, CUT } = process.env
+const hand = HAND && openSync(HAND, 'w')
 async function take(data) {
   clear(data.length)
+  // The light of the surfaces is traced from the same shapes (tools/light/surfaces).
+  if (hand) {
+    const long = Buffer.alloc(8)
+    long.writeBigUInt64LE(BigInt(data.length))
+    writeSync(hand, long)
+    writeSync(hand, data)
+  }
+  if (CUT === 'no') return { cut: false }
   const { job, places, mark } = unpack(data)
   const made = await cutters.cut(job)
   shapes++
@@ -153,7 +165,12 @@ try {
       body: '<!doctype html><title>Shapes</title><canvas id="view" style="width:320px;height:200px"></canvas>',
     }),
   )
-  await page.goto(server.resolvedUrls.local[0] + 'library.html?gpu&core=new')
+  await page.goto(
+    server.resolvedUrls.local[0] +
+      'library.html?gpu&core=new' +
+      (ONLY ? '&only=' + ONLY : '') +
+      (CUT === 'no' ? '&shapes' : ''),
+  )
   const failed = await Promise.race([
     page.evaluate(() => import('/tools/libraryPage.js').then((m) => m.handOver())),
     crash,
@@ -163,6 +180,7 @@ try {
   await browser.close()
 }
 await cutters.end()
+if (CUT === 'no') process.exit()
 if (before) before.end()
 say(
   `${shapes} shapes, ${known.size} of them different, ${(triangles / 1e6).toFixed(1)} million triangles, ${kept} known from before`,

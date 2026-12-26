@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { box, group, oval, placement, relief } from '../kit/kit.ts'
 import { noise } from '../places/south/plumet.ts'
-import { birdLawn } from '../ground/birdGravel.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
 import {
@@ -1099,8 +1098,7 @@ function turfMaterial(map: T.Texture) {
         vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*grassTone(tuft,1.);
         // It lightens with distance as the blades do.
         float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
-        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown))*mown.x;
-        ${birdLawn('diffuseColor.rgb', 'vTurf', 'tuft', 'mix(.5,.85,turfAway)*mown.x')}`,
+        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown))*mown.x;`,
         )
         .replace(
           '#include <lights_fragment_end>',

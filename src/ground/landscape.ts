@@ -1,3 +1,4 @@
+import { worn } from '../renderer/worn.ts'
 import { clear as openGarden } from '../places/outer/ploquinPlan.ts'
 import { lineCutting } from '../places/outer/quayLinePlan.ts'
 import { gates } from '../world/fair.ts'
@@ -253,9 +254,14 @@ function southwestLanding() {
     ])
     return new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2)
   }
-  // The plate shows courses of old stained stone, like the other walls of the Seine.
-  quayForm('poiret-bank', () => strip(false).scale(1, 3.12, 1).translate(0, -9, 0), 0xb9a482)
-  quayForm('poiret-lip', () => strip(true).scale(1, 0.52, 1).translate(0, -6.25, 0), trim)
+  if (worn) {
+    // The plate shows courses of old stained stone, like the other walls of the Seine.
+    quayForm('poiret-bank', () => strip(false).scale(1, 3.12, 1).translate(0, -9, 0), 0xb9a482)
+    quayForm('poiret-lip', () => strip(true).scale(1, 0.52, 1).translate(0, -6.25, 0), trim)
+  } else {
+    relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
+    relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
+  }
   // A45420S. Two braced members with breaks. The
   // foot straps follow the crossfall where the narrower quay meets it.
   function barrier(a: number, b: number, n: number) {

@@ -191,7 +191,7 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
 })
 // Edging, grass and hedge between the garden and the gravel square by the river, across the feet
 // of A45409S.
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.72, end: 1.37 }
+export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
 export const kerb = {
   x: 41.2,
   runs: [
@@ -286,16 +286,3 @@ export const villeCourt = (place: string) => `
     vec2 trod=ville+.3*sin(ville.yx*1.7)+.12*sin(ville.yx*5.3+1.);
     float villeWalk=smoothstep(-44.,-43.,trod.x)*(1.-smoothstep(41.,41.6,trod.x))*smoothstep(-1.5,-1.,ville.y)*(1.-smoothstep(38.,40.,trod.y));
     villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*(1.-smoothstep(9.,9.6,trod.y)));`
-// The open gravel of the garden with the cages, for the stones that lie loose on it: 0 inside the
-// bed, the lawn and the kerbs. `ville` is the place in the frame of the building.
-const inside = (l: number, r: number, b: number, f: number) =>
-  `(ville.x>${l.toFixed(2)}&&ville.x<${r.toFixed(2)}&&ville.y>${b.toFixed(2)}&&ville.y<${f.toFixed(2)})`
-export const villeGravel = `
-    ${inside(39.2, 68, -11, 8.8)}&&!${inside(parterre.left - 0.05, parterre.right + 0.05, parterre.back - 0.05, parterre.front + 0.05)}
-    &&!${inside(strip.left - 0.1, strip.right, strip.border - 0.12, strip.end + 0.1)}&&!${inside(kerb.x - 0.12, kerb.x + 0.12, -11.8, -0.2)}`
-export const villeFrame = `mat2(${c},-${t},${t},${c})`
-export const nearVille = (x: number, z: number, wide: number) => {
-  const [u, v] = [x - origin.x, z - origin.z]
-  const [a, b] = [u * Math.cos(turn) + v * Math.sin(turn), v * Math.cos(turn) - u * Math.sin(turn)]
-  return a > 39 - wide && a < 68 + wide && b > -11 - wide && b < 9 + wide
-}
