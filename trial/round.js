@@ -3,7 +3,7 @@
 //   await roundTold()          (about 10 s for each of the three places)
 // and copy(JSON.stringify(lastRound)). All sizes in MB.
 window.roundTold = async (places = {
-  entrance: '#0,-0.9,-84,1.62,180,2', bridge: '#0,0,14,1.72,0,4', moser: '#0,183.6,-182.9,1.62,268,-6',
+  entrance: '#0,-0.9,-84,1.62,180,2,1,-1,explore', bridge: '#0,0,14,1.72,0,4,1,-1,explore', moser: '#0,183.6,-182.9,1.62,268,-6,1,-1,explore',
 }) => {
   const { joined } = window.renderProbe
   const store = joined.store(), MB = (n) => Math.round(n / 1e6)
