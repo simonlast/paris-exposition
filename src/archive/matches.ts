@@ -98,7 +98,8 @@ export const matches: Match[] = [
   },
   {
     id: 'A73764X',
-    near: 4,
+    // The parapet of the Pont des Invalides, 5 to 7 m off, is not in the plate.
+    near: 8,
     ev: 0.6,
     shadowTarget: [0, 10],
     name: 'Invalides',
