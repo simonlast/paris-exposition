@@ -9,6 +9,7 @@ name-normal.webp and name-shade.webp. src/sculpture.ts reads them.
 """
 import argparse, struct, time
 import numpy as np, trimesh, xatlas, fast_simplification
+from unfold import unfold
 from PIL import Image
 from scipy import fft, ndimage
 from scipy.spatial import cKDTree
@@ -205,8 +206,12 @@ def bake(low, uv, idx, high, size, under=None):
     p = (low[idx[own[at]]] * bary[at][..., None]).sum(1)
     hv, hf = high
     hn = normals(hv, hf)
-    d, i = cKDTree(hv if under is None else under).query(p, k=3, workers=-1)
-    w = 1 / (d + 1e-6)
+    d, i = cKDTree(hv if under is None else under).query(p, k=6, workers=-1)
+    # In a narrow gap the nearest points can belong to the other side, so leave out what faces away.
+    tri = low[idx[own[at]]]
+    face = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
+    w = np.clip((hn[i] * face[:, None]).sum(2) + 0.1, 1e-4, 0.4) / (d + 1e-6)
     n = (hn[i] * w[..., None]).sum(1)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     q = (hv[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
@@ -284,16 +289,28 @@ if __name__ == '__main__':
     if not a.still:
         v, b = ((q - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1]) for q in (v, b))
     v, b = v @ turn, b @ turn
-    lv, lf = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
-    fv, ff = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
+    # In gentle steps: one hard pass folds the skin over itself.
+    lv, lf = b.astype(np.float32), f.astype(np.int32)
+    for n in (a.faces * 10, a.faces * 3, a.faces):
+        if n < len(lf):
+            lv, lf = fast_simplification.simplify(lv, lf, target_count=n, agg=2)
+    if len(lf) > a.faces * 1.1:
+        lv, lf = fast_simplification.simplify(lv, lf, target_count=a.faces, agg=4)
+    # The far one also throws the shadow. For a figure with free arms it needs about 9,000, or its
+    # facets draw thin dark crosses on the skin beside it.
+    fv, ff = lv, lf
+    for n in (a.far * 3, a.far):
+        if n < len(ff):
+            fv, ff = fast_simplification.simplify(fv, ff, target_count=n, agg=3)
     # Deep carving stops the first pass early.
     for _ in range(6):
         if len(ff) <= a.far * 1.1:
             break
         fv, ff = fast_simplification.simplify(fv.astype(np.float32), ff.astype(np.int32), target_count=a.far, agg=9)
-    log('reduced', len(lf), len(ff))
     # Normals without the fine carving, or the chart falls apart at every petal.
     hn = normals(b, f)
+    (lv, lf), (fv, ff) = unfold(lv, lf, b, hn), unfold(fv, ff, b, hn)
+    log('reduced', len(lf), len(ff))
     tree = cKDTree(b)
     atlas = xatlas.Atlas()
     ln = hn[tree.query(lv)[1]]
