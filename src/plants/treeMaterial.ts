@@ -90,7 +90,6 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   const material = new T.MeshStandardMaterial({ map, normalMap: slope, roughness: 1 })
   material.normalScale.setScalar(2.2)
   // Close up too, the sun on a trunk is what was stored (src/renderer/shadow.ts).
-  material.defines = { ...material.defines, FINE_FLECKS: '' }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.vertexShader =

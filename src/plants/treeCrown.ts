@@ -2,10 +2,9 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
-import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from '../renderer/crownSun.ts'
-import { fineName, fineUniforms, fineUnit } from '../renderer/fine.ts'
+import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
-import { leavesLit } from '../light/name.ts'
+import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
@@ -93,9 +92,6 @@ const greatWindows = [
 const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 
-// The number of a tree's block of light, in whichever way that is kept.
-const blockOf = leavesLit ? litBlock : crownBlock
-const whenLit = leavesLit ? whenCrownsLit : whenCrowns
 const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
@@ -113,8 +109,6 @@ varying float vOuter;
 // All other light on a leaf there, as logarithms.
 varying vec3 vAround;
 ${crownLightGLSL}
-#elif defined(CROWN_SUN)
-${crownSunGLSL}
 #endif
 #ifdef PULL
   uniform highp sampler2D blades;
@@ -234,8 +228,6 @@ const begin = `
     vec4 around=crownLit(bud,block);
     vAround=around.rgb;
     vOuter=around.a;
-  #elif defined(CROWN_SUN)
-    vOuter=sunOutside(transformed,block);
   #endif
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
@@ -375,7 +367,7 @@ const light = `
     // leaf takes more of it than the next by the gap it faces.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${fineUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
       open=min(open,2.*around.g);
     }
   #endif
@@ -402,8 +394,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_CLEAR: 'vExit',
     ...(pull && {
       PULL: '',
-      ...((fineName || leavesLit) && { CROWN_SUN: 'vOuter' }),
-      ...(leavesLit && { CROWN_LIT: '' }),
+      ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
     }),
   }
   material.onBeforeCompile = (shader) => {
@@ -420,9 +411,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.farFrom = { value: orderFrom + rowsOf(pull.listed) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
-      if (leavesLit) Object.assign(shader.uniforms, crownUniforms(pull.form))
-      else shader.uniforms.crownSun = crownSun
-      shader.uniforms.fineOn = fineUniforms.fineOn
+      if (lightKept) Object.assign(shader.uniforms, crownUniforms(pull.form))
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
     shader.vertexShader =
@@ -596,7 +585,7 @@ function reachOut(arm: Arm, sites: Site[], picked: Picked, eye: T.Vector3, list:
       [
         1,
         site.habit,
-        blockOf(site.matrix.elements[12], site.matrix.elements[14]),
+        litBlock(site.matrix.elements[12], site.matrix.elements[14]),
         0,
         eye.x,
         eye.y,
@@ -776,9 +765,9 @@ export function plantCrowns(
       row.set([1, habit], 24 * i + 16)
     })
     trees.needsUpdate = true
-    whenLit(() => {
+    whenCrownsLit(() => {
       const row = trees.image.data as Float32Array
-      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = blockOf(m[12], m[14])))
+      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = litBlock(m[12], m[14])))
       trees.needsUpdate = true
     })
     // Where the stalk of a leaf of unit size begins.
