@@ -25,12 +25,40 @@ export type Answer =
   | { near: number; those?: Near }
 
 let known: Extract<Ask, { files: string[] }>
-async function bring([file, from, to]: Span) {
-  const answer = await fetch(known.files[file], { headers: { range: `bytes=${from}-${to - 1}` } })
-  if (!answer.ok) throw Error(`${answer.status} for ${known.files[file]}`)
-  let packed: Blob | ArrayBuffer = await answer.arrayBuffer()
+// A place asks for hundreds of parts, more than a browser takes at once. So they stand in line.
+const atOnce = 12,
+  tries = 4
+let open = 0
+const line: (() => void)[] = []
+async function inLine<R>(does: () => Promise<R>) {
+  if (open >= atOnce) await new Promise<void>((next) => line.push(next))
+  else open++
+  try {
+    return await does()
+  } finally {
+    // Whoever is next takes this place.
+    const next = line.shift()
+    if (next) next()
+    else open--
+  }
+}
+async function part([file, from, to]: Span) {
+  for (let n = 1; ; n++)
+    try {
+      const answer = await fetch(known.files[file], { headers: { range: `bytes=${from}-${to - 1}` } })
+      if (!answer.ok) throw Error(`${answer.status} for ${known.files[file]}`)
+      return { whole: answer.status === 200, bytes: await answer.arrayBuffer() }
+    } catch (error) {
+      if (n >= tries) throw error
+      await new Promise((done) => setTimeout(done, 300 * 3 ** (n - 1)))
+    }
+}
+async function bring(span: Span) {
+  const [, from, to] = span
+  const { whole, bytes } = await inLine(() => part(span))
+  let packed = bytes
   // A server that knows no parts sends the whole.
-  if (answer.status === 200) packed = packed.slice(from, to)
+  if (whole) packed = packed.slice(from, to)
   const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
@@ -47,7 +75,6 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
       post({ cell: data.cell, come }, [
         ...come.worn.map(({ words }) => words.buffer),
         ...come.pages.flatMap(({ one, two }) => [one.buffer, two.buffer]),
-        ...come.masks.map(({ buffer }) => buffer),
       ])
     } else if ('near' in data) {
       const those = readNear(await bring(data.span), known.shapes)

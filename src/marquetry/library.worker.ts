@@ -216,7 +216,8 @@ function mixing({ where, ...ask }: Mixing & { where?: Where }) {
         return
       }
       const each: number[][] = readers.map(() => [])
-      for (const step of ask.again) each[step < 0 ? 0 : readerOf(at, step)].push(step)
+      // A small shape is known to its own reader alone, its simplest step too.
+      for (const step of ask.again) each[step < 0 ? readerOf.all(at)[0] : readerOf(at, step)].push(step)
       each.forEach(
         (again, i) => again.length && readers[i].postMessage({ ...ask, again } satisfies Order),
       )

@@ -6,6 +6,7 @@ import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
+import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
@@ -1010,11 +1011,11 @@ function bindFade(
       // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
       float fineSun = fineKnown;
       #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        #ifdef FINE_SHARP
-          if (!fineSharp) fineSun *= smoothstep(4., 8., length(vViewPosition));
-        #else
-          if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-        #endif
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
+      #endif
+      #ifdef SUN_LIVE
+        // What surfaces keep is only the light of the shade (docs/light-on-surfaces.md).
+        fineSun = 0.;
       #endif
     `
     // The sun's own view knows its shade everywhere, but light that comes through a leaf asks the maps.
@@ -1097,12 +1098,16 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
+// Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
+// eye there is that of the street. The older light of the walk was judged without that.
+const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
 // How far the visitor stands inside one of the traced rooms, from 0 to 1.
 export const housed = { value: 0 }
 function spread({ x, y, z }: View) {
   let within = 0
   sunBlur.value = 0
   for (const { name, at, turn, size } of grid.rooms) {
+    if (passages.includes(name)) continue
     const dx = x - at[0],
       dz = z - at[2]
     if (y < at[1] - 0.5 || y > at[1] + size[1]) continue

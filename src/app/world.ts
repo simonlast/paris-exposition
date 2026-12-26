@@ -22,7 +22,7 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
-import { surfacesName } from '../light/name'
+import { lightPages, surfacesName, truth } from '../light/name'
 import { loadSunView, sunWalk } from '../light/sunView'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
@@ -439,6 +439,8 @@ export async function world(
           false,
           coatOf && find ? (...job) => lit(find(...job)) : find,
           coatOf && 160 * 2 ** 20,
+          // One of the fullest places needs 5,100 (0, 150).
+          lightPages ?? 6144,
         ),
       )
   if (probe) probe.joined = joined
@@ -548,10 +550,15 @@ export async function world(
   let arriving = !!opening
   // Whether the card still makes what only photographs need. To draw one now would hold the page
   // for as long as that takes, so it waits, and the page stays alive.
-  let unprepared = !!(over && opening && laterShaders)
+  let unprepared = !!(over && opening)
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  // The first pictures after it have enough to do as well.
+  const allMade = risen.then(async () => {
+    for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
+    await over?.makes.behind()
+  })
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -794,7 +801,8 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
-      surfaces?.follow(x, y, z, rough() || !!probe)
+      const e = camera.matrixWorld.elements
+      surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
       sunView?.follow(x, y, z, rough() || !!probe)
     }
     updateShadow(v, lens)
@@ -912,7 +920,7 @@ export async function world(
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
     // A photograph whose light was traced ahead for its own hour takes that instead.
-    const plate = lens?.id ? lightPlate(lens.id) : undefined
+    const plate = lens?.id ? lightPlate(lens.id) : truth ? lightPlate('walk') : undefined
     const { smoke, mist } = air.uniforms
     const thick = [smoke.value, mist.value]
     if (plate) smoke.value = mist.value = 0
@@ -956,6 +964,7 @@ export async function world(
           renewWindows()
           if (over)
             void risen
+              .then(() => behindTheDoor(over))
               .then(() => prepareLater(over))
               .catch((e) => console.warn(e))
               .finally(() => {
@@ -968,6 +977,15 @@ export async function world(
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined
+  }
+  // Programs that nothing showed with at the gate are made once the door is open. What needs one is
+  // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
+  const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
+    await allMade
+    probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
+    if (!makes.told.left) return
+    complete = true
+    window.dispatchEvent(new Event('picture'))
   }
   // Whether the last picture still lacked pieces that anyone would miss.
   const rough = () => {

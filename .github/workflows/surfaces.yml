@@ -1,10 +1,14 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
-# free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
+# hosted Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
 # named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
 # stopped and go on later, and shares that failed run again. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. `join` keeps the files that the page loads as surfaces-light. The log of `send` tells the names for src/baked/surfaces.json.
+# [only shares 1 14] beside [trace surfaces of 123] traces those whose machine was lost, while the other run goes on, and
+# [join surfaces of 123 456 789] joins the shares of both.
+# [trace surfaces since 123 456] is for shapes that changed after the scene of run 123, whose shares run 456 traced:
+# only squares near a change are traced (changes.py), and all others keep their light (carry.py).
 on:
   push:
     branches-ignore: [main]
@@ -17,9 +21,13 @@ env:
   PACKAGES: numpy scipy numba pillow opencv-python-headless mitsuba==3.10.0 pyoidn==2.5.1.0
 jobs:
   scene:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]') || contains(github.event.head_commit.message, '[lay out surfaces]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]') || contains(github.event.head_commit.message, '[trace surfaces since ') || contains(github.event.head_commit.message, '[lay out surfaces]')
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    outputs:
+      shares: ${{ steps.changes.outputs.shares }}
+    env:
+      TOLD: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -34,10 +42,25 @@ jobs:
       - run: CHROME_PATH=$(which google-chrome) node tools/fair.mjs
       - run: CHROME=$(which google-chrome) CUT=no HAND=.test/shapes node tools/makeLibrary.mjs
       - run: node tools/light/surfaces/eyes.mjs .test/layout
-      - run: python3 tools/light/surfaces/layout.py .test/shapes .test/layout/eyes.npy .test/layout
+      - if: contains(github.event.head_commit.message, '[trace surfaces since ')
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          gh run download $(grep -oP '\[trace surfaces since \K\d+' <<< "$TOLD") -n surfaces-scene -D .test/older
+          rm .test/older/fair/*.bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 tools/light/surfaces/layout.py .test/shapes .test/layout/eyes.npy .test/layout $(ls -d .test/older/layout || true)
       - run: |
-          python3 tools/light/surfaces/squares.py .test/layout/eyes.npy 60 > .test/layout/squares
+          cp .test/older/layout/squares .test/layout/squares || python3 tools/light/surfaces/squares.py .test/layout/eyes.npy 60 > .test/layout/squares
           wc -l .test/layout/squares
+      - id: changes
+        if: contains(github.event.head_commit.message, '[trace surfaces since ')
+        run: |
+          older=.test/older
+          python3 tools/light/surfaces/changes.py $older/layout $older/fair/fair.json .test/layout .test/fair/fair.json $older/layout/squares .test/layout
+          many=$(wc -l < .test/layout/again)
+          echo "shares=$(python3 -c "print(list(range(max(1, min(60, -(-$many // 6))))))")" >> "$GITHUB_OUTPUT"
+          rm -r $older
       - uses: actions/upload-artifact@v7
         with:
           name: surfaces-scene
@@ -46,17 +69,27 @@ jobs:
             .test/fair
             .test/layout
           compression-level: 1
-          retention-days: 3
+          retention-days: 14
           overwrite: true
+  few:
+    if: contains(github.event.head_commit.message, '[only shares ')
+    runs-on: ubuntu-latest
+    outputs:
+      shares: ${{ steps.few.outputs.shares }}
+    steps:
+      - id: few
+        run: echo "shares=[$(grep -oP '\[only shares \K[\d ]+' <<< "$TOLD" | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
   trace:
-    needs: scene
+    needs: [scene, few]
     if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces')) }}
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
       max-parallel: ${{ contains(github.event.head_commit.message, '[twelve machines]') && 12 || 4 }}
       matrix:
-        share: ${{ fromJson('[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]') }}
+        share: ${{ fromJson(needs.few.outputs.shares || needs.scene.outputs.shares || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -82,7 +115,9 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: pip install --break-system-packages $PACKAGES
       - if: ${{ !steps.done.outputs.there }}
-        run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 24G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
       - if: ${{ !steps.done.outputs.there }}
         id: scene
         run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
@@ -98,7 +133,13 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: |
           at=tools/light/surfaces
-          split -n l/$((${{ matrix.share }} + 1))/${{ strategy.job-total }} .test/layout/squares > .test/share
+          # GitHub gives up a machine that is too busy to answer.
+          renice -n 15 $$
+          # And one whose memory is all taken cannot answer either. What is over goes to the swap.
+          own=/sys/fs/cgroup/trace
+          sudo mkdir $own && echo 13G | sudo tee $own/memory.max && echo 20 | sudo tee $own/cpu.weight && echo $$ | sudo tee $own/cgroup.procs || true
+          cat /proc/self/cgroup
+          split -n l/$((${{ matrix.share }} + 1))/${{ contains(github.event.head_commit.message, '[only shares ') && 60 || strategy.job-total }} $(ls .test/layout/again || echo .test/layout/squares) > .test/share
           while read square; do
             echo "== $square"
             to=.test/squares/${square//[:,]/_}
@@ -120,7 +161,7 @@ jobs:
   # [join surfaces of 123 456] joins what there is so far, with the scene of run 123 and the shares of run 456.
   join:
     needs: trace
-    if: ${{ always() && (needs.trace.result == 'success' || contains(github.event.head_commit.message, '[join surfaces of ')) }}
+    if: ${{ always() && !contains(github.event.head_commit.message, '[only shares ') && (needs.trace.result == 'success' || contains(github.event.head_commit.message, '[join surfaces of ')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -143,16 +184,32 @@ jobs:
           path: .test
       - run: |
           rm -r .test/fair
-          echo "run=$(grep -oP '\[join surfaces of \d+ \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
-        id: parts
+          runs=$(grep -oP '\[join surfaces of \d+ \K[\d ]+' <<< "$TOLD" || echo $GITHUB_RUN_ID)
+          for run in $runs; do gh run download $run -p 'surfaces-part-*' -D .test/parts; done
+          ls .test/parts | wc -l
         env:
           TOLD: ${{ github.event.head_commit.message }}
-      - uses: actions/download-artifact@v8
+          GH_TOKEN: ${{ github.token }}
+      # The squares that no change is near.
+      - if: contains(github.event.head_commit.message, '[trace surfaces since ')
+        run: |
+          gh run download $(grep -oP '\[trace surfaces since \d+ \K\d+' <<< "$TOLD") -p 'surfaces-part-*' -D .test/older
+          mkdir -p .test/parts/z-carried
+          mv .test/older/*/* .test/parts/z-carried
+          python3 tools/light/surfaces/carry.py .test/layout/renumber.pkl .test/parts/z-carried/*
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+      # And for the next time beside those just traced.
+      - if: contains(github.event.head_commit.message, '[trace surfaces since ')
+        uses: actions/upload-artifact@v7
         with:
-          pattern: surfaces-part-*
-          run-id: ${{ steps.parts.outputs.run }}
-          github-token: ${{ github.token }}
-          path: .test/parts
+          name: surfaces-part-carried
+          include-hidden-files: true
+          path: .test/parts/z-carried
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
       - run: |
           python3 tools/light/surfaces/join.py .test/layout .test/light $(ls .test/parts/*/*/part.pkl | xargs -n1 dirname)
           python3 tools/light/surfaces/crowns.py join .test/light/crowns.gz $(ls -d .test/parts/*/*)
@@ -182,7 +239,7 @@ jobs:
             mv .test/light/$one.gz .test/light/$name
             echo "$one $name"
           done
-          bash tools/publish/light.sh .test/light
+          bash tools/publish/light.sh .test/light surfaces
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -190,7 +247,8 @@ jobs:
   # or [look at surfaces 6] for six places. The shapes have to be cut first, as the light hangs on those, unless
   # [look at surfaces, run 123 cut them] names a run of the last three days that did. With
   # [look at surfaces, run 456 joined them, run 123 cut them] the light comes from run 456 and not from the bucket.
-  # [only the new light] beside it leaves out today's, which takes as long again.
+  # [at bridge:13,0,1.72,-90,5;…] beside it draws five named places instead (x, z, height, yaw, pitch), and
+  # [only the new light] leaves out today's, which takes as long again.
   cut:
     if: contains(github.event.head_commit.message, '[look at surfaces') && !contains(github.event.head_commit.message, 'cut them]')
     runs-on: ubuntu-latest
@@ -232,7 +290,7 @@ jobs:
       fail-fast: false
       max-parallel: 14
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        part: ${{ fromJson(contains(github.event.head_commit.message, '[at ') && '[0,1,2,3,4]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]') }}
     # In software, some ten minutes for a picture. The whole fair is more than the card of a hosted Mac holds.
     runs-on: ubuntu-latest
     timeout-minutes: 200
@@ -266,8 +324,9 @@ jobs:
           github-token: ${{ github.token }}
       - run: |
           many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
+          at=$(grep -oP '\[at \K[^]]+' <<< "$TOLD" || true)
           export CHROME=$(node -p "require('playwright').chromium.executablePath()")
-          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }} ${{ contains(github.event.head_commit.message, '[only the new light]') && '--only=new' || '' }}
+          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} "--at=$at" --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }} ${{ contains(github.event.head_commit.message, '[only the new light]') && '--only=new' || '' }}
         env:
           # The shapes and shadows as the job before has them.
           LIBRARY: near
