@@ -44,3 +44,11 @@ The Mac mini, with the file asked for once the page is built: the triangle is go
 - The file has the worst first. Its first 3 MB of 14 hold all that would be off by 4 m and more. Only those come once the page is built; the rest waits until the first view is there (`allOutlines` in `src/marquetry/reading.ts`).
 - What only gets finer begins once the outlines are there, and that is now early enough to meet a jump at the door. It waits until whoever jumped has arrived, 10 s at most (`awaited` in `src/app/world.ts`). That this is why the fence came late is a guess.
 - The live page with these lines changed but the second, in a container: all outlines of 4 m and more are there 1.5 s before the door. The rest came by the door in one run of two, and 2.4 s after it in the other. The Mac mini has not tried it.
+
+## A small house fills the picture too
+
+With only what is off by 4 m and more before the first view the fence on the Mac mini came after 1.5 s (2 to 3 before) and the first visit took 22.6 s (23.3), but the triangle was back for half a second. Followed on the live page: the jump asked at once for a shape of 1.4 m radius that is off by 1 m without, 1,097 dots from where one lands. It lay 7 MB into the file.
+
+- What one can walk up to counts by itself now: the lists of what the view needs at 289 places (`tools/places`) tell which shapes those are. The file has first all that is off by 4 m, and by 1 m if it is in one of those lists: 584 shapes in 5 MB. The rest follows as before (`plain` in `tools/outlineFile.mjs`).
+- The page takes the first 5 MB before the first view instead of 3. On a line of 100 Mbit/s that is 0.17 s more.
+- The live page with a file in this order, in a container: at the jump nothing large is asked for any more but the fence, 0.1 m thick. The Mac mini has not tried it.
