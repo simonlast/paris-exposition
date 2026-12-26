@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { apart, nameAway } from './home.mjs'
 import { outlineFile } from './outlineFile.mjs'
+import { roughShade } from './roughShade.mjs'
 import { placeFiles } from './places.mjs'
 import { shaderTexts } from './shaderTexts.mjs'
 import { readyShapes } from './shapes.mjs'
@@ -161,7 +162,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -220,6 +221,12 @@ export function library() {
       if (process.env.WITHOUT_WAYS) delete texts.later
       else texts.shaders = withDoor(texts.shaders)
       const drawn = squares.map((file) => 'shade/' + file)
+      const rough = drawn.length
+        ? roughShade(
+            drawn.map((file) => join(folder, file)),
+            folder,
+          )
+        : ''
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
@@ -283,6 +290,10 @@ export function library() {
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first, outlines }\n' +
         `export const pictures = ${JSON.stringify(firstPictures())}\n` +
+        (rough
+          ? `import roughShade from ${JSON.stringify(rough + '?url&no-inline')}\n`
+          : 'const roughShade = ""\n') +
+        'export { roughShade }\n' +
         `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
