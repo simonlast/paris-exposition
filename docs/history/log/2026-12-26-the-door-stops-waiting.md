@@ -13,5 +13,7 @@
 - The door no longer waits for the last hundredth of the pieces in view. With an old list more is missing, and then it does.
 - After a leap the shapes that throw shadows into the picture no longer count a quarter of the eye while the large map has the shade, but as little as all others of the sun. Where it hasn't, they still do.
 - The page marks `crisp shadows wait` and `crisp shadows come`. They come once nothing has been missing for six pictures, or after 8 s.
-- **Expected:** 2.5 to 3 s sooner. Not yet seen drawn, nor timed.
+- **On the mini** (48e4c7987): door after 18.0 s instead of 19.6 and 19.3, 201 MB before it instead of 216, and no change to be seen as the circle opens. At the grove and in Moser's garden it was a no: the large
+  map has the trees' shade otherwise than the crisp one, and most of the ground changed after 8 s. So it holds only at the entrance's own door. Whoever comes by address or leaps gets the crisp shadows at
+  once, as before.
 - **Watch for** shadows close by that float beside thin things (the large map is looked up 9 cm off a surface), a visible change as the circle opens, and trees that are pale or bare before it does.
