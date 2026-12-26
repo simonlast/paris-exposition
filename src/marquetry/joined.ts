@@ -669,6 +669,8 @@ type Place = {
   moves?: number
   // How far it bends each part of the shape.
   bends?: Bends
+  // Copies of it stand everywhere, so it is kept but for errors below so many metres.
+  everywhere?: number
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -909,6 +911,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
+    place.everywhere ??= userData.everywhere
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -2147,6 +2150,8 @@ export function* joining(
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
   let shadeHeld = false
+  // The last choice for the sun's map before a leap.
+  let sunBefore = 0
   // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
   // before theirs, so that can't be told from `landed` yet.
   let walker: T.PerspectiveCamera | undefined
@@ -2170,6 +2175,8 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false,
+    // How often what is drawn began to be seen.
+    doors = 0,
     doorway: T.PerspectiveCamera | undefined
   // From this share of what is seen that is far too rough on, it is a leap and no walk.
   const leapt = 0.15
@@ -2735,14 +2742,14 @@ export function* joining(
             if (pause) await pause
             if (place.ready) {
               const { head, source } = place.ready
-              found.set(place, await store!.add(head, source))
+              found.set(place, await store!.add(head, source, place.everywhere))
               continue
             }
             const made = await shapes.get(place)
             shapes.delete(place)
             if (!made) continue
             const { head, body, source = (from: number, to: number) => body.subarray(from, to) } = made
-            found.set(place, await store!.add(head, source))
+            found.set(place, await store!.add(head, source, place.everywhere))
           }
           const sheet = some[0].sheet!
           const then = function* () {
@@ -2812,7 +2819,9 @@ export function* joining(
       else store.bring((shape) => steps.get(of(shape)), keep)
       // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
       if (keep) return
-      while (store.waits()) {
+      // So it does for whoever goes in before all of it has come.
+      const before = doors
+      while (store.waits() && doors === before) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
         if (!card || card.behind() < 48e6) store.load(32e6, 20)
@@ -2849,6 +2858,7 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
+      if (opens) doors++
       store?.deaf.clear()
       if (so) store?.deaf.add('mirror')
       unseen = so
@@ -2888,6 +2898,19 @@ export function* joining(
     landing: () => !!views && unfinished(),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /** To be told before the first picture after a leap, for `sunRough`. */
+    sunLeaps() {
+      sunBefore = views?.sun.told.chosen ?? 0
+    },
+    /**
+     * Whether the sun's map was not drawn yet since that leap, or with shapes that are far too rough. Few
+     * are enough to darken all: each stands for a whole tree. It counts what a shadow could show, as asked for.
+     */
+    sunRough() {
+      if (!views) return false
+      const { frame, rough, seen, cut } = views.sun.told
+      return frame <= sunBefore || (!cut && rough > 0.01 * seen)
+    },
     /**
      * How the last part of a map in `byParts` is doing: whether the card has told what it
      * lacks, whether all of that has come since, and whether it lacked nothing. It is `exact`

@@ -554,8 +554,13 @@ const crownOf = (tree: Tree, form: number) =>
   )
 
 // The same buffers with room for attributes of another set of instances.
-function shell(whole: T.BufferGeometry) {
+/**
+ * With `everywhere` it stays but for errors below so many metres. The trees of the whole fair are a few
+ * shapes, so whoever jumps anywhere finds them, and no tree throws the shadow of a block there.
+ */
+function shell(whole: T.BufferGeometry, everywhere: number) {
   const g = new T.BufferGeometry()
+  g.userData.everywhere = everywhere
   for (const [name, attribute] of Object.entries(whole.attributes)) g.setAttribute(name, attribute)
   g.setIndex(whole.index)
   g.boundingBox = whole.boundingBox
@@ -871,7 +876,7 @@ export function plantCrowns(
         sites.length,
       )
       if (!limbs.has(wood)) limbs.set(wood, limbsFrom(tree, limb))
-      const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
+      const stems = new T.InstancedMesh(shell(limbs.get(wood)!, 0.5), bark, sites.length)
       const stands = new T.InstancedBufferAttribute(new Float32Array(3 * sites.length), 3)
       stands.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('stand', stands)
@@ -960,7 +965,7 @@ export function plantCrowns(
           ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
           : group
         if (!shown.length) continue
-        const mesh = new T.InstancedMesh(shell(g), m, shown.length)
+        const mesh = new T.InstancedMesh(shell(g, 0.15), m, shown.length)
         mesh.geometry.setAttribute(
           'stand',
           new T.InstancedBufferAttribute(

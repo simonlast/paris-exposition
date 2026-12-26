@@ -54,6 +54,8 @@ type Inner = Shape & {
   // How many of the finer steps that are there stand on each one.
   above: Uint32Array
   gone?: boolean
+  /** The error in metres from which on its steps are wanted wherever anybody goes. */
+  everywhere?: number
 }
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
@@ -78,6 +80,8 @@ const plainly = 3
 // How much they are missed then: more than what only gets finer, less than what is plainly wrong in
 // view. Whoever jumps in the first seconds comes among those that have not come.
 const beforehand = 20
+// What stands everywhere comes after all that a view misses.
+const someday = 2
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
@@ -224,6 +228,8 @@ export function storeOf(
   // The steps without which a shape has lost its outline, the worst first. They stay for good.
   const outlines = new Set<number>()
   let worst: { shape: Inner; step: number; off: number }[] | undefined
+  // Steps of what stands everywhere.
+  let often: { shape: Inner; step: number; error: number }[] = []
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -318,6 +324,8 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether a shape of a place's file still lacks what the first complete picture of it has. */
+    begins: () => coming.some(({ of, lots, next }) => !!of && lots.length > 1 && !next),
     /** Whether anything is on its way that this one asked for. */
     brings: (who: string) =>
       came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
@@ -850,8 +858,10 @@ export function storeOf(
   }
 
   /** Take a shape in. Its simplest pieces are sent at once. */
-  async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
+  /** With `everywhere` its steps stay that make it better by so many metres, see `outlineAll`. */
+  async function add(head: Uint32Array<ArrayBuffer>, source: Source, everywhere?: number) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
+    shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
     worst = undefined
     const { begin, bytes } = shape
@@ -970,15 +980,19 @@ export function storeOf(
     if (worst) return worst
     outlines.clear()
     worst = []
+    often = []
     for (const shape of shapes) {
       if (shape.gone) continue
       for (let step = 0; step < shape.state.length; step++) {
-        const off = offWithout(shape, step)
-        if (!off) continue
-        worst.push({ shape, step, off })
+        const off = offWithout(shape, step),
+          error = shape.steps[5 * step + 4]
+        if (off) worst.push({ shape, step, off })
+        else if (error >= (shape.everywhere ?? Infinity)) often.push({ shape, step, error })
+        else continue
         outlines.add(nameOf(shape, step))
       }
     }
+    often.sort((a, b) => b.error - a.error)
     return worst.sort((a, b) => b.off - a.off)
   }
   /**
@@ -1011,6 +1025,13 @@ export function storeOf(
     }
     if (left) return
     outlineTold.splice(0).forEach((done) => done())
+    // Then what copies stand of all over the place, so that it is there already wherever one goes.
+    for (const { shape, step } of often) {
+      if (free <= 0) break
+      if (shape.state[step]) continue
+      free--
+      ask(shape, step, someday, 'outline')
+    }
   }
   /** Has them all come from now on, and tells when they are there. */
   function outlinesNow() {
