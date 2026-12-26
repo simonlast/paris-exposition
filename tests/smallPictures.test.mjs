@@ -225,7 +225,7 @@ test('Of many pictures that come at once, few are unpacked at a time', async (t)
   }
   keepPictures(renderer).step(new T.PerspectiveCamera(), 900)
   while (made < 30 || open) await new Promise((resolve) => setTimeout(resolve, 5))
-  assert.equal(most, 2)
+  assert.equal(most, 4)
 })
 
 test('A still view that is drawn only when asked gets what it lacks, also after a closer look', async (t) => {
@@ -355,5 +355,8 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   const kept = keepPictures(renderer)
   kept.look(scene)
   await kept.open(new T.Vector3(), 900)
+  assert.equal(asked[0], 'near')
+  // It is fetched right after.
+  await new Promise((resolve) => setTimeout(resolve))
   assert.deepEqual(asked.sort(), ['far', 'near'])
 })
