@@ -2170,6 +2170,8 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false,
+    // How often what is drawn began to be seen.
+    doors = 0,
     doorway: T.PerspectiveCamera | undefined
   // From this share of what is seen that is far too rough on, it is a leap and no walk.
   const leapt = 0.15
@@ -2676,8 +2678,9 @@ export function* joining(
             // has some that are too rough, and gets half a share to stay even.
             const { rough = 0, seen = 0 } = views?.eye.told ?? {}
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
-            const more =
-              !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            const lacks = Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            // Whoever went in before the file of the place was whole sees that much sharpen, too.
+            const more = store?.arrives() ? 3 : !seen || !rough ? 0 : rests ? 3 : 3 * lacks
             const part = budget.part() * (rests ? 1 : 0.5) + more
             store?.load(3.5e6 * part, 1.75 * part)
             if (rough > leapt * seen) feedOn()
@@ -2812,7 +2815,9 @@ export function* joining(
       else store.bring((shape) => steps.get(of(shape)), keep)
       // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
       if (keep) return
-      while (store.waits()) {
+      // So it does for whoever goes in before all of it has come.
+      const before = doors
+      while (store.waits() && doors === before) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
         if (!card || card.behind() < 48e6) store.load(32e6, 20)
@@ -2849,6 +2854,7 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
+      if (opens) doors++
       store?.deaf.clear()
       if (so) store?.deaf.add('mirror')
       unseen = so

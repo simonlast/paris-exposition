@@ -78,6 +78,8 @@ const plainly = 3
 // How much they are missed then: more than what only gets finer, less than what is plainly wrong in
 // view. Whoever jumps in the first seconds comes among those that have not come.
 const beforehand = 20
+/** What the file of a place has goes before all but the foremost. */
+const placeFirst = foremost / 2
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
@@ -318,6 +320,10 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether some of a place's file has not come yet. */
+    arrives: () => coming.some(({ of }) => !!of),
+    /** Whether a shape of a place's file still lacks what the first complete picture of it has. */
+    begins: () => coming.some(({ of, lots, next }) => !!of && lots.length > 1 && !next),
     /** Whether anything is on its way that this one asked for. */
     brings: (who: string) =>
       came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
@@ -776,10 +782,13 @@ export function storeOf(
         let at = 0
         const parts = lot.chunks.map(async ([part, from, many]) => {
           const which = all.slice(at, (at += many))
-          // As the file has them. What the views miss far too much goes before.
+          // As the file has them. It has what is in view, so only what is plainly wrong goes before.
           return {
             which,
-            pieces: await cut({ of, part, from, which }, (of ? 1 : beforehand) + 1 / (1 + part)),
+            pieces: await cut(
+              { of, part, from, which },
+              (of ? placeFirst : beforehand) + 1 / (1 + part),
+            ),
           }
         })
         Promise.all(parts).then(
