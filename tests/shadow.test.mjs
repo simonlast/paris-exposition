@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { prepareCasterPrograms, streetShadows } from '../src/renderer/shadow.ts'
+import { prepareCasterPrograms, staleGLSL, streetShadows } from '../src/renderer/shadow.ts'
 import { sunAt } from '../src/renderer/sky.ts'
 import { matches } from '../src/archive/matches.ts'
 
@@ -162,3 +162,16 @@ for (const [id, day, hour] of [
     assert.equal(sun.shadow.camera.right, 48)
   })
 }
+
+test('Shadows come live where a shape changed after the light was traced, and nothing is asked elsewhere', () => {
+  assert.equal(staleGLSL('p', []), '')
+  const text = staleGLSL('p', [
+    [-53.2, -47, -168.6, -165.4],
+    [1, 2, 3, 4],
+  ])
+  assert.match(
+    text,
+    /along\.x > -53\.2 && along\.x < -47\.0 && along\.y > -168\.6 && along\.y < -165\.4/,
+  )
+  assert.equal(text.split('||').length, 2)
+})

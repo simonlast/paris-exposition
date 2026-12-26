@@ -62,6 +62,12 @@ The page draws with it at `?surfaces=<name>`.
 
 Three ways were left out. A number for each corner of each copy came to 6 billion numbers, as ornament has far more corners than its light has shapes. Light inside the vertices of a shape would be simplest, but needs a shape for each copy, and shapes stand dozens of times. Light in the pieces, a block for each copy, would load the light of all copies wherever one of them is near.
 
+## Shapes ahead of their light
+
+Simon, 26 December 2026: shapes may go live before their light is traced. A copy is known by its form and by where it stands, to 2 cm. What the stored light does not know, new or moved, wears the live light of before, and never that of something else. What stayed beside a change still has its old shadow stored. So `stale` in `src/baked/surfaces.json` names strips along the way of the sun where the shadows are drawn live again, 16 at most (`changes.py`). Only the soft light of the sky waits for its trace there.
+
+`[trace surfaces since SCENE SHARES]` in a commit message lays out the shapes of that commit, traces only the squares near a change, and gives all other parts today's numbers (`carry.py`). The log of `scene` prints `stale` and how many squares it takes. A large shape such as the fair's ground is one: change a corner of it, and all of it waits for new light and has to be traced again.
+
 ## Proof before building
 
 On the bridge at (3, -5), a view that failed twice with the cubes, 1.62 m high, both ways of keeping light are held against 2,048 paths for each dot of the picture (its own grain: 0.03 stops). See the table below.
