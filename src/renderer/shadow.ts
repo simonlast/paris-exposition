@@ -1013,7 +1013,7 @@ function bindFade(
         #ifdef FINE_SHARP
           // Spots alone know nothing of the shadow of a chair, and nobody can tell from here whether better is on
           // its way. So the live maps answer until it has come.
-          if (!fineSharp) fineSun = 0.;
+          fineSun *= fineSharp;
         #else
           if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
         #endif

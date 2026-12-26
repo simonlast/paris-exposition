@@ -540,7 +540,7 @@ export const surfacesGLSL = `
   uniform float fineOn;
   // The mean direction of the light along the face, and whether the edges of its sun are there.
   vec3 fineWay=vec3(0.);
-  bool fineSharp=false;
+  float fineSharp=0.;
   #ifdef JOINED_PAGES
   varying vec4 vLit;
   varying vec4 vLitWay;
@@ -560,12 +560,13 @@ export const surfacesGLSL = `
       got=vec4(vLit.rgb,vLitWay.a);
       fineWay=vLitWay.xyz;
       vec4 one,two;
-      float mask;
-      if(vLitFace>=0&&abs(vLitSpot.w-float((vLitFace*337)&8191))<.02&&joinedPage(vLitFace,vLitSpot.xyz,one,two,mask)){
+      float mask,wide;
+      if(vLitFace>=0&&abs(vLitSpot.w-float((vLitFace*337)&8191))<.02&&joinedPage(vLitFace,vLitSpot.xyz,one,two,mask,wide)){
         got=vec4(litFrom(one.r,one.gb),mask<0. ? two.a : mask);
         fineWay=two.xyz*2.008-1.008;
         // Without a mask no edge of the sun crosses here, or the finer picture that has one is still on its way.
-        fineSharp=mask>=0.;
+        // One whose dots are wide on the screen was made for farther off, and its edges would be soft waves.
+        fineSharp=mask<0. ? 0. : 1.-smoothstep(8.,14.,wide);
       }
       // From the unit of the open sky to the light that falls here.
       got.rgb*=${f(fineUnit)};
