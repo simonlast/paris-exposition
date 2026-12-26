@@ -992,6 +992,7 @@ export async function world(
               crop.h / crop.height,
             )
           : new T.Vector4(0, 0, 1, 1),
+        held: sky.held.value,
         paint: (paint) => {
           smoke.value = -1
           paint()
