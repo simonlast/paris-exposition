@@ -41,3 +41,48 @@ export function unpackDepth(packed: Uint8Array, wide: number): Uint16Array<Array
   }
   return depths
 }
+
+/** Every so many depths of a square, in each direction, make up its rough picture. */
+export const roughly = 4
+// Depths of neighbours that differ by more than this many steps, some 2 m, belong to two things.
+const apart = 96
+
+/** A rough picture of a square: the depth in the middle of each few. */
+export function roughDepth(depths: Uint16Array, wide: number) {
+  const long = wide / roughly
+  return Uint16Array.from({ length: long * long }, (_, i) => {
+    const x = (i % long) * roughly + roughly / 2,
+      y = Math.floor(i / long) * roughly + roughly / 2
+    return depths[y * wide + x]
+  })
+}
+/**
+ * The whole square from its rough picture. Between depths of one surface it follows the slope, or a
+ * roof would stand in the shade of its own steps. Where one thing ends before another, it keeps the edge.
+ */
+export function smoothDepth(rough: Uint16Array, long: number): Uint16Array<ArrayBuffer> {
+  const wide = long * roughly
+  const depths = new Uint16Array(wide * wide)
+  // Which two each lies between and how far on, also beyond the outermost.
+  const between = Array.from({ length: wide }, (_, x) => {
+    const at = (x - roughly / 2) / roughly
+    const from = Math.min(long - 2, Math.max(0, Math.floor(at)))
+    return [from, at - from]
+  })
+  for (let y = 0, i = 0; y < wide; y++) {
+    const [v, t] = between[y]
+    for (let x = 0; x < wide; x++, i++) {
+      const [u, s] = between[x]
+      const k = v * long + u
+      const a = rough[k],
+        b = rough[k + 1],
+        c = rough[k + long],
+        d = rough[k + long + 1]
+      depths[i] =
+        Math.max(a, b, c, d) - Math.min(a, b, c, d) > apart
+          ? rough[Math.floor(y / roughly) * long + Math.floor(x / roughly)]
+          : Math.min(65535, Math.max(0, Math.round((a + (b - a) * s) * (1 - t) + (c + (d - c) * s) * t)))
+    }
+  }
+  return depths
+}

@@ -684,9 +684,12 @@ function throughGlass() {
 
 const sunShadow = `
   // Leaves set fewer. Their own texture hides the grain, and their normals
-  // are those of the crown, so they keep to a plain step off the leaf.
+  // are those of the crown, so they keep to a plain step off the leaf. Garden plants have
+  // normals of their own: they set SUN_STEP to 0 beside it and compare along the leaf's plane.
   #ifdef SUN_TAPS
+  #ifndef SUN_STEP
   #define SUN_STEP 1.
+  #endif
   #else
   #define SUN_TAPS 16
   #define SUN_STEP 0.
@@ -696,8 +699,13 @@ const sunShadow = `
   // and the block then shares the mean. A turn that varied across the screen
   // drew woven dots on plain walls instead.
   float quadCorner(){
-    vec2 odd=mod(floor(gl_FragCoord.xy),2.);
-    return odd.x+2.*odd.y;
+    // The corner of a triangle has no block. Its samples stay the same wherever it is seen.
+    #ifdef FINISH_AT_CORNERS
+      return 0.;
+    #else
+      vec2 odd=mod(floor(gl_FragCoord.xy),2.);
+      return odd.x+2.*odd.y;
+    #endif
   }
   // Zero on one side of a difference hands the other side to every corner.
   // This also holds where a card takes one difference for the whole block. The
@@ -1181,6 +1189,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   const old = new Set<number>()
   let whole = true
   let wasPhoto = false
+  // How much of the crisp circle shows (sunCircle.ts).
+  let crisp = 1
   // Whether every tile is there and drawn from the finest shapes that have come.
   let complete = false
   const wrap = (n: number) => ((n % tiles) + tiles) % tiles
@@ -1261,7 +1271,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       }
       // On the way up the crisp circle closes in and leaves the fixed map of the
       // whole site, so nothing switches and a flight never redraws a shadow.
-      const coverage = T.MathUtils.lerp(street, 0.01, T.MathUtils.smoothstep(v.y, 6, 26))
+      const high = T.MathUtils.smoothstep(v.y, 6, 26)
+      const coverage = Math.max(0.01, crisp * T.MathUtils.lerp(street, 0.01, high))
       focus.set(0.5 + ((x - cx) * tile) / (2 * r), 0.5 + ((y - cy) * tile) / (2 * r), r / coverage)
       if (!refresh) return false
       complete = false
@@ -1384,5 +1395,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       camera.layers,
       bare,
     )
-  return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
+  /** How much of the crisp circle is to show from the next `update` on. Without it, all. */
+  const crispness = (share: number) => void (crisp = share)
+  return { update, draw, drawSite, crispness, renewSite: site.renew, stepSite: site.step, site }
 }
