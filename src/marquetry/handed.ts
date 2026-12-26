@@ -50,17 +50,22 @@ function each(value: unknown, change: (one: ArrayBuffer | ArrayBufferView) => un
  * minutes later. It counts room that is asked for, whether or not anything is ever written there, so
  * asking for much and giving it back at once is enough. Most of the looking goes on beside the page.
  */
-export function clearUp(searches = 2, tries = 4) {
-  // Only a search of everything lets go of this one. The first may have begun long ago, and what
-  // was still held then stays until the next.
-  const left = new WeakRef({})
+export function clearUp(searches = 2, tries = 6, held?: object) {
+  // Whatever is new can go in a small search of new things alone, and then looks as if all had been
+  // looked through. So only what has been held for a while tells, from the second time on.
+  const left = held && new WeakRef(held),
+    next = {}
+  held = undefined
   try {
-    spent(new ArrayBuffer(2 ** 30))
+    // One alone was not always enough.
+    const asked = [new ArrayBuffer(2 ** 30), new ArrayBuffer(2 ** 30)]
+    asked.forEach(spent)
   } catch {
     return // Where there is no such room the browser looks often enough.
   }
   setTimeout(() => {
-    const more = left.deref() ? searches : searches - 1
-    if (more && tries > 1) clearUp(more, tries - 1)
+    // The first search may have begun long ago, and what was still held then stays until the next.
+    const more = left && !left.deref() ? searches - 1 : searches
+    if (more && tries > 1) clearUp(more, tries - 1, next)
   }, 10_000)
 }

@@ -101,14 +101,14 @@ export async function drawPools(canvas, context, read) {
   )
   if (off > from.length / 500) console.error('A pool looks different from its files')
   // Whoever looks away and back without a step finds the true mirror as it was, in the first picture.
-  const look = async (turn, times) => {
+  const look = async (turn, times, pools = kept) => {
     eye.lookAt(0, 0, -1)
     eye.rotateOnWorldAxis(new T.Vector3(0, 1, 0), turn)
     eye.updateMatrixWorld()
     frustum.setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
-    for (let i = 0; i < times; i++) kept.step(update)
+    for (let i = 0; i < times; i++) pools.step(update)
     renderer.setRenderTarget(null)
     renderStatic(renderer, scene, eye)
     return Array.from(await read(wide, high))
@@ -124,5 +124,22 @@ export async function drawPools(canvas, context, read) {
   const aside = await look(0.2, 1)
   const settled = await look(0.2, 200)
   console.info(`a pool while turning: ${(100 * differ(aside, settled)).toFixed(2)} % differs`)
+  // With water behind as well, whoever stands a while the other way gets that one's mirror. The first
+  // still waits, and then the other does.
+  const behind = stillWater(8, 5)
+  behind.position.set(0, 0.05, 13)
+  scene.add(behind)
+  scene.updateMatrixWorld()
+  const both = poolPictures(scene, [taken], 384)
+  const front = await look(0, 300, both)
+  const back = await look(Math.PI, 300, both)
+  for (const [turn, was] of [
+    [0, front],
+    [Math.PI, back],
+  ]) {
+    await look(1.5, 2, both)
+    const now = differ(await look(turn, 1, both), was)
+    if (now > 0.0005) console.error(`${now} of a pool is not as it was before turning right round`)
+  }
   return { 'a pool drawn on the way': before, 'a pool from files': from, 'a pool looked back at': again }
 }

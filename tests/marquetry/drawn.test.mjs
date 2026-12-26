@@ -128,6 +128,39 @@ test('A shape comes from the file of a place, and whatever breaks off comes as e
   assert.ok(all.every((s) => other.shape.here[s]))
 })
 
+test('The outlines of all come beside the file of a place, and nobody has to wait for them', async () => {
+  const { drawn, part } = await open()
+  let hand = () => {}
+  const late = new Promise((done) => (hand = done))
+  const { store, shape } = await shop(async ({ of, part: n, from, which }) => {
+    if (!of) await late
+    return readAlone(pieces, which, await part(n), from)
+  })
+  const outlines = [drawn.get(7)[0]]
+  store.bringDrawn(0, () => outlines)
+  // Whoever misses some meanwhile still asks for it.
+  assert.ok(rough.every((s) => !shape.state[s]))
+  store.bringDrawn(1, () => drawn.get(7))
+  store.bringDrawn(2, () => drawn.get(7))
+  await settled(store)
+  assert.ok(all.every((s) => shape.here[s]))
+  assert.ok(store.waits())
+  hand()
+  await settled(store)
+  assert.equal(store.waits(), false)
+  assert.ok(all.every((s) => shape.here[s]))
+
+  // By themselves they are there as well, and what was asked for one by one does no harm.
+  const other = await shop(async ({ part: n, from, which }) =>
+    readAlone(pieces, which, await part(n), from),
+  )
+  other.store.bringDrawn(0, () => outlines)
+  other.store.bring(() => rough.slice(0, 1))
+  await settled(other.store)
+  assert.equal(other.store.waits(), false)
+  assert.ok(rough.every((s) => other.shape.here[s]))
+})
+
 test('Whoever asks again for the same file loses nothing of what is on its way', async () => {
   const { drawn, part } = await open()
   let cuts = 0
