@@ -98,9 +98,7 @@ export const skins: Record<string, [number, number, number, number]> = {
   'Lalique hall': [0, 0, 0, 0.14],
   'Boudoir of the Collectionneur': [0, 0.12, 0, 0],
   'British gallery': [0, 0, 0.04, 0.04],
-  'Village church': [0.07, 1, 0, 1],
   'Materials gallery, east': [0, 0, 1, 1],
-  'Hall of the Netherlands': [0, 0, 0.85, 0.95],
   'Hall of Franche-Comté': [0, 0, 0.8, 0.7],
   'Hall of Algeria': [0, 0.06, 0, 0],
   'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
@@ -109,8 +107,12 @@ export const skins: Record<string, [number, number, number, number]> = {
   'Austrian paper room': [0, 0.27, 0.42, 0],
   'Porch of West Africa': [0.65, 0.65, 0, 0],
 }
+// The two Danish pavilions end in a bow of glass, and in a flatter one of wall beside it.
+const danish = 'length(d.xz+(abs(d.z)<5.9?vec2(3.3,0.):vec2(4.27,0.)))<(abs(d.z)<5.9?9.1:10.6)'
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
+  'Esplanade shop, north': danish,
+  'Esplanade shop, south': danish,
   // Between the jambs of the arch, 4.75 m either side of its middle.
   'Porch of the Petit Palais': 'abs(d.z)<4.9&&d.x>-.75',
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
@@ -118,6 +120,25 @@ const shapes: Record<string, string> = {
   // Up to the inner face of the avenue wall, and not into the boudoir, the dining room or the bath.
   'Gallery of the Collectionneur':
     'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)&&(d.x>-6.32||d.z>-.37)&&!(d.x>1.95&&d.x<4.75&&d.z>1.4)',
+  // Up to the inner doors, the big window's bay above them and, over the cove, what lies inside
+  // the slopes: the tiles of the roof reach into the box. Its depth runs along -x. The outside of the
+  // stained glass belongs to the garden.
+  'Hall of the Netherlands':
+    '!(m.x>.3&&d.x>4.7)&&(d.y<4.45?d.x>-4.24||(d.y>1.72&&abs(d.z)<3.95):d.y<8.75?abs(d.z)<4.3-(d.y-4.4)*.35&&d.x>-3.51+(d.y-4.4)*.236:abs(d.z)<2.73&&d.x>-4.73)',
+  // Halls behind the street gates. This box reaches over the open path at both ends: the hall lies
+  // between the red doors at the street and the doors at the garden.
+  'Materials gallery, west': 'd.x>-23.6&&d.x<21.7',
+  // Up to the front of the lobby. Its other end fills the narrow way beside the wine tower from
+  // wall to wall, and serves it better than the points of the street.
+  'Materials gallery, east': 'd.x<17.5',
+  // Its box stands half a metre too far west, and holds a strip of the path before the house.
+  'Hall of Franche-Comté': 'd.x>-14.2&&abs(d.z)<5.',
+  // From the wall of the western passage.
+  'Salons of Provence': 'd.x>-14.5',
+  // Up to the wall of the eight-sided hall. The corners beside its eastern portal lie in the open.
+  'Hall of Nancy': 'd.x<4.1',
+  // Under the crossed gables, and under the lower roofs of the two chapels.
+  'Village church': 'd.y<(abs(d.x)<4.53?10.4-.35*min(abs(d.x),abs(d.z-1.66)):7.1)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
@@ -357,7 +378,7 @@ float roomStreet(int k,vec3 d,float before){
 const rooms = `
   for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
     vec3 d,m;
-    if(!roomHolds(k,p,n,false,d,m)) continue;
+    if(!roomHolds(k,p,even,false,d,m)) continue;
     vec4 cells=roomCell[k];
     float slices=roomBox[k].w;
     cellAt=(d+m*.2)/cells.xyz+vec3(${(nx / 2).toFixed(1)},0.,slices*.5);
@@ -499,7 +520,9 @@ float inRoom(vec3 p,vec3 n){
   float own=0.,street=0.;${roomed}
   return own;
 }
-vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
+// The face itself looks along even. Bumps bend n from dot to dot, and at the wall of a room
+// they would choose between its light and the street's.
+vec4 indirectLight(vec3 p,vec3 n,vec3 even,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
   // Change over between two columns of probes that both blocks hold.

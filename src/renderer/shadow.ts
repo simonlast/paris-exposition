@@ -5,6 +5,7 @@ import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
+import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
@@ -312,6 +313,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
+  // The only ones that are wanted for now, if not all are.
+  let only: Set<number> | undefined
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
     x: x * siteSize,
@@ -334,6 +337,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (!left.length) return false
     left.sort((a, b) => a.away - b.away)
     for (const { i } of left) {
+      if (only && !only.has(i)) continue
       if (underWay.size >= 6) break
       if (underWay.has(i)) continue
       underWay.add(i)
@@ -563,6 +567,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     /** Whether all it still lacks comes from files, by itself. */
     fromFiles: () => !!written,
     step,
+    /** Fetch no other tiles from the files until this is called again without any. */
+    only: (some?: number[]) => void (only = some && new Set(some)),
     map,
     squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
   }
@@ -744,6 +750,9 @@ const sunShadow = `
   #define SUN_OFF sunOff
   uniform vec2 shadowShift;
   uniform float sunBlur;
+  // Whether the crisp map has its steps, and how much depth level ground gains from dot to dot
+  // of it, see shadowSteps.ts.
+  uniform vec3 sunSteps;
 ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -837,6 +846,27 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     float off=(y-border-line)/sqrt(1.+lean*lean);
     return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,sure);
   }
+  // The sun that all samples within so many dots of a spot meet: 0 or 1, or less than nought
+  // where they may differ. The comparisons lie between two depths, told as at the spot itself
+  // with the tilt of level ground taken out.
+  float sunSame(sampler2DShadow map,vec2 at,vec2 size,float within,float nearest,float farthest){
+    // WebGL reads no single depth of a map that compares.
+    #ifdef MARQUETRY
+    if(sunSteps.x<.5||within>${holds[1].toFixed(1)})return -1.;
+    vec2 spot=fract(at)*size;
+    ivec2 own=ivec2(spot);
+    int wide=within>${holds[0].toFixed(1)} ? 2 : 0;
+    // From the spot to the middle of its block, which is twice as wide in the second.
+    float block=wide>0 ? 32. : 8.;
+    float near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
+    if(max(farthest+near,0.)<texelFetch(map,own>>(3+wide),3+wide).r)return 1.;
+    block*=2.;
+    near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
+    return min(nearest+near,1.)>texelFetch(map,own>>(4+wide),4+wide).r ? 0. : -1.;
+    #else
+    return -1.;
+    #endif
+  }
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
     s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
@@ -859,6 +889,34 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
     s+=mix(lift*clear,.12*offSun(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
+    // The face's own depth beside this spot, for a map unit across and along.
+    vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
+    // Along the eye's line the samples run the length of the pixel. Leaves take a disc.
+    // Indoors the plane of a face runs on through the next wall and out into the sun, which
+    // drew a strip of light down the corner. There the small disc stays level.
+    vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
+    vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
+    // Mostly all that is asked below gives the same, and one look tells.
+    float least=radius/size.x;
+    float most=max(sunBlur+${sunEdges.at(-1)!.radius.toFixed(3)}*shadowSpan.z,SUN_STEP*pixel);
+    float around=max(least,most*shadowSpan.x);
+    // How far each of them can come above or below level ground through the spot.
+    vec3 level=vec3(-sunSteps.yz*size,1.);
+    float deep=abs(dot(along,level));
+    float rise=SUN_STEP*most*dot(lift,level);
+    float lean=length(slope+level.xy);
+    // A sample reads whole dots, up to two away.
+    float dots=2.*(abs(sunSteps.y)+abs(sunSteps.z));
+    #ifdef SUN_CARVED
+    float towards=1.5*most*shadowSpan.y;
+    #else
+    float towards=0.;
+    #endif
+    // Two dots more, as a sample reads its neighbours. In plain sun the disc stays small.
+    float same=sunSame(map,s.xy,size,(around+length(along.xy)+SUN_STEP*most*length(lift.xy))*size.x+2.,
+      s.z-deep-dots+min(rise,0.)-towards-lean*around,
+      s.z+deep+dots+max(rise,0.)+lean*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
+    if(same>=0.)return same;
     // Leaves ask at three points.
     #if SUN_TAPS<16
     vec3 far=1.-vec3(
@@ -876,9 +934,6 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       .join(',\n      ')});
     #endif
     float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
-    float least=radius/size.x;
-    // The face's own depth beside this spot, for a map unit across and along.
-    vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples tells whether an edge is near at all.
     bool crisp=wide<=0.;
@@ -913,16 +968,11 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     #else
     s+=SUN_STEP*lift*max(0.,wide-clear);
     #endif
-    // Along the eye's line the samples run the length of the pixel. Leaves take a disc.
     r=vec2(max(least,max(wide,SUN_STEP*pixel)*shadowSpan.x));
     // Every sample is compared with the depth of the face at that spot, so a
     // wide disc cannot shade its own face. Moving the whole disc out instead
     // slid the shadow along a wall that the sun only grazes, and broke it up
     // into blocks.
-    // Indoors that plane runs on through the next wall and out into the sun, which
-    // drew a strip of light down the corner. There the small disc stays level.
-    vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
-    vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
     float light=0.;
     #if SUN_TAPS<16
       // Each corner has a full disc of its own, turned and shifted to fall
@@ -983,46 +1033,31 @@ function bindFade(
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    // Where the light was traced ahead, no map of shadows is read, but for walls close by.
-    const fine = `
-      vec4 fineGot = vec4(0.);
+    // The soft light that was traced ahead (docs/soft-light.md). The sun is always live.
+    const soft = `
+      vec4 softGot = vec4(0.);
       #ifndef CROWN_SUN
         #define CROWN_SUN -1.
       #endif
-      float fineKnown = 0.;
-      #ifdef FINE
-        #define FINE_READ
-        #ifdef FINE_TURF
-          // A blade of grass has the light of the ground it stands on, which lies in the same
-          // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
-          if (FINE_TURF) {
-            fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
-            if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
-          }
-        #elif !defined(CROWN_LIGHT)
-          // Rooms keep their own probes, which know their lamps and were judged by their photographs.
-          float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
-          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+      float softKnown = 0.;
+      #if defined(SOFT) && !defined(CROWN_LIGHT)
+        #define SOFT_READ
+        // Rooms keep their own probes, which know their lamps and were judged by their photographs.
+        float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
+        vec3 softFace = nonPerturbedNormal * mat3(viewMatrix);
+        #ifdef SOFT_TURF
+          // A blade of grass has the light of the ground it stands on.
+          if (SOFT_TURF) softFace = vec3(0., 1., 0.);
         #endif
-      #endif
-      // Fluting and beading are finer than the stored spots, and close up their edges of sun came out
-      // as dashes. There the crisp map draws them. The ground is flat and keeps what is stored,
-      // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
-      float fineSun = fineKnown;
-      #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        #ifdef FINE_SHARP
-          if (!fineSharp) fineSun *= smoothstep(4., 8., length(vViewPosition));
-        #else
-          if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-        #endif
+        if (ownRoom < 1.) softKnown = (1. - ownRoom) * softLight(${point}, softFace, softGot);
       #endif
     `
     return (
-      fine +
+      soft +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
       )
     )
   }
@@ -1058,6 +1093,7 @@ function bindFade(
       shader.uniforms.shadowSpan = { value: span }
       shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
+      shader.uniforms.sunSteps = sunSteps
       Object.assign(shader.uniforms, site.uniforms)
       const { chunk, bridge, quay } =
         variants[/directLight\s*\.\s*color/.test(shader.fragmentShader) ? 1 : 0]
@@ -1081,6 +1117,7 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
+const sunSteps = { value: new T.Vector3() }
 // Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
 // eye there is that of the street. The older light of the walk was judged without that.
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
@@ -1129,6 +1166,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   depthTexture!.wrapS = depthTexture!.wrapT = T.RepeatWrapping
   const camera = shadow.camera
   const viewport = shadow.getViewport(0)
+  // How much depth level ground gains from dot to dot of the map.
+  const tilt = new T.Vector2()
   // The middle of the map in tiles, the tile that lies first in its picture, and how far the
   // sun stands from the middle.
   let cx = 0,
@@ -1241,14 +1280,24 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     span.set(1 / (2 * r), 1 / deep, span.z, span.w)
     reach = r
     settle()
+    const [ax, ay, az, , , , , , bx, by, bz] = shadow.matrix.elements
+    tilt.set(az * by - bz * ay, ax * bz - bx * az).divideScalar((ax * by - bx * ay) * shadow.mapSize.x)
     return true
   }
   let begun = false
+  let steps: ReturnType<typeof shadowSteps>
   const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
-    if (!begun) onlyDepth(renderer, map)
+    if (!begun) {
+      onlyDepth(renderer, map)
+      steps = shadowSteps(renderer, map)
+    }
     begun = true
     renderer.shadowMap.needsUpdate = true
     castShadows(renderer, scene, eye)
+    // Where nothing here is on the sun's own layer, three fills the map with the next picture.
+    const drawn = !renderer.shadowMap.needsUpdate
+    if (drawn) steps?.(map.scissor, tilt)
+    sunSteps.value.set(drawn && steps ? 1 : 0, tilt.x, tilt.y)
   }
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the

@@ -84,9 +84,15 @@ test('A list that is written in other numbers on the way still leads to the piec
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
   const { normal } = ball.attributes
   const short = (a) => (turned(a, normal), a)
-  ball.setAttribute('normal', short(emptied(new T.BufferAttribute(new Int16Array(0), 4, true), normal.count)))
+  ball.setAttribute(
+    'normal',
+    short(emptied(new T.BufferAttribute(new Int16Array(0), 4, true), normal.count)),
+  )
   assert.deepEqual(whereOf(ball, 0, count, 1, layout), [3, 4])
   // In numbers that nothing was cut from.
-  ball.setAttribute('normal', short(emptied(new T.BufferAttribute(new Float32Array(0), 3), normal.count)))
+  ball.setAttribute(
+    'normal',
+    short(emptied(new T.BufferAttribute(new Float32Array(0), 3), normal.count)),
+  )
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
 })

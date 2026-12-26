@@ -43,6 +43,11 @@ const header = 16
 // edge of it has to be in view by as much.
 const small = [1024, 512]
 const coarser = 8
+// Pictures between two looks at whether the eye's lists are far too long.
+const trimEvery = 900
+// Corners for the eye's list that are enough at any place. With less, whoever turns to a fuller view
+// would lack shapes for the two or three pictures until it has grown.
+const everywhere = 50e6
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
 
@@ -272,7 +277,8 @@ fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
-// state: 0 away, 1 on its way, 2 here.
+// state: 0 away, 1 on its way, 2 here, 3 here and to be drawn however far away, as some of what it
+// replaces never came.
 struct Step{ball:vec4f,error:f32,state:u32,a:u32,b:u32,};
 fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}
 fn outside(at:vec3f,r:f32)->bool{
@@ -445,12 +451,14 @@ fn consider(copy:u32,i:u32){
   let c=copies[copy];
   let p=pieces[i];
   var ready=true;
+  var bound=false;
   var by=2.;
   if(p.taker>0u){
     let s=steps[p.taker-1u];
     by=over(c,s.ball,s.error);
-    if(by*look.near<=1.){return;}
-    ready=s.state==2u;
+    bound=s.state==3u;
+    if(by*look.near<=1.&&!bound){return;}
+    ready=s.state>=2u;
   }
   let at=stands(c,p.ball.xyz);
   if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
@@ -468,14 +476,15 @@ fn consider(copy:u32,i:u32){
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
-  if(by<=1.){return;}
+  if(by<=1.&&!bound){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
+    if(by<=1.&&s.state==3u){return;}
     if(by>1.){
       // Told whether it is there or not, or what is needed would depend on what came.
       need(p.own-1u,by);
-      if(s.state==2u){return;}
+      if(s.state>=2u){return;}
       // Rougher than was asked for, so it may cover what is in plain sight.
       if(look.solid>0u){return;}
       // Light takes what is there, and only asks for what its picture could show.
@@ -1036,12 +1045,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     turned(shape, s) {
       const one = known.get(shape)
       if (!one) return
-      const state = shape.here[s] ? 2 : shape.state[s] ? 1 : 0
-      if (state === 2) for (const tell of waiting) tell(one.step + s)
+      const state = shape.here[s] ? (shape.lean?.[s] ? 3 : 2) : shape.state[s] ? 1 : 0
+      const was = steps.whole()[8 * (one.step + s) + 5]
+      if ((was === 3) !== (state === 3)) binds(one, s)
+      if (state >= 2) for (const tell of waiting) tell(one.step + s)
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
-      if (state !== 2) return
+      if (state < 2 || was >= 2) return
       since[one.step + s] = frame
       cameAt[one.step + s] = heard
     },
@@ -1057,6 +1068,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     lately(shape, s) {
       const one = known.get(shape)
       return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
+    },
+    round(shape, s) {
+      const one = known.get(shape)
+      return one ? surrounds[one.step + s] : 0
     },
     heard: () => heard,
     wants: () => wants,
@@ -1124,6 +1139,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     )
     pass.dispatchWorkgroups(Math.ceil(many / 8))
     pass.end()
+  }
+
+  /** Chunks with pieces of a step that has to be drawn from everywhere must not be passed over. */
+  function binds(one: Known, s: number) {
+    const { begin, taker, steps: made, lean, here, count } = one.shape
+    const cr = shapes.real()
+    const from = Math.floor(begin[s] / chunk),
+      to = Math.ceil(begin[s + 1] / chunk)
+    for (let n = from; n < to; n++) {
+      const takers = insideOf(count.length, n).map((i) => taker[i])
+      const always = takers.some((t) => t < 0 || (here[t] && lean?.[t]))
+      cr[12 * (one.chunks + n) + 8] = always
+        ? 1e20
+        : takers.reduce((n, t) => Math.max(n, made[5 * t + 4]), 0)
+    }
+    if (to > from) shapes.change(one.chunks + from, to - from)
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
@@ -1729,6 +1760,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               told.small += got[at + 5 * most] / 3
               told.showing += (got[at] + got[at + 5 * most]) / 3
             }
+          lists.shows?.showed(told.showing)
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
@@ -1756,12 +1788,28 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       last = undefined
     }
     if (kept) idle.add(giveBack)
+    // While a scene opens far more is chosen than ever later, and this list is never idle. Once the eye
+    // has rested for a while it gets one that fits what was chosen since the last look.
+    let since = 0,
+      resting = 0
+    const trim = () => {
+      if (++since < trimEvery || resting < 120) return
+      since = 0
+      const needs = Math.max(everywhere, 1.5 * peak[1])
+      if (lists.seen && peak[1] && needs < 0.7 * lists.corners) {
+        lists.rest()
+        lists.need = [Math.max(32768, 2 * peak[0]), needs]
+        last = undefined
+      }
+      peak.fill(0)
+    }
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
         for (const give of idle) give()
+        if (!kept && bare) trim()
         // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
         if (!unseen) pictures = 0
         if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
@@ -1788,6 +1836,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
         const news = lists.block(to.way) || all.some((list) => list.waits())
+        resting = same ? resting + 1 : 0
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version && blind === 1
@@ -2026,10 +2075,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   }
   /**
    * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
-   * `later` what is in view goes first, unless it is several times less rough.
+   * `later` what is in view goes first: this counts only so much.
    */
-  function about(to: Look, { far = 1, later = false } = {}) {
-    const rank = later ? aside / 16 : aside / 2
+  function about(to: Look, { far = 1, later }: { far?: number; later?: number } = {}) {
+    const rank = aside * (later ?? 1 / 2)
     if (!pairs.count) return
     const { now, then } = round
     const eye = Array.from(to.eye).slice(0, 3)

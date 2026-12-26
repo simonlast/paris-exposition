@@ -29,7 +29,7 @@ import {
   summit,
   type Flight,
 } from './flight'
-import { el } from './icons'
+import { el } from '../archive/icons'
 import { departure, findMatch, photoPath, type Match } from '../archive/matches'
 import {
   approach,
@@ -75,6 +75,25 @@ let zoom: number | undefined,
   widening = false
 const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
 
+// The poster hangs in front until the scene is ready and someone clicks it. A link to a view opens
+// that view by itself. One to a photograph or the archive shows that at once, as neither needs the scene.
+const poster = el('poster')
+let ready = false,
+  called = !!location.hash
+function enter() {
+  called = true
+  uncover()
+}
+function uncover() {
+  const away = called && (ready || !!matched || screen === 'archive')
+  if (away === poster.classList.contains('gone')) return
+  poster.classList.toggle('gone', away)
+  if (!away) return
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
+  document.body.style.background = ''
+  if (document.activeElement === poster) poster.blur()
+}
+
 function halt() {
   flying = height = undefined
 }
@@ -119,6 +138,7 @@ function change(name: string) {
   canvas.hidden = name !== 'explore'
   if (name === 'archive') wall.open()
   tabs()
+  uncover()
   dirty = true
   remember()
 }
@@ -143,9 +163,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match) {
-  new Image().src = photoPath(m)
-  void draw?.foresee(viewOf(m))
+function foresee(m: Match, others: Match[] = [], guess = false) {
+  for (const one of [m, ...others]) new Image().src = photoPath(one)
+  void draw?.foresee(m, others, guess)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -179,6 +199,10 @@ function align(m: Match) {
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   view = viewOf(m)
   plates.show(m)
+  showing = 0
+  // Its shapes and its light set out before the photograph is on the page.
+  foresee(m)
+  uncover()
   describe()
   remember()
 }
@@ -212,6 +236,7 @@ function leavePair() {
   zoom = fov
   widening = false
   matched = undefined
+  uncover()
   plates.hide()
   tabs()
 }
@@ -351,6 +376,8 @@ let lastTime: number | undefined,
   renderTime = -1e4,
   // When the scene's own clock, which moves its clouds, started.
   begun = 0,
+  // When the scene came up beside a photograph, until the neighbours of that are asked for.
+  showing = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
@@ -359,6 +386,11 @@ function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
+  // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
+  if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
+    showing = 0
+    foresee(plates.step(1), [plates.step(-1)], true)
+  }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
     // advance by at most one bounded frame, never the entire pause.
@@ -374,7 +406,12 @@ function frame(time: number) {
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
-    if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
+    // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
+    const turning = !!matched && plates.turning()
+    if (
+      !turning &&
+      (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs))
+    ) {
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
       const news = dirty
@@ -382,13 +419,16 @@ function frame(time: number) {
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
+      draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
       else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
-        // Most go on to the next one.
-        foresee(plates.step(1))
+        // Most go on to the next one, and some back.
+        foresee(plates.step(1), [plates.step(-1)], true)
       }
+      if (matched && draw.shown() && !document.body.classList.contains('unready'))
+        plates.drawn(draw.finished())
       if (news) {
         tabs()
         remember()
@@ -524,6 +564,7 @@ function restore() {
   describe()
   const close = plates.detail(options),
     match = close?.match ?? findMatch(options.get('match'))
+  if (!match) draw?.expect(view)
   if (match) {
     align(match)
     if (opened) before = opened
@@ -547,19 +588,6 @@ restore()
 
 keepAsking()
 
-// The poster hangs in front until the scene is ready and someone clicks it. A
-// link to a view opens that view by itself.
-const poster = el('poster')
-let ready = false,
-  called = !!location.hash
-function enter() {
-  called = true
-  if (!ready) return
-  poster.classList.add('gone')
-  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
-  document.body.style.background = ''
-  if (document.activeElement === poster) poster.blur()
-}
 poster.onclick = enter
 
 function displayError(text: string) {
@@ -608,17 +636,29 @@ function open() {
   if (called) enter()
 }
 again(() => import('./world'))
-  .then(async ({ world }) => {
-    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
+  .then(async ({ world, expectLight }) => {
+    if (matched) expectLight([matched.id])
+    // Whoever opens a photograph by its address doesn't see what is behind them.
+    const [from, meanwhile] = round
+      ? [{ ...entrance }, { view: () => view, goes }]
+      : matched
+        ? [view, { view: () => view, goes: () => !!matched }]
+        : [view]
+    // The pictures are asked for at the same moment as all that the fair is built from, and on a line that
+    // both share they came after 4 s in place of a half. They are small, so the rest waits for them.
+    if (round) await Promise.race([round.near, new Promise((done) => setTimeout(done, 1500))])
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
-      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
-      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go. The
+      // card tells what is missing some pictures late. Whoever still looks as they came waits for
+      // nothing, as the scene was made ready for that. Its last fine steps come as they look.
       const until = performance.now() + 800
-      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+      const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
+      const most = turned ? 8 : 1
+      for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
-        calm = scene.calm() ? calm + 1 : 0
+        whole = !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.

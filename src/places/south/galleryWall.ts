@@ -911,5 +911,9 @@ export function downpipe(side: 'west' | 'east' = 'west') {
   return pipe
 }
 
-// Dark marble behind the niche of a plain court front.
-export const nicheMarble = () => polished([tile('rose', 0, 0.98, 1.04, 3.29, 0.01)])
+// Dark marble behind the niche of a plain court front: three slabs of the scan's own
+// width, each turned over against the next.
+export const nicheMarble = () =>
+  polished(
+    [-1, 0, 1].map((i) => tile('rose', (i * 1.04) / 3, 0.98, 1.04 / 3, 3.29, 0.01, i ? flip : [0, 1])),
+  )

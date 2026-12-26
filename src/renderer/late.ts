@@ -21,7 +21,12 @@ export function unseen(late: Late, near: boolean, moved: number, waited: number)
   return !near || moved > 1 || waited > (late.patience ?? Infinity)
 }
 
-export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
+/** `free` ends when nobody waits for anything else that is on the line. */
+export function lateShapes(
+  camera: T.Camera & { zoom: number },
+  hands = 4,
+  free: () => Promise<unknown> = async () => {},
+) {
   const waiting = new Map<Late['ready'], Late[]>()
   const arrived: { late: Late; since: number; asked?: boolean }[] = []
   const eye = new T.Vector3(),
@@ -58,7 +63,10 @@ export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
     return best
   }
   async function hand() {
-    for (let ready = next(); ready; ready = next()) {
+    for (;;) {
+      await free()
+      const ready = next()
+      if (!ready) break
       const list = waiting.get(ready)!
       waiting.delete(ready)
       try {

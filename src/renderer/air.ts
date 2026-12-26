@@ -4,9 +4,8 @@ import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'
-import { fineGLSL, fineName, fineUniforms } from './fine.ts'
-import { surfacesName } from '../light/name.ts'
-import { surfacesGLSL, surfacesUniforms, surfacesVertex } from '../light/surfaces.ts'
+import { airLightGLSL, airUniforms } from '../light/air.ts'
+import { airName } from '../light/name.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -209,22 +208,14 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
-          // Light kept by the surfaces holds what the floor's picture would add, and leaves its room to the finish.
-          const floor = traced && !surfacesName && hasRoom(mat, s.fragmentShader)
+          // The soft light in the air holds what the floor's picture would add, and leaves its room to the finish.
+          const floor = traced && !airName && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
-            if (surfacesName) {
-              Object.assign(s.uniforms, surfacesUniforms)
-              s.vertexShader =
-                surfacesVertex.before +
-                s.vertexShader.replace(
-                  '#include <project_vertex>',
-                  `#include <project_vertex>${surfacesVertex.main}`,
-                )
-            }
-            if (floor) Object.assign(s.uniforms, fineName ? fineUniforms : floorUniforms)
+            if (airName) Object.assign(s.uniforms, airUniforms)
+            if (floor) Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
@@ -232,8 +223,8 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
-                (surfacesName ? surfacesGLSL : floor && fineName ? fineGLSL() : '') +
-                (floor && !fineName ? floorGLSL : noFloorGLSL)
+                (airName ? airLightGLSL() : '') +
+                (floor ? floorGLSL : noFloorGLSL)
               : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
@@ -246,20 +237,26 @@ export function airLight() {
        eyeOffset=mvPosition.xyz*mat3(viewMatrix);
      `,
           )
+        // Below zero the page asks for bare paint, to lay a photograph's own light on it. A finish that
+        // brings its own daylight or cut-out leaves has paint like any other.
+        const paint = `#ifdef ${traced && !key.includes('-daylight') ? 'BOUNCE' : 'STANDARD'}
+       if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
+       #endif`
         s.fragmentShader =
           'varying vec3 eyeOffset;\n' +
           airGLSL +
-          s.fragmentShader.replace(
-            '#include <opaque_fragment>',
-            `
+          s.fragmentShader
+            // What lies far out has put its haze there already.
+            .replace(T.ShaderChunk.opaque_fragment, (end) => `${paint}\n${end}`)
+            .replace(
+              '#include <opaque_fragment>',
+              `
        // Below zero the page asks for bare paint, to lay a photograph's own light on it.
-       #ifdef BOUNCE
-       if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
-       #endif
+       ${paint}
        if(smoke>0.) outgoingLight=throughAir(outgoingLight,eyeOffset);
        #include <opaque_fragment>
      `,
-          )
+            )
       }
     })
   }

@@ -28,12 +28,13 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 21)
+  assert.equal(grown.length, 23)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
     const lowest = [
-      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2, 2.2, 2.2,
+      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2,
+      2.2, 2.2,
     ][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
@@ -48,7 +49,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
     const light = []
     for (let i = 0; i < count; i++) {
       const y = place(tree, i)[1]
-      assert.ok(y > lowest && y < 12.95)
+      assert.ok(y > lowest && y < (form === 15 ? 13.2 : 12.95))
       light.push(sky(tree, i))
     }
     for (let i = 0; i < count; i += 40) {
@@ -367,7 +368,7 @@ test('Every tree bends its own way, except those fitted to a photograph or a wal
   assert.ok(seen.length >= 3)
   for (const mesh of seen)
     assert.equal(
-      mesh.geometry.attributes.habit?.getX(0) ?? mesh.userData.trees.image.data[17],
+      mesh.geometry.attributes.stand?.getX(0) ?? mesh.userData.trees.image.data[17],
       Math.fround(habitOf(sample(3, 9))),
       mesh.name,
     )

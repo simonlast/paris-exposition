@@ -13,20 +13,12 @@ import {
   surveyPitch,
   transverse,
 } from '../../archive/surveys/bridgeSurvey.ts'
+import { ironDatum, ironPitch, lampCentres, lampSeat } from '../../world/bridgeLamps.ts'
+export { ironDatum, ironPitch, lampCentres, lampSeat }
 import { closeCity, reflectedCity } from '../../kit/kit.ts'
 
-// Count from the centre cartouche in A73764X. On the west face the seven
-// lamps occupy alternate supports, beginning one and a half bays out.
-// Use the same rhythm on the east face pending a similarly clear plate.
-export const ironPitch = surveyPitch
-export const lampCentres = Array.from({ length: 7 }, (_, i) => (i * 2 + 1.5) * ironPitch)
-
-// Build both halves in one casting frame. Its longitudinal coordinate is
-// station b. The existing moulding templates use an origin 255 mm below
-// the pavement, giving a 1.015 m rail head and a 1.165 m lamp seat.
+// Ends of the rail, by station.
 export const railLimit = 55.8
-export const ironDatum = (b: number) => railWalk(b) - 0.255
-export const lampSeat = (b: number) => ironDatum(b) + 1.42
 const road = ironDatum
 const terminalStation = 54.97
 const edge = 19.78

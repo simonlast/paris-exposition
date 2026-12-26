@@ -16,6 +16,8 @@ export async function visit({
   height = 800,
   fine = 1,
   keep,
+  // After so many milliseconds without an answer it gives up.
+  limit,
 }) {
   const server = await createServer({
     root,
@@ -60,9 +62,14 @@ export async function visit({
       }),
     )
     await page.goto(server.resolvedUrls.local[0] + 'visit.html?gpu&core=new')
+    const late = new Promise((_, reject) => {
+      if (limit)
+        setTimeout(() => reject(Error(`No answer from the page after ${limit / 1000} s`)), limit).unref()
+    })
     return await Promise.race([
       page.evaluate(([module, call]) => import(module).then((m) => m[call]()), [module, call]),
       crash,
+      late,
     ])
   } finally {
     await browser.close()

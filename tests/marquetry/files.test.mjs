@@ -74,3 +74,53 @@ test('A part that never comes is given up and asked for again', async (t) => {
   assert.equal(Buffer.from(got).toString(), '3456')
   assert.equal(asked, 2)
 })
+
+test('In a rush what is on the line waits and begins anew, but for what the rush needs', async (t) => {
+  const open = [],
+    begun = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    begun.push(url + from)
+    return new Promise((done, failed) => {
+      const one = {
+        name: url + from,
+        answer: () => done(new Response('x'.repeat(to + 1 - from), { status: 206 })),
+      }
+      open.push(one)
+      signal.addEventListener('abort', () => {
+        open.splice(open.indexOf(one), 1)
+        failed(signal.reason)
+      })
+    })
+  })
+  const turn = () => new Promise((done) => setTimeout(done))
+  const awake = setInterval(() => {}, 1000)
+  const fetched = fetcher(2)
+  const came = []
+  const ask = (url, from) => fetched(url, [from, from + 4]).then(() => came.push(url + from))
+  const all = [ask('a', 0), ask('a', 4), ask('a', 8)]
+  await turn()
+  assert.deepEqual(begun, ['a0', 'a4'])
+  fetched.rush(true)
+  all.push(ask('b', 0))
+  await turn()
+  // More than two at a time may go, and only what is new or called for: one that was on the line,
+  // and one that had not had its turn yet.
+  fetched.wake('a', 6)
+  fetched.wake('a', 8)
+  await turn()
+  assert.deepEqual(open.map(({ name }) => name).sort(), ['a4', 'a8', 'b0'])
+  assert.equal(fetched.rushing(), 3)
+  for (const { answer } of open.splice(0)) answer()
+  await turn()
+  assert.equal(fetched.rushing(), 0)
+  assert.deepEqual(came.sort(), ['a4', 'a8', 'b0'])
+  fetched.rush(false)
+  for (let k = 0; k < 9; k++) {
+    await turn()
+    for (const { answer } of open.splice(0)) answer()
+  }
+  await Promise.all(all)
+  clearInterval(awake)
+  assert.deepEqual(came.sort(), ['a0', 'a4', 'a8', 'b0'])
+})

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { owned, spent } from '../../src/marquetry/handed.ts'
+import { clearUp, owned, spent } from '../../src/marquetry/handed.ts'
 
 test('an answer keeps all it says, and lists that share a buffer still do', () => {
   const buffer = new Float32Array([1, 2, 3, 4]).buffer
@@ -23,4 +23,30 @@ test('what is spent takes no room', () => {
   spent(list.buffer)
   spent(list.buffer)
   assert.equal(list.length, 0)
+})
+
+test('the browser is asked to clear up until it has looked, and not for ever', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const real = [globalThis.WeakRef, globalThis.ArrayBuffer]
+  let asked = 0,
+    held = true
+  t.after(() => ([globalThis.WeakRef, globalThis.ArrayBuffer] = real))
+  globalThis.WeakRef = class {
+    deref = () => (held ? {} : undefined)
+  }
+  globalThis.ArrayBuffer = class {
+    constructor(bytes) {
+      asked += bytes / 2 ** 30
+    }
+    transfer() {}
+  }
+  const count = () => {
+    asked = 0
+    clearUp()
+    for (let i = 0; i < 9; i++) t.mock.timers.tick(10_000)
+    return asked
+  }
+  assert.equal(count(), 2 * 6)
+  held = false
+  assert.equal(count(), 2 * 3)
 })

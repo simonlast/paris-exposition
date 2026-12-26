@@ -1,9 +1,15 @@
 // What a page still wants to have fetched. What is missed most goes first, however late it was
 // asked for, and what nobody wants any more never goes.
 
+/**
+ * From here on something is so plainly wrong where somebody goes that all else waits for it, on the
+ * line as well.
+ */
+export const foremost = 1e5
+
 type Wish = { id: number; by: number; start: () => Promise<unknown> }
 
-/** Starts at most `most` wishes at a time, the worst one first. */
+/** Starts at most `most` wishes at a time, the worst one first. The foremost never wait. */
 export function wishes(most: number) {
   const waiting = new Map<number, Wish>()
   // The same, the worst one last. It is put in order once for all that came in one moment.
@@ -11,8 +17,8 @@ export function wishes(most: number) {
   let sorted = true,
     planned = false,
     busy = 0
-  const plan = () => {
-    if (planned || busy >= most || !waiting.size) return
+  const plan = (urges = false) => {
+    if (planned || !waiting.size || (busy >= most && !urges)) return
     planned = true
     queueMicrotask(go)
   }
@@ -22,7 +28,7 @@ export function wishes(most: number) {
       order = [...waiting.values()].sort((a, b) => a.by - b.by || b.id - a.id)
       sorted = true
     }
-    while (busy < most && order.length) {
+    while (order.length && (busy < most || order.at(-1)!.by >= foremost)) {
       const { id, start } = order.pop()!
       if (!waiting.delete(id)) continue
       busy++
@@ -39,7 +45,7 @@ export function wishes(most: number) {
     add(id: number, by: number, start: Wish['start']) {
       waiting.set(id, { id, by, start })
       sorted = false
-      plan()
+      plan(by >= foremost)
     },
     /** How much it is missed by now, or 0 to give it up. True if it was still waiting and is gone. */
     rank(id: number, by: number) {
@@ -48,6 +54,7 @@ export function wishes(most: number) {
       if (by <= 0) return waiting.delete(id)
       if (wish.by !== by) sorted = false
       wish.by = by
+      plan(by >= foremost)
       return false
     },
   }

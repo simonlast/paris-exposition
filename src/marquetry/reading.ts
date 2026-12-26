@@ -9,17 +9,14 @@ import type { Begin } from './steps.worker.ts'
 export const readersFor = (cores: number) => Math.max(1, Math.min(4, Math.floor(cores / 2) - 1))
 
 /**
- * Has a worker fetch the files of a library, and a few others read them. `first` is its first file, once it is
- * there, and `view` the address of one with what the first view needs (first.ts). That is large, so
- * it comes once `free` is, behind what the page can't begin without.
+ * Has a worker fetch the files of a library, and a few others read them. `first` is its first
+ * file, once it is there.
  */
 export function readingApart(
   files: string[],
   first: Promise<Uint8Array<ArrayBuffer>>,
-  view?: string,
   /** Whether the card lays packed pieces out by itself. */
   packs = false,
-  free: Promise<unknown> = Promise.resolve(),
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
@@ -33,31 +30,34 @@ export function readingApart(
     return reader
   })
   const whole = (file: string) => new URL(file, document.baseURI).href
-  post({ files: files.map(whole), view: view && whole(view), readers: ports }, ports)
+  post({ files: files.map(whole), readers: ports }, ports)
   first.then(
     (first) => post({ first }),
     () => [worker, ...readers].forEach((one) => one.terminate()),
   )
-  const look = () => post({ look: true })
-  free.then(look, look)
-  let all = () => {}
-  const came = new Promise<void>((done) => (all = done))
-  if (!view) all()
   let hand = (_: typeof first | Awaited<typeof first>) => {}
   const opened: typeof first = new Promise((done) => (hand = done))
-  first.catch(() => (all(), hand(first)))
+  first.catch(() => hand(first))
   let tell = (_: Known) => {}
   const known = new Promise<Known>((done) => (tell = done))
+  // Who waits for the file of a place, by its number.
+  const goals = new Map<number, (known: Known) => void>()
+  let places = 0
+  // Who points at a photograph and then opens it asks twice for the same file.
+  let last: { file: string; known: Promise<Known> } | undefined
+  let way = Promise.resolve(),
+    arrived = () => {},
+    seen = way,
+    complete = arrived
   const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
   const take = ({ data }: MessageEvent<Answer>) => {
-    if ('steps' in data) return tell(data)
-    if ('came' in data) return all()
-    if ('opened' in data) return hand(data.opened)
-    if ('over' in data) {
-      overs.get(data.over)?.()
-      return void overs.delete(data.over)
+    if ('steps' in data) {
+      goals.get(data.of!)?.(data)
+      return void goals.delete(data.of!)
     }
-    if ('mix' in data) return mixed.get(data.shape)?.(data.step, data.mix)
+    if ('complete' in data) return void (data.complete === places && complete())
+    if ('there' in data) return void (data.there === places && (complete(), arrived()))
+    if ('opened' in data) return hand(data.opened)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -67,13 +67,12 @@ export function readingApart(
   }
   // It asks again after a while, which is all that can be done here.
   const stopped = () => {
-    all()
+    complete()
+    arrived()
     hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
-  const mixed = new Map<number, (step: number, words: Uint32Array) => void>()
-  const overs = new Map<number, () => void>()
   for (const one of [worker, ...readers]) {
     one.onmessage = take
     one.onerror = stopped
@@ -101,25 +100,13 @@ export function readingApart(
       coming.set(step, { id, by, pieces })
       return pieces
     }
-    read.mixesOf = ({ many, size, faces }, { fields }) => {
-      // It may come with more that no worker can be sent.
-      const sampled = { many, size, faces }
-      post({ shape, sampled, layout: { fields }, where: told ? undefined : where })
-      told = true
-      return {
-        learn: (learn, name) => post({ shape, learn, name }),
-        forget: (forget) => post({ shape, forget }),
-        face: (face) => post({ shape, face }),
-        again(again, tell) {
-          mixed.set(shape, tell)
-          post({ shape, again })
-        },
-        over(tell) {
-          const id = asks++
-          overs.set(id, tell)
-          post({ shape, over: id })
-        },
-      }
+    read.cut = (cut, by = 1) => {
+      const id = asks++
+      return new Promise((done, failed) => {
+        waiting.set(id, [done, failed])
+        post({ id, shape, cut, by, where: told ? undefined : where })
+        told = true
+      })
     }
     return read
   }
@@ -127,15 +114,50 @@ export function readingApart(
     reads,
     /** The first file with its heads unpacked, which the worker needs as well. */
     opened,
-    /** What the first view needs of each shape, if there is a list. */
+    /** What the first view needs of each shape, once `expect` was told. */
     known,
-    /** Ends once the file of the first view is there, or it is known not to come. */
-    came,
-    /** The same, where the page knows it from an earlier visit (lately.ts). */
+    /** What the first view needs, where the page knows it from an earlier visit (lately.ts). */
     expect(steps: Steps) {
       post({ known: steps })
       tell({ steps })
     },
+    /**
+     * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
+     * Another one takes its place, and what is still asked of the one before fails. The same one
+     * goes on coming. With `later` no more than its first complete picture comes before `rest`.
+     */
+    goTo(file: string, later = false) {
+      if (last?.file === file) return last.known
+      const known = new Promise<Known>((done) => {
+        goals.set(++places, done)
+        complete()
+        arrived()
+        seen = new Promise((done) => (complete = done))
+        way = new Promise((done) => (arrived = done))
+        post({ place: whole(file), of: places, later })
+      })
+      const mine = (last = { file, known })
+      // One that didn't come is asked for again.
+      void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
+      return known
+    },
+    /** Fetches what gives all shapes their outline, beside the file of any place. */
+    outlines: (file: string) =>
+      new Promise<Known>((done) => {
+        goals.set(0, done)
+        post({ outlines: whole(file) })
+      }),
+    /** At first only what is furthest off without. This has the rest of it come. */
+    allOutlines: () => post({ outlines: true }),
+    rest: () => post({ rest: true }),
+    /** Has what is asked for next come before all that is on the line. */
+    rush: () => post({ rush: true }),
+    /** Ends once a first complete picture of a place is there, if its file is on its way. */
+    complete: () => seen,
+    /** Ends once all of the file is there. */
+    free: () => way,
+    /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
+    near: (files: string[]) => post({ near: files.map(whole) }),
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

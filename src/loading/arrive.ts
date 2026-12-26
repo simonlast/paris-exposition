@@ -21,11 +21,11 @@ export async function again<R>(get: () => Promise<R>, waits = pauses): Promise<R
 const atOnce = few(32)
 
 /** A file, all of it. One that the host does not have comes back as such, not as a failure. */
-export const arrive = (url: string | URL, waits?: number[]) =>
+export const arrive = (url: string | URL, waits?: number[], ask?: HeadersInit) =>
   again(
     () =>
       atOnce(async () => {
-        const response = await fetch(url)
+        const response = await fetch(url, { headers: ask })
         if (response.status >= 500 || response.status === 429)
           throw Error(`${response.status} for ${url}`)
         // A line can also drop half way, so the file counts only once it is whole.
