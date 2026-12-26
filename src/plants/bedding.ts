@@ -105,31 +105,66 @@ function shrub(w: Weave, h: Habit) {
     depth = 1,
   } = h
   const bark: Rgb = [0.085, 0.07, 0.05]
+  // A sprig for a clipped shape is one short shoot.
+  const loose = height > 0.4
   for (let k = 0; k < leaders; k++) {
     const a = k * 2.39996 + w.jit(0.5)
-    const lean = (k ? 0.25 + 0.75 * w.rnd() : 0.1) * spread
-    const tall = height * (k ? 0.52 + 0.46 * w.rnd() : 1)
+    const lean = (k ? 0.25 + 0.75 * w.rnd() : 0.1) * spread * (loose ? 0.82 : 1)
+    const tall = height * (k ? 0.52 + 0.46 * w.rnd() : 1) * (loose ? 1.06 : 1)
     const path = shoot(
       w,
       V(Math.cos(a) * 0.08 * spread, 0, Math.sin(a) * 0.08 * spread),
       V(Math.cos(a) * lean, height * 0.75, Math.sin(a) * lean),
       tall,
-      6,
+      9,
       0.1,
       sag * 0.4,
     )
-    w.stem(path, 0.005 + 0.0036 * height, 0.0016, bark, 0.6, 0.3)
+    // No stem is a rod. It winds a little, and its end leans out under its leaves.
+    const [turn, way] = [6.3 * w.rnd(), a + 1.57 + w.jit(0.8)]
+    path.forEach((q, n) => {
+      const u = n / (path.length - 1)
+      const aside =
+        (loose ? 0.045 : 0) * tall * (Math.sin(5.2 * u + turn) - Math.sin(turn)) * Math.min(1, 2 * u)
+      const out = (loose ? 0.05 : 0) * tall * u ** 3
+      q.x += Math.cos(way) * aside + Math.cos(a) * out
+      q.z += Math.sin(way) * aside + Math.sin(a) * out
+      q.y -= 0.6 * out
+    })
+    // Its upper half is young wood, thin and green among the leaves.
+    const [low, thick] = [Math.ceil(0.55 * (path.length - 1)), 0.004 + 0.0032 * height]
+    const twigwood = mix(bark, h.fresh, 0.45)
+    w.stem(path.slice(0, low + 1), thick, 0.45 * thick, bark, 0.6, 0.15)
+    w.stem(path.slice(low), 0.45 * thick, 0.0012, twigwood, 0.8, 0.3)
+    // Below the middle it forks, and what grows higher up is shared between the two.
+    const split = 0.3 + 0.25 * w.rnd(),
+      foot = along(path, split)
+    const [across, rise] = [a + (k % 2 ? 1 : -1) * (0.9 + 0.7 * w.rnd()), 0.8 + 0.12 * w.rnd()]
+    const wide = Math.min(0.36, (0.6 * spread) / height)
+    const fork = shoot(
+      w,
+      foot.p.clone(),
+      foot.d.clone().add(V(wide * Math.cos(across), 0, wide * Math.sin(across))),
+      tall * (1 - split) * rise,
+      6,
+      0.12,
+      sag,
+    )
+    if (loose) w.stem(fork, 0.6 * thick, 0.0012, twigwood, 0.7, 0.3)
     for (let i = 0; i < shoots; i++) {
-      const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
-      const { p, d } = along(path, t)
+      // Closest at the ends, where the light is.
+      const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots) ** 0.75
+      const { p, d } =
+        loose && i % 2 && t > split ? along(fork, (t - split) / (1 - split)) : along(path, t)
       const b = i * 2.39996 + k * 1.7 + w.jit(0.6)
-      const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.25 - 0.8 * t) + 0.05
+      const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.2 - 0.62 * t) + 0.05
       const dir = V(Math.cos(b), upright * (0.55 + 0.7 * w.rnd()), Math.sin(b)).addScaledVector(d, 0.5)
       // It arches over, and turns a little at every joint.
       const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
-      if (w.coarse < 3) w.stem(twig, 0.003, 0.001, bark, 0.55, 0.4)
+      // This year's wood is still green.
+      if (w.coarse < 3) w.stem(twig, 0.0028, 0.001, mix(bark, h.fresh, 0.35 + 0.3 * t), 0.55, 0.4)
       // A whole shoot is young or old, and its last leaf ends it.
       const young = w.rnd()
       const [lean1, lean2] = [Math.sin(97 * young), Math.cos(61 * young)]
@@ -712,8 +747,9 @@ function sapling(w: Weave) {
 // are turned to face out from the hedge. Shoots have grown out unevenly since
 // the shears passed.
 function box(w: Weave, tiny = false) {
-  const dark: Rgb = [0.045, 0.075, 0.025],
-    fresh: Rgb = [0.23, 0.29, 0.1]
+  // Dark and small-leaved. Only the ends that grew since the shears are pale.
+  const dark: Rgb = [0.04, 0.062, 0.024],
+    fresh: Rgb = [0.2, 0.245, 0.09]
   // Old leaves inside the hedge close the gaps between the shoots.
   for (let i = 0; i < 12; i++) {
     w.keep()
@@ -735,13 +771,13 @@ function box(w: Weave, tiny = false) {
       0,
     )
   }
-  const shoots = tiny ? 62 : 34
+  const shoots = tiny ? 62 : 38
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
       r = 0.18 * Math.sqrt((i + 0.5) / shoots)
     const x = Math.cos(a) * r + w.jit(0.015),
       z = Math.sin(a) * r + w.jit(0.015)
-    const stray = w.rnd() < 0.1 ? 0.035 : 0
+    const stray = w.rnd() < 0.13 ? 0.02 + 0.035 * w.rnd() : 0
     const tall = 0.045 + 0.03 * w.rnd() + stray
     const dir = V(w.jit(0.5), 1, w.jit(0.5)).normalize()
     const young = w.rnd()
@@ -755,9 +791,9 @@ function box(w: Weave, tiny = false) {
         at,
         out,
         V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
-        (tiny ? 0.68 : 1) * (0.0235 + 0.008 * w.rnd()),
-        tiny ? 0.0098 : 0.014,
-        mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
+        (tiny ? 0.68 : 1) * (0.0205 + 0.0075 * w.rnd()),
+        tiny ? 0.0098 : 0.0128,
+        mix(dark, fresh, 0.75 * t * t * young * young + 0.25 * w.rnd() * t + (stray ? 0.3 * t : 0)),
         0.2 + 0.8 * t,
         0.12 * t,
       )
@@ -1084,8 +1120,9 @@ const olive: Habit = {
   leaves: 21,
   length: 0.062,
   width: 0.025,
-  dark: [0.045, 0.078, 0.027],
-  fresh: [0.12, 0.175, 0.05],
+  // Olive and dusty beside the pale wall, not grass green (A47096S).
+  dark: [0.05, 0.07, 0.033],
+  fresh: [0.135, 0.165, 0.07],
   bare: 0.1,
   upright: 0.8,
   depth: 0.45,
@@ -1253,7 +1290,7 @@ const species = {
         upright: 1.05,
         dark: [0.042, 0.07, 0.024],
         fresh: [0.125, 0.16, 0.05],
-        tip: [0.17, 0.115, 0.05],
+        tip: [0.14, 0.107, 0.05],
       }),
     reach: 4.6,
     near: 13,
@@ -1770,8 +1807,8 @@ const species = {
   privetSprig: {
     grow: (w: Weave) =>
       spindle(w, {
-        dark: [0.064, 0.084, 0.038],
-        fresh: [0.3, 0.33, 0.175],
+        dark: [0.058, 0.076, 0.036],
+        fresh: [0.245, 0.272, 0.145],
         long: 0.19,
         leaf: 0.028,
         wide: 0.5,
