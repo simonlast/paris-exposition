@@ -3,6 +3,8 @@ import { arrivePart, unzip } from '../loading/arrive.ts'
 import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { airName, airStart } from './name.ts'
 import { litFrom } from './hues.ts'
+import { readCells, type Cells } from './cells.ts'
+import { cellsBeside } from './cellsBeside.ts'
 
 // The soft light of the walk, traced ahead and kept in cells of the air (docs/soft-light.md): how much comes from
 // all sides, and where most of it comes from. Each surface takes what falls on its own side, whatever it is: a
@@ -43,35 +45,6 @@ export const airUniforms: Record<string, T.IUniform> = {
   walking,
 }
 
-// How finely each of the eight numbers is told.
-const steps = [255, 63, 63, 1, 63, 63, 63, 63]
-/** Cells as the card wants them, four bytes for the light and four for the way and
- * how much bluer it is from above. The file has them number by
- * number, each as its difference to the middle one of the three beside it that came before (`bytes_of` in
- * tools/light/air/air.py). */
-export function readCells(file: Uint8Array, [w, h, d]: number[]) {
-  const size = w * h * d
-  const light = new Uint8Array(4 * size),
-    way = new Uint8Array(4 * size)
-  let from = 0
-  for (let number = 0; number < 8; number++) {
-    const [to, k] = number < 4 ? [light, number] : [way, number - 4]
-    const begin = from
-    for (let z = 0; z < d; z++)
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++, from++) {
-          const a = x ? file[from - 1] : 0,
-            b = y ? file[from - w] : 0,
-            c = z ? file[from - w * h] : 0
-          const middle = a > b ? (b > c ? b : a > c ? c : a) : a > c ? a : b > c ? c : b
-          file[from] += middle
-        }
-    const full = 255 / steps[number]
-    for (let i = 0; i < size; i++) to[4 * i + k] = Math.round(file[begin + i] * full)
-  }
-  return { light, way }
-}
-
 /** The first file, and then the light of the place where the visit begins. */
 export async function loadAir(at?: { x: number; z: number }) {
   if (!airName) return
@@ -92,8 +65,8 @@ export async function loadAir(at?: { x: number; z: number }) {
   if (at) expectAir(at)
 }
 
-// Which blocks have come and are not on the card yet, still as the file has them, and which are on their way.
-const came = new Map<string, Uint8Array>()
+// Which blocks have come and are not on the card yet, and which are on their way.
+const came = new Map<string, Cells>()
 const asked = new Set<string>()
 // Those of the place somebody is about to be.
 let goal = new Set<string>()
@@ -147,7 +120,8 @@ async function fetchBlocks(names: string[]) {
           run.map(async ({ name, from, to }) => {
             const packed = all.slice(from - begin, to - begin).stream()
             const plain = packed.pipeThrough(new DecompressionStream('gzip'))
-            came.set(name, new Uint8Array(await new Response(plain).arrayBuffer()))
+            const file = new Uint8Array(await new Response(plain).arrayBuffer())
+            came.set(name, await cellsBeside(file, [block, block, block]))
           }),
         )
         window.dispatchEvent(new Event('picture'))
@@ -279,7 +253,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
           wanted++
           continue
         }
-        const { light, way } = got ? readCells(got, [block, block, block]) : { light: none, way: none }
+        const { light, way } = got ?? { light: none, way: none }
         send(level, five(i) * block, five(j) * block, block, [light, way])
         stands.set(nameOf(level, five(i), five(j)), name)
         holds.set(nameOf(level, five(i), five(j)), !!got)

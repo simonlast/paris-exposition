@@ -691,6 +691,8 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
+  // When the view last changed.
+  let movedAt = 0
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
@@ -884,6 +886,7 @@ export async function world(
     }
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    if (moved) movedAt = performance.now()
     // Shapes that were on their way when a shadow was drawn, or late statues and plants once
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all. A photograph holds still.
@@ -933,7 +936,7 @@ export async function world(
     walking.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
-      soft?.follow([x, y, z], !!probe)
+      soft?.follow([x, y, z], !!probe && !probe.asVisited)
     }
     if (!lens && joined) {
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
@@ -1244,8 +1247,10 @@ export async function world(
     site.only()
     const store = joined?.store()
     if (store) store.mends = true
-    // What the opening leaves behind is as large as the scene itself.
-    setTimeout(clearUp, 10_000)
+    // What the opening leaves behind is as large as the scene itself. The end of the search holds up a
+    // picture, which nobody sees while the view rests.
+    const quiet = () => performance.now() - movedAt > 1000 && !joined?.landing()
+    setTimeout(() => clearUp(quiet), 10_000)
   })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
