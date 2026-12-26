@@ -23,7 +23,7 @@ import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
-import { storeOf, type Shape, type Source } from './store.ts'
+import { offWithout, storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
@@ -2100,6 +2100,8 @@ export function* joining(
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
+  // Whose outlines come first when somebody goes there, in metres.
+  const near = 150
   // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
   // picture is finished first, and what stands around it comes then.
   let landed = -Infinity
@@ -2125,6 +2127,15 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
+  const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
+  // How far the nearest copy of a shape is from a point.
+  function awayFrom(shape: Shape, x: number, y: number, z: number) {
+    let least = Infinity
+    const at = spots.get(shape)?.at ?? []
+    for (let k = 0; k < at.length; k += 4)
+      least = Math.min(least, Math.hypot(at[k] - x, at[k + 1] - y, at[k + 2] - z) - at[k + 3])
+    return least
+  }
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
@@ -2284,6 +2295,29 @@ export function* joining(
     gl.bindVertexArray(last)
     return (blank = new T.GLBufferAttribute(buffer, gl.UNSIGNED_INT, 1, 4, 3))
   }
+  // Where the copies of shapes stand that need steps for their outline: the middle of each, and how
+  // far it reaches from there.
+  function stand(shape: Shape, rows: Float32Array, larger: number) {
+    let one = spots.get(shape)
+    if (!one) {
+      const { top, here } = shape
+      const box = new T.Box3()
+      for (const i of top) {
+        ball.center.fromArray(shape.ball, 4 * i)
+        ball.radius = shape.ball[4 * i + 3]
+        box.union(ball.getBoundingBox(round))
+      }
+      const all = box.getBoundingSphere(new T.Sphere())
+      const needs = here.some((_, s) => offWithout(shape, s) > 0)
+      spots.set(shape, (one = { middle: all.center, reach: all.radius, at: needs ? [] : undefined }))
+    }
+    const { at, reach } = one
+    const { x, y, z } = one.middle
+    if (!at) return
+    for (let r = 0; r < 12; r += 4)
+      at.push(rows[r] * x + rows[r + 1] * y + rows[r + 2] * z + rows[r + 3])
+    at.push(larger * reach)
+  }
   // Take the parts whose shapes are cut out of a group, into one that draws pieces.
   // How the card may find where the vertices of a group stand, to leave out triangles.
   function stillIn({ mesh, sheet, culls, still }: Group): Still | undefined {
@@ -2318,6 +2352,7 @@ export function* joining(
             let most = 0
             for (let c = 0; c < 3; c++)
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
+            if (!travels) stand(shape, rows, most)
             copies.push({
               copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
               item: n,
@@ -2688,6 +2723,12 @@ export function* joining(
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+      if (!visitor) return
+      const slope = slopeFor(visitor)
+      store?.outline((shape, error) => {
+        const off = awayFrom(shape, x, y, z)
+        return off < near ? error / (slope * Math.max(1, off)) : undefined
+      })
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
@@ -2701,6 +2742,10 @@ export function* joining(
     unseen(so: boolean) {
       unseen = so
       chooser?.unseen(so)
+    },
+    /** Has every shape of the scene get its outline while nobody waits for anything else. */
+    outlines() {
+      if (store) store.outlined = true
     },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
