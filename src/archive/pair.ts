@@ -35,7 +35,7 @@ export function pair(
     const short = innerHeight < 480
     const side = innerWidth < innerHeight * 0.92 ? 8 : 20,
       gap = 8,
-      top = short ? 12 : 56,
+      top = short ? 48 : 56,
       bottom = short ? (beside ? 80 : 58) : innerWidth < 600 ? 140 : 112
     const width = innerWidth - beside - side * 2,
       room = innerHeight - top - bottom,
@@ -105,7 +105,7 @@ export function pair(
       changed()
     }
     photo.decode().then(comes, comes)
-    setTimeout(comes, 1500)
+    setTimeout(comes, 600)
     photo.alt = m.name + ' in 1925'
     el('historical').textContent = m.name
     el('pairCredit').textContent = ''

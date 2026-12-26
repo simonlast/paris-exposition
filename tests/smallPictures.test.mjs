@@ -322,6 +322,33 @@ test('What the first view is known to need in full is asked for early, and once'
   assert.equal(fetched.length, 4)
 })
 
+test('A small picture is there before the rest of its file, and after a broken line', async (t) => {
+  let line
+  let times = 0
+  const whole = new Blob(['first', 'second'])
+  t.mock.method(globalThis, 'fetch', async () =>
+    times++ ? new Response(whole) : new Response(new ReadableStream({ start: (c) => (line = c) })),
+  )
+  const seen = []
+  globalThis.createImageBitmap = async (blob) => {
+    seen.push(await blob.text())
+    return { width: 8, height: 8, close() {} }
+  }
+  t.after(() => delete globalThis.createImageBitmap)
+  const place = (at, length) => [at, length, 3, 2048, 2048, 1]
+  openSmall('parts.bin', { 'one.webp': place(0, 5), 'two.webp': place(5, 6) })
+  const [one, two] = ['./one.webp', './two.webp'].map((url) => smallOf(url, true))
+  const send = (text) => line.enqueue(new TextEncoder().encode(text))
+  send('fir')
+  send('stse')
+  await one
+  assert.deepEqual(seen, ['first'])
+  line.error(Error('gone'))
+  await two
+  assert.deepEqual(seen, ['first', 'second'])
+  assert.equal(times, 2)
+})
+
 test('The door does not wait for a picture that only hangs far away', async (t) => {
   const asked = []
   t.mock.method(globalThis, 'fetch', (url) => {

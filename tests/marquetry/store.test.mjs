@@ -261,22 +261,86 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
   assert.equal(ends.size, 1, [...ends].join())
 })
 
-test('What comes first is asked for first', async () => {
+test('What a place is known to need goes before what a view asks for on the way', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
   const [{ steps }] = before.store.present()
-  assert.ok(steps.length > 2)
   const { store } = await row(64 * 2 ** 20)
-  const [{ shape }] = store.present()
+  const [{ shape: there }, { shape: here }] = store.present()
   const asked = []
-  const { read } = shape
-  shape.read = (step, by) => (asked.push(step), read(step, by))
-  // The last step comes first.
-  const comes = steps.map((_, i) => steps.length - i)
-  const only = (list) => (one) => (one === shape ? list : undefined)
-  store.bring(only(steps), false, only(comes))
+  for (const [name, one] of Object.entries({ there, here })) {
+    const { read } = one
+    one.read = (step, by) => (asked.push([name, step]), read(step, by))
+  }
+  const last = there.here.length - 1
+  store.ask(here, 0, 2)
+  store.bring((one) => (one === there ? steps : undefined), true)
+  // It can't be drawn without what it stands on, so that has to come before it.
   while (store.waits()) store.load(1e9)
-  assert.deepEqual(asked, steps.toReversed())
+  const own = asked.filter(([name]) => name === 'there').map(([, step]) => step)
+  assert.deepEqual(
+    [...own].sort((a, b) => a - b),
+    steps,
+  )
+  own.forEach((step, i) =>
+    assert.ok(
+      there.under[step].every((u) => own.indexOf(u) < i),
+      `${step} before what it stands on`,
+    ),
+  )
+  assert.deepEqual(asked.at(-1), ['here', 0])
+  // Whoever turns back on the way doesn't wait for the rest of it.
+  asked.length = 0
+  store.bring((one) => (one === there ? [last] : undefined), true)
+  assert.equal(there.state[last], 1)
+  store.keepNone()
+  assert.equal(there.state[last], 0)
+  store.load(1e9)
+  assert.deepEqual(asked, [])
+})
+
+test('Once one is there the view tells what is missed first, also of what a list has', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const [{ shape: there }, { shape: here }] = store.present()
+  const asked = []
+  for (const [name, one] of Object.entries({ there, here })) {
+    const { read } = one
+    one.read = (step, by) => (asked.push([name, step]), read(step, by))
+  }
+  const steps = [...there.here.keys()]
+  store.bring((one) => (one === there ? steps : undefined), true)
+  store.arrive()
+  const seen = steps[steps.length >> 1]
+  const first = new Set([seen])
+  for (const step of first) for (const u of there.under[step]) first.add(u)
+  assert.ok(first.size < steps.length)
+  store.ask(there, seen, 1e6)
+  store.ask(here, 1, 1e5)
+  while (store.waits()) store.load(1e9)
+  assert.deepEqual(new Set(asked.slice(0, first.size).map(([, step]) => step)), first)
+  assert.equal(asked.findIndex(([name]) => name === 'here') >= first.size, true)
+  assert.ok(asked.findIndex(([name]) => name === 'here') < asked.length - 1)
+})
+
+test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {
+  const { store, look } = await row(64 * 2 ** 20)
+  const shapes = store.present().map(({ shape }) => shape)
+  // As if each were a house whose simplest pieces are off by a third of its width.
+  for (const { steps } of shapes) steps[4] = 0.66 * steps[3]
+  const lacks = () => shapes.filter(({ here }) => !here[0]).length
+  store.load(1e9)
+  assert.equal(lacks(), shapes.length)
+  store.outline((shape) => (shape === shapes[5] ? 9 : undefined))
+  store.load(1e9)
+  assert.equal(lacks(), shapes.length - 1)
+  assert.ok(shapes[5].here[0])
+  store.outlined = true
+  for (let i = 0; i < 20; i++) store.load(1e9)
+  assert.equal(lacks(), 0)
+  // The rest of a shape waits for somebody who sees it.
+  assert.ok(shapes[11].here.some((there) => !there))
+  for (let i = 0; i < 40; i++) look(3)
+  assert.equal(lacks(), 0)
 })
 
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
@@ -415,4 +479,54 @@ test('pieces that a worker hands over leave the page once they are on the card',
     assert.ok(shape.state.some((state) => state === 2))
     for (const { detached } of given) assert.equal(detached, onCard)
   }
+})
+
+test('A shape can come with only the pieces that are drawn, and gets the others later', async () => {
+  const store = storeOf(card(), 31, 512 * 2 ** 20)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const shape = await store.add(head.slice(), inMemory)
+  const { begin, step, under, place, here } = shape
+  // The finest step and all that it stands on.
+  const all = new Set([here.length - 1])
+  for (const s of all) for (const u of under[s]) all.add(u)
+  const lots = []
+  for (const s of all) {
+    const pieces = await shape.read(s)
+    const which = [...pieces.keys()].map((k) => begin[s] + k).filter((i) => !all.has(step[i]))
+    lots.push({ which, pieces: which.map((i) => pieces[i - begin[s]]) })
+  }
+  const missing = () => {
+    let sum = 0
+    for (let s = 0; s < here.length; s++)
+      if (here[s]) for (let i = begin[s]; i < begin[s + 1]; i++) sum += place[i] < 0
+    return sum
+  }
+  // Without a step that others stand on, or a piece that is drawn, nothing is taken.
+  const steps = [...all]
+  const last = Math.min(...all)
+  const without = steps.filter((s) => s !== last)
+  assert.equal(store.fill(shape, without, lots), false)
+  const short = lots.map((one, n) =>
+    n ? one : { which: one.which.slice(1), pieces: one.pieces.slice(1) },
+  )
+  assert.equal(store.fill(shape, steps, short), false)
+  assert.equal(store.used > 0 && here.some(Boolean), false)
+
+  assert.equal(store.fill(shape, steps, lots), true)
+  assert.ok(store.gaps() && missing() > 0)
+  // Whatever replaces a missing piece has to be drawn from everywhere.
+  for (const s of all)
+    for (let i = begin[s]; i < begin[s + 1]; i++) if (place[i] < 0) assert.ok(shape.lean[step[i]])
+  for (let i = 0; i < 20 && store.gaps(); i++) {
+    store.load(4e6)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.equal(missing(), 0)
+  assert.equal(shape.lean, undefined)
 })

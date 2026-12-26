@@ -2,7 +2,7 @@ import * as T from 'three'
 import { arrive } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
 import { owned } from '../marquetry/handed.ts'
-import { fineUniforms } from '../renderer/fine.ts'
+import { walking } from './air.ts'
 import { along, side } from './sunPages.ts'
 import type { Answer, Ask } from './sunView.worker.ts'
 
@@ -68,7 +68,7 @@ export const sunUniforms = {
   sunHeights: { value: null as T.Texture | null },
   sunIndex: { value: null as T.Texture | null },
   // Only the walk has this sun. A photograph has its own.
-  sunViewOn: fineUniforms.fineOn,
+  sunViewOn: walking,
 }
 
 export async function loadSunView() {

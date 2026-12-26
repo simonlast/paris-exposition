@@ -2498,7 +2498,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       shader.fragmentShader
@@ -2990,20 +2990,27 @@ const always = (
 export const plantBedding = (scene: T.Scene, clock: { value: number }) => atOnce(bedding(scene, clock))
 export function* bedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
-  const plots = new Map<string, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  // By a number, as there are too many plants to write a name for each.
+  const plots = new Map<number, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  const cells = 2 ** 14,
+    kinds = Object.keys(species)
   let count = 0
-  for (const { species: kind, plants } of sown)
+  for (const { species: kind, plants } of sown) {
+    // Turf comes and goes with the visitor, so its plots are smaller.
+    const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
+    const alone = singles.has(kind),
+      { forms } = species[kind],
+      which = kinds.indexOf(kind)
     for (const p of plants) {
-      // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
-      const form =
-        (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
-        species[kind].forms
-      const key = [kind, form, Math.floor(p.x / wide), Math.floor(p.z / wide)].join()
+      const x = Math.floor(p.x / wide),
+        z = Math.floor(p.z / wide)
+      const form = (alone ? count++ : Math.abs(x + 2 * z)) % forms
+      const key = ((x + cells / 2) * cells + z + cells / 2) * 4096 + which * 16 + form
       const plot = plots.get(key)
       if (plot) plot.plants.push(p)
       else plots.set(key, { kind, form, plants: [p] })
     }
+  }
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)

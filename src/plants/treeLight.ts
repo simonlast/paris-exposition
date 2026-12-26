@@ -110,8 +110,8 @@ function shaded(ground: T.MeshStandardMaterial, field: T.DataTexture, high: numb
    if(abs(surfacePoint.y)<${high.toFixed(3)}){
     float visibleSky=skyVisibility(surfacePoint.xz);
     // Light that was traced ahead has met the trees already.
-    #ifdef FINE_READ
-      visibleSky=mix(visibleSky,1.,fineKnown);
+    #ifdef SOFT_READ
+      visibleSky=mix(visibleSky,1.,softKnown);
     #endif
     reflectedLight.indirectDiffuse*=visibleSky;
     reflectedLight.indirectSpecular*=visibleSky;

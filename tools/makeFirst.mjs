@@ -1,14 +1,14 @@
 // Puts what the view from the entrance needs into one file, when the site is built
-// (src/marquetry/first.ts). Only a real card knows what hides what, so a Mac opens the fair and
+// (src/marquetry/drawn.ts). Only a real card knows what hides what, so a Mac opens the fair and
 // writes the list down, and tools/keepShade.mjs keeps it for machines without one. They only
 // gather the bytes. Needs the shapes of makeLibrary.mjs. HERE=1 makes a list without a card: that
 // is for trying things out, as nothing hides anything there.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { gunzipSync, gzipSync } from 'node:zlib'
+import { gunzipSync } from 'node:zlib'
 import { readPieces } from '../src/marquetry/file.ts'
-import { writeFirst } from '../src/marquetry/first.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
+import { drawnFile } from './drawnFile.mjs'
 import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
 import { visit } from './visit.mjs'
 
@@ -86,8 +86,8 @@ async function look() {
     const kept = join(drawnBefore, 'first.json')
     if (!existsSync(kept)) return missing('There is no list of the first view.')
     const told = JSON.parse(readFileSync(kept))
-    if (told.by && told.by !== by)
-      return missing('The list of the first view was made otherwise, and is left out.')
+    // Then it may name a few steps too many or too few, which the page asks for by itself.
+    if (told.by && told.by !== by) say('The list of the first view was made with other code.')
     const { pictures } = told
     if (told.of === of)
       return { steps: told.steps.map(([head, some, , much]) => [head, some, much]), pictures }
@@ -112,23 +112,11 @@ const { steps, pictures = [] } = (await look()) ?? {}
 rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
   mkdirSync(join(folder, 'first'), { recursive: true })
-  const byHead = new Map(places.map((where) => [where[0], where]))
-  const cuttings = []
-  for (const [head, some, much] of steps) {
-    const where = byHead.get(head)
-    const { head: numbers, source } = library.at(where)
-    const { at, begin } = readPieces(numbers)
-    for (const [i, step] of some.entries()) {
-      const [from, to] = [at[begin[step]], at[begin[step + 1]]]
-      // What lies in the first file, or in one without blocks, comes with that.
-      if (from === to || !library.blocksOf(where, from, to).length) continue
-      cuttings.push({ where: head, step, much: much[i], bytes: await source(from, to) })
-    }
-  }
-  // What is missed most comes first, so that on a slow line a visitor soon sees all in its shape.
-  cuttings.sort((a, b) => b.much - a.much)
-  const pack = (bytes) => gzipSync(bytes, { level: 9 })
-  const all = writeFirst(new Map(steps.map(([head, some]) => [head, some])), cuttings, pack)
+  // What is missed most comes first, so that a visitor soon sees all in its shape.
+  const all = await drawnFile(
+    library,
+    steps.map(([head, some, much]) => [marks.get(head), some, much]),
+  )
   const file = `${digest(all).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'first', file), all)
   writeFileSync(

@@ -24,13 +24,10 @@ import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
-import { storeOf, type Shape, type Source } from './store.ts'
+import { offWithout, storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
-import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats } from './coats.ts'
-import { mixesHere } from './mixes.ts'
-import type { Flats, Places as Samples } from './samples.ts'
 import { reader, readPieces } from './file.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
@@ -313,7 +310,6 @@ type Table = {
   slots: { value: T.DataTexture }
   // Any sheet. Each draw names its own.
   corners: { value: T.Texture }
-  coats?: Coats
 }
 // The name and size of what each copy carries.
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
@@ -322,12 +318,6 @@ type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
 function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?: Layout) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
-  const samples = !!table.coats && !!layout && shader.vertexShader.includes('joinedSamples(')
-  if (samples) {
-    Object.assign(shader.uniforms, table.coats!.uniforms)
-    if (shader.fragmentShader.includes('joinedPage('))
-      shader.fragmentShader = pageGLSL + shader.fragmentShader
-  }
   // A finish may have no use for the numbers.
   if (own && shader.vertexShader.includes(own.name)) {
     const { name, size } = own
@@ -355,7 +345,6 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?:
       #endif`)
   shader.vertexShader =
     (found ? sheetLookup : '') +
-    (samples ? coatGLSL : '') +
     lookup +
     (found ? `${found.head}\nvoid joinedLoad(){\n${found.load}}\n` : '') +
     (copied ? copiedPlace : alonePlace) +
@@ -813,16 +802,6 @@ export type Options = {
   /** Things will be added later, so shapes stay in memory. */
   more?: boolean
   find?: Find
-  /**
-   * What each copy of a shape has for itself on its surface, such as its light (coats.ts), if
-   * anything. Shapes that `find` has bring theirs along. Finishes read it with `joinedSamples`. It takes up to `coatRoom` bytes on the card.
-   */
-  coats?: (g: T.BufferGeometry) => Coat | undefined
-  coatRoom?: number
-  /** And so many pages of pictures (coats.ts). */
-  coatPages?: number
-  /** Masks for sharp edges, if any. */
-  coatMasks?: number
   /** The height in dots that detail is chosen for, however large the window is. */
   height?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
@@ -1235,18 +1214,7 @@ export const joinParts = (renderer: T.WebGLRenderer, scene: T.Scene, options?: O
 export function* joining(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
-  {
-    fine = false,
-    more = false,
-    find,
-    height: viewHeight = 1300,
-    isEye: eyes,
-    sunLayer,
-    coats: coatFor,
-    coatRoom = coatFor ? 128 * 2 ** 20 : 0,
-    coatPages,
-    coatMasks,
-  }: Options = {},
+  { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
 ) {
   // The camera of the first picture.
   let visitor: T.Camera | undefined
@@ -1323,11 +1291,7 @@ export function* joining(
     order: { value: orderOf(1) },
     slots: { value: orderOf(1) },
     corners: { value: none },
-    coats: coatRoom ? coatsOf(renderer, coatRoom, coatPages, coatMasks) : undefined,
   }
-  const coatOf = new Map<Place, Coat | undefined>()
-  // The shapes in pieces that have each coat.
-  const wearing = new Map<Coat, Shape[]>()
   // The card takes as long over a piece that is left out as over a small one that
   // is drawn, and most of a scene is out of view. So a view gets lists of its own
   // that hold only what is drawn, for all groups together. Their places go to the
@@ -1688,7 +1652,6 @@ export function* joining(
     let rows = new Float32Array(2 ** 20),
       filled = 0
     const pieces: { base: number; wide: boolean }[] = []
-    const dressed: [texel: number, matrix: number[], coat: Coat][] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
     yield
@@ -1727,8 +1690,6 @@ export function* joining(
         const box = new T.Box3()
         const spheres: number[] = []
         const row = filled
-        const coat = whole[0].ready?.coat ?? coatFor?.(part.shapes[0])
-        if (coat) coatOf.set(whole[0], coat)
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
           pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
@@ -1741,8 +1702,6 @@ export function* joining(
             }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
-            if (coat)
-              dressed.push([at / 4, Array.from({ length: 16 }, (_, k) => matrix[16 * i + k]), coat])
           }
           if (cells) {
             const [g] = part.shapes
@@ -1865,11 +1824,6 @@ export function* joining(
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
       data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
-      for (const [texel, matrix, coat] of dressed) {
-        // Somebody else may have stood there.
-        table.coats!.undress(first / 4 + texel)
-        coat.placed?.(first / 4 + texel, matrix)
-      }
       for (const { items } of added)
         for (const { refill, carried } of items) {
           if (refill) refill.row += first
@@ -2150,6 +2104,8 @@ export function* joining(
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
+  // Whose outlines come first when somebody goes there, in metres.
+  const near = 150
   // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
   // picture is finished first, and what stands around it comes then.
   let landed = -Infinity
@@ -2175,6 +2131,15 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
+  const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
+  // How far the nearest copy of a shape is from a point.
+  function awayFrom(shape: Shape, x: number, y: number, z: number) {
+    let least = Infinity
+    const at = spots.get(shape)?.at ?? []
+    for (let k = 0; k < at.length; k += 4)
+      least = Math.min(least, Math.hypot(at[k] - x, at[k + 1] - y, at[k + 2] - z) - at[k + 3])
+    return least
+  }
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
@@ -2334,6 +2299,29 @@ export function* joining(
     gl.bindVertexArray(last)
     return (blank = new T.GLBufferAttribute(buffer, gl.UNSIGNED_INT, 1, 4, 3))
   }
+  // Where the copies of shapes stand that need steps for their outline: the middle of each, and how
+  // far it reaches from there.
+  function stand(shape: Shape, rows: Float32Array, larger: number) {
+    let one = spots.get(shape)
+    if (!one) {
+      const { top, here } = shape
+      const box = new T.Box3()
+      for (const i of top) {
+        ball.center.fromArray(shape.ball, 4 * i)
+        ball.radius = shape.ball[4 * i + 3]
+        box.union(ball.getBoundingBox(round))
+      }
+      const all = box.getBoundingSphere(new T.Sphere())
+      const needs = here.some((_, s) => offWithout(shape, s) > 0)
+      spots.set(shape, (one = { middle: all.center, reach: all.radius, at: needs ? [] : undefined }))
+    }
+    const { at, reach } = one
+    const { x, y, z } = one.middle
+    if (!at) return
+    for (let r = 0; r < 12; r += 4)
+      at.push(rows[r] * x + rows[r + 1] * y + rows[r + 2] * z + rows[r + 3])
+    at.push(larger * reach)
+  }
   // Take the parts whose shapes are cut out of a group, into one that draws pieces.
   // How the card may find where the vertices of a group stand, to leave out triangles.
   function stillIn({ mesh, sheet, culls, still }: Group): Still | undefined {
@@ -2368,6 +2356,7 @@ export function* joining(
             let most = 0
             for (let c = 0; c < 3; c++)
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
+            if (!travels) stand(shape, rows, most)
             copies.push({
               copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
               item: n,
@@ -2538,7 +2527,6 @@ export function* joining(
       remove(scene)
       player.removeFromParent()
       opener.removeFromParent()
-      table.coats?.end()
       table.value?.dispose()
       if (joins.get(scene) === joined) joins.delete(scene)
     },
@@ -2644,18 +2632,6 @@ export function* joining(
             const { g, from, scale } = whole.source!
             shapes.set(whole, cut(jobOf(g, from, whole.count, scale, some[0].sheet!.layout)))
           }
-      // A shape whose copies have coats needs room for what its corners mix.
-      async function take(place: Place, head: Packed['head'], source: Source, layout: Layout) {
-        const coat = coatOf.get(place)
-        if (coat && !source.mixes) {
-          const told = readPieces(head)
-          const read = reader()(told, source)
-          source.mixes = source.mixesOf?.(coat, layout) ?? mixesHere(coat, layout, told, read)
-        }
-        const shape = await store!.add(head, source)
-        if (coat) wearing.set(coat, [...(wearing.get(coat) ?? []), shape])
-        return shape
-      }
       const last: Turns<void>[] = []
       const rest = resting()
       await Promise.all(
@@ -2666,14 +2642,14 @@ export function* joining(
             if (pause) await pause
             if (place.ready) {
               const { head, source } = place.ready
-              found.set(place, await take(place, head, source, some[0].sheet!.layout))
+              found.set(place, await store!.add(head, source))
               continue
             }
             const made = await shapes.get(place)
             shapes.delete(place)
             if (!made) continue
             const { head, body, source = (from: number, to: number) => body.subarray(from, to) } = made
-            found.set(place, await take(place, head, source, some[0].sheet!.layout))
+            found.set(place, await store!.add(head, source))
           }
           const sheet = some[0].sheet!
           const then = function* () {
@@ -2733,14 +2709,13 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
-    async bring({ steps, lies }: Known) {
+    async bring({ steps, drawn, of: file = 0 }: Known, keep = false) {
       if (!store) return
       const of = ({ source }: Shape) => source.where?.[0] ?? -1
-      store.bring(
-        (shape) => steps.get(of(shape)),
-        false,
-        (shape) => lies?.get(of(shape))?.part,
-      )
+      if (drawn) store.bringDrawn(file, (shape) => drawn.get(of(shape)), keep)
+      else store.bring((shape) => steps.get(of(shape)), keep)
+      // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
+      if (keep) return
       while (store.waits()) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
@@ -2752,6 +2727,12 @@ export function* joining(
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+      if (!visitor) return
+      const slope = slopeFor(visitor)
+      store?.outline((shape, error) => {
+        const off = awayFrom(shape, x, y, z)
+        return off < near ? error / (slope * Math.max(1, off)) : undefined
+      })
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
@@ -2765,6 +2746,10 @@ export function* joining(
     unseen(so: boolean) {
       unseen = so
       chooser?.unseen(so)
+    },
+    /** Has every shape of the scene get its outline while nobody waits for anything else. */
+    outlines() {
+      if (store) store.outlined = true
     },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
@@ -2813,25 +2798,6 @@ export function* joining(
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
-    /** What copies have for themselves. `lay` and `turn` bring it, `lift` and `tear` take it away. */
-    coats: () => table.coats!,
-    /**
-     * Tells a shape where finer samples and flat faces lie, once `refine` is done. `unlearn` knows them by the name.
-     * Over when all that is there of the shape mixes them.
-     */
-    async learn(coat: Coat, places: Samples[] | undefined, name: string, flats?: Flats) {
-      const all = wearing.get(coat) ?? []
-      for (const { source } of all) {
-        if (flats) source.mixes?.face(flats)
-        for (const some of places ?? []) source.mixes?.learn(some, name)
-      }
-      await Promise.all(all.map((shape) => store!.mixAgain(shape)))
-    },
-    /** Whether anything here has this coat. */
-    wears: (coat: Coat) => wearing.has(coat),
-    unlearn(coat: Coat, name: string) {
-      for (const { source } of wearing.get(coat) ?? []) source.mixes?.forget(name)
-    },
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */

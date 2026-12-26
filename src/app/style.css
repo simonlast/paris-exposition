@@ -325,11 +325,6 @@ small {
     right: 0;
     bottom: 0;
   }
-  #pair #openNotes {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-  }
 }
 @media (max-height: 479px) {
   #pair footer {
@@ -348,14 +343,21 @@ small {
     order: 1;
     width: 100%;
   }
-  #pair :is(#fromHere, #openNotes) {
+  #pair #fromHere {
     white-space: nowrap;
     position: static;
   }
 }
 
-#pair #closePair {
+#pair :is(#closePair, #openNotes) {
   margin-right: var(--beside, 0);
+}
+/* Beside the cross, on its line. */
+#openNotes {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 52px;
+  height: 40px;
 }
 #notes {
   position: fixed;

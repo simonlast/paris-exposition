@@ -11,11 +11,12 @@ export const shell = `
 <section id="pair" hidden>
  <div id="frame"><img id="original" alt="" decoding="sync" draggable="false"></div>
  <div id="wait" role="status" aria-label="Loading"></div>
+ <button id="openNotes" aria-controls="notes" hidden>Notes</button>
  ${button('closePair', 'Close', 'X')}
  <footer>
   <div>${button('previousPlate', 'Previous photograph', 'ChevronLeft')}<h2 id="historical"></h2>${button('otherPlate', 'Next photograph', 'ChevronRight')}</div>
   <small id="pairCredit"></small>
-  <div id="pairTools"><button id="openNotes" aria-controls="notes" hidden>Notes</button><button id="fromHere">Go here ${icon('ArrowRight', 16)}</button></div>
+  <button id="fromHere">Go here ${icon('ArrowRight', 16)}</button>
  </footer>
  <aside id="notes" aria-label="Notes" tabindex="-1" hidden></aside>
 </section>

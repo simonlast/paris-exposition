@@ -993,38 +993,23 @@ function bindFade(
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    // Where the light was traced ahead, no map of shadows is read, but for walls close by.
-    const fine = `
-      vec4 fineGot = vec4(0.);
+    // The soft light that was traced ahead (docs/soft-light.md). The sun is always live.
+    const soft = `
+      vec4 softGot = vec4(0.);
       #ifndef CROWN_SUN
         #define CROWN_SUN -1.
       #endif
-      float fineKnown = 0.;
-      #ifdef FINE
-        #define FINE_READ
-        #ifdef FINE_TURF
-          // A blade of grass has the light of the ground it stands on, which lies in the same
-          // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
-          if (FINE_TURF) {
-            fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
-            if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
-          }
-        #elif !defined(CROWN_LIGHT)
-          // Rooms keep their own probes, which know their lamps and were judged by their photographs.
-          float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
-          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+      float softKnown = 0.;
+      #if defined(SOFT) && !defined(CROWN_LIGHT)
+        #define SOFT_READ
+        // Rooms keep their own probes, which know their lamps and were judged by their photographs.
+        float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
+        vec3 softFace = nonPerturbedNormal * mat3(viewMatrix);
+        #ifdef SOFT_TURF
+          // A blade of grass has the light of the ground it stands on.
+          if (SOFT_TURF) softFace = vec3(0., 1., 0.);
         #endif
-      #endif
-      // Fluting and beading are finer than the stored spots, and close up their edges of sun came out
-      // as dashes. There the crisp map draws them. The ground is flat and keeps what is stored,
-      // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
-      float fineSun = fineKnown;
-      #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-      #endif
-      #ifdef SUN_LIVE
-        // What surfaces keep is only the light of the shade (docs/light-on-surfaces.md).
-        fineSun = 0.;
+        if (ownRoom < 1.) softKnown = (1. - ownRoom) * softLight(${point}, softFace, softGot);
       #endif
     `
     // What a dot sees of the sun was worked out before its finish (src/light/sunPass.ts). A leaf lets light
@@ -1046,12 +1031,12 @@ function bindFade(
       #endif
     `
     return (
-      fine +
+      soft +
       (own ? seen : '') +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : ${own ? `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : ` : ''}fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : ${own ? `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : ` : ''}throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
       )
     )
   }
