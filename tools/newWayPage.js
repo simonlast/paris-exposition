@@ -45,11 +45,19 @@ export async function stills(canvas, first, camera) {
       await turn(view, 0, lens, tile, fov)
       const { rough, seen } = joined.told()
       // A painting or a sign that came late is not on the picture yet.
-      if (n > 3 && rough <= 0.002 * seen && files() === there) break
+      if (n > 3 && rough <= 0.002 * seen && files() === there && !draw.traced?.waits()) break
       same = n > 3 && Math.abs(rough - before) <= 0.05 * before ? same + 1 : 0
       before = rough
     }
+    // Traced light comes over the net and may take longer than all shapes.
+    for (const from = performance.now(); draw.traced?.waits() && performance.now() - from < 240e3;)
+      await turn(view, 0, lens, tile, fov)
     if (lens) await draw.shades()
+    // The shadows of a walk are drawn anew only every so many frames, once what came late is there.
+    for (let i = 0; i < (view.rest ?? 0); i++) {
+      draw(view, 0, lens, tile, fov)
+      await new Promise((done) => setTimeout(done, 25))
+    }
     soft?.open()
     await turn(view, 0, lens, tile, fov)
     await turn(view, 0, lens, tile, fov)

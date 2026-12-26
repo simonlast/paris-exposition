@@ -109,6 +109,10 @@ function shaded(ground: T.MeshStandardMaterial, field: T.DataTexture, high: numb
    #include <aomap_fragment>
    if(abs(surfacePoint.y)<${high.toFixed(3)}){
     float visibleSky=skyVisibility(surfacePoint.xz);
+    // Light that was traced ahead has met the trees already.
+    #ifdef FINE_READ
+      visibleSky=mix(visibleSky,1.,fineKnown);
+    #endif
     reflectedLight.indirectDiffuse*=visibleSky;
     reflectedLight.indirectSpecular*=visibleSky;
    }`,
