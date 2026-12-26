@@ -81,6 +81,9 @@ insides, so it works with every release. `--only=photos,walk` and `--some=3` mak
   pictures it keeps.
 - What came over the line in those seconds stands beside each jump in MB: all, then shapes, pictures, light and the rest, and each file in `came.json`.
 - `early` opens each of the first two photographs with a new profile, the moment one can enter.
+- `turns`: Simon's bar of 26 December, 06:59 UTC. Stand still for 15 s at the entrance, the bridge and Moser's garden, drag the view half a
+  turn away in 1 s, stay 0, 2 or 10 s, drag it back. Every frame after that is held against the picture from before the turn: `off` and `soft` are the shares
+  of the first frame that differ, `asBefore` the seconds until it looks as before. All must be nothing. With `--asks` also how much went to the card (`toCard`).
 - `walk`: keys and wheel at the entrance, the bridge and Moser's garden. Walk, rise, fly, come down. The times of frames are taken without the film, and
   the step from moving to rest from a second round with it.
 - `shadows`: the brightness of the same patch of ground from 2, 6, 20 and 40 m.

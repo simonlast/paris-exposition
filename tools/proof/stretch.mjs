@@ -1,6 +1,6 @@
 // The bars of the stretch, measured as a visitor meets them: on a published site, full screen, on a line of
 // 100 Mbit/s, from the film of what the page shows. What each number means: docs/proof.md, "The stretch".
-//   node tools/proof/stretch.mjs --url=https://…  [--only=visit,early,photos,places,walk,shadows] [--some=3] [--file=others.json]
+//   node tools/proof/stretch.mjs --url=https://…  [--only=visit,early,photos,places,turns,walk,shadows] [--some=3] [--file=others.json]
 //   --asks also tells for whom shapes were fetched before the door, and takes stills after it.
 //        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1]
 import { chromium } from 'playwright'
@@ -13,7 +13,7 @@ const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value
 let site = option('url')
 if (!site) throw Error('--url= is missing')
-const parts = option('only', 'visit,early,photos,places,walk,shadows').split(',')
+const parts = option('only', 'visit,early,photos,places,turns,walk,shadows').split(',')
 const ratio = +option('ratio', 2),
   mbits = +option('mbits', 100)
 const out = join(option('out', '.test/stretch'), option('name', 'now'))
@@ -446,6 +446,81 @@ try {
     await wait(5000)
     await leaps(page, hashOf, part, 15)
     await leaps(page, hashOf, part + ' again', 8)
+    await visitor.close()
+  }
+  if (parts.includes('turns')) {
+    // Whoever stands still, looks behind them and back again finds everything as it was.
+    const visitor = await newVisitor()
+    const { page } = await open(visitor)
+    await wait(5000)
+    const store = () =>
+      page.evaluate(() => {
+        const store = window.renderProbe?.joined?.store?.()
+        return store && { sent: store.sent, strain: store.strain, counts: { ...store.counts } }
+      })
+    // The page turns by 0.19 degrees a dot. As many dots back lead to just where one was.
+    const half = Math.round(180 / 0.19)
+    const left = Math.round((size.width - half) / 2),
+      high = Math.round(size.height / 2)
+    const pull = async (from, to) => {
+      await page.mouse.move(from, high)
+      await page.mouse.down()
+      for (let i = 1; i <= 50; i++) {
+        await page.mouse.move(Math.round(from + ((to - from) * i) / 50), high)
+        await wait(20)
+      }
+      await page.mouse.up()
+    }
+    results.turns = []
+    for (const spot of spots.filter(({ walk }) => walk))
+      for (const stays of [0, 2000, 10000]) {
+        await go(page, poseOf(spot))()
+        await wait(15000)
+        const still = async () =>
+          (await page.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')
+        const before = await still()
+        const begun = await store()
+        const { frames, MB, byKind } = await film(
+          page,
+          async () => {
+            await pull(left, left + half)
+            await wait(stays)
+            await pull(left + half, left)
+            return page.evaluate(() => Date.now())
+          },
+          8,
+        )
+        const ended = await store()
+        const end = await still()
+        const box = await page.locator('canvas#view').boundingBox()
+        // Against how it looked before, not against how it ends.
+        const last = (frames.at(-1)?.at ?? 0) + 0.01
+        const told = (
+          await compared([...frames, { at: last, data: end }, { at: last + 0.01, data: before }], box)
+        ).slice(0, -1)
+        const name = join('turns', `${spot.name} ${stays / 1000}s`)
+        save(name, [...frames, { at: last, data: end }], told)
+        writeFileSync(join(out, name, 'before.jpg'), before, 'base64')
+        const share = (key, i) => +(100 * (told.at(i)?.[key] ?? 1)).toFixed(1)
+        const best = Math.max(0.01, 1.2 * (told.at(-1)?.soft ?? 0))
+        results.turns.push({
+          place: spot.name,
+          stays: stays / 1000,
+          off: share('off', 0),
+          soft: share('soft', 0),
+          softAtEnd: share('soft', -1),
+          whole: since(told, 'off', 0.02),
+          asBefore: since(told, 'soft', best),
+          MB,
+          shapes: byKind.shapes,
+          toCard: begun && ended ? Math.round((ended.sent - begun.sent) / 1e6) : undefined,
+          strain: ended?.strain,
+        })
+        if (ended) writeFileSync(join(out, name, 'store.json'), JSON.stringify({ begun, ended }))
+        keep()
+      }
+    console.log('turns')
+    console.table(results.turns)
     await visitor.close()
   }
   if (parts.includes('walk')) {
