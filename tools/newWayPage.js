@@ -17,10 +17,10 @@ export async function stills(canvas, first, camera) {
     await new Promise((done) => setTimeout(done, 700))
   }
   if (!byCard)
-    return async (view, lens, tile) => {
+    return async (view, lens, tile, fov) => {
       // The second frame has the reflections and shadows of this station.
-      draw(view, 0, lens, tile)
-      draw(view, 0, lens, tile)
+      draw(view, 0, lens, tile, fov)
+      draw(view, 0, lens, tile, fov)
       return canvas
     }
   const { over, joined } = window.renderProbe

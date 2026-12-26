@@ -1,0 +1,103 @@
+// Draws the walk from the place of a photograph, with the same frame, beside its comparison.
+// For the blind judge of the walk's light (docs/critique/walk-beside.md).
+//   node tools/besideWalk.mjs <folder> <id> … [--size=1400] [--gpu | --new] [--query=&surfaces=]
+// Each photograph gives <id>-comparison.jpg and <id>-walk.jpg of the same size.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { eyeLevel, groundHeight } from '../src/world/model.ts'
+import { openStage } from './stage.mjs'
+
+const args = process.argv.slice(2)
+const option = (name, fallback) =>
+  args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3) ?? fallback
+const [folder, ...ids] = args.filter((a) => !a.startsWith('--'))
+if (!folder || !ids.length) {
+  console.error('node tools/besideWalk.mjs <folder> <id> … [--size=1400] [--gpu | --new]')
+  process.exit(1)
+}
+const long = Number(option('size', 1400))
+const rad = Math.PI / 180
+
+// A photograph's camera counts from the ground, a visitor's eye from the floor it stands on.
+const eyeOf = (lens) => {
+  if (lens.eye === undefined) return lens.y
+  const wanted = lens.eye + groundHeight(lens.x, lens.z)
+  const off = (y) => Math.abs(eyeLevel({ x: lens.x, z: lens.z, y }) - wanted)
+  let best = lens.eye
+  for (const step of [0.5, 0.02, 0.001])
+    for (let i = -50, from = best; i <= 50; i++)
+      if (off(from + i * step) < off(best)) best = from + i * step
+  if (off(best) > 0.05) console.warn(lens.id, 'stands', off(best).toFixed(2), 'm off in the walk')
+  return best
+}
+
+const jobs = ids.map((id) => {
+  const lens = comparisonViews.find((m) => m.id === id)
+  if (!lens) throw new Error(`${id} is not a comparison`)
+  const width = Math.round(lens.aspect > 1 ? long : long * lens.aspect)
+  const height = Math.round(lens.aspect > 1 ? long / lens.aspect : long)
+  // A visitor's eye has no shifted plate and no roll, so the walk is drawn larger and cut.
+  const reach = 1 + 2 * Math.abs(lens.shift ?? 0)
+  const tilt = Math.abs(Math.sin((lens.roll ?? 0) * rad)) * Math.max(lens.aspect, 1 / lens.aspect)
+  const more = reach * (1 + tilt) + tilt
+  return {
+    id,
+    lens,
+    width,
+    height,
+    walk: {
+      x: lens.x,
+      z: lens.z,
+      y: eyeOf(lens),
+      yaw: lens.yaw,
+      pitch: lens.pitch ?? 0,
+      rest: 60,
+    },
+    high: Math.round(height * more),
+    wide: Math.round(width * (1 + 2 * tilt)),
+    fov: (2 * Math.atan(Math.tan((lens.fov * rad) / 2) * more)) / rad,
+  }
+})
+mkdirSync(folder, { recursive: true })
+
+const room = Math.max(...jobs.flatMap((j) => [j.high, j.wide])) + 100
+const { page, close } = await openStage({
+  width: room,
+  height: room,
+  gpu: args.includes('--gpu'),
+  asSite: true,
+  query: option('query', ''),
+})
+await page.evaluate(async (job) => {
+  const { asJpeg, stills } = await import('/tools/newWayPage.js')
+  const canvas = window.view
+  const fit = (w, h) => {
+    canvas.style.width = w + 'px'
+    canvas.style.height = h + 'px'
+  }
+  fit(job.width, job.height)
+  const still = await stills(canvas, job.lens)
+  window.both = async ({ lens, walk, width, height, wide, high, fov }) => {
+    fit(width, height)
+    const comparison = await asJpeg(await still(lens, lens), 0.92)
+    fit(wide, high)
+    const drawn = await still(walk, undefined, undefined, fov)
+    const cut = new OffscreenCanvas(width, height)
+    const paint = cut.getContext('2d')
+    paint.imageSmoothingQuality = 'high'
+    const by = wide / drawn.width
+    paint.translate(width / 2, height / 2 + (lens.shift ?? 0) * height)
+    paint.rotate(((lens.roll ?? 0) * Math.PI) / 180)
+    paint.drawImage(drawn, -wide / 2, -high / 2, drawn.width * by, drawn.height * by)
+    return { comparison, walk: await asJpeg(cut, 0.92) }
+  }
+}, jobs[0])
+for (const job of jobs) {
+  const pictures = await page.evaluate((j) => window.both(j), job)
+  for (const [name, picture] of Object.entries(pictures))
+    writeFileSync(join(folder, `${job.id}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
+  console.log(job.id, Math.round(process.uptime()) + ' s')
+}
+await close()
+process.exit()
