@@ -7,7 +7,15 @@
 - The longest of these gaps: the file of the first view, 34 MB, comes at 8.7 MB a second when it is alone. 12 MB of pictures, which the door waits for as well, were asked for only
   after 11.3 s, when the file was nearly through. They were kept back so that shapes go first, and that made sense while the door opened without them.
 - **Now** they are asked for as soon as the file has said what is in it, after about 9 s, and the file no longer waits for them either.
-- Expected: up to 0.8 s, more if the file grows. Not timed yet.
+- Expected: up to 0.8 s, more if the file grows.
+
+## What the mini found, and what changed
+
+- **55.16 opened after 20.0 and 21.4 s,** no sooner than without. The pictures were there by 11 s in place of 13, but the first picture had only ever waited for the shapes because its pictures did. So it was
+  drawn without them, the eye asked for 84 MB piece by piece, and the file of the first view, beside all that, was through only after 19 s in place of 13.
+- **Now** the first picture waits for that file itself (`filed` in `src/app/world.ts`). Whoever wants to go still waits 2.5 s at most.
+- The list from three windows is only 5 % longer than from one. So the window isn't what makes the eye ask for pieces beside the file; that is still open.
+- `tools/makeFirst.mjs` gives up after three minutes. It had waited for the very list that it was making.
 
 ## Looked at and left
 
