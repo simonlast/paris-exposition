@@ -9,6 +9,13 @@ const calm = 140
 /** And after so many it shows, even if something is still missing. */
 const patience = 4000
 
+const small = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+/** Whether there is anything on a picture. A card's canvas gives a black one at the wrong moment. */
+function empty(picture: HTMLCanvasElement) {
+  small.drawImage(picture, 0, 0, 8, 8)
+  return small.getImageData(0, 0, 8, 8).data.every((n, i) => i % 4 === 3 || n < 3)
+}
+
 /**
  * Zooming into the scene beside a photograph only magnifies what is there, as it does the
  * photograph. The picture that was complete last stays before the scene meanwhile, and the scene is
@@ -44,6 +51,8 @@ export function held(view: HTMLCanvasElement, changed: () => void) {
     /** Another part comes into view, or the same one at another size. */
     turn(to: Part) {
       if (!holds) {
+        // Then the last good ones have to do.
+        if (fresh.part && empty(fresh.canvas)) fresh.part = undefined
         if (fresh.part?.zoom === 1) {
           ;[whole, fresh] = [fresh, whole]
           close.part = undefined
@@ -67,9 +76,13 @@ export function held(view: HTMLCanvasElement, changed: () => void) {
     drawn(part: Part, complete: boolean) {
       if (holds && !complete && performance.now() - touched < patience) return
       const { canvas } = fresh
-      if (canvas.width !== view.width) canvas.width = view.width
-      if (canvas.height !== view.height) canvas.height = view.height
-      canvas.getContext('2d', { alpha: false })!.drawImage(view, 0, 0)
+      // The new renderer puts its picture on the page as soon as the page's own work is done (`present`
+      // in marquetry/gl.ts). Before that the canvas is black, and once it is on the screen as well.
+      queueMicrotask(() => {
+        if (canvas.width !== view.width) canvas.width = view.width
+        if (canvas.height !== view.height) canvas.height = view.height
+        canvas.getContext('2d', { alpha: false })!.drawImage(view, 0, 0)
+      })
       fresh.part = { ...part }
       if (!holds) return
       holds = false

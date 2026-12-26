@@ -53,7 +53,12 @@ async function exercise(mobile, part = 'all') {
       )
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
-const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
+const paint = document.getElementById('view').getContext('2d')
+// Like the renderer it puts its picture on the page once the page's own work is done.
+const draw = () => {
+  paint.clearRect(0, 0, 9999, 9999)
+  Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
+  window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
 const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
@@ -594,7 +599,15 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       page
         .locator(s)
         .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).toFloat64Array().join())
-    assert.ok(await page.isVisible('#held canvas:visible'))
+    // The whole picture and the part drawn last, neither of them empty.
+    assert.deepEqual(
+      await page
+        .locator('#held canvas:visible')
+        .evaluateAll((all) =>
+          all.map((c) => [...c.getContext('2d').getImageData(9, 9, 1, 1).data].join()),
+        ),
+      ['153,170,187,255', '153,170,187,255'],
+    )
     // It moves with the photograph, the whole of it and the part that was drawn last.
     const [whole, photo] = (
       await Promise.all(['#held canvas:visible >> nth=0', '#original'].map(shift))
