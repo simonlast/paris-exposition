@@ -19,6 +19,8 @@ const calm = 1500
 const restful = 40
 /** How long the packing waits for an eye that stands still to have its picture drawn less often. */
 const patience = 20000
+/** Where even the quicker pictures of a walk take longer, the card has nothing to spare for packing. */
+const full = 20
 /** How long nothing is packed after a late picture, where even the smallest part is too much. */
 const rest = 250
 
@@ -82,6 +84,7 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
       if (!rested) {
         const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
         if (took.push(time) > 32) took.shift()
+        if (!still && usual > full) return
         // Growing slowly, it holds up one picture in a second or two at most, and not every fourth.
         const late = time > usual * 1.4
         if (late && share < least * 1.5) from = at + rest
