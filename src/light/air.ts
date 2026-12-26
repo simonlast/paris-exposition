@@ -69,7 +69,8 @@ export function readCells(file: Uint8Array, [w, h, d]: number[]) {
   return { light, way }
 }
 
-export async function loadAir() {
+/** The first file, and then the light of the place where the visit begins. */
+export async function loadAir(at?: { x: number; z: number }) {
   if (!airName) return
   const file = await unzip(airStart)
   const long = new DataView(file.buffer, file.byteOffset).getUint32(0, true)
@@ -84,12 +85,95 @@ export async function loadAir() {
   map.needsUpdate = true
   airUniforms.airCells.value = map
   airUniforms.airReach.value = start.cells.map(() => new T.Vector2())
+  spans = spansOf(start)
+  if (at) expectAir(at)
 }
 
-/** Brings the blocks around the visitor to the card, one in each frame. */
+// Which blocks have come and are not on the card yet, still as the file has them, and which are on their way.
+const came = new Map<string, Uint8Array>()
+const asked = new Set<string>()
+// Those of the place somebody is about to be.
+let goal = new Set<string>()
+const nameOf = (level: number, x: number, z: number) => [level, x, z].join()
+
+/** The names of all blocks that belong around a place, each with how far off it is in blocks. */
+export function blocksAround(cells: number[], x: number, z: number) {
+  const names: { level: number; i: number; j: number; name: string; away: number }[] = []
+  for (let level = 0; level < cells.length - 1; level++) {
+    const side = block * cells[level]
+    const [cx, cz] = [Math.floor(x / side), Math.floor(z / side)]
+    for (let i = cx - 2; i <= cx + 2; i++)
+      for (let j = cz - 2; j <= cz + 2; j++) {
+        const away = Math.max(Math.abs((i + 0.5) * side - x), Math.abs((j + 0.5) * side - z)) / side
+        names.push({ level, i, j, name: nameOf(level, i, j), away })
+      }
+  }
+  return names
+}
+/** Joins what lies close together in the file, so that a place takes some fifteen requests and not seventy-five. */
+export function runsOf<R extends { from: number; to: number }>(spans: R[], gap = 32768) {
+  const runs: R[][] = []
+  for (const one of [...spans].sort((a, b) => a.from - b.from)) {
+    const last = runs.at(-1)
+    if (last && one.from - last.at(-1)!.to <= gap) last.push(one)
+    else runs.push([one])
+  }
+  return runs
+}
+let spans = new Map<string, { name: string; from: number; to: number }>()
+const spansOf = ({ blocks }: Start) =>
+  new Map(
+    blocks.map(([level, x, z, from, to]) => {
+      const name = nameOf(level, x, z)
+      return [name, { name, from, to }]
+    }),
+  )
+
+async function fetchBlocks(names: string[]) {
+  const wanted = names.flatMap((name) =>
+    asked.has(name) || came.has(name) || !spans.has(name) ? [] : [spans.get(name)!],
+  )
+  for (const { name } of wanted) asked.add(name)
+  const base = new URL(start!.file, new URL(airStart, location.href)).href
+  await Promise.all(
+    runsOf(wanted).map(async (run) => {
+      const [begin, end] = [run[0].from, run.at(-1)!.to]
+      try {
+        const answer = await arrive(base, undefined, { range: `bytes=${begin}-${end - 1}` })
+        if (!answer.ok) throw Error(`${answer.status} for ${base}`)
+        const all = await answer.blob()
+        // A server that knows no parts sends the whole.
+        const shift = answer.status === 200 ? 0 : begin
+        await Promise.all(
+          run.map(async ({ name, from, to }) => {
+            const packed = all.slice(from - shift, to - shift).stream()
+            const plain = packed.pipeThrough(new DecompressionStream('gzip'))
+            came.set(name, new Uint8Array(await new Response(plain).arrayBuffer()))
+          }),
+        )
+        window.dispatchEvent(new Event('picture'))
+      } catch (error) {
+        console.warn('Light of a place is missing', error)
+        // Whoever stands there does without, and the coarser cells answer.
+        for (const { name } of run) spans.delete(name)
+      } finally {
+        for (const { name } of run) asked.delete(name)
+      }
+    }),
+  )
+}
+/** Fetches the light of a place somebody goes to, so that it is there when they are. */
+export function expectAir({ x, z }: { x: number; z: number }) {
+  if (!start) return
+  const names = blocksAround(start.cells, x, z).map(({ name }) => name)
+  goal = new Set(names)
+  void fetchBlocks(names)
+}
+
+/** Brings the blocks around the visitor to the card, a few in each frame. */
 export function airWalk(renderer: T.WebGLRenderer) {
   if (!start) return
-  const { cells, blocks, file } = start
+  const { cells } = start
   const map = airUniforms.airCells.value as T.Data3DTexture
   const gl = renderer.getContext() as WebGL2RenderingContext
   renderer.initTexture(map)
@@ -116,40 +200,15 @@ export function airWalk(renderer: T.WebGLRenderer) {
   for (let level = 0; level < last; level++)
     for (let place = 0; place < 25; place++)
       send(level, (place % 5) * block, Math.floor(place / 5) * block, block, [none, none])
-  const base = new URL(file, new URL(airStart, location.href)).href
-  const known = new Map(blocks.map(([level, x, z, from, to]) => [[level, x, z].join(), [from, to]]))
-  // Which block stands at each place of the card, and which are on their way.
+  // Which block stands at each place of the card.
   const stands = new Map<string, string>()
-  const asked = new Set<string>()
-  const come: { name: string; place: string; at: number[]; cells?: Uint8Array }[] = []
   const five = (v: number) => ((v % 5) + 5) % 5
-  async function bring(name: string, place: string, at: number[], [from, to]: number[]) {
-    asked.add(name)
-    try {
-      const answer = await arrive(base, undefined, { range: `bytes=${from}-${to - 1}` })
-      if (!answer.ok) throw Error(`${answer.status} for ${base}`)
-      const all = await answer.blob()
-      // A server that knows no parts sends the whole.
-      const part = answer.status === 200 ? all.slice(from, to) : all
-      const plain = part.stream().pipeThrough(new DecompressionStream('gzip'))
-      come.push({ name, place, at, cells: new Uint8Array(await new Response(plain).arrayBuffer()) })
-      window.dispatchEvent(new Event('picture'))
-    } catch (error) {
-      console.warn('Light of a place is missing', error)
-      stands.set(place, name)
-    } finally {
-      asked.delete(name)
-    }
-  }
   // How far a level reaches: as far as every block stands that belongs there. Light never changes in one step. So
-  // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen.
-  const slowly = 4
+  // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen. While
+  // everything flies past nobody sees it come, so there it is quick and done before one lands.
   const reach = airUniforms.airReach.value as T.Vector2[]
   let then = 0
-  function spread(x: number, z: number, all: boolean) {
-    const now = performance.now() / 1000
-    const step = Math.min(now - then, 0.1)
-    then = now
+  function spread(x: number, z: number, step: number, slowly: number) {
     let grows = false
     for (let level = 0; level < last; level++) {
       const side = block * cells[level]
@@ -157,7 +216,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
       let far = 2 * side
       for (let i = cx - 2; i <= cx + 2; i++)
         for (let j = cz - 2; j <= cz + 2; j++)
-          if (stands.get([level, five(i), five(j)].join()) !== [level, i, j].join())
+          if (stands.get(nameOf(level, five(i), five(j))) !== nameOf(level, i, j))
             far = Math.min(
               far,
               Math.max(Math.abs((i + 0.5) * side - x), Math.abs((j + 0.5) * side - z)) - side / 2,
@@ -165,57 +224,65 @@ export function airWalk(renderer: T.WebGLRenderer) {
       const one = reach[level]
       if (far < side) one.set(0, 0)
       // A block that comes in at the rim spreads as slowly as one walks.
-      else if (all || !one.y) one.set(far, all ? 1 : step / slowly)
+      else if (!slowly || !one.y) one.set(far, slowly ? step / slowly : 1)
       else one.set(Math.min(far, one.x + 4 * step), Math.min(1, one.y + step / slowly))
       if (one.x && (one.x < far || one.y < 1)) grows = true
     }
     if (grows) window.dispatchEvent(new Event('picture'))
   }
   let wanted = 0
+  // Before anything was drawn, all that has come goes to the card at once.
+  let begun = false
+  const was = new T.Vector3()
   return {
-    follow([x, , z]: number[], all = false) {
+    follow([x, y, z]: number[], all = false) {
+      const now = performance.now() / 1000
+      const step = Math.min(now - then, 0.1)
+      const flies = was.distanceTo(new T.Vector3(x, y, z)) > 12 * Math.max(now - then, 0.001)
+      was.set(x, y, z)
+      then = now
       airUniforms.airEye.value.set(x, z)
-      const next: { name: string; place: string; at: number[]; by: number }[] = []
-      const here = new Set<string>()
-      for (let level = 0; level < last; level++) {
-        const side = block * cells[level]
-        const [cx, cz] = [Math.floor(x / side), Math.floor(z / side)]
-        for (let i = cx - 2; i <= cx + 2; i++)
-          for (let j = cz - 2; j <= cz + 2; j++) {
-            const name = [level, i, j].join()
-            const place = [level, five(i), five(j)].join()
-            here.add(name)
-            if (stands.get(place) === name || asked.has(name) || come.some((one) => one.name === name))
-              continue
-            const away = Math.max(Math.abs((i + 0.5) * side - x), Math.abs((j + 0.5) * side - z)) / side
-            // The coarse ones first: they answer until the finer ones are there.
-            next.push({ name, place, at: [level, five(i), five(j)], by: away - 3 * level })
-          }
+      const here = blocksAround(cells, x, z)
+      const lacks = here.filter(
+        ({ level, i, j, name }) => stands.get(nameOf(level, five(i), five(j))) !== name,
+      )
+      // The coarse ones first: they answer until the finer ones are there.
+      lacks.sort((a, b) => a.away - 3 * a.level - (b.away - 3 * b.level))
+      const names = new Set(here.map(({ name }) => name))
+      for (const name of came.keys()) if (!names.has(name) && !goal.has(name)) came.delete(name)
+      // What one flies past is over before its light comes. That of the goal is on its way (`expectAir`).
+      if (!flies || all) {
+        const missing = lacks.filter(
+          ({ name }) => spans.has(name) && !came.has(name) && !asked.has(name),
+        )
+        if (missing.length && asked.size < 40) void fetchBlocks(missing.map(({ name }) => name))
       }
-      next.sort((a, b) => a.by - b.by)
-      wanted = next.length
-      for (const { name, place, at } of next) {
-        const span = known.get(name)
-        if (span && asked.size >= 8) continue
-        if (span) void bring(name, place, at, span)
-        // Nothing was traced there. What stood at its place has to go all the same.
-        else come.push({ name, place, at })
-        wanted--
-      }
+      const most = all || !begun ? Infinity : flies ? 8 : 2
       let sent = 0
-      while (come.length && (all || sent < 2)) {
-        const { name, place, at, cells: got } = come.shift()!
-        if (!here.has(name)) continue
+      wanted = 0
+      for (const { level, i, j, name } of lacks) {
+        const got = came.get(name)
+        // Where nothing was traced, what stood at its place has to go all the same.
+        if (!got && spans.has(name)) {
+          wanted++
+          continue
+        }
+        if (sent >= most) {
+          wanted++
+          continue
+        }
         const { light, way } = got ? readCells(got, [block, block, block]) : { light: none, way: none }
-        send(at[0], at[1] * block, at[2] * block, block, [light, way])
-        stands.set(place, name)
+        send(level, five(i) * block, five(j) * block, block, [light, way])
+        stands.set(nameOf(level, five(i), five(j)), name)
+        came.delete(name)
         sent++
       }
-      if (come.length) window.dispatchEvent(new Event('picture'))
-      spread(x, z, all)
+      if (sent && wanted) window.dispatchEvent(new Event('picture'))
+      spread(x, z, step, all || !begun ? 0 : flies ? 0.4 : 4)
+      begun = true
     },
-    waits: () => wanted + asked.size + come.length,
-    missing: () => wanted + asked.size + come.length,
+    waits: () => wanted + asked.size,
+    missing: () => wanted + asked.size,
   }
 }
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readCells } from '../src/light/air.ts'
+import { blocksAround, readCells, runsOf } from '../src/light/air.ts'
 
 // Cells as `bytes_of` in tools/light/air/air.py writes them: number by number, x fastest, each as its difference
 // to the middle one of the three beside it that came before.
@@ -36,4 +36,31 @@ test('cells of soft light come out of their file as they went in', () => {
             [number, x, y, z].join(),
           )
   }
+})
+
+test('a place has five by five blocks a level, and all but the coarsest level come in blocks', () => {
+  const some = blocksAround([0.5, 1, 2, 8], -3, 40)
+  assert.equal(some.length, 75)
+  // The one that the place lies in is nearest: 16 m wide at half a metre a cell.
+  const [own] = some.filter(({ level }) => !level).sort((a, b) => a.away - b.away)
+  assert.equal(own.name, '0,-1,2')
+  assert.ok(some.every(({ away }) => away <= 2.5))
+})
+
+test('blocks that lie together in the file come in one request, and none is lost', () => {
+  const spans = [
+    [500, 900],
+    [0, 400],
+    [100_000, 100_400],
+    [400, 500],
+    [30_000, 31_000],
+  ].map(([from, to]) => ({ from, to }))
+  const runs = runsOf(spans)
+  assert.deepEqual(
+    runs.map((run) => [run[0].from, run.at(-1).to, run.length]),
+    [
+      [0, 31_000, 4],
+      [100_000, 100_400, 1],
+    ],
+  )
 })

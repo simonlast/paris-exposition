@@ -27,6 +27,8 @@ A cell asks several places inside it. One inside a body mostly sees the backs of
 
 A block is 32 cells along each side, and five by five blocks of each level lie around the visitor in one texture of 26 MB. Coarse ones come first and answer until the finer ones are there. Light may never change in one step, and a ring of better light around the visitor is seen at once. So a level reaches only as far as all of its blocks stand, and after a leap it is mixed in over four seconds, everywhere alike. `src/light/air.ts` does it.
 
+That is only for a slow line. The light of a place is 1 to 2 MB in some ten requests, so it is fetched as soon as somebody sets out for it (`expectAir`), and that of the first place before the door opens. Then the first picture has it.
+
 ## Making it
 
 `[trace air]` in the message of a commit writes down the fair as it stands and traces it on eight machines, and `[trace air of RUN]` takes the fair that run RUN wrote down. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. The cells are smoothed along the free ones around them (`smooth`), as the few rays of each leave clouds on the ground. By hand:

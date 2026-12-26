@@ -21,7 +21,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
-import { airWalk, loadAir, walking } from '../light/air.ts'
+import { airWalk, expectAir, loadAir, walking } from '../light/air.ts'
 import { truth } from '../light/name'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
@@ -178,7 +178,7 @@ export async function world(
     there('floor', loadFloor()),
     there('city plan', plan),
     // Without it the walk has live light.
-    loadAir().catch((error) => console.warn('No soft light', error)),
+    loadAir(opening).catch((error) => console.warn('No soft light', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -449,9 +449,6 @@ export async function world(
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
-  // It is small, but the file of the first view comes before it.
-  let lineFree = !library
-  void library?.came.then(() => (lineFree = true))
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -830,7 +827,7 @@ export async function world(
     walking.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
-      if (lineFree) soft?.follow([x, y, z], rough() || !!probe)
+      soft?.follow([x, y, z], !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -1179,6 +1176,7 @@ export async function world(
   let awaited: { view: View; since: number; there?: number } | undefined
   let going: typeof awaited
   const expect = (v: View) => {
+    expectAir(v)
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
