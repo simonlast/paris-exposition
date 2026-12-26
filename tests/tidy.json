@@ -330,11 +330,7 @@
   "tools/visibilityAsset.mjs"
  ],
  "order": [
-  "src/archive/archive.ts > src/app/icons.ts",
-  "src/archive/notes.ts > src/app/icons.ts",
-  "src/archive/pair.ts > src/app/icons.ts",
   "src/archive/scoring/study.ts > src/app/world.ts",
-  "src/archive/sources.ts > src/app/icons.ts",
   "src/ground/border.ts > src/places/city/concordePlan.ts",
   "src/ground/border.ts > src/places/albert/kerbs.ts",
   "src/ground/forecourt.ts > src/places/honour/honour.ts",

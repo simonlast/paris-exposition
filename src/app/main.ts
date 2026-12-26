@@ -29,7 +29,7 @@ import {
   summit,
   type Flight,
 } from './flight'
-import { el } from './icons'
+import { el } from '../archive/icons'
 import { departure, findMatch, photoPath, type Match } from '../archive/matches'
 import {
   approach,
