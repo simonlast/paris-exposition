@@ -41,7 +41,10 @@ export const globalLook = {
 // Painted as they are they shine 2.5 times as bright as in the accepted pictures, whose palest
 // parts of the sky had the brightness 1.2, and views from above turned to milk. The sky keeps
 // more, or its clouds look like rain once the exposure is held for sunlit stone.
-export const walkSky = 0.7
+export const walkSky = 0.65
+// The film pales the blue of the walk's sky with everything else that is bright. So much more colour
+// gives it back, and leaves the clouds white.
+export const walkBlue = 1.25
 export const walkAir = 0.45
 // `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
 // at what suits a photograph, whose frame seldom holds so much of them.
