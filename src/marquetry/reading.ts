@@ -172,6 +172,8 @@ export function readingApart(
     complete: () => seen,
     /** Ends once all of the file is there. */
     free: () => way,
+    /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
+    near: (files: string[]) => post({ near: files.map(whole) }),
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

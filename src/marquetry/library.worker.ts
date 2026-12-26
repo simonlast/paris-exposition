@@ -8,7 +8,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { wholeFile } from './wholeFile.ts'
+import { fetchHead, wholeFile } from './wholeFile.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -26,6 +26,8 @@ export type Ask =
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
   | { id: number; by: number }
   | { ahead: number }
+  /** Places that somebody may go to next. */
+  | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number }
   | { known: Steps }
@@ -124,7 +126,7 @@ async function ahead(bytes: number) {
   const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
-      while (onLine) await new Promise((done) => setTimeout(done, 20))
+      while (onLine || likely.length) await new Promise((done) => setTimeout(done, 20))
       const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
@@ -161,6 +163,28 @@ async function ahead(bytes: number) {
     }
   }
   await Promise.all(Array.from({ length: hands }, (_, i) => some(i)))
+}
+// The files of places that somebody may go to next.
+let likely: string[] = [],
+  fetching = false
+// The first complete picture of nine places in ten is in so many bytes.
+const picture = 8 << 20
+/** Puts their first pictures on the shelf, a part at a time, so that whoever goes there waits for none. */
+async function bringLikely() {
+  if (fetching) return
+  fetching = true
+  const kept = await store
+  while (likely.length) {
+    if (!kept) likely = []
+    else if (onLine) await new Promise((done) => setTimeout(done, 20))
+    else {
+      const file = likely[0]
+      const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
+      // Another list may have come meanwhile.
+      if (!more) likely = likely.filter((one) => one !== file)
+    }
+  }
+  fetching = false
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
@@ -232,6 +256,10 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     begin(all)
     const copy = all.slice()
     return post({ opened: copy }, [copy.buffer])
+  }
+  if ('near' in data) {
+    likely = data.near
+    return void bringLikely()
   }
   if ('ahead' in data) {
     // The first view is there. What it did not ask for need not be held.

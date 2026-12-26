@@ -102,7 +102,7 @@ import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
 import type { Known } from '../marquetry/first.ts'
-import { nearest, stepsAt } from '../marquetry/places.ts'
+import { likely, nearest, stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -131,6 +131,11 @@ const there = <R>(name: string, coming: Promise<R>) => {
   void coming.then(() => probe?.mark?.(name + ' there')).catch(() => {})
   return coming
 }
+
+// Whoever pays for each byte says so.
+const thrifty =
+  typeof navigator !== 'undefined' &&
+  !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 
 export { expectLight }
 export async function world(
@@ -229,6 +234,7 @@ export async function world(
       came: Promise.resolve(expected).then(apart.complete),
       whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
+      near: apart.near,
       goTo: apart.goTo,
       free: apart.free,
     }
@@ -1107,8 +1113,7 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    const { connection } = navigator as { connection?: { saveData?: boolean } }
-    library.ahead(connection?.saveData ? 150e6 : 600e6)
+    library.ahead(thrifty ? 150e6 : 600e6)
   }
   void finishes.groundMaps
     .sharpen()
@@ -1148,8 +1153,11 @@ export async function world(
   let noting = 0,
     noted = ''
   function note(v: View, here: string) {
-    if (here === noted || typeof caches === 'undefined') return
+    if (here === noted) return
     noted = here
+    // The photographs close by are where most go next.
+    if (!thrifty) library?.near(likely(knownPlaces, v))
+    if (typeof caches === 'undefined') return
     clearTimeout(noting)
     noting = window.setTimeout(async () => {
       const store = joined?.store(),
