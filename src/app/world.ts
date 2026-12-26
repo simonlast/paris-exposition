@@ -1277,6 +1277,8 @@ export async function world(
    * that again. In software each square takes ten seconds and more, and the fair has 64.
    */
   async function shades() {
+    // One whose light is stored does without.
+    if (shadowsOf !== previousLight) return
     const view = new T.Frustum().setFromProjectionMatrix(projection)
     const sunward = sun.position.clone().sub(sun.target.position).normalize()
     for (const { i, middle } of shadeInView(site.uniforms, sunward, view, camera.position))
@@ -1329,6 +1331,8 @@ export async function world(
     foresee,
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    /** Whether nothing in the picture drawn last will get finer. */
+    sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
     clear,
     calm,
