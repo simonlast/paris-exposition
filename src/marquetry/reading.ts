@@ -147,6 +147,8 @@ export function readingApart(
         goals.set(0, done)
         post({ outlines: whole(file) })
       }),
+    /** At first only what is furthest off without. This has the rest of it come. */
+    allOutlines: () => post({ outlines: true }),
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),
