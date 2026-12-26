@@ -409,3 +409,80 @@ test('What a corner finds hangs neither on the corner before it nor on what lies
   corners.forEach((p, i) => i % 40 || finderOf(coarse, some)(p, p, other, i))
   assert.deepEqual(one, other)
 })
+
+test('A piece is only mixed again if something changed near it', () => {
+  // Ground of 16 by 16 patches with a step in it, and pieces of nine corners. Patches come and go at three levels.
+  const across = 16,
+    next = random(3)
+  const heightOf = (x) => (x > 20 ? 0.4 : 0) + 0.1 * Math.sin(x)
+  const level = (patches, level) => {
+    const places = [],
+      ways = []
+    for (const patch of patches)
+      for (let k = 0; k < 256; k += 4 ** level) {
+        // Coarser ones lie elsewhere than the finer.
+        const wide = 16 / 2 ** level,
+          at = k / 4 ** level
+        const x = ((patch % across) + ((at % wide) + 0.5) / wide) * 4
+        places.push(
+          x,
+          heightOf(x),
+          (Math.floor(patch / across) + (Math.floor(at / wide) + 0.5) / wide) * 4,
+        )
+        ways.push(0, 1, 0)
+      }
+    return { level, patches, places: Float32Array.from(places), ways, space: 0.25 * 2 ** level }
+  }
+  const layout = {
+    fields: [
+      { name: 'position', word: 0, type: 'float', one: 1 },
+      { name: 'normal', word: 3, type: 'float', one: 1 },
+    ],
+  }
+  const known = mixer({ many: 256 * across ** 2, size: [1, 1, 1] }, layout)
+  // Some lie a little beyond the samples, and some far from all.
+  const pieces = Array.from({ length: 300 }, () => {
+    const [x, z] = [80 * next() - 4, 80 * next() - 4]
+    const rows = Array.from({ length: 9 }, (_, i) => {
+      const u = x + (i % 3) * 0.4
+      return [u, heightOf(u), z + Math.floor(i / 3) * 0.4, 0, 1, 0]
+    })
+    return new Uint8Array(Float32Array.from(rows.flat()).buffer)
+  })
+  const mixAll = () =>
+    pieces.map((rows) => {
+      const words = known.mix(rows, 24)
+      return { words, extents: [known.extent()], since: known.changed() }
+    })
+  let was = mixAll()
+  const all = [...Array(across ** 2).keys()]
+  let spared = 0
+  const look = () => {
+    const now = mixAll()
+    now.forEach(({ words }, i) => {
+      if (known.touched(was[i].extents, was[i].since)) return
+      spared++
+      assert.deepEqual(words, was[i].words)
+    })
+    was = now
+  }
+  known.learn(
+    level(
+      all.filter((patch) => patch % across > 1),
+      4,
+    ),
+    'all',
+  )
+  look()
+  assert.equal(spared, 0)
+  for (let turn = 0; turn < 24; turn++) {
+    if (turn > 5) known.forget('cell ' + (turn - 6))
+    const from = [Math.floor(13 * next()), Math.floor(13 * next())]
+    const some = all.filter((patch) =>
+      [patch % across, Math.floor(patch / across)].every((v, k) => v >= from[k] && v < from[k] + 3),
+    )
+    known.learn(level(some, turn % 3), 'cell ' + turn)
+    look()
+  }
+  assert.ok(spared > 24 * 300 * 0.6, `${spared} spared`)
+})
