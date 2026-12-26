@@ -6,6 +6,7 @@ import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
+import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
@@ -759,6 +760,8 @@ const sunShadow = `
   #define SUN_OFF sunOff
   uniform vec2 shadowShift;
   uniform float sunBlur;
+  // Whether the crisp map has its steps, see shadowSteps.ts.
+  uniform float sunSteps;
 ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -852,6 +855,20 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     float off=(y-border-line)/sqrt(1.+lean*lean);
     return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,sure);
   }
+  // The sun that all samples within so many dots of a spot meet: 0 or 1, or less than nought
+  // where they may differ. The comparisons lie between two depths.
+  float sunSame(sampler2DShadow map,vec2 at,vec2 size,float within,float nearest,float farthest){
+    // WebGL reads no single depth of a map that compares.
+    #ifdef MARQUETRY
+    if(sunSteps<.5||within>${holds[1].toFixed(1)})return -1.;
+    ivec2 own=ivec2(fract(at)*size);
+    int wide=within>${holds[0].toFixed(1)} ? 2 : 0;
+    return farthest<=texelFetch(map,own>>(3+wide),3+wide).r ? 1.
+      : nearest>texelFetch(map,own>>(4+wide),4+wide).r ? 0. : -1.;
+    #else
+    return -1.;
+    #endif
+  }
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
     s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
@@ -874,6 +891,29 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
     s+=mix(lift*clear,.12*offSun(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
+    // The face's own depth beside this spot, for a map unit across and along.
+    vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
+    // Along the eye's line the samples run the length of the pixel. Leaves take a disc.
+    // Indoors the plane of a face runs on through the next wall and out into the sun, which
+    // drew a strip of light down the corner. There the small disc stays level.
+    vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
+    vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
+    // Mostly all that is asked below gives the same, and one look tells.
+    float least=radius/size.x;
+    float most=max(sunBlur+${sunEdges.at(-1)!.radius.toFixed(3)}*shadowSpan.z,SUN_STEP*pixel);
+    float around=max(least,most*shadowSpan.x);
+    vec3 off=SUN_STEP*most*abs(lift);
+    float deep=abs(along.z)+off.z;
+    #ifdef SUN_CARVED
+    float towards=1.5*most*shadowSpan.y;
+    #else
+    float towards=0.;
+    #endif
+    // Two dots more, as a sample reads its neighbours. In plain sun the disc stays small.
+    float same=sunSame(map,s.xy,size,(around+length(along.xy)+length(off.xy))*size.x+2.,
+      s.z-deep-towards-length(slope)*around,
+      s.z+deep+length(slope)*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
+    if(same>=0.)return same;
     // Leaves ask at three points.
     #if SUN_TAPS<16
     vec3 far=1.-vec3(
@@ -891,9 +931,6 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       .join(',\n      ')});
     #endif
     float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
-    float least=radius/size.x;
-    // The face's own depth beside this spot, for a map unit across and along.
-    vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples tells whether an edge is near at all.
     bool crisp=wide<=0.;
@@ -928,16 +965,11 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     #else
     s+=SUN_STEP*lift*max(0.,wide-clear);
     #endif
-    // Along the eye's line the samples run the length of the pixel. Leaves take a disc.
     r=vec2(max(least,max(wide,SUN_STEP*pixel)*shadowSpan.x));
     // Every sample is compared with the depth of the face at that spot, so a
     // wide disc cannot shade its own face. Moving the whole disc out instead
     // slid the shadow along a wall that the sun only grazes, and broke it up
     // into blocks.
-    // Indoors that plane runs on through the next wall and out into the sun, which
-    // drew a strip of light down the corner. There the small disc stays level.
-    vec3 along=(1.-SUN_STEP)*(1.-room)*stretch;
-    vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
     float light=0.;
     #if SUN_TAPS<16
       // Each corner has a full disc of its own, turned and shifted to fall
@@ -1077,6 +1109,7 @@ function bindFade(
       shader.uniforms.shadowSpan = { value: span }
       shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
+      shader.uniforms.sunSteps = sunSteps
       Object.assign(shader.uniforms, site.uniforms)
       const through = /directLight\s*\.\s*color/.test(shader.fragmentShader)
       const { chunk, bridge, quay } = variants[through ? 1 : 0]
@@ -1102,6 +1135,7 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
+const sunSteps = { value: 0 }
 // Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
 // eye there is that of the street. The older light of the walk was judged without that.
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
@@ -1265,11 +1299,19 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     return true
   }
   let begun = false
+  let steps: ReturnType<typeof shadowSteps>
   const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
-    if (!begun) onlyDepth(renderer, map)
+    if (!begun) {
+      onlyDepth(renderer, map)
+      steps = shadowSteps(renderer, map)
+    }
     begun = true
     renderer.shadowMap.needsUpdate = true
     castShadows(renderer, scene, eye)
+    // Where nothing here is on the sun's own layer, three fills the map with the next picture.
+    const drawn = !renderer.shadowMap.needsUpdate
+    if (drawn) steps?.(map.scissor)
+    sunSteps.value = drawn && steps ? 1 : 0
   }
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the

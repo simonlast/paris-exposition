@@ -510,6 +510,8 @@ export function toVulkan(
     preprocess(source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, ''), {
       GL_ES: '1',
       __VERSION__: '300',
+      // For what WebGL can't do.
+      MARQUETRY: '1',
       highp: '',
       mediump: '',
       lowp: '',

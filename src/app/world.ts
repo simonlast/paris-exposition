@@ -95,6 +95,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
+import { walkAir, walkBlue } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
@@ -241,6 +242,7 @@ export async function world(
       rest: apart.rest,
       rush: apart.rush,
       outlines: apart.outlines,
+      allOutlines: apart.allOutlines,
       free: apart.free,
     }
   })
@@ -459,8 +461,9 @@ export async function world(
   const library = await opened
   // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
   if (fromTheGate) void expectedCame().then(library?.rest)
-  // What gives every shape its outline is asked for here, behind all else on the line. Whoever jumps
-  // as the door opens sees houses as triangles if it isn't on the card by then.
+  // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
+  // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
+  // line gives a share to whatever is on it.
   const outlining =
     library && opening && outlineFile && !thrifty ? library.outlines(outlineFile) : undefined
   const find =
@@ -587,6 +590,8 @@ export async function world(
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  // Where somebody is about to be, since when, and when they came there.
+  let awaited: { view: View; since: number; there?: number } | undefined
   // Ends once every shape has its outline. What is only finer waits for that.
   let outlined: Promise<unknown> = Promise.resolve()
   // The first pictures after it have enough to do as well.
@@ -782,6 +787,8 @@ export async function world(
       sky.held.value = lens
         ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed
         : heldSky()
+      air.uniforms.skyHeld.value = lens ? sky.held.value : heldSky(walkAir)
+      sky.blue.value = lens ? 1 : heldSky(walkBlue)
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -888,6 +895,8 @@ export async function world(
     if (!lens?.id) {
       air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
       sky.held.value = heldSky()
+      sky.blue.value = heldSky(walkBlue)
+      air.uniforms.skyHeld.value = heldSky(walkAir)
     }
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
@@ -1118,6 +1127,7 @@ export async function world(
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
+    library.allOutlines()
     const filed = async () => {
       await outlining
       return joined?.outlines()
@@ -1131,7 +1141,13 @@ export async function world(
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
     // The outlines come before that.
-    outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))])
+    outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))]).then(
+      async () => {
+        // Whoever has just jumped has the line for themselves until they see all of it.
+        while (awaited && performance.now() - awaited.since < 10_000)
+          await new Promise((done) => setTimeout(done, 100))
+      },
+    )
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   void finishes.groundMaps
@@ -1248,8 +1264,6 @@ export async function world(
     }
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
-  // Where somebody is about to be, since when, and when they came there.
-  let awaited: { view: View; since: number; there?: number } | undefined
   let going: typeof awaited
   const expect = (v: View) => {
     expectAir(v)

@@ -29,8 +29,11 @@ export type Ask =
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number; later?: boolean }
-  /** A file like those has the outlines of the whole scene, and goes by the number 0. */
-  | { outlines: string }
+  /**
+   * A file like those has the outlines of the whole scene, and goes by the number 0. What is furthest
+   * off without comes at once, the rest with `true`.
+   */
+  | { outlines: string | true }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
@@ -231,10 +234,15 @@ async function press(id: number) {
 }
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
+let restOfThem = () => {}
+// Whoever writes the file puts what is plainly wrong without first: 5 MB of 14, in a scene of 6,000
+// shapes.
+const plainest = 5 * 2 ** 20
 async function outline(file: string) {
   onLine++
   try {
-    const line = await wholeFile(file, await store, { priority: 'low' })
+    const rest = new Promise<void>((done) => (restOfThem = done))
+    const line = await wholeFile(file, await store, { priority: 'low' }, inTwo(plainest, rest))
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
     await outlines.whole
@@ -309,7 +317,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
-  if ('outlines' in data) return void outline(data.outlines)
+  if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
   if ('first' in data) {

@@ -98,7 +98,7 @@ export type Card = {
   device: GPUDevice
   epoch(): number
   submit(): void
-  encoder(): GPUCommandEncoder
+  encoder(reads?: boolean): GPUCommandEncoder
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
   behind(): number
@@ -2917,8 +2917,12 @@ export async function glOver(
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
-      /** Where the work that belongs before the next draw is written down. */
-      encoder() {
+      /**
+       * Where the work that belongs before the next draw is written down. With `reads`, what was
+       * cleared and not drawn into yet is empty by then as well.
+       */
+      encoder(reads = false) {
+        if (reads) rest()
         endPass()
         return begin()
       },
@@ -2937,7 +2941,13 @@ export async function glOver(
       /** A picture that the card fills by itself, for the programs. It may take the place of `was`. */
       pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture {
         const p = (was as Picture | undefined) ?? pictureOf('2d')
-        Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height })
+        Object.assign(p, {
+          gpu,
+          format: gpu.format,
+          w: gpu.width,
+          h: gpu.height,
+          levels: gpu.mipLevelCount,
+        })
         if (was) renew(p)
         p.set[C.TEXTURE_MIN_FILTER] = p.set[C.TEXTURE_MAG_FILTER] = C.NEAREST
         return p
