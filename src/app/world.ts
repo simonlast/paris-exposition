@@ -1111,7 +1111,7 @@ export async function world(
       probe?.end()
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
-    joined?.unseen(true)
+    joined?.unseen(true, camera)
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
@@ -1126,6 +1126,10 @@ export async function world(
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
+    // One sees at once if a tree throws the shadow of a block.
+    const since = performance.now()
+    const dim = () => performance.now() - since < 2500 && !!joined?.shadeLacks()
+    await wait('shade', dim, meanwhile?.view)
     joined?.unseen(false)
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that

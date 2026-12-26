@@ -1764,8 +1764,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
-          // Before the door only what it waits for is on the line. The others ask once it is open.
-          if (!unseen || bare) ask(got, called)
+          ask(got, called)
           worst.learn(got, rank)
           if (kept) miss(got)
           if (before && got.length > tallySize / 4 + 5 * most + 2 * showing) {
