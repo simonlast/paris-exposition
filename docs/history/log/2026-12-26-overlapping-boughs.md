@@ -10,6 +10,6 @@
 - **The tree before the house of Alsace** was a bare fork. A45706S and A48012 show a dense crown of hanging leaves, so it is the tufted chestnut now, narrow enough to leave the windows free. A wider one (10.6 m, width 0.6) hid them. Its stem is still too thick: a bole follows the width of its crown.
 - **The wine tower stands free** in A45415. Six elms of the lane were turned, and some narrowed, by a search: each form's leaves were projected into the photograph, and the widest crown was kept whose leaves stay left of the edge seen there (`laneElms` in `src/ground/landscape.ts`). Most of it was the turn. The two forks nearest the eye had their widest boughs over the path.
 - **The cones of the village school** are a third slimmer (A47054S).
-- **Still to do:** the stored light of A45415 must be traced again before a release, or the old crowns show on the tower.
-- **Still to do:** the light stored for photographs was traced round the old trees. Where a new one reaches further out, its rim is too pale (A46154).
+- **Chestnuts between Britain and Italy.** A45525 and A45534 see them from two sides. Both give 12.5 m for the tree at the hall's shoulder, which stood at 6.7 m, and less for the outer row. The wall allows the tall one a width of 0.455, turned by 0.78 rad. In the photographs its crown is about a third wider and leans over the roof.
+- **No photograph needs its own light again.** Simon decided on 26 December that comparisons show the walk itself. The pale ghosts of old crowns in A45415 and A46154 go with their stored light.
 - **Drawing in software:** a table of the renderer passes 8,192 rows with this branch, and then most buildings vanish without an error. The survey tool widens it. A Mac allows 16,384.
