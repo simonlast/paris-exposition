@@ -831,6 +831,15 @@ const fitsShort = (shapes: T.BufferGeometry[]) =>
     for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
     return true
   })
+/**
+ * The bytes that shapes may take on the card. What is near takes up to a gigabyte in the view alone,
+ * and as much again behind one's back. A computer with less memory gets by with half, and sees some
+ * of it come when it turns.
+ */
+const roomFor = (chooses: boolean) => {
+  const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
+  return (chooses ? (deviceMemory < 8 ? 1 : 2) : 0.5) * 2 ** 30
+}
 // The lists that a joined shape will have, without a number in them.
 function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   const g = new T.BufferGeometry()
@@ -2230,7 +2239,7 @@ export function* joining(
     const next = () => {
       feeding = undefined
       if (!store?.waits() || performance.now() > until) return
-      if ((!card || card.behind() < 48e6) && store.feed(6e6, 3)) gl.flush()
+      if ((!card || card.behind() < 48e6) && store.feed(12e6, 4)) gl.flush()
       feeding = setTimeout(next, 2)
     }
     feeding = setTimeout(next)
@@ -2713,7 +2722,7 @@ export function* joining(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)

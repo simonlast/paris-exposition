@@ -5,6 +5,7 @@ import { aim, inView, placedAt } from '../../src/marquetry/aim.ts'
 import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
 import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
+import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
@@ -437,6 +438,31 @@ test('Whoever reads gets more to do before the next picture', async () => {
   assert.equal(store.forgotten, 0)
 })
 
+test('What had to leave the card goes there again without being read', async () => {
+  const read = []
+  const layer = { waits: () => false, add() {}, send() {}, pack: packUp }
+  const store = storeOf(card(), 31, 2 ** 21, false, layer)
+  const shapes = []
+  for (let i = 0; i < 12; i++) shapes.push(await store.add(head.slice(), inMemory))
+  for (const [i, one] of shapes.entries()) {
+    const own = one.read
+    one.read = (step, by) => (read.push(`${i} ${step}`), own(step, by))
+  }
+  const bring = (one) => {
+    for (const s of one.here.keys()) store.ask(one, s, 60)
+    store.load(1e9)
+  }
+  bring(shapes[0])
+  const first = read.length
+  assert.ok(first && shapes[0].here.every(Boolean))
+  for (const one of shapes.slice(1)) bring(one)
+  assert.ok(!shapes[0].here.every(Boolean), 'there was room for all')
+  const before = read.length
+  bring(shapes[0])
+  assert.ok(shapes[0].here.every(Boolean))
+  assert.equal(read.length, before)
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
@@ -504,8 +530,8 @@ test('What stands around leaves room for mirrors, but not all it has', async () 
   assert.ok(wide[0] < wide[1] && wide[1] < wide[2] && wide[2] < 8, wide.join())
 })
 
-test('What was needed a moment ago, or is kept for later, goes after what nobody wants', async () => {
-  for (const how of ['lately', 'kept', 'neither']) {
+test('What was needed a moment ago, is near behind one or kept for later goes after what nobody wants', async () => {
+  for (const how of ['lately', 'near', 'kept', 'neither']) {
     // Room for as many steps of two shapes, but not of all three.
     const store = storeOf(card(), 31, 1.5 * 2 ** 20, true)
     const shapes = []
@@ -517,6 +543,7 @@ test('What was needed a moment ago, or is kept for later, goes after what nobody
       turned() {},
       uses: () => false,
       lately: (shape) => how === 'lately' && shape === first,
+      round: (shape) => (how === 'near' && shape === first ? 1.5 : 0),
       heard: () => heard,
       wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
     }

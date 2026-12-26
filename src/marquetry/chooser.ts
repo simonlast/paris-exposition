@@ -1064,6 +1064,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const one = known.get(shape)
       return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
     },
+    round(shape, s) {
+      const one = known.get(shape)
+      return one ? surrounds[one.step + s] : 0
+    },
     heard: () => heard,
     wants: () => wants,
   }

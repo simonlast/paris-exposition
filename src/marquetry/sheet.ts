@@ -13,7 +13,7 @@ type Field = { name: string; word: number; size: number; type: string; one: numb
 export type Layout = { fields: Field[]; texels: number }
 export type Sheet = { layout: Layout; data: Uint32Array<ArrayBuffer>; texture?: T.ExternalTexture }
 
-export const across = 4096
+export const across = 8192
 const types: Record<string, [type: string, one: number]> = {
   Float32Array: ['float', 1],
   Uint32Array: ['uint', 1],
@@ -42,7 +42,8 @@ export function sheetOf(g: T.BufferGeometry): Sheet {
   const texels = Math.ceil(word / 4)
   const vertices = g.attributes.position.count
   const row = 4 * texels
-  const data = new Uint32Array(4 * across * Math.max(1, Math.ceil((vertices * texels) / across)))
+  const long = Math.max(1, vertices * texels)
+  const data = new Uint32Array(4 * (long < across ? long : across * Math.ceil(long / across)))
   const bytes = new Uint8Array(data.buffer)
   lists.forEach(([, a], k) => {
     const words = wordsOf(a),
