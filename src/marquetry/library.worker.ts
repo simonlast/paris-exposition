@@ -29,6 +29,8 @@ export type Ask =
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number; later?: boolean }
+  /** A file like those has the outlines of the whole scene, and goes by the number 0. */
+  | { outlines: string }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
@@ -65,7 +67,9 @@ async function serve(port: MessagePort, need: Need) {
     return void under.delete(need.read)
   }
   if ('part' in need) {
-    const bytes = await (need.of === goal?.of ? goal.coming : undefined)?.part(need.part)
+    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
+      need.part,
+    )
     return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
@@ -225,6 +229,22 @@ async function press(id: number) {
         all.packed[file].slice(0, block).reduce((a, b) => a + b, 0),
       )
 }
+// What gives all shapes their outline.
+let outlines: ComingDrawn | undefined
+async function outline(file: string) {
+  onLine++
+  try {
+    const line = await wholeFile(file, await store, { priority: 'high' })
+    outlines = await readDrawn(line, (await library!).where, unpackSmall)
+    post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
+    await outlines.whole
+  } catch (error) {
+    if (!outlines) post({ steps: new Map(), of: 0 })
+    console.warn(`No file of outlines: ${error}`)
+  } finally {
+    onLine--
+  }
+}
 async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
@@ -289,6 +309,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('outlines' in data) return void outline(data.outlines)
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
   if ('first' in data) {
@@ -312,9 +333,13 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     const { shape, where } = data
     if (where) places.set(shape, where)
     if ('step' in data) asked.set(id, [shape, data.step])
-    wanted.add(id, by, () =>
-      bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
-    )
+    const add = () =>
+      wanted.add(id, by, () =>
+        bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
+      )
+    // There are more outlines than may be under way, so they take their turn once they are here.
+    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
+    else add()
   } else if (wanted.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
