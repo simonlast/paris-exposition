@@ -43,3 +43,24 @@ function each(value: unknown, change: (one: ArrayBuffer | ArrayBufferView) => un
       (value as Record<string, unknown>)[key] = each(one, change)
   return value
 }
+
+/**
+ * Has the browser look for what nobody holds any more. A page that draws all the time is never idle
+ * enough for it to do so by itself: 1.5 GB from the opening of a large scene were still there
+ * minutes later. It counts room that is asked for, whether or not anything is ever written there, so
+ * asking for much and giving it back at once is enough. Most of the looking goes on beside the page.
+ */
+export function clearUp(searches = 2, tries = 4) {
+  // Only a search of everything lets go of this one. The first may have begun long ago, and what
+  // was still held then stays until the next.
+  const left = new WeakRef({})
+  try {
+    spent(new ArrayBuffer(2 ** 30))
+  } catch {
+    return // Where there is no such room the browser looks often enough.
+  }
+  setTimeout(() => {
+    const more = left.deref() ? searches : searches - 1
+    if (more && tries > 1) clearUp(more, tries - 1)
+  }, 10_000)
+}

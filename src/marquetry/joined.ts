@@ -771,6 +771,15 @@ const fitsShort = (shapes: T.BufferGeometry[]) =>
     for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
     return true
   })
+/**
+ * The bytes that shapes may take on the card. What is near takes up to a gigabyte in the view alone,
+ * and as much again behind one's back. A computer with 8 GB of memory or less, or one that doesn't
+ * say, gets by with half, and sees some of it come when it turns.
+ */
+const roomFor = (chooses: boolean) => {
+  const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
+  return (chooses ? (deviceMemory > 8 ? 2 : 1) : 0.5) * 2 ** 30
+}
 // The lists that a joined shape will have, without a number in them.
 function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   const g = new T.BufferGeometry()
@@ -2132,6 +2141,22 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
+  // From this share of what is seen that is far too rough on, it is a leap and no walk.
+  const leapt = 0.15
+  let feeding: ReturnType<typeof setTimeout> | undefined
+  /** Goes on taking shapes in until the next picture, in small parts so that it isn't late. */
+  function feedOn() {
+    clearTimeout(feeding)
+    if (probe?.unfed) return
+    const until = performance.now() + 100
+    const next = () => {
+      feeding = undefined
+      if (!store?.waits() || performance.now() > until) return
+      if ((!card || card.behind() < 48e6) && store.feed(12e6, 4)) gl.flush()
+      feeding = setTimeout(next, 2)
+    }
+    feeding = setTimeout(next)
+  }
   const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
   // How far the nearest copy of a shape is from a point.
   function awayFrom(shape: Shape, x: number, y: number, z: number) {
@@ -2589,6 +2614,7 @@ export function* joining(
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             const part = budget.part() * (rests ? 1 : 0.5) + more
             store?.load(3.5e6 * part, 1.75 * part)
+            if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)
         others = 0
@@ -2609,7 +2635,7 @@ export function* joining(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
@@ -2725,15 +2751,19 @@ export function* joining(
         await new Promise((done) => setTimeout(done, 4))
       }
     },
-    /** Tell where the eye is about to go, so that what it needs there comes on the way. */
+    /**
+     * Tell where the eye is about to go, so that what it needs there comes on the way. True if
+     * shapes lack their outline there, which all else should wait for.
+     */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
-      if (!visitor) return
+      if (!visitor) return false
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
         return off < near ? error / (slope * Math.max(1, off)) : undefined
       })
+      return !!store?.urges()
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {

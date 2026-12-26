@@ -86,7 +86,7 @@ import { unzipBeside } from '../loading/beside.ts'
 import lightGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import pools from '../baked/pools.json' with { type: 'json' }
 import streets from '../baked/streets.json' with { type: 'json' }
-import { owned } from '../marquetry/handed.ts'
+import { clearUp, owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
@@ -238,6 +238,7 @@ export async function world(
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
+      rush: apart.rush,
       free: apart.free,
     }
   })
@@ -1131,6 +1132,8 @@ export async function world(
     site.only()
     const store = joined?.store()
     if (store) store.mends = true
+    // What the opening leaves behind is as large as the scene itself.
+    setTimeout(clearUp, 10_000)
   })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
@@ -1238,8 +1241,9 @@ export async function world(
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
-    joined?.expect(v.x, eyeLevel(v), v.z)
+    const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
+    if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.

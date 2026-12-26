@@ -242,23 +242,27 @@ export const aroundGLSL = `
     k.x=k.x%${wide / block}+layer*${wide / block};
     return texelFetch(around,ivec2(k.x,min(k.y,layer==0?${high / block - 1}:${rest / block - 1})+slot*${tall}+${high + rest}),0).r;
   }
-  // What the true mirror of this pool shows, if it has one.
-  bool poolMirror(vec3 at,vec3 ray,out vec3 seen){
+  // What the true mirror of this pool shows, and how much of it counts. Somebody who only turns still
+  // has the one from before, which ends where they had not looked.
+  float poolMirror(vec3 at,vec3 ray,out vec3 seen){
     seen=vec3(0.);
     for(int i=0;i<${mirrors};i++){
       vec2 off=abs(at.xz-mirrorOver[i].xy)-mirrorOver[i].zw;
       if(mirrorPart[i].z<=0.||max(off.x,off.y)>.3||abs(at.y-mirrorLevel[i])>.4) continue;
       // Water a little above or below the mirror keeps the direction of its ray.
       vec4 q=mirrorProject[i]*vec4(at.x,2.*mirrorLevel[i]-at.y,at.z,1.)+mirrorProject[i]*vec4(ray*14.,0.);
-      vec2 p=clamp(q.xy/q.w*.5+.5,0.,1.),grain=.5/vec2(textureSize(around,0));
+      vec2 u=q.xy/q.w*.5+.5,beyond=max(-u,u-1.);
+      float share=q.w>0. ? 1.-smoothstep(0.,.04,max(beyond.x,beyond.y)) : 0.;
+      if(share<=0.) return 0.;
+      vec2 p=clamp(u,0.,1.),grain=.5/vec2(textureSize(around,0));
       // Even still water softens what it mirrors.
       for(int k=0;k<4;k++){
         vec2 o=1.4*grain*(vec2(k<2?-1.:1.,k==0||k==3?-1.:1.)*mat2(.89,.45,-.45,.89));
         seen+=.25*textureLod(around,clamp(mirrorPart[i].xy+p*mirrorPart[i].zw+o,mirrorPart[i].xy+grain,mirrorPart[i].xy+mirrorPart[i].zw-grain),0.).rgb;
       }
-      return true;
+      return share;
     }
-    return false;
+    return 0.;
   }
   float poolTraced(vec3 at,vec3 ray,out vec3 seen){
     seen=vec3(0.);
@@ -344,12 +348,12 @@ export const aroundGLSL = `
   }
   float poolAround(vec3 at,vec3 ray,out vec3 seen){
     vec3 still=vec3(0.);
-    bool calm=mirrorShown>0.&&poolMirror(at,ray,still);
-    if(calm&&mirrorShown>=1.){ seen=still; return 1.; }
+    float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,ray,still) : 0.;
+    if(calm>=1.){ seen=still; return 1.; }
     float known=poolTraced(at,ray,seen);
-    if(!calm) return known;
-    float whole=known+(1.-known)*mirrorShown;
-    seen=mix(seen*known,still,mirrorShown)/max(1e-4,whole);
+    if(calm<=0.) return known;
+    float whole=known+(1.-known)*calm;
+    seen=mix(seen*known,still,calm)/max(1e-4,whole);
     return whole;
   }`
 
@@ -743,6 +747,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     target.scissorTest = true
     return target
   }
+  // Puts the eye's image under the water of a pool, with a view as wide as its part of the picture.
+  function aimAt(eye: T.PerspectiveCamera, { level, spot }: Water, part: T.Box2) {
+    behind(eye, above, level, glass)
+    // The ground has no hole where a sunken basin lies, and slabs have no sides to be seen
+    // from below. Begin above both.
+    cutTo(glass, part, above, spot.y > level ? spot.y + 0.04 : spot.y)
+  }
   // Draws the mirror of one pool, or one part of the things in it.
   function drawMirror(
     { renderer, scene, eye, plant }: AroundUpdate,
@@ -751,19 +762,15 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     i: number,
     turn?: { part: number; of: number },
   ) {
-    const { level } = pool
     // The water in the mirrors must not read the picture that is being drawn.
     const { around } = aroundUniforms,
       was = around.value,
       clears = renderer.autoClear
     around.value = null
-    behind(eye, above, level, glass)
+    behind(eye, above, pool.level, glass)
     clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
     plant(glass.position, sight.setFromProjectionMatrix(clip))
-    // The ground has no hole where a sunken basin lies, and slabs have no sides to be seen
-    // from below. Begin above both.
-    const { y: rim } = pool.spot
-    cutTo(glass, part, above, rim > level ? rim + 0.04 : rim)
+    aimAt(eye, pool, part)
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)
     renderer.setRenderTarget(target)
@@ -772,10 +779,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     around.value = was
+    if (!turn) placeMirror(pool, glass, i)
+  }
+  /** From here on the water of this pool looks up its mirror as this camera saw it. */
+  function placeMirror(pool: Water, seen: T.PerspectiveCamera, i: number) {
     const { min, max } = pool.box
     aroundUniforms.mirrorProject.value[i].multiplyMatrices(
-      glass.projectionMatrix,
-      glass.matrixWorldInverse,
+      seen.projectionMatrix,
+      seen.matrixWorldInverse,
     )
     aroundUniforms.mirrorOver.value[i].set(
       (min.x + max.x) / 2,
@@ -783,7 +794,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       (max.x - min.x) / 2,
       (max.z - min.z) / 2,
     )
-    aroundUniforms.mirrorLevel.value[i] = level
+    aroundUniforms.mirrorLevel.value[i] = pool.level
   }
   // A photograph gets all of them at once, and uses the picture as it is.
   function drawMirrors(update: AroundUpdate, pools: Water[]) {
@@ -818,6 +829,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     drawMirror(update, target, jobs[i], i, { part: done % calmParts, of: calmParts })
     if (++slow!.done < jobs.length * calmParts) return
     copyMirrors(update.renderer, jobs, target)
+    // Until now the old ones were seen, where there were any.
+    jobs.forEach(({ pool, part }, i) => {
+      aimAt(update.eye, pool, part)
+      placeMirror(pool, glass, i)
+    })
+    for (const part of aroundUniforms.mirrorPart.value.slice(jobs.length)) part.set(0, 0, 0, 0)
+    mirrored.copy(seen)
     dropSlow()
   }
   function copyMirrors(renderer: T.WebGLRenderer, jobs: Size[], target: T.WebGLRenderTarget) {
@@ -865,8 +883,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   // Counts the frames since the eye last moved, and gives the pools in view their true mirror
   // once it rests. Returns whether there is more to do.
   const seen = new T.Matrix4(),
-    looks = new T.Matrix4()
+    looks = new T.Matrix4(),
+    // From where the mirrors there are were drawn, or nothing that anybody sees.
+    mirrored = new T.Matrix4().makeScale(0, 0, 0),
+    stood = new T.Vector3(),
+    lens = new T.Matrix4()
   let rested = 0,
+    turns = false,
     lit = '',
     outdated = false
   function atRest(update: AroundUpdate, wanted: { pool: Water }[]) {
@@ -876,20 +899,30 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (!looks.equals(seen)) {
       seen.copy(looks)
       rested = 0
+      // What water mirrors hangs on where one stands, and not on where one looks.
+      turns =
+        shown.value > 0 && stood.distanceTo(eye.position) < 1e-4 && lens.equals(eye.projectionMatrix)
+      stood.copy(eye.position)
+      lens.copy(eye.projectionMatrix)
     } else if (light !== lit || outdated) {
       // Seen from the same place, the old mirror stays until the new one is whole.
       rested = shown.value ? patience - 1 : 0
+      mirrored.makeScale(0, 0, 0)
     }
     lit = light
     outdated = false
     rested++
+    if (rested < patience && turns && wanted.length) {
+      dropSlow()
+      return true
+    }
     if (rested < patience) {
       shown.value = Math.max(0, shown.value - 0.2)
       if (!shown.value) dropMirrors()
       dropSlow()
       return wanted.length > 0
     }
-    if (rested === patience) {
+    if (rested === patience && !(shown.value && mirrored.equals(seen))) {
       const pools = wanted
         .map((w) => w.pool)
         .filter(
