@@ -18,6 +18,7 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { browserArgs, asTheSite, pageOf, prepareNewWay, preparePage } from './newWay.mjs'
 import { keptShapes } from './stage/shapes.mjs'
 
 const here = fileURLToPath(import.meta.url)
@@ -35,7 +36,12 @@ const software = [
   '--ignore-gpu-blocklist',
   '--js-flags=--expose-gc',
 ]
-const launch = (args) => chromium.launch({ executablePath: process.env.CHROME, args, env: allCores() })
+const launch = (args, channel) =>
+  chromium.launch({
+    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel }),
+    args,
+    env: allCores(),
+  })
 
 const folder = join(tmpdir(), 'paris-stage-' + userInfo().uid)
 const fileOf = (port) => join(folder, port + '.json')
@@ -152,7 +158,9 @@ export const tidy = (page) =>
 
 /**
  * `plugins` go before those of the site, `first` runs in the page before all else, and
- * `gpu` draws with a Mac's graphics card.
+ * `gpu` draws with a Mac's graphics card. With `asSite` the page then draws as the site does,
+ * with Marquetry (see stills in newWayPage.js), unless the tool was called with --old. In software
+ * that takes far longer, so there only with --new. The browser that stays knows nothing of that, so it is one of its own.
  */
 export async function openStage({
   width,
@@ -160,8 +168,11 @@ export async function openStage({
   gpu = false,
   plugins = [],
   first,
+  asSite = false,
   once = !!process.env.ONCE,
 }) {
+  const marquetry = asSite && asTheSite
+  if (marquetry) prepareNewWay()
   mkdirSync(folder, { recursive: true, mode: 0o700 })
   // Every tool draws at the same address, so that they share the browser. A second one at
   // the same time gets the next.
@@ -177,15 +188,18 @@ export async function openStage({
   await server.listen()
   const base = server.resolvedUrls.local[0]
   const show = async (page, name, body) => {
-    const url = base + name + '.html'
+    const url = base + (marquetry ? pageOf(name + '.html') : name + '.html')
     await page.route(url, (r) => r.fulfill({ contentType: 'text/html', body }))
     await page.goto(url)
     await page.unroute(url)
   }
   const open = async (state) => {
     if (!state) {
-      const browser = await launch(gpu ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : software)
+      const plain = gpu ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : software
+      // The small headless browser has no graphics card, the full one does.
+      const browser = await launch(marquetry ? browserArgs : plain, gpu ? 'chromium' : undefined)
       const page = await browser.newPage({ viewport: { width, height } })
+      if (marquetry) await preparePage(page)
       const start = () =>
         show(
           page,
@@ -219,7 +233,7 @@ export async function openStage({
     }
     return { page, start, end }
   }
-  const { page, start, end } = await open(gpu || once ? undefined : await kept(port))
+  const { page, start, end } = await open(gpu || once || marquetry ? undefined : await kept(port))
   page.setDefaultTimeout(900000)
   page.on('pageerror', (e) => console.error(e.message))
   if (first) await page.addInitScript(first)

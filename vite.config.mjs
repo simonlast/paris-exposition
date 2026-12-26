@@ -4,6 +4,9 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { library } from './tools/library.mjs'
+import { lightHome } from './tools/lightHome.mjs'
+import { outlook } from './tools/outlook.mjs'
+import { lightParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
@@ -79,6 +82,10 @@ export default defineConfig(({ command, isPreview }) => {
       library(),
       statues(),
       small(),
+      lightParts(),
+      treeFile(),
+      lightHome(),
+      outlook(),
       {
         name: 'release',
         apply: 'build',

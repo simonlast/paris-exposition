@@ -7,6 +7,8 @@ import { onCard, openBrowser, sheet } from './browser.mjs'
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-webgpu',
+  // Built sites that lie about are pages too, and reading them all opened this one anew.
+  optimizeDeps: { entries: ['index.html', 'tests/marquetry/*.js'] },
   logLevel: 'error',
   server: { host: 'localhost', hmr: false, watch: null },
 })
@@ -45,7 +47,21 @@ try {
     const pictures = await page.evaluate(async (gpu) => {
       // The processor chooses 4 % finer than it must, so that its choice holds while the eye
       // moves a little. Let the card do the same, or a few edges fall otherwise.
-      if (gpu) window.renderProbe = { error: 0.48 }
+      if (gpu) {
+        let most = [0, Infinity, 0]
+        const sifted = (all, first, second) =>
+          (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
+        // The lists begin where those of a large scene end.
+        window.renderProbe = {
+          error: 0.48,
+          sifted,
+          listsFrom: 400000,
+          pieces: 1024,
+          // As the fair gets its shapes.
+          packs: true,
+        }
+        window.sifted = () => most
+      }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
       const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
@@ -54,7 +70,18 @@ try {
         const canvas = document.createElement('canvas')
         if (gpu) {
           over = await openWebGPU(canvas, { show: false, kept })
-          return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+          const read = async () => (await over.read()).rows
+          if (scenes !== drawAll) return scenes(canvas, over.gl, read, over.idle)
+          return scenes(canvas, over.gl, read, async (expected) => {
+            const { pack } = over
+            await pack.ready
+            const { pictures } = pack.told
+            for (let i = 0; i < 200 && (pack(1e5, 0) || i < 3); i++) await over.idle()
+            await over.idle()
+            await new Promise((done) => setTimeout(done, 50))
+            if (pack.told.pictures - pictures !== expected)
+              console.error(`Packed ${pack.told.pictures - pictures} pictures, not ${expected}`)
+          })
         }
         const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
         const read = (w, h) => {
@@ -75,21 +102,50 @@ try {
           console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
-        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
+        const behind = await draw(drawAll, { lines: ['x'], parts: [[0]], shaders: { old: [0] } })
         for (const name in again)
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
       const pieces = await draw(drawPieces)
+      if (gpu && !over.count.waited)
+        console.error('No draw of three.js waited until it was known what shows')
+      if (gpu) {
+        const [all, first, second] = window.sifted()
+        console.info(
+          `in balls: of ${all} triangles as few as ${first} drawn at once and up to ${second} later`,
+        )
+        if (!(first < all && second > 0)) console.error('No copy was left out')
+      }
       if (gpu) {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
-      return { ...all, ...pieces }
+      if (gpu) {
+        // Pictures that are gone take the groups with them that they were in.
+        const { comeAndGo } = await import('/tests/marquetry/comeAndGo.js')
+        window.renderProbe.groups = 20
+        const canvas = document.createElement('canvas')
+        const told = await comeAndGo(canvas, await openWebGPU(canvas, { show: false }))
+        delete window.renderProbe.groups
+        console.info(`groups kept for pictures that come and go: ${told.most} at most`)
+        if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
+      }
+      const { drawSun } = await import('/tests/marquetry/sun.js')
+      const sunny = await draw(drawSun)
+      const { drawWindows } = await import('/tests/marquetry/windows.js')
+      const glazed = await draw(drawWindows)
+      // As lists of numbers they are more than the browser hands over in one go.
+      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed }).map(([name, dots]) => {
+        let text = ''
+        for (let i = 0; i < dots.length; i += 4096)
+          text += String.fromCharCode(...dots.slice(i, i + 4096))
+        return [name, btoa(text)]
+      })
     }, gpu)
     await page.close()
-    return pictures
+    return Object.fromEntries(pictures.map(([name, dots]) => [name, Buffer.from(dots, 'base64')]))
   }
   const [then, now] = await Promise.all([draw(false), draw(true)])
   for (const name in then) {
@@ -99,13 +155,16 @@ try {
     for (let i = 0; i < a.length; i += 4)
       if ([0, 1, 2].some((k) => !(Math.abs(a[i + k] - b[i + k]) <= 4))) off++
     const share = (400 * off) / a.length
-    if (share > 0.05) {
+    // A dot of the shadow map in doubt falls to one side or the other, and an edge that follows
+    // it by a hair elsewhere: 0.14 % here.
+    const most = name === 'the sun on a wall' ? 0.25 : 0.05
+    if (share > most) {
       failed++
       mkdirSync('.test/marquetry', { recursive: true })
       const path = `.test/marquetry/${name.replaceAll(' ', '-')}.png`
       writeFileSync(path, sheet(a, b, 320, a.length / 1280))
     }
-    console.log(`${share > 0.05 ? 'DIFFERS' : 'same'}  ${name}: ${share.toFixed(2)} % of the pixels`)
+    console.log(`${share > most ? 'DIFFERS' : 'same'}  ${name}: ${share.toFixed(2)} % of the pixels`)
   }
 } finally {
   await browser.close()

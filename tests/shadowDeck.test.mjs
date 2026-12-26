@@ -7,6 +7,13 @@ import { streetShadows } from '../src/renderer/shadow.ts'
 import { airLight } from '../src/renderer/air.ts'
 import { parisLight } from '../src/parisLight.ts'
 import { matches } from '../src/matches.ts'
+// What of three.js and WebGL is only asked for to let go of the colours of a map.
+const stub = {
+  getContext: () => new Proxy({}, { get: () => () => {} }),
+  initRenderTarget() {},
+  resetState() {},
+  properties: { get: () => ({}) },
+}
 const scene = new T.Scene()
 bridge(scene)
 flush(scene, new T.MeshStandardMaterial())
@@ -142,6 +149,7 @@ test('A walk draws only new tiles of the shadow map, and each lies where it is l
     above = new T.Vector3(),
     back = new T.Vector3()
   const renderer = {
+    ...stub,
     shadowMap: {},
     getRenderTarget: () => null,
     setRenderTarget() {},
@@ -189,6 +197,7 @@ test('The large map asks for the shapes of one part at a time and draws it once 
   const near = sun.shadow
   const casts = []
   const renderer = {
+    ...stub,
     shadowMap: {},
     getRenderTarget: () => null,
     setRenderTarget() {},

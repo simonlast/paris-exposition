@@ -338,7 +338,8 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
       hidden = (box, mesh) => {
-        const backing = supports.get(mesh)
+        // Mirrors ask this of every group of things, so look up only what is used.
+        const backing = backings || walls ? supports.get(mesh) : undefined
         return (
           (backings && backing && covered(backing, camera, view.planes[5])) ||
           (walls && backing && walls.hiddenCast(backing.footprint)) ||

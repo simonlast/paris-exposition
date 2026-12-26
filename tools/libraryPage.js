@@ -1,8 +1,8 @@
-import { BufferGeometry } from 'three'
+import { BufferAttribute, BufferGeometry } from 'three'
+import { fourthIsOne, plainNumbers } from '/src/geometry/numbers.ts'
 import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
-import { gistOf, wayOf } from '/src/marquetry/apart.ts'
-import { jobs } from '/src/workshop/jobs.ts'
+import { gistOf, mannerOf, wayOf } from '/src/marquetry/apart.ts'
 import { Packer } from '/src/workshop/pack.ts'
 import { stretches, toNumbers } from '/src/renderer/keep.ts'
 
@@ -69,7 +69,13 @@ export async function handOver() {
     watched = new Set()
   // Lists that a builder wrote into, as they were before.
   const before = new Map()
+  // The large faces of shapes, by the lists that they were found in.
+  const walls = []
   let building = true
+  // Lists that were written in other numbers, and the ones they were written from. Pieces are
+  // cut from those, but the page can go back to the first.
+  const from = new Map()
+  const firstOf = (array) => (watched.has(from.get(array)) ? from.get(array) : array)
   const seen = new WeakSet()
   function asItWas(array) {
     if (!before.has(array)) before.set(array, array.slice())
@@ -144,6 +150,27 @@ export async function handOver() {
         new Set(shapes.flatMap(listsOf)).forEach(watch)
         building = true
       },
+      aside(read) {
+        const was = building
+        building = false
+        const answer = read()
+        building = was
+        return answer
+      },
+      walls(position, index, corners) {
+        const was = building
+        building = false
+        walls.push([position.array, index?.array, corners])
+        building = was
+      },
+      turned(a, to) {
+        const was = building
+        building = false
+        from.set(to.array, a.array)
+        // From here on, whoever reads it needs the first one.
+        watch(to)
+        building = was
+      },
       whole: (g) => listsOf(g).forEach(({ array }) => needed.add(array)),
       find(job, places) {
         waiting.push([job, places()])
@@ -189,22 +216,20 @@ export async function handOver() {
     }
   }
   await Promise.all([hand(), hand()])
-  const byPlace = Map.groupBy(
-    pieces,
-    ({ job }) => job.numbers.find(({ name }) => name === 'position').array,
-  )
+  for (const array of [...needed]) needed.add(firstOf(array))
+  const placeOf = ({ numbers }) => firstOf(numbers.find(({ name }) => name === 'position').array)
+  const byPlace = Map.groupBy(pieces, ({ job }) => placeOf(job))
   // A shape can be given another list on the way, but not other corners.
   const packs = results.map(({ packer }) => new Set(packer.pack.arrays.map(({ array }) => array)))
   const packOf = new Map(packs.flatMap((pack) => [...pack].map((array) => [array, pack])))
-  const keeps = ({ index, numbers }, has) =>
-    has(numbers.find(({ name }) => name === 'position').array) && (!index || has(index))
+  const keeps = (job, has) => has(placeOf(job)) && (!job.index || has(job.index))
   for (const { job } of pieces) {
-    const lists = [...job.numbers.map(({ array }) => array), ...(job.index ? [job.index] : [])]
-    const pack = packOf.get(job.numbers.find(({ name }) => name === 'position').array)
+    const lists = [...job.numbers.map(({ array }) => firstOf(array)), ...(job.index ? [job.index] : [])]
+    const pack = packOf.get(placeOf(job))
     if (!keeps(job, (array) => pack?.has(array))) lists.forEach((array) => needed.add(array))
   }
   const cutFrom = new Set(
-    pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => array), job.index]),
+    pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => firstOf(array)), job.index]),
   )
   // Some versions of plants are neither read nor cut nor drawn: only the old way to draw has
   // a use for them. Any other shape like that may still be wanted later.
@@ -235,12 +260,15 @@ export async function handOver() {
       .map(({ job: { numbers, index, from, count, scale, massed, layout }, mark }) => {
         const way = wayOf(massed, layout)
         if (!ways.includes(way)) ways.push(way)
-        const lists = numbers.flatMap(({ name, array }) =>
-          id.has(array) ? [[name, id.get(array)]] : [],
-        )
-        const added = numbers.filter(({ array }) => !id.has(array)).map((a) => [a.name, gistOf(a)])
+        const here = ({ array }) => id.has(firstOf(array))
+        const lists = numbers.filter(here).map(({ name, array }) => [name, id.get(firstOf(array))])
+        const other = numbers.filter((a) => here(a) && firstOf(a.array) !== a.array)
+        const added = numbers.filter((a) => !here(a)).map((a) => [a.name, gistOf(a)])
         return {
           lists,
+          ...(other.length && {
+            turned: Object.fromEntries(other.map((a) => [a.name, mannerOf(a)])),
+          }),
           ...(added.length && { added: Object.fromEntries(added) }),
           index: index ? id.get(index) : -1,
           from,
@@ -256,7 +284,9 @@ export async function handOver() {
       if (!spare(array, result.kind)) return { ...a, array: before.get(array) ?? array }
       const fits =
         array instanceof Float32Array && size === 3 && array.every((v) => Math.abs(v) < 1.0001)
-      return { ...a, array: new array.constructor(0), empty: [array.length / size, fits] }
+      const plain = size === 4 && plainNumbers(new BufferAttribute(array, size, a.normalized))
+      const full = !!plain && !a.half && fourthIsOne(plain)
+      return { ...a, array: new array.constructor(0), empty: [array.length / size, fits, full] }
     })
     const empty = new Set(packer.pack.arrays.flatMap(({ empty }, i) => (empty ? [i] : [])))
     const wanted = own.filter(
@@ -272,7 +302,17 @@ export async function handOver() {
         return [[...lists, told]]
       })
     })
-    const pack = { ...packer.pack, pieces: wanted, ways, laid: lies }
+    const large = [],
+      told = new Set()
+    for (const [position, index, corners] of walls) {
+      const lists = [id.get(firstOf(position)), index ? id.get(index) : -1]
+      if (lists.includes(undefined) || !lists.some((i) => empty.has(i)) || told.has(lists.join()))
+        continue
+      told.add(lists.join())
+      if (corners.length) packer.pack.arrays.push({ array: corners, size: 3, normalized: false })
+      large.push([...lists, corners.length ? packer.pack.arrays.length - 1 : -1])
+    }
+    const pack = { ...packer.pack, pieces: wanted, ways, laid: lies, walls: large }
     await send('/lean', { result: { ...result, pack }, job })
   }
   return failed

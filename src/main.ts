@@ -1,6 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { outlook } from './outlook'
 import { again } from './arrive.ts'
 import { keepAsking } from './pictures'
 import { archive } from './archive'
@@ -29,7 +30,7 @@ import {
   type Flight,
 } from './flight'
 import { el } from './icons'
-import { departure, findMatch, type Match } from './matches'
+import { departure, findMatch, photoPath, type Match } from './matches'
 import {
   approach,
   dist,
@@ -140,6 +141,20 @@ function nearest() {
   describe()
 }
 
+// Someone may open this photograph next.
+let resting = 0
+function foresee(m: Match) {
+  new Image().src = photoPath(m)
+  void draw?.foresee(viewOf(m))
+}
+const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
+// A pointer that only passes by asks for nothing.
+document.addEventListener('pointerover', (e) => {
+  clearTimeout(resting)
+  const over = e.target instanceof Element && e.target.closest<HTMLElement>('.photo-orb, .tile')
+  const m = over && findMatch(over.dataset.photo ?? null)
+  if (m) resting = window.setTimeout(() => foresee(m), 120)
+})
 const wall = archive(align, (p) => {
   site = p
   fly({ ...approach(p), y: walkingEye })
@@ -162,7 +177,7 @@ function align(m: Match) {
   site = places
     .filter((p) => p.ref === m.ref)
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
-  view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+  view = viewOf(m)
   plates.show(m)
   describe()
   remember()
@@ -277,11 +292,12 @@ function advance(dt: number) {
   if (y === height) settle()
 }
 
+const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
+/** Ahead and to the right, as the keys say. */
+const heading = (): [number, number] => [axis('w', 's'), axis('d', 'a')]
 function update(dt: number) {
-  const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
   const fast = keys.has('shift')
-  const f = axis('w', 's'),
-    r = axis('d', 'a'),
+  const [f, r] = heading(),
     up = axis('e', 'q')
   if (up) scroll(up * dt * 900)
   if (!f && !r) {
@@ -333,6 +349,10 @@ window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // When the scene's own clock, which moves its clouds, started.
+  begun = 0,
+  // Frames since the photograph is there and the ring turns beside it.
+  rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
 function frame(time: number) {
@@ -359,7 +379,16 @@ function frame(time: number) {
       // only when asked, so that must not be lost, or its pictures stay as they opened.
       const news = dirty
       dirty = false
-      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      const waits = matched && document.body.classList.contains('unready')
+      // The first picture of a place can hold the page. Both have to be on the screen by then.
+      rings = waits && plates.there() ? rings + 1 : 0
+      if (waits && rings < 3) dirty = true
+      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+      if (waits && rings > 2 && draw.shown()) {
+        plates.ready(true)
+        // Most go on to the next one.
+        foresee(plates.step(1))
+      }
       if (news) {
         tabs()
         remember()
@@ -535,6 +564,7 @@ poster.onclick = enter
 
 function displayError(text: string) {
   draw = undefined
+  round?.leave()
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
@@ -547,14 +577,58 @@ canvas.addEventListener('webglcontextlost', () => {
   save()
   location.reload()
 })
+// Until the scene is there, one looks about in pictures of it and takes the first steps there.
+// Whoever wants to go further waits for the scene.
+const round = called
+  ? undefined
+  : outlook(entrance, open, (x, z) => {
+      Object.assign(view, { x, z })
+      dirty = true
+    })
+const looking = () => screen === 'explore' && !matched
+const goes = () =>
+  !looking() ||
+  !!flying ||
+  height !== undefined ||
+  keys.has('e') ||
+  keys.has('q') ||
+  (!!keys.size && !round?.walks())
+function lookRound() {
+  if (draw || !round) return
+  const [f, r] = heading()
+  const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
+  round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
+  requestAnimationFrame(lookRound)
+}
+lookRound()
+function open() {
+  el('load').hidden = true
+  ready = true
+  poster.classList.add('ready')
+  if (called) enter()
+}
 again(() => import('./world'))
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align), undefined, view)
-    el('load').hidden = true
+    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
+    const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
+    if (round) {
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
+      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      const until = performance.now() + 800
+      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+        scene(view, 0)
+        await new Promise(requestAnimationFrame)
+        calm = scene.calm() ? calm + 1 : 0
+      }
+      round.leave(() => view, usual)
+      // Whoever walks goes on at the same speed.
+      stride.step(1, ...heading(), keys.has('shift'))
+      // The clouds go on from where they stand in the pictures.
+      begun = performance.now()
+    }
+    draw = scene
     frame(performance.now())
-    ready = true
-    poster.classList.add('ready')
-    if (called) enter()
+    open()
   })
   .catch((e) => {
     console.error(e)

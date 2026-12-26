@@ -41,7 +41,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The Ganterie's plaster is the `coat` finish in `src/finishes.ts`, named by its four colours. Vertex paint with zero alpha gets the same clean white (`src/gantTile.ts`).
 - `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`. They fit one size only: place it at any other scale and they are dropped without a word.
 
-- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the paint will not match the carving. The drawing alone is used beyond 75 m only; nearer, every bead and leaf is solid.
+- The scrolls of the gallery's fascia live in `src/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the paint will not match the carving. From 14 to 34 m the carving takes on the tone and slopes of the drawing at its place, and simpler versions come at 30 and 75 m, so that nobody sees them come. `npm run test:renderer -- walkUp` must pass after a change.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
@@ -50,9 +50,9 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Behind the woman with the sword: one dense russet peak, 5.8 m high and 3.8 m across, and by her a shrub pressed to one side, bare at the left and in leaf at the right (A45568S).
 - Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop and in along its southern wall to z 218.3. Ground in the vertical air photograph reads 0.75 m too far west here.
-- The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../../log/2026-12-23-lambert-west-planting.md).
+- The western garden is planted as in September (A46194S, A46336S): petunias in the tubs, a low dark red carpet, a broken blue band, a bank of geraniums, a leafy column on each side of the stand and dark shrubs behind its wings. See [the log](../history/log/2026-12-23-lambert-west-planting.md).
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
-- Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
+- Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`docs/critique/rules.md`).
 - A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
 - `src/south/number42.ts` and La Maîtrise's garden share one outline for the lawn, `figureLawn`. Do not draw a second kerb there.
 - La Maîtrise's marble is the `marble` finish. Paint 0xf0ece2 gives white with grey veins, 0xcfc6b4 the brown net.
@@ -62,7 +62,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
 - The back door side of number 42 is inferred.
 
-The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
+The order to take these in is in [the record](../critique/views/gardens-by-the-bridge.md).
 
 - Every display window of Place Clichy is two panes that meet in a flat point, 57 cm forward of the reveals (`showcase` in `src/clichy.ts`). The lawn nude in the mirror of A45499S gives the angle, 24 degrees. A pale figure above the lower cloth of the southern window, and a pole with a dark pennant beside it, are not explained yet. The windows on the west and towards the gallery repeat it, inferred. The panes carry the shops' true mirrors.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.

@@ -10,12 +10,17 @@ type Plain = {
   size: number
   normalized: boolean
   half?: boolean
-  /** Its numbers stayed behind (src/marquetry/apart.ts): how many entries it had, and if none is beyond 1. */
-  empty?: [count: number, fits: boolean]
+  /**
+   * Its numbers stayed behind (src/marquetry/apart.ts): how many entries it had, if none is
+   * beyond 1, and if every fourth is 1.
+   */
+  empty?: [count: number, fits: boolean, full?: boolean]
 }
 /** A shape of these lists that is drawn from pieces, and where those lie in the library. */
 export type PackedPieces = {
   lists: [string, number][]
+  /** Lists that are written in other numbers on the way. */
+  turned?: Record<string, string>
   /** What the lists come to that it gets on the way. */
   added?: Record<string, string>
   index: number
@@ -44,6 +49,8 @@ export type Pack = {
   ways?: string[]
   /** How a picture lies on shapes whose numbers stayed behind: position, corners, uv. See `stretches` in src/renderer/keep.ts. */
   laid?: [position: number, index: number, uv: number, told: number[]][]
+  /** The large faces of such shapes, for src/renderer/cover.ts: position, corners, and which list has them, or -1 if there are none. */
+  walls?: [position: number, index: number, corners: number][]
 }
 
 // Only plain data survives the journey. The caller keeps anything else.
@@ -98,7 +105,10 @@ export class Packer {
 
 /** The full shape, if it is here already. */
 export type Whole = (note: Note) => T.BufferGeometry | undefined
-export function unpack({ arrays, shapes, pieces = [], ways = [], laid = [] }: Pack, whole?: Whole) {
+export function unpack(
+  { arrays, shapes, pieces = [], ways = [], laid = [], walls = [] }: Pack,
+  whole?: Whole,
+) {
   const attributes = arrays.map((a) => {
     const list = a.half
       ? new T.Float16BufferAttribute(a.array as Uint16Array, a.size, a.normalized)
@@ -114,6 +124,12 @@ export function unpack({ arrays, shapes, pieces = [], ways = [], laid = [] }: Pa
     })
   for (const [position, index, uv, told] of laid)
     keepTold(attributes[position], { index: attributes[index], by: attributes[uv], told })
+  for (const [position, index, corners] of walls)
+    keepTold(attributes[position], {
+      index: attributes[index],
+      by: attributes[position],
+      told: arrays[corners]?.array ?? [],
+    })
   return shapes.map((s) => {
     const full = s.later && whole?.(s.later)
     if (full) return full

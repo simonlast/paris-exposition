@@ -3,8 +3,9 @@
 // there before the first program: what is drawn once and kept, such as the light of the
 // sky, would stay empty if its shader were still on its way.
 import { glOver, type Compile } from './gl.ts'
-import { alike } from './glsl.ts'
-import { keep, nameOf, reader, type Kept } from './kept.ts'
+import { alike, lists, numbered, remainders } from './glsl.ts'
+import { answersOf, keep, nameOf, reader, type Kept } from './kept.ts'
+import { learn, learned } from './told.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
 
@@ -38,7 +39,7 @@ async function translators() {
     try {
       const module = naga.parseSpirv(glslang.it.compileGLSL(text, stage))
       const info = naga.validate(module)
-      const made = naga.writeWgsl(module, info)
+      const made = lists(numbered(remainders(naga.writeWgsl(module, info))))
       info.free()
       module.free()
       return stage === 'vertex' ? alike(made) : made
@@ -60,14 +61,19 @@ export async function translator(kept?: Kept) {
   // What it cost here, and which shaders were in the file.
   const told = { made: 0, read: 0, ms: 0 }
   const translate = await translators()
+  const recall = (name: string) => {
+    let found = known.get(name)
+    if (found !== undefined) return found
+    found = read?.(name)
+    if (found === undefined) return
+    told.read++
+    known.set(name, found)
+    return found
+  }
   const compile: Compile = (text, stage) => {
     const name = nameOf(text, stage)
-    const found = known.get(name) ?? read?.(name)
-    if (found !== undefined) {
-      if (!known.has(name)) told.read++
-      known.set(name, found)
-      return found
-    }
+    const found = recall(name)
+    if (found !== undefined) return found
     const start = performance.now()
     const made = translate(text, stage)
     told.ms += performance.now() - start
@@ -75,15 +81,16 @@ export async function translator(kept?: Kept) {
     known.set(name, made)
     return made
   }
-  return { compile, known, told }
+  return { compile: Object.assign(compile, { recall }), known, told }
 }
 
 export async function openWebGPU(
   canvas: HTMLCanvasElement,
   { kept, ...options }: Parameters<typeof glOver>[2] & { kept?: Kept } = {},
 ) {
+  if (kept) learn(answersOf(kept))
   const { compile, known, told } = await translator(kept)
-  const ways = kept?.ahead && { ways: kept.ahead, text: reader(kept) }
+  const ways = kept?.ahead && { ways: kept.ahead, text: compile.recall }
   const over = await glOver(canvas, compile, { known: ways, ...options })
   return Object.assign(over, {
     shaders: known,
@@ -97,7 +104,7 @@ export async function openWebGPU(
         if (!name) all.set((name = nameOf(wgsl, 'wgsl')), wgsl)
         return name
       })
-      return keep(all, ahead)
+      return keep(all, ahead, learned())
     },
   })
 }

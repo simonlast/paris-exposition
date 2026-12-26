@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -64,6 +64,24 @@ void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
   assert.match(stages[1], /lit_dark\(vec3 p\)/)
 })
 
+test('a function that reads a shadow map may call another one that does', () => {
+  const { stages } = toVulkan(
+    `#version 300 es
+in vec4 at;void main(){gl_Position=at;}`,
+    `#version 300 es
+precision highp float;
+uniform highp sampler2DShadow near,far;out vec4 color;
+float ring(sampler2DShadow map,vec3 p,float r){return texture(map,p+r);}
+float lit(sampler2DShadow of,vec3 p){return ring(of,p,.1)+ring(of,p,.2);}
+void main(){color=vec4(lit(near,vec3(.5))+lit(far,vec3(.5)));}`,
+  )
+  for (const map of ['near', 'far']) {
+    assert.match(stages[1], new RegExp(`float ring_${map}\\(vec3 p,float r\\)`))
+    assert.equal(stages[1].match(new RegExp(`\\bring_${map}\\(p,`, 'g')).length, 2)
+  }
+  assert.doesNotMatch(stages[1], /\b(ring|lit)\s*\(/)
+})
+
 test('lists of small numbers lie close, as in WGSL', () => {
   const { reflection } = toVulkan(
     '#version 300 es\nin vec4 at;void main(){gl_Position=at;}',
@@ -123,4 +141,58 @@ test('a corner stands at the very same spot in every program', () => {
   const out = 'struct VertexOutput {\n    @builtin(position) gl_Position: vec4<f32>,\n}'
   assert.match(alike(out), /@invariant @builtin\(position\) gl_Position/)
   assert.equal(alike(alike(out)), alike(out))
+})
+
+test('A function that shaders share reads the same in each, whatever stands before it', () => {
+  const shared = (e, p) => `fn lit_1(way_${p}: vec3<f32>, m: Material) -> f32 {
+    var sum_${p + 3}: f32;
+    var phi_${e}_: bool;
+
+    let _e${e} = way_${p}.x;
+    sum_${p + 3} = (_e${e} * m._e${e} + m.sum_9);
+    if (_e${e} > 1f) {
+        let _e${e + 4} = sum_${p + 3};
+        phi_${e}_ = (_e${e + 4} < sum);
+    }
+    return other_2(sum_${p + 3});
+}`
+  const [a, b] = [shared(12, 1), shared(1207, 44)].map((text) =>
+    numbered(`var<private> sum: f32;\n\n${text}\n\n@fragment\nfn main() {\n    lit_1();\n}\n`),
+  )
+  // Names that belong to the struct stay.
+  assert.equal(a.replaceAll('m_n0._e12', 'm_n0._e1207'), b)
+  assert.match(a, /let _e_n1 = sum_n0;\n {8}phi_n0 = \(_e_n1 < sum\);/)
+  assert.match(a, /return other_2\(sum_n0\);/)
+  assert.match(a, /fn main\(\) \{\n {4}lit_1\(\);/)
+  // Where a new name is taken, the function keeps those it has.
+  const taken = shared(5, 1).replace('other_2', 'sum_n0')
+  assert.equal(numbered(taken), taken)
+})
+
+test('a list of fixed numbers stands once, and not at every step of a loop', () => {
+  const all = 'array<vec2<f32>, 2>(vec2<f32>(1f, -2.5f), vec2<f32>(3e-5f, 4f))'
+  const shader = (value, more = '') =>
+    `fn walls(k: i32) -> f32 {
+    var kept: array<vec2<f32>, 2>;
+    var kept_1: array<vec2<f32>, 2>;
+
+    kept = ${value};
+    let _e1 = kept[k];
+    kept_1 = ${value};
+    let _e2 = kept_1[k];
+${more}    return (_e1.x + _e2.y);
+}
+`
+  const made = lists(shader(all))
+  assert.equal(made.split(all).length, 2)
+  assert.match(made, /^const (list_\w+) = array/)
+  const name = made.match(/^const (\w+)/)[1]
+  assert.equal(made.split(`${name}[k]`).length, 3)
+  assert.doesNotMatch(made, /kept/)
+  // Lists that hold something worked out, or that are changed afterwards, stay where they are.
+  const worked = shader('array<vec2<f32>, 2>(vec2<f32>(a_1, 1f), vec2<f32>(3f, 4f))')
+  assert.equal(lists(worked), worked)
+  assert.match(lists(shader(all, '    kept[0] = vec2<f32>(0f, 0f);\n')), /    kept = array/)
+  assert.match(lists(shader(all, '    kept[0].x = 1f;\n')), /    kept = array/)
+  assert.match(lists(shader(all, '    change((&kept));\n')), /    kept = array/)
 })

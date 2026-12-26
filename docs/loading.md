@@ -1,13 +1,23 @@
 # Loading and speed
 
-How it works is in [ENGINE.md](../ENGINE.md), and the speed check in [PERF.md](../PERF.md). This page has the findings that change how you build.
+How the wait is made short, and the findings that change how you build. For frame times see [performance](performance.md).
+
+## How it works
+
+Every build ships the heavy pavilions ready-made: [shapes.mjs](../tools/shapes.mjs) runs the jobs of [jobs.ts](../src/workshop/jobs.ts) and stores the results without loss, and the workers in [workshop](../src/workshop/index.ts) unpack them. Then it puts the whole fair together once and keeps the remaining reliefs, and whatever passes through `made()` in [made.ts](../src/workshop/made.ts). The files follow from the source, so nothing has to be baked or committed. The first build after a change to a shape takes about a minute longer. Last, [light.mjs](../tools/light.mjs) splits every large shape that its builder left unchanged into a light version, which the site opens with, and the full one, in files by place. [later.ts](../src/workshop/later.ts) brings those by view, and joined drawing keeps room on the card for each, so that a full shape takes over without anything being joined again. `npm run check:ready` proves that the files change nothing. While developing, and when a file does not arrive, the workers build as described next.
+
+Heavy pavilions are built by the workers in [workshop](../src/workshop/index.ts). A job in [jobs.ts](../src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
+
+Meanwhile `promenade()` in [district.ts](../src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
+
+Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
 
 ## Adding pictures and shapes
 
 New detail should not make anyone wait at the main gate. For pictures this happens by itself:
 
 1. Load every picture through `Pictures` (`src/renderer/pictures.ts`), or a painting through `picture` in `src/paintings.ts`. Each build makes a small version of it. The site opens with those and fetches a full picture when a visitor can see more of it, those in view first. There is no list to keep.
-2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows.
+2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows, unless all it hangs on is more than 100 m from the gate.
 3. Pass `whole` to `loadAsync` when code reads the dots of the picture. Do not work with `map.image.width`: it may be that of the small version.
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.
@@ -20,7 +30,7 @@ Large shapes that the build makes ahead also do this by themselves. The build lo
 
 With `?gpu&core=new` nearly all shapes are drawn from pieces that were cut at build time. In a build with `MARQUETRY=1` such a shape comes without its numbers: it knows its size, its bounds, how many corners it has and where its pieces lie, and its lists are empty (`src/marquetry/apart.ts`). The build finds out by itself which shapes can do this. It opens the fair once, watches who reads the numbers of each finished shape, and keeps those that anybody read, wrote or drew in another way (`tools/libraryPage.js`). So a builder needs nothing here either, but these make a shape come in full:
 
-1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too.
+1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too. If the answer hangs on the shape alone, let the build find it and send it along, as `walls` does for the large faces that hide things (`src/workshop/pack.ts`). One reader of all shapes once cost every visitor 56 MB.
 2. `clone()`, or writing into its lists. Giving it one more list, such as a colour, is fine.
 
 If a shape without numbers doesn't find its pieces, opening stops with "The numbers of a shape are needed that stayed behind". Then the fair was put together in another way than while it was built. To compare with all numbers, set `full` in `window.renderProbe` before opening.
@@ -31,14 +41,14 @@ For everything that comes later there is one queue, `lateShapes` in `src/rendere
 
 On GitHub's virtual Mac, which is slower than a real one, at 100 Mbit/s (release 17, `node tools/opening.mjs --gpu`): the word Enter appears after 93 s on a first visit and 46 to 51 s on later ones.
 
-| Seconds | First visit | Later |
-|---|---|---|
-| Files | 12 | 6 |
-| Shapes from the workers | 6 | 6 to 9 |
-| Building the rest | 4 | 4 |
-| Joining | 7 | 6 |
-| Shaders | 33 | 2 |
-| First picture, which sends everything to the card | 30 | 21 |
+| Seconds                                           | First visit | Later  |
+| ------------------------------------------------- | ----------- | ------ |
+| Files                                             | 12          | 6      |
+| Shapes from the workers                           | 6           | 6 to 9 |
+| Building the rest                                 | 4           | 4      |
+| Joining                                           | 7           | 6      |
+| Shaders                                           | 33          | 2      |
+| First picture, which sends everything to the card | 30          | 21     |
 
 The ready-made shapes and sending in parts came after this measurement. The goal is about 2 s in all.
 
@@ -53,11 +63,21 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
 - What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/sculpture.ts`) and plants (`lateBeds` in `src/bedding.ts`) are examples.
-- Changing static geometry, or how it is stored, needs `npm run shelter`.
+- Changing static geometry, or how it is stored, needs `npm run bake -- shelter`.
 
-- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See [what walls hide](rendering.md#what-walls-hide).
 - What the opening view can do without for a moment must not be drawn in the first frame. A mirror draws the fair again and sends all that it shows, so small, distant window mirrors wait until the rest has arrived.
-- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
+- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See [joined drawing](rendering.md#joined-drawing) for the few things a mesh must tell the renderer.
+
+## The view all round
+
+From the main gate a visitor looks about in six pictures of the fair (`tools/outlook/*.webp`, `src/outlook.ts`) while the fair itself is built behind them. They come from the very scene, so **every release that changes what the gate shows, its light or its lens needs them anew**, on a Mac: `MARQUETRY=1 npm run build && node tools/makeOutlook.mjs`, and commit `tools/outlook`. Old ones do no harm but for a change that shows as they fade. Without them the site opens as before, once the scene is there. A visit with a place in its address never uses them.
+
+The same tool takes six pictures every 3 m along the way, each with the distances of all that is in it, so that one can walk the first 24 m while the fair is built. All are taken with one opening of the eye and without the sun's dazzle, or an edge shows where two meet; `way.json` holds the places and how much wider the eye is there as one turns. Look at `.test/outlook/walk-*.jpg` before you keep them: left what a walker sees, right the scene itself.
+
+After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape files to the visitor's disk, 600 MB of them and coarse ones first, whenever nothing is wanted at once.
+
+That worker only fetches and says what comes first. One to four others unpack and decode (`src/marquetry/steps.ts`), each with shapes, or parts of large ones, of its own. They read what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
 
 ## Limits
 
@@ -72,5 +92,5 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
 - The host lets a browser keep any file for four hours. Everything in `public/` except the photographs therefore gets an address that changes with its contents (`vite.config.mjs`). Ask for it through `file()` in `src/files.ts` or through `Pictures`, never by its plain name.
-- Before publishing, run `npm run test:stale <last release>` on the build. It opens the site as someone who still holds the last release's files.
+- Before publishing, run `node tests/stale.mjs <last release>` on the build. It opens the site as someone who still holds the last release's files.
 - To share a new release, link it as `?v=<commit>`. Older cached copies may last a few hours.

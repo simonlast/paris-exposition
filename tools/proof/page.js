@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { world } from '/src/world.ts'
 import { finerScene } from './detail.js'
-import { atRest, lightness, mean, median, patches } from './measure.js'
+import { atRest, dotsOff, lightness, mean, median, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
@@ -106,6 +106,47 @@ const spread = (i, base) => {
   for (; i; i = Math.floor(i / base)) r += (f /= base) * (i % base)
   return r
 }
+// The picture at half its size, kept on the card, so that taking it hardly holds up the page.
+const small = new OffscreenCanvas(1, 1)
+const pen = small.getContext('2d')
+async function snap() {
+  await handed()
+  const w = canvas.width >> 1,
+    h = canvas.height >> 1
+  if (small.width !== w || small.height !== h) Object.assign(small, { width: w, height: h })
+  pen.drawImage(canvas, 0, 0, w, h)
+  return small.transferToImageBitmap()
+}
+const reading = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
+function dots(bitmap) {
+  const { width, height } = bitmap
+  Object.assign(reading.canvas, { width, height })
+  reading.drawImage(bitmap, 0, 0)
+  return reading.getImageData(0, 0, width, height).data
+}
+async function jpeg(bitmap) {
+  Object.assign(reading.canvas, { width: bitmap.width, height: bitmap.height })
+  reading.drawImage(bitmap, 0, 0)
+  const bytes = new Uint8Array(
+    await (await reading.canvas.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer(),
+  )
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 32768)
+    text += String.fromCharCode(...bytes.subarray(i, i + 32768))
+  return btoa(text)
+}
+// Draws a view, with the clock held, until no piece is missed.
+async function whole(view, time) {
+  const joined = window.renderProbe.joined
+  for (let i = 0, calm = 0; calm < 30 && i < 900; i++) {
+    draw(view, time)
+    await finished()
+    await next()
+    const missing = joined?.store?.()?.waits?.() || (joined?.told?.()?.missed ?? 0) > 0
+    calm = missing ? 0 : calm + 1
+  }
+}
+
 let draw
 // A version that brings shapes in piece by piece does so while it draws. Wait until
 // the number of triangles in a frame has settled.
@@ -278,6 +319,119 @@ window.proof = {
       result.push({ rounds, ...sums, triangles, calls, pipelines })
     }
     return result
+  },
+  // Walks along `views`, each a metre from the next, as a visitor's page draws: a frame when
+  // the screen asks for one, and further on the longer the last one took.
+  async roam({ views, speed }) {
+    const list = []
+    let far = 0,
+      last
+    while (far < views.length - 1) {
+      const now = await new Promise((done) => requestAnimationFrame(done))
+      const ms = last === undefined ? 0 : now - last
+      last = now
+      // Whoever was held up doesn't leap.
+      far = Math.min(views.length - 1, far + (speed * Math.min(ms, 100)) / 1000)
+      const a = views[Math.floor(far)],
+        b = views[Math.min(views.length - 1, Math.floor(far) + 1)],
+        t = far % 1
+      const view = Object.fromEntries(Object.keys(a).map((k) => [k, a[k] + (b[k] - a[k]) * t]))
+      const began = performance.now()
+      draw(view, (window.proofClock += ms || 16))
+      const own = performance.now() - began
+      if (ms)
+        list.push([view.x, view.z, view.yaw, ms, own, window.meter.triangles].map((v) => +v.toFixed(1)))
+    }
+    return list
+  },
+  // Goes along `views`, one for each `each` milliseconds, as fast as the clock says and not as
+  // the page can follow. Every `every` milliseconds it keeps the picture. Then it goes back to
+  // each of them, waits until all is there, draws the last frames of the way once more and says
+  // how much of the picture was off. `floor` is the same between two whole pictures.
+  async arriving({ views, each, every, worst }) {
+    const frames = [],
+      kept = []
+    const start = (window.proofClock += 33)
+    let began, last
+    for (;;) {
+      const now = await new Promise((done) => requestAnimationFrame(done))
+      began ??= now
+      const at = Math.round((now - began) / each)
+      if (at >= views.length) break
+      const time = (window.proofClock = start + now - began)
+      draw(views[at], time)
+      if (last !== undefined) frames.push(now - last)
+      last = now
+      ;(this.way ??= []).push({ view: views[at], time })
+      if (now - began >= (kept.at(-1)?.ms ?? -every) + every)
+        kept.push({ ms: now - began, frame: this.way.length - 1, picture: await snap() })
+    }
+    const way = this.way
+    this.way = undefined
+    const again = async (frame) => {
+      const from = Math.max(0, frame - 6)
+      await whole(way[from].view, way[from].time)
+      let picture
+      for (let i = from; i <= frame; i++) {
+        draw(way[i].view, way[i].time)
+        if (i === frame) picture = await snap()
+        else await finished()
+        await next()
+      }
+      return picture
+    }
+    const list = [],
+      floor = []
+    for (const [i, k] of kept.entries()) {
+      const then = await again(k.frame)
+      const right = dots(then)
+      list.push({ ms: Math.round(k.ms), off: dotsOff(dots(k.picture), right), k, then })
+      if (i % 5 === 0) floor.push(dotsOff(dots(await again(k.frame)), right))
+    }
+    const bad = [...list].sort((a, b) => b.off - a.off).slice(0, worst)
+    const pictures = []
+    for (const b of bad)
+      pictures.push({ ms: b.ms, off: b.off, seen: await jpeg(b.k.picture), whole: await jpeg(b.then) })
+    window.proofClock = start + each * views.length
+    return { list: list.map(({ ms, off }) => ({ ms, off })), floor, frames, pictures }
+  },
+  // From one place, with everything there, straight to another: milliseconds until the picture
+  // is the one that stays, but for `least` of its dots. The clock is held, so nothing moves.
+  async leap({ from, to, seconds, least }) {
+    const time = (window.proofClock += 33)
+    await whole(from, time)
+    const kept = []
+    let began,
+      last,
+      longest = 0
+    const trace = []
+    const { joined } = window.renderProbe
+    const sentBefore = joined?.store()?.sent
+    for (let i = 0; ; i++) {
+      const now = await new Promise((done) => requestAnimationFrame(done))
+      began ??= now
+      if (last !== undefined) longest = Math.max(longest, now - last)
+      last = now
+      if (now - began > seconds * 1000) break
+      draw(to, time)
+      // What it waits for by then, in the order in which a step goes through it.
+      const store = joined?.store()
+      if (store && now - began >= (trace.at(-1)?.ms ?? -100) + 100) {
+        const { rough, seen, missed } = joined.told()
+        const sent = Math.round((store.sent - sentBefore) / 1e5) / 10
+        trace.push({ ms: Math.round(now - began), i, rough, seen, missed, sent, ...store.queue?.() })
+      }
+      if (i % 4 === 0) kept.push({ ms: now - began, picture: await snap() })
+    }
+    await whole(to, time)
+    draw(to, time)
+    const right = dots(await snap())
+    const list = kept.map(({ ms, picture }) => ({
+      ms: Math.round(ms),
+      off: dotsOff(dots(picture), right),
+    }))
+    const late = list.findLastIndex((p) => p.off > least)
+    return { ready: list[late + 1]?.ms ?? null, first: list[0]?.off, longest, list, trace }
   },
   // Every frame of a movement by itself: how long, and what our own code did in it.
   async journey({ frames, plain }) {

@@ -1,8 +1,10 @@
-import { dayLight, exposureGLSL, filmGLSL, globalLook } from '../look.ts'
+import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../look.ts'
 import type { LightPlate } from '../lightPlates.ts'
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { beamsPass } from './beams.ts'
+import { fineName, fineUnit } from './fine.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -37,6 +39,9 @@ export const look = {
   knee: 0.45,
   colour: 0.92,
 }
+
+// How much of the sun a metre of dusty air throws aside.
+const dust = 0.003
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -138,6 +143,7 @@ export function contactPass() {
     // The city beyond the fair recedes as the eye climbs.
     outside: { value: surroundings() },
     recession: { value: 0 },
+    skyHeld: { value: 1 },
     solarDirection: { value: new T.Vector3(0, 1, 0) },
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
@@ -145,8 +151,12 @@ export function contactPass() {
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
-    looked: { value: new T.Vector2(0, 0) },
+    looked: { value: new T.Vector2(fineName ? fineUnit / Math.PI : 0, 0) },
+    beams: { value: null as T.Texture | null },
+    beaming: { value: 0 },
   }
+  const beams = beamsPass(uniforms)
+  if (beams) uniforms.beams.value = beams.texture
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
   const plated = plateQuad({
@@ -166,7 +176,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,beaming;uniform sampler2D beams;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -264,6 +274,14 @@ export function contactPass() {
      vec3 metres=eye+turned*point(st);
      source=recede(source,metres,eye,recession);
      rgb=recede(rgb,metres,eye,recession);
+    }
+    // A block of four by four holds every start of the march once.
+    if(beaming>0.){
+     float sum=0.;
+     for(int y=0;y<4;y++)for(int x=0;x<4;x++)sum+=textureLod(beams,st+pixels*2.*(vec2(x,y)-1.5),0.).x;
+     vec3 lit=beaming*sum/16.*vec3(1.,.9,.74);
+     source+=lit;
+     rgb+=lit;
     }
     vec3 c=gain*iris*mix(source,rgb,strength);
     if(walk>0.){
@@ -518,6 +536,7 @@ export function contactPass() {
   }
   const steady = steadyPass(uniforms, contactShade)
   Object.assign(uniforms, steady.uniforms)
+  let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -540,6 +559,7 @@ export function contactPass() {
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.walk.value = Number(walk)
     uniforms.recession.value = walk ? risen(camera.position.y) : 0
+    uniforms.skyHeld.value = walk ? heldSky(walkAir) : 1
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
     // From the air crowns and shaded roofs fill most of the view, and a photographer
@@ -590,7 +610,7 @@ export function contactPass() {
       })
       steady.reset()
       dazzled = false
-      plated.show(renderer, plate.light, bare.texture, plate.window)
+      plated.show(renderer, plate.light, bare.texture, plate.window, camera.position.y)
       return
     }
     probe?.begin('contact', gl)
@@ -615,6 +635,16 @@ export function contactPass() {
     iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? eyeRange(camera.position) : 1
     renderer.setRenderTarget(next)
     renderer.render(iris, screen)
+    if (probe?.light)
+      for (const [target, held] of [
+        [next, probe.light.iris] as const,
+        [disc, probe.light.glare] as const,
+      ]) {
+        holding ??= holder()
+        holding.material.uniforms.held.value = held
+        renderer.setRenderTarget(target)
+        renderer.render(holding, screen)
+      }
     uniforms.opened.value = next.texture
     eyes.reverse()
     // A photograph is compared as a single exact frame.
@@ -626,14 +656,69 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
+    // The eye opens in a room, and what little dust shines there lay over it as a grey veil.
+    uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
+    if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
-    renderer.render(quad, screen)
+    if (probe?.tells) {
+      telling ??= teller(uniforms)
+      telling.material.uniforms.light.value = probe.tells === 'light'
+      renderer.render(telling, screen)
+    } else renderer.render(quad, screen)
     probe?.end()
   }
 }
+// Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
+// the sky. src/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16
+// to 16, and the share of the sun in sight.
+function teller({ zBuffer, depth, opened, meter }: Record<string, T.IUniform>) {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { zBuffer, depth, opened, meter, light: { value: false } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform highp sampler2D zBuffer,opened,meter;uniform vec2 depth;uniform bool light;
+   void main(){
+    if(light){
+     float iris=texelFetch(opened,ivec2(0),0).x;
+     gl_FragColor=vec4(log2(iris)/8.+.5,texelFetch(meter,ivec2(0),0).x,0.,1.);
+     return;
+    }
+    float z=texelFetch(zBuffer,ivec2(gl_FragCoord.xy),0).x;
+    float metres=abs(1./(depth.x*z+depth.y));
+    float n=z>=1.?0.:1.+floor(clamp(log2(metres/.5)/13.,0.,1.)*4094.+.5);
+    gl_FragColor=vec4(floor(n/16.)/255.,mod(n,16.)/255.,0.,1.);
+   }`,
+    }),
+  )
+  mesh.frustumCulled = false
+  return mesh
+}
+/** Fills a target with one number. */
+function holder() {
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { held: { value: 0 } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: 'uniform float held;void main(){gl_FragColor=vec4(held,0.,0.,1.);}',
+    }),
+  )
+  mesh.frustumCulled = false
+  return mesh
+}
 
-const look1 = (name: 'key' | 'adapt' | 'hold') => globalLook[name].toFixed(5)
+/** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
+export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, housed.value) : 1)
 
+const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
+
+// Metres above the river at which haze has thinned to a third.
+const hazeHeight = 250
 // Lays the traced light of a photograph on the bare paint, with its haze, exposure and film.
 function plateQuad(shared: Record<string, T.IUniform>) {
   const uniforms: Record<string, T.IUniform> = {
@@ -645,12 +730,12 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     window: { value: new T.Vector4(0, 0, 1, 1) },
     skyLight: { value: new T.Vector3() },
     sunLight: { value: new T.Vector3() },
-    // Haze per metre, cloud.
-    weather: { value: new T.Vector2() },
+    // Haze per metre, cloud, and mist on the ground.
+    weather: { value: new T.Vector3() },
     measured: { value: null },
   }
   const reading = `varying vec2 st;uniform sampler2D frame,paint,skyPart,sunPart,range;uniform highp sampler2D zBuffer;
-   uniform vec2 depth,weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
+   uniform vec2 depth;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
    const vec3 grey=vec3(.2126,.7152,.0722);
    float metres(vec2 at){
     return length(vec3(ray.xy*at+ray.zw,1.))/(depth.x*textureLod(zBuffer,at,0.).x+depth.y);
@@ -730,6 +815,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     if(gl_FragCoord.x>1.){gl_FragColor=vec4(open>3.?low/lows:vec3(0.),1.);return;}
     float middle=exp(sum/max(ground,1.)),bright=under(.88,ground,1.);
     float even=${look1('key')}/middle*pow(middle/.2,1.-${look1('adapt')});
+    // Where the sky shows, it holds the exposure down, as does a patch of sun.
+    if(open<.03*768.){
+     float print=min(${look1('print')}/bright,2.*${look1('print')}/under(.97,ground,1.));
+     even=pow(pow(even,4.)+pow(print,4.),.25);
+    }
     gl_FragColor=vec4(pow(pow(even,-4.)+pow(${look1('hold')}/bright,-4.),-.25),sky,0.,1.);
    }`,
     }),
@@ -750,7 +840,9 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     vec3 below=texelFetch(measured,ivec2(1,0),0).rgb;
     vec3 air=dot(below,grey)>0.?veiled(below/told.y)*.8:skyLight*(.62+.08*sunLight.g)*vec3(1.03,1.,.93);
     vec3 full=textureLod(frame,st,0.).rgb,c=full/told.y;
-    if(textureLod(zBuffer,st,0.).x>=1.)c=mix(air,veiled(c),exp(-weather.x*1500.));
+    // The drawn sky has the haze of a clear day in it already.
+    // Beside 136 plates our skies came out 18 of 255 too dark, but not the ones under full cloud.
+    if(textureLod(zBuffer,st,0.).x>=1.)c=(1.55-.55*smoothstep(.55,.9,weather.y))*mix(air,veiled(c),exp(-max(0.,weather.x-.00025)*1500.));
     else{
      vec3 p=textureLod(paint,st,0.).rgb;
      float far=metres(st);
@@ -760,6 +852,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
      else c=p*light;
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
+     // Mist is lit by the shaded wood round it, as in renderer/air.ts.
+     c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));
     }
     gl_FragColor=vec4(lookFilm(max(c,0.)*told.x),1.);
     #include <colorspace_fragment>
@@ -769,7 +863,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
   measure.frustumCulled = sheet.frustumCulled = false
   const screen = new T.OrthographicCamera()
   return {
-    show(renderer: T.WebGLRenderer, plate: LightPlate, paint: T.Texture, window: T.Vector4) {
+    show(
+      renderer: T.WebGLRenderer,
+      plate: LightPlate,
+      paint: T.Texture,
+      window: T.Vector4,
+      height: number,
+    ) {
       const { sun, sky } = dayLight(plate.up, plate.weather.cloud)
       uniforms.paint.value = paint
       uniforms.skyPart.value = plate.sky
@@ -778,7 +878,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.window.value.copy(window)
       uniforms.skyLight.value.fromArray(sky)
       uniforms.sunLight.value.fromArray(sun)
-      uniforms.weather.value.set(plate.weather.haze, plate.weather.cloud)
+      // Haze lies low. This is its mean on the way down to the ground.
+      const rise = Math.max(height, 0.1) / hazeHeight
+      uniforms.weather.value.set(
+        (plate.weather.haze * (1 - Math.exp(-rise))) / rise,
+        plate.weather.cloud,
+        plate.weather.mist ?? 0,
+      )
       renderer.setRenderTarget(meter)
       renderer.render(measure, screen)
       renderer.setRenderTarget(null)

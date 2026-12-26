@@ -19,11 +19,11 @@ The [25 May parliamentary reply](https://hansard.parliament.uk/commons/1925-05-2
 
 ## Hall of honour and gallery
 
-Rooms in `src/britishRooms.ts`, their plan and what stops a visitor in `src/britishPlan.ts`, painted finishes in `src/britishPaint.ts`.
+Rooms in `src/places/britain/rooms.ts`, their plan and what stops a visitor in `src/places/britain/plan.ts`, painted finishes in `src/places/britain/paint.ts`.
 
 - [A47908](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Grande-Bretagne%2C_salon_d%27honneur%2C_armoiries_de_la_Reine_Elisabeth_model%C3%A9es_par_Lawrence_Turner_-_A47908.jpg), Auguste Léon, 2 November 1925, CC0. The only photograph of these rooms we may publish. Its camera was solved to 2.4 pixels: 1.31 m above the floor, against the street wall, to the right of the door. All heights inside come from it.
 - Report, vol. II, plan G. 100: the hall, opening A, the gallery with its bays, the square hall behind. For measuring only. It draws the bays 5.35 m apart. The windows of the river side are 4.67 m apart in A45536, and we kept those.
-- [A-144_0025](../../research/sources/README.md), 24 May 1925: a low ridged roof over the gallery with four roof lights on the north slope, and a glazed rectangle over the front hall.
+- [A-144_0025](../sources/README.md), 24 May 1925: a low ridged roof over the gallery with four roof lights on the north slope, and a glazed rectangle over the front hall.
 - The arms of Queen Elizabeth, carved by Laurence Turner, are the plate itself, flattened and scaled without added detail (`tools/britain_arms.py`).
 - On the plate: the two columns with their pottery jars, crest with rolled ends and paler stone bands, the blue-green door frame, the letters A and B to E, the diamond piers with their slim posts, the salmon frieze and leaf cove, the lozenge cotton of the ceiling, the first cloths, the case with white ware, the clipped tree.
 
@@ -43,11 +43,11 @@ IGN D-117_0024, 9 October 1925, open licence, looks down on it from the west. It
 
 ## In the simulation
 
-[Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B08](../../FEEDBACK.md)
+[Street and façade](../../src/places/britain/index.ts) · [Standards](../../src/places/britain/banners.ts) · [Portal](../../src/places/britain/portal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B08](../../docs/feedback.md)
 
 Inspect the pole and pendants against the sky, walk around the standards and check the near face of each roundel. Require a credible view through the open leaf.
 
-The [lamp](../../src/britishLamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The banners hang in the simulated cloth of [every flag](../../crafts/flags.md). Their badges are taken by [banners.py](../banners/banners.py) from engravings in A. C. Fox-Davies, A Complete Guide to Heraldry, 1909: the dragon of figure 425, and the lions and the harp of the royal arms. The photographs show the same badges but are too small to trace. The mount below the dragon is drawn after A45534.
+The [lamp](../../src/places/britain/lamp.ts) has a tapered shaft, curled brackets, shaped collars and opal regions. Compare the lit necks and missing shadow on the shaft carefully. The banners hang in the simulated cloth of [every flag](../../docs/crafts/flags.md). Their badges are taken by [banners.py](../banners/banners.py) from engravings in A. C. Fox-Davies, A Complete Guide to Heraldry, 1909: the dragon of figure 425, and the lions and the harp of the royal arms. The photographs show the same badges but are too small to trace. The mount below the dragon is drawn after A45534.
 
 ## Street lamp · M50
 

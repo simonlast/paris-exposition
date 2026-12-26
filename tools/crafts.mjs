@@ -1,5 +1,5 @@
-// Writes the test-piece tables of the expert areas in crafts/ from their lists,
-// and checks that each area can be trusted. See crafts/README.md.
+// Writes the test-piece tables of the expert areas in docs/crafts/ from their lists,
+// and checks that each area can be trusted. See docs/crafts/README.md.
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 
@@ -14,12 +14,12 @@ const slip = 0.03
 const faults = []
 
 const sources = new Map(JSON.parse(await read('public/data/sources.json')).map((s) => [s.id, s]))
-const areas = (await readdir(new URL('crafts/', root))).filter((f) => f.endsWith('.json'))
+const areas = (await readdir(new URL('docs/crafts/', root))).filter((f) => f.endsWith('.json'))
 
 for (const file of areas) {
   const name = file.slice(0, -5)
-  const area = JSON.parse(await read(`crafts/${file}`))
-  const page = await read(`crafts/${name}.md`)
+  const area = JSON.parse(await read(`docs/crafts/${file}`))
+  const page = await read(`docs/crafts/${name}.md`)
   const fault = (text) => faults.push(`${name}: ${text}`)
   for (const s of sections) if (!page.includes(`\n## ${s}\n`)) fault(`the page has no "${s}" section`)
   if (!area.pieces.length) fault('has no test pieces')
@@ -29,7 +29,7 @@ for (const file of areas) {
     if (!source) fault(`${p.id}: photograph ${p.photo} is not in the source catalogue`)
     else if (!source.image)
       fault(`${p.id}: ${p.photo} may only be linked, so it cannot be a test photograph`)
-    if (!existsSync(new URL(`crafts/pictures/${p.id}/photo.jpg`, root)))
+    if (!existsSync(new URL(`docs/crafts/pictures/${p.id}/photo.jpg`, root)))
       fault(`${p.id}: photo.jpg is missing`)
     const best = p.versions.filter((v) => v.result === 'best')
     if (best.length !== 1)
@@ -37,7 +37,7 @@ for (const file of areas) {
     for (const v of p.versions) {
       const at = `${p.id} version ${v.n}`
       if (!results.includes(v.result)) fault(`${at}: result must be ${results.join(', ')}`)
-      if (!existsSync(new URL(`crafts/pictures/${p.id}/${v.n}.jpg`, root)))
+      if (!existsSync(new URL(`docs/crafts/pictures/${p.id}/${v.n}.jpg`, root)))
         fault(`${at}: its picture is missing`)
       if (v.result !== 'waiting' && !v.why) fault(`${at}: say why it is ${v.result}`)
     }
@@ -63,8 +63,8 @@ for (const file of areas) {
   }
   const next = `${page.slice(0, a + open.length)}\n\n${table}\n\n${page.slice(b)}`
   if (next === page) continue
-  if (check) fault('its table is out of date. Run npm run crafts')
-  else await writeFile(new URL(`crafts/${name}.md`, root), next)
+  if (check) fault('its table is out of date. Run npm run bake -- crafts')
+  else await writeFile(new URL(`docs/crafts/${name}.md`, root), next)
 }
 
 function draw(p, measured) {

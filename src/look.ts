@@ -3,9 +3,10 @@
 // A view gives only the height of its sun, how much of the sky is cloud, and its haze.
 // Nothing here may be tuned for a single place. Light is measured against the open clear
 // sky: ground of paint 1 under that sky alone, without the sun, has the brightness 1.
-export type Weather = { cloud: number; haze: number }
+// `mist` hangs low under trees, as a share of the light lost in a metre.
+export type Weather = { cloud: number; haze: number; mist?: number }
 
-// 15 July, 16:00, a clear summer afternoon. Haze is the share of light lost per metre.
+// 21 June, 9:30 by the clock, a clear summer morning. Haze is the share of light lost per metre.
 export const walkWeather: Weather = { cloud: 0.05, haze: 0.00023 }
 
 export const globalLook = {
@@ -21,6 +22,9 @@ export const globalLook = {
   key: 0.175,
   adapt: 0.42,
   hold: 0.85,
+  // A photograph without sky is printed until that part reaches at least this. In the plates of
+  // covered walks and rooms it always has the same pale tone, where the eye would see dusk.
+  print: 0.5,
   // Film: balance, contrast round middle grey, foot, lift of the black, and a shoulder that
   // starts early and ends below white, so that sunlit walls keep their grain.
   balance: [1.032, 1, 0.95] as [number, number, number],
@@ -32,6 +36,13 @@ export const globalLook = {
   far: 7,
   keep: 0.35,
 }
+
+// The painted sky of the walk, and the air before far things, against the light on the ground.
+// Painted as they are they shine 2.5 times as bright as in the accepted pictures, whose palest
+// parts of the sky had the brightness 1.2, and views from above turned to milk. The sky keeps
+// a little more, or its clouds look like rain.
+export const walkSky = 0.55
+export const walkAir = 0.45
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.

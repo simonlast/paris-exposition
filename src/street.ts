@@ -1,3 +1,4 @@
+import { cutting } from './renderer/cutting.ts'
 import { jungmann } from './jungmann.ts'
 import { dimRoom, dimSide, dimWindow } from './dim'
 import { redfernWindow } from './redfernWindow.ts'
@@ -32,8 +33,10 @@ import {
   crest,
   arcProfile,
   lampStations,
-  archRelief,
+  archFrom,
+  archRim,
 } from './galleryOrnament.ts'
+import { beforehand } from './beforehand/index.ts'
 import { pairedShop, pairOffset } from './westShops.ts'
 import { registerSolid } from './renderer/occluders.ts'
 import { registerBacking } from './renderer/staticBatches'
@@ -442,7 +445,7 @@ const landingLip = casting(arc(2.875, 4.31, 0.77), arc(2.875, 4.03, 0.78))
 const landingCarving = landingFrieze(),
   landingField = friezeField(),
   landingHead = rolledPierHead()
-function block(
+function* block(
   side: number,
   m: Finishes,
   b: ReturnType<typeof batch>,
@@ -1183,6 +1186,7 @@ function block(
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
+    yield
     end(s * a, -s, long && a < 10)
     if (lastSouth) landing()
     else end(s * e, s, false)
@@ -1191,10 +1195,10 @@ function block(
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
   const { opening: middle, axis } = centralAt(side)
-  for (const [opening, center] of [
-    [middle, axis],
-    [portals.south, sideCenterAt(-1, side)],
-    [portals.south, sideCenterAt(1, side)],
+  for (const [opening, center, name] of [
+    [middle, axis, side < 0 ? 'central' : 'eastern'],
+    [portals.south, sideCenterAt(-1, side), 'south'],
+    [portals.south, sideCenterAt(1, side), 'south'],
   ] as const) {
     const { half, flat, high, spring: low, impost } = opening
     const projection = side < 0 ? opening.westProjection : 0
@@ -1388,30 +1392,37 @@ function block(
     }
     for (const k of both) {
       at(side * 11.25 + k * 2.75 - (k < 0 ? projection : 0), y, center, (k * Math.PI) / 2)
-      const rim = profile(-0.215)
+      const rim = profile(archRim)
       for (const { x, y } of lampStations(rim)) {
         if (center - k * x > stop) continue
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
         put(bead, stone, bulb, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
+        const face = grid('rim:' + name + ':' + j, () =>
+          folding(archFrom(beforehand(`${name} ${j}`)), 'xy'),
+        )
         b.panelAt(face, m.arch, 0xfaefdc, 0, 0, 0)
+        yield
       }
     }
   }
 }
-const displayRange = 45
-export function street(scene: T.Scene, m: Finishes) {
+// Goods in pieces get simpler by themselves, and a window that fills at once is plain to see.
+const displayRange = cutting ? Infinity : 45
+export function* street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
+  yield
   const detail = detailSet(scene)
   const grid = portalGrids()
   for (const side of both) {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
-    block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
+    yield* block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
+    yield
     facade.flush()
     b.flush()
+    yield
   }
   // Goods behind glass are too fine to read from afar. The woodwork, signs
   // and panes of each front stay in every view.

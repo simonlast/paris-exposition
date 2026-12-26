@@ -210,6 +210,19 @@ function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
 }
 
 /** Read a head. */
+// (Whatever stands below this line changes no file, see tools/pieces.mjs.)
+/** How a head begins: how many pieces and steps it has, and where the lists of them start. */
+export const startOf = (head: Uint32Array) => ({
+  many: head[0],
+  steps: head[1],
+  from: words + 4 * head[4],
+})
+/** How many words the whole head has, as told by how it begins. */
+export function headSize(head: Uint32Array) {
+  const { many, steps, from } = startOf(head)
+  return from + 8 * many + 6 * steps + 2
+}
+/** What a head tells, read. */
 export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
   const [many, steps, simplest, stride, rounded] = head
   let from = words

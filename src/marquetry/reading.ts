@@ -1,40 +1,102 @@
 import type { Piece } from './file.ts'
+import type { Steps } from './first.ts'
 import type { Reads } from './library.ts'
+import type { Parcel } from './packed.ts'
 import type { Answer, Ask } from './library.worker.ts'
+import type { Begin } from './steps.worker.ts'
 
-/** Has a worker fetch and read the files of a library. `first` is its first file. */
-export function readingApart(files: string[], first: Uint8Array<ArrayBuffer>) {
+/** How many read at a time. The page, the browser and the card's own process need theirs too. */
+export const readersFor = (cores: number) => Math.max(1, Math.min(4, Math.floor(cores / 2) - 1))
+
+/**
+ * Has a worker fetch the files of a library, and a few others read them. `first` is its first file, once it is
+ * there, and `view` the address of one with what the first view needs (first.ts).
+ */
+export function readingApart(
+  files: string[],
+  first: Promise<Uint8Array<ArrayBuffer>>,
+  view?: string,
+  /** Whether the card lays packed pieces out by itself. */
+  packs = false,
+) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
-  const post = (ask: Ask) => worker.postMessage(ask)
-  post({ files: files.map((file) => new URL(file, document.baseURI).href), first })
-  const waiting = new Map<number, [(pieces: Piece[]) => void, (error: Error) => void]>()
-  worker.onmessage = ({ data: { id, pieces } }: MessageEvent<Answer>) => {
+  const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
+  const many = readersFor(navigator.hardwareConcurrency || 4)
+  const ports: MessagePort[] = []
+  const readers = Array.from({ length: many }, () => {
+    const reader = new Worker(new URL('./steps.worker.ts', import.meta.url), { type: 'module' })
+    const { port1, port2 } = new MessageChannel()
+    reader.postMessage({ port: port1, packs, keep: 128e6 / many } satisfies Begin, [port1])
+    ports.push(port2)
+    return reader
+  })
+  const whole = (file: string) => new URL(file, document.baseURI).href
+  post({ files: files.map(whole), view: view && whole(view), readers: ports }, ports)
+  first.then(
+    (first) => post({ first }),
+    () => [worker, ...readers].forEach((one) => one.terminate()),
+  )
+  let hand = (_: typeof first | Awaited<typeof first>) => {}
+  const opened: typeof first = new Promise((done) => (hand = done))
+  first.catch(() => hand(first))
+  let tell = (_: Steps) => {}
+  const steps = new Promise<Steps>((done) => (tell = done))
+  const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
+  const take = ({ data }: MessageEvent<Answer>) => {
+    if ('steps' in data) return tell(data.steps)
+    if ('opened' in data) return hand(data.opened)
+    const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
     if (pieces) done(pieces)
+    else if (dropped) failed(new DOMException('Nobody wants it any more', 'AbortError'))
     else failed(Error('A step could not be read'))
   }
   // It asks again after a while, which is all that can be done here.
-  worker.onerror = () => {
+  const stopped = () => {
+    hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
+  }
+  for (const one of [worker, ...readers]) {
+    one.onmessage = take
+    one.onerror = stopped
   }
   let shapes = 0,
     asks = 0
   const reads: Reads = (where) => {
     const shape = shapes++
     let told = false
-    return (step) =>
-      new Promise((done, failed) => {
-        const id = asks++
+    const coming = new Map<number, { id: number; by: number; pieces: Promise<Piece[] | Parcel> }>()
+    return (step, by = 1) => {
+      const found = coming.get(step)
+      if (found) {
+        if (found.by !== by) post({ id: found.id, by })
+        found.by = by
+        return found.pieces
+      }
+      const id = asks++
+      const pieces = new Promise<Piece[] | Parcel>((done, failed) => {
         waiting.set(id, [done, failed])
         // Where it lies is only said once.
-        post({ id, shape, step, where: told ? undefined : where })
+        post({ id, shape, step, by, where: told ? undefined : where })
         told = true
-      })
+      }).finally(() => coming.delete(step))
+      coming.set(step, { id, by, pieces })
+      return pieces
+    }
   }
   return {
     reads,
+    /** The first file with its heads unpacked, which the worker needs as well. */
+    opened,
+    /** What the first view needs of each shape, if there is a list. */
+    steps,
+    /** The same, where the page knows it from an earlier visit (lately.ts). */
+    expect(known: Steps) {
+      post({ known })
+      tell(known)
+    },
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

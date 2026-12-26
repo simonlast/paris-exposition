@@ -1,3 +1,4 @@
+import { atOnce } from './marquetry/turns.ts'
 import { cutting } from './renderer/cutting.ts'
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
@@ -6,7 +7,7 @@ import { groundPicture } from './backdrop/groundPicture.ts'
 import { officeCourtGLSL } from './ground/layout.ts'
 import { walks } from './outer/clubPlan.ts'
 import { moserFloor } from './outer/moserPlan.ts'
-import { cell, meadow } from './meadow.ts'
+import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { needles } from './sprigs.ts'
@@ -2396,7 +2397,7 @@ function beddingMaterial(clock: { value: number }) {
           tuft=tussock(root.xz);
           away=distance(cameraPosition,root.xyz);
           // The share of the blades that stands at this distance.
-          float cover=away<4. ? pow(min(1.,2.4/away),3.95) : .133*pow(min(1.,9./away),1.25);
+          float cover=${standingGLSL};
           float rank=normal.y, wide=min(4.,pow(cover,-.45));
           // The palace gardens, the only grass that travels, follow the city's
           // ground picture: grass in green, tree shade in red.
@@ -2479,7 +2480,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      '#pragma centroid\nvarying vec2 vStrand;\n' +
+      '#pragma centroid\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       shader.fragmentShader
@@ -2916,6 +2917,8 @@ const always = (
     dim.set([shades[k], 0, 0, full], 4 * i)
   })
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
+  // As no leaf grows, only the wind carries it: .4 times .03 and .004 along each axis.
+  mesh.geometry.userData.moves = 0.016
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */
@@ -2940,7 +2943,8 @@ const always = (
 }
 
 // Draw everything sown so far. Returns the per-frame choice of detail.
-export function plantBedding(scene: T.Scene, clock: { value: number }) {
+export const plantBedding = (scene: T.Scene, clock: { value: number }) => atOnce(bedding(scene, clock))
+export function* bedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
   const plots = new Map<string, { kind: Species; form: number; plants: Required<Seedling>[] }>()
   let count = 0
@@ -2959,6 +2963,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
+  // Whether leaves within reach are still to be made.
+  let unmade = false
   beds = []
   const pieces = cutting
   const drawn: {
@@ -3039,11 +3045,14 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const shades = Uint8Array.from(plants, (p) => 255 * p.shade)
     for (const [k, mesh] of meshes.entries()) {
       const own = terms(kind, levels[k])
-      const dim = new T.InstancedBufferAttribute(
-        Uint8Array.from({ length: 4 * plants.length }, (_, i) => (i % 4 ? own[i % 4] : shades[i / 4])),
-        4,
-        true,
-      )
+      const each = new Uint8Array(4 * plants.length)
+      for (let i = 0; i < plants.length; i++) {
+        each[4 * i] = shades[i]
+        each[4 * i + 1] = own[1]
+        each[4 * i + 2] = own[2]
+        each[4 * i + 3] = own[3]
+      }
+      const dim = new T.InstancedBufferAttribute(each, 4, true)
       mesh.instanceMatrix = last.instanceMatrix
       mesh.instanceColor = last.instanceColor
       mesh.boundingSphere = last.boundingSphere
@@ -3055,6 +3064,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   }
   const turf: T.InstancedMesh[][] = []
   for (const { kind, form, plants } of plots.values()) {
+    yield
     const steps = ladder(kind)
     if (grasses.has(kind)) {
       const { meshes } = raise(kind, form, plants, steps)
@@ -3121,6 +3131,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     drawn.push({ near, sketches, ball, end, due: 0, away: pieces ? undefined : away(kind, plants) })
   }
   for (const group of aways.values()) {
+    yield
     const wider = group.plants.map((p) => ({ ...p, size: 1.7 * p.size, height: 1.1 * p.height }))
     const { meshes } = raise(group.kind, 0, wider, ladder(group.kind).slice(-1))
     group.mesh = meshes[0]
@@ -3148,29 +3159,43 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         colour: 0xffffff,
         shade: 0.15,
       })),
-      ladder('sward'),
-    ).meshes,
-    grassLevel,
+      ladder('sward').slice(0, 1),
+    ).meshes[0],
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
-  const show = (eye: T.Vector3, zoom = 1) => {
-    // All of it only depends on where the visitor stands.
-    if (!arrived && shownFor.equals(eye) && shownAt === zoom) return
-    // Most beds are far from any distance at which they change.
-    const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
-    gone = anew ? 0 : gone + shownFor.distanceTo(eye)
-    arrived = false
-    shownFor.copy(eye)
-    shownAt = zoom
+  const lawns = (eye: T.Vector3) => {
     roam(eye)
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
+  }
+  // Whether the lawns are laid out for a pool just now, and not for the visitor.
+  let elsewhere = false
+  const show = (eye: T.Vector3, zoom = 1, forPool = false) => {
+    // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
+    if (forPool && pieces) {
+      elsewhere = true
+      return lawns(eye)
+    }
+    // All of it only depends on where the visitor stands.
+    if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {
+      if (elsewhere) lawns(eye)
+      elsewhere = false
+      return
+    }
+    elsewhere = false
+    // Most beds are far from any distance at which they change.
+    const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
+    gone = anew ? 0 : gone + shownFor.distanceTo(eye)
+    arrived = false
+    shownFor.copy(eye)
+    shownAt = zoom
+    lawns(eye)
     let swapped = false
     for (const { mesh, ball, end } of aways.values()) {
       const before = mesh!.visible
@@ -3196,14 +3221,16 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         else mesh.layers.disable(closeCity)
       }
     }
-    if (eye.distanceToSquared(asked) > 0.01) {
+    const gap = eye.distanceToSquared(asked)
+    if (unmade || gap > 0.01) {
       asked.copy(eye)
       const plants: Plant[] = []
       for (const { near, ball } of drawn) {
         const away = eye.distanceTo(ball.center) - ball.radius
         for (const plot of near) if (away < (plot.reach ?? Infinity) + 1) plot.within(plants, eye)
       }
-      within.sort(eye, plants)
+      // Whoever walks gets them some at a time. A photograph or a landing has all at once.
+      unmade = within.sort(eye, plants, gap < 1 ? 60 : Infinity)
     }
   }
   return show

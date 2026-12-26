@@ -4,6 +4,8 @@
 // kept, then cut again. Any mix of steps chosen by `cut` therefore closes
 // without a gap. After Karis, Stubbe and Wihlidal, "Nanite: A Deep Dive",
 // SIGGRAPH 2021, with meshoptimizer doing the cutting and simplifying.
+import { exposed } from './exposed.ts'
+import { unlike } from './likeness.ts'
 import { MeshoptClusterizer, MeshoptSimplifier } from 'meshoptimizer'
 
 export const ready = Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready])
@@ -12,6 +14,23 @@ const triangles = 512
 const together = 4
 // A shape is not simplified below this.
 const least = 48
+// Two corners look alike if their light and colour are no further apart, squared.
+const alike = 0.06
+// A step that is off by less than this, as a share of how far it reaches, needs no comparing.
+const slight = 0.02
+// What twice the error costs beside how unlike the shape a step is.
+const dear = 0.03
+// How far off a step may be, as a share of how large the shape is, before it counts as rough. A
+// rough one is right for a handful of dots, but it also stands there while finer ones are on
+// their way. So it has to look like the shape and may not reach beyond it.
+const likeness = 0.1
+// In a mass of leaves each step counts as this much further off than those below it, or many
+// steps would share one error and be taken at once. What they are really off is measured.
+const rung = 1.12
+// What growing adds to the error in such a mass, beside what it adds elsewhere.
+const blot = 0.5
+// Steps are compared with what they stand for from this many triangles down.
+const plenty = 2048
 // A plant far away covers a handful of dots, and there may be a hundred thousand of them. How
 // far off its steps are is measured in pictures (measure.ts), so it may go on to this.
 export const fewest = 6
@@ -52,6 +71,10 @@ class Vertices {
   readonly given: number
   readonly size: number
   readonly like: number[] = []
+  // Which given vertex each of them stood on at first.
+  readonly home: number[] = []
+  /** Of a mass of leaves, how much of its part shows from anywhere, for each given vertex. */
+  shows?: Float32Array
   constructor(position: Float32Array, extra: Float32Array, size: number) {
     this.position = position
     this.extra = extra
@@ -69,13 +92,17 @@ class Vertices {
     this.extra = wider(this.extra)
     this.place = wider(this.place)
   }
+  showing(v: number) {
+    // Close by, somebody may look between the leaves from where nobody looked here.
+    return Math.max(0.02, this.shows?.[v < this.given ? v : this.like[v - this.given]] ?? 1)
+  }
   /** How far off growing has taken the corners of some triangles, step after step, as an error. */
   drift(index: Uint32Array) {
-    const { position, given, like } = this
+    const { position, given, home } = this
     let far = 0
     for (const v of index) {
       if (v < given) continue
-      const from = like[v - given]
+      const from = home[v - given]
       let sum = 0
       for (let k = 0; k < 3; k++) sum += (position[3 * v + k] - position[3 * from + k]) ** 2
       far = Math.max(far, sum)
@@ -99,6 +126,15 @@ class Vertices {
     if (!places.has(at)) places.set(at, to)
     this.place[to] = places.get(at)!
     this.like.push(v < this.given ? v : this.like[v - this.given])
+    this.home.push(v < this.given ? v : this.home[v - this.given])
+    return to
+  }
+  /** One that stands where `v` does and looks like another. */
+  dressed(v: number, as: number) {
+    const to = this.add(v, [0, 0, 0], 1, new Map([[this.place[v], this.place[v]]]))
+    const { extra, size, given } = this
+    extra.copyWithin(size * to, size * as, size * (as + 1))
+    this.like[to - given] = as < given ? as : this.like[as - given]
     return to
   }
 }
@@ -150,15 +186,84 @@ function ballOf(index: Uint32Array, p: Float32Array): number[] {
 
 let head = new Int32Array(0)
 // Cut by place alone: hard edges and separate leaves do not end a piece early.
-function split(index: Uint32Array, p: Float32Array, place: Uint32Array): Uint32Array[] {
-  if (index.length <= 3 * triangles) return [index]
+// A mass of leaves is cut into bunches of whole leaves, small enough that other plants hide many of
+// them. Halved again and again across its longest side.
+const bunch = 128
+function bunches(index: Uint32Array, p: Float32Array, place: Uint32Array): Uint32Array[] {
+  if (index.length <= 3 * bunch) return [index]
+  const parent = new Map<number, number>()
+  const find = (v: number) => {
+    let at = v
+    while (parent.get(at) !== at) at = parent.get(at)!
+    while (parent.get(v) !== at) {
+      const next = parent.get(v)!
+      parent.set(v, at)
+      v = next
+    }
+    return at
+  }
+  for (const v of index) if (!parent.has(place[v])) parent.set(place[v], place[v])
+  for (let t = 0; t < index.length; t += 3)
+    for (const v of [index[t + 1], index[t + 2]]) parent.set(find(place[v]), find(place[index[t]]))
+  const parts = new Map<number, { from: number[]; middle: number[] }>()
+  for (let t = 0; t < index.length; t += 3) {
+    const at = find(place[index[t]])
+    let part = parts.get(at)
+    if (!part) parts.set(at, (part = { from: [], middle: [0, 0, 0] }))
+    part.from.push(t)
+    for (let j = 0; j < 9; j++) part.middle[j % 3] += p[3 * index[t + Math.floor(j / 3)] + (j % 3)]
+  }
+  const cornersOf = (from: number[]) =>
+    Uint32Array.from(from.flatMap((t) => [index[t], index[t + 1], index[t + 2]]))
+  const out: Uint32Array[] = []
+  const small: { from: number[]; middle: number[] }[] = []
+  for (const { from, middle } of parts.values())
+    // A long branch is cut like any other surface.
+    if (from.length > bunch) out.push(...split(cornersOf(from), p, place, bunch))
+    else small.push({ from, middle: middle.map((v) => v / (3 * from.length)) })
+  // What lies near each other in space also comes together in a bunch, sixteen triangles at a time,
+  // as the card draws them.
+  const halve = (some: typeof small, most: number): (typeof small)[] => {
+    const all = some.reduce((n, { from }) => n + from.length, 0)
+    if (all <= most || some.length < 2) return some.length ? [some] : []
+    const wide = [0, 1, 2].map((k) => {
+      const at = some.map(({ middle }) => middle[k])
+      return Math.max(...at) - Math.min(...at)
+    })
+    const k = wide.indexOf(Math.max(...wide))
+    some.sort((a, b) => a.middle[k] - b.middle[k])
+    // Full bunches on one side, whatever is left over on the other.
+    const goal = Math.ceil(all / 2 / most) * most
+    let sum = 0,
+      cut = 0
+    while (cut < some.length - 1 && (!cut || sum + some[cut].from.length <= goal))
+      sum += some[cut++].from.length
+    return [...halve(some.slice(0, cut), most), ...halve(some.slice(cut), most)]
+  }
+  for (const some of halve(small, bunch))
+    out.push(
+      cornersOf(
+        halve(some, 16)
+          .flat()
+          .flatMap(({ from }) => from),
+      ),
+    )
+  return out
+}
+function split(
+  index: Uint32Array,
+  p: Float32Array,
+  place: Uint32Array,
+  most = triangles,
+): Uint32Array[] {
+  if (index.length <= 3 * most) return [index]
   const welded = index.map((v) => place[v])
   const {
     meshlets,
     vertices,
     triangles: corners,
     meshletCount,
-  } = MeshoptClusterizer.buildMeshletsFlex(welded, p, 3, 255, triangles / 4, triangles, 0, 2)
+  } = MeshoptClusterizer.buildMeshletsFlex(welded, p, 3, 255, most / 4, most, 0, 2)
   // The cutter answers in places. Find the corners each triangle came from, by
   // its lowest place, which few triangles share.
   if (head.length < place.length) head = new Int32Array(2 * place.length)
@@ -319,14 +424,12 @@ type Bit = {
   stays: boolean
   /** Leaf, petal or stem, if the maker says so. */
   sort: number
+  /** How much of it shows from anywhere, as a share. */
+  shown: number
 }
 // The parts of a shape that do not touch, and which one a corner belongs to.
-function bitsOf(
-  index: Uint32Array,
-  held: Uint8Array,
-  { place, position: p, like }: Vertices,
-  sorts?: ArrayLike<number>,
-) {
+function bitsOf(index: Uint32Array, held: Uint8Array, vertices: Vertices, sorts?: ArrayLike<number>) {
+  const { place, position: p, like } = vertices
   const parent = new Map<number, number>()
   const find = (i: number) => {
     let at = i
@@ -353,7 +456,7 @@ function bitsOf(
         hi = [-Infinity, -Infinity, -Infinity]
       const v = index[t]
       const sort = sorts?.[v < sorts.length ? v : like[v - sorts.length]] ?? 0
-      bits.set(at, (bit = { from: [], lo, hi, area: 0, stays: false, sort }))
+      bits.set(at, (bit = { from: [], lo, hi, area: 0, stays: false, sort, shown: vertices.showing(v) }))
     }
     bit.from.push(t)
     bit.area += areaOf(index, t, p)
@@ -417,9 +520,9 @@ function balance(all: Bits, now: Map<Bit, number>, massed: boolean) {
   for (const bit of all.bits.values()) {
     let sum = sorts.get(bit.sort)
     if (!sum) sorts.set(bit.sort, (sum = { all: 0, fixed: 0, free: 0 }))
-    const area = now.get(bit) ?? 0
-    sum.all += bit.area
-    if (!area) error = Math.max(error, leaf * Math.sqrt(bit.area))
+    const area = bit.shown * (now.get(bit) ?? 0)
+    sum.all += bit.shown * bit.area
+    if (!area) error = Math.max(error, leaf * Math.sqrt(bit.shown * bit.area))
     else if (bit.stays || bit.from.length > most) sum.fixed += area
     else sum.free += area * (by.get(bit) ?? 1) ** 2
   }
@@ -543,13 +646,25 @@ function thin(
     // Leaves should not wait for the stem they stand on. It can go in a later step.
     // Of anything but leaves each part counts, like a letter of a sign. One that
     // goes leaves a hole of its own size.
-    const wide = Math.sqrt(Math.max(...some.map(({ area }) => area)))
+    const shows = (some: Bit[]) => some.reduce((sum, { area, shown }) => sum + area * shown, 0)
+    some.sort((a, b) => a.from[0] - b.from[0])
+    const half = some.filter((_, k) => (k + i) % 2)
+    // In a mass of leaves those stay that show most.
+    const stay = vertices.shows
+      ? some
+          .map((bit) => ({ bit, worth: bit.shown * (half.includes(bit) ? 1.15 : 1) }))
+          .sort((a, b) => b.worth - a.worth)
+          .slice(0, half.length)
+          .map(({ bit }) => bit)
+      : half
+    const goes = some.filter((bit) => !stay.includes(bit))
+    const wide = Math.sqrt(
+      Math.max(...(vertices.shows ? goes : some).map(({ area, shown }) => area * shown)),
+    )
     const hole = massed ? leaf * wide : wide
     if (left < 0.75 * index.length && hole > 1.5 * error) break
-    some.sort((a, b) => a.from[0] - b.from[0])
-    const all = some.reduce((sum, bit) => sum + bit.area, 0)
-    const stay = some.filter((_, k) => (k + i) % 2)
-    const kept = stay.reduce((sum, bit) => sum + bit.area, 0)
+    const all = shows(some),
+      kept = shows(stay)
     if (!kept) continue
     const by = Math.sqrt(all / kept)
     // One that would grow out of proportion shows.
@@ -560,7 +675,10 @@ function thin(
         gone.add(bit)
         left -= 3 * bit.from.length
       }
-    error = Math.max(error, massed ? hole * by : Math.max(hole, growth(most, by)))
+    // Those that grow may show more than those that went.
+    const widest = leaf * Math.sqrt(Math.max(...stay.map(({ area }) => area))) * by
+    const off = by > 1.02 ? Math.max(hole, widest) : hole
+    error = Math.max(error, massed ? off : Math.max(hole, growth(most, by)))
     if (error >= worst) return
   }
   if (!gone.size) return
@@ -586,6 +704,321 @@ function thin(
   return { index: new Uint32Array(out), error }
 }
 
+// Whether something stays within the box of what it stands for, but for a little.
+function inside(whole: Uint32Array, index: Uint32Array, position: Float32Array) {
+  const boxOf = (index: Uint32Array) => {
+    const box = [Infinity, Infinity, Infinity, Infinity, Infinity, Infinity]
+    for (const v of index)
+      for (let k = 0; k < 3; k++) {
+        box[k] = Math.min(box[k], position[3 * v + k])
+        box[k + 3] = Math.min(box[k + 3], -position[3 * v + k])
+      }
+    return box
+  }
+  const box = boxOf(whole),
+    other = boxOf(index)
+  const most = 0.03 * Math.hypot(box[0] + box[3], box[1] + box[4], box[2] + box[5])
+  return other.every((n, k) => n > box[k] - most)
+}
+
+// Without the parts that show least for each triangle they take. The others stay as they are.
+function without(whole: Uint32Array, goal: number, { bits }: Bits): Simpler {
+  const worth = ({ area, from }: Bit) => area / from.length
+  const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => worth(a) - worth(b))
+  const gone = new Set<Bit>()
+  let left = whole.length,
+    hole = 0
+  for (const bit of loose) {
+    if (left <= goal) break
+    if (left === 3 * bit.from.length) break
+    gone.add(bit)
+    left -= 3 * bit.from.length
+    hole = Math.max(hole, bit.area)
+  }
+  const out = [...bits.values()].flatMap((bit) =>
+    gone.has(bit) ? [] : bit.from.flatMap((t) => [...whole.subarray(t, t + 3)]),
+  )
+  return { index: new Uint32Array(out), error: Math.sqrt(hole) }
+}
+
+// Whether what stands for some triangles has the same edges: towards its neighbours, and where the
+// shape itself is open. A dome is often made of open shells laid against each other, and gaps
+// would open between them if one drew back.
+function sameEdge(whole: Uint32Array, less: Uint32Array, place: Uint32Array) {
+  // How often each edge is passed one way more than the other.
+  const edges = new Map<number, number>()
+  const count = (index: Uint32Array, by: number) => {
+    for (let t = 0; t < index.length; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const from = place[index[t + k]],
+          to = place[index[t + ((k + 1) % 3)]]
+        const edge = Math.min(from, to) * place.length + Math.max(from, to)
+        edges.set(edge, (edges.get(edge) ?? 0) + (from < to ? by : -by))
+      }
+  }
+  count(whole, 1)
+  count(less, -1)
+  return [...edges.values()].every((n) => !n)
+}
+
+/** Simpler by moving all corners of a cell to one of them. That keeps the bulk of a shape. */
+function gathered(whole: Uint32Array, goal: number, held: Uint8Array, position: Float32Array) {
+  const own = new Map<number, number>()
+  const index = whole.map((v) => {
+    if (!own.has(v)) own.set(v, own.size)
+    return own.get(v)!
+  })
+  const from = [...own.keys()]
+  const places = new Float32Array(3 * from.length)
+  from.forEach((v, i) => places.set(position.subarray(3 * v, 3 * v + 3), 3 * i))
+  const [less, error] = MeshoptSimplifier.simplifySloppy(
+    index,
+    places,
+    3,
+    Uint8Array.from(from, (v) => held[v]),
+    goal,
+    1,
+  )
+  const simpler: Simpler = {
+    index: Uint32Array.from(less, (i) => from[i]),
+    error: error * MeshoptSimplifier.getScale(places, 3),
+  }
+  return simpler
+}
+
+/**
+ * The corners of simpler triangles, each looking like the surface it stands for. The simplifier
+ * may give a wall the corner of the roof beside it, and the light would run from one to the other.
+ * `looks` are the numbers of light and colour.
+ */
+function dress(whole: Uint32Array, less: Uint32Array, vertices: Vertices, looks: number[]) {
+  const { size, place } = vertices
+  let { position: p, extra } = vertices
+  const n = whole.length / 3
+  const u = [0, 0, 0],
+    v = [0, 0, 0]
+  const face = (list: Uint32Array, t: number, to: Float32Array, at: number) => {
+    const a = 3 * list[t],
+      b = 3 * list[t + 1],
+      c = 3 * list[t + 2]
+    for (let k = 0; k < 3; k++) {
+      u[k] = p[b + k] - p[a + k]
+      v[k] = p[c + k] - p[a + k]
+    }
+    const x = u[1] * v[2] - u[2] * v[1],
+      y = u[2] * v[0] - u[0] * v[2],
+      z = u[0] * v[1] - u[1] * v[0]
+    const long = Math.hypot(x, y, z) || 1
+    to[at] = x / long
+    to[at + 1] = y / long
+    to[at + 2] = z / long
+  }
+  // Which way each triangle faces, and all of them around each corner, summed up.
+  const faces = new Float32Array(3 * n)
+  const number = new Map<number, number>()
+  for (const v of whole) if (!number.has(v)) number.set(v, number.size)
+  const ways = new Float32Array(3 * number.size)
+  const beside = new Map<number, number[]>()
+  for (const v of number.keys()) {
+    const some = beside.get(place[v])
+    if (some) some.push(v)
+    else beside.set(place[v], [v])
+  }
+  for (let t = 0; t < n; t++) {
+    face(whole, 3 * t, faces, 3 * t)
+    for (let j = 0; j < 3; j++) {
+      const at = 3 * number.get(whole[3 * t + j])!
+      for (let k = 0; k < 3; k++) ways[at + k] += faces[3 * t + k]
+    }
+  }
+  const f = new Float32Array(3)
+  const fits = (v: number) => {
+    const at = number.get(v)
+    if (at === undefined) return -1
+    const x = ways[3 * at],
+      y = ways[3 * at + 1],
+      z = ways[3 * at + 2]
+    return (x * f[0] + y * f[1] + z * f[2]) / (Math.hypot(x, y, z) || 1)
+  }
+  const unlikely = (a: number, b: number) => {
+    let sum = 0
+    for (const k of looks) sum += (extra[size * a + k] - extra[size * b + k]) ** 2
+    return sum
+  }
+  // Where each triangle has its middle, and how far it reaches from there. Few shapes need it.
+  let middle: Float32Array | undefined
+  const reach = () => {
+    const out = new Float32Array(4 * n)
+    for (let t = 0; t < n; t++) {
+      for (let k = 0; k < 3; k++)
+        for (let j = 0; j < 3; j++) out[4 * t + k] += p[3 * whole[3 * t + j] + k] / 3
+      for (let j = 0; j < 3; j++) {
+        let far = 0
+        for (let k = 0; k < 3; k++) far += (p[3 * whole[3 * t + j] + k] - out[4 * t + k]) ** 2
+        out[4 * t + 3] = Math.max(out[4 * t + 3], Math.sqrt(far))
+      }
+    }
+    return out
+  }
+  /** The triangle nearest to a simpler one. One that faces elsewhere counts as further away. */
+  const nearest = (t: number) => {
+    middle ??= reach()
+    const m = [0, 0, 0]
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) m[k] += p[3 * less[t + j] + k] / 3
+    let long = 0
+    for (let k = 0; k < 3; k++)
+      for (let j = 0; j < 3; j++) long = Math.max(long, Math.abs(p[3 * less[t + j] + k] - m[k]))
+    let best = Infinity,
+      at = 0
+    for (let s = 0; s < n; s++) {
+      const x = middle[4 * s] - m[0],
+        y = middle[4 * s + 1] - m[1],
+        z = middle[4 * s + 2] - m[2]
+      const most = best + middle[4 * s + 3]
+      if (x * x + y * y + z * z >= most * most) continue
+      const turned = 1 - f[0] * faces[3 * s] - f[1] * faces[3 * s + 1] - f[2] * faces[3 * s + 2]
+      const far = Math.max(0, Math.sqrt(x * x + y * y + z * z) - middle[4 * s + 3]) + 2 * turned * long
+      if (far < best) {
+        best = far
+        at = s
+      }
+    }
+    return at
+  }
+  const made = new Map<string, number>()
+  const out = less.slice()
+  for (let t = 0; t < less.length; t += 3) {
+    face(less, t, f, 0)
+    let near = -1
+    for (let j = 0; j < 3; j++) {
+      const v = less[t + j]
+      // One that stood beside triangles that face this way keeps its looks. On a round surface
+      // that is itself, at an edge it may be another one in the same place.
+      const all = beside.get(place[v]) ?? [v]
+      let most = -1
+      for (const w of all) most = Math.max(most, fits(w))
+      if (all.length === 1 && most >= 0.5) continue
+      if (near < 0) near = nearest(t)
+      // The corner of that triangle that is nearest to this one.
+      let as = 0,
+        short = Infinity
+      for (let k = 0; k < 3; k++) {
+        const s = whole[3 * near + k]
+        const far = Math.hypot(
+          p[3 * s] - p[3 * v],
+          p[3 * s + 1] - p[3 * v + 1],
+          p[3 * s + 2] - p[3 * v + 2],
+        )
+        if (far < short) {
+          short = far
+          as = s
+        }
+      }
+      if (most >= 0.5) {
+        let off = Infinity
+        for (const w of all) {
+          if (fits(w) < most - 0.15) continue
+          const by = unlikely(w, as)
+          if (by < off || (by === off && w === v)) {
+            off = by
+            out[t + j] = w
+          }
+        }
+      } else if (unlikely(v, as) > alike) {
+        const name = v + ' ' + as
+        if (!made.has(name)) {
+          made.set(name, vertices.dressed(v, as))
+          ;({ position: p, extra } = vertices)
+        }
+        out[t + j] = made.get(name)!
+      }
+    }
+  }
+  return out
+}
+
+function surface(index: Uint32Array, p: Float32Array) {
+  let sum = 0
+  for (let t = 0; t < index.length; t += 3) {
+    const a = 3 * index[t],
+      b = 3 * index[t + 1],
+      c = 3 * index[t + 2]
+    const ux = p[b] - p[a],
+      uy = p[b + 1] - p[a + 1],
+      uz = p[b + 2] - p[a + 2],
+      vx = p[c] - p[a],
+      vy = p[c + 1] - p[a + 1],
+      vz = p[c + 2] - p[a + 2]
+    sum += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+  }
+  return sum
+}
+
+/** How far the corners of a shape lie from a simpler one at most, by some two hundred of them. */
+function strays(whole: Uint32Array, less: Uint32Array, p: Float32Array) {
+  const from = [...new Set(whole)]
+  const by = Math.max(1, Math.floor(from.length / 200))
+  const a = new Corner(),
+    b = new Corner(),
+    c = new Corner()
+  let most = 0
+  for (let i = 0; i < from.length; i += by) {
+    const x = p[3 * from[i]],
+      y = p[3 * from[i] + 1],
+      z = p[3 * from[i] + 2]
+    let near = Infinity
+    for (let t = 0; t < less.length && near > most; t += 3) {
+      a.at(p, less[t], x, y, z)
+      b.at(p, less[t + 1], x, y, z)
+      c.at(p, less[t + 2], x, y, z)
+      near = Math.min(near, toTriangle(a, b, c))
+    }
+    most = Math.max(most, near)
+  }
+  return Math.sqrt(most)
+}
+class Corner {
+  x = 0
+  y = 0
+  z = 0
+  at(p: Float32Array, v: number, x: number, y: number, z: number) {
+    this.x = p[3 * v] - x
+    this.y = p[3 * v + 1] - y
+    this.z = p[3 * v + 2] - z
+  }
+}
+/** The square of how far a triangle lies from the middle of all, after Ericson. */
+function toTriangle(a: Corner, b: Corner, c: Corner) {
+  const abx = b.x - a.x,
+    aby = b.y - a.y,
+    abz = b.z - a.z,
+    acx = c.x - a.x,
+    acy = c.y - a.y,
+    acz = c.z - a.z
+  const at = (v: number, w: number) =>
+    (a.x + v * abx + w * acx) ** 2 + (a.y + v * aby + w * acy) ** 2 + (a.z + v * abz + w * acz) ** 2
+  const d1 = -(abx * a.x + aby * a.y + abz * a.z),
+    d2 = -(acx * a.x + acy * a.y + acz * a.z)
+  if (d1 <= 0 && d2 <= 0) return at(0, 0)
+  const d3 = -(abx * b.x + aby * b.y + abz * b.z),
+    d4 = -(acx * b.x + acy * b.y + acz * b.z)
+  if (d3 >= 0 && d4 <= d3) return at(1, 0)
+  const vc = d1 * d4 - d3 * d2
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return at(d1 / (d1 - d3 || 1), 0)
+  const d5 = -(abx * c.x + aby * c.y + abz * c.z),
+    d6 = -(acx * c.x + acy * c.y + acz * c.z)
+  if (d6 >= 0 && d5 <= d6) return at(0, 1)
+  const vb = d5 * d2 - d1 * d6
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return at(0, d2 / (d2 - d6 || 1))
+  const va = d3 * d6 - d5 * d4
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6) || 1)
+    return at(1 - w, w)
+  }
+  const all = va + vb + vc || 1
+  return at(vb / all, vc / all)
+}
+
 // The mean of some numbers over the surface, for each loose part and for all of one sort.
 function meansOf({ bits }: Bits, index: Uint32Array, { position, extra, size }: Vertices) {
   const own = new Map<Bit, Float64Array>()
@@ -604,9 +1037,10 @@ function meansOf({ bits }: Bits, index: Uint32Array, { position, extra, size }: 
     let all = sorts.get(bit.sort)
     if (!all) sorts.set(bit.sort, (all = { parts: 0, area: 0, sum: new Float64Array(size) }))
     all.parts++
-    all.area += area
+    // The mean is that of what shows.
+    all.area += bit.shown * area
     for (let k = 0; k < size; k++) {
-      all.sum[k] += mean[k]
+      all.sum[k] += bit.shown * mean[k]
       mean[k] /= area
     }
     own.set(bit, mean)
@@ -682,14 +1116,29 @@ export function clusters(
   const vertices = new Vertices(position, extra, weights.length)
   let { place } = vertices
   const rim = rims(index, position, place)
+  // Whether its steps are held against pictures, and so may be chosen by what shows.
+  const judged = massed && until < least
+  if (judged) {
+    const bits = bitsOf(index, new Uint8Array(place.length), vertices)
+    const first = new Map<Bit, number>()
+    vertices.shows = exposed(position, index, (v) => {
+      const bit = bits.of(v)
+      if (!first.has(bit)) first.set(bit, v)
+      return first.get(bit)!
+    })
+  }
   const steps: Step[] = []
-  let level: Piece[] = split(index, position, place).map((index) => ({
+  const cutUp = judged ? bunches : split
+  let level: Piece[] = cutUp(index, position, place).map((index) => ({
     index,
     ball: ballOf(index, position),
     step: -1,
     replaced: false,
   }))
   const all = [...level]
+  // Leaves are too many for anyone to follow one, and are measured in pictures.
+  const looks = shades.flatMap((n, k) => (n ? [k] : []))
+  const rough = massed ? Infinity : likeness * around(level.map(({ ball }) => ball))[3]
   while (level.length > 1 || level[0].index.length > 3 * until) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
@@ -764,7 +1213,8 @@ export function clusters(
         }
       }
       const enough = ({ index }: Simpler) => index.length > 0 && index.length <= 0.85 * whole.length
-      let best = simplify(whole, bits, goal)
+      const plain = simplify(whole, bits, goal)
+      let best = plain
       if (mayThin && (!enough(best) || best.error > 0)) {
         const limit = () => (enough(best) ? best.error : Infinity)
         const other = thin(whole, goal, bits, vertices, limit(), massed)
@@ -820,14 +1270,54 @@ export function clusters(
           }
         }
       }
+      const small = !massed && whole.length <= 3 * plenty
+      if (
+        enough(best) &&
+        (best.error > rough || (small && best.error > slight * around(parts.map(({ ball }) => ball))[3]))
+      ) {
+        const cells = gathered(whole, goal, held, position)
+        const grown = best.of ? swell(best.of, whole, best.index, vertices, massed) : best.index
+        const among = [
+          { ...best, index: grown },
+          plain,
+          { ...cells, error: Math.max(cells.error, strays(whole, cells.index, position)) },
+          without(whole, goal, bits),
+        ].filter(
+          (one, i) =>
+            enough(one) &&
+            // Parts that grew too far are larger by now than any that was there.
+            (i !== 0 || (best.error <= rough && inside(whole, grown, vertices.position))) &&
+            (i !== 2 ||
+              // Where it folds over itself there is more of it than before.
+              (sameEdge(whole, cells.index, place) &&
+                surface(cells.index, position) <= 1.001 * surface(whole, position))),
+        )
+        if (looks.length) for (const one of among) one.index = dress(whole, one.index, vertices, looks)
+        const each = unlike(
+          whole,
+          vertices.position,
+          among.map(({ index }) => index),
+          { extra: vertices.extra, size: vertices.size, which: looks },
+        )
+        // One that is twice as far off is drawn with more triangles from everywhere, so it has to
+        // look better by that much.
+        const nearest = Math.min(...among.map(({ error }) => error)) || 1e-9
+        among.forEach(({ error }, i) => (each[i] += dear * Math.log2(Math.max(error, 1e-9) / nearest)))
+        const closest = Math.min(...each)
+        // Without any it waits for other neighbours.
+        best = { ...(among[each.indexOf(closest)] ?? { index: whole, error: 0 }), of: undefined }
+      }
       if (mayThin && best.of && enough(best))
         best.index = swell(best.of, whole, best.index, vertices, massed)
       if (mixes && enough(best))
         best.index = blend(bits, whole, best.index, shared, vertices, mixes, sorts)
       ;({ position, extra, place } = vertices)
       const { index: less } = best
-      const error = massed ? best.error : Math.max(best.error, vertices.drift(less))
-      const found = enough(best) ? split(less, position, place) : []
+      // Nobody can tell in a mass of leaves that one grew by a few dots, but one as large as its
+      // plant is a blot.
+      const error =
+        massed && !judged ? best.error : Math.max(best.error, (judged ? blot : 1) * vertices.drift(less))
+      const found = enough(best) ? cutUp(less, position, place) : []
       if (!found.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
@@ -837,7 +1327,7 @@ export function clusters(
       const before = parts.map(({ step }) => steps[step])
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
-        error: Math.max(error, ...before.map((step) => step?.error ?? 0)),
+        error: Math.max(error, ...before.map((step) => (judged ? rung : 1) * (step?.error ?? 0))),
         from: parts,
       })
       for (const part of parts) part.replaced = true
@@ -872,6 +1362,26 @@ export function clusters(
   })
   steps.forEach(({ from }, i) => (out.begin[i + 1] = out.begin[i] + from.length))
   return out
+}
+
+/** How far any step reaches beyond the box of the whole shape, as a share of how large that is. */
+export function beyond({ index, first, count, step, stand, like }: Clusters, position: Float32Array) {
+  const given = position.length / 3
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity]
+  const each = (whole: boolean, does: (at: number, k: number) => void) =>
+    first.forEach((from, i) => {
+      if (step[i] < 0 !== whole) return
+      for (const v of index.subarray(from, from + count[i]))
+        for (let k = 0; k < 3; k++) does(v < given ? position[3 * v + k] : stand[3 * (v - given) + k], k)
+    })
+  each(true, (at, k) => {
+    lo[k] = Math.min(lo[k], at)
+    hi[k] = Math.max(hi[k], at)
+  })
+  let far = 0
+  if (like.length) each(false, (at, k) => (far = Math.max(far, lo[k] - at, at - hi[k])))
+  return far / (Math.hypot(...lo.map((n, k) => hi[k] - n)) || 1)
 }
 
 /**

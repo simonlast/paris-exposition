@@ -8,6 +8,10 @@
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
 //   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
+//   node tools/proof.mjs roam --new=... [--from=0 --to=12000] [--speed=8] [--gpu]   every frame of a
+//     walk through the whole fair, 12 km and 25 minutes, and where it is slowest
+//   node tools/proof.mjs arriving --new=... [--gpu]   how much a visitor sees arriving on a fast
+//     flight and walk, and how long a leap takes until the picture stays
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -49,12 +53,12 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile'].includes(mode) ||
-  !option('old') ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile', 'roam', 'arriving'].includes(mode) ||
+  !(option('old') || mode === 'roam' || mode === 'arriving') ||
   !option('new')
 ) {
   console.error(
-    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile --old=<commit> --new=<commit>',
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile|roam|arriving --old=<commit> --new=<commit>',
   )
   process.exit(1)
 }
@@ -106,7 +110,8 @@ function version(side) {
   cpSync(join(root, 'tools/proof'), join(path, 'tools/proof'), { recursive: true })
   return { side, sha, path, query, flags: flags.split('+').filter(Boolean), name: option(side) }
 }
-const sides = { old: version('old'), new: version('new') }
+const sides = { new: version('new') }
+sides.old = option('old') ? version('old') : { ...sides.new, side: 'old' }
 
 if (bench || option('photos')) {
   const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
@@ -937,6 +942,137 @@ async function profile() {
   for (const s of new Set(Object.values(at))) await s.close()
   console.log(lines.join('\n'))
 }
+// One walk past everything. Frames come as the screen asks for them, so this says what a visitor
+// gets, and not what the card could do.
+async function roam() {
+  const { squares, viewsAlong, wayThrough } = await import(join(sides.new.path, 'tools/proof/roam.mjs'))
+  const views = viewsAlong(wayThrough(), 1).slice(
+    Number(option('from') ?? 0),
+    Number(option('to') ?? Infinity),
+  )
+  const speed = Number(option('speed') ?? 8)
+  say('A walk of', views.length, 'm, about', Math.round(views.length / speed / 60), 'minutes')
+  const server = await serve(sides.new, 'speed')
+  const browser = await launch()
+  try {
+    const { page } = await open(browser, server.base, sides.new)
+    await page.arrive(views[0])
+    const frames = (report.frames = [])
+    const leg = 200
+    for (let from = 0; from < views.length - 1; from += leg) {
+      const list = await page.evaluate((o) => window.proof.roam(o), {
+        views: views.slice(from, from + leg + 1),
+        speed,
+      })
+      frames.push(...list.map(([x, z, yaw, ms, own, triangles]) => ({ x, z, yaw, ms, own, triangles })))
+      const all = squares(frames),
+        mean = frames.reduce((n, f) => n + f.ms, 0) / frames.length
+      const whole = frames.map((f) => f.ms).sort((a, b) => a - b)
+      sofar(
+        `## A walk through the fair, ${sides.new.name}`,
+        '',
+        `${Math.min(from + leg, views.length)} of ${views.length} m at ${speed} m/s on ${machine()}. ${frames.length} frames, mean ${mean.toFixed(1)} ms, 95 % under ${whole[Math.floor(whole.length * 0.95)].toFixed(1)}, ${frames.filter((f) => f.ms > 100).length} over 100 ms, ${frames.filter((f) => f.ms > 25).length} over 25 ms.`,
+        '',
+        'The slowest squares of 24 m, by their middle frame:',
+        '',
+        '| Look there | Middle ms | Mean | 95 % under | Over 100 ms | Own code | Triangles, millions | Frames |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|',
+        ...all
+          .filter((s) => s.frames > 20)
+          .slice(0, 40)
+          .map(
+            (s) =>
+              `| #0,${s.view.x.toFixed(1)},${s.view.z.toFixed(1)},1.62,${(((s.view.yaw % 360) + 360) % 360).toFixed(0)},3,0,-1,explore | ${s.middle.toFixed(1)} | ${s.mean.toFixed(1)} | ${s.late.toFixed(1)} | ${s.long} | ${s.own.toFixed(1)} | ${(s.triangles / 1e6).toFixed(1)} | ${s.frames} |`,
+          ),
+      )
+      save()
+      say(from + leg, 'm', mean.toFixed(1), 'ms on average, slowest square', all[0].middle.toFixed(1))
+    }
+    report.footprint = await footprint(browser)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+  console.log(lines.join('\n'))
+}
+// How much a visitor sees arriving. Files come from this machine, so the network has no part in it.
+async function arriving() {
+  const { leaps, sums, views, ways } = await import('./proof/arriving.mjs')
+  const server = await serve(sides.new, 'speed')
+  const browser = await launch()
+  const only = option('part')?.split(',')
+  const wants = (name) => !only || only.includes(name)
+  try {
+    const { page } = await open(browser, server.base, sides.new)
+    sofar(
+      `## What a visitor sees arriving, ${sides.new.name}, ${machine()}`,
+      '',
+      '| Way | Dots off, mean % | Middle | 95 % under | Worst | Between two whole pictures | Longest frame, ms |',
+      '|---|---:|---:|---:|---:|---:|---:|',
+    )
+    for (const [name, points] of Object.entries(ways)) {
+      if (!wants(name)) continue
+      const list = views(points)
+      await page.arrive(list[0])
+      const got = await page.evaluate((o) => window.proof.arriving(o), {
+        views: list,
+        each: 10,
+        every: 500,
+        worst: 4,
+      })
+      const s = sums(got.list.map((p) => p.off)),
+        floor = sums(got.floor)
+      for (const [i, p] of got.pictures.entries())
+        for (const kind of ['seen', 'whole'])
+          writeFileSync(join(out, `${name}-${i + 1}-${kind}.jpg`), Buffer.from(p[kind], 'base64'))
+      ;(report.arriving ??= {})[name] = {
+        ...got,
+        pictures: got.pictures.map(({ ms, off }) => ({ ms, off })),
+      }
+      sofar(
+        `| ${name} | ${s.mean} | ${s.middle} | ${s.late} | ${s.worst} at second ${(got.pictures[0].ms / 1000).toFixed(1)} | ${floor.mean} | ${Math.max(...got.frames).toFixed(0)} |`,
+      )
+      save()
+    }
+    if (wants('leaps')) {
+      sofar(
+        '',
+        '| Leap to | Seconds until it stays | Dots off at first, % | Longest frame, ms |',
+        '|---|---:|---:|---:|',
+      )
+      let from = leaps.at(-1)
+      for (const to of leaps) {
+        const got = await page.evaluate((o) => window.proof.leap(o), {
+          from: from.view,
+          to: to.view,
+          seconds: 8,
+          least: 0.005,
+        })
+        ;(report.leaps ??= {})[to.name] = got
+        sofar(
+          `| ${to.name} | ${got.ready === null ? 'over 8' : (got.ready / 1000).toFixed(2)} | ${(100 * got.first).toFixed(1)} | ${got.longest.toFixed(0)} |`,
+        )
+        save()
+        from = to
+      }
+      // What the slow ones waited for, a line for each quarter of a second.
+      for (const [name, { ready, trace }] of Object.entries(report.leaps))
+        if (ready === null || ready > 1000) {
+          sofar('', `${name}: ms, pictures, too rough of seen, MB sent, asked, being read, come, early`)
+          for (const [i, t] of trace.entries())
+            if (i % 3 === 0 && t.ms < (ready ?? 8000) + 300)
+              sofar(
+                [t.ms, t.i, `${t.rough}/${t.seen}`, t.sent, t.asked, t.away, t.came, t.early].join(' '),
+              )
+        }
+    }
+    report.footprint = await footprint(browser)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+  console.log(lines.join('\n'))
+}
 // Microseconds of every function in a CPU profile, by itself and with what it calls.
 function times({ nodes, samples, timeDeltas }) {
   const byId = new Map(nodes.map((n) => [n.id, n])),
@@ -1322,7 +1458,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins, profile }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile, roam, arriving }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

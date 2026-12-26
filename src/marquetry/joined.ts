@@ -1,15 +1,28 @@
 import * as T from 'three'
+import { budgetOf } from './budget.ts'
+import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
-import { probe } from './switches.ts'
+import { dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
-import { aim, inView, placedAt, type Placed, type View } from './aim.ts'
+import {
+  aim,
+  boxMoved,
+  inView,
+  placedAt,
+  type Bends,
+  type Placed,
+  type Stood,
+  type View,
+} from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
-import type { Card } from './gl.ts'
+import type { Balls, Card } from './gl.ts'
+import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
+import type { Steps } from './first.ts'
 import { storeOf, type Shape } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
@@ -32,6 +45,8 @@ const withCamera = [
   'normalMatrix',
   'directionalLights[0].direction',
   'hemisphereLights[0].direction',
+  // Where the picture lies in the window, and how large it is (dots.ts).
+  'dotView',
 ]
 
 // A finish that draws copies reads instanceMatrix. Any other reads modelMatrix.
@@ -170,6 +185,13 @@ export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) 
   watching.set(mesh, tell)
   mesh.frustumCulled = false
   mesh.onBeforeRender = (_renderer, _scene, camera) => tell(camera)
+}
+// A mesh with copies that tells the ball each of them stays in, whatever its shader does to it.
+// Copies hidden behind other things are then not drawn at all. Balls that are too small lose
+// what is in plain sight, balls that are too large only cost time.
+export function staysIn(mesh: T.InstancedMesh, balls: Balls) {
+  mesh.onBeforeRender = (renderer) =>
+    (renderer.getContext().getExtension('MARQUETRY_card') as Card | null)?.stays(balls)
 }
 // What moves by itself after the scene is built.
 const moving = new WeakSet<T.Object3D>()
@@ -373,6 +395,10 @@ function finishFrom(
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
     blend?.(shader)
+    // A shared shader has the tone from three, so a finish in it must not declare it as well.
+    // With a sheet nobody declares it.
+    if (blend && !layout)
+      shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
     placed(shader, table, copied, own, layout)
   }
   return joined
@@ -384,7 +410,8 @@ const uses = new Map<T.Material, { movable: boolean; counts: boolean; still: boo
 function useOf(m: T.Material) {
   let use = uses.get(m)
   if (!use) {
-    const { vertexShader, fragmentShader } = T.ShaderLib.standard
+    const { vertexShader, fragmentShader } =
+      m instanceof T.MeshBasicMaterial ? T.ShaderLib.basic : T.ShaderLib.standard
     const shader = { vertexShader, fragmentShader, uniforms: {}, defines: {} }
     m.onBeforeCompile(shader as never, undefined as never)
     // Sizes stay as they are, and a pattern may start from another place.
@@ -404,7 +431,7 @@ function useOf(m: T.Material) {
         )
         .includes('gl_InstanceID'),
       // Without holes too.
-      solid: still && !/\bdiscard\b/.test(shader.fragmentShader),
+      solid: still && !m.alphaToCoverage && !/\bdiscard\b/.test(shader.fragmentShader),
     }
     uses.set(m, use)
   }
@@ -416,8 +443,11 @@ const refilled = (mesh: T.Mesh) => several(mesh) && mesh.instanceMatrix.usage !=
 function eligible(mesh: T.Object3D): mesh is T.Mesh {
   if (!(mesh instanceof T.Mesh)) return false
   const { material: m, geometry: g } = mesh
-  if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial)) return false
-  if (m.transparent || m.alphaTest > 0 || m.alphaToCoverage || m.alphaHash || !m.visible) return false
+  if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial))
+    return false
+  if (m.transparent || m.alphaTest > 0 || m.alphaHash || !m.visible || !m.colorWrite) return false
+  // Such a finish covers part of a dot. Its shadow has holes, which pieces do not know.
+  if (m.alphaToCoverage && mesh.castShadow) return false
   if (
     !(mesh.frustumCulled || refilled(mesh) || watching.has(mesh)) ||
     mesh.morphTargetInfluences ||
@@ -542,9 +572,11 @@ const writerOf = (a: Listed) =>
 const e = new T.Matrix4(),
   ball = new T.Sphere(),
   round = new T.Box3(),
+  nowhere = new T.Box3(),
+  both = new T.Box3(),
   middle = new T.Vector3()
 function copyBox(shape: T.Box3, array: ArrayLike<number>, i: number) {
-  return shape.clone().applyMatrix4(e.fromArray(array, i * 16))
+  return boxMoved(shape, e.fromArray(array, i * 16), new T.Box3())
 }
 
 // Divide the copies of a part into pieces that are chosen together. A larger part
@@ -556,37 +588,48 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     return [{ copies: Array.from({ length: count }, (_, i) => i), box }]
   }
   const own = boxOf(g)
-  const copies = Array.from({ length: count }, (_, i) => ({
-    i,
-    box: copyBox(own, matrix, i),
-  }))
-    // A copy without a size is not there.
-    .filter(({ i }) => matrix[i * 16 + 15])
   // Things in their thousands, such as the trees of the city, go in wider runs.
   const most = triangles >= 200 ? 1 : Math.min(64, Math.max(16, count >> 7))
-  const cell = ({ box }: (typeof copies)[0]) =>
-    Math.floor(box.min.x / 8) * 4096 + Math.floor(box.min.z / 8)
-  if (most > 1) copies.sort((a, b) => cell(a) - cell(b) || a.i - b.i)
+  // There are hundreds of thousands of copies, so none gets an object of its own.
+  const corners = new Float64Array(6 * count),
+    squares = new Float64Array(count)
+  const copies: number[] = []
+  for (let i = 0; i < count; i++) {
+    // A copy without a size is not there.
+    if (!matrix[i * 16 + 15]) continue
+    copies.push(i)
+    const { min, max } = boxMoved(own, e.fromArray(matrix, i * 16), round)
+    corners[6 * i] = min.x
+    corners[6 * i + 1] = min.y
+    corners[6 * i + 2] = min.z
+    corners[6 * i + 3] = max.x
+    corners[6 * i + 4] = max.y
+    corners[6 * i + 5] = max.z
+    squares[i] = Math.floor(min.x / 8) * 4096 + Math.floor(min.z / 8)
+  }
+  if (most > 1) copies.sort((a, b) => squares[a] - squares[b] || a - b)
   const list: { copies: number[]; box: T.Box3 }[] = []
   const size = new T.Vector3()
   let last: (typeof list)[0] | undefined
-  for (const { i, box } of copies) {
+  for (const i of copies) {
+    round.min.fromArray(corners, 6 * i)
+    round.max.fromArray(corners, 6 * i + 3)
     if (last && last.copies.length < most) {
-      const both = last.box.clone().union(box)
+      both.copy(last.box).union(round)
       if (both.getSize(size).length() < most) {
-        last.box = both
+        last.box.copy(both)
         last.copies.push(i)
         continue
       }
     }
-    list.push((last = { copies: [i], box }))
+    list.push((last = { copies: [i], box: round.clone() }))
   }
   return list
 }
 
 // The rows of one copy: its place, its colour and what it carries.
 function writeCopy(
-  to: number[] | Float32Array,
+  to: Float32Array,
   at: number,
   i: number,
   m: ArrayLike<number>,
@@ -614,6 +657,10 @@ type Place = {
   source?: { g: T.BufferGeometry; from: number; scale: number }
   // Or the pieces, if it was cut before the page opened.
   ready?: Ready
+  // How far the shader carries a vertex at most, if every shape that shares this place says so.
+  moves?: number
+  // How far it bends each part of the shape.
+  bends?: Bends
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -736,6 +783,8 @@ function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   }
   return g
 }
+/** Finishes that have a program to themselves, for timing. */
+const named = new WeakSet<T.Material>()
 /** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
 export type Find = (job: Job, places: () => number[]) => Ready | undefined
 type Places = (g: T.BufferGeometry) => number[]
@@ -758,7 +807,7 @@ const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
   !share && (travels || !(refills || moves(mesh))) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
-function join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
+function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -791,6 +840,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
   for (const g of order) {
+    yield
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
@@ -835,6 +885,13 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
     alike.push([g, place])
     known.push([g, place])
     vertices += size
+  }
+  const told = new Set<Place>()
+  for (const [{ userData }, place] of shapes) {
+    const moves: number | undefined = userData.moves
+    place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
+    told.add(place)
+    place.bends ??= userData.bends
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -905,9 +962,10 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
-  const made = new Map<Part[], ReturnType<typeof join>>()
-  const like = new Map<string, ReturnType<typeof join>[]>()
+function* joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
+  type One = ReturnType<typeof join> extends Turns<infer R> ? R : never
+  const made = new Map<Part[], One>()
+  const like = new Map<string, One[]>()
   const all = sets.map((members) => {
     const shapes = [...new Set(members.flatMap((m) => m.shapes))]
     const { attributes } = shapes[0]
@@ -939,7 +997,7 @@ function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least, find, standsAt, travels)
+      const own = yield* join(members, least, find, standsAt, travels)
       others.push(own)
       made.set(members, own)
       continue
@@ -1012,9 +1070,11 @@ function parcelOf(
       if (!sheet || sheet.texture) continue
       const { data } = sheet
       const texture = gl.createTexture()!
-      const step = 4 * across
+      // One row need not be a whole one, and most hold nothing once their shapes are in pieces.
+      const wide = Math.max(1, Math.min(across, data.length / 4))
+      const step = 4 * wide
       state.bindTexture(gl.TEXTURE_2D, texture)
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, Math.max(1, data.length / step))
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, wide, Math.max(1, data.length / step))
       for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
       sheet.texture = new T.ExternalTexture(texture)
@@ -1033,7 +1093,7 @@ function parcelOf(
             0,
             0,
             at / step,
-            across,
+            wide,
             count / step,
             RGBA_INTEGER,
             UNSIGNED_INT,
@@ -1095,10 +1155,12 @@ function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
         a.array = new (a.array.constructor as Uint8ArrayConstructor)(0)
 }
 
-// Take a mesh out of the scene. What hangs from it stays, on a stand of its own.
+// Take a mesh out of the scene. What hangs from it stays, on a stand of its own. Looking up
+// one of thousands of children takes long, so whoever calls strikes those without a parent
+// from the lists of `leaving` when all are out.
 let turns = 0
 const retired = new WeakMap<T.Mesh, { turn: number; parent: T.Object3D; stand?: T.Object3D }>()
-function retire(mesh: T.Mesh) {
+function retire(mesh: T.Mesh, leaving: Set<T.Object3D>) {
   const { parent } = mesh
   if (!parent) return
   let stand: T.Object3D | undefined
@@ -1110,7 +1172,8 @@ function retire(mesh: T.Mesh) {
     stand.add(...mesh.children)
     stand.updateMatrixWorld(true)
   }
-  mesh.removeFromParent()
+  mesh.parent = null
+  leaving.add(parent)
   retired.set(mesh, { turn: turns++, parent, stand })
 }
 function restore(mesh: T.Mesh) {
@@ -1123,13 +1186,24 @@ function restore(mesh: T.Mesh) {
   was.stand.removeFromParent()
 }
 
-const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
+function allIn(root: T.Object3D) {
+  const all: T.Object3D[] = []
+  root.traverse((o) => void all.push(o))
+  return all
+}
+
+type Joined = ReturnType<typeof joining> extends Turns<infer R> ? R : never
+const joins = new WeakMap<T.Scene, Joined>()
 export const joinedIn = (scene: T.Scene) => joins.get(scene)
 
 // Join everything in the scene. With `more`, places are added later, so the shapes
 // as they were built stay until `forget`. Shapes that `find` has in pieces come as they
 // are, and show from `refine` on.
-export function joinParts(
+/** Joins everything in the scene at once. */
+export const joinParts = (renderer: T.WebGLRenderer, scene: T.Scene, options?: Options) =>
+  inOneGo(joining(renderer, scene, options))
+/** The same as work that can be left off (turns.ts). Nobody may change the scene meanwhile. */
+export function* joining(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
   { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
@@ -1417,6 +1491,14 @@ export function joinParts(
     card!.repeat(list, seenBy(camera).shows)
     renderer.info.render.calls += list.told.repeated
   }
+  // Comes before everything else. From there on draws of many triangles wait for the player.
+  const opener = player.clone()
+  opener.name = 'What waits'
+  opener.renderOrder = -1e9
+  opener.onAfterRender = (_renderer, _scene, camera) => {
+    const { shows } = repeating.has(camera) ? seenBy(camera) : {}
+    if (shows) card!.catches(shows)
+  }
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
@@ -1520,7 +1602,7 @@ export function joinParts(
   }
 
   // Join what is under one object and not joined yet.
-  function take(root: T.Object3D) {
+  function* take(root: T.Object3D) {
     const added: Group[] = []
     const sets = new Map<string, Part[]>()
     const add = (part: Part) => {
@@ -1543,20 +1625,25 @@ export function joinParts(
       else sets.set(key, [part])
     }
     if (multi)
-      root.traverse((mesh) => {
-        if (probe?.leaveOut?.(mesh)) return mesh.layers.disableAll()
-        if (versioned(mesh)) return mesh.takeParts().forEach(add)
-        if (!(mesh instanceof T.Mesh)) return
-        // Pieces are cut from lists that each lie by themselves.
-        const { geometry } = mesh
-        if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
-        if (eligible(mesh)) add(carried(mesh))
-        else mesh.geometry = geometry
-      })
-    const rows: number[] = []
+      for (const mesh of allIn(root)) {
+        yield
+        if (probe?.leaveOut?.(mesh)) mesh.layers.disableAll()
+        else if (versioned(mesh)) mesh.takeParts().forEach(add)
+        else if (mesh instanceof T.Mesh) {
+          // Pieces are cut from lists that each lie by themselves.
+          const { geometry } = mesh
+          if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
+          if (eligible(mesh)) add(carried(mesh))
+          else mesh.geometry = geometry
+        }
+      }
+    // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
+    let rows = new Float32Array(2 ** 20),
+      filled = 0
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], least, find, travels)
+    const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
+    yield
     const shared = share(
       new Map(
         [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
@@ -1574,6 +1661,7 @@ export function joinParts(
       ),
       renderer,
     )
+    const leaving = new Set<T.Object3D>()
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!
       const boxes: T.Box3[] = [],
@@ -1583,18 +1671,24 @@ export function joinParts(
         copies: number[] = []
       const firstPiece = pieces.length
       for (const part of members) {
+        yield
         const { mesh, matrix, colour, cells, own } = part
         const whole = part.shapes.map((g) => shapes.get(g)!)
         const [{ start, count, base }] = whole
         const from = boxes.length
         const box = new T.Box3()
         const spheres: number[] = []
-        const row = rows.length
+        const row = filled
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
-          pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
+          pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
-            const at = rows.length
-            for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
+            const at = filled
+            filled += 4 * rowsFor(own)
+            if (filled > rows.length) {
+              const wider = new Float32Array(2 * rows.length)
+              wider.set(rows)
+              rows = wider
+            }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
           }
@@ -1619,9 +1713,11 @@ export function joinParts(
             copies.push(run.copies.length)
           }
         }
-        if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
         const chain: T.Object3D[] = []
-        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
+        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) {
+          chain.push(o)
+          if (o instanceof T.LOD) swaps.add(o)
+        }
         items.push({
           mesh,
           chain,
@@ -1658,6 +1754,12 @@ export function joinParts(
       const finish = finishOf(key, () =>
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
       )
+      // Finishes with the same shader share a program, and one colour is for one of them only.
+      if (dull.length && !named.has(finish)) {
+        named.add(finish)
+        const usual = finish.customProgramCacheKey.bind(finish)
+        finish.customProgramCacheKey = () => usual() + material.name
+      }
       let mesh = new T.Mesh(geometry, finish)
       if (copied) {
         const set = (mesh = new T.InstancedMesh(geometry, finish, 1))
@@ -1693,14 +1795,15 @@ export function joinParts(
       }
       added.push(group)
       hook(group)
-      for (const { mesh } of members) retire(mesh)
+      for (const { mesh } of members) retire(mesh, leaving)
       mesh.updateMatrixWorld(true)
     }
+    for (const parent of leaving) parent.children = parent.children.filter((o) => o.parent === parent)
 
     if (added.length) {
       // The pieces come first, then the copies.
       const head = Math.ceil(pieces.length / 4) * 4
-      const count = head + rows.length
+      const count = head + filled
       const origin = reserve(count)
       parts.push({ at: origin, count: Math.ceil(count / 4) * 4, left: new Set(added) })
       for (const group of added) group.first += origin
@@ -1708,7 +1811,7 @@ export function joinParts(
       const data = texture.image.data as Float32Array
       const first = origin + head
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
-      data.set(rows, first)
+      data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
       for (const { items } of added)
         for (const { refill, carried } of items) {
@@ -1726,12 +1829,9 @@ export function joinParts(
     return {
       groups: added,
       finish,
-      // Put up to so many bytes on the card. Tells how many are left.
-      send(bytes: number) {
-        const left = parcel(bytes)
-        if (!left && table.value) renderer.initTexture(table.value)
-        return left
-      },
+      // Put up to so many bytes on the card. Tells how many are left. The table of all parts
+      // goes when it is first drawn with, or earlier if whoever opens the scene sends it.
+      send: (bytes: number) => parcel(bytes),
       // Draw it from the next frame on.
       show() {
         // Shapes that are cut before the first view may not be needed whole.
@@ -1815,7 +1915,7 @@ export function joinParts(
       writeCopy(texture.image.data as Float32Array, row, 0, world.elements)
       renew(texture, row, 16)
       box.makeEmpty()
-      for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
+      for (const cut of cuts) box.union(boxMoved(cut, world, round))
       box.expandByScalar(0.005)
       all.moved(thing)
       chooser!.move(group, copy, world.elements)
@@ -1946,6 +2046,19 @@ export function joinParts(
     if (!(eye instanceof T.OrthographicCamera)) return 0
     return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
   }
+  // Another number whenever a finish may be drawn in another way than before.
+  function wayOf(number: number) {
+    const m = cards[number]?.mesh.material as T.Material | undefined
+    if (!m) return -1
+    // Asked of every group in every picture, so nothing is made for it.
+    let traits = m.transparent ? 1 : 0
+    traits = 2 * traits + (m.depthWrite ? 1 : 0)
+    traits = 2 * traits + (m.depthTest ? 1 : 0)
+    traits = 2 * traits + (m.colorWrite ? 1 : 0)
+    traits = 2 * traits + (m.alphaTest > 0 ? 1 : 0)
+    traits = 2 * traits + (m.visible ? 1 : 0)
+    return 64 * (m.id + m.version * 2 ** 32) + traits
+  }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
@@ -1969,6 +2082,8 @@ export function joinParts(
           ? { view: eye.matrixWorldInverse.elements, projection }
           : undefined,
       shown: bits,
+      // Only a frame that repeats its draws finds out what shows of them.
+      way: repeating.has(camera) ? wayOf : undefined,
     })
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
@@ -1984,9 +2099,14 @@ export function joinParts(
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
-    if (going) return at.copy(going.to)
-    return at.addScaledVector(soon.step, 40)
+    // On a long way what stands beside it is needed too, and before the end. So it looks there and
+    // here by turns, each for as long as one round takes.
+    const passing = soon.step.length() > 0.05 && (frames >> 5) % 2
+    if (going && !passing) return at.copy(going.to)
+    return at.addScaledVector(soon.step, 60)
   }
+  // Whether nobody sees the pictures yet.
+  let unseen = false
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
@@ -2000,7 +2120,7 @@ export function joinParts(
       shown: all.showing(eye.layers).bits,
     }
     chooser!.about(look)
-    if (store!.crowded()) return
+    if (unseen || store!.crowded()) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
@@ -2150,16 +2270,22 @@ export function joinParts(
   // How the card may find where the vertices of a group stand, to leave out triangles.
   function stillIn({ mesh, sheet, culls, still }: Group): Still | undefined {
     const [{ name, type, one }] = sheet!.layout.fields
-    if (name !== 'position' || !still) return
+    if (name !== 'position') return
     const place = type === 'float' ? type : type !== 'short' ? undefined : one > 1 ? type : 'whole'
-    return place && { place, closed: culls, mirrored: mesh.scale.x < 0 }
+    return place && { place, moves: !still, closed: culls, mirrored: mesh.scale.x < 0 }
   }
   function exchange(group: Group, laid: Map<Place, Shape>) {
     const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
     if (!mine.length) return
     const data = (table.value as T.DataTexture).image.data as Float32Array
-    const items = mine.map((item): Item => {
+    // The card chooses among hundreds of thousands of copies, and needs little to know of each.
+    const copies: { copy: Stood; item: number }[] = [],
+      begins: number[] = []
+    const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
+      const { moves, bends, cuts } = item.whole
+      const travels = !!(item.carried || item.refill)
+      begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
       for (let i = item.from; i < item.to; i += each) {
@@ -2169,14 +2295,24 @@ export function joinParts(
         const many = item.refill ? item.refill.set.instanceMatrix.count : group.copies[i]
         for (let copy = 0; copy < many; copy++) {
           const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
-          const place = new T.Matrix4().set(
-            ...(Array.from(data.subarray(4 * row, 4 * row + 12)) as Parameters<T.Matrix4['set']>),
-          )
-          place.elements[3] = place.elements[7] = place.elements[11] = 0
-          place.elements[15] = 1
+          if (chooser) {
+            const rows = data.subarray(4 * row, 4 * row + 12)
+            let most = 0
+            for (let c = 0; c < 3; c++)
+              most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
+            copies.push({
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
+              item: n,
+            })
+            continue
+          }
+          const place = new T.Matrix4()
+          for (let r = 0; r < 3; r++)
+            for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
-          for (const cut of item.whole.cuts) box.union(round.copy(cut.box).applyMatrix4(place))
-          steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
+          for (const cut of cuts) box.union(boxMoved(cut.box, place, round))
+          const at = placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005))
+          steps.push({ ...at, moves, bends })
         }
       }
       return { ...item, from: 0, to: 0, versions: undefined, steps, held: shape }
@@ -2208,33 +2344,29 @@ export function joinParts(
     if (chooser) {
       const first = all.add(items)
       cards.push(made)
-      const [travelling, begins]: [Item[], number[]] = [[], []]
-      let copy = 0
-      for (const item of items) {
-        if (item.carried || item.refill) {
-          travelling.push(item)
-          begins.push(copy)
-        }
-        copy += item.steps!.length
-      }
+      for (const one of copies) one.item += first
       made.number = chooser.add(
-        items.flatMap(({ steps }, n) => steps!.map((copy) => ({ copy, item: first + n }))),
+        copies,
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
-      travelling.forEach((item, i) =>
-        travellers.set(item, {
-          group: made.number!,
-          copy: begins[i],
-          thing: first + items.indexOf(item),
-        }),
-      )
-      // The card knows them now, and there are hundreds of thousands.
-      for (const item of items) item.steps = []
+      let travelling = false
+      items.forEach((item, n) => {
+        if (!item.carried && !item.refill) return
+        travelling = true
+        travellers.set(item, { group: made.number!, copy: begins[n], thing: first + n })
+      })
+      // Copies of a set that is filled again stand anywhere until it is filled.
+      if (travelling) travel()
     }
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
+    // A scene has half a million of these boxes, and nobody asks for them any more.
+    if (!group.all) {
+      if (group.items.length) for (const { from, to } of mine) group.boxes.fill(nowhere, from, to)
+      else Object.assign(group, { boxes: [], ...listsOf([], [], []) })
+    }
     // Most are left with nothing. They would still be asked in every frame.
     if (made.number !== undefined && !group.items.length && !group.all) {
       shown.delete(group)
@@ -2242,6 +2374,7 @@ export function joinParts(
     }
     shown.add(made)
     scene.add(mesh)
+    return made
   }
   // Nothing of a group is left. What it had on the card can go, unless others use it.
   function dissolve(group: Group) {
@@ -2298,12 +2431,17 @@ export function joinParts(
     // How often mirrors were drawn again since the eye came to where it rests.
     mirrorings = 0
   const mirroredFrom = new T.Vector3()
+  // How many mirrors were drawn since shapes were last sent.
+  let others = 0
+  const budget = budgetOf()
+  // How the eye stood in the picture before.
+  const restedAt = new T.Matrix4()
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
   let chosen: T.Camera | undefined
   const overrides = new Map<string, T.Material>()
-  const start = take(scene)
+  const start = yield* take(scene)
   start.show()
   // Which shapes stand still wherever they are.
   const standing = () => {
@@ -2319,7 +2457,7 @@ export function joinParts(
     // Join a place that came later. Its finishes, light and matrices must be ready.
     // It is drawn once it is shown.
     add(root: T.Object3D) {
-      const { groups, send, show } = take(root)
+      const { groups, send, show } = inOneGo(take(root))
       return { groups, send, show }
     },
     /**
@@ -2331,6 +2469,7 @@ export function joinParts(
     end() {
       remove(scene)
       player.removeFromParent()
+      opener.removeFromParent()
       table.value?.dispose()
       if (joins.get(scene) === joined) joins.delete(scene)
     },
@@ -2357,8 +2496,8 @@ export function joinParts(
       if (list) repeating.set(camera, list)
       else repeating.delete(camera)
       ongoing.add(camera)
-      player.visible = !!list
-      if (list && !player.parent) scene.add(player)
+      player.visible = opener.visible = !!list
+      if (list && !player.parent) scene.add(player, opener)
       const dot = dotOf(camera)
       const byCard = views && !probe?.plain
       if (byCard) mark('colour', camera, look(camera), hidden)
@@ -2373,7 +2512,29 @@ export function joinParts(
           }
       }
       held.send()
-      store?.load(4e6, 2)
+      // Once a picture is enough. Mirrors ask for shapes and get them with the eye's, which
+      // sends fewer if they took long. Whoever draws no eye at all gets shapes too.
+      if (isEye(camera) || others > 20) {
+        // A card that is held up takes nothing more in, and the page would stand still until it
+        // does. So shapes wait for it, and pictures go on with what is there.
+        // While nobody sees the pictures, none of them has to be on time.
+        if (!card || card.behind() < 48e6)
+          if (unseen) store?.load(32e6, 20)
+          else {
+            // After a leap much of the picture is too rough, and a picture that comes later
+            // shows less than one that is wrong. So up to three shares more are taken in. The same
+            // while the eye rests, since an uneven picture shows only when it moves. A walk always
+            // has some that are too rough, and gets half a share to stay even.
+            const { rough = 0, seen = 0 } = views?.eye.told ?? {}
+            const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
+            const more =
+              !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            const part = budget.part() * (rests ? 1 : 0.5) + more
+            store?.load(3.5e6 * part, 1.75 * part)
+          }
+        if (isEye(camera)) restedAt.copy(camera.matrixWorld)
+        others = 0
+      } else others++
       pack()
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
@@ -2390,7 +2551,10 @@ export function joinParts(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 1024 : 512) * 2 ** 20, !!card)
+      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const layer = card ? layerOf(card) : undefined
+      if (layer && probe?.packs) layer.pack = packUp
+      store ??= storeOf(renderer, unit, most, !!card, layer)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
@@ -2411,7 +2575,7 @@ export function joinParts(
             const { g, from, scale } = whole.source!
             shapes.set(whole, cut(jobOf(g, from, whole.count, scale, some[0].sheet!.layout)))
           }
-      const last: (() => void)[] = []
+      const last: Turns<void>[] = []
       await Promise.all(
         [...alike.values()].map(async (some) => {
           const found = new Map<Place, Shape>()
@@ -2428,20 +2592,25 @@ export function joinParts(
             found.set(place, await store!.add(head, source ?? ((from, to) => body.subarray(from, to))))
           }
           const sheet = some[0].sheet!
-          const then = () => {
-            some.forEach((group) => exchange(group, found))
-            // Some may have been taken out in the meantime.
-            const wanted = new Set(some.flatMap(({ items }) => items.map(({ held }) => held)))
-            for (const group of shown) for (const { held } of group.items) wanted.add(held)
-            for (const shape of found.values()) if (!wanted.has(shape)) store!.remove(shape)
+          const then = function* () {
+            const spare = new Set<Shape | undefined>(found.values())
+            for (const group of some) {
+              for (const { held } of exchange(group, found)?.items ?? []) spare.delete(held)
+              yield
+            }
+            // Some may have been taken out in the meantime. Seldom, and only then is it worth
+            // going through all that is shown: this runs once for every kind of finish.
+            if (spare.size)
+              for (const group of shown) for (const { held } of group.items) spare.delete(held)
+            for (const shape of spare) store!.remove(shape!)
           }
           if (!together) {
-            if (found.size) then()
+            if (found.size) inOneGo(then())
             sheet.data = new Uint32Array(0)
             return
           }
           if (!found.size) return
-          last.push(then)
+          last.push(then())
           // Nothing was sent yet, so what is drawn in pieces need not be.
           const { geometry } = some[0].mesh
           let [vertices, corners] = [0, 0]
@@ -2452,25 +2621,51 @@ export function joinParts(
             }
           const index = geometry.index!.array as Uint32Array
           geometry.setIndex(new T.BufferAttribute(index.slice(0, Math.max(3, corners)), 1))
-          const line = 4 * across
+          const texels = Math.max(1, vertices * sheet.layout.texels)
           sheet.data = sheet.data.slice(
             0,
-            line * Math.max(1, Math.ceil((vertices * sheet.layout.texels) / across)),
+            4 * (texels < across ? texels : across * Math.ceil(texels / across)),
           )
         }),
       )
       if (together) start.finish()
-      for (const then of last) then()
+      for (const then of last) await inTurns(then)
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },
     /** How much of the table of places is taken, in numbers. */
     table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
+    /** Look where all that moves stands now. `prepare` does it for each picture. */
+    travel,
+    /** To be told when the work on a picture begins, so that slow ones take less in. */
+    begin: budget.begin,
     /** What the shapes in pieces take on the card. */
     store: () => store,
+    /** Takes steps of shapes from a library before any view asks for them (first.ts). */
+    async bring(steps: Steps) {
+      if (!store) return
+      store.bring(({ source }) => source.where && steps.get(source.where[0]))
+      while (store.waits()) {
+        store.load(32e6, 20)
+        await new Promise((done) => setTimeout(done, 4))
+      }
+    },
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+    },
+    /** Fetch some of what that place needs, while no picture is drawn. */
+    fetchAhead() {
+      if (!views || !visitor || !going) return
+      frames++
+      store?.load(4e6, 2)
+      lookAhead(visitor)
+      gl.flush()
+    },
+    /** Whether nobody sees the pictures yet. Then nothing comes that can wait for the open door. */
+    unseen(so: boolean) {
+      unseen = so
+      chooser?.unseen(so)
     },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
@@ -2480,18 +2675,30 @@ export function joinParts(
     sunTold: () => views?.sun.told,
     /**
      * How the last part of a map in `byParts` is doing: whether the card has told what it
-     * lacks, whether all of that has come since, and whether it lacked nothing. Nothing where
-     * the card does not choose, as there every part is whole at once.
+     * lacks, whether all of that has come since, and whether it lacked nothing. It is `exact`
+     * unless little room made it coarser or a list was too short. Nothing where the card does
+     * not choose, as there every part is whole at once.
      */
     partOf(camera: T.Camera) {
       if (!views) return
       const seen = views.parts.get(camera)
       // It comes with the first part that is drawn.
-      if (!seen) return { known: false, whole: false, came: true }
+      if (!seen) return { known: false, whole: false, exact: true, full: false, came: true }
       const { told } = seen
       const known = told.frame === told.chosen
-      return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }
+      const { missed, rough, short, cut, strain } = told
+      return {
+        known,
+        whole: known && !missed && !rough && !short,
+        exact: strain === 1 && !cut,
+        // It would stay so if it was drawn again.
+        full: cut || store!.strain > 1,
+        // What is rough and was not missed is on its way for somebody else.
+        came: !seen.lacks() && (!rough || !!missed),
+      }
     },
+    /** Only maps in `byParts` are drawn from now on, and each part may take all the room there is. */
+    onlyParts: () => chooser?.onlyParts(),
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
@@ -2579,11 +2786,11 @@ export function joinParts(
       }
     },
     /** Whether this mesh stands for many joined ones. */
-    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player,
+    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player || mesh === opener,
     done() {
       if (chosen) ongoing.delete(chosen)
       chosen = undefined
-      player.visible = false
+      player.visible = opener.visible = false
       for (const { mesh } of groups) mesh.visible = true
     },
   }

@@ -4,11 +4,31 @@ Merging to main publishes. Nothing is checked twice, and nothing depends on one 
 
 1. **Join.** `npm run join -- <branch> <branch>` on your own branch merges main and the finished branches, checks everything side by side in about five minutes, and makes again only the baked files that no longer fit. It stops when two branches changed the same lines. Add `--light` when buildings or trees moved: bounced light has no check of its own and takes about ten minutes more.
 2. **Pull request.** GitHub runs what needs no graphics card, five checks side by side: the unit tests in two halves, shapes, baked files and the ready-made shapes. It also makes and stores the build. Each check keeps its pass under the files it covers ([covers.sh](../tools/publish/covers.sh)). Push again after a failure and only the checks that failed, or whose files changed, run.
-   At the same time the Mac mini draws the scene: `npm ci && npm run build && npm run check:drawn` on the same commit. It walks through the fair, tries the workers that build shapes and what happens without them, and opens the scene as somebody who still has the last release's files. The thread that looks after the mini runs it and draws the release's pictures. **Don't merge before it passes.** Write its last lines into the pull request and the release's log. When the mini can't be reached, start [walk.yml](../.github/workflows/walk.yml) on the branch, which walks a short way in software, and wait for that instead.
+   At the same time the Mac mini draws the scene: `npm ci && npm run build && npm run check:drawn` on the same commit. It walks through the fair, tries the workers that build shapes and what happens without them, and opens the scene as somebody who still has the last release's files. The thread that looks after the mini runs it and draws the pictures of what changed ([which ones](#test-what-the-change-touches)). **Don't merge before it passes.** Write its last lines into the pull request and the release's log. When the mini can't be reached, start [walk.yml](../.github/workflows/walk.yml) on the branch, which walks a short way in software, and wait for that instead.
 3. **Merge.** When main has exactly the files that were checked, those files go live in about a minute. When main moved in between, or the push came without a pull request, main runs the checks first.
-4. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](../PERF.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
+4. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](performance.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
 
 A release that changes only notes, tests or tools does not touch the site.
+
+## Batches
+
+Since 24 December 2026 Simon wants the most output over a day, so finished work goes out in a few large releases. A shadow map from the Mac, cut shapes and a round of measuring cost the same for one change as for ten.
+
+- A batch has a closing time. What isn't handed over by then goes into the next, and nothing waits for it.
+- Each part is its own commit, so that one fault doesn't hold up the rest.
+- Owners check their part in the cloud. The Mac mini gets the joined batch, once.
+- Only what mends something broken on the live site goes out alone.
+- Shapes close first, several hours before the batch, as light can be traced only on shapes that stay. Work without shapes may still join until the packs are made.
+- Don't put `[skip ci]` on the last commit of a pull request: GitHub then runs none of its checks.
+
+## Test what the change touches
+
+Simon asked for this on 23 December 2026: don't test the whole scene again for each change.
+
+- **Pictures:** list the files that changed since the last picture round, and draw only the places and photographs they reach, from two sides. Add one short overall look before publishing: the entrance, the bridge, a view over the river and one from the air.
+- **Times:** measure the changed places against the live release, and the slowest place of the scene as a reference. A shared shader, the light, or how shapes are drawn reaches every place, so those get the full round.
+- **Small additions to a release:** a picture round counts for a later commit as long as nothing it shows has changed. An icon, a note or a test needs no pictures or times. GitHub runs only the checks whose files changed.
+- **The full round** of pictures and times runs once, on the version that ships, and only when the change reaches the whole scene, as a new renderer does.
 
 ## Who may publish
 
@@ -23,7 +43,7 @@ This puts the stored build of that commit back. Builds are kept for two weeks, a
 
 ## Where the shapes live
 
-The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/shapesHome.txt](../src/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. The first cut on a new machine takes about 25 minutes.
+The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/shapesHome.txt](../src/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. With the files goes a list, `cuts.json`, of what was cut and where it lies. A machine that has no shapes of its own, such as that of a new pull request, reads back from there whatever is unchanged and cuts only the rest ([cutBefore.mjs](../tools/cutBefore.mjs)). Without the list a cut takes 25 to 33 minutes.
 
 On the Mac mini, build with the shapes on its own disk: `MARQUETRY=1 npm run build && npm run check:drawn`. Its shapes don't have to be in the bucket then.
 
