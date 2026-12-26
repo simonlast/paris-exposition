@@ -492,6 +492,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
+  // Far fewer do, 254,000 of 10.7 million at the esplanade. So there is room for one or two a dot, and
+  // for more only once so many showed.
+  const crowd = 3
+  let shown = 0
   let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
     listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
@@ -753,12 +757,16 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
      */
     fit(all: number) {
       if (Number.isFinite(all)) points = Math.max(points, all)
-      const size = 12 * points
+      const size = 12 * Math.min(points, Math.max(Math.ceil(points / crowd), 2 * shown))
       if (index?.size === size) return false
       drop(index)
       index = make(size, STORAGE | INDEX)
       binds = []
       return true
+    },
+    /** How many triangles the card says that showed. */
+    showed(many: number) {
+      if (many > (0.7 * (index?.size ?? 0)) / 12) shown = Math.max(shown, many)
     },
     /** Begin the pass for the bare draws. With `turned`, near is 1. */
     begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
