@@ -1,14 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { behind, shopWindows, windowMirrors } from '../src/renderer/glass.ts'
+import { behind, coarserIn, shopWindows, windowMirrors } from '../src/renderer/glass.ts'
 import { oppositePictures } from '../src/renderer/opposite.ts'
 
 const plane = new T.PlaneGeometry()
-function street(...panes) {
+const silvered = plane.clone()
+silvered.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+const street = (...panes) => streetOf(plane, panes)
+function streetOf(shape, panes) {
   const scene = new T.Scene(),
     glass = new T.MeshBasicMaterial()
-  const mesh = new T.InstancedMesh(plane, glass, panes.length)
+  const mesh = new T.InstancedMesh(shape, glass, panes.length)
   panes.forEach(([x, y, z, w, h, turn], i) =>
     mesh.setMatrixAt(
       i,
@@ -152,9 +155,9 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
   assert.deepEqual(frame(1.5), [1, false], 'a wide step shows what stood hidden')
 })
 
-test('Whoever walks past far windows sees them drawn again only now and then', () => {
+test('Whoever walks past far silvered windows sees them drawn again only now and then', () => {
   const far = Array.from({ length: 10 }, (_, i) => [4 * i - 20, 2, 60 + 2 * i, 3, 3, Math.PI])
-  const { scene, sheets } = street(...far)
+  const { scene, sheets } = streetOf(silvered, far)
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(0, 1.7, 0)
   const renderer = recorder()
@@ -178,6 +181,21 @@ test('Whoever walks past far windows sees them drawn again only now and then', (
   assert.ok(many > 5 && many < 40, `${many} pictures in 120 steps`)
   // Every picture is kept with its distances.
   assert.ok(sheets.every((s) => s.material.uniforms.depths.value === s.target.depthTexture))
+  // Clear glass sends back so little that windows of this size share the street for good.
+  const clear = street(...far)
+  const walk = drawnBy(windowMirrors(clear.scene, clear.sheets))
+  const step = () =>
+    walk({
+      ...{ renderer, eye, scene: clear.scene, light: 'walk', still: false },
+      frustum: look(eye, [eye.position.x, 1.7, 80]),
+    })
+  while (step());
+  renderer.drawn.length = 0
+  for (let i = 0; i < 120; i++) {
+    eye.position.x += 0.045
+    step()
+  }
+  assert.equal(renderer.drawn.length, 0)
 })
 
 test('A window at the edge of the screen is not drawn in every frame of a turn', () => {
@@ -380,4 +398,43 @@ test('A window asks for what stands behind the visitor, and not for the rest', (
   // At rest no window is drawn anew, so nothing is put out for it.
   mirrors(update)
   assert.equal(mirrors.plan(update), undefined)
+})
+
+test('While the picture after a leap is still rough, each window gets one mirror and no second', () => {
+  const { scene, sheets } = street(
+    [8.5, 2, 0, 3, 3, -Math.PI / 2],
+    [14, 2, 5, 3, 3, Math.PI / 2],
+    [11, 2, 7, 3, 3, Math.PI],
+  )
+  const renderer = recorder(),
+    mirrors = windowMirrors(scene, sheets),
+    step = drawnBy(mirrors)
+  const eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000)
+  eye.position.set(10, 2, 2)
+  const update = { renderer, scene, eye, frustum: look(eye, [11, 2, 7]), light: 'walk', still: false }
+  let most = 0
+  for (let i = 0; i < 90; i++) {
+    const before = renderer.drawn.length
+    // Shapes keep coming, so that every mirror could be a little better.
+    step({ ...update, anew: i % 10 === 9, landing: true })
+    most = Math.max(most, renderer.drawn.length - before)
+  }
+  const meanwhile = new Set(renderer.drawn.map((d) => d.target)).size
+  assert.ok(meanwhile > 0)
+  assert.equal(renderer.drawn.length, meanwhile)
+  assert.ok(most <= 1)
+  // Then all are drawn as they are by now.
+  for (let i = 0; i < 40; i++) step({ ...update, anew: i === 0 })
+  assert.ok(renderer.drawn.length >= 2 * meanwhile)
+})
+
+test('What glass mirrors may be coarser straight on, and not at a glancing view', () => {
+  const normal = new T.Vector3(0, 0, 1)
+  const pane = (x) => ({ box: new T.Box3(new T.Vector3(x - 1, 0, 0), new T.Vector3(x + 1, 3, 0)) })
+  const eye = new T.Vector3(0, 1.5, 3)
+  assert.equal(coarserIn([pane(0)], normal, 0, eye), 4)
+  const along = coarserIn([pane(40)], normal, 0, eye)
+  assert.ok(along >= 1 && along < 1.5)
+  // The nearest is the largest, so it says how fine all must be.
+  assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })

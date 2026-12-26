@@ -1302,7 +1302,9 @@ export function moserWater() {
   const [l, r, h] = [canal.from - 0.1, canal.to, canal.half + 0.01]
   const mid: Point = [24.5, 0]
   return [
-    { level: ring.level, shape: flat(annulus), tiles: 0 },
+    // Looked round from the widest gap between the clumps. From close beside one, its leaves
+    // drew streaks across the whole mirror.
+    { level: ring.level, shape: flat(annulus), tiles: 0, seat: flatAt(-26, 3.9) },
     {
       level: canal.level,
       shape: flat([
@@ -1316,9 +1318,19 @@ export function moserWater() {
           [r, h],
           [r, -h],
         ],
-        ...pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p]),
       ]),
       tiles: 0.075,
+      seat: [19.04, 0.16] as Point,
+      alone: true,
+    },
+    // Each of the three has its own mirror. In that of the canal, taken 5 m away, the pots round
+    // this one broke up into lines of dots.
+    {
+      level: canal.level,
+      shape: flat(pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p])),
+      tiles: 0.075,
+      seat: mid,
+      alone: true,
     },
   ]
 }

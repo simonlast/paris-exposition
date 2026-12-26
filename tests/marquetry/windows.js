@@ -1,7 +1,9 @@
 // Shop windows in a made-up street, for tests/marquetry/webgpu.mjs: a near one with a mirror of
-// its own, and far ones that share small pictures of the street. Silvered, so that all shows.
+// its own, and far ones that share pictures of the street, drawn there or from files. Silvered at
+// first, so that all shows.
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '/src/renderer/glass.ts'
+import * as street from '/src/renderer/opposite.ts'
 import { renderStatic } from '/src/renderer/staticBatches.ts'
 
 const wide = 320,
@@ -36,29 +38,91 @@ export async function drawWindows(canvas, context, read) {
   scene.updateMatrixWorld()
   const white = new T.DataTexture(new Uint8Array(4).fill(255), 1, 1)
   white.needsUpdate = true
-  const sheets = shopWindows(scene, glass, white, new T.Color(0.4, 0.45, 0.5))
-  const reflect = windowMirrors(scene, sheets)
+  const daylight = new T.Color(0.4, 0.45, 0.5)
+  const reflect = windowMirrors(scene, shopWindows(scene, glass, white, daylight))
   const eye = new T.PerspectiveCamera(55, wide / high, 0.1, 500)
   eye.layers.enable(3)
   const pictures = {}
-  const look = async (name, from, at, still) => {
+  const look = async (name, from, at, still, mirrors = reflect) => {
     eye.position.set(...from)
     eye.lookAt(...at)
     eye.updateMatrixWorld()
     const frustum = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
+    let drawn = 0
     for (let i = 0, more = true; more; i++) {
-      if (i > 200) throw Error('The windows never come to rest')
+      if (i > 600) throw Error('The windows never come to rest')
       const update = { renderer, scene, eye, frustum, light: 'walk', still }
-      reflect.plan(update)
-      more = reflect(update)
+      if (mirrors.plan(update)) drawn++
+      more = mirrors(update)
+      // Files come from beside the page.
+      if (i % 8 === 7) await new Promise((done) => setTimeout(done, 20))
     }
     renderStatic(renderer, scene, eye)
     pictures[name] = Array.from(await read(wide, high))
+    return drawn
   }
-  await look('windows along a street', [-34, 1.7, -3], [0, 1.7, -8.5], false)
-  await look('windows across a street', [4, 1.7, 9], [3, 1.7, -8], false)
+  const along = [[-34, 1.7, -3], [0, 1.7, -8.5], false],
+    across = [[4, 1.7, 9], [3, 1.7, -8], false]
+  await look('windows along a street', ...along)
+  await look('windows across a street', ...across)
   await look('windows with true mirrors', [4, 1.7, 9], [3, 1.7, -8], true)
+
+  // The same row of clear glass, whose street comes from the files a build would have made.
+  scene.remove(...scene.children.filter((o) => o.name === 'shop window'))
+  const clear = new T.InstancedMesh(new T.PlaneGeometry(), glass, row.count)
+  clear.instanceMatrix = row.instanceMatrix
+  scene.add(clear)
+  const seen = windowMirrors(scene, shopWindows(scene, glass, white, daylight))
+  await look('clear windows, their street drawn', ...across, seen)
+  const streets = []
+  for (const [n, { at, normal }] of seen.spots.entries()) {
+    const sides = []
+    for (const k of [0, 1]) {
+      const { atlas, x, y } = seen.take(renderer, () => {}, 2 * n + k)
+      const dots = new Uint8Array(4 * street.wide * street.high)
+      await renderer.readRenderTargetPixelsAsync(atlas, x, y, street.wide, street.high, dots)
+      sides.push(URL.createObjectURL(await png(dots, street.wide, street.high)))
+    }
+    const angle = Math.atan2(normal.z, normal.x)
+    streets.push({ seat: [at.x, at.y, at.z, angle], light: 'walk', sides })
+  }
+  scene.remove(...scene.children.filter((o) => o.name === 'shop window'))
+  scene.add(clear)
+  const kept = windowMirrors(scene, shopWindows(scene, glass, white, daylight, streets))
+  const drawn = await look('clear windows, their street from files', ...across, kept)
+  if (drawn) console.error(`The street was drawn ${drawn} times for windows that have their files`)
+  const [a, b] = ['drawn', 'from files'].map((how) => pictures[`clear windows, their street ${how}`])
+  const off = a.filter((v, i) => Math.abs(v - b[i]) > 2).length
+  if (off) console.error(`${off} numbers differ between a street that is drawn and one from files`)
   return pictures
+}
+
+// A canvas would round numbers that share a dot with a low fourth one, so the file is written here.
+async function png(dots, wide, high) {
+  const rows = new Uint8Array((4 * wide + 1) * high)
+  for (let y = 0; y < high; y++)
+    rows.set(dots.subarray(4 * wide * y, 4 * wide * (y + 1)), (4 * wide + 1) * y + 1)
+  const packed = new Response(new Blob([rows]).stream().pipeThrough(new CompressionStream('deflate')))
+  const part = (name, bytes) => {
+    const all = new Uint8Array(12 + bytes.length),
+      view = new DataView(all.buffer)
+    view.setUint32(0, bytes.length)
+    all.set(new TextEncoder().encode(name), 4)
+    all.set(bytes, 8)
+    let sum = -1
+    for (const byte of all.subarray(4, -4)) {
+      sum ^= byte
+      for (let k = 0; k < 8; k++) sum = sum & 1 ? (sum >>> 1) ^ 0xedb88320 : sum >>> 1
+    }
+    view.setUint32(all.length - 4, ~sum)
+    return all
+  }
+  const head = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 8, 6, 0, 0, 0])
+  new DataView(head.buffer).setUint32(0, wide)
+  new DataView(head.buffer).setUint32(4, high)
+  const data = new Uint8Array(await packed.arrayBuffer())
+  const start = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])
+  return new Blob([start, part('IHDR', head), part('IDAT', data), part('IEND', new Uint8Array())])
 }

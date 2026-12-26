@@ -12,6 +12,8 @@ export interface Switches {
   lists?: boolean
   // Also draw what stands behind something else.
   unhidden?: boolean
+  // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
+  sameRank?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   // Also draw triangles that make no dot in the picture.
@@ -27,6 +29,14 @@ export interface Switches {
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
+  // The share of that room that views may fill (0.94).
+  share?: number
+  // Lets go of what was needed a moment ago as readily as of what nobody ever did, as before.
+  forgets?: boolean
+  // Has everything get coarser too when what the mirrors need does not fit.
+  hardMirrors?: boolean
+  // Fetch nothing that is only needed after a turn or a step to the side.
+  noAhead?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
@@ -41,6 +51,9 @@ export interface Switches {
   pieces?: number
   // For timing: `dull=<name of a material>` set to true lays that finish on in one colour, the
   // same dots with next to no work. `dull=unnamed` takes those without a name, `dull=all` all.
+  // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
+  atDots?: boolean
+  // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }
@@ -48,4 +61,9 @@ export interface Switches {
 export const probe =
   typeof window === 'undefined' ? undefined : (window as { renderProbe?: Switches }).renderProbe
 /** Finishes to lay on in one colour, for timing. */
-export const dull = Object.keys(probe ?? {}).flatMap((k) => (k.startsWith('dull=') ? [k.slice(5)] : []))
+export const dull = named('dull=')
+/** Finishes to lay on at their corners, for timing. */
+export const cornered = named('corners=')
+function named(kind: string) {
+  return Object.keys(probe ?? {}).flatMap((k) => (k.startsWith(kind) ? [k.slice(kind.length)] : []))
+}

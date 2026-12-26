@@ -2,6 +2,7 @@ import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { behind, narrow as cutTo, spread } from './glass.ts'
+import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
 
@@ -9,13 +10,14 @@ import { viewTarget } from './viewTarget.ts'
 // above the water, into a picture that also holds how far away each thing is. Every
 // pixel of the pool then follows its own mirrored ray through that picture until it
 // meets something. So a pool mirrors its real trees, walls and sky at the right place
-// from wherever you stand, and nothing is drawn twice while you walk.
+// from wherever you stand, and nothing is drawn twice while you walk. The picture is taken when
+// the site is built (poolFiles.ts). Only a pool without one is drawn while you come near.
 //
 // Whoever stands still, and a photograph, gets a true mirror instead: the fair drawn once
 // more from the eye's own image under the water. It fades in, and out at the next step.
 
-// Pools held at once, the nearest first.
-const slots = 2
+// Pools held at once, the nearest first. In Moser's garden three lie close together.
+const slots = 3
 // True mirrors held at once for a photograph. Moser's garden has a basin at each end of its canal.
 const mirrors = 4
 const wide = 4096,
@@ -55,7 +57,7 @@ const patience = 10
 const calmParts = 16
 const near = 0.04,
   far = 3000,
-  side = 1536
+  sideDots = 1536
 // Views that make up the two pictures: round and up, then round again.
 const sides = 9
 // For whoever walks a side takes this many frames, each of which adds a part of the things
@@ -66,8 +68,16 @@ const call = 45
 
 // `pillar`: something stands in the middle of the water. One point cannot see it all
 // round, so such a pool takes its second picture from across it. `level` is that of the water,
-// which may lie below the sheet at the rim that it is drawn on.
-export type Water = { box: T.Box3; spot: T.Vector3; area: number; pillar: boolean; level: number }
+// which may lie below the sheet at the rim that it is drawn on. `alone`: it shares no picture
+// with the water beside it.
+export type Water = {
+  box: T.Box3
+  spot: T.Vector3
+  area: number
+  pillar: boolean
+  level: number
+  alone: boolean
+}
 const waters: Water[] = []
 const a = new T.Vector3(),
   b = new T.Vector3(),
@@ -81,6 +91,9 @@ export function addWater(
   pillar = false,
   open = false,
   sunk = 0,
+  // Where to look round from, in the frame of the shape, if plants stand in the water.
+  seat?: [x: number, z: number],
+  alone = false,
 ) {
   const p = shape.attributes.position,
     { index } = shape
@@ -120,17 +133,20 @@ export function addWater(
   const out = pillar ? 0.27 : open ? 0 : 0.17
   aim.x += (box.max.x - box.min.x) * out
   aim.z += (box.max.z - box.min.z) * out
+  if (seat) aim.set(seat[0], aim.y, seat[1]).applyMatrix4(place).setY(aim.y)
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
   const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
-  waters.push({ box, spot, area, pillar, level: spot.y - sunk })
+  waters.push({ box, spot, area, pillar, level: spot.y - sunk, alone })
 }
 
-// Sheets that touch, or stand over each other in one fountain, share a picture.
+// Sheets that touch, or stand over each other in one fountain, share a picture. Seen from far off
+// at a flat angle, what stands close round the water breaks up into lines of dots.
 function pools() {
   const found: Water[] = []
   for (const w of [...waters].sort((p, q) => q.area - p.area)) {
     const grown = w.box.clone().expandByVector(new T.Vector3(1, 1.4, 1))
     const pool = found.find((f) => {
+      if (w.alone || f.alone) return false
       const both = f.box.clone().union(w.box).getSize(a)
       return f.box.intersectsBox(grown) && Math.max(both.x, both.z) < 22
     })
@@ -457,11 +473,20 @@ export type AroundUpdate = {
   /** Puts out all plants, seen from this point. `forPool` keeps what is ready for the visitor. */
   plant: (eye: T.Vector3, frustum: T.Frustum, forPool?: boolean) => void
 }
-export function poolPictures(scene: T.Scene) {
+/** `taken` are the pictures taken ahead, and `side` the dots of a side while one is drawn. */
+export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sideDots) {
   scene.updateMatrixWorld()
   scene.traverse((o) => {
     if (o instanceof T.Mesh && o.name === 'Still water')
-      addWater(o.geometry, o.matrixWorld, false, o.userData.open, o.material.uniforms.basin.value.y)
+      addWater(
+        o.geometry,
+        o.matrixWorld,
+        false,
+        o.userData.open,
+        o.material.uniforms.basin.value.y,
+        o.userData.seat,
+        o.userData.alone,
+      )
   })
   const all = pools()
   const cameras = Array.from({ length: 5 }, () => {
@@ -473,7 +498,43 @@ export function poolPictures(scene: T.Scene) {
   })
   let store: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
   // `parts` counts what is done of its picture.
-  type Held = { pool: Water; light: string; parts: number }
+  // `strips` are those of a picture that was taken before, once they have come.
+  type Held = { pool: Water; light: string; parts: number; taken?: TakenPool; strips?: Strips }
+  // The pictures of a pool that has moved since are of no use.
+  const takenOf = ({ spot }: Water, light: string) =>
+    taken.find(
+      ({ seat: [x, y, z], light: by }) =>
+        by === light && Math.hypot(x - spot.x, y - spot.y - lift, z - spot.z) < 0.01,
+    )
+  const load = poolFiles,
+    strips = stripCopier(sheet.geometry)
+  const letGo = (of?: Strips) => of?.forEach(({ sight, far }) => (sight.close(), far.close()))
+  function hold(slot: number, pool: Water, light: string) {
+    letGo(held[slot]?.strips)
+    const own: Held = (held[slot] = { pool, light, parts: 0, taken: takenOf(pool, light) })
+    if (!own.taken) return
+    load(own.taken).then(
+      (come) => {
+        if (held[slot] === own) own.strips = come
+        else letGo(come)
+      },
+      // Then it is drawn after all.
+      () => (own.taken = undefined),
+    )
+  }
+  // Puts the next strip in its place.
+  function addStrip(renderer: T.WebGLRenderer, slot: number) {
+    const own = held[slot]!
+    if (!own.parts) seatOf(slot)
+    aroundUniforms.around.value = null
+    strips.copy(renderer, store!, slot * tall + own.parts * strip, own.strips![own.parts], cameras[0])
+    aroundUniforms.around.value = store!.texture
+    if (++own.parts < own.strips!.length) return
+    own.strips = undefined
+    own.parts = whole
+    strips.rest()
+    drawMap(renderer, slot)
+  }
   // The side that is begun and not finished.
   let begun: { own: Held; turn: number } | undefined
   const held: (Held | undefined)[] = Array(slots).fill(undefined)
@@ -496,18 +557,9 @@ export function poolPictures(scene: T.Scene) {
       resolveDepthBuffer: true,
     }))
 
-  // Draws side `turn` of the two pictures, one part of the things in it at a time.
-  function drawSide(
-    renderer: T.WebGLRenderer,
-    scene: T.Scene,
-    slot: number,
-    plant: AroundUpdate['plant'],
-    turn: number,
-    part: number,
-  ) {
-    const own = held[slot]!,
-      k = turn % 5,
-      outer = turn > 4
+  // Tells the water from where the pictures of its pool are taken, and which water that is.
+  function seatOf(slot: number) {
+    const own = held[slot]!
     seat.copy(own.pool.spot)
     seat.y += lift
     const from = aroundUniforms.aroundFrom.value[slot],
@@ -526,6 +578,22 @@ export function poolPictures(scene: T.Scene) {
     const { pillar } = own.pool
     const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
     if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
+    return across
+  }
+  // Draws side `turn` of the two pictures, one part of the things in it at a time.
+  function drawSide(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    slot: number,
+    plant: AroundUpdate['plant'],
+    turn: number,
+    part: number,
+  ) {
+    const own = held[slot]!,
+      k = turn % 5,
+      outer = turn > 4
+    const { box, pillar } = own.pool,
+      across = seatOf(slot)
     if (pillar && outer) seat.set(across.x, seat.y, across.z)
     const flat = flatView()
     const lens = cameras[k]
@@ -634,7 +702,7 @@ export function poolPictures(scene: T.Scene) {
   function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
     const { width, height } = renderer.domElement
     let y = 0
-    return pools.flatMap((pool): Mirror[] => {
+    const laid = pools.flatMap((pool): Mirror[] => {
       const { min, max } = pool.box,
         { level } = pool
       if (eye.position.y < level + 0.02) return []
@@ -660,6 +728,10 @@ export function poolPictures(scene: T.Scene) {
       y += h
       return [{ pool, part, w, h, y: y - h }]
     })
+    // Those of a walker at rest lie side by side in one row.
+    const row = laid.reduce((sum, { w }) => sum + w, 0)
+    if (!photograph && row > wide) for (const job of laid) job.w = Math.floor((job.w * wide) / row)
+    return laid
   }
   const mirrorTarget = (jobs: Mirror[], kept: boolean) => {
     const target = new T.WebGLRenderTarget(
@@ -752,6 +824,7 @@ export function poolPictures(scene: T.Scene) {
     if (++slow!.done < jobs.length * calmParts) return
     const { renderer } = update
     if (!store) for (let slot = 0; slot < slots; slot++) clear(renderer, slot)
+    let x = 0
     const quad = new T.Mesh(sheet.geometry, copy),
       clears = renderer.autoClear
     quad.frustumCulled = false
@@ -759,17 +832,18 @@ export function poolPictures(scene: T.Scene) {
     aroundUniforms.around.value = null
     copy.uniforms.picture.value = target.texture
     jobs.forEach(({ w, h, y }, i) => {
-      store!.viewport.set(i * calm.wide, slots * tall, w, h)
+      store!.viewport.set(x, slots * tall, w, h)
       store!.scissor.copy(store!.viewport)
       renderer.setRenderTarget(store!)
-      copy.uniforms.from.value.set(i * calm.wide, slots * tall - y)
+      copy.uniforms.from.value.set(x, slots * tall - y)
       renderer.render(quad, cameras[0])
       aroundUniforms.mirrorPart.value[i].set(
-        (i * calm.wide) / wide,
+        x / wide,
         (slots * tall) / store!.height,
         w / wide,
         h / store!.height,
       )
+      x += w
     })
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
@@ -880,9 +954,13 @@ export function poolPictures(scene: T.Scene) {
     ready(renderer: T.WebGLRenderer) {
       if (store || !all.length) return
       clear(renderer, 0)
-      renderer.setRenderTarget(flatView())
-      renderer.clear()
-      bend(renderer, 0, cameras[0], false, false)
+      const files = all.filter((pool) => takenOf(pool, 'walk')).length
+      if (files) strips.ready(renderer, store!, cameras[0])
+      if (files < all.length) {
+        renderer.setRenderTarget(flatView())
+        renderer.clear()
+        bend(renderer, 0, cameras[0], false, false)
+      }
       drawMap(renderer, 0)
       clear(renderer, 0)
       dropFlat()
@@ -890,7 +968,36 @@ export function poolPictures(scene: T.Scene) {
     /** Something new stands in the fair. Take every picture again. */
     renew() {
       outdated = true
-      for (const own of held) if (own) own.parts = 0
+      for (const own of held) if (own && !own.taken) own.parts = 0
+    },
+    /**
+     * Draws the pictures of one pool at once, for tools/makeMirrors.mjs. They lie at the bottom of
+     * the texture returned. `finish` lets a slow card end what it was given, part by part.
+     */
+    async take(
+      { renderer, scene, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'plant'>,
+      pool: Water,
+      finish?: () => Promise<void>,
+    ) {
+      if (held[0]?.pool !== pool || held[0].taken) {
+        held[0] = { pool, light: 'walk', parts: 0 }
+        clear(renderer, 0)
+      }
+      for (let turn = 0; turn < sides; turn++)
+        for (let part = 0; part < parts; part++) {
+          drawSide(renderer, scene, 0, plant, turn, part)
+          await finish?.()
+        }
+      drawMap(renderer, 0)
+      held[0].parts = whole
+      const [x, y, z] = pool.spot.toArray()
+      return {
+        texture: store!.texture,
+        seat: [x, y + lift, z],
+        wide,
+        high: high + rest,
+        tall: store!.height,
+      }
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
@@ -922,12 +1029,13 @@ export function poolPictures(scene: T.Scene) {
         aroundUniforms.around.value = store?.texture ?? null
       }
       half = false
-      if (busy) return wanted.length > 0
-      const resting = atRest(update, wanted)
+      const resting = !busy && atRest(update, wanted)
       // One thing at a time.
       if (slow) return true
       let fading = resting
       for (const { pool, away } of wanted) {
+        // What comes from files costs nothing that the view waits for.
+        if (busy && !takenOf(pool, light)) continue
         let slot = held.findIndex((own) => own?.pool === pool)
         if (slot < 0) {
           // Take an empty place, or that of the farthest pool nobody wants. A pool gives way
@@ -941,16 +1049,20 @@ export function poolPictures(scene: T.Scene) {
             if (!others.length || others[0].away < away + 3) continue
             slot = others[0].i
           }
-          held[slot] = { pool, light, parts: 0 }
+          hold(slot, pool, light)
+          clear(renderer, slot)
+        }
+        if (held[slot]!.light !== light) {
+          hold(slot, pool, light)
           clear(renderer, slot)
         }
         const own = held[slot]!
-        if (own.light !== light) {
-          own.light = light
-          own.parts = 0
-          clear(renderer, slot)
-        }
         const shown = aroundUniforms.aroundFrom.value[slot]
+        if (own.taken && own.parts < whole) {
+          if (own.strips) addStrip(renderer, slot)
+          half ||= rested >= patience
+          return true
+        }
         if (own.parts < whole) {
           // A part at a time on the way there, so that nobody waits for it, and faster for
           // whoever lands beside the water. Who stands still waits for nothing, but needs it at
@@ -972,6 +1084,7 @@ export function poolPictures(scene: T.Scene) {
           fading ||= shown.w < 1
         }
       }
+      if (busy) return wanted.length > 0
       // Nobody needs the side view once every picture is whole.
       if (!fading || resting) dropFlat()
       return fading

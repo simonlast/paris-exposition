@@ -1,9 +1,10 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
-// how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
+// how the page shades that leaf and what it draws ready lit. photo.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
+// --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/archive/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -14,11 +15,14 @@ const option = (name, fallback) =>
 const [folder, ...named] = args.filter((a) => !a.startsWith('--'))
 // Neighbours go together, as they share most of what has to be loaded.
 const [part, parts] = option('part', '0/1').split('/').map(Number)
+const again =
+  args.includes('--again') && readFileSync(new URL('again.txt', import.meta.url), 'utf8').split(/\s+/)
 const ids = named.length
   ? named
   : [...comparisonViews]
       .sort((a, b) => a.z - b.z)
       .map((m) => m.id)
+      .filter((id) => !again || again.includes(id))
       .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
 const picture = args.includes('--picture')
@@ -254,7 +258,8 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
-  // A machine whose number is far below that of the others had not loaded the whole fair.
+  // A fair with too few was drawn with the wrong plan. Now and then a Mac draws bare trees and black
+  // walls; its numbers climb from one photograph to the next. Look at the pictures before tracing.
   const shapes = await page.evaluate(() => window.locate.shapes())
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)

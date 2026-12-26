@@ -12,7 +12,7 @@ export function atOnce<R>(work: Turns<R>): R {
 }
 
 // Unlike a timer this is not slowed down in a tab that nobody looks at. An open channel would
-// keep a tool from ending, so there is one only where somebody takes turns.
+// keep a tool from ending, so there is one only while somebody waits.
 let channel: MessageChannel | undefined
 const waiting: (() => void)[] = []
 /** Lets whoever waits have a turn. */
@@ -20,7 +20,12 @@ export const turn = () =>
   new Promise<void>((resolve) => {
     if (!channel) {
       channel = new MessageChannel()
-      channel.port1.onmessage = () => waiting.shift()?.()
+      channel.port1.onmessage = () => {
+        waiting.shift()?.()
+        if (waiting.length) return
+        channel?.port1.close()
+        channel = undefined
+      }
     }
     waiting.push(resolve)
     channel.port2.postMessage(0)
@@ -35,5 +40,23 @@ export async function inTurns<R>(work: Turns<R>, most = 30): Promise<R> {
     if (performance.now() - since < most) continue
     await turn()
     since = performance.now()
+  }
+}
+
+/**
+ * The same for work that waits here and there by itself. What it waits for is often there already,
+ * and then nobody else has a turn. So it asks this in between, which only gives something to wait
+ * for once `most` milliseconds are over.
+ */
+export function resting(most = 30) {
+  let since = performance.now(),
+    pause: Promise<void> | undefined
+  return () => {
+    if (performance.now() - since >= most)
+      pause ??= turn().then(() => {
+        since = performance.now()
+        pause = undefined
+      })
+    return pause
   }
 }
