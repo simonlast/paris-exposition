@@ -395,6 +395,10 @@ const light = `
     // its dark inside than anyone sees.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
+      // Held against light traced for every dot, the darker the place the more its cells fell short: they
+      // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
+      // through many leaves is greener too.
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.9,1.03,.76);
       reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.6,1.1,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }
