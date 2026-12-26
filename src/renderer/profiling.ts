@@ -41,6 +41,8 @@ export interface RenderProbe extends Switches {
   ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // Is waited for just before the scene is first shown, and may draw it again meanwhile.
+  door?: (draw: () => void) => Promise<void>
   // Leaves the pictures on the card as they came, see packAway.ts.
   spread?: boolean
   // The drawing of what stands still, once it is joined.

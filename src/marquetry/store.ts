@@ -318,6 +318,9 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether anything is on its way that this one asked for. */
+    brings: (who: string) =>
+      came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
     /**
      * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
      * wants to know puts an empty object here.

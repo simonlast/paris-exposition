@@ -6,11 +6,25 @@ import { coarse, soft } from '/src/marquetry/chooser.ts'
 
 export async function handOver() {
   const none = () => {}
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  let list
+  const door = async (draw) => {
+    // What is needed was told some pictures ago, before the last of it had come.
+    for (let i = 0; i < 90; i++) {
+      draw()
+      await new Promise((done) => setTimeout(done, 16))
+    }
+    list = await listOf(probe, begun)
+  }
+  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, door }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
   await world(document.querySelector('#view'), undefined, undefined, entrance)
+  return list
+}
+
+// Taken just before the scene is shown. Once it is, the sun and the mirrors ask for far more.
+async function listOf(probe, begun) {
   const store = probe.joined.store(),
     { missed, rough, seen, strain } = probe.joined.told()
   const held = store.present()
