@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, wholeFile } from './wholeFile.ts'
+import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -28,7 +28,9 @@ export type Ask =
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
-  | { place: string; of: number }
+  | { place: string; of: number; later?: boolean }
+  /** The rest of such a file may come, whose first complete picture was all that was wanted. */
+  | { rest: true }
   | { known: Steps }
 export type Answer =
   /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
@@ -175,20 +177,24 @@ let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
 let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
-/** Has it read as it comes. Nothing that nobody asked for is on the line meanwhile. */
-async function goTo(place: string, of: number) {
+let release = () => {}
+const released = new Promise<void>((done) => (release = done))
+/** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
+async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
     const { signal } = mine.stop
-    const file = await wholeFile(place, await store, { signal, priority: 'high' })
+    const line = later ? inTwo(picture, released) : fetch
+    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     post({ steps: new Map(), drawn: all.drawn, of })
     const last = firstRound(all.drawn)
+    if (last >= 0 && all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
@@ -235,7 +241,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
-  if ('place' in data) return void goTo(data.place, data.of)
+  if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('rest' in data) return release()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)

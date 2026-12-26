@@ -90,7 +90,7 @@ import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { expectPictures, openSmall } from '../renderer/pictures'
+import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
@@ -212,7 +212,7 @@ export async function world(
     const go = async (place: string): Promise<Known> => {
       // Behind what the page can't begin without.
       if (fromTheGate) await Promise.all([first, fair, volumes])
-      const known = await apart.goTo(place)
+      const known = await apart.goTo(place, fromTheGate)
       if (known.drawn) return known
       return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
     }
@@ -234,6 +234,7 @@ export async function world(
       ahead: apart.ahead,
       near: apart.near,
       goTo: apart.goTo,
+      rest: apart.rest,
       free: apart.free,
     }
   })
@@ -450,6 +451,8 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
+  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
+  if (fromTheGate) void expectedCame().then(library?.rest)
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
@@ -1055,7 +1058,7 @@ export async function world(
     window.dispatchEvent(new Event('picture'))
   }
   if (!roomsLit)
-    lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
+    risen.then(lightRooms).catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1085,7 +1088,6 @@ export async function world(
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
-    kept?.walked()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
@@ -1096,6 +1098,7 @@ export async function world(
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
+  kept?.walked()
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
