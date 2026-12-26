@@ -7,6 +7,7 @@ import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 import { probe } from './switches.ts'
+import { foremost } from './wishes.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -75,7 +76,6 @@ const beforehand = 20
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
-const foremost = 1e5
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
@@ -277,6 +277,8 @@ export function storeOf(
     bringDrawn,
     outline,
     outlinesNow,
+    /** Whether an outline is on its way that all else waits for. */
+    urges: () => urges,
     /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
     outlined: false,
     /** Whether steps are there of which some pieces never came. */

@@ -235,6 +235,7 @@ export async function world(
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
+      rush: apart.rush,
       free: apart.free,
     }
   })
@@ -1230,8 +1231,9 @@ export async function world(
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
-    joined?.expect(v.x, eyeLevel(v), v.z)
+    const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
+    if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.

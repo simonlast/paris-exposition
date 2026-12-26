@@ -2738,15 +2738,19 @@ export function* joining(
         await new Promise((done) => setTimeout(done, 4))
       }
     },
-    /** Tell where the eye is about to go, so that what it needs there comes on the way. */
+    /**
+     * Tell where the eye is about to go, so that what it needs there comes on the way. True if
+     * shapes lack their outline there, which all else should wait for.
+     */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
-      if (!visitor) return
+      if (!visitor) return false
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
         return off < near ? error / (slope * Math.max(1, off)) : undefined
       })
+      return !!store?.urges()
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {

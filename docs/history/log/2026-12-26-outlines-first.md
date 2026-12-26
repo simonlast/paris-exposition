@@ -14,3 +14,10 @@ Now:
 - Where somebody jumps, an outline that is off by 32 dots or more comes before all else, and nothing else is asked for until it is there (`foremost` in `src/marquetry/store.ts`).
 
 The test 'Where somebody goes on a slow line, nothing comes before the outlines there' keeps it so. Not seen on the Mac mini yet.
+
+## At the very moment of the door
+
+On the Mac mini a jump 5 s after the door shows the house whole at once, three times of three. One at the very moment of the door still showed the triangle for a second, as asking first is not enough: 96 parts were on the line already, more waited in the order they had come, and the file of the place shared it.
+
+- While outlines are missing where somebody goes, what is on the line stops and begins anew afterwards, and the file of the place waits (`hurry` in `src/marquetry/library.worker.ts`, `rush` in `files.ts`). What they need themselves goes on, with the simpler steps they are written against. Without those a few waited until the end of the rush.
+- Measured in a container on a line of 100 Mbit/s with 500 other steps under way: 30 urgent steps of Moser's garden are all there after 0.28 to 0.38 s instead of 0.51 to 0.88, four runs each. The Mac mini has not tried it.

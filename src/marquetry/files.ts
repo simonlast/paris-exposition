@@ -25,17 +25,57 @@ export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayB
 /**
  * Fetches and unpacks files, at most `most` at a time, in the order they are asked for. With
  * `span` it brings only the bytes from the first up to the second, still packed. With `past`
- * those go past the browser's own store, as whoever asks keeps them.
+ * those go past the browser's own store, as whoever asks keeps them. While `rush` is on, parts that
+ * were on their way wait and begin anew after it, and what is asked for now has the line for itself.
  */
 export function fetcher(most: number, pause = wait, patience = longest) {
-  const line: (() => void)[] = []
+  let line: (() => void)[] = []
   let busy = 0
-  async function once(url: string, span?: [from: number, to: number], past = false) {
+  // While all else waits: whoever does, and how many parts are on the line.
+  let rush: { over: Promise<void>; end: () => void } | undefined
+  let rushing = 0
+  // Where parts begin that it needs, also of those that are only about to wait.
+  let called: [url: string, at: number][] = []
+  const paused = new Set<{ url: string; span: [from: number, to: number]; go: () => void }>()
+  let stops = new Set<AbortController>()
+  async function once(
+    url: string,
+    span?: [from: number, to: number],
+    past = false,
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const headers = span && { Range: `bytes=${span[0]}-${span[1] - 1}` }
-    const signal = AbortSignal.timeout(span ? patience : 3 * patience)
+    const stop = new AbortController()
+    const signal = AbortSignal.any([
+      AbortSignal.timeout(span ? patience : 3 * patience),
+      ...(span ? [stop.signal] : []),
+    ])
+    const priority = rush && span ? 'high' : 'auto'
+    if (span && !rush) stops.add(stop)
     // The browser's own store hands out parts of a file one after the other (shelf.ts).
     const cache = span && past ? 'no-store' : 'default'
-    const answer = await fetch(url, { headers, signal, cache })
+    try {
+      return await read(await fetch(url, { headers, signal, cache, priority }), url, span)
+    } catch (error) {
+      if (!stop.signal.aborted || !span) throw error
+      const early = !!rush && (await turn(url, span))
+      if (early) rushing++
+      return await once(url, span, past).finally(() => early && rushing--)
+    } finally {
+      stops.delete(stop)
+    }
+  }
+  /** Waits for the end of the rush, or until somebody in a hurry needs this part, and tells which. */
+  async function turn(url: string, span: [from: number, to: number]) {
+    if (called.some(([other, at]) => other === url && span[0] <= at && at < span[1])) return true
+    let go = () => {}
+    const woken = new Promise<boolean>((done) => (go = () => done(true)))
+    const one = { url, span, go }
+    paused.add(one)
+    const early = await Promise.race([rush!.over.then(() => false), woken])
+    paused.delete(one)
+    return early
+  }
+  async function read(answer: Response, url: string, span?: [from: number, to: number]) {
     if (!answer.ok || !answer.body) throw Error(`${answer.status} for ${url}`)
     if (!span) return unpack(answer.body as ReadableStream<Uint8Array<ArrayBuffer>>)
     const bytes = new Uint8Array(await answer.arrayBuffer())
@@ -44,22 +84,75 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     if (part.length !== span[1] - span[0]) throw Error(`${part.length} bytes of ${url}`)
     return part
   }
-  return async function fetched(url: string, span?: [from: number, to: number], past = false) {
+  async function fetched(url: string, span?: [from: number, to: number], past = false) {
+    if (rush && span) {
+      rushing++
+      return again(url, span, past).finally(() => rushing--)
+    }
     if (busy < most) busy++
-    else await new Promise<void>((go) => line.push(go))
+    else if (await queued(url, span)) {
+      rushing++
+      return again(url, span, past).finally(() => rushing--)
+    }
     try {
-      for (const ms of pauses)
-        try {
-          return await once(url, span, past)
-        } catch (error) {
-          console.warn(`Asking again for ${url}: ${error}`)
-          await pause(ms)
-        }
-      return await once(url, span, past)
+      if (rush && span) await turn(url, span)
+      return await again(url, span, past)
     } finally {
       const next = line.shift()
       if (next) next()
       else busy--
     }
   }
+  /** Waits for its turn, or until somebody in a hurry needs this part, and tells which. */
+  function queued(url: string, span?: [from: number, to: number]) {
+    return new Promise<boolean>((done) => {
+      const turn = () => {
+        if (one) paused.delete(one)
+        done(false)
+      }
+      const go = () => {
+        line = line.filter((other) => other !== turn)
+        paused.delete(one!)
+        done(true)
+      }
+      const one = span && { url, span, go }
+      if (one) paused.add(one)
+      line.push(turn)
+    })
+  }
+  async function again(url: string, span?: [from: number, to: number], past = false) {
+    for (const ms of pauses)
+      try {
+        return await once(url, span, past)
+      } catch (error) {
+        console.warn(`Asking again for ${url}: ${error}`)
+        await pause(ms)
+      }
+    return once(url, span, past)
+  }
+  return Object.assign(fetched, {
+    rush(on: boolean) {
+      if (on === !!rush) return
+      if (!on) {
+        rush!.end()
+        rush = undefined
+        called = []
+        return
+      }
+      let end = () => {}
+      const over = new Promise<void>((done) => (end = done))
+      rush = { over, end }
+      const some = stops
+      stops = new Set()
+      for (const stop of some) stop.abort()
+    },
+    /** Lets a part go on that waits, by where it or anything in it begins. */
+    wake(url: string, at: number) {
+      if (rush) called.push([url, at])
+      for (const { url: other, span, go } of [...paused])
+        if (other === url && span[0] <= at && at < span[1]) go()
+    },
+    /** How many parts that were asked for since then are on the line. */
+    rushing: () => rushing,
+  })
 }
