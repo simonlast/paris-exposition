@@ -7,8 +7,8 @@ import { pagesAcross, pagesWide, reach, sunPlan, sunUniforms } from './sunView.t
 // Works out once for each dot of the screen how much of the sun it sees, after it is known what shows
 // and before anything gets its colour. A finish runs about three times for a dot: once for each
 // triangle in it, and in blocks of two by two. The sun is the longest part of most, so they read it from
-// here. Where several things share a dot only one has its answer here. A finish knows by the distance
-// whether that is itself, and otherwise asks the sun's view on its own (`sunSeen` in sunView.ts).
+// here. Where several things share a dot only one has its answer here. A finish knows by the distance and
+// by the way it looks whether that is itself. One picture more is all it reads: many cards allow 16.
 
 // The answer: eight bits of sun, eight of the way the face looks, and above them how far off it is.
 // Nought is no answer. Two faces meet at an edge at the same distance, one in the sun and one in its own
@@ -146,12 +146,14 @@ fn runs(at:vec2i,way:vec2i,name:u32,near:f32)->f32{
   let far=1./near;
   let n=-normalize(eye.right.xyz*plane.x+eye.up.xyz*plane.y+eye.back.xyz*plane.z);
   let p=far*(eye.right.xyz*way.x+eye.up.xyz*way.y-eye.back.xyz);
-  var light=0.;
-  if(dot(n,sun_)>-.25){light=seen(p,n,far*length(vec3f(way,1.)),pixel);}
+  // A leaf lets light through from behind, so what looks away from the sun is asked for its other side.
+  // Nobody asks for that of a wall.
+  let lit=select(n,-n,dot(n,sun_)<0.);
+  let light=seen(p,lit,far*length(vec3f(way,1.)),pixel);
   if(light<0.){return;}
   let told=u32(clamp((log2(far)+${farFrom}.)*${farSteps}.+.5,1.,65535.));
   // An eight-sided body unfolded into a square of 16 by 16.
-  let o=n/(abs(n.x)+abs(n.y)+abs(n.z));
+  let o=lit/(abs(lit.x)+abs(lit.y)+abs(lit.z));
   let open=select(o.xz,(1.-abs(o.zx))*select(vec2f(-1.),vec2f(1.),o.xz>=vec2f(0.)),o.y<0.);
   let looks=vec2u(clamp(open*8.+8.,vec2f(0.),vec2f(15.)));
   textureStore(dots,at,vec4u((told<<16u)|(looks.x<<12u)|(looks.y<<8u)|u32(round(255.*light)),0u,0u,0u));
@@ -160,6 +162,7 @@ fn runs(at:vec2i,way:vec2i,name:u32,near:f32)->f32{
 
 /** For a finish: `sunDone` gives what is known of its own dot, or less than nought. */
 export const sunDotGLSL = `
+  #define SUN_DOTS
   uniform highp usampler2D sunDots;
   uniform vec4 sunEye;
   uniform vec3 sunAhead;
