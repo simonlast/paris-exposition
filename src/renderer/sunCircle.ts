@@ -2,7 +2,7 @@
  * How much of the crisp shadows around a visitor shows (streetShadows in shadow.ts): 1 for all, 0 for
  * none. Around that circle, and so everywhere at 0, the large map of the whole site has the shade. That
  * one was drawn ahead from the finest shapes. The crisp one is drawn here from whatever has come, so
- * right after a leap a tree throws the shadow of a block. So the circle stays shut until its shapes are
+ * as the door opens a tree throws the shadow of a block. So the circle stays shut until its shapes are
  * there, and then opens within half a second.
  */
 export function sunCircle(most = 8000, opens = 500) {
@@ -15,7 +15,7 @@ export function sunCircle(most = 8000, opens = 500) {
   return {
     moves,
     /**
-     * To be told in every picture. `fresh` is whether the visitor has just leapt there or nobody looks yet,
+     * To be told in every picture. `fresh` is whether nobody looks yet,
      * `ready` whether the large map has all it can show close by, `lacks` whether a crisp shadow
      * would still get finer.
      */
