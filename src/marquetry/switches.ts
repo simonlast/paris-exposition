@@ -39,6 +39,8 @@ export interface Switches {
   noRush?: boolean
   // How many milliseconds a picture counts for the eye's speed, where drawing takes far longer.
   clock?: number
+  // Fetch what will stand around the eye in a moment as fine as it can be seen there.
+  fineAhead?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
   // Bytes on the card for shapes in pieces.

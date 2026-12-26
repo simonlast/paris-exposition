@@ -2180,18 +2180,21 @@ export function* joining(
     if (!(eye instanceof T.PerspectiveCamera)) return
     const to = whereTo(eye)
     const far = to.distanceTo(soon.last) > 2
+    // Where a way ends one stands still.
+    const ends = !!going && to.equals(going.to)
     const look = {
       sides: planes,
       eye: to.toArray(),
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
-      // Where a way ends one stands still.
-      rush: to.equals(going?.to ?? soon.last) ? undefined : rushOf(),
+      rush: ends ? undefined : rushOf(),
     }
     chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
     if (unseen || store!.crowded() || probe?.noAhead) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
-    chooser!.ahead(look)
+    // Most of what will stand around the eye in a moment is hidden there. So on the way only as much
+    // comes ahead as is hard to miss, and the last step to what is really seen.
+    chooser!.ahead(far && !ends && !probe?.fineAhead ? { ...look, slope: 2 * look.slope } : look)
   }
   function sidesOf(view: T.Frustum) {
     view.planes.forEach(({ normal, constant }, i) => {
