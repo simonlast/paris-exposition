@@ -94,7 +94,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
-import { walkAir, walkBlue } from '../light/look.ts'
+import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
@@ -860,7 +860,8 @@ export async function world(
       // Thin cloud mixes the sun with the white of the sky round it. The roads of A47920
       // and A45492, both under a haze, are an eighth cooler than under a clear sun.
       sun.color.set(daylight.colour)
-      if (lens?.id) sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
+      if (!lens?.id) sun.color.setRGB(...walkSun)
+      else sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
