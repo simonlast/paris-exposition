@@ -51,7 +51,7 @@ import {
   riverFarFromDeck,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { ratioFor, restOf } from '../renderer/dots.ts'
+import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -616,7 +616,11 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
-  const eyeRests = restOf()
+  const eyeRests = restOf(),
+    stages = stagesOf()
+  // Whether the last picture was one at rest, and when the card was done with it.
+  let rested = true,
+    doneAt = 0
   let previousLight = '',
     // Whose sun the large shadow maps were drawn for.
     shadowsOf = ''
@@ -631,6 +635,7 @@ export async function world(
     nativePixels?: boolean
   }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
+    const begun = performance.now()
     joined?.begin()
     if (probe) {
       probe.frame(v)
@@ -642,9 +647,12 @@ export async function world(
     // A page that is drawn only when asked has to come back for that.
     const { rests: still, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
-      performance.now(),
+      begun,
     )
-    if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false))
+    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
+    rested = still
+    const stage = lens ? 0 : stages.stage()
+    if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
     // The offline measurement pass requests exactly one output sample
@@ -654,7 +662,7 @@ export async function world(
         ? 1
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
-          : ratioFor(w, h, devicePixelRatio, still)
+          : ratioFor(w, h, devicePixelRatio, still, stage)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -971,6 +979,13 @@ export async function world(
     ;[smoke.value, mist.value] = thick
     riverGlimpse.stop()
     markers?.(camera)
+    // Not while a place is still coming, as that takes time of its own.
+    if (over && !lens && !still && !joined?.landing())
+      void over.idle().then(() => {
+        const now = performance.now()
+        stages.took(now - Math.max(begun, doneAt), now)
+        doneAt = now
+      })
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest()
