@@ -1,9 +1,11 @@
 import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../light/look.ts'
+import type { Card } from '../marquetry/gl.ts'
 import type { LightPlate } from '../archive/surveys/lightPlates.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { softHere, softUnit } from '../light/air.ts'
+import { dotsOf, drawn, finer } from './dots.ts'
 import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
@@ -170,7 +172,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,wider;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -246,16 +248,17 @@ export function contactPass() {
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
+     vec2 one=1./vec2(textureSize(steady,0));
+     vec3 e=squeeze(textureLod(steady,st+vec2(one.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(one.x,0.),0.).rgb);
+     vec3 n=squeeze(textureLod(steady,st+vec2(0.,one.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,one.y),0.).rgb);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
-     // Only as much as earlier frames have softened it.
+     // Only as much as earlier frames have softened it. Where dots were gathered that is all of it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
-     float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     float kept=wider>1.?1.:(1.-freshly((was.xy-st)/pixels))/.84;
      source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
@@ -532,6 +535,20 @@ export function contactPass() {
     faced.copy(camera.quaternion)
     uniforms.lapse.value = jumped ? -1 : dt
   }
+  // Where each picture lies while several are gathered: spread evenly over a dot.
+  const shift = new T.Vector2(),
+    straight = new T.Matrix4(),
+    straightBack = new T.Matrix4()
+  let picture = 0
+  function aside(camera: T.PerspectiveCamera, width: number, height: number) {
+    picture = (picture % 16) + 1
+    shift.set(halton(picture, 2) - 0.5, halton(picture, 3) - 0.5)
+    straight.copy(camera.projectionMatrix)
+    straightBack.copy(camera.projectionMatrixInverse)
+    camera.projectionMatrix.elements[8] -= (2 * shift.x) / width
+    camera.projectionMatrix.elements[9] -= (2 * shift.y) / height
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
   const steady = steadyPass(uniforms, contactShade)
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
@@ -586,10 +603,13 @@ export function contactPass() {
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
-    const { width, height } = renderer.domElement
+    const { width, height } = dotsOf(renderer)
     // Only the near-field contact pass samples the resolved depth.
     target.resolveDepthBuffer = strength > 0
     target.setSize(width, height)
+    // A part of a dot aside, so that several pictures meet all dots of the screen.
+    const gathers = drawn.share < 1
+    if (gathers) aside(camera, width, height)
     // Factor out the zero terms of the inverse perspective matrix for all
     // 17 taps. Include the off-axis principal point of archive crops.
     const m = camera.projectionMatrixInverse.elements
@@ -598,7 +618,14 @@ export function contactPass() {
     uniforms.pixels.value.set(1 / width, 1 / height)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
+    const card = gathers ? (gl.getExtension('MARQUETRY_card') as Card | null) : null
+    card?.readFiner(finer(drawn.share))
     renderStatic(renderer, scene, camera)
+    if (gathers) {
+      card?.readFiner(0)
+      camera.projectionMatrix.copy(straight)
+      camera.projectionMatrixInverse.copy(straightBack)
+    }
     probe?.end()
     if (plate) {
       bare.setSize(width, height)
@@ -647,7 +674,14 @@ export function contactPass() {
     eyes.reverse()
     // A photograph is compared as a single exact frame.
     if (walk) {
-      uniforms.steady.value = steady.render(renderer, camera, width, height)
+      const { domElement: all } = renderer
+      uniforms.steady.value = steady.render(
+        renderer,
+        camera,
+        all.width,
+        all.height,
+        gathers ? { width, shift } : undefined,
+      )
       uniforms.crisp.value = steady.crisp()
     } else {
       steady.reset()
@@ -690,6 +724,12 @@ function teller({ zBuffer, depth, opened, meter }: Record<string, T.IUniform>) {
   )
   mesh.frustumCulled = false
   return mesh
+}
+/** The nth of numbers that fill the room from 0 to 1 evenly, however many of them are taken. */
+function halton(n: number, base: number) {
+  let sum = 0
+  for (let part = 1 / base; n; n = Math.floor(n / base), part /= base) sum += part * (n % base)
+  return sum
 }
 /** Fills a target with one number. */
 function holder() {

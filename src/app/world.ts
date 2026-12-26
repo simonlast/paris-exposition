@@ -50,7 +50,7 @@ import {
   riverFarFromDeck,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawn as dots, gathers, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -112,7 +112,7 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('../marquetry/webgpu.ts'),
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
-  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+  return openWebGPU(canvas, { show: !probe?.unseen, kept, finer: gathers })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
@@ -681,7 +681,11 @@ export async function world(
         ? 1
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
-          : ratioFor(w, h, devicePixelRatio, still, stage)
+          : ratioFor(w, h, devicePixelRatio, still || (gathers && !lens), stage)
+    dots.share =
+      gathers && !lens && !sweep
+        ? Math.min(1, ratioFor(w, h, devicePixelRatio, still, stage) / ratio)
+        : 1
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h

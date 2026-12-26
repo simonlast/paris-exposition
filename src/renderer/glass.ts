@@ -4,6 +4,7 @@ import { reflectedGround } from '../ground/ground.ts'
 import { softer } from './joined.ts'
 import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
+import { dotsOf } from './dots.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -723,7 +724,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     half = undefined
     since.mirror++
     since.street++
-    const { width, height } = renderer.domElement
+    const { width, height } = dotsOf(renderer)
     const from = place.setFromMatrixPosition(eye.matrixWorld).clone(),
       lens = eye.projectionMatrix.elements
     const jobs: Job[] = []
@@ -880,7 +881,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   }
   // Draws them, and tells whether another frame would still sharpen something.
   function reflect({ renderer, scene, eye, light, still }: WindowUpdate) {
-    const { width, height } = renderer.domElement
+    const { width, height } = dotsOf(renderer)
     for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show. A small one

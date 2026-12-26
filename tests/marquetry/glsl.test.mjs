@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, lists, numbered, preprocess, readFiner, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -230,4 +230,31 @@ void main(){lit=tone;gl_Position=view*turn*vec4(position,1.);}`,
   assert.match(text, /turn\[3\]=vec4\([^;]*reads_\[4\]\.x\+copy_\*reads_\[4\]\.y/)
   assert.match(text, /tone=vec4\([^;]*reads_\[5\]\.x/)
   assert.match(text, /copy_=uint\(gl_VertexIndex\)>>reads_\[16\]\.x/)
+})
+
+test('pictures can all be read finer, by a number of its own in each program', () => {
+  assert.equal(
+    readFiner(
+      'texture(sampler2D(a_t,a_s),vec2(b,texture(sampler2D(c_t,c_s),d).x))+textureLod(sampler2D(a_t,a_s),b,1.)',
+    ),
+    'texture(sampler2D(a_t,a_s),vec2(b,texture(sampler2D(c_t,c_s),d,finer_).x),finer_)+textureLod(sampler2D(a_t,a_s),b,1.)',
+  )
+  assert.equal(
+    readFiner('textureGrad(sampler2DArray(a_t,a_s),b,dx*2.,dy)'),
+    'textureGrad(sampler2DArray(a_t,a_s),b,exp2(finer_)*(dx*2.),exp2(finer_)*(dy))',
+  )
+  // Shadows have no levels.
+  assert.equal(readFiner('texture(sampler2DShadow(a_t,a_s),b)'), 'texture(sampler2DShadow(a_t,a_s),b)')
+  const vertex = '#version 300 es\nin vec3 position;void main(){gl_Position=vec4(position,1.);}'
+  const fragment = `uniform float much;uniform sampler2D map;out vec4 color;
+void main(){color=much*texture(map,vec2(.5));}`
+  const [usual, marked] = ['', '#pragma finer\n'].map((mark) =>
+    toVulkan(vertex, `#version 300 es\n${mark}${fragment}`),
+  )
+  assert.doesNotMatch(usual.stages[1], /finer_/)
+  assert.match(marked.stages[1], /,finer_\)/)
+  assert.deepEqual(
+    marked.reflection.loose[1].list.map(({ name }) => name),
+    ['finer_', 'much'],
+  )
 })

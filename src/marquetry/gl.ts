@@ -133,6 +133,8 @@ export type Card = {
   repeat(list: Repeats, shows?: Shows): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
+  /** From now on every picture is read so many levels coarser, or finer below zero. */
+  readFiner(by: number): void
   /** The next draw stays in these balls, one for each copy. */
   stays(balls: Balls): void
 }
@@ -225,6 +227,7 @@ type Program = {
   parts?: boolean
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
+  finer?: Location
   view?: unknown
   pictures?: Wanted[]
   units: Map<string, number>
@@ -319,9 +322,12 @@ export async function glOver(
     say = console.warn,
     show = true,
     known,
+    finer: mayRead = false,
   }: {
     say?: (text: string) => void
     show?: boolean
+    /** Whether `readFiner` will be used. */
+    finer?: boolean
     /** What the card can make already, with the text of a shader by its name (ahead.ts). */
     known?: { ways: Ways; text: (name: string) => string | undefined }
   } = {},
@@ -1272,12 +1278,21 @@ export async function glOver(
     if (wgsl.includes(undefined)) return translate(vertex, fragment)
     return { ...JSON.parse(about), wgsl }
   }
+  let finer = 0
+  // Asked for when the card is opened, as it is in the text of every program.
+  const marked = (text: string, i: number) => (i && mayRead ? '#pragma finer\n' + text : text)
+  function readFiner(by: number) {
+    if (by === finer) return
+    finer = by
+    for (const p of programs) if (p.finer) setNumbers(p.finer, [by])
+  }
   function link(p: Program) {
     const kept = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
       (t) => p.shaders.find((x) => x.type === t)!.text,
     )
-    const [vertex, fragment] = kept.map((text) => text.read())
+    const [vertex, fragment] = kept.map((text) => text.read()).map(marked)
     p.sources = kept
+    p.finer = undefined
     p.writes = new Set(
       [...fragment.matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
     )
@@ -1315,6 +1330,8 @@ export async function glOver(
       }
     })
     p.dots = p.locations.get('dotView')
+    p.finer = p.locations.get('finer_')
+    if (p.finer) setNumbers(p.finer, [finer])
     p.view = undefined
     for (const x of reflection.pictures) {
       const called = x.name + (x.list ? '[0]' : '')
@@ -1334,7 +1351,7 @@ export async function glOver(
       ],
     })
   }
-  const textsOf = (p: Program) => p.sources.map((text) => text.read()) as [string, string]
+  const textsOf = (p: Program) => p.sources.map((text) => text.read()).map(marked) as [string, string]
   // A stage that is only needed for some draws.
   // `text` hangs on the sources, on the key and on `also`.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
@@ -2913,6 +2930,7 @@ export async function glOver(
     // Not of WebGL: a way to the card itself, for what it can do alone (card.ts).
     MARQUETRY_card: {
       device,
+      readFiner,
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,

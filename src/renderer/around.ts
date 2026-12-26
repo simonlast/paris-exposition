@@ -1,3 +1,4 @@
+import { dotsOf } from './dots.ts'
 import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
@@ -695,7 +696,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   type Mirror = Size & { pool: Water; part: T.Box2 }
   // Which part of the picture each pool fills, one above the other.
   function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
-    const { width, height } = renderer.domElement
+    const { width, height } = dotsOf(renderer)
     let y = 0
     const laid = pools.flatMap((pool): Mirror[] => {
       const { min, max } = pool.box,

@@ -312,6 +312,39 @@ function turning(text: string, source: string) {
   }
 }
 
+/** The arguments of a call whose bracket opens just before `at`, and where it closes. */
+function given(text: string, at: number) {
+  const parts = ['']
+  for (let deep = 1; at < text.length; at++) {
+    const c = text[at]
+    if (c === '(' || c === '[') deep++
+    else if ((c === ')' || c === ']') && !--deep) break
+    if (c === ',' && deep === 1) parts.push('')
+    else parts[parts.length - 1] += c
+  }
+  return { parts, end: at }
+}
+/**
+ * Has every picture read `finer_` levels away from the one that the size of a dot asks for. Below
+ * zero is finer: what several pictures give together has more dots than each of them.
+ */
+export function readFiner(text: string) {
+  const call = /\btexture(Grad)?\((?=[iu]?sampler(?:2D|2DArray|Cube|3D)\()/g
+  let out = '',
+    from = 0
+  for (let m = call.exec(text); m; m = call.exec(text)) {
+    const { parts, end } = given(text, call.lastIndex)
+    // One may stand within another.
+    const [picture, at, ...more] = parts.map(readFiner)
+    const how = m[1]
+      ? more.map((by) => `exp2(finer_)*(${by})`)
+      : [more[0] === undefined ? 'finer_' : `finer_+(${more[0]})`]
+    out += text.slice(from, call.lastIndex) + [picture, at, ...how].join()
+    from = call.lastIndex = end
+  }
+  return out + text.slice(from)
+}
+
 /**
  * What is left of one whole number divided by another. For numbers with a sign naga goes by way
  * of fractions, and those are too coarse from 12 to 17 million on, depending on how the card
@@ -495,6 +528,8 @@ export function toVulkan(
   // numbers. They are then guessed from outside it, and leaves come out dark and motley.
   // A finish of many tiny triangles says `#pragma centroid` to be asked where it is covered.
   const usual = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment) ? 'centroid ' : ''
+  // Its pictures may be read finer while one moves (`readFiner`).
+  const finer = /^\s*#pragma finer\b/m.test(fragment)
   let next = 0
   // The numbers that each stage declares, and those of both once a corner needs them all.
   const declared: Struct[] = []
@@ -518,7 +553,8 @@ export function toVulkan(
   let whichRead: Set<string> | undefined
   const convert = (source: string, stage: number, needs?: Set<string>) => {
     let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
-    const loose: Struct = [],
+    // First, so that its place never changes.
+    const loose: Struct = stage && finer ? [['float', 'finer_']] : [],
       known = new Set<string>(),
       maps = new Map<string, string>(),
       structs = new Map<string, Struct>(),
@@ -568,7 +604,10 @@ export function toVulkan(
     })
     if (needs) {
       // What nobody reads at the end of the numbers is not written down.
-      while (loose.length && !needs.has(bare(loose[loose.length - 1][1]))) loose.pop()
+      while (loose.length && !needs.has(bare(loose[loose.length - 1][1]))) {
+        if (loose[loose.length - 1][1] === 'finer_') break
+        loose.pop()
+      }
       for (let i = head.length - 1; i >= 0; i--) {
         const name = head[i].match(/^\s*struct\s+(\w+)/)?.[1]
         if (name && !needs.has(name) && !loose.some(([type]) => type === name)) head.splice(i, 1)
@@ -796,6 +835,7 @@ export function toVulkan(
     s =
       s.replace(/\bvoid\s+main\s*\(\s*(void)?\s*\)/, 'void joined_main()') +
       `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
+    if (stage && finer) s = readFiner(s)
     // One number says which draw of a list it is and which copy.
     const listing = /\bgl_DrawID\b/.test(s)
     const pulled = alone === 'pulled' && !stage

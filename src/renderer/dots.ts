@@ -17,6 +17,20 @@ export function ratioFor(w: number, h: number, screen: number, rests: boolean, s
   return Math.min(screen, ratio, Math.sqrt(dots / (w * h)))
 }
 /**
+ * With ?gathers in the address the page always has all dots of the screen. While one moves the scene
+ * is drawn with fewer, and the others are gathered from the pictures before (steady.ts).
+ */
+export const gathers =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).has('gathers')
+/** The share of the page's dots, each way, that the present picture is drawn with. */
+export const drawn = { share: 1 }
+export const dotsOf = ({ domElement: { width, height } }: { domElement: HTMLCanvasElement }) => ({
+  width: Math.round(width * drawn.share),
+  height: Math.round(height * drawn.share),
+})
+/** How many levels finer pictures are read then, as each picture has only a part of the dots. */
+export const finer = (share: number) => (share < 1 ? Math.log2(share) : 0)
+/**
  * Follows an eye by its numbers, once a picture. Tells whether it rests, and whether it soon may.
  * Whoever `pushes` on doesn't rest, even if a wall holds them.
  */
