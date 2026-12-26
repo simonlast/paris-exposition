@@ -2088,11 +2088,7 @@ export function* joining(
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
-      // The same before the scene is first shown, which waits for the eye's own picture alone.
-      weight:
-        by !== views!.eye && !probe?.sameRank && (unseen || unfinished())
-          ? (texel ? 1 : 0.5) * waits()
-          : 1,
+      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 : 0.5) * waits() : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2782,8 +2778,15 @@ export function* joining(
     },
     /** Whether nobody sees the pictures yet. Then nothing comes that can wait for the open door. */
     unseen(so: boolean) {
+      const opens = unseen && !so
       unseen = so
       chooser?.unseen(so)
+      if (!opens || !views) return
+      // Until now neither the sun nor a mirror could ask for shapes (`unseen` in chooser.ts). Both are
+      // drawn once and stay, so they are drawn again now and ask.
+      for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
+        told.came++
+      recastAt = mirroredAt = -Infinity
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => store?.outlinesNow(),
