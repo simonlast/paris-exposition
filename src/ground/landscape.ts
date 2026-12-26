@@ -202,6 +202,10 @@ function southeastLanding() {
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
   box((quayEnd - 18) / 2, -9, back / 2, quayEnd + 18, 3.015, back, 0xcbbca3)
+  // From the air its floor is as rough and grey as the street, up to a narrow pale kerb.
+  const floor = (x: number, z: number, w: number, d: number) =>
+    groundBox(x, -6.3, z, w, 0.32, d, bankTones)
+  floor((quayEnd + 23) / 2, (back + 1) / 2, quayEnd - 23, back - 1)
   groundBox(
     (end + eastApron.hall) / 2,
     -9,
@@ -216,6 +220,7 @@ function southeastLanding() {
   group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(quayEnd), run) * 180) / Math.PI, () => {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+    floor(run / 2, 1.6, run, 2.85)
   })
   box(start - 0.72, -0.11, lip, 1.46, 1.11, 0.53, stone)
   parapet(start, lip, turn, ledge)

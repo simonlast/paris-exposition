@@ -3,10 +3,16 @@
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.
+// --at=bridge:13,0,1.72,-90,5;…  draws views of the walk instead, to trace the light it should have:
+// name:x,z,height,yaw,pitch. photo.py finds camera and sun beside the drawing.
+// --query=sun=bridge  is what stands behind the ? of the address, to try something out.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// Views of the walk take it from public/light/plates: --at=bridge:…;bridge-other:… lays two lights on one view.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/archive/matches.ts'
+import { parisLight } from '../../../src/light/parisLight.ts'
+import { weatherOf } from '../../../src/light/weather.ts'
 import { openStage, tidy } from '../../stage.mjs'
 
 const args = process.argv.slice(2)
@@ -17,13 +23,23 @@ const [folder, ...named] = args.filter((a) => !a.startsWith('--'))
 const [part, parts] = option('part', '0/1').split('/').map(Number)
 const again =
   args.includes('--again') && readFileSync(new URL('again.txt', import.meta.url), 'utf8').split(/\s+/)
-const ids = named.length
-  ? named
-  : [...comparisonViews]
-      .sort((a, b) => a.z - b.z)
-      .map((m) => m.id)
-      .filter((id) => !again || again.includes(id))
-      .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
+const walks = option('at', '')
+  .split(';')
+  .filter(Boolean)
+  .map((text) => {
+    const [id, pose] = text.split(':')
+    const [x, z, y, yaw, pitch] = pose.split(',').map(Number)
+    return { id, x, z, y, yaw, pitch, walk: true, aspect: 1.6 }
+  })
+const ids = walks.length
+  ? walks.map((v) => v.id)
+  : named.length
+    ? named
+    : [...comparisonViews]
+        .sort((a, b) => a.z - b.z)
+        .map((m) => m.id)
+        .filter((id) => !again || again.includes(id))
+        .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
 const picture = args.includes('--picture')
 mkdirSync(folder, { recursive: true })
@@ -49,6 +65,26 @@ const patches = {
        if(smoke<-2.5) outgoingLight=vec3(.5);
        #endif`,
   ],
+  // A view of the walk is no photograph, but light can be laid on it all the same.
+  ...(picture &&
+    walks.length && {
+      'src/app/world.ts': [
+        'const sunView = sunWalk(renderer)',
+        'const sunView = sunWalk(renderer);globalThis.sunView=sunView',
+        'sunView?.follow(x, y, z, rough() || !!probe)',
+        'sunView?.follow(x, y, z, true)',
+        'const stops = lens',
+        'globalThis.air=air;const stops = lens',
+        'const plate = lens?.id ? lightPlate(lens.id) : undefined',
+        'const plate = globalThis.lit ? lightPlate(globalThis.lit) : undefined',
+      ],
+      'src/archive/surveys/lightPlates.ts': [
+        'if (mark === undefined) return',
+        '',
+        'up: parisLight(id).sun.y, weather: weatherOf(id)',
+        "up: parisLight('walk').sun.y, weather: weatherOf('walk')",
+      ],
+    }),
   // The light that is there already must not get in the way.
   ...(!picture && {
     'src/archive/surveys/lightPlates.ts': [
@@ -92,13 +128,17 @@ const settled = async () => {
   await page.waitForLoadState('networkidle')
   for (let calm = 0; calm < 3;) {
     await page.waitForTimeout(150)
-    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
+    calm = (await page.evaluate(() => window.busy + (window.sunView?.asked() ?? 0))) > 0 ? 0 : calm + 1
   }
 }
-await page.evaluate(async () => {
-  const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(window.view)
-})
+await page.evaluate(
+  async (query) => {
+    if (query) history.replaceState(null, '', '?' + query)
+    const { start } = await import('/tools/locatePage.js')
+    window.locate = await start(window.view)
+  },
+  option('query', ''),
+)
 await settled()
 const said = () => Math.round(process.uptime()) + ' s'
 console.log('open', said())
@@ -110,14 +150,20 @@ const finished = async (view) => {
       window.locate(v, l)
       const { renderer, mesh, screen } = globalThis.last
       const { drawingBufferWidth: w, drawingBufferHeight: h } = renderer.getContext()
-      const out = new globalThis.drawn.target.constructor(w, h, { type: 1015, depthBuffer: false })
+      const out = new globalThis.drawn.target.constructor(w, h, {
+        type: 1015,
+        depthBuffer: false,
+      })
       renderer.setRenderTarget(out)
       renderer.render(mesh, screen)
       const all = new Float32Array(w * h * 4)
       renderer.readRenderTargetPixels(out, 0, 0, w, h, all)
       renderer.setRenderTarget(null)
       out.dispose()
-      const sheet = Object.assign(document.createElement('canvas'), { width: w, height: h })
+      const sheet = Object.assign(document.createElement('canvas'), {
+        width: w,
+        height: h,
+      })
       const image = new ImageData(w, h)
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w * 4; x++) {
@@ -133,15 +179,20 @@ const finished = async (view) => {
   return Buffer.from(url.split(',')[1], 'base64')
 }
 async function plate(id) {
-  const view = { ...comparisonViews.find((m) => m.id === id), flat: true }
+  const view = walks.find((v) => v.id === id) ?? {
+    ...comparisonViews.find((m) => m.id === id),
+    flat: true,
+  }
+  if (picture && view.walk) await page.evaluate((name) => void (globalThis.lit = name), id)
   const draw = () => page.evaluate(([v, l]) => void window.locate(v, l), [view, size])
-  for (let before = -1, n = 0; n < 4; n++) {
+  for (let before = -1, n = 0; n < (view.walk ? 12 : 4); n++) {
     await draw()
     await settled()
-    const now = await page.evaluate(() => window.asked)
+    const now = await page.evaluate(() => window.asked + (window.sunView?.waits() ?? 0))
     if (now === before) break
     before = now
   }
+  await whole(await page.evaluate(() => window.locate.shapes()), id, view, draw)
   if (picture) {
     writeFileSync(join(folder, id + '.jpg'), await finished(view))
     console.log(id, said())
@@ -184,7 +235,10 @@ async function plate(id) {
           ),
           { frustumCulled: false },
         ))
-        const out = new map.constructor(w, h, { type: 1015, depthBuffer: false })
+        const out = new map.constructor(w, h, {
+          type: 1015,
+          depthBuffer: false,
+        })
         copy.material.uniforms.a.value = which === 'depth' ? map.depthTexture : map.texture
         renderer.setRenderTarget(out)
         renderer.render(copy, screen)
@@ -258,10 +312,12 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
-  // A fair with too few was drawn with the wrong plan. Now and then a Mac draws bare trees and black
-  // walls; its numbers climb from one photograph to the next. Look at the pictures before tracing.
   const shapes = await page.evaluate(() => window.locate.shapes())
-  const { fov, shift = 0 } = view
+  const eye = await page.evaluate(() => {
+    const eye = window.locate.eye()
+    return { fov: eye.fov, at: eye.position.toArray() }
+  })
+  const { fov = eye.fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
   writeFileSync(
     join(folder, id + '.json'),
@@ -270,9 +326,44 @@ async function plate(id) {
       h,
       shapes,
       ray: [(tall * w) / h, tall, (-tall * w) / h / 2, -tall / 2 + shift * tall],
+      ...(view.walk && {
+        view: {
+          at: eye.at,
+          turn: [view.yaw, view.pitch, 0],
+          sun: parisLight('walk').sun.toArray(),
+          cloud: weatherOf('walk').cloud,
+        },
+      }),
     }),
   )
   console.log(id, w, h, shapes, 'shapes', said())
+}
+// Now and then a hosted Mac draws bare trees and black walls. Its shapes climb from one photograph
+// to the next then, and all that this browser drew has to be drawn again. Some shapes come with the
+// place and stay, so a new number alone says little: the first photograph has to look as before.
+const drawn = []
+const counts = []
+let first
+async function whole(now, id, view, draw) {
+  if (counts.length && !counts.includes(now)) {
+    await first.draw()
+    await settled()
+    await first.draw()
+    const again = (await finished(first.view)).length
+    if (Math.abs(again / first.size - 1) > 0.02) {
+      for (const d of drawn)
+        for (const end of picture ? ['.jpg'] : ['-before.jpg', '.dots', '.turned', '.json'])
+          rmSync(join(folder, d + end), { force: true })
+      console.error('half built:', first.id, first.size, 'bytes, then', again)
+      process.exit(1)
+    }
+    await draw()
+    await settled()
+    await draw()
+  }
+  first ??= { id, view, draw, size: (await finished(view)).length }
+  counts.push(now)
+  drawn.push(id)
 }
 await tidy(page)
 let empty = 0

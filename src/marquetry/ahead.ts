@@ -190,23 +190,14 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         const made = await device.createRenderPipelineAsync(real(whole)).catch(() => {})
         if (made && !used.has(key)) early.set(key, made)
       }
-      const some = async <W>(
-        list: Iterator<W> & Iterable<W>,
-        one: (way: W) => unknown,
-        many: number,
-      ) => {
-        const next = async () => {
-          for (const way of list) await one(way)
-        }
-        await Promise.all(Array.from({ length: many }, next))
-      }
-      const first = some(
-        ways.slice(0, door).values(),
-        (way) => {
-          const one = wanted(way)
-          return one && make(one)
-        },
-        most,
+      const now = ways.slice(0, door).values()
+      const first = Promise.all(
+        Array.from({ length: most }, async () => {
+          for (const way of now) {
+            const one = wanted(way)
+            if (one) await make(one)
+          }
+        }),
       )
       // The page must know these before it draws, so that it leaves out what needs them. To put
       // the text of one together takes a millisecond or more, so the page gets its turn in between.
@@ -224,17 +215,21 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       }
       await first
       if (!rest.length) return
-      makeRest = () =>
-        some(
-          rest.values(),
-          async (one) => {
-            // It may have been drawn since with something that could not wait.
-            if (!used.has(one.key)) await make(one)
-            coming.delete(one.key)
-            one.waits.over = true
-          },
-          Math.min(4, most),
-        )
+      const next = rest.values()
+      const several = async (_: unknown, i: number) => {
+        // One at first, then one more at a time, or the page would stand still for all their texts
+        // in the very picture in which one begins to walk.
+        await new Promise((done) => setTimeout(done, i * 150))
+        for (const one of next) {
+          // It may have been drawn since with something that could not wait.
+          if (!used.has(one.key)) await make(one)
+          coming.delete(one.key)
+          one.waits.over = true
+        }
+      }
+      makeRest = async () => {
+        await Promise.all(Array.from({ length: Math.min(4, most) }, several))
+      }
     },
     /**
      * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so

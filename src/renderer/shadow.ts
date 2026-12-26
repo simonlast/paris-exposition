@@ -1,3 +1,4 @@
+import { sunDotGLSL, sunDotUniforms } from '../light/sunPass.ts'
 import { compileInTurns } from './prepare.ts'
 import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
@@ -6,10 +7,12 @@ import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
+import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
 import { parisLight } from '../light/parisLight.ts'
+import { sunGLSL, sunName, sunUniforms } from '../light/sunView.ts'
 import {
   eastApron,
   farBank,
@@ -1017,19 +1020,40 @@ function bindFade(
       // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
       float fineSun = fineKnown;
       #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        #ifdef FINE_SHARP
-          if (!fineSharp) fineSun *= smoothstep(4., 8., length(vViewPosition));
-        #else
-          if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-        #endif
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
+      #endif
+      #ifdef SUN_LIVE
+        // What surfaces keep is only the light of the shade (docs/light-on-surfaces.md).
+        fineSun = 0.;
+      #endif
+    `
+    // The sun's own view knows its shade everywhere, but light that comes through a leaf asks the maps.
+    // What one dot sees of the sun was mostly worked out before its finish (src/light/sunPass.ts).
+    // Without it the text stays as it is, as the release brings programs made from that text.
+    const own = sunName && !through
+    const seen = `
+      float sunKnown = -1.;
+      #ifdef SUN_VIEW
+      {
+        vec3 smooth_ = nonPerturbedNormal * mat3(viewMatrix), face = cross(dFdx(eyeOffset), dFdy(eyeOffset));
+        float size = length(face), nearer = 1. / vViewPosition.z;
+        vec2 run = vec2(dFdx(nearer), dFdy(nearer));
+        face = size > 1e-12 ? face / size * sign(dot(face, smooth_) + 1e-9) : smooth_;
+        if (dot(face, smooth_) < .7) face = smooth_;
+        if (dot(smooth_, solarDirection) > 0.) {
+          sunKnown = sunDone(nearer, run, face);
+          if (sunKnown < 0.) sunKnown = sunSeen(${point}, face, length(vViewPosition));
+        }
+      }
       #endif
     `
     return (
       fine +
+      (own ? seen : '') +
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : ${own ? `sunKnown >= 0. ? throughGlass(${point}) * sunKnown : ` : ''}fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
       )
     )
   }
@@ -1066,10 +1090,12 @@ function bindFade(
       shader.uniforms.shadowShift = { value: shift }
       shader.uniforms.sunBlur = sunBlur
       Object.assign(shader.uniforms, site.uniforms)
-      const { chunk, bridge, quay } =
-        variants[/directLight\s*\.\s*color/.test(shader.fragmentShader) ? 1 : 0]
+      const through = /directLight\s*\.\s*color/.test(shader.fragmentShader)
+      const { chunk, bridge, quay } = variants[through ? 1 : 0]
+      if (sunName && !through) Object.assign(shader.uniforms, sunUniforms, sunDotUniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
+        (sunName && !through ? sunGLSL() + sunDotGLSL : '') +
         sunShadow +
         siteLight +
         (deck ? deckLight : bank ? bankLight : '') +
@@ -1088,12 +1114,16 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
+// Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
+// eye there is that of the street. The older light of the walk was judged without that.
+const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
 // How far the visitor stands inside one of the traced rooms, from 0 to 1.
 export const housed = { value: 0 }
 function spread({ x, y, z }: View) {
   let within = 0
   sunBlur.value = 0
   for (const { name, at, turn, size } of grid.rooms) {
+    if (passages.includes(name)) continue
     const dx = x - at[0],
       dz = z - at[2]
     if (y < at[1] - 0.5 || y > at[1] + size[1]) continue

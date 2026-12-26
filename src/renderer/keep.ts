@@ -10,6 +10,7 @@ import { atOnce as inOneGo } from '../marquetry/turns.ts'
 import * as T from 'three'
 import { boxRound, plainNumbers } from '../geometry/numbers.ts'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
+import { inTurn } from './inTurn.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../loading/arrive.ts'
@@ -25,8 +26,10 @@ import {
   originOf,
   packed,
   picture,
+  eyeRests,
+  perFrame,
+  roomInFrame,
   roomToSend,
-  sendTurn,
   starting,
 } from './pictures.ts'
 
@@ -378,11 +381,27 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // card a part a frame, as all later ones do.
   let walked = false
   // Pictures that came small and are being fetched in full.
-  const growing = new Set<T.Texture['source']>()
+  const growing = new Map<T.Texture['source'], T.Texture>()
+  // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
+  // it lacks, then what is where a flight ends. One that is out of reach by now waits until it is not.
+  const wantedBy = (source: T.Texture['source']) => {
+    const kept = found.get(source)
+    if (!kept || kept.whole || !kept.width) return 0
+    const lack = kept.level - levelFor(kept, [eye, soon], near * Math.SQRT2, 5)
+    const there = ahead ? kept.level - levelFor(kept, [ahead], near * Math.SQRT2, 5) : 0
+    if (lack <= 0 && there <= 0) return
+    if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return 200 + lack
+    return there > 0 ? 100 + there : lack
+  }
+  const line = inTurn<T.Texture['source']>(12, wantedBy, (source) => {
+    const map = growing.get(source)!
+    growing.delete(source)
+    starting.set(source, { map, since: performance.now() })
+  })
   // An unpacked picture of 2048 pixels takes 16 MB. A hundred can come at once, so only a
-  // few are unpacked: behind the poster, and later one that is sent and one that is next.
+  // few are unpacked: behind the poster, and later one that is sent and those that are next.
   const behindPoster = few(8),
-    later = few(2)
+    later = few(4)
   // One picture is sent to its end before the next, so that few are on the card twice.
   const alone = few(1)
   // As many bytes in blocks as a frame sends of a picture that comes the usual way.
@@ -458,7 +477,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       lay.step(Infinity)
     } else
       await alone(async () => {
-        do await sendTurn()
+        do await roomInFrame(Math.min(aFrame, bytes.length))
         while (!lay.step(aFrame))
       })
     // Another use may have come meanwhile, for which there are no blocks.
@@ -488,13 +507,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     if (!opening && width * height > portion && hung().every(usual))
       await alone(async () => {
         for (const format of new Set(hung().map(formatOf))) {
-          await sendTurn()
+          await roomInFrame(aFrame)
           const load = parts.start(image, format === gl.SRGB8_ALPHA8)
           loads.set(format, load)
-          while (!parts.send(load)) await sendTurn()
+          while (!parts.send(load)) await roomInFrame(aFrame)
         }
       })
-    else if (!opening) await sendTurn()
+    else if (!opening) await roomInFrame(4 * width * height * new Set(hung().map(formatOf)).size)
     else await roomToSend(4 * width * height * new Set(hung().map(formatOf)).size)
     const maps = hung()
     // Another use may have come meanwhile, of a kind that was not sent.
@@ -593,11 +612,14 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const waited: Promise<void>[] = []
     const fetch = (map: T.Texture, opening: boolean, after?: Promise<unknown>) => {
       const { source } = map
-      growing.add(source)
-      return Promise.resolve(after)
-        .then(() => grow(map, opening))
-        .catch((e) => console.warn(e))
-        .finally(() => growing.delete(source))
+      growing.set(source, map)
+      const start = () =>
+        grow(map, opening)
+          .catch((e) => console.warn(e))
+          .finally(() => growing.delete(source))
+      if (opening) return start()
+      void Promise.resolve(after).then(() => line.add(source, wantedBy(source) ?? 0, start))
+      return Promise.resolve()
     }
     for (const { map, wait } of lacking) {
       if (!wait) continue
@@ -704,6 +726,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     kept.level = level
   }
 
+  // How many may be on their way at once. Most of the time each waits for its file.
+  const mostJobs = 16
   const jobs = new Map<Kept, Job | undefined>()
   async function fetch(kept: Kept, level: number) {
     jobs.set(kept, undefined)
@@ -764,12 +788,17 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   const eye = new T.Vector3(),
     last = new T.Vector3(),
-    soon = new T.Vector3()
+    soon = new T.Vector3(),
+    stood = new T.Vector3()
   // Where a flight will land.
   let ahead: T.Vector3 | undefined
   let before = 0,
     drawn = 0,
     turn = 0,
+    // Whether a job has ended since the last look.
+    freed = false,
+    landed = -Infinity,
+    moved = -Infinity,
     // The lens for which it was last judged what is lacking, in pixels.
     near = 0,
     lacks = false
@@ -779,26 +808,42 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
   function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
+    // Small ones share a frame, and what somebody looks at while standing still may take longer.
+    let sent = 0
     for (const [kept, job] of jobs) {
       if (!job) continue
+      const bytes = Math.min(aFrame, sizeOf(kept, job.level))
+      if (!unseen && sent && sent + bytes > perFrame()) break
+      sent += bytes
       let whole = send(job)
-      while (unseen && !whole) whole = send(job)
+      while (!whole && (unseen || sent + bytes <= perFrame())) {
+        whole = send(job)
+        sent += bytes
+      }
       if (whole) {
         if ('image' in job) job.image.close()
         jobs.delete(kept)
+        freed = true
       }
-      if (!unseen) break
     }
-    sharpen(unseen ? Infinity : Math.min(0.1, (now - drawn) / 1000))
+    // Where one has just come down nothing was sharp before, so nothing needs to change gently.
+    const step = eye.distanceTo(stood)
+    if (step > 20) landed = now
+    if (step > 0.002) moved = now
+    stood.copy(eye)
+    eyeRests(now - moved > 100 || now - landed < 1500)
+    const gently = !unseen && now - landed > 1500
+    sharpen(gently ? Math.min(0.1, (now - drawn) / 1000) : Infinity)
     drawn = now
     // One that is still on its way asks once it is there. Until then nothing changes.
     if (blurred.size || [...jobs.values()].some(Boolean))
       globalThis.dispatchEvent?.(new Event('picture'))
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
-    if (turn++ % 6 && !unseen) {
+    // A look goes through all pictures, so there is one now and then, and when a place is free.
+    if (turn++ % (freed ? 2 : 6) && !unseen) {
       // A still view is drawn once. Come back for what it lacks, also after a closer look.
       if (
-        (lacks && jobs.size < 6) ||
+        (lacks && jobs.size < mostJobs) ||
         starting.size ||
         eye.distanceTo(last) > 0.01 ||
         focal > 1.01 * near
@@ -812,10 +857,15 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     if (seconds > 0 && seconds < 1) soon.addScaledVector(last.negate().add(eye), 1 / seconds)
     last.copy(eye)
     before = now
+    freed = false
     if (ahead && eye.distanceTo(ahead) < 3) ahead = undefined
     near = focal
+    view.setFromProjectionMatrix(
+      across.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
     settle(eyes, focal, false)
+    line.judged()
     arrivals()
     let bytes = 0,
       late = 0
@@ -834,16 +884,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     lacks = wanted.length > 0
     if (lacks) {
       // Those in view first, and of these the ones that lack most.
-      view.setFromProjectionMatrix(
-        across.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-      )
       const seen = new Set(
         wanted.filter(({ kept }) => kept.places.some(({ box }) => view.intersectsBox(box))),
       )
       wanted.sort((a, b) => +seen.has(b) - +seen.has(a) || b.lack - a.lack)
     }
     for (const { kept, level } of wanted) {
-      if (jobs.size >= 6) break
+      if (jobs.size >= mostJobs) break
       void fetch(kept, level)
     }
     spare.sort((a, b) => b.saves - a.saves)

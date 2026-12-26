@@ -75,9 +75,56 @@ test('A cell of light comes out as it was packed', () => {
   assert.deepEqual(come.faces[0].flats.numbers, numbers)
   assert.deepEqual(come.pages[0].one, one)
   assert.deepEqual(come.pages[0].two, two)
-  assert.deepEqual(come.masks[0], mask)
-  assert.deepEqual(come.tiles[0].maskAt, [8, 9])
   assert.equal(come.tiles[1].mask, undefined)
+})
+
+test('A cell told number by number comes out as near as its steps allow', () => {
+  // Written by `tight` of tools/light/surfaces/join.py: three samples, and one page.
+  const steps = (numbers) => numbers.map((v, i) => v - (numbers[i - 1] ?? 0))
+  const row = (numbers) => Uint8Array.from(steps(numbers))
+  const bright = steps([1023, 0, 300])
+  const words = [
+    Uint8Array.from(bright),
+    Uint8Array.from(bright, (v) => v >> 8),
+    ...[
+      [127, 0, 64],
+      [0, 1, 2],
+      [63, 0, 1],
+      [0, 0, 0],
+      [1, 2, 3],
+      [63, 63, 0],
+    ].map(row),
+  ]
+  const most = [255, 127, 127, 63, 63, 63, 63]
+  const channels = most.map((top, c) =>
+    Uint8Array.from({ length: 64 * 64 }, (_, i) => (i * (c + 3) + (i >> 6)) % (top + 1)),
+  )
+  const head = {
+    places: [],
+    words: [[4, 2, [1, 1]]],
+    faces: [],
+    pages: 1,
+    masks: 0,
+    tiles: [],
+    shared: [],
+    tight: 1,
+  }
+  const file = fileOf(head, ...words, ...channels.map((c) => packed(c, 64, 1)))
+  const { worn, pages } = readCell(file, [shape], () => shape.many)
+  const read = (word, shift, mask) =>
+    [0, 1, 2].map((i) => (worn[0].words[2 * i + word] >>> shift) & mask)
+  assert.deepEqual(read(0, 0, 4095), [4095, 0, 1201])
+  assert.deepEqual(read(0, 12, 1023), [1023, 0, 516])
+  assert.deepEqual(read(0, 22, 1023), [0, 8, 16])
+  assert.deepEqual(read(1, 24, 255), [255, 255, 0])
+  most.forEach((top, c) => {
+    const picture = c < 3 ? pages[0].one : pages[0].two
+    const got = picture.filter((_, i) => i % 4 === (c < 3 ? c : c - 3))
+    assert.deepEqual(
+      got,
+      channels[c].map((v) => Math.round((v * 255) / top)),
+    )
+  })
 })
 
 test('A shape that stands often tells its samples with the distance between them', () => {

@@ -22,7 +22,9 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
-import { surfacesName } from '../light/name'
+import { lightPages, surfacesName, truth } from '../light/name'
+import { sunPass } from '../light/sunPass'
+import { loadSunView, sunWalk } from '../light/sunView'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
@@ -51,6 +53,7 @@ import {
   riverFarFromDeck,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
+import { ratioFor, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -178,6 +181,7 @@ export async function world(
     loadFine(),
     // Without it the walk has live light.
     loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
+    loadSunView().catch((error) => console.warn('No shade of the sun', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -437,11 +441,15 @@ export async function world(
           false,
           coatOf && find ? (...job) => lit(find(...job)) : find,
           coatOf && 160 * 2 ** 20,
+          // One of the fullest places needs 5,100 (0, 150).
+          lightPages ?? 6144,
         ),
       )
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const surfaces = surfacesWalk(joined)
+  const sunView = sunWalk(renderer)
+  const sunDots = sunView && joined && sunPass(renderer, joined)
   const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
@@ -549,7 +557,11 @@ export async function world(
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
-  if (over) void risen.then(() => over.makes.behind())
+  // The first pictures after it have enough to do as well.
+  const allMade = risen.then(async () => {
+    for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
+    await over?.makes.behind()
+  })
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -606,6 +618,7 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
+  const eyeRests = restOf()
   let previousLight = ''
 
   type Crop = {
@@ -625,19 +638,23 @@ export async function world(
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    // Fix the walking sample budget for the entire route. No resize while
-    // moving. Allow extra pixel density for frozen comparisons and crops.
+    // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
+    // A page that is drawn only when asked has to come back for that.
+    const { rests: still, soon } = eyeRests(
+      [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
+      performance.now(),
+    )
+    if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false))
+      queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
     // The offline measurement pass requests exactly one output sample
     // per CSS pixel. Rescaling a scan invalidates its landmark coordinates.
     const ratio =
       lens && crop?.nativePixels
         ? 1
-        : Math.min(
-            devicePixelRatio,
-            sweep ? 2 : 1.5,
-            Math.sqrt((lens ? 2600000 : (sweep ?? 2400000)) / (w * h)),
-          )
+        : sweep
+          ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
+          : ratioFor(w, h, devicePixelRatio, still)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -792,7 +809,9 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
-      surfaces?.follow(x, y, z, rough() || !!probe)
+      const e = camera.matrixWorld.elements
+      surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
+      sunView?.follow(x, y, z, rough() || !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -909,10 +928,12 @@ export async function world(
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
     // A photograph whose light was traced ahead for its own hour takes that instead.
-    const plate = lens?.id ? lightPlate(lens.id) : undefined
+    const plate = lens?.id ? lightPlate(lens.id) : truth ? lightPlate('walk') : undefined
     const { smoke, mist } = air.uniforms
     const thick = [smoke.value, mist.value]
     if (plate) smoke.value = mist.value = 0
+    const { width: across, height: down } = renderer.domElement
+    sunDots?.ready(camera, across, down, !lens?.id)
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
@@ -970,7 +991,7 @@ export async function world(
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
   const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
-    await makes.behind()
+    await allMade
     probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
     if (!makes.told.left) return
     complete = true

@@ -207,3 +207,38 @@ void main(){}`
   assert.match(quick, /float other\(float a\)\{return a;\}/)
   assert.equal(idle(text, 'none'), text)
 })
+
+test('a picked draw reads where its attributes lie, so that its size changes no text', () => {
+  const made = (stride, offset) =>
+    toVulkan(
+      `#version 300 es
+in vec3 position; in mat4 turn; in vec4 tone; uniform mat4 view; out vec4 lit;
+void main(){lit=tone;gl_Position=view*turn*vec4(position,1.);}`,
+      `#version 300 es\nin vec4 lit; out vec4 c; void main(){c=lit;}`,
+      new Set(),
+      false,
+      undefined,
+      true,
+      {
+        picked: true,
+        reads: new Map(
+          [0, 1, 2, 3, 4, 5].map((at) => [
+            at,
+            {
+              buffer: at ? 1 : 0,
+              offset,
+              stride,
+              copies: at > 0,
+              format: at === 5 ? 'unorm8x4' : 'float32x4',
+            },
+          ]),
+        ),
+      },
+    ).stages[0]
+  const text = made(16, 0)
+  assert.equal(text, made(64, 4))
+  assert.match(text, /from0_\[\(\(reads_\[0\]\.x\+vertex_\*reads_\[0\]\.y\)>>2\)\+0u\]/)
+  assert.match(text, /turn\[3\]=vec4\([^;]*reads_\[4\]\.x\+copy_\*reads_\[4\]\.y/)
+  assert.match(text, /tone=vec4\([^;]*reads_\[5\]\.x/)
+  assert.match(text, /copy_=uint\(gl_VertexIndex\)>>reads_\[16\]\.x/)
+})

@@ -127,8 +127,8 @@ export async function drawCoats(canvas, context, read, wait) {
         if(sampled<.5&&flats>.5) outgoingLight=vec3(flatAt(vAt),0.,sunAt(vAt));
         #ifdef JOINED_PAGES
           if(sampled>.5&&flats>.5){
-            vec4 one,two;float mask;
-            if(vFace>=0&&vFirst.x>=0.&&all(lessThan(abs(vSame-vFirst),vec2(.01)))&&joinedPage(vFace,vSpot,one,two,mask))
+            vec4 one,two;float mask,broad;
+            if(vFace>=0&&vFirst.x>=0.&&all(lessThan(abs(vSame-vFirst),vec2(.01)))&&joinedPage(vFace,vSpot,one,two,mask,broad))
               outgoingLight=vec3(one.r,0.,mask<0. ? two.b : mask);
             else outgoingLight=vec3(0.,1.,0.);
           }
@@ -246,7 +246,11 @@ export async function drawCoats(canvas, context, read, wait) {
   scene.matrixWorldAutoUpdate = false
   camera.position.set(0, 0.5, 11)
   camera.updateMatrixWorld()
-  const joined = joinParts(renderer, scene, { fine: true, coats: (g) => (g === slab ? flatCoat : coat) })
+  const joined = joinParts(renderer, scene, {
+    fine: true,
+    coats: (g) => (g === slab ? flatCoat : coat),
+    coatMasks: 256,
+  })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const { dress, dressed, turn, tear, lay, lift, face, page, mask } = joined.coats()
