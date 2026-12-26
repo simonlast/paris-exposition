@@ -78,48 +78,6 @@ async function open(visitor) {
   page.setDefaultTimeout(400000)
   page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
-  // Who asks for shapes before the door: --asks. Every quarter of a second what each view has got so far.
-  if (process.argv.includes('--asks'))
-    await page.addInitScript(() => {
-      const none = () => {}
-      const stages = [],
-        rows = []
-      const now = () => Math.round(performance.now())
-      window.asksTold = { stages, rows }
-      let seen
-      const probe = {
-        frame: none,
-        present: none,
-        end: none,
-        begin: (name) => stages.push([now(), name]),
-        mark: (name) => stages.push([now(), '= ' + name]),
-        set joined(joined) {
-          seen = joined
-        },
-        get joined() {
-          return seen
-        },
-      }
-      window.renderProbe = probe
-      const timer = setInterval(() => {
-        const store = seen?.store()
-        if (!store) return
-        store.counts ??= {}
-        const told = seen.told?.()
-        const mb = Object.entries(store.counts).map(([who, { sent, again }]) => [
-          who,
-          +(sent / 1e6).toFixed(1),
-          +(again / 1e6).toFixed(1),
-        ])
-        rows.push([
-          now(),
-          told && [told.plain, told.rough, told.missed, told.seen, +told.strain?.toFixed(2)],
-          +(store.sent / 1e6).toFixed(1),
-          mb,
-        ])
-        if (rows.length > 400) clearInterval(timer)
-      }, 250)
-    })
   const begun = performance.now(),
     before = brought
   const files = []
@@ -134,16 +92,11 @@ async function open(visitor) {
   await page.waitForSelector('#poster.ready')
   const ready = performance.now()
   const bytes = brought - before
+  // What came until then, and what for: file, part of it, milliseconds since the start.
+  writeFileSync(join(out, `files-${++visits}.json`), JSON.stringify(files))
   await page.click('#poster')
   // Until then the pictures of the view all round hang before the scene.
   await page.waitForSelector('#outlook', { state: 'detached' })
-  if (process.argv.includes('--asks'))
-    writeFileSync(
-      join(out, `asks-${visits + 1}.json`),
-      JSON.stringify(await page.evaluate(() => window.asksTold)),
-    )
-  // What came until one can walk, and what for: file, part of it, milliseconds since the start.
-  writeFileSync(join(out, `files-${++visits}.json`), JSON.stringify(files))
   const seconds = (at) => +((at - begun) / 1000).toFixed(1)
   return {
     page,
