@@ -74,6 +74,8 @@ const known: Record<string, string> = {
   uv3: 'vec2',
   tangent: 'vec4',
 }
+/** What a shader for several finishes calls a tone with its opacity, where others have none. */
+export const toneOfFour = 'color4'
 const parts = 'xyzw'
 const read: Record<string, (i: string) => string> = {
   uint: (i) => `float(${i})`,
@@ -97,30 +99,48 @@ function numbers({ word, size, type, one }: Field) {
     return one > 1 ? `max(${text}/${one}.,-1.)` : text
   })
 }
+/** How the corners of a shape lie, and what each of its copies carries. */
+export type Laid = { layout: Layout; own?: { name: string; size: number } }
+/** Tells apart what would be looked up differently. */
+export const nameOfLaid = ({ layout, own }: Laid) => nameOf(layout) + (own ? own.name + own.size : '')
 /**
  * Have a vertex shader look its numbers up in a sheet. The answer goes before
  * the shader and into its start, where `joinedVertex` holds the number of the vertex.
- * `spare`: the shader is for several finishes, some of which need numbers that this shape lacks.
- * They are 0 and nobody reads them.
  */
-export function lookUp(text: string, { fields, texels }: Layout, spare = false) {
-  let head = '',
-    load = ''
-  for (let t = 0; t < texels; t++) load += `uvec4 joinedWords${t}=joinedCorner(joinedVertex,${t});\n`
-  const others: Field[] = []
-  if (spare) {
-    const declared = [
-      ...text.matchAll(/^[ \t]*attribute\s+(?:(?:high|medium|low)p\s+)?\w+\s+([\w\s,]+);/gm),
-    ].flatMap(([, names]) => names.split(',').map((name) => name.trim()))
-    const there = new Set(fields.map(({ name }) => name))
-    for (const name of new Set([...declared, ...Object.keys(known), 'color']))
-      if (!there.has(name) && !/^instance/.test(name))
-        others.push({ name, word: 0, size: 0, type: 'float', one: 1 })
-  }
-  for (const field of [...fields, ...others]) {
-    const { name } = field
+export function lookUp(text: string, layout: Layout) {
+  const names = layout.fields.map(({ name }) => name)
+  return lookUpIn(text, [{ layout }], names, known)
+}
+/**
+ * The same for a shader of several finishes, whose shapes lie in several ways. `joinedLaid`
+ * tells which. Numbers that a shape lacks are 0, and its finish doesn't read them.
+ */
+export function lookUpAny(text: string, laid: readonly Laid[]) {
+  const types = { ...known, color: 'vec3', [toneOfFour]: 'vec4' }
+  const declared = [
+    ...text.matchAll(/^[ \t]*attribute\s+(?:(?:high|medium|low)p\s+)?\w+\s+([\w\s,]+);/gm),
+  ].flatMap(([, names]) => names.split(',').map((name) => name.trim()))
+  const names = [...declared, ...Object.keys(types)].filter((name) => !/^instance/.test(name))
+  const found = lookUpIn(text, laid, [...new Set(names)], types)
+  if (laid.length > 1) found.head += 'uniform int joinedLaid;\n'
+  return found
+}
+function lookUpIn(
+  text: string,
+  laid: readonly Laid[],
+  names: readonly string[],
+  types: Record<string, string>,
+) {
+  let head = ''
+  const loads = laid.map(({ layout }) => {
+    let load = ''
+    for (let t = 0; t < layout.texels; t++)
+      load += `uvec4 joinedWords${t}=joinedCorner(joinedVertex,${t});\n`
+    return load
+  })
+  for (const name of names) {
     if (!new RegExp(`\\b${name}\\b`).test(whole(text))) continue
-    let type = known[name]
+    let type = types[name]
     text = text.replace(
       new RegExp(
         `\\b(?:attribute|in)(\\s+(?:(?:high|medium|low)p\\s+)?(\\w+)\\s+)([^;(){}]*\\b${name}\\b[^;(){}]*);`,
@@ -131,15 +151,22 @@ export function lookUp(text: string, { fields, texels }: Layout, spare = false) 
         return rest.length ? 'attribute' + kind + rest + ';' : ''
       },
     )
-    const list = numbers(field)
-    const set = (type: string) => {
+    const set = ({ layout, own }: Laid, type: string) => {
       const size = type === 'float' ? 1 : +type.slice(3)
-      return `${type}(${list.slice(0, size)})`
+      if (own?.name === name)
+        return own.size === size
+          ? `joinedOwn.${'rgba'.slice(0, size)}`
+          : `${type}(${Array.from({ length: size }, (_, k) => (k < own.size ? 'joinedOwn.' + 'rgba'[k] : '0.'))})`
+      const field = layout.fields.find((one) => one.name === (name === toneOfFour ? 'color' : name))
+      return `${type}(${field ? numbers(field).slice(0, size) : '0.'})`
     }
     // Three gives a tone three or four numbers.
     if (!type && name === 'color') {
       head += `#ifdef USE_COLOR_ALPHA\n vec4 joinedIn_color;\n#else\n vec3 joinedIn_color;\n#endif\n#define color joinedIn_color\n`
-      load += `#ifdef USE_COLOR_ALPHA\n joinedIn_color=${set('vec4')};\n#else\n joinedIn_color=${set('vec3')};\n#endif\n`
+      laid.forEach((one, i) => {
+        loads[i] +=
+          `#ifdef USE_COLOR_ALPHA\n joinedIn_color=${set(one, 'vec4')};\n#else\n joinedIn_color=${set(one, 'vec3')};\n#endif\n`
+      })
       continue
     }
     if (!type) continue
@@ -150,7 +177,11 @@ export function lookUp(text: string, { fields, texels }: Layout, spare = false) 
         `#undef ${name}\n#define ${name} ${value.replace(new RegExp(`\\b${name}\\b`, 'g'), `joinedIn_${name}`)}`,
     )
     head += `${type} joinedIn_${name};\n#define ${name} joinedIn_${name}\n`
-    load += `joinedIn_${name}=${set(type)};\n`
+    laid.forEach((one, i) => (loads[i] += `joinedIn_${name}=${set(one, type)};\n`))
   }
+  const load =
+    loads.length === 1
+      ? loads[0]
+      : loads.map((load, i) => `${i ? 'else ' : ''}if(joinedLaid==${i}){\n${load}}\n`).join('')
   return { text, head, load }
 }

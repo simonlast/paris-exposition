@@ -21,7 +21,17 @@ import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from '.
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
-import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
+import {
+  across,
+  lookUp,
+  lookUpAny,
+  nameOf,
+  nameOfLaid,
+  sheetOf,
+  type Laid,
+  type Layout,
+  type Sheet,
+} from './sheet.ts'
 import type { Known, Steps } from './first.ts'
 import { storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
@@ -327,7 +337,7 @@ function placed(
   copied: boolean,
   own?: Own,
   layout?: Layout,
-  several = false,
+  laid?: readonly Laid[],
 ) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
@@ -338,7 +348,7 @@ function placed(
       shader.fragmentShader = pageGLSL + shader.fragmentShader
   }
   // A finish may have no use for the numbers.
-  if (own && shader.vertexShader.includes(own.name)) {
+  if (own && !laid && shader.vertexShader.includes(own.name)) {
     const { name, size } = own
     const type = ['float', 'vec2', 'vec3', 'vec4'][size - 1]
     const declared = new RegExp(`(attribute|in)(\\s+${type}\\s+)([^;]*\\b${name}\\b[^;]*);`)
@@ -350,7 +360,9 @@ function placed(
         return others.length ? kind + type + others + ';' : ''
       })
   }
-  const found = layout && lookUp(shader.vertexShader, layout, several)
+  const found = laid
+    ? lookUpAny(shader.vertexShader, laid)
+    : layout && lookUp(shader.vertexShader, layout)
   if (found) shader.vertexShader = found.text
   const start =
     '$&\n joinedPlace();' +
@@ -399,6 +411,8 @@ function finishFrom(
   own?: Own,
   shared?: Shared,
   layout?: Layout,
+  // Every way in which the shapes of finishes with the same shader lie.
+  all?: readonly Laid[],
 ) {
   const joined = Object.create(material) as T.Material
   const { id, uuid } = new T.Material()
@@ -418,7 +432,10 @@ function finishFrom(
     })
   const blend = shared && useShared(joined, material as T.MeshStandardMaterial, shared)
   const key = blend ? joined.customProgramCacheKey : () => material.customProgramCacheKey()
-  const more = '-joined' + (own ? own.name + own.size : '') + (layout ? nameOf(layout) : '')
+  const laid = blend && layout && all
+  const lies = layout && nameOfLaid({ layout, own })
+  const more =
+    '-joined' + (laid ? laid.map(nameOfLaid).join(';') : layout ? lies : own ? own.name + own.size : '')
   joined.customProgramCacheKey = () => key() + more
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
@@ -427,7 +444,8 @@ function finishFrom(
     // With a sheet nobody declares it.
     if (blend && !layout)
       shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
-    placed(shader, table, copied, own, layout, !!blend)
+    placed(shader, table, copied, own, layout, laid)
+    if (laid) shader.uniforms.joinedLaid = { value: laid.findIndex((one) => nameOfLaid(one) === lies) }
   }
   return joined
 }
@@ -1716,6 +1734,22 @@ export function* joining(
       ),
       renderer,
     )
+    const laid = new Map<number, Map<string, Laid>>()
+    for (const [key, members] of sets) {
+      const family = shared.get(key),
+        { sheet } = made.get(members)!
+      if (!family || !sheet) continue
+      const one = { layout: sheet.layout, own: members[0].own }
+      if (!laid.has(family.id)) laid.set(family.id, new Map())
+      laid.get(family.id)!.set(nameOfLaid(one), one)
+    }
+    // In the same order whichever shape came first.
+    const lying = new Map(
+      [...laid].map(([id, all]) => [
+        id,
+        [...all].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, one]) => one),
+      ]),
+    )
     const leaving = new Set<T.Object3D>()
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!
@@ -1811,7 +1845,15 @@ export function* joining(
       const material = model.material as T.MeshStandardMaterial
       const { copied, colour, own } = members[0]
       const finish = finishOf(key, () =>
-        finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
+        finishFrom(
+          material,
+          table,
+          copied,
+          own,
+          shared.get(key),
+          sheet?.layout,
+          lying.get(shared.get(key)?.id ?? -1),
+        ),
       )
       // Finishes with the same shader share a program, and one colour is for one of them only.
       if (dull.length + cornered.length && !named.has(finish)) {

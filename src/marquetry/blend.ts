@@ -5,6 +5,7 @@
 // the texts are laid beside each other, statement by statement. What all say is
 // said once, and what only some say stands behind a switch.
 import * as T from 'three'
+import { toneOfFour } from './sheet.ts'
 import { once } from './told.ts'
 
 export type Code = { vertexShader: string; fragmentShader: string }
@@ -332,7 +333,8 @@ export function write({ tops }: Blend): string | undefined {
   }
   return out.join('\n')
 }
-function switched(lines: Line[], all: number) {
+function switched(from: Line[], all: number) {
+  const lines = [...from]
   const out: string[] = []
   // A function that only answers behind switches is refused by WebGPU.
   if (
@@ -341,8 +343,8 @@ function switched(lines: Line[], all: number) {
   )
     return
   // Variables that are declared ahead of a switch, for what follows it.
-  const ahead = new Map<string, string>()
-  for (let i = 0; i < lines.length;) {
+  let ahead = new Map<string, string>()
+  run: for (let i = 0; i < lines.length;) {
     const { who: some } = lines[i]
     if (some === all) {
       out.push(lines[i++].text)
@@ -351,7 +353,9 @@ function switched(lines: Line[], all: number) {
     let end = i
     while (end < lines.length && lines[end].who === some) end++
     const later = lines.slice(end).filter((line) => line.who & some)
-    const first: string[] = []
+    const first: string[] = [],
+      before = new Map(ahead)
+    let anew = false
     /** A statement as it stands behind the switch, or nothing if that is not possible. */
     const behind = (text: string): string[] | undefined => {
       const [start, , fine = '', type, , next] = typed.exec(text) ?? []
@@ -362,7 +366,16 @@ function switched(lines: Line[], all: number) {
       if (next === '[' || text.includes('\n')) return
       for (const name of names) {
         const known = ahead.get(name)
-        if (known && known !== type) return
+        if (known && known !== type) {
+          // Another finish has something else by that name. If only these use it, it gets a new one.
+          if (later.some((line) => line.who & ~some && uses(line.text, name))) return
+          const own = new Map([[name, name + '_' + i]])
+          for (let k = i; k < lines.length; k++)
+            if (lines[k].who & some && !(lines[k].who & ~some))
+              lines[k] = { ...lines[k], text: renamed([lines[k].text], own)[0] }
+          anew = true
+          return
+        }
         if (!known) first.push(`${fine}${type} ${name};`)
         ahead.set(name, type)
       }
@@ -374,6 +387,10 @@ function switched(lines: Line[], all: number) {
       let deep = 0
       for (const line of text.startsWith('#if') ? text.split('\n') : [text]) {
         const found = deep || line.startsWith('#') ? [line] : behind(line)
+        if (anew) {
+          ahead = before
+          continue run
+        }
         if (!found) return
         body.push(...found)
         if (text !== line) deep += depth(line)
@@ -439,6 +456,8 @@ type Read = {
   unset: ReadonlySet<string>
   uniforms: Record<string, T.IUniform>
   apart: string
+  /** It looks its corners up in a sheet. */
+  looksUp: boolean
 }
 
 const drops = (lines: readonly string[]) =>
@@ -480,6 +499,7 @@ function read(
     uniforms: Object.fromEntries(
       Object.entries(shader.uniforms).filter(([name]) => !(name in uniforms)),
     ),
+    looksUp: !layout,
     apart: [
       layout,
       // Where the shader looks its corners up itself, it finds the places of the copies there too.
@@ -505,7 +525,7 @@ const plain = (m: T.MeshStandardMaterial) =>
 
 // A shader reads 16 pictures at most, and a few belong to the light. One statement
 // can name several, as the volumes of bounced light do.
-export const pictures = (lines: string[]) =>
+export const pictures = (lines: readonly string[]) =>
   lines
     .filter((line) => /^uniform\b.*sampler/.test(line) && !/spot|point|ltc|sunShadow/i.test(line))
     .reduce((sum, line) => sum + line.split(',').length, 0)
@@ -534,6 +554,8 @@ const usualNames = new Set([
  */
 export function fitted(tops: readonly Top[], more: readonly Top[]) {
   const called = new Map<string, string>()
+  const headOf = (text: string) => /(\w+) ?\(/.exec(text)?.[1] ?? ''
+  const heads = new Set(tops.filter(({ body }) => body).map(({ text }) => text))
   const words = new Set(
     more.flatMap(({ text, body }) =>
       wordsOf([text, ...(body ?? []).map((line) => line.text)].join('\n')),
@@ -542,7 +564,10 @@ export function fitted(tops: readonly Top[], more: readonly Top[]) {
   const theirs = new Map<string, string>()
   const free: { name: string; as: string }[] = []
   for (const { text, body } of tops) {
-    if (body) continue
+    if (body) {
+      theirs.set(headOf(text), text)
+      continue
+    }
     for (const name of said(text)) theirs.set(name, text)
     const [, , type, name] = linked.exec(text) ?? []
     if (
@@ -554,10 +579,11 @@ export function fitted(tops: readonly Top[], more: readonly Top[]) {
       free.push({ name, as: text.replace(name, '?') })
   }
   for (const { text: line, body } of more) {
-    if (body) continue
+    // One function may take several kinds of numbers, but not the same ones by other names.
+    if (body && heads.has(line)) continue
     const [, , , single] = linked.exec(line) ?? []
-    for (const name of said(line)) {
-      if (called.has(name) || theirs.get(name) === line) continue
+    for (const name of body ? [headOf(line)] : said(line)) {
+      if (called.has(name) || name === 'main' || theirs.get(name) === line) continue
       const there =
         single && !usualNames.has(name) ? free.findIndex(({ as }) => as === line.replace(name, '?')) : -1
       if (there >= 0 && !theirs.has(name)) called.set(name, free.splice(there, 1)[0].name)
@@ -579,13 +605,24 @@ export const renamed = (lines: readonly string[], called: ReadonlyMap<string, st
 
 function familiesOf(all: Read[], most: number) {
   const { fragmentShader: usual } = T.ShaderLib.physical
-  const texts = new Map<string, { place: string; v: string[]; f: string[]; members: number[] }>()
-  all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart }, i) => {
+  const texts = new Map<
+    string,
+    { place: string; v: readonly string[]; f: readonly string[]; members: number[] }
+  >()
+  all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart, looksUp }, i) => {
     // A shader for several always has the colours of the corners from three.js (useShared), so
     // one that names them itself would name them twice.
-    const v = oneEach(statements(vertexShader, flags.v, unset)).filter(
+    const lines = oneEach(statements(vertexShader, flags.v, unset)).filter(
       (line) => !/^attribute vec[34] color ?;$/.test(line),
     )
+    // Beside finishes whose tones have no opacity, one that has it needs a name for all four.
+    const v =
+      looksUp && flags.v.has('USE_COLOR_ALPHA')
+        ? lines.map((line) =>
+            // Not the part of a light of that name.
+            line === 'vec3 color;' ? line : renamed([line], new Map([['color', toneOfFour]]))[0],
+          )
+        : lines
     const f = oneEach(statements(fragmentShader, flags.f, unset))
     // A shader that may drop a pixel is slower for everything it draws.
     const place = apart + (drops(f) > drops(statements(usual, flags.f, unset)))
@@ -597,7 +634,11 @@ function familiesOf(all: Read[], most: number) {
   const list: Family[] = []
   // The plainest first, and each beside those that it adds least to.
   for (const { place, v, f, members } of [...texts.values()].sort((a, b) => a.f.length - b.f.length)) {
-    const own = { members, pictures: pictures(f), passed: passed(f.join('\n')) }
+    const own: Omit<Family['kinds'][0], 'called'> = {
+      members,
+      pictures: pictures(f),
+      passed: passed(f.join('\n')),
+    }
     const tops = [...blendOf(v).tops, ...blendOf(f).tops]
     let best: (Family & { text: Code; adds: number; at: Family }) | undefined
     for (const at of list) {
@@ -644,7 +685,7 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
     if (!numbers.has(text)) numbers.set(text, numbers.size)
     return numbers.get(text)
   }
-  const list = all.map(({ texts, flags, apart }) =>
+  const list = all.map(({ texts, flags, apart, looksUp }) =>
     [
       texts.vertexShader,
       texts.fragmentShader,
@@ -652,7 +693,7 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
       JSON.stringify([...flags.f]),
     ]
       .map(numberOf)
-      .concat(numberOf(apart)),
+      .concat(numberOf(apart + looksUp)),
   )
   const words = [most, JSON.stringify(list), ...numbers.keys(), JSON.stringify(chunks)]
   const [found, ...texts] = once(words.join('\n// and\n'), () => {
