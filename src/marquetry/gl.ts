@@ -2,14 +2,14 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
-import { cornered, dull, probe } from './switches.ts'
+import { cornered, dull, less, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
 import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { mayBeSmall, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { idle, mayBeSmall, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -3192,7 +3192,8 @@ export async function glOver(
     }
   const none = () => {}
   // For timing: finishes that are laid on in one colour, by the names of their materials.
-  const dulled = (text: string) => {
+  const dulled = (whole: string) => {
+    const text = whole.includes('out highp vec4 pc_fragColor') ? less.reduce(idle, whole) : whole
     if (!(dull.length || cornered.length) || !text.includes('out highp vec4 pc_fragColor')) return text
     const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
     if (cornered.includes(name)) {
