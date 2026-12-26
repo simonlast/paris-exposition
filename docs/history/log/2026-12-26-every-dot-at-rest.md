@@ -10,3 +10,5 @@ Simon found the walk "very low res". The scene was drawn with 2.4 million dots a
 - How fine shapes must be still goes by 1,300 rows, so stopping asks for no new shapes. Pictures of surfaces get finer where the card has room.
 
 Not yet timed on a Retina screen: the first large picture after each stop makes new room on the card for everything of the size of the screen.
+
+On the Mac mini every dot came 0.15 s after a stop, in one step and without a shift. But whoever pushed on against a wall counted as standing still: at Moser's garden 40 ms a picture instead of 25. A held key counts as moving now, whatever holds the eye.

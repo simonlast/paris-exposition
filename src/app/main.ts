@@ -414,6 +414,7 @@ function frame(time: number) {
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
+      draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
       else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
