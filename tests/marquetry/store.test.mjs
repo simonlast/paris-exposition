@@ -322,6 +322,39 @@ test('Once one is there the view tells what is missed first, also of what a list
   assert.ok(asked.findIndex(([name]) => name === 'here') < asked.length - 1)
 })
 
+test('What others stand on comes before them, also if somebody else asked for it who misses it less', async () => {
+  const later = (from, to) => Promise.resolve(inMemory(from, to))
+  for (const source of [inMemory, later]) {
+    const { store } = await row(64 * 2 ** 20, source)
+    const [{ shape }, { shape: other }] = store.present()
+    const read = []
+    for (const one of [shape, other]) {
+      const own = one.read
+      one.read = (step, by) => (read.push([one, step, by]), own(step, by))
+    }
+    // The finest one that stands on others.
+    const last = [...shape.here.keys()].filter((s) => shape.under[s].length).at(-1)
+    const stands = new Set([last])
+    for (const s of stands) for (const u of shape.under[s]) stands.add(u)
+    // A mirror asks for the simple ones, and somebody else for a lot.
+    for (const s of stands) if (s !== last) store.ask(shape, s, 0.1, 'mirror')
+    for (const s of other.here.keys()) store.ask(other, s, 1)
+    if (source === later) {
+      // Those that are being read already are told of it.
+      store.load(1)
+      store.ask(shape, last, 5)
+      const told = new Set(read.filter(([one, , by]) => one === shape && by >= 5).map(([, s]) => s))
+      for (const s of stands) if (s !== last) assert.ok(told.has(s), `${s} is missed more now`)
+      continue
+    }
+    store.ask(shape, last, 5)
+    store.load(1e9)
+    const order = read.map(([one, step]) => (one === shape ? step : -1))
+    assert.deepEqual(new Set(order.slice(0, stands.size)), stands)
+    assert.equal(order[stands.size - 1], last)
+  }
+})
+
 test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {
   const { store, look } = await row(64 * 2 ** 20)
   const shapes = store.present().map(({ shape }) => shape)
