@@ -269,7 +269,7 @@ export function storeOf(
      */
     mends: true,
     /** Who asks in vain, while others are waited for. */
-    deaf: undefined as string | undefined,
+    deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
     /** Bytes in use, and bytes sent so far. */
@@ -916,7 +916,7 @@ export function storeOf(
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone || who === store.deaf) return
+    if (gone || store.deaf.has(who)) return
     if (state[step]) {
       // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
       // it can't be drawn before it is there, so it comes no later than that. What a place is known

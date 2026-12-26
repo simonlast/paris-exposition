@@ -49,6 +49,9 @@ export const walkAir = 0.45
 // `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
 // at what suits a photograph, whose frame seldom holds so much of them.
 const walkHold = 0.76
+// The most the eye opens high above the ground: as for sunlit gravel, in units of `looked`. Sun and
+// sky together light level ground 2.1 times as much as the sky alone, and pale gravel has paint .6.
+export const aloftHold = walkHold / (0.6 * 2.1)
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.

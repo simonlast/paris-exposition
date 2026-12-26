@@ -6,15 +6,25 @@ import { coarse, soft } from '/src/marquetry/chooser.ts'
 
 export async function handOver() {
   const none = () => {}
-  let list
+  let list,
+    watch = 0
+  const most = new Map()
+  // The second time it comes with the file of the first (`again`, tools/makeFirst.mjs), as a visitor does.
+  // Then all counts that a view misses on the way to the door. What hides what isn't yet known as well
+  // as at the end: much that stands far behind the bridge was asked for there, and in no list.
+  const begin = (stage) => {
+    if (!window.again || watch || stage !== 'first pictures') return
+    watch = setInterval(() => gather(probe, most, true), 150)
+  }
   // Told from several pictures and several windows. What shows between the leaves of a tree is another
   // piece in every one of them, and a list from a single picture left out a tenth of what a visitor
   // with another window then had to ask for.
   const door = async (draw) => {
+    clearInterval(watch)
+    if (window.again) console.info(`first: ${count(most)} steps wanted on the way to the door`)
     const canvas = document.querySelector('#view'),
-      most = new Map(),
       page = () => [canvas.clientWidth, canvas.clientHeight]
-    for (const [w, h] of [page(), ...windows]) {
+    for (const [w, h] of [page(), ...(window.again ? [] : windows)]) {
       Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` })
       // What is needed was told some pictures ago, before the last of it had come.
       for (let i = 0, whole = 0; whole < 90 && i < 900; i++) {
@@ -32,7 +42,7 @@ export async function handOver() {
     }
     list = await listOf(probe, begun, most)
   }
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, door }
+  const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
@@ -45,11 +55,11 @@ const windows = [
   [1512, 982],
   [1728, 1000],
 ]
-/** Keeps for each step the most that a view was ever off without it. */
-function gather(probe, most) {
+/** Keeps for each step that is there, or for `all`, the most that a view was ever off without it. */
+function gather(probe, most, all = false) {
   const { without } = probe.joined.chooser()
   for (const { shape, steps } of probe.joined.store().present())
-    for (const s of steps) {
+    for (const s of all ? shape.here.keys() : steps) {
       const { seen, around } = without(shape, s)
       if (seen <= soft && around <= coarse) continue
       if (!most.has(shape)) most.set(shape, new Map())
