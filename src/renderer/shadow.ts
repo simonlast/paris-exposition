@@ -6,7 +6,7 @@ import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
-import { lightKept, stale } from '../light/name.ts'
+import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
@@ -1010,15 +1010,12 @@ function bindFade(
       // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
       float fineSun = fineKnown;
       #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
-        #ifdef FINE_SHARP
-          // Spots alone know nothing of the shadow of a chair, and nobody can tell from here whether better is on
-          // its way. So the live maps answer until it has come.
-          fineSun *= fineSharp;
-        #else
-          if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
-        #endif
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
       #endif
-      ${staleGLSL(point)}
+      #ifdef SUN_LIVE
+        // What surfaces keep is only the light of the shade (docs/light-on-surfaces.md).
+        fineSun = 0.;
+      #endif
     `
     return (
       fine +
@@ -1084,20 +1081,6 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
-/** Takes the sun from the live maps where a shape changed after the light was traced. */
-export const staleGLSL = (point: string, strips = stale) =>
-  strips.length
-    ? `if (fineSun > 0.) {
-        vec2 sunward = normalize(solarDirection.xz), spot = (${point}).xz;
-        vec2 along = vec2(dot(spot, sunward), dot(spot, vec2(-sunward.y, sunward.x)));
-        if (${strips
-          .map(
-            ([a, b, c, d]) =>
-              `(along.x > ${a.toFixed(1)} && along.x < ${b.toFixed(1)} && along.y > ${c.toFixed(1)} && along.y < ${d.toFixed(1)})`,
-          )
-          .join(' || ')}) fineSun = 0.;
-      }`
-    : ''
 // Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
 // eye there is that of the street. The older light of the walk was judged without that.
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []

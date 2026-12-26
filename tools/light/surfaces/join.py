@@ -93,19 +93,23 @@ def one_of(files, manys):
 
 def tight(file, manys):
     """The same cell with its words and pages told only as finely as anybody can see, and number by number, each as its
-    difference to the one before. A third smaller. src/light/cells.ts reads both ways."""
+    difference to the one before. A third smaller. The sun and its masks stay out, half of a cell under trees, as the page
+    draws the sun live. src/light/cells.ts reads both ways."""
     head, raw = opened(file)
     sizes = {k: sum(v) for k, v in sizes_of(head, manys[1], manys[0]).items()}
+    head |= dict(masks=0, tiles=[one[:8] for one in head['tiles']])
     parts, at = {}, 0
     for k, size in sizes.items():
         parts[k] = raw[at:at + size]
         at += size
     a, b = np.frombuffer(parts['words'], '<u4').reshape(-1, 2).T.astype('i8')
+    b &= 0xffffff
     out = []
     for v, whole, most in ((a & 4095, 4095, 1023), (a >> 12 & 1023, 1023, 127), (a >> 22, 1023, 127), *[(b >> k & 255, 255, 63) for k in (0, 8, 16, 24)]):
         steps = np.diff(np.round(v * most / whole).astype('i8'), prepend=0)
         out += bytes_of(steps, 2 if most > 255 else 1)
     pages = afar.unpacked(np.frombuffer(parts['pages'], 'u1').reshape(-1, 4, PAGE, PAGE)).reshape(-1, 2, PAGE, PAGE, 4)
+    pages[:, 1, ..., 3] = 0
     shown = []
     for which, channel, most in (*[(0, c, m) for c, m in enumerate((255, 127, 127))], *[(1, c, 63) for c in range(4)]):
         v = np.round(pages[:, which, ..., channel] * (most / 255)).astype('u1')
@@ -113,7 +117,7 @@ def tight(file, manys):
         steps[:, :, 1:] = v[:, :, 1:] - v[:, :, :-1]
         steps[:, 1:, 0] = v[:, 1:, 0] - v[:, :-1, 0]
         shown.append(steps.tobytes())
-    return file_of({**head, 'tight': 1}, [parts['places'], *out, parts['faces'], *shown, parts['masks']])
+    return file_of({**head, 'tight': 1}, [parts['places'], *out, parts['faces'], *shown])
 
 
 def main(home, target, *folders):

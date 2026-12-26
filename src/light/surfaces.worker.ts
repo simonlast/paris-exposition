@@ -75,7 +75,6 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
       post({ cell: data.cell, come }, [
         ...come.worn.map(({ words }) => words.buffer),
         ...come.pages.flatMap(({ one, two }) => [one.buffer, two.buffer]),
-        ...come.masks.map(({ buffer }) => buffer),
       ])
     } else if ('near' in data) {
       const those = readNear(await bring(data.span), known.shapes)
