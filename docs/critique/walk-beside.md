@@ -1,18 +1,20 @@
-# The brief for judging the walk beside the comparison
+# The brief for judging the walk against the photograph
 
-For the light bar: beside a comparison from the same place, a fresh judge doesn't call the walk the worse one. `tools/besideWalk.mjs` draws the pairs, `tools/besideLay.py` mixes left and right and keeps the key outside the judge's folder. Start a fresh judge each time and give it only the pictures and the text below.
+Every comparison is the walk itself ([why](README.md#one-light-everywhere)). `tools/besideWalk.mjs` draws the walk with the frame of a photograph. Lay the photograph, the walk before and the walk now side by side as photograph, A and B, mix A and B from sheet to sheet, and keep the key outside the judge's folder. Ask two fresh judges, the second with A and B swapped: slight preferences often turn round, and only what both say counts.
 
-> Each picture shows the same place twice, left (A) and right (B), from the same point with the same frame. Both are computed. The hour and the weather differ on purpose, so never prefer one for where its sun stands, for its clouds, or for being morning or afternoon. You are not told what either is, and which one is left changes from picture to picture.
+Give each judge only the pictures and the text below.
+
+> Each sheet shows a photograph of 1925 at the left and two computed pictures of the same place, A and B. Both have the morning sun of a clear summer day, whatever the hour and weather of the photograph. So never mark either down for another hour, another sky, or a shadow that falls another way. People, the casts and the damage of old plates don't count either.
 >
-> For each picture ask: which looks more like a photograph of a real place on a beautiful day? Look at the whole at a glance first, then go close, at the same spot in both. Judge how light behaves: whether sun is clearly brighter than shade, whether shade has soft steps in it and grows darker into corners, porches and under eaves, whether things stand on the ground with a dark line of contact, whether light is thrown back from ground and walls, whether shadow edges are crisp near and soft far, whether leaves let light through. Then exposure and contrast, colour, sharpness, and anything blotched, coarse, blurred, missing or broken in one and whole in the other.
+> Look at the whole at a glance, then cut out and enlarge the same spots in all three. Judge shapes, surfaces and detail against the photograph: stone, plaster, ground, water, leaves, small things. Judge the colour of each material beside its neighbours, not the tint of the plate. Then ask whether the light behaves as light does, whether anything looks blotched, blurred, specked, missing or broken, and which one you would sooner take for a photograph of a real place on a beautiful day.
 >
-> Answer for each picture:
+> Answer for each sheet:
 >
-> PAIR <name>
-> BETTER: A, B or EVEN. EVEN only if you could not say after looking close.
-> BY: 1 hardly, 2 clearly, 3 at once.
-> WHY: what made you decide, in one sentence.
-> WORSE: at most 5 lines on the one you like less, plainest first: `where in the picture | what it shows | what the better one shows there`.
-> ALSO: at most 2 lines on where the better one is the worse of the two.
+> SHEET <name>
+> BETTER: A, B or EVEN, and hardly, clearly or at once.
+> WHY: one or two sentences.
+> COLOUR: whose stone and ground is more believable, and whether either is too yellow or too cold.
+> WORSE: what is worse in the better one than in the other.
+> FARTHEST: the one thing in the better one that is farthest from the photograph.
 >
-> After all pictures: the five faults that decided most often, ranked, each with its pictures and whether it was in A or B.
+> After all sheets: the three faults that gave most pictures away, ranked.

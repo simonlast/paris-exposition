@@ -1,7 +1,8 @@
-// Draws the walk from the place of a photograph, with the same frame, beside its comparison.
-// For the blind judge of the walk's light (docs/critique/walk-beside.md).
+// Draws the walk from the place of a photograph, with the same frame, for the blind judge of
+// old against new (docs/critique/walk-beside.md).
 //   node tools/besideWalk.mjs <folder> <id> … [--size=1400] [--gpu | --new] [--query=&surfaces=]
-// Each photograph gives <id>-comparison.jpg and <id>-walk.jpg of the same size.
+// Each photograph gives <id>-walk.jpg. With --both also <id>-comparison.jpg, in the light that was
+// traced for the photograph's own hour.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../src/archive/matches.ts'
@@ -91,9 +92,9 @@ await page.evaluate(async (job) => {
   }
   fit(job.width, job.height)
   const still = await stills(canvas, job.lens)
-  window.both = async ({ lens, walk, width, height, wide, high, fov }) => {
+  window.both = async ({ lens, walk, width, height, wide, high, fov, both }) => {
     fit(width, height)
-    const comparison = await asJpeg(await still(lens, lens), 0.92)
+    const comparison = both && (await asJpeg(await still(lens, lens), 0.92))
     // What a pool mirrors comes side by side over many frames and then fades in. Small ones do.
     // The card's own way rests by itself.
     if (!new URLSearchParams(location.search).has('core')) {
@@ -112,11 +113,11 @@ await page.evaluate(async (job) => {
     paint.translate(width / 2, height / 2 + (lens.shift ?? 0) * height)
     paint.rotate(((lens.roll ?? 0) * Math.PI) / 180)
     paint.drawImage(drawn, -wide / 2, -high / 2, drawn.width * by, drawn.height * by)
-    return { comparison, walk: await asJpeg(cut, 0.92) }
+    return { ...(both && { comparison }), walk: await asJpeg(cut, 0.92) }
   }
 }, jobs[0])
 for (const job of jobs) {
-  const pictures = await page.evaluate((j) => window.both(j), job)
+  const pictures = await page.evaluate((j) => window.both(j), { ...job, both: args.includes('--both') })
   for (const [name, picture] of Object.entries(pictures))
     writeFileSync(join(folder, `${job.id}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
   console.log(job.id, Math.round(process.uptime()) + ' s')
