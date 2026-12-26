@@ -719,6 +719,8 @@ export function storeOf(
   }
   // Steps from the file of a place, those of one shape in their order.
   type Lots = {
+    /** The number of that file. */
+    of: number
     shape: Inner
     lots: Lot[]
     /** The first lot that is not on the card yet, and its pieces once they are there. */
@@ -727,18 +729,20 @@ export function storeOf(
     gone?: boolean
   }
   let coming: Lots[] = [],
-    // The number of that file.
+    // The number of the last file of a place.
     comesOf = -1
   /**
    * Brings what the file of a place has (drawn.ts). It takes the place of any such file before it.
-   * With `keep` nothing of it goes until `keepNone`.
+   * With `keep` nothing of it goes until `keepNone`. Number 0 is no place, but what gives the
+   * shapes of the whole scene their outline. It comes beside all others, and who misses some of it
+   * meanwhile still asks for that.
    */
   function bringDrawn(of: number, drawn: (shape: Shape) => Lot[] | undefined, keep = false) {
     if (keep) keepNone()
     // Of the same file what is on its way goes on coming.
-    if (of !== comesOf) for (const one of [...coming]) giveUp(one)
-    comesOf = of
-    const comes = new Set(coming.map(({ shape }) => shape))
+    if (of && of !== comesOf) for (const one of [...coming]) if (one.of) giveUp(one)
+    if (of) comesOf = of
+    const comes = new Set(coming.flatMap((one) => (one.of === of ? [one.shape] : [])))
     for (const shape of shapes) {
       const cut = shape.source.cut
       const told = (!shape.gone && cut && drawn(shape)) || []
@@ -749,14 +753,14 @@ export function storeOf(
       if (keep) for (const s of steps) kept.add(nameOf(shape, s))
       // Whoever was here before still has it.
       if (comes.has(shape) || steps.every((s) => shape.here[s])) continue
-      const one: Lots = { shape, lots: told, next: 0, pieces: [] }
+      const one: Lots = { of, shape, lots: told, next: 0, pieces: [] }
       coming.push(one)
       const before: number[] = []
       for (const [n, lot] of told.entries()) {
         const all = drawnOf(shape, lot.steps, before)
         before.push(...lot.steps)
         for (const s of lot.steps)
-          if (!shape.state[s]) {
+          if (of && !shape.state[s]) {
             shape.state[s] = 1
             store.reader?.turned(shape, s)
           }
@@ -768,7 +772,10 @@ export function storeOf(
         const parts = lot.chunks.map(async ([part, from, many]) => {
           const which = all.slice(at, (at += many))
           // As the file has them. What the views miss far too much goes before.
-          return { which, pieces: await cut({ of, part, from, which }, 1 + 1 / (1 + part)) }
+          return {
+            which,
+            pieces: await cut({ of, part, from, which }, (of ? 1 : beforehand) + 1 / (1 + part)),
+          }
         })
         Promise.all(parts).then(
           (pieces) => void (one.pieces[n] = pieces),
@@ -782,6 +789,7 @@ export function storeOf(
     if (one.gone) return
     one.gone = true
     coming = coming.filter((other) => other !== one)
+    if (!one.of) return void store.version++
     // Another may have asked for some before.
     const others = new Set(
       [...asked, ...came].flatMap(({ shape, step }) => (shape === one.shape ? [step] : [])),
@@ -984,7 +992,8 @@ export function storeOf(
   }
   /** The same for all shapes there are, a few at a time while there is room. */
   function outlineAll() {
-    if (store.crowded() || starved) return
+    // What their file has need not come step by step.
+    if (store.crowded() || starved || coming.some(({ of }) => !of)) return
     let free = quietly
     for (const { who } of pending.values()) if (who === 'outline') free--
     let left = 0

@@ -69,6 +69,7 @@ import pieces, {
   shapes as lean,
   shade as shadeFiles,
   first as firstView,
+  outlines as outlineFile,
   pictures as firstPictures,
   places as knownPlaces,
   later as laterShaders,
@@ -236,6 +237,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      outlines: apart.outlines,
       free: apart.free,
     }
   })
@@ -1101,6 +1103,12 @@ export async function world(
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
+    // What gives each shape its outline comes next, or whoever jumps now sees houses as triangles.
+    const filed = async () => {
+      if (outlineFile) joined?.outline(await library.outlines(outlineFile))
+      return joined?.outlines()
+    }
+    if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
@@ -1108,9 +1116,8 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    // What gives each shape its outline comes before that, or whoever jumps now sees houses as triangles.
-    if (!thrifty)
-      outlined = Promise.race([joined?.outlines(), new Promise<void>((done) => setTimeout(done, 8000))])
+    // The outlines come before that.
+    outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))])
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   void finishes.groundMaps

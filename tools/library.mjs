@@ -2,11 +2,12 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { apart, nameAway } from './home.mjs'
+import { outlineFile } from './outlineFile.mjs'
 import { placeFiles } from './places.mjs'
 import { readyShapes } from './shapes.mjs'
 
@@ -158,7 +159,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const pictures = []\nexport const places = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -247,7 +248,13 @@ export function library() {
             join(folder, 'places'),
             files.map((file) => join(folder, file)),
           )
+      mkdirSync(join(folder, 'outlines'), { recursive: true })
+      const outlines = await outlineFile(
+        files.map((file) => join(folder, file)),
+        join(folder, 'outlines'),
+      )
       return (
+        `import outlines from ${JSON.stringify(outlines + '?url&no-inline')}\n` +
         ['shaders', 'later']
           .map((name) =>
             texts[name]
@@ -272,7 +279,7 @@ export function library() {
         `export const places = [${places.map(({ at, steps, url }, i) => `[${at}, p${i}${steps || url ? `, s${i}` : ''}]`)}]\n` +
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
-        'export { shaders, later, first }\n' +
+        'export { shaders, later, first, outlines }\n' +
         `export const pictures = ${JSON.stringify(firstPictures())}\n` +
         `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
