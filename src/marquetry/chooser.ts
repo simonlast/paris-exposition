@@ -43,6 +43,11 @@ const header = 16
 // edge of it has to be in view by as much.
 const small = [1024, 512]
 const coarser = 8
+// Pictures between two looks at whether the eye's lists are far too long.
+const trimEvery = 900
+// Corners for the eye's list that are enough at any place. With less, whoever turns to a fuller view
+// would lack shapes for the two or three pictures until it has grown.
+const everywhere = 50e6
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
 
@@ -1064,6 +1069,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const one = known.get(shape)
       return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
     },
+    round(shape, s) {
+      const one = known.get(shape)
+      return one ? surrounds[one.step + s] : 0
+    },
     heard: () => heard,
     wants: () => wants,
   }
@@ -1751,6 +1760,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               told.small += got[at + 5 * most] / 3
               told.showing += (got[at] + got[at + 5 * most]) / 3
             }
+          lists.shows?.showed(told.showing)
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
@@ -1778,12 +1788,28 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       last = undefined
     }
     if (kept) idle.add(giveBack)
+    // While a scene opens far more is chosen than ever later, and this list is never idle. Once the eye
+    // has rested for a while it gets one that fits what was chosen since the last look.
+    let since = 0,
+      resting = 0
+    const trim = () => {
+      if (++since < trimEvery || resting < 120) return
+      since = 0
+      const needs = Math.max(everywhere, 1.5 * peak[1])
+      if (lists.seen && peak[1] && needs < 0.7 * lists.corners) {
+        lists.rest()
+        lists.need = [Math.max(32768, 2 * peak[0]), needs]
+        last = undefined
+      }
+      peak.fill(0)
+    }
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
         for (const give of idle) give()
+        if (!kept && bare) trim()
         // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
         if (!unseen) pictures = 0
         if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
@@ -1810,6 +1836,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
         const news = lists.block(to.way) || all.some((list) => list.waits())
+        resting = same ? resting + 1 : 0
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version && blind === 1
@@ -2048,10 +2075,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   }
   /**
    * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
-   * `later` what is in view goes first, unless it is several times less rough.
+   * `later` what is in view goes first: this counts only so much.
    */
-  function about(to: Look, { far = 1, later = false } = {}) {
-    const rank = later ? aside / 16 : aside / 2
+  function about(to: Look, { far = 1, later }: { far?: number; later?: number } = {}) {
+    const rank = aside * (later ?? 1 / 2)
     if (!pairs.count) return
     const { now, then } = round
     const eye = Array.from(to.eye).slice(0, 3)

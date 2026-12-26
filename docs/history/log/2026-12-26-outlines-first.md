@@ -14,3 +14,25 @@ Now:
 - Where somebody jumps, an outline that is off by 32 dots or more comes before all else, and nothing else is asked for until it is there (`foremost` in `src/marquetry/store.ts`).
 
 The test 'Where somebody goes on a slow line, nothing comes before the outlines there' keeps it so. Not seen on the Mac mini yet.
+
+## At the very moment of the door
+
+On the Mac mini a jump 5 s after the door shows the house whole at once, three times of three. One at the very moment of the door still showed the triangle for a second, as asking first is not enough: 96 parts were on the line already, more waited in the order they had come, and the file of the place shared it.
+
+- While outlines are missing where somebody goes, what is on the line stops and begins anew afterwards, and the file of the place waits (`hurry` in `src/marquetry/library.worker.ts`, `rush` in `files.ts`). What they need themselves goes on, with the simpler steps they are written against. Without those a few waited until the end of the rush.
+- Measured in a container on a line of 100 Mbit/s with 500 other steps under way: 30 urgent steps of Moser's garden are all there after 0.28 to 0.38 s instead of 0.51 to 0.88, four runs each. The Mac mini has not tried it.
+
+## All outlines in one file
+
+Asking first was still not enough at the very moment of the door: on the Mac mini, with 55.8, the house was a triangle for half a second to a second. The outlines of the whole fair lie in 62 MB of blocks, as a block holds much else.
+
+- `tools/outlineFile.mjs` writes them in one file at the build, in the form of a place's file (`src/marquetry/drawn.ts`): the pieces of 2,120 shapes that are off by 0.1 m or more without, each written alone, the worst first. 13.4 MB, made in 46 s, and only again when shapes change.
+- The page fetches it once the first view is there, before the door opens (`outlined` in `src/app/world.ts`). It is number 0 and comes beside the file of any place. Whoever jumps meanwhile still asks for what is missing there by itself. If the file fails, they come one by one as before.
+- Measured in a container on a line of 100 Mbit/s: half of the shapes after 0.6 s instead of 1.9, all after 1.15 s instead of 4.5. They take 26 MB on the card.
+- The Mac mini has not tried it.
+
+## The file is asked for once the page is built
+
+With 55.9 the Mac mini still saw the triangle for half a second when it jumped as the door opened. Followed on the live site in a container, with a pretend card: the file was asked for only 0.65 s before the door, as the first view had to be there first. When the door opened 1,558 to 1,798 of 3,150 outlines were still missing. The jump then had them come one by one, and the last large one was there 1.1 to 1.25 s after the door.
+
+Now the file is asked for as soon as the page is built, 8 s before the door there, behind all else on the line (`outlining` in `src/app/world.ts`). It lands from the first picture on, wherever the first view leaves room. The same live page with those lines changed: all 3,150 are there 0.76 s before the door, and the door opens after as long as before (24.2 s, 23.9 and 24.4 without). A slow line and the Mac mini have not been tried.

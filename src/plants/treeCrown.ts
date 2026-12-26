@@ -316,27 +316,39 @@ const light = `
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
+  // Where the light was traced ahead, a leaf is what it is in the trace: matt paint that lets through as
+  // much as it sends back, and greener (bedding.ts).
+  float kept=0.;
+  #ifdef CROWN_LIT
+    kept=step(0.,vOuter);
+  #endif
   #if NUM_DIR_LIGHTS > 0
     // The baked depth is the chance that the sun reaches a leaf. Up close each
     // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
     // the few that are drawn stand for many.
-    float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
-    float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
+    // Half of what was asked for would do before the light was traced. The trace takes it at its word.
+    float chance=.04+mix(.46,.92,kept)*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
+    float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),mix(smoothstep(0.,.42,vBeam),vBeam,kept),smoothstep(35.,110.,vFar.x)));
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
+    // Leaves lie every way, and take half of the sun in the mean. The round of a crown that stands
+    // for them far off would take it all on its bright side.
+    beamed*=1.-.6*roundness*kept;
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
-    reflectedLight.directSpecular*=beamed*1.3;
+    reflectedLight.directSpecular*=beamed*mix(1.3,.5,kept);
     // The wax on a leaf scatters some of the sun before it meets any green, which
     // is why sunlit boughs look pale beside the shade under them.
-    reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
+    reflectedLight.directDiffuse+=(1.-kept)*sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
+    // The trace lets the sun through without this second look at how deep the leaf hangs.
+    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.1,1.3,.6)*behind,kept);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight;
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
@@ -370,15 +382,16 @@ const light = `
   #endif
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
-    // leaf takes more of it than the next by the gap it faces.
+    // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
+    // its dark inside than anyone sees.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.6,1.1,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.85*kept);
 `
 type Pull = {
   form: number
