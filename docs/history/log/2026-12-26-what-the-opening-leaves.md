@@ -12,3 +12,9 @@
   378 + 907 within 9 s, and the search held the page for 40 ms at most in one go. 512 MB were not enough.
 - **Not done:** giving back each of the thirty lists by hand. That would leave the 500 MB of objects.
 - The Mac mini has not measured it yet.
+
+## Why it cleared up only sometimes
+
+On the Mac mini the page was at 4.1 to 4.3 GB after three openings and still at 5.7 after two. Found with the live site in a container: a small thing made just before (the canary) can go in a search of new things alone, half a second later, with everything old still there. The page took that for a whole search and stopped asking.
+
+Now only a thing that has been held for 10 s tells, and 2 GiB are asked for at a time instead of 1, which twice did nothing. Two openings in a container: lists and objects 2.5 and 1.9 GB before, 1.23 and 1.30 GB 9 s later. It holds the page once, for 0.11 to 0.14 s there. The Mac mini has not tried it.

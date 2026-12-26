@@ -365,7 +365,8 @@ export function contactPass() {
     float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
     // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
     // Only what is smaller than its cells of half a metre is left to add.
-    float known=walk>0.?softHere*(1.-looked.y):0.;
+    // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
+    float known=walk>0.?softHere*(1.-looked.y)*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
     return mix(near,1.,.5*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){

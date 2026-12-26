@@ -71,6 +71,7 @@ import pieces, {
   shapes as lean,
   shade as shadeFiles,
   first as firstView,
+  outlines as outlineFile,
   pictures as firstPictures,
   places as knownPlaces,
   later as laterShaders,
@@ -239,6 +240,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      outlines: apart.outlines,
       free: apart.free,
     }
   })
@@ -457,6 +459,10 @@ export async function world(
   const library = await opened
   // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
   if (fromTheGate) void expectedCame().then(library?.rest)
+  // What gives every shape its outline is asked for here, behind all else on the line. Whoever jumps
+  // as the door opens sees houses as triangles if it isn't on the card by then.
+  const outlining =
+    library && opening && outlineFile && !thrifty ? library.outlines(outlineFile) : undefined
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
@@ -1107,8 +1113,16 @@ export async function world(
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true)
+    // It lands beside what the first view needs, wherever that leaves room.
+    void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
+    // Outlines that the file didn't bring come next, one by one.
+    const filed = async () => {
+      await outlining
+      return joined?.outlines()
+    }
+    if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
@@ -1116,9 +1130,8 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    // What gives each shape its outline comes before that, or whoever jumps now sees houses as triangles.
-    if (!thrifty)
-      outlined = Promise.race([joined?.outlines(), new Promise<void>((done) => setTimeout(done, 8000))])
+    // The outlines come before that.
+    outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))])
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   void finishes.groundMaps
