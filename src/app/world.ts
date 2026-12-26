@@ -1104,6 +1104,10 @@ export async function world(
     const { connection } = navigator as { connection?: { saveData?: boolean } }
     library.ahead(connection?.saveData ? 150e6 : 600e6)
   }
+  void finishes.groundMaps
+    .sharpen()
+    .then(() => window.dispatchEvent(new Event('picture')))
+    .catch((error) => console.warn('The ground stays soft', error))
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

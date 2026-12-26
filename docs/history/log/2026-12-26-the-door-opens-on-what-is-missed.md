@@ -12,3 +12,5 @@ On a line of 100 Mbit/s the Mac mini let a new visitor to 54.1 walk after 31.2 s
 Counted here at 100 Mbit/s without a card: 98 MB come before the first shapes of the view, then 14 and 17 MB of pictures: about 130 instead of 190 MB before the door. Not timed on a card yet.
 
 The 98 MB are the next thing to cut: heads of all shapes 15, stored light 11, pictures of the way round 13, the ground's two pictures 10, wood of the trees 8, small versions of all pictures 5, scripts 9.
+
+The two pictures of the ground (10 MB) now come at half their size first, in 1.3 MB beside the other small versions, and in full once the door is open (`sharpen` in `src/ground/textures.ts`). Held against each other layer by layer in a browser: the mean of each layer differs by 0.2 to 1.9 of 255. Not looked at yet on a card: whether the change shows, and how long the frame is in which the full ones go to the card.
