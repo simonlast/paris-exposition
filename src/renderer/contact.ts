@@ -273,7 +273,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=mix(walk>0.?held.a:settled(),1.,lit*.7);
+     rgb*=walk>0.?held.a:mix(settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -344,8 +344,8 @@ export function contactPass() {
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
     float span=radius*focal/-p.z;
-    // The small reveals fade out at 34 m.
-    if(p.z> -34.){
+    // The small reveals fade out at 75 m, where they are as narrow as a dot.
+    if(p.z> -75.){
     #pragma unroll_loop_start
     for ( int i = 0; i < 8; i ++ ) {
     {
@@ -376,7 +376,7 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
-    float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
+    float near=1.-min(.72,sum*.5)*(1.-smoothstep(34.,75.,-p.z));
     // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
     // Only what is smaller than its cells of half a metre is left to add.
     // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
