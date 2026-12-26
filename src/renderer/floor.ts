@@ -54,11 +54,12 @@ export const floorGLSL = `
   uniform sampler2D floorMap;
   // The share of the sky at a spot of the ground, how that compares with the metre
   // around it, and how far the picture counts there.
-  vec3 floorLight(vec3 p,vec3 n){
+  // \`run\` is how far p.xz moves from dot to dot, across and down.
+  vec3 floorLight(vec3 p,vec3 n,vec4 run){
     float counts=0.,wide=0.;
     vec2 at=vec2(0.),low=vec2(0.);
     // The sheet jumps where one place ends, so its scale is taken from the ground.
-    vec2 dx=dFdx(p.xz),dy=dFdy(p.xz);
+    vec2 dx=run.xy,dy=run.zw;
     float level=smoothstep(.55,.8,n.y);
     // Walls, and ground that no place covers, need no picture.
     if(level<=0.||any(lessThan(p.xz,vec2(${least.map(f)})))||any(greaterThan(p.xz,vec2(${most.map(f)}))))
@@ -78,5 +79,5 @@ export const floorGLSL = `
 `
 // For a finish that has no room for one more picture, as the paving of the city.
 export const noFloorGLSL = `
-  vec3 floorLight(vec3 p,vec3 n){return vec3(0.,1.,0.);}
+  vec3 floorLight(vec3 p,vec3 n,vec4 run){return vec3(0.,1.,0.);}
 `
