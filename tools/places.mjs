@@ -9,9 +9,13 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { comparisonViews, departure } from '../src/archive/matches.ts'
 import { readPieces } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
+import { form } from './drawnFile.mjs'
 import { muchOf, nearest, stepsIn } from '../src/marquetry/places.ts'
 
 const kept = join(import.meta.dirname, 'places/steps.json.gz')
+// Files of places that stand at the shapes' home already, by what they were made from. All of them
+// are some 8 GB, so they are made and sent once (tools/sendPlaces.mjs) and not with each release.
+const sent = join(import.meta.dirname, 'places/sent.json')
 
 export function keepPlaces(library, places) {
   const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
@@ -71,9 +75,10 @@ async function allFiles(jobs, about) {
 
 /**
  * Writes a file for each place into `folder`, for the library whose first file is `start`. `files`
- * has the paths of all. Without it no place has its shapes in a file.
+ * has the paths of all. Without it no place has its shapes in a file. With `there`, the
+ * names of files that need not be made again, all others have one.
  */
-export async function placeFiles(start, folder, files) {
+export async function placeFiles(start, folder, files, there) {
   if (!existsSync(kept)) return []
   const library = await openLibrary(async () => new Uint8Array(gunzipSync(start)))
   const { marks, places } = JSON.parse(gunzipSync(readFileSync(kept)))
@@ -90,14 +95,12 @@ export async function placeFiles(start, folder, files) {
     console.log(`places: ${lost} of ${marks.length} shapes have changed. Run tools/makePlaces.mjs`)
   mkdirSync(folder, { recursive: true })
   const listed = places.map(({ at }) => at)
-  const chosen = files ? whole(listed) : new Set()
+  const chosen = files ? (there ? new Set(listed) : whole(listed)) : new Set()
+  const away =
+    files && !there && process.env.SHAPES && existsSync(sent) ? JSON.parse(readFileSync(sent)) : {}
   const made = [],
     jobs = []
   // Those of the build before stay if nothing about them is new, even if other shapes are.
-  const from = createHash('sha256')
-    .update(readFileSync(join(import.meta.dirname, 'drawnFile.mjs')))
-    .update(readFileSync(join(import.meta.dirname, '../src/marquetry/drawn.ts')))
-    .digest('hex')
   for (const [i, { at, steps }] of places.entries()) {
     const own = steps.flatMap(([mark, runs, much]) => {
       const one = found[mark]
@@ -106,12 +109,15 @@ export async function placeFiles(start, folder, files) {
     const file = join(folder, `${i}.json`)
     writeFileSync(file, JSON.stringify(own.map(([{ head }, runs]) => [head, runs])))
     const one = { at, file }
-    if (chosen.has(at)) {
-      const name = createHash('sha256')
-        .update(from)
-        .update(JSON.stringify(own.map(([{ mark, sum }, ...rest]) => [mark, sum, ...rest])))
-        .digest('hex')
-      one.steps = join(folder, `${name.slice(0, 20)}.bin`)
+    const name = createHash('sha256')
+      .update(`form ${form}`)
+      .update(JSON.stringify(own.map(([{ mark, sum }, ...rest]) => [mark, sum, ...rest])))
+      .digest('hex')
+      .slice(0, 20)
+    one.name = name
+    if (away[name]) one.url = `${process.env.SHAPES.replace(/\/+$/, '')}/${away[name]}`
+    else if (chosen.has(at) && !there?.includes(name)) {
+      one.steps = join(folder, `${name}.bin`)
       const steps = own.map(([{ mark }, runs, much]) => [mark, stepsIn(runs), much && muchOf(much)])
       if (!existsSync(one.steps)) jobs.push({ file: one.steps, steps })
     }
