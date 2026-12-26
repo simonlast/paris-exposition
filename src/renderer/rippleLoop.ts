@@ -1,4 +1,4 @@
-// Waves of a basin into which many drops fall, worked out ahead as a loop that has no seam.
+// Rings of a patch of water into which many drops fall, worked out ahead as a loop that has no seam.
 //
 // Each wavelength runs at the speed that weight and surface tension give it, so drops send out
 // true rings, fine ones first, that cross and pass through each other. The water is a sum of
@@ -19,9 +19,6 @@ export type Loop = {
   // Mean steepness of the water, taken along one direction.
   steep: number
   drops: Drop[]
-  // What is left of all waves after the rims have thrown them back many times: a soft chop
-  // from every side, of so much steepness and of waves this long, in metres.
-  chop?: { steep: number; from: number; to: number }
 }
 
 // Slopes along x and z of every frame, one after the other. 1 is the slope 1:1 (45 degrees).
@@ -136,58 +133,7 @@ export function rippleLoop(o: Loop) {
   }
   const scale = o.steep / Math.sqrt(sum / (all * o.frames))
   for (let q = 0; q < out.length; q++) out[q] *= scale
-  if (o.chop) addChop(o, out, wave, back)
   return out
-}
-
-function addChop(o: Loop, out: Float32Array, wave: Float64Array, back: Turn) {
-  const { steep, from, to } = o.chop!,
-    n = o.size,
-    all = n * n
-  const some: { q: number; i: number; j: number; much: number; turns: number; own: number }[] = []
-  let whole = 0
-  for (let j = 0, q = 0; j < n; j++)
-    for (let i = 0; i < n; i++, q++) {
-      const k = Math.hypot(wave[i], wave[j]),
-        size = (2 * Math.PI) / k
-      if (!(size > from && size < to)) continue
-      // Shorter waves are lower. Each turns a whole number of times in one round.
-      const v = Math.sin(q * 127.1 + 311.7) * 43758.5453,
-        w = Math.sin(q * 269.5 + 183.3) * 43758.5453,
-        much = Math.sqrt(-2 * Math.log(1 - (w - Math.floor(w)) * 0.999)) * k ** -2
-      some.push({
-        q,
-        i,
-        j,
-        much,
-        turns: Math.round((Math.sqrt(9.81 * k + 7.3e-5 * k ** 3) * o.seconds) / (2 * Math.PI)),
-        own: 2 * Math.PI * v,
-      })
-      whole += (much * k) ** 2 / 2
-    }
-  const scale = steep / Math.sqrt(whole)
-  const re = new Float32Array(all),
-    im = new Float32Array(all)
-  for (let f = 0; f < o.frames; f++) {
-    re.fill(0)
-    im.fill(0)
-    for (const { q, i, j, much, turns, own } of some) {
-      // A wave that runs along (i, j), and the slopes it gives: x in the real part, z beside it.
-      const at = own - (2 * Math.PI * turns * f) / o.frames,
-        c = (scale * much * Math.cos(at)) / 2,
-        s = (scale * much * Math.sin(at)) / 2,
-        back_ = ((n - j) % n) * n + ((n - i) % n)
-      re[q] += -wave[j] * c - wave[i] * s
-      im[q] += wave[i] * c - wave[j] * s
-      re[back_] += wave[j] * c - wave[i] * s
-      im[back_] += -wave[i] * c - wave[j] * s
-    }
-    back(re, im)
-    for (let q = 0, t = f * all * 2; q < all; q++, t += 2) {
-      out[t] += re[q]
-      out[t + 1] += im[q]
-    }
-  }
 }
 
 type Turn = (re: Float32Array, im: Float32Array) => void

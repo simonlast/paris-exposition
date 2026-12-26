@@ -1,7 +1,7 @@
 // The water of Lalique's basin, never at rest: sixteen jets land in each of eight places round
-// the shaft. Its waves are worked out ahead (src/renderer/rippleLoop.ts), those of the whole
-// basin from the places where the jets land, and the small rings of single drops.
-import type { Drop } from '../../renderer/rippleLoop.ts'
+// the shaft. From there waves run over the whole basin, cross, and come back from its rim and from
+// the stone arms (src/renderer/swell.ts). Single drops add small rings (rippleLoop.ts).
+import { pace } from '../../renderer/swell.ts'
 import { prepareRipples, rippleGLSL, type Ripples } from '../../renderer/ripples.ts'
 import { fountain } from './courtSites.ts'
 import { court, wallBasins } from './gardenSites.ts'
@@ -14,29 +14,38 @@ const roll = (n: number) => {
 }
 // How far from the middle the jets land.
 const lands = 3.42,
-  rim = fountain.rim * Math.cos(eighth / 2)
+  // The middle of a side of the basin.
+  rim = fountain.rim - 0.33
 
-function falls() {
-  const drops: Drop[] = []
-  for (let i = 0; i < 720; i++) {
-    const turn = ((i % 8) + 0.5) * eighth,
-      out = lands + 0.45 * (roll(i) + roll(i + 0.2) - 1),
-      aside = 0.4 * (roll(i + 0.4) - 0.5),
-      at = 4.8 * roll(i + 0.7),
-      hits = 0.3 + roll(i + 0.9)
-    const x = Math.sin(turn) * out + aside * Math.cos(turn),
-      z = Math.cos(turn) * out - aside * Math.sin(turn)
-    drops.push({ x, z, at, hits })
-    // The rim throws waves back, as if they came from as far behind it.
-    for (const side of [Math.floor(i % 8), (i % 8) + 1]) {
-      const nx = Math.sin(side * eighth),
-        nz = Math.cos(side * eighth),
-        far = 2 * (rim - x * nx - z * nz)
-      drops.push({ x: x + far * nx, z: z + far * nz, at, hits: 0.7 * hits })
-    }
+type P = [number, number]
+// The basin's eight sides, and the four arms of stone that stand in it (`tip` and `heart` in
+// lalique.ts).
+const edge = Array.from({ length: 8 }, (_, k): P => {
+  const turn = (k + 0.5) * eighth,
+    out = rim / Math.cos(eighth / 2)
+  return [Math.sin(turn) * out, Math.cos(turn) * out]
+})
+const arms = [1, 3, 5, 7].map((k) => {
+  const c = Math.cos(k * eighth),
+    s = Math.sin(k * eighth)
+  const plan: P[] = [
+    [0, -0.67],
+    [4.7, -0.42],
+    [4.7, 0.42],
+    [0, 0.67],
+  ]
+  return plan.map(([u, v]): P => [u * c - v * s, u * s + v * c])
+})
+const falls = Array.from({ length: 128 }, (_, i) => {
+  const turn = ((i % 8) + 0.5) * eighth,
+    out = lands + 0.45 * (roll(i) + roll(i + 0.2) - 1),
+    aside = 0.4 * (roll(i + 0.4) - 0.5)
+  return {
+    x: Math.sin(turn) * out + aside * Math.cos(turn),
+    z: Math.cos(turn) * out - aside * Math.sin(turn),
+    place: i % 8,
   }
-  return drops
-}
+})
 export const fountainRipples = (): Ripples => ({
   small: {
     size: 256,
@@ -53,16 +62,23 @@ export const fountainRipples = (): Ripples => ({
       hits: 0.25 + roll(i + 0.9) ** 2,
     })),
   },
-  whole: {
-    size: 256,
-    wide: 18,
-    frames: 64,
-    seconds: 4.8,
-    dent: 0.055,
-    fade: 0.3,
-    steep: 0.085,
-    drops: falls(),
-    chop: { steep: 0.055, from: 0.15, to: 0.9 },
+  swell: {
+    size: 512,
+    wide: 14.7,
+    rim: edge,
+    stones: arms,
+    falls,
+    runs: 14,
+    waves: [
+      { long: 1.1, steep: 0.03 },
+      { long: 0.8, steep: 0.034 },
+      { long: 0.6, steep: 0.038 },
+      { long: 0.45, steep: 0.04 },
+      { long: 0.35, steep: 0.04 },
+      { long: 0.28, steep: 0.038 },
+      { long: 0.22, steep: 0.034 },
+      { long: 0.17, steep: 0.028 },
+    ],
   },
 })
 // One loop serves all basins. Fountains name this as their `basin`.
@@ -85,7 +101,7 @@ export const fountainWaterGLSL = `${rippleGLSL(fountainRipples())}
   // \`dy\` are how far the next pixels lie.
   vec3 stirred(vec2 p,vec2 dx,vec2 dy){
     float here=fallHere(p);
-    vec2 slope=rippleWhole(p,breeze,dx,dy);
+    vec2 slope=swellSlope(p,breeze,dx,dy);
     // Rings of single drops: dense where the jets land, and none a few steps farther out. The
     // second layer lies turned and runs at another pace, so nothing is seen to repeat.
     const mat2 turned=mat2(.8,.6,-.6,.8);
@@ -115,10 +131,19 @@ export const stirredBasinsGLSL = `
       .join('\n    ')}
     return vec4(0.);
   }
-  // The waves of the great basin, taken smaller, and rings of drops where the threads land.
+  // Rings that run from the threads to both sides, and those the rim sends back, with the rings
+  // of drops where the threads land.
   vec2 stirredBasin(vec2 p,vec4 is,vec2 dx,vec2 dy){
-    float far=length(p)-is.z,here=exp(-far*far*40.);
-    vec2 slope=.75*rippleWhole(p*2.6+vec2(4.7,1.3),breeze*1.6,dx*2.6,dy*2.6);
+    float r=max(.02,length(p)),far=r-is.z,here=exp(-far*far*40.),turn=atan(p.x,p.y),run=0.;
+    float soft=length(abs(dx)+abs(dy));
+    ${[0.34, 0.23, 0.16, 0.11, 0.075]
+      .map((long, i) => {
+        const k = f((2 * Math.PI) / long),
+          at = `breeze*${f(pace(long))}+${f(i * 2.1)}+.9*sin(turn*${(i % 3) + 1}.+${f(i)}+breeze*.23)`
+        return `run+=smoothstep(.5,.2,soft*${f(1 / long)})*(${f(0.075 - 0.006 * i)}*exp(-abs(far)*${f(0.9 + 0.5 * i)})*sin(abs(far)*${k}-${at})-.03*sin((2.1-r-is.z)*${k}-${at}));`
+      })
+      .join('\n    ')}
+    vec2 slope=run*sign(far)*p/r;
     return is.w*(slope+.9*here*ripple(p*1.3,breeze*1.1,dx*1.3,dy*1.3));
   }`
 export const inBasin = `length(p)<${f(fountain.rim * 1.1)}`

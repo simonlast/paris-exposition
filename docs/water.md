@@ -27,14 +27,26 @@ What makes water look like water, from the photograph and a [slow film of a gard
 
 ## Waves under jets
 
-`src/renderer/rippleLoop.ts` works out the waves of a basin from the drops that fall into it. Every wavelength runs at its own speed, by weight and surface tension, so rings send fine waves ahead and pass through each other, as real ones do. The result is a loop without a seam, kept as pictures of slopes: one of the whole basin, 18 m wide and 4.8 s long, with the places where the jets land and the rim that throws waves back, and one of single drops, 1.6 m wide and 1.6 s long, for where the jets land. A worker makes both in two to four seconds when somebody first comes within 150 m, and they take 22 MB on the card. A dot of water then reads six pictures at most, instead of working out some sixty noises. `fountainRipples` in `src/places/south/fountainWater.ts` holds the numbers for Lalique's basin.
+Water that falls into a basin moves all of it: rings run out from every place where jets land, cross, and come back from the rim. Simon on 26 December, of a version with waves only near the jets and a random chop elsewhere: a "very local effect" that "doesn't perturb at all in more global effect".
 
-Tried and dropped: rings painted with sines (they look like contour lines or syrup), faint rings of single drops over the whole basin (it seems to rain), and the pictures enlarged or shrunk for a third layer (giant rings, or landing places where no jet lands).
+- **The whole basin:** `src/renderer/swell.ts`. Jets that never rest keep a steady swell, a sum of eight wavelengths from 17 cm to 1.1 m. Each swings at the one pace that weight and surface tension give it. For each the wave equation is worked out on a grid with the true plan of the basin, its rim and the stones in it, until as much dies as comes in. What is kept are two still pictures a wavelength: how far every place swings in time with a clock, and a quarter turn later. All moments in between follow from these two, exactly, and nothing repeats. So the shapes of the rings, their crossings and echoes are true, and no frame works out any wave.
+- **Light on the floor:** the same waves say how domed the water is. Domes gather the light and hollows spread it (`swellBend`), which draws the bright nets that wander over the floor. Read only within some metres.
+- **Single drops:** `src/renderer/rippleLoop.ts`, a loop of small rings 1.6 m wide and 1.6 s long, only where drops land.
+- **Small round basins:** `stirredBasin` in `fountainWater.ts` has rings of five wavelengths that run in and out from the circle where the threads land, and those the rim sends back.
+
+A worker makes the pictures once, when somebody first comes within 150 m: about seven seconds in a container with one core. They take some 28 MB on the card. A dot of the basin's water takes 12 samples of them, and 4 more near by for the light on the floor. `fountainRipples` in `src/places/south/fountainWater.ts` holds the plan and numbers for Lalique's basin.
+
+Tried and dropped: rings painted with sines over a whole basin (they look like contour lines or syrup), faint rings of single drops everywhere (it seems to rain), and a random chop away from the jets, which has nothing to do with them.
 
 - Lalique's fountain (`src/places/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water. The arcs were read off that photograph: they slope down at once, at about 2 metres a second at the top and 3.4 at the foot, stay fine threads for two metres and all land 2.9 to 3.7 m from the middle.
+- The child's fountain in Vacherot's garden (`curtain` in `src/places/south/vacherot.ts`) was running in September: in A46722S and A46721S fine threads fall from the rim of the lowest disc all round, clearest at its sides, and the water is bright in a ring below. In A47055S a thread hangs from the left lip of the wall fountain. The other lips and the other three fountains are taken to run too.
+- The fountain of the City of Paris (`spouts` in `src/places/outer/ville.ts`) has a thread below the spout on the right in A47657S and A47658S. All four are taken to run.
+- Pomone's hall has a small jet, after the photograph of the hall.
+- Not running in any photograph: Sèvres, Guévrékian's pipes, Alpes-Maritimes, Monaco, Britain, Greece, Nancy, the village. They stay still. The arches of the Nymphéas garden glitter from glass beads, not from water.
+- A fountain with a goat's head and two spouts runs in A46209, A46717S and A46718S. Its place is not known, so it isn't built.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
 - Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
-- Moser's garden (`src/places/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
+- Moser's garden (`src/places/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). The plate shows one slender stem that loosens above two metres, and its pebbles stay plain to see. Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
 
 ## How it works
 

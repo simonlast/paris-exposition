@@ -69,10 +69,12 @@ export function pondWater() {
              else{
                // Clean water over the dark mosaic that lines the basin (pc-fountain-avenue). The
                // waves bend it, which shows them from above. That the floor has it too is inferred.
-               vec2 stone=(p+.42*refract(look,up,.75).xz)*30.,own=floor(stone),off=abs(fract(stone)-.5);
+               vec2 deep=p+.42*refract(look,up,.75).xz,stone=deep*30.,own=floor(stone),off=abs(fract(stone)-.5);
                float clear_=smoothstep(.7,.25,pixel*30.);
                float tone=.8+.4*waterNoise(stone*.13)+(.3*waterDice(own)-.15+.15*smoothstep(.36,.47,max(off.x,off.y)))*clear_;
                vec3 floor_=lit*vec3(.036,.043,.044)*tone;
+               // Domes of water gather the light into nets that wander over the floor.
+               if(pixel<.12) floor_*=mix(1.,1./max(.35,1.+.105*swellBend(deep,breeze,nextX,nextY)),smoothstep(.12,.05,pixel));
                float back=min(1.,1.3*(.02+.98*pow(1.-clamp(-dot(look,up),0.,1.),5.)));
                outgoingLight=mix(floor_,seen,back);
                outgoingLight=mix(outgoingLight,lit*vec3(.4,.42,.4),.6*min(1.,stir.z));

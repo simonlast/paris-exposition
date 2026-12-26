@@ -1,7 +1,9 @@
 import { rippleLoop } from './rippleLoop.ts'
 import { packRipples, type Ripples } from './ripples.ts'
+import { swellPictures } from './swell.ts'
 
 self.onmessage = ({ data }: MessageEvent<Ripples>) => {
-  const bytes = packRipples(data, [rippleLoop(data.small), rippleLoop(data.whole)])
-  ;(self as unknown as Worker).postMessage(bytes, [bytes.buffer])
+  const small = packRipples(rippleLoop(data.small)),
+    swell = swellPictures(data.swell)
+  ;(self as unknown as Worker).postMessage([small, swell], [small.buffer, swell.buffer])
 }
