@@ -69,3 +69,22 @@ jobs:
           compression-level: 0
           retention-days: 14
           overwrite: true
+  # [send the sun of 123 around x,z x,z] puts what run 123 joined for a few places into the bucket, as one file
+  # named by what is in it, for a trial on another machine.
+  send:
+    if: contains(github.event.head_commit.message, '[send the sun of ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          told=$(grep -oP '\[send the sun of \K\d+ around [-0-9., ]+(?=\])' <<< "$TOLD")
+          gh run download "${told%% *}" -n sun-view -D .test/sun-view
+          mkdir -p .test/out
+          python3 tools/light/sunview/around.py .test/sun-view .test/around.tar ${told#* around }
+          mv .test/around.tar ".test/out/$(sha256sum .test/around.tar | cut -c1-20).tar"
+          sha256sum .test/out/*
+          bash tools/publish/light.sh .test/out sun
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
