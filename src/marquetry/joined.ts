@@ -1251,6 +1251,8 @@ export function* joining(
         sun: Seen
         /** What stands close around, until the scene is first shown. */
         close?: Seen
+        /** What throws a shadow into the picture, for a while after a leap. It draws nothing. */
+        cast?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
       }
@@ -2081,8 +2083,9 @@ export function* joining(
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
-    if (doorway && by === views!.sun) onlyShadeOf(doorway, camera)
-    by.choose({
+    const sun = by === views!.sun
+    if (doorway && sun) onlyShadeOf(doorway, camera)
+    const look: Parameters<typeof by.choose>[0] = {
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
@@ -2093,7 +2096,7 @@ export function* joining(
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
       weight:
-        by !== views!.eye && !probe?.sameRank && (unseen || unfinished())
+        by !== views!.eye && !probe?.sameRank && (unseen || unfinished() || (sun && leaps()))
           ? (texel ? 1 : 0.5) * waits()
           : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
@@ -2110,7 +2113,18 @@ export function* joining(
       shown: bits,
       // Only a frame that repeats its draws finds out what shows of them.
       way: repeating.has(camera) ? wayOf : undefined,
-    })
+    }
+    by.choose(look)
+    if (sun && walker && !unseen && !probe?.sameRank && (unfinished() || leaps())) {
+      // Most of the map throws its shadows where the picture doesn't show them. What does show counts
+      // more, though less than the picture itself.
+      onlyShadeOf(walker, camera)
+      views!.cast ??= chooser!.view(0.1, true, false, 'cast')
+      views!.cast.choose({ ...look, weight: shades })
+    } else if (sun && views!.cast) {
+      views!.cast.end()
+      views!.cast = undefined
+    }
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
@@ -2130,6 +2144,14 @@ export function* joining(
   // How much less than the eye's own picture all else counts until that is there: next to nothing. With
   // a quarter, a new place had three times as many bytes sent before its picture was whole.
   const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
+  // The same for what throws a shadow into that picture.
+  const shades = 1 / 4
+  // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
+  // before theirs, so that can't be told from `landed` yet.
+  let walker: T.PerspectiveCamera | undefined
+  const nowAt = new T.Vector3()
+  const leaps = () =>
+    !!walker && nowAt.setFromMatrixPosition(walker.matrixWorld).distanceTo(soon.last) >= 20
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
@@ -2178,6 +2200,7 @@ export function* joining(
   function lookAhead(eye: T.Camera) {
     if (!(eye instanceof T.PerspectiveCamera)) return
     if (unseen) lookAround(eye)
+    walker = eye
     const to = whereTo(eye)
     const far = to.distanceTo(soon.last) > 2
     const look = {
