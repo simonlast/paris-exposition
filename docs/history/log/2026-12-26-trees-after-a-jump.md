@@ -10,3 +10,13 @@ After a jump to Moser's garden or the grove only about a third of the pictures o
 The live page with the lines for the trees changed, without the quicker balls: longest task after the jump to the grove 319 ms instead of 523, all others of the next 5 s under 80. Moser's garden 155 instead of 382, then under 90. One run each, in a container. Not seen on the Mac mini.
 
 What is left in the grove's first picture is mostly those balls, 133 ms before they were made quicker.
+
+## The next longest pauses
+
+Same page, container and two jumps, picture by picture.
+
+- **Clearing up.** The grove's longest picture, 280 to 470 ms and some 3 s after landing, was the browser looking for memory nobody holds. We ask for that ourselves (`clearUp`), from 10 s after the door for up to a minute. Now it waits until the view has rested for a second and is whole, for half a minute at most. The search itself takes as long as before.
+- **Stored light.** 75 blocks come with a jump, some 3 to 4 ms each here, and the page read them two to eight a picture. A worker reads them now (`cellsBeside.ts`), and what waits takes no more room than before.
+- **The balls round a grove's clusters** were made for all trees near by in the first picture, 70 to 130 ms. Now six trees get theirs in each picture. Until then the ball of the whole tree stands for each cluster, so for a few pictures the card gets some leaves that are out of sight.
+
+Not timed as a whole: the container's times differ by a third from run to run, as another run of the same page showed. The Mac mini has to tell.
