@@ -11,5 +11,7 @@
   new on the line.
 - Before the door the sun asks for no shapes. The four squares of the large map that hold the shade within 48 m come first, and the door waits for them.
 - The door no longer waits for the last hundredth of the pieces in view. With an old list more is missing, and then it does.
+- After a leap the shapes that throw shadows into the picture no longer count a quarter of the eye while the large map has the shade, but as little as all others of the sun. Where it hasn't, they still do.
+- The page marks `crisp shadows wait` and `crisp shadows come`. They come once nothing has been missing for six pictures, or after 8 s.
 - **Expected:** 2.5 to 3 s sooner. Not yet seen drawn, nor timed.
 - **Watch for** shadows close by that float beside thin things (the large map is looked up 9 cm off a surface), a visible change as the circle opens, and trees that are pale or bare before it does.

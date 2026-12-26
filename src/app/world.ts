@@ -606,6 +606,7 @@ export async function world(
     farShadeLacks = false
   // The crisp shadows around the visitor, and where they stood in the last picture.
   const circle = sunCircle()
+  let circleShut = false
   const stoodAt = new T.Vector3(Infinity, 0, 0)
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
@@ -940,10 +941,15 @@ export async function world(
       stoodAt.copy(camera.position)
       const lacks = circle.moves() && joined.shadeLacks()
       const ready = !fresh || shadeStands()
-      if (doorShut) joined.sunRests(ready)
-      crispness(circle.share(performance.now(), { fresh, ready, lacks }))
+      const share = circle.share(performance.now(), { fresh, ready, lacks })
+      joined.shadeHeld(!share)
+      crispness(share)
+      if (!share !== circleShut) {
+        circleShut = !share
+        probe?.mark?.(circleShut ? 'crisp shadows wait' : 'crisp shadows come')
+      }
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
-    }
+    } else joined?.shadeHeld(false)
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
