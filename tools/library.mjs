@@ -241,8 +241,10 @@ export function library() {
       }
       const places = process.env.WITHOUT_FIRST
         ? []
-        : await placeFiles(readFileSync(join(folder, files[0])), join(folder, 'places'), (i) =>
-            readFileSync(join(folder, files[i])),
+        : await placeFiles(
+            readFileSync(join(folder, files[0])),
+            join(folder, 'places'),
+            files.map((file) => join(folder, file)),
           )
       return (
         ['shaders', 'later']
