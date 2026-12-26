@@ -54,7 +54,7 @@ async function exercise(mobile, part = 'all') {
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
 const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true, sharp: () => true, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
+const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -171,14 +171,17 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       /What it shows[^]*Two, see the page\.[^]*Match 6\.5, expected 7\.5[^]*Release 28\. First/,
     )
     const box = async (s) => (await page.locator(s).boundingBox()) ?? assert.fail(s)
-    const [panel, photo, scene, footer] = await Promise.all(
-      ['#notes', '#frame', '#view', '#pair footer'].map(box),
+    const [panel, photo, scene, footer, control, close] = await Promise.all(
+      ['#notes', '#frame', '#view', '#pair footer', '#openNotes', '#closePair'].map(box),
     )
     const apart = (a, b) =>
       a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
     for (const other of [photo, scene, footer])
       assert.ok(apart(panel, other), JSON.stringify([panel, other]))
     assert.ok(photo.width > 150 && panel.height > 250)
+    // Its control stands at the top right, next to the cross.
+    for (const other of [panel, photo, scene, footer, close]) assert.ok(apart(control, other), 'control')
+    assert.ok(control.y === close.y && close.x - control.x - control.width < 10)
     await shot('notes')
     // A mention opens the other photograph. Going back returns to the same line.
     const link = '#notes .mention[data-photo="A47154"]'
