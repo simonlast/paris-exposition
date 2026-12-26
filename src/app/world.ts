@@ -906,7 +906,7 @@ export async function world(
     walking.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
-      soft?.follow([x, y, z], !!probe)
+      soft?.follow([x, y, z], !!probe && !probe.asVisited)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)

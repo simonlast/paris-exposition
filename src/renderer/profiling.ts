@@ -45,6 +45,9 @@ export interface RenderProbe extends Switches {
   door?: (draw: () => void) => Promise<void>
   // Leaves the pictures on the card as they came, see packAway.ts.
   spread?: boolean
+  // Lets the light around the visitor come as on a visit, a few blocks in a picture. Otherwise a test has
+  // all of it at once, which makes the first pictures after a jump long.
+  asVisited?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
   // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
