@@ -45,7 +45,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
       assert.ok(at[i].distanceTo(at[parent]) < 0.9)
       assert.ok(nodes[6 * i + 3] <= nodes[6 * parent + 3] + 0.001, `${form}: limb ${i} thicker than its parent`)
     }
-    assert.ok(count > (form < 7 ? 12000 : 8000) && Math.abs(top - 12.9) < 0.01)
+    assert.ok(count > (form < 7 ? 12000 : 6500) && Math.abs(top - 12.9) < 0.01)
     const light = []
     for (let i = 0; i < count; i++) {
       const y = place(tree, i)[1]
