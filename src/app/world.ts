@@ -805,7 +805,8 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
-      if (lineFree) surfaces?.follow(x, y, z, rough() || !!probe)
+      const e = camera.matrixWorld.elements
+      if (lineFree) surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
