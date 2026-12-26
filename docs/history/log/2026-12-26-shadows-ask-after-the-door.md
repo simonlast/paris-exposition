@@ -2,11 +2,11 @@
 
 26 December 2026 · Open the scene faster as detail grows
 
-- **Read** from the Mac mini's lists of a new visitor at 100 Mbit/s. When the first picture is drawn, after 13.5 s, only 1,500 of the 33,000
-  pieces in view are too rough to be shown (55.8). The next 2.5 s bring next to none of these, and the last after 21 s. The
-  eye misses nothing that wasn't asked for: its steps wait in line. The sun's map is drawn first and
-  asks for 147 MB, and 512 requests go out at once, so they are under way before the eye has told anything. That is
-  why counting the sun a 64th (the-eye-opens-the-door) won 0.7 s and no more.
+- **Read** from the Mac mini's lists of a new visitor at 100 Mbit/s. When the first picture is drawn, after about 13.5 s, only 1,200 to
+  1,500 of the 33,000 pieces in view are too rough to be shown. With the sun counting a 64th (the-eye-opens-the-door) the
+  eye had all of these after 16.5 s, 5.5 s sooner than without. Yet the door opened after 21.2 s: it also waits until
+  what stands around the eye is there in a coarse shape, and those steps stood in line with 150 MB for the sun's map.
+- So the 64th won 0.7 s and no more, as the wait only moved from the first view to its surroundings.
 - **On the live page** (55.13) it was worse. The file of the first view came to its end only after 27.3 s, together with
   the door, as it got a fifth of the line beside those small parts.
 - **Now** (`unseen` in `src/marquetry/chooser.ts` and `joined.ts`): until the door opens only the eye asks, and what stands around it
