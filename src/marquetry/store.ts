@@ -269,6 +269,7 @@ export function storeOf(
     use,
     leave,
     load,
+    feed,
     bring,
     arrive,
     keepNone,
@@ -1137,8 +1138,6 @@ export function storeOf(
       long *= hurry
     }
     const until = performance.now() + long
-    const before = store.sent
-    let full = false
     calls++
     if (gappy.size && store.mends && !probe?.gaps && calls - wished > settled && !store.waits())
       if (!store.crowded()) mend(1e6)
@@ -1163,7 +1162,20 @@ export function storeOf(
         if (shape.here[s]) early.delete(name)
         else askUnder(shape, s, 1)
       }
-    takeIn(() => store.sent - before >= bytes || (long < Infinity && performance.now() > until))
+    return send(bytes, until)
+  }
+  /**
+   * Go on with it before the next picture, for when much of this one is too rough: whoever reads
+   * runs out of work long before a picture of 40 ms is over. What to ask for next is only judged
+   * with a picture.
+   */
+  function feed(bytes: number, long: number) {
+    return send(bytes, performance.now() + long)
+  }
+  function send(bytes: number, until: number) {
+    const before = store.sent
+    let full = false
+    takeIn(() => store.sent - before >= bytes || performance.now() > until)
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
@@ -1172,7 +1184,7 @@ export function storeOf(
       return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
     }
     while ((came.length || goes()) && store.sent - before < bytes && !full) {
-      if (long < Infinity && performance.now() > until) break
+      if (performance.now() > until) break
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.pieces)

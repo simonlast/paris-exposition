@@ -14,6 +14,8 @@ export interface Switches {
   unhidden?: boolean
   // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
+  /** Shapes go to the card only with a picture, also after a leap. */
+  unfed?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   // Also draw triangles that make no dot in the picture.

@@ -424,6 +424,19 @@ test('Where somebody goes on a slow line, nothing comes before the outlines ther
   assert.ok(all && shapes.every(({ here }) => here[0]))
 })
 
+test('Whoever reads gets more to do before the next picture', async () => {
+  const { store } = await row(64 * 2 ** 20, async (from, to) => inMemory(from, to))
+  const [{ shape }] = store.present()
+  for (const s of shape.here.keys()) store.ask(shape, s, 60)
+  store.load(1e9)
+  for (let k = 0; k < 200 && store.waits(); k++) {
+    await new Promise((done) => setTimeout(done))
+    store.feed(1e9, 1e3)
+  }
+  assert.ok(!store.waits() && shape.here.every(Boolean))
+  assert.equal(store.forgotten, 0)
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)

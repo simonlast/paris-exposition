@@ -2128,6 +2128,22 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
+  // From this share of what is seen that is far too rough on, it is a leap and no walk.
+  const leapt = 0.15
+  let feeding: ReturnType<typeof setTimeout> | undefined
+  /** Goes on taking shapes in until the next picture, in small parts so that it isn't late. */
+  function feedOn() {
+    clearTimeout(feeding)
+    if (probe?.unfed) return
+    const until = performance.now() + 100
+    const next = () => {
+      feeding = undefined
+      if (!store?.waits() || performance.now() > until) return
+      if ((!card || card.behind() < 48e6) && store.feed(6e6, 3)) gl.flush()
+      feeding = setTimeout(next, 2)
+    }
+    feeding = setTimeout(next)
+  }
   const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
   // How far the nearest copy of a shape is from a point.
   function awayFrom(shape: Shape, x: number, y: number, z: number) {
@@ -2585,6 +2601,7 @@ export function* joining(
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             const part = budget.part() * (rests ? 1 : 0.5) + more
             store?.load(3.5e6 * part, 1.75 * part)
+            if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)
         others = 0
