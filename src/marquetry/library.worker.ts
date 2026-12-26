@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, wholeFile } from './wholeFile.ts'
+import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -28,7 +28,9 @@ export type Ask =
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
-  | { place: string; of: number }
+  | { place: string; of: number; later?: boolean }
+  /** The rest of such a file may come, whose first complete picture was all that was wanted. */
+  | { rest: true }
   | { known: Steps }
 export type Answer =
   /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
@@ -52,7 +54,7 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 
 // Those who read, each with shapes of its own.
 let readers: MessagePort[] = []
-let readerOf: ReturnType<typeof sharer>
+let share: ReturnType<typeof sharer>
 // Steps that are being read, by their number.
 const under = new Map<number, () => void>()
 async function serve(port: MessagePort, need: Need) {
@@ -175,20 +177,24 @@ let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
 let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
-/** Has it read as it comes. Nothing that nobody asked for is on the line meanwhile. */
-async function goTo(place: string, of: number) {
+let release = () => {}
+const released = new Promise<void>((done) => (release = done))
+/** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
+async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
     const { signal } = mine.stop
-    const file = await wholeFile(place, await store, { signal, priority: 'high' })
+    const line = later ? inTwo(picture, released) : fetch
+    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     post({ steps: new Map(), drawn: all.drawn, of })
     const last = firstRound(all.drawn)
+    if (last >= 0 && all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
@@ -206,9 +212,11 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
     ;({ files, readers } = data)
     for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
+    share = sharer(readers.length)
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
-      // Blocks stay as they are packed, for two readers that need the same one.
-      keep: 48e6,
+      // Blocks stay as they are packed, for two readers that need the same one, and for whoever
+      // comes back: a place has some 60 MB, and to read those from the disk took longer than all else.
+      keep: 192e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => {
         onLine++
@@ -226,8 +234,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       ),
     })
     library.then(
-      ({ packed, at }) => {
-        readerOf = sharer(readers.length, (where) => at(where).head)
+      ({ packed }) => {
         const blocks = files.map((_, i) => !!i && !!packed[i]?.length)
         for (const port of readers) port.postMessage({ blocks })
       },
@@ -235,7 +242,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
-  if ('place' in data) return void goTo(data.place, data.of)
+  if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('rest' in data) return release()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)
@@ -263,11 +271,12 @@ const places = new Map<number, Where>()
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])
-  for (const where of (await library!).all()) {
-    const each: number[][] = readers.map(() => [])
-    for (const step of steps.get(where[0]) ?? []) each[readerOf(where, step)].push(step)
-    each.forEach((steps, i) => steps.length && shares[i].push([where, steps]))
-  }
+  const all = (await library!).all().flatMap((where): (typeof shares)[number] => {
+    const some = steps.get(where[0])
+    return some?.length ? [[where, some]] : []
+  })
+  for (const [where, some] of all) shares[share.give(where, some.length)].push([where, some])
+  for (const [where, some] of all) share.done(where, some.length)
   shares.forEach((early, i) => early.length && readers[i].postMessage({ early } satisfies Order))
 }
 const bring = (id: number, shape: number, what: number | Cut) =>
@@ -276,17 +285,15 @@ const bring = (id: number, shape: number, what: number | Cut) =>
     void library!.then(
       () => {
         const where = places.get(shape)!
-        if (typeof what === 'number') {
-          const order: Order = { read: id, where, step: what }
-          return readers[readerOf(where, what)].postMessage(order)
-        }
-        // Any of those who know the shape can read it.
-        const some = readerOf.all(where)
-        readers[some[id % some.length]].postMessage({
-          read: id,
-          where,
-          cut: what,
-        } satisfies Order)
+        const reader = readers[share.give(where)]
+        under.set(id, () => {
+          share.done(where)
+          done()
+        })
+        const one = { read: id, where }
+        reader.postMessage(
+          (typeof what === 'number' ? { ...one, step: what } : { ...one, cut: what }) satisfies Order,
+        )
       },
       () => {
         under.delete(id)

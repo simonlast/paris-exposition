@@ -547,7 +547,7 @@ export function contactPass() {
     sun?: T.Vector3,
     clear = 1,
     time = 0,
-    plate?: { light: LightPlate; window: T.Vector4; paint: (draw: () => void) => void },
+    plate?: { light: LightPlate; window: T.Vector4; held: number; paint: (draw: () => void) => void },
   ) => {
     if (sun && walk) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -608,7 +608,7 @@ export function contactPass() {
       })
       steady.reset()
       dazzled = false
-      plated.show(renderer, plate.light, bare.texture, plate.window, camera.position.y)
+      plated.show(renderer, plate.light, bare.texture, plate.window, plate.held, camera.position.y)
       return
     }
     probe?.begin('contact', gl)
@@ -727,10 +727,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     sunLight: { value: new T.Vector3() },
     // Haze per metre, cloud, and mist on the ground.
     weather: { value: new T.Vector3() },
+    held: { value: 1 },
     measured: { value: null },
   }
   const reading = `varying vec2 st;uniform sampler2D frame,paint,skyPart,sunPart,range;uniform highp sampler2D zBuffer;
-   uniform vec2 depth;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
+   uniform vec2 depth;uniform float held;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
    const vec3 grey=vec3(.2126,.7152,.0722);
    float metres(vec2 at){
     return length(vec3(ray.xy*at+ray.zw,1.))/(depth.x*textureLod(zBuffer,at,0.).x+depth.y);
@@ -757,7 +758,22 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float cost=apart+.02*dot(off,off);
      if(cost<best){best=cost;near=c;ready=told.r>.5;}
     }
-    return all>.0005?sum/all:near;
+    if(all>.0005)return sum/all;
+    // A leaf that has moved since the trace hangs before what was sky then, and would be black. It
+    // takes the light of the nearest dot as far off as itself.
+    if(best>.3)for(int ring=0;ring<6;ring++){
+     for(int k=0;k<12;k++){
+      float a=float(k)*.5236+float(ring)*.26;
+      ivec2 cell=ivec2(clamp(at+3.*exp2(float(ring))*vec2(cos(a),sin(a)),vec2(0.),size-1.));
+      vec2 told=texelFetch(range,cell,0).rg;
+      float apart=abs(told.g-deep)*16.;
+      if(told.r>.5||apart>=best)continue;
+      best=apart;ready=false;
+      near=exp2(texelFetch(skyPart,cell,0).rgb*9.-8.)*skyLight+exp2(texelFetch(sunPart,cell,0).rgb*9.-8.)*sunLight;
+     }
+     if(best<.3)break;
+    }
+    return near;
    }
 `
   const flat = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -848,7 +864,10 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       // as dark as this could be in full sun, or a dark wall would turn blotchy (A48037S).
       float dull=dot(p*(skyLight+sunLight),grey)+.002;
       float mirrored=(1.-smoothstep(.02,.05,max(p.r,max(p.g,p.b))))*smoothstep(1.,2.,dot(c,grey)/dull);
-      c=mix(p*light,max(p*light,c*1.08),mirrored);
+      // The drawn sky is held down and greyed under cloud, what mirrors it isn't, and shone like a
+      // lamp there (A45409S).
+      vec3 shine=mix(c,vec3(dot(c,grey))*vec3(1.02,1.,.95),.6*weather.y)*held;
+      c=mix(p*light,max(p*light,shine*1.08),mirrored);
      }
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
      // Mist is lit by the shaded wood round it, as in renderer/air.ts.
@@ -867,6 +886,7 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       plate: LightPlate,
       paint: T.Texture,
       window: T.Vector4,
+      held: number,
       height: number,
     ) {
       const { sun, sky } = dayLight(plate.up, plate.weather.cloud)
@@ -875,6 +895,7 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.sunPart.value = plate.sun
       uniforms.range.value = plate.depth
       uniforms.window.value.copy(window)
+      uniforms.held.value = held
       uniforms.skyLight.value.fromArray(sky)
       uniforms.sunLight.value.fromArray(sun)
       // Haze lies low. This is its mean on the way down to the ground.

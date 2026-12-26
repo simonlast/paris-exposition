@@ -27,6 +27,7 @@ export const assets = [
   { name: 'iron', ...made('tools/iron.mjs') },
   { name: 'key-access', ...made('tools/keyAccess.mjs') },
   { name: 'key-views', ...made('tools/keyViews.mjs') },
+  { name: 'inflate', ...made('tools/makeInflate.mjs') },
   // Only looked at. Nothing makes these again by itself.
   { name: 'statues', check: 'tools/statueCheck.mjs --check' },
   { name: 'rooms', check: 'tools/roomLight.mjs --check' },

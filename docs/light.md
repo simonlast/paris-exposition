@@ -57,6 +57,8 @@ Trial of 25 December 2026, not on the site yet. The walk's sun stands still, so 
 
 Lessons: hold a dot against its own plane under the middle of the spot, then 9 mm of bias is enough; the bridge's pavement lies in two skins 6 mm apart, which 6 mm showed as small floating shadows. Take that plane from the neighbouring dots, not from the finish's bumps, or the soft edges get dark flecks. Look for what throws the shade within one spot too, and let every ray fall elsewhere in it, or edges get teeth.
 
+Trees change with nearly every release, so the leaves of a photograph no longer stand where they were traced. A dot that finds no neighbour at its own distance takes the light of the nearest one up to a hundred dots away (`lightAt` in `src/renderer/contact.ts`). Without that, shifted leaves had black rims before the sky (A47995). Glass and lacquer keep what the scene drew in them, held down as much as the sky is, or panes shine under a closed sky (A45409S).
+
 - Four cores make about half a million paths a second for a photograph under trees, a million for shops. It needs 12 GB of memory.
 - Rows of black dashes on slates, tiles and mouldings (11 of 21 views) came from asking for light only at the middle of a dot: an edge thinner than that is then all there or not at all. Now each dot asks at eight places in its square (`beside` in photo.py), each with the page's idea of the face that lies there. Along outlines cleaning drew the black of the sky inwards, so dots without light first take that of their nearest neighbour (`filled`).
 - Four rays to the sun for each path made it more than twice as slow under trees. One is right.

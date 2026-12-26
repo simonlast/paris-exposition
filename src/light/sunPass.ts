@@ -194,7 +194,8 @@ export function sunPass(
   renderer: T.WebGLRenderer,
   joined: { watch(then: (seen: Sight) => void): void },
 ) {
-  const card = renderer.getContext().getExtension('MARQUETRY_card') as Card | null
+  const gl = renderer.getContext()
+  const card = gl.getExtension('MARQUETRY_card') as Card | null
   const plan = sunPlan()
   if (!card || !plan) return
   const { device } = card
