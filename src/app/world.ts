@@ -1115,6 +1115,7 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
+    if (!thrifty) joined?.outlines()
     library.ahead(thrifty ? 150e6 : 600e6)
   }
   void finishes.groundMaps

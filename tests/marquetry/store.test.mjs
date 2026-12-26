@@ -322,6 +322,27 @@ test('Once one is there the view tells what is missed first, also of what a list
   assert.ok(asked.findIndex(([name]) => name === 'here') < asked.length - 1)
 })
 
+test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {
+  const { store, look } = await row(64 * 2 ** 20)
+  const shapes = store.present().map(({ shape }) => shape)
+  // As if each were a house whose simplest pieces are off by a third of its width.
+  for (const { steps } of shapes) steps[4] = 0.66 * steps[3]
+  const lacks = () => shapes.filter(({ here }) => !here[0]).length
+  store.load(1e9)
+  assert.equal(lacks(), shapes.length)
+  store.outline((shape) => (shape === shapes[5] ? 9 : undefined))
+  store.load(1e9)
+  assert.equal(lacks(), shapes.length - 1)
+  assert.ok(shapes[5].here[0])
+  store.outlined = true
+  for (let i = 0; i < 20; i++) store.load(1e9)
+  assert.equal(lacks(), 0)
+  // The rest of a shape waits for somebody who sees it.
+  assert.ok(shapes[11].here.some((there) => !there))
+  for (let i = 0; i < 40; i++) look(3)
+  assert.equal(lacks(), 0)
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)

@@ -69,6 +69,13 @@ const urgent = 4
 // How much more a step counts that a place is known to need.
 const first = 4
 const hurry = 2
+// A form this far off, as a share of how wide it is, has lost its outline: a house is a triangle on
+// its tip. In metres it has to be so much as well, or nobody would see it.
+const shapeless = 0.2
+const coarsest = 0.1
+// So many steps that mend that may be on their way at once while nobody waits for them. A view
+// can't get past those that are.
+const quietly = 48
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Of the room for views, how much both may fill together. A full store has only small parts free.
@@ -83,6 +90,13 @@ const gives = 2
 const lasts = 4
 // After so many answers without room, though all should fit, it is taken for smaller.
 const settle = 8
+
+/** How far off a shape is without a step, as a share of its width, if it has no outline then. */
+export function offWithout({ steps }: Shape, step: number) {
+  const [radius, error] = steps.subarray(5 * step + 3, 5 * step + 5)
+  const off = error / (2 * radius)
+  return error >= coarsest && off >= shapeless ? off : 0
+}
 
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
@@ -194,6 +208,9 @@ export function storeOf(
   const early = new Set<number>()
   // Steps that will be needed soon, such as at the end of a flight.
   const kept = new Set<number>()
+  // The steps without which a shape has lost its outline, the worst first. They stay for good.
+  const outlines = new Set<number>()
+  let worst: { shape: Inner; step: number; off: number }[] | undefined
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const plainOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -240,6 +257,9 @@ export function storeOf(
     keepNone,
     fill,
     bringDrawn,
+    outline,
+    /** Whether all shapes get their outlines, wherever they stand. */
+    outlined: false,
     /** Whether steps are there of which some pieces never came. */
     gaps: () => gappy.size > 0,
     present,
@@ -371,7 +391,7 @@ export function storeOf(
     // Whether what was in use a moment ago has to go too, as nothing else is left.
     pressed = false
   const stays = (reader: Reader, shape: Inner, s: number) =>
-    kept.has(nameOf(shape, s)) || !!reader.lately?.(shape, s)
+    kept.has(nameOf(shape, s)) || outlines.has(nameOf(shape, s)) || !!reader.lately?.(shape, s)
   function oldest() {
     const { reader } = store
     if (!reader) {
@@ -827,6 +847,7 @@ export function storeOf(
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
     shape.number = shapes.push(shape) - 1
+    worst = undefined
     const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
       let sum = 0
@@ -857,6 +878,7 @@ export function storeOf(
     const mine = shape as Inner
     if (mine.gone) return
     mine.gone = true
+    worst = undefined
     gappy.delete(mine)
     mine.lean = undefined
     whole -= mine.bytes.reduce((a, b) => a + b, 0)
@@ -935,6 +957,44 @@ export function storeOf(
         listed.set(nameOf(shape, step), one)
         asked.push(one)
       }
+    }
+  }
+  function withoutOutline() {
+    if (worst) return worst
+    outlines.clear()
+    worst = []
+    for (const shape of shapes) {
+      if (shape.gone) continue
+      for (let step = 0; step < shape.state.length; step++) {
+        const off = offWithout(shape, step)
+        if (!off) continue
+        worst.push({ shape, step, off })
+        outlines.add(nameOf(shape, step))
+      }
+    }
+    return worst.sort((a, b) => b.off - a.off)
+  }
+  /**
+   * The simplest pieces of a shape may be off by as much as it is large, and whoever comes there of
+   * a sudden would see them. So this asks for the steps that give it its outline. `missed` tells how
+   * much an error of so many metres is missed in a shape, if it is.
+   */
+  function outline(missed: (shape: Shape, error: number) => number | undefined) {
+    for (const { shape, step } of withoutOutline()) {
+      if (shape.state[step]) continue
+      const by = missed(shape, shape.steps[5 * step + 4])
+      if (by) ask(shape, step, by, 'outline')
+    }
+  }
+  /** The same for all shapes there are, a few at a time while there is room. */
+  function outlineAll() {
+    let free = quietly - asked.length - away
+    if (free <= 0 || store.crowded()) return
+    for (const { shape, step, off } of withoutOutline()) {
+      if (shape.state[step]) continue
+      // Less than anything that a view misses.
+      ask(shape, step, 0.5 * off, 'outline')
+      if (--free <= 0) return
     }
   }
   /**
@@ -1119,6 +1179,7 @@ export function storeOf(
       store.forgotten += old.length
       store.version++
     }
+    if (store.outlined) outlineAll()
     // They would wait for ever if what they need was given up.
     if (early.size && calls % patience === 0)
       for (const name of [...early]) {
