@@ -96,7 +96,7 @@ export const filmGLSL = `
 export const exposureGLSL = `
    float lookExposure(float unit){
     vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
-    float level=log2(size.x)-6.,sum=0.,count=0.;
+    float level=log2(size.x)-6.,sum=0.,count=0.,sky=0.;
     float seen[96];
     for(int i=0;i<96;i++){
      vec2 u=(vec2(i%12,i/12)+.5)/vec2(12.,8.);
@@ -104,19 +104,25 @@ export const exposureGLSL = `
      for(int k=0;k<4;k++)open+=step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
      float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit;
      seen[i]=open>0.?-1.:l;
+     sky+=open*.25;
      if(open>0.)continue;
      sum+=log(l+.01);count++;
     }
     if(count<4.)return ${f(walkHold)}/2.;
-    float bright=1e6;
+    float bright=1e6,top=1e6;
     for(int i=0;i<96;i++){
      if(seen[i]<0.)continue;
      float under=0.;
      for(int j=0;j<96;j++)under+=seen[j]>=0.&&seen[j]<=seen[i]?1.:0.;
      if(under>=.88*count)bright=min(bright,seen[i]);
+     if(under>=.97*count)top=min(top,seen[i]);
     }
     float middle=exp(sum/count);
     float even=${f(globalLook.key)}/middle*pow(middle/.2,${f(1 - globalLook.adapt)});
+    // Without sky it is printed as light as a photograph is. That comes in little by little
+    // while one turns, over the last six spots of sky.
+    float print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
+    even=pow(pow(even,4.)+pow(print,4.),.25);
     return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
    }
 `
