@@ -21,11 +21,11 @@ export async function again<R>(get: () => Promise<R>, waits = pauses): Promise<R
 const atOnce = few(32)
 
 /** A file, all of it. One that the host does not have comes back as such, not as a failure. */
-export const arrive = (url: string | URL, waits?: number[], ask?: HeadersInit) =>
+export const arrive = (url: string | URL, waits?: number[], ask?: RequestInit) =>
   again(
     () =>
       atOnce(async () => {
-        const response = await fetch(url, { headers: ask })
+        const response = await fetch(url, ask)
         if (response.status >= 500 || response.status === 429)
           throw Error(`${response.status} for ${url}`)
         // A line can also drop half way, so the file counts only once it is whole.
@@ -34,6 +34,36 @@ export const arrive = (url: string | URL, waits?: number[], ask?: HeadersInit) =
       }),
     waits,
   )
+
+// A browser hands out the parts of a file that it keeps itself one after the other, each only when the
+// one before is through. Sixteen parts of the light at the gate took five seconds that way, and all that came after
+// them waited. So parts go past its store and are kept here.
+const store = 'parts of files'
+const keeper = async () => (typeof caches === 'undefined' ? undefined : await caches.open(store))
+let cleared: Promise<unknown> | undefined
+
+/** Bytes of a file, up to and without `to`. The file must have another name once anything in it changes. */
+export async function arrivePart(url: string, from: number, to: number): Promise<Blob> {
+  const kept = await keeper().catch(() => undefined)
+  const name = `${url}?part=${from}-${to}`
+  const found = await kept?.match(name).catch(() => undefined)
+  if (found) return found.blob()
+  const answer = await arrive(url, undefined, {
+    headers: { range: `bytes=${from}-${to - 1}` },
+    cache: 'no-store',
+  })
+  if (!answer.ok) throw Error(`${answer.status} for ${url}`)
+  const all = await answer.blob()
+  // A server that knows no parts sends the whole.
+  const part = answer.status === 206 ? all : all.slice(from, to)
+  // Those of an older file are of no use any more. Nobody waits for any of this, and a full disk does no harm.
+  cleared ??= kept
+    ?.keys()
+    .then((keys) => Promise.all(keys.map((key) => key.url.startsWith(url) || kept.delete(key))))
+  void kept?.put(name, new Response(part)).catch(() => {})
+  cleared?.catch(() => {})
+  return part
+}
 
 /** A packed file, unpacked. */
 export async function unzip(url: string | URL) {

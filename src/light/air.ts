@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { arrive, unzip } from '../loading/arrive.ts'
+import { arrivePart, unzip } from '../loading/arrive.ts'
 import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { airName, airStart } from './name.ts'
 import { litFrom } from './hues.ts'
@@ -142,14 +142,10 @@ async function fetchBlocks(names: string[]) {
     runsOf(wanted).map(async (run) => {
       const [begin, end] = [run[0].from, run.at(-1)!.to]
       try {
-        const answer = await arrive(base, undefined, { range: `bytes=${begin}-${end - 1}` })
-        if (!answer.ok) throw Error(`${answer.status} for ${base}`)
-        const all = await answer.blob()
-        // A server that knows no parts sends the whole.
-        const shift = answer.status === 200 ? 0 : begin
+        const all = await arrivePart(base, begin, end)
         await Promise.all(
           run.map(async ({ name, from, to }) => {
-            const packed = all.slice(from - shift, to - shift).stream()
+            const packed = all.slice(from - begin, to - begin).stream()
             const plain = packed.pipeThrough(new DecompressionStream('gzip'))
             came.set(name, new Uint8Array(await new Response(plain).arrayBuffer()))
           }),

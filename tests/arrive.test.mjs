@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { again, arrive } from '../src/loading/arrive.ts'
+import { again, arrive, arrivePart } from '../src/loading/arrive.ts'
 
 const host = (...answers) => {
   let asked = 0
@@ -68,4 +68,36 @@ test('of hundreds of files at one moment, few are under way, and all come in the
   )
   assert.equal(most, 32)
   assert.deepEqual([...new Set(asked)], files)
+})
+
+test('A part of a file goes past the store of the browser and is kept apart', async (t) => {
+  const file = new Uint8Array(100).map((_, i) => i)
+  const asked = [],
+    kept = new Map([['https://host/old.light?part=0-9', new Response('old')]])
+  const { fetch: before } = globalThis
+  t.after(() => {
+    globalThis.fetch = before
+    delete globalThis.caches
+  })
+  globalThis.caches = {
+    open: async () => ({
+      match: async (name) => kept.get(name)?.clone(),
+      put: async (name, answer) => void kept.set(name, answer),
+      keys: async () => [...kept.keys()].map((url) => ({ url })),
+      delete: async ({ url }) => kept.delete(url),
+    }),
+  }
+  globalThis.fetch = async (url, { headers, cache }) => {
+    asked.push(cache)
+    const [from, last] = headers.range.match(/\d+/g).map(Number)
+    return new Response(file.slice(from, last + 1), { status: 206 })
+  }
+  const numbers = async () => [
+    ...new Uint8Array(await (await arrivePart('https://host/new.light', 10, 14)).arrayBuffer()),
+  ]
+  assert.deepEqual(await numbers(), [10, 11, 12, 13])
+  await new Promise((done) => setTimeout(done, 5))
+  assert.deepEqual(await numbers(), [10, 11, 12, 13])
+  assert.deepEqual(asked, ['no-store'])
+  assert.deepEqual([...kept.keys()], ['https://host/new.light?part=10-14'])
 })
