@@ -1,10 +1,15 @@
 // The lists of what the view needs at many places: kept in the repository by the marks of the
 // shapes (tools/makePlaces.mjs), and handed to the site by where those lie in its own files.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
+import { Worker } from 'node:worker_threads'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { comparisonViews, departure } from '../src/archive/matches.ts'
 import { readPieces } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
+import { muchOf, nearest, stepsIn } from '../src/marquetry/places.ts'
 
 const kept = join(import.meta.dirname, 'places/steps.json.gz')
 
@@ -18,7 +23,9 @@ export function keepPlaces(library, places) {
     marks: used.map((where) => marks.get(where)),
     places: places.map(({ view: { x, y, z, yaw }, steps }) => ({
       at: [x, y, z, yaw].map((v) => +v.toFixed(2)),
-      steps: steps.flatMap(([where, runs]) => (at.has(where) ? [[at.get(where), runs]] : [])),
+      steps: steps.flatMap(([where, runs, much]) =>
+        at.has(where) ? [[at.get(where), runs, ...(much ? [much] : [])]] : [],
+      ),
     })),
   }
   mkdirSync(dirname(kept), { recursive: true })
@@ -29,9 +36,44 @@ export function keepPlaces(library, places) {
   )
 }
 
-/** Writes a file for each place into `folder`, for the library whose first file is `start`. */
-export async function placeFiles(start, folder) {
-  rmSync(folder, { recursive: true, force: true })
+/** Which places have the shapes themselves in a file: a photograph by its name, or where one stands. */
+const whole = (places) => {
+  const { photographs, stands } = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'places/whole.json')),
+  )
+  if (photographs === 'all') return new Set(places)
+  const views = comparisonViews.filter(({ id }) => photographs.includes(id))
+  const at = [
+    ...views.map((one) => departure(one, 1.6).view),
+    ...stands.map(([x, y, z, yaw]) => ({ x, y, z, yaw })),
+  ]
+  return new Set(at.map((view) => nearest(places, view)).filter(Boolean))
+}
+
+// Makes the files of places side by side, as each takes seconds.
+async function allFiles(jobs, about) {
+  const work = async () => {
+    const worker = new Worker(new URL('./placeWorker.mjs', import.meta.url), { workerData: about })
+    try {
+      for (let job = jobs.shift(); job; job = jobs.shift())
+        await new Promise((done, failed) => {
+          worker.removeAllListeners()
+          worker.once('message', done).once('error', failed).postMessage(job)
+        })
+    } finally {
+      await worker.terminate()
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(8, availableParallelism(), jobs.length) }, () => work()),
+  )
+}
+
+/**
+ * Writes a file for each place into `folder`, for the library whose first file is `start`. `files`
+ * has the paths of all. Without it no place has its shapes in a file.
+ */
+export async function placeFiles(start, folder, files) {
   if (!existsSync(kept)) return []
   const library = await openLibrary(async () => new Uint8Array(gunzipSync(start)))
   const { marks, places } = JSON.parse(gunzipSync(readFileSync(kept)))
@@ -44,13 +86,33 @@ export async function placeFiles(start, folder) {
   if (lost)
     console.log(`places: ${lost} of ${marks.length} shapes have changed. Run tools/makePlaces.mjs`)
   mkdirSync(folder, { recursive: true })
-  return places.map(({ at, steps }, i) => {
-    const own = steps.flatMap(([mark, runs]) => {
+  const listed = places.map(({ at }) => at)
+  const chosen = files ? whole(listed) : new Set()
+  const made = [],
+    jobs = []
+  // Those of the build before stay if nothing about them is new.
+  const from = createHash('sha256')
+    .update(start)
+    .update(readFileSync(join(import.meta.dirname, 'placeWorker.mjs')))
+    .digest('hex')
+  for (const [i, { at, steps }] of places.entries()) {
+    const own = steps.flatMap(([mark, runs, much]) => {
       const one = found[mark]
-      return one && runs.at(-2) + runs.at(-1) <= one.most ? [[one.head, runs]] : []
+      return one && runs.at(-2) + runs.at(-1) <= one.most ? [[one.head, runs, much]] : []
     })
     const file = join(folder, `${i}.json`)
-    writeFileSync(file, JSON.stringify(own))
-    return { at, file }
-  })
+    writeFileSync(file, JSON.stringify(own.map(([head, runs]) => [head, runs])))
+    const one = { at, file }
+    if (chosen.has(at)) {
+      const name = createHash('sha256').update(from).update(JSON.stringify(own)).digest('hex')
+      one.steps = join(folder, `${name.slice(0, 20)}.bin`)
+      const steps = own.map(([head, runs, much]) => [head, stepsIn(runs), much && muchOf(much)])
+      if (!existsSync(one.steps)) jobs.push({ file: one.steps, steps })
+    }
+    made.push(one)
+  }
+  const now = new Set(made.flatMap(({ file, steps }) => [file, steps]))
+  for (const name of readdirSync(folder)) if (!now.has(join(folder, name))) rmSync(join(folder, name))
+  if (jobs.length) await allFiles(jobs, { files })
+  return made
 }

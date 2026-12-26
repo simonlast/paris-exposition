@@ -548,6 +548,7 @@ function restore() {
   describe()
   const close = plates.detail(options),
     match = close?.match ?? findMatch(options.get('match'))
+  if (!match) draw?.expect(view)
   if (match) {
     align(match)
     if (opened) before = opened

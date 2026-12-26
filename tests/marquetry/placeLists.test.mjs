@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nearest, runsOf, stepsAt, stepsIn } from '../../src/marquetry/places.ts'
+import { muchOf, nearest, runsOf, stepsAt, stepsIn, toldMuch } from '../../src/marquetry/places.ts'
 
 test('steps are the same after a turn as runs', () => {
   assert.deepEqual(runsOf([5, 0, 1, 2, 7, 6, 2]), [0, 3, 5, 3])
   assert.deepEqual(stepsIn(runsOf([5, 0, 1, 2, 7, 6, 2])), [0, 1, 2, 5, 6, 7])
   assert.deepEqual(stepsIn(runsOf([])), [])
+})
+
+test('how much steps are missed is told by a letter each, and stays in order', () => {
+  const told = muchOf(toldMuch([0, 1, 2, 5, 40, 1e9]))
+  assert.deepEqual(told.slice(0, 3), [1, 1, 2])
+  assert.ok(Math.abs(told[3] / 5 - 1) < 0.1 && Math.abs(told[4] / 40 - 1) < 0.1)
+  assert.ok(told[5] > 400)
 })
 
 test('only a place that shows nearly the same serves', () => {

@@ -57,3 +57,13 @@ test('The first view is read while its file still comes', async () => {
   other.line.close()
   assert.equal(await (await other.coming).part(1), undefined)
 })
+
+test('A file that is full leaves out what is missed least, and tells that it comes last', async () => {
+  const all = [3, 0, 4].map((step) => ({ where: 7, step, bytes: block(step) }))
+  const short = writeFirst(new Map([[7, [0, 3, 4]]]), all, (bytes) => bytes, 3000, 5000)
+  const { lies, part, whole } = await readFirst(new Blob([short]).stream())
+  await whole
+  assert.deepEqual(lies.get(7).part, [1, 0, 2])
+  assert.deepEqual(await part(1), block(0))
+  assert.equal(part(2), undefined)
+})

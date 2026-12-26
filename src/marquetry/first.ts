@@ -8,17 +8,24 @@
 export type Steps = Map<number, number[]>
 /** For each step of a shape the part of the file it lies in and where it begins there. */
 export type Lies = { part: number[]; from: number[] }
-/** What is needed, and where the file has it. A step that lies in part -1 is not in there. */
+/**
+ * What is needed, and where the file has it. A step that lies in part -1 is not in there, nor is one
+ * whose part comes after the last. Those are missed least, and come once all that is there has.
+ */
 export type Known = { steps: Steps; lies?: Map<number, Lies> }
 /** A step with its bytes. */
 export type Cutting = { where: number; step: number; bytes: Uint8Array }
 
-/** `cuttings` go into the file in the order in which they are given, `size` bytes or more in a part. */
+/**
+ * `cuttings` go into the file in the order in which they are given, `size` bytes or more in a part.
+ * Once the parts have `most` bytes the others stay out.
+ */
 export function writeFirst(
   steps: Steps,
   cuttings: Cutting[],
   pack: (bytes: Uint8Array) => Uint8Array,
   size = 2 ** 15,
+  most = Infinity,
 ) {
   const lies = new Map(
     [...steps].map(([where, some]): [number, Lies] => [
@@ -28,16 +35,22 @@ export function writeFirst(
   )
   const parts: Uint8Array[] = []
   let open: Uint8Array[] = [],
-    long = 0
+    long = 0,
+    packed = 0,
+    // How many parts there would be.
+    many = 0
   const close = () => {
-    if (long) parts.push(pack(joined(open, long)))
+    if (long) {
+      if (packed < most) packed += parts[parts.push(pack(joined(open, long))) - 1].length
+      many++
+    }
     open = []
     long = 0
   }
   for (const { where, step, bytes } of cuttings) {
     const i = steps.get(where)!.indexOf(step)
     const { part, from } = lies.get(where)!
-    part[i] = parts.length
+    part[i] = many
     from[i] = long
     open.push(bytes)
     long += bytes.length

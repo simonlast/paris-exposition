@@ -19,8 +19,8 @@ export type Order =
   | Mixing
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
-  /** What the file of the first view has, and where. */
-  | { first: Known }
+  /** What the file of the first view has, and where, or that of a place somebody goes to. */
+  | { first: Known; of?: number }
   /** What was read early and not asked for can go. */
   | { late: true }
   | { got: number; bytes?: Bytes }
@@ -28,8 +28,8 @@ export type Order =
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
-  /** A part of the file of the first view. */
-  | { need: number; part: number }
+  /** A part of the file of the first view, or of the place with that number. */
+  | { need: number; part: number; of: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
@@ -101,7 +101,7 @@ export function steps({
   const get = (
     what:
       | { head: Where }
-      | { part: number }
+      | { part: number; of: number }
       | { file: number; block: number }
       | { where: Where; from: number; to: number },
   ) =>
@@ -146,7 +146,9 @@ export function steps({
     )
   // What the file of the first view has: for each shape where a step begins in its body, and the
   // part of the file and the place there that have it.
-  let first: Known = { steps: new Map() }
+  let first: Known = { steps: new Map() },
+    // Which of these files it is.
+    of = 0
   const found = new Map<number, Map<number, [part: number, from: number]>>()
   function liesOf(where: Where, { at, begin }: Pieces) {
     let some = found.get(where[0])
@@ -161,8 +163,9 @@ export function steps({
   }
   /** The bytes of a step from there. If it breaks off they come as all others do. */
   async function firstOf([part, at]: [number, number], long: number) {
-    const bring = () => get({ part })
-    const bytes = await kept(`part ${part}`, bring, () => {}).catch(() => undefined)
+    const file = of
+    const bring = () => get({ part, of: file })
+    const bytes = await kept(`part ${file} ${part}`, bring, () => {}).catch(() => undefined)
     return bytes?.slice(at, at + long)
   }
   /** Bytes of a shape's body, from one place to another. */
@@ -281,10 +284,16 @@ export function steps({
       return order.bytes ? done(order.bytes) : failed(Error('It did not come'))
     }
     if ('early' in order) return void readEarly(order.early)
-    if ('first' in order) return void (first = order.first)
+    if ('first' in order) {
+      first = order.first
+      of = order.of ?? 0
+      return found.clear()
+    }
     if ('late' in order) {
-      first = { steps: new Map() }
-      found.clear()
+      if (!of) {
+        first = { steps: new Map() }
+        found.clear()
+      }
       return early.clear()
     }
     if (!('read' in order)) {
