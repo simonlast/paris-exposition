@@ -91,7 +91,7 @@ async function statues(scene) {
     else scene.remove(one)
 }
 
-// Trees further out than this give no shade on what is traced (GROUND and WEST in tools/light/fine/plan.py).
+// Trees further out than this give no shade on what is traced.
 const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
 
 export async function assembled() {
@@ -110,7 +110,7 @@ export async function assembled() {
   return scene
 }
 
-// Where every crown stands, for tools/light/fine/crowns.py: the middle and the half sizes of
+// Where every crown stands, for tools/light/air/crowns.py: the middle and the half sizes of
 // each form, and the matrix of each of its trees.
 function crownsOf(scene) {
   const forms = new Map()

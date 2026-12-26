@@ -1,10 +1,10 @@
 name: Trace the soft light in the air
-# The soft light of the walk in cells of the air (docs/soft-light.md), square by square on some hosted Linux machines.
-# [trace air of 123] in the message of a commit that changes a file named below traces the whole fair, with the shapes
-# that the job `scene` of run 123 of surfaces.yml has kept. [air squares 0,-64,64 64,-64,64] beside it takes only those.
-# [send air of 456] joins what run 456 traced and sends it to the bucket beside the other light. Its log says the
-# name for ?air=NAME.light.
-# The artifact air-light holds the two files of the page. Eight machines at once, so that a release finds a free one.
+# The soft light of the walk in cells of the air (docs/soft-light.md), and that of the leaves. In the message of a
+# commit that changes a file named below:
+# [trace air] writes down the fair as it stands and traces all of it, square by square on eight machines.
+# [trace air of 123] takes the fair that run 123 wrote down. [air squares 0,-64,64 64,-64,64] takes only those.
+# [send air of 456] joins what run 456 traced and sends it to the bucket. Its log tells the names for
+# src/baked/softLight.json, which ?air=NAME also takes.
 on:
   push:
     branches-ignore: [main]
@@ -17,8 +17,32 @@ env:
   TOLD: ${{ github.event.head_commit.message }}
   GH_TOKEN: ${{ github.token }}
 jobs:
+  scene:
+    if: contains(github.event.head_commit.message, '[trace air]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+      - run: CHROME_PATH=$(which google-chrome) node tools/fair.mjs
+      - run: node tools/light/air/eyes.mjs .test/layout
+      - uses: actions/upload-artifact@v7
+        with:
+          name: surfaces-scene
+          include-hidden-files: true
+          path: |
+            .test/fair
+            .test/layout
+          compression-level: 1
+          retention-days: 14
   trace:
-    if: contains(github.event.head_commit.message, '[trace air of ')
+    needs: scene
+    if: ${{ !failure() && !cancelled() && contains(github.event.head_commit.message, '[trace air') }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +61,7 @@ jobs:
       - run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           sudo fallocate -l 24G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
-      - run: gh run download $(grep -oP '\[trace air of \K\d+' <<< "$TOLD") -n surfaces-scene -D .test
+      - run: gh run download $(grep -oP '\[trace air of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID) -n surfaces-scene -D .test
       - run: |
           # A machine whose memory is all taken or that is too busy cannot answer, and GitHub gives it up.
           renice -n 15 $$
@@ -49,7 +73,9 @@ jobs:
           # Every eighth, so that each machine has easy ones and hard ones.
           awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
             echo "== $square"
-            python3 $air .test/layout/eyes.npy .test/air/${square//,/_}.npz --square=$square < /dev/null
+            to=.test/air/${square//[:,]/_}
+            python3 $air .test/layout/eyes.npy $to.npz --square=$square < /dev/null
+            python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null
           done
       - uses: actions/upload-artifact@v7
         with:
@@ -67,6 +93,7 @@ jobs:
       - run: |
           gh run download $GITHUB_RUN_ID -p 'air-part-*' -D .test/parts
           python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
+          python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
       - uses: actions/upload-artifact@v7
         with:
           name: air-light
@@ -82,11 +109,15 @@ jobs:
       - run: |
           gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
           python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
-          name=$(sha256sum .test/light/air.gz | cut -c1-20).light
-          mv .test/light/air.gz ".test/light/$name"
+          python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
+          for one in air crowns; do
+            name=$(sha256sum .test/light/$one.gz | cut -c1-20).light
+            mv .test/light/$one.gz ".test/light/$name"
+            echo "$one: $name" >> .test/names
+          done
           sha256sum .test/light/* && ls -l .test/light
           bash tools/publish/light.sh .test/light surfaces
-          echo "?air=$name"
+          cat .test/names
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

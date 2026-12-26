@@ -1,6 +1,6 @@
 // Where the eyes of a visitor can be, a metre apart: wherever the page lets anyone walk.
 //
-//     node tools/light/surfaces/eyes.mjs <folder> [x,z,x,z]        writes eyes.npy
+//     node tools/light/air/eyes.mjs <folder> [x,z,x,z]        writes eyes.npy
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { standHeight, walkable, walkingEye } from '../../../src/world/model.ts'
 import { underHeight, underRoom } from '../../../src/world/quayFloor.ts'

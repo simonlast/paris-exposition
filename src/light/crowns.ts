@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { unzip } from '../loading/arrive.ts'
-import { fineUniforms } from '../renderer/fine.ts'
-import { leavesLit, crownsFile } from './name.ts'
+import { walking } from './air.ts'
+import { crownsFile, lightKept } from './name.ts'
 
-// The light on the leaves of every tree, traced ahead (tools/light/surfaces/crowns.py). A small block for each
+// The light on the leaves of every tree, traced ahead (tools/light/air/crowns.py). A small block for each
 // tree, in the space of the tree itself, so the wind moves the leaf and not its light. Three numbers of a cell
 // are the light a leaf there takes on both its sides, but for the sun's own. The fourth is how much of the sun
 // gets past everything but this crown, whose own depth a leaf knows (`beam` in src/plants/treeCrown.ts).
@@ -30,7 +30,7 @@ export function crownUniforms(form: number) {
       crownLow: { value: new T.Vector3() },
       crownSize: { value: new T.Vector3(1, 1, 1) },
     })
-  return { ...crownLight, ...boxes.get(form)!, fineOn: fineUniforms.fineOn }
+  return { ...crownLight, ...boxes.get(form)!, walking }
 }
 
 /** The number of a tree's block, from 1, or 0 for one whose light is not there. */
@@ -68,7 +68,7 @@ export function readCrowns(file: ArrayBuffer) {
 }
 
 export async function loadCrownLight() {
-  if (!leavesLit) return
+  if (!lightKept) return
   const { cells, size, all, places, names, sides } = readCrowns((await unzip(crownsFile)).buffer)
   const map = new T.Data3DTexture(all, size[0], size[1], size[2])
   map.magFilter = map.minFilter = T.LinearFilter
@@ -91,9 +91,9 @@ export async function loadCrownLight() {
 export const crownLightGLSL = `
 uniform highp sampler3D crownBlocks;
 uniform vec3 crownCells,crownLow,crownSize;
-uniform float fineOn;
+uniform float walking;
 vec4 crownLit(vec3 p,float block){
-  if(block<1.||fineOn<.5) return vec4(0.,0.,0.,-1.);
+  if(block<1.||walking<.5) return vec4(0.,0.,0.,-1.);
   vec3 at=clamp((p-crownLow)/crownSize*crownCells,vec3(.5),crownCells-.5);
   float i=block-1.;
   at.yz+=vec2(floor(i/${abreast}.)*crownCells.y,mod(i,${abreast}.)*crownCells.z);

@@ -4,10 +4,8 @@ import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'
-import { fineGLSL, fineName, fineUniforms } from './fine.ts'
 import { airLightGLSL, airUniforms } from '../light/air.ts'
-import { airName, surfacesName } from '../light/name.ts'
-import { surfacesGLSL, surfacesUniforms, surfacesVertex } from '../light/surfaces.ts'
+import { airName } from '../light/name.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -210,23 +208,14 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
-          // Light kept by the surfaces holds what the floor's picture would add, and leaves its room to the finish.
-          const floor = traced && !surfacesName && !airName && hasRoom(mat, s.fragmentShader)
+          // The soft light in the air holds what the floor's picture would add, and leaves its room to the finish.
+          const floor = traced && !airName && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
-            if (surfacesName) {
-              Object.assign(s.uniforms, surfacesUniforms)
-              s.vertexShader =
-                surfacesVertex.before +
-                s.vertexShader.replace(
-                  '#include <project_vertex>',
-                  `#include <project_vertex>${surfacesVertex.main}`,
-                )
-            }
             if (airName) Object.assign(s.uniforms, airUniforms)
-            if (floor) Object.assign(s.uniforms, fineName ? fineUniforms : floorUniforms)
+            if (floor) Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
@@ -234,14 +223,8 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
-                (airName
-                  ? airLightGLSL()
-                  : surfacesName
-                    ? surfacesGLSL
-                    : floor && fineName
-                      ? fineGLSL()
-                      : '') +
-                (floor && !fineName ? floorGLSL : noFloorGLSL)
+                (airName ? airLightGLSL() : '') +
+                (floor ? floorGLSL : noFloorGLSL)
               : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }

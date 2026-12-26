@@ -13,14 +13,11 @@ import gzip
 import hashlib
 import json
 import os
-import subprocess
 import sys
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../surfaces'))
 
 # How wide the cells of each level are, in metres. A block has so many along each side, and the lowest begin here.
 CELLS, BLOCK, LOW = [.5, 1., 2., 8.], 32, -8.
@@ -33,16 +30,22 @@ PLACES, RAYS = [6, 6, 8, 24], 24
 EYE = 1.62
 
 
+def near(eyes, x, z):
+    """Whether light is kept in a square. Of the others only the trees have some (crowns.py)."""
+    return cKDTree(eyes[:, [0, 2]]).query([x + SIDE / 2, z + SIDE / 2])[0] < SIDE / 2 ** .5 + 60
+
+
 def squares(eyes):
-    eyes = np.load(eyes)
-    tree = cKDTree(eyes[:, [0, 2]])
-    low, high = np.floor((eyes[:, [0, 2]].min(0) - 60) / SIDE), np.ceil((eyes[:, [0, 2]].max(0) + 60) / SIDE)
-    for x in np.arange(low[0], high[0]) * SIDE:
-        for z in np.arange(low[1], high[1]) * SIDE:
-            if tree.query([x + SIDE / 2, z + SIDE / 2])[0] < SIDE / 2 ** .5 + 60:
-                print(f'{x:.0f},{z:.0f},{SIDE}')
+    low, high = np.floor((eyes[:, [0, 2]].min(0) - 60) / SIDE) * SIDE, eyes[:, [0, 2]].max(0) + 60
+    many = int(np.ceil((high - low).max() / SIDE))
+    print(f'round:{low[0]:.0f},{low[1]:.0f},{many * SIDE}')
+    for i in range(many):
+        for j in range(many):
+            print(f'{low[0] + i * SIDE:.0f},{low[1] + j * SIDE:.0f},{SIDE}')
 
 
+# As finely as anybody can see: brightness in 255 steps, hues and ways in 63.
+STEPS = np.array([255, 63, 63, 1, 63, 63, 63, 63])
 SIDES = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])
 # Light from above is bluer than light off walls and ground. So much red goes for one of blue.
 TILT = np.array([-.5, 1])
@@ -54,7 +57,8 @@ def seen(at, P, rays, seed, reach):
     it is inside a body."""
     import drjit as dr
     import finish
-    from trace import coloured, light, mi
+    import mitsuba as mi
+    from place import coloured, light
 
     n = len(P)
     who = dr.repeat(dr.arange(mi.UInt32, n), rays)
@@ -100,7 +104,7 @@ def lit(at, low, cell, seed, places):
 
 def calm(total, weight):
     """Cells share their light with those beside them, side by side as far as that is alike. Both lie in a box."""
-    from trace import LUMA
+    from place import LUMA
 
     Y = np.log2(np.maximum(total @ LUMA / np.maximum(weight, 1e-12), 1e-4))
     out, all_ = total.copy(), weight.copy()
@@ -115,11 +119,19 @@ def calm(total, weight):
     return out, all_
 
 
+def tone(E):
+    """Brightness in twelve stops from 2 ** -9, and how red and how blue. src/light/hues.ts takes it apart."""
+    from place import LUMA
+
+    Y = np.maximum(E @ LUMA, 2.**-9)
+    hue = np.clip(E[..., [0, 2]] / Y[..., None] / 2.5, 0, 1)
+    return np.clip((np.log2(Y) + 9) / 12, 0, 1), hue
+
+
 def told(total, weight, wanted):
     """Eight bytes for each cell of a box: brightness and two hues, whether it is known, the way, and how much bluer
     it is from above. They are what comes closest on the sides that count."""
-    from pack import tone
-    from trace import LUMA
+    from place import LUMA
 
     has = weight.sum(-1) > 0
     if not has.any():
@@ -173,17 +185,16 @@ def wanted(level, eyes, x, z, side):
 
 
 def main(eyes, file):
-    from trace import SAY, fair, light, photo, sky
+    from place import around, photo
 
-    x, z, side = map(float, photo.option('square', '').split(','))
+    square = photo.option('square', '')
+    if square.startswith('round:'):
+        return
+    x, z, side = map(float, square.split(','))
     eyes = np.load(eyes)
-    walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
-    middle, half = [x + side / 2, 1.6, z + side / 2], side / 2 ** .5
-    beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
-    near = half + 15 if beside else 0
-    far = max(near, half)
-    solid, panes, store = fair.load(middle, near=near, mid=far + 60, whole=far + 90, bends=4)
-    at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(.2666))
+    if side == SIDE and not near(eyes, x, z):
+        return print('Nobody comes near')
+    at, _ = around(eyes, x, z, side, 18)
     out = {}
     for level, cell in enumerate(CELLS):
         keep = wanted(level, eyes, x, z, side)
@@ -219,9 +230,7 @@ def smooth(a, turns=6):
 
 
 def rounded(a):
-    """As finely as anybody can see: brightness in 255 steps, hues and ways in 63."""
-    steps = np.array([255, 63, 63, 1, 63, 63, 63, 63])
-    return np.round(a / 255 * steps).astype('u1')
+    return np.round(a / 255 * STEPS).astype('u1')
 
 
 def bytes_of(a):

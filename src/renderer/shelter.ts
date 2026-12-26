@@ -60,11 +60,11 @@ export const skyExposure = `
       vec3 mirrored=vec3(1.);
       vec4 traced=vec4(0.,0.,0.,1.);
       bool asks=true;
-      #ifdef FINE_READ
+      #ifdef SOFT_READ
         // Where the light was traced ahead, only something smooth still asks the volume what it
         // mirrors. On rough stone the light that falls on it stands for that.
-        asks=fineKnown<1.||material.roughness<=.55;
-        mirrored=min(vec3(1.),fineGot.rgb/${openSky});
+        asks=softKnown<1.||material.roughness<=.55;
+        mirrored=min(vec3(1.),softGot.rgb/${openSky});
       #endif
       if(asks){
         vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
@@ -83,8 +83,8 @@ export const skyExposure = `
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
       vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
-      #ifdef FINE_READ
-        indirect=mix(indirect,fineGot.rgb*fineRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),fineKnown);
+      #ifdef SOFT_READ
+        indirect=mix(indirect,softGot.rgb*softRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),softKnown);
       #endif
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;

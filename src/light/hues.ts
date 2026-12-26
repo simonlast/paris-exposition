@@ -1,5 +1,5 @@
 // How brightness and colour are packed in the light that was traced ahead: brightness in stops, and red and blue at
-// a brightness of 1 (`tone` in tools/light/surfaces/pack.py).
+// a brightness of 1 (`tone` in tools/light/air/air.py).
 const low = -9,
   stops = 12
 export const litFrom = `

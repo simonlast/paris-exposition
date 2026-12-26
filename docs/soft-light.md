@@ -4,7 +4,7 @@ The walk has one live sun and one small store of soft light: what comes from the
 
 ## Why in the air and not on the surfaces
 
-[Light kept by the surfaces](light-on-surfaces.md) was more exact, and wrong for this fair. It took 80 to 160 MB around one spot, came in patches that changed under the visitor's eyes, left out whatever has no samples (grass, hedges, beds), and every new shape waited for a trace of half a day. Without the sun in it, light changes slowly from place to place. A cell of half a metre that knows from which side its light comes is enough for nearly all of it, and everything that stands in it has its light, whatever it is and however new.
+Two stores came before it. Cubes of 14 cm around every wall (release 48) were coarse where shapes are fine. Light kept by the surfaces themselves (release 54.2) was more exact, and wrong for this fair. It took 80 to 160 MB around one spot, came in patches that changed under the visitor's eyes, left out whatever has no samples (grass, hedges, beds), and every new shape waited for a trace of half a day. Without the sun in it, light changes slowly from place to place. A cell of half a metre that knows from which side its light comes is enough for nearly all of it, and everything that stands in it has its light, whatever it is and however new.
 
 Held against light traced for every dot, on the bridge at (3, -5) looking north-east: 94 of 100 dots are within half a stop and 87 within a quarter, and the colour is right to a tenth of a stop. What is missing is finer than a cell: the narrow gaps between posts and the grooves of the pillars. The shade on the screen (`src/renderer/contact.ts`) draws those.
 
@@ -29,11 +29,19 @@ A block is 32 cells along each side, and five by five blocks of each level lie a
 
 ## Making it
 
-`[trace air of RUN]` in the message of a commit traces the shapes that the job `scene` of run RUN of `surfaces.yml` laid out, on eight machines. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. The cells are smoothed along the free ones around them (`smooth`), as the few rays of each leave clouds on the ground. By hand:
+`[trace air]` in the message of a commit writes down the fair as it stands and traces it on eight machines, and `[trace air of RUN]` takes the fair that run RUN wrote down. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. The cells are smoothed along the free ones around them (`smooth`), as the few rays of each leave clouds on the ground. By hand:
 
     python3 tools/light/air/air.py .test/layout/eyes.npy <file.npz> --square=0,-64,64
     python3 tools/light/air/air.py join public/light/air/<name> <file.npz> ...
 
 The page draws with it at `?air=<name>`.
 
-`[send air of RUN]` joins what a run traced and sends it to the bucket, beside the other light. The end of its log says the name, and `?air=<that>.light` draws with it from anywhere.
+`[send air of RUN]` joins what a run traced and sends it to the bucket. The end of its log tells two names: the first draws from anywhere with `?air=<name>.light`, and both belong in `src/baked/softLight.json` once everybody shall have them.
+
+## Leaves
+
+A leaf turns in the wind and is thinner than any cell, so each tree has a small block of its own, 8 by 6 by 8 cells in the space of the tree itself (`tools/light/air/crowns.py`, `src/light/crowns.ts`): what a leaf there takes on both its sides, and how much of the sun gets past everything but its own crown.
+
+## Holding it against the truth
+
+`hold.py <folder> <NAME-light.npz>` mixes the finished files over their levels as the page does and tells how far each dot of a view is from light traced for that dot alone. Mind that the truth keeps the sky and what is thrown back apart, before the colours of the day are on them: a sum without `coloured` looks as if every wall were half a stop too bright.

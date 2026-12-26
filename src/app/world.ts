@@ -21,10 +21,8 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
-import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
-import { airWalk, loadAir } from '../light/air.ts'
-import { lightPages, surfacesName, truth } from '../light/name'
-import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
+import { airWalk, loadAir, walking } from '../light/air.ts'
+import { truth } from '../light/name'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
@@ -176,10 +174,8 @@ export async function world(
     there('forms', loadForms()),
     there('floor', loadFloor()),
     there('city plan', plan),
-    loadFine(),
     // Without it the walk has live light.
     loadAir().catch((error) => console.warn('No soft light', error)),
-    loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -424,30 +420,14 @@ export async function world(
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
-  const coatOf = library && surfacesName ? coatFinder(library.where) : undefined
-  const lit = (ready: Ready | undefined) =>
-    ready && { ...ready, coat: coatOf?.(ready.source.where) ?? ready.coat }
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
     ? undefined
-    : await inTurns(
-        joinInTurns(
-          renderer,
-          scene,
-          cutting,
-          false,
-          coatOf && find ? (...job) => lit(find(...job)) : find,
-          coatOf && 160 * 2 ** 20,
-          // One of the fullest places needs 5,100 (0, 150).
-          lightPages ?? 6144,
-        ),
-      )
+    : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
-  const surfaces = surfacesWalk(joined)
   const soft = airWalk(renderer)
-  const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -797,13 +777,10 @@ export async function world(
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
-    fineUniforms.fineOn.value = lens?.id ? 0 : 1
+    walking.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
-      traced?.follow(x, z, rough() || !!probe)
       soft?.follow([x, y, z], rough() || !!probe)
-      const e = camera.matrixWorld.elements
-      surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -1229,7 +1206,7 @@ export async function world(
     calm,
     shades,
     shade,
-    traced: soft ?? surfaces ?? traced,
+    traced: soft,
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
   })

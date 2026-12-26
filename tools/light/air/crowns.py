@@ -1,16 +1,14 @@
 """The light that reaches the leaves of each tree, in a small block of cells in the space of the tree itself.
 
-    python3 tools/light/surfaces/crowns.py <eyes.npy> <folder> --square=<x>,<z>,<side>     the trees of a square
-    python3 tools/light/surfaces/crowns.py join <file> <folder> ...                         all in one file
+    python3 tools/light/air/crowns.py <eyes.npy> <folder> --square=<x>,<z>,<side>     the trees of a square
+    python3 tools/light/air/crowns.py join <file> <folder> ...                         all in one file
 
 A leaf knows how deep it hangs in its own crown towards the sun (`beam` in src/plants/treeCrown.ts). So a cell
 says how much of the sun gets past everything else. All other light, of the sky, thrown back, and let through by
 other leaves, comes whole, as what a leaf there takes on both its sides. src/light/crowns.ts reads the file.
 """
 import gzip
-import json
 import os
-import subprocess
 import sys
 
 import numpy as np
@@ -58,29 +56,25 @@ def way_out(form, M, sun):
 
 
 def main(eyes, folder):
-    from trace import LUMA, SAY, SKY, SUN, cKDTree, fair, light, mi, photo, sky
+    import mitsuba as mi
+    from place import around, coloured, fair, light, photo
 
     from finish import LEAF, LEAVES as THROUGH
 
-    walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
-    sun = np.asarray(walk['sun'])
     L = fair.Lists()
     told = photo.option('square', '')
-    around = told.startswith('round:')
+    others = told.startswith('round:')
     x, z, side = map(float, told.removeprefix('round:').split(','))
     trees = []
     for f, tree in enumerate(L.info['trees']):
         for row in tree['places']:
             M = np.array(row[:16], 'f8').reshape(4, 4).T[:3]
-            if (x <= M[0, 3] < x + side and z <= M[2, 3] < z + side) != around:
+            if (x <= M[0, 3] < x + side and z <= M[2, 3] < z + side) != others:
                 trees.append((f, M, row[17]))
     if not trees:
         return print('No trees')
-    forms, half = begun(L), side / 2**.5
-    beside = cKDTree(np.load(eyes)[:, [0, 2]]).query([x + side / 2, z + side / 2])[0] < half + 40
-    near = half + 15 if beside and side < 100 else 0
-    solid, panes, store = fair.load([x + side / 2, 1.6, z + side / 2], near=near, mid=max(near, half) + 60, whole=max(near, half) + 90, bends=4)
-    at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(.2666))
+    forms = begun(L)
+    at, sun = around(np.load(eyes), x, z, side, 40)
     cells = GRID.prod()
     blocks = np.zeros((len(trees), cells, 4), 'u1')
     for part in np.array_split(np.arange(len(trees)), -(-len(trees) // 150)):
@@ -97,8 +91,7 @@ def main(eyes, folder):
             ways.append(way)
         P, N, to, spots, ways = (np.concatenate(a) for a in (P, N, to, spots, ways))
         got = light.gather(at, P.astype('f4'), N.astype('f4'), np.broadcast_to(np.float32(THROUGH), P.shape), RAYS, seed=int(part[0]) + 1)
-        back = got[2] * SUN
-        E = got[0] * SKY + (back + (back @ LUMA)[:, None]) / 2
+        E = coloured(got[0], got[2])
         many = np.bincount(to, minlength=len(part) * cells)
         E = np.stack([np.bincount(to, E[:, c], len(many)) for c in range(3)], -1) / np.maximum(many, 1)[:, None]
         # The sun beyond the crown, from places all through a cell.

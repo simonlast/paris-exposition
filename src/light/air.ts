@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { arrive, unzip } from '../loading/arrive.ts'
-import { fineUniforms, fineUnit } from '../renderer/fine.ts'
+import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { airName, airStart } from './name.ts'
 import { litFrom } from './hues.ts'
 
@@ -25,12 +25,19 @@ type Start = {
 let start: Start | undefined
 let first = new Uint8Array(0)
 
+// The unit of the store is the open clear sky: ground of paint 1 under it alone has the
+// brightness 1. This is what such ground gets from the sky in the walk's own numbers.
+const luma = [0.2126, 0.7152, 0.0722]
+export const softUnit = 1.23 * bounceGrid.sky.reduce((sum, v, i) => sum + v * luma[i], 0)
+
+/** 1 on the walk. A photograph has a sun and a sky of its own. */
+export const walking = { value: 1 }
 export const airUniforms: Record<string, T.IUniform> = {
   airCells: { value: null },
   airEye: { value: new T.Vector2() },
   // For each level how far its light reaches around the visitor, and how much of it is mixed in.
   airReach: { value: [] as T.Vector2[] },
-  fineOn: fineUniforms.fineOn,
+  walking,
 }
 
 // How finely each of the eight numbers is told.
@@ -213,27 +220,26 @@ export function airWalk(renderer: T.WebGLRenderer) {
 }
 
 const f = (v: number) => v.toFixed(5)
-/** For the fragment shader: the same functions as `fineGLSL` of src/renderer/fine.ts has. */
+/** For the fragment shader: the light on a point, and what a grain in the surface makes of it. */
 export function airLightGLSL() {
   if (!start) return ''
   const { cells, low } = start
   const last = cells.length - 1
   const halves = 2 * block * cells.length
   return `
-  #define FINE
-  #define SUN_LIVE
+  #define SOFT
   uniform highp sampler3D airCells;
   uniform vec2 airEye,airReach[${cells.length}];
-  uniform float fineOn;
+  uniform float walking;
   // Where most of the light comes from, and how much stronger it is than from the other side.
-  vec3 fineWay=vec3(0.);
-  float airSide(vec3 n){ return max(.08,1.+2.*dot(fineWay,n)); }
+  vec3 softWay=vec3(0.);
+  float airSide(vec3 n){ return max(.08,1.+2.*dot(softWay,n)); }
   // How much more or less of it a grain or a joint gets that is turned away from its face.
-  float fineRelief(vec3 grain,vec3 face){ return clamp(airSide(grain)/airSide(face),.2,2.5); }
+  float softRelief(vec3 grain,vec3 face){ return clamp(airSide(grain)/airSide(face),.2,2.5); }
   ${litFrom}
-  float fineLight(vec3 p,vec3 n,out vec4 got){
+  float softLight(vec3 p,vec3 n,out vec4 got){
     got=vec4(0.);
-    if(fineOn<.5) return 0.;
+    if(walking<.5) return 0.;
     const float cells[${cells.length}]=float[](${cells.map(f).join()});
     vec2 off=abs(p.xz-airEye);
     float away=max(off.x,off.y),left=1.;
@@ -257,10 +263,10 @@ export function airLightGLSL() {
     if(light.a<.02) return 0.;
     light/=light.a;
     way/=max(1.-left,.02);
-    fineWay=way.xyz*2.-1.;
+    softWay=way.xyz*2.-1.;
     // Light from above is bluer than what walls and ground throw back (TILT in air.py).
     light.gb=clamp(light.gb+(way.w-.5)*.5*n.y*vec2(-.5,1.),0.,1.);
-    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(fineUnit)};
+    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)};
     return min(1.,(1.-left)*1.02);
   }
 `
