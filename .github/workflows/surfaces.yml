@@ -5,7 +5,7 @@ name: Trace the light of the surfaces
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
 # stopped and go on later, and shares that failed run again. Four at once, so that a release still finds a free one, or twelve with [twelve machines]. `join` keeps the files that the page loads as surfaces-light. The log of `send` tells the names for src/baked/surfaces.json.
-# [only share 1] beside [trace surfaces of 123] traces one whose machine was lost, while the other run goes on, and
+# [only shares 1 14] beside [trace surfaces of 123] traces those whose machine was lost, while the other run goes on, and
 # [join surfaces of 123 456 789] joins the shares of both.
 # [trace surfaces since 123 456] is for shapes that changed after the scene of run 123, whose shares run 456 traced:
 # only squares near a change are traced (changes.py), and all others keep their light (carry.py).
@@ -71,15 +71,25 @@ jobs:
           compression-level: 1
           retention-days: 14
           overwrite: true
+  few:
+    if: contains(github.event.head_commit.message, '[only shares ')
+    runs-on: ubuntu-latest
+    outputs:
+      shares: ${{ steps.few.outputs.shares }}
+    steps:
+      - id: few
+        run: echo "shares=[$(grep -oP '\[only shares \K[\d ]+' <<< "$TOLD" | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
   trace:
-    needs: scene
+    needs: [scene, few]
     if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces')) }}
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
       max-parallel: ${{ contains(github.event.head_commit.message, '[twelve machines]') && 12 || 4 }}
       matrix:
-        share: ${{ fromJson(contains(github.event.head_commit.message, '[only share 1]') && '[1]' || needs.scene.outputs.shares || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]') }}
+        share: ${{ fromJson(needs.few.outputs.shares || needs.scene.outputs.shares || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -125,7 +135,7 @@ jobs:
           at=tools/light/surfaces
           # GitHub gives up a machine that is too busy to answer.
           renice -n 15 $$
-          split -n l/$((${{ matrix.share }} + 1))/${{ contains(github.event.head_commit.message, '[only share ') && 60 || strategy.job-total }} $(ls .test/layout/again || echo .test/layout/squares) > .test/share
+          split -n l/$((${{ matrix.share }} + 1))/${{ contains(github.event.head_commit.message, '[only shares ') && 60 || strategy.job-total }} $(ls .test/layout/again || echo .test/layout/squares) > .test/share
           while read square; do
             echo "== $square"
             to=.test/squares/${square//[:,]/_}
@@ -147,7 +157,7 @@ jobs:
   # [join surfaces of 123 456] joins what there is so far, with the scene of run 123 and the shares of run 456.
   join:
     needs: trace
-    if: ${{ always() && !contains(github.event.head_commit.message, '[only share ') && (needs.trace.result == 'success' || contains(github.event.head_commit.message, '[join surfaces of ')) }}
+    if: ${{ always() && !contains(github.event.head_commit.message, '[only shares ') && (needs.trace.result == 'success' || contains(github.event.head_commit.message, '[join surfaces of ')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
