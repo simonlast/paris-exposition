@@ -4,7 +4,8 @@
 //        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1]
 import { chromium } from 'playwright'
 import { createServer, connect } from 'node:net'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const option = (name, value) =>
@@ -71,11 +72,12 @@ if (own) {
 }
 
 const local = '/opt/pw-browsers/chromium'
-const browser = await chromium.launch({
+const how = {
   ...(existsSync(local) ? { executablePath: local } : { channel: 'chromium' }),
   args: ['--enable-unsafe-webgpu', '--use-angle=metal', '--ignore-gpu-blocklist', '--disable-quic'],
   ...(own ? {} : { proxy: { server: `http://127.0.0.1:${line.address().port}` } }),
-})
+}
+const browser = await chromium.launch(how)
 const results = { site, at: new Date().toISOString(), ratio, mbits, ...size }
 const keep = () => writeFileSync(join(out, 'results.json'), JSON.stringify(results, null, 1))
 const judgeIn = await browser.newContext()
@@ -332,7 +334,13 @@ const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length 
 try {
   if (parts.includes('visit')) {
     // Programs that this computer has made before are kept by the system: a new computer takes longer.
-    const visitor = await newVisitor()
+    // A profile on disk, as visitors have: a private window forgets most files before the second visit.
+    const profile = mkdtempSync(join(tmpdir(), 'stretch-'))
+    const visitor = await chromium.launchPersistentContext(profile, {
+      ...how,
+      viewport: size,
+      deviceScaleFactor: ratio,
+    })
     const first = await open(visitor)
     await wait(3000)
     await first.page.close()
@@ -346,6 +354,7 @@ try {
     console.table(results.visit)
     keep()
     await visitor.close()
+    rmSync(profile, { recursive: true, force: true })
   }
   if (parts.includes('early')) {
     // Whoever has just come in clicks at once.
