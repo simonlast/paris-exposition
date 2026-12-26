@@ -309,6 +309,6 @@ if __name__ == '__main__':
     if given[0] == 'join':
         join(*given[1:])
     elif given[0] == 'squares':
-        squares(given[1])
+        squares(np.load(given[1]))
     else:
         main(*given)
