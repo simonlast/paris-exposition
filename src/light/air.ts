@@ -28,6 +28,8 @@ let first = new Uint8Array(0)
 export const airUniforms: Record<string, T.IUniform> = {
   airCells: { value: null },
   airEye: { value: new T.Vector2() },
+  // For each level how far its light reaches around the visitor, and how much of it is mixed in.
+  airReach: { value: [] as T.Vector2[] },
   fineOn: fineUniforms.fineOn,
 }
 
@@ -73,6 +75,7 @@ export async function loadAir() {
   map.source.dataReady = false
   map.needsUpdate = true
   airUniforms.airCells.value = map
+  airUniforms.airReach.value = start.cells.map(() => new T.Vector2())
 }
 
 /** Brings the blocks around the visitor to the card, one in each frame. */
@@ -130,6 +133,36 @@ export function airWalk(renderer: T.WebGLRenderer) {
       asked.delete(name)
     }
   }
+  // How far a level reaches: as far as every block stands that belongs there. Light never changes in one step. So
+  // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen.
+  const slowly = 4
+  const reach = airUniforms.airReach.value as T.Vector2[]
+  let then = 0
+  function spread(x: number, z: number, all: boolean) {
+    const now = performance.now() / 1000
+    const step = Math.min(now - then, 0.1)
+    then = now
+    let grows = false
+    for (let level = 0; level < last; level++) {
+      const side = block * cells[level]
+      const [cx, cz] = [Math.floor(x / side), Math.floor(z / side)]
+      let far = 2 * side
+      for (let i = cx - 2; i <= cx + 2; i++)
+        for (let j = cz - 2; j <= cz + 2; j++)
+          if (stands.get([level, five(i), five(j)].join()) !== [level, i, j].join())
+            far = Math.min(
+              far,
+              Math.max(Math.abs((i + 0.5) * side - x), Math.abs((j + 0.5) * side - z)) - side / 2,
+            )
+      const one = reach[level]
+      if (far < side) one.set(0, 0)
+      // A block that comes in at the rim spreads as slowly as one walks.
+      else if (all || !one.y) one.set(far, all ? 1 : step / slowly)
+      else one.set(Math.min(far, one.x + 4 * step), Math.min(1, one.y + step / slowly))
+      if (one.x && (one.x < far || one.y < 1)) grows = true
+    }
+    if (grows) window.dispatchEvent(new Event('picture'))
+  }
   let wanted = 0
   return {
     follow([x, , z]: number[], all = false) {
@@ -171,6 +204,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
         sent++
       }
       if (come.length) window.dispatchEvent(new Event('picture'))
+      spread(x, z, all)
     },
     waits: () => wanted + asked.size + come.length,
     missing: () => wanted + asked.size + come.length,
@@ -188,7 +222,7 @@ export function airLightGLSL() {
   #define FINE
   #define SUN_LIVE
   uniform highp sampler3D airCells;
-  uniform vec2 airEye;
+  uniform vec2 airEye,airReach[${cells.length}];
   uniform float fineOn;
   // Where most of the light comes from, and how much stronger it is than from the other side.
   vec3 fineWay=vec3(0.);
@@ -208,7 +242,7 @@ export function airLightGLSL() {
       float cell=cells[level];
       // Half a cell before the wall, or what lies behind it shines through.
       vec3 at=(p+n*.5*cell-vec3(0.,${f(low)},0.))/cell;
-      float here=level==${last} ? 1. : (1.-smoothstep(${f(1.6 * block)},${f(2 * block)},away/cell))*(1.-smoothstep(${f(block - 2)},${f(block - 0.5)},at.y));
+      float here=level==${last} ? 1. : airReach[level].y*(1.-smoothstep(.75,1.,away/max(airReach[level].x,.01)))*(1.-smoothstep(${f(block - 2)},${f(block - 0.5)},at.y));
       if(here<=0.) continue;
       at.y=clamp(at.y,.5,${f(block - 0.5)})+${f(2 * block)}*float(level);
       at/=vec3(${f(wide)},${f(halves)},${f(wide)});

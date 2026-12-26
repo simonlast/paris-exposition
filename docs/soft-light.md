@@ -23,11 +23,11 @@ A cell asks several places inside it. One inside a body mostly sees the backs of
 | 2 m   | everywhere, to 56 m high                                                | 320 m       |
 | 8 m   | everywhere                                                              | all of it   |
 
-A block is 32 cells along each side, and five by five blocks of each level lie around the visitor in one texture of 26 MB. Coarse ones come first and answer until the finer ones are there, so nothing pops: the same light only gets finer. `src/light/air.ts` does it.
+A block is 32 cells along each side, and five by five blocks of each level lie around the visitor in one texture of 26 MB. Coarse ones come first and answer until the finer ones are there. Light may never change in one step, and a ring of better light around the visitor is seen at once. So a level reaches only as far as all of its blocks stand, and after a leap it is mixed in over four seconds, everywhere alike. `src/light/air.ts` does it.
 
 ## Making it
 
-`[trace air of RUN]` in the message of a commit traces the shapes that the job `scene` of run RUN of `surfaces.yml` laid out, on eight machines. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. By hand:
+`[trace air of RUN]` in the message of a commit traces the shapes that the job `scene` of run RUN of `surfaces.yml` laid out, on eight machines. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. The cells are smoothed along the free ones around them (`smooth`), as the few rays of each leave clouds on the ground. By hand:
 
     python3 tools/light/air/air.py .test/layout/eyes.npy <file.npz> --square=0,-64,64
     python3 tools/light/air/air.py join public/light/air/<name> <file.npz> ...
