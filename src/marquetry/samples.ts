@@ -110,7 +110,29 @@ const forgetThree = () => void (sa = sb = sc = 0)
 /** Whose samples those three are, by its list. */
 let last: Uint8Array | undefined
 
-type Grid = { level: number; look(): void; all(): void }
+type Grid = {
+  level: number
+  look(): void
+  all(): void
+  /** Where the samples of each patch lie. */
+  boxes: Box[]
+  /** How far off a corner may be that takes one of them, in metres. */
+  within: number
+}
+/** From where to where in metres, first the least along each axis. */
+type Box = number[]
+const everywhere: Box = [-Infinity, -Infinity, -Infinity, Infinity, Infinity, Infinity]
+const nowhere = (): Box => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+function widen(box: Box, other: Box) {
+  for (let k = 0; k < 3; k++) {
+    box[k] = Math.min(box[k], other[k])
+    box[3 + k] = Math.max(box[3 + k], other[3 + k])
+  }
+}
+/** Corners that lie so near to the box may mix something else now. */
+type Change = { box: Box; within: number }
+/** Where the corners of a piece lie, and how far off what they mix. */
+type Extent = { box: Box; reach: number }
 /** Samples that came together, by where they lie. `finest` tells how finely each patch is known. */
 function gridOf(
   { level, patches, places, ways, space }: Places,
@@ -122,9 +144,19 @@ function gridOf(
   const [sx, sy, sz] = [size[0], size[1], size[2]]
   const names = new Uint32Array(many)
   let filled = 0
-  for (let i = 0; i < patches.length; i++)
-    for (let k = 0; k < samplesIn(shape, patches[i], level); k++)
+  const boxes: Box[] = []
+  for (let i = 0; i < patches.length; i++) {
+    const box = nowhere()
+    for (let k = 0; k < samplesIn(shape, patches[i], level); k++) {
+      for (let axis = 0; axis < 3; axis++) {
+        const v = places[3 * filled + axis] * size[axis]
+        box[axis] = Math.min(box[axis], v)
+        box[3 + axis] = Math.max(box[3 + axis], v)
+      }
       names[filled++] = patches[i] * perPatch + k * 4 ** level
+    }
+    boxes.push(box)
+  }
   if (filled !== many) throw Error('Samples do not fit their patches')
   // Samples by cell, one list behind the other.
   const slots = 2 ** Math.ceil(Math.log2(Math.max(2, 2 * many)))
@@ -295,7 +327,7 @@ function gridOf(
       }
     }
   }
-  return { level, look, all: () => through(0, many, Infinity) }
+  return { level, boxes, within: furthest * space, look, all: () => through(0, many, Infinity) }
 }
 
 /**
@@ -306,8 +338,13 @@ export function finder(many: number, size: ArrayLike<number>) {
   const finest = new Uint8Array(Math.ceil(many / perPatch)).fill(255)
   // The finest first, as they leave the least to do for the others.
   let grids: (Grid & { patches: ArrayLike<number>; name: string })[] = []
+  // Where the samples of each patch ever lay. When finer ones come or go, the coarser do the opposite.
+  const boxes = new Map<number, Box>()
+  let within = 0
+  const changesOf = (patches: ArrayLike<number>) =>
+    Array.from(patches, (patch): Change => ({ box: [...boxes.get(patch)!], within }))
   return {
-    /** `name` is what `forget` knows them by. */
+    /** `name` is what `forget` knows them by. Both tell where corners may find others now. */
     learn(some: Places, name = '') {
       const grid = gridOf(some, size, many, finest)
       for (let i = 0; i < some.patches.length; i++)
@@ -315,16 +352,29 @@ export function finder(many: number, size: ArrayLike<number>) {
       grids.push({ ...grid, patches: some.patches, name })
       grids.sort((a, b) => a.level - b.level)
       last = undefined
+      within = Math.max(within, grid.within)
+      grid.boxes.forEach((box, i) => {
+        const patch = some.patches[i]
+        const own = boxes.get(patch)
+        if (own) widen(own, box)
+        else boxes.set(patch, box)
+      })
+      return changesOf(some.patches)
     },
     forget(name: string) {
+      const gone = grids.filter((grid) => grid.name === name)
       grids = grids.filter((grid) => grid.name !== name)
       finest.fill(255)
       last = undefined
       for (const { level, patches } of grids)
         for (let i = 0; i < patches.length; i++) finest[patches[i]] = Math.min(finest[patches[i]], level)
+      return gone.flatMap(({ patches }) => changesOf(patches))
     },
     knows: () => grids.length > 0,
-    /** Finds the samples of one corner, and writes them down as number `to`. */
+    /**
+     * Finds the samples of one corner, and writes them down as number `to`. Tells how far off the third
+     * lies: infinity if there are fewer near by, and nothing if there is none at all.
+     */
     find(corner: ArrayLike<number>, way: ArrayLike<number>, out: Mix, to: number) {
       x = corner[0] * size[0]
       y = corner[1] * size[1]
@@ -338,6 +388,7 @@ export function finder(many: number, size: ArrayLike<number>) {
       }
       beginAgain()
       for (const { look } of grids) look()
+      const far = fa === Infinity ? undefined : Math.sqrt(fc)
       // Far from all samples: better any than none.
       if (fa === Infinity) for (const { all } of grids) all()
       if (fb === Infinity) {
@@ -360,6 +411,7 @@ export function finder(many: number, size: ArrayLike<number>) {
       out.samples[3 * to + 2] = c
       out.second[to] = Math.round((63 * second) / sum)
       out.third[to] = Math.round((63 * third) / sum)
+      return far
     },
   }
 }
@@ -497,7 +549,9 @@ function flatFinder(size: ArrayLike<number>) {
   const like = new Map<number, Face[]>()
   const edge = 0.02
   return {
+    /** Tells where the new ones lie. */
     learn({ ids, numbers }: Flats) {
+      const changes: Change[] = []
       for (let i = 0; i < ids.length; i++) {
         if (known.has(ids[i])) continue
         known.add(ids[i])
@@ -519,6 +573,10 @@ function flatFinder(size: ArrayLike<number>) {
           const off = (2 * close) / size[k]
           return [Math.min(...four) - off, Math.max(...four) + off]
         })
+        changes.push({
+          box: [0, 1].flatMap((to) => ends.map((both, k) => both[to] * size[k])),
+          within: 0,
+        })
         const longest = Math.max(...ends.map(([from, to], k) => (to - from) * size[k]))
         let width = apart
         while (longest > across * width) width *= 2
@@ -539,6 +597,7 @@ function flatFinder(size: ArrayLike<number>) {
           else like.set(key, [face])
         }
       }
+      return changes
     },
     find(p: ArrayLike<number>, way: ArrayLike<number>, found: number[]) {
       found.length = 0
@@ -601,6 +660,10 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
   const faces = flatFinder(size)
   const rounds = bentFinder(size)
   const { learn, forget, knows, find } = finder(many, size)
+  // Where corners may mix something else since, one box after the other. So whoever has mixed a piece need
+  // not do so again for what comes elsewhere on the shape.
+  const changes: Change[] = []
+  let extent: Extent = { box: nowhere(), reach: Infinity }
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   const corner = [0, 0, 0],
     way = [0, 0, 0],
@@ -610,11 +673,38 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
     for (let k = 0; k < 3; k++) to[k] = get(view, at + 4 * word + k * bytes) / one
   }
   return {
-    learn,
-    forget,
+    learn: (some: Places, name?: string) => void changes.push(...learn(some, name)),
+    forget: (name: string) => void changes.push(...forget(name)),
     face(flats: Flats) {
-      if (flats.bent) rounds.learn(flats.bent)
-      faces.learn(flats)
+      if (flats.bent) {
+        rounds.learn(flats.bent)
+        // Its corners are known by name only.
+        changes.push({ box: everywhere, within: 0 })
+      }
+      changes.push(...faces.learn(flats))
+    },
+    /** How much has changed up to now. */
+    changed: () => changes.length,
+    /** Where the corners lie that were mixed last. */
+    extent: () => extent,
+    /** Whether any of these may mix something else since. */
+    touched(those: readonly Extent[], since: number) {
+      for (let i = since; i < changes.length; i++) {
+        const { box, within } = changes[i]
+        for (const { box: own, reach } of those) {
+          const room = Math.min(within, reach) + 0.01
+          if (
+            box[0] - room <= own[3] &&
+            box[3] + room >= own[0] &&
+            box[1] - room <= own[4] &&
+            box[4] + room >= own[1] &&
+            box[2] - room <= own[5] &&
+            box[5] + room >= own[2]
+          )
+            return true
+        }
+      }
+      return false
     },
     /**
      * The words for these vertices, all nought while it knows no samples. The boards of a fence touch, so a
@@ -625,7 +715,11 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
       const vertices = rows.length / stride
       const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
       const out = new Uint32Array(4 * vertices)
+      extent = { box: everywhere, reach: Infinity }
       if (!knows()) return out
+      const box = nowhere()
+      let reach = 0,
+        lost = false
       const several = new Map<number, number[]>()
       for (let v = 0; v < vertices; v++) {
         read(view, v * stride, position, corner)
@@ -636,13 +730,21 @@ export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'
         if (!found.length) faces.find(corner, way, found)
         if (found.length > 1) several.set(v, [...found])
         const flat = found.length ? found[0] : -1
-        find(corner, way, mix, 0)
+        const third = find(corner, way, mix, 0)
+        if (third === undefined) lost = true
+        else reach = Math.max(reach, third)
+        for (let k = 0; k < 3; k++) {
+          box[k] = Math.min(box[k], corner[k] * size[k])
+          box[3 + k] = Math.max(box[3 + k], corner[k] * size[k])
+        }
         const to = 4 * v
         out[to] = mix.samples[0] | (mix.second[0] << 24) | ((flat < 0 ? 1 : 2) << 30)
         out[to + 1] = mix.samples[1] | (mix.third[0] << 24)
         out[to + 2] = mix.samples[2]
         out[to + 3] = Math.max(0, flat)
       }
+      // One that is far from all samples takes any, wherever they come.
+      if (!lost) extent = { box, reach }
       if (!several.size || !corners) return out
       const of = (v: number) => several.get(v) ?? (out[4 * v] >>> 30 === 2 ? [out[4 * v + 3]] : [])
       const settled = new Set<number>()
