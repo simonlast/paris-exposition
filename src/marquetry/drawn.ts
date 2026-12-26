@@ -107,6 +107,15 @@ function joined(some: Uint8Array[], long: number) {
   return all
 }
 
+/** With which part the first picture is complete, a little rougher than the full one. */
+export function firstRound(drawn: Drawn) {
+  let last = -1
+  // A shape with one lot may have nothing that is missed so much.
+  for (const [{ chunks }, ...finer] of drawn.values())
+    if (finer.length) for (const [part] of chunks) last = Math.max(last, part)
+  return last
+}
+
 /** Such a file while it still comes. */
 export type ComingDrawn = Pick<Coming, 'whole' | 'part'> & { drawn: Drawn }
 export async function readDrawn(

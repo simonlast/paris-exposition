@@ -894,32 +894,23 @@ export function storeOf(
    * Ask for steps before any view misses them, such as those that a first view is known to need.
    * They wait for as long as it takes. With `keep` they also stay while anything else can go,
    * those that are there already as well, until they are brought anew with others or `keepNone`.
-   * `comes` tells for each step when it will be there, where that is known. Without it the steps are
-   * those of a place that somebody is on the way to, and go before what the views ask for: a view
-   * that has only just come there also misses what is hidden, several times as much.
+   * They go before what the views ask for: a view that has only just come there also misses what is
+   * hidden, several times as much.
    */
-  function bring(
-    steps: (shape: Shape) => number[] | undefined,
-    keep = false,
-    comes?: (shape: Shape) => number[] | undefined,
-  ) {
+  function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
     if (keep) {
       keepNone()
       for (const one of [...coming]) giveUp(one)
     }
     for (const shape of shapes) {
-      const when = comes?.(shape)
       const some = (!shape.gone && steps(shape)) || []
       const roughness = roughnessIn(some)
-      for (const [i, step] of some.entries()) {
+      for (const step of some) {
         if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        // Only so many are on their way at once, so none may wait for the end of a file while
-        // others are there. Where nothing is known of that, the simpler ones go first.
-        const by = comes ? 1 + 1 / (1 + Math.max(0, when?.[i] ?? step)) : roughness(shape, step)
-        asked.push({ shape, step, by, call: Infinity, who: 'first' })
+        asked.push({ shape, step, by: roughness(shape, step), call: Infinity, who: 'first' })
       }
     }
   }

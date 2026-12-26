@@ -197,20 +197,20 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const view = fromTheGate ? firstView : undefined
     // Some places have a file with all that is drawn there.
-    const place = !fromTheGate && opening && nearest(knownPlaces, opening)?.[5]
-    const free = Promise.all([first, fair, volumes])
-    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
+    const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
+    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
-    const expected = place
-      ? apart.goTo(place).then(async (known): Promise<Known> => {
-          if (known.drawn) return known
-          return { steps: (await stepsAt(knownPlaces, opening)) ?? new Map() }
-        })
-      : undefined
-    if (opening && !view && !place)
+    const go = async (place: string): Promise<Known> => {
+      // Behind what the page can't begin without.
+      if (fromTheGate) await Promise.all([first, fair, volumes])
+      const known = await apart.goTo(place)
+      if (known.drawn) return known
+      return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
+    }
+    const expected = place ? go(place) : undefined
+    if (opening && !place)
       void recall(pieces[0], opening)
         .catch(() => undefined)
         .then((steps) => steps ?? stepsAt(knownPlaces, opening))
@@ -222,7 +222,8 @@ export async function world(
     return {
       ...library,
       known: expected ?? apart.known,
-      came: expected?.then(apart.free) ?? apart.came,
+      came: Promise.resolve(expected).then(apart.complete),
+      whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
       goTo: apart.goTo,
       free: apart.free,
@@ -248,7 +249,8 @@ export async function world(
     .then((all) => all?.came)
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
-  // Shapes go first: a picture shows blurred until all of it is there, but a wall not at all.
+  // Shapes go first until none is missing: a picture shows blurred until all of it is there, but a
+  // wall not at all.
   if (fromTheGate) expectPictures(firstPictures, Promise.all([opened.then((all) => all?.came), volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
@@ -469,7 +471,7 @@ export async function world(
   // Some 120 MB of it lie around the gate, and nobody sees light on shapes that are not there. So
   // the file of the first view comes before it.
   let lineFree = !library
-  void library?.came.then(() => (lineFree = true))
+  void library?.whole.then(() => (lineFree = true))
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
