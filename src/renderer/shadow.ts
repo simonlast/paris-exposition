@@ -29,7 +29,7 @@ import {
 const street = 48
 const tiles = 16
 const tile = (2 * street) / tiles
-const fadeEnd = 43 / (2 * street)
+const fadeEnd = 38 / (2 * street)
 
 // Three copies the colour map onto the depth draw. Opaque solid casters
 // don't sample it. Match this hook when preparing the programs below.
@@ -578,7 +578,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
 const siteLight = `
   float farWeight(vec2 uv){
     vec2 e=abs(uv-.5);
-    float inside=smoothstep(.35,${fadeEnd},shadowFocus.z*length(uv-shadowFocus.xy));
+    float inside=smoothstep(.29,${fadeEnd},shadowFocus.z*length(uv-shadowFocus.xy));
     return max(inside,smoothstep(.46,.495,max(e.x,e.y)));
   }
   // One band of the map, through a cubic B-spline. Four filtered samples stand

@@ -35,7 +35,7 @@ const farSun = `
    }
    float farSun(vec3 light){
     vec3 p=placeOf(st);
-    float far=-p.z,beyond=smoothstep(30.,40.,far),part=1.-smoothstep(110.,150.,far);
+    float far=-p.z,beyond=smoothstep(28.,38.,far),part=1.-smoothstep(110.,150.,far);
     // What shines less than dull paint in the sun has none to lose.
     part*=smoothstep(.55,1.1,dot(light,vec3(.2126,.7152,.0722))/looked.x);
     if(walk<=0.||looked.x<=0.||part<=0.||sun.w<=0.)return 1.;
@@ -52,9 +52,8 @@ const farSun = `
     // As far as those maps look past: a third of a metre off the face, and close by the depth of a
     // flute or a cut letter.
     float least=mix(.003,.008,beyond)+.4*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
-    int steps=beyond>0.?12:6;
-    for(int i=1;i<=steps;i++){
-     float way=float(i)/float(steps);
+    for(int i=1;i<=6;i++){
+     float way=float(i)/6.;
      vec3 q=p+sun.xyz*max(reach*way*way,.6*dot_*float(i));
      vec2 at=(floor((q.xy/-q.z-ray.zw)/ray.xy/pixels)+.5)*pixels;
      if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))break;
