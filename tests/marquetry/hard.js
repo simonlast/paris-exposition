@@ -174,6 +174,8 @@ export const cases = {
     const { joined } = it
     look(camera, ...places[0])
     if (joined) {
+      // Nothing may be on its way when they come, or it would bring the rest of them.
+      window.renderProbe.unfed = true
       it.draw()
       await it.turn()
       const store = joined.store()

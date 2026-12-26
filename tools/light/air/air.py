@@ -210,6 +210,27 @@ def main(eyes, file):
     np.savez_compressed(file, at=[x, z, side], **out)
 
 
+def filled(a, most=21):
+    """A cell can lie in a gap of a hollow wall and still count as open. It is then far darker than those around it,
+    and shows as a dark spot on the wall. Such a cell takes the light of the brighter half around it. `most` is one
+    stop. Not for the finest cells: there a dark corner can be as small as one."""
+    a, known = a.astype('f4'), a[..., 3] > 0
+    light = np.where(known, a[..., 0], np.nan)
+    wide = np.pad(light, 1, constant_values=np.nan)
+    ways = [(i, j, k) for i in (0, 1, 2) for j in (0, 1, 2) for k in (0, 1, 2) if (i, j, k) != (1, 1, 1)]
+    n = light.shape
+    around = np.stack([wide[i:i + n[0], j:j + n[1], k:k + n[2]] for i, j, k in ways])
+    some = known & (np.isfinite(around).sum(0) > 8)
+    middle = np.full(n, np.nan, 'f4')
+    middle[some] = np.nanmedian(around[:, some], 0)
+    spots = np.argwhere(some & (light < middle - most))
+    out = a.copy()
+    for i, j, k in spots:
+        box = tuple(slice(max(0, c - 1), c + 2) for c in (i, j, k))
+        out[i, j, k] = a[box][known[box] & (light[box] >= middle[i, j, k])].mean(0)
+    return out
+
+
 def smooth(a, turns=6):
     """Takes chance out of the cells of a square: each moves towards those beside it, as far as they are alike."""
     a, known = a.astype('f4'), a[..., 3] > 0
@@ -246,7 +267,7 @@ def join(folder, *files):
     in the other file, which is named by what is in it."""
     parts, last = [dict(np.load(f)) for f in files], len(CELLS) - 1
     for p in parts:
-        p.update({k: rounded(smooth(p[k])) for k in p if k != 'at'})
+        p.update({k: rounded(smooth(p[k] if k == 'level0' else filled(p[k]))) for k in p if k != 'at'})
     all_, blocks = np.zeros((5 * BLOCK, BLOCK, 5 * BLOCK, 8), 'u1'), []
     os.makedirs(folder, exist_ok=True)
     with open(f'{folder}/air.bin', 'wb') as out:

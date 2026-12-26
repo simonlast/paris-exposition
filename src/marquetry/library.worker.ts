@@ -1,5 +1,5 @@
 import { firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
-import type { Piece } from './file.ts'
+import { readPieces, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
@@ -8,7 +8,7 @@ import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
 import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
-import { wishes } from './wishes.ts'
+import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
 // and give them to the page, which only has to hand the vertices on to the card.
@@ -29,6 +29,10 @@ export type Ask =
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number; later?: boolean }
+  /** A file like those has the outlines of the whole scene, and goes by the number 0. */
+  | { outlines: string }
+  /** What comes next is wanted before all else (`foremost`). */
+  | { rush: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
   | { rest: true }
   | { known: Steps }
@@ -63,7 +67,9 @@ async function serve(port: MessagePort, need: Need) {
     return void under.delete(need.read)
   }
   if ('part' in need) {
-    const bytes = await (need.of === goal?.of ? goal.coming : undefined)?.part(need.part)
+    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
+      need.part,
+    )
     return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
@@ -180,12 +186,72 @@ let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefine
 let release = () => {}
 const released = new Promise<void>((done) => (release = done))
 /** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
+async function hurry() {
+  if (rush) return
+  fetched.rush(true)
+  let over = () => {}
+  rush = new Promise((done) => (over = done))
+  const began = performance.now()
+  // Should one of them need what waits itself, all goes on once nothing comes any more.
+  for (let idle = 0; idle < 5 && performance.now() - began < 3000;) {
+    await new Promise((done) => setTimeout(done, 20))
+    if (!pressing.size && performance.now() - began > 200) break
+    idle = fetched.rushing() || !pressing.size ? 0 : idle + 1
+  }
+  rush = undefined
+  fetched.rush(false)
+  over()
+}
+let rush: Promise<void> | undefined
+// Steps that have not been read yet, and those of them that all else waits for.
+const asked = new Map<number, [shape: number, step: number]>()
+const pressing = new Set<number>()
+/** Has a step come before all else, also if what it needs is on the line already or waits there. */
+async function press(id: number) {
+  if (!asked.has(id) || pressing.has(id)) return
+  pressing.add(id)
+  const [shape, step] = asked.get(id)!
+  const all = await library!
+  const where = places.get(shape)!
+  const { at, begin, step: takes } = readPieces(all.at(where).head)
+  const stepAt = (i: number) => begin.findIndex((_, s) => i < begin[s + 1])
+  // It is written against the simpler steps, which the reader may not have any more.
+  const needed = new Set([step])
+  for (const s of needed)
+    takes.forEach((by, i) => {
+      const under = by === s ? stepAt(i) : -1
+      if (under >= 0 && i >= begin[under]) needed.add(under)
+    })
+  for (const s of needed)
+    for (const [file, block] of all.blocksOf(where, at[begin[s]], at[begin[s + 1]]))
+      fetched.wake(
+        files[file],
+        all.packed[file].slice(0, block).reduce((a, b) => a + b, 0),
+      )
+}
+// What gives all shapes their outline.
+let outlines: ComingDrawn | undefined
+async function outline(file: string) {
+  onLine++
+  try {
+    const line = await wholeFile(file, await store, { priority: 'high' })
+    outlines = await readDrawn(line, (await library!).where, unpackSmall)
+    post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
+    await outlines.whole
+  } catch (error) {
+    if (!outlines) post({ steps: new Map(), of: 0 })
+    console.warn(`No file of outlines: ${error}`)
+  } finally {
+    onLine--
+  }
+}
 async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
     const { signal } = mine.stop
+    await rush
     const line = later ? inTwo(picture, released) : fetch
     const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
     const { where } = await library!
@@ -243,7 +309,9 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('outlines' in data) return void outline(data.outlines)
   if ('rest' in data) return release()
+  if ('rush' in data) return void hurry()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)
@@ -264,10 +332,25 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('step' in data || 'cut' in data) {
     const { shape, where } = data
     if (where) places.set(shape, where)
-    wanted.add(id, by, () => bring(id, shape, 'cut' in data ? data.cut : data.step))
-  } else if (wanted.rank(id, by)) post({ id, dropped: true })
+    if ('step' in data) asked.set(id, [shape, data.step])
+    const add = () =>
+      wanted.add(id, by, () =>
+        bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
+      )
+    // There are more outlines than may be under way, so they take their turn once they are here.
+    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
+    else add()
+  } else if (wanted.rank(id, by)) {
+    gone(id)
+    post({ id, dropped: true })
+  }
+  if (by >= foremost) void press(id).catch(() => {})
 }
 const places = new Map<number, Where>()
+function gone(id: number) {
+  asked.delete(id)
+  pressing.delete(id)
+}
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])

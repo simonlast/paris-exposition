@@ -22,10 +22,20 @@ import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from '.
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
-import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
+import {
+  across,
+  lookUp,
+  lookUpAny,
+  nameOf,
+  nameOfLaid,
+  sheetOf,
+  type Laid,
+  type Layout,
+  type Sheet,
+} from './sheet.ts'
 import type { Known, Steps } from './first.ts'
 import { offWithout, storeOf, type Shape, type Source } from './store.ts'
-import { share, useShared, type Shared } from './blend.ts'
+import { loose, share, useShared, type Drawn, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
 import { reader, readPieces } from './file.ts'
@@ -287,8 +297,31 @@ const copiedPlace = `
   #define instanceColor joinedColor
 `
 const alonePlace = `
+  // Read by others that share the shader.
+  #define instanceMatrix joinedMatrix
+  #define instanceColor joinedColor
   #define modelMatrix joinedMatrix
   #define modelViewMatrix (viewMatrix*joinedMatrix)
+  #define normalMatrix joinedNormal
+`
+// For finishes that share a shader, some of which are copied and some of which stand alone.
+const eitherPlace = `
+  uniform bool joinedAlone;
+  mat4 joinedModel,joinedModelView;
+  void joinedStand(){
+    joinedModel=modelMatrix;
+    joinedModelView=modelViewMatrix;
+    joinedNormal=normalMatrix;
+    if(joinedAlone){
+      joinedModel=joinedMatrix;
+      joinedModelView=viewMatrix*joinedMatrix;
+      joinedNormal=transpose(inverse(mat3(joinedModelView)));
+    }
+  }
+  #define instanceMatrix joinedMatrix
+  #define instanceColor joinedColor
+  #define modelMatrix joinedModel
+  #define modelViewMatrix joinedModelView
   #define normalMatrix joinedNormal
 `
 // For each piece in the lists of a view, where the places of its copies begin.
@@ -315,11 +348,21 @@ type Table = {
 type Own = Pick<NonNullable<Part['own']>, 'name' | 'size'>
 const rowsFor = (own?: Own) => (own && own.size > 1 ? 5 : 4)
 type Code = { vertexShader: string; fragmentShader: string; uniforms: object }
-function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?: Layout) {
+/** Every way in which the shapes of finishes with the same shader lie, and whether only some are copied. */
+type Lying = { ways: readonly Laid[]; either: boolean }
+function placed(
+  shader: Code,
+  table: Table,
+  copied: boolean,
+  own?: Own,
+  layout?: Layout,
+  laid?: readonly Laid[],
+  either = false,
+) {
   Object.assign(shader.uniforms, { joinedTable: table, joinedOrder: table.order })
   if (layout) Object.assign(shader.uniforms, { joinedSlots: table.slots, joinedCorners: table.corners })
   // A finish may have no use for the numbers.
-  if (own && shader.vertexShader.includes(own.name)) {
+  if (own && !laid && shader.vertexShader.includes(own.name)) {
     const { name, size } = own
     const type = ['float', 'vec2', 'vec3', 'vec4'][size - 1]
     const declared = new RegExp(`(attribute|in)(\\s+${type}\\s+)([^;]*\\b${name}\\b[^;]*);`)
@@ -331,14 +374,18 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?:
         return others.length ? kind + type + others + ';' : ''
       })
   }
-  const found = layout && lookUp(shader.vertexShader, layout)
+  const found = laid
+    ? lookUpAny(shader.vertexShader, laid)
+    : layout && lookUp(shader.vertexShader, layout)
   if (found) shader.vertexShader = found.text
   const start =
     '$&\n joinedPlace();' +
     (found ? 'joinedLoad();' : '') +
-    (copied
-      ? ''
-      : `
+    (either
+      ? 'joinedStand();'
+      : copied
+        ? ''
+        : `
       joinedNormal=transpose(inverse(mat3(viewMatrix*joinedMatrix)));
       #ifdef USE_NORMALMAP_OBJECTSPACE
         joinedTurn=joinedNormal;
@@ -347,7 +394,7 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own, layout?:
     (found ? sheetLookup : '') +
     lookup +
     (found ? `${found.head}\nvoid joinedLoad(){\n${found.load}}\n` : '') +
-    (copied ? copiedPlace : alonePlace) +
+    (either ? eitherPlace : copied ? copiedPlace : alonePlace) +
     shader.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/, start)
   // The normal map of a statue is in the directions of the cast itself. Three
   // turns it per pixel, so the pixel needs the turn of its own piece.
@@ -379,6 +426,7 @@ function finishFrom(
   own?: Own,
   shared?: Shared,
   layout?: Layout,
+  all?: Lying,
 ) {
   const joined = Object.create(material) as T.Material
   const { id, uuid } = new T.Material()
@@ -398,7 +446,18 @@ function finishFrom(
     })
   const blend = shared && useShared(joined, material as T.MeshStandardMaterial, shared)
   const key = blend ? joined.customProgramCacheKey : () => material.customProgramCacheKey()
-  const more = '-joined' + (own ? own.name + own.size : '') + (layout ? nameOf(layout) : '')
+  const laid = blend && layout && all?.ways,
+    either = !!laid && all!.either
+  const lies = layout && nameOfLaid({ layout, own })
+  const more =
+    '-joined' +
+    (laid
+      ? (either ? 'either' : '') + laid.map(nameOfLaid).join(';')
+      : layout
+        ? lies
+        : own
+          ? own.name + own.size
+          : '')
   joined.customProgramCacheKey = () => key() + more
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
@@ -407,9 +466,54 @@ function finishFrom(
     // With a sheet nobody declares it.
     if (blend && !layout)
       shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
-    placed(shader, table, copied, own, layout)
+    placed(shader, table, copied, own, layout, laid, either)
+    if (either) shader.uniforms.joinedAlone = { value: !copied }
+    if (laid) shader.uniforms.joinedLaid = { value: laid.findIndex((one) => nameOfLaid(one) === lies) }
   }
   return joined
+}
+
+// Glass and whatever else is drawn by itself keeps its own corners and its place in the order.
+// Only its text is laid beside that of others.
+function looseKey(mesh: T.Mesh) {
+  const m = mesh.material
+  if (!(m instanceof T.MeshStandardMaterial) || m.alphaTest > 0 || m.alphaHash || !m.visible) return
+  // Three draws such a finish twice, and turns what is the front for the first time.
+  if (m.transparent && m.side === T.DoubleSide && !m.forceSinglePass) return
+  if (mesh.morphTargetInfluences || mesh instanceof T.SkinnedMesh) return
+  const { color } = mesh.geometry.attributes
+  return [
+    loose,
+    m.uuid,
+    m.vertexColors && color?.itemSize,
+    several(mesh),
+    several(mesh) && !!mesh.instanceColor,
+  ].join()
+}
+const asLoose = (mesh: T.Mesh): Drawn => {
+  const m = mesh.material as T.MeshStandardMaterial
+  return {
+    material: m,
+    geometry: mesh.geometry,
+    layout: loose,
+    copied: several(mesh),
+    colour: several(mesh) && !!mesh.instanceColor,
+    apart: [m.transparent, m.alphaToCoverage].join(),
+  }
+}
+function looseFrom(mesh: T.Mesh, shared: Shared) {
+  const material = mesh.material as T.MeshStandardMaterial
+  const stand = Object.create(material) as T.Material
+  const { id, uuid } = new T.Material()
+  Object.defineProperties(stand, { id: { value: id }, uuid: { value: uuid } })
+  const blend = useShared(stand, material, shared)
+  // The text names the tones itself, whether a shape has them or not.
+  Object.defineProperty(stand, 'vertexColors', { value: false })
+  stand.onBeforeCompile = (shader, renderer) => {
+    material.onBeforeCompile(shader, renderer)
+    blend(shader)
+  }
+  return stand
 }
 
 // Whether a finish places a copy only as part of the whole move to the world, so
@@ -771,6 +875,15 @@ const fitsShort = (shapes: T.BufferGeometry[]) =>
     for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
     return true
   })
+/**
+ * The bytes that shapes may take on the card. What is near takes up to a gigabyte in the view alone,
+ * and as much again behind one's back. A computer with 8 GB of memory or less, or one that doesn't
+ * say, gets by with half, and sees some of it come when it turns.
+ */
+const roomFor = (chooses: boolean) => {
+  const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
+  return (chooses ? (deviceMemory > 8 ? 2 : 1) : 0.5) * 2 ** 30
+}
 // The lists that a joined shape will have, without a number in them.
 function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   const g = new T.BufferGeometry()
@@ -1616,6 +1729,8 @@ export function* joining(
   function* take(root: T.Object3D) {
     const added: Group[] = []
     const sets = new Map<string, Part[]>()
+    // What is drawn by itself, such as glass, by finish and by what its shapes tell of a vertex.
+    const single = new Map<string, T.Mesh[]>()
     const add = (part: Part) => {
       const { mesh, shapes } = part
       const { attributes } = shapes[0]
@@ -1645,7 +1760,11 @@ export function* joining(
           const { geometry } = mesh
           if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
           if (eligible(mesh)) add(carried(mesh))
-          else mesh.geometry = geometry
+          else {
+            mesh.geometry = geometry
+            const key = looseKey(mesh)
+            if (key) single.set(key, [...(single.get(key) ?? []), mesh])
+          }
         }
       }
     // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
@@ -1656,22 +1775,49 @@ export function* joining(
     // Finishes that differ in a few lines share a shader.
     yield
     const shared = share(
-      new Map(
-        [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
+      new Map<string, Drawn>([
+        ...[...single].map(([key, [mesh]]): [string, Drawn] => [key, asLoose(mesh)]),
+        ...[...sets].map(([key, [{ mesh, copied, colour, own }]]): [string, Drawn] => [
           key,
           {
             material: mesh.material as T.MeshStandardMaterial,
             // As it is drawn: joining may have changed how many numbers a tone has.
             geometry: made.get(sets.get(key)!)!.geometry,
-            layout: made.get(sets.get(key)!)!.layout,
+            // Looked up from a sheet, they are the same to the finish however they lie there.
+            layout: made.get(sets.get(key)!)!.sheet ? '' : made.get(sets.get(key)!)!.layout,
             copied,
             colour: !!colour,
-            apart: [own && own.name + own.size, mesh.receiveShadow].join(),
+            apart: [
+              !made.get(sets.get(key)!)!.sheet && own && own.name + own.size,
+              mesh.receiveShadow,
+            ].join(),
           },
         ]),
-      ),
+      ]),
       renderer,
     )
+    for (const [key, meshes] of single) {
+      const blend = shared.get(key)
+      if (blend) for (const mesh of meshes) mesh.material = finishOf(key, () => looseFrom(mesh, blend))
+    }
+    const families = new Map<number, { laid: Map<string, Laid>; copied: Set<boolean> }>()
+    for (const [key, members] of sets) {
+      const family = shared.get(key),
+        { sheet } = made.get(members)!
+      if (!family || !sheet) continue
+      const [{ own, copied }] = members
+      const one = { layout: sheet.layout, own }
+      if (!families.has(family.id)) families.set(family.id, { laid: new Map(), copied: new Set() })
+      const all = families.get(family.id)!
+      all.laid.set(nameOfLaid(one), one)
+      all.copied.add(copied)
+    }
+    const lying = new Map<number, Lying>()
+    for (const [id, { laid, copied }] of families) {
+      // In the same order whichever shape came first.
+      const ways = [...laid].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, one]) => one)
+      lying.set(id, { ways, either: copied.size > 1 })
+    }
     const leaving = new Set<T.Object3D>()
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!
@@ -1763,7 +1909,15 @@ export function* joining(
       const material = model.material as T.MeshStandardMaterial
       const { copied, colour, own } = members[0]
       const finish = finishOf(key, () =>
-        finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
+        finishFrom(
+          material,
+          table,
+          copied,
+          own,
+          shared.get(key),
+          sheet?.layout,
+          lying.get(shared.get(key)?.id ?? -1),
+        ),
       )
       // Finishes with the same shader share a program, and one colour is for one of them only.
       if (dull.length + cornered.length && !named.has(finish)) {
@@ -2082,8 +2236,8 @@ export function* joining(
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
-      // may need as much again: a shadow that is a little coarse shows less than a leaf that is.
-      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 / 4 : 1 / 8) : 1,
+      // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
+      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 : 0.5) * waits() : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2115,6 +2269,9 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
+  // How much less than the eye's own picture all else counts until that is there: next to nothing. With
+  // a quarter, a new place had three times as many bytes sent before its picture was whole.
+  const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
@@ -2132,6 +2289,22 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
+  // From this share of what is seen that is far too rough on, it is a leap and no walk.
+  const leapt = 0.15
+  let feeding: ReturnType<typeof setTimeout> | undefined
+  /** Goes on taking shapes in until the next picture, in small parts so that it isn't late. */
+  function feedOn() {
+    clearTimeout(feeding)
+    if (probe?.unfed) return
+    const until = performance.now() + 100
+    const next = () => {
+      feeding = undefined
+      if (!store?.waits() || performance.now() > until) return
+      if ((!card || card.behind() < 48e6) && store.feed(12e6, 4)) gl.flush()
+      feeding = setTimeout(next, 2)
+    }
+    feeding = setTimeout(next)
+  }
   const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
   // How far the nearest copy of a shape is from a point.
   function awayFrom(shape: Shape, x: number, y: number, z: number) {
@@ -2153,8 +2326,9 @@ export function* joining(
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     }
-    chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
-    if (unseen || store!.crowded() || probe?.noAhead) return
+    const landing = !unseen && !probe?.sameRank && unfinished()
+    chooser!.about(look, { later: landing ? waits() / 4 : undefined })
+    if (unseen || store!.crowded() || probe?.noAhead || (landing && !probe?.mixed)) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
@@ -2589,6 +2763,7 @@ export function* joining(
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             const part = budget.part() * (rests ? 1 : 0.5) + more
             store?.load(3.5e6 * part, 1.75 * part)
+            if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)
         others = 0
@@ -2609,7 +2784,7 @@ export function* joining(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
@@ -2710,7 +2885,10 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
-    async bring({ steps, drawn, of: file = 0 }: Known, keep = false) {
+    /** Takes in the outlines of the whole scene as their file comes. */
+    outline: ({ drawn }: Known) =>
+      void (drawn && store?.bringDrawn(0, ({ source }) => drawn.get(source.where?.[0] ?? -1))),
+    async bring({ steps, drawn, of: file = 1 }: Known, keep = false) {
       if (!store) return
       const of = ({ source }: Shape) => source.where?.[0] ?? -1
       if (drawn) store.bringDrawn(file, (shape) => drawn.get(of(shape)), keep)
@@ -2725,15 +2903,19 @@ export function* joining(
         await new Promise((done) => setTimeout(done, 4))
       }
     },
-    /** Tell where the eye is about to go, so that what it needs there comes on the way. */
+    /**
+     * Tell where the eye is about to go, so that what it needs there comes on the way. True if
+     * shapes lack their outline there, which all else should wait for.
+     */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
-      if (!visitor) return
+      if (!visitor) return false
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
         return off < near ? error / (slope * Math.max(1, off)) : undefined
       })
+      return !!store?.urges()
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {

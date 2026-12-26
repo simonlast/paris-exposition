@@ -141,7 +141,15 @@ export function readingApart(
       void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
       return known
     },
+    /** Fetches what gives all shapes their outline, beside the file of any place. */
+    outlines: (file: string) =>
+      new Promise<Known>((done) => {
+        goals.set(0, done)
+        post({ outlines: whole(file) })
+      }),
     rest: () => post({ rest: true }),
+    /** Has what is asked for next come before all that is on the line. */
+    rush: () => post({ rush: true }),
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */
