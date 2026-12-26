@@ -775,7 +775,22 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float cost=apart+.02*dot(off,off);
      if(cost<best){best=cost;near=c;ready=told.r>.5;}
     }
-    return all>.0005?sum/all:near;
+    if(all>.0005)return sum/all;
+    // A leaf that has moved since the trace hangs before what was sky then, and would be black. It
+    // takes the light of the nearest dot as far off as itself.
+    if(best>.3)for(int ring=0;ring<6;ring++){
+     for(int k=0;k<12;k++){
+      float a=float(k)*.5236+float(ring)*.26;
+      ivec2 cell=ivec2(clamp(at+3.*exp2(float(ring))*vec2(cos(a),sin(a)),vec2(0.),size-1.));
+      vec2 told=texelFetch(range,cell,0).rg;
+      float apart=abs(told.g-deep)*16.;
+      if(told.r>.5||apart>=best)continue;
+      best=apart;ready=false;
+      near=exp2(texelFetch(skyPart,cell,0).rgb*9.-8.)*skyLight+exp2(texelFetch(sunPart,cell,0).rgb*9.-8.)*sunLight;
+     }
+     if(best<.3)break;
+    }
+    return near;
    }
 `
   const flat = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}'
