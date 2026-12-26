@@ -99,18 +99,28 @@ const byKind = () =>
       return [kind, +(some.reduce((n, { bytes }) => n + bytes, 0) / 1e6).toFixed(1)]
     }),
   )
+/** Each file: when it was there and when it was asked for, in seconds, its kind, bytes, name and which part. */
 const filesSince = (begun) =>
-  came.map(({ at, address, bytes }) => [
+  came.map(({ at, asked, address, range, bytes }) => [
     +((at - begun) / 1000).toFixed(2),
+    +((asked - begun) / 1000).toFixed(2),
     kindOf(address),
     bytes,
     new URL(address).pathname.split('/').slice(-2).join('/'),
+    range,
   ])
 function listen(page) {
   page.on('requestfinished', async (request) => {
     const at = Date.now()
     const size = await request.sizes().catch(() => undefined)
-    if (size) came.push({ at, address: request.url(), bytes: Math.max(0, size.responseBodySize) })
+    if (size)
+      came.push({
+        at,
+        asked: request.timing().startTime || at,
+        address: request.url(),
+        range: request.headers().range?.slice(6) ?? '',
+        bytes: Math.max(0, size.responseBodySize),
+      })
   })
 }
 
