@@ -1,0 +1,42 @@
+name: Parts of a picture on a Mac GPU
+# What each part of the light costs, on the published site: tools/proof/parts.mjs. Needs no build, so
+# an answer takes minutes. The Mac is a virtual M1: its shares say something, its milliseconds don't.
+on:
+  workflow_dispatch:
+    inputs:
+      options:
+        description: Options of the tool, parted by spaces, such as --less=sunShadow,all
+        type: string
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/parts.yml', 'tools/proof/parts.mjs']
+permissions:
+  contents: read
+concurrency:
+  group: parts-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parts:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci)
+      - run: npx playwright install chromium
+      - name: Time them
+        env:
+          OPTIONS: ${{ inputs.options }}
+        # Split at spaces on purpose, and never run as code.
+        run: |
+          set -f
+          { echo '```'; node tools/proof/parts.mjs $OPTIONS; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: parts
+          include-hidden-files: true
+          path: .test/parts
