@@ -1110,7 +1110,13 @@ function turfMaterial(map: T.Texture) {
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.6,1.5,1.2)*mix(.78,1.,turfAway);',
+          `#include <aomap_fragment>
+        vec3 turfSky=vec3(1.6,1.5,1.2);
+        #ifdef SOFT_READ
+          // Light that was traced ahead needs no more.
+          turfSky=mix(turfSky,vec3(1.1),softKnown);
+        #endif
+        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);`,
         )
   }
   return material

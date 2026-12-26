@@ -2611,8 +2611,15 @@ function beddingMaterial(clock: { value: number }) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
           float open=clamp(vPlant.x,0.,1.);
+          // Where the light was traced ahead, a leaf is what it is in the trace: matt paint that lets
+          // through as much as it sends back, and greener. Without that light, a little white on it
+          // stands for the pale look of sunlit boughs, and washes the green out.
+          float kept=0.;
+          #ifdef SOFT_READ
+            kept=softKnown;
+          #endif
           #if NUM_DIR_LIGHTS > 0
-            float beam=mix(.12,1.,smoothstep(.1,.62,open));
+            float beam=mix(.12*(1.-kept),1.,smoothstep(.1,.62,open));
             float pixel=length(fwidth(vViewPosition));
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
@@ -2622,29 +2629,30 @@ function beddingMaterial(clock: { value: number }) {
             vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
-            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.5*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
-            reflectedLight.directDiffuse+=blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
+            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
+            passing=mix(passing,diffuseColor.rgb*mix(vec3(1.1,1.3,.6),vec3(.9),petal),kept);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*mix(max(0.,-facing)*.66+.12+glow,max(0.,-facing)+.3*glow,kept);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
+          reflectedLight.directDiffuse*=mix(1.,mix(1.2,1.,kept),turf);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
-            reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
+            reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
           #endif
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? mix(2.1,.5,kept) : .5),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : 1.6),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
