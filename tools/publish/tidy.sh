@@ -50,6 +50,7 @@ awk -F '\t' '{ k = $1 ~ /\// ? substr($1, 1, index($1, "/")) : "shapes and build
 awk -F '\t' '{ mb += $2 / 1e6 } END { printf "In all: %d files, %d MB\n", NR, mb }' "$work/there"
 [ -s "$work/old" ] || exit 0
 cut -f1 "$work/old" > "$work/keys"
+grep / "$work/old" | awk -F '\t' '{ printf "In a folder: %s, %d MB, %s\n", $1, $2 / 1e6, $3 }' || true
 echo "Some of them: $(shuf -n 5 "$work/keys" | tr '\n' ' ')"
 sum=$(sha256sum < "$work/keys" | cut -c1-16)
 if [ "$sum" != "$(cat "$here/tidy.txt" 2>/dev/null)" ]; then
