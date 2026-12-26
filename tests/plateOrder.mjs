@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 const dir = mkdtempSync(join(tmpdir(), 'paris-plates-'))
 const read = (batch, id) => readFileSync(join(dir, batch, id + '.png'))
 try {

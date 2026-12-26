@@ -1,5 +1,5 @@
 import { layer } from './tiling.ts'
-import { east, line, pitch } from '../south/towerSites.ts'
+import { east, line, pitch } from '../places/south/towerSites.ts'
 
 // The paved floor under both long galleries: large pale slabs, two to a bay and three
 // deep, with thin joints (A45557S, A45594S). Each was laid by hand, so each lies a few

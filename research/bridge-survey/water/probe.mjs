@@ -6,7 +6,7 @@ import * as T from 'three'
 import { MeshBVH, ObjectBVH, acceleratedRaycast } from 'three-mesh-bvh'
 import { createServer } from 'vite'
 import { lens } from '../../../tests/galleryRoof.mjs'
-import { waterLevel, station, transverse } from '../../../src/bridgeSurvey.ts'
+import { waterLevel, station, transverse } from '../../../src/archive/surveys/bridgeSurvey.ts'
 
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
@@ -16,14 +16,14 @@ async function district() {
   globalThis.window = {}
   T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
   const load = (name) => server.ssrLoadModule('/src/' + name + '.ts')
-  const { streetMaterials } = await load('streetMaterials')
+  const { streetMaterials } = await load('kit/streetMaterials')
   const m = await streetMaterials()
-  const { decodeGilding } = await load('gilding')
-  const { castIron } = await load('bridgeIron')
-  const data = readFileSync('src/gilding.bin')
+  const { decodeGilding } = await load('kit/gilding')
+  const { castIron } = await load('places/bridge/bridgeIron')
+  const data = readFileSync('src/kit/gilding.bin')
   const gilding = decodeGilding(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
   const scene = new T.Scene()
-  const { district } = await load('district')
+  const { district } = await load('places/district')
   district(scene, m, new T.Texture(), gilding, castIron())
   scene.updateMatrixWorld(true)
   return scene

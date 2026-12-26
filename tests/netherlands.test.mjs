@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, places, walkable } from '../src/model.ts'
+import { groundHeight, places, walkable } from '../src/world/model.ts'
 
 // Points in the building's own frame, x to the river and z to the visitors.
 const yaw = (-5.71 * Math.PI) / 180

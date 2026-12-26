@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { simplify, Tiers } from '../src/renderer/tiers.ts'
-import { post } from '../src/south/avenueLamps.ts'
+import { post } from '../src/places/south/avenueLamps.ts'
 
 // A shape as the workshop packs it.
 function packed(g) {

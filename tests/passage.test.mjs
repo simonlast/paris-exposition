@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bookmark, parseBookmark } from '../src/bookmark.ts'
+import { bookmark, parseBookmark } from '../src/app/bookmark.ts'
 import {
   ascend,
   entrance,
@@ -11,9 +11,9 @@ import {
   move,
   overWater,
   standing,
-} from '../src/flight.ts'
-import { eyeLevel, slide, standHeight, walkable, walkingEye } from '../src/model.ts'
-import { lowerWay, onQuay } from '../src/passage.ts'
+} from '../src/app/flight.ts'
+import { eyeLevel, slide, standHeight, walkable, walkingEye } from '../src/world/model.ts'
+import { lowerWay, onQuay } from '../src/world/passage.ts'
 
 const stand = (x, z, more) => ({ x, z, y: walkingEye, yaw: 0, pitch: 0, ...more })
 // West and east of the bridge, on the low quay of each bank.

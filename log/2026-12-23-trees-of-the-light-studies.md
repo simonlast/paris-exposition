@@ -13,7 +13,7 @@
 - The avenue behind it has a new form, a chestnut built of tufts (`tufted`, form 20). Tall narrow tufts
   read as conifers, so they are now about as wide as they are high. Its
   heights follow the skyline of the photograph.
-- Leaves of that form spread flatter (`droop` in `src/treeCrown.ts`). Every other chestnut leaf hangs
+- Leaves of that form spread flatter (`droop` in `src/plants/treeCrown.ts`). Every other chestnut leaf hangs
   like a half-closed umbrella, and from the side that hid the level tiers of a tuft.
 - Drawing only these trees through the camera of the photograph, each leaf as dark as the sky it
   sees, takes 30 seconds and shows whether the shape is right before any light is.
@@ -26,7 +26,7 @@
 ## Open
 
 Stopped at 00:10 UTC, 24 December: shapes and textures wait until one light for all comparisons is settled.
-- The hedge on the roof of the garden of the birds (`villeGarden` in `src/outer/ville.ts`) now runs on
+- The hedge on the roof of the garden of the birds (`villeGarden` in `src/places/outer/ville.ts`) now runs on
   both sides of the corner block, but the wall there is drawn too high and hides it. The light study
   has a patch that lowers that wall by 42 cm. By calculation the hedge then shows about as much as
   in the photograph. The two have not been drawn together.

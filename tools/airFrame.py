@@ -5,7 +5,7 @@ the fair was placed on it. Here the outlines of the surveyed houses are laid on
 it at roof height. Each 130 m tile of the city is moved until its edges meet
 the edges in the photograph. The caps of the bridge and the curved front of the
 Grand Palais were read by hand. One projective map through all of them turns
-survey metres into the metres of that photograph: src/backdrop/frame.json.
+survey metres into the metres of that photograph: src/places/city/frame.json.
 
   python3 tools/airFrame.py plan-1925.jpg A-145_0002.jpg .test/bdtopo [--write]
 """
@@ -125,4 +125,4 @@ full = scale @ np.append(m, 1).reshape(3, 3) @ np.linalg.inv(scale)
 rows = [[float(f'{v:.6g}') for v in row] for row in full]
 print(rows)
 if '--write' in sys.argv:
-    Path(__file__).resolve().parent.parent.joinpath('src/backdrop/frame.json').write_text(json.dumps(rows) + '\n')
+    Path(__file__).resolve().parent.parent.joinpath('src/places/city/frame.json').write_text(json.dumps(rows) + '\n')

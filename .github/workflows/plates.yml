@@ -8,7 +8,7 @@ name: Trace the photographs
 #                         tools/light/plate/drawn.txt names the run with the drawings, the run
 #                         with the shapes, and the parts that are to be traced.
 #   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
-#                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
+#                         the shapes. The artifact "plates" holds them and src/archive/surveys/lightPlates.json,
 #                         which has to be committed.
 #   [look at photographs]  Macs draw the finished pictures with that list.
 on:
@@ -128,7 +128,7 @@ jobs:
           name: plates-part-${{ matrix.part }}
           path: |
             public/light/plates
-            src/lightPlates.json
+            src/archive/surveys/lightPlates.json
           retention-days: 3
           overwrite: true
   plates:
@@ -160,10 +160,10 @@ jobs:
           include-hidden-files: true
           path: |
             .test/plates-home
-            src/lightPlates.json
+            src/archive/surveys/lightPlates.json
           retention-days: 7
           overwrite: true
-  # The finished pictures of the photographs in src/lightPlates.json, to look at before they go live.
+  # The finished pictures of the photographs in src/archive/surveys/lightPlates.json, to look at before they go live.
   pictures:
     if: contains(github.event.head_commit.message, '[look at photographs]')
     strategy:

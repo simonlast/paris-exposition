@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { bourgeois } from '../src/albert/bourgeois.ts'
-import { bourgeoisInside } from '../src/albert/bourgeoisHall.ts'
-import { fountain, heights } from '../src/albert/bourgeoisPlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { bourgeois } from '../src/places/albert/bourgeois.ts'
+import { bourgeoisInside } from '../src/places/albert/bourgeoisHall.ts'
+import { fountain, heights } from '../src/places/albert/bourgeoisPlan.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 test('Bourgeois house · from the square through the porch into the bay', () => {

@@ -4,7 +4,7 @@ A-144_0005 shows broad dark lanes where the traffic ran, and pale dust between
 them. The photograph is laid flat on the kerbs of ISLANDS in parisCity.py, which
 fit it to about 2 m. A wide median takes the cars and trams off. What is left is
 written to the blue of public/city/ground.webp, which the street shader reads
-(src/backdrop/city.ts): 128 is the common tone of the street.
+(src/places/city/city.ts): 128 is the common tone of the street.
 
   python3 tools/concordeWear.py A-144_0005.jpg [preview.png]
 """

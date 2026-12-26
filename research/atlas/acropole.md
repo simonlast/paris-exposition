@@ -14,7 +14,7 @@ Curled strokes at x450–603 and x934–1090 may form stylized lettering on or i
 
 ## In the simulation
 
-[Cases and room](../../src/boutiques.ts) · [Fascia](../../src/lettering.ts) · [Sight-line tests](../../tests/acropole.test.mjs) · [Feedback A01–A07](../../docs/feedback.md)
+[Cases and room](../../src/places/bridge/shops/boutiques.ts) · [Fascia](../../src/kit/lettering.ts) · [Sight-line tests](../../tests/acropole.test.mjs) · [Feedback A01–A07](../../docs/feedback.md)
 
 Compare counters, terminals and spacing across the entire word. Check the head and the returns under raking light. The six current artwork samples can retain glare and lose definition. Inspect them during a sideways walk, then check the small objects in each case and the interior as separate subjects.
 

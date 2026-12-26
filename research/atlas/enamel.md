@@ -17,7 +17,7 @@ The camera was fitted again on the joints of the front, with 2 pixels of error a
 | Two twisted cords                            | Inferred          | Slanting marks at two places in front of the curtain                                                 |
 | All colours                                  | Inferred          | Tone only                                                                                            |
 
-[Plan](../../src/enamelPlan.ts), [shell](../../src/enamel.ts), [pots](../../tools/storefront/enamel-ware.json). Run `enamel_prints.py`, then `enamel.mjs`, both in `tools/storefront`. Then bake the pane with `node tools/probe.mjs --emailles`.
+[Plan](../../src/places/bridge/shops/enamelPlan.ts), [shell](../../src/places/bridge/shops/enamel.ts), [pots](../../tools/storefront/enamel-ware.json). Run `enamel_prints.py`, then `enamel.mjs`, both in `tools/storefront`. Then bake the pane with `node tools/probe.mjs --emailles`.
 
 ## Other source checks
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { boats } from '../src/boats/decks.ts'
-import { standHeight, walkable } from '../src/model.ts'
+import { boats } from '../src/places/quays/boats/decks.ts'
+import { standHeight, walkable } from '../src/world/model.ts'
 
 const site = (b, u, v) => [b.x + u * b.cos - v * b.sin, b.z + u * b.sin + v * b.cos]
 

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { ok } from 'node:assert/strict'
 import * as T from 'three'
 import { cloudDrift, registration, stay } from '../src/renderer/sky.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 
 // The same steps as skyScan in the shader: where in the scan a direction reads.
 function place(d, sun, phase) {

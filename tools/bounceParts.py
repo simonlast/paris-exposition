@@ -18,7 +18,7 @@ KEEP = 4
 
 def recipe(rays):
     """What else decides the result: the site's layout, the sun and the tracing itself."""
-    grid = json.load(open('src/bounceGrid.json'))
+    grid = json.load(open('src/baked/bounceGrid.json'))
     del grid['rooms'], grid['bounceScale']
     text = json.dumps(grid, sort_keys=True) + open('tools/bounce.py').read().split('\ndef fill(')[0]
     sun = json.load(open('.test/bounce/scene.json'))['sun']
@@ -28,7 +28,7 @@ def recipe(rays):
 def layout():
     """The rooms in order, each with the slices it fills and what places its probes."""
     out = []
-    for r in json.load(open('src/bounceGrid.json'))['rooms']:
+    for r in json.load(open('src/baked/bounceGrid.json'))['rooms']:
         out.append([r['slices'], json.dumps([r['at'], r['turn'], r['size'], r['slices']])])
     return out
 
@@ -143,12 +143,12 @@ def around(cells, reach=1):
     return set((key * 2).tolist()) | set((key * 2 + 1).tolist())
 
 
-def folder(path='src/bounce.bin'):
+def folder(path='src/baked/bounce.bin'):
     return os.path.join(STORE, hashlib.sha256(open(path, 'rb').read()).hexdigest()[:16])
 
 
 def load(rays, layer):
-    """The kept bake that src/bounce.bin came from, if it was made the same way.
+    """The kept bake that src/baked/bounce.bin came from, if it was made the same way.
     The last part says which probes belong to rooms it did not have."""
     at = folder()
     try:

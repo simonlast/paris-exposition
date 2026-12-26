@@ -1,5 +1,5 @@
-// René Herbst, plot ESStreet3. Bakes src/herbst.bin. Metres in the shop's own
-// frame, see src/herbstPlan.ts. The porch and everything near the glass stand
+// René Herbst, plot ESStreet3. Bakes src/places/bridge/shops/herbst.bin. Metres in the shop's own
+// frame, see src/places/bridge/shops/herbstPlan.ts. The porch and everything near the glass stand
 // where the report plate XXX shows them. The rest of the room follows
 // MAD Maciet 309-20-69 and 71, which show the same furniture from inside.
 import { readFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { V } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { on, pose, stock } from './parts.mjs'
-import { decorator } from '../../src/herbstPlan.ts'
+import { decorator } from '../../src/places/bridge/shops/herbstPlan.ts'
 
 const kit = stock(new URL('./herbst.json', import.meta.url))
 const { part, grid, box, tube, lathe, emit, random, bake } = kit
@@ -1057,7 +1057,7 @@ function pot(frame, profile, region, { finish = 'glaze', turns = 1, tint = 1, si
   }
 }
 
-bake(new URL('../../src/herbst.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/herbst.bin', import.meta.url), {
   finishes: ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth'],
   low: V(-1.75, -0.1, -5.45),
   cell: 0.025,

@@ -14,7 +14,7 @@ names = [a for a in args if not a.startswith('--')] or list(json.load(open('tool
 live, ref = opt.get('live', '.test/light/live'), opt.get('reference', '.test/light/reference')
 out = opt.get('out', '.test/light/compare')
 os.makedirs(out, exist_ok=True)
-grid = json.load(open('src/bounceGrid.json'))
+grid = json.load(open('src/baked/bounceGrid.json'))
 SUN = np.array(grid['sun'], 'f4')
 LUMA = np.array([0.2126, 0.7152, 0.0722], 'f4')
 

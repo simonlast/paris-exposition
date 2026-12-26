@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { jourdain } from '../src/eastJourdain.ts'
-import { potter } from '../src/jourdainPlan.ts'
+import { jourdain } from '../src/places/bridge/shops/eastJourdain.ts'
+import { potter } from '../src/places/bridge/shops/jourdainPlan.ts'
 import { jourdainStock } from '../tools/storefront/stock.mjs'
 
 const plane = new T.PlaneGeometry()

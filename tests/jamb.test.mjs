@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { cut, head, jamb, returnSetback, section, sill } from '../src/jamb.ts'
-import { matches } from '../src/matches.ts'
-import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/model.ts'
+import { cut, head, jamb, returnSetback, section, sill } from '../src/places/bridge/shops/jamb.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/world/model.ts'
 
 const m = matches.find((m) => m.id === 'A45530')
 const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)

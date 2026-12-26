@@ -2,7 +2,7 @@
 
 [Atlas](README.md) · [South esplanade](../../docs/places/south-esplanade.md)
 
-The garden is the triangle between the Cour des Métiers and the road that bends to the western gate. One comparison uses it, A47133S in [esplanadeSurvey.ts](../../src/esplanadeSurvey.ts). It is built in [guevrekian.ts](../../src/south/guevrekian.ts), with every place and height in [guevrekianPlan.ts](../../src/south/guevrekianPlan.ts).
+The garden is the triangle between the Cour des Métiers and the road that bends to the western gate. One comparison uses it, A47133S in [esplanadeSurvey.ts](../../src/archive/surveys/esplanadeSurvey.ts). It is built in [guevrekian.ts](../../src/places/south/guevrekian.ts), with every place and height in [guevrekianPlan.ts](../../src/places/south/guevrekianPlan.ts).
 
 ## Position
 
@@ -31,7 +31,7 @@ Camera of A47133S: (-46.23, 515.26), eye 1.49 m, field of view 33.9 degrees for 
 * The faces of the two low walls are blue, the inner sides of the lower basins red. A47133S is the only colour record.
 * Teeth fade from white at the top to dark red at the foot. There are two openings with leaves on the west and one on the north. Two rows are missing under the northern one, where pale slats stand.
 * Three thin pipes stand at each of four places. The print shows water running from them.
-* The ball is of flat panes in lead, violet, clear, grey and green, by Louis Barillet. It turned and was lit at night. The half in view is traced pane by pane from A47133S in [guevrekianGlass.ts](../../src/south/guevrekianGlass.ts). It follows no regular net: neither a rounded cube nor circles of latitude fit the leads.
+* The ball is of flat panes in lead, violet, clear, grey and green, by Louis Barillet. It turned and was lit at night. The half in view is traced pane by pane from A47133S in [guevrekianGlass.ts](../../src/places/south/guevrekianGlass.ts). It follows no regular net: neither a rounded cube nor circles of latitude fit the leads.
 * The design in watercolour at the Musée des Arts Décoratifs shows the same plan in stronger colours. The garden as built is followed.
 
 ## Inferred

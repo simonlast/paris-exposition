@@ -28,8 +28,8 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'tree.html')
   const rows = await page.evaluate(async () => {
     const T = await import('/node_modules/three/build/three.module.js')
-    const { grove, foliageTexture } = await import('/src/foliage.ts')
-    const { closeCity } = await import('/src/kit.ts')
+    const { grove, foliageTexture } = await import('/src/plants/foliage.ts')
+    const { closeCity } = await import('/src/kit/kit.ts')
     const renderer = new T.WebGLRenderer()
     const maps = await foliageTexture(renderer)
     renderer.setClearColor(0, 0)

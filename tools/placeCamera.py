@@ -15,7 +15,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 # The middle of the eastern half, the turn of the gate and the distance between its halves,
-# as in src/gates/victorPlan.ts.
+# as in src/places/gates/victorPlan.ts.
 TURN, X, Z, GAP = math.radians(-5.79), -222.7, -68, 32.6
 MIDDLE = (3374, 2524)
 # Half of the gate, metres along and across, height and pixel.

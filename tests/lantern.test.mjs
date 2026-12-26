@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { britishLantern } from '../src/places/britain/lantern.ts'
-import { findMatch } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { findMatch } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
 
 test('British lantern · through-glazed corner spires and ship in both 1925 plates', () => {
   const scene = new T.Scene()

@@ -2,8 +2,8 @@
 // by the application. Columns advance along the sloping spine of the rib.
 import * as T from 'three'
 import { lens } from '../../tests/galleryRoof.mjs'
-import { bridgePoint, railOffset, surveyPitch } from '../../src/bridgeSurvey.ts'
-import { archSoffit, ribDepth } from '../../src/bridgeProfile.ts'
+import { bridgePoint, railOffset, surveyPitch } from '../../src/archive/surveys/bridgeSurvey.ts'
+import { archSoffit, ribDepth } from '../../src/places/bridge/bridgeProfile.ts'
 const keys = ['751', 'A73764X']
 const grid = {}
 for (const key of keys) {

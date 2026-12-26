@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { lampShadow } from '../src/bridgeLights.ts'
-import { treeLight } from '../src/treeLight.ts'
-import { woodGeometry } from '../src/treeMesh.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { lampShadow } from '../src/places/bridge/bridgeLights.ts'
+import { treeLight } from '../src/plants/treeLight.ts'
+import { woodGeometry } from '../src/plants/treeMesh.ts'
 import {
   bendsAtMost,
   bentPoint,
@@ -16,8 +16,8 @@ import {
   leafShape,
   speciesOf,
   treesPerForm,
-} from '../src/treeCrown.ts'
-import { clusters, layered } from '../src/crownNumbers.ts'
+} from '../src/plants/treeCrown.ts'
+import { clusters, layered } from '../src/plants/crownNumbers.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })

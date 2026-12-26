@@ -1,6 +1,6 @@
 import * as T from 'three'
 import assert from 'node:assert/strict'
-import { farBank, northEdge } from '../src/model.ts'
+import { farBank, northEdge } from '../src/world/model.ts'
 
 // Reuse the assembled scene and full-district ray probe in abutmentSightlines.
 export function checkNortheast(first, { walkable, standHeight }, mesh) {

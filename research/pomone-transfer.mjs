@@ -11,10 +11,10 @@ const base = process.argv[2] || '.'
 const count = Number(process.argv[3] || 512)
 if (!Number.isInteger(count) || count < 32) throw Error('At least 32 directions required')
 const load = (path) => import(pathToFileURL(resolve(base, path)))
-const { pomone } = await load('src/pomone.ts')
-const { matches } = await load('src/matches.ts')
-const { groundHeight, rad } = await load('src/model.ts')
-const { counts, extent, lower } = await load('src/skyGrid.ts')
+const { pomone } = await load('src/places/pomone/pomone.ts')
+const { matches } = await load('src/archive/matches.ts')
+const { groundHeight, rad } = await load('src/world/model.ts')
+const { counts, extent, lower } = await load('src/light/skyGrid.ts')
 
 const scene = new T.Scene()
 pomone(
@@ -38,7 +38,7 @@ camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 camera.updateMatrixWorld()
 const ray = new T.Raycaster()
 
-const q = gunzipSync(readFileSync(resolve(base, 'src/shelter.bin'))).subarray(32)
+const q = gunzipSync(readFileSync(resolve(base, 'src/baked/shelter.bin'))).subarray(32)
 if (q.length !== counts[0] * counts[1] * counts[2]) throw Error('Invalid shelter volume')
 // Same air offset, exposure and texel-centred linear interpolation as
 // renderer/shelter.ts. This garden is inland and inside the sky volume.

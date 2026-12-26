@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
-import { flightFloor } from '../src/model.ts'
+import { flightFloor } from '../src/world/model.ts'
 const routes = {
   // At grazing angles, subpixel joints used to create bright specks
   // which move with the eye but reproduce perfectly on the way back.
@@ -118,7 +118,7 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'path.html')
   const result = await page.evaluate(
     async ({ path, samples, route }) => {
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       const canvas = document.querySelector('canvas')
       const draw = await world(canvas)
       const gl = canvas.getContext('webgl2')

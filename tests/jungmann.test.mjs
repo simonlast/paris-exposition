@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { jungmann } from '../src/jungmann.ts'
+import { jungmann } from '../src/places/bridge/shops/jungmann.ts'
 
 const parts = []
 const cube = new T.BoxGeometry(),

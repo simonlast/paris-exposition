@@ -16,7 +16,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 ## Traps
 
-- When a shop moves, move its camera in `src/matches.ts` or `src/shopSurvey.ts` and compare again. That caught two shops squashed by the new spacing.
+- When a shop moves, move its camera in `src/archive/matches.ts` or `src/archive/surveys/shopSurvey.ts` and compare again. That caught two shops squashed by the new spacing.
 - After moving bridge geometry, rebake the shelter, daylight, ground zones, shop probes and bounced light.
 - Keep window contents out of distant views. The Cours-la-Reine view is already over its triangle limit.
 

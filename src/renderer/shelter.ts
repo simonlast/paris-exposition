@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { waterLevel } from '../bridgeSurvey.ts'
+import { waterLevel } from '../archive/surveys/bridgeSurvey.ts'
 import { openSky } from './bounce.ts'
-import { counts, lower, extent } from '../skyGrid.ts'
-import { unzipBeside } from '../beside.ts'
+import { counts, lower, extent } from '../light/skyGrid.ts'
+import { unzipBeside } from '../loading/beside.ts'
 import { onlyOnCard } from './pictures.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside

@@ -11,8 +11,8 @@
 // go away. Each release adds a few random ones, so that nobody tidies only the route.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { flightFloor, walkable, walkingEye } from '../src/model.ts'
-import { tilt } from '../src/flight.ts'
+import { flightFloor, walkable, walkingEye } from '../src/world/model.ts'
+import { tilt } from '../src/app/flight.ts'
 
 const file = new URL('../docs/critique/walk.json', import.meta.url)
 const live = 'https://simonlast.org/paris-exposition/'

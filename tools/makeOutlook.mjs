@@ -1,13 +1,13 @@
 // Takes the view all round from the entrance and from places further along the way, in which visitors
 // look about and take their first steps while the fair is still being built behind it
-// (src/outlook.ts). Run it on a Mac after the build whose view it shows, and
+// (src/loading/outlook.ts). Run it on a Mac after the build whose view it shows, and
 // commit tools/outlook. In software (HERE=1) it takes most of an hour: only for trying things out.
 //   MARQUETRY=1 npm run build && node tools/makeOutlook.mjs [--places=9]
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { root } from './library.mjs'
-import { entrance } from '../src/flight.ts'
+import { entrance } from '../src/app/flight.ts'
 import { seenFrom } from './outlookEyes.mjs'
 import { keepOutlook } from './packOutlook.mjs'
 import { visit } from './visit.mjs'

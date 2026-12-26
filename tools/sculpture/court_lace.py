@@ -6,7 +6,7 @@ three averages, which agree to 0.95, are averaged again. The odd half of the sha
 about the motif's own axis is slope across, lit from the side; the even half is slope
 up and depth. Together they give one height.
 
-python3 tools/sculpture/court_lace.py PLATES    writes src/south/courtLace.json
+python3 tools/sculpture/court_lace.py PLATES    writes src/places/south/courtLace.json
 """
 import json
 import sys
@@ -102,7 +102,7 @@ if __name__ == '__main__':
     h = np.tanh(1.7 * h)
     h = (h - h.min()) / (h.max() - h.min())
     small = cv2.resize(np.float32(h), (24, 40), interpolation=cv2.INTER_AREA)
-    out = Path(__file__).parents[2] / 'src/south/courtLace.json'
+    out = Path(__file__).parents[2] / 'src/places/south/courtLace.json'
     rows = [[int(round(99 * v)) for v in r] for r in small]
     out.write_text(json.dumps({'cell': cell, 'rows': rows}, separators=(',', ':')) + '\n')
     cv2.imwrite('/tmp/court-lace.png', np.uint8(np.tile(h, (2, 3)) * 255))

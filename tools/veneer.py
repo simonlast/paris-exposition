@@ -1,5 +1,5 @@
 """Linear scalar grain for a one-metre veneer panel, V runs across the grain.
-python tools/veneer.py .test/veneer src/rosewood.webp
+python tools/veneer.py .test/veneer src/places/bridge/shops/rosewood.webp
 Optional .ktx2 output requires KTX-Software 4.4.2 on PATH.
 """
 

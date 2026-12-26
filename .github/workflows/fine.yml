@@ -55,7 +55,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - uses: actions/download-artifact@v8
@@ -85,7 +85,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       # What was not traced anew comes first, so that new squares take the place of old ones.
@@ -131,7 +131,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - run: |
@@ -179,7 +179,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - run: echo "run=$(tail -1 tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
@@ -211,7 +211,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: |
           bash tools/publish/parts.sh walk-light.txt walk-light-part parts

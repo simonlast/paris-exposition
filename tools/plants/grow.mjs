@@ -1,4 +1,4 @@
-// Grow the street trees offline and write src/trees.bin.
+// Grow the street trees offline and write src/plants/trees.bin.
 //   node tools/plants/grow.mjs [--check]
 //
 // Buds compete for light and for space (Palubicki et al. 2009, "Self-organizing
@@ -1361,7 +1361,7 @@ else if (isMainThread && process.argv[1] === new URL(import.meta.url).pathname) 
   }
   await Promise.all(Array.from({ length: Math.min(availableParallelism(), forms.length) }, hand))
   const raw = pack(trees)
-  const file = new URL('../../src/trees.bin', import.meta.url)
+  const file = new URL('../../src/plants/trees.bin', import.meta.url)
   for (const { stats } of trees) console.log(JSON.stringify(stats))
   if (process.argv.includes('--check')) {
     if (!gunzipSync(readFileSync(file)).equals(raw)) throw Error('Regrow the trees with node tools/plants/grow.mjs')
