@@ -5,9 +5,11 @@
 //     [--less=sunShadow,throughAir] [--each=20] [--out=folder]
 // `--at` takes places as in the site's address: x, z, height, yaw and pitch. Every place is timed as
 // it is, and the first also without each part. `all` leaves out all finishes.
+// `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { installFinishes } from './finishes.js'
 import { installPasses } from './passes.js'
 
 const option = (name, value) =>
@@ -25,6 +27,7 @@ const less = option(
 )
   .split(',')
   .filter(Boolean)
+const finishes = process.argv.includes('--finishes')
 const out = option('out', '.test/parts')
 mkdirSync(out, { recursive: true })
 
@@ -72,6 +75,7 @@ async function time(place, at, without) {
   page.on('console', (m) => m.type() === 'error' && faults.add(m.text().slice(0, 200)))
   try {
     await page.addInitScript(installPasses)
+    if (finishes) await page.addInitScript(installFinishes)
     if (without) await page.addInitScript(leaveOut, without)
     await page.goto(`${site}#${at}`, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready, #poster.gone')
@@ -98,6 +102,17 @@ async function time(place, at, without) {
       const canvas = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0]
       return { all, frames, cut: window.partsCut, size: [canvas.width, canvas.height] }
     })
+    if (finishes) {
+      const { card, all, list } = await page.evaluate(() =>
+        window.proofFinishes(() => {
+          window.dispatchEvent(new Event('picture'))
+          return new Promise((d) => requestAnimationFrame(d))
+        }),
+      )
+      say(place, `card ${card.toFixed(1)} ms, all ${list.length} finishes ${all.toFixed(1)}. Without:`)
+      for (const { id, own, ms } of list.slice(0, 40))
+        console.log('        ', ms.toFixed(2).padStart(6), String(id).padStart(4), own.join(' '))
+    }
     await page.screenshot({ path: join(out, `${place}-${without ?? 'plain'}.png`) })
     const passes = new Map()
     for (const frame of told.all) {
@@ -125,9 +140,9 @@ async function time(place, at, without) {
   }
 }
 for (const [place, at] of places) await time(place, at).catch((e) => say(place, 'failed:', e.message))
-for (const name of less)
+for (const name of finishes ? [] : less)
   await time(...places[0], name).catch((e) => say(places[0][0], name, 'failed:', e.message))
 // The first one again, as a machine may slow down.
-await time(...places[0]).catch((e) => say('failed:', e.message))
+if (!finishes) await time(...places[0]).catch((e) => say('failed:', e.message))
 await browser.close()
 process.exit()
