@@ -1105,12 +1105,23 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.95;`,
+        reflectedLight.directDiffuse*=.95;
+        #ifdef SOFT_READ
+          // Blades pass on some of the sun, greener than they send it back.
+          reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.16,1.3,.86),softKnown);
+        #endif`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.6,1.5,1.2)*mix(.78,1.,turfAway);',
+          `#include <aomap_fragment>
+        vec3 turfSky=vec3(1.6,1.5,1.2);
+        #ifdef SOFT_READ
+          // Light that was traced ahead needs less. Its cells know the ground and not the blades on it,
+          // which hand on light to each other, and that light is green.
+          turfSky=mix(turfSky,vec3(1.35,1.45,1.1),softKnown);
+        #endif
+        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);`,
         )
   }
   return material

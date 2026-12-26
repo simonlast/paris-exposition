@@ -146,11 +146,12 @@ export const treeForm = ({
   | 'street'
 >) => {
   if (street !== undefined) return (elm ? 23 : 25) + street
-  if (traced !== undefined) return 11 + traced
+  // The tufted chestnut has the number after the elm.
+  if (traced !== undefined) return 11 + traced + Number(traced > 4)
   if (high) return 21 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
-  if (tufted) return 20
+  if (tufted) return 16
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
@@ -437,8 +438,11 @@ export function* grove(
   }
   standing.length = 0
   for (const tree of trees) standing.push({ tree, form: treeForm(tree), matrix: matrixOf(tree) })
-  // Neighbours share their room. What is clipped keeps the shape it was given.
-  const free = standing.filter(({ form, tree }) => grown[form] && !tree.clipped && !tree.fir)
+  // Neighbours share their room. What is clipped keeps the shape it was given, and what was grown
+  // for a closed row, or bough by bough from a plate, its leaves.
+  const free = standing.filter(
+    ({ form, tree }) => grown[form] && !tree.clipped && !tree.fir && !tree.tufted && tree.traced !== 4,
+  )
   const covers = grown.map((tree, form) => coverOf(tree, leafArea[speciesOf(form)]))
   const left = yield* growth(
     free.map(({ form, matrix }) => ({ matrix, tree: { ...grown[form], cover: covers[form] } })),

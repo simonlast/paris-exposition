@@ -7,6 +7,7 @@ import { atCorners } from './corners.ts'
 import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
+import { placed } from './placed.ts'
 import { blockBits, blockOf, inOneGo } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
@@ -410,12 +411,15 @@ export function numbered(wgsl: string) {
  *  does not count them. */
 /**
  * For a draw whose corners the card has picked: the corner says which copy it belongs to,
- * from bit `shift` on, and which vertex it is. So the shader looks up by itself what
- * arrives, from the buffers in group 3, by the place each has among the attributes.
+ * from a certain bit on, and which vertex it is. So the shader looks up by itself what
+ * arrives, from the buffers in group 3, by the place each has among the attributes. Where
+ * each begins, its step and that bit are numbers it reads, not words of its text: otherwise
+ * a tree of another size would be another program, made while somebody walks.
  */
+export const mostReads = 16
 export type Taken = {
-  /** Without it the draw is still the whole one, and each corner says its triangle too. */
-  shift?: number
+  /** Otherwise the draw is still the whole one, and each corner says its triangle too. */
+  picked: boolean
   reads: ReadonlyMap<
     number,
     { buffer: number; offset: number; stride: number; copies: boolean; format: string }
@@ -425,9 +429,13 @@ export type Taken = {
 function lookUp(
   { buffer, offset, stride, copies, format }: NonNullable<ReturnType<Taken['reads']['get']>>,
   type: string,
+  /** Its place, if where it lies is read. */
+  place?: number,
 ) {
   const [, kind, bits, , many = '1'] = format.match(/^([a-z]+)(\d+)(x(\d))?$/)!
-  const at = `(${offset}u+${copies ? 'copy_' : 'vertex_'}*${stride}u)`
+  const [from, step] =
+    place === undefined ? [`${offset}u`, `${stride}u`] : [`reads_[${place}].x`, `reads_[${place}].y`]
+  const at = `(${from}+${copies ? 'copy_' : 'vertex_'}*${step})`
   const word = (k: number) => `from${buffer}_[(${at}>>2)+${k}u]`
   const short = (k: number) => {
     const byte = `(${at}+${(k * +bits) / 8}u)`
@@ -502,12 +510,15 @@ export function toVulkan(
     preprocess(source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, ''), {
       GL_ES: '1',
       __VERSION__: '300',
+      // For what WebGL can't do.
+      MARQUETRY: '1',
       highp: '',
       mediump: '',
       lowp: '',
       ...(/^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source) && { GL_ANGLE_multi_draw: '1' }),
     })
-  const convert = (source: string, stage: number) => {
+  let whichRead: Set<string> | undefined
+  const convert = (source: string, stage: number, needs?: Set<string>) => {
     let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
     const loose: Struct = [],
       known = new Set<string>(),
@@ -549,6 +560,7 @@ export function toVulkan(
         if (many(n) > 1) throw Error('A list of pictures cannot be moved to WebGPU: ' + n)
         maps.set(name, type)
         const at = pictureOf(name, type, stage, n.includes('['))
+        if (needs && !needs.has(name)) continue
         head.push(
           `layout(set=1,binding=${at}) uniform ${plain(type)} ${name}_t;`,
           `layout(set=1,binding=${at + 1}) uniform ${samplerOf(type)} ${name}_s;`,
@@ -556,6 +568,14 @@ export function toVulkan(
       }
       return ''
     })
+    if (needs) {
+      // What nobody reads at the end of the numbers is not written down.
+      while (loose.length && !needs.has(bare(loose[loose.length - 1][1]))) loose.pop()
+      for (let i = head.length - 1; i >= 0; i--) {
+        const name = head[i].match(/^\s*struct\s+(\w+)/)?.[1]
+        if (name && !needs.has(name) && !loose.some(([type]) => type === name)) head.splice(i, 1)
+      }
+    }
     // One function at a time, as its own names may be those of pictures elsewhere.
     const functions: string[] = []
     for (let i = 0, deep = 0, from = 0; i <= s.length; i++) {
@@ -601,6 +621,20 @@ export function toVulkan(
       })
       .join('')
     s = special(s, maps)
+    // naga learns that a picture holds depths where it meets a comparison with it, and what it
+    // read before that it takes for four numbers. So a single depth is read right after one,
+    // which the card then leaves out, as nobody asks for its answer.
+    for (const [name, type] of maps) {
+      if (!type.endsWith('Shadow')) continue
+      const read = RegExp(`\\btexelFetch\\s*\\(\\s*${name}_t\\s*,`, 'g')
+      if (!read.test(s)) continue
+      s = `
+vec4 depth_${name}(ivec2 at,int level){
+  float compared=textureLod(${type}(${name}_t,${name}_s),vec3(0.),0.);
+  return texelFetch(${name}_t,at,level);
+}
+${s.replace(read, `depth_${name}(`)}`
+    }
     // What arrives and what leaves. Matrices and lists go in parts.
     const before: string[] = [],
       after: string[] = []
@@ -645,22 +679,29 @@ export function toVulkan(
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
         (kind = usual, type, list) =>
-          alone || (taken && taken.shift === undefined)
-            ? `${type} ${list};`
+          alone || (taken && !taken.picked)
+            ? names(list)
+                .filter((name) => !needs || needs.has(bare(name)))
+                .map((name) => `${type} ${name};`)
+                .join('')
             : passing(kind, 'out', type, list),
       )
       let at = 0
-      const read = reached(s)
+      const read = whichRead ?? reached(s)
       outside(/(?<=^|[;}\n])\s*(?:layout\s*\([^)]*\)\s*)?in\s+(\w+)\s+([\w\s,]+);/g, (type, list) =>
         names(list)
           .map((name) => {
             const columns = wide[type]
-            if (!read.has(name)) return `${type} ${name};`
+            if (!read.has(name)) return needs ? '' : `${type} ${name};`
             reflection.attributes.push({ name, type, location: at })
+            if (needs && !needs.has(name)) {
+              at += columns ?? 1
+              return ''
+            }
             if (taken) {
               for (let k = 0; k < (columns ?? 1); k++)
                 before.push(
-                  `${name}${columns ? `[${k}]` : ''}=${lookUp(taken.reads.get(at++)!, columns ? 'vec' + columns : type)};`,
+                  `${name}${columns ? `[${k}]` : ''}=${lookUp(taken.reads.get(at)!, columns ? 'vec' + columns : type, taken.picked ? at++ : void at++)};`,
                 )
               return `${type} ${name};`
             }
@@ -717,7 +758,7 @@ export function toVulkan(
         head.push('uint copy_,vertex_,triangle_;')
         for (const i of new Set([...taken.reads.values()].map(({ buffer }) => buffer)))
           head.push(`layout(std430,set=3,binding=${i}) readonly buffer From${i}_{uint from${i}_[];};`)
-        if (taken.shift === undefined) {
+        if (!taken.picked) {
           // Its triangles are counted here, for cards whose dots don't know theirs. See `Alone`
           // in shows.ts for what is told of the draw.
           head.push(
@@ -733,10 +774,12 @@ export function toVulkan(
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )
           after.push('name_=its_[0].x+copy_*its_[0].y+triangle_+1u;')
-        } else
+        } else {
+          head.push(`layout(std140,set=3,binding=12) uniform Reads_{uvec4 reads_[${mostReads + 1}];};`)
           before.unshift(
-            `copy_=uint(gl_VertexIndex)>>${taken.shift}u;vertex_=uint(gl_VertexIndex)&${2 ** taken.shift - 1}u;`,
+            `copy_=uint(gl_VertexIndex)>>reads_[${mostReads}].x;vertex_=uint(gl_VertexIndex)&((1u<<reads_[${mostReads}].x)-1u);`,
           )
+        }
       }
     } else {
       outside(
@@ -825,18 +868,26 @@ export function toVulkan(
         ? 'layout(std140,set=3,binding=0) uniform Group_{uvec4 group_;};\nlayout(std430,set=3,binding=1) readonly buffer Draws_{uint draws_[];};\nuint all_;\nlayout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
         : '') +
       (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
-    return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
+    const text = `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
+    // The same words are the same program, however they were spaced.
+    return needs ? text.replace(/[ \t]+/g, ' ').replace(/ ?\n\s*/g, '\n') : text
   }
   const texts: [string, string] = [plainly(vertex), plainly(fragment)]
   // What is drawn bare has no finish at all, but finds its numbers in the same places.
   const atItsCorners =
     !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
-  const isBare = alone || (taken && taken.shift === undefined)
+  const isBare = alone || (taken && !taken.picked)
   const [first, second] =
     atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
   // A corner may ask where its dot lies when no dot does.
   const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
-  const stages = [convert(first, 0), convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1)]
+  // Its numbers and attributes keep the places that the whole program gives them.
+  const only = isBare ? placed(first) : undefined
+  if (only) whichRead = reached(first)
+  const stages = [
+    convert(only?.text ?? first, 0, only?.needs),
+    convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1),
+  ]
   if (way !== 'small') return { stages, reflection }
   // The same finish at the corners, with all its numbers and pictures where the usual one has them.
   const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))

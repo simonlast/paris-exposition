@@ -21,8 +21,6 @@ export const joinInTurns = (
   fine = false,
   more = false,
   find?: Find,
-  // Room on the card for what copies have for themselves (../light/surfaces.ts).
-  coatRoom = 0,
 ) => {
   // Trees came last, so that what stands before them hid them. The card now finds out by itself
   // which of their leaves show, if they are drawn with everything else.
@@ -31,7 +29,6 @@ export const joinInTurns = (
     fine,
     more,
     find,
-    coatRoom,
     height: viewHeight,
     isEye: (camera) => camera.layers.isEnabled(3),
     sunLayer: sunOnly,

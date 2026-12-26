@@ -133,14 +133,11 @@ try {
         if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
       }
       if (gpu) {
-        const { drawCoats } = await import('/tests/marquetry/coats.js')
-        const { shown, off, bare, flat, farOff, unlike } = await draw(drawCoats)
-        console.info(`coats: ${off} of ${shown} dots off, on flat faces ${flat.off} of ${flat.shown}`)
-        const wrong = off + bare + (farOff > 1500) + (unlike > 800) + flat.off + flat.bare + flat.coarse
-        if (!shown || !flat.shown || wrong || flat.edge > 200)
-          console.error(
-            'Copies do not show their coats: ' + JSON.stringify([off, bare, farOff, unlike, flat]),
-          )
+        const { drawBehind } = await import('/tests/marquetry/behind.js')
+        const told = await drawBehind(openWebGPU)
+        console.info(`before all programs were made ${told.missing} dots were missing`)
+        if (!told.left || told.missing < 1000 || told.wrong || told.unknown)
+          console.error('Behind the door: ' + JSON.stringify(told))
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)

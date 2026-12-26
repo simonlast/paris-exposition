@@ -2,10 +2,9 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
-import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from '../renderer/crownSun.ts'
-import { fineName, fineUniforms, fineUnit } from '../renderer/fine.ts'
+import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
-import { surfacesName } from '../light/name.ts'
+import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
@@ -94,9 +93,6 @@ const greatWindows = [
 const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 
-// The number of a tree's block of light, in whichever way that is kept.
-const lightOf = surfacesName ? litBlock : crownBlock
-const whenLit = surfacesName ? whenCrownsLit : whenCrowns
 const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
@@ -115,8 +111,6 @@ varying float vOuter;
 // All other light on a leaf there, as logarithms.
 varying vec3 vAround;
 ${crownLightGLSL}
-#elif defined(CROWN_SUN)
-${crownSunGLSL}
 #endif
 #ifdef PULL
   uniform highp sampler2D blades;
@@ -173,7 +167,7 @@ const startNormal = `
     // each blade, or the leaves of a narrow crown hang like those of a willow.
     vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
-    vec3 objectNormal=normalize(frame*(normal*vec3(droop,droop,1.))/even);
+    vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;
   #else
     vec3 objectNormal=normal;
   #endif
@@ -243,8 +237,6 @@ const begin = `
     vec4 around=crownLit(bud,block);
     vAround=around.rgb;
     vOuter=around.a;
-  #elif defined(CROWN_SUN)
-    vOuter=sunOutside(transformed,block);
   #endif
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
@@ -276,7 +268,7 @@ const paint = `
   // Against white stone ten plates give 0.8 to 1.1, but they mute green.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.079,.086,.037), young=vec3(.133,.146,.058);
+  vec3 old=vec3(.078,.088,.034), young=vec3(.131,.149,.054);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
@@ -331,33 +323,50 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  // Between the lit boughs a crown is nearly black (A73770X, A45526).
-  float open=mix(.26,3.,vLeaf.x*mix(1.,.45+.55*vLeaf.x,near));
+  float open=mix(mix(.32,.62,near),2.8,vLeaf.x);
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
+  // Where the light was traced ahead, a leaf is what it is in the trace: matt paint that lets through as
+  // much as it sends back, and greener (bedding.ts).
+  float kept=0.;
+  #ifdef CROWN_LIT
+    kept=step(0.,vOuter);
+  #endif
   #if NUM_DIR_LIGHTS > 0
     // The baked depth is the chance that the sun reaches a leaf. Up close each
     // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
     // the few that are drawn stand for many.
-    float chance=.04+.46*fract(sin(leafNo*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*leafNo);
-    float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
+    // Half of what was asked for would do before the light was traced. The trace takes it at its word.
+    float chance=.04+mix(.46,.92,kept)*fract(sin(leafNo*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*leafNo);
+    // What the crowns around take of the sun they take in whole leaves too. As a share of the light it
+    // left a faint glow on every leaf of a grove and none of them bright.
+    float past=1.;
+    #ifdef CROWN_LIT
+      past=mix(1.,clamp(vOuter,.02,1.),kept);
+    #endif
+    float fleck=mix(.03*(1.-kept),1.,smoothstep(chance-.17,chance+.17,vBeam*past))/past;
+    float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),smoothstep(35.,110.,vFar.x));
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
+    // Leaves lie every way, and take half of the sun in the mean. The round of a crown that stands
+    // for them far off would take it all on its bright side.
+    beamed*=1.-.6*roundness*kept;
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
-    reflectedLight.directSpecular*=beamed*1.3;
+    reflectedLight.directSpecular*=beamed*mix(1.3,.5,kept);
     // The wax on a leaf scatters some of the sun before it meets any green, which
     // is why sunlit boughs look pale beside the shade under them.
-    reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
-    // Only a leaf the sun strikes directly passes light on. In the plates it is olive, never
-    // lime: beside grey stone red is .97 and blue .65 of green (A45403).
-    vec3 passing=diffuseColor.rgb*vec3(1.32,1.28,.92)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
+    reflectedLight.directDiffuse+=(1.-kept)*sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
+    // Only a leaf the sun strikes directly passes light on.
+    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
+    // The trace lets the sun through without this second look at how deep the leaf hangs.
+    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.1,1.3,.6)*behind,kept);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight;
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
@@ -369,14 +378,12 @@ const light = `
   float place=dot(reflectedLight.indirectDiffuse,vec3(PI))/max(.003,diffuseColor.r+diffuseColor.g+diffuseColor.b);
   float clearing=smoothstep(.2,1.5,place);
   open*=.6+.4*clearing;
-  float apart=mix(.34,1.62,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(leafNo*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
-  float share=open*mix(1.,apart,near*step(vLeaf.y,1.5));
-  #ifdef BOUNCE
-    // The lit street below shines up on the undersides (A48013).
-    leafShare=.75*share+.45*smoothstep(.1,.9,-upward);
-  #endif
+  // In traced light it is as bright from below as from above, for what falls on one side comes through
+  // on the other. Without that a grove is black over one's head. Its leaves differ less, too: where some
+  // were left darker than any in the trace, a crown against the light was black between its bright rims.
+  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*fract(sin(leafNo*431.3)*613.1),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
-  reflectedLight.indirectDiffuse*=1.9*share*green;
+  reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
     // The light of a photograph is filled up for its stone in the shade. Leaves need
     // no more of it: before Monaco (A45403) they are the darkest thing in the plate.
@@ -387,23 +394,29 @@ const light = `
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    vec3 shine=diffuseColor.rgb*vec3(.2,.178,.165)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
-    reflectedLight.indirectDiffuse+=shine;
+    float seen=.25+.75*clearing;
     #ifdef BOUNCE
-      leafGlow=shine;
+      // Under a grove there is hardly any sky to let through.
+      seen*=.12+.88*smoothstep(.05,.6,crownSky);
     #endif
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*seen;
   #endif
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
-    // leaf takes more of it than the next by the gap it faces.
+    // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
+    // its dark inside than anyone sees.
     if(vOuter>=0.){
       vec3 around=exp2(vAround);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${fineUnit.toFixed(5)}*around*mix(1.,apart,near*step(vLeaf.y,1.5));
+      // Held against light traced for every dot, the darker the place the more its cells fell short: they
+      // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
+      // through many leaves is greener too.
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.92,1.1,.62);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25+.9*smoothstep(.3,.95,upward),near):.4);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.85*kept);
 `
 type Pull = {
   form: number
@@ -441,8 +454,7 @@ function crownMaterial(
     ...(buds && { BUDS: '' }),
     ...(pull && {
       PULL: '',
-      ...((fineName || surfacesName) && { CROWN_SUN: 'vOuter' }),
-      ...(surfacesName && { CROWN_LIT: '' }),
+      ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
     }),
   }
   material.onBeforeCompile = (shader) => {
@@ -460,9 +472,7 @@ function crownMaterial(
       shader.uniforms.farFrom = { value: orderFrom + rowsOf(pull.listed) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
-      if (surfacesName) Object.assign(shader.uniforms, crownUniforms(pull.form))
-      else shader.uniforms.crownSun = crownSun
-      shader.uniforms.fineOn = fineUniforms.fineOn
+      if (lightKept) Object.assign(shader.uniforms, crownUniforms(pull.form))
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
     shader.uniforms.crownGrowth = crownGrowth
@@ -526,8 +536,7 @@ export const crownShare = (distance: number) => {
 
 // The forms in src/plants/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
-// chestnut and the nine that were traced from plates, the fifth of them an elm, and a tufted chestnut.
-const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
+// chestnut, the five that were traced from plates, the last of them an elm, and a tufted chestnut.
 // The wood that a form shows at each level. Twigs show through a thin crown.
 const limbOf = (form: number, { wood, coarse, skip }: (typeof crownLevels)[number]): Limb =>
   speciesOf(form) === 2 ? [0.25 * wood, coarse, 1] : [wood, coarse, skip]
@@ -543,7 +552,8 @@ export const limbsOf = (form: number) => [
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
 const clippedCone = 6,
-  tuftedChestnut = 20
+  tuftedChestnut = 16
+const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
@@ -645,7 +655,7 @@ function reachOut(arm: Arm, sites: Site[], picked: Picked, eye: T.Vector3, list:
       [
         1,
         site.habit,
-        lightOf(site.matrix.elements[12], site.matrix.elements[14]),
+        litBlock(site.matrix.elements[12], site.matrix.elements[14]),
         site.block,
         eye.x,
         eye.y,
@@ -831,9 +841,9 @@ export function plantCrowns(
       row.set([1, habit, 0, block], 24 * i + 16)
     })
     trees.needsUpdate = true
-    whenLit(() => {
+    whenCrownsLit(() => {
       const row = trees.image.data as Float32Array
-      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = lightOf(m[12], m[14])))
+      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = litBlock(m[12], m[14])))
       trees.needsUpdate = true
     })
     // Where the stalk of a leaf of unit size begins.

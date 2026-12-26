@@ -7,6 +7,7 @@ import { groundPicture } from '../places/city/groundPicture.ts'
 import { officeCourtGLSL } from '../ground/layout.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { moserFloor } from '../places/outer/moserPlan.ts'
+import { lawns as lawnPlots } from './lawns.ts'
 import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -2526,6 +2527,22 @@ export function tussocks() {
   return tufts
 }
 
+// The sun rises fast from the root of a blade of grass and shines on most of its length. Between
+// corners it can only rise evenly, and the lawn came out 7 % darker. So a root gives what it lacks
+// for the mean of the blade to be right: a blade narrows to its tip, which sees 2.2 times the sky.
+const rootSun = `
+  float rootMore(float open,vec2 rises){
+    #ifdef FINISH_AT_CORNERS
+      if(abs(vPlant.y-4.)<.5&&vPlant.z<.25) {
+        vec4 along=smoothstep(vec4(rises.x),vec4(rises.y),open*(1.+1.2*vec4(.1,.3,.5,.75)));
+        float tip=smoothstep(rises.x,rises.y,2.2*open);
+        return 1.5*dot(along,vec4(.36,.28,.2,.16))-.5*tip-smoothstep(rises.x,rises.y,open);
+      }
+    #endif
+    return 0.;
+  }
+`
+
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   // Planting stays when small things go, seen from the air: see `aerialDetail`.
@@ -2559,9 +2576,9 @@ function beddingMaterial(clock: { value: number }) {
           // The share of the blades that stands at this distance.
           float cover=${standingGLSL};
           float rank=normal.y, wide=min(4.,pow(cover,-.45));
-          // The palace gardens, the only grass that travels, follow the city's
+          // The palace gardens (meadow.ts) follow the city's
           // ground picture: grass in green, tree shade in red.
-          if(dot(abs(modelMatrix[3].xz),vec2(1.))>.5) {
+          if(dim.w>.5) {
             grove=textureLod(cityPlan,(root.xz+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
@@ -2645,9 +2662,10 @@ function beddingMaterial(clock: { value: number }) {
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
+      rootSun +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -2760,8 +2778,16 @@ function beddingMaterial(clock: { value: number }) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
           float open=clamp(vPlant.x,0.,1.);
+          // Where the light was traced ahead, a leaf is what it is in the trace: matt paint that lets
+          // through as much as it sends back, and greener. Without that light, a little white on it
+          // stands for the pale look of sunlit boughs, and washes the green out.
+          float kept=0.;
+          #ifdef SOFT_READ
+            kept=softKnown;
+          #endif
           #if NUM_DIR_LIGHTS > 0
-            float beam=mix(.12,1.,smoothstep(.1,.62,open));
+            vec2 rises=vec2(mix(.1,0.,kept),mix(.62,.4,kept));
+            float beam=mix(.12*(1.-kept),1.,smoothstep(rises.x,rises.y,open)+rootMore(open,rises));
             float pixel=length(fwidth(vViewPosition));
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
@@ -2771,29 +2797,30 @@ function beddingMaterial(clock: { value: number }) {
             vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
-            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.75*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
-            reflectedLight.directDiffuse+=blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
+            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
+            passing=mix(passing,diffuseColor.rgb*mix(vec3(1.1,1.3,.6),vec3(.9),petal),kept);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*mix(max(0.,-facing)*.66+.12+glow,max(0.,-facing)+.3*glow,kept);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
+          reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
-            reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
+            reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
           #endif
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? mix(2.1,.5,kept) : .5),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : 1.6),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -3137,20 +3164,27 @@ const always = (
 export const plantBedding = (scene: T.Scene, clock: { value: number }) => atOnce(bedding(scene, clock))
 export function* bedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
-  const plots = new Map<string, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  // By a number, as there are too many plants to write a name for each.
+  const plots = new Map<number, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  const cells = 2 ** 14,
+    kinds = Object.keys(species)
   let count = 0
-  for (const { species: kind, plants } of sown)
+  for (const { species: kind, plants } of sown) {
+    // Turf comes and goes with the visitor, so its plots are smaller.
+    const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
+    const alone = singles.has(kind),
+      { forms } = species[kind],
+      which = kinds.indexOf(kind)
     for (const p of plants) {
-      // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
-      const form =
-        (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
-        species[kind].forms
-      const key = [kind, form, Math.floor(p.x / wide), Math.floor(p.z / wide)].join()
+      const x = Math.floor(p.x / wide),
+        z = Math.floor(p.z / wide)
+      const form = (alone ? count++ : Math.abs(x + 2 * z)) % forms
+      const key = ((x + cells / 2) * cells + z + cells / 2) * 4096 + which * 16 + form
       const plot = plots.get(key)
       if (plot) plot.plants.push(p)
       else plots.set(key, { kind, form, plants: [p] })
     }
+  }
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
@@ -3332,8 +3366,6 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     group.ball = group.mesh.boundingSphere!
     scene.add(group.mesh)
   }
-  // By these distances the shader has let down the blades a level lacks.
-  const grassLevel = (distance: number) => (distance < 4 ? 0 : distance < 23 ? 1 : distance < 40 ? 2 : 3)
   const tiles = 11
   const roam = meadow(
     scene,
@@ -3354,17 +3386,14 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       ladder('sward').slice(0, 1),
     ).meshes[0],
   )
+  const plotted = lawnPlots(scene, turf)
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
-  const lawns = (eye: T.Vector3) => {
+  const lawns = (eye: T.Vector3, forPool = false) => {
     roam(eye)
-    for (const levels of turf) {
-      const { center, radius } = levels[0].boundingSphere!
-      const level = grassLevel(eye.distanceTo(center) - radius)
-      for (const [i, mesh] of levels.entries()) mesh.visible = i === level
-    }
+    plotted(eye, forPool)
   }
   // Whether the lawns are laid out for a pool just now, and not for the visitor.
   let elsewhere = false
@@ -3372,7 +3401,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
     if (forPool && pieces) {
       elsewhere = true
-      return lawns(eye)
+      return lawns(eye, true)
     }
     // All of it only depends on where the visitor stands.
     if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {

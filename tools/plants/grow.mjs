@@ -46,12 +46,12 @@ const forms = [
   ...tracedTrees.map((traced, i) => ({ seed: 67 + i, habit: 'traced', tall: 14.6, traced })),
   // The old elm at the garden of the birds, whose boughs hang before the pavilion (A45409S).
   { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
+  // A chestnut of the closed avenue behind the garden of the birds (A45409S).
+  { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
   // The three young chestnuts before the court of Provence (A46192S). Much sky shows through.
   ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
-  // A chestnut of the closed avenue behind the garden of the birds (A45409S).
-  { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -1128,12 +1128,13 @@ export function grow(form) {
       const span = size * (form.fine ?? 1)
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
-      // The hands of a shoot lie nearly level and only the outer tiers hang, so that a
-      // bough is a lit roof over a dark room (A73770X).
-      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.06 + 0.36 * tier + 0.26 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
+      // upper faces to someone in the street. Those of a tuft lie nearly level.
+      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.22 + 0.6 * tier + 0.35 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
-      const loose = n.shoot ? 0.34 : 0.75, open = n.shoot ? 0.32 : 0.3
+      const tuft = form.heads?.candles
+      const loose = n.shoot ? (tuft ? 0.34 : 0.4) : 0.75, open = n.shoot ? (tuft ? 0.32 : 0.5) : 0.3
       let up = unit([loose * (rnd() - 0.5) + out[0] * open, 1, loose * (rnd() - 0.5) + out[2] * open])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.
@@ -1317,7 +1318,7 @@ export function grow(form) {
   live[0].at[1] = -0.15
   const wood = new Float32Array(6 * live.length)
   // No twig is thicker than the bough it leaves.
-  for (const w of live) if (w.parent >= 0) w.r = Math.min(w.r, live[w.parent].r)
+  if (form.traced?.seen.cover || form.heads?.candles) for (const w of live) if (w.parent >= 0) w.r = Math.min(w.r, live[w.parent].r)
   live.forEach((w, i) => wood.set([...w.at.map((v) => v * fit), w.r * fit, Math.min(1, 0.25 + 1.2 * sky(add(w.at, [0, w.r, 0]))), w.parent], 6 * i))
   for (const l of leaves) {
     l.p = l.p.map((v) => v * fit)

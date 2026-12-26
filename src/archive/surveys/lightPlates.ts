@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../../loading/files.ts'
 import type { Weather } from '../../light/look.ts'
+import { truth } from '../../light/name.ts'
 import { parisLight } from '../../light/parisLight.ts'
 import { weatherOf } from '../../light/weather.ts'
 import traced from './lightPlates.json'
@@ -20,6 +21,9 @@ export type LightPlate = {
   weather: Weather
 }
 const kept = new Map<string, LightPlate | 'coming' | 'missing'>()
+// The photograph that is open, or was last, and those that may be opened next.
+let open = ''
+let next: string[] = []
 async function picture(url: string) {
   const answer = await fetch(url)
   if (!answer.ok) throw new Error(url + ' ' + answer.status)
@@ -36,9 +40,24 @@ async function picture(url: string) {
   return map
 }
 
+const markOf = (id: string) => (id === 'walk' ? '' : (traced.photos as Record<string, string>)[id])
+
+/** Fetch the light of photographs that may be opened next. */
+export function expectLight(ids: string[]) {
+  next = ids
+  for (const id of ids) fetched(id)
+}
+
+/** Whether a photograph has light of its own, there already or on its way. */
+export const lightStored = (id: string) => markOf(id) !== undefined && kept.get(id) !== 'missing'
+
 // Undefined until the plate is there. The view is asked for again once it is.
 export function lightPlate(id: string): LightPlate | undefined {
-  const mark = (traced.photos as Record<string, string>)[id]
+  open = id
+  return fetched(id)
+}
+function fetched(id: string): LightPlate | undefined {
+  const mark = markOf(id)
   if (mark === undefined) return
   const held = kept.get(id)
   if (held) return typeof held === 'string' ? undefined : held
@@ -46,13 +65,17 @@ export function lightPlate(id: string): LightPlate | undefined {
   // Named by what is in them where they lie beside the shapes, or else a file of the site.
   const at = (part: string) =>
     picture(
-      mark ? `${traced.home}${id}-${mark}-${part}.webp` : file(`./light/plates/${id}-${part}.webp`),
+      mark
+        ? `${traced.home}${id}-${mark}-${part}.webp`
+        : file(
+            id === 'walk' ? `./light/truth/${truth}-${part}.webp` : `./light/plates/${id}-${part}.webp`,
+          ),
     )
   Promise.all([at('sky'), at('sun'), at('depth')])
     .then(([sky, sun, depth]) => {
-      // One photograph is looked at at a time.
+      // One photograph is looked at at a time, and only its neighbours wait.
       for (const [other, old] of kept)
-        if (typeof old !== 'string') {
+        if (typeof old !== 'string' && other !== open && !next.includes(other)) {
           for (const map of [old.sky, old.sun, old.depth]) map.dispose()
           kept.delete(other)
         }

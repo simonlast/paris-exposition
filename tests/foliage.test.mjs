@@ -43,7 +43,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
       const parent = nodes[6 * i + 5]
       assert.ok(parent >= 0 && parent < i, 'Detached limb')
       assert.ok(at[i].distanceTo(at[parent]) < 0.9)
-      assert.ok(nodes[6 * i + 3] <= nodes[6 * parent + 3] + 0.001, `${form}: limb ${i} thicker than its parent`)
+      assert.ok(nodes[6 * i + 3] <= nodes[6 * parent + 3] + 0.001, 'Limb thicker than its parent')
     }
     assert.ok(count > (form < 7 ? 12000 : 6500) && Math.abs(top - 12.9) < 0.01)
     const light = []
@@ -135,7 +135,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
-      // A leaflet of a chestnut takes four triangles near by, or its end looks
+      // A leaflet of a chestnut takes three triangles near by, or its end looks
       // cut off, and the leaf has a stalk. From 12 to 20 m each leaflet still has
       // both its halves, for the few trees that stand so near.
       assert.ok(
@@ -150,7 +150,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
                   : whole
                     ? 4
                     : blade === 'star'
-                      ? 4
+                      ? 3
                       : 2),
         form + ' at ' + from + ' m ' + triangles,
       )
@@ -285,8 +285,7 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
     mesh.onBeforeRender({ getContext: () => gl })
     return told
   }
-  // Far enough apart that none takes leaves from another: a ball holds only those that are left.
-  const trees = [sample(3, 9), sample(-12, 4), { ...sample(9, -10), height: 8, width: 0.5 }]
+  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
   const { scene, advance } = plot(trees)
   const { order } = clusters(grown[0])
   const { far: outer } = layered(grown[0])

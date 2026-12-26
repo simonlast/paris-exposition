@@ -321,8 +321,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       // Rounded off at its end. With a point there, which bends down out of
       // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        [a0, a1, tip, b1, b0] = [at(0.66, 1), at(0.89, 0.74), at(1, 0), at(0.89, -0.74), at(0.66, -1)]
-      s.index.push(root, a0, a1, root, a1, tip, root, tip, b1, root, b1, b0)
+        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
+      s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
     (species === 2 || species === 3) &&
@@ -768,6 +768,9 @@ const listsOf = (g: T.BufferGeometry) =>
     ...(g.attributes.bud && { bud: g.attributes.bud.array }),
   }) as Lists
 
+// How wide the few leaves are that cast a crown's shadow, by species.
+const fleck = [1, 0.8, 1, 0.9]
+
 /** The clusters of a crown, its leaves as a picture, and its first leaves as plain meshes. */
 export function crownNumbers(tree: Tree, form: number): Crown {
   const ready = made.get(tree)
@@ -783,8 +786,9 @@ export function crownNumbers(tree: Tree, form: number): Crown {
     many,
     texels: leafTexels(tree, order, far),
     mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form)), 1, true),
-    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
-    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), 0.64, true),
+    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf. Together they
+    // hide as much of the sun as all leaves do, about nine tenths of it under a chestnut.
+    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), fleck[speciesOf(form)], true),
   }
 }
 type Crown = {

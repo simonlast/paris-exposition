@@ -5,11 +5,11 @@ import { stockOf, type Stock } from './stock.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
-import { bench, type Code, type Ways } from './ahead.ts'
+import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { mayBeSmall, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -98,7 +98,7 @@ export type Card = {
   device: GPUDevice
   epoch(): number
   submit(): void
-  encoder(): GPUCommandEncoder
+  encoder(reads?: boolean): GPUCommandEncoder
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
   behind(): number
@@ -1376,15 +1376,16 @@ export async function glOver(
       () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
-  const takenStage = (p: Program, { layout, from }: Feed, shift?: number) => {
+  const takenStage = (p: Program, { layout, from }: Feed, picked = false) => {
     const reads: Taken['reads'] = new Map(
       layout.flatMap(({ arrayStride: stride, stepMode, attributes }, buffer) =>
         attributes.map(({ shaderLocation, offset, format }) => [
           shaderLocation,
           {
             buffer,
-            offset: from[buffer].offset + offset,
-            stride,
+            // Read from `readsOf` by the finish, so its text is the same for every size.
+            offset: picked ? 0 : from[buffer].offset + offset,
+            stride: picked ? 0 : stride,
             copies: stepMode === 'instance',
             format,
           },
@@ -1393,8 +1394,8 @@ export async function glOver(
     )
     return extra(
       p,
-      'taken ' + shift + JSON.stringify([...reads]),
-      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { shift, reads }).stages[0],
+      'taken ' + picked + JSON.stringify([...reads]),
+      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { picked, reads }).stages[0],
     )
   }
   // Its small triangles, finished at their corners (corners.ts).
@@ -1698,7 +1699,21 @@ export async function glOver(
     return colors
   }
   const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
-  const pipelines = new Map<string, GPURenderPipeline>()
+  const pipelines = new Map<string, GPURenderPipeline | Coming>()
+  /**
+   * The one of this name, which `make` makes if there is none. Where the draw may be left out for
+   * now, it may still be on its way.
+   */
+  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined) {
+    let made = pipelines.get(key)
+    if (!made || (isComing(made) && (made.over || !waits))) {
+      const way = make()
+      made = way && makes.pipeline(way, waits)
+      if (made) pipelines.set(key, made)
+    }
+    if (made && isComing(made)) makes.leave()
+    return made
+  }
   const layouts = new Map<
     string,
     { group: GPUBindGroupLayout; whole: GPUPipelineLayout; bare?: GPUPipelineLayout }
@@ -1861,7 +1876,12 @@ export async function glOver(
   const share = (copies: number) => {
     if (copies > feed.shared) once(`${copies} copies of a draw, where ${feed.shared} may share a number`)
   }
-  function ready(mode: number) {
+  /**
+   * `waits` says that the draw may be left out while the card makes its program. So may all that
+   * goes into the picture of the eye, which has several samples a dot and is soon drawn again. What
+   * has one may be drawn only once, such as the light of the sky.
+   */
+  function ready(mode: number, waits = false) {
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about) return
@@ -1928,12 +1948,10 @@ export async function glOver(
     ) {
       const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
-      let made = pipelines.get(key)
-      if (!made) {
-        made = pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f))
-        if (!made) return
-        pipelines.set(key, made)
-      }
+      const made = pipelineBy(key, waits || samplesOf(f) > 1, () =>
+        pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
+      )
+      if (!made || isComing(made)) return
       pipeline = made
       pipelineOfWhat = what
     }
@@ -2061,13 +2079,10 @@ export async function glOver(
       ![C.BLEND, C.STENCIL_TEST, C.SAMPLE_ALPHA_TO_COVERAGE].some((x) => on.has(x))
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
-    let made = pipelines.get(key)
-    if (!made) {
-      const f = s.draw
-      made = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as)
-      if (made) pipelines.set(key, made)
-    }
-    return made
+    const f = s.draw
+    return pipelineBy(key, true, () =>
+      pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
+    )
   }
   // Buffers that a program looks its vertices up in.
   const lookedUps = new Map<string, GPUBindGroupLayout>()
@@ -2087,6 +2102,7 @@ export async function glOver(
           { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
           { binding: 15, visibility, buffer },
         )
+      else entries.push({ binding: 12, visibility, buffer: {} })
       lookedUps.set(many + ' ' + counted, (layout = makes.group({ entries })))
     }
     return layout
@@ -2190,6 +2206,9 @@ export async function glOver(
       catching.triangles + all > roomForTheirs ||
       // Two more lists say which corners and which copies.
       feed.from.length + 2 > device.limits.maxStorageBuffersPerShaderStage ||
+      feed.layout.some(({ attributes }) =>
+        [...attributes].some(({ shaderLocation }) => shaderLocation >= mostReads),
+      ) ||
       feed.from.some(({ offset }) => offset % 4)
     )
       return false
@@ -2204,15 +2223,13 @@ export async function glOver(
     const shift = Math.ceil(Math.log2(Math.max(2, vertices)))
     if (!(copies * 2 ** shift <= 2 ** 32) || shift > 31) return false
     const bare = bareOf('numbered')
-    if (!bare) return false
-    const key = ['taken', shift, ...feed.from.map(({ offset }) => offset), ...pipelineOfWhat].join(' ')
-    let whole = pipelines.get(key)
-    if (!whole) {
-      const f = s.draw
-      whole = pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), { shift })
-      if (!whole) return false
-      pipelines.set(key, whole)
-    }
+    if (!bare || isComing(bare)) return false
+    const key = 'taken ' + pipelineOfWhat.join(' ')
+    const f = s.draw
+    const whole = pipelineBy(key, true, () =>
+      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), 'taken'),
+    )
+    if (!whole || isComing(whole)) return false
     const index = type ? s.vertices.index! : undefined
     if (index) index.used = epoch
     looks ??= new WeakMap()
@@ -2222,7 +2239,10 @@ export async function glOver(
         feed,
         (looked = device.createBindGroup({
           layout: lookedUp(feed.from.length),
-          entries: feed.from.map(({ gpu }, binding) => ({ binding, resource: { buffer: gpu } })),
+          entries: [
+            ...feed.from.map(({ gpu }, binding) => ({ binding, resource: { buffer: gpu } })),
+            { binding: 12, resource: { buffer: readsOf(feed, shift) } },
+          ],
         })),
       )
     catching.triangles += all
@@ -2251,6 +2271,19 @@ export async function glOver(
     return true
   }
   let looks: WeakMap<Feed, GPUBindGroup> | undefined
+  /** Where each attribute begins, its step, and from which bit on a corner says its copy. */
+  function readsOf({ layout, from }: Feed, shift: number) {
+    const reads = new Uint32Array(4 * (mostReads + 1))
+    layout.forEach(({ arrayStride, attributes }, i) => {
+      for (const { shaderLocation, offset } of attributes)
+        reads.set([from[i].offset + offset, arrayStride], 4 * shaderLocation)
+    })
+    reads[4 * mostReads] = shift
+    const { UNIFORM, COPY_DST } = GPUBufferUsage
+    const buffer = device.createBuffer({ size: reads.byteLength, usage: UNIFORM | COPY_DST })
+    queue.writeBuffer(buffer, 0, reads)
+    return buffer
+  }
   /** Draws of this frame that wait until it is known what shows of them. */
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
@@ -2369,12 +2402,12 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
-    as?: 'bare' | 'numbered' | 'small' | { shift: number },
-  ) {
+    as?: 'bare' | 'numbered' | 'small' | 'taken',
+  ): WayToDraw | undefined {
     const bare = as === 'bare',
       bareLike = bare || as === 'numbered',
       small = as === 'small',
-      taken = typeof as === 'object',
+      taken = as === 'taken',
       // Without numbers for triangles on the card, their corners are counted instead.
       pulls = as === 'numbered' && !names().counts
     count.pipelines++
@@ -2428,7 +2461,7 @@ export async function glOver(
             : small
               ? smallStage(p, feed.cast, 0)
               : as
-                ? takenStage(p, feed, as.shift)
+                ? takenStage(p, feed, true)
                 : vertexStage(p, feed.cast),
       fragment = small
         ? smallStage(p, feed.cast, 1)
@@ -2436,7 +2469,7 @@ export async function glOver(
           ? coverStage(p)
           : p.stages.get('fragment')
     if (!vertex || !fragment) return
-    return makes.pipeline({
+    return {
       layout: bare
         ? (layout.bare ??= pipelineLayout([p.numbers!, layout.group, listing, names().layout]))
         : as && !small
@@ -2505,7 +2538,7 @@ export async function glOver(
               }
             }),
           },
-    })
+    }
   }
   function indexed(pass: GPURenderPassEncoder, type: number) {
     const b = s.vertices.index!
@@ -2859,7 +2892,7 @@ export async function glOver(
         oa: number,
         n: number,
       ) {
-        const p = ready(mode)
+        const p = ready(mode, true)
         if (p) drawList(p, type, counts, ca, offsets, oa, undefined, 0, n)
       },
       multiDrawElementsInstancedWEBGL(
@@ -2873,7 +2906,7 @@ export async function glOver(
         na: number,
         n: number,
       ) {
-        const p = ready(mode)
+        const p = ready(mode, true)
         if (p) drawList(p, type, counts, ca, offsets, oa, copies, na, n)
       },
     },
@@ -2883,8 +2916,12 @@ export async function glOver(
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
-      /** Where the work that belongs before the next draw is written down. */
-      encoder() {
+      /**
+       * Where the work that belongs before the next draw is written down. With `reads`, what was
+       * cleared and not drawn into yet is empty by then as well.
+       */
+      encoder(reads = false) {
+        if (reads) rest()
         endPass()
         return begin()
       },
@@ -2903,7 +2940,13 @@ export async function glOver(
       /** A picture that the card fills by itself, for the programs. It may take the place of `was`. */
       pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture {
         const p = (was as Picture | undefined) ?? pictureOf('2d')
-        Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height })
+        Object.assign(p, {
+          gpu,
+          format: gpu.format,
+          w: gpu.width,
+          h: gpu.height,
+          levels: gpu.mipLevelCount,
+        })
         if (was) renew(p)
         p.set[C.TEXTURE_MIN_FILTER] = p.set[C.TEXTURE_MAG_FILTER] = C.NEAREST
         return p
@@ -2953,14 +2996,17 @@ export async function glOver(
         kept?: { by: Repeats; as: number; shows?: Shows },
         inBlocks = false,
       ) {
-        const p = ready(C.TRIANGLES)
+        const p = ready(C.TRIANGLES, true)
         if (!p) return undefined
         const { data, loose, about } = s.program!
         const bare = kept?.shows && bareOf()
+        const small = inBlocks && bare && bareOf('small')
+        // As if it had no program yet.
+        if ((bare && isComing(bare)) || (small && isComing(small))) return undefined
         if (inBlocks) {
           // Its list has no corners, so it can only be drawn by way of what shows of it.
           if (!bare) return void once('A group in blocks was drawn in another way')
-          const what = Object.assign(drawn(index, args, offset), { bare, small: bareOf('small') })
+          const what = Object.assign(drawn(index, args, offset), { bare, small: small || undefined })
           late.push({
             drawn: what,
             shows: kept.shows!,

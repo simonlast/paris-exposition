@@ -14,6 +14,12 @@ export interface Switches {
   unhidden?: boolean
   // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
+  /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
+  mixed?: boolean
+  /** Nothing that went to the card stays in memory. */
+  forgetful?: boolean
+  /** Shapes go to the card only with a picture, also after a leap. */
+  unfed?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   // Also draw triangles that make no dot in the picture.
@@ -33,6 +39,8 @@ export interface Switches {
   share?: number
   // Lets go of what was needed a moment ago as readily as of what nobody ever did, as before.
   forgets?: boolean
+  /** Steps that came with gaps keep them, to see how such a place looks. */
+  gaps?: boolean
   // Has everything get coarser too when what the mirrors need does not fit.
   hardMirrors?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
