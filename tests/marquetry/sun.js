@@ -60,21 +60,25 @@ export async function drawSun(canvas, context, read) {
   shadows.drawSite(renderer, true)
   renderer.render(scene, eye)
   const dots = Array.from(await read(wide, high))
+  const tilt = () => renderer.properties.get(scene.children[0].material).uniforms?.sunSteps.value
   // The map also holds after some steps, when it was drawn anew in parts that wrap around.
-  await stepsHold(renderer, sun.shadow.map)
+  await stepsHold(renderer, sun.shadow.map, tilt())
   for (const [x, z] of [
     [12, -2],
     [21, 19],
   ]) {
     shadows.update({ x, y: 1.7, z, yaw: 270, pitch: 0 })
     shadows.draw(renderer, eye)
-    await stepsHold(renderer, sun.shadow.map)
+    await stepsHold(renderer, sun.shadow.map, tilt())
   }
   return { 'the sun on a wall': dots }
 }
 
-/** Whether the steps of a shadow map (src/renderer/shadowSteps.ts) say what its dots say. */
-async function stepsHold(renderer, { depthTexture }) {
+/**
+ * Whether the steps of a shadow map (src/renderer/shadowSteps.ts) say what its dots say, with the
+ * tilt of level ground taken out.
+ */
+async function stepsHold(renderer, { depthTexture }, tilt) {
   const card = renderer.getContext().getExtension('MARQUETRY_card')
   // WebGL has none.
   if (!card) return
@@ -110,11 +114,15 @@ async function stepsHold(renderer, { depthTexture }) {
     // Of the smallest blocks one in seven, which meets every row and column.
     for (let k = 0; k < size * size; k += level === 3 ? 7 : 1) {
       const [x, y] = [(k % size) * block, Math.floor(k / size) * block]
+      const middle = (block - 1) / 2
       let told = most === Math.min ? 1 : 0
       for (let j = -rim; j < block + rim; j++)
-        for (let i = -rim; i < block + rim; i++)
-          told = most(told, map[((y + j + width) % width) * width + ((x + i + width) % width)])
-      if (told !== step[k])
+        for (let i = -rim; i < block + rim; i++) {
+          const depth = map[((y + j + width) % width) * width + ((x + i + width) % width)]
+          const level = depth < 1 ? depth - tilt.y * (i - middle) - tilt.z * (j - middle) : 1
+          told = most(told, level)
+        }
+      if (Math.abs(Math.min(told, 1) - step[k]) > 1e-6)
         throw Error(`Step ${level} of the sun's map tells ${step[k]} at ${x}, ${y}, not ${told}`)
     }
   }
