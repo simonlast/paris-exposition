@@ -9,7 +9,7 @@ import { join } from 'node:path'
 
 const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value
-const site = option('url')
+let site = option('url')
 if (!site) throw Error('--url= is missing')
 const parts = option('only', 'visit,photos,places,walk,shadows').split(',')
 const ratio = +option('ratio', 2),
@@ -26,12 +26,19 @@ mkdirSync(out, { recursive: true })
 
 // The browser can only slow down what the page itself asks for, not its workers. So all of it goes through
 // here, and everybody shares one line.
+// A build on this computer needs no proxy: the browser asks here as if this were the site.
+const own = /\/\/(localhost|127\.)/.test(site) ? new URL(site) : undefined
 let brought = 0
 const line = createServer((from) => {
   from.once('data', (head) => {
-    const [, host, port] = /^CONNECT ([^ :]+):(\d+)/.exec(head) ?? []
+    const [, host, port] = own
+      ? [0, own.hostname, own.port]
+      : (/^CONNECT ([^ :]+):(\d+)/.exec(head) ?? [])
     if (!host) return from.destroy()
-    const to = connect(+port, host, () => from.write('HTTP/1.1 200 OK\r\n\r\n'))
+    const to = connect(+port, host, () => {
+      if (own) to.write(head)
+      else from.write('HTTP/1.1 200 OK\r\n\r\n')
+    })
     from.pipe(to)
     to.on('data', (bytes) => {
       brought += bytes.length
@@ -56,14 +63,18 @@ const line = createServer((from) => {
 })
 let free = 0
 await new Promise((done) => line.listen(0, '127.0.0.1', done))
+if (own) {
+  const here = new URL(site)
+  here.hostname = 'localhost'
+  here.port = line.address().port
+  site = here.href
+}
 
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
   ...(existsSync(local) ? { executablePath: local } : { channel: 'chromium' }),
   args: ['--enable-unsafe-webgpu', '--use-angle=metal', '--ignore-gpu-blocklist', '--disable-quic'],
-  ...(mbits && !/\/\/(localhost|127\.)/.test(site)
-    ? { proxy: { server: `http://127.0.0.1:${line.address().port}` } }
-    : {}),
+  ...(own ? {} : { proxy: { server: `http://127.0.0.1:${line.address().port}` } }),
 })
 const results = { site, at: new Date().toISOString(), ratio, mbits, ...size }
 const keep = () => writeFileSync(join(out, 'results.json'), JSON.stringify(results, null, 1))

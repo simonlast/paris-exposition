@@ -82,4 +82,5 @@ insides, so it works with every release. `--only=photos,walk` and `--some=3` mak
   the step from moving to rest from a second round with it.
 - `shadows`: the brightness of the same patch of ground from 2, 6, 20 and 40 m.
 
-A film of six million dots takes time of its own. Seconds are therefore a little too long, the same for every release.
+A build on this computer (`--url=http://localhost:4173/`) gets the same line. It asks for fewer files at once than the published site can, so compare
+builds with builds. A film of six million dots takes time of its own. Seconds are therefore a little too long, the same for every release.
