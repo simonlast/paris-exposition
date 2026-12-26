@@ -56,3 +56,4 @@ The stored light was right long before the picture was. Beside pictures with lig
 - Haze has a brightness of its own (`walkAir`), apart from that of the drawn sky (`walkSky`). When both shared one number, dark roofs 500 m off turned pale.
 - Scans of plaster and the shade that the page finds on the screen both darken what the trace has already darkened. Only what is finer than a cell may be added.
 - Light that isn't traced yet is nearly black under trees in this look. Never switch it on for a part of the fair.
+- A single cell can lie badly by chance and be a stop darker than all those around it. `join` gives it their light (`alone` in air.py), or it is a smudge on a smooth wall.
