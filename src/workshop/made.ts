@@ -9,7 +9,8 @@ import * as T from 'three'
 // The key must name everything the result depends on. The builder must return new
 // shapes, use no seeded chance from kit.ts, and leave nothing behind for others.
 // `rest` may carry plain data. A megabyte takes a visitor
-// 80 ms, so leave out what is large and quickly made, such as the limbs of trees.
+// 80 ms, so leave out what is large and quickly made, unless its numbers can stay behind
+// (arrivals.ts), as those of the limbs of trees do.
 export type Made<R = unknown> = { shapes: T.BufferGeometry[]; rest?: R }
 type Tiers = { shape: T.BufferGeometry; size: T.Vector3; shapes: T.BufferGeometry[] }
 export type Recorded = {
@@ -22,8 +23,23 @@ export type Recorded = {
 const kept = new Map<string, Made>()
 let record: Recorded | undefined
 
-export const keepMade = (key: string, found: Made) => void kept.set(key, found)
+const waiting = new Map<string, () => void>()
+export function keepMade(key: string, found: Made) {
+  kept.set(key, found)
+  waiting.get(key)?.()
+  waiting.delete(key)
+}
+/** Settles once a shape has come under this name, which may be never. */
+export const cameMade = (key: string) =>
+  new Promise<void>((resolve) => (kept.has(key) ? resolve() : void waiting.set(key, resolve)))
 export const recordShapes = (): Recorded => (record = { made: new Map(), reliefs: new Map(), tiers: [] })
+
+/** The same for shapes that no builder makes: nothing if they did not come. */
+export function takeMade<R>(key: string) {
+  const found = kept.get(key) as Made<R> | undefined
+  kept.delete(key)
+  return found
+}
 
 export function made<R = undefined>(key: string, build: () => Made<R>) {
   const found = kept.get(key) as Made<R> | undefined

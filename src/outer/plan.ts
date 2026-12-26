@@ -42,7 +42,7 @@ import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
 import { moranceHit, origin as morance } from './morancePlan.ts'
 import { origin as ploquin, ploquinHit } from './ploquinPlan.ts'
-import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } from './moserPlan.ts'
+import { drop as moserDrop, level as moserLevel, moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } from './moserPlan.ts'
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
 import { origin as line, overLine } from './quayLinePlan.ts'
@@ -853,7 +853,8 @@ export const outerTrees: {
     angle,
     width,
     ...(lean && { lean }),
-    ...(!i && { forked: true, lift: moserRise(u, v) - 0.1 }),
+    ...(!i && { forked: true }),
+    lift: moserRise(u, v) + moserLevel(u, v) - moserDrop - (i ? 0 : 0.1),
   })),
   // The five in the court and on the terrace of Austria, from plan VI. The avenue's own rows are
   // in src/northTrees.ts.

@@ -1,0 +1,119 @@
+// The one look of the fair: sun, sky, exposure and film for the walk and for every
+// photograph. Simon accepted it on 24 December 2026 from round 3 of six views side by side.
+// A view gives only the height of its sun, how much of the sky is cloud, and its haze.
+// Nothing here may be tuned for a single place. Light is measured against the open clear
+// sky: ground of paint 1 under that sky alone, without the sun, has the brightness 1.
+// `mist` hangs low under trees, as a share of the light lost in a metre.
+export type Weather = { cloud: number; haze: number; mist?: number }
+
+// 21 June, 9:30 by the clock, a clear summer morning. Haze is the share of light lost per metre.
+export const walkWeather: Weather = { cloud: 0.05, haze: 0.00023 }
+
+export const globalLook = {
+  // The sun against the open sky, and how fast it fades towards the horizon.
+  sun: 5.94,
+  // How warm the sun is, and how blue the sky, against the plain colours below.
+  warm: 1.75,
+  cool: 0.7,
+  // Light inside a crown falls to this share of what its outer leaves get.
+  inner: 0.19,
+  // Exposure. `key` is the tone of the middle of the view, `adapt` how far the eye evens out
+  // dark and bright views, `hold` the most that the eighth brightest part may reach.
+  key: 0.175,
+  adapt: 0.42,
+  hold: 0.85,
+  // A photograph without sky is printed until that part reaches at least this. In the plates of
+  // covered walks and rooms it always has the same pale tone, where the eye would see dusk.
+  print: 0.5,
+  // Film: balance, contrast round middle grey, foot, lift of the black, and a shoulder that
+  // starts early and ends below white, so that sunlit walls keep their grain.
+  balance: [1.032, 1, 0.95] as [number, number, number],
+  gamma: 1.24,
+  foot: 0.0005,
+  black: 0.005,
+  knee: 0.2,
+  white: 0.9,
+  far: 7,
+  keep: 0.35,
+}
+
+// The painted sky of the walk, and the air before far things, against the light on the ground.
+// Painted as they are they shine 2.5 times as bright as in the accepted pictures, whose palest
+// parts of the sky had the brightness 1.2, and views from above turned to milk. The sky keeps
+// a little more, or its clouds look like rain.
+export const walkSky = 0.55
+export const walkAir = 0.45
+
+// The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
+// turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
+export function dayLight(up: number, cloud: number) {
+  const air = 1 / Math.max(0.08, up)
+  const strength = globalLook.sun * 0.7 ** (air ** 0.678 - 0.75) * (1 - cloud)
+  const height = Math.min(1, Math.max(0, ((Math.asin(up) * 180) / Math.PI - 8) / 40))
+  const tint = [1.17 - 0.1 * height, 1, 0.76 + 0.14 * height]
+  const { warm, cool } = globalLook
+  const clear = [0.94, 1, 1.12],
+    grey = [0.98, 1, 1.06],
+    blue = [1 - 0.05 * cool, 1, 1 + 0.07 * cool]
+  return {
+    sun: tint.map((c) => strength * (1 + (c - 1) * warm)),
+    sky: clear.map((c, i) => (c + (grey[i] - c) * cloud) * blue[i]),
+  }
+}
+
+// The exposure of a view. `middle` is exp(mean(log(brightness + .01))) over everything but the
+// sky, `bright` the brightness that twelve parts in a hundred of it pass.
+export function exposureOf(middle: number, bright: number) {
+  const { key, adapt, hold } = globalLook
+  const even = (key / middle) * (middle / 0.2) ** (1 - adapt)
+  return (even ** -4 + (hold / bright) ** -4) ** -0.25
+}
+
+const f = (v: number) => v.toFixed(5)
+// From exposed linear light to linear light on the screen.
+export const filmGLSL = `
+   vec3 lookShoulder(vec3 y){
+    const float knee=${f(globalLook.knee)},room=${f(globalLook.white - globalLook.knee)},far=${f(globalLook.far)};
+    vec3 u=min(max(y-knee,0.)/room,far);
+    return mix(y,knee+room*u*(1.+u/(far*far))/(1.+u),step(knee,y));
+   }
+   vec3 lookFilm(vec3 c){
+    c*=vec3(${globalLook.balance.map(f)});
+    float light=max(dot(c,vec3(.2126,.7152,.0722)),1e-6);
+    float y=.18*pow(light/.18,${f(globalLook.gamma)});
+    y*=y/(y+${f(globalLook.foot)});
+    c*=y/light;
+    c=clamp(mix(lookShoulder(c),min(c*(lookShoulder(vec3(y)).x/max(y,1e-6)),1.),${f(globalLook.keep)}),0.,1.);
+    return c*${f(1 - globalLook.black)}+${f(globalLook.black)};
+   }
+`
+// The exposure rule on the graphics card, from 96 small spots of the frame. It came within
+// four parts in a hundred of what every dot gives, in the arcade, in the road and under trees.
+// It reads `frame` and `zBuffer`. `unit` is the brightness of ground of paint 1 under the open sky alone.
+export const exposureGLSL = `
+   float lookExposure(float unit){
+    vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
+    float level=log2(size.x)-6.,sum=0.,count=0.;
+    float seen[96];
+    for(int i=0;i<96;i++){
+     vec2 u=(vec2(i%12,i/12)+.5)/vec2(12.,8.);
+     float open=0.;
+     for(int k=0;k<4;k++)open+=step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
+     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit;
+     seen[i]=open>0.?-1.:l;
+     if(open>0.)continue;
+     sum+=log(l+.01);count++;
+    }
+    if(count<4.)return ${f(globalLook.hold)}/2.;
+    float bright=1e6;
+    for(int i=0;i<96;i++){
+     if(seen[i]<0.)continue;
+     float under=0.;
+     for(int j=0;j<96;j++)under+=seen[j]>=0.&&seen[j]<=seen[i]?1.:0.;
+     if(under>=.88*count)bright=min(bright,seen[i]);
+    }
+    float middle=exp(sum/count);
+    float even=${f(globalLook.key)}/middle*pow(middle/.2,${f(1 - globalLook.adapt)});
+    return pow(pow(even,-4.)+pow(${f(globalLook.hold)}/max(bright,1e-4),-4.),-.25)/unit;
+   }
+`

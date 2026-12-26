@@ -1,26 +1,27 @@
+import { atOnce, type Turns } from './marquetry/turns.ts'
 import { hoistFlags } from './flags/index.ts'
 import { strayFlags } from './flags/stray.ts'
 import { hangSigns } from './signs/relief.ts'
 import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
-import { britishLamp } from './britishLamp.ts'
+import { britishLamp } from './places/britain/lamp.ts'
 import { delicesFinish } from './delices.ts'
 import { carnationFinish } from './carnations.ts'
 import { bowFinish } from './bowSeat.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
-import { britishBanners } from './britishBanners.ts'
-import { britishCrown } from './britishCrown.ts'
-import { britishSide } from './britishSide.ts'
-import { britishLantern } from './britishLantern.ts'
+import { britishBanners } from './places/britain/banners.ts'
+import { britishCrown } from './places/britain/crown.ts'
+import { britishSide } from './places/britain/side.ts'
+import { britishLantern } from './places/britain/lantern.ts'
 import * as T from 'three'
 import { paleShadow } from './south/cathedralGlass.ts'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
-import { flush } from './kit'
+import { flushing } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
@@ -33,7 +34,7 @@ import { quay } from './quay'
 import { street } from './street'
 import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
-import { architecture } from './architecture'
+import { eachPavilion } from './architecture'
 import { shopPanes } from './shopPanes'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
@@ -41,10 +42,10 @@ import { landscape } from './landscape'
 import { groundLitter } from './ground'
 import { life } from './life/index.ts'
 
-type Promenade = ReturnType<typeof promenade>
+type Promenade = ReturnType<typeof promenade> extends Turns<infer R> ? R : never
 // The bridge, its shops and the quays. They draw nothing from the seeded
 // sequence and need no worker, so a walk builds them while the workers are busy.
-export function promenade(
+export function* promenade(
   scene: T.Scene,
   finishes: Finishes,
   gilding: Gilding,
@@ -55,16 +56,21 @@ export function promenade(
   const key = assembleBridge(scene, iron)
   attachAllegories(scene, key.material, gilding.nymphs)
   probe?.mark?.('bridge')
+  yield
   const capitalMeshes: T.Mesh[] = []
   const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
+  yield
   const first = scene.children.length
   pylon(scene, finishes.limestone, gilding)
   probe?.mark?.('pylon')
+  yield
   const landing = quay(scene, finishes.limestone, finishes.landingSky)
   probe?.mark?.('quay')
-  const selectStreet = street(scene, finishes)
+  yield
+  const selectStreet = yield* street(scene, finishes)
   probe?.mark?.('arcades')
+  yield
   probe?.end()
   return { updateLamps, selectStreet, landing, capitalMeshes, first }
 }
@@ -78,12 +84,12 @@ export function district(
   iron: T.BufferGeometry[],
   lamps?: T.BufferGeometry[],
 ) {
-  const built = promenade(scene, finishes, gilding, iron, lamps)
-  return { ...built, advanceTrees: pavilions(scene, finishes, leaves, built) }
+  const built = atOnce(promenade(scene, finishes, gilding, iron, lamps))
+  return { ...built, advanceTrees: atOnce(pavilions(scene, finishes, leaves, built)) }
 }
 
 // Everything else, in seeded order.
-export function pavilions(
+export function* pavilions(
   scene: T.Scene,
   finishes: Finishes,
   leaves: FoliageTextures,
@@ -92,45 +98,62 @@ export function pavilions(
   probe?.begin('city')
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
-  architecture()
+  yield* eachPavilion()
   scene.add(shopPanes())
   probe?.mark?.('architecture')
+  yield
   britishLantern(scene)
   britishLamp(scene)
   britishBanners(scene, finishes.banner)
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
-  coursLaReine(scene, finishes)
+  yield
+  yield* coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
+  yield
   probe?.mark?.('Cours-la-Reine')
+  yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
+  yield
   pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
   probe?.mark?.('Pomone')
+  yield
   life()
+  yield
   placeSigns()
   strayFlags()
   probe?.mark?.('furniture')
-  const advanceGrove = landscape(scene, leaves, finishes.bank, finishes.border)
+  yield
+  const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
     mirrored?: (bounds: T.Box3) => boolean,
+    rests?: boolean,
+    forPool?: boolean,
   ) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, mirrored)
+    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool)
   }
   probe?.mark?.('landscape')
+  yield
   quayHall(scene)
   gantPanes(scene)
+  yield
   vitrailHall(scene)
-  flush(scene, finishes.bank)
+  yield
+  yield* flushing(scene, finishes.bank)
+  yield
   hangPaintings(scene, finishes.limestone)
+  yield
   hangSigns(scene, 3)
+  yield
   const wave = hoistFlags(scene)
   probe?.mark?.('hall and instances')
+  yield
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
   // Both canvas and dished sheet seats are thinner than a shadow texel.
@@ -296,8 +319,10 @@ export function pavilions(
     }
   })
   scene.children.push(...shops)
+  yield
   groundLitter(scene, finishes)
   probe?.mark?.('materials')
+  yield
   probe?.end()
   return advanceTrees
 }

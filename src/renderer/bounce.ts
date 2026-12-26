@@ -1,7 +1,9 @@
 import * as T from 'three'
-import { arrive } from '../arrive.ts'
+import { unzipBeside } from '../beside.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import { galleryAt } from '../model.ts'
+import type { Run } from './bounceTexels.ts'
+import { onlyOnCard } from './pictures.ts'
 
 // Directional indirect light for the whole site, traced offline by
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
@@ -11,40 +13,38 @@ import { galleryAt } from '../model.ts'
 const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
-const count = nx * ny * nz
 
-export async function loadBounce(url: string) {
-  const response = await arrive(url)
-  if (!response.ok || !response.body) throw Error('Cannot load bounced light')
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  const planes = new Uint8Array(await new Response(stream).arrayBuffer())
-  if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
-  // a finish spends one picture on them and not three. The last two use three channels.
-  // RGBA avoids the driver expanding them during upload.
-  const row = nx * 3
-  const texels = new Uint8Array(row * ny * nz * 4).fill(255)
-  for (const [k, first] of [0, 4, 7].entries())
-    for (let c = 0; c < (k ? 3 : 4); c++) {
-      const from = (first + c) * count
-      for (let line = 0; line < ny * nz; line++) {
-        const to = (line * row + k * nx) * 4 + c
-        for (let i = 0; i < nx; i++) texels[to + i * 4] = planes[from + line * nx + i]
-      }
-    }
-  const map = new T.Data3DTexture(texels, row, ny, nz)
+type Part = { url: string; runs?: Run[] }
+export async function loadBounce({ url, runs }: Part) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs, room: true })
+  const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
-  return map
+  return onlyOnCard(map)
+}
+
+/** Adds slices that came later. The card takes them a part at a time, so that no picture waits. */
+export async function moreBounce(
+  renderer: T.WebGLRenderer,
+  map: T.Data3DTexture,
+  { url, runs = [] }: Part,
+) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs })
+  const layer = 3 * nx * ny * 4
+  let at = 0
+  for (const [from, to] of runs)
+    for (let z = from; z < to; z += 64) {
+      const many = Math.min(64, to - z)
+      const part = new T.Data3DTexture(texels.subarray(at, (at += many * layer)), 3 * nx, ny, many)
+      renderer.copyTextureToTexture(part, map, null, new T.Vector3(0, 0, z))
+      await new Promise((done) => setTimeout(done, 16))
+    }
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])
 const half = grid.extent[0] / 2
 const shift = (nx - 2) * cell[0]
-// Move the lookup into the first room that holds the surface. A room takes a
-// shorter step off the wall, because its probes stand closer together.
-let first = site
 // A room with hallways is wide only between two points along x. The court
 // beside them is outside, and must not take light from the room.
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
@@ -109,19 +109,6 @@ export const skins: Record<string, [number, number, number, number]> = {
   'Austrian paper room': [0, 0.27, 0.42, 0],
   'Porch of West Africa': [0.65, 0.65, 0, 0],
 }
-// Whatever faces outwards in that skin belongs to the street, and in its first hand's breadth
-// also what lies level, as the tops of mouldings.
-const skin = (name: string, [w, , d]: number[]) =>
-  (skins[name] ?? [])
-    .map((deep, i) => {
-      const [half, axis, sign] = i < 2 ? [w / 2, 'x', i ? '' : '-'] : [d / 2, 'z', i > 2 ? '' : '-']
-      return deep
-        ? `
-      deep=${half.toFixed(3)}-(${sign}d.${axis}); faces=${sign}m.${axis};
-      if(deep<${deep.toFixed(2)}&&faces>.3||deep<${Math.min(deep, 0.2).toFixed(2)}&&faces>-.1) inside=false;`
-        : ''
-    })
-    .join('')
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
   // Between the jambs of the arch, 4.75 m either side of its middle.
@@ -134,136 +121,265 @@ const shapes: Record<string, string> = {
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
+// Where a room's own light stands before the finely stored one, if not in the whole shape above.
+const bare: Record<string, string> = {}
 // The two rows of shops on the bridge hold only what stands behind the glass and under the
 // ceilings. The fronts and the open arches between the shops belong to the street.
 for (const [name, side] of [
   ['Eastern shops of the bridge', 1],
   ['Western shops of the bridge', -1],
 ] as const) {
-  const shops = [-1, 1].flatMap((end) => {
-    const [a, b, c, d] = galleryAt(end, side).edges
-    return [
-      [a, b],
-      [c, d],
-    ].map((row) => {
-      const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
-      return `(p.z>${(from + 0.06).toFixed(2)}&&p.z<${(to - 0.06).toFixed(2)})`
+  const shops = (deep: number) =>
+    [-1, 1].flatMap((end) => {
+      const [a, b, c, d] = galleryAt(end, side).edges
+      return [
+        [a, b],
+        [c, d],
+      ].map((row) => {
+        const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
+        return `(p.z>${(from + deep).toFixed(2)}&&p.z<${(to - deep).toFixed(2)})`
+      })
     })
-  })
   // The roadway falls by a metre from midspan to the banks, and the ceilings with it.
-  shapes[name] = `p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&(${shops.join('||')})`
+  const under = 'p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&'
+  shapes[name] = `${under}(${shops(0.06).join('||')})`
+  // The piers and frames of the end windows, which look out under the arches.
+  bare[name] = `${under}(${shops(0.45).join('||')})`
 }
 const within = (name: string) => {
-  if (shapes[name]) return shapes[name] + '&&'
-  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
+  if (shapes[name]) return shapes[name]
+  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}`
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall
-  return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
+  return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})`
 }
 // A house whose box also holds its own fronts, porches and court. Only what faces the air
 // inside its walls takes light from the room, and over its ceiling only what stands in the
 // six-sided drum. The outline is in the frame of the box. A point counts by the walls to its right.
 type Inside = { ceiling: number; drum: { at: number[]; apothem: number }; outline: number[][] }
-const enclosed = (house: Inside | undefined, box: string) => {
-  if (!house) return ''
-  const { ceiling, drum, outline } = house
-  const walls = outline.flatMap(([a, b], i) => {
-    const [c, d] = outline[(i + 1) % outline.length]
-    if (Math.abs(b - d) < 1e-6) return []
-    return `if((q.y<${b.toFixed(4)})!=(q.y<${d.toFixed(4)})&&q.x<${a.toFixed(4)}+(q.y-${wrapped(b)})*${wrapped((c - a) / (d - b))}) inside=!inside;`
-  })
-  return `
-    if(${box}){
-      vec3 o=n;
-      o.xz=turn*o.xz;
-      vec2 q=d.xz+o.xz*.1-vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
-      // Skirtings and floors end on the very line of the wall.
-      q-=normalize(q)*.1;
-      if(d.y+o.y*.1>${ceiling.toFixed(2)}) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<${(drum.apothem + 0.1).toFixed(2)};
-      else {
-        inside=false;
-        q+=vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
-        ${walls.join('\n        ')}
-      }
-    }`
+type Room = Omit<(typeof grid.rooms)[number], 'inside'> & { inside?: Inside }
+const list = (name: string, rows: number[][], digits = 5) => {
+  const kind = 'vec' + rows[0].length
+  return `const ${kind} ${name}[${rows.length}]=${kind}[](${rows
+    .map((r) => `${kind}(${r.map((v) => v.toFixed(digits)).join(',')})`)
+    .join(',')});\n`
 }
-const wrapped = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 // How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
 const opening: Record<string, { radius: number; beam: [number, number] }> = {
-  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.52] },
+  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.8] },
 }
 const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
-const opens = (name: string) => {
-  if (!fronts[name]) return ''
-  const [from, to, way = 'd.z'] = fronts[name]
-  return `street=smoothstep(${from.toFixed(2)},${to.toFixed(2)},${way});`
-}
-const boxes = grid.rooms.map((r) => {
+// Rooms lie far apart. Halving the site again and again leaves only one or two to try at any
+// place, however many there are. Each half is a further cut, or -1 less the first of its rooms.
+// The rooms are put in the order in which they are found that way, those of one place together.
+let slice = site
+const boxes = (grid.rooms as Room[]).map((r) => {
   const a = (r.turn * Math.PI) / 180,
-    from = first
-  first += r.slices
-  const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
-  const reach = Math.hypot(r.size[0], r.size[2]) / 2
-  const more = wider[r.name] ?? 0
-  const box = `abs(d.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2 + more).toFixed(4)}&&d.y>-.3&&d.y<${(r.size[1] + more).toFixed(4)}`
+    from = slice
+  slice += r.slices
+  const [c, s] = [Math.abs(Math.cos(a)), Math.abs(Math.sin(a))]
   return {
-    x: r.at[0],
-    z: r.at[2],
-    half: {
-      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
-      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
-    },
-    test: `
-  {
-    vec3 d=p-${vec(r.at)};
-    if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
-    mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
-    d.xz=turn*d.xz;
-    bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
-    vec3 m=n;
-    m.xz=turn*m.xz;${skins[r.name] ? '\n    float deep,faces;' + skin(r.name, r.size) : ''}
-    // In every room: a face that looks out of the box from a hand's breadth inside is the outside of a wall.
-    vec3 ahead=d+m*.2;
-    inside=inside&&abs(ahead.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(ahead.z)<${(r.size[2] / 2 + more).toFixed(4)}&&ahead.y<${(r.size[1] + more).toFixed(4)};
-    if(inside&&${within(r.name)}${box}){
-      cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
-      cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      ${opens(r.name)}
-      edge=mix(1.,edge,street);
-      roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}${porches[r.name] ? `\n      airy=porch=float(${porches[r.name]});` : ''}
-      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
-    }}
-  }`,
+    ...r,
+    from,
+    middle: [r.at[0], r.at[2]],
+    half: [(c * r.size[0] + s * r.size[2]) / 2, (s * r.size[0] + c * r.size[2]) / 2],
   }
 })
-// Rooms lie far apart. Halving the site again and again leaves only one or two
-// to try at any place, however many there are.
 type Box = (typeof boxes)[number]
-function choose(list: Box[]): string {
-  let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
+const cuts: number[][] = [],
+  found: Box[] = [],
+  many: number[] = []
+let deepest = 0
+function halve(list: Box[], depth: number): number {
+  let best: { axis: number; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
-    for (const axis of ['x', 'z'] as const)
-      for (const { [axis]: at, half } of list) {
-        const cut = at + half[axis] + 0.01
-        const low = list.filter((b) => b[axis] + b.half[axis] < cut),
-          high = list.filter((b) => b[axis] - b.half[axis] > cut)
+    for (const axis of [0, 1])
+      for (const { middle, half } of list) {
+        const cut = middle[axis] + half[axis] + 0.01
+        const low = list.filter((b) => b.middle[axis] + b.half[axis] < cut),
+          high = list.filter((b) => b.middle[axis] - b.half[axis] > cut)
         if (!high.length || low.length + high.length < list.length) continue
         const uneven = Math.abs(low.length - high.length)
         if (!best || uneven < Math.abs(best.low.length - best.high.length))
           best = { axis, cut, low, high }
       }
-  if (!best) return list.map((b) => b.test).join('')
-  const { axis, cut, low, high } = best
-  return `
-  if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
+  if (!best) {
+    const first = found.push(...list) - list.length
+    many.push(...list.map((_, i) => list.length - i))
+    return -1 - first
+  }
+  const row = [best.axis, best.cut, 0, 0]
+  deepest = Math.max(deepest, depth + 1)
+  const at = cuts.push(row) - 1
+  row[2] = halve(best.low, depth + 1)
+  row[3] = halve(best.high, depth + 1)
+  return at
 }
-const rooms = choose(boxes)
+halve(boxes, 0)
+// What only one room has is written out for it, everything else is a number in the lists.
+const only = (of: (r: Box) => string) =>
+  found
+    .map((r, k) => [of(r), k])
+    .filter(([code]) => code)
+    .map(([code, k]) => `\n  if(k==${k}){${code}}`)
+    .join('')
+const houses = found.filter((r) => r.inside)
+const walls = houses.map(({ inside }) => {
+  const { outline } = inside!
+  return outline.flatMap(([a, b], i) => {
+    const [c, d] = outline[(i + 1) % outline.length]
+    return Math.abs(b - d) < 1e-6 ? [] : [[a, b, d, (c - a) / (d - b)]]
+  })
+})
+const lookup = `
+// Where to cut the site (0 across, 1 along), and what lies below and above the cut.
+${list('roomCuts', cuts, 2)}
+// Each room: its place and the strength that its light was divided by.
+${list(
+  'roomAt',
+  found.map((r) => [...r.at, 1 / r.lift]),
+)}
+// Its turn, what is added all round, and its layers of probes.
+${list(
+  'roomBox',
+  found.map((r) => {
+    const a = (r.turn * Math.PI) / 180
+    return [Math.cos(a), Math.sin(a), wider[r.name] ?? 0, r.slices]
+  }),
+  6,
+)}
+// The room round one probe, and its first layer.
+${list(
+  'roomCell',
+  found.map((r) => [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices, r.from]),
+  7,
+)}
+// How deep the outer face of its walls lies in the box, west, east, north and south.
+${list(
+  'roomSkin',
+  found.map((r) => skins[r.name] ?? [0, 0, 0, 0]),
+  2,
+)}
+// Between which depths it opens to the street, and along which way they count.
+${list(
+  'roomFront',
+  found.map(({ name }) => {
+    const [from, to, way = 'd.z'] = fronts[name] ?? [0, 0]
+    return [from, to, way === '-d.x' ? -1 : 0, way === 'd.z' ? 1 : 0]
+  }),
+  2,
+)}
+// How many rooms there are from this one on where it was found, whether its air is that of
+// the street, and the house that its box also holds, from 1.
+${list(
+  'roomKind',
+  found.map((r, k) => [many[k], +airy.includes(r.name), houses.indexOf(r) + 1]),
+  1,
+)}
+// The houses: ceiling, middle and size of the drum. The walls of all, and which belong to which.
+${list(
+  'houseTop',
+  houses.map(({ inside }) => [inside!.ceiling, ...inside!.drum.at, inside!.drum.apothem + 0.1]),
+)}
+${list(
+  'houseEnds',
+  houses.map((_, h) => [walls.slice(0, h).flat().length, walls.slice(0, h + 1).flat().length]),
+  1,
+)}
+${list('houseWalls', walls.flat())}
+// The first room to try at a place.
+int roomNear(vec3 p){
+  int at=0;
+  for(int i=0;i<${deepest};i++){
+    vec4 t=roomCuts[at];
+    at=int((t.x>.5 ? p.z : p.x)<t.y ? t.z : t.w);
+    if(at<0) break;
+  }
+  return -1-at;
+}
+// Whether a face lies in the air of a room, and where in the room's own frame. \`own\` asks for
+// the room's own light only.
+bool roomHolds(int k,vec3 p,vec3 n,bool own,out vec3 d,out vec3 m){
+  vec4 box=roomBox[k],cells=roomCell[k];
+  d=p-roomAt[k].xyz;
+  m=n;
+  vec2 reach=vec2(cells.x*${(nx / 2).toFixed(1)},cells.z*box.w*.5);
+  if(dot(d.xz,d.xz)>=dot(reach,reach)) return false;
+  mat2 turn=mat2(box.x,box.y,-box.y,box.x);
+  d.xz=turn*d.xz;
+  m.xz=turn*m.xz;
+  vec3 size=vec3(reach.x,cells.y*${ny.toFixed(1)},reach.y)+box.z;
+  if(!(abs(d.x)<size.x&&abs(d.z)<size.z&&d.y>-.3&&d.y<size.y)) return false;
+  // A face that looks out of the box from a hand's breadth inside is the outside of a wall.
+  vec3 ahead=d+m*.2;
+  if(!(abs(ahead.x)<size.x&&abs(ahead.z)<size.z&&ahead.y<size.y)) return false;
+  bool inside=true;
+  int h=int(roomKind[k].z)-1;
+  if(h>=0){
+    vec4 top=houseTop[h];
+    vec2 q=d.xz+m.xz*.1-top.yz;
+    // Skirtings and floors end on the very line of the wall.
+    q-=normalize(q)*.1;
+    if(d.y+m.y*.1>top.x) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<top.w;
+    else {
+      inside=false;
+      q+=top.yz;
+      for(int i=int(houseEnds[h].x);i<int(houseEnds[h].y);i++){
+        vec4 w=houseWalls[i];
+        if((q.y<w.y)!=(q.y<w.z)&&q.x<w.x+(q.y-w.y)*w.w) inside=!inside;
+      }
+    }
+  }
+  // Whatever faces outwards in the skin of the walls belongs to the street, and in its first
+  // hand's breadth also what lies level, as the tops of mouldings.
+  vec4 skin=roomSkin[k],deep=reach.xxyy+vec4(d.x,-d.x,d.z,-d.z),faces=vec4(-m.x,m.x,-m.z,m.z);
+  if(any(greaterThan(skin,vec4(0.)))&&(any(lessThan(max(deep-skin,.3-faces),vec4(0.)))||
+    any(lessThan(max(deep-min(skin,vec4(.2)),-.1-faces),vec4(0.))))) return false;${only(({ name }) => {
+      const code = within(name)
+      if (!code) return ''
+      const mine = bare[name]
+      return mine ? `return inside&&(own ? ${mine} : ${code});` : `return inside&&${code};`
+    })}
+  return inside;
+}
+// How far a place lies in the street's light that comes in at an open front.
+float roomStreet(int k,vec3 d,float before){
+  vec4 front=roomFront[k];
+  return front.y>front.x ? smoothstep(front.x,front.y,dot(d.xz,front.zw)) : before;
+}
+`
+const rooms = `
+  for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
+    vec3 d,m;
+    if(!roomHolds(k,p,n,false,d,m)) continue;
+    vec4 cells=roomCell[k];
+    float slices=roomBox[k].w;
+    cellAt=(d+m*.2)/cells.xyz+vec3(${(nx / 2).toFixed(1)},0.,slices*.5);
+    cellAt.z=clamp(cellAt.z,.5,slices-.5)+cells.w;
+    street=roomStreet(k,d,street);
+    edge=mix(1.,edge,street);
+    roomAir=1.-street;
+    if(roomKind[k].y>0.) airy=1.;
+    lift=roomAt[k].w;${only((r) => {
+      const open = porches[r.name] ? `airy=porch=float(${porches[r.name]});` : ''
+      return open + skylight(r)
+    })}
+  }`
+// The same without the look at the probes. A covered walk or an open porch has the light of
+// the street.
+const roomed = `
+  for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
+    vec3 d,m;
+    if(roomKind[k].y>0.||!roomHolds(k,p,n,true,d,m)) continue;
+    street=roomStreet(k,d,street);
+    own=1.-street;${only(({ name }) => (porches[name] ? `if(${porches[name]}) own=0.;` : ''))}
+  }`
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -346,7 +462,7 @@ vec3 plainSky(vec3 c){
 }
 // 1 in a covered walk or a porch, whose air is that of the street.
 float airy=0.,porch=0.;
-vec3 plainBounce(vec3 c){
+${lookup}vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.), outside=max(1.-roomAir,airy);
   // Out of doors most of its warmth goes as well. As traced, its red is 1.65 times its
   // blue, and pale walls in shade came out browner than the same walls in the sun. Under
@@ -382,6 +498,11 @@ vec4 lightAround(vec3 p,out float edge){
   return found;
 }
 #endif
+// How far a face belongs to a room with probes of its own, from 0 to 1.
+float inRoom(vec3 p,vec3 n){
+  float own=0.,street=0.;${roomed}
+  return own;
+}
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};

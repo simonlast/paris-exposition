@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { simplify } from '../src/renderer/tiers.ts'
+import { simplify, Tiers } from '../src/renderer/tiers.ts'
+import { post } from '../src/south/avenueLamps.ts'
 
 // A shape as the workshop packs it.
 function packed(g) {
@@ -59,4 +60,31 @@ test('a shape with loose normals and colours keeps them when it is made simpler'
     assert.ok(less.attributes.normal.getY(i) > 0.99)
     assert.ok(Math.abs(less.attributes.color.getX(i) - 0.4) < 0.01)
   }
+})
+
+test('The sun sees the whole lamp post, not a reduced copy with torn faces', () => {
+  const scene = new T.Scene(),
+    shape = post()
+  const tiers = new Tiers(3)
+  tiers.pool(scene, shape, new T.MeshStandardMaterial(), [new T.Matrix4()], [new T.Color()], 30, 4)
+  const [cast, ...more] = scene.children.filter((o) => o.castShadow)
+  assert.equal(more.length, 0)
+  // Every edge of the post itself has a face on both sides, so none may be missing here.
+  const { index, attributes } = cast.geometry
+  assert.equal(index.count, shape.index.count)
+  const key = (v) => [0, 1, 2].map((k) => Math.round(attributes.position.getComponent(v, k) * 1e4)).join()
+  const ends = new Map()
+  for (let i = 0; i < index.count; i += 3)
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [key(index.getX(i + k)), key(index.getX(i + ((k + 1) % 3)))]
+      if (a === b) continue
+      ends.set(a + '|' + b, (ends.get(a + '|' + b) ?? 0) + 1)
+    }
+  // Round the shoulder, 1.25 to 1.5 m up.
+  const open = [...ends].filter(([e, n]) => {
+    const [a, b] = e.split('|')
+    const high = [a, b].map((p) => +p.split(',')[1] / 1e4)
+    return high.every((y) => y > 1.2 && y < 1.8) && ends.get(b + '|' + a) !== n
+  })
+  assert.deepEqual(open, [])
 })

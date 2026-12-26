@@ -56,7 +56,7 @@ export function parisLight(id: string, held = false) {
 // where its pale and its middle tones both ask for them (tools/tones.py of the critique rounds).
 // Where only one of the two does, the light is at fault and not the exposure.
 const printed: Record<string, number> = {
-  A45406S: 0.6,
+  A45406S: 0.3,
   A45440: -0.5,
   A45526: 0.5,
   A45538: 0.4,
@@ -80,7 +80,7 @@ const printed: Record<string, number> = {
   A47960S: 0.6,
   A48037S: 0.4,
   'CH-Simultane': 0.6,
-  'CNAM-II-57': 0.6,
+  'CNAM-II-57': -0.2,
 }
 // Stops for a photograph, whose own `ev` comes before the guess from its day.
 export const exposed = (id: string, ev?: number) => (ev ?? greyDay(id)) + (printed[id] ?? 0)
@@ -143,7 +143,7 @@ function exposure(id: string): {
         strength: 3.4,
         sky: 0.82,
         environment: 0.68,
-        mist: 0.016,
+        mist: 0.019,
       }
     // The front is still in its own shade and the sun lies in patches on the pavement.
     case 'A45711S':
@@ -153,7 +153,7 @@ function exposure(id: string): {
     case 'A45501S':
       return { sun: paris(169, 8.4), haze: 0.6, strength: 3.4, sky: 0.88, environment: 0.74 }
     case 'A45530':
-      return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
+      return { sun: paris(june18, 7.35), haze: 0.84, strength: 4.4, sky: 0.82, environment: 0.65 }
     // Both Rol views were made on 21 April. Use the same estimated
     // sky for the held-out east elevation pending a separate light fit.
     case '750':
@@ -262,7 +262,7 @@ function exposure(id: string): {
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
-      return { sun: paris(309, 9), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(309, 9), haze: 0.3, strength: 3.4, sky: 1.8, environment: 1.45, bounce: 1.6 }
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
@@ -351,7 +351,7 @@ function exposure(id: string): {
     case 'A46128S':
       return { sun: paris(233, 9.6), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
     case 'A46192S':
-      return { sun: paris(248, 15.2), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+      return { sun: paris(248, 8.7), haze: 0.3, strength: 3.8, sky: 0.8, environment: 0.66 }
     // The court under a white sky, and the fireplace on a dull day in October.
     case 'A46145S':
       return { sun: paris(240, 13), haze: 0.85, strength: 1.8, sky: 1.05, environment: 0.9 }
@@ -876,6 +876,10 @@ function exposure(id: string): {
       return { sun: paris(267, 9.5), haze: 0.3, strength: 4, sky: 0.8, environment: 0.66 }
     case 'A47101S':
       return { sun: paris(267, 9.4), haze: 0.75, strength: 2.6, sky: 0.95, environment: 0.81 }
+    // Inside the hall on 26 October. Light falls soft through both skylights and no patch of sun
+    // lies on the pillars, so the sky was veiled.
+    case 'A47660':
+      return { sun: paris(299, 11), haze: 0.85, strength: 2.8, sky: 0.86, environment: 0.7 }
     // Shops on the bridge. The printed plates give no date, so midsummer is assumed.
     case 'CNAM-XI-26':
       return { sun: paris(200, 15), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
@@ -936,9 +940,9 @@ function exposure(id: string): {
     case 'ign-D-117_0035':
       return { sun: paris(282, 15.1), haze: 0.1, strength: 5.4, sky: 0.8, environment: 0.66 }
     default:
-      // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
-      // up in the west. Simon chose it on 23 December 2026 from six lights. Change
-      // bounceGrid.json with the strengths, and trace all light again.
-      return { sun: paris(196, 15.2), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      // 21 June, half past nine in the morning by the clocks of 1925, an hour ahead of the
+      // time here, the sun 43 degrees up in the east. Simon chose it on 24 December 2026.
+      // Change bounceGrid.json with the strengths, and trace all light again.
+      return { sun: paris(172, 8.5), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

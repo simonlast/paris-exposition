@@ -1,10 +1,36 @@
 import * as T from 'three'
+import { emptied, keepKnown, keepTold } from '../marquetry/apart.ts'
 import { comesLater, type Note } from '../renderer/later.ts'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
 // shapes that shared one buffer still share it on arrival.
 // Half floats lie in an array of whole numbers, so they have to say what they are.
-type Plain = { array: T.TypedArray; size: number; normalized: boolean; half?: boolean }
+type Plain = {
+  array: T.TypedArray
+  size: number
+  normalized: boolean
+  half?: boolean
+  /**
+   * Its numbers stayed behind (src/marquetry/apart.ts): how many entries it had, if none is
+   * beyond 1, and if every fourth is 1.
+   */
+  empty?: [count: number, fits: boolean, full?: boolean]
+}
+/** A shape of these lists that is drawn from pieces, and where those lie in the library. */
+export type PackedPieces = {
+  lists: [string, number][]
+  /** Lists that are written in other numbers on the way. */
+  turned?: Record<string, string>
+  /** What the lists come to that it gets on the way. */
+  added?: Record<string, string>
+  index: number
+  from: number
+  count: number
+  scale: number
+  /** Its place in `ways`. */
+  way: number
+  where: number[]
+}
 export type PackedShape = {
   name: string
   attributes: [string, number][]
@@ -16,7 +42,16 @@ export type PackedShape = {
   // This is only a light version. See src/renderer/later.ts.
   later?: Note
 }
-export type Pack = { arrays: Plain[]; shapes: PackedShape[] }
+export type Pack = {
+  arrays: Plain[]
+  shapes: PackedShape[]
+  pieces?: PackedPieces[]
+  ways?: string[]
+  /** How a picture lies on shapes whose numbers stayed behind: position, corners, uv. See `stretches` in src/renderer/keep.ts. */
+  laid?: [position: number, index: number, uv: number, told: number[]][]
+  /** The large faces of such shapes, for src/renderer/cover.ts: position, corners, and which list has them, or -1 if there are none. */
+  walls?: [position: number, index: number, corners: number][]
+}
 
 // Only plain data survives the journey. The caller keeps anything else.
 export function portable(g: T.BufferGeometry) {
@@ -70,12 +105,31 @@ export class Packer {
 
 /** The full shape, if it is here already. */
 export type Whole = (note: Note) => T.BufferGeometry | undefined
-export function unpack({ arrays, shapes }: Pack, whole?: Whole) {
-  const attributes = arrays.map((a) =>
-    a.half
+export function unpack(
+  { arrays, shapes, pieces = [], ways = [], laid = [], walls = [] }: Pack,
+  whole?: Whole,
+) {
+  const attributes = arrays.map((a) => {
+    const list = a.half
       ? new T.Float16BufferAttribute(a.array as Uint16Array, a.size, a.normalized)
-      : new T.BufferAttribute(a.array, a.size, a.normalized),
-  )
+      : new T.BufferAttribute(a.array, a.size, a.normalized)
+    return a.empty ? emptied(list, ...a.empty) : list
+  })
+  for (const { lists, index, way, ...rest } of pieces)
+    keepKnown({
+      ...rest,
+      lists: Object.fromEntries(lists.map(([name, id]) => [name, attributes[id]])),
+      index: attributes[index],
+      way: ways[way],
+    })
+  for (const [position, index, uv, told] of laid)
+    keepTold(attributes[position], { index: attributes[index], by: attributes[uv], told })
+  for (const [position, index, corners] of walls)
+    keepTold(attributes[position], {
+      index: attributes[index],
+      by: attributes[position],
+      told: arrays[corners]?.array ?? [],
+    })
   return shapes.map((s) => {
     const full = s.later && whole?.(s.later)
     if (full) return full

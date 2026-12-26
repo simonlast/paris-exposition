@@ -1,6 +1,8 @@
+import { grid } from './geometry/measures.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { carving } from './carving.ts'
+import { arches, type ArchName } from './bridgeArches.ts'
 // The eastern row stands farther back from its central passage. Reach
 // carries the outer moulding from the springing to the neighbouring shaft.
 type Opening = typeof import('./portals.json').south & { reach?: number }
@@ -221,10 +223,10 @@ const [chartX, chartY] = archChart
 const depthScale = 1.04
 // Derive slopes in metres on the unclipped repeating relief before resampling
 // onto the warped arch grids. Neighbours wrap over the duplicated end column.
-function slopes(grid: T.PlaneGeometry) {
-  const n = grid.parameters.widthSegments
+function slopes(cast: T.PlaneGeometry) {
+  const n = cast.parameters.widthSegments
   const height = (x: number, y: number) =>
-    grid.attributes.position.getZ(((x + n) % n) + ((y + n) % n) * (n + 1))
+    cast.attributes.position.getZ(((x + n) % n) + ((y + n) % n) * (n + 1))
   const field = new T.BufferAttribute(new Float32Array((n + 1) ** 2 * 2), 2)
   for (let y = 0; y <= n; y++)
     for (let x = 0; x <= n; x++) {
@@ -249,9 +251,7 @@ export function archRelief(
   const edge = rim[rim.length - 1].x
   const cheek = j === 0 || j === 6
   const centralCheek = cheek && half > 5
-  const g = new T.PlaneGeometry(
-      1,
-      1,
+  const g = grid(
       fine * (centralCheek ? 117 : cheek || half > 5 ? 80 : 64),
       fine * (centralCheek ? 96 : cheek ? 84 : 60),
     ),
@@ -261,6 +261,8 @@ export function archRelief(
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
   const lean = new Float32Array(2 * p.count)
   const N = pattern.parameters.widthSegments
+  const carving = pattern.attributes.position.array,
+    leaning = castSlopes.array
   // As on the gallery panels, the fold shader and its target read color.x.
   const tint = new T.BufferAttribute(new Uint8Array(p.count), 1, true)
   g.setAttribute('color', tint)
@@ -308,10 +310,10 @@ export function archRelief(
       const iy = Math.floor(v),
         k = ix + iy * (N + 1),
         w = v - iy
-      const sample = (field: T.BufferAttribute | T.InterleavedBufferAttribute, channel = 2) =>
-        (field.getComponent(k, channel) * (1 - h) + field.getComponent(k + 1, channel) * h) * (1 - w) +
-        (field.getComponent(k + N + 1, channel) * (1 - h) + field.getComponent(k + N + 2, channel) * h) *
-          w
+      const under = k + N + 1
+      const sample = (field: ArrayLike<number>, size: number, channel: number) =>
+        (field[size * k + channel] * (1 - h) + field[size * (k + 1) + channel] * h) * (1 - w) +
+        (field[size * under + channel] * (1 - h) + field[size * (under + 1) + channel] * h) * w
       // A smooth margin, about 17 cm wide, runs round the opening between the
       // arris and the carving. A45530 and A47154 both show it.
       const rise = (high - low) / (half - flat)
@@ -338,12 +340,12 @@ export function archRelief(
         i,
         x,
         y,
-        0.002 + T.MathUtils.lerp(0.024, sample(pattern.attributes.position), carved) * mask * depthScale,
+        0.002 + T.MathUtils.lerp(0.024, sample(carving, 3, 2), carved) * mask * depthScale,
       )
       // Where the rim truncates a leaf, keep true normals from the cut mesh.
       if (slopes && mask === 1 && carved === 1) {
-        slopes[2 * i] = sample(castSlopes, 0)
-        slopes[2 * i + 1] = sample(castSlopes, 1)
+        slopes[2 * i] = sample(leaning, 2, 0)
+        slopes[2 * i + 1] = sample(leaning, 2, 1)
       }
       // The shader reads this as how far the carving covers the wall.
       tint.setX(i, carved * T.MathUtils.clamp(mask, 0, 1))
@@ -391,27 +393,81 @@ export function archRelief(
   return g
 }
 
+/** The lists of one of the seven faces over an arch, for `archFrom`. */
+export function carvedArch(name: ArchName, place: number) {
+  const opening = arches[name]
+  const g = archRelief(opening, arcProfile(opening, archRim), place)
+  const { position, normal, uv, color } = g.attributes
+  const { widthSegments: wide, heightSegments: high } = g.parameters
+  return {
+    position: position.array as Float32Array<ArrayBuffer>,
+    normal: normal.array as Float32Array<ArrayBuffer>,
+    uv: uv.array as Float32Array<ArrayBuffer>,
+    color: color.array as Uint8Array<ArrayBuffer>,
+    index: g.index!.array as Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
+    size: { wide, high },
+  }
+}
+export function archFrom({ position, normal, uv, color, index, size }: ReturnType<typeof carvedArch>) {
+  const g = new T.PlaneGeometry()
+  g.setAttribute('position', new T.BufferAttribute(position, 3))
+  g.setAttribute('normal', new T.BufferAttribute(normal, 3))
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2))
+  g.setAttribute('color', new T.BufferAttribute(color, 1, true))
+  g.setIndex(new T.BufferAttribute(index, 1))
+  Object.assign(g.parameters, { widthSegments: size.wide, heightSegments: size.high })
+  g.userData.step = fine
+  return g
+}
+/** Where the outer moulding over the carving lies, out from the opening. */
+export const archRim = -0.215
+
 // Seen from afar only every few points of the steep carving are drawn, and a corner's
 // normal can then turn away from its own triangle and go black. Bend those few back.
 function facing(g: T.PlaneGeometry, step: number) {
   const { widthSegments: w, heightSegments: h } = g.parameters
-  const { position: p, normal } = g.attributes
   const rising = g.index!.getX(2) === w + 2
-  const [a, b, c, n] = [0, 1, 2, 3].map(() => new T.Vector3())
-  const corner = (...at: [number, number, number]) => {
-    a.fromBufferAttribute(p, at[0])
-    b.fromBufferAttribute(p, at[1]).sub(a)
-    c.fromBufferAttribute(p, at[2]).sub(a)
-    b.cross(c).normalize()
-    for (const i of at) {
-      const off = 0.04 - n.fromBufferAttribute(normal, i).dot(b)
-      if (off <= 0) continue
-      n.addScaledVector(b, off + 0.02).normalize()
-      normal.setXYZ(i, n.x, n.y, n.z)
-    }
+  // Both lists are plain, and three's vectors would take ten times as long.
+  const p = g.attributes.position.array,
+    normal = g.attributes.normal.array
+  let bent = true
+  const bend = (i: number, x: number, y: number, z: number) => {
+    const nx = normal[3 * i],
+      ny = normal[3 * i + 1],
+      nz = normal[3 * i + 2]
+    const off = 0.04 - (nx * x + ny * y + nz * z)
+    if (off <= 0) return
+    bent = true
+    const by = off + 0.02
+    const cx = nx + x * by,
+      cy = ny + y * by,
+      cz = nz + z * by
+    const s = 1 / (Math.sqrt(cx * cx + cy * cy + cz * cz) || 1)
+    normal[3 * i] = cx * s
+    normal[3 * i + 1] = cy * s
+    normal[3 * i + 2] = cz * s
+  }
+  const corner = (i: number, j: number, k: number) => {
+    const x = p[3 * i],
+      y = p[3 * i + 1],
+      z = p[3 * i + 2]
+    const ax = p[3 * j] - x,
+      ay = p[3 * j + 1] - y,
+      az = p[3 * j + 2] - z,
+      bx = p[3 * k] - x,
+      by = p[3 * k + 1] - y,
+      bz = p[3 * k + 2] - z
+    const nx = ay * bz - az * by,
+      ny = az * bx - ax * bz,
+      nz = ax * by - ay * bx
+    const s = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+    bend(i, nx * s, ny * s, nz * s)
+    bend(j, nx * s, ny * s, nz * s)
+    bend(k, nx * s, ny * s, nz * s)
   }
   // Bending a normal towards one triangle can turn it from the next, so go round again.
-  for (let round = 0; round < 4; round++)
+  for (let round = 0; round < 4 && bent; round++) {
+    bent = false
     for (let y = 0; y < h; y += step)
       for (let x = 0; x < w; x += step) {
         const i = y * (w + 1) + x,
@@ -425,6 +481,7 @@ function facing(g: T.PlaneGeometry, step: number) {
           corner(i + under, right + under, right)
         }
       }
+  }
 }
 
 // The hood in A45530 has a curved return, a square lower lip and a

@@ -1,0 +1,106 @@
+# Trees and planting
+
+[All expert areas](README.md) · code in `tools/plants` and `src/treeCrown.ts` · notes in `research/foliage/trees.md` · scans in [research/foliage/scans.md](../../research/foliage/scans.md) · flower photographs in [research/foliage/flowers.md](../../research/foliage/flowers.md)
+
+## Best method
+
+- **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 24,000 solid leaves, folded and veined up close, and `treeHabit` bends every tree differently. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree. Within 70 m clusters of 16 leaves each pick a shape by their own distance, so a finer near leaf costs only where it is near (`crownLevels` in `src/treeCrown.ts`). The shade of a crown comes from the traced light just outside it, as on the walls beside, so a grove is dark without any setting of its own. A tree that a plate shows up close is **traced**: read its trunk and limbs off the plate in metres into `tools/plants/tracedTrees.mjs` (from two plates where there are two), say which rooms of the picture its leaves fill and which stay free, and `traced()` in `grow.mjs` grows the leaves on those limbs. What lies outside the picture grows on by itself and is recorded as inferred. A crown on a stem of its own takes the width of its bole from `boleOf` in `src/outer/oldTree.ts`, never a thinner one. Never stretch a crown to keep it out of a photograph or off a walk: `high` in `src/foliage.ts` limbs it up, `street` saws off the boughs over a street above its foot, and `node tools/plants/fitBoughs.mjs` turns and sizes a tree to the leaves of a plate in seconds.
+- **Species.** Chestnut, loose elm, airy locust, cedar, clipped yew and young fir are grown forms. Pick one with a flag on a `Planting` (`elm`, `airy`, `cedar`, `clipped`, `fir`). Before growing a new form, draw its bare silhouette against the photograph: outline first, leaves second. A grown tree planted small makes a better large shrub than a shrub planted large, because its leaves shrink with it (`sapling`).
+- **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
+- **Conifers.** Give a cedar the spread of its photograph: `width` 0.72 is a broad old tree, 0.34 a young one whose boughs rise. Box in turned shapes is `shorn` with a profile, with tufts of 0.32 where it has thin necks ([log](../history/log/2026-12-23-cedars-at-the-gate.md)).
+- **Which chestnut.** Leave the choice to the angle in rows and under a canopy: those crowns lie in tiers. Give a tree with room around it, or one that stands against the sky, `round: true`: a closed dome of leafy heads, dark inside (A46137S, A45526). `wall: true` is the sheared row. Shape them with `node tools/plants/fitBoughs.mjs`.
+- **Flowers.** `src/flowers.ts` has one function per species, and `src/flowerBeds.ts` lays whole beds: `kerbBorder`, `paleBed`, `boxEdge`, `heap` for a loose drift of any species, `mixedBorder` for a loose summer border, `roseLeaves` for a climber's masses on a pier, `petuniaPot`, `cinerariaBand`, `leafyMound` and `pottedCinerarias` for the pot plant of a Paris May, `leafyMound` for a dense low shrub, `terraceRow` for a wall top and `rosePier` for climbers. The roses and box shoots of the pergola garden and La Maîtrise are in `src/borderFlowers.ts`, with `tiedRose` for a young rose on its own stick, `ivyGeranium` for tubs and window boxes with hanging geraniums, `aster` for big round heads and `boxShoot` for dark window boxes. For flowers seen from 1 to 2 m start from `sheet()` in `src/calendula.ts` and `fan()` in `src/potPlants.ts`: thin curved petals, buds and spent heads, and `lowLeaves` and `crumbs` below. `capucine` in the same file is a climbing nasturtium: plant sprigs in rings up a frame, tilted outwards (`climbers` in `src/south/greberGarden.ts`). After changing a species run `node tools/plants/coverage.mjs --write`, or its bed loses colour with distance. Wind triangles the way their normals point, or a leaf is lit from below: `tests/plantFaces.test.mjs` checks it. Never enlarge a plant past about 1.4 times: use more of them. Start each part with `w.part(…)` so that lighter copies keep it in place. Keep leaves paler and greyer than seems right and sink the heads among them. Draw a plant or a bed alone in seconds with `node tools/plants/studio.mjs <out folder> <shot.json>`.
+- **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
+- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `looseHedge`, `cone`, `conifer`, `sapling`, `soil` for bare earth under shrubs, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
+- **Boughs.** The end of a bough decides how alive a tree looks: long shoots that sink and turn up, a tuft at each end, and bare twigs between. See `hang` in `tools/plants/grow.mjs`, and `sprays` for an elm: arching twigs with leaves in two ranks, in round heads with limbs between. To frame a view as a plate does, let `tools/plants/fitBoughs.mjs` turn and lower the trees round the camera (A48013, A45403). Give a wall or court that lies in the sun to it as `sunny`, and add what the plate shows open to `critique/clear.json`. Ease the joints of thin wood, or it looks like wire. Do not let a plant shade itself both in its own data and in the shadow map.
+- **Within reach.** Near leaves need a real outline. A tree lists the leaves within 5 m of the eye and draws only those in full (`armReach` in `src/treeCrown.ts`, picked by `src/crownWork.ts`, which a worker runs beside the page while somebody walks). A shrub has a `reach` in `src/bedding.ts`, and `curved` in `src/weave.ts` draws its leaves; `src/nearLeaves.ts` smooths the ones within 1.7 m, and turns the sprigs of a conifer into single needles. A conifer stores four corners a sprig, and `src/sprigs.ts` grows the rest on arrival. Keep relief on a leaf under 1 mm, or veins turn into stripes. For a conifer, `grow('plume', …)` is loose and upswept and `grow('spruce', …)` droops. When a building or a tree moves, run `node tools/clearTrees.mjs`: it keeps trunks and crowns out of every room.
+- **What makes foliage look real.** In order of effect: light that differs from leaf to leaf, traced past the neighbouring leaves (`passes` in `tools/plants/grow.mjs`, `hollow` in `src/weave.ts`). Then leaves in layers that face the light, on shoots that arch, with the dark foot of each shoot bare. A leaf keeps its own share of the traced light too (`leafShare` in `src/renderer/bounce.ts`), or a crown is one even green. Then contrast: compare brightness at the 5th and 95th percentile with a photograph. Then leaf colours near what real leaves reflect, about 0.05 red, 0.15 green, 0.04 blue. Then outline, stalks that end on their twig, and all the fine twigs.
+- **Shade of leaves on leaves near by** comes from `dapple` in `src/treeMaterial.ts`, used by trees and shrubs. Judge shrubs in the sun too: the Gant shrubs seen from (22.3, 162.5) stand in the shade of a wall.
+- **No change of plant with distance.** A lighter mesh is the same plant with leaves left out. Give a species a `whole` distance in `src/bedding.ts`, call `w.keep()` before every leaf, and never let `w.coarse` decide whether a random number is drawn. `tests/steady.test.mjs` checks it. For trees, every shape in `leafShape` must keep the centre, area and spread of the full leaf, and a finish follows the distance of the tree, never the step.
+- **Grass.** The turf below the blades must be nearly as light as the blades, or they read as threads on a dark carpet. Colour and brightness come from A47096S: pale and strawy in sun, never golf green. Turf under long grass needs its own deep shade. Set no height or colour by regular waves, which show as bands ([log](../history/log/2026-12-23-grass-you-can-stand-on.md)). For a verge that is cut now and then, lay `blades` at 40 cm with `mown` 1.65 over mown turf. `rough` over mown turf shows dark threads on a light ground (A45549S).
+- **Measure a bed.** Take the haze off the plate, then compare the mean and the red to green and blue to green ratios of leaves, heads and box one by one. `node tools/plants/studio.mjs` shows shape in seconds, but its light is not the fair's: judge colour with `tools/matchScore.mjs`.
+- **Cost.** Do not thin what a visitor can see. Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
+
+## Test pieces
+
+The look to aim for: heaped tubs hanging unevenly over their rims (A47096S), ragged roof borders (A45587S), pale pelargoniums and creeper columns (A47102S), uneven hanging crowns (A45403, A45526), and mown lawn with longer grass at the kerbs.
+
+These are judged by eye. The numbers used for other crafts could not tell a good garden from a poor one.
+
+<!-- pieces -->
+
+### Garden by the Pavillon du Gant
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Garden by the Pavillon du Gant, photograph](pictures/gant-garden/photo.jpg) | ![Garden by the Pavillon du Gant, version 2](pictures/gant-garden/2.jpg) | ![Garden by the Pavillon du Gant, version 1](pictures/gant-garden/1.jpg) |
+
+- **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. Leaves and flowers at their real size, with gaps and uneven heights. The lawn and paving still differ.
+- **1, 2026-12-22.** Clumps built from leaf cards. Even, rounded clumps with leaves far too large.
+
+Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47096S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-gant-grenoble-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a517), CC0 1.0.
+
+### Lambert garden towards the bridge
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Lambert garden towards the bridge, photograph](pictures/lambert-garden/photo.jpg) | ![Lambert garden towards the bridge, version 2](pictures/lambert-garden/2.jpg) | ![Lambert garden towards the bridge, version 1](pictures/lambert-garden/1.jpg) |
+
+- **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. The stand, its pelargoniums and the loose beds are in. The hollyhocks still differ from the plate.
+- **1, 2026-12-22.** Clumps built from leaf cards. The stepped flower stand is missing, and the beds are tidy cushions.
+
+Photograph: Roger Dumas, Musée départemental Albert-Kahn, [A45593S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-lambert-sur-la-terrasse-de-la-gare-et-pavillon-du-gant-vue-vers-le-pont-alexandre-iii/617a7a42cf8b8968b337a3bc), CC BY-SA 4.0.
+
+### Chestnuts beside Poland
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Chestnuts beside Poland, photograph](pictures/chestnuts/photo.jpg) | ![Chestnuts beside Poland, version 2](pictures/chestnuts/2.jpg) | ![Chestnuts beside Poland, version 1](pictures/chestnuts/1.jpg) |
+
+- **2, 2026-12-22.** 14,000 solid leaves on limbs that compete for light. As dark and heavy as in the plate, with sky and limbs showing between real leaves. Only four shapes repeat, and leaves seen from right below have no veins.
+- **1, 2026-12-22.** Photographed twig cards on grown trees. Too light and too yellow, like a soft wall of leaves.
+
+Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45677](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-pologne-sur-le-cours-la-reine-facade-principale/617a7a42cf8b8968b337a4bd), CC0 1.0.
+
+<!-- /pieces -->
+
+## What Simon said
+
+- 21 December 2026: “the foliage, bushes, trees etc are very important for the look. they are irregular and messier which is important for the look, ie sometimes it hangs over an edge in a nice irregular way”. “it should look lush and summer-y”.
+- 22 December 2026: “the trees still look super fake. needs a fundamental improvement”.
+- 22 December 2026, on version 1 of the garden by the Pavillon du Gant: “this one makes it especially clear how the current foliage is lacking. see the somewhat chaotic but beautiful arrangement of the different greenery”. On the Lambert garden: “it's missing the tiered garden thing on the right hand side”.
+- 22 December 2026: “we need to be absolutely state of the art”.
+
+- 22 December 2026, on version 2 of the Gant garden: “It's definitely better.” “The grass looks completely flat. It needs some texture. I think that will be pretty important.” On the Lambert garden: “that's looking way better”.
+- 22 December 2026, on the trees live in release 8, before version 2 of the chestnuts: “the trees need to be a bit better”. By the wine towers, the foliage “doesn't look very realistic”. The tree shadows on the wall are “really nice”, but “too sharp”.
+
+Simon has not seen version 2 of the chestnuts yet.
+
+## Lush planting against a wall
+
+Made for the Maison d'Alsace (A48013), after Simon wrote that "the real photo foliage looks way more lively and lush".
+
+- `woodbineWall` in `src/flowerBeds.ts` grows Virginia creeper in strands that taper upward and spread at the foot. Its leaves hang tip down in five leaflets close to the wall. That overlap, like slates, is what makes it read as real.
+- `clippedBlock` is a hedge plant cut square. `heap('bigleaf', …)`, two or three domes run together, is a loose shrub. `heap('bankleaf', …)` is a bank of large hanging leaves. `shaggyRim` is uncut grass along a lawn's edge.
+- Check the sun of the photograph first. The same planting looked dull at the wrong hour and alive at the right one.
+- Drooping, broad leaves read as lush. Stiff, upright, narrow ones read as cuttings stuck in soil.
+
+## Tried and dropped
+
+| Tried | Why it was dropped |
+|---|---|
+| Coloured polyhedra for flower beds | Read as toys |
+| Leaf tiles on a dark block for low edging | The block shows at the foot and the corners |
+| Flower heads as one flat patch in the middle distance | They look like coins. Make them smaller, with a ragged outline |
+| Lobed leaves drawn with few corners | They turn into stars in the middle distance |
+| Photographed twig cards on grown trees | Leaves two to three times too large, sparse round crowns, insides too light and yellow |
+| Boughs of a detailed tree photographed from 16 sides and relit | Full and heavy from afar, but smears into moss within about 15 m. Its large cutouts also overlap many times |
+| Fewer than about 10,000 leaves on a tree | Limbs and sky show through as they never do in the plates |
+| Storing the leaves of each tree shape separately | 39 MB. Sharing one modelled spray took 13 MB and looked the same |
+
+## Next
+
+- Grass with texture and depth. It came up first in the Gant garden.
+- Plants on and around the wine towers.
+- Hollyhocks and lawns in the Lambert garden.
+- 22 December 2026, on frame time: “We should avoid removing details that we added, though, for performance.” “Instead, we should find efficient ways to get to our goal of having extreme levels of detail everywhere, but it still runs efficiently somehow.” So save on what cannot be seen, never on leaves, hedges or shrubs that a visitor can see.

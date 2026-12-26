@@ -1,12 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { bush, cone, dice, grassPlot, hedge } from '../gardens.ts'
+import { bush, cone, dice, grassPlot, hedge, shorn } from '../gardens.ts'
 import { earth, heap } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
 import { addJet } from '../renderer/jets.ts'
+import { random } from '../weave.ts'
 import {
-  bank, benches, canal, cones, dark as evergreens, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
+  bank, benches, beyond, canal, cones, dark as evergreens, drop, edge, hedges, hedgeTop, inside, jar, jars, lawn, level, marigolds, origin, passage as wayOut, paved, pool, poolTubs, ring, rise, round, slopes, tubs, type Point,
 } from './moserPlan.ts'
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
@@ -16,7 +17,7 @@ import {
 const concrete = 0xc4bbac
 const pebble = [0xd9d0bf, 0xc9bda9, 0xe2dacb, 0xbfb29c]
 const dark = [0x4c4a49, 0x5a5654, 0x403f40]
-const stone = [0xb9b2a4, 0xaea798, 0xc2bbad, 0xa9a294]
+const stone = [0xb3b1aa, 0xa6a49e, 0xbdbbb4, 0x9f9e99]
 const deg = Math.PI / 180
 
 export function moser() {
@@ -31,6 +32,8 @@ export function moser() {
   for (const [x, z] of poolTubs) pot(f, x, z, 0.16, 0.34)
   sign(f)
   pads(f)
+  passage(f)
+  behind(f)
   return f
 }
 
@@ -228,13 +231,10 @@ function floor(f: Form) {
   f.use('stone', 0xb7ab95)
   f.box((cx + r + ring.tip) / 2 - 0.05, 0, 0, ring.tip - cx - r + 0.1, y - 0.012, 2 * half, 0)
   // Large slabs with grass between them fill the space up to the low wall.
-  const area: Point[] = []
-  for (let i = 0; i <= 24; i++) area.push(flatAt(-ring.open + (2 * ring.open * i) / 24, ring.wall))
-  area.push([0.35, 0.75], [0.35, -0.75])
-  f.use('stone', 0x8f8778)
+  f.use('mud', 0x5c6539)
   ;[...Array(24).keys()].forEach((i) => {
     const [p, q] = [area[i], area[i + 1]]
-    f.tri([0.35, ring.paved - 0.06, 0], [q[0], ring.paved - 0.06, q[1]], [p[0], ring.paved - 0.06, p[1]])
+    f.tri([west, turf, 0], [q[0], turf, q[1]], [p[0], turf, p[1]])
   })
   // Its straight side towards the club is closed by the same cement.
   f.use('stone', concrete, 0.95)
@@ -243,9 +243,14 @@ function floor(f: Form) {
     f.quad([q[0], 0, q[1]], [q[0], ring.paved, q[1]], [p[0], ring.paved, p[1]], [p[0], 0, p[1]])
     f.quad([p[0], 0, p[1]], [p[0], ring.paved, p[1]], [q[0], ring.paved, q[1]], [q[0], 0, q[1]])
   }
-  slabs(f, area, 0.62, 0.62, ring.paved - 0.06, 0.055, 0.045, (x, z, middle) => Math.hypot(x - cx, z) > r + (middle ? border + 0.04 : 0.03))
+  slabs(f, inner, ring.paved - 0.06, 0.055)
 }
 const flatAt = (a: number, r: number): Point => [r * Math.cos(a * deg), r * Math.sin(a * deg)]
+// The floor within the low wall, and the grass in its joints a little below the slabs.
+// Plate LVI shows its slabs as far as here, where the plate ends.
+const west = 0.02
+const area: Point[] = [...Array.from({ length: 25 }, (_, i) => flatAt(-ring.open + (2 * ring.open * i) / 24, ring.wall)), [west, 2.01], [west, -2.01]]
+const turf = ring.paved - 0.022
 
 function course(f: Form) {
   const { from, to, half, kerb, level } = canal
@@ -321,17 +326,31 @@ function convexCut(line: readonly Point[]) {
     return [n, p[0] * n[0] + p[1] * n[1]]
   })
 }
-export function slabs(f: Form, line: readonly Point[], deep: number, long: number, low: number, thick: number, joint: number, free: (x: number, z: number, middle: boolean) => boolean = () => true) {
+// Slabs over an outline, about `deep` by `long` with joints as wide as `joint`. None lies where
+// `free` says no, and each stops at the straight edge that `by` gives for its middle.
+type Floor = {
+  line: readonly Point[]
+  deep: number
+  long: number
+  joint: number
+  free?: (x: number, z: number, middle: boolean) => boolean
+  by?: (middle: Point) => [normal: Point, reach: number]
+}
+const middle = (p: readonly Point[]): Point => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]
+// The outlines of the slabs, one after the other.
+export function* laid({ line, deep, long, joint, free = () => true, by }: Floor, random: () => number) {
   const edges = convexCut(line)
-  for (const { poly, cut } of cells(line, deep, long, () => f.random())) {
+  for (const { poly, cut } of cells(line, deep, long, random)) {
     let p = poly
     for (const [n, d] of edges) p = cut(p, n, d)
     if (p.length < 3) continue
-    const mid: Point = [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]
+    if (by) p = cut(p, ...by(middle(p)))
+    if (p.length < 3) continue
+    const mid = middle(p)
     // Draw every side in by half a joint, wider at some sides than at others.
     const sides = convexCut(p)
     let q = p
-    for (const [n, d] of sides) q = cut(q, n, d - joint * (0.3 + 0.7 * f.random()))
+    for (const [n, d] of sides) q = cut(q, n, d - joint * (0.3 + 0.7 * random()))
     if (q.length < 3) continue
     let area = 0
     q.forEach(([a, b], i) => {
@@ -340,6 +359,11 @@ export function slabs(f: Form, line: readonly Point[], deep: number, long: numbe
     })
     if (Math.abs(area) < 0.04 || !free(...mid, true) || !q.every((v) => free(...v, false))) continue
     if (area < 0) q.reverse()
+    yield { q, mid }
+  }
+}
+export function slabs(f: Form, floor: Floor & { seed?: number }, low: number, thick: number) {
+  for (const { q, mid } of laid(floor, floor.seed ? random(floor.seed) : () => f.random())) {
     const y = low + thick * (0.9 + 0.2 * f.random())
     const tilt = [(f.random() - 0.5) * 0.008, (f.random() - 0.5) * 0.008]
     const h = (v: Point) => y + (v[0] - mid[0]) * tilt[0] + (v[1] - mid[1]) * tilt[1]
@@ -363,28 +387,61 @@ export function slabs(f: Form, line: readonly Point[], deep: number, long: numbe
 }
 // A flat border of cement carries the tubs on either side of the canal (plate LVI).
 const margin = 0.81
-const joints: readonly Point[][] = [
+// The gravel of the fair lies a finger high here, so the earth in the joints stands over it.
+const joint = 0.036
+const walks: readonly Point[][] = [
   [[paved.left, paved.north], [canal.to + 0.4, paved.north], [canal.to + 0.4, -margin], [paved.left, -margin]],
   [[paved.left, margin], [canal.to + 0.4, margin], [canal.to + 0.4, paved.south], [paved.left, paved.south]],
   [[canal.to + 0.4, -2.6], [paved.right, -2.6], [paved.right, 2.6], [canal.to + 0.4, 2.6]],
 ]
+const clear = (x: number, z: number) => Math.hypot(x, z) > ring.out + 0.02 && !inside(pool, x, z) && edge(pool, x, z) > 0.23 && !(x < canal.to + canal.kerb && x > canal.to && Math.abs(z) < canal.half + canal.kerb)
+// Round the second pool the slabs are cut along its kerb.
+function poolside([x, z]: Point): [Point, number] {
+  let best: [Point, number] = [[0, 0], 0]
+  let far = -Infinity
+  pool.forEach(([a, b], i) => {
+    const [c, d] = pool[(i + 1) % pool.length]
+    const l = Math.hypot(c - a, d - b)
+    const [u, v] = [(d - b) / l, (a - c) / l]
+    const e = u * (24.5 - a) + v * (0 - b) > 0 ? -1 : 1
+    const off = e * (u * (x - a) + v * (z - b))
+    if (off > far) [far, best] = [off, [[-e * u, -e * v], -(e * (u * a + v * b) + 0.25)]]
+  })
+  return best
+}
+const outer = walks.map((line, i): Floor & { seed: number } => ({ line, deep: 0.86, long: 1.32, joint: 0.055, seed: 3 + i, ...(i < 2 ? { free: clear } : { by: poolside }) }))
+// Before the ring the slabs are as large, with a hand of grass round the pebbles.
+const inner = {
+  line: area,
+  deep: 0.95,
+  long: 0.95,
+  joint: 0.075,
+  seed: 11,
+  by: ([x, z]: Point): [Point, number] => {
+    const l = Math.hypot(x - round.x, z)
+    const [u, v] = [(x - round.x) / l, z / l]
+    return [[-u, -v], -(round.x * u + round.r + round.border + 0.07)]
+  },
+}
 function paving(f: Form) {
-  const clear = (x: number, z: number) => Math.hypot(x, z) > ring.out + 0.02 && !inside(pool, x, z) && edge(pool, x, z) > 0.23 && !(x < canal.to + canal.kerb && x > canal.to && Math.abs(z) < canal.half + canal.kerb)
-  f.use('mud', 0x5c6539)
+  const soil = () => f.use('mud', 0x5c6539)
+  soil()
   // The strip between the end of the canal and the second pool.
   const [end, from] = [canal.to + canal.kerb, canal.to + 0.4]
   f.quad([end, 0.018, -0.46], [end, 0.018, 0.46], [from, 0.018, 0.46], [from, 0.018, -0.46])
-  for (const line of joints) {
+  for (const floor of outer) {
+    const { line } = floor
     const [[l, t], , [r, b]] = line
     const step = 0.15
+    soil()
     // Earth in the joints, left out over the water.
     for (let x = Math.min(l, r); x < Math.max(l, r) - 0.01; x += step)
       for (let z = Math.min(t, b); z < Math.max(t, b) - 0.01; z += step) {
         const [X, Z] = [Math.min(x + step, Math.max(l, r)), Math.min(z + step, Math.max(t, b))]
         if ([[x, z], [X, z], [x, Z], [X, Z]].some(([a, b]) => inside(pool, a, b))) continue
-        f.quad([x, 0.018, z], [x, 0.018, Z], [X, 0.018, Z], [X, 0.018, z])
+        f.quad([x, joint, z], [x, joint, Z], [X, joint, Z], [X, joint, z])
       }
-    slabs(f, line, 0.86, 1.32, 0.012, 0.034, 0.05, clear)
+    slabs(f, floor, 0.012, 0.034)
   }
 }
 
@@ -421,13 +478,13 @@ function pot(f: Form, x: number, z: number, r: number, h: number) {
   f.lathe(x, z, [[h - 0.022, r - 0.02], [h - 0.014, 0]], 14)
 }
 // Leaves of water lilies lie on the ring: thick by the mouth of the channel, as in A45406S, and
-// in the south wing, as on plate LVI.
+// larger ones in the south wing, as on plate LVI.
 function pads(f: Form) {
   const y = ring.level + 0.006
-  for (const [from, to, n] of [[-17, 14, 46], [42, 61, 30], [-60, -48, 12], [-30, -22, 8]])
+  for (const [from, to, n, wide] of [[-17, 14, 46, 1], [44, 63, 26, 1.75], [-60, -48, 12, 1], [-30, -22, 8, 1]])
     for (let i = 0; i < n; i++) {
       const [a, q] = [from + (to - from) * f.random(), ring.water + 0.16 + (ring.rim - ring.water - 0.32) * f.random()]
-      const r = 0.05 + 0.07 * f.random()
+      const r = wide * (0.05 + 0.07 * f.random())
       const notch = f.random() * 6.3
       const [x, , z] = at(a, q, 0)
       const lift = 0.004 * f.random()
@@ -439,8 +496,66 @@ function pads(f: Form) {
       for (let k = 0; k < 11; k++) f.tri([x, y + lift, z], edge(k + 1), edge(k))
     }
 }
+// The way out climbs between the yews, trodden and pale at first.
+function passage(f: Form) {
+  const [from, to] = [paved.right - 0.05, wayOut + 0.05]
+  const n = 12
+  for (let i = 0; i < n; i++)
+    for (let k = 0; k < 6; k++) {
+      const [a, b] = [i, i + 1].map((j) => from + ((to - from) * j) / n)
+      const [c, d] = [k, k + 1].map((j) => -1.55 + (3.1 * j) / 6)
+      f.use('mud', 0xaaa494, f.vary(0.03))
+      f.quad([a, level(a, 0) + 0.03, c], [a, level(a, 0) + 0.03, d], [b, level(b, 0) + 0.03, d], [b, level(b, 0) + 0.03, c])
+    }
+}
+// Behind the hedge: a low picket fence with a hoop for roses, and a garden bench seen from its back.
+function behind(f: Form) {
+  const { x, fence, hoop, bench } = beyond
+  const paint = 0x5d6b64
+  const [from, to] = fence
+  const posts = 3
+  for (let i = 0; i < posts; i++) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(x, drop, from + ((to - from) * i) / (posts - 1), 0.06, 0.88, 0.06, 0.005)
+  }
+  for (const y of [0.2, 0.66]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(x - 0.03, drop + y, (from + to) / 2, 0.022, 0.05, to - from, 0.003)
+  }
+  const n = Math.round((to - from) / 0.125)
+  for (let i = 1; i < n; i++) {
+    f.use('wood', paint, f.vary(0.09))
+    f.box(x - 0.052, drop + 0.06, from + ((to - from) * i) / n, 0.02, 0.76, 0.045, 0.003)
+  }
+  f.use('metal', 0x4a4f48)
+  const rise = hoop.high - hoop.r
+  const line: XYZ[] = [[x + 0.1, drop - 0.05, hoop.z - hoop.r]]
+  for (let k = 0; k <= 20; k++) line.push([x + 0.1, drop + rise + hoop.r * Math.sin((k / 20) * Math.PI), hoop.z - hoop.r * Math.cos((k / 20) * Math.PI)])
+  line.push([x + 0.1, drop - 0.05, hoop.z + hoop.r])
+  f.tube(line, 0.013, 7)
+  const half = bench.long / 2
+  for (const z of [-half + 0.06, half - 0.06]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.bar([bench.x, drop, bench.z + z], [bench.x - 0.09, drop + 0.82, bench.z + z], 0.055, 0.055)
+    f.box(bench.x + 0.42, drop, bench.z + z, 0.055, 0.4, 0.055, 0.004)
+  }
+  for (let i = 0; i < 5; i++) {
+    f.use('wood', paint, f.vary(0.07))
+    f.box(bench.x + 0.04 + 0.095 * i, drop + 0.4, bench.z, 0.075, 0.025, bench.long, 0.004)
+  }
+  for (const y of [0.5, 0.78]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(bench.x - 0.09 * (y / 0.82), drop + y, bench.z, 0.03, 0.055, bench.long, 0.004)
+  }
+  const m = Math.round(bench.long / 0.11)
+  for (let i = 1; i < m; i++) {
+    const z = bench.z - half + (bench.long * i) / m
+    f.use('wood', paint, f.vary(0.08))
+    f.bar([bench.x - 0.055, drop + 0.52, z], [bench.x - 0.086, drop + 0.79, z], 0.045, 0.016)
+  }
+}
 function sign(f: Form) {
-  f.at(7.75, 0, -5.47, -72, () => {
+  f.at(7.75, level(7.75, -5.47), -5.47, -72, () => {
     f.use('metal', 0x8d8a80)
     f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
     f.use('metal', 0x20211f)
@@ -454,7 +569,7 @@ function sign(f: Form) {
 
 // Everything that grows, in the same frame.
 const orange = [0xcf9148, 0xd8a058, 0xc48340, 0xdcae6a]
-const lilac = [0xc0b8d6, 0xcbc4de, 0xb4abcd, 0xc6bed9],
+const lilac = [0xc9c6e6, 0xd6d3ec, 0xbcb8de, 0xd0cce9],
   white = [0xe6e0e2, 0xeee9e9, 0xdccfd8],
   purple = [0x9a7d99, 0xa78ba4, 0x8f7390],
   red = [0x94636c, 0xa1727a, 0x865962],
@@ -466,9 +581,9 @@ function fountain() {
   for (let k = 0; k < 3; k++) {
     const lean = 0.02 + 0.012 * k
     addJet({
-      from: new Vector3(origin.x + round.x, ring.paved + 0.1, origin.z),
+      from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
       push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
-      floor: ring.paved,
+      floor: ring.paved - drop,
       bore: 0.006,
       off: ['A45406S'],
     })
@@ -476,54 +591,100 @@ function fountain() {
 }
 export function moserGarden() {
   fountain()
-  grassPlot('moser-lawn', lawn, () => 0.05)
-  grassPlot('moser-verge', verge, () => 0.045, { wild: true })
+  grassPlot('moser-lawn', lawn, () => drop + 0.05)
+  // Only grass that shows is grown: none under the beds.
+  slopes.forEach((line, i) => grassPlot('moser-slope' + i, line, (x, z) => level(x, z) + 0.045, { wild: true, fine: 0.6, bare: [bank, ...marigolds] }))
   banks()
   border()
+  grassy()
+  // The clipped bush beside the end of the ring. Its place and size come from plate LVI.
+  // Two layers of shoots, so that its dark heart never shows.
+  for (const less of [0, 0.03]) shorn(0.5 + 0.1 * less, drop, 2.77, [[0.42, 0], [0.54, 0.18], [0.57, 0.42], [0.51, 0.66], [0.35, 0.84], [0.14, 0.94], [0, 0.96]].map(([q, h]) => [Math.max(0, q - less), h - less * (h / 0.96)]), 0.1 + 5 * less)
   // Pots along the canal: marigolds, none like the next.
   tubs.forEach(([x, z], i) => potted(x, z, 0.235, 0.9, i))
   poolTubs.forEach(([x, z], i) => potted(x, z, 0.335, 1.15, 40 + i))
   jars.forEach(([x, z], i) => trails(x, z, i))
   rushes()
-  for (const h of hedges) hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, 0.92)
-  for (const [x, z, h] of cones) cone(x, z, 0.37, h)
+  for (const h of hedges) {
+    const foot = level(h.x - 0.3, 0) - 0.03
+    hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, hedgeTop - foot, foot)
+  }
+  for (const [x, z, h] of cones) cone(x, z, 0.37, h - level(x, z), level(x, z))
   // A low line of red-violet before the hedge.
   for (const [a, b] of [[-5.6, -1.6], [1.7, 5.6]]) {
     const r = dice(a, 29)
-    grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: 0, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
+    grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: level(29.05, 0) - 0.02, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
   }
   // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, 0.03)
-  for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, 0.04)
+  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, level(x, z) + 0.03)
+  for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, level(x, z) + 0.04)
   {
     const r = dice(24, 6)
-    grow('rhododendron', [[22.4, 4.6], [24.4, 4.4], [23.2, 6.6], [26.4, 6.0]].map(([x, z], i) => ({ x, y: 0.05, z, size: 1.2 + 0.2 * r(), turn: 6.3 * r(), colour: [red, purple, red, lilac][i][i % 3] })))
+    grow('rhododendron', [[22.4, 4.6], [24.4, 4.4], [23.2, 6.6], [26.4, 6.0]].map(([x, z], i) => ({ x, y: level(x, z) + 0.05, z, size: 1.2 + 0.2 * r(), turn: 6.3 * r(), colour: [red, purple, red, lilac][i][i % 3] })))
   }
-  heap('lowLeaves', 17.9, 2.24, 18, 0.24, { y: 0.03, tall: 0.75, step: 0.17, lean: 0.8 })
+  heap('lowLeaves', 15.5, 2.24, 13.2, 0.24, { y: 0.03, tall: 0.75, step: 0.17, lean: 0.8 })
 }
 function potted(x: number, z: number, y: number, size: number, seed: number) {
   const r = dice(x + seed, z)
   grow('marigold', Array.from({ length: 4 }, (_, i) => ({ x: x + 0.045 * Math.cos(i * 1.7 + seed), y: y - 0.01, z: z + 0.045 * Math.sin(i * 1.7 + seed), size: size * (0.62 + 0.2 * r()), height: size * (0.62 + 0.3 * r()), turn: 6.3 * r(), tilt: new Vector3(0.5 * (r() - 0.5), 1, 0.5 * (r() - 0.5)).normalize(), colour: orange[(i + seed) % 4] })))
   grow('lowLeaves', Array.from({ length: 3 }, (_, i) => ({ x: x + 0.05 * Math.cos(i * 2.1), y: y - 0.01, z: z + 0.05 * Math.sin(i * 2.1), size: size * 0.85, turn: 6.3 * r() })))
 }
+// Grass in the joints of both floors, and between the slabs and the low wall.
+function grassy() {
+  const plants: Parameters<typeof grow>[1] = []
+  const r = dice(31, 7)
+  for (const [floors, y] of [[[inner], turf], [outer, joint]] as [(Floor & { seed: number })[], number][])
+    for (const floor of floors) {
+      const slabs = [...laid(floor, random(floor.seed))].map(({ q }) => q)
+      const near: Point[] = []
+      const step = 0.15
+      const tuft = (x: number, z: number, turn: number) => {
+        if (!inside(floor.line, x, z) || (floor.free && !floor.free(x, z, false)) || (floor !== inner && (inside(pool, x, z) || edge(pool, x, z) < 0.24)) || Math.hypot(x - round.x, z) < round.r + round.border + 0.015) return
+        if (slabs.some((q) => inside(q, x, z)) || near.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6 * step)) return
+        near.push([x, z])
+        // Feet have worn some of it away.
+        if (r() < 0.1) return
+        const size = 0.62 + 0.2 * r()
+        plants.push({ x, y, z, size, height: size * (0.9 + 0.5 * r()), turn: turn + (r() < 0.5 ? Math.PI : 0) })
+      }
+      const run = (a: Point, b: Point, off: number) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+        const [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
+        for (let t = 0.3 * step; t < l; t += step) tuft(a[0] + u * t + v * off, a[1] + v * t - u * off, Math.atan2(-v, u))
+      }
+      for (const q of slabs) q.forEach((a, i) => [-0.024, 0.024].forEach((off) => run(a, q[(i + 1) % q.length], off)))
+      if (floor === inner) for (let i = 0; i < 24; i++) run(floor.line[i], floor.line[i + 1], -0.03)
+      if (floor === inner) for (let i = 0; i < 40; i++) {
+        const at = (k: number): Point => [round.x + (round.r + round.border + 0.045) * Math.cos((k / 40) * 6.2832), (round.r + round.border + 0.045) * Math.sin((k / 40) * 6.2832)]
+        run(at(i), at(i + 1), 0)
+      }
+    }
+  grow('jointGrass', plants)
+}
+// Nasturtiums heap over the mouth of a jar and hang from it in a few long tongues.
 function trails(x: number, z: number, seed: number) {
   const r = dice(x, z + seed)
-  const n = 17
   const lip = jar.high
-  grow('flowerTrail', Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * 2 * Math.PI + 0.3 * r()
-    return { x: x + 0.25 * Math.sin(a), y: lip - 0.01, z: z + 0.25 * Math.cos(a), size: 0.85 + 0.55 * r(), height: i % 3 ? 0.8 + 0.6 * r() : 1.7 + 0.6 * r(), turn: a, colour: [0xe6b64a, 0xecc566, 0xdba43a][i % 3] }
+  const gold = [0xe3a63c, 0xe9b755, 0xdb9433, 0xe0a045]
+  const strong = Array.from({ length: 4 }, (_, k) => (seed ? 0.45 + 0.55 * r() : [0.95, 1, 0.5, 0.7][k]))
+  const around = 26
+  grow('flowerTrail', Array.from({ length: around }, (_, i) => {
+    const a = (i / around) * 2 * Math.PI + 0.2 * r()
+    // Tongues hang at four places, the one that A45406S shows among them.
+    const k = Math.round((a - 0.25 * seed) / (Math.PI / 2))
+    const near = Math.cos(4 * (a - 0.25 * seed))
+    const size = 0.5 + 0.12 * r() + (near > 0.3 ? 0.78 * strong[((k % 4) + 4) % 4] : 0)
+    return { x: x + 0.255 * Math.sin(a), y: lip - 0.005, z: z + 0.255 * Math.cos(a), size, turn: a, colour: gold[i % 4] }
   }))
-  // The heap over the mouth.
-  grow('flowerTrail', Array.from({ length: 12 }, (_, i) => {
+  grow('flowerTrail', Array.from({ length: 22 }, (_, i) => {
     const a = i * 2.39996
-    const q = 0.2 * Math.sqrt((i + 0.4) / 12)
-    return { x: x + q * Math.sin(a), y: lip - 0.02 + 0.1 * (1 - q / 0.2), z: z + q * Math.cos(a), size: 0.8 + 0.3 * r(), height: 0.9 + 0.3 * r(), turn: a, tilt: new Vector3(0.7 * Math.sin(a), 1, 0.7 * Math.cos(a)).normalize(), colour: [0xe6b64a, 0xecc566, 0xdba43a][i % 3] }
+    const q = 0.19 * Math.sqrt((i + 0.3) / 22)
+    return { x: x + q * Math.sin(a), y: lip + 0.09 * (1 - q / 0.19), z: z + q * Math.cos(a), size: 0.85 + 0.25 * r(), height: 0.22 + 0.16 * r(), turn: a, tilt: new Vector3(0.35 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(), colour: gold[i % 4] }
   }))
 }
 // The bank: lilac at the foot, then drifts of white, red-violet and copper, green above.
 function banks() {
-  earth(bank, 0, 0, 0, (x, z) => 0.03 + rise(x, z), 0.3)
+  earth(bank, 0, 0, 0, (x, z) => 0.03 + rise(x, z) + level(x, z), 0.3)
   const r = dice(17, 4)
   const step = 0.5
   const swell = (x: number, z: number) => Math.sin(1.1 * x + 0.6 * z) + Math.sin(0.7 * x - 1.7 * z + 2) + 0.5 * Math.sin(2.3 * x + 1.9 * z)
@@ -536,7 +697,7 @@ function banks() {
       const deep = -4 - pz
       const s = swell(px, pz)
       const tones = deep < 1.1 ? (s > 1.9 ? copper : lilac) : deep < 2.1 ? (s > 0.9 ? red : s > 0 ? white : s > -0.9 ? purple : lilac) : s > 0.8 ? white : s > -0.2 ? lilac : s > -1 ? red : purple
-      const y = rise(px, pz) - 0.05
+      const y = rise(px, pz) + level(px, pz) - 0.05
       const size = 0.92 + 0.25 * r() + 0.14 * Math.min(2, Math.max(0, deep))
       const plant = { x: px, y, z: pz, size, height: size * (0.95 + 0.25 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * (r() - 0.5), 1, 0.16 + 0.2 * (r() - 0.5)).normalize(), colour: tones[Math.floor(tones.length * r())] }
       ;(deep > 3 && r() < 0.6 ? green : open).push(plant)
@@ -545,18 +706,18 @@ function banks() {
   grow('rhododendronGreen', green)
   // Dark evergreens close the bank behind, a head higher than the flowers.
   const dark: Parameters<typeof grow>[1] = []
-  for (const [x, z, q, size] of [[6, -9.7, 0.9, 1.75], [8.2, -8.7, 1, 1.9], [10.2, -7.8, 1, 1.9], [12.2, -7.1, 1, 1.8], [14.2, -6.3, 0.9, 1.65], [16, -5.6, 0.7, 1.4]])
+  for (const [x, z, q, size] of [[6, -9.7, 0.9, 1.75], [8.2, -8.7, 1, 1.9], [10.2, -7.8, 1, 1.9], [12.2, -7.1, 1, 1.8], [14.2, -6.3, 0.9, 1.65], [16, -5.6, 0.7, 1.75], [17.4, -5.1, 0.5, 1.75], [18.7, -4.8, 0.45, 1.7], [19.9, -4.4, 0.4, 1.6], [21, -4.0, 0.3, 1.45]])
     for (let i = 0; i < 9; i++) {
       const [a, o] = [i * 2.39996 + r(), q * Math.sqrt((i + 0.3) / 9)]
       const [px, pz] = [x + o * Math.cos(a), z + o * Math.sin(a)]
       const s = size * (0.8 + 0.3 * r())
-      dark.push({ x: px, y: rise(px, pz) - 0.05, z: pz, size: s, height: s * (1 + 0.2 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize() })
+      dark.push({ x: px, y: rise(px, pz) + level(px, pz) - 0.05, z: pz, size: s, height: s * (1 + 0.2 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize() })
     }
   grow('rhododendronGreen', dark)
 }
 function border() {
   marigolds.forEach((line, k) => {
-    earth(line, 0.02)
+    earth(line, 0, 0, 0, (x, z) => 0.05 + level(x, z), 0.3)
     const r = dice(k + 5, 8)
     const plants: Parameters<typeof grow>[1] = [],
       low: Parameters<typeof grow>[1] = []
@@ -564,8 +725,9 @@ function border() {
       for (let z = -8; z < 8; z += 0.2) {
         const [px, pz] = [x + 0.12 * (r() - 0.5), z + 0.12 * (r() - 0.5)]
         if (!inside(line, px, pz) || Math.hypot(px, pz) < ring.out + 0.1 || edge(line, px, pz) < 0.07) continue
-        plants.push({ x: px, y: 0.03, z: pz, size: 0.7 + 0.25 * r(), height: 0.62 + 0.3 * r(), turn: 6.3 * r(), colour: orange[Math.floor(4 * r())] })
-        if (r() < 0.6) low.push({ x: px + 0.1, y: 0.03, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
+        const y = level(px, pz) + 0.05
+        plants.push({ x: px, y, z: pz, size: 0.7 + 0.25 * r(), height: 0.62 + 0.3 * r(), turn: 6.3 * r(), colour: orange[Math.floor(4 * r())] })
+        if (r() < 0.6) low.push({ x: px + 0.1, y, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
       }
     grow('marigold', plants)
     grow('lowLeaves', low)
@@ -582,6 +744,11 @@ function rushes() {
       return { x, y: ring.level - 0.02, z, size, turn: 6.3 * r() }
     }),
   ))
+  // Swords stand among the southern clump on plate LVI, just outside A45406S.
+  grow('waterSwords', [[46, 3.0], [49, 3.12], [43, 3.16], [50, 2.92]].map(([a, q]) => {
+    const [x, z] = flatAt(a, q)
+    return { x, y: ring.level - 0.02, z, size: 0.85 + 0.3 * r(), turn: 6.3 * r() }
+  }))
 }
 
 // The two sheets of water for the mirror: the ring, then canal and pool on one level.

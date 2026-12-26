@@ -1,3 +1,4 @@
+import { worn } from '../renderer/worn.ts'
 import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { heap } from '../flowerBeds.ts'
@@ -631,7 +632,7 @@ function veins() {
     const [du, dv, s] = [(k * 0.37) % 1, (k * 0.61) % 1, k % 2 ? 1 : -1]
     line.forEach(([x, y]) => {
       points.push(...place(x, y))
-      uv.push(du + (s * x) / 1.9, dv + y / 1.62)
+      uv.push(du + (s * x) / (worn ? 4.23 : 1.9), dv + y / 1.62)
     })
     const shape = line.map(([x, y]) => new Vector2(x, y))
     for (const [a, b, c] of ShapeUtils.triangulateShape(shape, [])) index.push(at + a, at + b, at + c)
@@ -655,7 +656,7 @@ function veins() {
       }
     }
   }
-  paper('ville-marble', points, uv, index, { tone: 0xcbbfa8, oil: true, mirror: true })
+  paper(worn ? 'ville-marble-quiet' : 'ville-marble', points, uv, index, { tone: 0xcbbfa8, oil: true, mirror: true })
   // The field over the door, three slabs wide.
   // It is cut out round the arms.
   const [r, low, high] = [2.96, 8.14, 11.46]

@@ -54,7 +54,7 @@ async function exercise(mobile, part = 'all') {
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
 const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => draw; world.world = world
+const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true, resting: () => true, calm: () => true }); world.world = world
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -81,6 +81,8 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    // A plain visit opens on pictures of the view all round, and walks once the scene is there.
+    await page.waitForSelector('#outlook', { state: 'detached' })
     await page.evaluate(() => document.fonts.ready)
   }
   const pose = async () => {
@@ -549,6 +551,17 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await page.waitForFunction(() => window.drawn >= 6)
       await page.waitForTimeout(200)
       assert.equal(await page.evaluate(() => window.drawn), 6)
+      // The address names the photograph even while its pieces are still arriving.
+      await page.evaluate(() => {
+        window.wanted = Infinity
+        dispatchEvent(new Event('picture'))
+      })
+      await click('#otherPlate')
+      const next = await page.locator('#pair').getAttribute('data-photo')
+      await page.waitForFunction((id) => location.hash.includes('match=' + id), next, { timeout: 3000 })
+      await page.evaluate(() => (window.wanted = 0))
+      await click('#previousPlate')
+      await page.waitForSelector('#pair[data-photo="A45530"]')
     }
     // Both sides share one zoom, which a link keeps.
     await click('#frame')

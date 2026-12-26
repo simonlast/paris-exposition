@@ -44,8 +44,8 @@ export const provence = {
   range: {
     back: -14.9,
     wall: -10.9,
-    eave: { z: -7.05, y: 4.6 },
-    ridge: { z: -10.9, y: 6.1 },
+    eave: { z: -7.05, y: 4.42 },
+    ridge: { z: -10.9, y: 5.74 },
     east: -7.1,
     // Side rooms at both ends, open to the court in between.
     rooms: [
@@ -198,6 +198,12 @@ export function provenceHit(x: number, z: number, pad: number) {
     }
     // The statue with its planting.
     if (box(x, z, -18.6, -16.5, -5.6, -2.3, pad)) return true
+    // White bases with their chain, and the iron stand by the gate.
+    if (
+      box(x, z, -8.2, -5.85, -5.95, -4.8, pad * 0.6) ||
+      box(x, z, -11.03, -10.55, -1.19, -0.91, pad * 0.5)
+    )
+      return true
     // The wall beside the steps up to the gallery.
     return box(x, z, -5.25, -4.85, -2.15, 0, pad) || box(x, z, -5.25, -4.85, -11, -5.7, pad)
   }

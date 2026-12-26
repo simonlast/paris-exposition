@@ -79,7 +79,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 2. **Inferred** records the interpretation and competing explanations. Give the uncertainty on size, colour or material where it matters. A fitted camera or an artist's rendering is insufficient historical evidence.
 3. **Unknown** records what a photograph cannot resolve and the next evidence that might settle it. An unseen wall, reversed word or seasonal change needs its own check.
 4. **Invented** is reserved for later art direction. Identify the exact part, the period analogue, why it was needed and how to replace it. Leave it out of historical scores. No new invented stock is authorized by an empty entry.
-5. Link the model, a reproducible check and the [feedback IDs](../../FEEDBACK.md). Record experiments and failed approaches in the [log](../../LOG.md). Keep [milestones and review status](../../TRACKER.md) out of historical claims.
+5. Link the model, a reproducible check and the [feedback IDs](../../docs/feedback.md). Record failed approaches on the craft or place page, under "Tried and dropped". Keep milestones and review status out of historical claims.
 
 Use [the entry template](template.md) as a starting point. Add one line to this index and run `node --test tests/atlas.test.mjs`. These pages are working notes. A link or a passing test does not mean a reconstruction has passed visual review.
 

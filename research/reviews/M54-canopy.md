@@ -4,7 +4,7 @@ This is an iteration across F01, Q03 and A05. None of the ten scenes meets final
 
 ## Canopy
 
-The previous close view still showed broad yellow sheets on smaller shoots. The new lower tips have six laterals and 144 curved blades per template. They take over from the same anchor between 10 and 5.6 m. A bent ring follows the lower leader through the elbow, keeping the lateral attachments clear. The larger shoots still exchange with the permanent layer out to 16 m. The main camera can use both layers, while mirrors and cached shadows keep their own stable representation. [Bark scan, cost and build](../../ENGINE.md#compressed-wood-and-construction-cost).
+The previous close view still showed broad yellow sheets on smaller shoots. The new lower tips have six laterals and 144 curved blades per template. They take over from the same anchor between 10 and 5.6 m. A bent ring follows the lower leader through the elbow, keeping the lateral attachments clear. The larger shoots still exchange with the permanent layer out to 16 m. The main camera can use both layers, while mirrors and cached shadows keep their own stable representation. [Bark scan, cost and build](../../docs/history/ENGINE.md#compressed-wood-and-construction-cost).
 
 The permanent mesh went from 700 to 698 triangles per form. The new terminal mesh adds 804 triangles per visible instance and at most one draw. Its shared geometry and instance buffer add 51,544 bytes. The geometry fixture uses 862,696 of 870,400 bytes, excluding texture storage. There are 15,788 large and 14,236 terminal anchors. The four batches peak at 102, 101, 100 and 150 against capacities of 128, 128, 128 and 160.
 

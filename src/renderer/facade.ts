@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
+import { onlyOnCard } from './pictures.ts'
 import { loadScans, scanGLSL } from './scans.ts'
 import { arrive } from '../arrive.ts'
 
@@ -70,7 +71,7 @@ export async function loadFacade() {
   scans.generateMipmaps = true
   scans.anisotropy = 4
   scans.needsUpdate = true
-  return { scans, wear, stone: await stone }
+  return { scans: onlyOnCard(scans), wear, stone: await stone }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 
@@ -507,6 +508,16 @@ if(kind!=PLAIN){
       layer=3.;scale=1.4;relief=2.2;finishRough=.34;finishMetal=.72;
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
+    }
+    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
+      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
+      if(box){
+        // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
+        vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
+        vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+      }
     }
     if(skin==CAST||skin==PLASTER||skin==COAT){
       // Pores and grit up close, slow stains farther off, both from a scan.

@@ -3,6 +3,10 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { library } from './tools/library.mjs'
+import { lightHome } from './tools/lightHome.mjs'
+import { outlook } from './tools/outlook.mjs'
+import { lightParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
@@ -30,17 +34,58 @@ let output
 export default defineConfig(({ command, isPreview }) => {
   const building = command === 'build' && !isPreview
   return {
-    define: { __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}) },
+    define: {
+      __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}),
+      // Such a site draws with Marquetry. See src/renderer/cutting.ts.
+      __PIECES__: JSON.stringify(building && process.env.MARQUETRY === '1'),
+    },
     // A second working copy borrows the installed packages of the first.
     server: {
       fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] },
     },
     // Workers load the builders only when a ready-made shape is missing.
     worker: { format: 'es' },
+    // Both carry a file of their own that must stay beside them.
+    optimizeDeps: {
+      exclude: ['naga-wasm', '@webgpu/glslang'],
+      // The server only finds what the page itself imports. What a worker asks for first
+      // had everything bundled again, and code already on its way then failed to load.
+      include: [
+        'three',
+        'three/addons/geometries/RoundedBoxGeometry.js',
+        'three/addons/libs/meshopt_decoder.module.js',
+        'three/addons/loaders/KTX2Loader.js',
+        'three/addons/utils/BufferGeometryUtils.js',
+        'meshoptimizer',
+        'meshoptimizer/decoder',
+        'meshoptimizer/encoder',
+        'lucide',
+      ],
+    },
     plugins: [
+      {
+        name: 'glslang',
+        transform(code, id) {
+          if (/glslang\/dist\/web-devel\/glslang\.js/.test(id))
+            return {
+              code:
+                "import where from './glslang.wasm?url'\n" +
+                code.replace(
+                  /return import\.meta\.url\.substring\(0, i\) \+ '\/glslang\.wasm'/,
+                  'return where',
+                ),
+              map: null,
+            }
+        },
+      },
       shapes(),
+      library(),
       statues(),
       small(),
+      lightParts(),
+      treeFile(),
+      lightHome(),
+      outlook(),
       {
         name: 'release',
         apply: 'build',
@@ -57,6 +102,8 @@ export default defineConfig(({ command, isPreview }) => {
         },
         // A page compares itself with this file when it opens. See src/release.ts.
         closeBundle() {
+          // This runs after a build that failed too, and must not hide why.
+          if (!existsSync(join(output, 'index.html'))) return
           // A photograph without its small picture would be an empty tile in the archive.
           const listed = JSON.parse(readFileSync(join(output, 'data/sources.json'), 'utf8'))
           const lost = listed

@@ -27,7 +27,8 @@ try {
   // The least change that clears the building: narrower, lower, or drawn up
   // over its roof.
   const cuts = []
-  for (const height of [1, 0.85, 0.7, 1.15, 1.3]) for (const width of [1, 0.88, 0.76, 0.64, 0.52, 0.42]) cuts.push([width, height])
+  for (const height of [1, 0.85, 0.7, 1.15, 1.3])
+    for (const width of [1, 0.88, 0.76, 0.64, 0.52, 0.42]) cuts.push([width, height])
   const loss = ([width, height]) => 1 - width + 1.5 * Math.abs(1 - height)
   cuts.sort((a, b) => loss(a) - loss(b))
   const trims = []
@@ -39,17 +40,27 @@ try {
     for (const [width, height] of cuts) {
       const { pierced, share } = check({
         ...s,
-        matrix: s.matrix.clone().multiply(new T.Matrix4().makeScale(width * height, height, width * height)),
+        matrix: s.matrix
+          .clone()
+          .multiply(new T.Matrix4().makeScale(width * height, height, width * height)),
       })
       if (!pierced && share < best[0]) best = [share, width, height]
       if (best[0] <= allowed) break
     }
     const cut = best[0] <= pressed && best.slice(1)
     trims.push([+s.tree.x.toFixed(1), +s.tree.z.toFixed(1), ...(cut || [0, 0])])
-    console.log(...trims.at(-1), whole.pierced ? 'trunk' : whole.share.toFixed(2), whole.indoors ? 'INDOORS' : '', cut ? '' : best.join('/'), whole.name || '')
+    console.log(
+      ...trims.at(-1),
+      whole.pierced ? 'trunk' : whole.share.toFixed(2),
+      whole.indoors ? 'INDOORS' : '',
+      cut ? '' : best.join('/'),
+      whole.name || '',
+    )
   }
   await writeFile(file, '[\n' + trims.map((t) => '  ' + JSON.stringify(t)).join(',\n') + '\n]\n')
-  console.log(`${standing.length} trees, ${trims.length} cut back, ${trims.filter((t) => !t[2]).length} taken out`)
+  console.log(
+    `${standing.length} trees, ${trims.length} cut back, ${trims.filter((t) => !t[2]).length} taken out`,
+  )
 } catch (error) {
   await writeFile(file, before)
   throw error

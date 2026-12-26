@@ -1,6 +1,6 @@
 # Summer afternoon · shared materials and light
 
-[Atlas](README.md) · [Sun calculation and material sources](../bridge.md) · [Feedback M01–M03, F01 and H07–H11](../../FEEDBACK.md)
+[Atlas](README.md) · [Sun calculation and material sources](../bridge.md) · [Feedback M01–M03, F01 and H07–H11](../../docs/feedback.md)
 
 ## Evidence and interpretation
 
@@ -26,7 +26,7 @@ Use the same sky and crown regions for each trial. Compare bright gaps relative 
 
 ### Material condition
 
-For the [fresh finishes study](../../PLAN.md), compare Britain's front with its return before changing the district. The temporary pavilions should read as recently completed. Resolve the material, thickness, grain, joints and edge light first. Do not infer dirt from a dark recess alone. A high-frequency mark repeated at exactly the same scale on every surface is unlikely to be wear. Keep the masonry of the permanent bridge independent. Conditions inferred from a single early colour process have lower confidence than shapes repeated across exposures.
+For the [fresh finishes study](../../docs/history/PLAN.md), compare Britain's front with its return before changing the district. The temporary pavilions should read as recently completed. Resolve the material, thickness, grain, joints and edge light first. Do not infer dirt from a dark recess alone. A high-frequency mark repeated at exactly the same scale on every surface is unlikely to be wear. Keep the masonry of the permanent bridge independent. Conditions inferred from a single early colour process have lower confidence than shapes repeated across exposures.
 
 On the Seine, Rol 751 constrains the pattern and brightness of broken reflections. A73764X is a second control for the apparent colour under different light. An olive sediment tint is an artistic interpretation pending those checks.
 

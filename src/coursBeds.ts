@@ -172,22 +172,27 @@ export function coursBeds() {
         turn: 2.1 * i,
       })
     // A47063S was taken from a gap in the bamboo.
-    const gap = canes.filter(({ x, z }) => Math.hypot(x - 5.83, z - 1.93) > 1.55)
+    const lens = (x: number, z: number) => {
+      const ahead = 0.74 * (x - 5.82) - 0.68 * (z - 2.1),
+        right = 0.68 * (x - 5.82) + 0.74 * (z - 2.1)
+      return Math.hypot(ahead, right) < 1.55 || (ahead > 0 && ahead < 4 && Math.abs(right) < 1.2 + 0.5 * ahead)
+    }
+    const gap = canes.filter(({ x, z }) => !lens(x, z))
     gap.push({ x: -0.8, y: 0, z: -4.5, size: 0.45, height: 0.42 })
     grow('bamboo', gap)
     soil(gap, 0.85)
     // Thin and half bare, so that the house shows between them.
     grow('sapling', [
       { x: 5.9, y: 0, z: 2.75, size: 0.95, height: 1.12, turn: 1.2 },
-      { x: 7.05, y: 0, z: 2.5, size: 1.05, height: 1.05, turn: 4.4 },
+      { x: 6.9, y: 0, z: 3, size: 1.05, height: 1.05, turn: 4.4 },
       { x: 8.95, y: 0, z: 2.2, size: 0.9, height: 1, turn: 2.6 },
       { x: 3.6, y: 0, z: 3.1, size: 0.9, height: 0.9, turn: 5.1 },
       { x: 17.1, y: 0, z: -0.6, size: 1, height: 1.05, turn: 0.4 },
       { x: 19.9, y: 0, z: -1.7, size: 1, height: 1.15, turn: 3.3 },
     ])
     const aucubas = [
-      { x: 7.75, y: 0, z: 2.2, size: 0.9, height: 1.55, turn: 0.7 },
-      { x: 6.5, y: 0, z: 2.5, size: 0.8, height: 1.15, turn: 2.7 },
+      { x: 7.8, y: 0, z: 2.9, size: 0.9, height: 1.55, turn: 0.7 },
+      { x: 4.9, y: 0, z: 2.9, size: 0.8, height: 1.15, turn: 2.7 },
       { x: 14.3, y: 0, z: 0.45, size: 0.95, height: 1.5, turn: 2 },
       { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
       { x: 19.4, y: 0, z: -1.2, size: 0.95, height: 1.35, turn: 1 },

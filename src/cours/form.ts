@@ -507,26 +507,40 @@ export class Form {
     const side = new T.Vector3(this.random() - 0.5, this.random() - 0.5, this.random() - 0.5)
       .cross(dir)
       .normalize()
-      .multiplyScalar(size * 0.34)
+      .multiplyScalar(size * 0.42)
     const tip = dir.multiplyScalar(size)
     const n = out
       .clone()
       .multiplyScalar(0.8)
       .add(new T.Vector3(0, 0.35, 0))
       .normalize()
-    // An oval blade of six corners, a little hollow along its rib. Four made square chips.
-    const at = (t: number, hand: number): XYZ => [
-      p[0] + tip.x * t + side.x * hand + n.x * 0.09 * size * Math.abs(hand),
-      p[1] + tip.y * t + side.y * hand + n.y * 0.09 * size * Math.abs(hand),
-      p[2] + tip.z * t + side.z * hand + n.z * 0.09 * size * Math.abs(hand),
+    const along = (t: number, aside: number, lift: number): XYZ => [
+      p[0] + tip.x * t + side.x * aside + n.x * lift,
+      p[1] + tip.y * t + side.y * aside + n.y * lift,
+      p[2] + tip.z * t + side.z * aside + n.z * lift,
     ]
-    const a = at(0, 0),
-      c = at(1, 0),
-      all = [n, n, n]
-    for (const hand of [1, -1]) {
-      const [low, high] = [at(0.27, 0.92 * hand), at(0.68, hand)]
-      this.tri(a, hand > 0 ? low : high, hand > 0 ? high : low, all)
-      this.tri(a, hand > 0 ? high : c, hand > 0 ? c : high, all)
+    if (size < 0.045) {
+      const [a, b, c, d] = [along(0, 0, 0), along(0.5, 1, 0), along(1, 0, 0), along(0.5, -1, 0)]
+      this.tri(a, b, c, [n, n, n])
+      this.tri(a, c, d, [n, n, n])
+      return
+    }
+    // A leaf that is large enough to be told from its neighbours is a pointed oval, folded
+    // along its midrib and bent down at the tip. It covers as much as the plain one.
+    const foot = along(0, 0, 0),
+      point = along(1, 0, -0.1 * size),
+      ribs = [along(0.28, 0, -0.05 * size), along(0.62, 0, -0.04 * size)]
+    const breadth = side.clone().normalize()
+    for (const s of [1, -1]) {
+      const rims = [along(0.28, 0.83 * s, 0.03 * size), along(0.62, 0.7 * s, 0.02 * size)]
+      const m = n
+        .clone()
+        .addScaledVector(breadth, -0.28 * s)
+        .normalize()
+      this.tri(foot, ribs[0], rims[0], [n, n, m])
+      this.tri(ribs[0], ribs[1], rims[1], [n, n, m])
+      this.tri(ribs[0], rims[1], rims[0], [n, m, m])
+      this.tri(ribs[1], point, rims[1], [n, n, m])
     }
   }
   // Packed for upload at 20 bytes a vertex. Positions are 16-bit within the

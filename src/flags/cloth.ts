@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { onlyOnCard } from '../renderer/pictures.ts'
 import { unsqueeze } from './squeeze.ts'
 
 // How each kind of flag moves, as recorded by tools/flags/bake.mjs: where every
@@ -66,6 +67,11 @@ export function unpackCloth(bytes: ArrayBuffer) {
     ] as const
   })
 }
+/** Once all flags are up, only their pictures still hold the recordings. */
+export function leaveCloth() {
+  for (const kind of known.values())
+    Object.assign(kind, { places: new Uint16Array(0), light: new Uint8Array(0) })
+}
 export const keepCloth = (kinds: ReturnType<typeof unpackCloth>) =>
   kinds.forEach(([name, kind]) => known.set(name, kind))
 
@@ -131,6 +137,6 @@ export function recording({ nx, ny, count, mean, places, light, lightSize }: Kin
   const four = new Float32Array((mean.length / 3) * 4)
   for (let i = 0; i < mean.length; i++) four[((i / 3) | 0) * 4 + (i % 3)] = mean[i]
   const rest = new T.DataTexture(four, nx + 1, ny + 1, T.RGBAFormat, T.FloatType)
-  for (const t of [moves, seen, rest]) t.needsUpdate = true
+  for (const t of [moves, seen, rest]) onlyOnCard(t).needsUpdate = true
   return { moves, seen, rest }
 }

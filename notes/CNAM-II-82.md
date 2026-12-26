@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T12:23Z
+seen: 2026-12-24T20:24Z
 expect: 6.5
 why: Fewer blinds would open the upper floor as in the plate.
 ---
@@ -31,3 +31,4 @@ Pale paper stands behind some of the glazed screens to the avenue and the west, 
 ## History
 
 - 8: First look, a very good likeness.
+- 44: Roofs solved here and in A46150S together. The end of the pent roof is a low wedge.
