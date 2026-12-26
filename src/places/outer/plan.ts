@@ -909,12 +909,13 @@ export const outerTrees: {
         width: [0.62, 0.6, 0.6, 1, 0.75][i],
       }
     }),
-  // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the last tree of the avenue's walk and the row of the quay (A-144_0024).
+  // Round the Maison d'Alsace: the young chestnut before its great window, a slim stem under
+  // a narrow crown of hanging leaves (A45704S, A45706S, A48012), then the last tree of the
+  // avenue's walk and the row of the quay (A-144_0024).
   // West of x -281 the rows of the avenue are in src/places/gates/albertTrees.ts, from the plans.
   ...(
     [
-      [-10.42, 4.2, 10.2, 4.4, 0.5],
+      [-10.42, 4.2, 11.4, 4.4, 0.5],
       [16.8, 28.9, 16, 2.1, 0.92],
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
@@ -933,6 +934,7 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(u === -10.42 && { tufted: true }),
     }
   }),
   // Round the farm of Berry: the young chestnuts in iron guards on the avenue, the two behind the court in A73816X, and the wood behind the roofs by eye.
