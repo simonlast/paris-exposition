@@ -681,11 +681,13 @@ export async function world(
       h = canvas.clientHeight
     // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
     // A page that is drawn only when asked has to come back for that.
-    const { rests: still, soon } = eyeRests(
+    const { rests: calmly, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
       begun,
       pushes && !lens,
     )
+    // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
+    const still = calmly || !!lens
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
     rested = still
     const stage = lens ? 0 : stages.stage()
@@ -1147,6 +1149,7 @@ export async function world(
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
+    lastPart: string | undefined,
     stills = 0,
     since = 0,
     smooth: number | undefined,
@@ -1176,7 +1179,7 @@ export async function world(
     waited = what
   }
   const drawn: typeof draw = (...now) => {
-    const [v, , lens] = now
+    const [v, , lens, crop] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     reached(v)
     if (here !== last) {
@@ -1186,6 +1189,10 @@ export async function world(
       shown = !lens
     }
     last = here
+    // Another part of a photograph lacks other shapes, but it has been shown already.
+    const part = crop && [crop.x, crop.y, crop.width, crop.w].join()
+    if (part !== lastPart) stills = 0
+    lastPart = part
     if (lens && unprepared) {
       if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
       waitsFor('ways to draw')
@@ -1202,7 +1209,7 @@ export async function world(
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = !!lens || !joined?.told()?.missed || stills >= 120
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && (!!lens || !site.fromFiles())
     if (stills >= answers && fine && !rough() && !waits && shown) {
@@ -1277,6 +1284,13 @@ export async function world(
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
     }
   }
+  /** Whether the picture of a photograph drawn last has all there is room for. */
+  const finished = () =>
+    shown &&
+    stills >= (library ? answers : 0) &&
+    !rough() &&
+    !(mirrorsWait || unsharp || poolsLeft) &&
+    (!kept || kept.sharpest())
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /** Whether nobody would see that anything in view is missing. */
@@ -1347,6 +1361,7 @@ export async function world(
     push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    finished,
     /** Whether nothing in the picture drawn last will get finer. */
     sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
