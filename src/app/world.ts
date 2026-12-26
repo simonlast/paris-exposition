@@ -265,8 +265,15 @@ export async function world(
     .catch((error) => console.warn('No light on the leaves', error))
   // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
   // way: that alone leaves a quarter of a fast line idle, and they would only begin at its end.
+  // While the first view's list is being made there is none to wait for.
   if (fromTheGate)
-    expectPictures(firstPictures, Promise.all([opened.then((all) => all?.known), volumes]))
+    expectPictures(
+      firstPictures,
+      Promise.all([
+        opened.then((all): Promise<unknown> | undefined => (firstView ? all?.known : all?.came)),
+        volumes,
+      ]),
+    )
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
