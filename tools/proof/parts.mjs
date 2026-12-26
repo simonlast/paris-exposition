@@ -7,12 +7,14 @@
 // it is, and the first also without each part. `all` leaves out all finishes.
 // `--sun` times what the sun's shadow is made of instead (sunTrials.js), at every place, and
 // counts the dots whose answer needs all looks. `--trials=nothing,rims lit` takes only those.
+// `--plants` does the same for the garden plants where it is found out what shows (plantTrials.js).
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { installFinishes } from './finishes.js'
 import { installPasses } from './passes.js'
+import { installPlantTrial, plantTrials } from './plantTrials.js'
 import { installTrial, plants, trials } from './sunTrials.js'
 
 const option = (name, value) =>
@@ -32,7 +34,8 @@ const less = option(
   .filter(Boolean)
 const finishes = process.argv.includes('--finishes')
 const sun = process.argv.includes('--sun')
-const wanted = option('trials', trials.join()).split(',')
+const garden = process.argv.includes('--plants')
+const wanted = option('trials', (garden ? plantTrials : trials).join()).split(',')
 const out = option('out', '.test/parts')
 mkdirSync(out, { recursive: true })
 
@@ -81,7 +84,8 @@ async function time(place, at, without) {
   try {
     await page.addInitScript(installPasses)
     if (finishes) await page.addInitScript(installFinishes)
-    if (sun) await page.addInitScript(installTrial, [without, plants.source])
+    if (garden) await page.addInitScript(installPlantTrial, without)
+    else if (sun) await page.addInitScript(installTrial, [without, plants.source])
     else if (without) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
@@ -155,7 +159,7 @@ async function time(place, at, without) {
       told.size.join(' × '),
       without ? `${told.cut} programs changed` : '',
     )
-    for (const [name, ms] of rows.slice(0, without ? 5 : 30))
+    for (const [name, ms] of rows.slice(0, without && !garden ? 5 : 30))
       if (ms > 0.05) console.log('        ', ms.toFixed(2).padStart(6), name)
   } finally {
     for (const fault of faults) say('fault:', fault)
@@ -188,7 +192,7 @@ async function differ(...paths) {
     await page.close()
   }
 }
-if (sun) {
+if (sun || garden) {
   for (const [place, at] of places) {
     for (const trial of [undefined, ...wanted, undefined])
       await time(place, at, trial).catch((e) => say(place, trial, 'failed:', e.message))
