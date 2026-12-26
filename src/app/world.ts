@@ -22,6 +22,7 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
+import { airWalk, loadAir } from '../light/air.ts'
 import { lightPages, surfacesName, truth } from '../light/name'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
@@ -177,6 +178,7 @@ export async function world(
     there('city plan', plan),
     loadFine(),
     // Without it the walk has live light.
+    loadAir().catch((error) => console.warn('No soft light', error)),
     loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
   ])
   const fair = Promise.all([
@@ -444,6 +446,7 @@ export async function world(
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const surfaces = surfacesWalk(joined)
+  const soft = airWalk(renderer)
   const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
@@ -798,6 +801,7 @@ export async function world(
     if (!lens?.id) {
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
+      soft?.follow([x, y, z], rough() || !!probe)
       const e = camera.matrixWorld.elements
       surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
     }
@@ -1225,7 +1229,7 @@ export async function world(
     calm,
     shades,
     shade,
-    traced: surfaces ?? traced,
+    traced: soft ?? surfaces ?? traced,
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
   })

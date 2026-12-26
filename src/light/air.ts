@@ -1,0 +1,221 @@
+import * as T from 'three'
+import { arrive, unzip } from '../loading/arrive.ts'
+import { fineUniforms, fineUnit } from '../renderer/fine.ts'
+import { airName, airStart } from './name.ts'
+import { litFrom } from './hues.ts'
+
+// The soft light of the walk, traced ahead and kept in cells of the air (docs/soft-light.md): how much comes from
+// all sides, and where most of it comes from. Each surface takes what falls on its own side, whatever it is: a
+// wall, a leaf, or a shape newer than the trace. The sun is not in it. tools/light/air/air.py makes the files.
+
+// A block has so many cells along each side, and the card holds five by five of them around the visitor for each
+// level. All levels lie over each other in one texture, as a finish can only read so many, each twice: first the
+// light, then the way it comes from. Columns and rows repeat, so a block has its place whoever stands where.
+const block = 32,
+  wide = 5 * block
+type Start = {
+  /** How wide a cell of each level is, in metres. The last level is all there from the start. */
+  cells: number[]
+  /** Where the lowest cells begin. */
+  low: number
+  /** The file with the blocks of the others, and where each lies in it. */
+  file: string
+  blocks: [level: number, x: number, z: number, from: number, to: number][]
+}
+let start: Start | undefined
+let first = new Uint8Array(0)
+
+export const airUniforms: Record<string, T.IUniform> = {
+  airCells: { value: null },
+  airEye: { value: new T.Vector2() },
+  fineOn: fineUniforms.fineOn,
+}
+
+/** Cells as the card wants them, four bytes for the light and four for the way. The file has them number by
+ * number, each as its difference to the one beside it. */
+export function readCells(file: Uint8Array, [w, h, d]: number[]) {
+  const size = w * h * d
+  const light = new Uint8Array(4 * size),
+    way = new Uint8Array(4 * size)
+  let from = 0
+  for (let number = 0; number < 7; number++) {
+    const [to, k] = number < 4 ? [light, number] : [way, number - 4]
+    for (let z = 0; z < d; z++)
+      for (let y = 0, last = 0; y < h; y++)
+        for (let x = 0; x < w; x++, from++) {
+          const at = 4 * ((z * h + y) * w + x) + k
+          if (!x) last = y ? to[at - 4 * w] : 0
+          to[at] = last = (last + file[from]) & 255
+        }
+  }
+  return { light, way }
+}
+
+export async function loadAir() {
+  if (!airName) return
+  const file = await unzip(airStart)
+  const long = new DataView(file.buffer, file.byteOffset).getUint32(0, true)
+  start = JSON.parse(new TextDecoder().decode(file.subarray(4, 4 + long))) as Start
+  first = file.subarray(4 + long)
+  const map = new T.Data3DTexture(null, wide, 2 * block * start.cells.length, wide)
+  map.internalFormat = 'RGBA8'
+  map.magFilter = map.minFilter = T.LinearFilter
+  map.wrapS = map.wrapR = T.RepeatWrapping
+  // Only its room is wanted. Blocks fill it.
+  map.source.dataReady = false
+  map.needsUpdate = true
+  airUniforms.airCells.value = map
+}
+
+/** Brings the blocks around the visitor to the card, one in each frame. */
+export function airWalk(renderer: T.WebGLRenderer) {
+  if (!start) return
+  const { cells, blocks, file } = start
+  const map = airUniforms.airCells.value as T.Data3DTexture
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  renderer.initTexture(map)
+  const card = (renderer.properties.get(map) as { __webglTexture: WebGLTexture }).__webglTexture
+  function send(level: number, x: number, z: number, side: number, both: Uint8Array[]) {
+    const { state } = renderer
+    state.bindTexture(gl.TEXTURE_3D, card)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    const size = [side, block, side] as const
+    both.forEach((data, half) =>
+      gl.texSubImage3D(
+        ...([gl.TEXTURE_3D, 0, x, (2 * level + half) * block, z] as const),
+        ...([...size, gl.RGBA, gl.UNSIGNED_BYTE, data] as const),
+      ),
+    )
+  }
+  const last = cells.length - 1
+  const whole = readCells(first, [wide, block, wide])
+  send(last, 0, 0, wide, [whole.light, whole.way])
+  first = new Uint8Array(0)
+  const none = new Uint8Array(4 * block ** 3)
+  for (let level = 0; level < last; level++)
+    for (let place = 0; place < 25; place++)
+      send(level, (place % 5) * block, Math.floor(place / 5) * block, block, [none, none])
+  const base = new URL(file, new URL(airStart, location.href)).href
+  const known = new Map(blocks.map(([level, x, z, from, to]) => [[level, x, z].join(), [from, to]]))
+  // Which block stands at each place of the card, and which are on their way.
+  const stands = new Map<string, string>()
+  const asked = new Set<string>()
+  const come: { name: string; place: string; at: number[]; cells?: Uint8Array }[] = []
+  const five = (v: number) => ((v % 5) + 5) % 5
+  async function bring(name: string, place: string, at: number[], [from, to]: number[]) {
+    asked.add(name)
+    try {
+      const answer = await arrive(base, undefined, { range: `bytes=${from}-${to - 1}` })
+      if (!answer.ok) throw Error(`${answer.status} for ${base}`)
+      const all = await answer.blob()
+      // A server that knows no parts sends the whole.
+      const part = answer.status === 200 ? all.slice(from, to) : all
+      const plain = part.stream().pipeThrough(new DecompressionStream('gzip'))
+      come.push({ name, place, at, cells: new Uint8Array(await new Response(plain).arrayBuffer()) })
+      window.dispatchEvent(new Event('picture'))
+    } catch (error) {
+      console.warn('Light of a place is missing', error)
+      stands.set(place, name)
+    } finally {
+      asked.delete(name)
+    }
+  }
+  let wanted = 0
+  return {
+    follow([x, , z]: number[], all = false) {
+      airUniforms.airEye.value.set(x, z)
+      const next: { name: string; place: string; at: number[]; by: number }[] = []
+      const here = new Set<string>()
+      for (let level = 0; level < last; level++) {
+        const side = block * cells[level]
+        const [cx, cz] = [Math.floor(x / side), Math.floor(z / side)]
+        for (let i = cx - 2; i <= cx + 2; i++)
+          for (let j = cz - 2; j <= cz + 2; j++) {
+            const name = [level, i, j].join()
+            const place = [level, five(i), five(j)].join()
+            here.add(name)
+            if (stands.get(place) === name || asked.has(name) || come.some((one) => one.name === name))
+              continue
+            const away = Math.max(Math.abs((i + 0.5) * side - x), Math.abs((j + 0.5) * side - z)) / side
+            // The coarse ones first: they answer until the finer ones are there.
+            next.push({ name, place, at: [level, five(i), five(j)], by: away - 3 * level })
+          }
+      }
+      next.sort((a, b) => a.by - b.by)
+      wanted = next.length
+      for (const { name, place, at } of next) {
+        const span = known.get(name)
+        if (span && asked.size >= 8) continue
+        if (span) void bring(name, place, at, span)
+        // Nothing was traced there. What stood at its place has to go all the same.
+        else come.push({ name, place, at })
+        wanted--
+      }
+      let sent = 0
+      while (come.length && (all || sent < 2)) {
+        const { name, place, at, cells: got } = come.shift()!
+        if (!here.has(name)) continue
+        const { light, way } = got ? readCells(got, [block, block, block]) : { light: none, way: none }
+        send(at[0], at[1] * block, at[2] * block, block, [light, way])
+        stands.set(place, name)
+        sent++
+      }
+      if (come.length) window.dispatchEvent(new Event('picture'))
+    },
+    waits: () => wanted + asked.size + come.length,
+    missing: () => wanted + asked.size + come.length,
+  }
+}
+
+const f = (v: number) => v.toFixed(5)
+/** For the fragment shader: the same functions as `fineGLSL` of src/renderer/fine.ts has. */
+export function airLightGLSL() {
+  if (!start) return ''
+  const { cells, low } = start
+  const last = cells.length - 1
+  const halves = 2 * block * cells.length
+  return `
+  #define FINE
+  #define SUN_LIVE
+  uniform highp sampler3D airCells;
+  uniform vec2 airEye;
+  uniform float fineOn;
+  // Where most of the light comes from, and how much stronger it is than from the other side.
+  vec3 fineWay=vec3(0.);
+  float airSide(vec3 n){ return max(.08,1.+2.*dot(fineWay,n)); }
+  // How much more or less of it a grain or a joint gets that is turned away from its face.
+  float fineRelief(vec3 grain,vec3 face){ return clamp(airSide(grain)/airSide(face),.2,2.5); }
+  ${litFrom}
+  float fineLight(vec3 p,vec3 n,out vec4 got){
+    got=vec4(0.);
+    if(fineOn<.5) return 0.;
+    const float cells[${cells.length}]=float[](${cells.map(f).join()});
+    vec2 off=abs(p.xz-airEye);
+    float away=max(off.x,off.y),left=1.;
+    vec4 light=vec4(0.);
+    vec3 way=vec3(0.);
+    for(int level=0;level<${cells.length};level++){
+      float cell=cells[level];
+      // Half a cell before the wall, or what lies behind it shines through.
+      vec3 at=(p+n*.5*cell-vec3(0.,${f(low)},0.))/cell;
+      float here=level==${last} ? 1. : (1.-smoothstep(${f(1.6 * block)},${f(2 * block)},away/cell))*(1.-smoothstep(${f(block - 2)},${f(block - 0.5)},at.y));
+      if(here<=0.) continue;
+      at.y=clamp(at.y,.5,${f(block - 0.5)})+${f(2 * block)}*float(level);
+      at/=vec3(${f(wide)},${f(halves)},${f(wide)});
+      vec4 one=textureLod(airCells,at,0.);
+      if(one.a<=0.) continue;
+      light+=left*here*one;
+      way+=left*here*textureLod(airCells,at+vec3(0.,${f(block / halves)},0.),0.).xyz;
+      left*=1.-here*one.a;
+      if(left<.004) break;
+    }
+    if(light.a<.02) return 0.;
+    light/=light.a;
+    fineWay=way/max(1.-left,.02)*2.-1.;
+    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(fineUnit)};
+    return min(1.,(1.-left)*1.02);
+  }
+`
+}

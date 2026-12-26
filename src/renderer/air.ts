@@ -5,7 +5,8 @@ import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'
 import { fineGLSL, fineName, fineUniforms } from './fine.ts'
-import { surfacesName } from '../light/name.ts'
+import { airLightGLSL, airUniforms } from '../light/air.ts'
+import { airName, surfacesName } from '../light/name.ts'
 import { surfacesGLSL, surfacesUniforms, surfacesVertex } from '../light/surfaces.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
@@ -210,7 +211,7 @@ export function airLight() {
           }
           s.uniforms.skyVolume = { value: shelter }
           // Light kept by the surfaces holds what the floor's picture would add, and leaves its room to the finish.
-          const floor = traced && !surfacesName && hasRoom(mat, s.fragmentShader)
+          const floor = traced && !surfacesName && !airName && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
@@ -224,6 +225,7 @@ export function airLight() {
                   `#include <project_vertex>${surfacesVertex.main}`,
                 )
             }
+            if (airName) Object.assign(s.uniforms, airUniforms)
             if (floor) Object.assign(s.uniforms, fineName ? fineUniforms : floorUniforms)
           }
           s.fragmentShader =
@@ -232,7 +234,13 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
-                (surfacesName ? surfacesGLSL : floor && fineName ? fineGLSL() : '') +
+                (airName
+                  ? airLightGLSL()
+                  : surfacesName
+                    ? surfacesGLSL
+                    : floor && fineName
+                      ? fineGLSL()
+                      : '') +
                 (floor && !fineName ? floorGLSL : noFloorGLSL)
               : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)

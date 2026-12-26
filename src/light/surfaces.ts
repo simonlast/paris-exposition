@@ -23,6 +23,7 @@ import {
   type Told,
 } from './cells.ts'
 import { placesFound } from './found.ts'
+import { litFrom } from './hues.ts'
 import { surfacesName, surfacesStart } from './name.ts'
 import type { Answer, Ask } from './surfaces.worker.ts'
 
@@ -476,16 +477,7 @@ export function surfacesWalk(joined?: Joined) {
 export const bytesOf = (many: number, level: number) =>
   8 * patchesOf([0, Math.ceil(many / perPatch)]).reduce((sum, p) => sum + samplesIn(many, p, level), 0)
 
-// How the numbers of a sample are packed. A page has its brightness in stops as well, but eight bits.
-const low = -9,
-  stops = 12
 const f = (v: number) => v.toFixed(5)
-const huesGLSL = `
-  // Its colour is told by red and blue at a brightness of 1.
-  vec3 litFrom(float bright,vec2 hue){
-    hue*=2.5;
-    return vec3(hue.r,(1.-dot(hue,vec2(.2126,.0722)))/.7152,hue.g)*exp2(bright*${f(stops)}+${f(low)});
-  }`
 /** For the vertex shader of a finish, and what its main has to do. */
 export const surfacesVertex = {
   before: `
@@ -494,7 +486,7 @@ export const surfacesVertex = {
   varying vec4 vLitWay;
   varying vec4 vLitSpot;
   flat varying int vLitFace;
-  ${huesGLSL}
+  ${litFrom}
   void addLit(uvec2 words,float share){
     vLit.rgb+=share*litFrom(float(words.x&4095u)/4095.,vec2((words.x>>12)&1023u,words.x>>22)/1023.);
     vec4 way=vec4(words.y&255u,(words.y>>8)&255u,(words.y>>16)&255u,words.y>>24)/255.;
@@ -534,7 +526,7 @@ export const surfacesGLSL = `
   varying vec4 vLitWay;
   varying vec4 vLitSpot;
   flat varying int vLitFace;
-  ${huesGLSL}
+  ${litFrom}
   #endif
   // How much more or less of it a grain or a joint gets that is turned away from its face.
   float fineRelief(vec3 grain,vec3 face){

@@ -992,7 +992,7 @@ function bindFade(
       float fineKnown = 0.;
       #ifdef FINE
         #define FINE_READ
-        #ifdef FINE_TURF
+        #if defined(FINE_TURF) && !defined(SUN_LIVE)
           // A blade of grass has the light of the ground it stands on, which lies in the same
           // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
           if (FINE_TURF) {
@@ -1002,7 +1002,12 @@ function bindFade(
         #elif !defined(CROWN_LIGHT)
           // Rooms keep their own probes, which know their lamps and were judged by their photographs.
           float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
-          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+          vec3 fineFace = nonPerturbedNormal * mat3(viewMatrix);
+          #ifdef FINE_TURF
+            // A blade of grass has the light of the ground it stands on.
+            if (FINE_TURF) fineFace = vec3(0., 1., 0.);
+          #endif
+          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, fineFace, fineGot);
         #endif
       #endif
       // Fluting and beading are finer than the stored spots, and close up their edges of sun came out

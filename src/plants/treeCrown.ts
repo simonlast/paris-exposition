@@ -5,7 +5,7 @@ import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from '../renderer/crownSun.ts'
 import { fineName, fineUniforms, fineUnit } from '../renderer/fine.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
-import { surfacesName } from '../light/name.ts'
+import { leavesLit } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
@@ -94,8 +94,8 @@ const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 
 // The number of a tree's block of light, in whichever way that is kept.
-const blockOf = surfacesName ? litBlock : crownBlock
-const whenLit = surfacesName ? whenCrownsLit : whenCrowns
+const blockOf = leavesLit ? litBlock : crownBlock
+const whenLit = leavesLit ? whenCrownsLit : whenCrowns
 const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
@@ -402,8 +402,8 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_CLEAR: 'vExit',
     ...(pull && {
       PULL: '',
-      ...((fineName || surfacesName) && { CROWN_SUN: 'vOuter' }),
-      ...(surfacesName && { CROWN_LIT: '' }),
+      ...((fineName || leavesLit) && { CROWN_SUN: 'vOuter' }),
+      ...(leavesLit && { CROWN_LIT: '' }),
     }),
   }
   material.onBeforeCompile = (shader) => {
@@ -420,7 +420,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.farFrom = { value: orderFrom + rowsOf(pull.listed) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
-      if (surfacesName) Object.assign(shader.uniforms, crownUniforms(pull.form))
+      if (leavesLit) Object.assign(shader.uniforms, crownUniforms(pull.form))
       else shader.uniforms.crownSun = crownSun
       shader.uniforms.fineOn = fineUniforms.fineOn
       shader.uniforms.stalkFoot = { value: pull.foot }
