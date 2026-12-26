@@ -1053,7 +1053,7 @@ export async function world(
     window.dispatchEvent(new Event('picture'))
   }
   if (!roomsLit)
-    lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
+    risen.then(lightRooms).catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1083,7 +1083,6 @@ export async function world(
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
-    kept?.walked()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
@@ -1094,6 +1093,7 @@ export async function world(
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
+  kept?.walked()
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

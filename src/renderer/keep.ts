@@ -380,6 +380,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // Somebody may walk before all pictures of the first view are there. Then the rest go to the
   // card a part a frame, as all later ones do.
   let walked = false
+  let unlock = () => {}
+  const door = new Promise<void>((done) => (unlock = done))
   // Pictures that came small and are being fetched in full.
   const growing = new Map<T.Texture['source'], T.Texture>()
   // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
@@ -626,8 +628,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       if (all) askedFirst.add(nameOf(originOf(map)!.url))
       waited.push(fetch(map, all))
     }
-    // What nobody waits for doesn't hold up what somebody does.
-    const first = waited.length ? Promise.all(waited) : undefined
+    // What nobody waits for doesn't hold up what somebody does. Before the door opens that is
+    // everything else on the line.
+    const first = all ? door : waited.length ? Promise.all(waited) : undefined
     for (const { map, wait } of lacking) if (!wait) void fetch(map, false, first)
     return waited
   }
@@ -917,7 +920,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const keeper = {
     expect,
     open,
-    walked: () => void (walked = true),
+    walked() {
+      walked = true
+      unlock()
+    },
     look: (root: T.Object3D) => inOneGo(looking(root)),
     looking,
     leave,

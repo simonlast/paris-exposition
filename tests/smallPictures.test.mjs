@@ -144,8 +144,13 @@ test('Pictures that come after the opening go to the card a part a frame, before
     starting.set(map.source, { map, since: performance.now(), late: true })
     return map
   })
-  await keepPictures(renderer).open(new T.Vector3(), 900)
+  const kept = keepPictures(renderer)
+  await kept.open(new T.Vector3(), 900)
   const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
+  // Until the door opens they leave the line to what the first view waits for.
+  await settled()
+  assert.equal(fetch.mock.callCount(), 0)
+  kept.walked()
   let sent = 0
   const copied = []
   while (closed.length < maps.length) {
@@ -383,7 +388,10 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   kept.look(scene)
   await kept.open(new T.Vector3(), 900)
   assert.equal(asked[0], 'near')
-  // It is fetched right after.
+  // It is fetched once the door is open, as the line is needed until then.
+  await new Promise((resolve) => setTimeout(resolve))
+  assert.deepEqual(asked, ['near'])
+  kept.walked()
   await new Promise((resolve) => setTimeout(resolve))
   assert.deepEqual(asked.sort(), ['far', 'near'])
 })
