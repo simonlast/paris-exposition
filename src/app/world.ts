@@ -456,6 +456,10 @@ export async function world(
   const library = await opened
   // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
   if (fromTheGate) void expectedCame().then(library?.rest)
+  // What gives every shape its outline is asked for here, behind all else on the line. Whoever jumps
+  // as the door opens sees houses as triangles if it isn't on the card by then.
+  const outlining =
+    library && opening && outlineFile && !thrifty ? library.outlines(outlineFile) : undefined
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
@@ -1101,11 +1105,13 @@ export async function world(
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true)
+    // It lands beside what the first view needs, wherever that leaves room.
+    void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
-    // What gives each shape its outline comes next, or whoever jumps now sees houses as triangles.
+    // Outlines that the file didn't bring come next, one by one.
     const filed = async () => {
-      if (outlineFile) joined?.outline(await library.outlines(outlineFile))
+      await outlining
       return joined?.outlines()
     }
     if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))

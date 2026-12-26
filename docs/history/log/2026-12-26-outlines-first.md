@@ -30,3 +30,9 @@ Asking first was still not enough at the very moment of the door: on the Mac min
 - The page fetches it once the first view is there, before the door opens (`outlined` in `src/app/world.ts`). It is number 0 and comes beside the file of any place. Whoever jumps meanwhile still asks for what is missing there by itself. If the file fails, they come one by one as before.
 - Measured in a container on a line of 100 Mbit/s: half of the shapes after 0.6 s instead of 1.9, all after 1.15 s instead of 4.5. They take 26 MB on the card.
 - The Mac mini has not tried it.
+
+## The file is asked for once the page is built
+
+With 55.9 the Mac mini still saw the triangle for half a second when it jumped as the door opened. Followed on the live site in a container, with a pretend card: the file was asked for only 0.65 s before the door, as the first view had to be there first. When the door opened 1,558 to 1,798 of 3,150 outlines were still missing. The jump then had them come one by one, and the last large one was there 1.1 to 1.25 s after the door.
+
+Now the file is asked for as soon as the page is built, 8 s before the door there, behind all else on the line (`outlining` in `src/app/world.ts`). It lands from the first picture on, wherever the first view leaves room. The same live page with those lines changed: all 3,150 are there 0.76 s before the door, and the door opens after as long as before (24.2 s, 23.9 and 24.4 without). A slow line and the Mac mini have not been tried.
