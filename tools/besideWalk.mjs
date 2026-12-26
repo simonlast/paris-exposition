@@ -94,6 +94,15 @@ await page.evaluate(async (job) => {
   window.both = async ({ lens, walk, width, height, wide, high, fov }) => {
     fit(width, height)
     const comparison = await asJpeg(await still(lens, lens), 0.92)
+    // What a pool mirrors comes side by side over many frames and then fades in. Small ones do.
+    // The card's own way rests by itself.
+    if (!new URLSearchParams(location.search).has('core')) {
+      fit(160, 120)
+      for (let i = 0; i < 60; i++) {
+        await still(walk, undefined, undefined, fov)
+        await new Promise((done) => setTimeout(done, 25))
+      }
+    }
     fit(wide, high)
     const drawn = await still(walk, undefined, undefined, fov)
     const cut = new OffscreenCanvas(width, height)
