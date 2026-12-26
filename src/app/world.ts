@@ -94,7 +94,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
-import { walkAir, walkBlue } from '../light/look.ts'
+import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
@@ -606,7 +606,8 @@ export async function world(
     farShadeLacks = false
   // The crisp shadows around the visitor.
   const circle = sunCircle()
-  let circleShut = false
+  let circleShut = false,
+    freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
   // Whether it has all of that.
@@ -858,7 +859,8 @@ export async function world(
       // Thin cloud mixes the sun with the white of the sky round it. The roads of A47920
       // and A45492, both under a haze, are an eighth cooler than under a clear sun.
       sun.color.set(daylight.colour)
-      if (lens?.id) sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
+      if (!lens?.id) sun.color.setRGB(...walkSun)
+      else sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
@@ -945,7 +947,11 @@ export async function world(
       const lacks = circle.moves() && joined.shadeLacks()
       const ready = !fresh || shadeStands()
       const share = circle.share(performance.now(), { fresh, ready, lacks })
-      joined.shadeHeld(!share)
+      // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
+      // those went before what is in view. If they don't come it asks after all.
+      if (fresh) freshSince ??= performance.now()
+      const comes = fresh && !!madeShade && performance.now() - freshSince! < 2500
+      joined.shadeHeld(!share || comes)
       crispness(share)
       if (!share !== circleShut) {
         circleShut = !share
