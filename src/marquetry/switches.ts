@@ -35,6 +35,10 @@ export interface Switches {
   forgets?: boolean
   // Has everything get coarser too when what the mirrors need does not fit.
   hardMirrors?: boolean
+  // Keep what rushes past the eye as fine as what stands still.
+  noRush?: boolean
+  // How many milliseconds a picture counts for the eye's speed, where drawing takes far longer.
+  clock?: number
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
   // Bytes on the card for shapes in pieces.

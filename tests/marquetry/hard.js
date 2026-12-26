@@ -120,6 +120,8 @@ export const settings = {
   'too little memory': { room: 12 * 2 ** 20, most: 3 },
   'walking with too little memory': { room: 12 * 2 ** 20, most: 6 },
   'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
+  // Off by up to two pixels where it rushes by.
+  'rushing past houses': { most: 4 },
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': { room: 8 * 2 ** 20, most: 6 },
 }
@@ -298,8 +300,6 @@ export const cases = {
       it.renderer.shadowMap.needsUpdate = true
       it.draw()
       await it.turn()
-      const { rough, seen } = it.joined?.told() ?? {}
-      told[name] = {
       const first = it.joined?.told().triangles
       // It is not known yet what is hidden there, and must not cost far more than any later one.
       const drawn = [first]
@@ -308,9 +308,11 @@ export const cases = {
         await it.turn()
         drawn.push(it.joined.told().triangles)
       }
-        rough: +((100 * rough) / seen).toFixed(2),
+      const { rough, seen } = it.joined?.told() ?? {}
       told.triangles = [...(told.triangles ?? []), drawn]
       if (Math.max(...drawn) > 1.5 * drawn.at(-1)) throw Error('Too much at once: ' + drawn)
+      told[name] = {
+        rough: +((100 * rough) / seen).toFixed(2),
         held: it.joined?.store().used,
         forgotten: it.joined?.store().forgotten,
         ...(known ? { mostRough: 1 } : {}),
@@ -330,6 +332,41 @@ export const cases = {
         if (!plain) told[name].sent = (it.joined.store().sent - sent) / 1e6
       }
     }
+    return pictures
+  },
+  // Flies past houses, far faster than anyone can walk, as this scene has little that is fine enough
+  // to give way at 8 metres a second. What rushes by is coarser than what one could follow
+  // with the eye, but without a gap, and once one stands still it is all as fine as ever.
+  async 'rushing past houses'(plain, told) {
+    const it = await open(plain, {}, undefined, spread())
+    await it.ready
+    const { camera } = it.world
+    const pictures = {}
+    const path = (k) => look(camera, 14 - 0.4 * k, 12, 0)
+    path(0)
+    await it.rest()
+    const run = async () => {
+      let triangles = 0
+      for (let k = 0; k <= 60; k++) {
+        if (plain && k % 30) continue
+        path(k)
+        it.draw()
+        if (k && k % 30 === 0) pictures[`after ${k} frames`] = Array.from(await it.read())
+        await it.turn()
+        triangles += it.joined?.told().seen ?? 0
+      }
+      return triangles
+    }
+    if (!plain) {
+      renderProbe.noRush = true
+      renderProbe.clock = 4
+      const before = await run()
+      renderProbe.noRush = false
+      told.drawn = { share: +((await run()) / before).toFixed(3) }
+      if (!(told.drawn.share < 1)) throw Error('Nothing got coarser')
+    } else await run()
+    told['standing again'] = await it.rest()
+    pictures['standing again'] = await it.picture()
     return pictures
   },
   // Over the whole valley in two seconds, low enough to see leaves.

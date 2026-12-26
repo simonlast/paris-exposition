@@ -8,6 +8,7 @@ import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
+import { rushing, type Rush } from './rush.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
 
@@ -28,7 +29,7 @@ const asks = 4096
 const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
-const lookSize = 608
+const lookSize = 624
 /** So many pieces get their boxes in one frame. */
 const boxesAtOnce = 32768
 const boxesWide = 1024
@@ -55,7 +56,6 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // With all shapes there from the start that is several times what any later one draws, and a Mac's
 // card keeps the room for its largest pass for good. So the first ones are coarser by this much.
 const blindly = 8
-// What stands around the eye, out of view, only has to be so many times coarser than what is in
 // After a leap it is the same, as the last picture tells nothing of the new place. By then people
 // look, so it is known after one picture and as good as fine in the next.
 const leaps = 20
@@ -63,6 +63,7 @@ const leaps = 20
 const leapt = (view: ArrayLike<number>, before: ArrayLike<number>, eye: number[], was: number[]) =>
   Math.hypot(...eye.map((n, i) => n - was[i])) >= leaps ||
   view[2] * before[2] + view[6] * before[6] + view[10] * before[10] < 0.3
+// What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
 /**
@@ -92,6 +93,8 @@ export type Look = {
   eye: ArrayLike<number>
   /** An error is hidden below this share of its distance. */
   slope: number
+  /** How the eye moves (rush.ts). What rushes past it may be off by more. */
+  rush?: Rush
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
   /**
@@ -273,7 +276,7 @@ export function poured(device: GPUDevice, words: number) {
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,rush:vec4f,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
@@ -286,12 +289,14 @@ fn outside(at:vec3f,r:f32)->bool{
   for(var i=0;i<6;i++){if(dot(look.sides[i],vec4f(at,1.))< -r){return true;}}
   return false;
 }
+${rushing}
 // How many times larger an error is than what can be seen at the near side of its ball.
 fn over(c:Copy,ball:vec4f,error:f32)->f32{
   if(look.flat>0.){return error*c.most/look.flat;}
-  let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
+  let to=stands(c,ball.xyz)-look.eye;let r=ball.w*c.most;
+  let away=length(to)-r;
   if(away<=0.){return select(0.,1e9,error>0.);}
-  return error*c.most/(look.slope*away);
+  return error*c.most/(look.slope*rushing(to,r,away,look.rush));
 }`
 // Whether a ball is behind what was drawn small. The picture holds the farthest depth in
 // ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
@@ -1445,6 +1450,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         words[87] = how.near ? gives(how.near) : 1
         words[112] = how.least ?? 0
         words[113] = how.rank ?? 1
+        // What hides must be right, and what stands around is for whoever stops or turns.
+        if (to.rush && !how.solid && !(how.around && how.near)) words.set(to.rush, 152)
         // Where it is found out what shows, looking at each triangle before that saves nothing.
         const cuts = to.picture && !how.solid && !shows
         if (to.picture && cuts) {
@@ -1787,6 +1794,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           ...Array.from(to.eye).slice(0, 3),
           to.slope,
           to.flat ?? 0,
+          ...(to.rush ?? []),
           ...(to.picture
             ? [
                 ...Array.from(to.picture.clip),

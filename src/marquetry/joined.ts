@@ -31,6 +31,7 @@ import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats } from './coats.ts'
 import { mixesHere } from './mixes.ts'
 import type { Flats, Places as Samples } from './samples.ts'
 import { reader, readPieces } from './file.ts'
+import { rusher } from './rush.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -2106,13 +2107,21 @@ export function* joining(
     traits = 2 * traits + (m.visible ? 1 : 0)
     return 64 * (m.id + m.version * 2 ** 32) + traits
   }
+  // How the eye moves. What it rushes past need not be finer than anyone can see.
+  const runner = rusher()
+  let asked = 0
+  const rushOf = () => (probe?.noRush ? undefined : runner.rush())
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
+    const looks = by === views!.eye
+    if (looks)
+      runner.moved(at[12], at[13], at[14], probe?.clock ? ++asked * probe.clock : performance.now())
     by.choose({
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
+      rush: looks ? rushOf() : undefined,
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
@@ -2176,6 +2185,8 @@ export function* joining(
       eye: to.toArray(),
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
+      // Where a way ends one stands still.
+      rush: to.equals(going?.to ?? soon.last) ? undefined : rushOf(),
     }
     chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
     if (unseen || store!.crowded() || probe?.noAhead) return
