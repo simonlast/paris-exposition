@@ -18,6 +18,10 @@ test('the eye rests a moment after its last change', () => {
   assert.equal(rests([1, 2], 150).rests, true)
   assert.equal(rests([1, 3], 160).rests, false)
   assert.equal(rests([1, 3], 200).soon, true)
+  // A wall holds whoever still pushes on.
+  assert.equal(rests([1, 3], 400, true).rests, false)
+  assert.equal(rests([1, 3], 500).rests, false)
+  assert.equal(rests([1, 3], 550).rests, true)
 })
 test('more dots in motion where there is time, from the next time one sets off, and fewer at once', () => {
   const walk = (stages, ms, from) => {
