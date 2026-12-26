@@ -68,7 +68,10 @@ jobs:
           own=/sys/fs/cgroup/trace
           sudo mkdir $own && echo 13G | sudo tee $own/memory.max && echo 20 | sudo tee $own/cpu.weight && echo $$ | sudo tee $own/cgroup.procs || true
           air=tools/light/air/air.py
-          grep -oP '\[air squares \K[^\]]+' <<< "$TOLD" | tr ' ' '\n' > .test/squares || python3 $air squares .test/layout/eyes.npy > .test/squares
+          grep -oP '\[air squares \K[^\]]+' <<< "$TOLD" | tr ' ' '\n' > .test/squares
+          [ -s .test/squares ] || python3 $air squares .test/layout/eyes.npy > .test/squares
+          wc -l < .test/squares
+          [ -s .test/squares ]
           mkdir -p .test/air
           # Every eighth, so that each machine has easy ones and hard ones.
           awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
