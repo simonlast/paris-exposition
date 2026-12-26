@@ -18,6 +18,28 @@ export function doorOf({ layouts, ways }, behind) {
   return { layouts, ways: [...first, ...last].map(({ way }) => way), door: first.length }
 }
 
+/**
+ * The marks of those that a page need not wait for, by what a Mac counted (makeBehind.mjs). First
+ * what shows once one moves, then what showed only before one could walk, then what never did.
+ */
+export function behindOf({ ways }, read, count) {
+  if (count.length !== ways.length || new Set(count.map((way) => way.number)).size !== ways.length)
+    throw Error(`The count has ${count.length} ways of drawing and the file of shaders ${ways.length}`)
+  // What has one sample a dot is never left out of a picture, unless it is a joined group, so the
+  // page would make it on the spot.
+  const waits = ({ vertex, multisample }) =>
+    multisample?.count > 1 || read(vertex.module).includes('joinedShift')
+  const rank = ({ turn, walk, gate }) => (turn || walk ? 0 : gate ? 1 : 2)
+  const behind = count
+    .filter(({ number, standing }) => !standing && waits(ways[number]))
+    .sort((a, b) => rank(a) - rank(b) || a.number - b.number)
+  return {
+    marks: behind.map(({ number }) => markOf(ways[number])),
+    ms: behind.reduce((sum, { ms }) => sum + ms, 0),
+    soon: behind.filter((way) => rank(way) === 0).length,
+  }
+}
+
 /** Writes the file of shaders once more in that order, and tells where it lies from there. */
 export function withDoor(file) {
   const list = join(root, 'tools/behind.json')

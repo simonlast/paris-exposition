@@ -9,7 +9,7 @@ import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } fr
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { mayBeSmall, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -1376,15 +1376,16 @@ export async function glOver(
       () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
-  const takenStage = (p: Program, { layout, from }: Feed, shift?: number) => {
+  const takenStage = (p: Program, { layout, from }: Feed, picked = false) => {
     const reads: Taken['reads'] = new Map(
       layout.flatMap(({ arrayStride: stride, stepMode, attributes }, buffer) =>
         attributes.map(({ shaderLocation, offset, format }) => [
           shaderLocation,
           {
             buffer,
-            offset: from[buffer].offset + offset,
-            stride,
+            // Read from `readsOf` by the finish, so its text is the same for every size.
+            offset: picked ? 0 : from[buffer].offset + offset,
+            stride: picked ? 0 : stride,
             copies: stepMode === 'instance',
             format,
           },
@@ -1393,8 +1394,8 @@ export async function glOver(
     )
     return extra(
       p,
-      'taken ' + shift + JSON.stringify([...reads]),
-      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { shift, reads }).stages[0],
+      'taken ' + picked + JSON.stringify([...reads]),
+      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { picked, reads }).stages[0],
     )
   }
   // Its small triangles, finished at their corners (corners.ts).
@@ -2101,6 +2102,7 @@ export async function glOver(
           { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
           { binding: 15, visibility, buffer },
         )
+      else entries.push({ binding: 12, visibility, buffer: {} })
       lookedUps.set(many + ' ' + counted, (layout = makes.group({ entries })))
     }
     return layout
@@ -2204,6 +2206,9 @@ export async function glOver(
       catching.triangles + all > roomForTheirs ||
       // Two more lists say which corners and which copies.
       feed.from.length + 2 > device.limits.maxStorageBuffersPerShaderStage ||
+      feed.layout.some(({ attributes }) =>
+        [...attributes].some(({ shaderLocation }) => shaderLocation >= mostReads),
+      ) ||
       feed.from.some(({ offset }) => offset % 4)
     )
       return false
@@ -2219,10 +2224,10 @@ export async function glOver(
     if (!(copies * 2 ** shift <= 2 ** 32) || shift > 31) return false
     const bare = bareOf('numbered')
     if (!bare || isComing(bare)) return false
-    const key = ['taken', shift, ...feed.from.map(({ offset }) => offset), ...pipelineOfWhat].join(' ')
+    const key = 'taken ' + pipelineOfWhat.join(' ')
     const f = s.draw
     const whole = pipelineBy(key, true, () =>
-      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), { shift }),
+      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), 'taken'),
     )
     if (!whole || isComing(whole)) return false
     const index = type ? s.vertices.index! : undefined
@@ -2234,7 +2239,10 @@ export async function glOver(
         feed,
         (looked = device.createBindGroup({
           layout: lookedUp(feed.from.length),
-          entries: feed.from.map(({ gpu }, binding) => ({ binding, resource: { buffer: gpu } })),
+          entries: [
+            ...feed.from.map(({ gpu }, binding) => ({ binding, resource: { buffer: gpu } })),
+            { binding: 12, resource: { buffer: readsOf(feed, shift) } },
+          ],
         })),
       )
     catching.triangles += all
@@ -2263,6 +2271,19 @@ export async function glOver(
     return true
   }
   let looks: WeakMap<Feed, GPUBindGroup> | undefined
+  /** Where each attribute begins, its step, and from which bit on a corner says its copy. */
+  function readsOf({ layout, from }: Feed, shift: number) {
+    const reads = new Uint32Array(4 * (mostReads + 1))
+    layout.forEach(({ arrayStride, attributes }, i) => {
+      for (const { shaderLocation, offset } of attributes)
+        reads.set([from[i].offset + offset, arrayStride], 4 * shaderLocation)
+    })
+    reads[4 * mostReads] = shift
+    const { UNIFORM, COPY_DST } = GPUBufferUsage
+    const buffer = device.createBuffer({ size: reads.byteLength, usage: UNIFORM | COPY_DST })
+    queue.writeBuffer(buffer, 0, reads)
+    return buffer
+  }
   /** Draws of this frame that wait until it is known what shows of them. */
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
@@ -2381,12 +2402,12 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
-    as?: 'bare' | 'numbered' | 'small' | { shift: number },
+    as?: 'bare' | 'numbered' | 'small' | 'taken',
   ): WayToDraw | undefined {
     const bare = as === 'bare',
       bareLike = bare || as === 'numbered',
       small = as === 'small',
-      taken = typeof as === 'object',
+      taken = as === 'taken',
       // Without numbers for triangles on the card, their corners are counted instead.
       pulls = as === 'numbered' && !names().counts
     count.pipelines++
@@ -2440,7 +2461,7 @@ export async function glOver(
             : small
               ? smallStage(p, feed.cast, 0)
               : as
-                ? takenStage(p, feed, as.shift)
+                ? takenStage(p, feed, true)
                 : vertexStage(p, feed.cast),
       fragment = small
         ? smallStage(p, feed.cast, 1)
