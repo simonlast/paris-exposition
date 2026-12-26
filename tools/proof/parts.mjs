@@ -5,12 +5,15 @@
 //     [--less=sunShadow,throughAir] [--each=20] [--out=folder]
 // `--at` takes places as x, z, height, yaw and pitch. Every place is timed as
 // it is, and the first also without each part. `all` leaves out all finishes.
+// `--sun` times what the sun's shadow is made of instead (sunTrials.js), at every place, and
+// counts the dots whose answer needs all looks.
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
 import { chromium } from 'playwright'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { installFinishes } from './finishes.js'
 import { installPasses } from './passes.js'
+import { installTrial, trials } from './sunTrials.js'
 
 const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? value
@@ -28,6 +31,7 @@ const less = option(
   .split(',')
   .filter(Boolean)
 const finishes = process.argv.includes('--finishes')
+const sun = process.argv.includes('--sun')
 const out = option('out', '.test/parts')
 mkdirSync(out, { recursive: true })
 
@@ -76,7 +80,8 @@ async function time(place, at, without) {
   try {
     await page.addInitScript(installPasses)
     if (finishes) await page.addInitScript(installFinishes)
-    if (without) await page.addInitScript(leaveOut, without)
+    if (sun) await page.addInitScript(installTrial, without)
+    else if (without) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready, #poster.gone')
@@ -155,6 +160,43 @@ async function time(place, at, without) {
     for (const fault of faults) say('fault:', fault)
     await page.close()
   }
+}
+/** The share of dots that differ between two pictures. */
+async function differ(...paths) {
+  const page = await context.newPage()
+  try {
+    return await page.evaluate(
+      async (pictures) => {
+        const [a, b] = await Promise.all(
+          pictures.map(async (base) => {
+            const picture = await createImageBitmap(await (await fetch(base)).blob())
+            const canvas = new OffscreenCanvas(picture.width, picture.height)
+            const paint = canvas.getContext('2d')
+            paint.drawImage(picture, 0, 0)
+            return paint.getImageData(0, 0, picture.width, picture.height).data
+          }),
+        )
+        let dots = 0
+        for (let i = 0; i < a.length; i += 4)
+          if (Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))) > 2) dots++
+        return (4 * dots) / a.length
+      },
+      paths.map((path) => 'data:image/png;base64,' + readFileSync(path).toString('base64')),
+    )
+  } finally {
+    await page.close()
+  }
+}
+if (sun) {
+  for (const [place, at] of places) {
+    for (const trial of [undefined, ...trials, undefined])
+      await time(place, at, trial).catch((e) => say(place, trial, 'failed:', e.message))
+    const [lit, dark] = ['rims lit', 'rims dark'].map((name) => join(out, `${place}-${name}.png`))
+    if (existsSync(lit) && existsSync(dark))
+      say(place, `${(100 * (await differ(lit, dark))).toFixed(1)} % of the dots need all looks`)
+  }
+  await browser.close()
+  process.exit()
 }
 for (const [place, at] of places) await time(place, at).catch((e) => say(place, 'failed:', e.message))
 for (const name of finishes ? [] : less)
