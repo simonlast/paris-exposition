@@ -197,7 +197,8 @@ jobs:
             src/archive/surveys/lightPlates.json
           retention-days: 7
           overwrite: true
-  # The finished pictures of the photographs in src/archive/surveys/lightPlates.json, to look at before they go live.
+  # The finished pictures of the photographs in tools/light/plate/look.txt, or of all when it is empty, to look at
+  # before they go live.
   pictures:
     if: contains(github.event.head_commit.message, '[look at photographs]')
     strategy:
@@ -219,7 +220,7 @@ jobs:
       - run: python3 tools/light/plate/fetch.py
       - run: |
           for n in 1 2 3; do
-            node tools/light/plate/draw.mjs .test/pictures --gpu --picture --part=${{ matrix.part }}/12 --missing && break
+            node tools/light/plate/draw.mjs .test/pictures $(cat tools/light/plate/look.txt) --gpu --picture --part=${{ matrix.part }}/12 --missing && break
           done
       - if: always()
         uses: actions/upload-artifact@v7

@@ -33,13 +33,11 @@ const walks = option('at', '')
   })
 const ids = walks.length
   ? walks.map((v) => v.id)
-  : named.length
-    ? named
-    : [...comparisonViews]
-        .sort((a, b) => a.z - b.z)
-        .map((m) => m.id)
-        .filter((id) => !again || again.includes(id))
-        .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
+  : [...comparisonViews]
+      .sort((a, b) => a.z - b.z)
+      .map((m) => m.id)
+      .filter((id) => (!again || again.includes(id)) && (!named.length || named.includes(id)))
+      .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
 const picture = args.includes('--picture')
 mkdirSync(folder, { recursive: true })
