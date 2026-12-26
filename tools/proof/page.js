@@ -370,6 +370,8 @@ window.proof = {
     this.way = undefined
     const again = async (frame) => {
       const from = Math.max(0, frame - 6)
+      // The picture itself first: in a fast turn its last six frames see things for the first time.
+      await whole(way[frame].view, way[frame].time)
       await whole(way[from].view, way[from].time)
       let picture
       for (let i = from; i <= frame; i++) {

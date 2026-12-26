@@ -141,6 +141,11 @@ try {
           console.error(
             'Copies do not show their coats: ' + JSON.stringify([off, bare, farOff, unlike, flat]),
           )
+        const { drawBehind } = await import('/tests/marquetry/behind.js')
+        const told = await drawBehind(openWebGPU)
+        console.info(`before all programs were made ${told.missing} dots were missing`)
+        if (!told.left || told.missing < 1000 || told.wrong || told.unknown)
+          console.error('Behind the door: ' + JSON.stringify(told))
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
