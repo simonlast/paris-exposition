@@ -2320,6 +2320,13 @@ export const turfGLSL = `
     vec2 b=textureGrad(turfMap,turn*p/.93+.21,turn*dx/.93,turn*dy/.93).rg;
     return mix(a,b,smoothstep(.42,.58,pick))*vec2(1./.425,1.);
   }
+  // From the air one looks down between the blades, into the gaps and the shade they throw on each
+  // other, which on foot nobody sees. Pass how many metres the eye stands above the lawn. It is the
+  // same for the whole lawn: by tufts it made brown blots like mould. Green goes down least, or the
+  // lawn turns olive.
+  vec3 fromAbove(float height){
+    return mix(vec3(1.),vec3(.42,.47,.42),smoothstep(8.,34.,height));
+  }
   // The colour of every painted blade: from blue-green to yellow, some straw,
   // and in the gaps the brown of old cuttings.
   vec3 dried(vec3 c,vec2 mown){

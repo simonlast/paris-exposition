@@ -1,4 +1,12 @@
-import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../light/look.ts'
+import {
+  aloftHold,
+  dayLight,
+  exposureGLSL,
+  filmGLSL,
+  globalLook,
+  walkAir,
+  walkSky,
+} from '../light/look.ts'
 import type { LightPlate } from '../archive/surveys/lightPlates.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -141,6 +149,8 @@ export function contactPass() {
     outside: { value: surroundings() },
     recession: { value: 0 },
     skyHeld: { value: 1 },
+    // How far the eye has risen above the ground, from 0 to 1, for its exposure.
+    aloft: { value: 0 },
     solarDirection: { value: new T.Vector3(0, 1, 0) },
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
@@ -446,6 +456,7 @@ export function contactPass() {
         meter: uniforms.meter,
         zBuffer: uniforms.zBuffer,
         looked: uniforms.looked,
+        aloft: uniforms.aloft,
         walk: uniforms.walk,
         outside: { value: new T.Vector4(1, 1, 0.5, 0.16) },
       },
@@ -454,7 +465,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -488,7 +499,13 @@ export function contactPass() {
     if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
-    if(looked.x>0.&&walk>0.)wanted=mix(lookExposure(looked.x),wanted,looked.y);
+    if(looked.x>0.&&walk>0.){
+     // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
+     // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
+     float seen=lookExposure(looked.x);
+     seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
+     wanted=mix(seen,wanted,looked.y);
+    }
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
@@ -574,6 +591,7 @@ export function contactPass() {
       ? 0.2 * T.MathUtils.smoothstep(y, 20, 120) - 0.1 * T.MathUtils.smoothstep(y, 130, 330)
       : 0
     uniforms.looked.value.y = housed.value
+    uniforms.aloft.value = walk ? T.MathUtils.smoothstep(y, 4, 24) : 0
     // The rule of the one look sees for itself how much roof and crown the view holds.
     uniforms.gain.value = 2 ** (ev + (uniforms.looked.value.x > 0 ? above * housed.value : above))
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
