@@ -14,6 +14,7 @@ import { visit } from './visit.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
+process.env.WITHOUT_PLACES = '1'
 // So that the page asks for full pictures as a visitor's does (tools/smallPictures.mjs).
 process.env.SMALL_PICTURES = '1'
 const begun = Date.now()
@@ -81,6 +82,20 @@ function pretending() {
     }`
 }
 const card = process.platform === 'darwin'
+const open = (before) =>
+  visit({
+    module: '/tools/firstPage.js',
+    call: 'handOver',
+    before,
+    word: 'first',
+    say,
+    // The page of a laptop, with as many dots as the scene ever draws while walking.
+    width: 1440,
+    height: 900,
+    fine: 2,
+    // It takes less than a minute on a Mac. Once it waited for itself, for ever.
+    limit: card ? 180_000 : 0,
+  })
 async function look() {
   if (!card && !process.env.HERE) {
     const kept = join(drawnBefore, 'first.json')
@@ -95,24 +110,27 @@ async function look() {
     if (steps) return { steps, pictures }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
-  return await visit({
-    module: '/tools/firstPage.js',
-    call: 'handOver',
-    before: card ? '' : pretending(),
-    word: 'first',
-    say,
-    // The page of a laptop, with as many dots as the scene ever draws while walking.
-    width: 1440,
-    height: 900,
-    fine: 2,
-    // It takes less than a minute on a Mac. Once it waited for itself, for ever.
-    limit: card ? 180_000 : 0,
-  })
+  return await open(card ? '' : pretending())
 }
-const { steps, pictures = [] } = (await look()) ?? {}
-// An older one would lie beside it, or be taken for it.
-rmSync(join(folder, 'first'), { recursive: true, force: true })
-if (steps) {
+/** Both lists in one. */
+function joined(one, other) {
+  const all = new Map()
+  for (const { steps } of [one, other])
+    for (const [head, some, much] of steps) {
+      if (!all.has(head)) all.set(head, new Map())
+      const mine = all.get(head)
+      some.forEach((s, i) => mine.set(s, Math.max(mine.get(s) ?? 0, much[i])))
+    }
+  const steps = [...all].map(([head, mine]) => {
+    const some = [...mine.keys()].sort((a, b) => a - b)
+    return [head, some, some.map((s) => mine.get(s))]
+  })
+  return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort() }
+}
+async function write({ steps, pictures = [] }) {
+  // An older one would lie beside it, or be taken for it.
+  rmSync(join(folder, 'first'), { recursive: true, force: true })
+  if (!steps) return
   mkdirSync(join(folder, 'first'), { recursive: true })
   // What is missed most comes first, so that a visitor soon sees all in its shape.
   const all = await drawnFile(
@@ -136,5 +154,15 @@ if (steps) {
   say(
     `${steps.length} shapes, ${many} steps, ${pictures.length} pictures, ${(all.length / 1e6).toFixed(1)} MB`,
   )
+}
+const found = (await look()) ?? {}
+await write(found)
+if (card && found.steps) {
+  // Once more with that file, as whoever visits will.
+  delete process.env.WITHOUT_FIRST
+  const missed = await open('window.again = true').catch((error) =>
+    say(`The second round failed, and the list is that of the first. ${error.message}`),
+  )
+  if (missed?.steps) await write(joined(found, missed))
 }
 process.exit()

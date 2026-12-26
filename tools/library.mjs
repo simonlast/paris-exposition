@@ -243,7 +243,7 @@ export function library() {
           JSON.stringify({ ...told, files: told.files.map((file) => nameAway(join(folder, file))) }),
         )
       }
-      const places = process.env.WITHOUT_FIRST
+      const places = process.env.WITHOUT_PLACES
         ? []
         : await placeFiles(
             readFileSync(join(folder, files[0])),
