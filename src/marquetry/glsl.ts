@@ -676,9 +676,7 @@ export function toVulkan(
         names(list)
           .map((name) => {
             const columns = wide[type]
-            // Left out where no part of the shader names it, as it would only tell texts apart.
-            if (!read.has(name))
-              return needs || s.split(RegExp(`\\b${name}\\b`)).length === 2 ? '' : `${type} ${name};`
+            if (!read.has(name)) return needs ? '' : `${type} ${name};`
             reflection.attributes.push({ name, type, location: at })
             if (needs && !needs.has(name)) {
               at += columns ?? 1
