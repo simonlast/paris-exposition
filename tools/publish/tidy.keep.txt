@@ -2,3 +2,5 @@
 surfaces/3a97fd1e354ea9c3f502.light
 surfaces/6b947eea8663b7d3ab89.light
 surfaces/fd87e81f49e0f8d78340.light
+surfaces/fb2803bcba36b88aad2b.light
+surfaces/daf0ec97fef84aceafe2.light
