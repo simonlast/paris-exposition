@@ -397,15 +397,16 @@ export const maps = [
 type Slot = (typeof maps)[number]
 // What three.js raises for finishes that are not joined, or not for these.
 const never =
-  'PHYSICAL FLIP_SIDED FLAT_SHADED FOG_EXP2 DITHERING PREMULTIPLIED_ALPHA ALPHA_TO_COVERAGE USE_FOG USE_LIGHTMAP USE_ALPHAMAP USE_ALPHATEST USE_ALPHAHASH USE_DISPLACEMENTMAP USE_TANGENT USE_BATCHING USE_BATCHING_COLOR USE_INSTANCING_MORPH USE_SKINNING USE_MORPHTARGETS USE_MORPHNORMALS USE_MORPHCOLORS USE_CLEARCOAT USE_CLEARCOATMAP USE_CLEARCOAT_NORMALMAP USE_CLEARCOAT_ROUGHNESSMAP USE_SHEEN USE_SHEEN_COLORMAP USE_SHEEN_ROUGHNESSMAP USE_IRIDESCENCE USE_IRIDESCENCEMAP USE_IRIDESCENCE_THICKNESSMAP USE_ANISOTROPY USE_ANISOTROPYMAP USE_TRANSMISSION USE_TRANSMISSIONMAP USE_THICKNESSMAP USE_DISPERSION USE_SPECULARMAP USE_SPECULAR_COLORMAP USE_SPECULAR_INTENSITYMAP USE_LOGARITHMIC_DEPTH_BUFFER USE_CLIP_DISTANCE'.split(
+  'PHYSICAL FLIP_SIDED FLAT_SHADED DITHERING PREMULTIPLIED_ALPHA ALPHA_TO_COVERAGE USE_LIGHTMAP USE_ALPHAMAP USE_ALPHATEST USE_ALPHAHASH USE_DISPLACEMENTMAP USE_TANGENT USE_BATCHING USE_BATCHING_COLOR USE_INSTANCING_MORPH USE_SKINNING USE_MORPHTARGETS USE_MORPHNORMALS USE_MORPHCOLORS USE_CLEARCOAT USE_CLEARCOATMAP USE_CLEARCOAT_NORMALMAP USE_CLEARCOAT_ROUGHNESSMAP USE_SHEEN USE_SHEEN_COLORMAP USE_SHEEN_ROUGHNESSMAP USE_IRIDESCENCE USE_IRIDESCENCEMAP USE_IRIDESCENCE_THICKNESSMAP USE_ANISOTROPY USE_ANISOTROPYMAP USE_TRANSMISSION USE_TRANSMISSIONMAP USE_THICKNESSMAP USE_DISPERSION USE_SPECULARMAP USE_SPECULAR_COLORMAP USE_SPECULAR_INTENSITYMAP USE_LOGARITHMIC_DEPTH_BUFFER USE_CLIP_DISTANCE'.split(
     ' ',
   )
 // Names that are declared together would keep apart what is the same, so each gets a line.
 const oneEach = (lines: readonly string[]) =>
   lines.flatMap((line) => {
-    const [, start, list] =
-      /^((?:\w+ )*(?:uniform|varying) (?:\w+ )*?\w+) ?([\w ,[\]]*,[\w ,[\]]*);$/.exec(line) ?? []
-    return start ? parts(list).map((name) => `${start} ${name};`) : [line]
+    if (!/^(?:\w+ )*(?:uniform|varying) [\w ,[\]]*,[\w ,[\]]*;$/.test(line)) return [line]
+    const [first, ...more] = parts(line.slice(0, -1))
+    const start = first.slice(0, first.lastIndexOf(' ', first.search(/ ?(\[.*)?$/) - 1))
+    return [first, ...more.map((name) => `${start} ${name}`)].map((text) => text + ';')
   })
 const channel = (map: T.Texture) => (map.channel ? 'uv' + map.channel : 'uv')
 
@@ -484,6 +485,8 @@ function read(
       // Where the shader looks its corners up itself, it finds the places of the copies there too.
       (layout || object || /\bnormalMatrix\b/.test(shader.fragmentShader)) && [copied, colour],
       apart,
+      // Fog is the scene's, and a shader for several asks for it as three.js does.
+      m.fog,
       env && `${env.mapping}/${env.image?.height}`,
       !!m.normalMap && object,
     ].join(),

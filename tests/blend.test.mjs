@@ -169,10 +169,10 @@ test('what a finish calls its own takes the place of what another has', () => {
           `#include <begin_vertex>\nv${name}=position.xz;`,
         )
       s.fragmentShader =
-        `uniform sampler2D ${name}; uniform ${places} size; varying vec2 v${name};\n` +
+        `uniform highp sampler2D ${name}, other; uniform ${places} size; varying vec2 v${name};\n` +
         s.fragmentShader.replace(
           '#include <color_fragment>',
-          `diffuseColor*=texture2D(${name},v${name}*${places === 'float' ? 'size' : 'size.xy'});`,
+          `diffuseColor*=texture2D(${name},v${name}*${places === 'float' ? 'size' : 'size.xy'})*texture2D(other,vec2(0.));`,
         )
     }
     return m
@@ -199,7 +199,7 @@ test('what a finish calls its own takes the place of what another has', () => {
   assert.equal(a.id, b.id)
   // One picture and one place on it, whichever of the two is drawn.
   const own = (text) =>
-    text.match(/uniform sampler2D (?:brick|slate)\b|varying vec2 v(?:brick|slate)\b/g)
+    text.match(/uniform highp sampler2D (?:brick|slate)\b|varying vec2 v(?:brick|slate)\b/g)
   assert.equal(own(a.fragmentShader).length, 2)
   const names = new Map([...a.called, ...b.called])
   assert.deepEqual([...names.keys()].sort(), ['size', 'slate', 'vslate'].sort())
