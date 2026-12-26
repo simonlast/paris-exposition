@@ -69,6 +69,12 @@ const { page, close } = await openStage({
   asSite: true,
   query: option('query', ''),
 })
+page.on(
+  'console',
+  (m) => ['error', 'warning'].includes(m.type()) && console.warn(m.text().slice(0, 300)),
+)
+page.on('response', (r) => r.status() >= 400 && console.warn(r.status(), r.url()))
+page.on('requestfailed', (r) => console.warn(r.failure()?.errorText, r.url()))
 await page.evaluate(async (job) => {
   const { asJpeg, stills } = await import('/tools/newWayPage.js')
   const canvas = window.view
