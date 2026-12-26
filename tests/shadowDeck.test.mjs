@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { bridge } from '../src/bridge.ts'
-import { flush } from '../src/kit.ts'
+import { bridge } from '../src/places/bridge/bridge.ts'
+import { flush } from '../src/kit/kit.ts'
 import { streetShadows } from '../src/renderer/shadow.ts'
 import { airLight } from '../src/renderer/air.ts'
-import { parisLight } from '../src/parisLight.ts'
-import { matches } from '../src/matches.ts'
+import { parisLight } from '../src/light/parisLight.ts'
+import { matches } from '../src/archive/matches.ts'
 // What of three.js and WebGL is only asked for to let go of the colours of a map.
 const stub = {
   getContext: () => new Proxy({}, { get: () => () => {} }),

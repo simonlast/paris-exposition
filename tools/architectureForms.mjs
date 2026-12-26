@@ -5,16 +5,16 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 import { createServer } from 'vite'
 
-const file = new URL('../src/architecture.bin', import.meta.url)
+const file = new URL('../src/places/architecture.bin', import.meta.url)
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 try {
   const load = (name) => server.ssrLoadModule('/src/' + name + '.ts')
-  const { forms, decodeForms } = await load('architectureForms')
-  const { reliefTemplate } = await load('kit')
-  const { architecture } = await load('architecture')
+  const { forms, decodeForms } = await load('places/architectureForms')
+  const { reliefTemplate } = await load('kit/kit')
+  const { architecture } = await load('places/architecture')
   architecture()
   const parts = []
   function add(array) {

@@ -1,7 +1,7 @@
 """Path trace the district's indirect light into a volume of directional probes.
 
 Run node tools/bounce.mjs first, then python tools/bounce.py. Needs numpy and
-embreex. Writes src/bounce.bin, read by src/renderer/bounce.ts.
+embreex. Writes src/baked/bounce.bin, read by src/renderer/bounce.ts.
 
 The grid covers the bridge and the esplanade. Two wings carry it along the
 right bank, east to the Concorde and west past the Village français. They have
@@ -28,7 +28,7 @@ import numpy as np
 import embreeMesh
 import bounceParts as parts
 
-grid = json.load(open('src/bounceGrid.json'))
+grid = json.load(open('src/baked/bounceGrid.json'))
 lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
 counts = np.array(grid['counts'])
 scale = grid['bounceScale']
@@ -558,7 +558,7 @@ if __name__ == '__main__':
     # Planar bytes compress much better than interleaved texels.
     data = np.concatenate([q[0].T.ravel(), q[1, :, :3].T.ravel(), q[2, :, :3].T.ravel()]).tobytes()
     packed = gzip.compress(data, 9, mtime=0)
-    open('src/bounce.bin', 'wb').write(packed)
+    open('src/baked/bounce.bin', 'wb').write(packed)
     print(len(data), len(packed), round(time.time() - start), 's')
     if fresh is None and not {'--rooms', '--pack'} & set(sys.argv):
         parts.save(RAYS, marks, raw)

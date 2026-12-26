@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { lower, extent, counts } from '../src/skyGrid.ts'
+import { lower, extent, counts } from '../src/light/skyGrid.ts'
 import { loadShelter } from '../src/renderer/shelter.ts'
 import * as T from 'three'
 test('District sky exposure separates open air, the passage and the river arch', async () => {
-  const body = await readFile(new URL('../src/shelter.bin', import.meta.url))
+  const body = await readFile(new URL('../src/baked/shelter.bin', import.meta.url))
   assert.ok(body.length < 2_500_000, 'District sky transfer exceeds 2.5 MB')
   const url = URL.createObjectURL(new Blob([body]))
   try {

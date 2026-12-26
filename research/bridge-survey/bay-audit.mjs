@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { pairedShop } from '../../src/westShops.ts'
-import { workshop } from '../../src/boutiques.ts'
-import { deck, galleryAt } from '../../src/model.ts'
+import { pairedShop } from '../../src/places/bridge/shops/westShops.ts'
+import { workshop } from '../../src/places/bridge/shops/boutiques.ts'
+import { deck, galleryAt } from '../../src/world/model.ts'
 import { lens as camera } from '../../tests/galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()

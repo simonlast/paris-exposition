@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
-import { keyCasting } from '../src/keyCasting.ts'
-import { groundHeight } from '../src/model.ts'
-import { projectMesh, silhouette } from '../src/scoring/projection.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
+import { groundHeight } from '../src/world/model.ts'
+import { projectMesh, silhouette } from '../src/archive/scoring/projection.ts'
 
 function rows(name, feature) {
   return readFileSync('research/bridge-survey/cartouche/' + name + '.csv', 'utf8')

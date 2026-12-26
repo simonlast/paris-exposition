@@ -12,7 +12,7 @@ So a shop is furnished only from a photograph of that shop. The rooms and displa
 >
 > Simon, 23 December 2026
 
-They are **closed** now: heavy plain curtains hang just behind the glass, on the avenue and on the river. `closedBays` in `src/closedShops.ts` lists them with the colour of each cloth. The curtains are inferred. What a photograph does show of a closed shop, such as a sign, an awning, a lattice or a cloth of its own (Devambez and Paul-René on the river), stays.
+They are **closed** now: heavy plain curtains hang just behind the glass, on the avenue and on the river. `closedBays` in `src/places/bridge/shops/closedShops.ts` lists them with the colour of each cloth. The curtains are inferred. What a photograph does show of a closed shop, such as a sign, an awning, a lattice or a cloth of its own (Devambez and Paul-René on the river), stays.
 
 - **Photo**: the front and its goods can be measured.
 - **Partly**: seen small, at an angle, or only its goods.
@@ -88,7 +88,7 @@ Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 
-The river side of the western row is on a postcard at the Musée Carnavalet ([CAR-2023.0.1486](https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii), 3000 pixels wide). It shows more than has been used: Becker's river window (24), the pale front of 30, and what stands in Devambez's middle light behind the visitors. `src/quayFronts.ts` holds the fronts read from it.
+The river side of the western row is on a postcard at the Musée Carnavalet ([CAR-2023.0.1486](https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii), 3000 pixels wide). It shows more than has been used: Becker's river window (24), the pale front of 30, and what stands in Devambez's middle light behind the visitors. `src/places/quays/quayFronts.ts` holds the fronts read from it.
 
 Leads not yet found: a photograph of Albert Cheuret's stand (33) went with a mirror sold at Drouot, by a search summary of [this article](https://www.gazette-drouot.com/en/article/au-sommet-de-l-art-deco/4433), which we could not open. The card "La Rue des Boutiques du Pont Alexandre III" by A. Noyer is listed on cparama.com, which refuses us. A sharper copy of Blog-Dufrene would show the panels of 10.
 
@@ -96,8 +96,8 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 
 ## The curtains
 
-- To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/shopDisplays.ts`.
-- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
+- To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/places/bridge/shops/shopDisplays.ts`.
+- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/places/bridge/shops/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
 - `curtains()` takes the opening, the colour and where the cloth hangs. Two curtains meet near the middle, or one hangs behind each light of a divided front.
 - Where a plate shows the glass almost black (10 and 32 on the avenue, 37 from the south), the cloth is dark.
 - The cloth has no light of its own. The depth of a fold is in the vertex colours, everything else is the light of the street.

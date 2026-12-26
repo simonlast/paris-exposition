@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { bridgePoint, station } from '../src/bridgeSurvey.ts'
-import { castingLayers, castingScale, bridgeCasting } from '../src/bridgeIron.ts'
-import { quay } from '../src/quay.ts'
+import { bridgePoint, station } from '../src/archive/surveys/bridgeSurvey.ts'
+import { castingLayers, castingScale, bridgeCasting } from '../src/places/bridge/bridgeIron.ts'
+import { quay } from '../src/places/quays/quay.ts'
 
 test('Terminal bearing pads follow the skew, face up and enter the abutments', () => {
   const scene = new T.Scene()

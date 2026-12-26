@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Form, uvSpan } from '../src/cours/form.ts'
+import { Form, uvSpan } from '../src/places/cours/form.ts'
 
 test('A wall far along its plan keeps its scan at one scale', () => {
   const f = new Form(8)

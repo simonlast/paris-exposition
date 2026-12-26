@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { carving } from '../src/carving.ts'
-import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
+import { carving } from '../src/kit/carving.ts'
+import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/places/bridge/galleryOrnament.ts'
 import { lens } from './galleryRoof.mjs'
 import {
   centralAt,
@@ -13,8 +13,8 @@ import {
   deck,
   groundHeight,
   rad,
-} from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+} from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
 
 const opening = portals.central
 const profile = arcProfile(opening, -0.215)

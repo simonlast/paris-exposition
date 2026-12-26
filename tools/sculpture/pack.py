@@ -5,7 +5,7 @@
 
 Rebuilds one closed skin, reduces it, unwraps it, and bakes the lost detail to
 an object-space normal map and an occlusion map. Writes name.bin,
-name-normal.webp and name-shade.webp. src/sculpture.ts reads them.
+name-normal.webp and name-shade.webp. src/kit/sculpture.ts reads them.
 """
 import argparse, struct, time
 import numpy as np, trimesh, xatlas, fast_simplification

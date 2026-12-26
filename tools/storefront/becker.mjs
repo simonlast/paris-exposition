@@ -1,5 +1,5 @@
-// Becker fils, plot 24. Bakes src/becker.bin. Metres in the shop's own frame,
-// see src/beckerPlan.ts: x to the right, y up from the deck, z = -depth. The
+// Becker fils, plot 24. Bakes src/places/bridge/shops/becker.bin. Metres in the shop's own frame,
+// see src/places/bridge/shops/beckerPlan.ts: x to the right, y up from the deck, z = -depth. The
 // first pane and its opening are read from A47154, all the rest from the
 // Collas print. Two poles of one camera, about 45 degrees to the row, place it.
 import { readFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ import { blend, capsule, egg } from './figure.mjs'
 import { cobbler, curve } from './shoes.mjs'
 import { mannequins } from './mannequin.mjs'
 import { pose, on, stock } from './parts.mjs'
-import { becker } from '../../src/beckerPlan.ts'
+import { becker } from '../../src/places/bridge/shops/beckerPlan.ts'
 
 const kit = stock(new URL('./becker.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, random, bake } = kit
@@ -846,7 +846,7 @@ const step = (f, toe, heel) => {
 }
 
 for (const g of parts) for (const p of g.p) p.x /= becker.scale
-bake(new URL('../../src/becker.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/becker.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre'],
   cell: 0.022,
   low: V(-2.9, 0, -3.5),

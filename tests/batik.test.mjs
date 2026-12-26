@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { batikFrancais } from '../src/batik.ts'
-import { atelier } from '../src/batikPlan.ts'
+import { batikFrancais } from '../src/places/bridge/shops/batik.ts'
+import { atelier } from '../src/places/bridge/shops/batikPlan.ts'
 import { batikStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

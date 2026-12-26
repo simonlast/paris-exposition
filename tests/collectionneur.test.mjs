@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { clearGround, foothold, groundHeight } from '../src/model.ts'
-import { grand, ground, rise, scale } from '../src/south/hotelSites.ts'
-const grid = JSON.parse(readFileSync(new URL('../src/bounceGrid.json', import.meta.url), 'utf8'))
+import { clearGround, foothold, groundHeight } from '../src/world/model.ts'
+import { grand, ground, rise, scale } from '../src/places/south/hotelSites.ts'
+const grid = JSON.parse(readFileSync(new URL('../src/baked/bounceGrid.json', import.meta.url), 'utf8'))
 
 const middle = ground(grand.x, grand.z)
 // Everywhere a visitor can go from the avenue without leaving the plot.

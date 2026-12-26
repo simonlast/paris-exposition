@@ -1,19 +1,9 @@
 import * as T from 'three'
-import { Form, type XYZ } from '../../cours/form.ts'
-import {
-  between,
-  curve,
-  face,
-  fill,
-  oval,
-  sheet,
-  stroke,
-  type Chart,
-  type Point,
-} from './paint.ts'
+import { Form, type XYZ } from '../cours/form.ts'
+import { between, curve, face, fill, oval, sheet, stroke, type Chart, type Point } from './paint.ts'
 import { britishSite } from './metal.ts'
 import { bays, fountainSill } from './side.ts'
-import { grassPlot } from '../../gardens.ts'
+import { grassPlot } from '../../plants/gardens.ts'
 import { lights } from './plan.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of

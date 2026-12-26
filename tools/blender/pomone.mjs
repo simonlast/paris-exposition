@@ -1,6 +1,6 @@
 // Export the actual indexed faces from the same assembly seen by a visitor.
 import * as T from 'three'
-import { pomone } from '../../src/pomone.ts'
+import { pomone } from '../../src/places/pomone/pomone.ts'
 const scene = new T.Scene()
 pomone(
   scene,

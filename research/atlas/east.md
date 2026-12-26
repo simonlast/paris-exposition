@@ -6,7 +6,7 @@
 
 Count outwards from the crossing, N towards the right bank and S towards the left. The identifiers refer to bays in the model. They do not assign a shop number in the exhibition catalogue.
 
-The east quay in A45530 gives an arched door at N1 and divided glazing and raised sill at N2. The existing [surveyed fittings](../../src/eastShops.ts) control those openings. At N1 two stands flank the deep door. At N2 folded samples stand on the 480 mm sill, with panels against the lining. The merchandise is conjectural. Rol 750 supports the single-bay elevation at the south end. The [Acropole study](acropole.md) and the René Herbst photograph support display furniture, layered mounts, lamp shades and turned objects as a vocabulary. The particular goods, door positions, finishes and geometric ornaments elsewhere are interpretations. At the central crossing, [Tétard](tetard.md) replaces the original textile study opposite DELZA.
+The east quay in A45530 gives an arched door at N1 and divided glazing and raised sill at N2. The existing [surveyed fittings](../../src/places/bridge/shops/eastShops.ts) control those openings. At N1 two stands flank the deep door. At N2 folded samples stand on the 480 mm sill, with panels against the lining. The merchandise is conjectural. Rol 750 supports the single-bay elevation at the south end. The [Acropole study](acropole.md) and the René Herbst photograph support display furniture, layered mounts, lamp shades and turned objects as a vocabulary. The particular goods, door positions, finishes and geometric ornaments elsewhere are interpretations. At the central crossing, [Tétard](tetard.md) replaces the original textile study opposite DELZA.
 
 | From the crossing | Inferred street and quay displays |
 |---|---|

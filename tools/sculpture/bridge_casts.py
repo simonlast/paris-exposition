@@ -18,7 +18,7 @@ come from the light instead: a cut lies in shadow whichever way it runs, and a
 face turned to the light is brighter. One view fixes the drawing and not the
 depth, so the depths below are estimates, about those of the L'Acropole panel.
 
-Writes src/bridgeCasts.ts, one byte per grid point, and a normal and a shade
+Writes src/places/bridge/bridgeCasts.ts, one byte per grid point, and a normal and a shade
 map for each in public/sculpture. The shade is the photograph's local tone.
 """
 import base64, sys
@@ -509,7 +509,7 @@ if __name__ == '__main__':
             f'export const {name}Unit = {unit:.5f} // millimetres\n'
             f"export const {name}Heights =\n  '{data}'\n"
         )
-    open('src/bridgeCasts.ts', 'w').write(
+    open('src/places/bridge/bridgeCasts.ts', 'w').write(
         '// The two stucco casts of the bridge shops, solved from A47154 and Rol 753 by\n'
         '// tools/sculpture/bridge_casts.py. One byte per point.\n' + text)
     if len(sys.argv) > 1:

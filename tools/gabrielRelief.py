@@ -20,7 +20,7 @@ import urllib.request
 import cv2
 import numpy as np
 
-OUT = 'src/backdrop/gabrielRelief.json'
+OUT = 'src/places/city/gabrielRelief.json'
 STEP = 0.08
 # Half the width of a pediment over its cornice, and the heights of its tips and peak.
 REACH, FOOT, PEAK = 8.3, 22.0, 25.6

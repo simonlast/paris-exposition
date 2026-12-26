@@ -2,7 +2,7 @@ import { layer, type Mold } from '../../geometry/mold.ts'
 import inlays from './inlays.json' with { type: 'json' }
 import { sconces } from './standards.ts'
 import * as T from 'three'
-import { box, both, relief, group } from '../../kit.ts'
+import { box, both, relief, group } from '../../kit/kit.ts'
 
 const tau = Math.PI * 2
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

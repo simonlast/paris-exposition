@@ -2,8 +2,8 @@
 // bay, from the same traced pieces the relief is built from.
 //   node tools/galerieChart.mjs
 import { spawnSync } from 'node:child_process'
-import { bay, blade, field, gilding, pieces, rows, tie, trellis, veins } from '../src/galerie/scrolls.ts'
-import { atlas } from '../src/galerie/atlas.ts'
+import { bay, blade, field, gilding, pieces, rows, tie, trellis, veins } from '../src/places/galerie/scrolls.ts'
+import { atlas } from '../src/places/galerie/atlas.ts'
 
 const over = 2,
   W = atlas.width * over,
@@ -357,8 +357,8 @@ const run = spawnSync(
 import sys,numpy as np
 from PIL import Image
 a=np.frombuffer(sys.stdin.buffer.read(),'u1').reshape(${h},${w},6)
-Image.fromarray(a[...,:3].copy()).save('src/galerie/fascia.webp',quality=88,method=6)
-Image.fromarray(a[...,3:].copy()).save('src/galerie/fascia-relief.webp',quality=86,method=6)
+Image.fromarray(a[...,:3].copy()).save('src/places/galerie/fascia.webp',quality=88,method=6)
+Image.fromarray(a[...,3:].copy()).save('src/places/galerie/fascia-relief.webp',quality=86,method=6)
 `,
   ],
   { input: out },

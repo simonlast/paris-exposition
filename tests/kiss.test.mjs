@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { smithy } from '../src/kissPlan.ts'
+import { smithy } from '../src/places/bridge/shops/kissPlan.ts'
 import { kissStock } from '../tools/storefront/stock.mjs'
 
 const parts = Object.fromEntries(

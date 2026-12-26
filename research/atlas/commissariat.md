@@ -1,6 +1,6 @@
 # The pavilion of the Commissariat général
 
-Plot 114, G 76 on plate VII, between the Grand Palais and the Halte-relais: the office where the commissioner general received guests. A tall eight-sided salon with low wings, a porch that bows out between two columns, an iron parapet, and a garden with a round basin. Code in `src/outer/commissariat*.ts`, all measures in `commissariatPlan.ts`.
+Plot 114, G 76 on plate VII, between the Grand Palais and the Halte-relais: the office where the commissioner general received guests. A tall eight-sided salon with low wings, a porch that bows out between two columns, an iron parapet, and a garden with a round basin. Code in `src/places/outer/commissariat*.ts`, all measures in `commissariatPlan.ts`.
 
 By the report and the ministry's captions: decoration by Fressinet, ironwork by Bergue, furniture by Fleuret and Anglade, garden by Surrugue, sculpture by Joël and Jan Martel, fountain and vases by Burkalter, painting by Gaulet.
 
