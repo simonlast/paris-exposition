@@ -587,6 +587,18 @@ export async function world(
   const risen = new Promise<void>((done) => (rise = done))
   // Where somebody is about to be, since when, and when they came there.
   let awaited: { view: View; since: number; there?: number } | undefined
+  /**
+   * Whoever has just jumped has the line for themselves until they see all of it, for 10 s at most.
+   * Ends at once for everybody else.
+   */
+  const seesAll = async () => {
+    const begun = performance.now()
+    while ((awaited || joined?.landing()) && performance.now() - begun < 10_000)
+      await new Promise((done) => setTimeout(done, 100))
+  }
+  // Ends soon after the door has opened, and later for whoever jumps in that moment.
+  let setFree = () => {}
+  const lineFree = new Promise<void>((done) => (setFree = done))
   // Ends once every shape has its outline. What is only finer waits for that.
   let outlined: Promise<unknown> = Promise.resolve()
   // The first pictures after it have enough to do as well.
@@ -1082,15 +1094,20 @@ export async function world(
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
-  // there, no photograph is shown.
+  // there, no photograph is shown, so one that is opened asks for it.
   let roomsLit = !fromTheGate || !lightFar
   const lightRooms = async () => {
     await again(() => moreBounce(renderer, bounce, lightFar))
     roomsLit = true
     window.dispatchEvent(new Event('picture'))
   }
+  let askForLight = () => {}
+  const lightAsked = new Promise<void>((done) => (askForLight = done))
   if (!roomsLit)
-    risen.then(lightRooms).catch((error) => console.warn('Some rooms stay without their light', error))
+    risen
+      .then(() => Promise.race([lightAsked, lineFree]))
+      .then(lightRooms)
+      .catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1135,17 +1152,17 @@ export async function world(
     // The outlines come before that.
     outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))]).then(
       async () => {
-        // Whoever has just jumped has the line for themselves until they see all of it.
-        while (awaited && performance.now() - awaited.since < 10_000)
-          await new Promise((done) => setTimeout(done, 100))
+        await seesAll()
       },
     )
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
+  // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
   void finishes.groundMaps
-    .sharpen()
+    .sharpen(() => seesAll().then(setFree))
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
+    .finally(setFree)
   // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
   void outlined.then(() => {
     kept?.walked()
@@ -1168,7 +1185,10 @@ export async function world(
     if (gone < 12_000) {
       if (told && told.rough > 0.02 * told.seen) return 'shapes'
       if (lightComes(id)) return 'its light'
-      if (!roomsLit) return 'light of the rooms'
+      if (!roomsLit) {
+        askForLight()
+        return 'light of the rooms'
+      }
     }
     if (gone < 1500 && plain()) return 'finer shapes'
     smooth ??= now
