@@ -246,20 +246,26 @@ export function airLight() {
        eyeOffset=mvPosition.xyz*mat3(viewMatrix);
      `,
           )
+        // Below zero the page asks for bare paint, to lay a photograph's own light on it. A finish that
+        // brings its own daylight or cut-out leaves has paint like any other.
+        const paint = `#ifdef ${traced && !key.includes('-daylight') ? 'BOUNCE' : 'STANDARD'}
+       if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
+       #endif`
         s.fragmentShader =
           'varying vec3 eyeOffset;\n' +
           airGLSL +
-          s.fragmentShader.replace(
-            '#include <opaque_fragment>',
-            `
+          s.fragmentShader
+            // What lies far out has put its haze there already.
+            .replace(T.ShaderChunk.opaque_fragment, (end) => `${paint}\n${end}`)
+            .replace(
+              '#include <opaque_fragment>',
+              `
        // Below zero the page asks for bare paint, to lay a photograph's own light on it.
-       #ifdef BOUNCE
-       if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
-       #endif
+       ${paint}
        if(smoke>0.) outgoingLight=throughAir(outgoingLight,eyeOffset);
        #include <opaque_fragment>
      `,
-          )
+            )
       }
     })
   }

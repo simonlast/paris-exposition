@@ -19,7 +19,8 @@ export const cameFrom = (
 
 // Small versions of all large pictures, in one file. See tools/smallPictures.mjs.
 type Places = Record<string, [number, number, number, number, number, number]>
-let small: { file: Promise<Blob | undefined>; places: Places } | undefined
+type Slice = (at: number, length: number) => Promise<Blob | undefined>
+let small: { slice: Slice; places: Places } | undefined
 /** Pictures that came small, until it is settled whether that is enough. */
 type Start = {
   map: T.Texture
@@ -48,11 +49,49 @@ export function takeOver(to: T.Texture, from: T.Texture, now = false) {
 /** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
 export function openSmall(url: string, places: Places) {
   if (!url) return
-  const file = arrive(url).then(
-    (response) => (response.ok ? response.blob() : undefined),
-    () => undefined,
+  small = { slice: asItComes(url), places }
+}
+/** Hands out what lies in a file as soon as it is there. A file that broke off is fetched again. */
+function asItComes(url: string): Slice {
+  const parts: { from: number; bytes: Uint8Array<ArrayBuffer> }[] = []
+  let long = 0
+  let waiting: { end: number; done: () => void }[] = []
+  const heard = (whole = false) => {
+    const now = waiting.filter(({ end }) => whole || end <= long)
+    waiting = waiting.filter((one) => !now.includes(one))
+    for (const { done } of now) done()
+  }
+  let again: Promise<Blob | undefined> | undefined
+  const come = (async () => {
+    const { ok, body } = await fetch(url)
+    if (!ok || !body) throw Error('Cannot load ' + url)
+    const reader = body.getReader()
+    for (let next = await reader.read(); !next.done; next = await reader.read()) {
+      parts.push({ from: long, bytes: next.value })
+      long += next.value.length
+      heard()
+    }
+  })()
+  come.then(
+    () => heard(true),
+    () => heard(true),
   )
-  small = { file, places }
+  return async (at, length) => {
+    const end = at + length
+    if (end > long) await new Promise<void>((done) => void waiting.push({ end, done }))
+    if (end <= long) {
+      const held = parts.filter(({ from, bytes }) => from < end && from + bytes.length > at)
+      return new Blob(
+        held.map(({ from, bytes }) => bytes.subarray(Math.max(at - from, 0), end - from)),
+        { type: 'image/webp' },
+      )
+    }
+    again ??= arrive(url).then(
+      (response) => (response.ok ? response.blob() : undefined),
+      () => undefined,
+    )
+    return (await again)?.slice(at, end, 'image/webp')
+  }
 }
 /**
  * For a picture of plain numbers that only the card reads, and that never changes. The page
@@ -101,9 +140,10 @@ export async function full(url: string) {
 /** The small version of a picture and what it stands for, if there is one. */
 export async function smallOf(url: string, flip: boolean) {
   const place = small?.places[nameOf(url)]
-  const file = place && (await small!.file)
-  if (!file) return
+  if (!place) return
   const [at, length, level, width, height, colour] = place
+  const file = await small!.slice(at, length)
+  if (!file) return
   const name = nameOf(url)
   if (expected?.names.has(name) && !early.has(name)) {
     // One that an earlier visit packed isn't fetched again.
@@ -118,7 +158,7 @@ export async function smallOf(url: string, flip: boolean) {
         .catch(() => undefined),
     )
   }
-  const image = await decoded(file.slice(at, at + length, 'image/webp'), flip)
+  const image = await decoded(file, flip)
   return { image, width, height, level, colour: !!colour }
 }
 

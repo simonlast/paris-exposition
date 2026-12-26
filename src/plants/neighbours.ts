@@ -108,6 +108,19 @@ function depth(r: Room, x: number, y: number, z: number) {
     w = (y - r.middle) / r.half
   return Math.sqrt(u * u + v * v + w * w)
 }
+/** How close a line from there comes to the middle of a crown on its way out, as in `depth`. */
+function passes(r: Room, x: number, y: number, z: number, out: readonly [number, number, number]) {
+  const dx = x - r.x,
+    dz = z - r.z,
+    u = (dx * r.cos + dz * r.sin) / r.along,
+    v = (dz * r.cos - dx * r.sin) / r.across,
+    w = (y - r.middle) / r.half
+  const a = (out[0] * r.cos + out[2] * r.sin) / r.along,
+    b = (out[2] * r.cos - out[0] * r.sin) / r.across,
+    c = out[1] / r.half
+  const t = Math.max(0, -(u * a + v * b + w * c) / (a * a + b * b + c * c))
+  return Math.sqrt((u + t * a) ** 2 + (v + t * b) ** 2 + (w + t * c) ** 2)
+}
 /** What lies between the eight numbers around a place in such a block. */
 function between(
   of: ArrayLike<number>,
@@ -170,22 +183,32 @@ const wish = new Float32Array(places[0] * places[1] * places[2]),
   grows = new Float32Array(long),
   asked = new Float32Array(400)
 /** How well leaves grow at a place of the world, from 0 to 1. */
-function wished(own: Room, others: Room[], x: number, y: number, z: number) {
+function wished(own: Room, others: Room[], tight: number, x: number, y: number, z: number) {
   const mine = depth(own, x, y, z)
+  // Whether it is the outside of the group, which one sees: no other crown stands before it.
+  const wide = Math.hypot(x - own.x, z - own.z) || 1,
+    out = [(x - own.x) / wide, 0.35, (z - own.z) / wide] as const
   let shade = 0,
-    claim = 1
+    claim = 1,
+    skin = tight && step(0.2, 0.5, mine)
   for (const o of others) {
     const theirs = depth(o, x, y, z)
     claim = Math.min(claim, (theirs - mine) / 0.6 + 0.6 + 4 * Math.max(0, theirs - 1))
+    if (skin) skin *= step(0.7, 1, passes(o, x, y, z, out))
     // A neighbour takes the sky on its side, more of it the closer and the taller it stands.
     const away = Math.sqrt((x - o.x) ** 2 + (z - o.z) ** 2) / o.wide
     if (away < 2.2) shade += (1 - step(0.5, 2.2, away)) * step(0, 1.4, (o.middle + o.half - y) / o.half)
   }
   // The rim finds light that the inside does not.
   const light = 1 / (1 + 1.5 * shade)
-  return Math.min(claim, light + (1 - light) * 0.5 * step(0.55, 1, mine))
+  return Math.max(1.25 * tight * skin, Math.min(claim, light + (1 - light) * 0.5 * step(0.55, 1, mine)))
 }
-/** How well the leaves of a tree grow in each cell of its block: they do where it is above 0. */
+/** No tree gives way so far that its outside, where it stands in the open, shows bare boughs. */
+const outside = 0.35
+/**
+ * How well the leaves of a tree grow in each cell of its block: they do where it is above 0. Gives
+ * back the share of them that is left.
+ */
 function grown(
   own: Room,
   others: Room[],
@@ -193,6 +216,8 @@ function grown(
   share: number,
   to: Uint8Array,
 ) {
+  // Where many crowns stand in each other, sharing alone would leave a few leaves at the top.
+  const tight = 1 - step(0.3, 0.36, share)
   const wide = past * tree.radius,
     [pa, pb, pc] = places
   for (let i = 0, n = 0; i < pa; i++)
@@ -204,6 +229,7 @@ function grown(
         wish[n] = wished(
           own,
           others,
+          tight,
           m[0] * a + m[4] * b + m[8] * c + m[12],
           m[1] * a + m[5] * b + m[9] * c + m[13],
           m[2] * a + m[6] * b + m[10] * c + m[14],
@@ -224,9 +250,12 @@ function grown(
     asked[i] = told(grows, 1, tree.radius, a, b, c)
   }
   asked.sort()
-  const least = asked[Math.floor((1 - share) * asked.length)]
+  // What the outside of a tight group has more, its inside has less.
+  const inside = share * (1 - 0.15 * tight)
+  const least = Math.min(outside + 1 - tight, asked[Math.floor((1 - inside) * asked.length)])
   for (let n = 0; n < long; n++)
     to[n] = Math.round(255 * Math.min(1, Math.max(0, (grows[n] - least) / span + 0.5)))
+  return asked.reduce((left, v) => left + Number(v > least), 0) / asked.length
 }
 
 /** The blocks of all trees, one after the other. Trees that stand alone have none. */
@@ -247,8 +276,14 @@ export function* growth(stands: Stand[]): Generator<undefined, Growth> {
   const blocks = new Uint8Array(many * long)
   for (const [i, stand] of stands.entries()) {
     if (of[i]) {
-      share[i] = shareOf(rooms[i], near[i], stand.tree.cover)
-      grown(rooms[i], near[i], stand, share[i], blocks.subarray((of[i] - 1) * long, of[i] * long))
+      const light = shareOf(rooms[i], near[i], stand.tree.cover)
+      share[i] = grown(
+        rooms[i],
+        near[i],
+        stand,
+        light,
+        blocks.subarray((of[i] - 1) * long, of[i] * long),
+      )
     }
     if (i % 200 === 199) yield
   }

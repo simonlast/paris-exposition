@@ -101,7 +101,8 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
-import { stepsAt } from '../marquetry/places.ts'
+import type { Known } from '../marquetry/first.ts'
+import { likely, nearest, stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -131,6 +132,11 @@ const there = <R>(name: string, coming: Promise<R>) => {
   return coming
 }
 
+// Whoever pays for each byte says so.
+const thrifty =
+  typeof navigator !== 'undefined' &&
+  !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+
 export { expectLight }
 export async function world(
   canvas: HTMLCanvasElement,
@@ -142,9 +148,9 @@ export async function world(
   meanwhile?: { view: () => View; goes: () => boolean },
 ) {
   // On a slow line it can take minutes until all is as fine as the eye can tell. Whoever stays looks
-  // about in pictures of it meanwhile. Whoever wants to go further than they reach has waited long
-  // enough after a few seconds, and what is still missing comes as they walk.
-  const hurries = (since: number) => !!meanwhile?.goes() && performance.now() - since > 4000
+  // about in pictures of it meanwhile. Whoever wants to go further than they reach waits a moment for
+  // full pictures, and what is still missing comes as they walk.
+  const hurries = (since: number) => !!meanwhile?.goes() && performance.now() - since > 2500
   const unlessGone = async (coming: unknown) => {
     const begun = performance.now()
     let there = false
@@ -165,12 +171,13 @@ export async function world(
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
-  // Workers need seconds to make the wood of the trees.
-  const growing = grownTrees(treesURL)
+  // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
+  // long to prepare. The trees are large, so they come while the bridge is built, and what is
+  // needed later comes behind them.
+  let begun = () => {}
+  const building = new Promise<void>((done) => (begun = done))
   const { plan, houses } = loadCity()
   void there('houses', houses)
-  // Building can't begin without these, so they have the line to themselves at first. A file
-  // that can come while the page builds waits for them.
   const begins = Promise.all([
     there('finishes', streetMaterials()),
     there('gilding', loadGilding()),
@@ -181,16 +188,17 @@ export async function world(
     // Without it the walk has live light.
     loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
   ])
+  begins.then(begun, begun)
+  const growing = building.then(() => there('trees', grownTrees(treesURL)))
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
     loadReliefs(),
     again(loadCloth),
   ])
+  void there('reliefs and cloth', fair)
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
-  const carved = loadSculpture(opening, lightStatues)
-  const behind = <R>(get: () => Promise<R>) => begins.then(get)
-  // Until it is there the leaves have live light.
-  void behind(loadCrownLight).catch((error) => console.warn('No light on the leaves', error))
+  const carved = there('statues', loadSculpture(opening, lightStatues))
+  const behind = <R>(get: () => Promise<R>) => growing.then(() => get())
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
@@ -198,12 +206,20 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const view = fromTheGate ? firstView : undefined
-    const free = Promise.all([first, fair, volumes])
-    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
+    // Some places have a file with all that is drawn there.
+    const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
+    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
-    if (opening && !view)
+    const go = async (place: string): Promise<Known> => {
+      // Behind what the page can't begin without.
+      if (fromTheGate) await Promise.all([first, fair, volumes])
+      const known = await apart.goTo(place)
+      if (known.drawn) return known
+      return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
+    }
+    const expected = place ? go(place) : undefined
+    if (opening && !place)
       void recall(pieces[0], opening)
         .catch(() => undefined)
         .then((steps) => steps ?? stepsAt(knownPlaces, opening))
@@ -212,7 +228,16 @@ export async function world(
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
-    return { ...library, known: apart.known, came: apart.came, ahead: apart.ahead }
+    return {
+      ...library,
+      known: expected ?? apart.known,
+      came: Promise.resolve(expected).then(apart.complete),
+      whole: Promise.resolve(expected).then(apart.free),
+      ahead: apart.ahead,
+      near: apart.near,
+      goTo: apart.goTo,
+      free: apart.free,
+    }
   })
   // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
   const [lightNear, lightFar] = bounceParts
@@ -229,7 +254,13 @@ export async function world(
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
-  // Shapes go first: a picture shows blurred until all of it is there, but a wall not at all.
+  // It comes after the shapes, and until it is there the leaves have live light.
+  void opened
+    .then((all) => all?.came)
+    .then(loadCrownLight)
+    .catch((error) => console.warn('No light on the leaves', error))
+  // Shapes go first until none is missing: a picture shows blurred until all of it is there, but a
+  // wall not at all.
   if (fromTheGate) expectPictures(firstPictures, Promise.all([opened.then((all) => all?.came), volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
@@ -250,9 +281,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = foliageTexture(renderer, growing)
+  const green = building.then(() => foliageTexture(renderer, growing))
   green.catch(() => {})
-  const lighting = reverse ? undefined : there('lighting', loadLighting())
+  const lighting = reverse ? undefined : there('lighting', behind(loadLighting))
   lighting?.catch(() => {})
   const [finishes, gilding] = await begins
   probe?.end()
@@ -447,6 +478,10 @@ export async function world(
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const surfaces = surfacesWalk(joined)
   const traced = surfaces ? undefined : fineWalk(renderer)
+  // Some 120 MB of it lie around the gate, and nobody sees light on shapes that are not there. So
+  // the file of the first view comes before it.
+  let lineFree = !library
+  void library?.whole.then(() => (lineFree = true))
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -517,7 +552,7 @@ export async function world(
   const packing = opening && over && !probe?.spread ? packAway(over.pack, over.idle) : undefined
   renderer.setRenderTarget(null)
   // What the first view does without.
-  const late = lateShapes(camera)
+  const late = lateShapes(camera, 4, library?.free)
   // Whether shadows still lack what came late.
   let complete = false
   let sendRest =
@@ -616,6 +651,7 @@ export async function world(
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
+  let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
   // Whether the last picture was one at rest, and when the card was done with it.
@@ -648,6 +684,7 @@ export async function world(
     const { rests: still, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
       begun,
+      pushes && !lens,
     )
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
     rested = still
@@ -827,7 +864,8 @@ export async function world(
       const { x, y, z } = camera.position
       traced?.follow(x, z, rough() || !!probe)
       const e = camera.matrixWorld.elements
-      surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
+      if (lineFree)
+        surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -1008,7 +1046,9 @@ export async function world(
           window.dispatchEvent(new Event('picture'))
         })
     prepareRest = undefined
-    if (sendRest) void sendRest()
+    // Everybody's fine statues and plants are 30 MB, which would share the line with what the first
+    // view still waits for.
+    if (sendRest) void risen.then(sendRest)
     sendRest = undefined
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
@@ -1066,7 +1106,7 @@ export async function world(
     }
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', () => plain() && (broken() || !hurries(begun)))
+    await wait('first view', () => plain() && (broken() || !meanwhile?.goes()))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
@@ -1075,9 +1115,12 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    const { connection } = navigator as { connection?: { saveData?: boolean } }
-    library.ahead(connection?.saveData ? 150e6 : 600e6)
+    library.ahead(thrifty ? 150e6 : 600e6)
   }
+  void finishes.groundMaps
+    .sharpen()
+    .then(() => window.dispatchEvent(new Event('picture')))
+    .catch((error) => console.warn('The ground stays soft', error))
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
@@ -1112,8 +1155,11 @@ export async function world(
   let noting = 0,
     noted = ''
   function note(v: View, here: string) {
-    if (here === noted || typeof caches === 'undefined') return
+    if (here === noted) return
     noted = here
+    // The photographs close by are where most go next.
+    if (!thrifty) library?.near(likely(knownPlaces, v))
+    if (typeof caches === 'undefined') return
     clearTimeout(noting)
     noting = window.setTimeout(async () => {
       const store = joined?.store(),
@@ -1172,18 +1218,23 @@ export async function world(
   }
   // Where somebody is about to be, since when, and when they came there.
   let awaited: { view: View; since: number; there?: number } | undefined
+  let going: typeof awaited
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
-    const store = joined?.store()
-    if (!store || !library) return
-    const mine = (awaited = { view: { ...v }, since: performance.now() })
+    if (!joined?.store() || !library) return
+    const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
-    // nothing on the way needs it.
-    stepsAt(knownPlaces, v)
-      .then((steps) => {
-        if (steps && awaited === mine)
-          store.bring(({ source }) => source.where && steps.get(source.where[0]), true)
+    // nothing on the way needs it. Some places have a file with the shapes too, in one go.
+    const file = nearest(knownPlaces, v)?.[5]
+    const known = file ? library.goTo(file) : Promise.resolve(undefined)
+    known
+      .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))
+      .then(({ steps = new Map(), ...known }: Partial<Known>) => {
+        if (going !== mine) return
+        // Who has been there for a while asks for what is needed there, and may turn away.
+        void joined.bring({ steps, ...known }, awaited === mine)
+        if (!awaited || awaited.there) joined.store()?.arrive()
       })
       .catch(() => {})
   }
@@ -1192,20 +1243,35 @@ export async function world(
     if (!awaited) return
     const { view, since } = awaited
     const now = performance.now()
-    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2) awaited.there ??= now
+    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2 && !awaited.there) {
+      awaited.there = now
+      joined?.store()?.arrive()
+    }
     if (now - (awaited.there ?? now) < 1000 && now - since < 10_000) return
     awaited = undefined
     joined?.store()?.keepNone()
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
-  /** Fetch what a photograph needs that may be opened next, and the light of `others` too. */
-  async function foresee(next: Match, others: Match[] = []) {
+  /**
+   * Fetch what a photograph needs that may be opened next, and the light of `others` too. A mere
+   * guess waits until all is there of the place where somebody is.
+   */
+  async function foresee(next: Match, others: Match[] = [], guess = false) {
     expectLight([next, ...others].map((m) => m.id))
     if (!library) return
+    const mine = ++fetching
+    if (guess) {
+      const here = going
+      const on = () => mine === fetching && here === going
+      await library.free()
+      // What has come goes to the card first.
+      for (let n = 0; n < 180 && on() && joined?.store()?.waits(); n++)
+        await new Promise((done) => setTimeout(done, 16))
+      if (!on()) return
+    }
     const { x, y, z, yaw, pitch } = next
     expect({ x, y, z, yaw, pitch })
-    const mine = ++fetching
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
       joined?.fetchAhead()
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
@@ -1213,6 +1279,8 @@ export async function world(
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
+  /** Whether nobody would see that anything in view is missing. */
+  const clear = () => !!joined?.told() && !plain()
   /**
    * Whether all that is missing in view has been asked for. It may still be on its way, and what
    * is there by then is good enough to be seen (`plain`).
@@ -1275,11 +1343,14 @@ export async function world(
     kept,
     expect,
     foresee,
+    /** Whether somebody holds a key to go on. */
+    push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
     /** Whether nothing in the picture drawn last will get finer. */
     sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
+    clear,
     calm,
     shades,
     shade,

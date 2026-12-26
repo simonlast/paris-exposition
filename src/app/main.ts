@@ -163,9 +163,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match, ...others: Match[]) {
+function foresee(m: Match, others: Match[] = [], guess = false) {
   for (const one of [m, ...others]) new Image().src = photoPath(one)
-  void draw?.foresee(m, others)
+  void draw?.foresee(m, others, guess)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -389,7 +389,7 @@ function frame(time: number) {
   // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
   if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
     showing = 0
-    foresee(plates.step(1), plates.step(-1))
+    foresee(plates.step(1), [plates.step(-1)], true)
   }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
@@ -414,11 +414,13 @@ function frame(time: number) {
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
+      draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
       else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
-        showing = time
+        // Most go on to the next one, and some back.
+        foresee(plates.step(1), [plates.step(-1)], true)
       }
       if (news) {
         tabs()
@@ -555,6 +557,7 @@ function restore() {
   describe()
   const close = plates.detail(options),
     match = close?.match ?? findMatch(options.get('match'))
+  if (!match) draw?.expect(view)
   if (match) {
     align(match)
     if (opened) before = opened
@@ -636,13 +639,16 @@ again(() => import('./world'))
         : [view]
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
-      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
-      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go. The
+      // card tells what is missing some pictures late. Whoever still looks as they came waits for
+      // nothing, as the scene was made ready for that. Its last fine steps come as they look.
       const until = performance.now() + 800
-      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+      const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
+      const most = turned ? 8 : 1
+      for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
-        calm = scene.calm() ? calm + 1 : 0
+        whole = !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.
