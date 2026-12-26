@@ -5,6 +5,9 @@ import { reader, readPieces, ready } from '../src/marquetry/file.ts'
 
 await Promise.all([ready, MeshoptEncoder.ready])
 
+/** Count this up when files made by it from the same list are other ones. */
+export const form = 1
+
 // The first picture is so many times rougher than the full one, or more where it would take longer
 // than most of a second on a line of 100 Mbit/s.
 const rough = 4,

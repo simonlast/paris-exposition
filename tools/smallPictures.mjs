@@ -9,6 +9,10 @@ import { basename, join, relative, sep } from 'node:path'
 // No side is longer. Pictures up to twice this size come whole at once.
 export const longest = 256
 const version = 2
+// The two of the ground lie under everybody's feet, seven layers of 1,024 dots one above the other.
+// The first picture shows them at half their size, a quarter of 10 MB, and the rest comes behind the
+// open door. See src/ground/textures.ts.
+const halfway = new Set(['ground/colour.jpg', 'ground/relief.jpg'])
 
 // Numbers and not colours: averaged as they are, as the card does. A wrong guess
 // costs only time, because the site then fetches the full picture at once.
@@ -82,9 +86,13 @@ export async function smallPictures(root) {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const { path, key } = next
       const { width, height } = await sharp(path).metadata()
-      const times = Math.ceil(Math.log2(Math.max(width, height) / longest))
-      if (times < 2) continue
-      const mark = createHash('sha256').update(`${version} ${key} `).update(readFileSync(path))
+      const half = halfway.has(key)
+      const times = half ? 1 : Math.ceil(Math.log2(Math.max(width, height) / longest))
+      if (times < 2 && !half) continue
+      const quality = half ? 80 : 90
+      const mark = createHash('sha256')
+        .update(`${version} ${key} ${half ? quality : ''}`)
+        .update(readFileSync(path))
       const file = join(store, mark.digest('hex').slice(0, 32) + '.webp')
       if (!existsSync(file)) {
         // The site ignores colour profiles too.
@@ -98,7 +106,7 @@ export async function smallPictures(root) {
         const data = await sharp(small.data, {
           raw: { width: small.width, height: small.height, channels: 4 },
         })
-          .webp({ quality: 90, alphaQuality: 100, exact: true, smartSubsample: true })
+          .webp({ quality, alphaQuality: 100, exact: true, smartSubsample: true })
           .toBuffer()
         writeFileSync(file + process.pid, data)
         renameSync(file + process.pid, file)

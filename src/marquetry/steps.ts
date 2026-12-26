@@ -5,7 +5,6 @@
 
 import type { Cut } from './drawn.ts'
 import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
-import type { Known } from './first.ts'
 import { blockSize } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
 
@@ -19,8 +18,6 @@ export type Order =
   | { read: number; where: Where; cut: Cut }
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
-  /** What the file of the first view has, and where. */
-  | { first: Known }
   /** What was read early and not asked for can go. */
   | { late: true }
   | { got: number; bytes?: Bytes }
@@ -28,7 +25,7 @@ export type Order =
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
-  /** A part of the file of the first view, or with a number of that of a place. */
+  /** A part of the file of the place with that number. */
   | { need: number; part: number; of: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
@@ -140,37 +137,14 @@ export function steps({
       () => get({ file, block }),
       () => tell({ broken: [file, block] }),
     )
-  // What the file of the first view has: for each shape where a step begins in its body, and the
-  // part of the file and the place there that have it.
-  let first: Known = { steps: new Map() }
-  const found = new Map<number, Map<number, [part: number, from: number]>>()
-  function liesOf(where: Where, { at, begin }: Pieces) {
-    let some = found.get(where[0])
-    if (some) return some
-    const lies = first.lies?.get(where[0])
-    if (!lies) return
-    some = new Map()
-    for (const [i, step] of first.steps.get(where[0])!.entries())
-      if (lies.part[i] >= 0) some.set(at[begin[step]], [lies.part[i], lies.from[i]])
-    found.set(where[0], some)
-    return some
-  }
   const partOf = (of: number, part: number) =>
     kept(
       `part ${of} ${part}`,
       () => get({ part, of }),
       () => {},
     )
-  /** The bytes of a step from there. If it breaks off they come as all others do. */
-  async function firstOf([part, at]: [number, number], long: number) {
-    const bytes = await partOf(0, part).catch(() => undefined)
-    return bytes?.slice(at, at + long)
-  }
   /** Bytes of a shape's body, from one place to another. */
-  const bodyOf = (where: Where, told: Pieces) => async (from: number, to: number) => {
-    const lies = liesOf(where, told)?.get(from)
-    const there = lies && (await firstOf(lies, to - from))
-    if (there) return there
+  const bodyOf = (where: Where) => async (from: number, to: number) => {
     const out = new Uint8Array(to - from)
     const some: Promise<void>[] = []
     for (let i = 2, at = 0; i < where.length && at < to; i += 3) {
@@ -206,7 +180,7 @@ export function steps({
     if (!found) {
       found = Promise.all([get({ head: where }), ready]).then(([head]) => {
         const told = readPieces(new Uint32Array(head.buffer, head.byteOffset, head.length / 4))
-        return { told, read: readOf(told, bodyOf(where, told)) }
+        return { told, read: readOf(told, bodyOf(where)) }
       })
       shapes.set(where[0], found)
       found.catch(() => shapes.delete(where[0]))
@@ -238,7 +212,7 @@ export function steps({
     return { pieces, move: pieces.map(({ rows }) => rows.buffer) }
   }
 
-  // The page asks for the first view only once the scene stands, seconds after its file has come.
+  // The page asks for a first view only once the scene stands, seconds after it is known.
   // Until then its steps are read here, so that they need only be handed over. Each once.
   const early = new Map<string, Promise<Read> | undefined>()
   async function readEarly(some: [where: Where, steps: number[]][]) {
@@ -261,7 +235,7 @@ export function steps({
         since = performance.now()
       }
     }
-    // Several, as some wait for their part of the file.
+    // Several, as some wait for the line.
     await Promise.all(Array.from({ length: 16 }, next))
   }
 
@@ -272,15 +246,7 @@ export function steps({
       return order.bytes ? done(order.bytes) : failed(Error('It did not come'))
     }
     if ('early' in order) return void readEarly(order.early)
-    if ('first' in order) {
-      first = order.first
-      return found.clear()
-    }
-    if ('late' in order) {
-      first = { steps: new Map() }
-      found.clear()
-      return early.clear()
-    }
+    if ('late' in order) return early.clear()
     const { read: id, where } = order
     if ('cut' in order) {
       const { cut } = order

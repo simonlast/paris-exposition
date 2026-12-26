@@ -199,6 +199,7 @@ function align(m: Match) {
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   view = viewOf(m)
   plates.show(m)
+  showing = 0
   // Its shapes and its light set out before the photograph is on the page.
   foresee(m)
   uncover()
@@ -375,6 +376,8 @@ let lastTime: number | undefined,
   renderTime = -1e4,
   // When the scene's own clock, which moves its clouds, started.
   begun = 0,
+  // When the scene came up beside a photograph, until the neighbours of that are asked for.
+  showing = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
@@ -383,6 +386,11 @@ function frame(time: number) {
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
+  // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
+  if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
+    showing = 0
+    foresee(plates.step(1), plates.step(-1))
+  }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
     // advance by at most one bounded frame, never the entire pause.
@@ -410,8 +418,7 @@ function frame(time: number) {
       else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
-        // Most go on to the next one, and some back.
-        foresee(plates.step(1), plates.step(-1))
+        showing = time
       }
       if (news) {
         tabs()

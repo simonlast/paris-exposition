@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
-import { drawnOf, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
+import { drawnOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
 import { readAlone, reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
@@ -84,6 +84,17 @@ test('Pieces of a place are the same to the last bit when they are read alone', 
   // What others replace at once is not in there.
   const many = lots.flatMap(({ chunks }) => chunks).reduce((sum, [, , n]) => sum + n, 0)
   assert.ok(many < all.reduce((sum, s) => sum + pieces.begin[s + 1] - pieces.begin[s], 0))
+})
+
+test('It is known with which part the first picture is complete', () => {
+  const lot = (...parts) => ({ steps: [0], chunks: parts.map((part) => [part, 0, 1]) })
+  const drawn = new Map([
+    [1, [lot(0, 1), lot(4)]],
+    [2, [lot(1, 2), lot(3)]],
+    [3, [lot(5)]],
+  ])
+  assert.equal(firstRound(drawn), 2)
+  assert.equal(firstRound(new Map()), -1)
 })
 
 test('A shape comes from the file of a place, and whatever breaks off comes as ever', async () => {
