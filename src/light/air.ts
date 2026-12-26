@@ -32,6 +32,9 @@ export const softUnit = 1.23 * bounceGrid.sky.reduce((sum, v, i) => sum + v * lu
 
 /** 1 on the walk. A photograph has a sun and a sky of its own. */
 export const walking = { value: 1 }
+/** How much of the light around the visitor comes from the cells, from 0 to 1. They know what stands within a
+ * few steps, so nothing else may darken corners there a second time (src/renderer/contact.ts). */
+export const softHere = { value: 0 }
 export const airUniforms: Record<string, T.IUniform> = {
   airCells: { value: null },
   airEye: { value: new T.Vector2() },
@@ -202,6 +205,8 @@ export function airWalk(renderer: T.WebGLRenderer) {
       send(level, (place % 5) * block, Math.floor(place / 5) * block, block, [none, none])
   // Which block stands at each place of the card.
   const stands = new Map<string, string>()
+  // Whether anything was traced for a block, by its place on the card.
+  const holds = new Map<string, boolean>()
   const five = (v: number) => ((v % 5) + 5) % 5
   // How far a level reaches: as far as every block stands that belongs there. Light never changes in one step. So
   // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen. While
@@ -228,6 +233,13 @@ export function airWalk(renderer: T.WebGLRenderer) {
       else one.set(Math.min(far, one.x + 4 * step), Math.min(1, one.y + step / slowly))
       if (one.x && (one.x < far || one.y < 1)) grows = true
     }
+    // The blocks of 32 m that he stands in and beside.
+    const near = blocksAround(cells, x, z).filter(({ level, away }) => level === 1 && away < 1)
+    const known = near.filter(({ level, i, j }) => holds.get(nameOf(level, five(i), five(j)))).length
+    const goal = (reach[1].y * known) / near.length
+    const part = slowly ? step / slowly : 1
+    if (softHere.value !== goal) grows = true
+    softHere.value += T.MathUtils.clamp(goal - softHere.value, -part, part)
     if (grows) window.dispatchEvent(new Event('picture'))
   }
   let wanted = 0
@@ -274,6 +286,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
         const { light, way } = got ? readCells(got, [block, block, block]) : { light: none, way: none }
         send(level, five(i) * block, five(j) * block, block, [light, way])
         stands.set(nameOf(level, five(i), five(j)), name)
+        holds.set(nameOf(level, five(i), five(j)), !!got)
         came.delete(name)
         sent++
       }

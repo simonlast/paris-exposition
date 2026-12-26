@@ -3,7 +3,7 @@ import type { LightPlate } from '../archive/surveys/lightPlates.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { softUnit } from '../light/air.ts'
+import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
@@ -149,6 +149,7 @@ export function contactPass() {
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
     looked: { value: new T.Vector2(lightKept ? softUnit / Math.PI : 0, 0) },
+    softHere,
   }
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
@@ -300,7 +301,7 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D zBuffer;
-   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal;
+   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,walk,softHere;uniform vec2 looked;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
@@ -362,7 +363,10 @@ export function contactPass() {
     }
     #pragma unroll_loop_end
     float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
-    return near*(1.-min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
+    // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
+    // Only what is smaller than its cells of half a metre is left to add.
+    float known=walk>0.?softHere*(1.-looked.y):0.;
+    return mix(near,1.,.5*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
     // Sixteen turns, each once in every block of four by four.
