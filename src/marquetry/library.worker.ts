@@ -119,20 +119,24 @@ async function ahead(bytes: number) {
     bytes,
   )
   let run = 8
-  const some = async (near: boolean) => {
+  // The roughest quarter has two thirds of what any view needs, so most go for that at first.
+  let quarter = bytes / 4
+  const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
       while (onLine) await new Promise((done) => setTimeout(done, 20))
+      const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
       if (!part) await new Promise((done) => setTimeout(done, 1000))
-      else await bringPart(part)
+      else await bringPart(part, near)
     }
   }
-  async function bringPart({ file, first, last }: Part) {
+  async function bringPart({ file, first, last }: Part, near: boolean) {
     const long = packed[file]
     const from = long.slice(0, first).reduce((a, b) => a + b, 0)
     const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
+    if (!near) quarter -= to - from
     try {
       const answer = await fetch(files[file], {
         ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
@@ -156,7 +160,7 @@ async function ahead(bytes: number) {
       await new Promise((done) => setTimeout(done, 1000))
     }
   }
-  await Promise.all(Array.from({ length: hands }, (_, i) => some(i % 3 < 2)))
+  await Promise.all(Array.from({ length: hands }, (_, i) => some(i)))
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
