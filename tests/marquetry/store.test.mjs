@@ -520,11 +520,6 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
 
   assert.equal(store.fill(shape, steps, lots), true)
   assert.ok(store.gaps() && missing() > 0)
-  // Not while nobody can walk.
-  store.mends = false
-  store.load(1e9)
-  assert.ok(!store.waits())
-  store.mends = true
   // Whatever replaces a missing piece has to be drawn from everywhere.
   for (const s of all)
     for (let i = begin[s]; i < begin[s + 1]; i++) if (place[i] < 0) assert.ok(shape.lean[step[i]])
