@@ -135,7 +135,7 @@ def wanted(level, eyes, x, z, side):
 
 
 def main(eyes, file):
-    from trace import LEAVES, SAY, fair, light, photo, sky
+    from trace import SAY, fair, light, photo, sky
 
     x, z, side = map(float, photo.option('square', '').split(','))
     eyes = np.load(eyes)
@@ -144,7 +144,7 @@ def main(eyes, file):
     beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
     near = half + 15 if beside else 0
     far = max(near, half)
-    solid, panes, store = fair.load(middle, near=near, mid=far + 60, whole=far + 90, bends=4, most=LEAVES)
+    solid, panes, store = fair.load(middle, near=near, mid=far + 60, whole=far + 90, bends=4)
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(.2666))
     out = {}
     for level, cell in enumerate(CELLS):
@@ -161,19 +161,45 @@ def main(eyes, file):
     np.savez_compressed(file, at=[x, z, side], **out)
 
 
+def smooth(a, turns=6):
+    """Takes chance out of the cells of a square: each moves towards those beside it, as far as they are alike."""
+    a, known = a.astype('f4'), a[..., 3] > 0
+    for _ in range(turns):
+        total, all_ = a.copy(), np.ones(known.shape, 'f4')
+        for axis in range(3):
+            for step in (-1, 1):
+                here, there = [slice(None)] * 3, [slice(None)] * 3
+                here[axis], there[axis] = (slice(1, None), slice(None, -1)) if step < 0 else (slice(None, -1), slice(1, None))
+                here, there = tuple(here), tuple(there)
+                apart = (a[here][..., 0] - a[there][..., 0]) / 7
+                turned = np.linalg.norm(a[here][..., 4:] - a[there][..., 4:], axis=-1) / 30
+                w = np.exp(-apart ** 2 - turned ** 2) * known[there] * known[here]
+                total[here] += a[there] * w[..., None]
+                all_[here] += w
+        a = total / all_[..., None]
+    return a
+
+
+def rounded(a):
+    """As finely as anybody can see: brightness in 255 steps, hues and ways in 63."""
+    steps = np.array([255, 63, 63, 1, 63, 63, 63])
+    return np.round(a / 255 * steps).astype('u1')
+
+
 def bytes_of(a):
-    """Number by number, each as its difference to the one beside it. The card counts x first, then y, then z."""
-    a = a.transpose(3, 2, 1, 0)
-    d = a.copy()
-    d[..., 1:] -= a[..., :-1]
-    d[:, :, 1:, 0] -= a[:, :, :-1, 0]
-    return d.tobytes()
+    """Number by number, each as its difference to the middle one of the three beside it that came before. The card
+    counts x first, then y, then z."""
+    a = a.transpose(3, 2, 1, 0).astype('i2')
+    before = [np.roll(np.pad(a, [(0, 0)] + [(1, 0)] * 3), 1, axis)[:, 1:, 1:, 1:] for axis in (1, 2, 3)]
+    return (a - np.median(before, 0).astype('i2')).astype('u1').tobytes()
 
 
 def join(folder, *files):
     """`air.gz` has the widest cells, all that a window of five blocks holds, and where the blocks of the others lie
     in `air.bin`."""
-    parts, last = [np.load(f) for f in files], len(CELLS) - 1
+    parts, last = [dict(np.load(f)) for f in files], len(CELLS) - 1
+    for p in parts:
+        p.update({k: rounded(smooth(p[k])) for k in p if k != 'at'})
     all_, blocks = np.zeros((5 * BLOCK, BLOCK, 5 * BLOCK, 7), 'u1'), []
     os.makedirs(folder, exist_ok=True)
     with open(f'{folder}/air.bin', 'wb') as out:
