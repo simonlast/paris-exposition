@@ -7,7 +7,6 @@ import { groundPicture } from '../places/city/groundPicture.ts'
 import { officeCourtGLSL } from '../ground/layout.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { moserFloor } from '../places/outer/moserPlan.ts'
-import { lawns as lawnPlots } from './lawns.ts'
 import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -3199,6 +3198,8 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     group.ball = group.mesh.boundingSphere!
     scene.add(group.mesh)
   }
+  // By these distances the shader has let down the blades a level lacks.
+  const grassLevel = (distance: number) => (distance < 4 ? 0 : distance < 23 ? 1 : distance < 40 ? 2 : 3)
   const tiles = 11
   const roam = meadow(
     scene,
@@ -3219,14 +3220,17 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       ladder('sward').slice(0, 1),
     ).meshes[0],
   )
-  const plotted = lawnPlots(scene, turf)
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
   const lawns = (eye: T.Vector3) => {
     roam(eye)
-    plotted(eye)
+    for (const levels of turf) {
+      const { center, radius } = levels[0].boundingSphere!
+      const level = grassLevel(eye.distanceTo(center) - radius)
+      for (const [i, mesh] of levels.entries()) mesh.visible = i === level
+    }
   }
   // Whether the lawns are laid out for a pool just now, and not for the visitor.
   let elsewhere = false

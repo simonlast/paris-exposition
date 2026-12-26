@@ -27,14 +27,14 @@ export const standingGLSL = '(away<4. ? pow(min(1.,2.4/away),3.95) : .133*pow(mi
 export const standing = (away: number) =>
   away < 4 ? Math.min(1, 2.4 / away) ** 3.95 : 0.133 * Math.min(1, 9 / away) ** 1.25
 // Beyond this they have all sunk into the turf.
-export const gone = 40
+const gone = 40
 // A tile is drawn with the blades that may stand from one of these distances on.
-export const steps = [0, 2.6, 3, 3.5, 4, 10, 13, 17, 22, 28, 34]
-export const stepAt = (away: number) => steps.filter((from) => from <= away).length - 1
+const steps = [0, 2.6, 3, 3.5, 4, 10, 13, 17, 22, 28, 34]
+const stepAt = (away: number) => steps.filter((from) => from <= away).length - 1
 // Cells nearer than this are asked tile by tile.
-export const close = 9
+const close = 9
 // How far the visitor may go before that is done again.
-export const slack = 0.3
+const slack = 0.3
 // Half of a tile, with the blades that lean over its edge.
 const half = 0.37
 // The shader wants more green than this in the ground picture, of 255.
@@ -71,42 +71,6 @@ function growing() {
     return false
   }
 }
-
-type Round = { eye: T.Vector3; meshes: T.InstancedMesh[]; used: number }
-// What is laid out for the place somebody stands at stays until they have gone `slack` from it.
-// A pool takes its pictures from its own place, so that of the visitor stays meanwhile.
-export function rounds(
-  lay: (eye: T.Vector3) => T.InstancedMesh[],
-  drop: (mesh: T.InstancedMesh) => void,
-) {
-  const all: Round[] = []
-  let turn = 0
-  const show = (one?: Round) => {
-    for (const r of all) for (const mesh of r.meshes) mesh.visible = r === one
-  }
-  return {
-    // Shows it, and tells the place it was laid out for.
-    at(eye: T.Vector3) {
-      let round = all.find((r) => r.eye.distanceTo(eye) < slack)
-      if (!round) {
-        if (all.length < 3) all.push((round = { eye: new T.Vector3(), meshes: [], used: 0 }))
-        else round = all.reduce((a, b) => (a.used < b.used ? a : b))
-        for (const mesh of round.meshes) {
-          mesh.visible = false
-          drop(mesh)
-        }
-        round.eye.copy(eye)
-        round.meshes = lay(eye)
-      }
-      round.used = ++turn
-      show(round)
-      return round.eye
-    },
-    none: () => show(),
-  }
-}
-// The quarter of the compass something lies in, so that what is behind is not drawn.
-export const quarter = (a: number, b: number) => (a > b ? 1 : 0) + (a > -b ? 2 : 0)
 
 // `tiles` is one full cell with its corner at the origin and every blade of each tile.
 export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
@@ -191,16 +155,26 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
   }
   // Cells beyond `close`, each one mesh.
   const cells = new Map<string, { mesh: T.InstancedMesh; used: number; step: number }>()
+  // The tiles round a visitor. A pool takes its pictures from its own place, so that of the
+  // visitor stays meanwhile.
+  const rounds: { eye: T.Vector3; meshes: T.InstancedMesh[]; used: number }[] = []
   const span = Math.ceil(gone / cell)
   let turn = 0
   const outside = (v: number, i: number) => Math.max(i * cell - v, 0, v - (i + 1) * cell)
 
-  // The tiles round a visitor.
-  const laid = rounds(
-    (eye) => {
+  function layClose(eye: T.Vector3) {
+    let round = rounds.find((r) => r.eye.distanceTo(eye) < slack)
+    if (!round) {
+      if (rounds.length < 3) rounds.push((round = { eye: new T.Vector3(), meshes: [], used: 0 }))
+      else round = rounds.reduce((a, b) => (a.used < b.used ? a : b))
+      for (const mesh of round.meshes.splice(0)) {
+        mesh.visible = false
+        spare.push(mesh)
+      }
+      round.eye.copy(eye)
       const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]
       const near = Math.ceil(close / cell)
-      // By step and by quarter of the compass.
+      // By step and by quarter of the compass, so that what lies behind is not drawn.
       const groups = new Map<number, number[][]>()
       for (let i = ci - near; i <= ci + near; i++)
         for (let j = cj - near; j <= cj + near; j++) {
@@ -210,28 +184,28 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
             const [a, b] = [i * cell + x - eye.x, j * cell + z - eye.z]
             const flat = Math.hypot(Math.max(0, Math.abs(a) - half), Math.max(0, Math.abs(b) - half))
             const step = stepAt(Math.max(0, Math.hypot(flat, Math.max(0, eye.y - 0.15)) - slack))
-            const group = 4 * step + quarter(a, b)
+            const group = 4 * step + (a > b ? 1 : 0) + (a > -b ? 2 : 0)
             if (!groups.has(group)) groups.set(group, [])
             groups.get(group)!.push(tile)
           }
         }
-      const meshes: T.InstancedMesh[] = []
       for (const [group, list] of groups)
         for (let n = 0; n < list.length; n += count) {
           const mesh = take()
           fill(mesh, ci, cj, list.slice(n, n + count), group >> 2)
-          meshes.push(mesh)
+          round.meshes.push(mesh)
         }
-      return meshes
-    },
-    (mesh) => spare.push(mesh),
-  )
+    }
+    round.used = turn
+    for (const r of rounds) for (const mesh of r.meshes) mesh.visible = r === round
+    return round.eye
+  }
 
   return (eye: T.Vector3) => {
     turn++
     const low = eye.y < gone && inGardens(eye.x, eye.z, gone)
     if (low) {
-      const from = laid.at(eye)
+      const from = layClose(eye)
       const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]
       for (let i = ci - span; i <= ci + span; i++)
         for (let j = cj - span; j <= cj + span; j++) {
@@ -252,7 +226,7 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
           if (own.step !== step) own.mesh.geometry = shapes[(own.step = step)]
           own.used = turn
         }
-    } else laid.none()
+    } else for (const r of rounds) for (const mesh of r.meshes) mesh.visible = false
     for (const [key, own] of cells) {
       own.mesh.visible = own.used === turn
       // Some pools look from elsewhere in the same frame, so a cell is kept for a while.
