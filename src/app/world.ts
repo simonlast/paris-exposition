@@ -623,7 +623,8 @@ export async function world(
     farShadeLacks = false
   // The crisp shadows around the visitor.
   const circle = sunCircle()
-  let circleShut = false
+  let circleShut = false,
+    freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
   // Whether it has all of that.
@@ -959,7 +960,11 @@ export async function world(
       const lacks = circle.moves() && joined.shadeLacks()
       const ready = !fresh || shadeStands()
       const share = circle.share(performance.now(), { fresh, ready, lacks })
-      joined.shadeHeld(!share)
+      // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
+      // those went before what is in view. If they don't come it asks after all.
+      if (fresh) freshSince ??= performance.now()
+      const comes = fresh && !!madeShade && performance.now() - freshSince! < 2500
+      joined.shadeHeld(!share || comes)
       crispness(share)
       if (!share !== circleShut) {
         circleShut = !share

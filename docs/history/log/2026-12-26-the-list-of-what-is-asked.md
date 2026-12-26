@@ -7,5 +7,7 @@
 - **Why the list lacked them:** its second round asked the card every 150 ms what the views need. The card tells that only once every view has answered, which was at 17.1 s. The mini counted: nothing missing at
   every look before the door, though 162 pieces were.
 - **Now** the second round writes down each piece as it is asked for on the way to the door (`tools/firstPage.js`).
-- **Expected:** about 1 s sooner, and 12 MB or more less on the line. Neither made nor timed yet, as only a Mac's card can make the list.
-- **Watch for** `steps wanted on the way to the door` in the list's own words: it should be some thousands, and the file grow by no more than 12 MB.
+- **On the mini:** the door after 17.2 s in both visits instead of 17.5, 197.6 MB before it instead of 201, and 8.1 s instead of 8.6 on a second visit. The surroundings took 1.2 s, not 1.8. What was left of
+  that: 20 MB for the sun came first, and only then what is in view. The sun is to ask for nothing before the door, but the first pictures were drawn a moment before the large map had its squares, and in
+  those it did. In the visits of 55.18 it happened not to.
+- **Then** it asks for nothing in those either, for 2.5 s at most (world.ts). Expected 0.5 s. Not timed.
