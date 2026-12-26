@@ -1,6 +1,6 @@
 // Fetches packed files in a worker. A page has only so much memory and so many requests, so
 // few files come at a time, and one that fails is asked for again.
-import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js'
+import { gunzip } from './inflate.ts'
 
 const pauses = [400, 1200, 3000]
 // An answer that never ends would hold up for ever whatever waits for it, and nobody would ask
@@ -14,7 +14,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
  * parts a second they come to hundreds of megabytes.
  */
 export const unpackSmall = (packed: Uint8Array<ArrayBuffer>) =>
-  Promise.resolve(gunzipSync(packed) as Uint8Array<ArrayBuffer>)
+  new Promise<Uint8Array<ArrayBuffer>>((done) => done(gunzip(packed)))
 
 export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayBuffer>>) {
   const stream = packed instanceof ReadableStream ? packed : new Blob([packed]).stream()

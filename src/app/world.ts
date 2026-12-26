@@ -481,6 +481,8 @@ export async function world(
       }
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
+      const store = joined.store()
+      if (library && opening && store) store.mends = false
       // While shaders are made, the shapes of the first view go to the card.
       void library?.known.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
@@ -569,9 +571,12 @@ export async function world(
   let unprepared = !!(over && opening)
   // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
   let hurried: Promise<void> | undefined
+  let behindDoor = !!opening && !!library
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  // Ends once every shape has its outline. What is only finer waits for that.
+  let outlined: Promise<unknown> = Promise.resolve()
   // The first pictures after it have enough to do as well.
   const allMade = risen.then(async () => {
     for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
@@ -837,6 +842,16 @@ export async function world(
       poolsLeft = true
       renewSite()
     }
+    // Until every shape has its outline, only the shade that is seen comes from the files.
+    if (behindDoor)
+      site.only(
+        shadeInView(
+          site.uniforms,
+          sun.position.clone().sub(sun.target.position).normalize(),
+          new T.Frustum().setFromProjectionMatrix(projection),
+          camera.position,
+        ).map(({ i }) => i),
+      )
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
       !stored &&
@@ -1026,7 +1041,7 @@ export async function world(
     prepareRest = undefined
     // Everybody's fine statues and plants are 30 MB, which would share the line with what the first
     // view still waits for.
-    if (sendRest) void risen.then(sendRest)
+    if (sendRest) void risen.then(() => outlined).then(sendRest)
     sendRest = undefined
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
@@ -1092,14 +1107,23 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    if (!thrifty) joined?.outlines()
-    library.ahead(thrifty ? 150e6 : 600e6)
+    // What gives each shape its outline comes before that, or whoever jumps now sees houses as triangles.
+    if (!thrifty)
+      outlined = Promise.race([joined?.outlines(), new Promise<void>((done) => setTimeout(done, 8000))])
+    void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   void finishes.groundMaps
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
-  kept?.walked()
+  // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
+  void outlined.then(() => {
+    kept?.walked()
+    behindDoor = false
+    site.only()
+    const store = joined?.store()
+    if (store) store.mends = true
+  })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
