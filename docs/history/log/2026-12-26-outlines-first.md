@@ -21,3 +21,12 @@ On the Mac mini a jump 5 s after the door shows the house whole at once, three t
 
 - While outlines are missing where somebody goes, what is on the line stops and begins anew afterwards, and the file of the place waits (`hurry` in `src/marquetry/library.worker.ts`, `rush` in `files.ts`). What they need themselves goes on, with the simpler steps they are written against. Without those a few waited until the end of the rush.
 - Measured in a container on a line of 100 Mbit/s with 500 other steps under way: 30 urgent steps of Moser's garden are all there after 0.28 to 0.38 s instead of 0.51 to 0.88, four runs each. The Mac mini has not tried it.
+
+## All outlines in one file
+
+Asking first was still not enough at the very moment of the door: on the Mac mini, with 55.8, the house was a triangle for half a second to a second. The outlines of the whole fair lie in 62 MB of blocks, as a block holds much else.
+
+- `tools/outlineFile.mjs` writes them in one file at the build, in the form of a place's file (`src/marquetry/drawn.ts`): the pieces of 2,120 shapes that are off by 0.1 m or more without, each written alone, the worst first. 13.4 MB, made in 46 s, and only again when shapes change.
+- The page fetches it once the first view is there, before the door opens (`outlined` in `src/app/world.ts`). It is number 0 and comes beside the file of any place. Whoever jumps meanwhile still asks for what is missing there by itself. If the file fails, they come one by one as before.
+- Measured in a container on a line of 100 Mbit/s: half of the shapes after 0.6 s instead of 1.9, all after 1.15 s instead of 4.5. They take 26 MB on the card.
+- The Mac mini has not tried it.

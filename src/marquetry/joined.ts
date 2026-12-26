@@ -2823,7 +2823,10 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
-    async bring({ steps, drawn, of: file = 0 }: Known, keep = false) {
+    /** Takes in the outlines of the whole scene as their file comes. */
+    outline: ({ drawn }: Known) =>
+      void (drawn && store?.bringDrawn(0, ({ source }) => drawn.get(source.where?.[0] ?? -1))),
+    async bring({ steps, drawn, of: file = 1 }: Known, keep = false) {
       if (!store) return
       const of = ({ source }: Shape) => source.where?.[0] ?? -1
       if (drawn) store.bringDrawn(file, (shape) => drawn.get(of(shape)), keep)
