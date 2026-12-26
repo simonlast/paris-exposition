@@ -235,6 +235,7 @@ export async function world(
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
+      rush: apart.rush,
       free: apart.free,
     }
   })
@@ -575,6 +576,8 @@ export async function world(
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
+  // Ends once every shape has its outline. What is only finer waits for that.
+  let outlined: Promise<unknown> = Promise.resolve()
   // The first pictures after it have enough to do as well.
   const allMade = risen.then(async () => {
     for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
@@ -666,11 +669,13 @@ export async function world(
       h = canvas.clientHeight
     // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
     // A page that is drawn only when asked has to come back for that.
-    const { rests: still, soon } = eyeRests(
+    const { rests: calmly, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
       begun,
       pushes && !lens,
     )
+    // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
+    const still = calmly || !!lens
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
     // Not while a place is still coming, as that takes time of its own.
     else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
@@ -838,7 +843,7 @@ export async function world(
       poolsLeft = true
       renewSite()
     }
-    // Until one can walk, only the shade that they see comes from the files.
+    // Until every shape has its outline, only the shade that is seen comes from the files.
     if (behindDoor)
       site.only(
         shadeInView(
@@ -1003,6 +1008,7 @@ export async function world(
               crop.h / crop.height,
             )
           : new T.Vector4(0, 0, 1, 1),
+        held: sky.held.value,
         paint: (paint) => {
           smoke.value = -1
           paint()
@@ -1036,7 +1042,7 @@ export async function world(
     prepareRest = undefined
     // Everybody's fine statues and plants are 30 MB, which would share the line with what the first
     // view still waits for.
-    if (sendRest) void risen.then(sendRest)
+    if (sendRest) void risen.then(() => outlined).then(sendRest)
     sendRest = undefined
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
@@ -1102,18 +1108,23 @@ export async function world(
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
-    if (!thrifty) joined?.outlines()
-    library.ahead(thrifty ? 150e6 : 600e6)
+    // What gives each shape its outline comes before that, or whoever jumps now sees houses as triangles.
+    if (!thrifty)
+      outlined = Promise.race([joined?.outlines(), new Promise<void>((done) => setTimeout(done, 8000))])
+    void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   void finishes.groundMaps
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
-  kept?.walked()
-  behindDoor = false
-  site.only()
-  const store = joined?.store()
-  if (store) store.mends = true
+  // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
+  void outlined.then(() => {
+    kept?.walked()
+    behindDoor = false
+    site.only()
+    const store = joined?.store()
+    if (store) store.mends = true
+  })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
@@ -1140,6 +1151,7 @@ export async function world(
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
+    lastPart: string | undefined,
     stills = 0,
     since = 0,
     smooth: number | undefined,
@@ -1169,7 +1181,7 @@ export async function world(
     waited = what
   }
   const drawn: typeof draw = (...now) => {
-    const [v, , lens] = now
+    const [v, , lens, crop] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     reached(v)
     if (here !== last) {
@@ -1179,6 +1191,10 @@ export async function world(
       shown = !lens
     }
     last = here
+    // Another part of a photograph lacks other shapes, but it has been shown already.
+    const part = crop && [crop.x, crop.y, crop.width, crop.w].join()
+    if (part !== lastPart) stills = 0
+    lastPart = part
     if (lens && unprepared) {
       if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
       waitsFor('ways to draw')
@@ -1195,7 +1211,7 @@ export async function world(
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = !!lens || !joined?.told()?.missed || stills >= 120
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && (!!lens || !site.fromFiles())
     if (stills >= answers && fine && !rough() && !waits && shown) {
@@ -1215,8 +1231,9 @@ export async function world(
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
-    joined?.expect(v.x, eyeLevel(v), v.z)
+    const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
+    if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
@@ -1271,6 +1288,13 @@ export async function world(
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
     }
   }
+  /** Whether the picture of a photograph drawn last has all there is room for. */
+  const finished = () =>
+    shown &&
+    stills >= (library ? answers : 0) &&
+    !rough() &&
+    !(mirrorsWait || unsharp || poolsLeft) &&
+    (!kept || kept.sharpest())
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /** Whether nobody would see that anything in view is missing. */
@@ -1341,6 +1365,7 @@ export async function world(
     push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    finished,
     /** Whether nothing in the picture drawn last will get finer. */
     sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,

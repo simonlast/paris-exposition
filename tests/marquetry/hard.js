@@ -174,6 +174,8 @@ export const cases = {
     const { joined } = it
     look(camera, ...places[0])
     if (joined) {
+      // Nothing may be on its way when they come, or it would bring the rest of them.
+      window.renderProbe.unfed = true
       it.draw()
       await it.turn()
       const store = joined.store()
@@ -212,7 +214,7 @@ export const cases = {
     look(camera, ...places[0])
     await it.rest()
     for (let n = 0; joined?.store().gaps(); n++) {
-      if (n > 200) throw Error('Something never came')
+      if (n > 600) throw Error('Something never came')
       it.draw()
       await it.turn()
     }
