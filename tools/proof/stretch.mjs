@@ -283,6 +283,7 @@ const save = (name, frames, told) => {
 
 const poseOf = ({ stop, x, z, y, yaw, pitch }) =>
   `#${[stop ?? 0, x, z, y, yaw, pitch, 1, -1, 'explore'].join(',')}`
+const photoOf = (one) => `${poseOf(one)}&match=${one.id}`
 const go = (page, hash) => () =>
   page.evaluate((hash) => {
     location.hash = hash
@@ -334,15 +335,15 @@ try {
   }
   if (parts.includes('early')) {
     // Whoever has just come in clicks at once.
-    for (const one of chosen.slice(0, 2)) {
+    for (const one of option('file') ? chosen : chosen.slice(0, 2)) {
       const visitor = await newVisitor()
       const { page } = await open(visitor)
-      await leaps(page, (one) => `${poseOf(one)}&match=${one.id}`, `early ${one.id}`, 20, [one])
+      await leaps(page, one.photo === false ? poseOf : photoOf, `early ${one.id}`, 20, [one])
       await visitor.close()
     }
   }
   for (const [part, hashOf] of [
-    ['photos', (one) => `${poseOf(one)}&match=${one.id}`],
+    ['photos', photoOf],
     ['places', poseOf],
   ]) {
     if (!parts.includes(part)) continue

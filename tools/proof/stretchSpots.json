@@ -1,0 +1,66 @@
+{
+  "why": "Five spots of open ground drawn by lot on 26 December 2026, with no photograph within 15 m. For stretch.mjs --file=. The verdict draws others.",
+  "photographs": [
+    {
+      "id": "spot-1",
+      "name": "No photograph within 15 m",
+      "photo": false,
+      "stop": 0,
+      "x": -420.05,
+      "z": -65.43,
+      "y": 1.62,
+      "yaw": 40,
+      "pitch": 0
+    },
+    {
+      "id": "spot-2",
+      "name": "No photograph within 15 m",
+      "photo": false,
+      "stop": 0,
+      "x": 72.18,
+      "z": 305.42,
+      "y": 1.62,
+      "yaw": 21,
+      "pitch": 0
+    },
+    {
+      "id": "spot-3",
+      "name": "No photograph within 15 m",
+      "photo": false,
+      "stop": 0,
+      "x": -73.72,
+      "z": 244.47,
+      "y": 1.62,
+      "yaw": 189,
+      "pitch": 0
+    },
+    {
+      "id": "spot-4",
+      "name": "No photograph within 15 m",
+      "photo": false,
+      "stop": 0,
+      "x": -18.36,
+      "z": 6.95,
+      "y": 1.62,
+      "yaw": 161,
+      "pitch": 0
+    },
+    {
+      "id": "spot-5",
+      "name": "No photograph within 15 m",
+      "photo": false,
+      "stop": 0,
+      "x": -143.88,
+      "z": -173.58,
+      "y": 1.62,
+      "yaw": 282,
+      "pitch": 0
+    }
+  ],
+  "spots": [
+    { "name": "entrance", "x": 0, "z": -128, "y": 1.72, "yaw": 180, "pitch": 0, "walk": true },
+    { "name": "bridge", "x": 3, "z": -5, "y": 1.72, "yaw": 180, "pitch": 0, "walk": true },
+    { "name": "Moser", "x": 183.6, "z": -182.9, "y": 1.62, "yaw": 268, "pitch": -6, "walk": true },
+    { "name": "esplanade", "x": 0, "z": 190, "y": 1.72, "yaw": 180, "pitch": 0 }
+  ]
+}
