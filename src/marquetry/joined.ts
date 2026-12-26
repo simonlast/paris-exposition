@@ -2087,8 +2087,8 @@ export function* joining(
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
-      // may need as much again: a shadow that is a little coarse shows less than a leaf that is.
-      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 / 4 : 1 / 8) : 1,
+      // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
+      weight: by !== views!.eye && !probe?.sameRank && unfinished() ? (texel ? 1 : 0.5) * waits() : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2120,6 +2120,9 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
+  // How much less than the eye's own picture all else counts until that is there: next to nothing. With
+  // a quarter, a new place had three times as many bytes sent before its picture was whole.
+  const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
@@ -2174,8 +2177,9 @@ export function* joining(
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     }
-    chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
-    if (unseen || store!.crowded() || probe?.noAhead) return
+    const landing = !unseen && !probe?.sameRank && unfinished()
+    chooser!.about(look, { later: landing ? waits() / 4 : undefined })
+    if (unseen || store!.crowded() || probe?.noAhead || (landing && !probe?.mixed)) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
