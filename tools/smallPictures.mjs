@@ -115,7 +115,8 @@ export async function smallPictures(root) {
     }
   }
   await Promise.all(Array.from({ length: availableParallelism() }, bench))
-  made.sort((a, b) => (a.key < b.key ? -1 : 1))
+  // The page reads them as they come. Nothing is built from the ground's, so those come last.
+  made.sort((a, b) => halfway.has(a.key) - halfway.has(b.key) || (a.key < b.key ? -1 : 1))
   const places = {}
   let at = 0
   for (const { key, data, times, width, height, colour } of made) {
