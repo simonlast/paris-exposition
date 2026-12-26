@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blocksAround, readCells, runsOf } from '../src/light/air.ts'
+import { blocksAround, runsOf } from '../src/light/air.ts'
+import { readCells } from '../src/light/cells.ts'
 
 // Cells as `bytes_of` in tools/light/air/air.py writes them: number by number, x fastest, each as its difference
 // to the middle one of the three beside it that came before.

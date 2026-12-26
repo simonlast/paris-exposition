@@ -1121,7 +1121,12 @@ function turfMaterial(map: T.Texture) {
           // which hand on light to each other, and that light is green.
           turfSky=mix(turfSky,vec3(1.35,1.45,1.1),softKnown);
         #endif
-        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);`,
+        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);
+        #ifdef SOFT_READ
+          vec3 above=mix(vec3(1.),fromAbove(abs(dot(normalize(vNormal),vViewPosition))),softKnown);
+          reflectedLight.directDiffuse*=above;
+          reflectedLight.indirectDiffuse*=above;
+        #endif`,
         )
   }
   return material
