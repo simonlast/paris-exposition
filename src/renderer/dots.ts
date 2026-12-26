@@ -31,42 +31,43 @@ export function restOf() {
   }
 }
 
-/** Milliseconds from the begin of a picture until the card is done, for sixty of them a second. */
-const enough = 13,
-  tooLong = 16
-/** So many pictures tell how long they take, and this long nothing is tried again after a bad try. */
+/** A picture that comes this many milliseconds after the one before is late, for sixty a second. */
+const late = 20
+/** So many pictures tell whether there is time to spare, and so few whether there is not. */
 const lately = 40,
-  caution = 20_000
+  soonest = 12
+/** This long nothing is tried again after a bad try, and twice as long after each further one. */
+const caution = 60_000
 /**
- * Finds out how many dots there is time for while one moves. More of them are only given when one
- * sets off, as the pictures of another size cost a moment. Fewer come at once.
+ * Finds out how many dots there is time for while one moves. How long the card takes for a picture
+ * can't be told while the page works on the next one. So where nearly all pictures come in time it is
+ * tried, but only when one sets off, as the pictures of another size cost a moment. Fewer come at once.
  */
 export function stagesOf() {
   let stage = 0,
-    took: number[] = [],
+    after: number[] = [],
+    bad = 0,
     careful = -Infinity
-  const inOrder = () => [...took].sort((a, b) => a - b)
+  const share = () => after.filter((ms) => ms > late).length / after.length
   const to = (next: number) => {
     stage = next
-    took = []
+    after = []
   }
   return {
     stage: () => stage,
     /** One sets off, on a page of so many dots of its own and with a screen that has more. */
     setsOff(w: number, h: number, screen: number, now: number) {
-      if (took.length < lately || stage === more.length || now < careful) return
+      if (after.length < lately || stage === more.length || now < careful || share() > 0.05) return
       const dots = (stage: number) => ratioFor(w, h, screen, false, stage) ** 2
-      const grows = dots(stage + 1) / dots(stage)
-      // As if all of the time went into dots, which is more than it can be.
-      if (grows > 1.01 && inOrder()[Math.floor(0.9 * took.length)] * grows < enough) to(stage + 1)
+      if (dots(stage + 1) > 1.01 * dots(stage)) to(stage + 1)
     },
-    /** A picture drawn in motion took so long. */
+    /** A picture drawn in motion came so long after the one before. */
     took(ms: number, now: number) {
-      took.push(ms)
-      if (took.length > lately) took.shift()
-      if (!stage || took.length < lately / 2 || inOrder()[took.length >> 1] <= tooLong) return
+      after.push(ms)
+      if (after.length > lately) after.shift()
+      if (!stage || after.length < soonest || share() <= 0.15) return
       to(stage - 1)
-      careful = now + caution
+      careful = now + caution * 2 ** bad++
     },
   }
 }

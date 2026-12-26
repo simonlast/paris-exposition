@@ -3,14 +3,14 @@ import test from 'node:test'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
 import { drawnOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
-import { readAlone, reader, readPieces } from '../../src/marquetry/file.ts'
+import { readAlone, reader, readPieces, ready } from '../../src/marquetry/file.ts'
 import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
 import { card } from './card.mjs'
 
-await MeshoptEncoder.ready
+await Promise.all([ready, MeshoptEncoder.ready])
 const ball = new T.SphereGeometry(1, 160, 120)
 const { head, body } = await cutShape(jobOf(ball, 0, ball.index.count, 1, sheetOf(ball).layout))
 const pieces = readPieces(head.slice())

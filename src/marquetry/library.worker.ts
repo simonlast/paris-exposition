@@ -3,12 +3,11 @@ import type { Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
-import type { Mixing } from './mixes.ts'
 import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, wholeFile } from './wholeFile.ts'
+import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -29,10 +28,10 @@ export type Ask =
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
-  | { place: string; of: number }
+  | { place: string; of: number; later?: boolean }
+  /** The rest of such a file may come, whose first complete picture was all that was wanted. */
+  | { rest: true }
   | { known: Steps }
-  /** What the corners of a shape mix (mixes.ts): what there is to know of it, or a question. */
-  | (Mixing & { where?: number[] })
 export type Answer =
   /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
@@ -44,10 +43,6 @@ export type Answer =
   | { there: number }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
-  /** What the vertices of a step mix, piece after piece. */
-  | { shape: number; step: number; mix: Uint32Array<ArrayBuffer> }
-  /** All steps that were asked for before this question have their mixes. */
-  | { over: number }
 
 const fetched = fetcher(96)
 const store = openShelf('marquetry')
@@ -60,20 +55,12 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 // Those who read, each with shapes of its own.
 let readers: MessagePort[] = []
 let readerOf: ReturnType<typeof sharer>
-// How many readers have yet to say that they are done, for each question.
-const overs = new Map<number, number>()
 // Steps that are being read, by their number.
 const under = new Map<number, () => void>()
 async function serve(port: MessagePort, need: Need) {
   if ('read' in need) {
     under.get(need.read)?.()
     return void under.delete(need.read)
-  }
-  if ('over' in need) {
-    const left = overs.get(need.over)! - 1
-    if (left) return void overs.set(need.over, left)
-    overs.delete(need.over)
-    return post({ over: need.over })
   }
   if ('part' in need) {
     const bytes = await (need.of === goal?.of ? goal.coming : undefined)?.part(need.part)
@@ -190,20 +177,24 @@ let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
 let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
-/** Has it read as it comes. Nothing that nobody asked for is on the line meanwhile. */
-async function goTo(place: string, of: number) {
+let release = () => {}
+const released = new Promise<void>((done) => (release = done))
+/** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
+async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
     const { signal } = mine.stop
-    const file = await wholeFile(place, await store, { signal, priority: 'high' })
+    const line = later ? inTwo(picture, released) : fetch
+    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     post({ steps: new Map(), drawn: all.drawn, of })
     const last = firstRound(all.drawn)
+    if (last >= 0 && all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
@@ -250,7 +241,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
-  if ('place' in data) return void goTo(data.place, data.of)
+  if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('rest' in data) return release()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)
@@ -267,7 +259,6 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return void ahead(data.ahead).catch(() => {})
   }
   if ('known' in data) return void readEarly(data.known).catch(() => {})
-  if ('shape' in data && !('id' in data)) return mixing(data)
   const { id, by } = data
   if ('step' in data || 'cut' in data) {
     const { shape, where } = data
@@ -276,28 +267,6 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   } else if (wanted.rank(id, by)) post({ id, dropped: true })
 }
 const places = new Map<number, Where>()
-/** Tells the readers of a shape what its corners mix, in the order in which it is said here. */
-function mixing({ where, ...ask }: Mixing & { where?: Where }) {
-  if (where) places.set(ask.shape, where)
-  void library!.then(
-    () => {
-      const at = places.get(ask.shape)!
-      if (!('again' in ask)) {
-        const all = readerOf.all(at)
-        if ('over' in ask) overs.set(ask.over, all.length)
-        for (const i of all) readers[i].postMessage({ ...ask, at } satisfies Order)
-        return
-      }
-      const each: number[][] = readers.map(() => [])
-      // A small shape is known to its own reader alone, its simplest step too.
-      for (const step of ask.again) each[step < 0 ? readerOf.all(at)[0] : readerOf(at, step)].push(step)
-      each.forEach(
-        (again, i) => again.length && readers[i].postMessage({ ...ask, again } satisfies Order),
-      )
-    },
-    () => {},
-  )
-}
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])
@@ -315,14 +284,13 @@ const bring = (id: number, shape: number, what: number | Cut) =>
       () => {
         const where = places.get(shape)!
         if (typeof what === 'number') {
-          const order: Order = { read: id, shape, where, step: what }
+          const order: Order = { read: id, where, step: what }
           return readers[readerOf(where, what)].postMessage(order)
         }
-        // Any of those who know the shape can read it, and what it mixes.
+        // Any of those who know the shape can read it.
         const some = readerOf.all(where)
         readers[some[id % some.length]].postMessage({
           read: id,
-          shape,
           where,
           cut: what,
         } satisfies Order)

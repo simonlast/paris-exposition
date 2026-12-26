@@ -4,9 +4,7 @@ import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
-import { across, type Layout } from './sheet.ts'
-import type { Mixes } from './mixes.ts'
-import type { Sampled } from './samples.ts'
+import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 import { probe } from './switches.ts'
 
@@ -18,15 +16,11 @@ import { probe } from './switches.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
-  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'mixesOf' | 'cut'>
+  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'cut'>
   /** Reads pieces from the file of a place (drawn.ts). */
   cut?: (cut: Cut, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
-  /** What the vertices mix (mixes.ts), for shapes with samples. Then each has room for that on the card. */
-  mixes?: Mixes
-  /** How to find it where the steps are read, if that is somewhere else. */
-  mixesOf?: (sampled: Sampled, layout: Pick<Layout, 'fields'>) => Mixes
 }
 export type Shape = Pieces & {
   source: Source
@@ -213,11 +207,8 @@ export function storeOf(
   let worst: { shape: Inner; step: number; off: number }[] | undefined
   // How often a step could not be read.
   const lost = new Map<number, number>()
-  const plainOf = ({ vertices, stride, count }: Shape, i: number) =>
+  const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  // What a vertex mixes lies behind the corners.
-  const texelsOf = (shape: Shape, i: number) =>
-    plainOf(shape, i) + (shape.source.mixes && corners ? shape.vertices[i] : 0)
   type Asked = { shape: Inner; step: number; by: number; call: number; who: string }
   let asked: Asked[] = []
   // Of these the ones from a list, by name, and whether whoever set out for its place is there.
@@ -229,7 +220,6 @@ export function storeOf(
     by: number
     pieces: Piece[] | Parcel
     who: string
-    mix?: Uint32Array
   }
   let came: Came[] = []
   // The steps that came since somebody counts (`counts`).
@@ -263,7 +253,6 @@ export function storeOf(
     /** Whether steps are there of which some pieces never came. */
     gaps: () => gappy.size > 0,
     present,
-    mixAgain,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
      * That is better than a view where some of it is far too coarse.
@@ -285,7 +274,7 @@ export function storeOf(
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
-    waits: () => coming.length + asked.length + came.length + fresh.length + away > 0,
+    waits: () => coming.length + asked.length + came.length + away > 0,
     /**
      * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
      * wants to know puts an empty object here.
@@ -517,15 +506,9 @@ export function storeOf(
       store.sent += 16 * texels
       return true
     }
-    const { corner, rows: list, mix } = piece
+    const { corner, rows: list } = piece
     // Its corners lie behind its vertices already.
-    let data = new Uint32Array(list.buffer, 0, corners ? 4 * plainOf(shape, i) : list.length / 4)
-    if (texels > plainOf(shape, i)) {
-      const longer = new Uint32Array(4 * texels)
-      longer.set(data)
-      if (mix) longer.set(mix, data.length)
-      data = longer
-    }
+    const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
     write(at, texels, data)
     // A reader finds them on the card.
     if (!store.reader) shape.corner[i] = corner
@@ -559,62 +542,12 @@ export function storeOf(
     if (full) send(begin, across, full)
     if (texels > done) send(done, texels - done, 1)
   }
-  // What the vertices of a step mix by now, all in a row.
-  function mixed(shape: Inner, s: number, words: Uint32Array) {
-    if (shape.gone || !words.length) return
-    const many = shape.top.length
-    const [from, to] = s < 0 ? [0, many] : [shape.begin[s], shape.begin[s + 1]]
-    if (s >= 0 && shape.state[s] !== 2) {
-      const next = came.find((one) => one.shape === shape && one.step === s)
-      // What has not come yet will know it.
-      if (next) next.mix = words
-      for (const one of coming) if (one.shape === shape) one.mix.set(s, words)
-      return
-    }
-    if (laying.has(nameOf(shape, s))) lay()
-    for (let i = from, at = 0; i < to; i++) {
-      const texels = shape.vertices[i],
-        data = words.subarray(at, (at += 4 * texels))
-      // It never came (`fill`).
-      if (shape.place[i] < 0) continue
-      const behind = 4 * shape.place[i] + plainOf(shape, i)
-      // A row at a time, as it may begin anywhere in one.
-      for (let k = 0; k < texels;) {
-        const some = Math.min(texels - k, across - ((behind + k) % across))
-        write(behind + k, some, data.subarray(4 * k, 4 * (k + some)))
-        k += some
-      }
-    }
-    store.sent += words.byteLength
-  }
-  // What was found and is not on the card yet.
-  type Fresh = { shape: Inner; step: number; words: Uint32Array; done?: () => void }
-  let fresh: Fresh[] = []
-  /**
-   * Finds anew what all that is there of a shape mixes, once there are other samples. Over when all
-   * of it is on the card.
-   */
-  function mixAgain(shape: Shape) {
-    const mine = shape as Inner
-    const { mixes } = mine.source
-    if (!mixes) return Promise.resolve()
-    const steps = [-1]
-    mine.state.forEach((state, s) => state && steps.push(s))
-    return new Promise<void>((done) => {
-      mixes.again(steps, (step, words) => fresh.push({ shape: mine, step, words }))
-      // The answers come in the order of the questions.
-      mixes.over(() => fresh.push({ shape: mine, step: -1, words: new Uint32Array(0), done }))
-    })
-  }
   // The card has them. Without a reader their corners are still read here.
   function giveBack({ source }: Inner, pieces: Piece[] | Parcel) {
     if (isParcel(pieces)) return spent(pieces.data.buffer)
     if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
   }
   function land(shape: Inner, s: number, given: Piece[] | Parcel) {
-    const { mixes } = shape.source
-    if (mixes?.now && !isParcel(given))
-      for (const one of given) one.mix ??= mixes.now(one.rows, shape.stride, one.corner)
     const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
     const pieceAt = isParcel(pieces)
@@ -725,8 +658,6 @@ export function storeOf(
     /** The first lot that is not on the card yet, and its pieces once they are there. */
     next: number
     pieces: ({ which: number[]; pieces: Piece[] | Parcel }[] | undefined)[]
-    /** What was said about their mixes while they were on their way. */
-    mix: Map<number, Uint32Array>
     gone?: boolean
   }
   let coming: Lots[] = [],
@@ -752,7 +683,7 @@ export function storeOf(
       if (keep) for (const s of steps) kept.add(nameOf(shape, s))
       // Whoever was here before still has it.
       if (comes.has(shape) || steps.every((s) => shape.here[s])) continue
-      const one: Lots = { shape, lots: told, next: 0, pieces: [], mix: new Map() }
+      const one: Lots = { shape, lots: told, next: 0, pieces: [] }
       coming.push(one)
       const before: number[] = []
       for (const [n, lot] of told.entries()) {
@@ -797,7 +728,7 @@ export function storeOf(
   /** Takes in the lots that are there, those first that the file has first. */
   function takeIn(enough: () => boolean) {
     for (const one of [...coming]) {
-      const { shape, lots, pieces, mix } = one
+      const { shape, lots, pieces } = one
       while (!one.gone && pieces[one.next]) {
         if (enough()) return
         const { steps } = lots[one.next]
@@ -806,10 +737,6 @@ export function storeOf(
         if (some.length && !fill(shape, steps, some)) {
           giveUp(one)
           break
-        }
-        for (const s of steps) {
-          const words = mix.get(s)
-          if (words) mixed(shape, s, words)
         }
         if (++one.next < lots.length) continue
         one.gone = true
@@ -867,8 +794,6 @@ export function storeOf(
     if (high > rows) resize(Math.min(limit, high))
     await ready
     const simplest = (await shape.read(-1)) as Piece[]
-    if (source.mixes?.now)
-      for (const one of simplest) one.mix = source.mixes.now(one.rows, shape.stride, one.corner)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
@@ -1188,14 +1113,6 @@ export function storeOf(
         if (shape.here[s]) early.delete(name)
         else askUnder(shape, s, 1)
       }
-    // They only take the place of others, so they need no room.
-    let some = 0
-    while (some < fresh.length && store.sent - before < bytes / 2 && performance.now() < until) {
-      const { shape, step, words, done } = fresh[some++]
-      mixed(shape, step, words)
-      done?.()
-    }
-    fresh.splice(0, some)
     takeIn(() => store.sent - before >= bytes || (long < Infinity && performance.now() > until))
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
@@ -1204,7 +1121,6 @@ export function storeOf(
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.pieces)
-        if (next.mix && !full) mixed(next.shape, next.step, next.mix)
         if (!full) counted(next)
         continue
       }

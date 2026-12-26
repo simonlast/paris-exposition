@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { shelf } from '../../src/marquetry/shelf.ts'
-import { fetchHead, wholeFile } from '../../src/marquetry/wholeFile.ts'
+import { fetchHead, inTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
 
 function disk() {
   let bytes = new Uint8Array(0)
@@ -122,4 +122,42 @@ test('a file that ends with a part is whole once that has come', async () => {
   const [kept, far] = [shelf(disk(), disk()), partly(two)]
   while (await fetchHead('a', kept, 9e6, {}, far.bring));
   assert.deepEqual(await all(await wholeFile('a', kept, {}, far.bring)), two)
+})
+test('of a file in two the rest comes only once it may, and on the next visit nothing', async () => {
+  const far = partly()
+  const asked = []
+  const bring = (url, init) => (asked.push(init.headers?.Range), far.bring(url, init))
+  let go
+  const line = inTwo(1_100_000, new Promise((done) => (go = done)), bring)
+  const [parts, list] = [disk(), disk()]
+  const reading = all(await wholeFile('a', shelf(parts, list), {}, line))
+  await new Promise((done) => setTimeout(done, 50))
+  assert.deepEqual(asked, ['bytes=0-1099999'])
+  go()
+  assert.deepEqual(await reading, file)
+  assert.deepEqual(asked, ['bytes=0-1099999', 'bytes=1100000-'])
+  assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, line)), file)
+  assert.equal(asked.length, 2)
+})
+test('a file in two goes on where it broke off, in its first half and in the rest', async () => {
+  for (const until of [1_200_000, 2_300_000]) {
+    const far = partly()
+    const kept = shelf(disk(), disk())
+    const line = inTwo(1_500_000, Promise.resolve(), far.bring)
+    const reader = (await wholeFile('a', kept, {}, line)).getReader()
+    for (let got = 0; got < until;) got += (await reader.read()).value.length
+    await reader.cancel()
+    assert.deepEqual(await all(await wholeFile('a', kept, {}, line)), file)
+  }
+})
+test('a file shorter than its first part, and a server without parts, give all of it', async () => {
+  for (const [bytes, far] of [
+    [3e6, partly()],
+    [2_500_000, partly()],
+    [1e6, server()],
+  ])
+    assert.deepEqual(
+      await all(await wholeFile('a', undefined, {}, inTwo(bytes, Promise.resolve(), far.bring))),
+      file,
+    )
 })

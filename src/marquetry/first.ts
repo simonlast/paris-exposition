@@ -17,6 +17,8 @@ export type Coming = {
   whole: Promise<void>
   /** A packed part, once it is there, or nothing if the file broke off before it. */
   part(i: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
+  /** How many bytes of the file there are up to the end of a part. */
+  ends(i: number): number
 }
 type Line = ReadableStream<Uint8Array<ArrayBuffer>>
 
@@ -79,5 +81,6 @@ export async function readParts<Told extends { parts: number[] }>(
             }),
       )
   })()
-  return { told, whole, part: (i: number) => order[i]?.bytes }
+  const ends = (i: number) => parts.slice(0, i + 1).reduce((a, b) => a + b, 4 + long)
+  return { told, whole, part: (i: number) => order[i]?.bytes, ends }
 }

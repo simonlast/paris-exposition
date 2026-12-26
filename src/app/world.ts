@@ -21,9 +21,8 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
-import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
-import { lightPages, surfacesName, truth } from '../light/name'
-import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
+import { airWalk, expectAir, loadAir, walking } from '../light/air.ts'
+import { truth } from '../light/name'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
@@ -91,7 +90,7 @@ import { lateShapes } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { expectPictures, openSmall } from '../renderer/pictures'
+import { expectedCame, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
@@ -184,9 +183,8 @@ export async function world(
     there('forms', loadForms()),
     there('floor', loadFloor()),
     there('city plan', plan),
-    loadFine(),
     // Without it the walk has live light.
-    loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
+    loadAir(opening).catch((error) => console.warn('No soft light', error)),
   ])
   begins.then(begun, begun)
   const growing = building.then(() => there('trees', grownTrees(treesURL)))
@@ -214,7 +212,7 @@ export async function world(
     const go = async (place: string): Promise<Known> => {
       // Behind what the page can't begin without.
       if (fromTheGate) await Promise.all([first, fair, volumes])
-      const known = await apart.goTo(place)
+      const known = await apart.goTo(place, fromTheGate)
       if (known.drawn) return known
       return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
     }
@@ -236,6 +234,7 @@ export async function world(
       ahead: apart.ahead,
       near: apart.near,
       goTo: apart.goTo,
+      rest: apart.rest,
       free: apart.free,
     }
   })
@@ -452,36 +451,19 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
+  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
+  if (fromTheGate) void expectedCame().then(library?.rest)
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
-  const coatOf = library && surfacesName ? coatFinder(library.where) : undefined
-  const lit = (ready: Ready | undefined) =>
-    ready && { ...ready, coat: coatOf?.(ready.source.where) ?? ready.coat }
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
     ? undefined
-    : await inTurns(
-        joinInTurns(
-          renderer,
-          scene,
-          cutting,
-          false,
-          coatOf && find ? (...job) => lit(find(...job)) : find,
-          coatOf && 160 * 2 ** 20,
-          // One of the fullest places needs 5,100 (0, 150).
-          lightPages ?? 6144,
-        ),
-      )
+    : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
   if (probe) probe.joined = joined
   // The light of the walk that was traced ahead comes and goes around the visitor.
-  const surfaces = surfacesWalk(joined)
-  const traced = surfaces ? undefined : fineWalk(renderer)
-  // Some 120 MB of it lie around the gate, and nobody sees light on shapes that are not there. So
-  // the file of the first view comes before it.
-  let lineFree = !library
-  void library?.whole.then(() => (lineFree = true))
+  const soft = airWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -654,9 +636,9 @@ export async function world(
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
-  // Whether the last picture was one at rest, and when the card was done with it.
+  // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
-    doneAt = 0
+    before = 0
   let previousLight = '',
     // Whose sun the large shadow maps were drawn for.
     shadowsOf = ''
@@ -681,12 +663,17 @@ export async function world(
       h = canvas.clientHeight
     // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
     // A page that is drawn only when asked has to come back for that.
-    const { rests: still, soon } = eyeRests(
+    const { rests: calmly, soon } = eyeRests(
       [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
       begun,
       pushes && !lens,
     )
+    // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
+    const still = calmly || !!lens
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
+    // Not while a place is still coming, as that takes time of its own.
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
+    before = begun
     rested = still
     const stage = lens ? 0 : stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
@@ -859,13 +846,10 @@ export async function world(
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens && !stored) for (const draw of stale.splice(0)) draw()
-    fineUniforms.fineOn.value = lens?.id ? 0 : 1
+    walking.value = lens?.id ? 0 : 1
     if (!lens?.id) {
       const { x, y, z } = camera.position
-      traced?.follow(x, z, rough() || !!probe)
-      const e = camera.matrixWorld.elements
-      if (lineFree)
-        surfaces?.follow([x, y, z], [-e[8], -e[10]], rough() || !!probe, joined?.store()?.waits())
+      soft?.follow([x, y, z], !!probe)
     }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
@@ -1017,13 +1001,6 @@ export async function world(
     ;[smoke.value, mist.value] = thick
     riverGlimpse.stop()
     markers?.(camera)
-    // Not while a place is still coming, as that takes time of its own.
-    if (over && !lens && !still && !joined?.landing())
-      void over.idle().then(() => {
-        const now = performance.now()
-        stages.took(now - Math.max(begun, doneAt), now)
-        doneAt = now
-      })
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest()
@@ -1081,7 +1058,7 @@ export async function world(
     window.dispatchEvent(new Event('picture'))
   }
   if (!roomsLit)
-    lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
+    risen.then(lightRooms).catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1111,7 +1088,6 @@ export async function world(
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
-    kept?.walked()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
@@ -1122,6 +1098,7 @@ export async function world(
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
+  kept?.walked()
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
@@ -1148,6 +1125,7 @@ export async function world(
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
+    lastPart: string | undefined,
     stills = 0,
     since = 0,
     smooth: number | undefined,
@@ -1177,7 +1155,7 @@ export async function world(
     waited = what
   }
   const drawn: typeof draw = (...now) => {
-    const [v, , lens] = now
+    const [v, , lens, crop] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     reached(v)
     if (here !== last) {
@@ -1187,6 +1165,10 @@ export async function world(
       shown = !lens
     }
     last = here
+    // Another part of a photograph lacks other shapes, but it has been shown already.
+    const part = crop && [crop.x, crop.y, crop.width, crop.w].join()
+    if (part !== lastPart) stills = 0
+    lastPart = part
     if (lens && unprepared) {
       if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
       waitsFor('ways to draw')
@@ -1203,7 +1185,7 @@ export async function world(
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = !!lens || !joined?.told()?.missed || stills >= 120
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && (!!lens || !site.fromFiles())
     if (stills >= answers && fine && !rough() && !waits && shown) {
@@ -1221,6 +1203,7 @@ export async function world(
   let awaited: { view: View; since: number; there?: number } | undefined
   let going: typeof awaited
   const expect = (v: View) => {
+    expectAir(v)
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
@@ -1278,6 +1261,13 @@ export async function world(
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
     }
   }
+  /** Whether the picture of a photograph drawn last has all there is room for. */
+  const finished = () =>
+    shown &&
+    stills >= (library ? answers : 0) &&
+    !rough() &&
+    !(mirrorsWait || unsharp || poolsLeft) &&
+    (!kept || kept.sharpest())
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /** Whether nobody would see that anything in view is missing. */
@@ -1348,6 +1338,7 @@ export async function world(
     push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
+    finished,
     /** Whether nothing in the picture drawn last will get finer. */
     sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
@@ -1355,7 +1346,7 @@ export async function world(
     calm,
     shades,
     shade,
-    traced: surfaces ?? traced,
+    traced: soft,
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
   })

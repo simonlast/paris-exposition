@@ -7,7 +7,6 @@ import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/libr
 import { unpacked } from '../../src/marquetry/packed.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
-import { mixer } from '../../src/marquetry/samples.ts'
 import { sharer, steps } from '../../src/marquetry/steps.ts'
 
 const jobs = [1, 5, 9].map((radius) => prepare(new T.IcosahedronGeometry(radius, 40)).job)
@@ -48,13 +47,10 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
   const waiting = new Map()
   const asked = []
   let under = 0
-  const over = [],
-    mixed = []
   const readers = Array.from({ length: many }, () => {
     const obey = steps({
       async tell(need) {
         if ('read' in need) return void under--
-        if ('over' in need) return void over.push(need.over)
         if ('broken' in need) return library.broken(...need.broken)
         asked.push(need)
         const bytes =
@@ -66,7 +62,6 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
         obey({ got: need.need, bytes: spoil(bytes) })
       },
       give: (id, read) => waiting.get(id)(read?.pieces),
-      mixed: (shape, step, mix) => mixed.push([shape, step, mix]),
       unpack,
       blocks: (file) => !!blocks[file]?.length,
       packs,
@@ -75,13 +70,13 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
   })
   const readerOf = sharer(many, (where) => library.at(where).head)
   let ids = 0
-  const read = (where, step, shape = where[0]) =>
+  const read = (where, step) =>
     new Promise((done) => {
       under++
       waiting.set(ids, done)
-      readers[readerOf(where, step)]({ read: ids++, shape, where, step })
+      readers[readerOf(where, step)]({ read: ids++, where, step })
     })
-  return { library, readers, readerOf, read, over, mixed, asked, under: () => under }
+  return { library, readers, readerOf, read, asked, under: () => under }
 }
 const stepsOf = ({ library }) =>
   library.all().flatMap((where) => {
@@ -155,67 +150,4 @@ test('A block that came broken is fetched anew by whoever asks again', async () 
   assert.ok(once.some((got) => !got))
   const again = await Promise.all(wanted.map(({ where, step }) => all.read(where, step)))
   assert.ok(again.every(Boolean))
-})
-
-test('Every reader of a shape knows what its corners mix', async () => {
-  const all = await apart(3, false)
-  // The largest is shared out, and so all of them have to hear.
-  const where = all.library.all().at(-1)
-  const readers = all.readerOf.all(where).map((i) => all.readers[i])
-  assert.ok(readers.length > 1)
-  const { head, source } = all.library.at(where)
-  const { stride, begin } = readPieces(head)
-  const layout = {
-    fields: [
-      { name: 'position', word: 0, type: 'float', one: 1 },
-      { name: 'normal', word: 0, type: 'float', one: 1 },
-    ],
-  }
-  const sampled = { many: 40, size: [1, 1, 1] }
-  const ways = Float32Array.from({ length: 120 }, (_, i) => Math.sin(i * i))
-  const places = { level: 0, patches: [0], places: ways.map((v) => 9 * v), ways, space: 3 }
-  const known = mixer(sampled, layout)
-  const none = known.mix
-  for (const tell of readers) tell({ shape: 7, at: where, sampled, layout })
-  const readOf = reader()
-  const right = readOf(readPieces(head), source)
-  const wanted = [0, 5, begin.length - 2]
-  const mixes = async (step) => (await right(step)).map(({ rows }) => none(rows, stride))
-  // Before it knows any, each says that there is no mix.
-  for (const step of wanted)
-    assert.deepEqual(
-      (await all.read(where, step, 7)).map(({ mix }) => mix),
-      await mixes(step),
-    )
-  known.learn(places)
-  for (const tell of readers) tell({ shape: 7, learn: places, name: 'all' })
-  for (const step of wanted) {
-    const now = (await all.read(where, step, 7)).map(({ mix }) => mix)
-    assert.deepEqual(now, await mixes(step))
-    assert.ok(now[0].some((v) => v))
-  }
-  // Pieces that are on the card are looked through again, but only if something has changed for them.
-  for (const step of wanted) all.readers[all.readerOf(where, step)]({ shape: 7, again: [step] })
-  const over = async (id) => {
-    const before = all.over.length
-    for (const tell of readers) tell({ shape: 7, over: id })
-    while (all.over.length < before + readers.length) await new Promise((done) => setTimeout(done, 5))
-  }
-  await over(2)
-  assert.equal(all.mixed.length, 0)
-  const others = { ...places, ways: ways.map((v) => -v) }
-  known.learn(others)
-  for (const tell of readers) tell({ shape: 7, learn: others, name: 'others' })
-  for (const step of wanted) all.readers[all.readerOf(where, step)]({ shape: 7, again: [step] })
-  await over(3)
-  assert.equal(all.mixed.length, wanted.length)
-  for (const [shape, step, mix] of all.mixed) {
-    assert.equal(shape, 7)
-    assert.deepEqual(
-      [...mix],
-      (await mixes(step)).flatMap((one) => [...one]),
-    )
-  }
-  // The same shape under another name has none.
-  assert.equal((await all.read(where, 0, 8))[0].mix, undefined)
 })

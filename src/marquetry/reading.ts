@@ -58,11 +58,6 @@ export function readingApart(
     if ('complete' in data) return void (data.complete === places && complete())
     if ('there' in data) return void (data.there === places && (complete(), arrived()))
     if ('opened' in data) return hand(data.opened)
-    if ('over' in data) {
-      overs.get(data.over)?.()
-      return void overs.delete(data.over)
-    }
-    if ('mix' in data) return mixed.get(data.shape)?.(data.step, data.mix)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -78,8 +73,6 @@ export function readingApart(
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
-  const mixed = new Map<number, (step: number, words: Uint32Array) => void>()
-  const overs = new Map<number, () => void>()
   for (const one of [worker, ...readers]) {
     one.onmessage = take
     one.onerror = stopped
@@ -115,26 +108,6 @@ export function readingApart(
         told = true
       })
     }
-    read.mixesOf = ({ many, size, faces }, { fields }) => {
-      // It may come with more that no worker can be sent.
-      const sampled = { many, size, faces }
-      post({ shape, sampled, layout: { fields }, where: told ? undefined : where })
-      told = true
-      return {
-        learn: (learn, name) => post({ shape, learn, name }),
-        forget: (forget) => post({ shape, forget }),
-        face: (face) => post({ shape, face }),
-        again(again, tell) {
-          mixed.set(shape, tell)
-          post({ shape, again })
-        },
-        over(tell) {
-          const id = asks++
-          overs.set(id, tell)
-          post({ shape, over: id })
-        },
-      }
-    }
     return read
   }
   return {
@@ -151,9 +124,9 @@ export function readingApart(
     /**
      * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
      * Another one takes its place, and what is still asked of the one before fails. The same one
-     * goes on coming.
+     * goes on coming. With `later` no more than its first complete picture comes before `rest`.
      */
-    goTo(file: string) {
+    goTo(file: string, later = false) {
       if (last?.file === file) return last.known
       const known = new Promise<Known>((done) => {
         goals.set(++places, done)
@@ -161,13 +134,14 @@ export function readingApart(
         arrived()
         seen = new Promise((done) => (complete = done))
         way = new Promise((done) => (arrived = done))
-        post({ place: whole(file), of: places })
+        post({ place: whole(file), of: places, later })
       })
       const mine = (last = { file, known })
       // One that didn't come is asked for again.
       void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
       return known
     },
+    rest: () => post({ rest: true }),
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */
