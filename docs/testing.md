@@ -61,6 +61,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 | `node tools/shapesTouched.mjs <branch>`             | Files with which a branch may change the sky light                                        |
 | `node tools/loadTime.mjs`, `node tools/opening.mjs` | Stages of the opening                                                                     |
 | `node tests/marquetry/calls.mjs`                    | What our own code costs in a frame of many draws                                          |
+| `node tests/marquetry/keptBlocks.mjs`               | Pictures packed on one visit come packed on the next (1 min)                              |
 | `python3 tools/light/leaks.py --check`              | Stored light that leaks through walls                                                     |
 
 Tests of the old renderer, such as `tests/performance.mjs`, `motion.mjs`, `river.mjs`, `reflections.mjs`, `canopy.mjs` and `showcase.mjs`, draw the way before Marquetry. No command runs them, and they go when it goes.

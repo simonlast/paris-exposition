@@ -13,12 +13,12 @@ import { loadSculpture, sculpture } from '../src/kit/sculpture'
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
 // Maps that the page draws itself, one number at a time.
-function drawn({ image: { data } }) {
+export function drawn({ image: { data } }) {
   const sum = [0, 0, 0]
   for (let i = 0; i < data.length; i += 4) for (let j = 0; j < 3; j++) sum[j] += data[i + j]
   return sum.map((a) => a / 255 / (data.length / 4))
 }
-function mean(map) {
+export function mean(map) {
   if (!map?.image?.width || map.isCompressedTexture || map.isDataTexture) return [1, 1, 1, 1]
   if (means.has(map)) return means.get(map)
   const canvas = document.createElement('canvas')
@@ -43,8 +43,9 @@ function mean(map) {
 }
 
 // Mean linear albedo of materials that colour themselves in the shader.
-const painted = {
+export const painted = {
   'paris-houses': [0.34, 0.31, 0.26],
+  'House fronts': [0.34, 0.31, 0.26],
   'paris-streets': [0.27, 0.26, 0.23],
   'paris-trees': [0.05, 0.065, 0.025],
   bedding: [0.05, 0.075, 0.025],
@@ -60,8 +61,8 @@ const painted = {
 }
 
 // Of the city around the fair the scene takes its houses and, from src/ground/landscape.ts, the trees one can
-// walk up to. Its streets lie over the ground of the fair and leave out pixels there, its fronts
-// stand once more before the plain houses, and its far trees shade nothing here.
+// walk up to. Its streets lie over the ground of the fair and leave out pixels there, and its
+// far trees shade nothing here. Where a house has a detailed front, the plain one is only a roof.
 const farCity = new Set([
   'Paris streets',
   'Palace lawns',
@@ -69,7 +70,6 @@ const farCity = new Set([
   'Road of the Pont de la Concorde',
   'Paris quays',
   'Upper Seine',
-  'House fronts',
   'House balconies',
   'Paris trees',
 ])
@@ -94,7 +94,7 @@ async function statues(scene) {
 // Trees further out than this give no shade on what is traced (GROUND and WEST in tools/light/fine/plan.py).
 const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
 
-async function assembled() {
+export async function assembled() {
   await Promise.all([loadForms(), loadCity().houses])
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
@@ -126,11 +126,8 @@ function crownsOf(scene) {
 }
 export const exportCrowns = async () => crownsOf(await assembled())
 
-// Flatten the assembled district to world triangles with one linear albedo
-// each. Cutout cards are thinned to their average coverage, so crowns pass
-// light in proportion. Glass is omitted.
-export async function exportScene() {
-  const scene = await assembled()
+/** The meshes that the light meets, each with its material. */
+export function solid(scene) {
   const meshes = []
   scene.traverse((m) => {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
@@ -153,6 +150,15 @@ export async function exportScene() {
     if (key === 'tree-leaf-pull' || (key === 'tree-leaf' && !m.castShadow)) return
     meshes.push([m, mat])
   })
+  return meshes
+}
+
+// Flatten the assembled district to world triangles with one linear albedo
+// each. Cutout cards are thinned to their average coverage, so crowns pass
+// light in proportion. Glass is omitted.
+export async function exportScene() {
+  const scene = await assembled()
+  const meshes = solid(scene)
   let total = 0
   for (const [m] of meshes) {
     const g = m.userData.masses ?? m.geometry
@@ -242,18 +248,17 @@ export async function exportScene() {
         // Leaded glass passes it in the colours of the picture.
         // A lamp that burns shines with the colour it is drawn in.
         // The houses of the city give shade, and keep their own light (4).
-        leaves[k] =
-          m.name === 'Paris houses'
-            ? 4
-            : mat.userData.lamp
-              ? 3
-              : mat.userData.glass
-                ? 2
-                : Number(
-                    !!mat.userData.sheer ||
-                      /parasol/.test(m.geometry.name) ||
-                      (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
-                  )
+        leaves[k] = /^(Paris houses|House fronts)$/.test(m.name)
+          ? 4
+          : mat.userData.lamp
+            ? 3
+            : mat.userData.glass
+              ? 2
+              : Number(
+                  !!mat.userData.sheer ||
+                    /parasol/.test(m.geometry.name) ||
+                    (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+                )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++

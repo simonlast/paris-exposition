@@ -396,13 +396,26 @@ export const sections: readonly Section[] = [
     ],
   },
   {
+    name: 'Porte d’Honneur to the Petit Palais',
+    kind: 'wall',
+    height: 2.3,
+    sure: 2,
+    from: 'plan VII, CNAM-III-5',
+    line: [
+      [35.7, -195.8],
+      [46.3, -195.8],
+      [52.9, -195.1],
+      [67.3, -197.1],
+    ],
+  },
+  {
     name: 'Petit Palais garden',
     kind: 'boards',
     height: 2.4,
     sure: 2,
     from: 'plan VI',
     line: [
-      [65.4, -196.3],
+      [67.3, -197.1],
       [126.4, -221.1],
       [129.1, -218.5],
       [141.3, -220.7],
