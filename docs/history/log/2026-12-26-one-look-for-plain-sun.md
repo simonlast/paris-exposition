@@ -16,6 +16,8 @@ At Moser's garden the sun's shadow takes 6.1 to 6.6 ms of the 21 ms of all finis
 - **The sun worked out once for each dot of the screen** (`?sun=`, 6ce061396): slower at all three places, by 5 to 14 ms. It stays out.
 - At first the steps were made from a map that had been told to clear and wasn't cleared yet, and all lay in shade. The renderer puts off a clear until something is drawn, so whoever reads by himself asks for `encoder(true)`.
 
+- The first version drew right in small scenes and was refused by the Mac mini's build. naga learns that a picture holds depths where it meets a comparison, so a finish that read a single depth before any comparison had the wrong type. The translator now puts one comparison ahead of each such read (`depth_` in `src/marquetry/glsl.ts`), and `tests/marquetry/glsl.test.mjs` runs the real translator on both orders. **Small scenes don't meet every finish: before handing over new shader text, have all of the fair's translated.** In a container the shader step can do that much (all 236, a minute once the shapes are cut), though it can't draw the squares.
+
 ## Open
 
 - The top of a thin slab, up to a hand's breadth thick, and ground beyond some 15 m still ask in full: the slab's own underside, and the length of a pixel on the ground, make it unsure.
