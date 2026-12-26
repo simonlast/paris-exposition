@@ -198,7 +198,7 @@ export async function world(
   void there('reliefs and cloth', fair)
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = there('statues', loadSculpture(opening, lightStatues))
-  const behind = <R>(get: () => Promise<R>) => growing.then(get)
+  const behind = <R>(get: () => Promise<R>) => growing.then(() => get())
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
