@@ -11,8 +11,9 @@ import { asJpeg, stills } from './newWayPage.js'
 export async function start(canvas, first) {
   // The walk keeps its scene private. The renderer names it on every frame.
   let seen
-  T.Object3D.prototype.onBeforeRender = function (renderer, scene) {
-    if (this.isScene && this.children.length > 20) seen = { renderer, scene }
+  // Set on scenes only: a mesh with a hook of its own is never joined, and drawn whole.
+  T.Scene.prototype.onBeforeRender = function (renderer, scene) {
+    if (this.children.length > 20) seen = { renderer, scene }
   }
   let eye
   const still = first && (await stills(canvas, first, (camera) => (eye = camera)))
