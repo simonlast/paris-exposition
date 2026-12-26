@@ -644,6 +644,9 @@ again(() => import('./world'))
       : matched
         ? [view, { view: () => view, goes: () => !!matched }]
         : [view]
+    // The pictures are asked for at the same moment as all that the fair is built from, and on a line that
+    // both share they came after 4 s in place of a half. They are small, so the rest waits for them.
+    if (round) await Promise.race([round.near, new Promise((done) => setTimeout(done, 1500))])
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
       // It changes over once the scene has what is to be seen this way, or somebody wants to go. The

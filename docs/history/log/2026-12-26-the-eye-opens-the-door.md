@@ -12,5 +12,15 @@
 - **To see on the mini:** whether shadows come visibly late in the first second after the door. Some shapes that both
   need were booked on the sun, as it is drawn first, so the true share of the eye is above 66 MB and the gain below
   what the list promises.
-- **Not known yet:** the live page lost 5 s before the poster could be clicked on 55.13's first visit. In a container half
-  an hour later it took 2.6 s, and most files of the page came from a store that had to ask GitHub first.
+
+## The first pictures before all else
+
+- **Read** from the mini's visit to the live 55.13: walks after 28.3 s, from the mini's own server after 23.3 s. The poster
+  could be clicked after 5.7 s. Its three pictures and the small one (2.9 MB) were asked for at 1.12 s, at the same moment as the first files of
+  the fair, and came between 5.0 and 5.5 s, while some 23 MB of those ran beside them. From the mini's own server they
+  took half a second, so no visit there showed it.
+- **Now** the page begins with the fair once these pictures hang, or after 1.5 s (`near` in `src/loading/outlook.ts`,
+  `src/app/main.ts`). Seen in a container with the live page and this change: the pictures come at 1.44 s, the first file
+  of the fair at 1.81, the poster is ready at 1.95 s in place of 2.6.
+- **Not known yet:** how much sooner one walks. The file of 59 KB took 3.9 s, long even for a shared line, so a store
+  that was still cold after publishing may have its part in it.
