@@ -750,8 +750,9 @@ const sunShadow = `
   #define SUN_OFF sunOff
   uniform vec2 shadowShift;
   uniform float sunBlur;
-  // Whether the crisp map has its steps, see shadowSteps.ts.
-  uniform float sunSteps;
+  // Whether the crisp map has its steps, and how much depth level ground gains from dot to dot
+  // of it, see shadowSteps.ts.
+  uniform vec3 sunSteps;
 ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -846,15 +847,22 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,sure);
   }
   // The sun that all samples within so many dots of a spot meet: 0 or 1, or less than nought
-  // where they may differ. The comparisons lie between two depths.
+  // where they may differ. The comparisons lie between two depths, told as at the spot itself
+  // with the tilt of level ground taken out.
   float sunSame(sampler2DShadow map,vec2 at,vec2 size,float within,float nearest,float farthest){
     // WebGL reads no single depth of a map that compares.
     #ifdef MARQUETRY
-    if(sunSteps<.5||within>${holds[1].toFixed(1)})return -1.;
-    ivec2 own=ivec2(fract(at)*size);
+    if(sunSteps.x<.5||within>${holds[1].toFixed(1)})return -1.;
+    vec2 spot=fract(at)*size;
+    ivec2 own=ivec2(spot);
     int wide=within>${holds[0].toFixed(1)} ? 2 : 0;
-    return farthest<=texelFetch(map,own>>(3+wide),3+wide).r ? 1.
-      : nearest>texelFetch(map,own>>(4+wide),4+wide).r ? 0. : -1.;
+    // From the spot to the middle of its block, which is twice as wide in the second.
+    float block=wide>0 ? 32. : 8.;
+    float near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
+    if(max(farthest+near,0.)<texelFetch(map,own>>(3+wide),3+wide).r)return 1.;
+    block*=2.;
+    near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
+    return min(nearest+near,1.)>texelFetch(map,own>>(4+wide),4+wide).r ? 0. : -1.;
     #else
     return -1.;
     #endif
@@ -892,17 +900,22 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     float least=radius/size.x;
     float most=max(sunBlur+${sunEdges.at(-1)!.radius.toFixed(3)}*shadowSpan.z,SUN_STEP*pixel);
     float around=max(least,most*shadowSpan.x);
-    vec3 off=SUN_STEP*most*abs(lift);
-    float deep=abs(along.z)+off.z;
+    // How far each of them can come above or below level ground through the spot.
+    vec3 level=vec3(-sunSteps.yz*size,1.);
+    float deep=abs(dot(along,level));
+    float rise=SUN_STEP*most*dot(lift,level);
+    float lean=length(slope+level.xy);
+    // A sample reads whole dots, up to two away.
+    float dots=2.*(abs(sunSteps.y)+abs(sunSteps.z));
     #ifdef SUN_CARVED
     float towards=1.5*most*shadowSpan.y;
     #else
     float towards=0.;
     #endif
     // Two dots more, as a sample reads its neighbours. In plain sun the disc stays small.
-    float same=sunSame(map,s.xy,size,(around+length(along.xy)+length(off.xy))*size.x+2.,
-      s.z-deep-towards-length(slope)*around,
-      s.z+deep+length(slope)*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
+    float same=sunSame(map,s.xy,size,(around+length(along.xy)+SUN_STEP*most*length(lift.xy))*size.x+2.,
+      s.z-deep-dots+min(rise,0.)-towards-lean*around,
+      s.z+deep+dots+max(rise,0.)+lean*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
     if(same>=0.)return same;
     // Leaves ask at three points.
     #if SUN_TAPS<16
@@ -1104,7 +1117,7 @@ const indoors = 0.25
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
-const sunSteps = { value: 0 }
+const sunSteps = { value: new T.Vector3() }
 // Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
 // eye there is that of the street. The older light of the walk was judged without that.
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
@@ -1153,6 +1166,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   depthTexture!.wrapS = depthTexture!.wrapT = T.RepeatWrapping
   const camera = shadow.camera
   const viewport = shadow.getViewport(0)
+  // How much depth level ground gains from dot to dot of the map.
+  const tilt = new T.Vector2()
   // The middle of the map in tiles, the tile that lies first in its picture, and how far the
   // sun stands from the middle.
   let cx = 0,
@@ -1265,6 +1280,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     span.set(1 / (2 * r), 1 / deep, span.z, span.w)
     reach = r
     settle()
+    const [ax, ay, az, , , , , , bx, by, bz] = shadow.matrix.elements
+    tilt.set(az * by - bz * ay, ax * bz - bx * az).divideScalar((ax * by - bx * ay) * shadow.mapSize.x)
     return true
   }
   let begun = false
@@ -1279,8 +1296,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     castShadows(renderer, scene, eye)
     // Where nothing here is on the sun's own layer, three fills the map with the next picture.
     const drawn = !renderer.shadowMap.needsUpdate
-    if (drawn) steps?.(map.scissor)
-    sunSteps.value = drawn && steps ? 1 : 0
+    if (drawn) steps?.(map.scissor, tilt)
+    sunSteps.value.set(drawn && steps ? 1 : 0, tilt.x, tilt.y)
   }
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the

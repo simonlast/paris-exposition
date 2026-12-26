@@ -18,7 +18,17 @@ At Moser's garden the sun's shadow takes 6.1 to 6.6 ms of the 21 ms of all finis
 
 - The first version drew right in small scenes and was refused by the Mac mini's build. naga learns that a picture holds depths where it meets a comparison, so a finish that read a single depth before any comparison had the wrong type. The translator now puts one comparison ahead of each such read (`depth_` in `src/marquetry/glsl.ts`), and `tests/marquetry/glsl.test.mjs` runs the real translator on both orders. **Small scenes don't meet every finish: before handing over new shader text, have all of the fair's translated.** In a container the shader step can do that much (all 236, a minute once the shapes are cut), though it can't draw the squares.
 
+## Second step: the tilt of level ground
+
+On the Mac mini the first version won only 0.1 to 0.4 ms. Trials that change the shader text on a finished page (`tools/proof/parts.mjs --sun`) showed why: the many looks cost 5 ms at Moser's garden and 1.9 at the bridge, and open ground still took them all. Plain shade was known at once, plain sun hardly ever. Level ground lies aslant to the sun, so within a block its near end, or its own underside there, seemed to shade the spot that asked.
+
+- **Every depth is now told as it would be in the middle of its block with the tilt of level ground taken out**, and whoever asks does the same with theirs. There is one sun, so the tilt is the same all over the fair. Any tilt gives a right answer as long as both use the same, so walls and leaves stay on the safe side.
+- The margins follow from that: how far each sample can come above or below level ground, and two dots more, as a sample reads whole dots.
+- The picture is the same to the last bit in four views in software, and one dot apart under a low sun. On a slab with a lawn most of the open lawn is now known at once, where nearly all of it asked in full.
+- **Compare old, new and old again.** One view differed in 208 dots, only because finer shapes arrived between the two pictures.
+
 ## Open
 
-- The top of a thin slab, up to a hand's breadth thick, and ground beyond some 15 m still ask in full: the slab's own underside, and the length of a pixel on the ground, make it unsure.
-- The time on the Mac mini.
+- A face that is in the map itself, as the top of something drawn from both sides, still asks in full. Its own dots lie closer to it than the margin.
+- Walls ask in full, and so does ground beyond some 23 m, where a pixel is longer than the wide steps hold good for.
+- The time of the second step on the Mac mini.
