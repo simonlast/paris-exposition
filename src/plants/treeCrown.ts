@@ -699,8 +699,9 @@ type Site = {
 /**
  * A page of balls: for how many bunches it is as small as it can be, and when it was last used.
  * `held` counts how often it got room, so that an answer finds out whether it is still meant.
+ * `rough` tells that the ball of the whole tree stands for each of its bunches so far.
  */
-type Page = { ready: number; used: number; held: number }
+type Page = { ready: number; used: number; held: number; rough?: boolean }
 // A bend moves two leaves of a crown apart by at most this much (measured over all habits), and
 // in the wind they go a little further. That holds at once. Hardly any bend is that strong, so
 // the balls are then made as small as the bent leaves allow, some clusters in each picture.
@@ -708,6 +709,8 @@ const bendsBy = 1.7,
   measuredAtOnce = 400,
   // The same for trees further off, of all together.
   placedAtOnce = 400,
+  // After a leap a grove of them wants its clusters' balls in one picture. So many trees get them in each.
+  ballsAtOnce = 6,
   // Balls that nobody asked for while the lists were made so often give back their room.
   keptFor = 90
 // The clusters of a tree close by, for the place the eye was at.
@@ -1099,7 +1102,7 @@ export function plantCrowns(
   }
   /** The balls that the clusters of a tree stay in. Tells where they begin. */
   function ballsOf(site: Site, row: number, { balls, many, pages }: (typeof forms)[number]) {
-    const start = pages.take(2 * row + 1, many)
+    const start = pages.room(2 * row + 1) ? pages.begins(2 * row + 1) : pages.take(2 * row + 1, many)
     const all = pages.own.at
     const scale = site.matrix.getMaxScaleOnAxis(),
       m = site.matrix.elements,
@@ -1115,6 +1118,16 @@ export function plantCrowns(
     pages.touch(start, start + many)
     site.clusters.ready = 0
     site.clusters.held++
+    site.clusters.rough = false
+  }
+  /** Until then the ball of all of it stands for each, so less of what is out of sight is left out. */
+  function roomNear(site: Site, row: number, { many, pages }: (typeof forms)[number]) {
+    const start = pages.take(2 * row + 1, many)
+    for (let b = start; b < start + many; b++) pages.own.at.set(site.ball, 4 * b)
+    pages.touch(start, start + many)
+    site.clusters.ready = 0
+    site.clusters.held++
+    site.clusters.rough = true
   }
   /** Room for the first bunches of a tree far off. Until they fit, the ball of all of it stands for each. */
   function roomFar(site: Site, row: number, { pages }: (typeof forms)[number], some: number) {
@@ -1234,7 +1247,8 @@ export function plantCrowns(
       seen.planes.set(plane, 4 * k)
       still = false
     })
-    let placing = placedAtOnce
+    let placing = placedAtOnce,
+      balling = ballsAtOnce
     // One tree at a time, so that no picture waits for a whole avenue.
     let measuring = true
     for (const [f, form] of forms.entries()) {
@@ -1353,10 +1367,17 @@ export function plantCrowns(
           continue
         }
         site.clusters.used = turn
-        if (!pages.room(2 * n + 1)) ballsOf(site, n, form)
+        const roomy = pages.room(2 * n + 1) > 0
+        if (!roomy || site.clusters.rough) {
+          if (balling-- > 0) ballsOf(site, n, form)
+          else {
+            if (!roomy) roomNear(site, n, form)
+            late = form.rough = true
+          }
+        }
         if (sorted(kept!, f, n, eye, zoom * veiled, actual, true)) late = form.rough = true
         const begin = site.clusters.ready
-        if (begin < many) {
+        if (begin < many && !site.clusters.rough) {
           const end = Math.min(many, begin + measuredAtOnce)
           if (measuring) fit({ form: f, row: n, far: false, begin, end })
           measuring = false
