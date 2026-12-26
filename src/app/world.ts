@@ -604,9 +604,10 @@ export async function world(
   // Whether that door is still shut, and whether something in view has no shade from far away yet.
   let doorShut = behindDoor,
     farShadeLacks = false
-  // The crisp shadows around the visitor.
+  // The crisp shadows around the visitor, and where they stood in the last picture.
   const circle = sunCircle()
   let circleShut = false
+  const stoodAt = new T.Vector3(Infinity, 0, 0)
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
   // Whether it has all of that.
@@ -939,13 +940,18 @@ export async function world(
       soft?.follow([x, y, z], !!probe && !probe.asVisited)
     }
     if (!lens && joined) {
-      // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
-      // the trees otherwise than the crisp one, and the change is plain to see.
+      // Until all is there only at the entrance's own door. At the grove and in Moser's garden the large map
+      // has the shade of the trees otherwise than the crisp one, and that change is plain to see seconds
+      // later. After a leap it bridges the moment in which each tree throws the shadow of a block.
       const fresh = doorShut && !!fromTheGate
-      const lacks = circle.moves() && joined.shadeLacks()
-      const ready = !fresh || shadeStands()
-      const share = circle.share(performance.now(), { fresh, ready, lacks })
-      joined.shadeHeld(!share)
+      const leaps = !doorShut && stoodAt.distanceTo(camera.position) >= 20
+      stoodAt.copy(camera.position)
+      if (leaps) joined.sunLeaps()
+      const lacks = circle.leapt() ? joined.sunRough() : circle.moves() && joined.shadeLacks()
+      const ready = !(fresh || leaps) || shadeStands()
+      const share = circle.share(performance.now(), { fresh, leaps, ready, lacks })
+      // The sun's shapes keep their place on the line after a leap, as they are wanted soon.
+      joined.shadeHeld(!share && !circle.leapt())
       crispness(share)
       if (!share !== circleShut) {
         circleShut = !share

@@ -425,6 +425,29 @@ test('Where somebody goes on a slow line, nothing comes before the outlines ther
   assert.ok(all && shapes.every(({ here }) => here[0]))
 })
 
+test('What stands everywhere comes once all have an outline, and stays', async () => {
+  const { store } = await row(64 * 2 ** 20, async (from, to) => inMemory(from, to))
+  const errorOf = ({ steps }, s) => steps[5 * s + 4]
+  const errors = [...store.present()[0].shape.here.keys()].map((s) =>
+    errorOf(store.present()[0].shape, s),
+  )
+  const middle = errors.sort((a, b) => a - b)[errors.length >> 1]
+  const shape = await store.add(head.slice(), async (from, to) => inMemory(from, to), middle)
+  const settle = async () => {
+    for (let k = 0; k < 100; k++) {
+      store.load(1e9)
+      await new Promise((done) => setTimeout(done))
+    }
+  }
+  await settle()
+  assert.ok(!shape.here.some(Boolean), 'nothing before the door is open')
+  void store.outlinesNow()
+  await settle()
+  const wanted = [...shape.here.keys()].filter((s) => errorOf(shape, s) >= middle)
+  assert.ok(wanted.length > 1 && wanted.every((s) => shape.here[s]))
+  assert.ok(!shape.here.every(Boolean), 'and not the finest')
+})
+
 test('Whoever reads gets more to do before the next picture', async () => {
   const { store } = await row(64 * 2 ** 20, async (from, to) => inMemory(from, to))
   const [{ shape }] = store.present()

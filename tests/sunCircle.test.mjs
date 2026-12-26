@@ -27,3 +27,20 @@ test('They stay where the large map has nothing yet, and come at last whatever i
   assert.equal(seen[0], 0)
   assert.equal(seen.at(-1), 1)
 })
+test('After a leap they come as soon as no shape is far too rough, and at once from the next picture on', () => {
+  const circle = sunCircle()
+  const seen = walk(circle, 0, 1200, (now) => ({
+    ...usual,
+    leaps: now === 0,
+    lacks: now > 0 && now < 300,
+  }))
+  assert.ok(seen.slice(0, 15).every((share) => share === 0))
+  assert.ok(seen[17] > 0)
+  assert.equal(seen.at(-1), 1)
+  assert.equal(circle.leapt(), false)
+  // Without them it doesn't wait for good.
+  assert.equal(
+    walk(circle, 2000, 5600, (now) => ({ ...usual, leaps: now === 2000, lacks: true })).at(-1),
+    1,
+  )
+})
