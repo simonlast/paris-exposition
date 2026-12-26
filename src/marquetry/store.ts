@@ -67,9 +67,15 @@ const hurry = 2
 // its tip. In metres it has to be so much as well, or nobody would see it.
 const shapeless = 0.2
 const coarsest = 0.1
-// So many steps that mend that may be on their way at once while nobody waits for them. A view
-// can't get past those that are.
-const quietly = 48
+// So many steps that mend that may be on their way at once while nobody needs them yet.
+const quietly = 128
+// How much they are missed then: more than what only gets finer, less than what is plainly wrong in
+// view. Whoever jumps in the first seconds comes among those that have not come.
+const beforehand = 20
+// Where somebody goes, an outline that is off by so many dots comes before all else, which waits
+// until it is there. On a line that many share, what comes first would otherwise be there last.
+const glaring = 32
+const foremost = 1e5
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
@@ -212,10 +218,23 @@ export function storeOf(
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  type Asked = { shape: Inner; step: number; by: number; call: number; who: string }
+  type Asked = {
+    shape: Inner
+    step: number
+    by: number
+    call: number
+    who: string
+    /** Whether it is being read. */
+    reads?: boolean
+  }
   let asked: Asked[] = []
-  // Of these the ones from a list, by name, and whether whoever set out for its place is there.
-  const listed = new Map<number, Asked>()
+  // These and the ones that are being read, by name.
+  const pending = new Map<number, Asked>()
+  const want = (one: Asked) => {
+    asked.push(one)
+    pending.set(nameOf(one.shape, one.step), one)
+  }
+  // Whether whoever set out for the place of a list is there.
   let arrived = true
   type Came = {
     shape: Inner
@@ -256,7 +275,8 @@ export function storeOf(
     fill,
     bringDrawn,
     outline,
-    /** Whether all shapes get their outlines, wherever they stand. */
+    outlinesNow,
+    /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
     outlined: false,
     /** Whether steps are there of which some pieces never came. */
     gaps: () => gappy.size > 0,
@@ -293,6 +313,8 @@ export function storeOf(
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
     queue: () => ({ asked: asked.length, away, came: came.length, early: early.size }),
   }
+  // Whether an outline is on its way that all else waits for.
+  let urges = false
   let calls = 0,
     // When something was last asked for that is no gap.
     wished = 0,
@@ -765,7 +787,7 @@ export function storeOf(
         if (!gap) continue
         mending.add(nameOf(shape, s))
         bytes -= shape.bytes[s]
-        asked.push({ shape, step: s, by: 1e-3, call: Infinity, who: 'gaps' })
+        want({ shape, step: s, by: 1e-3, call: Infinity, who: 'gaps' })
       }
     }
   }
@@ -825,6 +847,7 @@ export function storeOf(
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
       kept.delete(nameOf(mine, s))
+      pending.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0
@@ -848,12 +871,16 @@ export function storeOf(
     const { state, gone } = shape as Inner
     if (gone) return
     if (state[step]) {
-      // What a place is known to need waits in the measure of its list. The view knows better.
-      const known = state[step] === 1 && arrived ? listed.get(nameOf(shape as Inner, step)) : undefined
-      if (known && known.by < by) {
-        known.by = by
-        askUnder(shape as Inner, step, by, who)
-      }
+      // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
+      // it can't be drawn before it is there, so it comes no later than that. What a place is known
+      // to need waits in the measure of its list until somebody is there.
+      const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
+      if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
+      if (one.call < calls) one.call = calls
+      if (by <= 1.001 * one.by) return
+      one.by = by
+      if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
+      askUnder(shape as Inner, step, by, who)
       return
     }
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
@@ -864,7 +891,7 @@ export function storeOf(
     state[step] = 1
     wished = calls
     store.reader?.turned(shape, step)
-    asked.push({ shape: shape as Inner, step, by, call: calls, who })
+    want({ shape: shape as Inner, step, by, call: who === 'outline' ? Infinity : calls, who })
     askUnder(shape as Inner, step, by, who)
   }
   /**
@@ -876,7 +903,6 @@ export function storeOf(
    */
   function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
     arrived = !keep
-    listed.clear()
     if (keep) {
       keepNone()
       for (const one of [...coming]) giveUp(one)
@@ -889,9 +915,7 @@ export function storeOf(
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        const one = { shape, step, by: roughness(shape, step), call: Infinity, who: 'first' }
-        listed.set(nameOf(shape, step), one)
-        asked.push(one)
+        want({ shape, step, by: roughness(shape, step), call: Infinity, who: 'first' })
       }
     }
   }
@@ -917,22 +941,35 @@ export function storeOf(
    */
   function outline(missed: (shape: Shape, error: number) => number | undefined) {
     for (const { shape, step } of withoutOutline()) {
-      if (shape.state[step]) continue
+      if (shape.state[step] === 2) continue
       const by = missed(shape, shape.steps[5 * step + 4])
-      if (by) ask(shape, step, by, 'outline')
+      if (!by) continue
+      ask(shape, step, by < glaring ? by : foremost + by, 'outline')
+      if (by >= glaring) urges = true
     }
   }
   /** The same for all shapes there are, a few at a time while there is room. */
   function outlineAll() {
-    let free = quietly - asked.length - away
-    if (free <= 0 || store.crowded()) return
+    if (store.crowded()) return
+    let free = quietly
+    for (const { who } of pending.values()) if (who === 'outline') free--
+    let left = 0
     for (const { shape, step, off } of withoutOutline()) {
-      if (shape.state[step]) continue
-      // Less than anything that a view misses.
-      ask(shape, step, 0.5 * off, 'outline')
-      if (--free <= 0) return
+      if (shape.state[step] === 2) continue
+      left++
+      if (shape.state[step] || free <= 0) continue
+      free--
+      ask(shape, step, beforehand * (1 + off), 'outline')
     }
+    if (left) return
+    outlineTold.splice(0).forEach((done) => done())
   }
+  /** Has them all come from now on, and tells when they are there. */
+  function outlinesNow() {
+    store.outlined = true
+    return new Promise<void>((done) => outlineTold.push(done))
+  }
+  const outlineTold: (() => void)[] = []
   /**
    * Whoever set out is there. From now on the views tell what is missed, and what was only known to
    * be needed counts no more than they say of anything as rough. Much of it may be hidden.
@@ -1085,6 +1122,7 @@ export function storeOf(
   function forget({ shape, step }: { shape: Inner; step: number }) {
     // One that is there but for some gaps stays as it is, also if it was on its way when it came.
     mending.delete(nameOf(shape, step))
+    pending.delete(nameOf(shape, step))
     if (shape.state[step] === 2) return
     shape.state[step] = 0
     store.reader?.turned(shape, step)
@@ -1128,7 +1166,12 @@ export function storeOf(
     takeIn(() => store.sent - before >= bytes || (long < Infinity && performance.now() > until))
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
-    while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
+    if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
+    const goes = () => {
+      if (!asked.length) return false
+      return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
+    }
+    while ((came.length || goes()) && store.sent - before < bytes && !full) {
       if (long < Infinity && performance.now() > until) break
       const next = came.pop()
       if (next) {
@@ -1136,23 +1179,28 @@ export function storeOf(
         if (!full) counted(next)
         continue
       }
-      const { shape, step, by, who } = asked.pop()!
+      const one = asked.pop()!
+      const { shape, step, by, who } = one
       const part = shape.read(step, by)
       if (!(part instanceof Promise)) {
+        pending.delete(nameOf(shape, step))
         full = !land(shape, step, part)
         if (!full) counted({ shape, step, who })
       } else {
         away++
+        one.reads = true
         const name = nameOf(shape, step)
         part
           .then(
             (pieces) => {
               lost.delete(name)
-              came.push({ shape, step, by, pieces, who })
+              if (pending.get(name) === one) pending.delete(name)
+              came.push({ shape, step, by: one.by, pieces, who })
             },
             (error) => {
               // A line that drops is back soon. A file that is not there is asked for less and less.
               const times = lost.get(name) ?? 0
+              if (pending.get(name) === one) pending.delete(name)
               if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
               lost.set(name, times + 1)
               setTimeout(

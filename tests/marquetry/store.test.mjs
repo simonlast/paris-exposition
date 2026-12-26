@@ -322,6 +322,39 @@ test('Once one is there the view tells what is missed first, also of what a list
   assert.ok(asked.findIndex(([name]) => name === 'here') < asked.length - 1)
 })
 
+test('What others stand on comes before them, also if somebody else asked for it who misses it less', async () => {
+  const later = (from, to) => Promise.resolve(inMemory(from, to))
+  for (const source of [inMemory, later]) {
+    const { store } = await row(64 * 2 ** 20, source)
+    const [{ shape }, { shape: other }] = store.present()
+    const read = []
+    for (const one of [shape, other]) {
+      const own = one.read
+      one.read = (step, by) => (read.push([one, step, by]), own(step, by))
+    }
+    // The finest one that stands on others.
+    const last = [...shape.here.keys()].filter((s) => shape.under[s].length).at(-1)
+    const stands = new Set([last])
+    for (const s of stands) for (const u of shape.under[s]) stands.add(u)
+    // A mirror asks for the simple ones, and somebody else for a lot.
+    for (const s of stands) if (s !== last) store.ask(shape, s, 0.1, 'mirror')
+    for (const s of other.here.keys()) store.ask(other, s, 1)
+    if (source === later) {
+      // Those that are being read already are told of it.
+      store.load(1)
+      store.ask(shape, last, 5)
+      const told = new Set(read.filter(([one, , by]) => one === shape && by >= 5).map(([, s]) => s))
+      for (const s of stands) if (s !== last) assert.ok(told.has(s), `${s} is missed more now`)
+      continue
+    }
+    store.ask(shape, last, 5)
+    store.load(1e9)
+    const order = read.map(([one, step]) => (one === shape ? step : -1))
+    assert.deepEqual(new Set(order.slice(0, stands.size)), stands)
+    assert.equal(order[stands.size - 1], last)
+  }
+})
+
 test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {
   const { store, look } = await row(64 * 2 ** 20)
   const shapes = store.present().map(({ shape }) => shape)
@@ -341,6 +374,54 @@ test('Shapes get their outline before anyone looks, those first that are missed,
   assert.ok(shapes[11].here.some((there) => !there))
   for (let i = 0; i < 40; i++) look(3)
   assert.equal(lacks(), 0)
+})
+
+test('Where somebody goes on a slow line, nothing comes before the outlines there', async () => {
+  // A line that takes a while for each step, and all that are on it share it.
+  let open = []
+  const slow = (from, to) => new Promise((done) => open.push(() => done(inMemory(from, to))))
+  const { store } = await (async () => {
+    const coming = row(64 * 2 ** 20, slow)
+    let there = false
+    void coming.then(() => (there = true))
+    while (!there) {
+      for (const done of open.splice(0)) done()
+      await new Promise((done) => setTimeout(done))
+    }
+    return coming
+  })()
+  const shapes = store.present().map(({ shape }) => shape)
+  for (const { steps } of shapes) steps[4] = 0.66 * steps[3]
+  const read = []
+  for (const [i, one] of shapes.entries()) {
+    const own = one.read
+    one.read = (step, by) => (read.push([i, step]), own(step, by))
+  }
+  const near = shapes[7]
+  // The door is open: outlines come for all, and what is around asks for much more.
+  let all = false
+  void store.outlinesNow().then(() => (all = true))
+  store.load(1e9)
+  // It is on its way already, or has been asked for by somebody who misses it little.
+  store.ask(near, 0, 1, 'around')
+  for (const [i, one] of shapes.entries()) for (const s of one.here.keys()) store.ask(one, s, 60 + i)
+  const before = read.length
+  store.outline((shape) => (shape === near ? 100 : undefined))
+  for (let k = 0; k < 50 && !near.here[0]; k++) {
+    store.load(1e9)
+    const later = read.slice(before).filter(([i, s]) => i !== 7 || s !== 0)
+    if (!near.here[0]) assert.deepEqual(later, [], 'something else is on the line')
+    open.shift()?.()
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(near.here[0])
+  // Then all the rest comes, and it is told when each has its outline.
+  for (let k = 0; k < 500 && !all; k++) {
+    store.load(1e9)
+    for (const done of open.splice(0, 5)) done()
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(all && shapes.every(({ here }) => here[0]))
 })
 
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {

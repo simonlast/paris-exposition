@@ -54,7 +54,7 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 
 // Those who read, each with shapes of its own.
 let readers: MessagePort[] = []
-let readerOf: ReturnType<typeof sharer>
+let share: ReturnType<typeof sharer>
 // Steps that are being read, by their number.
 const under = new Map<number, () => void>()
 async function serve(port: MessagePort, need: Need) {
@@ -212,6 +212,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
     ;({ files, readers } = data)
     for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
+    share = sharer(readers.length)
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one, and for whoever
       // comes back: a place has some 60 MB, and to read those from the disk took longer than all else.
@@ -233,8 +234,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       ),
     })
     library.then(
-      ({ packed, at }) => {
-        readerOf = sharer(readers.length, (where) => at(where).head)
+      ({ packed }) => {
         const blocks = files.map((_, i) => !!i && !!packed[i]?.length)
         for (const port of readers) port.postMessage({ blocks })
       },
@@ -271,11 +271,12 @@ const places = new Map<number, Where>()
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])
-  for (const where of (await library!).all()) {
-    const each: number[][] = readers.map(() => [])
-    for (const step of steps.get(where[0]) ?? []) each[readerOf(where, step)].push(step)
-    each.forEach((steps, i) => steps.length && shares[i].push([where, steps]))
-  }
+  const all = (await library!).all().flatMap((where): (typeof shares)[number] => {
+    const some = steps.get(where[0])
+    return some?.length ? [[where, some]] : []
+  })
+  for (const [where, some] of all) shares[share.give(where, some.length)].push([where, some])
+  for (const [where, some] of all) share.done(where, some.length)
   shares.forEach((early, i) => early.length && readers[i].postMessage({ early } satisfies Order))
 }
 const bring = (id: number, shape: number, what: number | Cut) =>
@@ -284,17 +285,15 @@ const bring = (id: number, shape: number, what: number | Cut) =>
     void library!.then(
       () => {
         const where = places.get(shape)!
-        if (typeof what === 'number') {
-          const order: Order = { read: id, where, step: what }
-          return readers[readerOf(where, what)].postMessage(order)
-        }
-        // Any of those who know the shape can read it.
-        const some = readerOf.all(where)
-        readers[some[id % some.length]].postMessage({
-          read: id,
-          where,
-          cut: what,
-        } satisfies Order)
+        const reader = readers[share.give(where)]
+        under.set(id, () => {
+          share.done(where)
+          done()
+        })
+        const one = { read: id, where }
+        reader.postMessage(
+          (typeof what === 'number' ? { ...one, step: what } : { ...one, cut: what }) satisfies Order,
+        )
       },
       () => {
         under.delete(id)
