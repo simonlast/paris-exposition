@@ -120,12 +120,13 @@ export function coursBeds() {
       )
     }
   })
-  // A46150S and A45712S: a weeping spruce at the corner of the house, another
+  // A46150S and A45712S: a weeping cedar at the corner of the house, another
   // behind the paling, low bamboo and young trees along it, laurel by the garden rooms.
   within(frames.japan, () => {
-    const spruces = [
+    const cedars = [
       { x: 0.35, y: 0, z: 1.95, size: 1.06, height: 1.04, turn: 0.6 },
-      { x: 10.8, y: 0, z: 1.5, size: 0.72, height: 0.92, turn: 2.9 },
+      { x: 10.8, y: 0, z: 1.5, size: 0.98, height: 0.98, turn: 2.9 },
+      { x: 15.8, y: 0, z: 0.15, size: 0.66, height: 0.72, turn: 1 },
       // North of the gravel, with spreading conifers at its foot. That plate, solved on
       // the walls and roofs of the house, gives their sight lines and about half a metre in depth.
       { x: 20.2, y: 0, z: -7.6, size: 0.9, height: 0.8, turn: 4.1 },
@@ -140,8 +141,8 @@ export function coursBeds() {
     bush(20.5, -3.9, 0.45, 0.5, 0, true)
     bush(20.8, -4.6, 0.45, 0.45, 0, true)
     bush(19.4, -3.2, 0.35, 0.4, 0, true)
-    grow('spruce', spruces)
-    soil(spruces, 1.7)
+    grow('deodar', cedars)
+    soil(cedars, 1.7)
     const canes: Seedling[] = []
     // The air photograph shows one dark band inside the paling.
     for (const [from, to, z0, z1] of [
@@ -154,9 +155,10 @@ export function coursBeds() {
         canes.push({
           x: from + ((to - from) * i) / n + 0.3 * (mixed(k) - 0.5),
           y: 0,
-          z: z0 + ((z1 - z0) * i) / n + 0.3 * (mixed(k + 3) - 0.5),
+          // Behind the boards of the west end they keep clear of the wood.
+          z: z0 + ((z1 - z0) * i) / n + 0.3 * (mixed(k + 3) - 0.5) - (z0 > 3 && i < 5 ? 0.45 : 0),
           size: 0.8 + 0.3 * mixed(k + 5),
-          height: 0.38 + 0.26 * mixed(k + 8),
+          height: 0.5 + 0.24 * mixed(k + 8),
           turn: 6.28 * mixed(k + 11),
         })
       }
@@ -181,27 +183,41 @@ export function coursBeds() {
       )
     }
     const gap = canes.filter(({ x, z }) => !lens(x, z))
+    for (const [x, z] of [
+      [7.55, 2.8],
+      [8.05, 2.65],
+      [8.6, 2.45],
+    ])
+      gap.push({ x, y: 0, z, size: 1, height: 0.62, turn: 5 * x })
     gap.push({ x: -0.8, y: 0, z: -4.5, size: 0.45, height: 0.42 })
     grow('bamboo', gap)
     soil(gap, 0.85)
-    // Thin and half bare, so that the house shows between them.
+    // Thin, with pale stems, so that the house shows between them.
     grow('sapling', [
       { x: 5.9, y: 0, z: 2.75, size: 0.95, height: 1.12, turn: 1.2 },
       { x: 6.9, y: 0, z: 3, size: 1.05, height: 1.05, turn: 4.4 },
       { x: 8.95, y: 0, z: 2.2, size: 0.9, height: 1, turn: 2.6 },
       { x: 3.6, y: 0, z: 3.1, size: 0.9, height: 0.9, turn: 5.1 },
+      { x: 4.8, y: 0, z: 2.6, size: 1.1, height: 1.2, turn: 0.2 },
+      { x: 7.9, y: 0, z: 2.5, size: 1, height: 1.02, turn: 3.7 },
       { x: 17.1, y: 0, z: -0.6, size: 1, height: 1.05, turn: 0.4 },
       { x: 19.9, y: 0, z: -1.7, size: 1, height: 1.15, turn: 3.3 },
     ])
     const aucubas = [
       { x: 7.8, y: 0, z: 2.9, size: 0.9, height: 1.55, turn: 0.7 },
       { x: 4.9, y: 0, z: 2.9, size: 0.8, height: 1.15, turn: 2.7 },
-      { x: 14.3, y: 0, z: 0.45, size: 0.95, height: 1.5, turn: 2 },
-      { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
       { x: 19.4, y: 0, z: -1.2, size: 0.95, height: 1.35, turn: 1 },
       { x: 20.3, y: 0, z: -2.2, size: 0.85, height: 1.0, turn: 3 },
     ]
     grow('laurel', aucubas)
     soil(aucubas, 1.15)
+    // Canes as high as the gutter before the low wing, a dark conifer behind them (A45712S).
+    // How deep they stand is inferred.
+    const tall: Seedling[] = [
+      { x: 14.6, y: 0, z: 0.35, size: 0.95, height: 1.08, turn: 2 },
+      { x: 15.2, y: 0, z: 0.6, size: 0.7, height: 0.86, turn: 4 },
+    ]
+    grow('caned', tall)
+    soil(tall, 0.8)
   })
 }

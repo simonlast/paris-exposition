@@ -90,6 +90,7 @@ type Habit = {
   bloom?: number
   // Radius of a petal's tip from the heart, in metres.
   flower?: number
+  bark?: Rgb
 }
 // A shrub of several leaders, each with side shoots of uneven length.
 function shrub(w: Weave, h: Habit) {
@@ -104,7 +105,7 @@ function shrub(w: Weave, h: Habit) {
     upright = 0.8,
     depth = 1,
   } = h
-  const bark: Rgb = [0.085, 0.07, 0.05]
+  const bark = h.bark ?? [0.085, 0.07, 0.05]
   // A sprig for a clipped shape is one short shoot.
   const loose = height > 0.4
   for (let k = 0; k < leaders; k++) {
@@ -363,8 +364,91 @@ function cypress(w: Weave) {
   }
 }
 
-// A young spruce with weeping boughs, 6 m high and 3.8 m across, from
-// A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
+// The young weeping cedar at the corner of the Japanese house, 6 m high (A45712S, A46150S). One
+// bough at a time leaves the trunk, never a whorl, so nothing stacks into skirts: a wisp at the
+// top, then level arms of unequal length that nod at their ends, and the house shows between them.
+function deodar(w: Weave) {
+  const deep: Rgb = [0.047, 0.062, 0.041],
+    fresh: Rgb = [0.155, 0.185, 0.108]
+  const bark: Rgb = [0.13, 0.105, 0.08]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 14, 0.035, 0)
+  // The leader hangs over.
+  for (const [i, by] of [
+    [12, 0.02],
+    [13, 0.07],
+    [14, 0.17],
+  ] as const)
+    trunk[i].add(V(by, -0.35 * by, 0.4 * by))
+  w.stem(trunk, 0.062, 0.004, bark, 0.5, 0.15)
+  let y = 0.5
+  for (let k = 0; y < H - 0.12; k++) {
+    const t = y / H
+    const a = k * 2.39996 + w.jit(0.7)
+    // Some boughs are half as long as their neighbours.
+    const reach = (1.95 * (1 - t) ** 1.2 + 0.13) * (0.5 + 0.62 * w.rnd())
+    const root = along(trunk, t).p
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const rise = 0.3 * t + 0.1 + w.jit(0.16),
+      nod = 0.2 + 0.22 * w.rnd()
+    const [bend, wave] = [w.jit(0.3) * reach, 6.3 * w.rnd()]
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u * (1 - 0.12 * u * u))
+        .addScaledVector(side, bend * u * u + 0.03 * reach * Math.sin(5 * u + wave))
+        .add(V(0, reach * (rise * u - nod * u ** 3.2 - 0.12 * u), 0))
+    w.stem([0, 0.2, 0.4, 0.6, 0.8, 1].map(bough), 0.005 + 0.0075 * reach, 0.0016, bark, 0.45, 0.35)
+    const twigs = Math.round(6 + 19 * reach)
+    for (let j = 0; j < twigs; j++) {
+      const u = 0.1 + (0.9 * (j + w.rnd())) / twigs
+      const hand = j % 2 ? 1 : -1
+      const at = bough(u)
+      const l =
+        (0.1 + 0.33 * reach * Math.sin(Math.PI * Math.min(0.97, 0.2 + 0.74 * u))) *
+        (0.55 + 0.75 * w.rnd())
+      const dir = out
+        .clone()
+        .multiplyScalar(0.65 + 0.45 * u)
+        .addScaledVector(side, hand * (1.05 - 0.6 * u))
+        .add(V(0, w.jit(0.3) - 0.05 - 0.3 * u, 0))
+        .normalize()
+      const droop = 0.25 + 0.55 * w.rnd()
+      const spray = (s: number) =>
+        at
+          .clone()
+          .addScaledVector(dir, l * s)
+          .add(V(0, -droop * l * s * s, 0))
+      if (w.coarse < 3) w.stem([0, 0.5, 1].map(spray), 0.0022, 0.0009, bark, 0.5, 0.4)
+      const n = Math.round(5 + 42 * l)
+      const flat = V(-dir.z, 0, dir.x)
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + w.rnd()) / n
+        const point = dir
+          .clone()
+          .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.85 - 0.5 * s))
+          .add(V(0, -0.5 * droop * s + w.jit(0.5), 0))
+          .normalize()
+        const access = 0.2 + 0.8 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.4 * t - 0.05)
+        w.oval(
+          spray(s),
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          0.05 + 0.035 * w.rnd(),
+          0.017,
+          mix(deep, fresh, 0.55 * w.rnd() * u + 0.45 * s * u),
+          access,
+          0.25 + 0.5 * u,
+        )
+      }
+    }
+    y += (0.05 + 0.065 * w.rnd()) * (1.15 - 0.45 * t)
+  }
+}
+
+// A young spruce with weeping boughs, 6 m high and 3.8 m across. Boughs leave the trunk in loose whorls, sag under
 // their own weight and lift at the ends. Twigs hang from them in curtains, so
 // the crown is a stack of dark shelves with daylight between, not a cone.
 // With `free` it is a young cypress left to grow, 3.4 m across: boughs that sweep
@@ -697,20 +781,20 @@ function bamboo(w: Weave) {
 // trunk, steep bare limbs, and small leaves only towards their ends (A45712S).
 function sapling(w: Weave) {
   const bark: Rgb = [0.3, 0.275, 0.225],
-    old: Rgb = [0.075, 0.1, 0.045],
-    young: Rgb = [0.2, 0.235, 0.1]
+    old: Rgb = [0.06, 0.08, 0.038],
+    young: Rgb = [0.145, 0.172, 0.074]
   const trunk = shoot(w, V(0, 0, 0), V(w.jit(0.06), 1, w.jit(0.06)), 4, 9, 0.05, 0)
   w.stem(trunk, 0.019, 0.004, bark, 0.85, 0.15)
-  const limbs = 13
+  const limbs = 17
   for (let k = 0; k < limbs; k++) {
-    const t = 0.3 + (0.68 * (k + 0.7 * w.rnd())) / limbs
+    const t = 0.24 + (0.74 * (k + 0.7 * w.rnd())) / limbs
     const { p } = along(trunk, t)
     const a = k * 2.39996 + w.jit(0.6)
-    const long = (1.25 - 0.85 * t) * (0.75 + 0.5 * w.rnd())
+    const long = (1.7 - 1.25 * t) * (0.75 + 0.5 * w.rnd())
     const limb = shoot(w, p, V(Math.cos(a), 1.15 + 0.7 * w.rnd(), Math.sin(a)), long, 6, 0.1, -0.02)
     w.stem(limb, 0.0075 * (1.2 - 0.6 * t), 0.0022, bark, 0.8, 0.35)
-    for (let i = 0; i < 6; i++) {
-      const s = 0.3 + (0.7 * (i + w.rnd())) / 6
+    for (let i = 0; i < 8; i++) {
+      const s = 0.3 + (0.7 * (i + w.rnd())) / 8
       const from = along(limb, s)
       const b = a + (i % 2 ? 1 : -1) * (0.5 + 0.7 * w.rnd())
       const twig = shoot(
@@ -723,7 +807,7 @@ function sapling(w: Weave) {
         0.04,
       )
       if (w.coarse < 3) w.stem(twig, 0.0026, 0.0011, bark, 0.75, 0.5)
-      const leaves = 11
+      const leaves = 15
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         const at = along(twig, 0.25 + (0.75 * (j + 0.6)) / leaves)
@@ -732,8 +816,8 @@ function sapling(w: Weave) {
           at.p,
           V(Math.cos(c), w.jit(0.6) - 0.2, Math.sin(c)).normalize(),
           V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
-          0.05 + 0.03 * w.rnd(),
-          0.03,
+          0.055 + 0.035 * w.rnd(),
+          0.032,
           mix(old, young, w.rnd()),
           0.55 + 0.45 * s,
           0.6,
@@ -1321,6 +1405,31 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // A tall broad-leaved shrub on a dozen bare canes, its leaves in the upper half
+  // only: before the low wing of the Japanese house (A45712S).
+  caned: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 4.2,
+        spread: 1.15,
+        leaders: 15,
+        shoots: 24,
+        leaves: 14,
+        length: 0.095,
+        width: 0.036,
+        dark: [0.04, 0.056, 0.029],
+        fresh: [0.115, 0.14, 0.062],
+        bare: 0.36,
+        upright: 0.5,
+        sag: 0.035,
+        bark: [0.21, 0.185, 0.145],
+      }),
+    reach: 4.6,
+    near: 13,
+    whole: 9,
+    coarse: 3.4,
+    forms: 2,
+  },
   // One bunch of cherry laurel, for a clipped shape seen from close by. The long
   // leaves stand up and outward from the cut. A45582.
   laurelSprig: {
@@ -1892,6 +2001,7 @@ const species = {
   cypress: { grow: cypress, reach: 3, near: 15, whole: 10, coarse: 3, forms: 2 },
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
+  deodar: { grow: deodar, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
@@ -1950,6 +2060,8 @@ const singles = new Set<Species>([
   'youngStandard',
   'lowRose',
   'spruce',
+  'deodar',
+  'caned',
   'plume',
   'falseCypress',
   'bamboo',
@@ -2767,7 +2879,7 @@ const terms = (kind: Species, level: Level) => [
   64 * (habit(kind)?.fall ?? 0),
   level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0,
 ]
-export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
+export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume', 'deodar'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 // In pieces a shape is cut once and for all, so conifers have their needles from the start. Else those
