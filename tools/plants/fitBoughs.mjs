@@ -89,7 +89,13 @@ function cover(tree, { height, width, angle, x = tree.x, z = tree.z }) {
   const h = height * (tree.matrix[5] / tree.height)
   const matrix = new T.Matrix4()
     .makeRotationY(angle)
-    .scale(new T.Vector3(h * width, h, h * width * (tree.wall || tree.forked || tree.traced !== undefined ? 1 : treeDepth(angle))))
+    .scale(
+      new T.Vector3(
+        h * width,
+        h,
+        h * width * (tree.wall || tree.forked || tree.traced !== undefined ? 1 : treeDepth(angle)),
+      ),
+    )
     .setPosition(x, tree.matrix[13], z)
   const cells = new Float32Array(wide * high * views.length)
   for (const [v, view] of views.entries())

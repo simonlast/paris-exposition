@@ -10,13 +10,13 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { standard } from '../../src/places/bridge/bridgeCandelabrum.ts'
 import { bridgeLights, lampShadow } from '../../src/places/bridge/bridgeLights.ts'
-import { parisLight } from '../../tools/light/photoHours.ts'
+import { parisLight } from '../../src/light/parisLight.ts'
 
 const scene = new T.Scene()
 bridgeLights(scene)
 const medium = scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(lampShadow))
 const fine = standard(false, 2).children
-const sun = parisLight('walk').sun.clone().normalize()
+const sun = parisLight().sun.clone().normalize()
 const right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), sun).normalize()
 const up = new T.Vector3().crossVectors(sun, right)
 const texel = 96 / 2048
