@@ -528,7 +528,10 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
   // Whatever replaces a missing piece has to be drawn from everywhere.
   for (const s of all)
     for (let i = begin[s]; i < begin[s + 1]; i++) if (place[i] < 0) assert.ok(shape.lean[step[i]])
-  for (let i = 0; i < 20 && store.gaps(); i++) {
+  // Nor while somebody may still wait for something else.
+  for (let i = 0; i < 50; i++) store.load(4e6)
+  assert.ok(!store.waits())
+  for (let i = 0; i < 100 && store.gaps(); i++) {
     store.load(4e6)
     await new Promise((done) => setTimeout(done))
   }
