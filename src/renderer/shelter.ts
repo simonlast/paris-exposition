@@ -55,6 +55,10 @@ export const skyExposure = `
       diffuseSky=max(diffuseSky,CROWN_LIGHT);
     #endif
     vec3 legacyDiffuse=reflectedLight.indirectDiffuse*diffuseSky*vec3(.975,1.02,1.11);
+    #ifdef CROWN_LIT
+      // The light that was traced for this leaf knows the sky, the walls and the crowns around it.
+      vec3 leafDiffuse=reflectedLight.indirectDiffuse;
+    #endif
     #if defined(BOUNCE)&&!defined(CROWN_LIGHT)
       float covered=1.;
       vec3 mirrored=vec3(1.);
@@ -126,6 +130,9 @@ export const skyExposure = `
         // the sky of the walk and keeps its dark leaves.
         reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,legacyDiffuse*vec3(.94,1.04,.8),.85*(1.-smoothstep(1.2,1.9,indirectScale.x)));
       #endif
+      #ifdef CROWN_LIT
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,leafDiffuse,kept);
+      #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
     #endif
     #ifndef CROWN_LIGHT
@@ -136,6 +143,10 @@ export const skyExposure = `
       vec3 dustedPaint=1.+vec3(.036,.034,.031)*exp(-dot(duskyPaint,vec3(8.,12.,5.)))/duskyPaint;
       #if defined(BOUNCE)
         dustedPaint=mix(dustedPaint,vec3(1.),roomAir);
+      #endif
+      #ifdef SOFT_READ
+        // The dark heart of a hedge is no paint. With dust on it it shows brown between the leaves.
+        dustedPaint=mix(dustedPaint,vec3(1.),softKnown*smoothstep(1.2,1.4,duskyPaint.g/max(duskyPaint.r,duskyPaint.b)));
       #endif
       // Water, glass and lacquer stay black.
       dustedPaint=mix(vec3(1.),dustedPaint,smoothstep(.22,.42,material.roughness));
