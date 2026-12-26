@@ -2863,7 +2863,10 @@ export function* joining(
       // way. With a full store what comes for one part of the scene may push out that of
       // another, so there it gets ever more seldom.
       const often = store!.crowded() ? 2 ** Math.min(8, Math.max(0, recasts - 6)) : 1
-      const pause = told.short ? 3 : unseen ? 15 : (store!.waits() ? 120 : 30) * often
+      // Whoever has just leapt, or waits for the door, sees the first shadows from what little was there: a tree throws that of a
+      // block. So there they are drawn again as soon as the last ones are through.
+      const lands = unseen || (frames - landed < 300 && !probe?.sameRank)
+      const pause = told.short ? 3 : lands ? 15 : (store!.waits() ? 120 : 30) * often
       if (frames - recastAt < pause) return false
       recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
       recastAt = frames
