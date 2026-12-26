@@ -6,11 +6,11 @@ import { make, type Name, type Thing } from './makers.ts'
 // page makes itself, with the same result.
 const ready = new Map<Name, unknown>()
 
-// In the order in which the page wants them: the bridge first, then the pavilions.
+// In the order in which the page wants them: the haze, the bridge, then the pavilions.
 const arches = (['central', 'south', 'eastern'] as const).flatMap((arch) =>
   [0, 1, 2, 3, 4, 5, 6].map((place): Name => `${arch} ${place}`),
 )
-const wanted: Name[] = ['dumas', ...arches, 'floated', 'drugget', 'grain']
+const wanted: Name[] = ['haze', 'dumas', ...arches, 'floated', 'drugget', 'grain']
 
 /** Sets workers to it. They end by themselves. On four cores a second one would only take
  * its time from the page. */

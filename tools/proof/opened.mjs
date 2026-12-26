@@ -5,6 +5,8 @@
 // It opens each photograph from the archive, one after the other. `first` is when something shows
 // that is no spinner, `rests` when the last change was. `jumps` counts changes in between that move
 // more than half a percent of the dots, and `light` is the largest leap of the mean brightness.
+// Below stands what each photograph waited for and until when, in seconds from the click, and what came
+// over the line meanwhile. A site from before 26 December 2026 doesn't tell the first.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,11 +27,28 @@ const browser = await chromium.launch({
   ...(existsSync(local) ? { executablePath: local } : { channel: 'chromium' }),
   args: ['--enable-unsafe-webgpu', '--use-angle=metal', '--ignore-gpu-blocklist'],
 })
-const rows = []
+const rows = [],
+  waits = []
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const judge = await browser.newPage()
   page.setDefaultTimeout(400000)
+  await page.addInitScript(() => {
+    const none = () => {}
+    window.marks = []
+    window.renderProbe = {
+      begin: none,
+      end: none,
+      frame: none,
+      present: none,
+      mark: (name) => window.marks.push([performance.now(), name]),
+    }
+    new PerformanceObserver((list) => {
+      for (const { startTime, duration } of list.getEntries())
+        window.marks.push([startTime, `the page stood still for ${Math.round(duration)} ms`])
+    }).observe({ type: 'longtask', buffered: true })
+    performance.setResourceTimingBufferSize(20000)
+  })
   page.on('pageerror', (e) => console.error(e.message))
   await page.goto(site, { waitUntil: 'commit' })
   await page.waitForSelector('#poster.ready')
@@ -57,6 +76,11 @@ try {
     frames = []
     await cast.send('Page.startScreencast', { format: 'jpeg', quality: 80 })
     const begun = performance.now()
+    await page.evaluate(() => {
+      window.marks.length = 0
+      performance.clearResourceTimings()
+      window.clicked = performance.now()
+    })
     await tile.click()
     await page.waitForTimeout(seconds * 1000)
     await cast.send('Page.stopScreencast')
@@ -134,6 +158,30 @@ try {
       jumps: changes.length,
       light: +Math.max(0, ...leaps).toFixed(1),
     })
+    waits.push([
+      id,
+      ...(await page.evaluate(() => {
+        const at = (ms) => ((ms - window.clicked) / 1000).toFixed(2).padStart(6)
+        const files = performance.getEntriesByType('resource')
+        const kinds = new Map()
+        for (const { name, responseEnd, encodedBodySize } of files) {
+          const { hostname, pathname } = new URL(name)
+          const kind = hostname + pathname.replace(/[^/]*$/, '')
+          const all = kinds.get(kind) ?? { many: 0, bytes: 0, last: 0 }
+          all.many++
+          all.bytes += encodedBodySize
+          all.last = Math.max(all.last, responseEnd)
+          kinds.set(kind, all)
+        }
+        return [
+          ...window.marks.map(([ms, name]) => `${at(ms)}  ${name}`),
+          ...[...kinds].map(
+            ([kind, { many, bytes, last }]) =>
+              `${at(last)}  the last of ${many} from ${kind}, ${(bytes / 1e6).toFixed(1)} MB`,
+          ),
+        ]
+      })),
+    ])
     await page.click('#closePair')
   }
 } finally {
@@ -141,5 +189,6 @@ try {
   await served?.close()
 }
 console.table(rows)
+for (const [id, ...lines] of waits) console.log([id, ...lines].join('\n  '))
 console.log(`Pictures in ${out}`)
 process.exit()

@@ -3,6 +3,7 @@ import { assembled, mean, drawn, painted, solid } from './exportBounce.js'
 import { insidePomone } from '../src/places/pomone/pomone'
 import { grownTrees } from '../src/plants/foliage'
 import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
+import { droopOf } from '../src/plants/treeCrown'
 import { crownGrowth } from '../src/plants/neighbours'
 
 // The fair for tools/light/tracer: every shape once, with the places where it stands. Trees carry
@@ -212,6 +213,8 @@ async function crowns(scene) {
     // The index of one mesh ends at 65536 corners, so a crown comes in several.
     const leaves = (kind, some, swell) => {
       const blade = leafShape(kind, speciesOf(form))
+      // Some forms spread their leaves flatter than others (`droop` in src/plants/treeCrown.ts).
+      for (let i = 2; i < blade.position.length; i += 3) blade.position[i] *= droopOf(form)
       const each = Math.floor(65535 / blade.rib.length)
       const list = []
       for (let at = 0; at < some; at += each) {

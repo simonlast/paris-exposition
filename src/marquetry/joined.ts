@@ -2729,14 +2729,13 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
-    async bring({ steps, lies }: Known) {
+    async bring({ steps, drawn, of: file = 0 }: Known, keep = false) {
       if (!store) return
       const of = ({ source }: Shape) => source.where?.[0] ?? -1
-      store.bring(
-        (shape) => steps.get(of(shape)),
-        false,
-        (shape) => lies?.get(of(shape))?.part,
-      )
+      if (drawn) store.bringDrawn(file, (shape) => drawn.get(of(shape)), keep)
+      else store.bring((shape) => steps.get(of(shape)), keep)
+      // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
+      if (keep) return
       while (store.waits()) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.

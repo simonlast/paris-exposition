@@ -1,11 +1,26 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nearest, runsOf, stepsAt, stepsIn } from '../../src/marquetry/places.ts'
+import {
+  likely,
+  muchOf,
+  nearest,
+  runsOf,
+  stepsAt,
+  stepsIn,
+  toldMuch,
+} from '../../src/marquetry/places.ts'
 
 test('steps are the same after a turn as runs', () => {
   assert.deepEqual(runsOf([5, 0, 1, 2, 7, 6, 2]), [0, 3, 5, 3])
   assert.deepEqual(stepsIn(runsOf([5, 0, 1, 2, 7, 6, 2])), [0, 1, 2, 5, 6, 7])
   assert.deepEqual(stepsIn(runsOf([])), [])
+})
+
+test('how much steps are missed is told by a letter each, and stays in order', () => {
+  const told = muchOf(toldMuch([0, 1, 2, 5, 40, 1e9]))
+  assert.deepEqual(told.slice(0, 3), [1, 1, 2])
+  assert.ok(Math.abs(told[3] / 5 - 1) < 0.1 && Math.abs(told[4] / 40 - 1) < 0.1)
+  assert.ok(told[5] > 400)
 })
 
 test('only a place that shows nearly the same serves', () => {
@@ -34,4 +49,20 @@ test('a list that does not come is no list', async () => {
   } finally {
     globalThis.fetch = fetch
   }
+})
+
+test('What lies ahead is likelier than what is behind, and the place itself is left out', () => {
+  const place = (x, z, file) => [x, 1.6, z, 0, file + '.json', file]
+  const places = [
+    place(0, 0, 'here'),
+    place(0, -30, 'ahead'),
+    place(0, 20, 'behind'),
+    place(8, -10, 'close'),
+    place(0, -200, 'far'),
+    [0, 1.6, -5, 90, 'no file.json'],
+  ]
+  const at = { x: 0, y: 1.6, z: 0, yaw: 0 }
+  assert.deepEqual(likely(places, at), ['close', 'ahead', 'behind'])
+  // Whoever has turned round may want to see that again.
+  assert.deepEqual(likely(places, { ...at, yaw: 180 }, 2), ['here', 'behind'])
 })

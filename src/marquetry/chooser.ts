@@ -272,7 +272,8 @@ fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
-// state: 0 away, 1 on its way, 2 here.
+// state: 0 away, 1 on its way, 2 here, 3 here and to be drawn however far away, as some of what it
+// replaces never came.
 struct Step{ball:vec4f,error:f32,state:u32,a:u32,b:u32,};
 fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}
 fn outside(at:vec3f,r:f32)->bool{
@@ -445,12 +446,14 @@ fn consider(copy:u32,i:u32){
   let c=copies[copy];
   let p=pieces[i];
   var ready=true;
+  var bound=false;
   var by=2.;
   if(p.taker>0u){
     let s=steps[p.taker-1u];
     by=over(c,s.ball,s.error);
-    if(by*look.near<=1.){return;}
-    ready=s.state==2u;
+    bound=s.state==3u;
+    if(by*look.near<=1.&&!bound){return;}
+    ready=s.state>=2u;
   }
   let at=stands(c,p.ball.xyz);
   if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
@@ -468,14 +471,15 @@ fn consider(copy:u32,i:u32){
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
-  if(by<=1.){return;}
+  if(by<=1.&&!bound){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
+    if(by<=1.&&s.state==3u){return;}
     if(by>1.){
       // Told whether it is there or not, or what is needed would depend on what came.
       need(p.own-1u,by);
-      if(s.state==2u){return;}
+      if(s.state>=2u){return;}
       // Rougher than was asked for, so it may cover what is in plain sight.
       if(look.solid>0u){return;}
       // Light takes what is there, and only asks for what its picture could show.
@@ -1036,12 +1040,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     turned(shape, s) {
       const one = known.get(shape)
       if (!one) return
-      const state = shape.here[s] ? 2 : shape.state[s] ? 1 : 0
-      if (state === 2) for (const tell of waiting) tell(one.step + s)
+      const state = shape.here[s] ? (shape.lean?.[s] ? 3 : 2) : shape.state[s] ? 1 : 0
+      const was = steps.whole()[8 * (one.step + s) + 5]
+      if ((was === 3) !== (state === 3)) binds(one, s)
+      if (state >= 2) for (const tell of waiting) tell(one.step + s)
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
-      if (state !== 2) return
+      if (state < 2 || was >= 2) return
       since[one.step + s] = frame
       cameAt[one.step + s] = heard
     },
@@ -1124,6 +1130,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     )
     pass.dispatchWorkgroups(Math.ceil(many / 8))
     pass.end()
+  }
+
+  /** Chunks with pieces of a step that has to be drawn from everywhere must not be passed over. */
+  function binds(one: Known, s: number) {
+    const { begin, taker, steps: made, lean, here, count } = one.shape
+    const cr = shapes.real()
+    const from = Math.floor(begin[s] / chunk),
+      to = Math.ceil(begin[s + 1] / chunk)
+    for (let n = from; n < to; n++) {
+      const takers = insideOf(count.length, n).map((i) => taker[i])
+      const always = takers.some((t) => t < 0 || (here[t] && lean?.[t]))
+      cr[12 * (one.chunks + n) + 8] = always
+        ? 1e20
+        : takers.reduce((n, t) => Math.max(n, made[5 * t + 4]), 0)
+    }
+    if (to > from) shapes.change(one.chunks + from, to - from)
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
