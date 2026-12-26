@@ -185,7 +185,10 @@ async function bringLikely() {
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
+let goal: { of: number; later: boolean; coming?: ComingDrawn; stop: AbortController } | undefined
+// The file that the page opens with has most of what is in view. Until it is whole, single steps don't
+// share the line with it, but for what is plainly wrong.
+const inFile = foremost / 2
 let release = () => {}
 const released = new Promise<void>((done) => (release = done))
 /** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
@@ -255,7 +258,10 @@ async function outline(file: string) {
 }
 async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
-  const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
+  const mine = (goal = { of, later, stop: new AbortController() } as NonNullable<typeof goal>)
+  let whole = false
+  wanted.only(-Infinity)
+  if (later) void released.then(() => goal === mine && !whole && wanted.only(inFile))
   onLine++
   try {
     const { signal } = mine.stop
@@ -279,6 +285,8 @@ async function goTo(place: string, of: number, later = false) {
     post({ steps: new Map(), of })
   } finally {
     onLine--
+    whole = true
+    if (goal === mine) wanted.only(-Infinity)
     post({ there: of })
   }
 }
@@ -336,7 +344,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return void ahead(data.ahead).catch(() => {})
   }
   if ('known' in data) return void readEarly(data.known).catch(() => {})
-  const { id, by } = data
+  const { id } = data
+  const by = 'cut' in data && goal?.later ? inFile + data.by : data.by
   if ('step' in data || 'cut' in data) {
     const { shape, where } = data
     if (where) places.set(shape, where)

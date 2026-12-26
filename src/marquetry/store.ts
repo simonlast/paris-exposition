@@ -78,8 +78,6 @@ const plainly = 3
 // How much they are missed then: more than what only gets finer, less than what is plainly wrong in
 // view. Whoever jumps in the first seconds comes among those that have not come.
 const beforehand = 20
-/** What the file of a place has goes before all but the foremost. */
-const placeFirst = foremost / 2
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
@@ -782,13 +780,10 @@ export function storeOf(
         let at = 0
         const parts = lot.chunks.map(async ([part, from, many]) => {
           const which = all.slice(at, (at += many))
-          // As the file has them. It has what is in view, so only what is plainly wrong goes before.
+          // As the file has them. What the views miss far too much goes before.
           return {
             which,
-            pieces: await cut(
-              { of, part, from, which },
-              (of ? placeFirst : beforehand) + 1 / (1 + part),
-            ),
+            pieces: await cut({ of, part, from, which }, (of ? 1 : beforehand) + 1 / (1 + part)),
           }
         })
         Promise.all(parts).then(

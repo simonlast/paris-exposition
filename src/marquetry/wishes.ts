@@ -16,7 +16,8 @@ export function wishes(most: number) {
   let order: Wish[] = []
   let sorted = true,
     planned = false,
-    busy = 0
+    busy = 0,
+    least = -Infinity
   const plan = (urges = false) => {
     if (planned || !waiting.size || (busy >= most && !urges)) return
     planned = true
@@ -29,6 +30,7 @@ export function wishes(most: number) {
       sorted = true
     }
     while (order.length && (busy < most || order.at(-1)!.by >= foremost)) {
+      if (order.at(-1)!.by < least) return
       const { id, start } = order.pop()!
       if (!waiting.delete(id)) continue
       busy++
@@ -46,6 +48,11 @@ export function wishes(most: number) {
       waiting.set(id, { id, by, start })
       sorted = false
       plan(by >= foremost)
+    },
+    /** Until told otherwise, starts none that is missed less than this. */
+    only(by: number) {
+      least = by
+      plan()
     },
     /** How much it is missed by now, or 0 to give it up. True if it was still waiting and is gone. */
     rank(id: number, by: number) {

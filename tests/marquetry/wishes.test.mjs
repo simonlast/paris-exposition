@@ -54,3 +54,24 @@ test('The foremost never waits for others to end', async () => {
   await turn()
   assert.deepEqual(went, [2, 4, 3])
 })
+
+test('What is missed less than what a file has waits until that file is there', async () => {
+  const wanted = wishes(3)
+  const went = []
+  const add = (id, by) => wanted.add(id, by, () => (went.push(id), Promise.resolve()))
+  wanted.only(50)
+  add(1, 2)
+  add(2, 60)
+  add(3, foremost + 1)
+  await turn()
+  assert.deepEqual(went, [3, 2])
+  // One that is missed more by now goes, and the others once the file is there.
+  add(4, 3)
+  wanted.rank(4, 51)
+  await turn()
+  assert.deepEqual(went, [3, 2, 4])
+  wanted.only(-Infinity)
+  await turn()
+  assert.deepEqual(went, [3, 2, 4, 1])
+  assert.ok(!wanted.busy())
+})

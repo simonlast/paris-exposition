@@ -14,9 +14,9 @@
 
 **Second try, the same evening.** On the mini the first one opened after 13.5 s instead of 16.7, but the reliefs, grilles and pier tops of the gate stayed rough for 7 to 12 s.
 
-- **Read in the code:** the pieces of a place's file stood behind all that any view asked for, and the eye can't raise them, as they count as asked for already. Those whose part of the file had not come
-  took up the 256 places of the reading worker. And once the door was open a walk took in only half a share of shapes in each picture.
-- **Now** only what is plainly wrong goes before such a file, pieces ask for a place once their part is here, and as long as some of the file is on its way each picture takes in three shares more, as after a leap.
-  This holds for the files of leaps as well.
-- **Not yet drawn or timed.** Expected: the same door, and sharp 2 to 3 s after it.
+- **Read** in the mini's recording of that visit: all else was ready after 10 s, and the file still missed about 45 of its 54 MB. From then on some 200 single blocks that views asked for, and pictures, shared
+  the line with it, so it got about half. In the code its pieces also stood behind all that any view asked for, and those whose part had not come took up the 256 places of the reading worker.
+- **Now** single steps wait until the file that the page opens with is whole, but for what is plainly wrong. Its pieces ask for a place once their part is here. As long as some of the file is on its way each
+  picture takes in three shares more. Files of leaps keep their order, as somebody may stand beside the photograph or turn away from it.
+- **Not yet drawn or timed.** Expected: a door at 12 to 13.5 s, and sharp about 3 s after it.
 - **Weighed** meanwhile: of the 15.6 MB of the first library file 9 are heads (791,000 pieces of 8,150 shapes), 5.9 the simplest pieces and 0.6 the list. Coarser balls would save 1.6 MB, a tenth of a second.
