@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { unzip } from '../loading/arrive.ts'
 import { fineUniforms } from '../renderer/fine.ts'
-import { surfacesName, crownsFile } from './name.ts'
+import { leavesLit, crownsFile } from './name.ts'
 
 // The light on the leaves of every tree, traced ahead (tools/light/surfaces/crowns.py). A small block for each
 // tree, in the space of the tree itself, so the wind moves the leaf and not its light. Three numbers of a cell
@@ -68,7 +68,7 @@ export function readCrowns(file: ArrayBuffer) {
 }
 
 export async function loadCrownLight() {
-  if (!surfacesName) return
+  if (!leavesLit) return
   const { cells, size, all, places, names, sides } = readCrowns((await unzip(crownsFile)).buffer)
   const map = new T.Data3DTexture(all, size[0], size[1], size[2])
   map.magFilter = map.minFilter = T.LinearFilter

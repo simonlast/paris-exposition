@@ -5,7 +5,7 @@ import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { beamsPass } from './beams.ts'
 import { fineUnit } from './fine.ts'
-import { lightKept } from '../light/name.ts'
+import { airName, lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -270,8 +270,8 @@ export function contactPass() {
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
      // Light that is kept by the surfaces knows what is near, and would be darkened twice. Only
-     // rooms have none.
-     float known=walk>0.&&looked.x>0.?1.-looked.y:0.;
+     // rooms have none. Light in the air knows what is half a metre off, and the rest is seen here.
+     float known=${airName ? '0.' : 'walk>0.&&looked.x>0.?1.-looked.y:0.'};
      rgb*=mix(mix(walk>0.?held.a:settled(),1.,lit*.7),1.,known);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){

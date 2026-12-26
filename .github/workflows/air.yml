@@ -1,0 +1,73 @@
+name: Trace the soft light in the air
+# The soft light of the walk in cells of the air (docs/soft-light.md), square by square on some hosted Linux machines.
+# [trace air of 123] in the message of a commit that changes a file named below traces the whole fair, with the shapes
+# that the job `scene` of run 123 of surfaces.yml has kept. [air squares 0,-64,64 64,-64,64] beside it takes only those.
+# The artifact air-light holds the two files of the page. Eight machines at once, so that a release finds a free one.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/air.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PACKAGES: numpy scipy numba pillow opencv-python-headless mitsuba==3.10.0 pyoidn==2.5.1.0
+  TOLD: ${{ github.event.head_commit.message }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  trace:
+    if: contains(github.event.head_commit.message, '[trace air of ')
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get install -y -qq libllvm18
+      - run: pip install --break-system-packages $PACKAGES
+      - run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 24G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+      - run: gh run download $(grep -oP '\[trace air of \K\d+' <<< "$TOLD") -n surfaces-scene -D .test
+      - run: |
+          # A machine whose memory is all taken or that is too busy cannot answer, and GitHub gives it up.
+          renice -n 15 $$
+          own=/sys/fs/cgroup/trace
+          sudo mkdir $own && echo 13G | sudo tee $own/memory.max && echo 20 | sudo tee $own/cpu.weight && echo $$ | sudo tee $own/cgroup.procs || true
+          air=tools/light/air/air.py
+          grep -oP '\[air squares \K[^\]]+' <<< "$TOLD" | tr ' ' '\n' > .test/squares || python3 $air squares .test/layout/eyes.npy > .test/squares
+          mkdir -p .test/air
+          # Every eighth, so that each machine has easy ones and hard ones.
+          awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
+            echo "== $square"
+            python3 $air .test/layout/eyes.npy .test/air/${square//,/_}.npz --square=$square < /dev/null
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: air-part-${{ matrix.share }}
+          include-hidden-files: true
+          path: .test/air
+          compression-level: 0
+          retention-days: 14
+  join:
+    needs: trace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install --break-system-packages numpy scipy
+      - run: |
+          gh run download $GITHUB_RUN_ID -p 'air-part-*' -D .test/parts
+          python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: air-light
+          include-hidden-files: true
+          path: .test/light
+          retention-days: 14
