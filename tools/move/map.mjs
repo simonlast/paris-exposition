@@ -10,10 +10,7 @@ const loose = [
     /^(bounce\.bin|bounceGrid\.json|shelter\.bin|lawns\.json|solids\.json|quayWalk\.json|keyAccess\.json|ironAccess\.json|treeTrim\.json|\w+-sky\.png|postSky\.json|balusterSky\.json|vault\.json)$/,
   ],
   ['archive', /^(archive|sources|notes|matches|pair|photoOrbs)\.\w+$/],
-  [
-    'archive/surveys',
-    /^(survey|\w*[sS]urvey2?|esplanadePlates|\w+Sources|plateCrops|lightPlates)\.\w+$/,
-  ],
+  ['archive/surveys', /^(survey|\w*[sS]urvey2?|esplanadePlates|\w+Sources|plateCrops)\.\w+$/],
   [
     'app',
     /^(main|world|start|controls|flight|route|stride|bookmark|shell|icons|release|style|env\.d)\.\w+$/,

@@ -17,7 +17,7 @@ const from = (turn, rise) =>
   new T.Vector3(Math.cos(rise) * Math.cos(turn), Math.sin(rise), Math.cos(rise) * Math.sin(turn))
 
 test('Drifting clouds are never drawn out into streaks', () => {
-  const { sun } = parisLight('walk')
+  const { sun } = parisLight()
   const rad = Math.PI / 180,
     h = 1e-3
   let worst = 0
@@ -26,7 +26,10 @@ test('Drifting clouds are never drawn out into streaks', () => {
     for (let rise = 12; rise < 88; rise += 4)
       for (let turn = 0; turn < 360; turn += 6) {
         const [a, e] = [turn * rad, rise * rad]
-        const slope = (p, q) => place(p, sun, phase).sub(place(q, sun, phase)).divideScalar(2 * h)
+        const slope = (p, q) =>
+          place(p, sun, phase)
+            .sub(place(q, sun, phase))
+            .divideScalar(2 * h)
         const up = slope(from(a, e + h), from(a, e - h))
         const k = h / Math.cos(e)
         const side = slope(from(a + k, e), from(a - k, e))
