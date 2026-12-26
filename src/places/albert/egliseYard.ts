@@ -33,7 +33,8 @@ export function egliseGarden() {
     [-4.35, -1.6],
   ])
     conifer(x, z, 0.46, 2.85 - Math.abs(x + 4.3) * 5, 0.03)
-  bush(-3.4, -0.6, 0.45, 1.75, 0.03, true)
+  // Its twigs came through the wall into the nave.
+  bush(-3.4, -0.6, 0.45, 1.75, 0.03, true, 0.58)
   bush(3.62, -0.32, 0.5, 1.55, 0.05, true)
   bush(3.7, -0.22, 0.42, 1.3, 0.05, true)
   // Rough grass on the raised strips at the foot of the walls.
