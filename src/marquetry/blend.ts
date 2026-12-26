@@ -626,7 +626,7 @@ function familiesOf(all: Read[], most: number) {
   all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart, looksUp }, i) => {
     // A shader for several always has the colours of the corners from three.js (useShared), so
     // one that names them itself would name them twice.
-    const all = oneEach(statements(vertexShader, flags.v, unset))
+    const all = aside(oneEach(statements(vertexShader, flags.v, unset)))
     const four = flags.v.has('USE_COLOR_ALPHA') || all.includes('attribute vec4 color;')
     const lines = all.filter((line) => !/^attribute vec[34] color ?;$/.test(line))
     // Beside finishes whose tones have no opacity, one that has it needs a name for all four.
@@ -637,9 +637,11 @@ function familiesOf(all: Read[], most: number) {
             line === 'vec3 color;' ? line : renamed([line], new Map([['color', toneOfFour]]))[0],
           )
         : lines
-    const f = oneEach(statements(fragmentShader, flags.f, unset))
+    const f = aside(oneEach(statements(fragmentShader, flags.f, unset)))
     // A shader that may drop a pixel is slower for everything it draws.
-    const place = apart + (drops(f) > drops(statements(usual, flags.f, unset)))
+    // Nor may one finish decide for others how the card fills their triangles.
+    const fills = f.filter((line) => /^#pragma centroid|^#define SMALL_AT_CORNERS/.test(line))
+    const place = apart + (drops(f) > drops(statements(usual, flags.f, unset))) + fills
     const key = [place, ...v, '', ...f].join('\n')
     const found = texts.get(key)
     if (found) found.members.push(i)
@@ -680,6 +682,30 @@ function familiesOf(all: Read[], most: number) {
   cut.clear()
   return list.filter(({ text }) => text)
 }
+
+/**
+ * A finish may give a name another meaning, such as `uv` a finer picture, which others have to
+ * read as it was. So what stands behind a #define goes by a name that only such lines have.
+ */
+export function aside(lines: readonly string[]) {
+  const names = new Map<string, string>()
+  return lines.map((text) =>
+    text
+      .split('\n')
+      .map((line) => {
+        const [, start, name, rest] = /^(#define )(\w+)(.*)$/.exec(line) ?? []
+        if (!name || kept.test(name)) return names.size ? renamed([line], names)[0] : line
+        // Its own name in its value is still the one from before.
+        const others = new Map(names)
+        others.delete(name)
+        names.set(name, name + '_is')
+        return start + name + '_is' + renamed([rest], others)[0]
+      })
+      .join('\n'),
+  )
+}
+// Asked for by the renderer.
+const kept = /^(?:JOINED_|FINISH_AT_CORNERS|SMALL_AT_CORNERS)/
 
 let families = 0
 /** Put finishes together that can share a shader. Those that cannot are not in the answer. */

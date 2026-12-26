@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lookUpAny, sheetOf } from '../src/marquetry/sheet.ts'
 import {
+  aside,
   add,
   blendOf,
   judge,
@@ -250,4 +251,13 @@ test('a variable of one finish does not hide what another calls by the same name
   assert.doesNotMatch(text, /float stand;/)
   const [, own] = /float (stand_\d+);/.exec(text)
   for (const line of [`${own}=2.;`, `${own}*=3.;`, `z=${own};`]) assert.ok(text.includes(line), line)
+})
+
+test('what one finish defines leaves the same name to others as it was', () => {
+  const plain = aside(lines('void main() { x=1.; y=noise(uv); }'))
+  const fine = aside(lines('#define uv (uv*64.)\nvoid main() { x=1.; z=noise(uv); }'))
+  const text = write(add(blendOf(plain), fine, 20))
+  assert.match(text, /#define uv_is \(uv\*64\.\)/)
+  assert.match(text, /y=noise\(uv\);/)
+  assert.match(text, /z=noise\(uv_is\);/)
 })
