@@ -326,11 +326,18 @@ function parts(text: string) {
 }
 const uses = (text: string, name: string) => new RegExp(`\\b${name}\\b`).test(text)
 
+const free =
+  /^(?:(?:flat|centroid|smooth|uniform|varying|attribute|highp|mediump|lowp) )+(?:float|u?int|bool|[biu]?vec[234]|mat[234]|[iu]?sampler\w+) \w+ ?;$/
 /** One text for all, with switches on `joinedKind`, or nothing where that is not possible. */
 export function write({ tops }: Blend): string | undefined {
   const out = ['uniform highp int joinedKind;']
   const outside = new Set(tops.flatMap(({ text, body }) => (body ? [] : said(text))))
+  // A part that all have may read what only stands further down for one of them. So what
+  // needs nothing before it goes first.
+  const first = tops.filter(({ text }) => free.test(text))
+  out.push(...first.map(({ text }) => text))
   for (const { text, who, body } of tops) {
+    if (free.test(text)) continue
     out.push(text)
     if (!body) continue
     const inside = switched(body, who, outside)

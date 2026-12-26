@@ -49,7 +49,7 @@ export async function visit({
       page.on('pageerror', reject)
       page.on('crash', () => reject(Error('The page ran out of memory')))
     })
-    page.on('console', (m) => m.text().startsWith(word) && say(m.text()))
+    page.on('console', (m) => (m.text().startsWith(word) || (process.env.LOUD && (/Parse failed|Shader Error|defined twice/.test(m.text())))) && say(m.text()))
     // Pictures come one by one: a single answer with all of them is too large for the browser.
     if (keep) await page.exposeFunction('keepPicture', keep)
     await page.addInitScript({ content: before })
