@@ -899,7 +899,7 @@ function fountain() {
       push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
       floor: ring.paved - drop,
       bore: 0.006,
-      off: ['A45406S'],
+      fountain: 'Moser',
     })
   }
 }

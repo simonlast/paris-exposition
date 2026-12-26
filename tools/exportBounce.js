@@ -292,7 +292,7 @@ export async function exportScene(near) {
     colours: colours.subarray(0, k * 3),
     leaves: leaves.subarray(0, k),
   }
-  const { sun } = parisLight('walk')
+  const { sun } = parisLight()
   return {
     triangles: k,
     owners,
