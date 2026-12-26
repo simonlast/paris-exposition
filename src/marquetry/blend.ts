@@ -441,6 +441,18 @@ const oneEach = (lines: readonly string[]) =>
   })
 const channel = (map: T.Texture) => (map.channel ? 'uv' + map.channel : 'uv')
 
+/** The layout of a shape that is drawn by itself, such as a pane of glass. */
+export const loose = 'loose'
+// Such shapes may be copied or not and have tones or none, so their shader names all of it.
+const ofLoose = `attribute vec4 color;
+#ifndef USE_INSTANCING
+attribute mat4 instanceMatrix;
+#endif
+#ifndef USE_INSTANCING_COLOR
+attribute vec3 instanceColor;
+#endif
+`
+
 /** A finish as it is drawn: the material, the shape and what the drawing adds. */
 export type Drawn = {
   material: T.MeshStandardMaterial
@@ -472,6 +484,8 @@ type Read = {
   apart: string
   /** It looks its corners up in a sheet. */
   looksUp: boolean
+  /** It is drawn by itself, from corners as three.js knows them. */
+  loose: boolean
 }
 
 const drops = (lines: readonly string[]) =>
@@ -514,10 +528,12 @@ function read(
       Object.entries(shader.uniforms).filter(([name]) => !(name in uniforms)),
     ),
     looksUp: !layout,
+    loose: layout === loose,
     apart: [
       layout,
       // Where the shader looks its corners up itself, it finds the places of the copies there too.
-      (layout || object || /\bnormalMatrix\b/.test(shader.fragmentShader)) && [copied, colour],
+      layout !== loose &&
+        (layout || object || /\bnormalMatrix\b/.test(shader.fragmentShader)) && [copied, colour],
       apart,
       // Fog is the scene's, and a shader for several asks for it as three.js does.
       m.fog,
@@ -625,20 +641,21 @@ function familiesOf(all: Read[], most: number) {
     string,
     { place: string; v: readonly string[]; f: readonly string[]; members: number[] }
   >()
-  all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart, looksUp }, i) => {
+  all.forEach(({ texts: { vertexShader, fragmentShader }, flags, unset, apart, looksUp, loose }, i) => {
     // A shader for several always has the colours of the corners from three.js (useShared), so
     // one that names them itself would name them twice.
     const all = aside(oneEach(statements(vertexShader, flags.v, unset)))
     const four = flags.v.has('USE_COLOR_ALPHA') || all.includes('attribute vec4 color;')
     const lines = all.filter((line) => !/^attribute vec[34] color ?;$/.test(line))
     // Beside finishes whose tones have no opacity, one that has it needs a name for all four.
-    const v =
-      looksUp && four
-        ? lines.map((line) =>
-            // Not the part of a light of that name.
-            line === 'vec3 color;' ? line : renamed([line], new Map([['color', toneOfFour]]))[0],
-          )
-        : lines
+    // A shape by itself hands on four numbers in any case.
+    const tone = looksUp && four ? toneOfFour : loose && !four ? 'color.xyz' : ''
+    const v = tone
+      ? lines.map((line) =>
+          // Not the part of a light of that name.
+          line === 'vec3 color;' ? line : renamed([line], new Map([['color', tone]]))[0],
+        )
+      : lines
     const f = aside(oneEach(statements(fragmentShader, flags.f, unset)))
     // A shader that may drop a pixel is slower for everything it draws.
     // Nor may one finish decide for others how the card fills their triangles.
@@ -770,7 +787,8 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
           ),
         ),
       )
-      const text = { vertexShader: texts[2 * i], fragmentShader: texts[2 * i + 1] }
+      const head = all[kinds[0].members[0]].loose ? ofLoose : ''
+      const text = { vertexShader: head + texts[2 * i], fragmentShader: texts[2 * i + 1] }
       kinds.forEach(({ members, called }, kind) => {
         for (const m of members) answer.set(keys[m], { ...text, id, kind, maps: used, uniforms, called })
       })
@@ -795,7 +813,7 @@ export function useShared(
     })
   Object.defineProperties(stand, {
     defines: { value: { STANDARD: '' } },
-    vertexColors: { value: true },
+    vertexColors: { value: true, configurable: true },
   })
   stand.customProgramCacheKey = () => 'shared-' + id
   return (shader: { uniforms: Record<string, T.IUniform> } & Code) => {

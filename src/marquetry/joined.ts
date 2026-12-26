@@ -34,7 +34,7 @@ import {
 } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
 import { offWithout, storeOf, type Shape, type Source } from './store.ts'
-import { share, useShared, type Shared } from './blend.ts'
+import { loose, share, useShared, type Drawn, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
 import { reader, readPieces } from './file.ts'
@@ -470,6 +470,49 @@ function finishFrom(
     if (laid) shader.uniforms.joinedLaid = { value: laid.findIndex((one) => nameOfLaid(one) === lies) }
   }
   return joined
+}
+
+// Glass and whatever else is drawn by itself keeps its own corners and its place in the order.
+// Only its text is laid beside that of others.
+function looseKey(mesh: T.Mesh) {
+  const m = mesh.material
+  if (!(m instanceof T.MeshStandardMaterial) || m.alphaTest > 0 || m.alphaHash || !m.visible) return
+  // Three draws such a finish twice, and turns what is the front for the first time.
+  if (m.transparent && m.side === T.DoubleSide && !m.forceSinglePass) return
+  if (mesh.morphTargetInfluences || mesh instanceof T.SkinnedMesh) return
+  const { color } = mesh.geometry.attributes
+  return [
+    loose,
+    m.uuid,
+    m.vertexColors && color?.itemSize,
+    several(mesh),
+    several(mesh) && !!mesh.instanceColor,
+  ].join()
+}
+const asLoose = (mesh: T.Mesh): Drawn => {
+  const m = mesh.material as T.MeshStandardMaterial
+  return {
+    material: m,
+    geometry: mesh.geometry,
+    layout: loose,
+    copied: several(mesh),
+    colour: several(mesh) && !!mesh.instanceColor,
+    apart: [m.transparent, m.alphaToCoverage].join(),
+  }
+}
+function looseFrom(mesh: T.Mesh, shared: Shared) {
+  const material = mesh.material as T.MeshStandardMaterial
+  const stand = Object.create(material) as T.Material
+  const { id, uuid } = new T.Material()
+  Object.defineProperties(stand, { id: { value: id }, uuid: { value: uuid } })
+  const blend = useShared(stand, material, shared)
+  // The text names the tones itself, whether a shape has them or not.
+  Object.defineProperty(stand, 'vertexColors', { value: false })
+  stand.onBeforeCompile = (shader, renderer) => {
+    material.onBeforeCompile(shader, renderer)
+    blend(shader)
+  }
+  return stand
 }
 
 // Whether a finish places a copy only as part of the whole move to the world, so
@@ -1682,6 +1725,8 @@ export function* joining(
   function* take(root: T.Object3D) {
     const added: Group[] = []
     const sets = new Map<string, Part[]>()
+    // What is drawn by itself, such as glass, by finish and by what its shapes tell of a vertex.
+    const single = new Map<string, T.Mesh[]>()
     const add = (part: Part) => {
       const { mesh, shapes } = part
       const { attributes } = shapes[0]
@@ -1711,7 +1756,11 @@ export function* joining(
           const { geometry } = mesh
           if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
           if (eligible(mesh)) add(carried(mesh))
-          else mesh.geometry = geometry
+          else {
+            mesh.geometry = geometry
+            const key = looseKey(mesh)
+            if (key) single.set(key, [...(single.get(key) ?? []), mesh])
+          }
         }
       }
     // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
@@ -1722,8 +1771,9 @@ export function* joining(
     // Finishes that differ in a few lines share a shader.
     yield
     const shared = share(
-      new Map(
-        [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
+      new Map<string, Drawn>([
+        ...[...single].map(([key, [mesh]]): [string, Drawn] => [key, asLoose(mesh)]),
+        ...[...sets].map(([key, [{ mesh, copied, colour, own }]]): [string, Drawn] => [
           key,
           {
             material: mesh.material as T.MeshStandardMaterial,
@@ -1739,9 +1789,13 @@ export function* joining(
             ].join(),
           },
         ]),
-      ),
+      ]),
       renderer,
     )
+    for (const [key, meshes] of single) {
+      const blend = shared.get(key)
+      if (blend) for (const mesh of meshes) mesh.material = finishOf(key, () => looseFrom(mesh, blend))
+    }
     const families = new Map<number, { laid: Map<string, Laid>; copied: Set<boolean> }>()
     for (const [key, members] of sets) {
       const family = shared.get(key),
