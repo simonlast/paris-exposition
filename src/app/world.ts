@@ -22,6 +22,9 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
+import { surfacesName } from '../light/name'
+import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
+import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
 import treesURL from 'virtual:trees'
@@ -74,6 +77,7 @@ import pieces, {
 import { depthFiles, depthReader } from '../marquetry/depthPictures'
 import { markOf, openLibrary } from '../marquetry/library'
 import { readingApart } from '../marquetry/reading'
+import type { Ready } from '../marquetry/ready'
 import { cutters, type Cutter, type Job } from '../marquetry/shape'
 import { again, unzip } from '../loading/arrive.ts'
 import { unzipBeside } from '../loading/beside.ts'
@@ -172,6 +176,8 @@ export async function world(
     there('floor', loadFloor()),
     there('city plan', plan),
     loadFine(),
+    // Without it the walk has live light.
+    loadSurfaces().catch((error) => console.warn('No light on the surfaces', error)),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -181,6 +187,8 @@ export async function world(
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = loadSculpture(opening, lightStatues)
   const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  // Until it is there the leaves have live light.
+  void behind(loadCrownLight).catch((error) => console.warn('No light on the leaves', error))
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
@@ -404,7 +412,6 @@ export async function world(
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
   const kept = opening && keepPictures(renderer)
-  const traced = fineWalk(renderer)
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))
@@ -415,12 +422,27 @@ export async function world(
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
+  const coatOf = library && surfacesName ? coatFinder(library.where) : undefined
+  const lit = (ready: Ready | undefined) =>
+    ready && { ...ready, coat: coatOf?.(ready.source.where) ?? ready.coat }
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
     ? undefined
-    : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
+    : await inTurns(
+        joinInTurns(
+          renderer,
+          scene,
+          cutting,
+          false,
+          coatOf && find ? (...job) => lit(find(...job)) : find,
+          coatOf && 160 * 2 ** 20,
+        ),
+      )
   if (probe) probe.joined = joined
+  // The light of the walk that was traced ahead comes and goes around the visitor.
+  const surfaces = surfacesWalk(joined)
+  const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -766,7 +788,11 @@ export async function world(
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
     fineUniforms.fineOn.value = lens?.id ? 0 : 1
-    if (!lens?.id) traced?.follow(camera.position.x, camera.position.z, rough() || !!probe)
+    if (!lens?.id) {
+      const { x, y, z } = camera.position
+      traced?.follow(x, z, rough() || !!probe)
+      surfaces?.follow(x, y, z, rough() || !!probe)
+    }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
@@ -1181,7 +1207,7 @@ export async function world(
     calm,
     shades,
     shade,
-    traced,
+    traced: surfaces ?? traced,
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
   })

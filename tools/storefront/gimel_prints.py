@@ -67,7 +67,7 @@ def trace(name, box, level, least=60):
     outlines[name] = found
 
 
-# Two scraps on the glass of the door have an outline too ragged to draw.
+# Two green cut-outs on the glass of the door.
 trace('glass', (724, 470, 828, 608), 105)
 
 
@@ -79,36 +79,18 @@ def cut(name, corner, *shapes):
     ]
 
 
-# A box with a leaf and a bow above the door.
-cut(
-    'bill',
-    (745, 162),
-    [(19, 86), (56, 83), (75, 88), (98, 69), (118, 53), (124, 52), (137, 71), (137, 139), (17, 140), (17, 88)],
-    [(21, 31), (41, 35), (73, 50), (78, 58), (65, 71), (26, 47)],
-    [(71, 22), (103, 21), (88, 40)],
-)
-# A sheet with a ribbon across it, under the window.
-cut(
-    'scroll',
-    (126, 780),
-    [(15, 13), (46, 11), (78, 17), (113, 16), (138, 10), (144, 14), (124, 25), (99, 32), (74, 32), (46, 29), (32, 23), (16, 30)],
-    [(16, 37), (37, 40), (46, 49), (88, 54), (95, 44), (124, 38), (138, 36), (146, 41), (156, 38), (158, 26), (163, 30), (169, 42)]
-    + [(169, 71), (159, 75), (150, 66), (140, 71), (138, 76), (39, 76), (32, 66), (24, 69), (16, 74)],
-    [(127, 27), (150, 24), (152, 31), (128, 35)],
-)
-cut('post', (568, 418), [(15, 19), (26, 16), (54, 23), (73, 30), (73, 35), (58, 40), (71, 46), (71, 58), (54, 61), (30, 53), (21, 40), (15, 30)])
-cut(
-    'hour',
-    (972, 510),
-    [(14, 17), (78, 18), (77, 24), (62, 25), (41, 47), (37, 47), (23, 26)],
-    [(21, 57), (41, 52), (68, 59), (67, 64), (21, 64)],
-)
-cut(
-    'pane',
-    (504, 464),
-    [(17, 18), (50, 13), (52, 33), (17, 35)],
-    [(17, 44), (23, 39), (50, 39), (57, 48), (50, 54), (25, 54)],
-)
+# Printed sheets. A bright patch is bare paper and a dark one within the sheet is printed:
+# (left, top, right, bottom) on the straightened front, and the tone between the two.
+sheets = {
+    'bill': ((760, 182, 884, 302), 128),
+    'scroll': ((140, 789, 296, 857), 170),
+    'post': ((582, 433, 642, 480), 136),
+    'hour': ((985, 526, 1048, 576), 124),
+}
+for name, ((x0, y0, x1, y1), _) in sheets.items():
+    cut(name, (x0, y0), [(0, 0), (x1 - x0, 0), (x1 - x0, y1 - y0), (0, y1 - y0)])
+# Two more of the green cut-outs, on the great pane.
+trace('pane', (508, 466, 566, 524), 95, 40)
 cut('moon', (760, 722), [(17, 16), (92, 16), (93, 35), (81, 36), (69, 45), (30, 45), (20, 33)])
 cut('bud', (20, 20), [(22, 25), (32, 22), (59, 25), (72, 41), (62, 46), (58, 63), (49, 76), (34, 77), (31, 65), (34, 53), (22, 41)])
 cut('drop', (950, 30), [(27, 21), (37, 18), (51, 20), (52, 33), (62, 59), (57, 66), (37, 66), (21, 58), (21, 39)])
@@ -133,6 +115,22 @@ def card(name, x, y, times):
     tone = cv2.inpaint(np.uint8(np.clip(im.mean(2), 0, 255)), 255 - inside, 3, cv2.INPAINT_TELEA).astype(np.float32)
     pale = np.clip((tone - np.percentile(tone, 3)) / (np.percentile(tone, 90) - np.percentile(tone, 3)), 0, 1)
     place(name, rgb(156, 151, 140) + pale[..., None] * rgb(84, 82, 78), x, y)
+
+
+def sheet(name, x, y, times):
+    """The sheet as its print, in the soft tones of the photograph under the grain of a stone print."""
+    (x0, y0, x1, y1), level = sheets[name]
+    size = (round((x1 - x0) * times), round((y1 - y0) * times))
+    part = cv2.resize(light[y0:y1, x0:x1], size, interpolation=cv2.INTER_CUBIC)
+    ink = np.clip((level + 34 - part) / 68, 0, 1)
+    ink = np.clip(ink + 0.16 * noise(size[1], size[0], 0.7) * np.sqrt(ink * (1 - ink) * 4 + 0.05), 0, 1)
+    # A sheet has a bare margin.
+    edge = round(4 * times)
+    ink[:edge] = ink[-edge:] = 0
+    ink[:, :edge] = ink[:, -edge:] = 0
+    paper = rgb(232, 225, 208) + 2.5 * noise(size[1], size[0], 2)[..., None]
+    ink = ink[..., None]
+    place(name, paper * (1 - ink) + rgb(150, 137, 120) * ink, x, y)
 
 
 # ---- Flowered cloth. Each pale flower is where the photograph has one.
@@ -174,7 +172,7 @@ def plain(name, colour, x, y, rough=0.03, w=120, h=120):
 
 plain('white', (240, 234, 220), 0, 464, 0.012)
 plain('paint', (229, 221, 199), 124, 464, 0.005)
-plain('aqua', (150, 178, 168), 248, 464, 0.03)
+plain('aqua', (100, 134, 119), 248, 464, 0.03)
 plain('grey', (104, 101, 99), 372, 464, 0.03)
 plain('pale', (170, 165, 154), 496, 464, 0.03)
 plain('dark', (38, 34, 33), 620, 464, 0.05)
@@ -184,11 +182,11 @@ plain('kid', (206, 178, 160), 0, 588, 0.03)
 plain('curtain', (184, 182, 178), 124, 588, 0.02)
 plain('wax', (232, 226, 214), 248, 588, 0.008)
 plain('leather', (92, 60, 42), 372, 588, 0.06)
-card('bill', 0, 712, 2)
-card('post', 290, 712, 2)
-card('scroll', 290, 850, 1)
+sheet('bill', 0, 712, 2)
+sheet('post', 290, 712, 2)
+sheet('scroll', 290, 844, 1)
 card('moon', 290, 916, 2)
-card('hour', 496, 836, 2)
+sheet('hour', 496, 836, 2)
 card('bud', 640, 836, 1.3)
 card('drop', 744, 920, 1.4)
 plain('sole', (122, 88, 62), 856, 920, 0.04, 100, 100)

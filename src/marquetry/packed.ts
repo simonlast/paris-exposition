@@ -9,7 +9,7 @@ import { across } from './sheet.ts'
 // corners out as everything that draws reads them, bit by bit what they were.
 //
 // A piece in words:
-//   vertices | words of a vertex << 16
+//   vertices | words of a vertex << 16, four more of them if it has a mix (samples.ts) and then the last bit
 //   corners | bits of a corner << 16
 //   bits of a vertex | fields << 16
 //   for each field: where it goes and how it is kept, the least one, the grain
@@ -52,16 +52,22 @@ export function packUp(list: Piece[], { stride, grains }: Pick<Pieces, 'stride' 
   const words = stride / 4
   // Never much more than it was.
   const most = list.reduce(
-    (sum, { rows, corner }) =>
-      sum + intro + 4 * each * words + rows.length / 4 + Math.ceil(corner.length / 2) + 2,
+    (sum, { rows, corner, mix }) =>
+      sum +
+      intro +
+      4 * each * words +
+      rows.length / 4 +
+      Math.ceil(corner.length / 2) +
+      2 +
+      (mix ? 4 * 4 * each + mix.length : 0),
     0,
   )
   const data = new Uint32Array(most),
     whole = new Int32Array(data.buffer)
   let to = 0
-  list.forEach(({ rows, corner }, k) => {
+  list.forEach(({ rows, corner, mix }, k) => {
     at[k] = to
-    to = packOne(whole, to, rows, corner, words, grains)
+    to = packOne(whole, to, rows, corner, words, grains, mix)
   })
   at[list.length] = to
   return { data: data.slice(0, to), at }
@@ -196,12 +202,12 @@ function allEnds(from: Int32Array, first: number, words: number, many: number) {
   ends[12] = p3
   ends[13] = q3
 }
-function parted(from: Int32Array, first: number, words: number, many: number) {
+function parted(from: Int32Array, first: number, words: number, many: number, word = first) {
   // Many words are the same in all vertices of a piece.
   const one = from[first] >>> 0
   let same = true
   for (let v = 1, i = first + words; same && v < many; v++, i += words) same = from[i] >>> 0 === one
-  if (same) return add(first, 0, plain, one, 0, 1)
+  if (same) return add(word, 0, plain, one, 0, 1)
   allEnds(from, first, words, many)
   let best = 0,
     fewest = Infinity
@@ -218,7 +224,7 @@ function parted(from: Int32Array, first: number, words: number, many: number) {
   }
   for (let n = 0; n < ways[best].length; n++) {
     const k = 2 * (n + (best && 2 * best - 1))
-    add(first, ways[best][n][0], plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
+    add(word, ways[best][n][0], plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
   }
 }
 
@@ -285,6 +291,7 @@ function packOne(
   corner: Uint16Array,
   words: number,
   grains: Pieces['grains'],
+  mix?: Uint32Array,
 ) {
   const many = rows.length / 4 / words
   const whole = new Int32Array(rows.buffer, rows.byteOffset, rows.length / 4),
@@ -310,11 +317,14 @@ function packOne(
       add(w, 16 * half, plain, ends[0], bitsFor(ends[1] - ends[0]), 1)
     })
   }
+  // The mixes come behind, as four more words of every vertex.
+  const mixes = mix && new Int32Array(mix.buffer, mix.byteOffset, mix.length)
+  if (mixes) for (let w = 0; w < 4; w++) parted(mixes, w, 4, many, words + w)
   let wide = 0
   let to = start + intro
   for (let f = 0; f < 6 * used; f += 6) {
     const bits = fields[f + 4]
-    out[to++] = fields[f] | (fields[f + 1] << 4) | (fields[f + 2] << 9) | (bits << 11) | (wide << 17)
+    out[to++] = fields[f] | (fields[f + 1] << 5) | (fields[f + 2] << 10) | (bits << 12) | (wide << 18)
     out[to++] = fields[f + 3]
     out[to++] = wordOf(fields[f + 5])
     wide += bits
@@ -322,27 +332,30 @@ function packOne(
   let largest = 0
   for (let c = 0; c < corner.length; c++) if (corner[c] > largest) largest = corner[c]
   const small = bitsFor(largest)
-  out[start] = many | (words << 16)
+  out[start] = many | ((words + (mix ? 4 : 0)) << 16) | (mix ? 1 << 31 : 0)
   out[start + 1] = corner.length | (small << 16)
   out[start + 2] = wide | (used << 16)
   for (let f = 0, bit = 32 * to; f < 6 * used; bit += fields[f + 4], f += 6) {
-    if (fields[f + 2] === plain) layPart(out, bit, wide, whole, fields[f], words, f, many)
-    else lay(out, bit, wide, held[f / 6], f, many)
+    if (fields[f + 2] !== plain) lay(out, bit, wide, held[f / 6], f, many)
+    else if (fields[f] < words) layPart(out, bit, wide, whole, fields[f], words, f, many)
+    else layPart(out, bit, wide, mixes!, fields[f] - words, 4, f, many)
   }
   to += Math.ceil((many * wide) / 32)
   if (small) layCorners(out, to, corner, small)
   return to + Math.ceil((corner.length * small) / 32)
 }
 
-/** The same as the card does it: whole texels of vertices, then of corners, two in a word. */
+/** The same as the card does it: whole texels of vertices, then of corners, two in a word, then the mixes. */
 export function unpacked({ data }: Parcel, from: number): Uint32Array<ArrayBuffer> {
   const many = data[from] & 0xffff,
-    words = data[from] >>> 16,
+    mixes = data[from] >>> 31,
+    words = ((data[from] >>> 16) & 0x7fff) - 4 * mixes,
     corners = data[from + 1] & 0xffff,
     small = data[from + 1] >>> 16,
     wide = data[from + 2] & 0xffff,
     own = data[from + 2] >>> 16
-  const out = new Uint32Array(many * words + 4 * Math.ceil(corners / 8))
+  const behindAll = many * words + 4 * Math.ceil(corners / 8)
+  const out = new Uint32Array(behindAll + 4 * many * mixes)
   const read = (bit: number, bits: number) => {
     if (!bits) return 0
     const i = bit >>> 5,
@@ -355,12 +368,14 @@ export function unpacked({ data }: Parcel, from: number): Uint32Array<ArrayBuffe
   for (let v = 0; v < many; v++)
     for (let f = 0; f < own; f++) {
       const [how, base, step] = data.subarray(from + intro + each * f)
-      const one = (base + read(first + v * wide + (how >>> 17), (how >>> 11) & 63)) | 0
-      const mode = (how >>> 9) & 3
+      const one = (base + read(first + v * wide + (how >>> 18), (how >>> 12) & 63)) | 0
+      const mode = (how >>> 10) & 3
       float[0] = 0
       const grain = ((asWord[0] = step), float[0])
       const value = mode === plain ? one : mode === real ? wordOf(one * grain) : (one * grain) & 0xffff
-      out[v * words + (how & 15)] |= value << ((how >>> 4) & 31)
+      const word = how & 31
+      out[word < words ? v * words + word : behindAll + 4 * v + word - words] |=
+        value << ((how >>> 5) & 31)
     }
   const behind = 32 * Math.ceil((first + many * wide) / 32)
   for (let c = 0; c < corners; c++)
@@ -385,24 +400,27 @@ fn lay(at:u32,texel:vec4u){ textureStore(store,vec2u(at%${across}u,at/${across}u
 @compute @workgroup_size(${group}) fn main(@builtin(workgroup_id) own:vec3u,@builtin(local_invocation_index) k:u32){
   let job=jobs[own.x+own.y*${2 ** 15}u];
   let a=data[job.at]; let b=data[job.at+1u]; let c=data[job.at+2u];
-  let many=a&0xffffu; let words=a>>16u; let corners=b&0xffffu; let small=b>>16u;
+  let many=a&0xffffu; let mixes=a>>31u; let all=(a>>16u)&0x7fffu; let words=all-4u*mixes; let corners=b&0xffffu; let small=b>>16u;
   let wide=c&0xffffu; let fields=c>>16u;
   let first=32u*(job.at+${intro}u+${each}u*fields);
   let i=job.first+k;
   if(job.corners==0u){
     if(i>=many){ return; }
-    var out:array<u32,16>;
+    var out:array<u32,20>;
     for(var f=0u;f<fields;f++){
       let at=job.at+${intro}u+${each}u*f;
       let how=data[at];
-      let one=data[at+1u]+bitsAt(first+i*wide+(how>>17u),(how>>11u)&63u);
-      let mode=(how>>9u)&3u;
+      let one=data[at+1u]+bitsAt(first+i*wide+(how>>18u),(how>>12u)&63u);
+      let mode=(how>>10u)&3u;
       var value=one;
       if(mode==${real}u){ value=bitcast<u32>(f32(bitcast<i32>(one))*bitcast<f32>(data[at+2u])); }
       if(mode==${short}u){ value=u32(bitcast<i32>(one)*i32(bitcast<f32>(data[at+2u])))&0xffffu; }
-      out[how&15u]|=value<<((how>>4u)&31u);
+      out[how&31u]|=value<<((how>>5u)&31u);
     }
-    for(var t=0u;t<words/4u;t++){ lay(job.to+i*(words/4u)+t,vec4u(out[4u*t],out[4u*t+1u],out[4u*t+2u],out[4u*t+3u])); }
+    for(var t=0u;t<all/4u;t++){
+      let to=select(job.to+many*(words/4u)+(corners+7u)/8u+i,job.to+i*(words/4u)+t,t<words/4u);
+      lay(to,vec4u(out[4u*t],out[4u*t+1u],out[4u*t+2u],out[4u*t+3u]));
+    }
     return;
   }
   if(8u*i>=corners){ return; }

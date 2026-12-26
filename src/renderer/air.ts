@@ -5,6 +5,8 @@ import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'
 import { fineGLSL, fineName, fineUniforms } from './fine.ts'
+import { surfacesName } from '../light/name.ts'
+import { surfacesGLSL, surfacesUniforms, surfacesVertex } from '../light/surfaces.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -207,11 +209,21 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
-          const floor = traced && hasRoom(mat, s.fragmentShader)
+          // Light kept by the surfaces holds what the floor's picture would add, and leaves its room to the finish.
+          const floor = traced && !surfacesName && hasRoom(mat, s.fragmentShader)
           if (traced) {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
+            if (surfacesName) {
+              Object.assign(s.uniforms, surfacesUniforms)
+              s.vertexShader =
+                surfacesVertex.before +
+                s.vertexShader.replace(
+                  '#include <project_vertex>',
+                  `#include <project_vertex>${surfacesVertex.main}`,
+                )
+            }
             if (floor) Object.assign(s.uniforms, fineName ? fineUniforms : floorUniforms)
           }
           s.fragmentShader =
@@ -220,7 +232,7 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
-                (floor && fineName ? fineGLSL() : '') +
+                (surfacesName ? surfacesGLSL : floor && fineName ? fineGLSL() : '') +
                 (floor && !fineName ? floorGLSL : noFloorGLSL)
               : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)

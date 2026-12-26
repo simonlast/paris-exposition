@@ -11,6 +11,8 @@ self.onmessage = ({ data }: MessageEvent<Begin>) => {
     tell: (need: Need) => port.postMessage(need),
     give: (id: number, read?: Read) =>
       (self as unknown as Worker).postMessage({ id, pieces: read?.pieces }, read?.move ?? []),
+    mixed: (shape, step, mix) =>
+      (self as unknown as Worker).postMessage({ shape, step, mix }, [mix.buffer]),
     unpack: unpackSmall,
     blocks: (file) => files[file],
     packs,

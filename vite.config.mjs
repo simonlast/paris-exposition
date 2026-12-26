@@ -10,6 +10,7 @@ import { outlook } from './tools/outlook.mjs'
 import { lightParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
+import { startsWith } from './tools/startsWith.mjs'
 import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
@@ -91,6 +92,7 @@ export default defineConfig(({ command, isPreview }) => {
       treeFile(),
       lightHome(),
       outlook(),
+      startsWith(),
       {
         name: 'release',
         apply: 'build',

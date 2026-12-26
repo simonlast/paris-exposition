@@ -705,8 +705,9 @@ export function ball(x: number, z: number, y: number, size = 1) {
   grow('ball', [{ x, y: y + ballRadius * size, z, size, height: size, turn, shade: 0.15 }])
 }
 
-// A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
+// A loose shrub of several leaders, no two the same height. A47096S. `broad` is how wide its twigs
+// spread for their height: less keeps one that stands by a wall out of the room behind.
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false, broad = 0.9) {
   const r = dice(x, z)
   // No two neighbours are of a kind. A `fine` thicket has small leaves only.
   const mix = fine
@@ -732,7 +733,7 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
         x: x + Math.cos(a) * off,
         y,
         z: z + Math.sin(a) * off,
-        size: Math.max(0.8 * (radius / wide), 0.9 * height),
+        size: Math.max(0.8 * (radius / wide), broad * height),
         height,
         turn: r() * 6.3,
         tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),

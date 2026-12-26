@@ -10,6 +10,7 @@ reads the same layout. Rooms follow last: turned boxes with much closer probes
 and more rays, because daylight enters them through a few small openings.
 python tools/bounce.py --rooms traces only the rooms again, from the last run.
 python tools/bounce.py --pack traces nothing and packs the last run again.
+tools/bounceRoom.py traces one room again, from what bounce.bin holds.
 Several machines can share a full trace (.github/workflows/light.yml):
 --pass=0 --part=3/12 traces the fourth twelfth of the first pass, and
 --join=12 puts all parts together. Every probe sends the same rays wherever it
@@ -37,7 +38,9 @@ RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 1024
 PASSES = 2
 # How far the first pass follows the light by itself.
 STEPS = 3
-info = json.load(open('.test/bounce/scene.json'))
+# tools/bounceRoom.py sets a smaller scene here.
+SCENE = os.environ.get('BOUNCE_SCENE', '.test/bounce')
+info = json.load(open(SCENE + '/scene.json'))
 sun_dir = np.array(info['sun'], 'f4')
 # Scene units of world.ts for the walk: directional strength times colour,
 # and the open sky's irradiance on level ground.
@@ -45,9 +48,9 @@ SUN = np.array(grid['sun'], 'f4')
 SKY = np.array(grid['sky'], 'f4')
 # Fifty million triangles. Leave them on disk and work out a normal when a ray
 # lands, or the machine runs out of memory.
-tris = np.memmap('.test/bounce/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
-albedo = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
-leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
+tris = np.memmap(SCENE + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
+albedo = np.memmap(SCENE + '/colours.bin', 'u1', 'r').reshape(-1, 3)
+leaf = np.memmap(SCENE + '/leaves.bin', 'u1', 'r')
 # A leaf passes about as much light as it reflects, yellower in colour. Leaded
 # glass passes what its picture shows.
 PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1]], 'f4')

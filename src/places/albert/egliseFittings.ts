@@ -343,18 +343,9 @@ function radiator(f: Form) {
     f.box(0, 1.8, 0.09, 0.5, 0.06, 0.05, 0.01)
     f.use('wood', 0x3f352b, dim)
     f.box(0, 2.28, 0.03, 0.55, 0.41, 0.02, 0.004)
-    f.use('lattice', 0x6c6a5c, dim)
-    plate(
-      f,
-      [
-        [-0.24, 2.31],
-        [0.24, 2.31],
-        [0.24, 2.66],
-        [-0.24, 2.66],
-      ],
-      0.042,
-      0,
-    )
+    // Flat bars: the finish `lattice` takes no shadow and would shine in here.
+    f.use('metal', 0x6c6a5c, dim)
+    for (let i = 0; i < 11; i++) f.box((i - 5) * 0.046, 2.31, 0.043, 0.026, 0.35, 0.006, 0.002)
   })
 }
 // The architect's white model of the church, on a stand under a cloth.
