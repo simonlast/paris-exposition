@@ -1,4 +1,4 @@
-import { el } from '../app/icons'
+import { el } from './icons'
 import { held } from './held'
 import { comparisonViews, findMatch, photoPath, type Match } from './matches'
 import { notes } from './notes'

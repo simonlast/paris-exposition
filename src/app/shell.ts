@@ -1,4 +1,4 @@
-import { button, icon } from './icons'
+import { button, icon } from '../archive/icons'
 export const shell = `
 <header>
  <button id="brand" aria-label="Paris 1925, return to the entrance">Paris 1925</button>

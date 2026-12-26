@@ -1,4 +1,4 @@
-import { el } from '../app/icons'
+import { el } from './icons'
 
 /** What part of a photograph is in view: how much larger, and its middle as shares of the whole. */
 export type Part = { zoom: number; cx: number; cy: number }
