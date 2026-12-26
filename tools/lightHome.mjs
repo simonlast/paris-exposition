@@ -6,10 +6,25 @@ import { join } from 'node:path'
 // and this hands the file on. A file is named by what is in it, so a kept one stays right.
 // The same goes for the pictures of pools, ./pools/home/NAME.webp (src/renderer/mirrorFiles.ts). What
 // tools/makeMirrors.mjs has just made lies there too, before it has been sent.
+// The light of the surfaces, ./surfaces/home/NAME.light (src/light/name.ts), comes in pieces of large files.
+// Those are handed through and not kept.
 export function lightHome(home = 'https://paris-exhibition-shapes.simonlast.org/') {
   const use = (root, middlewares) => {
     const kept = join(root, '.test/light-home')
     middlewares.use(async (ask, answer, next) => {
+      const [, light] = /\/surfaces\/home\/([0-9a-f]{20}\.light)$/.exec(ask.url ?? '') ?? []
+      if (light)
+        try {
+          const { range } = ask.headers
+          const got = await fetch(`${home}surfaces/${light}`, { headers: range ? { range } : {} })
+          answer.statusCode = got.status
+          for (const name of ['content-type', 'content-range', 'cache-control'])
+            if (got.headers.has(name)) answer.setHeader(name, got.headers.get(name))
+          return answer.end(Buffer.from(await got.arrayBuffer()))
+        } catch (e) {
+          answer.statusCode = 502
+          return answer.end(String(e))
+        }
       const [, folder, name] =
         /\/(light|pools)\/home\/([0-9a-f]{20}\.(?:fine|webp))$/.exec(ask.url ?? '') ?? []
       if (!name) return next()

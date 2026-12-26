@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withDoor } from './door.mjs'
 import { apart, nameAway } from './home.mjs'
 import { placeFiles } from './places.mjs'
 import { readyShapes } from './shapes.mjs'
@@ -213,6 +214,7 @@ export function library() {
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
+      else texts.shaders = withDoor(texts.shaders)
       const drawn = squares.map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
