@@ -33,3 +33,14 @@ In a browser there, with one reader and no line to wait for, the entrance took 0
 - A page opened at such a place uses its file too.
 
 Not timed on the Mac mini yet.
+
+## For all places
+
+Weighed from the heads of release 54, MB:
+
+|               | 1 in 10 | middle | 9 in 10 | most | all 289 |
+| ------------- | ------- | ------ | ------- | ---- | ------- |
+| First picture | 6.2     | 7.7    | 8.7     | 9.0  | 2,141   |
+| All           | 17      | 27     | 35      | 65   | 7,869   |
+
+Many places show the same pieces: only 712 MB of them are different. But a place has thousands, which would be thousands of requests, so each place keeps its own file. A file names shapes by their marks and not by where they lie, so it stays as it is while others in the library change, and has to be stored only once. It is named by its list, by the heads of its shapes and by the code that writes it.

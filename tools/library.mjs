@@ -260,12 +260,16 @@ export function library() {
           : 'const first = ""\n') +
         urls.map((url, i) => `import u${i} from ${url}\n`).join('') +
         places
-          .flatMap(({ file, steps }, i) => [
+          .flatMap(({ file, steps, url }, i) => [
             `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`,
-            steps ? `import s${i} from ${JSON.stringify(steps + '?url&no-inline')}\n` : '',
+            steps
+              ? `import s${i} from ${JSON.stringify(steps + '?url&no-inline')}\n`
+              : url
+                ? `const s${i} = ${JSON.stringify(url)}\n`
+                : '',
           ])
           .join('') +
-        `export const places = [${places.map(({ at, steps }, i) => `[${at}, p${i}${steps ? `, s${i}` : ''}]`)}]\n` +
+        `export const places = [${places.map(({ at, steps, url }, i) => `[${at}, p${i}${steps || url ? `, s${i}` : ''}]`)}]\n` +
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first }\n' +

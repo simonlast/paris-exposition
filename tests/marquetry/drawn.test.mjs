@@ -21,8 +21,10 @@ const all = standing(pieces, [finest])
 const rough = standing(pieces, [all.at(-2)])
 const fine = all.filter((s) => !rough.includes(s))
 
+const mark = { name: 'ball', numbers: [1] }
+const whereOf = ({ name }) => (name === 'ball' ? [7] : undefined)
 const lot = (steps, before) => ({
-  where: 7,
+  mark,
   steps,
   pieces,
   drawn: async () =>
@@ -34,7 +36,7 @@ const lot = (steps, before) => ({
     ),
 })
 const file = await writeDrawn([lot(rough, []), lot(fine, rough)], MeshoptEncoder, (bytes) => bytes)
-const open = (some = file) => readDrawn(new Blob([some]).stream(), (bytes) => bytes)
+const open = (some = file) => readDrawn(new Blob([some]).stream(), whereOf, (bytes) => bytes)
 
 const settled = async (store) => {
   for (let i = 0; i < 40; i++) {
