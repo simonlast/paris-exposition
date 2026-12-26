@@ -345,9 +345,15 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       wanted.add(id, by, () =>
         bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
       )
-    // There are more outlines than may be under way, so they take their turn once they are here.
-    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
-    else add()
+    // There are more pieces in a file than may be under way, so they take their turn once they are here.
+    // Else they would hold up all that is asked for beside them.
+    if ('cut' in data) {
+      const { of, part } = data.cut
+      const file = of ? (goal?.of === of ? goal.coming : undefined) : outlines
+      const here = file?.part(part)
+      if (here) void here.then(add, add)
+      else if (of) add()
+    } else add()
   } else if (wanted.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
