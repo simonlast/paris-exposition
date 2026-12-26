@@ -27,6 +27,7 @@ export const freshness = `
 // hand: dentils, letters and mouldings of a far front threw no shadow. So from there on a sunlit dot
 // goes a short way towards the sun through the depth of the picture itself, and has the sun only
 // where nothing stands out before it. Gives the light that is left, against what the frame holds.
+// Close by it looks only as far as a flute or a bead is deep, which that map is too coarse for as well.
 const farSun = `
    vec3 placeOf(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
@@ -34,7 +35,7 @@ const farSun = `
    }
    float farSun(vec3 light){
     vec3 p=placeOf(st);
-    float far=-p.z,part=smoothstep(30.,40.,far)*(1.-smoothstep(110.,150.,far));
+    float far=-p.z,beyond=smoothstep(30.,40.,far),part=1.-smoothstep(110.,150.,far);
     // What shines less than dull paint in the sun has none to lose.
     part*=smoothstep(.55,1.1,dot(light,vec3(.2126,.7152,.0722))/looked.x);
     if(walk<=0.||looked.x<=0.||part<=0.||sun.w<=0.)return 1.;
@@ -48,18 +49,22 @@ const farSun = `
     vec3 n=normalize(cross(dot(r,r)<dot(l,l)?r:l,dot(u,u)<dot(d,d)?u:d));
     float faces=dot(n,sun.xyz),seen=-dot(n,normalize(p));
     if(faces<.08||seen<.08)return 1.;
-    // As far as that map looks past: a third of a metre off the face.
-    float least=.008+.4*dot_/seen,hid=0.,reach=min(.4/faces,1.6);
-    for(int i=1;i<=12;i++){
-     float way=float(i)/12.;
+    // As far as those maps look past: a third of a metre off the face, and close by the depth of a
+    // flute or a cut letter.
+    float least=mix(.003,.008,beyond)+.4*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
+    int steps=beyond>0.?12:6;
+    for(int i=1;i<=steps;i++){
+     float way=float(i)/float(steps);
      vec3 q=p+sun.xyz*max(reach*way*way,.6*dot_*float(i));
      vec2 at=(floor((q.xy/-q.z-ray.zw)/ray.xy/pixels)+.5)*pixels;
      if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))break;
      vec3 there=placeOf(at);
      // It stands out of this face, and before the way to the sun.
      float out_=dot(n,there-p),over=there.z-q.z;
-     hid=max(hid,smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(.5,.9,over)));
+     hid+=.55*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
     }
+    // One hit alone may be the rim of a leaf, and drew specks.
+    hid=min(1.,hid);
     // What sky and walls give, against that and the sun.
     float soft=.8/(.8+5.*faces);
     return 1.-part*hid*(1.-soft);
