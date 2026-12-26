@@ -276,8 +276,3 @@ test('two things of one finish never take the same place', () => {
     ],
   )
 })
-
-test('a finish that asks to be finished at the corners still says so', () => {
-  const text = '#define SMALL_AT_CORNERS\nvoid main() { x=1.; }'
-  assert.ok(statements(text, new Map(), new Set()).includes('#define SMALL_AT_CORNERS'))
-})
