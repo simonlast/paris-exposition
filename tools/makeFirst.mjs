@@ -105,6 +105,8 @@ async function look() {
     width: 1440,
     height: 900,
     fine: 2,
+    // It takes less than a minute on a Mac. Once it waited for itself, for ever.
+    limit: card ? 180_000 : 0,
   })
 }
 const { steps, pictures = [] } = (await look()) ?? {}
