@@ -26,6 +26,20 @@ export function stepsIn(runs: number[]) {
   return steps
 }
 
+// Four to a doubling, so that a letter is enough for up to 400 times.
+const notch = 4,
+  letters = 36
+/** How much each step of a list is missed, a letter for each. */
+export const toldMuch = (much: number[]) =>
+  much
+    .map((by) =>
+      Math.min(letters - 1, Math.max(0, Math.round(notch * Math.log2(Math.max(1, by))))).toString(
+        letters,
+      ),
+    )
+    .join('')
+export const muchOf = (told: string) => [...told].map((one) => 2 ** (parseInt(one, letters) / notch))
+
 /** How far apart two may stand and look so that one's list still serves the other. */
 const metres = 6,
   degrees = 25
