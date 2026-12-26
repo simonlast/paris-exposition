@@ -81,29 +81,6 @@ const keep = () => writeFileSync(join(out, 'results.json'), JSON.stringify(resul
 const judgeIn = await browser.newContext()
 const judge = await judgeIn.newPage()
 
-const newVisitor = () => browser.newContext({ viewport: size, deviceScaleFactor: ratio })
-/** Opens the page. Tells the seconds until one can enter, and until the scene shows. */
-async function open(visitor) {
-  const page = await visitor.newPage()
-  page.setDefaultTimeout(400000)
-  listen(page)
-  page.on('pageerror', (e) => console.error(e.message))
-  page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
-  const begun = performance.now(),
-    before = brought
-  await page.goto(site, { waitUntil: 'commit' })
-  await page.waitForSelector('#poster.ready')
-  const ready = performance.now()
-  const bytes = brought - before
-  await page.click('#poster')
-  // Until then the pictures of the view all round hang before the scene.
-  await page.waitForSelector('#outlook', { state: 'detached' })
-  const seconds = (at) => +((at - begun) / 1000).toFixed(1)
-  return {
-    page,
-    told: { ready: seconds(ready), walks: seconds(performance.now()), MB: Math.round(bytes / 1e6) },
-  }
-}
 // What came over the line for the page and its workers, by kind.
 const kinds = ['shapes', 'pictures', 'light', 'rest']
 const kindOf = (address) => {
@@ -113,12 +90,59 @@ const kindOf = (address) => {
   return path.endsWith('.bin') ? 'shapes' : 'rest'
 }
 let came = []
+const byKind = () =>
+  Object.fromEntries(
+    kinds.map((kind) => {
+      const some = came.filter((one) => kindOf(one.address) === kind)
+      return [kind, +(some.reduce((n, { bytes }) => n + bytes, 0) / 1e6).toFixed(1)]
+    }),
+  )
+const filesSince = (begun) =>
+  came.map(({ at, address, bytes }) => [
+    +((at - begun) / 1000).toFixed(2),
+    kindOf(address),
+    bytes,
+    new URL(address).pathname.split('/').slice(-2).join('/'),
+  ])
 function listen(page) {
   page.on('requestfinished', async (request) => {
     const at = Date.now()
     const size = await request.sizes().catch(() => undefined)
-    if (size) came.push({ at, address: request.url(), bytes: size.responseBodySize })
+    if (size) came.push({ at, address: request.url(), bytes: Math.max(0, size.responseBodySize) })
   })
+}
+
+const newVisitor = () => browser.newContext({ viewport: size, deviceScaleFactor: ratio })
+/** Opens the page. Tells the seconds until one can enter, and until the scene shows. */
+async function open(visitor) {
+  const page = await visitor.newPage()
+  page.setDefaultTimeout(400000)
+  listen(page)
+  page.on('pageerror', (e) => console.error(e.message))
+  page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)))
+  const begun = performance.now(),
+    clock = Date.now(),
+    before = brought
+  came = []
+  await page.goto(site, { waitUntil: 'commit' })
+  await page.waitForSelector('#poster.ready')
+  const ready = performance.now()
+  const poster = brought - before
+  await page.click('#poster')
+  // Until then the pictures of the view all round hang before the scene.
+  await page.waitForSelector('#outlook', { state: 'detached' })
+  const seconds = (at) => +((at - begun) / 1000).toFixed(1)
+  return {
+    page,
+    told: {
+      ready: seconds(ready),
+      walks: seconds(performance.now()),
+      posterMB: +(poster / 1e6).toFixed(1),
+      MB: +((brought - before) / 1e6).toFixed(1),
+      ...byKind(),
+    },
+    files: filesSince(clock),
+  }
 }
 const drawn = (page) =>
   page.evaluate(() => {
@@ -151,25 +175,11 @@ async function film(page, does, seconds) {
     next = at + (at < 5 ? 0.045 : 0.245)
     return true
   })
-  const byKind = Object.fromEntries(
-    kinds.map((kind) => {
-      const bytes = came
-        .filter((one) => kindOf(one.address) === kind)
-        .reduce((n, one) => n + one.bytes, 0)
-      return [kind, +(bytes / 1e6).toFixed(1)]
-    }),
-  )
-  const files = came.map(({ at, address, bytes }) => [
-    +((at - begun) / 1000).toFixed(2),
-    kindOf(address),
-    bytes,
-    new URL(address).pathname.split('/').slice(-2).join('/'),
-  ])
   return {
     frames: list,
     MB: +((brought - before) / 1e6).toFixed(1),
-    byKind,
-    files,
+    byKind: byKind(),
+    files: filesSince(begun),
     dots: await drawn(page),
   }
 }
@@ -328,6 +338,10 @@ try {
     await first.page.close()
     const again = await open(visitor)
     results.visit = { newProfile: first.told, again: again.told }
+    writeFileSync(
+      join(out, 'visit.json'),
+      JSON.stringify({ newProfile: first.files, again: again.files }),
+    )
     console.log('visit')
     console.table(results.visit)
     keep()

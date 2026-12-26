@@ -71,7 +71,8 @@ approved on 26 December 2026 as a visitor meets them: the published site, 1512 x
 100 Mbit/s for the page and its workers together, no switch in the address. It reads the film of what the page shows and nothing of its
 insides, so it works with every release. `--only=photos,walk` and `--some=3` make it shorter.
 
-- `visit`: seconds until one can enter with a new profile, and until the scene shows. macOS keeps the programs a computer has made
+- `visit`: seconds until the poster can be clicked with a new profile (`ready`), and until the scene stands and one can walk (`walks`), with the MB
+  that came until then by kind and every file in `visit.json`. macOS keeps the programs a computer has made
   before, so a new computer takes longer (docs/history/log/2025-12-25-what-a-first-visit-waits-for.md tells how much: 15 instead of 9 s).
 - `photos` opens the 20 photographs of `tools/proof/stretch.json` one after the other, drawn by lot, and then all again. `places` leaps to
   the same cameras in the walk. `complete` is when no more than 2 % of the picture lacks something that shows in a small copy, for good;
