@@ -3,7 +3,7 @@
 // or a finish lays on one colour. The dots and triangles stay the same.
 //   node tools/proof/parts.mjs [--url=https://…] [--at='moser:183.6,-182.9,1.62,268,-6;…']
 //     [--less=sunShadow,throughAir] [--each=20] [--out=folder]
-// `--at` takes places as in the site's address: x, z, height, yaw and pitch. Every place is timed as
+// `--at` takes places as x, z, height, yaw and pitch. Every place is timed as
 // it is, and the first also without each part. `all` leaves out all finishes.
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
 import { chromium } from 'playwright'
@@ -77,10 +77,14 @@ async function time(place, at, without) {
     await page.addInitScript(installPasses)
     if (finishes) await page.addInitScript(installFinishes)
     if (without) await page.addInitScript(leaveOut, without)
-    await page.goto(`${site}#${at}`, { waitUntil: 'commit' })
+    // An address that the page can't read opens the entrance without a word.
+    await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready, #poster.gone')
     if (await page.locator('#poster:not(.gone)').count()) await page.click('#poster')
     await page.waitForTimeout(1000 * +option('each', 25))
+    const [, x, z] = new URL(page.url()).hash.slice(1).split(',').map(Number)
+    const [wantedX, wantedZ] = at.split(',').map(Number)
+    if (!(Math.hypot(x - wantedX, z - wantedZ) < 1)) throw Error(`the page stands at ${x}, ${z}`)
     const told = await page.evaluate(async () => {
       // Standing still, the page draws only when something is new.
       const next = () => {
