@@ -14,6 +14,8 @@ import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { bourbon } from './bourbon.ts'
 import { gabriel } from './gabriel.ts'
+import { balustersOfAlma } from './pontAlma.ts'
+import { repeated } from './pontInvalides.ts'
 import { quaiDorsay } from './quaiDorsay.ts'
 import { baths } from '../river/baths.ts'
 import { passerelle } from '../river/passerelle.ts'
@@ -135,6 +137,7 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
     mesh.castShadow = casting.has(name)
     scene.add(mesh)
   }
+  scene.add(...repeated(near), balustersOfAlma(near))
   for (const mesh of scene.children.slice(first))
     if (mesh.layers.mask !== 1 << closeCity) mesh.traverse((o) => o.layers.enable(skyline))
 }

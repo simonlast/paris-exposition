@@ -669,14 +669,16 @@ export function* landscape(
       const bridgeEnd = -215.35
       if (s > 0)
         for (const [a, b] of [
-          [-landWest, park[0]],
+          [-landWest, -880.5],
+          [-860.2, park[0]],
           [bridgeEnd, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else
-        // Open for the road over the Pont des Invalides, up to the bridge's own parapets.
+        // Open for the roads over the Pont de l'Alma and the Pont des Invalides, up to the bridges' own parapets.
         for (const [a, b] of [
-          [-landWest, lowerQuayRun[0]],
+          [-landWest, -884.5],
+          [-864.2, lowerQuayRun[0]],
           [lowerQuayRun[1], -244.6],
           [-227.1, start],
         ])
@@ -687,6 +689,7 @@ export function* landscape(
         if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
         if (s > 0 && i > park[0] && i < park[1]) continue
         if (i > 0 && i < end) continue
+        if (i < -861) continue
         if (s < 0 && i > farBank.start) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
