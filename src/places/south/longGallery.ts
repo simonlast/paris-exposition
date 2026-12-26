@@ -57,7 +57,6 @@ import {
   shedGate,
   stems,
   totem,
-  yew,
 } from './poeteCourt.ts'
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
@@ -1038,7 +1037,7 @@ function sculptureCourt(width: number) {
     })
     put(ridge + i * 7.8, 1.05, 0, () => {
       relief('gallery-tub', tub, 0, 0, 0, 1, 1, 1, white)
-      relief('gallery-yew', yew, 0, 0.82, 0, 0.8, 0.82, 0.8, white, i * 80)
+      grow('weepingThuja', [{ x: 0, y: 0.81, z: 0, size: 0.95, height: 1.14, turn: 1.4 * i }])
     })
   }
   relief('gallery-fountain', fountain, 0.24, 0.05, -17.4, 1, 1, 1, white)

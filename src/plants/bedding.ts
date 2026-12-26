@@ -284,20 +284,31 @@ function quickset(w: Weave) {
 // A young false cypress in a box: a full, narrow column from the rim of the
 // box to a ragged tip. Flat feathery sprays rise from the stem and nod at the
 // end, so the outline is all small tufts. A47967S, and A47096S beside the door.
-function cypress(w: Weave) {
-  const deep: Rgb = [0.024, 0.05, 0.026],
-    fresh: Rgb = [0.1, 0.15, 0.065]
+// With `weeping` it is the thuja in the iron tubs of the Dutch front, clipped long ago:
+// a broad cone with a blunt head, whose brown-green sprays all hang over (A46154).
+function cypress(w: Weave, weeping = false) {
+  const deep: Rgb = weeping ? [0.03, 0.031, 0.018] : [0.024, 0.05, 0.026],
+    fresh: Rgb = weeping ? [0.1, 0.1, 0.046] : [0.1, 0.15, 0.065]
   const H = 2
-  w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
+  w.stem(
+    shoot(w, V(0, 0, 0), up, weeping ? H - 0.1 : H, 8, 0.03, 0),
+    0.02,
+    0.004,
+    [0.1, 0.075, 0.05],
+    0.7,
+    0.2,
+  )
   const reach = (y: number, a: number) => {
     // Widest a quarter of the way up. Whole boughs stand out or fall short.
     const lobe = 1 + 0.16 * Math.sin(3 * a + 9 * y) + 0.12 * Math.sin(2 * a - 17 * y)
+    if (weeping)
+      return 0.31 * (1 - (0.76 * y) / H) * (0.3 + 0.7 * lobe) * smooth(0.2 + (9 * (H - y)) / H)
     return 0.38 * Math.pow(1 - y / H, 0.72) * smooth(0.55 + (1.8 * y) / H) * lobe + 0.02
   }
   // Old foliage round the stem keeps daylight out of the middle.
   for (let k = 0; k < 520; k++) {
     if (!w.keep()) continue
-    const y = 0.03 + (k / 520) * (H - 0.25),
+    const y = 0.03 + (k / 520) * (H - (weeping ? 0.3 : 0.25)),
       a = k * 2.39996
     const r = reach(y, a) * (0.3 + 0.3 * w.rnd())
     w.oval(
@@ -311,10 +322,10 @@ function cypress(w: Weave) {
       0,
     )
   }
-  const sprays = 800
+  const sprays = weeping ? 900 : 800
   for (let k = 0; k < sprays; k++) {
     const t = (k + w.rnd()) / sprays
-    const y = 0.04 + Math.pow(t, 1.15) * (H - 0.12)
+    const y = 0.04 + Math.pow(t, 1.15) * (H - (weeping ? 0.08 : 0.12))
     const a = k * 2.39996 + w.jit(0.4)
     const wide = reach(y, a)
     const depth = 0.45 + 0.55 * Math.sqrt(w.rnd())
@@ -325,11 +336,11 @@ function cypress(w: Weave) {
     const path = shoot(
       w,
       from,
-      radial.clone().add(V(w.jit(0.3), 0.55 + 0.7 * (y / H), w.jit(0.3))),
+      radial.clone().add(V(w.jit(0.3), 0.55 + (weeping ? 0.25 : 0.7) * (y / H), w.jit(0.3))),
       length,
       4,
       0.1,
-      -0.09,
+      weeping ? 0.24 + 0.16 * w.rnd() : -0.09,
     )
     // Most sprays stand on edge.
     const twist = w.jit(0.9)
@@ -356,7 +367,7 @@ function cypress(w: Weave) {
           .add(V(w.jit(0.5), w.jit(0.5) + 0.2, w.jit(0.5)))
           .normalize(),
         (0.05 + 0.03 * w.rnd()) * (1.15 - 0.45 * s),
-        0.02,
+        weeping ? 0.0125 : 0.02,
         mix(deep, fresh, 0.1 + 0.5 * s * young + 0.3 * open * w.rnd()),
         0.12 + 0.88 * open * (0.6 + 0.4 * s),
         0.3 * s,
@@ -2000,6 +2011,14 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, reach: 3, near: 15, whole: 10, coarse: 3, forms: 2 },
+  weepingThuja: {
+    grow: (w: Weave) => cypress(w, true),
+    reach: 3,
+    near: 15,
+    whole: 10,
+    coarse: 3,
+    forms: 2,
+  },
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   deodar: { grow: deodar, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
@@ -2055,6 +2074,7 @@ const singles = new Set<Species>([
   'fringe',
   'greyleaf',
   'cypress',
+  'weepingThuja',
   'rose',
   'leggy',
   'standardRose',
@@ -2906,7 +2926,7 @@ const terms = (kind: Species, level: Level) => [
   64 * (habit(kind)?.fall ?? 0),
   level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0,
 ]
-export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume', 'deodar'])
+export const needled = new Set<Species>(['yew', 'cypress', 'weepingThuja', 'spruce', 'plume', 'deodar'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 // In pieces a shape is cut once and for all, so conifers have their needles from the start. Else those
