@@ -840,7 +840,7 @@ export async function world(
       poolsLeft = true
       renewSite()
     }
-    // Until one can walk, only the shade that they see comes from the files.
+    // Until every shape has its outline, only the shade that is seen comes from the files.
     if (behindDoor)
       site.only(
         shadeInView(
@@ -1113,11 +1113,14 @@ export async function world(
     .sharpen()
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
-  void outlined.then(() => kept?.walked())
-  behindDoor = false
-  site.only()
-  const store = joined?.store()
-  if (store) store.mends = true
+  // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
+  void outlined.then(() => {
+    kept?.walked()
+    behindDoor = false
+    site.only()
+    const store = joined?.store()
+    if (store) store.mends = true
+  })
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

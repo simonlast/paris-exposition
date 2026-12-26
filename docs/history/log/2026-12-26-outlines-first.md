@@ -10,7 +10,7 @@ The house that is one large triangle after a jump to (-420, -65.4) was mended in
 
 Now:
 
-- Once the door is open the outlines have 128 places of their own on the line, before what only gets finer. Fine plants and statues, full pictures of far things and the rough steps for the disk wait until all are there, 8 s at most.
+- Once the door is open the outlines have 128 places of their own on the line, before what only gets finer. Fine plants and statues, full pictures of far things shade out of view, gaps and the rough steps for the disk wait until all are there, 8 s at most.
 - Where somebody jumps, an outline that is off by 32 dots or more comes before all else, and nothing else is asked for until it is there (`foremost` in `src/marquetry/store.ts`).
 
 The test 'Where somebody goes on a slow line, nothing comes before the outlines there' keeps it so. Not seen on the Mac mini yet.
