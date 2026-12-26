@@ -300,7 +300,17 @@ export const cases = {
       await it.turn()
       const { rough, seen } = it.joined?.told() ?? {}
       told[name] = {
+      const first = it.joined?.told().triangles
+      // It is not known yet what is hidden there, and must not cost far more than any later one.
+      const drawn = [first]
+      for (let k = 0; !plain && k < (known ? 12 : 3); k++) {
+        it.draw()
+        await it.turn()
+        drawn.push(it.joined.told().triangles)
+      }
         rough: +((100 * rough) / seen).toFixed(2),
+      told.triangles = [...(told.triangles ?? []), drawn]
+      if (Math.max(...drawn) > 1.5 * drawn.at(-1)) throw Error('Too much at once: ' + drawn)
         held: it.joined?.store().used,
         forgotten: it.joined?.store().forgotten,
         ...(known ? { mostRough: 1 } : {}),
