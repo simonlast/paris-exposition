@@ -15,14 +15,13 @@ const bytesOf = ({ vertices, count, stride }, i) => (8.5 * vertices[i] * stride)
 /**
  * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
  * little rougher, for all shapes, and then those of the full picture. `steps` has for each shape
- * where it lies, which steps it needs, and how much each of them is missed, if a card told that.
+ * its mark, which steps it needs, and how much each of them is missed, if a card told that.
  */
 export async function drawnFile(library, steps) {
-  const byHead = new Map(library.all().map((where) => [where[0], where]))
   const shapes = []
   const read = reader()
-  for (const [where, listed, told] of steps) {
-    const { head, source } = library.at(byHead.get(where))
+  for (const [mark, listed, told] of steps) {
+    const { head, source } = library.find(mark)
     const pieces = readPieces(head)
     const stepOf = read(pieces, source)
     // Otherwise by how far off the shape is without a step. The finest one that the view needs is
@@ -38,7 +37,7 @@ export async function drawnFile(library, steps) {
         pieces,
         listed.filter((s) => much.get(s) > rough),
       )
-    shapes.push({ where, pieces, stepOf, much, all, taker, firstOf })
+    shapes.push({ mark, pieces, stepOf, much, all, taker, firstOf })
   }
   const weigh = (rough) =>
     shapes.reduce(
@@ -49,7 +48,7 @@ export async function drawnFile(library, steps) {
   let times = rough
   while (weigh(times) > firstBytes && times < 1e3) times *= Math.SQRT2
   const lots = []
-  for (const { where, pieces, stepOf, much, all, taker, firstOf } of shapes) {
+  for (const { mark, pieces, stepOf, much, all, taker, firstOf } of shapes) {
     const first = firstOf(times)
     const before = new Set(first)
     let come = []
@@ -66,7 +65,7 @@ export async function drawnFile(library, steps) {
         }
         return some
       }
-      lots.push({ round, by, where, steps: lot, pieces, drawn })
+      lots.push({ round, by, mark, steps: lot, pieces, drawn })
     }
   }
   lots.sort((a, b) => a.round - b.round || b.by - a.by)

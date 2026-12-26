@@ -80,7 +80,10 @@ export async function placeFiles(start, folder, files) {
   // A shape that has changed since is left out. Its steps are others.
   const found = marks.map((mark) => {
     const where = library.where(mark)
-    return where && { head: where[0], most: readPieces(library.at(where).head).begin.length - 1 }
+    if (!where) return
+    const { head } = library.at(where)
+    const most = readPieces(head).begin.length - 1
+    return { mark, head: where[0], most, sum: createHash('sha256').update(head).digest('hex') }
   })
   const lost = found.filter((one) => !one).length
   if (lost)
@@ -90,23 +93,26 @@ export async function placeFiles(start, folder, files) {
   const chosen = files ? whole(listed) : new Set()
   const made = [],
     jobs = []
-  // Those of the build before stay if nothing about them is new.
+  // Those of the build before stay if nothing about them is new, even if other shapes are.
   const from = createHash('sha256')
-    .update(start)
     .update(readFileSync(join(import.meta.dirname, 'drawnFile.mjs')))
+    .update(readFileSync(join(import.meta.dirname, '../src/marquetry/drawn.ts')))
     .digest('hex')
   for (const [i, { at, steps }] of places.entries()) {
     const own = steps.flatMap(([mark, runs, much]) => {
       const one = found[mark]
-      return one && runs.at(-2) + runs.at(-1) <= one.most ? [[one.head, runs, much]] : []
+      return one && runs.at(-2) + runs.at(-1) <= one.most ? [[one, runs, much]] : []
     })
     const file = join(folder, `${i}.json`)
-    writeFileSync(file, JSON.stringify(own.map(([head, runs]) => [head, runs])))
+    writeFileSync(file, JSON.stringify(own.map(([{ head }, runs]) => [head, runs])))
     const one = { at, file }
     if (chosen.has(at)) {
-      const name = createHash('sha256').update(from).update(JSON.stringify(own)).digest('hex')
+      const name = createHash('sha256')
+        .update(from)
+        .update(JSON.stringify(own.map(([{ mark, sum }, ...rest]) => [mark, sum, ...rest])))
+        .digest('hex')
       one.steps = join(folder, `${name.slice(0, 20)}.bin`)
-      const steps = own.map(([head, runs, much]) => [head, stepsIn(runs), much && muchOf(much)])
+      const steps = own.map(([{ mark }, runs, much]) => [mark, stepsIn(runs), much && muchOf(much)])
       if (!existsSync(one.steps)) jobs.push({ file: one.steps, steps })
     }
     made.push(one)

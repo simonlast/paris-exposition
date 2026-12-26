@@ -1,5 +1,6 @@
 import { alone, type Encoder, type Piece, type Pieces } from './file.ts'
 import { readParts, type Coming } from './first.ts'
+import type { Mark } from './library.ts'
 
 // What one place shows, in a file of its own. A step replaces coarser pieces by finer ones, so
 // whoever fetches all steps that a view needs also gets every coarser piece that others of them
@@ -48,12 +49,13 @@ export function standing({ begin, step }: Pick<Pieces, 'begin' | 'step'>, steps:
 
 // Pieces go into a part until it has so many bytes, and as many readers share a shape as it has chunks.
 const partSize = 2 ** 18
-type Told = { drawn: [where: number, lots: Lot[]][]; parts: number[] }
+// Shapes go by their marks, so that the file still serves after others in the library have changed.
+type Told = { drawn: [mark: Mark, lots: Lot[]][]; parts: number[] }
 
 /** Writes such a file. `lots` come in the order in which they are given, each shape's own in turn. */
 export async function writeDrawn(
   lots: {
-    where: number
+    mark: Mark
     steps: number[]
     pieces: Pieces
     /** The pieces that are drawn, step by step. */
@@ -62,7 +64,7 @@ export async function writeDrawn(
   encoder: Encoder,
   pack: (bytes: Uint8Array) => Uint8Array,
 ) {
-  const all: Drawn = new Map()
+  const all = new Map<Mark, Lot[]>()
   const parts: Uint8Array[] = []
   let open: Uint8Array[] = [],
     long = 0
@@ -71,7 +73,7 @@ export async function writeDrawn(
     open = []
     long = 0
   }
-  for (const { where, steps, pieces, drawn } of lots) {
+  for (const { mark, steps, pieces, drawn } of lots) {
     const lot: Lot = { steps, chunks: [] }
     let last: Chunk | undefined
     for (const piece of await drawn()) {
@@ -84,7 +86,7 @@ export async function writeDrawn(
       close()
       last = undefined
     }
-    all.set(where, [...(all.get(where) ?? []), lot])
+    all.set(mark, [...(all.get(mark) ?? []), lot])
   }
   close()
   const told: Told = { drawn: [...all], parts: parts.map(({ length }) => length) }
@@ -109,11 +111,18 @@ function joined(some: Uint8Array[], long: number) {
 
 /** Such a file while it still comes. */
 export type ComingDrawn = Pick<Coming, 'whole' | 'part'> & { drawn: Drawn }
+/** Reads it as it comes. `whereOf` knows the shapes of the library at hand. */
 export async function readDrawn(
   stream: ReadableStream<Uint8Array<ArrayBuffer>>,
+  whereOf: (mark: Mark) => number[] | undefined,
   unpack: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array | Promise<Uint8Array>,
   patience?: number,
 ): Promise<ComingDrawn> {
   const { told, whole, part } = await readParts<Told>(stream, patience, unpack)
-  return { drawn: new Map(told.drawn), whole, part }
+  const drawn: Drawn = new Map()
+  for (const [mark, lots] of told.drawn) {
+    const where = whereOf(mark)
+    if (where) drawn.set(where[0], lots)
+  }
+  return { drawn, whole, part }
 }

@@ -183,7 +183,8 @@ async function goTo(place: string, of: number) {
   try {
     const { signal } = mine.stop
     const file = await wholeFile(place, await store, { signal, priority: 'high' })
-    const all = await readDrawn(file, unpackSmall)
+    const { where } = await library!
+    const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     post({ steps: new Map(), drawn: all.drawn, of })
