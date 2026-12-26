@@ -22,11 +22,11 @@ export function installFates() {
     how.usage & GPUBufferUsage.MAP_READ ? how : { ...how, usage: how.usage | GPUBufferUsage.COPY_SRC },
   )
   const texture = card.createTexture
-  let farthest
+  // Which picture of the farthest is made from which depth.
+  const farOf = new Map()
   card.createTexture = function (how) {
     const far = how.label?.startsWith('farthest')
     const one = texture.call(this, far ? { ...how, usage: how.usage | GPUTextureUsage.COPY_SRC } : how)
-    if (far) farthest = [...(farthest ?? []), one]
     return one
   }
   const view = GPUTexture.prototype.createView
@@ -45,6 +45,8 @@ export function installFates() {
     if (entries.length === 8 && entries[0].buffer && entries[4].buffer)
       drawsOf.set(entries[2].buffer, entries[0].buffer)
     const picture = made.get(entries[0])
+    if (entries.length === 3 && picture?.format === 'depth32float')
+      farOf.set(picture, made.get(entries[1]))
     if (entries.length === 2 && picture?.format === 'rg16uint' && entries[1].buffer)
       bitsOf.set(picture, entries[1].buffer)
     return group
@@ -85,7 +87,8 @@ export function installFates() {
     for (const bundle of all) stateOf(this).draws.push(...(bundles.get(bundle) ?? []))
     return execute.call(this, all)
   }
-  const last = new Map()
+  const last = new Map(),
+    depthOf = new Map()
   const begin = GPUCommandEncoder.prototype.beginRenderPass
   GPUCommandEncoder.prototype.beginRenderPass = function (how) {
     const pass = begin.call(this, how)
@@ -93,6 +96,7 @@ export function installFates() {
       const picture = made.get([...how.colorAttachments][0].view)
       if (!last.has(picture)) last.set(picture, {})
       last.get(picture)[how.label] = pass
+      depthOf.set(picture, made.get(how.depthStencilAttachment.view))
     }
     return pass
   }
@@ -296,8 +300,7 @@ struct Box{@builtin(position) at:vec4f,@location(0) @interpolate(flat) box:vec4u
     encoder.copyTextureToBuffer({ texture: boxes }, { buffer: boxBack, bytesPerRow: row }, [wide, deep])
     // How far one sees in this picture, in squares of two by two dots.
     const half = [picture.width, picture.height].map((n) => Math.ceil(n / 2))
-    const steps = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
-    const far = farthest?.findLast(({ width, height }) => width === steps[0] && height === steps[1])
+    const far = farOf.get(depthOf.get(picture))
     const farBack = far && buffer(4 * far.width * far.height, COPY_DST | MAP_READ)
     if (far)
       encoder.copyTextureToBuffer({ texture: far }, { buffer: farBack, bytesPerRow: 4 * far.width }, [
