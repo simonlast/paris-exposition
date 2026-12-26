@@ -54,7 +54,7 @@ async function exercise(mobile, part = 'all') {
       // It counts its frames, and asks for some more while it draws, as pictures on their way do.
       const body = `window.drawn = window.wanted = 0
 const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true, resting: () => true, calm: () => true }); world.world = world
+const world = async () => Object.assign(draw, { expect() {}, foresee: async () => {}, shown: () => true, resting: () => true, calm: () => true }); Object.assign(world, { world, expectLight() {} })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
