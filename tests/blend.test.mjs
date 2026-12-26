@@ -4,6 +4,7 @@ import * as T from 'three'
 import { lookUpAny, sheetOf } from '../src/marquetry/sheet.ts'
 import {
   aside,
+  fitted,
   add,
   blendOf,
   judge,
@@ -260,4 +261,18 @@ test('what one finish defines leaves the same name to others as it was', () => {
   assert.match(text, /#define uv_is \(uv\*64\.\)/)
   assert.match(text, /y=noise\(uv\);/)
   assert.match(text, /z=noise\(uv_is\);/)
+})
+
+test('two things of one finish never take the same place', () => {
+  const top = (names) =>
+    blendOf(lines(names.map((name) => `varying vec4 ${name};`).join('') + 'void main() { x=1.; }')).tops
+  const theirs = top(['vTone', 'vWay'])
+  const called = fitted([...theirs, ...theirs], [...top(['vLeaf', 'vBark', 'vRoot'])])
+  assert.deepEqual(
+    [...called],
+    [
+      ['vLeaf', 'vTone'],
+      ['vBark', 'vWay'],
+    ],
+  )
 })

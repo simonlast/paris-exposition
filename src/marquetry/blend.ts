@@ -588,7 +588,9 @@ export function fitted(tops: readonly Top[], more: readonly Top[]) {
       name &&
       !words.has(name) &&
       !usualNames.has(name) &&
-      (/sampler/.test(type) || /\bvarying\b/.test(text))
+      (/sampler/.test(type) || /\bvarying\b/.test(text)) &&
+      // The corners and the dots both declare what is handed on.
+      !free.some((other) => other.name === name)
     )
       free.push({ name, as: text.replace(name, '?') })
   }
