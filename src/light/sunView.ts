@@ -294,18 +294,19 @@ export function sunGLSL() {
     float chance=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
     // What may throw the shade: all that stands above within this spot and out to where the disc of the
     // sun widens over 25 m. What the sun's disc can hide behind counts most.
-    float sum=0.,hits=0.;
+    float sum=0.,hits=0.,above=0.;
     for(int k=0;k<16;k++){
       float r=k<4 ? spot*sqrt((float(k)+.5)/4.) : .12*sqrt((float(k)-3.5)/12.),a=float(k)*2.39996;
       float h=sunAbove(level,spot,at,slope,r*vec2(cos(a),sin(a)));
-      if(h>bias){ float share=r<=1.2*max(h*disc,spot) ? 1. : .05;sum+=share*h;hits+=share; }
+      if(h>bias){ float share=r<=1.2*max(h*disc,spot) ? 1. : .05;sum+=share*h;hits+=share;above+=1.; }
     }
     if(hits==0.) return 1.;
     // Rays over the disc, each through another part of the spot, so that spots have no corners. Six at
-    // the rim and two in the middle go first: where they agree the others would say the same.
+    // the rim and two in the middle go first: where they agree the others would say the same. But leaves
+    // are full of holes, so it only counts as shade if nothing around lets the sun through either.
     float mean=sum/hits,lit=0.;
     for(int k=0;k<32;k++){
-      if(k==8&&(lit==0.||lit==8.)) return lit*.125;
+      if(k==8&&(lit==0.&&above==16.||lit==8.&&hits<1.)) return lit*.125;
       vec2 shift=(fract(.5+float(k)*vec2(.7548777,.5698403))-.5)*spot*1.5;
       int place=(k&3)==3 ? 31-(k>>2) : k-(k>>2);
       float a=float(place)*2.39996;
