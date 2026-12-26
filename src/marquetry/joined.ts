@@ -2744,10 +2744,8 @@ export function* joining(
       unseen = so
       chooser?.unseen(so)
     },
-    /** Has every shape of the scene get its outline while nobody waits for anything else. */
-    outlines() {
-      if (store) store.outlined = true
-    },
+    /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
+    outlines: () => store?.outlinesNow(),
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */

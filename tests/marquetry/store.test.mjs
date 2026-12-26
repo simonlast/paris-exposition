@@ -376,6 +376,54 @@ test('Shapes get their outline before anyone looks, those first that are missed,
   assert.equal(lacks(), 0)
 })
 
+test('Where somebody goes on a slow line, nothing comes before the outlines there', async () => {
+  // A line that takes a while for each step, and all that are on it share it.
+  let open = []
+  const slow = (from, to) => new Promise((done) => open.push(() => done(inMemory(from, to))))
+  const { store } = await (async () => {
+    const coming = row(64 * 2 ** 20, slow)
+    let there = false
+    void coming.then(() => (there = true))
+    while (!there) {
+      for (const done of open.splice(0)) done()
+      await new Promise((done) => setTimeout(done))
+    }
+    return coming
+  })()
+  const shapes = store.present().map(({ shape }) => shape)
+  for (const { steps } of shapes) steps[4] = 0.66 * steps[3]
+  const read = []
+  for (const [i, one] of shapes.entries()) {
+    const own = one.read
+    one.read = (step, by) => (read.push([i, step]), own(step, by))
+  }
+  const near = shapes[7]
+  // The door is open: outlines come for all, and what is around asks for much more.
+  let all = false
+  void store.outlinesNow().then(() => (all = true))
+  store.load(1e9)
+  // It is on its way already, or has been asked for by somebody who misses it little.
+  store.ask(near, 0, 1, 'around')
+  for (const [i, one] of shapes.entries()) for (const s of one.here.keys()) store.ask(one, s, 60 + i)
+  const before = read.length
+  store.outline((shape) => (shape === near ? 100 : undefined))
+  for (let k = 0; k < 50 && !near.here[0]; k++) {
+    store.load(1e9)
+    const later = read.slice(before).filter(([i, s]) => i !== 7 || s !== 0)
+    if (!near.here[0]) assert.deepEqual(later, [], 'something else is on the line')
+    open.shift()?.()
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(near.here[0])
+  // Then all the rest comes, and it is told when each has its outline.
+  for (let k = 0; k < 500 && !all; k++) {
+    store.load(1e9)
+    for (const done of open.splice(0, 5)) done()
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(all && shapes.every(({ here }) => here[0]))
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
