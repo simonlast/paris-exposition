@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import * as naga from 'naga-wasm'
+import glslang from '@webgpu/glslang/dist/node-devel/glslang.js'
 import { alike, idle, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
@@ -241,4 +244,28 @@ void main(){lit=tone;gl_Position=view*turn*vec4(position,1.);}`,
   assert.match(text, /turn\[3\]=vec4\([^;]*reads_\[4\]\.x\+copy_\*reads_\[4\]\.y/)
   assert.match(text, /tone=vec4\([^;]*reads_\[5\]\.x/)
   assert.match(text, /copy_=uint\(gl_VertexIndex\)>>reads_\[16\]\.x/)
+})
+
+test('a single depth of a shadow map is read, whether it is compared before or after', async () => {
+  await naga.init(readFileSync(new URL(import.meta.resolve('naga-wasm/naga_bg.wasm'))))
+  const compiler = glslang()
+  const lone = `float lone(sampler2DShadow map,vec2 at){return texelFetch(map,ivec2(at)>>3,3).r;}`
+  const soft = `float soft(sampler2DShadow map,vec3 at){return texture(map,at);}`
+  for (const list of [
+    [lone, soft],
+    [soft, lone],
+  ]) {
+    const { stages } = toVulkan(
+      `#version 300 es
+in vec4 at;void main(){gl_Position=at;}`,
+      `#version 300 es
+precision highp float;
+uniform highp sampler2DShadow near;out vec4 color;
+${list.join('\n')}
+void main(){color=vec4(lone(near,vec2(9.))>.5 ? 1. : soft(near,vec3(.5)));}`,
+    )
+    const module = naga.parseSpirv(compiler.compileGLSL(stages[1], 'fragment'))
+    // It throws where a type is wrong.
+    assert.match(naga.writeWgsl(module, naga.validate(module)), /textureLoad\(near_t/)
+  }
 })

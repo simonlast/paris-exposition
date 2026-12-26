@@ -621,6 +621,20 @@ export function toVulkan(
       })
       .join('')
     s = special(s, maps)
+    // naga learns that a picture holds depths where it meets a comparison with it, and what it
+    // read before that it takes for four numbers. So a single depth is read right after one,
+    // which the card then leaves out, as nobody asks for its answer.
+    for (const [name, type] of maps) {
+      if (!type.endsWith('Shadow')) continue
+      const read = RegExp(`\\btexelFetch\\s*\\(\\s*${name}_t\\s*,`, 'g')
+      if (!read.test(s)) continue
+      s = `
+vec4 depth_${name}(ivec2 at,int level){
+  float compared=textureLod(${type}(${name}_t,${name}_s),vec3(0.),0.);
+  return texelFetch(${name}_t,at,level);
+}
+${s.replace(read, `depth_${name}(`)}`
+    }
     // What arrives and what leaves. Matrices and lists go in parts.
     const before: string[] = [],
       after: string[] = []
