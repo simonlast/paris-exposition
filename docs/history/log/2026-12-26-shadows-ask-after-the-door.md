@@ -31,3 +31,15 @@ whoever turns to the right at once sees the bed of roses before the Grand Palais
   was written after the door, when the sun had begun to ask for all again. Now it is written just before (`door` in `tools/firstPage.js`), after 90
   more pictures, so it also holds what stands close around. That the time of writing explains all of the difference is a guess.
 - Not seen with real shapes yet: a container has none that fit.
+
+## A list from many pictures
+
+The second try (f043c98d6) opened after 20.2 and 20.4 s on the mini, 21.2 and 21.3 live, with the road, the roses and the shadows right in the
+films. Two things were left:
+
+- **Tall grass at the foot of the Petit Palais,** a little more than 30 m from the eye, came in shards for half a second after a turn to the left. `close` is 45 m now.
+- **After its first file the eye still lacked 1,657 pieces,** 94 MB unpacked, and asked for them one round after the other from 14.4 to 18.6 s. It isn't the
+  height of the window, as detail is chosen for 1,300 dots in any window. In the live page, opened in a container, about as many steps lay on the card
+  after the file as its list names, so little of it gets lost. What is left is what hides what: the gaps between leaves show other pieces in each window and each picture,
+  and the list came from a single one. That is a guess. So the list now takes all that was needed in 90 pictures of each of three windows
+  (`gather` in `tools/firstPage.js`), and the build prints how many steps each of them added, which tells whether the guess holds.

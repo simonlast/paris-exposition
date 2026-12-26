@@ -2195,7 +2195,7 @@ export function* joining(
   // Before the scene is first shown: whoever turns round at once must not find a bed of roses in shards.
   // `about` is content with much less, as it goes for the whole scene, and what it lacks comes within the
   // turn once the eye is on its way. So all that stands this close is asked for almost as if it were in view.
-  const close = 30,
+  const close = 45,
     less = 2
   function lookAround(eye: T.PerspectiveCamera) {
     const seen = (views!.close ??= chooser!.view(0.1, true, false, 'close'))
