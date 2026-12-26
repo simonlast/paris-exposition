@@ -1316,6 +1316,8 @@ export function grow(form) {
   // Seat the foot below uneven ground.
   live[0].at[1] = -0.15
   const wood = new Float32Array(6 * live.length)
+  // No twig is thicker than the bough it leaves.
+  for (const w of live) if (w.parent >= 0) w.r = Math.min(w.r, live[w.parent].r)
   live.forEach((w, i) => wood.set([...w.at.map((v) => v * fit), w.r * fit, Math.min(1, 0.25 + 1.2 * sky(add(w.at, [0, w.r, 0]))), w.parent], 6 * i))
   for (const l of leaves) {
     l.p = l.p.map((v) => v * fit)

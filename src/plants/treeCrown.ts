@@ -221,6 +221,9 @@ const begin = `
   vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Trees differ in vigour.
   vLeaf.w+=.5*fract(habit*17.3)-.25*step(.0001,habit);
+  // Even steps, which the finish finds again exactly: chance taken from a number that is a hair
+  // off at every dot strews black dots over the leaf.
+  vLeaf.w=floor(512.*vLeaf.w)/512.;
   vec3 fromCentre=transformed-vec3(0.,crown.x-.35*crown.y,0.);
   vCrown=normalize(normalMatrix*(place*(fromCentre/stretch)));
   // The crown was lit from four sides when it was baked. Blend the two
@@ -260,9 +263,10 @@ const begin = `
   }
 `
 const paint = `
+  float leafNo=floor(512.*vLeaf.w+.5)/512.;
   // Veins are never evenly spaced, and the two sides of a midrib do not meet.
   float order=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
-  order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*vLeaf.w+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*vLeaf.w);
+  order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*leafNo+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*leafNo);
   // Leaves too small to see blend into the round of the crown.
   roundness=fixedRoundness>0.?fixedRoundness:clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
   near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
@@ -293,7 +297,7 @@ const paint = `
       float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.5*smoothstep(.034,.016,rib));
       diffuseColor.rgb*=1.+sharp*(.42*line+.1*(f-.5)*sign(f-.5)-.03);
       // No two leaves are of one green, and some are blotched with brown.
-      float self=fract(sin(vLeaf.w*911.7)*437.5);
+      float self=fract(sin(leafNo*911.7)*437.5);
       diffuseColor.rgb*=1.+near*(self-.5)*vec3(.34,.16,.3);
       float blot=sin(5.1*vLeaf.z+3.*vLeaf.y+60.*self)+sin(9.7*vLeaf.z-7.*vLeaf.y+90.*self)+.5*sin(23.*vLeaf.z+17.*vLeaf.y);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
@@ -306,13 +310,20 @@ const paint = `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
   if(veins>0. && vLeaf.y<1.5){
-    // Between side veins the lamina swells like a pleat.
-    float pleat=order;
-    float height=.0007*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
+    // Between side veins the lamina swells a little. Any steeper and a leaf in the sun shows
+    // stripes of black and white.
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
-    vec3 r1=cross(py,normal), r2=cross(normal,px);
-    float det=dot(px,r1);
-    if(abs(det)>1e-12) normal=normalize(abs(det)*normal-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));
+    vec3 over=(dFdx(order)*cross(py,normal)+dFdy(order)*cross(normal,px))*sign(dot(px,cross(py,normal)));
+    float steep=length(over);
+    if(steep>1e-12) normal=normalize(normal-over/steep*.13*cos(6.283*order)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(order))));
+  }
+  if(near>0. && evergreen<.5 && vLeaf.y<1.5){
+    // The blade is folded in its corners. A real one rises from its sunken midrib, levels out
+    // and droops at the rim, so it has no crease and no half of one tone (A48013).
+    vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
+    vec3 over=(dFdx(vLeaf.y)*cross(py,normal)+dFdy(vLeaf.y)*cross(normal,px))*sign(dot(px,cross(py,normal)));
+    float steep=length(over);
+    if(steep>1e-12) normal=normalize(normal+over/steep*vLeaf.y*.95*near);
   }
   normal=normalize(mix(normal,normalize(vCrown),roundness));
 `
@@ -329,7 +340,7 @@ const light = `
     // The baked depth is the chance that the sun reaches a leaf. Up close each
     // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
     // the few that are drawn stand for many.
-    float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
+    float chance=.04+.46*fract(sin(leafNo*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*leafNo);
     float beamed=mix(.03,1.,mix(smoothstep(chance-.17,chance+.17,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
@@ -345,7 +356,7 @@ const light = `
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on. In the plates it is olive, never
     // lime: beside grey stone red is .97 and blue .65 of green (A45403).
-    vec3 passing=diffuseColor.rgb*vec3(1.25,1.28,.62)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    vec3 passing=diffuseColor.rgb*vec3(1.32,1.28,.92)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
@@ -358,7 +369,7 @@ const light = `
   float place=dot(reflectedLight.indirectDiffuse,vec3(PI))/max(.003,diffuseColor.r+diffuseColor.g+diffuseColor.b);
   float clearing=smoothstep(.2,1.5,place);
   open*=.6+.4*clearing;
-  float apart=mix(.34,1.62,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  float apart=mix(.34,1.62,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(leafNo*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
   float share=open*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef BOUNCE
     // The lit street below shines up on the undersides (A48013).
