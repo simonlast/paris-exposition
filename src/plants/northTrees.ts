@@ -101,13 +101,14 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
-  // On the river side of Sweden. A45526 has them as dark round heads on bare trunks,
-  // and A45691, taken from beside the first, only a few leaves in its corner.
+  // On the river side of Sweden: layered chestnuts, bare for a third of their height, whose
+  // boughs meet (A45526, A46147S). A45691, taken from beside the first, has only a few leaves
+  // in its corner.
   { x: 166.1, z: -101.4, as: { height: 8, width: 0.55, angle: 4.19 } },
-  { x: 161.3, z: -101, as: { height: 10, width: 0.72, angle: 1.05, round: true } },
-  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.6, angle: 2.09, round: true } },
-  { x: 149.3, z: -99.7, as: { height: 11, width: 0.6, angle: 5.24, round: true } },
-  { x: 141.9, z: -98.7, as: { height: 9, width: 0.6, angle: 5.76, round: true } },
+  { x: 161.3, z: -101, as: { height: 10.5, width: 0.86, angle: 1.05, high: true } },
+  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.74, angle: 3.6, high: true } },
+  { x: 149.3, z: -99.7, as: { height: 11.5, width: 0.78, angle: 5.24, high: true } },
+  { x: 141.9, z: -98.7, as: { height: 10.5, width: 0.74, angle: 0.6, high: true } },
   // Beside Belgium. A47136S sees the whole tower over them, from 50 m away.
   { x: 44.5, z: -114.9, as: { height: 10.8, width: 0.88 } },
   { x: 51.2, z: -115.6, as: { height: 12.2, width: 0.9 } },
