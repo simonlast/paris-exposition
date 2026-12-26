@@ -101,6 +101,7 @@ const head = `
 uniform float summerTime;
 uniform vec3 solarDirection;
 uniform vec4 crown;
+uniform float droop;
 varying vec4 vLeaf;
 varying vec3 vCrown;
 varying float vBeam;
@@ -172,7 +173,7 @@ const startNormal = `
     // each blade, or the leaves of a narrow crown hang like those of a willow.
     vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
-    vec3 objectNormal=frame*normal/even;
+    vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;
   #else
     vec3 objectNormal=normal;
   #endif
@@ -197,7 +198,7 @@ const begin = `
     // turned a little on its stalk.
     float poise=fract(rank*631.7), turn3=.9*(fract(rank*379.3)-.5);
     if(leaf.y<1.5) {
-      blade3.z*=mix(.3,1.2,poise);
+      blade3.z*=mix(.3,1.2,poise)*droop;
       blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
     }
     if(summerTime>0.){
@@ -431,7 +432,8 @@ function crownMaterial(
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
     shader.uniforms.fixedRoundness = { value: round }
-    shader.uniforms.evergreen = { value: crown.w }
+    shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
+    shader.uniforms.droop = { value: crown.w < 0 ? 1 + crown.w : 1 }
     shader.uniforms.veins = { value: Number(pull?.veins ?? false) }
     if (pull) {
       shader.uniforms.blades = { value: pull.map }
@@ -507,7 +509,7 @@ export const crownShare = (distance: number) => {
 
 // The forms in src/plants/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
-// chestnut and the four that were traced from plates.
+// chestnut, the five that were traced from plates, the last of them an elm, and a tufted chestnut.
 // The wood that a form shows at each level. Twigs show through a thin crown.
 const limbOf = (form: number, { wood, coarse, skip }: (typeof crownLevels)[number]): Limb =>
   speciesOf(form) === 2 ? [0.25 * wood, coarse, 1] : [wood, coarse, skip]
@@ -521,15 +523,18 @@ export const limbsOf = (form: number) => [
   ).values(),
 ]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
-const darkness = [0, 0, 0.8, 1]
-const clippedCone = 6
+const darkness = [0, 0, 0.8, 1, 0]
+const clippedCone = 6,
+  tuftedChestnut = 16
+const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
     tree.radius,
     0.5 * (tree.top - tree.base),
-    // The clipped cones are evergreens with broad leaves.
-    form === clippedCone ? 1 : darkness[speciesOf(form)],
+    // The clipped cones are evergreens with broad leaves. Below nought: how much flatter than
+    // usual the leaves spread, as the level tiers of the tufted chestnuts do (A45409S).
+    form === clippedCone ? 1 : form === tuftedChestnut ? -0.45 : darkness[speciesOf(form)],
   )
 
 // The same buffers with room for attributes of another set of instances.
@@ -819,7 +824,7 @@ export function plantCrowns(
       ...([
         [0, -0.8, -0.33],
         [0, -0.55, 0.13],
-      ][speciesOf(form)] ?? [0, 0, 0]),
+      ][speciesOf(form) === 4 ? 1 : speciesOf(form)] ?? [0, 0, 0]),
     )
     const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
@@ -842,7 +847,7 @@ export function plantCrowns(
           leaves: count,
           listed: order.length,
           foot,
-          veins: blade === 'star' && speciesOf(form) < 2,
+          veins: blade === 'star' && leafy(form),
         }),
         sites.length,
       )
@@ -899,7 +904,7 @@ export function plantCrowns(
         leaves: count,
         listed: order.length,
         foot,
-        veins: speciesOf(form) < 2,
+        veins: leafy(form),
         picked: armTrees,
       }),
       1,
