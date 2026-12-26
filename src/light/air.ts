@@ -346,7 +346,9 @@ export function airLightGLSL() {
     softWay=way.xyz*2.-1.;
     // Light from above is bluer than what walls and ground throw back (TILT in air.py).
     light.gb=clamp(light.gb+(way.w-.5)*.5*n.y*vec2(-.5,1.),0.,1.);
-    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)};
+    // Against light traced for every dot, shade was too dark and too blue in 20 of 22 places, by this much:
+    // a cell takes the mean of what stands in it, and warm light from a wall close by is thinned out.
+    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)}*vec3(1.08,1.06,1.005);
     return min(1.,(1.-left)*1.02);
   }
 `
