@@ -135,6 +135,10 @@ jobs:
           at=tools/light/surfaces
           # GitHub gives up a machine that is too busy to answer.
           renice -n 15 $$
+          # And one whose memory is all taken cannot answer either. What is over goes to the swap.
+          own=/sys/fs/cgroup/trace
+          sudo mkdir $own && echo 13G | sudo tee $own/memory.max && echo 20 | sudo tee $own/cpu.weight && echo $$ | sudo tee $own/cgroup.procs || true
+          cat /proc/self/cgroup
           split -n l/$((${{ matrix.share }} + 1))/${{ contains(github.event.head_commit.message, '[only shares ') && 60 || strategy.job-total }} $(ls .test/layout/again || echo .test/layout/squares) > .test/share
           while read square; do
             echo "== $square"
