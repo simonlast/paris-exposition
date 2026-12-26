@@ -40,9 +40,12 @@ export const globalLook = {
 // The painted sky of the walk, and the air before far things, against the light on the ground.
 // Painted as they are they shine 2.5 times as bright as in the accepted pictures, whose palest
 // parts of the sky had the brightness 1.2, and views from above turned to milk. The sky keeps
-// a little more, or its clouds look like rain.
-export const walkSky = 0.55
+// more, or its clouds look like rain once the exposure is held for sunlit stone.
+export const walkSky = 0.7
 export const walkAir = 0.45
+// `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
+// at what suits a photograph, whose frame seldom holds so much of them.
+const walkHold = 0.76
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
@@ -104,7 +107,7 @@ export const exposureGLSL = `
      if(open>0.)continue;
      sum+=log(l+.01);count++;
     }
-    if(count<4.)return ${f(globalLook.hold)}/2.;
+    if(count<4.)return ${f(walkHold)}/2.;
     float bright=1e6;
     for(int i=0;i<96;i++){
      if(seen[i]<0.)continue;
@@ -114,6 +117,6 @@ export const exposureGLSL = `
     }
     float middle=exp(sum/count);
     float even=${f(globalLook.key)}/middle*pow(middle/.2,${f(1 - globalLook.adapt)});
-    return pow(pow(even,-4.)+pow(${f(globalLook.hold)}/max(bright,1e-4),-4.),-.25)/unit;
+    return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
    }
 `

@@ -193,8 +193,9 @@ export function skyDome(
 ) {
   // A printer burns in the sky of a photograph so that its walls stay the
   // brightest thing. Only the visible dome dims, not the light it gives.
-  // The haze before far things dims with it, or they would glow against it.
-  const held = air.uniforms.skyHeld
+  // The haze before far things has a number of its own (`skyHeld`), and the
+  // walk keeps it dimmer than the dome, or dark roofs far off turn pale.
+  const held = { value: 1 }
   const uniforms = { ...chart, ...air.uniforms, held }
   const panorama = chart.panorama.value
   const dome = new T.Mesh(

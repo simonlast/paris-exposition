@@ -170,7 +170,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,softHere;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -282,7 +282,10 @@ export function contactPass() {
     }
     vec3 plate;
     if(looked.x>0.&&walk>0.){
-     plate=lookFilm(c);
+     // Corners finer than the cells of the soft light stay a little too light in it. Beside light
+     // that was traced for every dot, only the darkest tones of the walk were off.
+     float dim=dot(c,vec3(.2126,.7152,.0722));
+     plate=lookFilm(c*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
@@ -367,7 +370,7 @@ export function contactPass() {
     // Only what is smaller than its cells of half a metre is left to add.
     // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
     float known=walk>0.?softHere*(1.-looked.y)*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
-    return mix(near,1.,.5*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
+    return mix(near,1.,.25*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
     // Sixteen turns, each once in every block of four by four.
@@ -487,8 +490,11 @@ export function contactPass() {
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     if(looked.x>0.&&walk>0.)wanted=mix(lookExposure(looked.x),wanted,looked.y);
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // and back finds the picture as it was, and not a darker one that opens for three seconds.
+    float slow=wanted>before?.9:.4;
+    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
+    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
