@@ -5,6 +5,7 @@ import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
+import { pairOf } from './pairs.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
@@ -34,6 +35,10 @@ const boxesAtOnce = 32768
 const boxesWide = 1024
 /** So many hidden pieces can wait for the second go. */
 const mostLeft = 2 ** 18
+/** So many blocks of triangles that the first go left out can be looked at again by the second. */
+const mostBlocksLeft = 2 ** 20
+/** The list of blocks says first how many each group has, for each go, and how many it left. */
+const blocksFrom = 3 * most + 1
 // With too little room, the main view also tells of what is finer than drawn by this much, or
 // nobody would know what more room could hold. That is three notches: two that it may be coarser
 // for what stands around it, and the next (`gives` in store.ts).
@@ -573,6 +578,7 @@ const count = /* wgsl */ `
 @group(0) @binding(3) var<storage,read_write> draws:array<u32>;
 // The same draws for whoever finds out what shows: so many blocks in one go, as often as it takes.
 @group(0) @binding(4) var<storage,read_write> goes:array<u32>;
+@group(0) @binding(5) var<storage,read_write> kept:array<u32>;
 ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
 @compute @workgroup_size(1) fn some(){spread(0u,tally[0]);}
@@ -610,7 +616,7 @@ fn blocks(from_:u32,as_:u32,free:u32)->u32{
     let a=5u*(g+as_);
     goes[a]=0u;goes[a+1u]=0u;goes[a+2u]=0u;goes[a+3u]=0u;goes[a+4u]=0u;
     if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}continue;}
-    let n=tally[${header}u+g];
+    let n=tally[${header}u+g]+select(0u,kept[${2 * most}u+g],as_>0u);
     let begin=min(at,room_);
     draws[a]=${blockOf}u*min(n,room_-begin);draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
     let many=min(n,room_-begin);
@@ -629,6 +635,18 @@ fn blocks(from_:u32,as_:u32,free:u32)->u32{
 @compute @workgroup_size(1) fn rest(){
   spread(4u,(min(tally[1],look.seen)-tally[6]+3u)/4u);
   tally[3]=blocks(tally[9],${most}u,tally[10])+look.corners-tally[10];
+  spread(8u,(min(kept[${3 * most}u],${mostBlocksLeft}u)+63u)/64u);
+}
+// Each group got room for all its blocks. This is how many stayed.
+@compute @workgroup_size(1) fn stay(){
+  let as_=select(0u,${most}u,look.go==2u);
+  for(var g=0u;g<look.groups;g++){
+    if(!inBlocks(g)){continue;}
+    let a=5u*(g+as_);
+    let n=min(kept[g+as_],draws[a]/${blockOf}u);
+    draws[a]=${blockOf}u*n;
+    goes[a]=${blockOf}u*min(n,${inOneGo}u);goes[a+1u]=(n+${inOneGo - 1}u)/${inOneGo}u;
+  }
 }`
 // The corners of what was chosen, all of them. Where each piece goes was settled when it was
 // chosen, so nobody waits for anybody, and small pieces share a group.
@@ -669,6 +687,127 @@ ${shared}
       out[first+i]=(slot<<${own}u)|((eight[j>>1u]>>(16u*(j&1u)))&65535u);
     }
   }
+}`
+// The same in two goes, but blocks that are hidden are left out one by one. A piece of a hedge has
+// some leaves that show and many that don't, and each corner costs the card as much as any other,
+// however little is done with it. Where a block stands is worked out from its corners as they lie
+// there, so nothing has to be kept for it. The first go leaves hidden ones for the second, which
+// holds them against what stands in the picture by then.
+const sieve = /* wgsl */ `
+@group(0) @binding(0) var<uniform> look:Look;
+@group(0) @binding(1) var<storage,read> copies:array<Copy>;
+@group(0) @binding(2) var<storage,read> pieces:array<Piece>;
+@group(0) @binding(3) var<storage,read> places:array<u32>;
+@group(0) @binding(4) var<storage,read> seen:array<vec4u>;
+@group(0) @binding(5) var<storage,read> tally:array<u32>;
+@group(0) @binding(6) var<storage,read> draws:array<u32>;
+@group(0) @binding(7) var<storage,read_write> out:array<u32>;
+@group(0) @binding(8) var<storage,read_write> kept:array<atomic<u32>>;
+@group(0) @binding(9) var held:texture_2d<u32>;
+@group(0) @binding(10) var slots:texture_storage_2d<rgba32float,write>;
+@group(0) @binding(11) var last:texture_2d<f32>;
+${shared}
+${seesPast}
+var<workgroup> stays:array<atomic<u32>,8>;
+var<workgroup> begin:array<u32,4>;
+fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
+fn placed(at:u32,how:u32)->vec3f{
+  let w=word(at);
+  var p=bitcast<vec3f>(w.xyz);
+  if((how&3u)>1u){p=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
+  if((how&3u)>2u){p=max(p/32767.,vec3f(-1.));}
+  return p;
+}
+fn hidden(s:vec4u,b:u32)->bool{
+  let c=copies[s.x];let how=c.group>>16u;
+  // Only where it is known how far the shader carries a vertex.
+  if(look.pasts==0u||(how&3u)==0u){return false;}
+  let more=f32(how>>4u)/${carries}.;
+  let p=pieces[s.y];let at=4u*places[s.y];let wide=p.size>>16u;let n=p.size&65535u;
+  let to=look.past*transpose(mat4x4f(c.x,c.y,c.z,vec4f(0.,0.,0.,1.)));
+  var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
+  for(var w=${blockOf / 8}u*b;w<${blockOf / 8}u*(b+1u)&&8u*w<n;w++){
+    let eight=word(at+p.texels+w);
+    for(var j=0u;j<8u;j++){
+      let i=8u*w+j;
+      // Two triangles share an edge, see pairs.ts.
+      if(i>=n||i%${pairOf}u==3u||i%${pairOf}u==5u){continue;}
+      let v=(to*vec4f(placed(at+wide*((eight[j>>1u]>>(16u*(j&1u)))&65535u),how),1.)).xyz;
+      let by=-v.z-more;
+      if(by<=look.pastNear){return false;}
+      near=min(near,by);
+      // Carried to the side, or towards the eye, which widens what lies off the middle.
+      let far=v.xy/(-v.z+more);let close=v.xy/by;
+      lo=min(lo,min(far,close)-more/by);hi=max(hi,max(far,close)+more/by);
+    }
+  }
+  // A card rounds where a corner stands, by a small part of a dot.
+  let off=.05/look.pastSize;
+  let from_=(lo*look.pastLens.xy-look.pastLens.zw)*.5+.5-off;let to_=(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5+off;
+  return !seesIn(from_,to_,near,look.pastSize,last,7.);
+}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let t=k>>4u;
+  let slot=4u*(g.x+g.y*1024u)+t+select(0u,tally[6],look.go==2u);
+  var s=vec4u(0u);var n=0u;var blocks=0u;var place=0u;var texels=0u;
+  if(slot<min(tally[1],look.seen)){
+    s=seen[slot];let p=pieces[s.y];
+    place=places[s.y];texels=p.texels;n=p.size&65535u;
+    if((k&15u)==0u){
+      textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),f32(texels),f32(n)));
+    }
+    if(inBlocks(s.w)){blocks=(n+${blockOf - 1}u)/${blockOf}u;}
+  }
+  for(var b=k&15u;b<blocks;b+=16u){
+    if(hidden(s,b)){
+      if(look.go==2u){continue;}
+      let at=atomicAdd(&kept[${3 * most}u],1u);
+      // If there is no room to leave it for later it is drawn at once.
+      if(at<${mostBlocksLeft}u){
+        atomicStore(&kept[${blocksFrom}u+at],(slot<<${blockBits}u)|b);
+        atomicAdd(&kept[${2 * most}u+s.w],1u);
+        continue;
+      }
+    }
+    atomicOr(&stays[2u*t+(b>>5u)],1u<<(b&31u));
+  }
+  workgroupBarrier();
+  if((k&15u)==0u&&blocks>0u){
+    begin[t]=atomicAdd(&kept[s.w],countOneBits(atomicLoad(&stays[2u*t]))+countOneBits(atomicLoad(&stays[2u*t+1u])));
+  }
+  workgroupBarrier();
+  if(blocks>0u){
+    let first=draws[5u*s.w+2u]/${blockOf}u+begin[t];
+    let low=atomicLoad(&stays[2u*t]);let high=atomicLoad(&stays[2u*t+1u]);
+    for(var b=k&15u;b<blocks;b+=16u){
+      let bit=1u<<(b&31u);let its=select(low,high,b>31u);
+      if((its&bit)==0u){continue;}
+      let at=first+countOneBits(its&(bit-1u))+select(0u,countOneBits(low),b>31u);
+      if(at<tally[10]){out[at]=(slot<<${blockBits}u)|b;}
+    }
+    return;
+  }
+  let first=draws[5u*s.w+2u]+s.z;
+  // Eight corners lie in one texel.
+  for(var w=k&15u;8u*w<n;w+=16u){
+    let eight=word(4u*place+texels+w);
+    for(var j=0u;j<8u;j++){
+      let i=8u*w+j;
+      if(i>=n||first+i>=look.corners){break;}
+      out[first+i]=(slot<<${own}u)|((eight[j>>1u]>>(16u*(j&1u)))&65535u);
+    }
+  }
+}
+// Those that the first go left for the second.
+@compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let id=(g.x+g.y*1024u)*64u+k;
+  if(id>=min(atomicLoad(&kept[${3 * most}u]),${mostBlocksLeft}u)){return;}
+  let one=atomicLoad(&kept[${blocksFrom}u+id]);
+  let s=seen[one>>${blockBits}u];
+  if(hidden(s,one&${2 ** blockBits - 1}u)){return;}
+  let group=s.w+${most}u;
+  let at=draws[5u*group+2u]/${blockOf}u+atomicAdd(&kept[group],1u);
+  if(at<tally[10]){out[at]=one;}
 }`
 // The corners of what was chosen, but only of triangles that make a dot in the picture. The
 // rest would cost the card as much as any other: those that face away, those beside the
@@ -859,9 +998,10 @@ export function programs() {
     ...{ code, entry },
     takes: given(list, COMPUTE),
   })
-  const between = 'uwwww',
+  const between = 'uwwwww',
     written = 'urrrrrwwts',
     chunked = 'urrrrwwff',
+    sieved = 'urrrrrrwwtsf',
     chosen = 'urrrwwwwwfft'
   const nearest = { format: 'depth32float', depthCompare: 'less' } as const
   // A wall that is not drawn from behind hides nothing from there either.
@@ -884,6 +1024,9 @@ export function programs() {
     lateChunks: job(chunks, chunked, 'late'),
     latePieces: job(pieces, chosen, 'late'),
     rest: job(count, between, 'rest'),
+    sieve: job(sieve, sieved),
+    lateBlocks: job(sieve, sieved, 'late'),
+    stay: job(count, between, 'stay'),
     both: sided('none'),
     front: sided('back'),
     mirrored: sided('back', 'cw'),
@@ -950,9 +1093,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     lateChunks: pipe(mine.lateChunks),
     latePieces: pipe(mine.latePieces),
     rest: pipe(mine.rest),
+    sieve: pipe(mine.sieve),
+    lateBlocks: pipe(mine.lateBlocks),
+    stay: pipe(mine.stay),
   })
   type Job = keyof typeof jobs
+  type Bounds = Record<Exclude<Job, 'whole'> | 'sieve', Bound>
   type Bound = (GPUBuffer | GPUTextureView)[]
+  const layoutOf = (job: keyof Bounds) =>
+    job === 'sieve' ? (secondJobs ??= makeSecond()).sieve.layout : jobs[job].layout
   const groupOf = (layout: GPUBindGroupLayout, list: Bound) =>
     device.createBindGroup({
       layout,
@@ -1279,21 +1428,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // The same for the second go, and the list of chunks, with room for what waits for it.
     let lookAgain: GPUBuffer | undefined, left: GPUBuffer | undefined
     let half = 0
-    let second:
-        ((look: GPUBuffer, last: GPUTextureView) => Record<Exclude<Job, 'whole'>, Bound>) | undefined,
+    let second: ((look: GPUBuffer, last: GPUTextureView) => Bounds) | undefined,
       again: { id: string; groups: Record<string, GPUBindGroup> } | undefined
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
-    const args = make(32, STORAGE | INDIRECT)
+    const args = make(48, STORAGE | INDIRECT)
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     const goes = make(40 * most, STORAGE | INDIRECT)
+    // Which blocks stay in two goes, and room for those that the first leaves for the second.
+    let kept = make(16, STORAGE)
     // What it needs of each step, if it is a view that tells. Others write into the void.
     let needs = make(16, STORAGE | COPY_SRC | COPY_DST)
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
       picture: WebGLTexture
-    let binds: Partial<Record<Job, GPUBindGroup>> = {},
+    let binds: Partial<Record<Job | 'sieve', GPUBindGroup>> = {},
       solids: GPUBindGroup | undefined,
       bound = ''
     // Groups that have been drawn bare are written in blocks, as nobody else reads their
@@ -1320,7 +1470,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (again?.id !== id) {
         again = { id, groups: {} }
         for (const [job, list] of Object.entries(second!(lookAgain, far)))
-          again.groups[job] = groupOf(jobs[job as Job].layout, list)
+          again.groups[job] = groupOf(layoutOf(job as keyof Bounds), list)
       }
       const { groups } = again
       const run = (called: string, { run }: { run: GPUComputePipeline }, group: string, at?: number) => {
@@ -1337,7 +1487,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       run('some', jobs.some, 'some')
       run('pieces', jobs.pieces, 'pieces', 0)
       run('all', secondJobs.rest, 'all')
-      run('whole', jobs.whole, 'corners', 16)
+      run('blocks', secondJobs.sieve, 'sieve', 16)
+      run('blocks left', secondJobs.lateBlocks, 'sieve', 32)
+      run('how many stay', secondJobs.stay, 'some')
     }
     const lists = {
       tally,
@@ -1348,7 +1500,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       need: [(probe?.pieces ?? 262144) * share, first * share],
       picture: () => picture,
       end() {
-        const all = [look, lookAgain, left, tally, args, draws, goes, seen, out, slots, needs]
+        const all = [look, lookAgain, left, tally, args, draws, goes, kept, seen, out, slots, needs]
         lists.again?.end()
         shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
@@ -1497,6 +1649,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             const old = left
             card.after(() => old?.destroy())
             half = Math.ceil(1.25 * pairs.count)
+            if (kept.size < 1e6) {
+              const old = kept
+              card.after(() => old.destroy())
+              kept = make(4 * (blocksFrom + mostBlocksLeft), STORAGE | COPY_DST)
+            }
             left = make(8 * (2 * half + mostLeft), STORAGE)
             bound = ''
           }
@@ -1521,10 +1678,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         ].join()
         if (key !== bound) {
           bound = key
-          const boundTo = (
-            look: GPUBuffer,
-            last: GPUTextureView,
-          ): Record<Exclude<Job, 'whole'>, Bound> => ({
+          const boundTo = (look: GPUBuffer, last: GPUTextureView): Bounds => ({
             chunks: [
               look,
               copies.buffer(),
@@ -1536,7 +1690,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               front,
               last,
             ],
-            some: [look, tally, args, draws, goes],
+            some: [look, tally, args, draws, goes, kept],
             pieces: [
               look,
               copies.buffer(),
@@ -1551,7 +1705,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               last,
               bounds?.createView() ?? noBounds,
             ],
-            all: [look, tally, args, draws, goes],
+            all: [look, tally, args, draws, goes, kept],
             corners: [
               look,
               copies.buffer(),
@@ -1564,15 +1718,29 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               held.createView(),
               slots!.createView(),
             ],
+            sieve: [
+              look,
+              copies.buffer(),
+              parts.buffer(),
+              places.buffer(),
+              seen!,
+              tally,
+              draws,
+              out!,
+              kept,
+              held.createView(),
+              slots!.createView(),
+              last,
+            ],
           })
           again = undefined
           second = (look, last) => boundTo(look, last)
           binds = {}
           for (const [job, list] of Object.entries(boundTo(look, past?.far ?? nothing)) as [
-            Job,
+            keyof Bounds,
             Bound,
           ][])
-            binds[job] = groupOf(jobs[job].layout, list)
+            if (job !== 'sieve' || how.twice) binds[job] = groupOf(layoutOf(job), list)
           binds.whole = binds.corners
           solids = how.solid
             ? groupOf(hiding!.layout, [
@@ -1586,10 +1754,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             : undefined
         }
         encoder.clearBuffer(tally)
-        const run = (job: Job, go: (pass: GPUComputePassEncoder) => void) => {
-          const pass = encoder.beginComputePass({ label: 'pieces: ' + job })
-          pass.setPipeline(jobs[job].run)
-          pass.setBindGroup(0, binds[job]!)
+        const run = (
+          called: string,
+          go: (pass: GPUComputePassEncoder) => void,
+          by = jobs[called as Job].run,
+          group = binds[called as Job],
+        ) => {
+          const pass = encoder.beginComputePass({ label: 'pieces: ' + called })
+          pass.setPipeline(by)
+          pass.setBindGroup(0, group!)
           go(pass)
           pass.end()
         }
@@ -1599,7 +1772,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         run('pieces', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
         if (how.around) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
-        run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        if (how.twice) {
+          encoder.clearBuffer(kept, 0, 4 * blocksFrom)
+          const { sieve, stay } = (secondJobs ??= makeSecond())
+          run('blocks', (pass) => pass.dispatchWorkgroupsIndirect(args, 16), sieve.run, binds.sieve)
+          run('how many stay', (pass) => pass.dispatchWorkgroups(1), stay.run, binds.some)
+        } else run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
         shows?.follow(how.twice ? (encoder) => twice(encoder, words) : undefined)
       },
