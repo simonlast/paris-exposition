@@ -2619,7 +2619,7 @@ function beddingMaterial(clock: { value: number }) {
             kept=softKnown;
           #endif
           #if NUM_DIR_LIGHTS > 0
-            float beam=mix(.12*(1.-kept),1.,smoothstep(.1,.62,open));
+            float beam=mix(.12*(1.-kept),1.,smoothstep(mix(.1,0.,kept),mix(.62,.4,kept),open));
             float pixel=length(fwidth(vViewPosition));
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
@@ -2629,7 +2629,7 @@ function beddingMaterial(clock: { value: number }) {
             vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
-            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.5*kept);
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.75*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
             reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
@@ -2639,7 +2639,7 @@ function beddingMaterial(clock: { value: number }) {
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(1.,mix(1.2,1.,kept),turf);
+          reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
