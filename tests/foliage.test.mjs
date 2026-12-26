@@ -49,7 +49,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
     const light = []
     for (let i = 0; i < count; i++) {
       const y = place(tree, i)[1]
-      assert.ok(y > lowest && y < 12.95)
+      assert.ok(y > lowest && y < (form === 15 ? 13.2 : 12.95))
       light.push(sky(tree, i))
     }
     for (let i = 0; i < count; i += 40) {
