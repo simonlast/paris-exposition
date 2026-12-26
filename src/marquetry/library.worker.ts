@@ -235,8 +235,9 @@ async function press(id: number) {
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
 let restOfThem = () => {}
-// What would be off by 4 m and more lies in the first 3 MB of 14, in a scene of 6,000 shapes.
-const plainest = 3 << 20
+// Whoever writes the file puts what is plainly wrong without first: 5 MB of 14, in a scene of 6,000
+// shapes.
+const plainest = 5 * 2 ** 20
 async function outline(file: string) {
   onLine++
   try {
