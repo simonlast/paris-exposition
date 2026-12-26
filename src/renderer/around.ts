@@ -691,13 +691,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     still?.dispose()
     still = undefined
   }
-  type Mirror = {
-    pool: Water
-    part: T.Box2
-    w: number
-    h: number
-    y: number
-  }
+  type Size = { w: number; h: number; y: number }
+  type Mirror = Size & { pool: Water; part: T.Box2 }
   // Which part of the picture each pool fills, one above the other.
   function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
     const { width, height } = renderer.domElement
@@ -733,7 +728,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (!photograph && row > wide) for (const job of laid) job.w = Math.floor((job.w * wide) / row)
     return laid
   }
-  const mirrorTarget = (jobs: Mirror[], kept: boolean) => {
+  const mirrorTarget = (jobs: Size[], kept: boolean) => {
     const target = new T.WebGLRenderTarget(
       Math.max(...jobs.map((j) => j.w)),
       jobs.reduce((sum, j) => sum + j.h, 0),
@@ -822,7 +817,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       i = Math.floor(done / calmParts)
     drawMirror(update, target, jobs[i], i, { part: done % calmParts, of: calmParts })
     if (++slow!.done < jobs.length * calmParts) return
-    const { renderer } = update
+    copyMirrors(update.renderer, jobs, target)
+    dropSlow()
+  }
+  function copyMirrors(renderer: T.WebGLRenderer, jobs: Size[], target: T.WebGLRenderTarget) {
     if (!store) for (let slot = 0; slot < slots; slot++) clear(renderer, slot)
     let x = 0
     const quad = new T.Mesh(sheet.geometry, copy),
@@ -849,7 +847,19 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     renderer.autoClear = clears
     copy.uniforms.picture.value = null
     aroundUniforms.around.value = store!.texture
-    dropSlow()
+  }
+  // Copies one of nothing, so that the card has what that needs before anybody rests.
+  let copies = false
+  function readyMirrors(renderer: T.WebGLRenderer) {
+    if (copies || aroundUniforms.mirrorPart.value[0].z) return
+    copies = true
+    const none = [{ w: 2, h: 2, y: 0 }],
+      target = mirrorTarget(none, true)
+    renderer.setRenderTarget(target)
+    renderer.clear()
+    copyMirrors(renderer, none, target)
+    aroundUniforms.mirrorPart.value[0].set(0, 0, 0, 0)
+    target.dispose()
   }
 
   // Counts the frames since the eye last moved, and gives the pools in view their true mirror
@@ -952,7 +962,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
      * looks, or the first pool on the way would stop the visitor for it.
      */
     ready(renderer: T.WebGLRenderer) {
-      if (store || !all.length) return
+      if (!all.length) return
+      if (store) return readyMirrors(renderer)
       clear(renderer, 0)
       const files = all.filter((pool) => takenOf(pool, 'walk')).length
       if (files) strips.ready(renderer, store!, cameras[0])
@@ -964,6 +975,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       drawMap(renderer, 0)
       clear(renderer, 0)
       dropFlat()
+      readyMirrors(renderer)
     },
     /** Something new stands in the fair. Take every picture again. */
     renew() {

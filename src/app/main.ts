@@ -630,13 +630,16 @@ again(() => import('./world'))
         : [view]
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
-      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
-      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go. The
+      // card tells what is missing some pictures late. Whoever still looks as they came waits for
+      // nothing, as the scene was made ready for that. Its last fine steps come as they look.
       const until = performance.now() + 800
-      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+      const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
+      const most = turned ? 8 : 1
+      for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
-        calm = scene.calm() ? calm + 1 : 0
+        whole = !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.

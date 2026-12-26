@@ -1,11 +1,13 @@
 import { druggetField, floated, grain } from '../../places/cours/fields.ts'
 import { beaten } from '../../places/bridge/shops/dumasMetal.ts'
 import { carvedArch } from '../../places/bridge/galleryOrnament.ts'
+import { hazeMap } from '../../renderer/hazeMap.ts'
 import type { ArchName } from '../../places/bridge/bridgeArches.ts'
 
 // What `beforehand` can ask for. A maker takes tens of milliseconds, needs nothing of the page
 // and gives the same at every visit: lists of numbers, or an object of such lists.
 export const makers = {
+  haze: hazeMap,
   floated,
   drugget: druggetField,
   grain,
