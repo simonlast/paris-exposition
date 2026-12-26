@@ -894,14 +894,15 @@ const lilac = [0xc9c6e6, 0xd6d3ec, 0xbcb8de, 0xd0cce9],
 function fountain() {
   // The plate shows one slender stem that loosens above two metres. No jet this strong stays
   // whole: its strands reach unequal heights, so that the top is ragged.
-  for (let k = 0; k < 7; k++) {
-    const lean = 0.006 + 0.036 * Math.sqrt(k / 6),
+  for (let k = 0; k < 4; k++) {
+    const lean = 0.004 + 0.02 * Math.sqrt(k / 3),
       turn = 2.4 * k + 0.6
     addJet({
       from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
-      push: new Vector3(lean * Math.cos(turn), 8 - 0.24 * ((k * 5) % 7), lean * Math.sin(turn)),
+      push: new Vector3(lean * Math.cos(turn), 8 - 0.36 * k, lean * Math.sin(turn)),
       floor: ring.paved - drop,
       bore: 0.006,
+      tight: 0.45,
       off: ['A45406S'],
     })
   }

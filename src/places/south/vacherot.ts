@@ -1780,7 +1780,7 @@ function corner() {
     for (const i of lips) {
       const [x, z] = lip(i),
         out = 1 + 0.05 / Math.hypot(x, z)
-      thread(x * out * wider, 0.435 * 1.12, z * out * wider, 0, 0.0016)
+      thread(x * out * wider, 0.435 * 1.12, z * out * wider, 0, 0.0026)
     }
     // Short blades close the turf against the kerb of the pool.
     grow(

@@ -139,8 +139,8 @@ export const stirredBasinsGLSL = `
     ${[0.34, 0.23, 0.16, 0.11, 0.075]
       .map((long, i) => {
         const k = f((2 * Math.PI) / long),
-          at = `breeze*${f(pace(long))}+${f(i * 2.1)}+.9*sin(turn*${(i % 3) + 1}.+${f(i)}+breeze*.23)`
-        return `run+=smoothstep(.5,.2,soft*${f(1 / long)})*(${f(0.075 - 0.006 * i)}*exp(-abs(far)*${f(0.9 + 0.5 * i)})*sin(abs(far)*${k}-${at})-.03*sin((2.1-r-is.z)*${k}-${at}));`
+          at = `breeze*${f(pace(long))}+${f(i * 2.1)}+1.5*sin(turn*${(i % 3) + 1}.+${f(i)}+breeze*.23)`
+        return `run+=smoothstep(.5,.2,soft*${f(1 / long)})*(${f(0.115 - 0.01 * i)}*exp(-abs(far)*${f(0.9 + 0.5 * i)})*sin(abs(far)*${k}-${at})-.045*sin((2.1-r-is.z)*${k}-${at}));`
       })
       .join('\n    ')}
     vec2 slope=run*sign(far)*p/r;

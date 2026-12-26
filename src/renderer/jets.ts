@@ -19,6 +19,8 @@ export type Jet = {
   floor: number
   // Half the width of the thread, in metres.
   bore: number
+  // Under 1 for a pipe whose water holds together well: how fast it spreads, against others.
+  tight?: number
   // Photographs taken while it was turned off.
   off?: string[]
   // Called once, when somebody first sees it from nearer than `soon` metres: its basin.
@@ -39,8 +41,8 @@ const full = 0.005
 const strength = ({ bore }: Jet) => Math.min(1, bore / full)
 // Half the width to which drops spread each second: of the heart, and of those that stray. Drops
 // grow with it, so a strong jet is made of several beside each other, not of a wider one.
-const spread = (push: T.Vector3) => 0.034 + 0.016 * Math.min(3.4, push.length()),
-  strays = (push: T.Vector3) => 0.07 + 0.045 * Math.min(3.4, push.length())
+const spread = ({ push, tight = 1 }: Jet) => tight * (0.034 + 0.016 * Math.min(3.4, push.length())),
+  strays = ({ push, tight = 1 }: Jet) => tight * (0.07 + 0.045 * Math.min(3.4, push.length()))
 
 // One drawing for all jets of a place that run at the same times.
 export function fairJets() {
@@ -181,7 +183,7 @@ function ribbons(jets: Jet[]) {
       // Hardly a drop strays from a thread.
       if (layer && strength(jet) < 0.4) return
       const whole = flight(jet.push.y, Math.max(0.01, jet.from.y - jet.floor)),
-        wide = (layer ? strays : spread)(jet.push),
+        wide = (layer ? strays : spread)(jet),
         // A thread that falls straight down needs few.
         steps = Math.ceil(whole * (14 + 26 * Math.min(1, jet.push.length() / 0.8)))
       for (let i = 0; i <= steps; i++)
@@ -315,6 +317,7 @@ const splashMaterial = (shared: Shared) =>
         transformed+=normalize(cross(up,toEye))*position.x*wide*1.3+up*(position.y*2.-1.)*long_*1.2;
         vShown=vec4(position.x,position.y*2.-1.,.5*step(.55,more.z),1.);
       }
+      here*=.3+.7*hard;
       if(here<=0.) transformed=jetFrom.xyz;
       vJetAt=transformed;
       vJet=vec4(here,crown,more.xy);`,
