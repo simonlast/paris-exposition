@@ -36,3 +36,11 @@ The gate's file has only the pieces that are drawn there, so its steps have gaps
 The same built copy at 33 Mbit/s before and after: 32 to 4 MB of parts until the door, 23 to 16 MB of shadow, and the door after 52 s instead of 70 (in software, so only the difference in bytes says something about a card). From the mini's numbers about 95 MB fewer until the door, half of the line's time. Not timed on a card.
 
 Second visit, from the mini's profile (8.4 s): the page works without a pause. 4.5 s are building, spread over hundreds of builders. How trees give way to each other (`growth` in `neighbours.ts`) is the largest single piece, half a second.
+
+## Measured, and what I had wrong
+
+The mini, 05:47 UTC, 100 Mbit/s, one run each, 55.4 / 55.5 / 55.6: one walks after 22.8 / 23.0 / 21.1 s, with 271 / 260 / 245 MB. **The gaps were not what the 87 MB were for.** With them off, 88 MB in 2,997 parts still come from the first drawing on until the door. In a container the card is only pretended and never says what it lacks, so the gaps were all that could be seen there. A count from a container says nothing about what views ask for.
+
+What is left to ask for them are the views: the eye, the sun, mirrors, and what stands around. `stretch.mjs --only=visit --asks` writes who got how much, four times a second, to `asks-1.json`.
+
+A trial with it: before the door mirrors and the sun only ask for what is eight times too rough for them, instead of twice (`aloof` in `chooser.ts`).

@@ -64,6 +64,9 @@ const aside = 8
  */
 export const soft = 2
 export const coarse = 4
+// Before that mirrors and the sun only ask for what is this much too rough for them. The rest of it
+// comes behind the open door, as it holds up nobody but those who wait for the first picture.
+const aloof = 8
 
 // A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
 const carries = 1000
@@ -1891,7 +1894,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           hide,
           twice,
           near: tells ? near : undefined,
-          least: Math.max(worst.least, unseen ? soft : 0),
+          least: Math.max(worst.least, unseen ? (called === 'eye' ? soft : aloof) : 0),
           rank: to.weight,
         })
         lists.shows?.by(to.hide)
