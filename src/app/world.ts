@@ -68,6 +68,7 @@ import { joinInTurns } from '../renderer/joined'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
+  roughShade,
   first as firstView,
   outlines as outlineFile,
   pictures as firstPictures,
@@ -75,7 +76,7 @@ import pieces, {
   later as laterShaders,
   shaders,
 } from 'virtual:library'
-import { depthFiles, depthReader } from '../marquetry/depthPictures'
+import { depthReader } from '../marquetry/depthPictures'
 import { markOf, openLibrary } from '../marquetry/library'
 import { readingApart } from '../marquetry/reading'
 import type { Ready } from '../marquetry/ready'
@@ -99,6 +100,7 @@ import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
+import { shadeFromFiles, shadeNear } from '../renderer/farShade'
 import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
@@ -413,6 +415,7 @@ export async function world(
   await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
+  const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -423,9 +426,7 @@ export async function world(
   } = streetShadows(
     scene,
     sun,
-    core && shadeFiles.length
-      ? { sun: parisLight('walk').sun.clone().normalize(), tile: depthFiles(shadeFiles) }
-      : undefined,
+    madeShade && { sun: parisLight('walk').sun.clone().normalize(), tile: madeShade.tile },
   )
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
@@ -598,6 +599,9 @@ export async function world(
   // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
   let hurried: Promise<void> | undefined
   let behindDoor = !!opening && !!library
+  // Whether that door is still shut, and whether something in view has no shade from far away yet.
+  let doorShut = behindDoor,
+    farShadeLacks = false
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
@@ -864,6 +868,7 @@ export async function world(
       shadowsOf = casts
       for (const draw of keptShadows) draw()
       drawSite(renderer)
+      madeShade?.begin()
       shaded = false
       stale.length = 0
       probe?.end()
@@ -885,15 +890,28 @@ export async function world(
       renewSite()
     }
     // Until every shape has its outline, only the shade that is seen comes from the files.
-    if (behindDoor)
-      site.only(
-        shadeInView(
-          site.uniforms,
-          sun.position.clone().sub(sun.target.position).normalize(),
-          new T.Frustum().setFromProjectionMatrix(projection),
-          camera.position,
-        ).map(({ i }) => i),
+    if (behindDoor) {
+      const seen = shadeInView(
+        site.uniforms,
+        sun.position.clone().sub(sun.target.position).normalize(),
+        new T.Frustum().setFromProjectionMatrix(projection),
+        camera.position,
       )
+      // What is far away stays rough until the door opens, as each square takes a third of a megabyte.
+      const first =
+        doorShut && roughShade
+          ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
+          : seen
+      site.only(first.map(({ i }) => i))
+      if (site.fromFiles())
+        farShadeLacks = !!madeShade?.fill(
+          renderer,
+          site.map,
+          site.squares(),
+          seen.map(({ i }) => i),
+          doorShut ? 4 : 1,
+        )
+    }
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
       !stored &&
@@ -1167,10 +1185,12 @@ export async function world(
     let used = 0
     const dim = () => {
       used = leavesDark ? 0 : used + 1
-      return performance.now() - since < 6000 && (used < 5 || !!joined?.shadeLacks())
+      const lacks = farShadeLacks || !!joined?.shadeLacks()
+      return performance.now() - since < 6000 && (used < 5 || lacks)
     }
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
+    doorShut = false
     joined?.unseen(false)
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
