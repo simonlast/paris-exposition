@@ -29,7 +29,7 @@ SIDE = 64
 # up to so far above.
 BESIDE, BELOW, ABOVE = [12, 40], 1., 3.5
 # How many places of a cell are asked, with how many rays each.
-PLACES, RAYS = [4, 4, 8, 24], 24
+PLACES, RAYS = [6, 6, 8, 24], 24
 EYE = 1.62
 
 
@@ -43,9 +43,15 @@ def squares(eyes):
                 print(f'{x:.0f},{z:.0f},{SIDE}')
 
 
-def seen(at, P, rays, seed):
-    """Light from all sides: its mean, and its mean times the way it comes from. Then how open each place is, and
-    how much of what it sees are the backs of things, as it is inside a body."""
+SIDES = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])
+# Light from above is bluer than light off walls and ground. So much red goes for one of blue.
+TILT = np.array([-.5, 1])
+
+
+def seen(at, P, rays, seed, reach):
+    """For each place what falls on a face that looks to each of the six sides. Then how much such faces stand
+    closer than `reach` behind it, how open the place is, and how much of what it sees are the backs of things, as
+    it is inside a body."""
     import drjit as dr
     import finish
     from trace import coloured, light, mi
@@ -61,32 +67,42 @@ def seen(at, P, rays, seed):
     # Leaves and cloth have two fronts.
     thin = at.finish(si, si.is_valid())[0]
     thin = (thin == finish.LEAF) | (thin == finish.CLOTH)
-    backs = mean(dr.select(si.is_valid() & ~thin & (dr.dot(si.n, d) > 0), mi.Float(1), 0))
+    behind = si.is_valid() & (dr.dot(si.n, d) > 0)
+    backs = mean(dr.select(behind & ~thin, mi.Float(1), 0))
     open_ = mean(dr.select(si.is_valid(), dr.minimum(si.t / .4, 1), 1))
     sky, thrown = light.arriving(at, o, d)
-    each = [coloured(mean(sky * b).T, mean(thrown * b).T) for b in (mi.Float(1), d.x, d.y, d.z)]
-    return np.stack(each, 1), open_, backs
+    falls, stands = [], []
+    for side in SIDES.astype('f4'):
+        cos = dr.maximum(dr.dot(d, mi.Vector3f(*map(float, side))), 0) * 4
+        falls.append(coloured(mean(sky * cos).T, mean(thrown * cos).T))
+        face = dr.maximum(dr.dot(si.n, mi.Vector3f(*map(float, side))), 0)
+        stands.append(mean(dr.select(si.is_valid() & ~behind & (si.t < reach), face * face, 0)))
+    return np.stack(falls, 1), np.stack(stands, 1), open_, backs
 
 
 def lit(at, low, cell, seed, places):
-    """The light of cells that begin at `low`, each place weighed by how much of the open it sees."""
+    """What falls on the six sides in cells that begin at `low`, and how much each side counts. A side is asked most
+    where a face stands that looks there. So a wall has the light from before it, and its back in the same cell
+    that of the room."""
     rng = np.random.default_rng(seed)
-    total, weight = np.zeros((len(low), 4, 3)), np.zeros(len(low))
+    total, weight = np.zeros((len(low), 6, 3)), np.zeros((len(low), 6))
     for turn in range(places):
         for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) // 200_000))):
-            got, open_, backs = seen(at, low[k] + rng.random((len(k), 3)) * cell, RAYS, seed + 97 * turn + part)
+            got, stands, open_, backs = seen(at, low[k] + rng.random((len(k), 3)) * cell, RAYS, seed + 97 * turn + part, 1.5 * cell)
             # What shows of a hedge or a wall is where it is open. In a gap between two slabs nobody sees anything.
-            w = np.where((backs > .1) | (open_ < .2), 0, open_ ** 2)
-            total[k] += got * w[:, None, None]
+            # Nor does anybody see the inside of a hollow body, where next to no light comes.
+            dark = got.mean((1, 2)) < .02
+            w = np.where((backs > .1) | (open_ < .2) | dark, 0, open_ ** 2)[:, None] * (stands + .003)
+            total[k] += got * w[..., None]
             weight[k] += w
     return total, weight
 
 
 def calm(total, weight):
-    """Cells share their light with those beside them, as far as that is alike. Both lie in a box."""
+    """Cells share their light with those beside them, side by side as far as that is alike. Both lie in a box."""
     from trace import LUMA
 
-    Y = np.log2(np.maximum(total[..., 0, :] @ LUMA / np.maximum(weight, 1e-9), 1e-4))
+    Y = np.log2(np.maximum(total @ LUMA / np.maximum(weight, 1e-12), 1e-4))
     out, all_ = total.copy(), weight.copy()
     for axis in range(3):
         for step in (-1, 1):
@@ -94,26 +110,47 @@ def calm(total, weight):
             a[axis], b[axis] = (slice(1, None), slice(None, -1)) if step < 0 else (slice(None, -1), slice(1, None))
             a, b = tuple(a), tuple(b)
             w = .6 * np.exp(-((Y[a] - Y[b]) / .35) ** 2) * (weight[b] > 0) * (weight[a] > 0)
-            out[a] += total[b] * w[..., None, None]
+            out[a] += total[b] * w[..., None]
             all_[a] += weight[b] * w
     return out, all_
 
 
 def told(total, weight, wanted):
-    """Seven bytes for each cell of a box: brightness and two hues, whether it is known, and the way."""
+    """Eight bytes for each cell of a box: brightness and two hues, whether it is known, the way, and how much bluer
+    it is from above. They are what comes closest on the sides that count."""
     from pack import tone
     from trace import LUMA
 
-    has = weight > 0
+    has = weight.sum(-1) > 0
     if not has.any():
-        return np.zeros((*weight.shape, 7), 'u1')
-    a = total / np.maximum(weight, 1e-9)[..., None, None]
+        return np.zeros((*has.shape, 8), 'u1')
     # What lies in the ground or in a wall takes the light beside it.
-    a = a[tuple(distance_transform_edt(~has, return_distances=False, return_indices=True))]
-    bright, hue = tone(a[..., 0, :])
-    way = a[..., 1:, :] @ LUMA / np.maximum(a[..., 0, :] @ LUMA, 1e-6)[..., None]
-    out = np.concatenate([bright[..., None], hue, wanted[..., None], (way + 1) / 2], -1)
-    return np.round(np.clip(out, 0, 1) * 255).astype('u1') * wanted[..., None].astype('u1')
+    near = tuple(distance_transform_edt(~has, return_distances=False, return_indices=True))
+    k = np.flatnonzero(wanted)
+    E = (total / np.maximum(weight, 1e-12)[..., None])[near].reshape(-1, 6, 3)[k]
+    w = weight[near].reshape(-1, 6)[k]
+    w = w / w.sum(-1, keepdims=True) + .02
+    Y = np.maximum(E @ LUMA, 1e-4)
+    # Mean and way: the closest `mean + slope . side`, where a darker side has to be met as exactly as a bright one.
+    A = np.concatenate([np.ones((6, 1)), SIDES], -1)
+    v = w / (Y + .1 * Y.mean(-1, keepdims=True)) ** 2
+    v /= v.sum(-1, keepdims=True)
+    fit = np.linalg.solve(np.einsum('nk,ki,kj->nij', v, A, A), np.einsum('nk,ki,nk->ni', v, A, Y)[..., None])[..., 0]
+    mean = np.maximum(fit[:, 0], .3 * Y.mean(-1))
+    way = np.clip(fit[:, 1:] / mean[:, None] / 2, -1, 1)
+    _, hue = tone(E)
+    v = w * Y
+    v /= v.sum(-1, keepdims=True)
+    up = SIDES[:, 1]
+    rise = up - (v @ up)[:, None]
+    level = np.einsum('nk,nkc->nc', v, hue)
+    tilt = np.einsum('nk,nk,nkc,c->n', v, rise, hue - level[:, None], TILT) / (TILT @ TILT) / ((v * rise ** 2).sum(-1) + .02)
+    hue = level - (tilt * (v @ up))[:, None] * TILT
+    # `tone` only gives its byte for a colour, so a grey stands for the mean.
+    bright, _ = tone(np.repeat(mean[:, None], 3, -1))
+    out = np.zeros((wanted.size, 8), 'u1')
+    out[k] = np.round(np.clip(np.concatenate([bright[:, None], hue, np.ones((len(k), 1)), (way + 1) / 2, tilt[:, None] * 2 + .5], -1), 0, 1) * 255)
+    return out.reshape(*wanted.shape, 8)
 
 
 def wanted(level, eyes, x, z, side):
@@ -152,10 +189,10 @@ def main(eyes, file):
         keep = wanted(level, eyes, x, z, side)
         k = np.flatnonzero(keep)
         if len(k):
-            total, weight = np.zeros((keep.size, 4, 3)), np.zeros(keep.size)
+            total, weight = np.zeros((keep.size, 6, 3)), np.zeros((keep.size, 6))
             low = np.stack(np.unravel_index(k, keep.shape), 1) * cell + [x, LOW, z]
             total[k], weight[k] = lit(at, low, cell, 11 + level, PLACES[level])
-            a = told(*calm(total.reshape(*keep.shape, 4, 3), weight.reshape(keep.shape)), keep)
+            a = told(*calm(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6)), keep)
             out[f'level{level}'] = a
             print(f'{cell} m: {len(k)} cells, light', np.round(np.percentile(2 ** (a[..., 0].ravel()[k] / 255 * 12 - 9), [5, 25, 50, 75, 95]), 3), flush=True)
     os.makedirs(os.path.dirname(file) or '.', exist_ok=True)
@@ -183,7 +220,7 @@ def smooth(a, turns=6):
 
 def rounded(a):
     """As finely as anybody can see: brightness in 255 steps, hues and ways in 63."""
-    steps = np.array([255, 63, 63, 1, 63, 63, 63])
+    steps = np.array([255, 63, 63, 1, 63, 63, 63, 63])
     return np.round(a / 255 * steps).astype('u1')
 
 
@@ -201,7 +238,7 @@ def join(folder, *files):
     parts, last = [dict(np.load(f)) for f in files], len(CELLS) - 1
     for p in parts:
         p.update({k: rounded(smooth(p[k])) for k in p if k != 'at'})
-    all_, blocks = np.zeros((5 * BLOCK, BLOCK, 5 * BLOCK, 7), 'u1'), []
+    all_, blocks = np.zeros((5 * BLOCK, BLOCK, 5 * BLOCK, 8), 'u1'), []
     os.makedirs(folder, exist_ok=True)
     with open(f'{folder}/air.bin', 'wb') as out:
         for level in range(last, -1, -1):
@@ -218,7 +255,7 @@ def join(folder, *files):
                 # A square can be a part of a block, or several.
                 for i in range(x // BLOCK, (x + len(a) - 1) // BLOCK + 1):
                     for j in range(z // BLOCK, (z + len(a) - 1) // BLOCK + 1):
-                        one = many.setdefault((i, j), np.zeros((BLOCK, BLOCK, BLOCK, 7), 'u1'))
+                        one = many.setdefault((i, j), np.zeros((BLOCK, BLOCK, BLOCK, 8), 'u1'))
                         l, r, t, b = max(i * BLOCK, x), min((i + 1) * BLOCK, x + len(a)), max(j * BLOCK, z), min((j + 1) * BLOCK, z + len(a))
                         one[l - i * BLOCK:r - i * BLOCK, :, t - j * BLOCK:b - j * BLOCK] = a[l - x:r - x, :, t - z:b - z]
             for (i, j), one in sorted(many.items()):

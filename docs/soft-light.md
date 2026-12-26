@@ -6,13 +6,15 @@ The walk has one live sun and one small store of soft light: what comes from the
 
 [Light kept by the surfaces](light-on-surfaces.md) was more exact, and wrong for this fair. It took 80 to 160 MB around one spot, came in patches that changed under the visitor's eyes, left out whatever has no samples (grass, hedges, beds), and every new shape waited for a trace of half a day. Without the sun in it, light changes slowly from place to place. A cell of half a metre that knows from which side its light comes is enough for nearly all of it, and everything that stands in it has its light, whatever it is and however new.
 
-Held against light traced for every dot, on the bridge at (3, -5) looking north-east: 91 of 100 dots are within half a stop and 78 within a quarter. What is missing is finer than a cell: the narrow gaps between posts and the grooves of the pillars. The shade on the screen (`src/renderer/contact.ts`) draws those.
+Held against light traced for every dot, on the bridge at (3, -5) looking north-east: 94 of 100 dots are within half a stop and 87 within a quarter, and the colour is right to a tenth of a stop. What is missing is finer than a cell: the narrow gaps between posts and the grooves of the pillars. The shade on the screen (`src/renderer/contact.ts`) draws those.
 
 ## What a cell holds
 
-Seven bytes: how bright and which colour the light from all sides is, whether the cell is known, and where most of its light comes from. A face takes `mean × (1 + 2 × way · normal)`, the first two bands of a sphere's harmonics. A dot asks half a cell before its face, or what lies behind the wall shines through.
+Eight bytes: how bright and which colour the light is, whether the cell is known, where most of the light comes from, and how much bluer it is from above. A face takes `mean × (1 + 2 × way · normal)`, the first two bands of a sphere's harmonics. A dot asks half a cell before its face, or what lies behind the wall shines through.
 
-A cell asks several places inside it. One inside a body mostly sees the backs of things and counts for nothing, nor does one in a gap where nobody could look. Cells without any place that counts take the light of the nearest one that has. That mended black kerbs.
+Two bands cannot hold a whole sphere of light, so they are made to be right where somebody asks. For each cell the light on faces towards all six sides is traced, and each side counts as much as faces stand there that look that way. The ground has the light of the ground to a tenth of a stop, and undersides of arches are as dark as they should be. In a cell with a wall in it, the side of the street comes from places in the street and the other from the room behind, so rooms no longer make dark spots on walls.
+
+A cell asks several places inside it. One inside a body mostly sees the backs of things or no light at all and counts for nothing, nor does one in a gap where nobody could look. Cells without any place that counts take the light of the nearest one that has. That mended black kerbs.
 
 ## Levels
 
