@@ -83,20 +83,25 @@ function sameBunches(b, a) {
   for (const bunch of b.levels.keys())
     assert.ok(a.levels.has(bunch) || !(bunch.split(' ')[1] & 2048), `${bunch} is too many`)
 }
+/** Every bunch at its level. In haste some come along of which neighbours have left nothing. */
+function whole(b, a) {
+  for (const [bunch, level] of a.levels) assert.equal(b.levels.get(bunch), level, bunch)
+}
 const settled = () => new Promise((done) => setImmediate(done))
 
 test('While somebody walks no leaf is missing or late, though a worker lists them', async () => {
   const both = await avenues()
   // The first picture is whole at once.
   let [a, b] = pictures(both, -55)
-  assert.deepEqual(b.levels, a.levels)
+  whole(b, a)
   let differ = 0,
     all = 0,
     asked = 0
   for (let k = 1; k < 280; k++) {
     ;[a, b] = pictures(both, -55 + 0.25 * k)
-    // And as many leaves of those far off.
-    sameBunches(b, a)
+    // And as many leaves of those far off. The first answer clears up after the haste.
+    if (k > 4) sameBunches(b, a)
+    else for (const bunch of a.levels.keys()) assert.ok(b.levels.has(bunch), `${bunch} is missing`)
     for (const [bunch, level] of b.levels) {
       if (!a.levels.has(bunch)) continue
       all++
@@ -124,8 +129,18 @@ test('While somebody walks no leaf is missing or late, though a worker lists the
   const close = [...b.rows.values()].filter((row) => row[23])
   assert.ok(b.single > 100 && close.length)
   for (const row of close) assert.ok(behind(row) <= 0.1201, `${behind(row)} m behind`)
-  // After a leap the page doesn't wait for anybody.
+  // After a leap the page has the crowns at once. The leaves within reach stay where they were, and so
+  // does what the crowns leave out for them, until the worker has told the new ones.
+  const { single } = b
   ;[a, b] = pictures(both, 4)
+  whole(b, a)
+  assert.equal(b.single, single)
+  for (const row of b.rows.values()) if (row[23]) assert.ok(behind(row) > 10)
+  for (let k = 0; k < 3; k++) {
+    await settled()
+    both.hand.answer()
+    ;[a, b] = pictures(both, 4, true)
+  }
   assert.deepEqual(b.levels, a.levels)
   assert.deepEqual(b.rows, a.rows)
   assert.equal(b.single, a.single)
