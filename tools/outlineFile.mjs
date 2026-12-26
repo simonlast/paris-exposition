@@ -1,5 +1,6 @@
 // What gives the shapes of the whole fair their outline, in one file (src/marquetry/drawn.ts). Whoever
 // jumps somewhere a moment after the door opened would else see houses as a few large triangles.
+import { createHash } from 'node:crypto'
 import {
   closeSync,
   existsSync,
@@ -20,13 +21,24 @@ import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
 
 /** Count this up when the same library gives another file. */
-const form = 1
+const form = 2
+// The lists of what the view needs at many places (tools/places.mjs).
+const places = join(import.meta.dirname, 'places/steps.json.gz')
+const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
 
-/** Those that are furthest off without come first. */
-export async function outlinesOf(library) {
+/**
+ * Whether the page has it before its first view (`plainest` in src/marquetry/library.worker.ts): what
+ * is off by 4 m without, and by 1 m where it is seen from close by. A house of one floor is off by 2
+ * or 3, and fills the picture of whoever stands before it as well as a palace does.
+ */
+const plain = ({ by, close }) => by >= 4 || (close && by >= 1)
+
+/** Those that are plainly wrong without come first, by how far they are off. */
+export async function outlinesOf(library, marks = seen) {
   await Promise.all([ready, MeshoptEncoder.ready])
   const read = reader()
   const lots = []
+  const near = new Set(marks.flatMap((mark) => library.where(mark)?.[0] ?? []))
   for (const [mark, where] of library.named()) {
     const { head, source } = library.at(where)
     const pieces = readPieces(head)
@@ -44,15 +56,18 @@ export async function outlinesOf(library) {
       }
       return all
     }
-    lots.push({ mark, steps, pieces, drawn, by: Math.max(...some.map((s) => pieces.steps[5 * s + 4])) })
+    const by = Math.max(...some.map((s) => pieces.steps[5 * s + 4]))
+    lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]) })
   }
-  lots.sort((a, b) => b.by - a.by)
+  lots.sort((a, b) => plain(b) - plain(a) || b.by - a.by)
   return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }
 
 /** Writes it into `folder` unless it is there. `files` are those of the library. */
 export async function outlineFile(files, folder) {
-  const path = join(folder, `outlines-${form}-${basename(files[0])}`)
+  // Other lists of places put them in another order.
+  const order = createHash('sha256').update(JSON.stringify(seen)).digest('hex').slice(0, 8)
+  const path = join(folder, `outlines-${form}-${order}-${basename(files[0])}`)
   for (const name of readdirSync(folder))
     if (name.startsWith('outlines-') && join(folder, name) !== path) rmSync(join(folder, name))
   if (existsSync(path)) return path
