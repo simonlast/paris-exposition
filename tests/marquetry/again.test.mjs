@@ -6,6 +6,7 @@ globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
 function stage(count, rare = () => false, mirrored = () => false) {
+  let written = 0
   const device = {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
@@ -43,7 +44,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
         setBindGroup(i, g, offsets) {
           if (i === 0) [group, at] = [g, offsets]
         },
-        drawIndexedIndirect: (_args, n) => draws.push({ n, buffer: group.buffer, at, index }),
+        drawIndexedIndirect: (_args, n) =>
+          ++written && draws.push({ n, buffer: group.buffer, at, index }),
         finish: () => draws,
       }
     },
@@ -66,6 +68,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
     ]),
   }))
   const list = againOn(device)(['view'])
+  const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
   const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
   /** One frame. Gives how many were drawn the usual way and how many were wrong. */
@@ -73,6 +76,12 @@ function stage(count, rare = () => false, mirrored = () => false) {
     list,
     frame(world) {
       list.next()
+      // As when pictures sharpen or arrive.
+      if (world.sharper) {
+        for (let n = 0; n < count; n++) if (world.sharper(n)) pictures[n] = {}
+        list.check()
+      }
+      written = 0
       const shown = new Map()
       for (let n = 0; n < count; n++) {
         const truth = [...viewOf(world, n), world.looks[n], world.time]
@@ -82,16 +91,17 @@ function stage(count, rare = () => false, mirrored = () => false) {
         program.data[0].i.set(truth.slice(0, 3))
         program.data[0].i[4] = truth[3]
         program.data[1].i[0] = kind > 2 ? world.rare : kind ? world.time : 0
-        list.note(n, {
+        const drawn = {
           program,
           pipeline: pipelines[kind],
-          pictures: {},
+          pictures: pictures[n],
           vertices: [],
           index: world.list,
           uses: [],
           offset: n,
-          holds: () => true,
-        })
+          holds: () => ((drawn.pictures = pictures[n]), true),
+        }
+        list.note(n, drawn)
         shown.set(n, 'usual')
       }
       const usual = shown.size
@@ -109,7 +119,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
           wrong += is.join() !== should.join()
         }
       if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
-      return { usual, wrong }
+      return { usual, wrong, written }
     },
   }
 }
@@ -277,4 +287,39 @@ test('With another list all is written down again, and nothing drawn the usual w
   const { usual, wrong } = frame(world)
   assert.equal(wrong, 0)
   assert.ok(usual < 20, `${usual} the usual way`)
+})
+
+test('What gets other pictures in every frame does not have the others written down again', () => {
+  const { frame } = stage(600)
+  const looks = Array.from({ length: 600 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks, sharper: (n) => n % 60 === 7 }
+  let most = 0
+  for (let i = 0; i < 300; i++) {
+    world.view = [i, 2 * i, 3]
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    if (i > 20 && i < 100) most = Math.max(most, written)
+    // They are done, and go back to where they were.
+    if (i === 100) world.sharper = () => false
+  }
+  assert.ok(most <= 30, `${most} written down`)
+  let later = 0
+  for (let i = 0; i < 100; i++) later += frame(world).written
+  assert.equal(later, 0)
+})
+
+test('What gets another picture only now and then stays where it is', () => {
+  const { frame } = stage(640)
+  const looks = Array.from({ length: 640 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks }
+  for (let i = 0; i < 20; i++) frame(world)
+  // After a jump: three others in every frame, each of them three times, some ten frames apart.
+  let all = 0
+  for (let i = 0; i < 200; i++) {
+    world.sharper = (n) => [0, 10, 21].some((late) => i >= late && Math.floor(n / 3) === i - late)
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    all += written
+  }
+  assert.ok(all / 200 < 100, `${all / 200} written down in a frame`)
 })

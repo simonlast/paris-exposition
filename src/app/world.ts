@@ -35,6 +35,7 @@ import { housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
+import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
@@ -42,6 +43,7 @@ import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { riverSurface } from '../renderer/river'
 import {
+  riverFrom,
   riverInView,
   reflectCamera,
   riverBehindBank,
@@ -409,6 +411,7 @@ export async function world(
   leaveCloth()
   if (cutting) keepFinest(scene)
   scene.updateMatrixWorld(true)
+  joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
@@ -966,7 +969,7 @@ export async function world(
     if (
       reflects &&
       !hides &&
-      ((moved && !riverLasts.serves(camera)) ||
+      ((moved && !riverLasts.serves(camera, riverFrom(frustum, camera.position))) ||
         relit ||
         again ||
         unmirrored ||

@@ -15,6 +15,7 @@ import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { thinsBy } from '../../renderer/joined.ts'
+import { drawTogether } from '../../renderer/seeThrough.ts'
 import { group, within } from '../../kit/kit.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
 import { places, type Place } from '../../world/model.ts'
@@ -545,6 +546,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
         (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
+        if (finish === 'pane') drawTogether(mesh)
         scene.add(mesh)
         continue
       }

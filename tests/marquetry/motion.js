@@ -260,6 +260,11 @@ export const cases = {
     },
   },
   'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
+  'jumps into what is new': {
+    frames: 100,
+    late: [2, 10],
+    at: (k) => leap(Math.floor(k / 25)),
+  },
   'up and down at speed': {
     frames: 100,
     late: [4, 60],
@@ -267,6 +272,13 @@ export const cases = {
       const up = 0.5 - 0.5 * Math.cos(k / 8)
       return [-20 + 0.5 * k, 12 - 0.3 * k, 0.4 + 0.02 * k, 1.7 + 55 * up ** 2, -0.05 - 0.9 * up]
     },
+  },
+  // As a click on something far away does, close above the ground.
+  'straight on into what is new': {
+    frames: 100,
+    late: slow,
+    unrested: true,
+    at: (k) => [3, 70 - 0.5 * k, 0, 2.5, 0],
   },
   'a long walk with a store too small': {
     frames: 260,
@@ -398,6 +410,9 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     still = k > 24 && !joined.store().waits() ? still + 1 : 0
   }
   joined.unseen(false)
+  // Pictures take longer here than a visitor's, who gets sixty a second.
+  let shown = 0
+  window.renderProbe.clock = () => (1000 / 60) * shown
   const last = [],
     all = [],
     pending = []
@@ -423,6 +438,7 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     await step?.(k, { joined, size: resize, files })
     look(now.world.camera, ...place(k))
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
+    shown = k
     now.draw()
     const { rough, seen, missed, short } = joined.told()
     const store = joined.store()
