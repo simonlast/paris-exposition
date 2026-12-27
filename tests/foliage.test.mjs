@@ -30,13 +30,13 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 28)
+  assert.equal(grown.length, 30)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
     const lowest = [
       2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2,
-      4.5, 4.5, 2.2, 2.2, 2.2, 2.2, 2.2,
+      4.5, 4.5, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2,
     ][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
@@ -244,15 +244,15 @@ test('Leaves within reach of the eye are listed for full detail, and no others',
 test('A slender tree close by keeps its leaves', () => {
   const { scene, advance } = plot([{ ...sample(3, 9), height: 8, width: 0.4 }])
   advance(0, new T.Vector3(3, 1.8, 12.6), everything)
-  const { count } = scene.children.find((m) => m.name === 'Trees 0 · fine')
+  const { count } = scene.children.find((m) => m.name === 'Trees 28 · fine')
   const crown = scene.children.find((m) => m.count && /star/.test(m.name))
   const row = crown.userData.trees.image.data
   const stands = new T.Matrix4().fromArray(row),
     eye = new T.Vector3().fromArray(row, 20)
   // The crown leaves out all within reach, so all of those have to be on the list.
   let within = 0
-  for (let i = 0; i < grown[0].count; i++)
-    if (new T.Vector3(...place(grown[0], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
+  for (let i = 0; i < grown[28].count; i++)
+    if (new T.Vector3(...place(grown[28], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
   assert.ok(count > 0.9 * within, `${count} listed of ${within}`)
 })
 
@@ -287,7 +287,7 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
     mesh.onBeforeRender({ getContext: () => gl })
     return told
   }
-  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
+  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.6 }]
   const { scene, advance } = plot(trees)
   const { order } = clusters(grown[0])
   const { far: outer } = layered(grown[0])

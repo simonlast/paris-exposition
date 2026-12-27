@@ -55,6 +55,10 @@ const forms = [
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // The young one before the house of Alsace (A48012).
   { seed: 79, habit: 'traced', tall: 13.4, fine: 0.6, traced: alsaceChestnut },
+  // Two slim ones for close rows and narrow places: grown so, never a wide one pressed together.
+  // Their shelves lie closer, or a slim crown falls into plates (A48012, A45534).
+  { seed: 31, radius: 2.8, lobes: 0.2, lean: 0.03, hang: true, tiers: 0.8, thick: 0.45 },
+  { seed: 44, radius: 2.9, lobes: 0.3, lean: 0.04, hang: true, tiers: 0.7, thick: 0.5 },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
