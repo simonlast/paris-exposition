@@ -96,7 +96,8 @@ export function stagesOf() {
         tooMany = stage
         careful = now + caution * 2 ** Math.min(5, bad++)
         to(next)
-      } else if (took.length === lately && share < 0.05 && stage < steps.length - 1) {
+        // Where only the page is late, or shows thirty a second at most, more dots don't hold it up.
+      } else if (took.length === lately && (share < 0.05 || card < 12) && stage < steps.length - 1) {
         const more = dots(stage + 1) / dots(stage)
         if (more < 1.01 || (stage + 1 >= tooMany && now < careful)) return
         if (card * (1 + byDots * (more - 1)) < spare) to(stage + 1)
