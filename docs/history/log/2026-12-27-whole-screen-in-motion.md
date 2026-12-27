@@ -24,6 +24,8 @@ Example garden with a railing, 1.57 dots of the screen to one drawn, walking, he
 | at rest                          | 10.6       | 29.7          |
 | first picture after stopping     | 9.6        | 24.5          |
 
+These numbers may be a little off. The test page chose its pieces twice in each picture, which made the stretched version lose plants. The live page chooses once.
+
 A sample reaches 0.88 of a dot of the scene far. With less, level edges had a fine dotted line.
 
 ## How many dots, by the card's own time
