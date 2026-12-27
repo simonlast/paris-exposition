@@ -11,8 +11,8 @@ const path = (n: number, at: (t: number) => P) => Array.from({ length: n + 1 }, 
 export function britishCrown(scene: T.Scene) {
   const parts = new Map<number, Mold>()
   const pale = layer(parts, 0xd0c0ab),
-    trim = layer(parts, 0xb5a48c),
-    rim = layer(parts, 0x776458),
+    trim = layer(parts, 0x857a69),
+    rim = layer(parts, 0x4d443c),
     rose = layer(parts, 0xc4a897)
 
   // A closed section with independent normals at each fold. Winding
