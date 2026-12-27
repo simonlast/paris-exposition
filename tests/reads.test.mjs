@@ -34,6 +34,12 @@ test('a finish that repeats a picture, or reads it by another, is understood', (
   ])
 })
 
+test("a picture of the finish's own is understood by its name", () => {
+  const own = 'x*=texture2D(plateTone,vNormalMapUv*2.).r;'
+  assert.deepEqual(read(own, 'plateTone'), [{ by: 'normalMap', times: 2 }])
+  assert.equal(read('x*=texture2D(plateTone,vPlace.xz).r;', 'plateTone'), undefined)
+})
+
 test('what cannot be told is not guessed', () => {
   for (const more of [
     'x=scan(map,vMapUv);',
