@@ -16,9 +16,9 @@ def box(lo,hi,r=.004):
 heel=A[(A[:,0]>-.02)&(A[:,1]<-.86)&(A[:,1]>-1.03)];hx=heel[:,0].max()-.030;h=heel[np.abs(heel[:,0]-hx)<.004];hz=(h[:,2].min()+h[:,2].max())/2;hy=h[np.abs(h[:,2]-hz)<.008][:,1].min();print('heel',hx,hy,hz)
 al=np.vstack([A[A[:,1]<FL+.03],K[K[:,1]<FL+.03]]);bx=(al[:,0].min()-.035,max(al[:,0].max(),hx)+.03);bz=(al[:,2].min()-.035,al[:,2].max()+.025);print('plinth',bx,bz)
 def rough(lo,hi,r=.004,a=.0005): # cast surfaces are never dead flat, and flat ones break up when the mesh is reduced
-    from scipy import ndimage as nd;m=box(lo,hi,r).refine_to_length(.012).to_mesh64();v=np.array(m.vert_properties)[:,:3];rg=np.random.default_rng(3);N=nd.gaussian_filter(rg.normal(size=(64,64,64,3)),(1.5,1.5,1.5,0));N/=N.std();u=((v-v.min(0))/.02).T;v=v+a*np.stack([nd.map_coordinates(N[...,k],u,order=1,mode='wrap') for k in range(3)],1);return M(v,np.array(m.tri_verts))
+    from scipy import ndimage as nd;m=box(lo,hi,r).refine_to_length(min(.012,(hi[0]-lo[0])/5)).to_mesh64();v=np.array(m.vert_properties)[:,:3];rg=np.random.default_rng(3);N=nd.gaussian_filter(rg.normal(size=(64,64,64,3)),(1.5,1.5,1.5,0));N/=N.std();u=((v-v.min(0))/.02).T;v=v+a*np.stack([nd.map_coordinates(N[...,k],u,order=1,mode='wrap') for k in range(3)],1);return M(v,np.array(m.tri_verts))
 bx=(bx[0]-.055,bx[1]+.03);bz=(bz[0]-.02,bz[1]+.02) # as wide beside the feet as in the garden in 1925
 P=[M(A,AF),M(K,KF),rough((bx[0],FL-.12,bz[0]),(bx[1],FL,bz[1])),rough((q[:,0].min()-.045,FL-.01,q[:,2].min()-.018),(q[:,0].max()+.01,BT,q[:,2].max()+.018),.002,.0003)]
-if hy-FL>.012:P.append(box((hx-.009,FL-.01,hz-.010),(hx+.009,hy+.012,hz+.010),.002))
+if hy-FL>.012:P.append(rough((hx-.012,FL-.01,hz-.012),(hx+.012,hy+.012,hz+.012),.003,.0004))
 print([p.status() for p in P],[p.volume() for p in P]);U=m3.Manifold.batch_boolean(P,m3.OpType.Add);c=U.decompose();c.sort(key=lambda p:-p.volume());print('parts',[round(p.volume()*1e6,1) for p in c[:5]]);m=c[0].to_mesh64()
 np.savez(sys.argv[3],v=np.array(m.vert_properties)[:,:3],f=np.array(m.tri_verts).astype('i4'));v=np.array(m.vert_properties);print('height',np.ptp(v[:,1]),len(v))
