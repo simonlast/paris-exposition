@@ -1651,8 +1651,13 @@ function pierRoses(arm: number) {
   const r = dice(720 + arm)
   // Where a ray from the middle of a pier leaves its faces.
   const wall = (a: number) => Math.min(0.205 / Math.abs(Math.cos(a)), 0.176 / Math.abs(Math.sin(a)))
+  // The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
+  const share = (masses: RoseMass[]) =>
+    arm === 1
+      ? masses.slice(0, 1).map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06 }))
+      : masses
   for (const [u, v, masses] of roses(deep, span))
-    for (const { toward, half, from, to, thick, thin = 0 } of masses) {
+    for (const { toward, half, from, to, thick, thin = 0 } of share(masses)) {
       const n = Math.max(2, Math.round((half * (1 + thin)) / 13))
       for (let k = 0; k < n; k++) {
         const start = toward + half * (1.6 * r() - 0.8),
@@ -2005,7 +2010,9 @@ function garden() {
       if (!house) pergola(k)
       if (k === 1)
         grow('plume', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.4, height: 0.7, turn: 2.2 },
+          // On its line in A45489, before the last pier: its boughs reach across the pergola.
+          { x: 3.43, y: -0.05, z: 7.61, size: 0.66, height: 0.72, turn: 2.2 },
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.55, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])

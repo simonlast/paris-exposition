@@ -101,6 +101,7 @@ type Habit = {
   bloom?: number
   // Radius of a petal's tip from the heart, in metres.
   flower?: number
+  bark?: Rgb
 }
 // A shrub of several leaders, each with side shoots of uneven length.
 function shrub(w: Weave, h: Habit) {
@@ -115,32 +116,67 @@ function shrub(w: Weave, h: Habit) {
     upright = 0.8,
     depth = 1,
   } = h
-  const bark: Rgb = [0.085, 0.07, 0.05]
+  const bark = h.bark ?? [0.085, 0.07, 0.05]
+  // A sprig for a clipped shape is one short shoot.
+  const loose = height > 0.4
   for (let k = 0; k < leaders; k++) {
     const a = k * 2.39996 + w.jit(0.5)
-    const lean = (k ? 0.25 + 0.75 * w.rnd() : 0.1) * spread
-    const tall = height * (k ? 0.52 + 0.46 * w.rnd() : 1)
+    const lean = (k ? 0.25 + 0.75 * w.rnd() : 0.1) * spread * (loose ? 0.82 : 1)
+    const tall = height * (k ? 0.52 + 0.46 * w.rnd() : 1) * (loose ? 1.06 : 1)
     const path = shoot(
       w,
       V(Math.cos(a) * 0.08 * spread, 0, Math.sin(a) * 0.08 * spread),
       V(Math.cos(a) * lean, height * 0.75, Math.sin(a) * lean),
       tall,
-      6,
+      9,
       0.1,
       sag * 0.4,
     )
-    w.stem(path, 0.005 + 0.0036 * height, 0.0016, bark, 0.6, 0.3)
+    // No stem is a rod. It winds a little, and its end leans out under its leaves.
+    const [turn, way] = [6.3 * w.rnd(), a + 1.57 + w.jit(0.8)]
+    path.forEach((q, n) => {
+      const u = n / (path.length - 1)
+      const aside =
+        (loose ? 0.045 : 0) * tall * (Math.sin(5.2 * u + turn) - Math.sin(turn)) * Math.min(1, 2 * u)
+      const out = (loose ? 0.05 : 0) * tall * u ** 3
+      q.x += Math.cos(way) * aside + Math.cos(a) * out
+      q.z += Math.sin(way) * aside + Math.sin(a) * out
+      q.y -= 0.6 * out
+    })
+    // Its upper half is young wood, thin and green among the leaves.
+    const [low, thick] = [Math.ceil(0.55 * (path.length - 1)), 0.004 + 0.0032 * height]
+    const twigwood = mix(bark, h.fresh, 0.45)
+    w.stem(path.slice(0, low + 1), thick, 0.45 * thick, bark, 0.6, 0.15)
+    w.stem(path.slice(low), 0.45 * thick, 0.0012, twigwood, 0.8, 0.3)
+    // Below the middle it forks, and what grows higher up is shared between the two.
+    const split = 0.3 + 0.25 * w.rnd(),
+      foot = along(path, split)
+    const [across, rise] = [a + (k % 2 ? 1 : -1) * (0.9 + 0.7 * w.rnd()), 0.8 + 0.12 * w.rnd()]
+    const wide = Math.min(0.36, (0.6 * spread) / height)
+    const fork = shoot(
+      w,
+      foot.p.clone(),
+      foot.d.clone().add(V(wide * Math.cos(across), 0, wide * Math.sin(across))),
+      tall * (1 - split) * rise,
+      6,
+      0.12,
+      sag,
+    )
+    if (loose) w.stem(fork, 0.6 * thick, 0.0012, twigwood, 0.7, 0.3)
     for (let i = 0; i < shoots; i++) {
-      const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
-      const { p, d } = along(path, t)
+      // Closest at the ends, where the light is.
+      const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots) ** 0.75
+      const { p, d } =
+        loose && i % 2 && t > split ? along(fork, (t - split) / (1 - split)) : along(path, t)
       const b = i * 2.39996 + k * 1.7 + w.jit(0.6)
-      const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.25 - 0.8 * t) + 0.05
+      const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.2 - 0.62 * t) + 0.05
       const dir = V(Math.cos(b), upright * (0.55 + 0.7 * w.rnd()), Math.sin(b)).addScaledVector(d, 0.5)
       // It arches over, and turns a little at every joint.
       const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
-      if (w.coarse < 3) w.stem(twig, 0.003, 0.001, bark, 0.55, 0.4)
+      // This year's wood is still green.
+      if (w.coarse < 3) w.stem(twig, 0.0028, 0.001, mix(bark, h.fresh, 0.35 + 0.3 * t), 0.55, 0.4)
       // A whole shoot is young or old, and its last leaf ends it.
       const young = w.rnd()
       const [lean1, lean2] = [Math.sin(97 * young), Math.cos(61 * young)]
@@ -258,20 +294,30 @@ function quickset(w: Weave) {
 // A young false cypress in a box: a full, narrow column from the rim of the
 // box to a ragged tip. Flat feathery sprays rise from the stem and nod at the
 // end, so the outline is all small tufts. A47967S, and A47096S beside the door.
-function cypress(w: Weave) {
-  const deep: Rgb = [0.024, 0.05, 0.026],
-    fresh: Rgb = [0.1, 0.15, 0.065]
+// With `weeping` it is the thuja in the iron tubs of the Dutch front, clipped long ago:
+// a broad cone with a blunt head, whose brown-green sprays all hang over (A46154).
+function cypress(w: Weave, weeping = false) {
+  const deep: Rgb = weeping ? [0.03, 0.031, 0.018] : [0.024, 0.05, 0.026],
+    fresh: Rgb = weeping ? [0.082, 0.09, 0.04] : [0.1, 0.15, 0.065]
   const H = 2
-  w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
+  w.stem(
+    shoot(w, V(0, 0, 0), up, weeping ? H - 0.1 : H, 8, 0.03, 0),
+    0.02,
+    0.004,
+    [0.1, 0.075, 0.05],
+    0.7,
+    0.2,
+  )
   const reach = (y: number, a: number) => {
     // Widest a quarter of the way up. Whole boughs stand out or fall short.
     const lobe = 1 + 0.16 * Math.sin(3 * a + 9 * y) + 0.12 * Math.sin(2 * a - 17 * y)
+    if (weeping) return 0.4 * (1 - (0.82 * y) / H) * (0.3 + 0.7 * lobe) * smooth(0.2 + (9 * (H - y)) / H)
     return 0.38 * Math.pow(1 - y / H, 0.72) * smooth(0.55 + (1.8 * y) / H) * lobe + 0.02
   }
   // Old foliage round the stem keeps daylight out of the middle.
   for (let k = 0; k < 520; k++) {
     if (!w.keep()) continue
-    const y = 0.03 + (k / 520) * (H - 0.25),
+    const y = 0.03 + (k / 520) * (H - (weeping ? 0.3 : 0.25)),
       a = k * 2.39996
     const r = reach(y, a) * (0.3 + 0.3 * w.rnd())
     w.oval(
@@ -285,10 +331,10 @@ function cypress(w: Weave) {
       0,
     )
   }
-  const sprays = 800
+  const sprays = weeping ? 900 : 800
   for (let k = 0; k < sprays; k++) {
     const t = (k + w.rnd()) / sprays
-    const y = 0.04 + Math.pow(t, 1.15) * (H - 0.12)
+    const y = 0.04 + Math.pow(t, 1.15) * (H - (weeping ? 0.08 : 0.12))
     const a = k * 2.39996 + w.jit(0.4)
     const wide = reach(y, a)
     const depth = 0.45 + 0.55 * Math.sqrt(w.rnd())
@@ -299,11 +345,11 @@ function cypress(w: Weave) {
     const path = shoot(
       w,
       from,
-      radial.clone().add(V(w.jit(0.3), 0.55 + 0.7 * (y / H), w.jit(0.3))),
+      radial.clone().add(V(w.jit(0.3), 0.55 + (weeping ? 0.25 : 0.7) * (y / H), w.jit(0.3))),
       length,
       4,
       0.1,
-      -0.09,
+      weeping ? 0.24 + 0.16 * w.rnd() : -0.09,
     )
     // Most sprays stand on edge.
     const twist = w.jit(0.9)
@@ -330,7 +376,7 @@ function cypress(w: Weave) {
           .add(V(w.jit(0.5), w.jit(0.5) + 0.2, w.jit(0.5)))
           .normalize(),
         (0.05 + 0.03 * w.rnd()) * (1.15 - 0.45 * s),
-        0.02,
+        weeping ? 0.0125 : 0.02,
         mix(deep, fresh, 0.1 + 0.5 * s * young + 0.3 * open * w.rnd()),
         0.12 + 0.88 * open * (0.6 + 0.4 * s),
         0.3 * s,
@@ -339,8 +385,91 @@ function cypress(w: Weave) {
   }
 }
 
-// A young spruce with weeping boughs, 6 m high and 3.8 m across, from
-// A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
+// The young weeping cedar at the corner of the Japanese house, 6 m high (A45712S, A46150S). One
+// bough at a time leaves the trunk, never a whorl, so nothing stacks into skirts: a wisp at the
+// top, then level arms of unequal length that nod at their ends, and the house shows between them.
+function deodar(w: Weave) {
+  const deep: Rgb = [0.047, 0.062, 0.041],
+    fresh: Rgb = [0.155, 0.185, 0.108]
+  const bark: Rgb = [0.13, 0.105, 0.08]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 14, 0.035, 0)
+  // The leader hangs over.
+  for (const [i, by] of [
+    [12, 0.02],
+    [13, 0.07],
+    [14, 0.17],
+  ] as const)
+    trunk[i].add(V(by, -0.35 * by, 0.4 * by))
+  w.stem(trunk, 0.062, 0.004, bark, 0.5, 0.15)
+  let y = 0.5
+  for (let k = 0; y < H - 0.12; k++) {
+    const t = y / H
+    const a = k * 2.39996 + w.jit(0.7)
+    // Some boughs are half as long as their neighbours.
+    const reach = (1.95 * (1 - t) ** 1.2 + 0.13) * (0.5 + 0.62 * w.rnd())
+    const root = along(trunk, t).p
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const rise = 0.3 * t + 0.1 + w.jit(0.16),
+      nod = 0.2 + 0.22 * w.rnd()
+    const [bend, wave] = [w.jit(0.3) * reach, 6.3 * w.rnd()]
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u * (1 - 0.12 * u * u))
+        .addScaledVector(side, bend * u * u + 0.03 * reach * Math.sin(5 * u + wave))
+        .add(V(0, reach * (rise * u - nod * u ** 3.2 - 0.12 * u), 0))
+    w.stem([0, 0.2, 0.4, 0.6, 0.8, 1].map(bough), 0.005 + 0.0075 * reach, 0.0016, bark, 0.45, 0.35)
+    const twigs = Math.round(6 + 19 * reach)
+    for (let j = 0; j < twigs; j++) {
+      const u = 0.1 + (0.9 * (j + w.rnd())) / twigs
+      const hand = j % 2 ? 1 : -1
+      const at = bough(u)
+      const l =
+        (0.1 + 0.33 * reach * Math.sin(Math.PI * Math.min(0.97, 0.2 + 0.74 * u))) *
+        (0.55 + 0.75 * w.rnd())
+      const dir = out
+        .clone()
+        .multiplyScalar(0.65 + 0.45 * u)
+        .addScaledVector(side, hand * (1.05 - 0.6 * u))
+        .add(V(0, w.jit(0.3) - 0.05 - 0.3 * u, 0))
+        .normalize()
+      const droop = 0.25 + 0.55 * w.rnd()
+      const spray = (s: number) =>
+        at
+          .clone()
+          .addScaledVector(dir, l * s)
+          .add(V(0, -droop * l * s * s, 0))
+      if (w.coarse < 3) w.stem([0, 0.5, 1].map(spray), 0.0022, 0.0009, bark, 0.5, 0.4)
+      const n = Math.round(5 + 42 * l)
+      const flat = V(-dir.z, 0, dir.x)
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + w.rnd()) / n
+        const point = dir
+          .clone()
+          .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.85 - 0.5 * s))
+          .add(V(0, -0.5 * droop * s + w.jit(0.5), 0))
+          .normalize()
+        const access = 0.2 + 0.8 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.4 * t - 0.05)
+        w.oval(
+          spray(s),
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          0.05 + 0.035 * w.rnd(),
+          0.017,
+          mix(deep, fresh, 0.55 * w.rnd() * u + 0.45 * s * u),
+          access,
+          0.25 + 0.5 * u,
+        )
+      }
+    }
+    y += (0.05 + 0.065 * w.rnd()) * (1.15 - 0.45 * t)
+  }
+}
+
+// A young spruce with weeping boughs, 6 m high and 3.8 m across. Boughs leave the trunk in loose whorls, sag under
 // their own weight and lift at the ends. Twigs hang from them in curtains, so
 // the crown is a stack of dark shelves with daylight between, not a cone.
 // With `free` it is a young cypress left to grow, 3.4 m across: boughs that sweep
@@ -357,7 +486,7 @@ function spruce(w: Weave, free = false) {
     k = 0
   while (y < H - 0.3) {
     const t = y / H
-    const arms = free ? 4 : t > 0.8 ? 4 : 5
+    const arms = free || t > 0.8 ? 5 : 6
     // Some years were better than others.
     const year = 0.78 + 0.34 * w.rnd()
     for (let i = 0; i < arms; i++) {
@@ -386,7 +515,7 @@ function spruce(w: Weave, free = false) {
           )
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
-      const twigs = Math.round(free ? 7 + 15 * reach : 5 + 11 * reach)
+      const twigs = Math.round(free ? 10 + 21 * reach : 7 + 14 * reach)
       for (let j = 0; j < twigs; j++) {
         const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
         const hand = j % 2 ? 1 : -1
@@ -423,7 +552,7 @@ function spruce(w: Weave, free = false) {
             point,
             V(w.jit(0.55), 1, w.jit(0.55)).normalize(),
             0.075 + 0.05 * w.rnd(),
-            0.027,
+            0.034,
             c,
             access,
             0.25 + 0.5 * u,
@@ -431,7 +560,7 @@ function spruce(w: Weave, free = false) {
         }
       }
     }
-    y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
+    y += free ? 0.17 + 0.17 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
   }
 }
@@ -673,20 +802,20 @@ function bamboo(w: Weave) {
 // trunk, steep bare limbs, and small leaves only towards their ends (A45712S).
 function sapling(w: Weave) {
   const bark: Rgb = [0.3, 0.275, 0.225],
-    old: Rgb = [0.075, 0.1, 0.045],
-    young: Rgb = [0.2, 0.235, 0.1]
+    old: Rgb = [0.06, 0.08, 0.038],
+    young: Rgb = [0.145, 0.172, 0.074]
   const trunk = shoot(w, V(0, 0, 0), V(w.jit(0.06), 1, w.jit(0.06)), 4, 9, 0.05, 0)
   w.stem(trunk, 0.019, 0.004, bark, 0.85, 0.15)
-  const limbs = 13
+  const limbs = 17
   for (let k = 0; k < limbs; k++) {
-    const t = 0.3 + (0.68 * (k + 0.7 * w.rnd())) / limbs
+    const t = 0.24 + (0.74 * (k + 0.7 * w.rnd())) / limbs
     const { p } = along(trunk, t)
     const a = k * 2.39996 + w.jit(0.6)
-    const long = (1.25 - 0.85 * t) * (0.75 + 0.5 * w.rnd())
+    const long = (1.7 - 1.25 * t) * (0.75 + 0.5 * w.rnd())
     const limb = shoot(w, p, V(Math.cos(a), 1.15 + 0.7 * w.rnd(), Math.sin(a)), long, 6, 0.1, -0.02)
     w.stem(limb, 0.0075 * (1.2 - 0.6 * t), 0.0022, bark, 0.8, 0.35)
-    for (let i = 0; i < 6; i++) {
-      const s = 0.3 + (0.7 * (i + w.rnd())) / 6
+    for (let i = 0; i < 8; i++) {
+      const s = 0.3 + (0.7 * (i + w.rnd())) / 8
       const from = along(limb, s)
       const b = a + (i % 2 ? 1 : -1) * (0.5 + 0.7 * w.rnd())
       const twig = shoot(
@@ -699,7 +828,7 @@ function sapling(w: Weave) {
         0.04,
       )
       if (w.coarse < 3) w.stem(twig, 0.0026, 0.0011, bark, 0.75, 0.5)
-      const leaves = 11
+      const leaves = 15
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         const at = along(twig, 0.25 + (0.75 * (j + 0.6)) / leaves)
@@ -708,8 +837,8 @@ function sapling(w: Weave) {
           at.p,
           V(Math.cos(c), w.jit(0.6) - 0.2, Math.sin(c)).normalize(),
           V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
-          0.05 + 0.03 * w.rnd(),
-          0.03,
+          0.055 + 0.035 * w.rnd(),
+          0.032,
           mix(old, young, w.rnd()),
           0.55 + 0.45 * s,
           0.6,
@@ -723,8 +852,9 @@ function sapling(w: Weave) {
 // are turned to face out from the hedge. Shoots have grown out unevenly since
 // the shears passed.
 function box(w: Weave, tiny = false) {
-  const dark: Rgb = [0.045, 0.075, 0.025],
-    fresh: Rgb = [0.23, 0.29, 0.1]
+  // Dark and small-leaved. Only the ends that grew since the shears are pale.
+  const dark: Rgb = [0.04, 0.062, 0.024],
+    fresh: Rgb = [0.2, 0.245, 0.09]
   // Old leaves inside the hedge close the gaps between the shoots.
   for (let i = 0; i < 12; i++) {
     w.keep()
@@ -746,13 +876,13 @@ function box(w: Weave, tiny = false) {
       0,
     )
   }
-  const shoots = tiny ? 62 : 34
+  const shoots = tiny ? 62 : 38
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
       r = 0.18 * Math.sqrt((i + 0.5) / shoots)
     const x = Math.cos(a) * r + w.jit(0.015),
       z = Math.sin(a) * r + w.jit(0.015)
-    const stray = w.rnd() < 0.1 ? 0.035 : 0
+    const stray = w.rnd() < 0.13 ? 0.02 + 0.035 * w.rnd() : 0
     const tall = 0.045 + 0.03 * w.rnd() + stray
     const dir = V(w.jit(0.5), 1, w.jit(0.5)).normalize()
     const young = w.rnd()
@@ -766,9 +896,9 @@ function box(w: Weave, tiny = false) {
         at,
         out,
         V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
-        (tiny ? 0.68 : 1) * (0.0235 + 0.008 * w.rnd()),
-        tiny ? 0.0098 : 0.014,
-        mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
+        (tiny ? 0.68 : 1) * (0.0205 + 0.0075 * w.rnd()),
+        tiny ? 0.0098 : 0.0128,
+        mix(dark, fresh, 0.75 * t * t * young * young + 0.25 * w.rnd() * t + (stray ? 0.3 * t : 0)),
         0.2 + 0.8 * t,
         0.12 * t,
       )
@@ -1095,8 +1225,9 @@ const olive: Habit = {
   leaves: 21,
   length: 0.062,
   width: 0.025,
-  dark: [0.045, 0.078, 0.027],
-  fresh: [0.12, 0.175, 0.05],
+  // Olive and dusty beside the pale wall, not grass green (A47096S).
+  dark: [0.05, 0.07, 0.033],
+  fresh: [0.135, 0.165, 0.07],
   bare: 0.1,
   upright: 0.8,
   depth: 0.45,
@@ -1264,7 +1395,7 @@ const species = {
         upright: 1.05,
         dark: [0.042, 0.07, 0.024],
         fresh: [0.125, 0.16, 0.05],
-        tip: [0.17, 0.115, 0.05],
+        tip: [0.14, 0.107, 0.05],
       }),
     reach: 4.6,
     near: 13,
@@ -1293,6 +1424,31 @@ const species = {
     near: 13,
     whole: 9,
     coarse: 2.6,
+    forms: 2,
+  },
+  // A tall broad-leaved shrub on a dozen bare canes, its leaves in the upper half
+  // only: before the low wing of the Japanese house (A45712S).
+  caned: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 4.2,
+        spread: 1.15,
+        leaders: 15,
+        shoots: 24,
+        leaves: 14,
+        length: 0.095,
+        width: 0.036,
+        dark: [0.04, 0.056, 0.029],
+        fresh: [0.115, 0.14, 0.062],
+        bare: 0.36,
+        upright: 0.5,
+        sag: 0.035,
+        bark: [0.21, 0.185, 0.145],
+      }),
+    reach: 4.6,
+    near: 13,
+    whole: 9,
+    coarse: 3.4,
     forms: 2,
   },
   // One bunch of cherry laurel, for a clipped shape seen from close by. The long
@@ -1402,8 +1558,8 @@ const species = {
         leaves: 17,
         length: 0.036,
         width: 0.021,
-        dark: [0.065, 0.1, 0.032],
-        fresh: [0.17, 0.225, 0.075],
+        dark: [0.055, 0.074, 0.034],
+        fresh: [0.135, 0.16, 0.074],
         bare: 0.03,
         upright: 0.5,
         sag: 0.04,
@@ -1798,8 +1954,8 @@ const species = {
   privetSprig: {
     grow: (w: Weave) =>
       spindle(w, {
-        dark: [0.064, 0.084, 0.038],
-        fresh: [0.3, 0.33, 0.175],
+        dark: [0.058, 0.076, 0.036],
+        fresh: [0.245, 0.272, 0.145],
         long: 0.19,
         leaf: 0.028,
         wide: 0.5,
@@ -1881,8 +2037,17 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, reach: 3, near: 15, whole: 10, coarse: 3, forms: 2 },
+  weepingThuja: {
+    grow: (w: Weave) => cypress(w, true),
+    reach: 3,
+    near: 15,
+    whole: 10,
+    coarse: 3,
+    forms: 2,
+  },
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
+  deodar: { grow: deodar, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
@@ -1944,12 +2109,15 @@ const singles = new Set<Species>([
   'fringe',
   'greyleaf',
   'cypress',
+  'weepingThuja',
   'rose',
   'leggy',
   'standardRose',
   'youngStandard',
   'lowRose',
   'spruce',
+  'deodar',
+  'caned',
   'plume',
   'falseCypress',
   'bamboo',
@@ -2353,7 +2521,9 @@ export const tussockGLSL = `
   // 0.8 to 0.9 of green (A47096S, A45691). Over 12 plates lawns have lightness 48, green -5
   // and yellow 10, while pale walls and paintings keep their colour, so it is not the plates'
   // veil (tones of release 35). We stay a little lighter and fresher than that.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.69,.67,.69); }
+  // Beside pale paving in the same picture (A45591S, A45409S) the walk's lawns were still 9 % short
+  // of red, which looked like mint, and a third too pale. The tone curve halves every change here.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.63,.54,.555); }
   // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
@@ -2657,8 +2827,9 @@ function beddingMaterial(clock: { value: number }) {
           float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
           tissue=mix(tissue,vec3(grey),.2*leafy);
           // In the sun of A47096S leaves come out olive: as much red as green, and
-          // half the blue, once the haze of the plate is taken off.
-          tissue*=mix(vec3(1.),mix(vec3(.92,.86,.7),vec3(.96,.94,.92),sage),leafy);
+          // half the blue, once the haze of the plate is taken off. Fourteen plates together have
+          // blue at 0.8 of green beside neutral paths (treeCrown.ts), so we stand between the two.
+          tissue*=mix(vec3(1.),mix(vec3(.95,.86,.9),vec3(.96,.94,.94),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2820,7 +2991,7 @@ const terms = (kind: Species, level: Level) => [
   64 * (habit(kind)?.fall ?? 0),
   level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0,
 ]
-export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
+export const needled = new Set<Species>(['yew', 'cypress', 'weepingThuja', 'spruce', 'plume', 'deodar'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 // In pieces a shape is cut once and for all, so conifers have their needles from the start. Else those

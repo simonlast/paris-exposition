@@ -17,15 +17,16 @@ export const sites: [x: number, z: number, top: number, width: number, vessel: V
   [-7.34, -24.3, 2.32, 0.7, 'side'],
 ]
 
-// The trunks behind the right shoulder on A45534, at their places on plan VII.
-// Those beside the hall are kept low, the row behind them is grown.
+// The trunks behind the right shoulder on A45534, at their places on plan VII. A45525 and
+// A45534 look at them from two sides and agree: the one at the shoulder reached 12.5 m, with
+// a clear stem of four metres, and the row farther from the hall was lower than it.
 export const britishTrees = [
-  { x: -40, z: -98.3, height: 7.54, width: 0.94, angle: 4.09 },
-  { x: -47.3, z: -97.3, height: 8.95, width: 1.11, angle: 3.94 },
-  { x: -61, z: -95.4, height: 10.65, width: 0.96, angle: 0.78 },
-  { x: -40.4, z: -106.3, height: 12.74, width: 0.89, angle: 2.46 },
-  { x: -47.8, z: -105.4, height: 14.88, width: 0.88, angle: 1.09 },
-  { x: -55.3, z: -104.4, height: 14.72, width: 1, angle: 4.27 },
+  { x: -40, z: -98.3, height: 14, width: 0.455, angle: 0.78, high: true },
+  { x: -47.3, z: -97.3, height: 13.2, width: 0.66, angle: 3.9, high: true },
+  { x: -61, z: -95.4, height: 12.4, width: 0.66, angle: 0.78, high: true },
+  { x: -40.4, z: -106.3, height: 11.2, width: 0.9, angle: 2.46 },
+  { x: -47.8, z: -105.4, height: 12.8, width: 0.88, angle: 1.09 },
+  { x: -55.3, z: -104.4, height: 12.8, width: 1, angle: 4.27 },
   { x: -62.4, z: -103.6, height: 14.5, width: 0.95, angle: 1.72 },
 ]
 
