@@ -288,13 +288,16 @@ function frame() {
   }
   return fuse(...parts)
 }
-// Kerb with dark and white tiles let into the side that faces the path.
+// Kerb with dark and white tiles let into the side that faces the path. The grey concrete is
+// clearly darker than the white tiles (A47055S). `mitre` moves the back edge along the kerb at
+// either end, so that two lengths close at a corner and the tiles run right up to it (A46722S).
 function chequer(
   parts: T.BufferGeometry[],
-  a: [number, number],
-  b: [number, number],
+  a: readonly [number, number],
+  b: readonly [number, number],
   y: number,
   h: number,
+  mitre: readonly [number, number] = [0, 0],
 ) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     turn = Math.atan2(b[0] - a[0], b[1] - a[1])
@@ -304,15 +307,28 @@ function chequer(
     g.computeVertexNormals()
     parts.push(painted(g))
   }
-  place(slab(0.075, 0, l / 2, 0.15, h, l + 0.05, speck(Math.round(97 * l), concrete)))
-  const n = Math.max(1, Math.round((l - 0.06) / 0.165)),
-    pitch = (l - 0.06) / n
-  for (let i = 0; i < n; i++)
-    for (const [at, w, c] of [
-      [0.31, 0.6, 0x2b3136],
-      [0.81, 0.34, 0xe7e5df],
-    ])
-      place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
+  const stone = slab(kerbDeep / 2, 0, l / 2, kerbDeep, h, l, speck(Math.round(97 * l), 0xbbb6ab))
+  const p = stone.attributes.position
+  for (let i = 0; i < p.count; i++)
+    if (p.getX(i) > kerbDeep / 2) p.setZ(i, p.getZ(i) + mitre[p.getZ(i) > l / 2 ? 1 : 0])
+  place(stone)
+  const n = Math.max(1, Math.round((l - 0.02) / 0.165)),
+    pitch = (l - 0.02) / n
+  // A white tile stands at either end.
+  for (let i = 0; i <= n; i++) {
+    const half = i === 0 || i === n ? 0.19 : 0.38
+    const z = 0.01 + (i + (i === 0 ? 0.095 : i === n ? -0.095 : 0)) * pitch
+    place(slab(-0.001, h - 0.092, z, 0.012, 0.058, half * pitch, 0xf0eee8))
+    if (i < n)
+      place(slab(-0.001, h - 0.092, 0.01 + (i + 0.5) * pitch, 0.012, 0.058, 0.6 * pitch, 0x2b3136))
+  }
+}
+const kerbDeep = 0.15
+// How far the back of the kerb moves along `a` to `b` where it meets the next length at `b`.
+function mitred(a: readonly number[], b: readonly number[], c: readonly number[]) {
+  const from = Math.atan2(b[0] - a[0], b[1] - a[1]),
+    to = Math.atan2(c[0] - b[0], c[1] - b[1])
+  return -kerbDeep * Math.tan(Math.atan2(Math.sin(to - from), Math.cos(to - from)) / 2)
 }
 // One flight, its plinths and the low walls behind them. Runs out along +z. The arm towards
 // Mulhouse is `shut`: past one step a low wall closes it, with a bench before it (A45500).
@@ -396,8 +412,10 @@ function flight(open: boolean, gate: boolean, shut = false) {
   }
   return fuse(...parts)
 }
-// Small paving bricks laid herringbone. A pale concrete margin follows the kerb
-// and rings the centre bed.
+// Small paving bricks laid in pairs, each pair square to the next, and the whole turned by 45
+// degrees to the garden. A46722S, straightened onto the floor, shows every brick, and A45500 the
+// same pattern on the other side. A pale concrete margin follows the kerb and rings the centre
+// bed.
 function paving() {
   const p: number[] = [],
     tones: number[] = [],
@@ -409,47 +427,43 @@ function paving() {
     const a = Math.max(Math.abs(x), Math.abs(z)),
       b = Math.min(Math.abs(x), Math.abs(z))
     if (a > 5.3) return false
-    if (a * Math.cos(Math.PI / 8) + b * Math.sin(Math.PI / 8) < 2.1) return false
+    if (Math.max(a, (a + b) * Math.SQRT1_2) < 2.1) return false
     return b < 1.45 || a + b < 5.75
   }
   // The joints show as fine dark lines in A45500 and A46722S.
-  const l = 0.22,
-    w = 0.11,
+  const l = 0.222,
     gap = 0.0055,
     y = court.floor + 0.004
-  const brick = (x: number, z: number, W: number, D: number) => {
-    if (!inside(x + W / 2, z + D / 2)) return
+  // u and v run along the two directions of the bricks.
+  const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const
+  const brick = (u: number, v: number, W: number, D: number) => {
+    const middle = world(u + W / 2, v + D / 2)
+    if (!inside(...middle)) return
     const k = p.length / 3
     const dy = 0.0018 * (roll() - 0.5),
       tilt = 0.002 * (roll() - 0.5)
-    p.push(
-      x + gap,
-      y + dy,
-      z + gap,
-      x + gap,
-      y + dy + tilt,
-      z + D - gap,
-      x + W - gap,
-      y + dy,
-      z + D - gap,
-      x + W - gap,
-      y + dy - tilt,
-      z + gap,
-    )
+    for (const [du, dv, up] of [
+      [gap, gap, 0],
+      [gap, D - gap, tilt],
+      [W - gap, D - gap, 0],
+      [W - gap, gap, -tilt],
+    ]) {
+      const [x, z] = world(u + du, v + dv)
+      p.push(x, y + dy + up, z)
+    }
     tone
-      .setHex([0xb4afa4, 0xa9a499, 0xbdb8ac, 0xa19c92, 0xafa99d][Math.floor(roll() * 5)])
-      .multiplyScalar(0.9 + 0.16 * roll())
+      .setHex([0xb9b6ad, 0xb0ada4, 0xc1beb5, 0xa9a69e, 0xb6b2a8][Math.floor(roll() * 5)])
+      .multiplyScalar(0.94 + 0.12 * roll())
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
-  // Each step of the pattern moves one brick width along both axes.
-  for (let i = -60; i < 60; i++)
-    for (let j = -30; j < 30; j++) {
-      const x = i * w + j * 2 * l,
-        z = i * w
-      if (Math.abs(x) > 6.5 || Math.abs(z) > 6.5) continue
-      brick(x, z, l, w)
-      brick(x - w, z, w, l)
+  for (let i = -34; i < 34; i++)
+    for (let j = -34; j < 34; j++) {
+      const u = i * l - 0.027,
+        v = j * l + 0.093
+      for (const s of [0, l / 2])
+        if ((i + j) % 2) brick(u, v + s, l, l / 2)
+        else brick(u + s, v, l / 2, l)
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
@@ -462,11 +476,12 @@ function paving() {
     m.deleteAttribute('uv')
     parts.push(painted(m, speck(61, 0xd2cfc8)))
   }
+  // Eight sides round the grass, one square to each arm of the garden (A46722S).
   const octagon = new T.Shape(
-    Array.from(
-      { length: 8 },
-      (_, i) => new T.Vector2(2.52 * Math.sin((i * Math.PI) / 4), 2.52 * Math.cos((i * Math.PI) / 4)),
-    ),
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((i + 0.5) * Math.PI) / 4
+      return new T.Vector2(2.49 * Math.sin(a), 2.49 * Math.cos(a))
+    }),
   )
   octagon.holes.push(new T.Path().absarc(0, 0, 1.97, 0, 2 * Math.PI, true))
   flat(octagon, y + 0.009)
@@ -1169,7 +1184,14 @@ function child() {
 function quarter() {
   const parts: T.BufferGeometry[] = []
   const { kerb, floor, half } = court
-  for (let i = 1; i < kerb.length; i++) chequer(parts, kerb[i], kerb[i - 1], floor, 0.155)
+  const line = [...kerb].reverse()
+  for (let i = 1; i < line.length; i++) {
+    const [before, a, b, after] = [line[i - 2], line[i - 1], line[i], line[i + 1]]
+    chequer(parts, a, b, floor, 0.155, [
+      before ? -mitred(b, a, before) : 0,
+      after ? mitred(a, b, after) : 0,
+    ])
+  }
   // Earth face between the lawn and the hedge.
   for (const [x, z, w, d] of [
     [half + 0.05, (half + 1.6) / 2, 0.12, half - 1.4],
@@ -1957,7 +1979,7 @@ function curtain() {
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
-  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0x79726a)
+  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0x4a453b)
   const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
