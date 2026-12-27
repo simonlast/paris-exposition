@@ -120,13 +120,14 @@ export const benches: { x: number; z: number; bearing: number; pale?: boolean; t
   { x: 15.2, z: -6.1, bearing: 272 }, // Seen in A45405; the log hides it in A45449
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
+  { x: -4.08, z: -7.51, bearing: 60 }, // Its back to the court, by the steps (A46141S, A48004S)
   { x: -10.15, z: -15.6, bearing: 270, pale: true },
   { x: -0.2, z: 6, bearing: 212, pale: true, tag: true },
 ]
 export const lamps: [number, number, number][] = [
   [-5.67, -9.03, 5.1],
   [-5.82, 8.25, 5.1],
-  [6.9, -17.75, 4.9],
+  [6.6, -18.12, 4.9], // Just outside A46141S
   [17, -7.84, 5.25], // A45405
   [53, 8.2, 5.1],
 ]

@@ -127,8 +127,9 @@ function lights(f: Form, x: number, y: number, w: number, h: number, z: number, 
 type Roof = { out: number; low: number; high: number; pitch: number; lift: number }
 const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.212, lift: 0.34 }
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
-// Worn celadon, more grey than green in the sun (A45446S).
-const glaze = [0x878d7d, 0x949989, 0x7b8172, 0xa0a393, 0x8d9282]
+// Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
+// A48004S and is much darker without one in A46141S. This lies between.
+const glaze = [0x747d6f, 0x7f887a, 0x6a7365, 0x8a9183, 0x798274]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -169,7 +170,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         )
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
-        f.use('tile', 0x858b7b, f.vary(0.2))
+        f.use('tile', 0x727c6d, f.vary(0.2))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -202,7 +203,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       }
     }
     // The channel between two rows.
-    f.use('tile', 0x838979, f.vary(0.15))
+    f.use('tile', 0x717a6c, f.vary(0.15))
     const l = u + p * 0.5
     const e = Math.min(far(Math.min(l, ends[1])), out),
       s = near(l)
@@ -238,7 +239,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       const d = (out * 1.03 * i) / 14
       path.push([long + d, top(long + d - 0.001, d) + 0.05 + 0.1 * (i / 14) ** 3, d])
     }
-    f.use('tile', 0x7c8273)
+    f.use('tile', 0x6b7466)
     for (const [r, y] of [
       [0.075, 0.02],
       [0.055, 0.1],
@@ -259,7 +260,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
       0.44 * size + r * Math.sin(a),
       0,
     ]
-    f.use('tile', 0x7a8172)
+    f.use('tile', 0x697365)
     // A broad ribbed ring open at the back, a leaf rolled up inside it (A45449, A45446S).
     for (const [out, thick, deep] of [
       [0.36, 0.062, 0],
@@ -284,7 +285,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
         (t) => size * 0.04 * (1 - 0.8 * t),
         7,
       )
-    f.use('tile', 0x858b7b)
+    f.use('tile', 0x727c6d)
     const stalk = (a: XYZ, b: XYZ, r: number) => {
       f.tube([a, b], size * 0.05, 8)
       f.at(b[0], b[1], b[2], 0, () =>
@@ -534,7 +535,7 @@ function face(f: Form, { from, to, ends, holes = [], fields = [], keys = [], pli
     if (tip) {
       curl(f, [tip[0] - 0.12, tip[1] + 0.02, tip[2] - 0.12], 0.86)
       // Upright where the hip meets the parapet.
-      f.use('tile', 0x7a8172)
+      f.use('tile', 0x697365)
       f.box(long + 0.09, heights.roof - 0.05, 0.09, 0.17, 0.62, 0.17, 0.03)
     }
   })
@@ -950,7 +951,7 @@ function porch(f: Form) {
     f.at(l, 0, 0, 0, () => {
       const tip = eaves(f, r - l, [1, 1], canopy)
       if (tip) finialTip(f, tip, 45)
-      f.use('tile', 0x7a8172)
+      f.use('tile', 0x697365)
       const w = r - l
       f.tube(
         [
