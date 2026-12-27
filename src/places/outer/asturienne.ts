@@ -10,12 +10,13 @@ import { annexe, basin, body, face, front, steps, tower } from '../../world/astu
 // back and the low room behind follow plan VI in plain sheets, which is inferred.
 type P = readonly [number, number]
 // The large scan of A47889 shows the sheets in a neutral grey, no yellow in them.
-const zinc = 0x97979a,
-  worn = 0x8a8a8b,
+// Weathered: beside the gilt frame of the door they are nearly as light as the gold, which is dull.
+const zinc = 0x747476,
+  worn = 0x6a6a6a,
   joint = 0x5b5b54,
-  gold = 0xb39a5a,
-  gilt = 0xb5944f,
-  ochre = 0x857e66,
+  gold = 0x897645,
+  gilt = 0x8a713c,
+  ochre = 0x66604e,
   iron = 0x46433d
 const { PI, cos, sin, abs, hypot } = Math
 const deg = 180 / PI
@@ -177,7 +178,7 @@ function corner(f: Form, s: number) {
     reed(s * x + 0.535 * sin(a), z + 0.535 * cos(a), 1.12, 6.5)
     // Bright yellow lines stand in some of the furrows.
     const b = (i * 2 * PI) / 16
-    f.use('metal', i % 2 ? 0x7f7550 : 0xa99250)
+    f.use('metal', i % 2 ? 0x615a3d : 0x81703d)
     f.lathe(
       s * x + 0.578 * sin(b),
       z + 0.578 * cos(b),
@@ -205,7 +206,7 @@ function corner(f: Form, s: number) {
     ],
     40,
   )
-  f.use('zinc', 0x8b8a6e)
+  f.use('zinc', 0x6a6a54)
   f.lathe(
     s * x,
     z,
@@ -262,7 +263,7 @@ function fountain(f: Form, s: number) {
       f.at(e * 0.095, 0, 0, 0, () => shell(f, back + 0.09, 0.45, 0.5, 0.1, 0.08, 5))
     // Scrolls where the shell meets the bowl.
     for (const e of [-1, 1]) {
-      f.use('zinc', 0x86857a)
+      f.use('zinc', 0x67665d)
       f.tube(
         Array.from({ length: 22 }, (_, i): XYZ => {
           const a = (i / 21) * 3.4 * PI,
@@ -306,7 +307,7 @@ function fountain(f: Form, s: number) {
     // Pale drops on the tips of the scallops.
     for (let i = 0; i < 12; i++) {
       const a = (i * 2 * PI) / 12
-      f.use('metal', 0xb5a983)
+      f.use('metal', 0x8a8164)
       f.tube(
         [
           [0.405 * sin(a), 0.483, z + 0.405 * cos(a)],
@@ -324,7 +325,7 @@ function fountain(f: Form, s: number) {
   const [low, high] = [0.05, 0.24]
   for (let i = 0; i < rim.length - 1; i++) {
     const [a, b, c, d] = [rim[i], rim[i + 1], inner[i + 1], inner[i]]
-    f.use('stone', 0xb3a887, f.vary(0.05))
+    f.use('stone', 0xbab199, f.vary(0.05))
     f.quad([a[0], high, a[1]], [b[0], high, b[1]], [c[0], high, c[1]], [d[0], high, d[1]])
     f.quad([d[0], high, d[1]], [c[0], high, c[1]], [c[0], 0, c[1]], [d[0], 0, d[1]])
     f.tube(
@@ -341,7 +342,7 @@ function fountain(f: Form, s: number) {
       const p = (t: number, y: number): XYZ => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t]
       f.use(
         'stone',
-        [0x9b8d66, 0xa99b72, 0x7f7350, 0xb0a582, 0x8d7f58][Math.floor(5 * f.random())],
+        [0xa59d86, 0xada48c, 0x948b72, 0xb2a991, 0x9c937b][Math.floor(5 * f.random())],
         f.vary(0.08),
       )
       f.quad(p(k / n, 0), p((k + 1) / n, 0), p((k + 1) / n, high), p(k / n, high))
@@ -396,7 +397,7 @@ function shell(f: Form, z: number, y: number, high: number, half: number, out: n
       f.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
       f.quad(at(i + 1, j, -0.012), at(i, j, -0.012), at(i, j + 1, -0.012), at(i + 1, j + 1, -0.012))
     }
-  f.use('metal', 0xa89568)
+  f.use('metal', 0x817250)
   const edge = [
     ...Array.from({ length: ny }, (_, j) => at(0, j)),
     ...Array.from({ length: nx + 1 }, (_, i) => at(i, ny)),
@@ -534,7 +535,7 @@ function star(f: Form, x: number, y: number, z: number) {
     )
   }
   // Five points with a ridge down each.
-  f.use('zinc', 0xa9a9a8)
+  f.use('zinc', 0x818181)
   const p = (i: number): XYZ => {
     const a = (i * PI) / 5,
       r = i % 2 ? 0.062 : 0.145
@@ -743,7 +744,7 @@ function ringed(f: Form, r: number, thick: number, x = 0, y = 0, z = 0) {
 const beat = 0.955
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', 0x6f6c62)
+  f.use('zinc', 0x55534b)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
@@ -801,7 +802,7 @@ function flowers(f: Form) {
 function leaflet(f: Form, x: number, y: number, z: number, a: number) {
   const long = 0.095 * f.vary(0.3),
     gold = f.random() < 0.25
-  f.use(gold ? 'metal' : 'zinc', gold ? 0x8f8152 : 0x86857d, f.vary(0.14))
+  f.use(gold ? 'metal' : 'zinc', gold ? 0x6d633f : 0x676660, f.vary(0.14))
   f.tube(
     [0, 0.35, 0.7, 1].map((t): XYZ => [
       x + long * (t - 0.5) * cos(a) - 0.012 * sin(PI * t) * sin(a),
@@ -813,7 +814,7 @@ function leaflet(f: Form, x: number, y: number, z: number, a: number) {
   )
 }
 function beaded(f: Form, line: XYZ[]) {
-  f.use('metal', 0xa39365)
+  f.use('metal', 0x7d704d)
   f.tube(line, 0.027, 7)
   let run = 0
   for (let i = 1; i < line.length; i++) {
@@ -821,7 +822,7 @@ function beaded(f: Form, line: XYZ[]) {
     run += hypot(b[0] - a[0], b[1] - a[1])
     if (run < 0.024) continue
     run = 0
-    f.use('metal', 0xb8a672, f.vary(0.14))
+    f.use('metal', 0x8d7f57, f.vary(0.14))
     const [dx, dy] = [b[1] - a[1], a[0] - b[0]]
     const k = 0.0305 / hypot(dx, dy)
     f.tube(
@@ -844,7 +845,7 @@ function leafFan(f: Form, x: number, y: number, z: number, turn: number, s: numb
     for (let i = 0; i < 8; i++) {
       const a = ((turn + d + (i - 3.5) * 9) * PI) / 180
       const l = long * (1 - 0.018 * (i - 3.5) ** 2)
-      f.use('zinc', 0x92938f, f.vary(0.1))
+      f.use('zinc', 0x70706d, f.vary(0.1))
       f.tube(
         [0, 0.35, 0.7, 1].map((t): XYZ => [
           x + l * t * cos(a),
@@ -858,16 +859,16 @@ function leafFan(f: Form, x: number, y: number, z: number, turn: number, s: numb
 }
 // A rose with a deep gold ring, a smaller bud beside it and a few sticks of leaves.
 function blossom(f: Form, x: number, y: number, z: number, s: number, k = 1.45) {
-  f.use('zinc', 0xa49f86)
+  f.use('zinc', 0x7d7a67)
   for (let i = 0; i < 9; i++) {
     const a = (i * 2 * PI) / 9
     ball(f, x + 0.056 * k * cos(a), y + 0.056 * k * sin(a), z + 0.01, 0.019 * k)
   }
   f.use('metal', gilt)
   ringed(f, 0.038 * k, 0.012 * k, x, y, z + 0.026)
-  f.use('metal', 0xc9b57a)
+  f.use('metal', 0x9a8a5d)
   ball(f, x, y, z + 0.022, 0.016 * k)
-  f.use('zinc', 0xa9a68f)
+  f.use('zinc', 0x817f6d)
   ringed(f, 0.025 * k, 0.01 * k, x + s * 0.075 * k, y - 0.085 * k, z + 0.016)
   ball(f, x + s * 0.075 * k, y - 0.085 * k, z + 0.012, 0.012 * k)
   for (const [a, l] of [
@@ -877,7 +878,7 @@ function blossom(f: Form, x: number, y: number, z: number, s: number, k = 1.45) 
     [95, 0.12],
   ]) {
     const w = (a * PI) / 180
-    f.use('zinc', a > 0 ? 0xa3a08a : 0x99936f, f.vary(0.1))
+    f.use('zinc', a > 0 ? 0x7d7a6a : 0x757055, f.vary(0.1))
     f.tube(
       [0.55, 0.8, 1.1].map((t): XYZ => [
         x - s * 0.02 + l * t * cos(w) * -s,
@@ -968,7 +969,7 @@ function side(f: Form, s: number) {
     // Soffit and top, back to the wall.
     const [p, q] = [rim(a, y + 0.05, -0.1), rim(b, y + 0.05, -0.1)]
     const [P, Q] = [rim(a, y + high + 0.02, -0.12), rim(b, y + high + 0.02, -0.12)]
-    f.use('zinc', 0x7d7d74)
+    f.use('zinc', 0x606059)
     f.quad([p[0], p[1], half - 0.6], [q[0], q[1], half - 0.6], q, p)
     sheet(f, worn)
     f.quad(P, Q, [Q[0], Q[1], half - 0.6], [P[0], P[1], half - 0.6])
@@ -978,7 +979,7 @@ function side(f: Form, s: number) {
   for (let i = 0; i < waves; i++) {
     const at = (u: number, h: number): XYZ => rim(-0.985 + (1.97 * (i + u)) / waves, y + h, -0.018)
     for (let k = 0; k < 4; k++) {
-      f.use('zinc', 0x9c9a86, f.vary(0.08))
+      f.use('zinc', 0x777667, f.vary(0.08))
       f.tube(
         [0, 0.25, 0.5, 0.75, 1].map((t) =>
           at(0.05 + 0.85 * t, 0.15 - 0.022 * k - (0.055 - 0.012 * k) * sin(PI * t)),
@@ -1002,13 +1003,13 @@ function roof(f: Form) {
     [0, 4.31, worn],
     [-0.012, 4.35],
     [0.012, 4.37],
-    [0.024, 4.35, 0x8d8b7a],
+    [0.024, 4.35, 0x6c6a5d],
     [0.142, 4.335],
     [0.155, 4.36],
     [0.175, 4.35, worn],
     [0.19, 4.3, worn],
-    [0.13, 3.99, 0x7d7d74],
-    [0.17, 3.97, 0x7d7d74],
+    [0.13, 3.99, 0x606059],
+    [0.17, 3.97, 0x606059],
     [0.17, 3.93],
   ])
   // Small blocks under it, and waves of leaves with a string of beads on each along its edge.
@@ -1021,7 +1022,7 @@ function roof(f: Form) {
   for (let i = 0; i < n; i++) {
     const x = -2.9 + (5.8 * (i + 0.5)) / n
     for (let k = 0; k < 4; k++) {
-      f.use('zinc', 0x9c9a86, f.vary(0.08))
+      f.use('zinc', 0x777667, f.vary(0.08))
       f.tube(
         [0, 0.25, 0.5, 0.75, 1].map((t) =>
           along(
@@ -1141,7 +1142,7 @@ function dome(f: Form) {
       0.022,
       6,
     )
-    f.use('metal', 0x8c8258)
+    f.use('metal', 0x6b6343)
     f.tube(
       Array.from({ length: 15 }, (_, j) => {
         const p = at(5.4 + (2.42 * j) / 14, 0.02)

@@ -1,4 +1,4 @@
-import { CatmullRomCurve3, Vector3 } from 'three'
+import { CatmullRomCurve3, Color, Vector3 } from 'three'
 import { spread } from '../../kit/signs/block.ts'
 import { Form, letters, raised, type XYZ } from '../cours/form.ts'
 import { bush, sheet, shorn, sward, turfed } from '../../plants/gardens.ts'
@@ -22,7 +22,8 @@ type P = readonly [number, number]
 // Cement as grey as on A47891, where the front is no warmer than the whitewashed kerbs.
 const pale = 0xbdb7ac,
   stone = 0xada698,
-  dark = 0x8f8778,
+  // The head of the lantern has an eighth of the light of its shaft in A47891.
+  smoked = 0x50493f,
   bronze = 0x756d5b,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
@@ -320,7 +321,7 @@ function lantern(f: Form) {
     f.at(0, 0, axis, 90 * q, () => {
       for (const [a, b, tone] of [
         [low, 9.35, pale],
-        [9.35, eaves, dark],
+        [9.35, eaves, smoked],
       ]) {
         f.use('stone', tone, f.vary(0.03))
         f.slab(
@@ -348,7 +349,7 @@ function lantern(f: Form) {
         deep - 0.1,
         0.1,
       )
-      f.use('stone', dark, f.vary(0.03))
+      f.use('stone', smoked, f.vary(0.03))
       const r = 0.195
       const arch = [
         [-r, sill],
@@ -383,6 +384,12 @@ function lantern(f: Form) {
           )
     })
   }
+  // Under the head the soot has run down the pale stone in streaks of every length.
+  for (let k = 0; k < 8; k++)
+    f.at(0, 0, axis, 45 * k, () => {
+      const [half, out] = k % 2 ? [wide / 2, deep] : [C, W]
+      soot(f, half, 9.352, out + 0.0015)
+    })
   // Head: the eight sides bend in to the foot of the crest.
   const bend: P[] = [
     [10.9, 1],
@@ -409,7 +416,7 @@ function lantern(f: Form) {
     plan.forEach(([x, z], i) => {
       const [X, Z] = plan[(i + 1) % 8]
       const [[y, s], [Y, S]] = [bend[k - 1], bend[k]]
-      f.use('stone', dark, 1 + 0.03 * sin(i * 2.1 + k))
+      f.use('stone', smoked, 1 + 0.03 * sin(i * 2.1 + k))
       f.quad(
         [x * s, y, axis + z * s],
         [X * s, y, axis + Z * s],
@@ -421,11 +428,34 @@ function lantern(f: Form) {
     })
 }
 
+// Dark at the top, `y`, and gone at the foot of each streak.
+function soot(f: Form, half: number, y: number, z: number) {
+  const [columns, rows] = [12, 7]
+  const long = Array.from({ length: columns + 1 }, () => 0.12 + 1.5 * f.random() ** 2.2)
+  const [top, clean] = [smoked, pale].map((hex) => new Color(hex))
+  const at = (i: number, j: number): XYZ => [
+    -half + (2 * half * i) / columns,
+    y - (long[i] * j) / rows,
+    z,
+  ]
+  const tint = (j: number): XYZ => {
+    const c = top.clone().lerp(clean, 1 - (1 - j / rows) ** 1.6)
+    return [c.r, c.g, c.b]
+  }
+  f.use('stone', 0xffffff)
+  for (let i = 0; i < columns; i++)
+    for (let j = 0; j < rows; j++) {
+      const [a, b, c, d] = [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]
+      f.tri(a, b, c, undefined, undefined, [tint(j + 1), tint(j + 1), tint(j)])
+      f.tri(a, c, d, undefined, undefined, [tint(j + 1), tint(j), tint(j)])
+    }
+}
+
 // The war cross on two short legs, alike on both sides.
 function crest(f: Form) {
   const y0 = 12.03
   for (const s of [-1, 1]) {
-    f.use('stone', 0x82735a, f.vary(0.05))
+    f.use('stone', 0x51483a, f.vary(0.05))
     f.box(s * 0.105, 11.42, axis, 0.13, 0.42, 0.16, 0.01)
   }
   const arm = (turn: number, long: number) => {
@@ -433,7 +463,7 @@ function crest(f: Form) {
       const a = (turn * PI) / 180
       return [x * cos(a) + y * sin(a), y0 - x * sin(a) + y * cos(a)]
     }
-    f.use('stone', 0x94835f, f.vary(0.06))
+    f.use('stone', 0x5d533d, f.vary(0.06))
     f.slab(
       [q(-0.09, 0.08), q(0.09, 0.08), q(0.15, long), q(0, long - 0.02), q(-0.15, long)],
       axis - 0.055,
@@ -448,7 +478,7 @@ function crest(f: Form) {
   arm(180, 0.28)
   // Two swords, crossed.
   for (const s of [-1, 1]) {
-    f.use('stone', 0x8a7a5a)
+    f.use('stone', 0x564c39)
     const p = (t: number, z: number): XYZ => [s * t * 0.8, y0 + t, axis + z]
     f.tube(
       [p(-0.36, 0), p(-0.2, 0), p(0.1, 0), p(0.28, 0)],
@@ -459,7 +489,7 @@ function crest(f: Form) {
   }
   for (const s of [1, -1])
     f.at(0, 0, axis, s > 0 ? 0 : 180, () => {
-      f.use('stone', 0x9c8b66)
+      f.use('stone', 0x675b42)
       const disc = (r: number, a: number, b: number) =>
         f.slab(
           Array.from({ length: 28 }, (_, i) => [
@@ -479,7 +509,7 @@ function crest(f: Form) {
         0.012,
         6,
       )
-      f.use('stone', 0xb5a47c)
+      f.use('stone', 0x83775a)
       letters(f, 'RF', 0, y0 - 0.065, 0.082, 0.15, 0.13, 0.022, 0.022)
     })
 }
@@ -510,8 +540,8 @@ function gable(f: Form) {
       if (s > 0) f.quad(q[0], q[1], q[2], q[3])
       else f.quad(q[1], q[0], q[3], q[2])
     }
-  // Sunk field, frame and the arched beam below.
-  f.use('stone', pale)
+  // Sunk field, frame and the arched beam below. Grime in the field sets off the letters.
+  f.use('stone', 0xa39d91)
   f.slab(
     [
       [-slope(3.7), 3.7],
