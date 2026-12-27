@@ -75,8 +75,16 @@ export type Plant = {
 const needles = 40
 export class NearLeaves {
   mesh: T.InstancedMesh
-  // Which leaf each place in the mesh holds.
-  held = new Map<string, number>()
+  // Which leaf each place in the mesh holds: its plant's number and where it begins there.
+  held = new Map<number, number>()
+  // The number of each plant, by where it stands.
+  private plants = new Map<string, number>()
+  // The leaves within reach, filled anew at every step. A shrub has thousands, so none of what is
+  // needed for each is made anew, or the browser stops a picture to clear it away.
+  private near: { key: number; plant: Plant; first: number; d: number }[] = []
+  // At which step each place was last asked for.
+  private asked = new Float64Array(most)
+  private step = 0
   // The places that hold needles, whose corners join up in their own way.
   sprigs = new Uint8Array(most)
   free = Array.from({ length: most }, (_, i) => most - 1 - i)
@@ -120,14 +128,19 @@ export class NearLeaves {
   // there yet, the nearest first. The shrubs show all others themselves, so nothing is missing.
   // Returns whether some are left for the next picture.
   sort(eye: T.Vector3, plants: Plant[], atOnce = Infinity) {
-    const near: { key: string; plant: Plant; first: number; d: number }[] = []
+    let near = this.near,
+      count = 0
     for (const plant of plants) {
       const { first, root } = leavesOf(plant.shape, plant.needled)
       const m = plant.matrix,
         o = 16 * plant.at,
-        whose = `${m[o + 12]},${m[o + 14]},`
+        stands = `${m[o + 12]},${m[o + 14]}`
+      let number = this.plants.get(stands)
+      if (number === undefined) this.plants.set(stands, (number = this.plants.size))
       for (let i = 0; i < first.length; i++) {
-        const [x, y, z] = [root[3 * i], root[3 * i + 1], root[3 * i + 2]]
+        const x = root[3 * i],
+          y = root[3 * i + 1],
+          z = root[3 * i + 2]
         const wx = m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12],
           wy = m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13],
           wz = m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]
@@ -135,37 +148,51 @@ export class NearLeaves {
         if (Math.abs(wx - eye.x) >= arm || Math.abs(wy - eye.y) >= arm || Math.abs(wz - eye.z) >= arm)
           continue
         const d = Math.hypot(wx - eye.x, wy - eye.y, wz - eye.z)
-        if (d < arm) near.push({ key: whose + first[i], plant, first: first[i], d })
+        if (d >= arm) continue
+        const one = (near[count++] ??= { key: 0, plant, first: 0, d: 0 })
+        one.key = number * 2 ** 24 + first[i]
+        one.plant = plant
+        one.first = first[i]
+        one.d = d
       }
     }
+    // Sorted apart, as what lies beyond the end is from an earlier step.
+    const sorted = () => near.slice(0, count).sort((a, b) => a.d - b.d)
     let reach = arm
-    if (near.length > most) {
-      near.sort((a, b) => a.d - b.d)
+    if (count > most) {
+      near = sorted()
       reach = (near[most - 1].d + near[most].d) / 2
-      near.length = most
+      count = most
     }
-    let more = false
-    if (near.reduce((n, { key }) => n + Number(!this.held.has(key)), 0) > atOnce) {
-      near.sort((a, b) => a.d - b.d)
+    let more = false,
+      missing = 0
+    for (let i = 0; i < count; i++) if (!this.held.has(near[i].key)) missing++
+    if (missing > atOnce) {
+      near = sorted()
       let made = 0
-      const first = near.findIndex(({ key }) => !this.held.has(key) && ++made > atOnce)
-      reach = (near[first - 1].d + near[first].d) / 2
-      near.length = first
+      const end = near.findIndex(({ key }) => !this.held.has(key) && ++made > atOnce)
+      reach = (near[end - 1].d + near[end].d) / 2
+      count = end
       more = true
     }
-    reached.value.set(eye.x, eye.y, eye.z, near.length ? reach : 0)
-    const wanted = new Set(near.map(({ key }) => key))
+    reached.value.set(eye.x, eye.y, eye.z, count ? reach : 0)
+    const step = ++this.step
+    for (let i = 0; i < count; i++) {
+      const place = this.held.get(near[i].key)
+      if (place !== undefined) this.asked[place] = step
+    }
     const { attributes } = this.mesh.geometry
     const changed: number[] = []
     for (const [key, place] of this.held)
-      if (!wanted.has(key)) {
+      if (this.asked[place] !== step) {
         // A leaf that has gone is folded into a point.
         ;(attributes.position.array as Float32Array).fill(0, 3 * size * place, 3 * size * (place + 1))
         this.free.push(place)
         this.held.delete(key)
         changed.push(place)
       }
-    for (const { key, plant, first } of near) {
+    for (let i = 0; i < count; i++) {
+      const { key, plant, first } = near[i]
       if (this.held.has(key)) continue
       const place = this.free.pop()!
       this.held.set(key, place)
@@ -188,7 +215,7 @@ export class NearLeaves {
         for (const place of changed) attribute.addUpdateRange(n * place, n)
         attribute.needsUpdate = true
       }
-    this.mesh.visible = near.length > 0
+    this.mesh.visible = count > 0
     return more
   }
   // Needles stand all round the twig, as much of them as the plain sprig has.
