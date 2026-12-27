@@ -232,9 +232,9 @@ export const seats: Seat[] = [
   [36.05, 243.6, 137],
   [35.55, 239.2, 12],
   [36.3, 239.1, 5],
-  // A47889. Two of dark iron behind the great trunk before the zinc pavilion.
-  [121.35, -179.5, 40, 'iron'],
-  [120.78, -179.3, 28, 'iron'],
+  // A47889. A folding chair, and an iron one with arms half behind the great trunk.
+  [121.35, -179.5, 40],
+  [120.78, -179.3, 28, 'arm'],
   // A45525. Along the foot of the Italian front.
   [-19.76, -130.02, 86],
   [-20.37, -129.22, 98],
