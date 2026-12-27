@@ -750,9 +750,10 @@ function trough() {
     const a = Math.atan2(x, z)
     const run = noise(a * 26, y * 2.2)
     return mix(
-      mix(0xa9afac, 0x838c89, ease(0.25, 0.8, run)),
+      mix(0xa4aca9, 0x717b78, ease(0.3, 0.75, run)),
       0xcdd1cc,
-      0.5 * ease(0.55, 0.85, noise(a * 9 + 4, y * 7)),
+      // Pale runs that start at the rim and thin out downwards (A47087S).
+      0.55 * ease(0.5, 0.8, noise(a * 17 + 4, y * 3)) * ease(1.2, 1.4, y),
     )
   }
   const bowl = turned(
@@ -765,14 +766,16 @@ function trough() {
       [0.592, 1.188],
       [0.586, 1.202],
       [0.57, 1.21],
+      [0.571, 1.265],
       [0.573, 1.33],
+      [0.576, 1.38],
       [0.578, 1.425],
       [0.57, 1.436],
       [0.548, 1.436],
       [0.54, 1.425],
       [0.535, 1.37],
     ],
-    72,
+    180,
     (x, y, z) => (y < 1.17 ? mix(tone(x, y, z), 0x6d7673, 0.55) : tone(x, y, z)),
   )
   const w = 0.608
@@ -1099,11 +1102,11 @@ export function sevresGarden() {
             // Straight sides, wide at the foot and flat on top (A47088S, A47066).
             [0.97 * r, 0.03],
             [r, 0.14 * h],
-            [0.86 * r, 0.34 * h],
-            [0.72 * r, 0.58 * h],
-            [0.58 * r, 0.8 * h],
-            [0.5 * r, 0.95 * h],
-            [0.43 * r, h],
+            [0.84 * r, 0.34 * h],
+            [0.64 * r, 0.58 * h],
+            [0.48 * r, 0.8 * h],
+            [0.41 * r, 0.95 * h],
+            [0.36 * r, h],
             [0, h],
           ],
           0.55,
