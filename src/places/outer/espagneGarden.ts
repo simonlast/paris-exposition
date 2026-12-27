@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { grow, type Seedling } from '../../plants/bedding.ts'
-import { bush, climber, grassPlot, hedge, ledge, shorn, soil } from '../../plants/gardens.ts'
+import { bush, climber, grassPlot, hedge, ledge, looseHedge, shorn, soil } from '../../plants/gardens.ts'
 import { group } from '../../kit/kit.ts'
 import { paper } from '../../kit/paintings.ts'
 import { chair, type P } from './alsace.ts'
@@ -83,10 +83,10 @@ function hedges(f: Form) {
     [-2.9, 0.35, 0.7, 0.42, 0.5],
     [3.0, 0.35, 0.75, 0.42, 0.5],
     [6.9, 0.85, 0.9, 0.42, 0.5],
-    [7.0, -10.75, 0.9, 0.45, 0.9],
+    [7.0, -10.95, 0.8, 0.3, 0.55],
     [-6.6, -10.75, 1.3, 0.5, 0.6],
     // Low and level behind the scrolls of box (A45637).
-    [8.22, -11.65, 0.24, 1.15, 0.36],
+    [8.14, -11.75, 0.26, 1.3, 0.42],
   ])
     shrub(f, {
       x,
@@ -204,12 +204,12 @@ const round = (a: number, k = 1): P => [
 ]
 
 // Bay trees with round heads, loosely clipped, each on one thin dark stem: place, radius,
-// height of the middle and bow of the stem, all four measured on A45638S.
+// height of the middle and bow of the stem, measured on A45638S, the last one on A45637 as well.
 const bays: [x: number, z: number, r: number, y: number, lean: number][] = [
   [8.65, -2.5, 0.39, 1.42, 0.02],
   [8.4, -4.3, 0.38, 1.38, -0.01],
   [8.2, -6.05, 0.46, 1.48, -0.03],
-  [8.38, -9.05, 0.45, 1.5, 0.01],
+  [8.65, -9.9, 0.43, 1.53, 0.01],
 ]
 function bay(f: Form, [x, z, , y, lean]: (typeof bays)[number]) {
   f.use('wood', 0x2e2a24)
@@ -329,6 +329,25 @@ function tiles() {
   paper('spain-bench', p, uv, index, { tone: 0x8f917f, glaze: true })
 }
 
+// Bushes of privet with many upright shoots from the ground: place, half width and height.
+function privet(bushes: readonly (readonly [number, number, number, number])[]) {
+  const shoots: Seedling[] = []
+  for (const [x, z, r, h] of bushes)
+    for (let i = 0; i < 9; i++) {
+      const q = 0.8 * r * Math.sqrt(i / 9)
+      const k = (0.37 * i + x + z) % 1
+      shoots.push({
+        x: x + q * Math.cos(2.39996 * i),
+        y: 0,
+        z: z + q * Math.sin(2.39996 * i),
+        size: 0.55 + 0.15 * Math.abs(k),
+        height: (h / 0.98) * (1 - 0.3 * (q / r) - 0.12 * Math.abs(k)),
+        turn: 2.1 * i + x,
+      })
+    }
+  grow('privet', shoots)
+}
+
 export function espagneGarden() {
   group(bench.x, 0, bench.z, bench.bearing, tiles)
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
@@ -344,20 +363,17 @@ export function espagneGarden() {
     [9.0, 0.4, 0.5, 0.6],
   ])
     bush(x, z, r, h)
-  // Loose and upright close round the bench: at its end by the wall, behind its back and beside
-  // the near arm, with grass showing between the stems (A45637).
-  for (const [x, z, r, h] of [
-    [0.75, -11.0, 0.42, 1.1],
-    [1.5, -10.98, 0.4, 1.25],
-    [2.35, -11.02, 0.42, 1.35],
-    [3.75, -11.45, 0.36, 1.3],
-    [3.8, -12.1, 0.36, 1.45],
-    [3.78, -12.8, 0.38, 1.4],
-    [3.72, -13.5, 0.36, 1.2],
-    [3.3, -13.95, 0.34, 1.0],
-    [2.7, -13.98, 0.3, 0.85],
+  // A close privet hedge along the wall behind the bench, a little over its back, its shoots
+  // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
+  group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.4))
+  privet([
+    [3.72, -12.35, 0.3, 1.15],
+    [3.78, -12.9, 0.34, 1.25],
+    [3.72, -13.45, 0.34, 1.25],
+    [3.5, -13.9, 0.32, 1.05],
+    [3.05, -13.88, 0.3, 0.92],
+    [2.6, -13.86, 0.28, 0.85],
   ])
-    bush(x, z, r, h, 0, true)
   // A bed in the grass to the east, between the two animals: low plants with pale leaves close
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
   const leafy: Seedling[] = [],
@@ -404,6 +420,8 @@ export function espagneGarden() {
   // Before the east wall, cut level by hand, with a gap for the window between.
   hedge(7.9, -4.05, 0.56, 2.5, 0.95)
   hedge(7.9, -8.6, 0.56, 3.1, 1.05)
+  // It turns the corner behind the last bay (A45637, A45638S).
+  hedge(7.62, -10.32, 1.12, 0.5, 1.05)
   hedge(7.86, -6.4, 0.4, 1.1, 0.4)
   const flat = () => 0.05
   grassPlot(
