@@ -1,6 +1,6 @@
-import { along, mix, shoot, smooth, V, type Rgb, type Weave } from '../plants/weave.ts'
-import { leaf, sheet } from '../plants/calendula.ts'
-import { fiveLeaf } from '../plants/wallPlants.ts'
+import { along, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { leaf, sheet } from './calendula.ts'
+import { fiveLeaf } from './wallPlants.ts'
 
 // The plants before the garden wall of the Greek house, as A45553 shows them in June.
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))

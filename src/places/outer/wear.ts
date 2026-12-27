@@ -1,5 +1,5 @@
 import type { Finish, Form } from '../cours/form.ts'
-import { noise } from './coaster.ts'
+import { noise } from '../../geometry/numbers.ts'
 
 // Weather on a finished form: its large faces are cut into pieces of about `size` metres, and
 // every corner takes its own tone from `tone`, 1 for the colour it had, or one for each of

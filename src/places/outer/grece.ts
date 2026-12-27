@@ -33,7 +33,7 @@ import {
 } from './greceCreeper.ts'
 import { southGarden, southWood } from './greceSouth.ts'
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
-import { noise } from './coaster.ts'
+import { noise } from '../../geometry/numbers.ts'
 import { seated } from './greceRelief.ts'
 import { wear } from './wear.ts'
 

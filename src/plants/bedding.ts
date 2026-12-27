@@ -64,7 +64,7 @@ import {
   thuyaSpray,
   vineTuft,
   yewShoot,
-} from '../places/wallGarden.ts'
+} from './wallGarden.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'

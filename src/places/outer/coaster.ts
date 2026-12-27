@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { rect, wall, type P } from './alsace.ts'
+import { noise } from '../../geometry/numbers.ts'
 import { deckLevel, farTrack, heightAt, hills, nearTrack, pitch, tracks } from './parkPlan.ts'
 
 // The roller coaster behind the white front, in the frame of parkPlan.ts. A-144_0048 gives the
@@ -170,18 +171,6 @@ function portal(f: Form) {
 
 // The plaster of the hills was grey and blotched, with runs of rain from the top and from the
 // sills (A48037S). It lies over the river side in small pieces, each corner with its own tone.
-export const noise = (x: number, y: number) => {
-  const [i, j] = [Math.floor(x), Math.floor(y)]
-  const [u, v] = [x - i, y - j].map((t) => t * t * (3 - 2 * t))
-  const at = (a: number, b: number) => {
-    const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
-    return s - Math.floor(s)
-  }
-  return (
-    (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) +
-    (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
-  )
-}
 // Skimmed on in sheets about two metres high, it wrinkled and split at the laths behind.
 const sheet = { wide: 2.3, high: 2.05 } as const
 function stained(f: Form, l: number, r: number, h: (x: number) => number, holes: readonly P[][]) {

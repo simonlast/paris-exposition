@@ -1,6 +1,6 @@
 import { Color } from 'three'
 import type { Finish, Form, XYZ } from '../cours/form.ts'
-import { noise } from './coaster.ts'
+import { noise } from '../../geometry/numbers.ts'
 
 // The marks that weather and hands left on the Greek house in A45553: clouds in the lime wash,
 // ochre earth low on the walls, stains on bare cement, lichen, and plaster that has come away.
