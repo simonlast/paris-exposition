@@ -59,6 +59,8 @@ type Picture = {
   turned?: boolean
   /** Programs draw into it, so it is never packed. */
   target?: boolean
+  /** Where the mean of its samples went last, dot for dot. */
+  mean?: Side
   /** Came from the stock, and still holds what somebody else drew. */
   stale?: boolean
   /** Goes up when its dots change, and when that was last. */
@@ -725,6 +727,10 @@ export async function glOver(
     return found
   }
 
+  // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
+  // how much more along a clean edge. With less, level edges are dotted, with more it is soft.
+  const samplesReach = 0.5,
+    alongEdges = 1.5
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -782,6 +788,80 @@ export async function glOver(
       }),
     )
     p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
+    p.draw(3)
+    p.end()
+    doomed.push(uniform)
+    from.picture.used = to.picture.used = epoch
+  }
+  /**
+   * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
+   * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
+   * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
+   * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
+   * told by the mean of each dot, which has to be there already.
+   */
+  function stretch(from: Side, mean: Side, to: Side, size: number[]) {
+    const format = to.picture.format
+    const pipeline = helper(
+      `stretch ${format}`,
+      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;@group(0) @binding(2) var means:texture_2d<f32>;
+      // Where the four samples of a dot lie, as WebGPU has it.
+      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
+      @fragment fn f(i:V)->@location(0) vec4f{
+        let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
+        // The slope of the light over nine dots, and how much they differ.
+        let last=vec2i(size)-1;let own=vec2i(p);
+        var lean=vec2f(0.);var sum=0.;var square=0.;
+        for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){
+          let l=dot(textureLoad(means,clamp(own+vec2i(x,y),vec2i(0),last),0).rgb,vec3f(.2126,.7152,.0722));
+          let light=l/(1.+l);
+          lean+=light*vec2f(f32(x),f32(y));sum+=light;square+=light*light;
+        }}
+        let differ=square-sum*sum/9.;
+        // Plain sky or wall: the samples have nothing to add.
+        if(differ<1e-7){return vec4f(textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
+        // On a clean edge the slope tells most of it, among leaves next to nothing.
+        let clean=smoothstep(.5,.75,dot(lean,lean)/(6.*max(differ,1e-6)));
+        let across=lean/max(length(lean),1e-6);
+        // How much less a sample counts for each way it is off.
+        let along=1./(${samplesReach}+${alongEdges}*clean);
+        let more=1./${samplesReach}-along;
+        let first=vec2i(floor(p-.5));
+        var all=vec4f(0.);
+        for(var y=0;y<2;y++){for(var x=0;x<2;x++){
+          let one=first+vec2i(x,y);let from_=vec2f(one)-p;let at=clamp(one,vec2i(0),last);
+          for(var k=0;k<4;k++){
+            let off=from_+places[k];let far=dot(off,across);
+            let near=1.-dot(off,off)*along-far*far*more;
+            if(near>0.){all+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;}
+          }
+        }}
+        return vec4f(all.rgb/max(all.a,1e-6),1.);
+      }`,
+      { fragment: { targets: [{ format }] } as Any },
+    )
+    const uniform = device.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    })
+    new Float32Array(uniform.getMappedRange()).set(size)
+    uniform.unmap()
+    const p = begin().beginRenderPass({
+      colorAttachments: [{ view: sideView(to), loadOp: 'clear', storeOp: 'store' }],
+    })
+    p.setPipeline(pipeline)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: sideView(from) },
+          { binding: 1, resource: { buffer: uniform } },
+          { binding: 2, resource: sideView(mean) },
+        ],
+      }),
+    )
     p.draw(3)
     p.end()
     doomed.push(uniform)
@@ -3657,7 +3737,9 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-            if (from.picture.samples > 1) {
+            const { mean } = from.picture
+            if (from.picture.samples > 1 && !same) mean && stretch(from, mean, to, [a1 - a0, b1 - b0])
+            else if (from.picture.samples > 1) {
               const p = begin().beginRenderPass({
                 colorAttachments: [
                   {
@@ -3670,6 +3752,7 @@ export async function glOver(
               })
               p.end()
               from.picture.used = to.picture.used = epoch
+              from.picture.mean = to
             } else if (same) copy(from, x0, y0, to, a0, b0, x1 - x0, y1 - y0)
             else
               paint(

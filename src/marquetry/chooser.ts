@@ -6,6 +6,7 @@ import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
+import { servesOf } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
@@ -1831,8 +1832,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       lastFrame = 0,
       // How often it still looks again, as what is hidden follows from the picture before.
       settles = 0
+    // While the eye moves one choice may serve for the next picture too (serves.ts).
+    const serves = servesOf()
+    let served = 0
     const told = {
       triangles: 0,
+      /** In how many pictures the choice of the one before was good enough. */
+      served: 0,
       // With `bare`, how many of them showed in the frame before.
       showing: 0,
       /** Those of them that are finished at their corners. */
@@ -1994,6 +2000,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version && blind === 1
+        const twice = !!to.hide && !!to.way && !!lists.shows?.last
+        const { hide: sight } = to
+        if (twice && !same && !news && lastVersion === version && blind === 1) {
+          const alike =
+            last!.shown.length === to.shown.length && last!.shown.every((n, i) => n === to.shown[i])
+          if (served < (probe?.serves ?? 1) && alike && serves.holds(sight!)) {
+            served++
+            told.served++
+            serves.goes(sight!)
+            // How far one sees is found out for where the eye is now.
+            return void lists.shows!.by(sight)
+          }
+        }
+        served = 0
         if (!still) settles = to.hide && lists.shows ? 3 : 0
         else if (settles > 0) settles--
         else if (frame - lastFrame < 30) return
@@ -2004,7 +2024,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lastFrame = frame
         tell(to.shown)
         // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
-        const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const hide = !!to.hide && !twice && solid.some((s) => s)
         const { picture } = to
         lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
@@ -2070,7 +2089,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         const by = blind
         told.strain = store.strain
-        lists.choose(encoder, to, to.slope * by, {
+        // At rest it is chosen for this very view, as one choice stays for many pictures.
+        const sides =
+          twice && !same && !news && by === 1
+            ? serves.widened(sight!, to.sides, probe?.serves ?? 1)
+            : undefined
+        if (!sides) serves.forget()
+        if (sight) serves.goes(sight)
+        lists.choose(encoder, sides ? { ...to, sides } : to, to.slope * by, {
           hide,
           twice,
           // At rest nothing may be missing, as one choice stays for many pictures.
