@@ -51,7 +51,7 @@ export interface Switches {
   clock?: () => number
   /** Asks for nothing that the eye sees only in a second. */
   noForward?: boolean
-  /** Shapes go to the card in motion as if one stood, however long the picture took so far. */
+  /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
   untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number

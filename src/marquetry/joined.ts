@@ -2161,6 +2161,12 @@ export function* joining(
   // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
   // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
   const inTime = 10
+  // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
+  // at a time. A card that has to take in more holds up the picture just as a busy page does.
+  const aPicture = 4e6
+  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
+  // The last picture of which much was too rough.
+  let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
   // or it comes after they are there. Only what has no part in the present picture counts, as that asks first.
   const course = new T.PerspectiveCamera(),
@@ -2225,7 +2231,10 @@ export function* joining(
     const next = () => {
       feeding = undefined
       if (!store?.waits() || performance.now() > until) return
-      if ((!card || card.behind() < 48e6) && store.feed(12e6, 4)) gl.flush()
+      // Where the next picture is about to begin, that one takes the rest in.
+      if (!probe?.untimed && !budget.left(inTime, 0)) return
+      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture, 2]
+      if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
     }
     feeding = setTimeout(next)
@@ -2710,7 +2719,7 @@ export function* joining(
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
         // While nobody sees the pictures, none of them has to be on time.
-        if (!card || card.behind() < 48e6)
+        if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
             // After a leap much of the picture is too rough, and a picture that comes later
@@ -2724,8 +2733,11 @@ export function* joining(
             const part = budget.part() * (rests ? 1 : 0.5) + more
             // In motion it has to be done before the next picture is due. Twice as many pictures with half
             // as much in each bring the same. The store takes twice the time for what is urgent.
-            const long = rests ? 1.75 * part : Math.min(1.75 * part, budget.left(inTime, 5) / 2)
-            store?.load(3.5e6 * part, probe?.untimed ? 1.75 * part : long)
+            if (rough > leapt * seen) roughAt = frames
+            // Whoever has just come down looks about, so there it is the same as in motion.
+            const even = !probe?.untimed && !(rests && frames - roughAt > 120)
+            const long = even ? Math.min(1.75 * part, budget.left(inTime, 4) / 2) : 1.75 * part
+            store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
             if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)

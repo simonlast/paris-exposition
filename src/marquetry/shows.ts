@@ -220,6 +220,11 @@ const farther = /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
+// So many corners the draws made one by one get room for. A large scene has places that need many times
+// what the first one does, and room made there would hold up the first picture of whoever arrives.
+const large = 1 << 20,
+  roomy = 1 << 25
+const roomFor = (corners: number) => Math.max(Math.ceil(1.25 * corners), corners > large ? roomy : 0)
 /** So many draws that are made one by one in one picture, and so many of their triangles. */
 export const mostAlone = 512,
   mostTheirs = 16e6
@@ -751,7 +756,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         theirs = {
           its,
           draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
-          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
+          out: make(4 * roomFor(corners), STORAGE | INDEX),
           group: device.createBindGroup({
             layout,
             entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
