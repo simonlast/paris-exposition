@@ -3,7 +3,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { parentPort, workerData } from 'node:worker_threads'
 import { gunzipSync } from 'node:zlib'
 import { openLibrary } from '../src/marquetry/library.ts'
-import { drawnFile } from './drawnFile.mjs'
+import { drawnFile, mostBytes } from './drawnFile.mjs'
 
 const { files } = workerData
 const read = (i) => readFileSync(files[i])
@@ -14,7 +14,7 @@ const library = await openLibrary(async (i) => new Uint8Array(gunzipSync(read(i)
 
 parentPort.on('message', async ({ file, steps }) => {
   // One that was broken off must not be taken for a whole one.
-  writeFileSync(`${file}.part`, await drawnFile(library, steps))
+  writeFileSync(`${file}.part`, await drawnFile(library, steps, mostBytes))
   renameSync(`${file}.part`, file)
   parentPort.postMessage(file)
 })

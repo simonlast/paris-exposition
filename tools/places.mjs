@@ -17,7 +17,11 @@ const kept = join(import.meta.dirname, 'places/steps.json.gz')
 // are some 8 GB, so they are made and sent once (tools/sendPlaces.mjs) and not with each release.
 const sent = join(import.meta.dirname, 'places/sent.json')
 
-export function keepPlaces(library, places) {
+const read = () => JSON.parse(gunzipSync(readFileSync(kept)))
+const placed = ({ x, y, z, yaw }) => [x, y, z, yaw].map((v) => +v.toFixed(2))
+
+/** With `beside` the lists of all other places stay as they are. */
+export function keepPlaces(library, places, beside = false) {
   const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
   const used = [...new Set(places.flatMap(({ steps }) => steps.map(([where]) => where)))]
     .filter((where) => marks.has(where))
@@ -25,23 +29,39 @@ export function keepPlaces(library, places) {
   const at = new Map(used.map((where, i) => [where, i]))
   const told = {
     marks: used.map((where) => marks.get(where)),
-    places: places.map(({ view: { x, y, z, yaw }, steps }) => ({
-      at: [x, y, z, yaw].map((v) => +v.toFixed(2)),
+    places: places.map(({ view, steps }) => ({
+      at: placed(view),
       steps: steps.flatMap(([where, runs, much]) =>
         at.has(where) ? [[at.get(where), runs, ...(much ? [much] : [])]] : [],
       ),
     })),
   }
+  if (beside) {
+    const before = read()
+    const now = new Set(told.places.map(({ at }) => at.join()))
+    const others = before.places.filter(({ at }) => !now.has(at.join()))
+    // Their shapes come behind the new ones, each once.
+    const known = new Map(told.marks.map((mark, i) => [JSON.stringify(mark), i]))
+    const to = (i) => {
+      const mark = before.marks[i],
+        name = JSON.stringify(mark)
+      if (!known.has(name)) known.set(name, told.marks.push(mark) - 1)
+      return known.get(name)
+    }
+    told.places.push(
+      ...others.map(({ at, steps }) => ({ at, steps: steps.map(([i, ...rest]) => [to(i), ...rest]) })),
+    )
+  }
   mkdirSync(dirname(kept), { recursive: true })
   const packed = gzipSync(JSON.stringify(told), { level: 9 })
   writeFileSync(kept, packed)
   console.log(
-    `${places.length} places, ${used.length} shapes, ${(packed.length / 1e6).toFixed(1)} MB. Commit tools/places.`,
+    `${told.places.length} places, ${told.marks.length} shapes, ${(packed.length / 1e6).toFixed(1)} MB. Commit tools/places.`,
   )
 }
 
 /** Which places have the shapes themselves in a file: a photograph by its name, or where one stands. */
-const whole = (places) => {
+export const whole = (places) => {
   const { photographs, stands } = JSON.parse(
     readFileSync(join(import.meta.dirname, 'places/whole.json')),
   )
@@ -81,7 +101,7 @@ async function allFiles(jobs, about) {
 export async function placeFiles(start, folder, files, there) {
   if (!existsSync(kept)) return []
   const library = await openLibrary(async () => new Uint8Array(gunzipSync(start)))
-  const { marks, places } = JSON.parse(gunzipSync(readFileSync(kept)))
+  const { marks, places } = read()
   // A shape that has changed since is left out. Its steps are others.
   const found = marks.map((mark) => {
     const where = library.where(mark)

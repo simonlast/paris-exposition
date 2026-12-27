@@ -18,7 +18,10 @@ test('steps are the same after a turn as runs', () => {
 
 test('how much steps are missed is told by a letter each, and stays in order', () => {
   const told = muchOf(toldMuch([0, 1, 2, 5, 40, 1e9]))
-  assert.deepEqual(told.slice(0, 3), [1, 1, 2])
+  // What is only just missed is more than what is not in view.
+  assert.equal(told[0], 0)
+  assert.ok(told[1] > 1 && told[1] < 1.2)
+  assert.equal(told[2], 2)
   assert.ok(Math.abs(told[3] / 5 - 1) < 0.1 && Math.abs(told[4] / 40 - 1) < 0.1)
   assert.ok(told[5] > 400)
 })

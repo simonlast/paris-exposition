@@ -2,13 +2,13 @@
 // shapes the view there needs, once it has come to rest. A shape is told by where it lies in the
 // library.
 import { entrance } from '/src/app/flight.ts'
-import { coarse, soft } from '/src/marquetry/chooser.ts'
+import { soft } from '/src/marquetry/chooser.ts'
 import { needed } from '/src/marquetry/lately.ts'
 import { runsOf, toldMuch } from '/src/marquetry/places.ts'
 import { atOnce } from '/src/marquetry/turns.ts'
 
 // How many times rougher than anyone may see it the view is without each step, or without what
-// stands on it. What is not in view counts too, but far less: it is missed once somebody turns.
+// stands on it. 0 for what only stands around the eye: it is missed once somebody turns.
 function missedBy(held, without) {
   const all = new Map()
   for (const { shape, steps } of held) {
@@ -22,8 +22,8 @@ function missedBy(held, without) {
       for (const u of shape.under[s]) pass(u, much)
     }
     for (const s of steps) {
-      const { seen, around } = without(shape, s)
-      pass(s, Math.max(seen / soft, around / coarse / 8))
+      const { seen } = without(shape, s)
+      if (seen > soft) pass(s, seen / soft)
     }
   }
   return all

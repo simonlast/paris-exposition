@@ -2,7 +2,9 @@
 // opened there has it read while it builds the fair (src/marquetry/places.ts). Run it on a Mac after
 // the build whose shapes it is about, and commit tools/places. An older list does no harm: what it
 // has too much is read for nothing, and what it lacks is asked for as without it.
-//   MARQUETRY=1 npm run build && node tools/makePlaces.mjs [--only=3] [--most=20]
+//   MARQUETRY=1 npm run build && node tools/makePlaces.mjs [--only=3] [--most=20] [--files]
+// With --files it goes only where the shapes come in a file (tools/places/whole.json), in minutes, and
+// the lists of all other places stay.
 // HERE=1 makes a list without a card. That is for trying things out, as nothing hides anything there.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,7 +14,7 @@ import { comparisonViews, departure } from '../src/archive/matches.ts'
 import { stops } from '../src/world/model.ts'
 import { nearest } from '../src/marquetry/places.ts'
 import { folder, root } from './library.mjs'
-import { keepPlaces } from './places.mjs'
+import { keepPlaces, whole } from './places.mjs'
 import { visit } from './visit.mjs'
 
 const mac = process.platform === 'darwin'
@@ -34,6 +36,11 @@ for (const view of views) {
   const close = near && Math.hypot(near[0] - view.x, near[1] - view.y, near[2] - view.z) < 2
   if (!close || Math.abs(near[3] - view.yaw) > 8)
     places.push(Object.assign([view.x, view.y, view.z, view.yaw], { view }))
+}
+const beside = process.argv.includes('--files')
+if (beside) {
+  const files = whole(places)
+  places.splice(0, places.length, ...places.filter((place) => files.has(place)))
 }
 places.length = Math.min(places.length, number('only', Infinity))
 console.log(`${places.length} places for ${views.length} views`)
@@ -68,5 +75,6 @@ const library = await openLibrary(
 keepPlaces(
   library,
   places.map(({ view }, i) => ({ view, steps: found[i] })),
+  beside,
 )
 process.exit()
