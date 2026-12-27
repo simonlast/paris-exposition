@@ -142,8 +142,6 @@ const shapes: Record<string, string> = {
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
-// Where a room's own light stands before the finely stored one, if not in the whole shape above.
-const bare: Record<string, string> = {}
 // The two rows of shops on the bridge hold only what stands behind the glass and under the
 // ceilings. The fronts and the open arches between the shops belong to the street.
 for (const [name, side] of [
@@ -164,8 +162,6 @@ for (const [name, side] of [
   // The roadway falls by a metre from midspan to the banks, and the ceilings with it.
   const under = 'p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&'
   shapes[name] = `${under}(${shops(0.06).join('||')})`
-  // The piers and frames of the end windows, which look out under the arches.
-  bare[name] = `${under}(${shops(0.45).join('||')})`
 }
 const within = (name: string) => {
   if (shapes[name]) return shapes[name]
@@ -324,9 +320,8 @@ int roomNear(vec3 p){
   }
   return -1-at;
 }
-// Whether a face lies in the air of a room, and where in the room's own frame. \`own\` asks for
-// the room's own light only.
-bool roomHolds(int k,vec3 p,vec3 n,bool own,out vec3 d,out vec3 m){
+// Whether a face lies in the air of a room, and where in the room's own frame.
+bool roomHolds(int k,vec3 p,vec3 n,out vec3 d,out vec3 m){
   vec4 box=roomBox[k],cells=roomCell[k];
   d=p-roomAt[k].xyz;
   m=n;
@@ -363,9 +358,7 @@ bool roomHolds(int k,vec3 p,vec3 n,bool own,out vec3 d,out vec3 m){
   if(any(greaterThan(skin,vec4(0.)))&&(any(lessThan(max(deep-skin,.3-faces),vec4(0.)))||
     any(lessThan(max(deep-min(skin,vec4(.2)),-.1-faces),vec4(0.))))) return false;${only(({ name }) => {
       const code = within(name)
-      if (!code) return ''
-      const mine = bare[name]
-      return mine ? `return inside&&(own ? ${mine} : ${code});` : `return inside&&${code};`
+      return code && `return inside&&${code};`
     })}
   return inside;
 }
@@ -378,7 +371,7 @@ float roomStreet(int k,vec3 d,float before){
 const rooms = `
   for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
     vec3 d,m;
-    if(!roomHolds(k,p,even,false,d,m)) continue;
+    if(!roomHolds(k,p,even,d,m)) continue;
     vec4 cells=roomCell[k];
     float slices=roomBox[k].w;
     cellAt=(d+m*.2)/cells.xyz+vec3(${(nx / 2).toFixed(1)},0.,slices*.5);
@@ -392,16 +385,6 @@ const rooms = `
       return open + skylight(r)
     })}
   }`
-// The same without the look at the probes. A covered walk or an open porch has the light of
-// the street.
-const roomed = `
-  for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
-    vec3 d,m;
-    if(roomKind[k].y>0.||!roomHolds(k,p,n,true,d,m)) continue;
-    street=roomStreet(k,d,street);
-    own=1.-street;${only(({ name }) => (porches[name] ? `if(${porches[name]}) own=0.;` : ''))}
-  }`
-
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
 // itself in seven parts instead. The probes say how much of it a place can see.
@@ -515,11 +498,6 @@ vec4 lightAround(vec3 p,out float edge){
   return found;
 }
 #endif
-// How far a face belongs to a room with probes of its own, from 0 to 1.
-float inRoom(vec3 p,vec3 n){
-  float own=0.,street=0.;${roomed}
-  return own;
-}
 // The face itself looks along even. Bumps bend n from dot to dot, and at the wall of a room
 // they would choose between its light and the street's.
 vec4 indirectLight(vec3 p,vec3 n,vec3 even,vec3 gaze,float rough,out float edge,out vec3 mirrored){

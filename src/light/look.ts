@@ -105,7 +105,7 @@ export const filmGLSL = `
 // four parts in a hundred of what every dot gives, in the arcade, in the road and under trees.
 // It reads `frame` and `zBuffer`. `unit` is the brightness of ground of paint 1 under the open sky alone.
 export const exposureGLSL = `
-   float lookExposure(float unit){
+   float lookExposure(float unit,float housed){
     vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
     float level=log2(size.x)-6.,sum=0.,count=0.,sky=0.;
     float seen[96];
@@ -132,7 +132,8 @@ export const exposureGLSL = `
     float even=${f(globalLook.key)}/middle*pow(middle/.2,${f(1 - globalLook.adapt)});
     // Without sky it is printed as light as a photograph is. That comes in little by little
     // while one turns, over the last six spots of sky.
-    float print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
+    // In a room a window or a patch of sun may burn out, as in every photograph of one.
+    float print=min(1./max(bright,1e-4),mix(2.,8.,housed)/max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
     even=pow(pow(even,4.)+pow(print,4.),.25);
     return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
    }

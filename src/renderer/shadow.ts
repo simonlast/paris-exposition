@@ -1050,14 +1050,12 @@ function bindFade(
       float softKnown = 0.;
       #if defined(SOFT) && !defined(CROWN_LIGHT)
         #define SOFT_READ
-        // Rooms keep their own probes, which know their lamps and were judged by their photographs.
-        float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
         vec3 softFace = nonPerturbedNormal * mat3(viewMatrix);
         #ifdef SOFT_TURF
           // A blade of grass has the light of the ground it stands on.
           if (SOFT_TURF) softFace = vec3(0., 1., 0.);
         #endif
-        if (ownRoom < 1.) softKnown = (1. - ownRoom) * softLight(${point}, softFace, softGot);
+        softKnown = softLight(${point}, softFace, softGot);
       #endif
     `
     return (

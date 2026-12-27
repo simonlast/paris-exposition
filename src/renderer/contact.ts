@@ -285,7 +285,7 @@ export function contactPass() {
     if(walk>0.){
      // A wide open eye would turn the veil into fog.
      // The one look keeps no veil and no darker corners out of doors.
-     float older=looked.x>0.?looked.y:1.;
+     float older=looked.x>0.?0.:1.;
      c=mix(c,gain*iris*min(veil(),vec3(2.5)),mix(.006,.03/iris,older));
      c+=dazzle()*mix(.5,1.,older);
      vec2 q=st-.5;
@@ -297,7 +297,6 @@ export function contactPass() {
      // that was traced for every dot, only the darkest tones of the walk were off.
      float dim=dot(c,vec3(.2126,.7152,.0722));
      plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
-     if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
     if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
@@ -380,7 +379,7 @@ export function contactPass() {
     // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
     // Only what is smaller than its cells of half a metre is left to add.
     // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
-    float known=walk>0.?softHere*(1.-looked.y)*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
+    float known=walk>0.?softHere*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
     return mix(near,1.,.25*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
@@ -503,15 +502,15 @@ export function contactPass() {
     if(looked.x>0.&&walk>0.){
      // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
      // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
-     float seen=lookExposure(looked.x);
+     float seen=lookExposure(looked.x,looked.y);
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
-     wanted=mix(seen,wanted,looked.y);
+     wanted=seen;
     }
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
     float slow=wanted>before?.9:.4;
-    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
+    if(looked.x>0.&&walk>0.)slow=.15;
     float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
@@ -594,7 +593,7 @@ export function contactPass() {
     uniforms.looked.value.y = housed.value
     uniforms.aloft.value = walk ? T.MathUtils.smoothstep(y, 4, 24) : 0
     // The rule of the one look sees for itself how much roof and crown the view holds.
-    uniforms.gain.value = 2 ** (ev + (uniforms.looked.value.x > 0 ? above * housed.value : above))
+    uniforms.gain.value = 2 ** (ev + (uniforms.looked.value.x > 0 ? 0 : above))
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
     // Under the trees the eye makes up for more of the missing light. Rooms and views
     // from the air keep what they had.
@@ -733,8 +732,8 @@ function holder() {
   return mesh
 }
 
-/** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
-export const heldSky = (out = walkSky) => (lightKept ? T.MathUtils.lerp(out, 1, housed.value) : 1)
+/** How bright the walk's sky or air is drawn. */
+export const heldSky = (out = walkSky) => (lightKept ? out : 1)
 
 const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 
