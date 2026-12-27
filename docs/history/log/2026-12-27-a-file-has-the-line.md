@@ -24,3 +24,10 @@ For the file the page opens with nothing changes until the door opens. After tha
 **Tried and dropped the same night:** keeping the rough steps of the whole fair off the line after a leap (a9d03c46c). On the Mac mini it changed nothing: 1,390 of 1,650 requests stayed the same.
 
 **No files for all 289 places so far.** Whether they are worth 8 GB can be judged once a file does what it can.
+
+## Twenty jumps on the Mac mini, 27 December, 18:38 UTC
+
+Hardly a gain: complete after 1.54 s, before 1.60. Two reasons.
+
+- At A45520S and A45542S the file broke off after 0.2 s. A look ahead at another photograph (a guess at the next one, or a pointer that rests on an orb) went through `expect` and told the library to leave. Now only a journey breaks off a file. A look ahead waits until it is there, unless what comes was itself only a look ahead (`foresee` in `world.ts`).
+- At A45494 1,408 small requests with 54 MB ran beside the file. The lists of the places are from 26 December, 03:56 UTC, and 305 of their 3,620 shapes have changed since, among them many plants. The file can't bring those, so they come one by one, far too rough at first. The lists have to be made anew (`tools/makePlaces.mjs`), and that after every release that changes many shapes.

@@ -165,9 +165,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match, others: Match[] = [], guess = false) {
+function foresee(m: Match, why: 'opened' | 'pointed at' | 'guess', others: Match[] = []) {
   for (const one of [m, ...others]) new Image().src = photoPath(one)
-  void draw?.foresee(m, guess)
+  void draw?.foresee(m, why)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -175,7 +175,7 @@ document.addEventListener('pointerover', (e) => {
   clearTimeout(resting)
   const over = e.target instanceof Element && e.target.closest<HTMLElement>('.photo-orb, .tile')
   const m = over && findMatch(over.dataset.photo ?? null)
-  if (m) resting = window.setTimeout(() => foresee(m), 120)
+  if (m) resting = window.setTimeout(() => foresee(m, 'pointed at'), 120)
 })
 const wall = archive(align, (p) => {
   site = p
@@ -203,7 +203,7 @@ function align(m: Match) {
   plates.show(m)
   showing = 0
   // Its shapes and its light set out before the photograph is on the page.
-  foresee(m)
+  foresee(m, 'opened')
   uncover()
   describe()
   remember()
@@ -406,7 +406,7 @@ function frame(time: number) {
   // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
   if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
     showing = 0
-    foresee(plates.step(1), [plates.step(-1)], true)
+    foresee(plates.step(1), 'guess', [plates.step(-1)])
   }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
@@ -445,7 +445,7 @@ function frame(time: number) {
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one, and some back.
-        foresee(plates.step(1), [plates.step(-1)], true)
+        foresee(plates.step(1), 'guess', [plates.step(-1)])
       }
       if (matched && draw.shown() && !document.body.classList.contains('unready'))
         plates.drawn(draw.finished())
