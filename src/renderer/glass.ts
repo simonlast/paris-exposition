@@ -77,10 +77,12 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // Only what one thing hides behind another is missing then, and the grain grows coarser. This
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
-const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 1, gone: 0.03 } }
+const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 2, gone: 0.06 } }
+// Those of a large window are counted for a picture this high, as a finer one shows a gap no wider.
+const counted = 1000
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
 // what is wrong in it is as faint. So there a large window may lag by up to these times as much.
-const faint = { missing: 8, gone: 4 }
+const faint = { missing: 4, gone: 2 }
 // What stands opposite is taken to be between this far from the glass and that.
 const opposite = [3, 60]
 // Pixels that a picture reaches past its panes, for what comes into them on the way.
@@ -681,18 +683,28 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // How large the largest pane looks, as metres across by metres away.
   const span = (panes: Pane[], from: T.Vector3) =>
     Math.max(...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)))
-  // How far a large window may lag, by the share of the light that its glass sends back to the
-  // eye. The slanted look into the farthest pane gets the most.
-  function bearing(s: Sheet, panes: Pane[], from: T.Vector3) {
-    if (s.coat) return lag.large
-    let strong = 0
+  // What the nearest of what stands opposite may have shifted against the farthest, in pixels, which
+  // the depth of the picture can't make good. `tall` is what the eye's way takes up a metre off.
+  const apart = (tall: number, near: number) =>
+    tall * (1 / (near + opposite[0]) - 1 / (near + opposite[1]))
+  // How far a window lags behind the eye, against what it may. In a large one each pane counts by
+  // the share of the light that its glass sends back: the slanted look into a far pane gets the
+  // most of it, but a step also shifts less there.
+  function lags(s: Sheet, panes: Pane[], from: T.Vector3, moved: number, lens: number) {
+    let most = 0
     for (const { box } of panes) {
+      const near = box.distanceToPoint(from)
       const straight = Math.abs(box.getCenter(middle).sub(from).normalize().dot(s.normal))
       const face = 0.03 + 0.97 * (1 - Math.min(1, straight)) ** 5
-      strong = Math.max(strong, (2 * face) / (1 + face))
+      const strong = s.coat ? 1 : (2 * face) / (1 + face)
+      const more = (limit: number) => T.MathUtils.clamp(0.5 / strong, 1, limit)
+      most = Math.max(
+        most,
+        apart((moved * lens * counted) / 2, near) / (lag.large.missing * more(faint.missing)),
+        moved / (lag.large.gone * more(faint.gone) * near),
+      )
     }
-    const more = (most: number) => T.MathUtils.clamp(0.5 / strong, 1, most)
-    return { missing: lag.large.missing * more(faint.missing), gone: lag.large.gone * more(faint.gone) }
+    return most
   }
   const foldOver = (s: Sheet) => (p: T.Vector3) =>
     corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
@@ -785,9 +797,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const tall = (moved * lens[5] * height) / 2
       const shift = tall / Math.max(near, 1e-3)
       // And how far the nearest of it against the farthest, which its depth can't make good.
-      const [close, away] = opposite,
-        bears = small ? lag.small : bearing(s, panes, from)
-      const parted = tall * (1 / (near + close) - 1 / (near + away))
+      const parted = apart(tall, near)
+      const lagging = small
+        ? Math.max(parted / lag.small.missing, moved / (lag.small.gone * near))
+        : lags(s, panes, from, moved, lens[5])
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
@@ -803,12 +816,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (kept && (small || panes.every((p) => s.shows.has(p)))) {
         if (!turned && !moved) continue
         if (small && shift < 0.25 && turned < 0.12) continue
-        if (
-          !rests &&
-          parted < bears.missing &&
-          moved < bears.gone * near &&
-          turned < (small ? 0.4 : 0.12)
-        ) {
+        if (!rests && lagging < 1 && turned < (small ? 0.4 : 0.12)) {
           dull = true
           continue
         }
