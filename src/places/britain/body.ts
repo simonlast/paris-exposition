@@ -604,32 +604,38 @@ function border(f: Form) {
     waves(f, chart, 0.02, run - 0.05, Math.round(run / 0.6))
   }
 }
-// Running wave over the plinth, blue-grey water under a dark crest.
+// Running wave over the plinth, sage grey under a dark line, traced from the large scan of A45534.
+// Each wave rises slowly towards the door, rolls over in a curl with a bead at its end, and the
+// next one starts under the curl.
 function waves(f: Form, chart: Chart, from: number, to: number, n: number) {
   const step = (to - from) / n
-  const crest = (t: number) => 1.045 + 0.125 * (1 - t) ** 2.2 - 0.02 * Math.sin(Math.PI * t)
+  // Height over the plinth, from the curl of the next wave at 0 to the crest at 1.
+  const height = (q: number) =>
+    1 + (q < 0.35 ? 0.12 + 0.085 * (1 - q / 0.35) ** 2.4 : 0.12 + 0.125 * ((q - 0.35) / 0.65) ** 1.7)
   for (let j = 0; j < n; j++) {
     const a = from + j * step
     const { centre, half } = fountainSill
     const z = shoulder.z - (a + step / 2 - lengths[0] - lengths[1])
     if (chart(a, 1, 0)[0] < -7.4 && Math.abs(z - centre) < half + 0.4) continue
-    f.paint(0xa3b6bb)
+    f.paint(0x8fa198)
     between(
       f,
       chart,
       a,
       a + step,
-      10,
+      14,
       () => 1.002,
-      (t) => crest(t),
+      (t) => height(1 - t),
     )
-    f.paint(0x4c4f4e)
-    const curl = curve(14, (t) => {
-      const q = Math.PI * (1.05 - 1.75 * t),
-        r = 0.082 * (1 - 0.62 * t)
-      return [a + step - 0.012 + r * Math.cos(q) * 0.9 + 0.05, 1.112 + r * Math.sin(q)]
+    f.paint(0x3f4346)
+    const curl = curve(18, (t) => {
+      const w = Math.PI * (0.3 + 1.75 * t),
+        r = 0.056 * (1 - 0.66 * t)
+      return [a - 0.036 + r * Math.cos(w), 1.206 + r * Math.sin(w)]
     })
-    stroke(f, chart, [...curve(10, (t) => [a + step * t * 0.94, crest(t * 0.94)]), ...curl], 0.02)
+    stroke(f, chart, [...curve(16, (t) => [a + step * (1 - t), height(t)]), ...curl.slice(1)], 0.017)
+    const [x, y] = curl.at(-1)!
+    fill(f, chart, oval(x - 0.012, y + 0.004, 0.02, 0.019, 10), 0.004)
   }
 }
 
