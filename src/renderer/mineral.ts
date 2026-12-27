@@ -478,11 +478,11 @@ ${village}
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
         // So did some courts, and the street of the village in July.
-        float chips_=max(gallery_,.75*village);
+        float chips_=max(gallery_,.75*village),toned_=1.;
         ${looseGravel
           .map(
-            ([x, z, w, d]) =>
-              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); chips_=max(chips_,smoothstep(-1.5,1.5,min(in_.x,in_.y))); }`,
+            ([x, z, w, d, tone]) =>
+              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); float here_=smoothstep(-1.5,1.5,min(in_.x,in_.y)); chips_=max(chips_,here_); toned_*=mix(1.,${tone.toFixed(2)},here_); }`,
           )
           .join('\n        ')}
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
@@ -502,7 +502,8 @@ ${village}
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
-          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))));
+          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
+          laid.colour*=toned_;
         }`
         }
 
