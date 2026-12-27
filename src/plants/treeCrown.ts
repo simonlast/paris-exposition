@@ -556,17 +556,18 @@ export const limbsOf = (form: number) => [
 ]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
-const clippedCone = 6,
-  tuftedChestnut = 16
+const clippedCone = 6
+// Below nought: how much flatter than usual the leaves of a form spread. The level tiers of the
+// tufted chestnut (A45409S), and the open hands of the young ones before Provence (A46192S).
+const flatter: Record<number, number> = { 16: -0.45, 17: -0.45, 18: -0.45, 19: -0.45 }
 const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
     tree.radius,
     0.5 * (tree.top - tree.base),
-    // The clipped cones are evergreens with broad leaves. Below nought: how much flatter than
-    // usual the leaves spread, as the level tiers of the tufted chestnuts do (A45409S).
-    form === clippedCone ? 1 : form === tuftedChestnut ? -0.45 : darkness[speciesOf(form)],
+    // The clipped cones are evergreens with broad leaves.
+    form === clippedCone ? 1 : (flatter[form] ?? darkness[speciesOf(form)]),
   )
 
 // The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
