@@ -5,7 +5,9 @@
 //
 // Nobody has to say which numbers change. For each name two draws are watched: they are made
 // the usual way in every frame. Where both changed alike, all that held the same before get
-// the new value. Where they differ, the number belongs to each draw alone, and a draw in
+// the new value. A name that most draws have with one and the same value is watched too, though it
+// never changed yet: the place of a shadow map may move for the first time after minutes, and then
+// all of its numbers have to come in one picture. Where they differ, the number belongs to each draw alone, and a draw in
 // which such a number moves is not repeated for a while. Each draw also has its turn every so
 // often, so whatever nobody noticed is put right by itself.
 //
@@ -319,6 +321,26 @@ export function againOn(device: GPUDevice) {
       device.queue.submit([encoder.finish()])
     }
 
+    /** The names that never changed and that a quarter of all draws have, with the same value. */
+    function common() {
+      const all: ({ in: Kept; field: Field; many: number } | undefined)[] = []
+      for (const k of kept.values())
+        for (const field of k.fields) {
+          if (ways[field.id]) continue
+          const one = all[field.id]
+          if (!one) all[field.id] = { in: k, field, many: 1 }
+          else if (one.many && holdsAlike(k, field, one.in, one.field)) one.many++
+          else one.many = 0
+        }
+      return all.flatMap((one, id) => (one && one.many > 2 && 4 * one.many >= kept.size ? [id] : []))
+    }
+    function holdsAlike(k: Kept, a: Field, l: Kept, b: Field) {
+      if (a.words.length !== b.words.length) return false
+      const [at, to] = [k.at[a.stage], l.at[b.stage]]
+      for (let i = 0; i < a.words.length; i++)
+        if (numbers[at + a.words[i]] !== numbers[to + b.words[i]]) return false
+      return true
+    }
     // Two for each name, and few in all.
     function watch() {
       watching = true
@@ -328,6 +350,7 @@ export function againOn(device: GPUDevice) {
       ways.forEach((way, id) => {
         if (way === shared) watched[id] = []
       })
+      for (const id of common()) watched[id] = []
       const lacks = ({ id }: Field) => !!watched[id] && watched[id].length < 2
       for (;;) {
         let best: Kept | undefined,
@@ -365,7 +388,11 @@ export function againOn(device: GPUDevice) {
       watched.forEach((some, id) => {
         if (!some) return
         const here = some.filter((k) => k.noted === frame)
-        if (here.length < some.length) wholeNext = unsaid[id] = true
+        // One that never changed is only carried over if two say so.
+        if (here.length < some.length) {
+          if (!ways[id]) return
+          wholeNext = unsaid[id] = true
+        }
         const [a, b] = here.map((k) => changeOf(k, id))
         if (!a && !b) return
         // As it was and as it is, in one go.
@@ -397,6 +424,28 @@ export function againOn(device: GPUDevice) {
       news.forEach((change, id) => {
         if (!change) return
         const { at, length } = change
+        // Changed for the first time, so nothing is held together yet: each takes it by itself.
+        if (!ways[id]) {
+          ways[id] = shared
+          watching = joined = false
+          for (const k of kept.values()) {
+            if (k.noted === frame) continue
+            const field = k.fields.find((one) => one.id === id)
+            if (!field) continue
+            const { stage, words, places } = field
+            const from = k.at[stage]
+            let same = words.length === length
+            for (let i = 0; same && i < length; i++) same = numbers[from + words[i]] === log[at + i]
+            if (!same) {
+              k.leaves = true
+              continue
+            }
+            for (const { stage, words } of places)
+              for (let i = 0; i < length; i++) numbers[k.at[stage] + words[i]] = log[at + length + i]
+            touched.add(k)
+          }
+          return
+        }
         const has = ({ value }: Held, at: number) => {
           if (value.length !== length) return false
           for (let i = 0; i < length; i++) if (value[i] !== log[at + i]) return false
