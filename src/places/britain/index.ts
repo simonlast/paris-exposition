@@ -108,10 +108,12 @@ function verge() {
     }
   })
 }
+const rose = 0xe2cbb4
 function standards() {
   for (const [x, z, , , vessel] of sites) {
     const floor = vessel === 'sill' ? 1 : 0
-    group(x, floor, z, vessel === 'crate' ? 35 : 0, () => {
+    const turn = vessel === 'crate' ? 35 : vessel === 'sill' && x < 0 ? 40 : 0
+    group(x, floor, z, turn, () => {
       if (vessel === 'blue') {
         box(0, 0, 0, 0.54, 0.37, 0.54, base)
         drum(0, 0.37, 0, 0.32, 0.05, 0x506065, 8)
@@ -127,18 +129,22 @@ function standards() {
         }
         drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
       } else if (vessel === 'sill') {
-        // A45534 and A45536 constrain the rim to about 0.55 m across
-        // the flats. The back corners must also clear the splayed reveal.
-        drum(0, 0, 0, 0.26, 0.35, 0x665952, 4, 1.286)
-        drum(0, 0.35, 0, 0.342, 0.043, 0x999082, 4)
-        drum(0, 0.393, 0, 0.375, 0.043, 0xe3d9bd, 4)
-        drum(0, 0.432, 0, 0.321, 0.008, 0x382d24, 4)
-        drum(0, 0.025, 0, 0.275, 0.026, 0xa79580, 4)
+        // A square chest of lead grey, .52 m across the rim, on the scan of A45534: pale lip,
+        // black band, a body drawn in towards the foot and a rose on every face. The left one
+        // stands turned, so two of its faces show.
+        drum(0, 0.03, 0, 0.312, 0.05, 0x757575, 4)
+        drum(0, 0.075, 0, 0.3, 0.255, 0x7f7f80, 4, 1.13)
+        drum(0, 0.33, 0, 0.35, 0.058, 0x3f3e42, 4)
+        drum(0, 0.386, 0, 0.368, 0.05, 0xe3d9bd, 4)
+        drum(0, 0.434, 0, 0.321, 0.008, 0x382d24, 4)
         for (const side of [0, 90, 180, 270])
           group(0, 0, 0, side, () => {
-            box(0, 0.205, 0.224, 0.093, 0.093, 0.018, base, 0, 0.14, Math.PI / 4)
-            box(0, 0.227, 0.238, 0.052, 0.052, 0.017, bronze, 0, 0.14, Math.PI / 4)
-            box(0, 0.115, 0.208, 0.021, 0.099, 0.018, base, 0, 0.14)
+            for (const s of both) box(0.158 * s, 0, 0.2, 0.12, 0.04, 0.03, 0x757575)
+            for (let i = 0; i < 6; i++) box(-0.19 + 0.076 * i, 0.312, 0.236, 0.05, 0.03, 0.012, 0x3f3e42)
+            for (const s of both) box(0.024 * s, 0.31, 0.25, 0.036, 0.036, 0.016, rose, 0, 0, 0.6)
+            box(0, 0.225, 0.236, 0.062, 0.062, 0.018, rose, 0, 0.07, Math.PI / 4)
+            box(0, 0.244, 0.246, 0.03, 0.03, 0.012, 0x7f7f80, 0, 0.07, Math.PI / 4)
+            box(0, 0.17, 0.226, 0.022, 0.07, 0.016, rose, 0, 0.07, 0.15)
           })
       } else {
         box(0, 0.046, 0, 0.495, 0.426, 0.495, 0xba9d69)

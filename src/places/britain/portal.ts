@@ -107,7 +107,7 @@ function grille(m: Map<number, Mold>) {
     const point = backing.vertex(arc(1.09, 1.712, -1.56, (Math.PI * i) / 48))
     if (i) backing.indices.push(apex, point - 1, point)
   }
-  const recess = layer(m, 0x4f7a62)
+  const recess = layer(m, 0x7d857f)
   recess.span(56, (i) => [
     arc(1.084, 1.727, -1.196, (Math.PI * i) / 56),
     arc(1.065, 1.71, -1.57, (Math.PI * i) / 56),
@@ -116,7 +116,7 @@ function grille(m: Map<number, Mold>) {
     [1.08, 1.732, -1.19, 0.043],
     [1.145, 1.802, -1.2, 0.025],
   ]) {
-    pale.cord(
+    layer(m, 0xc3cbc2).cord(
       path(48, (i) => arc(r, h, z, (Math.PI * i) / 48)),
       th,
       8,
@@ -258,30 +258,50 @@ function threshold(m: Map<number, Mold>) {
     edge = layer(m, umber),
     black = layer(m, dark)
   for (const s of both) {
-    box(1.065 * s, 1, -1.24, 0.078, 5.18, 0.115, umber)
+    box(1.065 * s, 1, -1.24, 0.078, 5.18, 0.115, 0x5b6266)
     box(1.058 * s, 1, -1.51, 0.08, 5.18, 0.64, 0x4f7a62)
-    box(1.018 * s, 1, -1.19, 0.042, 5.18, 0.08, 0xd9c08a)
+    box(1.012 * s, 1, -1.19, 0.055, 5.18, 0.08, 0xd9b765)
+    // A white lance leans in either corner, its foot nearer the door. The canopy's end hides
+    // the dark socket, and the point stands out above.
+    const shaft = (y: number) => (1.26 + (0.155 * (y - 1)) / 4.8) * s
     pale.line(
       [
-        [1.344 * s, 1, -1.088],
-        [1.344 * s, 5.79, -1.088],
+        [shaft(1), 1, -1.088],
+        [shaft(5.56), 5.56, -1.088],
       ],
-      0.054,
+      0.034,
       10,
     )
-    edge.line(
+    black.line(
       [
-        [1.344 * s, 5.75, -1.088],
-        [1.344 * s, 5.799, -1.088],
+        [shaft(5.54), 5.54, -1.088],
+        [shaft(5.81), 5.81, -1.088],
       ],
-      0.073,
+      0.041,
       10,
     )
+    const point = [
+      [5.86, 0.03],
+      [6.02, 0.04],
+      [6.08, 0.032],
+      [6.36, 0.003],
+    ]
+    for (let k = 1; k < point.length; k++)
+      pale.span(
+        10,
+        (i) => {
+          const a = (tau * i) / 10
+          return [point[k - 1], point[k]].map(([y, r]) =>
+            V(shaft(y) + r * Math.cos(a), y, -1.165 + r * Math.sin(a)),
+          ) as [T.Vector3, T.Vector3]
+        },
+        true,
+      )
   }
   // The two jambs and end of the recess enclose the dark interior.
   casework(m)
-  box(0, 5.78, -1.47, 2.13, 0.4, 0.58, 0x302526)
-  box(0, 5.78, -1.161, 2.08, 0.075, 0.054, umber)
+  box(0, 5.66, -1.47, 2.13, 0.52, 0.58, 0x474d52)
+  box(0, 5.7, -1.161, 2.08, 0.12, 0.054, 0x5b6266)
   // Opening leaf turns into the entrance, revealing its panelled face.
   for (const side of both) {
     const turn = side > 0 ? 0.023 : 0.346,
@@ -290,36 +310,71 @@ function threshold(m: Map<number, Mold>) {
       V(side * (1.018 - turn * x - depth * z), y, -1.542 - depth * x + turn * z)
     const quad = (b: Mold, a: number, bot: number, r: number, top: number, z: number) =>
       b.span(1, (i) => [leaf(i ? r : a, bot, z), leaf(i ? r : a, top, z)], side > 0)
-    const oak = layer(m, 0x94733f),
-      groove = layer(m, 0x6b5330),
-      field = layer(m, 0x4f6f63)
-    quad(oak, 0, 1, 1, 5.75, 0)
-    quad(oak, 1, 1, 0, 5.75, -0.059)
+    const oak = layer(m, 0x8a7048),
+      groove = layer(m, 0x4f3f2b),
+      light = layer(m, 0xb39a6c)
+    const head = 5.66
+    quad(oak, 0, 1, 1, head, 0)
+    quad(oak, 1, 1, 0, head, -0.059)
     for (const u of [0, 1])
-      oak.span(1, (i) => [leaf(u, 1, -0.059 * i), leaf(u, 5.75, -0.059 * i)], side > 0 === (u === 1))
-    for (let i = 0; i < 5; i++) {
-      const a = 1.26 + i * 0.871,
-        h = 0.698,
-        w = 0.84
-      quad(groove, 1 - w, a, w, a + h, 0.01)
-      quad(oak, 1 - w + 0.059, a + 0.048, w - 0.059, a + h - 0.048, 0.022)
-      field.cord(
-        [
-          [1 - w, a],
-          [w, a],
-          [w, a + h],
-          [1 - w, a + h],
-          [1 - w, a],
-        ].map(([u, y]) => leaf(u, y, 0.025)),
-        0.013,
-        5,
+      oak.span(1, (i) => [leaf(u, 1, -0.059 * i), leaf(u, head, -0.059 * i)], side > 0 === (u === 1))
+    // Five panels on the scan of A45534. Each stands in a rounded moulding that draws in at its
+    // foot over a dark bar. A cut-out like a bracket ends the leaf at the bottom.
+    const trim = (b: Mold, points: number[][], r: number, z: number) =>
+      b.cord(
+        points.map(([u, y]) => leaf(u, y, z)),
+        r,
+        6,
       )
+    for (let i = 0; i < 5; i++) {
+      const a = 1.62 + i * 0.787,
+        top = a + 0.62
+      const frame = (o: number) => [
+        [0.27 + o, a + 0.05 + o],
+        [0.27 + o, a + 0.12],
+        [0.2 + o, a + 0.15],
+        [0.17 + o, a + 0.21],
+        [0.17 + o, top - 0.05],
+        [0.2 + o, top - 0.012 - o],
+        [0.25, top - o],
+        [0.75, top - o],
+        [0.8 - o, top - 0.012 - o],
+        [0.83 - o, top - 0.05],
+        [0.83 - o, a + 0.21],
+        [0.8 - o, a + 0.15],
+        [0.73 - o, a + 0.12],
+        [0.73 - o, a + 0.05 + o],
+        [0.27 + o, a + 0.05 + o],
+      ]
+      trim(groove, frame(-0.022), 0.012, 0.004)
+      trim(light, frame(0), 0.021, 0.012)
+      trim(groove, frame(0.026), 0.013, 0.006)
+      quad(light, 0.27, top - 0.105, 0.73, top - 0.085, 0.012)
+      quad(groove, 0.27, top - 0.125, 0.73, top - 0.105, 0.012)
+      quad(groove, 0.22, a - 0.005, 0.78, a + 0.03, 0.01)
     }
-    // Recessed plate and short round boss in the centre panel.
+    const bracket = [
+      [0.1, 1.2],
+      [0.17, 1.215],
+      [0.27, 1.38],
+      [0.34, 1.4],
+      [0.66, 1.4],
+      [0.73, 1.38],
+      [0.83, 1.215],
+      [0.9, 1.2],
+    ]
+    trim(groove, bracket, 0.024, 0.006)
+    trim(
+      light,
+      bracket.map(([u, y]) => [u, y - 0.032]),
+      0.015,
+      0.01,
+    )
+    // Recessed plate and short round boss in the second panel.
     const button = (i: number, r: number, z: number) =>
-      leaf(0.5 + r * Math.cos((tau * i) / 16), 2.64 + r * Math.sin((tau * i) / 16), z)
+      leaf(0.5 + r * Math.cos((tau * i) / 16), 2.75 + r * Math.sin((tau * i) / 16), z)
     black.span(16, (i) => [button(i, 0.125, 0.023), button(i, 0.053, 0.046)], side > 0)
-    field.cord(
+    light.cord(
       path(16, (i) => button(i, 0.12, 0.032)),
       0.01,
     )
@@ -410,93 +465,130 @@ function threshold(m: Map<number, Mold>) {
 // Upright case in A45534 and A45535. Its table is in rooms.ts. No assertion
 // about the unresolved objects on the cross bars. Depth estimated.
 function casework(m: Map<number, Mold>) {
-  const caseTrim = layer(m, butter),
+  const caseTrim = layer(m, 0xcfc3a4),
     metal = layer(m, steel)
-  for (const x of [-0.22, 0.6])
+  // Measured on the scan: a case of .71 by 1.12 m on a table .78 m high.
+  for (const x of [-0.19, 0.52])
     caseTrim.line(
       [
-        [x, 1.94, -4.56],
-        [x, 3.183, -4.56],
+        [x, 1.79, -4.56],
+        [x, 2.89, -4.56],
       ],
-      0.011,
+      0.009,
     )
   caseTrim.line(
     [
-      [-0.22, 3.183, -4.56],
-      [0.6, 3.183, -4.56],
+      [-0.19, 2.89, -4.56],
+      [0.52, 2.89, -4.56],
     ],
-    0.013,
+    0.016,
   )
   metal.line(
     [
-      [0.19, 1.96, -4.535],
-      [0.19, 3.173, -4.535],
+      [0.165, 1.99, -4.535],
+      [0.165, 2.88, -4.535],
     ],
-    0.013,
+    0.009,
   )
-  for (const y of [2.343, 2.742])
+  for (const y of [2.15, 2.505])
     metal.line(
       [
-        [-0.21, y, -4.53],
-        [0.59, y, -4.53],
+        [-0.18, y, -4.53],
+        [0.51, y, -4.53],
       ],
-      0.008,
+      0.006,
     )
-  // Stepped pale base below the fine uprights. Object identity unresolved.
-  box(0.19, 1.956, -4.57, 0.753, 0.046, 0.298, 0xb89d75)
-  const dome = layer(m, cream)
-  const profile = (i: number, t: number) =>
-    V(
-      0.19 + 0.325 * Math.cos(t) * Math.cos((tau * i) / 24),
-      1.995 + 0.19 * Math.sin(t),
-      -4.57 + 0.148 * Math.cos(t) * Math.sin((tau * i) / 24),
+  box(0.165, 1.782, -4.57, 0.73, 0.036, 0.42, 0xd8c39a)
+  // A dish cover with soft ribs, its brim running out over the slab.
+  const dome = layer(m, 0xd9c7a4)
+  const bell = [
+    [0.262, 0],
+    [0.257, 0.022],
+    [0.222, 0.05],
+    [0.197, 0.1],
+    [0.172, 0.155],
+    [0.135, 0.19],
+    [0.07, 0.203],
+  ]
+  for (let k = 1; k < bell.length; k++)
+    dome.span(
+      60,
+      (i) => {
+        const a = (tau * i) / 60
+        return [bell[k - 1], bell[k]].map(([r, y]) => {
+          const R = r * (1 - 0.055 * Math.abs(Math.sin(6 * a)) ** 0.7)
+          return V(0.165 + R * Math.cos(a), 1.818 + y, -4.57 + 0.75 * R * Math.sin(a))
+        }) as [T.Vector3, T.Vector3]
+      },
+      true,
     )
-  for (let k = 0; k < 6; k++)
-    dome.span(24, (i) => [profile(i, k * 0.25), profile(i, k * 0.25 + 0.25)], true)
+  const crown = dome.vertex(V(0.165, 2.024, -4.57))
+  for (let i = 0; i <= 24; i++) {
+    const t = (tau * i) / 24
+    const q = dome.vertex(V(0.165 + 0.07 * Math.cos(t), 2.021, -4.57 + 0.053 * Math.sin(t)))
+    if (i) dome.indices.push(crown, q, q - 1)
+  }
+  for (const y of [2.165, 2.52])
+    for (const x of [-0.085, 0.415]) box(x, y, -4.53, 0.19, 0.014, 0.088, cream)
   caseTrim.line(
     [
-      [0.19, 2.172, -4.57],
-      [0.19, 2.241, -4.57],
+      [0.165, 2.01, -4.57],
+      [0.165, 2.5, -4.57],
     ],
-    0.035,
+    0.014,
   )
-  for (const y of [2.36, 2.758])
-    for (const x of [-0.114, 0.485]) box(x, y, -4.53, 0.19, 0.017, 0.088, cream)
-  caseTrim.line(
-    [
-      [0.19, 2.129, -4.508],
-      [0.19, 2.93, -4.508],
-    ],
-    0.019,
-  )
-  for (const y of [2.258, 2.41, 2.724])
-    caseTrim.cord(
-      path(12, (i) =>
-        V(0.19 + 0.047 * Math.cos((i * tau) / 12), y, -4.51 + 0.047 * Math.sin((i * tau) / 12)),
-      ),
-      0.013,
+  for (const [y, r] of [
+    [2.045, 0.034],
+    [2.11, 0.02],
+    [2.2, 0.026],
+    [2.24, 0.018],
+    [2.49, 0.022],
+  ])
+    caseTrim.line(
+      [
+        [0.165, y - 0.012, -4.57],
+        [0.165, y + 0.012, -4.57],
+      ],
+      r,
+      10,
     )
-  // A45534 left of the table, curved back and splayed feet.
+  // A tub chair of woven cane left of the table: a round back leaning away, a waisted body
+  // and four splayed legs with a stretcher.
   const back = (t: number) =>
     V(
-      -0.632 + 0.204 * Math.cos(t),
-      1.81 + 0.123 * Math.sin(t) + 0.084 * Math.cos(t),
-      -4.187 + 0.103 * Math.cos(t),
+      -0.43 + 0.2 * Math.cos(t),
+      1.72 + 0.12 * Math.sin(t) + 0.08 * Math.cos(t),
+      -4.187 + 0.17 * Math.sin(t),
     )
-  dome.cord(
+  const cane = layer(m, 0xc9b184)
+  cane.cord(
     path(24, (i) => back((i * tau) / 24)),
-    0.018,
+    0.02,
   )
-  const seat = layer(m, butter)
-  const boss = seat.vertex(V(-0.632, 1.81, -4.24))
-  for (let i = 0; i <= 24; i++) {
-    const q = seat.vertex(back((i * tau) / 24))
-    if (i) seat.indices.push(boss, q - 1, q)
+  const hoop = (t: number, r: number, y: number) =>
+    V(-0.46 + r * Math.cos(t), y, -4.187 + r * Math.sin(t))
+  const tiers: ((t: number) => T.Vector3)[] = [
+    back,
+    (t) => back(t).lerp(hoop(t, 0.17, 1.5), 0.55),
+    (t) => hoop(t, 0.155, 1.5),
+    (t) => hoop(t, 0.14, 1.4),
+    (t) => hoop(t, 0.165, 1.33),
+  ]
+  for (let k = 1; k < tiers.length; k++) {
+    const row = (i: number): [T.Vector3, T.Vector3] => [
+      tiers[k - 1]((i * tau) / 24),
+      tiers[k]((i * tau) / 24),
+    ]
+    cane.span(24, row)
+    cane.span(24, row, true)
+    if (k > 1)
+      cane.cord(
+        path(24, (i) => tiers[k]((i * tau) / 24)),
+        0.012,
+      )
   }
-  for (const s of both) {
-    const p = V(-0.664 + s * 0.117, 1.417, -4.219)
-    dome.line([[-0.663 + s * 0.188, 1, -4.109], p.toArray(), back(s < 0 ? Math.PI : 0).toArray()], 0.015)
-    dome.line([[-0.663 + s * 0.158, 1, -4.45], p.toArray()], 0.014)
-  }
-  box(-0.654, 1.42, -4.24, 0.32, 0.038, 0.351, 0xb59b78)
+  for (const a of [0.8, 2.35, 3.93, 5.5])
+    cane.line([hoop(a, 0.15, 1.34).toArray(), hoop(a, 0.21, 1).toArray()], 0.013)
+  for (const a of [0.8, 3.93])
+    cane.line([hoop(a, 0.19, 1.11).toArray(), hoop(a + 1.55, 0.19, 1.11).toArray()], 0.009)
 }

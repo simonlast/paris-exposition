@@ -15,11 +15,13 @@ const plaster = 0xebddc4,
   tan = 0xbfac90,
   bark = 0x8d6f55,
   haze = 0xaab5ad,
-  salmon = 0xa8694c,
+  russet = 0xa5694c,
   sand = 0xd0b68d,
+  honey = 0xdcbd84,
   white = 0xeee3cf,
   sage = 0x9fb5a3
 const both = [-1, 1]
+const tau = 2 * Math.PI
 
 // The corner turns forward in four narrow steps, each deeper than the last.
 const steps = [
@@ -801,6 +803,28 @@ function portal(f: Form) {
       return new T.Color(0xab947a).multiplyScalar(1 + 0.045 * n)
     },
   )
+  // White plinth under the gold on either side, a hand's breadth over the landing (A45534).
+  f.paint(foot)
+  for (const side of both) {
+    const at = (d: number, y: number): XYZ => [side * (2.288 - 0.56 * d), y, -0.901 * d + 0.006]
+    sheet(
+      f,
+      4,
+      1,
+      (u, v) => at(u, 1 + 0.24 * v),
+      (p) => new T.Vector3(-p.x, 0, 0.2),
+    )
+    sheet(
+      f,
+      4,
+      1,
+      (u, v) => {
+        const [x, y, z] = at(u, 1.24)
+        return [x + side * 0.02 * v, y, z]
+      },
+      () => new T.Vector3(0, 1, 0),
+    )
+  }
   // Cream bead on the arris with a sea-green line round it.
   const rim = (d: number, z: number, n = 72) =>
     curve(n, (t): Point => {
@@ -821,8 +845,8 @@ function portal(f: Form) {
     0.055,
   )
 
-  // Screen: cream plaster round the door and its fanlight.
-  f.paint(white)
+  // Screen: cream plaster round the door and its fanlight, warmer than the walls outside.
+  f.paint(0xedd9b0)
   const w = 1.8,
     spring = 6.18
   f.slab(
@@ -846,51 +870,79 @@ function portal(f: Form) {
     const a = (Math.PI * i) / n
     return [rx * Math.cos(a), spring + ry * Math.sin(a)]
   }
-  // Fourteen rays of the sun round the fanlight.
-  const n = 28
-  const ray = (i: number, o = 0) =>
-    i % 2 === 0 ? ring(i, n, 1.5 - o, 2.22 - o * 1.4) : ring(i, n, 1.235 - o * 0.4, 1.885 - o * 0.4)
-  f.paint(salmon)
-  for (let i = 0; i < n; i++)
-    fill(f, screen, [ring(i, n, 1.1, 1.745), ray(i), ray(i + 1), ring(i + 1, n, 1.1, 1.745)], 0.006)
-  f.paint(sand)
-  for (let i = 0; i < n; i++)
-    fill(
-      f,
-      screen,
-      [ring(i, n, 1.1, 1.745), ray(i, 0.05), ray(i + 1, 0.05), ring(i + 1, n, 1.1, 1.745)],
-      0.012,
+  // Thirteen rays of the sun round the fanlight, each with a drawn point and a round valley
+  // beside it, sand inside a russet line. Angles and lengths from the 2,000 px scan of A45534.
+  const quarter = [3, 14.7, 26, 38, 52, 70]
+  const tips = [...quarter, 90, ...quarter.map((a) => 180 - a).reverse()].map((a) => (a * Math.PI) / 180)
+  const flame: Point[] = [],
+    root: Point[] = []
+  for (let i = 0; i < tips.length - 1; i++)
+    for (let j = i ? 1 : 0; j <= 12; j++) {
+      const t = j / 12,
+        a = tips[i] + (tips[i + 1] - tips[i]) * t
+      const out = Math.abs(2 * t - 1) ** 3.4
+      flame.push([(1.2 + 0.24 * out) * Math.cos(a), spring + (1.94 + 0.32 * out) * Math.sin(a)])
+      root.push([1.1 * Math.cos(a), spring + 1.745 * Math.sin(a)])
+    }
+  f.paint(honey)
+  for (let i = 1; i < flame.length; i++)
+    fill(f, screen, [root[i - 1], flame[i - 1], flame[i], root[i]], 0.006)
+  f.paint(russet)
+  stroke(f, screen, flame, 0.036, 0.012)
+  // The painted edge runs up the jamb and on round the arch. Dark cells against the reveal,
+  // then a buff band, a white line and a broad russet zigzag. A tooth is 53 cm high.
+  const teeth = 32,
+    rise = 5.58,
+    arc = curve(60, (t): Point => [
+      1.605 * Math.cos((t * Math.PI) / 2),
+      6.58 + 2.02 * Math.sin((t * Math.PI) / 2),
+    ])
+  const run = [0]
+  for (let i = 1; i < arc.length; i++)
+    run.push(run[i - 1] + Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]))
+  const long = rise + run[60]
+  const edgeAt = (l: number, out: number): Point => {
+    if (l <= rise) return [1.605 + out, 1 + l]
+    const i = Math.max(
+      1,
+      run.findIndex((v) => v >= l - rise - 1e-9),
+    )
+    const t = (l - rise - run[i - 1]) / (run[i] - run[i - 1])
+    const [a, b] = [0, 1].map((k) => arc[i - 1][k] + (arc[i][k] - arc[i - 1][k]) * t)
+    const n = Math.hypot(a / 1.605 ** 2, (b - 6.58) / 2.02 ** 2)
+    return [a + (out * a) / 1.605 ** 2 / n, b + (out * (b - 6.58)) / 2.02 ** 2 / n]
+  }
+  const zig = (out: number) =>
+    Array.from({ length: teeth + 1 }, (_, i) =>
+      edgeAt((i * long) / teeth, out + (i % 2 ? -0.077 : 0.077)),
     )
   for (const s of both) {
     const m: Chart = (x, y, h) => screen(s * x, y, h)
-    // Zigzag in three colours up the edge and on round the arch.
-    const zig = (o: number): Point[] => {
-      const list: Point[] = []
-      const up = 29
-      for (let i = 0; i < up; i++)
-        list.push([1.655 + o + 0.055 * (i % 2 ? 1 : -1), 1 + (i * (spring - 1)) / up])
-      for (let i = 0; i <= 14; i++) {
-        const r = 0.055 * ((i + up) % 2 ? 1 : -1) + o
-        const a = (Math.PI * i) / 28
-        list.push([(1.655 + r) * Math.cos(a), spring + (2.44 + r * 1.2) * Math.sin(a)])
-      }
-      return list
-    }
-    f.paint(sand)
-    stroke(f, m, zig(0.062), 0.05, 0.008)
-    f.paint(salmon)
-    stroke(f, m, zig(0), 0.042, 0.01)
-    // Russet half discs look out from behind the round column.
-    for (let i = 0; i < 9; i++) {
-      const y = 1.3 + i * 0.543
-      const half = (r: number, h: number) =>
-        curve(14, (t): Point => [1.4 - r * Math.sin(Math.PI * t), y - h * Math.cos(Math.PI * t)])
-      f.paint(salmon)
-      fill(f, m, half(0.17, 0.2), 0.006)
-      f.paint(0xc48e69)
-      fill(f, m, half(0.13, 0.155), 0.011)
-      f.paint(0x8f5844)
-      fill(f, m, half(0.085, 0.11), 0.016)
+    f.paint(0x3f3a37)
+    stroke(
+      f,
+      m,
+      Array.from({ length: 97 }, (_, i) => edgeAt((i * long) / 96, 0.13)),
+      0.12,
+      0.004,
+    )
+    f.paint(honey)
+    stroke(f, m, zig(0.06), 0.08, 0.007)
+    f.paint(0xf4ecdc)
+    stroke(f, m, zig(0.029), 0.02, 0.01)
+    f.paint(russet)
+    stroke(f, m, zig(0), 0.044, 0.012)
+    // Russet ovals behind the lance, an orange light on the side of the zigzag.
+    for (let i = 0; i < 8; i++) {
+      const y = 1.53 + i * 0.54
+      const egg = (r: number, h: number, x = 1.347) =>
+        curve(20, (t): Point => [x + r * Math.cos(tau * t), y + h * Math.sin(tau * t)]).slice(1)
+      f.paint(russet)
+      fill(f, m, egg(0.135, 0.192), 0.006)
+      f.paint(0xd9b27c)
+      fill(f, m, egg(0.115, 0.17), 0.01)
+      f.paint(0x9a5237)
+      fill(f, m, egg(0.083, 0.15, 1.325), 0.014)
     }
     // Scalloped sea-green edge beside the door.
     f.paint(0xc4d3c4)
