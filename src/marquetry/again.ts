@@ -65,6 +65,9 @@ type Kept = {
   /** It begins to with the next frame. In this one it is still counted on. */
   leaves: boolean
   watched: boolean
+  /** It is drawn the usual way in this frame, or in the next, to find out what a name of it holds. */
+  asked: boolean
+  asks: boolean
   /** In which frame it was last drawn the usual way. */
   noted: number
   /**
@@ -216,7 +219,7 @@ export function againOn(device: GPUDevice) {
     /** Places among the numbers that nobody has any more. */
     const empty = new Map<Drawn['program'], number[][]>()
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
-    const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
+    const repeated = (k: Kept) => k.ripe && !k.own && !k.watched && !k.asked
     function join(k: Kept) {
       k.holds = k.fields.map(({ id, stage, words }) => {
         if (ways[id] !== shared) return
@@ -380,6 +383,25 @@ export function againOn(device: GPUDevice) {
         if (one === id) return { at: k.changed[c + 1], length: words.length }
       }
     }
+    /**
+     * Has every draw with one of these names drawn the usual way in the next frame. Most names
+     * belong to a few draws, such as those of one plant or one pool. To draw all for them would
+     * hold up a picture whenever something of a kind first moves.
+     */
+    function ask(names: boolean[]) {
+      const programs = new Map<Drawn['program'], boolean>()
+      let many = 0
+      for (const k of kept.values()) {
+        const { program } = k.drawn
+        let has = programs.get(program)
+        if (has === undefined) programs.set(program, (has = k.fields.some(({ id }) => names[id])))
+        k.asks = has
+        if (has) many++
+      }
+      if (2 * many < kept.size) return
+      wholeNext = true
+      for (const k of kept.values()) k.asks = false
+    }
     // Carry over what changed.
     function carry() {
       const news: ReturnType<typeof changeOf>[] = []
@@ -391,7 +413,7 @@ export function againOn(device: GPUDevice) {
         // One that never changed is only carried over if two say so.
         if (here.length < some.length) {
           if (!ways[id]) return
-          wholeNext = unsaid[id] = true
+          unsaid[id] = true
         }
         const [a, b] = here.map((k) => changeOf(k, id))
         if (!a && !b) return
@@ -409,18 +431,22 @@ export function againOn(device: GPUDevice) {
           const change = news[id]
           if (change && change.length === length && agree(change.at, k.changed[c + 1], 2 * length))
             continue
+          // Whoever found out has the new value a frame before those that were asked.
+          const now = k.changed[c + 1] + length
+          if (k.asked && change?.length === length && agree(change.at + length, now, length)) continue
           // Those that are watched did not come, so this may be a change for all.
           if (unsaid[id] && !change) continue
           if (ways[id]) k.leaves = true
           else {
             ways[id] = shared
             watching = joined = false
-            wholeNext = unsaid[id] = true
+            unsaid[id] = true
           }
         }
         k.changed.length = 0
       }
       found.length = 0
+      if (unsaid.length) ask(unsaid)
       news.forEach((change, id) => {
         if (!change) return
         const { at, length } = change
@@ -499,6 +525,8 @@ export function againOn(device: GPUDevice) {
           if (k.own) k.own--
           if (k.leaves) k.own = rest
           k.leaves = false
+          k.asked = k.asks
+          k.asks = false
           k.ripe = k.times > 1
           if (before !== repeated(k)) bundles[n % parts] = undefined
         })
@@ -599,6 +627,8 @@ export function againOn(device: GPUDevice) {
           times: 1,
           ripe: false,
           leaves: false,
+          asked: false,
+          asks: false,
           own: 0,
           watched: false,
           noted: frame,
