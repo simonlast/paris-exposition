@@ -20,7 +20,9 @@ Moser's plants alone, in software, a third of the size, after the browser's stre
 
 The second and third are from earlier runs, the second on slightly other plants. Walking gives the same order. So even half the dots of the scene look about as before, if the picture is larger. Which is quicker only the Mac mini can tell.
 
-How far a sample reaches decides between soft and dotted, as the samples never lie evenly round a place. Level edges of a wall came out dotted at a width that is right for leaves. So the light's slope across the 16 nearest samples is worked out first. Where it tells most of what they differ by, there is a clean edge, and samples along it count from farther off. Worked out for level edges: dots along them 0.09, without this 0.15, before 0.07. Leaves have no such slope and stay sharp.
+How far a sample reaches decides between soft and dotted, as the samples never lie evenly round a place. Level edges of a wall came out dotted at a width that is right for leaves. So the light's slope over the nine nearest dots is worked out first. Where it tells most of what they differ by, there is a clean edge, and samples along it count from farther off. Worked out for level edges: dots along them 0.07 as before, without this 0.15. Leaves have no such slope and stay sharp.
+
+On the Mac mini the first version (fewer-1) saved 1.9 ms of the scene at Moser and took 1.55 for laying out. It read all 16 samples for each dot and kept them. Now the slope comes from the mean of each dot, which is there anyway, some 7 samples are read, and none in plain sky or walls. In software: 7.9, 2.6 and 10.3, before 7.8, 2.6 and 10.5.
 
 ## Changed
 
