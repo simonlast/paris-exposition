@@ -669,6 +669,8 @@ type Place = {
   moves?: number
   // How far it bends each part of the shape.
   bends?: Bends
+  // Whether it is made of many small loose parts, as leaves are.
+  massed?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
 }
@@ -911,6 +913,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
+    place.massed ||= !!userData.massed
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
@@ -2483,7 +2486,7 @@ export function* joining(
       begins: number[] = []
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
-      const { moves, bends, cuts } = item.whole
+      const { moves, bends, massed, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
       begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
@@ -2502,7 +2505,7 @@ export function* joining(
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
             if (!travels) stand(shape, rows, most)
             copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, massed, travels },
               item: n,
             })
             continue
