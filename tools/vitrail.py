@@ -436,7 +436,7 @@ def light():
     """
     script = (
         "import('%s/src/places/vitrail/plan.ts').then(async m=>{const l=await import('%s/src/light/parisLight.ts');"
-        "const s=l.parisLight('walk').sun;console.log(JSON.stringify({panels:m.panels.map(p=>({...p,door:m.isDoor(p)})),"
+        "const s=l.parisLight().sun;console.log(JSON.stringify({panels:m.panels.map(p=>({...p,door:m.isDoor(p)})),"
         "works:m.works,levels:m.levels,arm:m.arm,bearing:m.site.bearing,sun:[s.x,s.y,s.z]}))})" % (HERE, HERE)
     )
     d = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)

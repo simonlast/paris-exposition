@@ -165,7 +165,7 @@ function nearest() {
 let resting = 0
 function foresee(m: Match, others: Match[] = [], guess = false) {
   for (const one of [m, ...others]) new Image().src = photoPath(one)
-  void draw?.foresee(m, others, guess)
+  void draw?.foresee(m, guess)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -636,8 +636,7 @@ function open() {
   if (called) enter()
 }
 again(() => import('./world'))
-  .then(async ({ world, expectLight }) => {
-    if (matched) expectLight([matched.id])
+  .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const [from, meanwhile] = round
       ? [{ ...entrance }, { view: () => view, goes }]
