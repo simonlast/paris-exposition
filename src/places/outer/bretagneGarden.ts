@@ -45,8 +45,8 @@ function brick(f: Form, x: number, z: number, w: number, d: number, from: number
     )
   }
 }
-export function pot(f: Form, x: number, y: number, z: number, r: number) {
-  f.use('tile', clay, f.vary(0.08))
+export function pot(f: Form, x: number, y: number, z: number, r: number, paint = clay) {
+  f.use('tile', paint, f.vary(0.08))
   const h = r * 1.75
   f.lathe(
     x,

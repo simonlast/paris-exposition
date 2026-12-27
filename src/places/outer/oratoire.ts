@@ -13,7 +13,8 @@ const honey = 0xa28d6c,
   dark = 0x64503a,
   lime = 0xb9b7aa,
   stone = 0xb4aea0
-const shingles = [0x6f6555, 0x7a6f5c, 0x665d4f, 0x84785f, 0x72695b, 0x5e564a]
+// Weathered nearly to grey: beside the plaster they are half as bright (A47139).
+const shingles = [0x8f8a80, 0x9b958a, 0x857f76, 0xa59e91, 0x928c83, 0x7b766e]
 type P = readonly [number, number]
 const beam = head + 0.3
 // Roofs: height of the ridge and fall for each metre out.
@@ -459,14 +460,23 @@ function greatGable(f: Form) {
     ],
     z - 0.1,
     0.16,
-    [],
+    // Under the roof of the porch it is open: the arch looks up into the dark rafters.
+    [
+      [
+        [-1.5, foot + 0.02],
+        [1.5, foot + 0.02],
+        [1.5, small.ridge - 0.2 - 1.5 * small.fall],
+        [0, small.ridge - 0.2],
+        [-1.5, small.ridge - 0.2 - 1.5 * small.fall],
+      ],
+    ],
     true,
   )
   const front = z + 0.05
   for (const s of [-1, 1]) {
     f.board([0, 1, 0], () => {
       f.use('oak', honey, 0.95)
-      f.box(s * 1.42, foot, front + 0.03, 0.23, y(1.53) - foot, 0.12, 0.01)
+      f.box(s * 1.42, 4.6, front + 0.03, 0.23, y(1.53) - 4.6, 0.12, 0.01)
     })
     f.board([1, 0, 0], () => {
       f.use('oak', honey, 1.02)
@@ -497,7 +507,7 @@ function greatGable(f: Form) {
   }
   f.board([0, 1, 0], () => {
     f.use('oak', honey, 1.05)
-    f.box(0, 6.0, front + 0.04, 0.34, y(0) - 6.2, 0.16, 0.012)
+    f.box(0, small.ridge - 0.25, front + 0.04, 0.34, y(0) - small.ridge + 0.05, 0.16, 0.012)
   })
   barge(f, main, 0.24)
   corners(f)

@@ -546,7 +546,7 @@ function riverFront(f: Form) {
 // A glazed door between two windows, set back in a deep reveal: thick posts, stone sills
 // on low walls, and two steps down to the walk.
 // The same paint as on the street side looks a dark red brown here, in the shade of A45440.
-const russet = 0x70361f
+const russet = 0x4c281e
 function entrance(f: Form, l: number, r: number, sill: number, head: number) {
   const m = (l + r) / 2
   const [half, post, z] = [0.46, 0.12, -0.36]

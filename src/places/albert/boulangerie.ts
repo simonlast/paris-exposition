@@ -18,8 +18,8 @@ const white = {
   washed: 0.7,
 }
 const tar = {
-  bricks: [0x2b2926, 0x312e2a, 0x262422, 0x35322e] as readonly number[],
-  joint: 0x1a1918,
+  bricks: [0x3c3833, 0x433f39, 0x36322e, 0x484339] as readonly number[],
+  joint: 0x272422,
 }
 const chalk = 0xa8a6a0
 const { dado } = oven
@@ -33,7 +33,7 @@ export function boulangerie() {
   roofs(f)
   sign(f)
   furniture(f)
-  for (const [x, y, z, r] of pots) pot(f, x, y, z, r)
+  for (const [x, y, z, r] of pots) pot(f, x, y, z, r, 0x7a5140)
   return f
 }
 // Whitewashed brick on a tarred foot, on the face from a to b.
@@ -250,7 +250,7 @@ function ovenOf(f: Form) {
   })
 }
 // The low rooms on either side of the oven. Nobody photographed them inside, so the door is shut.
-const russet = 0x5f2d1c
+const russet = 0x40201a
 function annex(f: Form) {
   const { west, east, stack, steps, roof } = oven
   // The west wall follows the slope of its roof.
