@@ -800,10 +800,11 @@ const dice = (seed: number) => () => {
   return seed / 4294967296
 }
 export function limogesGarden() {
-  // The harbour of La Rochelle on the left, a river under hills on the right.
+  // The harbour of La Rochelle on the left, a river under hills on the right. Beside the pier they
+  // have a third of its light in A47895S.
   for (const [name, s, tone] of [
-    ['limoges-harbour', 1, 0x7e8078],
-    ['limoges-river', -1, 0x8d8a80],
+    ['limoges-harbour', 1, 0x6b6c65],
+    ['limoges-river', -1, 0x78756c],
   ] as const)
     group(hall.x1 + 0.055, 2.565, s * 3.585, -90, () =>
       painting(
