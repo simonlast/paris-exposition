@@ -492,8 +492,11 @@ export function spread(
 ) {
   const least = 0.02
   for (let i = 0; i < 4; i++) {
-    near.set(...fold(corners[i]).toArray(), 1).applyMatrix4(clip)
-    far.set(...fold(corners[(i + 1) % 4]).toArray(), 1).applyMatrix4(clip)
+    // Every pane in the fair may come by here in a picture, so nothing is made anew.
+    const a = fold(corners[i])
+    near.set(a.x, a.y, a.z, 1).applyMatrix4(clip)
+    const b = fold(corners[(i + 1) % 4])
+    far.set(b.x, b.y, b.z, 1).applyMatrix4(clip)
     if (near.w < least && far.w < least) continue
     if (near.w < least) near.lerp(far, (least - near.w) / (far.w - near.w))
     else if (far.w < least) far.lerp(near, (least - far.w) / (near.w - far.w))
