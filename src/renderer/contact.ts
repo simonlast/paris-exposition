@@ -1,5 +1,6 @@
 import {
   aloftHold,
+  sunnyEye,
   dayLight,
   exposureGLSL,
   filmGLSL,
@@ -157,6 +158,8 @@ export function contactPass() {
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
     eye: { value: new T.Vector3() },
+    // How far the visitor stands inside any place with a roof of its own (light/roomEyes.ts), from 0 to 1.
+    indoors: { value: 0 },
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
@@ -184,7 +187,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,softHere;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -299,7 +302,7 @@ export function contactPass() {
      // Corners finer than the cells of the soft light stay a little too light in it. Beside light
      // that was traced for every dot, only the darkest tones of the walk were off.
      float dim=dot(c,vec3(.2126,.7152,.0722));
-     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
@@ -456,7 +459,6 @@ export function contactPass() {
         frame: uniforms.frame,
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
-        reach: { value: 1 },
         // How far the eye opens in the room it stands in, and how much that counts.
         settled: { value: new T.Vector2(1, 0) },
         meter: uniforms.meter,
@@ -471,7 +473,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -491,8 +493,6 @@ export function contactPass() {
     // the street but can be read: the Polish hall, at 6, matches its plate A45684S.
     // A photographer could wait longer than the eye does. The ev of a plate comes on top.
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
-    // A look out of a white room's door does not ask for more.
-    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: wider towards deep shade, but never so far
     // that the sunlit stone in the same view burns out.
     float pale=sqrt(sqrt(high/sum.y));
@@ -508,18 +508,26 @@ export function contactPass() {
     if(looked.x>0.&&walk>0.){
      // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
      // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
-     float seen=lookExposure(looked.x);
+     vec2 rule=lookExposures(looked.x);
+     float even=rule.x;
+     // What one looks at counts most, but never so far that the rest of the view washes out.
+     float seen=mix(min(rule.y,even*1.6),even,aloft);
+     // An eye makes up for most of what a shaded view lacks, not for all of it. Shade stays shade.
+     float sunny=${sunnyEye}/looked.x;
+     seen=min(seen,sunny*pow(seen/sunny,.75));
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
      wanted=mix(seen,wanted,looked.y);
     }
     // Indoors the place sets it, whatever is in the frame (light/roomEyes.ts).
     wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // Eyes take longer to open than to close. Out of doors it is done within a second: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
     float slow=wanted>before?.9:.4;
     // Going in or out it takes its time, once.
-    if(looked.x>0.&&walk>0.)slow=mix(mix(.15,.6,smoothstep(.7,2.,abs(log2(wanted/max(before,.4))))),slow,looked.y);
+    // And what is hardly off it makes up for slowly, or leaves that pass before the sky are seen to dim the street.
+    float off=abs(log2(wanted/max(before,.4)));
+    if(looked.x>0.&&walk>0.)slow=mix(mix(mix(1.5,.3,smoothstep(.06,.35,off)),.6,smoothstep(.7,2.,off)),slow,looked.y);
     float pace=lapse<0.||!(before>=.4&&before<=900.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
@@ -531,25 +539,6 @@ export function contactPass() {
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
-  // White rooms where the eye opens further than elsewhere, as their plates do.
-  // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
-  // Lalique's hall is cream from floor to ceiling in A46182S.
-  const white = [
-    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
-    { at: [23.16, 467.31], size: [15, 15], reach: 3 },
-    // Ruhlmann's round salon has grey silk on its walls, and its three windows were
-    // enough for the photographs of 1925 to show every chair.
-    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 11 },
-    // His bathroom of white marble, and the pale damask of his bedroom.
-    { at: [-21.48, 323.5], size: [2.8, 4.8], reach: 5 },
-    { at: [-19.33, 314.6], size: [4.3, 5], reach: 3 },
-  ]
-  function eyeRange({ x, y, z }: T.Vector3) {
-    const room = white.find(
-      ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
-    )
-    return room?.reach ?? 1
-  }
   function elapsed(camera: T.PerspectiveCamera, time: number) {
     const dt = (time - then) / 1000
     const jumped =
@@ -666,8 +655,8 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = eyeRange(camera.position)
     const { share, opened } = roomEye(camera.position)
+    uniforms.indoors.value = share
     iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
       renderer.setRenderTarget(next)
