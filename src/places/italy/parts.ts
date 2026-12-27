@@ -16,10 +16,12 @@ export const tones = {
   course: 0xcdcac3,
   boss: 0xaca79f,
   // Against the marble beside them in A47919S: the foot a fifth darker than the mouldings on it,
-  // the brick a tenth quieter than its picture, and the band under the roof darker still.
+  // the brick a tenth quieter than its picture. Under the roof rain has greyed band and cornice:
+  // half and two thirds of the marble's light.
   foot: 0xbab7b1,
   brick: 0xf3f3f4,
-  attic: 0xdedee0,
+  attic: 0xbebec0,
+  cornice: 0xb0ada8,
 }
 const half = (y: number, r: number, o: number): Point[] =>
   Array.from({ length: 8 }, (_, i): Point => {

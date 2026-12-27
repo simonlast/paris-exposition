@@ -150,7 +150,7 @@ function attic(f: Mason) {
     f.use('walnut', 0x5a4632)
     for (const s of both) f.box(s * 3.9, 17.15, -0.24, 0.05, 1.12, 0.05)
   })
-  f.use('marble', tones.trim)
+  f.use('marble', tones.cornice)
   const ring: Point[] = [
     [-half, 0],
     [half, 0],
