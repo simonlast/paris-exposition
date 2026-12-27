@@ -158,6 +158,8 @@ export function contactPass() {
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
     eye: { value: new T.Vector3() },
+    // How far the visitor stands inside any place with a roof of its own (light/roomEyes.ts), from 0 to 1.
+    indoors: { value: 0 },
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
@@ -185,7 +187,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,softHere;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -300,7 +302,7 @@ export function contactPass() {
      // Corners finer than the cells of the soft light stay a little too light in it. Beside light
      // that was traced for every dot, only the darkest tones of the walk were off.
      float dim=dot(c,vec3(.2126,.7152,.0722));
-     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
@@ -651,6 +653,7 @@ export function contactPass() {
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
     const { share, opened } = roomEye(camera.position)
+    uniforms.indoors.value = share
     iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
       renderer.setRenderTarget(next)
