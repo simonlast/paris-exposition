@@ -3,6 +3,7 @@
     python3 tools/light/air/air.py squares <eyes.npy>                                  the squares, one a line
     python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side>        one of them
     python3 tools/light/air/air.py join <folder of the page> <file.npz> ...             the two files of the page
+    python3 tools/light/air/air.py finest <out.npz> <file.npz>                          the finest cells of a square
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
 on its own side: walls, ground, leaves, and shapes that are newer than the trace. Cells are half a metre wide where
@@ -28,7 +29,22 @@ SIDE = 64
 BESIDE, BELOW, ABOVE = [12, 40], 1., 3.5
 # How many places of a cell are asked, with how many rays each.
 PLACES, RAYS = [6, 6, 8, 24], 24
+# In a room the light comes in by a few windows, so its cells are asked more often and with more rays. The finest
+# ones fill it up to the ceiling: a wide cell there is half loft, and made black clouds.
+INDOORS = dict(places=16, rays=64, dark=.003, room=True)
 EYE = 1.62
+
+
+def indoors(at, more, over=False):
+    """Which places lie in one of the fair's rooms, or no further than `more` outside its walls. With `over` those
+    that lie so little above its ceiling."""
+    out = np.zeros(len(at), '?')
+    for room in json.load(open('src/baked/bounceGrid.json'))['rooms']:
+        a, d = np.radians(room['turn']), at - room['at']
+        x, z = np.cos(a) * d[:, 0] - np.sin(a) * d[:, 2], np.sin(a) * d[:, 0] + np.cos(a) * d[:, 2]
+        w, h, l = room['size']
+        out |= (abs(x) < w / 2 + more) & (abs(z) < l / 2 + more) & (d[:, 1] > (h if over else -more)) & (d[:, 1] < h + more)
+    return out
 
 
 def near(eyes, x, z):
@@ -85,19 +101,23 @@ def seen(at, P, rays, seed, reach):
     return np.stack(falls, 1), np.stack(stands, 1), open_, backs
 
 
-def lit(at, low, cell, seed, places):
+def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
     """What falls on the six sides in cells that begin at `low`, and how much each side counts. A side is asked most
     where a face stands that looks there. So a wall has the light from before it, and its back in the same cell
     that of the room."""
     rng = np.random.default_rng(seed)
     total, weight = np.zeros((len(low), 6, 3)), np.zeros((len(low), 6))
     for turn in range(places):
-        for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) // 200_000))):
-            got, stands, open_, backs = seen(at, low[k] + rng.random((len(k), 3)) * cell, RAYS, seed + 97 * turn + part, 1.5 * cell)
+        for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) * rays // 4_800_000))):
+            asked = low[k] + rng.random((len(k), 3)) * cell
+            got, stands, open_, backs = seen(at, asked, rays, seed + 97 * turn + part, 1.5 * cell)
             # What shows of a hedge or a wall is where it is open. In a gap between two slabs nobody sees anything.
             # Nor does anybody see the inside of a hollow body, where next to no light comes.
-            dark = got.mean((1, 2)) < .02
-            w = np.where((backs > .1) | (open_ < .2) | dark, 0, open_ ** 2)[:, None] * (stands + .003)
+            hollow = got.mean((1, 2)) < dark
+            # The day on a roof is a hundred times that under its ceiling, and shone through as bright spots.
+            if room:
+                hollow |= indoors(asked, cell, over=True)
+            w = np.where((backs > .1) | (open_ < .2) | hollow, 0, open_ ** 2)[:, None] * (stands + .003)
             total[k] += got * w[..., None]
             weight[k] += w
     return total, weight
@@ -182,6 +202,8 @@ def wanted(level, eyes, x, z, side):
             if those:
                 feet = np.unique(np.round(eyes[those, 1] - EYE))
                 out[i] = ((y[:, None] > feet - BELOW) & (y[:, None] < feet + ABOVE)).any(1)
+        i, j = np.nonzero(np.ones(out.shape, '?'))
+        out |= indoors(np.stack([at[i, 0], y[j], at[i, 1]], -1), cell).reshape(out.shape)
     return out.reshape(many, many, BLOCK).transpose(0, 2, 1)
 
 
@@ -203,7 +225,10 @@ def main(eyes, file):
         if len(k):
             total, weight = np.zeros((keep.size, 6, 3)), np.zeros((keep.size, 6))
             low = np.stack(np.unravel_index(k, keep.shape), 1) * cell + [x, LOW, z]
-            total[k], weight[k] = lit(at, low, cell, 11 + level, PLACES[level])
+            room = indoors(low + cell / 2, cell / 2)
+            total[k[~room]], weight[k[~room]] = lit(at, low[~room], cell, 11 + level, PLACES[level])
+            if room.any():
+                total[k[room]], weight[k[room]] = lit(at, low[room], cell, 31 + level, **INDOORS)
             a = told(*calm(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6)), keep)
             out[f'level{level}'] = a
             print(f'{cell} m: {len(k)} cells, light', np.round(np.percentile(2 ** (a[..., 0].ravel()[k] / 255 * 12 - 9), [5, 25, 50, 75, 95]), 3), flush=True)
@@ -335,6 +360,11 @@ if __name__ == '__main__':
     given = [a for a in sys.argv[1:] if not a.startswith('--')]
     if given[0] == 'join':
         join(*given[1:])
+    elif given[0] == 'finest':
+        # The finest cells of a square alone, to lie on those of an older trace.
+        p = np.load(given[2])
+        os.makedirs(os.path.dirname(given[1]) or '.', exist_ok=True)
+        np.savez_compressed(given[1], at=p['at'], level0=p['level0'])
     elif given[0] == 'squares':
         squares(np.load(given[1]))
     else:
