@@ -34,13 +34,15 @@ const farSun = `
     return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
    float farSun(vec3 light){
-    vec3 p=placeOf(st);
+    // The middle of the dot the scene was drawn with, which may be larger than one of the screen's.
+    vec2 mid=(floor(st/pixels)+.5)*pixels;
+    vec3 p=placeOf(mid);
     float far=-p.z,beyond=smoothstep(28.,38.,far),part=1.-smoothstep(110.,150.,far);
     // What shines less than dull paint in the sun has none to lose.
     part*=smoothstep(.55,1.1,dot(light,vec3(.2126,.7152,.0722))/looked.x);
     if(walk<=0.||looked.x<=0.||part<=0.||sun.w<=0.)return 1.;
-    vec3 r=placeOf(st+vec2(pixels.x,0.))-p,l=p-placeOf(st-vec2(pixels.x,0.));
-    vec3 u=placeOf(st+vec2(0.,pixels.y))-p,d=p-placeOf(st-vec2(0.,pixels.y));
+    vec3 r=placeOf(mid+vec2(pixels.x,0.))-p,l=p-placeOf(mid-vec2(pixels.x,0.));
+    vec3 u=placeOf(mid+vec2(0.,pixels.y))-p,d=p-placeOf(mid-vec2(0.,pixels.y));
     float dot_=far/focal;
     // Leaves and grass jump from dot to dot. They have their own shade.
     vec4 jumps=abs(vec4(r.z,l.z,u.z,d.z));
@@ -106,7 +108,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       depthTest: false,
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
+      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
    uniform float fresh,focal,gain,walk;uniform vec2 looked;uniform vec4 sun;
    ${squeezing}
@@ -127,24 +129,25 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
    ${farSun}
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
-    vec3 plain=texelFetch(frame,ivec2(gl_FragCoord.xy),0).rgb;
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
+    vec3 plain=texelFetch(drawn,at,0).rgb,here=squeeze(plain);
     float dim=mix(settled(),1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*farSun(plain);
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(frame,0)-1;
-    vec3 here=squeeze(texelFetch(frame,at,0).rgb);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
     vec3 sum=vec3(0.),square=vec3(0.);
     float z=1.;
+    // The scene may be drawn with fewer dots than the screen has.
+    ivec2 deepest=textureSize(zBuffer,0)-1,under=ivec2(st*vec2(deepest+1));
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
      ivec2 p=clamp(at+ivec2(i,j),ivec2(0),last);
-     vec3 c=squeeze(texelFetch(frame,p,0).rgb);
+     vec3 c=squeeze(texelFetch(drawn,p,0).rgb);
      sum+=c;square+=c*c;
-     z=min(z,texelFetch(zBuffer,p,0).x);
+     z=min(z,texelFetch(zBuffer,clamp(under+ivec2(i,j),ivec2(0),deepest),0).x);
     }
     vec3 was=cameFrom(st,z);
     vec2 u=was.xy;
-    float part=freshly((u-st)*vec2(last+1));
+    float part=freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }

@@ -8,6 +8,8 @@ export interface RenderProbe extends Switches {
   mark?(part: string): void
   // An isolated resolution sweep sets a fixed density before the first draw.
   walkPixels?: number
+  // While one moves, so many dots of the scene to one of the picture (dots.ts). Can change any time.
+  drawn?: number
   // For tools/makeOutlook.mjs. Draws how far away everything is in place of the picture, or how far
   // the eye has opened and how much of the sun it sees.
   tells?: 'metres' | 'light'
