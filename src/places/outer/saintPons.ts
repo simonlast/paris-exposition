@@ -14,7 +14,7 @@ import { portico } from './villePlan.ts'
 const { left, right, front, back, floor, ledge, head, top, doors, steps, planters, block, stands } =
   portico
 const white = 0xe3dccb
-const buff = 0xc7b196
+const buff = 0xd0c0a7
 const middle = (left + right) / 2
 const deep = 0.46
 type P = number[]
