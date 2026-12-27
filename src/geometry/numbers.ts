@@ -77,3 +77,17 @@ export function boxOf(g: T.BufferGeometry) {
   }
   return g.boundingBox!
 }
+
+// Smooth noise from 0 to 1 over a grid of one unit.
+export const noise = (x: number, y: number) => {
+  const [i, j] = [Math.floor(x), Math.floor(y)]
+  const [u, v] = [x - i, y - j].map((t) => t * t * (3 - 2 * t))
+  const at = (a: number, b: number) => {
+    const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+    return s - Math.floor(s)
+  }
+  return (
+    (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) +
+    (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
+  )
+}

@@ -670,6 +670,8 @@ type Place = {
   moves?: number
   // How far it bends each part of the shape.
   bends?: Bends
+  // Whether it is made of many small loose parts, as leaves are.
+  massed?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
 }
@@ -912,6 +914,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
+    place.massed ||= !!userData.massed
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
@@ -1257,6 +1260,8 @@ export function* joining(
         close?: Seen
         /** What throws a shadow into the picture, for a while after a leap. It draws nothing. */
         cast?: Seen
+        /** What somebody who goes on like this sees in a second. */
+        course?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
       }
@@ -2169,6 +2174,50 @@ export function* joining(
   const nowAt = new T.Vector3()
   const leaps = () =>
     !!walker && nowAt.setFromMatrixPosition(walker.matrixWorld).distanceTo(soon.last) >= 20
+  // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
+  // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
+  const inTime = 10
+  // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
+  // at a time. A card that has to take in more holds up the picture just as a busy page does.
+  const aPicture = 4e6
+  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
+  // The last picture of which much was too rough.
+  let roughAt = -Infinity
+  // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
+  // or it comes after they are there. Only what has no part in the present picture counts, as that asks first.
+  const course = new T.PerspectiveCamera(),
+    courseView = new T.Frustum(),
+    courseClip = new T.Matrix4()
+  let passed = { at: new T.Vector3(), when: 0 }
+  function lookForward(eye: T.PerspectiveCamera) {
+    // Ten times a second is enough, and it takes the card a little each time.
+    if (frames % 6) return
+    const now = probe?.clock?.() ?? performance.now()
+    const at = new T.Vector3().setFromMatrixPosition(eye.matrixWorld)
+    const seconds = (now - passed.when) / 1000
+    const way = at.clone().sub(passed.at)
+    passed = { at, when: now }
+    const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
+    if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
+    // Whoever is on the way to a place goes no further.
+    const far = way.length() / seconds
+    way.setLength(Math.min(far, going ? at.distanceTo(going.to) : Infinity))
+    course.copy(eye, false)
+    course.matrixWorld.copy(eye.matrixWorld).setPosition(way.add(at))
+    course.matrixWorldInverse.copy(course.matrixWorld).invert()
+    courseView.setFromProjectionMatrix(
+      courseClip.multiplyMatrices(course.projectionMatrix, course.matrixWorldInverse),
+    )
+    sidesOf(courseView)
+    views!.course ??= chooser!.view(0.1, true, false, 'course')
+    views!.course.choose({
+      sides: planes,
+      eye: way.toArray(),
+      slope: slopeFor(eye),
+      weight: 1 / 2,
+      shown: all.showing(eye.layers).bits,
+    })
+  }
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
@@ -2198,7 +2247,10 @@ export function* joining(
     const next = () => {
       feeding = undefined
       if (!store?.waits() || performance.now() > until) return
-      if ((!card || card.behind() < 48e6) && store.feed(12e6, 4)) gl.flush()
+      // Where the next picture is about to begin, that one takes the rest in.
+      if (!probe?.untimed && !budget.left(inTime, 0)) return
+      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture, 2]
+      if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
     }
     feeding = setTimeout(next)
@@ -2447,7 +2499,7 @@ export function* joining(
       begins: number[] = []
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
-      const { moves, bends, cuts } = item.whole
+      const { moves, bends, massed, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
       begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
@@ -2466,7 +2518,7 @@ export function* joining(
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
             if (!travels) stand(shape, rows, most)
             copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, massed, travels },
               item: n,
             })
             continue
@@ -2685,7 +2737,7 @@ export function* joining(
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
         // While nobody sees the pictures, none of them has to be on time.
-        if (!card || card.behind() < 48e6)
+        if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
             // After a leap much of the picture is too rough, and a picture that comes later
@@ -2697,7 +2749,13 @@ export function* joining(
             const more =
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             const part = budget.part() * (rests ? 1 : 0.5) + more
-            store?.load(3.5e6 * part, 1.75 * part)
+            // In motion it has to be done before the next picture is due. Twice as many pictures with half
+            // as much in each bring the same. The store takes twice the time for what is urgent.
+            if (rough > leapt * seen) roughAt = frames
+            // Whoever has just come down looks about, so there it is the same as in motion.
+            const even = !probe?.untimed && !(rests && frames - roughAt > 120)
+            const long = even ? Math.min(1.75 * part, budget.left(inTime, 4) / 2) : 1.75 * part
+            store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
             if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)
@@ -2706,7 +2764,10 @@ export function* joining(
       pack()
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
-        if (isEye(camera)) lookAhead(camera)
+        if (isEye(camera)) {
+          lookAhead(camera)
+          if (!unseen && camera instanceof T.PerspectiveCamera) lookForward(camera)
+        }
       }
       // Only now it is known which draws can be repeated: the lists may have grown.
       list?.next()

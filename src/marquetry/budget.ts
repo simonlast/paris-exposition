@@ -22,5 +22,9 @@ export function budgetOf(clock = () => performance.now()) {
       usual = usual ? usual + 0.05 * (Math.min(spent, 3 * usual) - usual) : spent
       return part
     },
+    /** How many milliseconds are left until this one has worked for `long`, and at least `least`. */
+    left(long: number, least: number) {
+      return begun === undefined ? long : Math.max(least, begun + long - clock())
+    },
   }
 }

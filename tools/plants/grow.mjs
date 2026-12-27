@@ -14,6 +14,9 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
+import { alsaceChestnut } from './alsaceChestnut.mjs'
+import { greekChestnut } from './greekChestnut.mjs'
+import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
 
 // Two natural horse chestnuts, an elm with a few forked limbs that rise to
@@ -21,8 +24,8 @@ import { tracedTrees } from './tracedTrees.mjs'
 // along the avenue, as in A45526. Its row runs along x. Last, the airy tree
 // with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
-  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.45 },
-  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.35, thick: 0.5 },
+  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.15, thick: 0.3 },
+  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.25, thick: 0.4 },
   { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 8, loose: true, sprays: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, fine: 0.8, wall: { along: 4, half: 2.2, base: 2 } },
   { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
@@ -46,6 +49,16 @@ const forms = [
   { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
   { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
+  // The three young chestnuts before the court of Provence (A46192S): open hands, closed crowns.
+  ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, level: 0.45, traced })),
+  // The one whose rim hangs before the Greek house (A45553).
+  { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
+  // The young one before the house of Alsace (A48012).
+  { seed: 79, habit: 'traced', tall: 13.4, fine: 0.6, traced: alsaceChestnut },
+  // Two slim ones for close rows and narrow places: grown so, never a wide one pressed together.
+  // Their shelves lie closer, or a slim crown falls into plates (A48012, A45534).
+  { seed: 31, radius: 2.8, lobes: 0.2, lean: 0.03, hang: true, tiers: 0.8, thick: 0.45 },
+  { seed: 44, radius: 2.9, lobes: 0.3, lean: 0.04, hang: true, tiers: 0.7, thick: 0.5 },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -554,7 +567,7 @@ function clearOf({ eye, right, ahead, edge, over, tufts, frame }, p, hang = 0.28
 
 // A tree whose limbs were traced, with leaves only where the plate has them. As in forked(),
 // twigs grow towards free spots, here in a shell round an inside that is bare.
-function traced(rnd, { limbs, rooms, seen, low = 2.9 }) {
+function traced(rnd, { limbs, rooms, seen, low = 2.9, broken = 0 }) {
   const live = []
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   limbs.forEach(([points, radii], k) => {
@@ -599,11 +612,11 @@ function traced(rnd, { limbs, rooms, seen, low = 2.9 }) {
       const p = c.map((v, j) => v + r[j] * q[j])
       const tier = Math.sin(
         5 * p[1] +
-          1.3 * Math.sin(1.3 * p[0] + wave[1]) +
-          1.2 * Math.sin(1.5 * p[2] + wave[2]) +
+          (1.3 + broken) * Math.sin(1.3 * p[0] + wave[1]) +
+          (1.2 + broken) * Math.sin(1.5 * p[2] + wave[2]) +
           0.9 * Math.hypot(p[0], p[2]),
       )
-      if (tier < -0.25 + 0.5 * (rnd() - 0.5)) continue
+      if (tier < -0.25 - 0.3 * broken + 0.5 * (rnd() - 0.5)) continue
       if (r[0] > 3 && out < 0.6 && rnd() < 0.93) continue
       if (p[1] < low || !hangsClear(p)) continue
       spots.push(p)
@@ -706,11 +719,15 @@ function hang(live, rnd, tiers, thick = 0.24) {
     if (index.has(i) || !index.has(n.parent)) return
     starts.push([index.get(n.parent), unit(add(n.at, live[n.parent].at, -1))])
   })
-  // Boughs hold their leaves in level sheets, one above the other, that sink
-  // towards the rim. The light that one lets by feeds the next (A48012).
+  // Boughs hold their leaves in level sheets that sink towards the rim. The light that one lets
+  // by feeds the next. Every bough has its own, at its own height and an arm or two wide, so they
+  // overlap like shingles and never run round the crown as one shelf (A48012).
   const [ta, tb, tc] = [rnd() * 9, rnd() * 9, rnd() * 9]
   const sheet = ([x, y, z]) => {
-    const wave = 0.2 * Math.sin(0.9 * x + ta) + 0.2 * Math.sin(1.1 * z + tb) + 0.1 * Math.sin(1.7 * x - 1.3 * z + tc) - 0.036 * (x * x + z * z)
+    const out = Math.hypot(x, z), ring = Math.floor(out / 1.7 + 0.3 * Math.sin(1.3 * y + tc))
+    const part = Math.floor(((Math.atan2(z, x) + 0.35 * Math.sin(1.1 * y + ta) + 0.7 * ring) / 6.2832) * (3 + 3 * ring))
+    const own = Math.abs(Math.sin(part * 127.1 + ring * 311.7 + ta) * 43758.5) % 1
+    const wave = own * tiers + 0.15 * Math.sin(1.9 * x + ta) + 0.15 * Math.sin(2.1 * z + tb) - 0.03 * out * out - 0.1 * Math.max(0, out - 2.6) ** 2
     const k = Math.round((y - wave) / tiers)
     return k * tiers + wave - y
   }
@@ -1104,7 +1121,7 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const count = n.shoot > (form.thick ?? 0.24) ? 0 : n.shoot ? (n.tip ? 5 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang || form.heads ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
+    const count = n.shoot > (form.thick ?? 0.24) ? 0 : n.shoot ? (n.tip ? 3 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang || form.heads ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -1118,17 +1135,17 @@ export function grow(form) {
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const size = n.shoot ? 0.15 + 0.11 * tier + 0.07 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
+      const size = n.shoot ? 0.19 + 0.14 * tier + 0.09 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
       const span = size * (form.fine ?? 1)
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
       // upper faces to someone in the street. Those of a tuft lie nearly level.
-      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.22 + 0.6 * tier + 0.35 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (form.level ?? 1) * (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.26 + 0.6 * tier + 0.7 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
       const tuft = form.heads?.candles
-      const loose = n.shoot ? (tuft ? 0.34 : 0.4) : 0.75, open = n.shoot ? (tuft ? 0.32 : 0.5) : 0.3
+      const loose = n.shoot ? (tuft ? 0.6 : 0.8) : 0.75, open = n.shoot ? (tuft ? 0.32 : 0.5) : 0.3
       let up = unit([loose * (rnd() - 0.5) + out[0] * open, 1, loose * (rnd() - 0.5) + out[2] * open])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.
@@ -1153,7 +1170,22 @@ export function grow(form) {
   }
   if (form.traced?.seen.cover) carve(live, leaves, rnd, form.traced.seen)
   if (form.traced?.seen.tufts) {
-    const kept = leaves.filter((l) => clearOf(form.traced.seen, l.p, 0))
+    // Bunches of level leaves end raggedly: single hands stand out of them against the sky (A46192S).
+    const { seen } = form.traced
+    const about = () => (form.level ? { ...seen, tufts: seen.tufts.map(([x, y, r]) => [x, y, r * (0.8 + 0.55 * rnd())]) } : seen)
+    const kept = leaves.filter((l) => clearOf(about(), l.p, 0))
+    leaves.length = 0
+    leaves.push(...kept)
+  }
+  if (chestnut && !form.sprays && (form.traced || forked)) {
+    // Many shoots can end in one spot. The first find room there; more would hang as a black ball,
+    // up to 460 leaves in a cube of 30 cm (A46192S).
+    const held = new Map()
+    const kept = leaves.filter(({ p }) => {
+      const k = p.map((v) => Math.floor(v / 0.3)).join()
+      held.set(k, (held.get(k) ?? 0) + 1)
+      return held.get(k) <= 11
+    })
     leaves.length = 0
     leaves.push(...kept)
   }
@@ -1256,7 +1288,7 @@ export function grow(form) {
       : form.airy
         ? 18000
         : form.hang || form.heads || form.traced
-          ? 32000
+          ? 23000
           : 24000
   console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()

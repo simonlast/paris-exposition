@@ -571,7 +571,7 @@ function tub(f: Form) {
       })
   f.use('stucco', clay[2])
   f.box(0, 0, 0, 0.8, 0.565, 0.8)
-  f.use('stone', 0x8b5b41)
+  f.use('stone', 0x9c7a5e)
   f.lathe(
     0,
     0,
@@ -728,7 +728,8 @@ export function villeMarbleGarden() {
     [69.2, 1.6],
   ])
     cone(x, brick.z + 1.0, 0.3, h, 0.05)
-  // The pot: leggy pelargoniums that hang over the rim.
+  // The pot: loose leafy plants with a few blue flowers, and nasturtiums that hang over the rim
+  // on one side. A45409S.
   const r = dice(8, 8)
   grow(
     'leggy',
@@ -742,7 +743,22 @@ export function villeMarbleGarden() {
         size: 0.8 + 0.25 * r(),
         turn: 6.3 * r(),
         tilt: new Vector3(1.2 * q * Math.cos(a), 1, 1.2 * q * Math.sin(a)).normalize(),
-        colour: [0xb5534a, 0xc66a55, 0x6f78b8][i % 3],
+        colour: [0x6a7446, 0x6673b4, 0x6a7446, 0x7c86c4][i % 4],
+      }
+    }),
+  )
+  grow(
+    'flowerTrail',
+    Array.from({ length: 11 }, (_, i) => {
+      const a = i < 7 ? -1.1 + 0.3 * i : 6.3 * r()
+      return {
+        x: pot.x + 0.49 * Math.cos(a),
+        y: 1.1,
+        z: pot.z + 0.49 * Math.sin(a),
+        size: 0.5 + 0.25 * r(),
+        height: 0.22 + 0.28 * r(),
+        turn: Math.PI / 2 - a + 0.5 * (r() - 0.5),
+        colour: i < 7 ? [0xe08a2c, 0xd9742a][i % 2] : 0x8a9456,
       }
     }),
   )

@@ -2,7 +2,7 @@ import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 import { coping, genoise, ridgeTiles, tileRoof } from './provenceRoofs.ts'
-import { crookedStems, jarAt, ledgePots } from './provenceGarden.ts'
+import { crookedStems, jarAt, ledgePots, vineStems } from './provenceGarden.ts'
 import { provenceHearth } from './provenceHearth.ts'
 
 // The Provence pavilion. The house with its tower follows A45671S and A45647S,
@@ -87,10 +87,19 @@ function reveal(f: Form, hole: Hole, z: number, deep: number, closed: boolean) {
   f.quad([l, y, z + deep], [r, y, z + deep], [r, y, z], [l, y, z])
 }
 
-// A wall whose street face, at z = 0, was darkened by a summer of dust: most at the
-// foot and under the sills, in patches and not in bands (A46128S, A46192S). The openings stay without
-// their thickness, see `reveal`.
-function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, holes: Hole[]) {
+// A wall whose street face, at z = 0, was darkened by a summer of dust: brown with splashed
+// earth over the lowest half metre, and streaked under the sills, in patches and not in bands
+// (A46128S, A46192S). The openings stay without their thickness, see `reveal`. `beside` is how high and deep the walls are that go on at its two ends.
+// What they cover is left out: the sunlit end of a wall showed as a pale line where two faces meet.
+function streetWall(
+  f: Form,
+  x0: number,
+  x1: number,
+  top: number,
+  deep: number,
+  holes: Hole[],
+  beside: (readonly [top: number, deep: number] | undefined)[] = [],
+) {
   const foot = 0
   f.use('plaster', rose)
   // The face towards the court, the two ends and the top.
@@ -108,25 +117,32 @@ function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, 
     holes.filter((h) => h[0][1] > foot),
     true,
   )
-  f.quad([x0, foot, -deep], [x0, foot, 0], [x0, top, 0], [x0, top, -deep])
-  f.quad([x1, foot, 0], [x1, foot, -deep], [x1, top, -deep], [x1, top, 0])
+  for (const [i, x] of [x0, x1].entries()) {
+    const [high, back] = beside[i] ?? [foot, 0]
+    const end = (y0: number, y1: number, z: number) => {
+      const [a, b] = i ? [z, -deep] : [-deep, z]
+      f.quad([x, y0, a], [x, y0, b], [x, y1, b], [x, y1, a])
+    }
+    if (high < top) end(high, top, 0)
+    if (high > foot && back < deep) end(foot, Math.min(high, top), -back)
+  }
   f.quad([x0, top, 0], [x1, top, 0], [x1, top, -deep], [x0, top, -deep])
   const base = new Color(rose)
   const bump = (a: number, b: number, n: number) =>
     Math.sin(a * 1.7 + n) * Math.cos(b * 2.1 - n * 1.3) + 0.5 * Math.sin(a * 4.3 - b * 3.1 + n * 2.7)
   const tint = (x: number, y: number): XYZ => {
-    const reach = 0.42 + 0.2 * bump(x, 0, 1)
+    const reach = 0.5 + 0.2 * bump(x, 0, 1)
     const dust = Math.max(0, 1 - y / Math.max(0.15, reach + 0.25)) ** 1.4
-    let k = 0.8 * (1 + 0.045 * bump(x * 0.8, y, 4)) * (1 - 0.32 * dust)
+    let k = 0.8 * (1 + 0.045 * bump(x * 0.8, y, 4)) * (1 - 0.42 * dust)
     // Water from the plant boxes has run down the wall below them.
     for (const h of holes)
       if (h[0][1] > 0.5) {
         const [l, r] = [h[0][0], h[h.length - 1][0]]
         const across = Math.max(0, Math.min(1, (x - l + 0.15) / 0.3, (r + 0.15 - x) / 0.3))
         const down = Math.max(0, h[0][1] - y)
-        if (down > 0) k *= 1 - 0.16 * across * Math.exp(-down / 0.45) * (0.7 + 0.5 * bump(x * 3, 0, 9))
+        if (down > 0) k *= 1 - 0.26 * across * Math.exp(-down / 0.45) * (0.7 + 0.5 * bump(x * 3, 0, 9))
       }
-    return [base.r * k, base.g * k * (1 - 0.03 * dust), base.b * k * (1 - 0.09 * dust)]
+    return [base.r * k, base.g * k * (1 - 0.05 * dust), base.b * k * (1 - 0.2 * dust)]
   }
   const cuts = new Set<number>([x0, x1])
   for (const h of holes) for (const [x] of h) if (x > x0 && x < x1) cuts.add(x)
@@ -278,7 +294,18 @@ function gardenCourt(f: Form) {
   ]
   const [g0, g1] = gate
   const head = arch(g0, g1, -0.1, apex)
-  streetWall(f, wall.x0, wall.x1, wall.top, wall.deep, [holes[0], head, holes[1]])
+  streetWall(
+    f,
+    wall.x0,
+    wall.x1,
+    wall.top,
+    wall.deep,
+    [holes[0], head, holes[1]],
+    [
+      [low, 0.4],
+      [low, 0.4],
+    ],
+  )
   for (const h of holes) reveal(f, h, -wall.deep, wall.deep, true)
   reveal(f, head, -wall.deep, wall.deep, false)
   coping(f, wall.x0 - 0.1, wall.x1 + 0.1, wall.top, -wall.deep, 0)
@@ -289,8 +316,17 @@ function gardenCourt(f: Form) {
   f.box((g0 + g1) / 2, 0, -0.02, g1 - g0 + 0.62, 0.125, 1.2, 0.012)
   f.box((g0 + g1) / 2, 0.125, -0.12, g1 - g0 - 0.01, 0.125, 0.78, 0.012)
   // Low walls either side of the arcade.
-  streetWall(f, wall.x1, passage.west[0] + 0.2, low, 0.4, [])
-  streetWall(f, west - 0.4, wall.x0, low, 0.4, [])
+  streetWall(f, wall.x1, passage.west[0] + 0.2, low, 0.4, [], [[wall.top, wall.deep]])
+  streetWall(f, west - 0.4, wall.x0, low, 0.4, [], [undefined, [wall.top, wall.deep]])
+  // A strip right behind each joint, so that no light from the court shows between the two faces.
+  f.use('plaster', rose)
+  for (const x of [wall.x0, wall.x1])
+    f.quad(
+      [x - 0.03, 0, -0.005],
+      [x + 0.03, 0, -0.005],
+      [x + 0.03, low, -0.005],
+      [x - 0.03, low, -0.005],
+    )
   column(f, west - 0.05, -0.32, low, pier, 0.17, rose)
   column(f, west - 0.1, 0.02 - 0.3, low, 2.8, 0.1, rose)
   // The west wall behind the statue is open in the middle, with a pier on each side.
@@ -309,14 +345,6 @@ function gardenCourt(f: Form) {
     for (let z = z0 + 0.25; z < z1; z += 0.42)
       beam(f, [west + 0.28, pier + 0.3, z], [west - 0.68, pier + 0.3, z], 0.07, 0.1)
   }
-  // Gravel in the court.
-  f.use('mud', 0xd0c8ba)
-  f.quad(
-    [west, ground, -0.4],
-    [passage.west[0], ground, -0.4],
-    [passage.west[0], ground, range.wall],
-    [west, ground, range.wall],
-  )
   // White bases on the bank, with a chain from one to the other. The small painted saint on the left one
   // is left out until it can be carved well.
   f.use('plaster', lime)
@@ -346,6 +374,7 @@ function gardenCourt(f: Form) {
     0.011,
     6,
   )
+  vineStems(f)
   stand(f, -10.79, ground, -1.05)
   // Dark troughs for the geraniums on both sills.
   f.use('wood', 0x3d3a2f)

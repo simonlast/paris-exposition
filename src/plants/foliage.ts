@@ -88,8 +88,9 @@ export type Planting = {
   // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
   // the right one of the front and the one by the fountain (A45403, A46149), and the one that
   // hangs in beside the Spanish pavilion (A45638S). The last is the elm of the garden of the
-  // birds (A45409S). Such a form faces true north.
-  traced?: 0 | 1 | 2 | 3 | 4
+  // birds (A45409S), and then the three before the court of Provence (A46192S) and the
+  // one before the Greek house (A45553). The young one stands before the house of Alsace (A48012). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
   // A narrower chestnut in a closed row, built of upright tufts with dark between them (A45409S).
@@ -107,6 +108,9 @@ export type Planting = {
   // Inside closed canopy, where other crowns hide most of this one.
   within?: boolean | number
 }
+/** From this width down a chestnut is of a slim form, which is so much narrower as grown. */
+const slim = 0.58,
+  asSlim = 1.43
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
 export const treeForm = ({
@@ -126,6 +130,7 @@ export const treeForm = ({
   traced,
   high,
   street,
+  width = 1,
 }: Pick<
   Planting,
   | 'x'
@@ -144,10 +149,12 @@ export const treeForm = ({
   | 'traced'
   | 'high'
   | 'street'
->) => {
-  if (street !== undefined) return (elm ? 19 : 21) + street
-  if (traced !== undefined) return 11 + traced
-  if (high) return 17 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+> & { width?: number }) => {
+  if (street !== undefined) return (elm ? 23 : 25) + street
+  // The tufted chestnut has the number after the elm.
+  if (traced === 9) return 27
+  if (traced !== undefined) return 11 + traced + Number(traced > 4)
+  if (high) return 21 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
   if (tufted) return 16
@@ -157,10 +164,12 @@ export const treeForm = ({
   if (cedar) return 5
   if (airy) return 4
   if (wall) return 3
-  return elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40)
-    ? 2
-    : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  if (elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40)) return 2
+  // A grown tree pressed that narrow is a column with a mast in it, so slim ones are grown apart.
+  return (width < slim ? 28 : 0) + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 }
+/** How wide its crown is drawn, as a share of its form as grown. */
+export const widthOf = (tree: Planting) => tree.width * (treeForm(tree) > 27 ? asSlim : 1)
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
@@ -421,7 +430,9 @@ export function* grove(
   yield
   const showGardens = yield* plantGardens(scene, plants, clock)
   yield
-  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
+  const matrixOf = (tree: Planting) => {
+    const { x, z, height, angle, lean, wall, forked, traced, lift = 0 } = tree,
+      width = widthOf(tree)
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)

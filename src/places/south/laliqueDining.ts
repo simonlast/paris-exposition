@@ -393,7 +393,9 @@ function windowPane() {
       const up = (y - sill) / h
       const streak = cloud(x * 90, y * 0.5) * 0.6 + cloud(x * 210, y * 0.9) * 0.4
       const day = 0.9 + 0.05 * up - 0.1 * ease(0.85, 1, Math.abs(x) / g) + 0.07 * (streak - 0.5)
-      return shade(0xeff1ea, clamp(day - 0.3 * jets(x / w, (up - 0.06) / 0.88)))
+      // As bright as the walls let it be: with one exposure for the whole room the full day behind the
+      // glass burnt out, and the fountain with it.
+      return shade(0xeff1ea, 0.42 * clamp(day - 0.3 * jets(x / w, (up - 0.06) / 0.88)))
     },
   )
   return named('lit window', g2)

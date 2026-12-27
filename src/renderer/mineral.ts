@@ -1,9 +1,17 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
+import { pebbles } from './pebbles.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
-import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
+import {
+  flagCourt,
+  gravelCourt,
+  looseGravel,
+  sandCourt,
+  slabCourt,
+  villageCourt,
+} from '../ground/layout.ts'
 import { wornGLSL } from './worn.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
@@ -295,7 +303,7 @@ vec3 dice3(vec2 c){
   vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
   return fract((q.xxy+q.yzz)*q.zyx);
 }
-// Pale lines left by tyres on dry dust, about 10 cm wide and in pairs. Measured
+// Pale lines left by tyres on dry dust, a hand or two wide and in pairs. Measured
 // on A45486 and A45522S laid flat: they run nearly along the road, wander, and
 // cross at a few degrees. 'at' is metres across and along, dx and dy its slopes
 // on the screen. Lines finer than a pixel keep their mean shade.
@@ -307,9 +315,9 @@ float tyreTracks(vec2 at,vec2 dx,vec2 dy){
     float q=at.x+lean_[k]*at.y+.6*sin(phase), slope=lean_[k]+.6*wave[k]*cos(phase);
     float w=abs(dx.x+slope*dx.y)+abs(dy.x+slope*dy.y);
     float cell=floor(q/wide[k]); vec3 roll=dice3(vec2(cell,float(k)*17.3+5.));
-    float r=.022+.028*roll.y, e=abs(abs(q-(cell+.5+.45*(roll.x-.5))*wide[k])-.7);
+    float r=.03+.045*roll.y, e=abs(abs(q-(cell+.5+.45*(roll.x-.5))*wide[k])-.7);
     float line=(1.-smoothstep(r,r+.03+w,e))*min(1.,(2.*r+.03)/max(w,2.*r+.03));
-    float seen=smoothstep(-.4,.6,sin(at.y*(.05+.07*roll.z)+40.*roll.x));
+    float seen=smoothstep(-.9,.9,sin(at.y*(.05+.07*roll.z)+40.*roll.x));
     sum+=line*seen*mix(.3,1.,roll.z)*(roll.y>.8?-.8:1.);
   }
   return sum;
@@ -349,7 +357,7 @@ const bankDust = `
 const deckDust = `
         size_=1.; along_=walk?p.yx:lane; more_=walk?-.22:-.1; uneven_=walk?.5:.25;
         const bool gate=false, court=false;
-        const float rim=0., veil=0.;`
+        const float rim=0., veil=0., south_y=0.;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -389,7 +397,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -449,15 +457,26 @@ ${village}
         float packed=1.-smoothstep(-72.,-62.,p.y);
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
+        // So did some courts, and the street of the village in July.
+        float chips_=max(gallery_,.75*village);
+        ${looseGravel
+          .map(
+            ([x, z, w, d]) =>
+              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); chips_=max(chips_,smoothstep(-1.5,1.5,min(in_.x,in_.y))); }`,
+          )
+          .join('\n        ')}
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
         float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
-        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.8*gallery_;
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*chips_-.1*village+.16*brown_, uneven_=.7+.8*chips_;
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
-        if(strewn) laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);`
+        if(strewn){
+          laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
+          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))));
+        }`
         }
 
         ${
@@ -558,7 +577,10 @@ ${slabs}
             // A45523S). It is dry, so the two differ little in tone. On the lanes of the court the
             // stones are nearly square, with wide dark joints between rows (A45561S). Streets in use were swept darker (A48046S, A45693S).
             float dusted=gate?mix(.56+.34*way.z,1.,.6*veil):orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
-            g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.-.8*veil:0.));
+            // Towards the gate it was nearly one grey, with pale freckles (A46338S), and only before
+            // Italy do bare and dusted patches lie side by side (A45523S).
+            float even_=.5+.5*smoothstep(-142.,-129.,south_y);
+            g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?(1.-.8*veil)*even_:0.));
             g.tilt=g.tilt*turn;
             // Where no dust has blown over it, the granite before Italy is a mid grey (A45523S, A47919S).
             if(gate) g.colour*=mix(.82,1.,max(veil,rim));
@@ -633,7 +655,7 @@ ${slabs}
             vec2 sx=dFdx(surfacePoint.xz), sy=dFdy(surfacePoint.xz);
             if(east){ sx=vec2(sx.y+.1*sx.x,sx.x); sy=vec2(sy.y+.1*sy.x,sy.x); }
             float tracks=turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);
-            g.colour*=1.+.12*(1.3-laid.loose)*tracks;
+            g.colour*=1.+.21*(1.3-laid.loose)*tracks;
             // Tyres press a few millimetres into the dust, so one lip of a track
             // is lit and the other shaded (753).
             float rut=wheels+.8*tracks, det=dx.x*dy.y-dx.y*dy.x;
@@ -716,9 +738,10 @@ ${soil}
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
         }
-        // The street of the village was nearly grey, like its walls, and a third lighter
-        // than the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The street of the village was nearly grey, like its walls, with broad soft stains. Fresh in
+        // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
+        // trodden to half of that (A47987S, A47996S).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.02,1.07)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}

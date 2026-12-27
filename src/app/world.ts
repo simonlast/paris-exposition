@@ -55,7 +55,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -70,6 +70,7 @@ import transferURL from '../light/delza-daylight.bin?url'
 import { shopLighting } from '../places/bridge/shops/shopLighting'
 import { shopField } from '../places/bridge/shops/shopField'
 import { joinInTurns } from '../renderer/joined'
+import { keepLooks } from '../renderer/looks.ts'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
@@ -247,6 +248,7 @@ export async function world(
       rush: apart.rush,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
+      looks: apart.looks,
       free: apart.free,
     }
   })
@@ -471,6 +473,7 @@ export async function world(
   let refined = Promise.resolve()
   // Ends when the file of the first view is on the card.
   let filed: Promise<unknown> | undefined
+  keepLooks(scene)
   const joined = probe?.apart
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
@@ -688,6 +691,10 @@ export async function world(
   let previousHeight = 0
   // When the view last changed.
   let movedAt = 0
+  // While the pictures of the way in still fade before it, nobody sees what the scene lacks behind them.
+  let shows: (() => void) | undefined
+  // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
+  let shapesFirst = false
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
@@ -776,12 +783,21 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
+<<<<<<< HEAD
     // Not while a place is still coming, as that takes time of its own.
     if (!still && !rested && !joined?.landing())
       stages.came(begun - before, begun, (stage) => ratioFor(w, h, devicePixelRatio, false, stage) ** 2)
     before = begun
     rested = still
     const stage = stages.stage()
+=======
+    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
+    // Not while a place is still coming, as that takes time of its own.
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
+    before = begun
+    rested = still
+    const stage = lens ? undefined : stages.stage()
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
@@ -793,10 +809,16 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
+<<<<<<< HEAD
     // The picture itself keeps its size, so that nothing changes but the scene when one stops.
     const full = sweep || (lens && crop?.nativePixels) ? ratio : ratioFor(w, h, devicePixelRatio, true)
     if (canvas.width !== Math.floor(w * full) || canvas.height !== Math.floor(h * full))
       renderer.setDrawingBufferSize(w, h, full)
+=======
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
+    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
+      renderer.setDrawingBufferSize(w, h, ratio)
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
@@ -827,7 +849,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
+    if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
@@ -876,7 +898,10 @@ export async function world(
     }
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
-    if (moved) movedAt = performance.now()
+    if (moved) {
+      movedAt = performance.now()
+      shows?.()
+    }
     // Shapes that were on their way when a shadow was drawn, or late statues and plants once
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all.
@@ -1082,7 +1107,11 @@ export async function world(
           paint()
         },
       },
+<<<<<<< HEAD
       ratio / full,
+=======
+      Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined
@@ -1178,6 +1207,7 @@ export async function world(
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true, camera)
+    shapesFirst = true
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
@@ -1205,7 +1235,17 @@ export async function world(
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     doorShut = false
-    joined?.unseen(false)
+    // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
+    // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
+    shows = () => {
+      shows = undefined
+      shapesFirst = false
+      joined?.unseen(false)
+      library.looks()
+      window.dispatchEvent(new Event('picture'))
+    }
+    if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
+    else shows()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.

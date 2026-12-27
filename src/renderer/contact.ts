@@ -100,7 +100,15 @@ const farSun = `
 // Reconstruct metric camera-space positions, including the plate's lens shift.
 // The pixel read from each block of four by four.
 const reach = 2
+<<<<<<< HEAD
 const placed = `
+=======
+// The contact shade around a pixel, smoothed over its own surface.
+/** How much more the picture is sharpened for each dot of the scene that it lacks. */
+const lacking = 4
+
+const contactShade = `
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
@@ -225,7 +233,11 @@ export function contactPass() {
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
+<<<<<<< HEAD
     // The picture in the dots of the screen, and the size of one of those.
+=======
+    // The scene laid out over all dots of the picture, and the size of one of those.
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     drawn: { value: target.texture },
     dots: { value: new T.Vector2() },
     crisp: { value: 0 },
@@ -277,8 +289,13 @@ export function contactPass() {
       vertexShader: `varying vec2 st;uniform float walk;uniform highp sampler2D meter,opened;
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+<<<<<<< HEAD
       fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
    uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
+=======
+      fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
    uniform float recession,crisp,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${placed}
@@ -349,6 +366,8 @@ export function contactPass() {
      // Only as much as earlier frames have softened it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
      float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     // And as much as it lacks where the scene has fewer dots than the picture.
+     kept+=${lacking.toFixed(1)}*(pixels.x/dots.x-1.);
      source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
@@ -454,7 +473,9 @@ export function contactPass() {
      vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
      vec3 delta=distant(u)-p;
      float d=length(delta);
-     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
+     // What leaves the picture takes its shade along little by little, not from one step to the next.
+     vec2 rim=min(u,1.-u);
+     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d))*smoothstep(0.,.1,min(rim.x,rim.y));
     }
     }
     #pragma unroll_loop_end
@@ -646,7 +667,11 @@ export function contactPass() {
     uniforms.lapse.value = jumped ? -1 : dt
   }
   const whole = new T.Vector4(0, 0, 1, 1)
+<<<<<<< HEAD
   const steady = steadyPass(uniforms)
+=======
+  const steady = steadyPass(uniforms, contactShade)
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
   const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
@@ -664,8 +689,13 @@ export function contactPass() {
     time = 0,
     part = whole,
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
+<<<<<<< HEAD
     // With how many dots the scene is drawn for one of the screen's, along each side.
     share = 1,
+=======
+    // With how many dots the scene is drawn for one of the picture's, along each side.
+    across = 1,
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -704,7 +734,11 @@ export function contactPass() {
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width: wide, height: high } = renderer.domElement
+<<<<<<< HEAD
     const fewer = larger.can(renderer) ? Math.min(1, share) : 1
+=======
+    const fewer = larger.can(renderer) ? Math.min(1, across) : 1
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     const width = Math.floor(wide * fewer),
       height = Math.floor(high * fewer)
     // Only the near-field contact pass samples the resolved depth.
@@ -783,7 +817,11 @@ export function contactPass() {
     }
     uniforms.drawn.value =
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
+<<<<<<< HEAD
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, width * height)
+=======
+    uniforms.steady.value = steady.render(renderer, camera, wide, high, time)
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {

@@ -254,7 +254,7 @@ export class Tiers extends T.LOD {
       mesh.instanceMatrix.array.set(form.matrix)
       mesh.instanceColor = new T.InstancedBufferAttribute(form.color.slice(), 3)
       mesh.receiveShadow = true
-      mesh.userData.customFinish = shape.name.startsWith('glazed')
+      mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
       // Drawn curtains let the day into the room behind them.
       if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
       if (all) return mesh

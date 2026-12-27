@@ -1,3 +1,6 @@
+// For the plants in src/plants/coursBeds.ts.
+export { concordeBays, concordeTubs } from './concorde.ts'
+export { czechSite } from './plan.ts'
 import { cutting } from '../../renderer/cutting.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'

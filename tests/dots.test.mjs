@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
 test('a MacBook gets all of its dots at rest, and as many as before in motion', () => {
@@ -23,6 +23,7 @@ test('the eye rests a moment after its last change', () => {
   assert.equal(rests([1, 3], 500).rests, false)
   assert.equal(rests([1, 3], 550).rests, true)
 })
+<<<<<<< HEAD
 /** A page of a MacBook: how many dots a stage has. */
 const page = (stage) => ratioFor(1512, 982, 2, false, stage) ** 2
 /** Walks `pictures` pictures long before a card that takes `fixed` ms and `each` for a million dots. */
@@ -68,4 +69,72 @@ test('no dots are taken where the page is late and not the card, and none change
   const silent = stagesOf()
   for (let i = 0; i < 200; i++) silent.came(33.3, 33 * i, page)
   assert.equal(silent.stage(), first)
+=======
+test('more dots in motion where there is time, from the next time one sets off, and fewer at once', () => {
+  const walk = (stages, ms, from, many = 60) => {
+    for (let i = 0; i < many; i++) stages.took(ms, from + 16 * i)
+    return stages.stage()
+  }
+  const setsOff = (stages, now) => (stages.setsOff(1512, 982, 2, now), stages.stage())
+  const quick = stagesOf()
+  assert.equal(setsOff(quick, 0), 1, 'nothing is known yet')
+  assert.equal(walk(quick, 16.7, 0), 1, 'never in the middle of a walk')
+  assert.equal(setsOff(quick, 2000), 2)
+  assert.equal(setsOff(quick, 2100), 2, 'the new number has to prove itself first')
+  walk(quick, 16.7, 3000)
+  assert.equal(setsOff(quick, 5000), 3)
+  assert.equal(walk(quick, 25, 6000, 24), 1, 'too slow twice over')
+  walk(quick, 16.7, 9000)
+  assert.equal(setsOff(quick, 30_000), 1, 'no second try right away')
+  assert.equal(setsOff(quick, 200_000), 2)
+  // One late picture in a walk is nothing.
+  for (let i = 0; i < 60; i++) quick.took(i % 20 ? 16.7 : 33.3, 200_000 + 17 * i)
+  assert.equal(quick.stage(), 2)
+  const slow = stagesOf()
+  for (let i = 0; i < 60; i++) slow.took(i % 4 ? 16.7 : 33.3, 17 * i)
+  assert.equal(setsOff(slow, 2000), 1)
+  // A screen with one dot for each has nothing to gain.
+  const plain = stagesOf()
+  walk(plain, 2, 0)
+  plain.setsOff(1512, 982, 1, 2000)
+  assert.equal(plain.stage(), 1)
+})
+test('where the card falls behind for long, half the dots are drawn, and all again some way on', () => {
+  const stages = stagesOf()
+  const walk = (ms, from, many = 80, at = { x: 0, z: 0 }) => {
+    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, at)
+    return stages.stage()
+  }
+  const setsOff = (now, x) => (stages.setsOff(1512, 982, 2, now, { x, z: 0 }), stages.stage())
+  assert.equal(drawnAt(stages.stage()), 1)
+  assert.equal(
+    walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
+    1,
+    'bursts of late pictures, as while something loads',
+  )
+  assert.equal(
+    walk(() => 18, 20_000, 400),
+    1,
+    'a little late',
+  )
+  assert.equal(
+    walk(() => 21, 40_000, 40),
+    1,
+    'only once',
+  )
+  assert.equal(drawnAt(walk(() => 21, 41_000)), 0.5)
+  assert.equal(
+    ratioFor(1512, 982, 2, false, 0),
+    ratioFor(1512, 982, 2, false, 1),
+    'the picture stays as large',
+  )
+  walk(() => 17, 43_000)
+  assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
+  assert.equal(setsOff(51_000, 16), 1)
+  walk(() => 21, 52_000, 120, { x: 16, z: 0 })
+  assert.equal(stages.stage(), 0)
+  walk(() => 17, 55_000)
+  assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
+  assert.equal(setsOff(60_000, 47), 1)
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
 })

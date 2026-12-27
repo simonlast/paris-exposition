@@ -390,7 +390,7 @@ export function potTrail(w: Weave) {
 // colour of the plant, hide among them. About 0.6 m tall. A47177, A47960S.
 export function capucine(w: Weave) {
   const dark: Rgb = [0.045, 0.085, 0.034],
-    fresh: Rgb = [0.18, 0.245, 0.1]
+    fresh: Rgb = [0.165, 0.21, 0.1]
   for (let k = 0; k < 3; k++) {
     w.part(1, k)
     const path = shoot(

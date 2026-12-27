@@ -33,6 +33,7 @@ Turning and running were measured before large pieces were left whole, walking a
 
 - **Remembering walls too.** Walking past a trunk, a large surface behind it came out in patches, up to eight pictures late (`npm run test:renderer -- motion "past a trunk"`). A piece with more than 64 dots to a block is now drawn whole always. It costs little for what one sees of it.
 - **Going by that size alone.** In a small window a trunk that came out from behind another one still came in patches (`motion "the window"`, 3 to 8 of 81 pictures, and `motion "a random"`, 6 of 301). So whatever is closed, which is all that is drawn from its front only, is now whole always. Only leaves and blades are left out. Both tests are right then, and Moser's garden saves as much: 2.76 million triangles become 1.45 walking.
+- **Going by whether backs are drawn.** A roof of tiles that are seen from both sides still came in patches beside a trunk, for one picture, in about 1 of 6 runs with a slow card (`motion "the window"`, picture 19). Awnings, flags and curtains are such surfaces too. Now only shapes that say they are made of many small loose parts (`geometry.userData.massed`, beds and leaves) are left out by memory. Everything else is always whole.
 
 ## Open
 

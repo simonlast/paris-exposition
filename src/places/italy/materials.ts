@@ -34,7 +34,9 @@ vec3 aged(vec3 c,float porous){
   float drip=smoothstep(.3,.56,run);
   float coping=smoothstep(18.55,19.55,vSite.y)*step(vSite.y,19.85);
   float under=smoothstep(15.2,16.3,vSite.y)*(1.-smoothstep(16.6,17.,vSite.y));
-  c*=1.-wall*drip*(.13*porous+.42*coping+.16*under);
+  // The whole band under the gutter is greyer than the stone below it (A45523S, A47919S).
+  float band=smoothstep(18.35,18.6,vSite.y)*step(vSite.y,19.85);
+  c*=1.-wall*(band*(.27+.5*(cloud-.33))+drip*(.13*porous+.42*coping+.16*under));
   // Soot lies under the lip of the gutter and in thin runs below it, a few of
   // them long (A45523S, A47919S).
   float lip=smoothstep(19.56,19.7,vSite.y)*(1.-smoothstep(19.72,19.78,vSite.y));
@@ -67,9 +69,13 @@ const street: Record<StreetFinish, Patch> = {
     float broad=texture2D(grain,vPlan*.19+tone).g-.245;
     float sand=texture2D(grain,vPlan*4.3).g-.245;
     float cloud=texture2D(weather,vPlan*vec2(.21,.27)).r-.35;
+    // Clouds as broad as the trowel's reach, some cream and some cold grey. In June the piers
+    // send back four fifths of what the white trim does (A45523S, A45525).
+    float swept=texture2D(weather,vPlan.yx*vec2(.09,.13)+.61).r-.35;
     float veins=texture2D(weather,vPlan*vec2(.55,.8)+tone*5.).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.24*cloud)*vec3(.72,.735,.765);
+    vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.55*cloud-.5*swept)*vec3(.6,.607,.605);
+    c*=mix(vec3(1.),vec3(1.03,1.,.95),clamp(3.*swept,-1.,1.));
     c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
     c*=1.-.16*pit;c*=1.-.02*joint;
     c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
@@ -83,7 +89,8 @@ const street: Record<StreetFinish, Patch> = {
     float j=abs(fract(vPlan.x/1.46)-.5)*1.46;
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+1.4*fine+.5*broad-.14*vein)*vec3(.79,.79,.79);
+    float stain=texture2D(weather,vSite.xy*.31+vSite.z*.31).r-.35;
+    vec3 c=diffuseColor.rgb*(1.+1.4*fine+.5*broad-.3*vein-.3*stain)*vec3(.79,.79,.79);
     c*=1.-.13*joint;
     c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },
@@ -119,15 +126,16 @@ float proud(vec2 p,vec2 soft){
     vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    float far=smoothstep(.4,1.3,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
+    // Courses two pixels high already beat against the pixels in slanting bands.
+    float far=smoothstep(.31,.82,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
     vec3 straw=vec3(.49,.43,.352),cream=vec3(.55,.495,.42),rose=vec3(.43,.36,.302),umber=vec3(.31,.26,.222);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.91+.18*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.43,.377,.315),.6);
+    fired=mix(fired,vec3(.43,.377,.315),.36);
     // Far off, courses finer than a pixel leave a mottled grey-rose.
     // Laid flat along the courses, it is filtered with distance and cannot crawl.
     float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
-    fired=mix(fired,vec3(.42,.37,.325)*(1.+1.1*mottle),far);
+    fired=mix(fired,vec3(.42,.37,.325)*(1.+.6*mottle),far);
     vec2 edge=brickEdge(part,cell.x);
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);

@@ -583,7 +583,6 @@ function bowl(f: Form, x: number, y: number, z: number) {
     0.03,
     10,
   )
-  f.ball(x, y + 0.34, z, 0.22, 170, [0x4d5f33, 0x647444, 0xa5516a, 0xb98a9a], 0.075, 0.45)
 }
 // Outline of the pointed bed, each side drawn in a little.
 function bed(): [number, number][] {
@@ -668,7 +667,6 @@ function kiosk(f: Form) {
     ],
     28,
   )
-  f.ball(u, 0.12, w, 0.58, 420, [0x4d5f33, 0x647444, 0xa04030, 0x8b5a40], 0.075, 0.3)
   f.use('wood', 0x6b655b)
   f.lathe(
     u,

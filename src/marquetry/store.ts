@@ -60,15 +60,24 @@ type Inner = Shape & {
  * For a shape whose copies stand all over the place: which of its steps come before anybody needs them and
  * stay, by the error in metres that they mend. Those down to `outline` come first of all, as without
  * them it shows something else: a crown of leaves throws the shadow of a block. Those down to `later` come
- * once all shapes have their outline.
+ * once all shapes have their outline. With `share` it is that much of the largest error of the shape, if
+ * that is less: of a plant that is off by 7 cm at most, those few steps make leaves of large triangles.
  */
-export type Everywhere = { outline?: number; later: number }
+export type Everywhere = { outline?: number; later: number; share?: number }
+/** From which error in metres on the steps of a shape come early. */
+export function laterOf({ later, share }: Everywhere, { steps }: Pick<Shape, 'steps'>) {
+  if (!share) return later
+  let largest = 0
+  for (let i = 4; i < steps.length; i += 5) largest = Math.max(largest, steps[i])
+  return Math.min(later, share * largest)
+}
 /** What serves both, if two that share a shape say otherwise. */
 export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undefined =>
   a && b
     ? {
         outline: Math.min(a.outline ?? Infinity, b.outline ?? Infinity),
         later: Math.min(a.later, b.later),
+        share: a.share && b.share ? Math.min(a.share, b.share) : (a.share ?? b.share),
       }
     : (a ?? b)
 const most = 1 << 20
@@ -994,9 +1003,10 @@ export function storeOf(
     often = []
     for (const shape of shapes) {
       if (shape.gone) continue
+      const { outline = Infinity } = shape.everywhere ?? {}
+      const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       for (let step = 0; step < shape.state.length; step++) {
-        const error = shape.steps[5 * step + 4],
-          { outline = Infinity, later = Infinity } = shape.everywhere ?? {}
+        const error = shape.steps[5 * step + 4]
         const off = error >= outline ? 1 + error : offWithout(shape, step)
         if (off) worst.push({ shape, step, off })
         else if (error >= later) often.push({ shape, step, error })

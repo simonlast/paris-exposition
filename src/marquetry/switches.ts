@@ -24,6 +24,8 @@ export interface Switches {
   sorted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
   turns?: number
+  // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.
+  serves?: number
   // Also draw triangles that make no dot in the picture.
   uncut?: boolean
   // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).
@@ -34,6 +36,8 @@ export interface Switches {
   whole?: (g: import('three').BufferGeometry) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
+  // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.
+  unranged?: boolean
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
@@ -47,11 +51,19 @@ export interface Switches {
   hardMirrors?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
+  /** Tells the milliseconds, where pictures are drawn slower than a visitor's. */
+  clock?: () => number
+  /** Asks for nothing that the eye sees only in a second. */
+  noForward?: boolean
+  /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
+  untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
+  /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
+  queued?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
@@ -65,6 +77,8 @@ export interface Switches {
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
+  // For timing: numbers go over those that the last picture is still drawn with, as before.
+  waits?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

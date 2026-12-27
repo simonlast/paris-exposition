@@ -7,11 +7,18 @@ globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 // A card that only remembers what it was told.
 function stage(count, rare = () => false, mirrored = () => false) {
   let written = 0
+<<<<<<< HEAD
+=======
+  /** All that the card was told to write into. */
+  const filled = new Set()
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
   const device = {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
-      writeBuffer: (to, at, from, start, many) =>
-        to.words.set(start === undefined ? from : from.subarray(start, start + many), at / 4),
+      writeBuffer(to, at, from, start, many) {
+        filled.add(to)
+        to.words.set(start === undefined ? from : from.subarray(start, start + many), at / 4)
+      },
       submit() {},
     },
     createShaderModule: () => ({}),
@@ -25,6 +32,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
           setBindGroup: (_i, { entries }) => (lists = entries.map(({ resource }) => resource)),
           dispatchWorkgroups() {
             const [to, values, numbers] = lists
+            filled.add(numbers.buffer)
             for (let i = 0; i < to.size / 4; i += 2)
               numbers.buffer.words[to.buffer.words[i]] = values.buffer.words[to.buffer.words[i + 1]]
           },
@@ -74,6 +82,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
   /** One frame. Gives how many were drawn the usual way and how many were wrong. */
   return {
     list,
+    filled,
     frame(world) {
       list.next()
       // As when pictures sharpen or arrive.
@@ -323,3 +332,29 @@ test('What gets another picture only now and then stays where it is', () => {
   }
   assert.ok(all / 200 < 100, `${all / 200} written down in a frame`)
 })
+<<<<<<< HEAD
+=======
+
+test('Numbers that the last frame was drawn with are left alone', () => {
+  const { frame, list, filled } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  const drawnWith = () => new Set(list.play().flatMap(({ full }) => full.map(({ buffer }) => buffer)))
+  for (let i = 0; i < 90; i++) frame(world)
+  let before = drawnWith()
+  for (let i = 1; i < 90; i++) {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    if (i % 9 === 0) world.looks[i] = i
+    filled.clear()
+    frame(world)
+    if (i > 5) for (const one of before) assert.ok(!filled.has(one), `written over in frame ${i}`)
+    before = drawnWith()
+    assert.ok(before.size < 2)
+  }
+  // At rest nothing is written.
+  for (let i = 0; i < 700; i++) frame(world)
+  filled.clear()
+  for (let i = 0; i < 70; i++) frame(world)
+  assert.equal(filled.size, 0)
+})
+>>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
