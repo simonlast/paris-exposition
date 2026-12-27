@@ -42,6 +42,7 @@ import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { riverSurface } from '../renderer/river'
 import {
+  riverFrom,
   riverInView,
   reflectCamera,
   riverBehindBank,
@@ -974,7 +975,7 @@ export async function world(
     if (
       reflects &&
       !hides &&
-      ((moved && !riverLasts.serves(camera)) ||
+      ((moved && !riverLasts.serves(camera, riverFrom(frustum, camera.position))) ||
         relit ||
         again ||
         unmirrored ||
