@@ -2756,7 +2756,12 @@ export function* joining(
             store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
             if (rough > leapt * seen) feedOn()
           }
-        if (isEye(camera)) restedAt.copy(camera.matrixWorld)
+        // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
+        if (isEye(camera)) {
+          if (!restedAt.equals(camera.matrixWorld) && !probe?.noRoomAhead && fills(camera))
+            store?.makeRoom()
+          restedAt.copy(camera.matrixWorld)
+        }
         others = 0
       } else others++
       pack()

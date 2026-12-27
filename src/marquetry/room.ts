@@ -10,6 +10,8 @@ const part = 8
 // Runs up to this long have a list for each length, longer ones for each power of two.
 const exact = 1024
 const lists = exact + 32
+// Hardly any piece takes more texels.
+const large = 512
 
 export function roomIn(rows: number) {
   const parts = (rows * across) / part
@@ -28,6 +30,9 @@ export function roomIn(rows: number) {
   // A bit for each list with something in it.
   const some = new Int32Array(Math.ceil(lists / 32))
   let top = 0
+  // The parts of free runs that hold any piece.
+  let open = 0
+  const holds = (length: number) => (length >= large / part ? length : 0)
   const listOf = (length: number) => (length < exact ? length : exact + 31 - Math.clz32(length))
 
   function enter(at: number, length: number) {
@@ -38,6 +43,7 @@ export function roomIn(rows: number) {
         more.set(old)
         return more
       })
+    open += holds(length)
     from[one] = at
     long[one] = length
     ends[at] = ends[at + length - 1] = one
@@ -53,6 +59,7 @@ export function roomIn(rows: number) {
     const at = from[one],
       length = long[one],
       list = listOf(length)
+    open -= holds(length)
     if (before[one]) behind[before[one]] = behind[one]
     else first[list] = behind[one]
     if (behind[one]) before[behind[one]] = before[one]
@@ -103,6 +110,8 @@ export function roomIn(rows: number) {
       }
       enter(start, end - start)
     },
+    /** So many texels are free where any piece fits, and not in small gaps. */
+    open: () => part * open,
     /** The rows that were ever used. */
     rows: () => Math.ceil((top * part) / across),
   }
