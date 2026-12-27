@@ -121,7 +121,8 @@ const masses: Outline[] = [
     [-36.2, 16.6],
   ],
   [
-    [-50.2, 20.7],
+    // Well clear of the way that turns down from the stairs.
+    [-50.6, 20.7],
     [-52.4, 20.7],
     [-52.2, 14.2],
   ],
