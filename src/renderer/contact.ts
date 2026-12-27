@@ -262,6 +262,13 @@ export function contactPass() {
     c=min(c,knee)+(1.-knee)*over*pow(1.+pow(over,vec3(1.2)),vec3(-1./1.2));
     return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }
+   // Small shadows are found dot by dot, yes or no, and a thin one under a ledge broke up into black
+   // dashes. So each dot shares its shade with the ones around it.
+   float shaded(){
+    vec2 a=.5*pixels,b=vec2(a.x,-a.y);
+    return .25*(textureLod(steady,st+a,0.).a+textureLod(steady,st-a,0.).a
+     +textureLod(steady,st+b,0.).a+textureLod(steady,st-b,0.).a);
+   }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec4 held=textureLod(steady,st,0.);
@@ -288,7 +295,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=walk>0.?held.a:mix(settled(),1.,lit*.7);
+     rgb*=walk>0.?shaded():mix(settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
