@@ -66,12 +66,13 @@ export function flagstones() {
           rock*=1.-.55*chip;
           // Dirt creeps in from the joints.
           rock*=1.-(swept?.1:.3)*(1.-smoothstep(0.,.12,edge+.12*(quick.b-.5)));
-          // One stone in four is cracked across.
+          // One stone in four is cracked across. The crack wanders slowly and jumps a little:
+          // read at full sharpness, the noise crossed itself and looked like scribbling.
           float crack=0.;
           if(level&&fract(vWhich*13.)>.66){
             vec2 q=vStone.xz; if(vHalf.z>vHalf.x) q=q.yx;
             float way=fract(vWhich*29.)-.5;
-            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.34*(texture2D(wearMap,vec2(q.y*.35,vWhich)).b-.5)-.006*(quick.g-.5);
+            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.4*(textureLod(wearMap,vec2(q.y*.35,vWhich),5.).b-.5)-.035*(textureLod(wearMap,vec2(q.y*.35,vWhich),2.5).b-.5)-.004*(quick.g-.5);
             crack=(1.-smoothstep(.0015,.004+foot,abs(line)))*min(1.,.007/foot);
             rock*=1.-.6*crack;
           }

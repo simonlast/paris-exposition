@@ -11,6 +11,7 @@ export type Finish =
   | 'plaster'
   | 'limewash'
   | 'roughcast'
+  | 'tyrol'
   | 'mud'
   | 'stucco'
   | 'spatter'

@@ -7,7 +7,6 @@ import { made } from '../../loading/workshop/made.ts'
 import { beforehand } from '../../loading/beforehand/index.ts'
 import { daub, pebbles, wicker } from './fields.ts'
 import { scanGLSL } from '../../renderer/scans.ts'
-import { crooked, crookedPars } from '../../renderer/worn.ts'
 import { siteOf } from '../../renderer/site.ts'
 
 // Fields that take longest come with the build, others from a worker at every visit, as they
@@ -150,6 +149,7 @@ const shades = `
     float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
     // Coloured paint covers the grain more than lime wash does.
     skin*=mix(.35,1.,1.-smoothstep(.35,.7,(hi-lo)/max(hi,.02)));
+    isTrowelled=finish==1&&tone.y<.9?1.:0.;
     stoneSkin(stoneScans,wear,vSite,out_,vec2(0.),skin,diffuseColor.rgb,skinBump,skinDull);
     skinDull*=skin;
     // Edges lose their paint first, and here and there a corner of plaster.
@@ -157,13 +157,15 @@ const shades = `
     diffuseColor.rgb*=1.+.08*edge-.38*chip;
     skinBump+=chip*.5*vec3(0.,-1.,0.);
   }
-  if(WORN>0.&&skin<=0.&&(finish==1||finish==8||finish==9)){
+  if(skin<=0.&&(finish==1||finish==8||finish==9)){
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
     vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
+    // Mud dries in patches a pace wide, dark and pale (A45405).
+    stainShare=finish==1&&tone.x>.8?1.5:finish==1?.36:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
-      max(length(wx),length(wy)),along,across,diffuseColor.rgb,skinBump);
+      max(length(wx),length(wy)),diffuseColor.rgb);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);
-    diffuseColor.rgb*=1.+min(WORN,2.)*(.05*edge-.25*chip);
+    diffuseColor.rgb*=1.+.05*edge-.25*chip;
   }
   // A season of shoes: long marks the way people walk, and dust between them.
   if(finish==7){
@@ -350,7 +352,6 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
       s.uniforms.relief = { value: relief }
       s.vertexShader =
         'attribute vec4 grain;uniform vec2 repeats;varying vec4 vTree;varying vec3 vSite;varying float vUp;\n' +
-        crookedPars +
         s.vertexShader
           .replace(
             '#include <uv_vertex>',
@@ -358,7 +359,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           )
           .replace(
             '#include <begin_vertex>',
-            `#include <begin_vertex>${siteOf('vSite')}vUp=abs(normal.y);vTree=grain;${crooked('vSite')}`,
+            `#include <begin_vertex>${siteOf('vSite')}vUp=abs(normal.y);vTree=grain;`,
           )
       s.fragmentShader =
         'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\nuniform sampler2D stoneScans,wear;\n' +
@@ -381,7 +382,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
             if(finish==2||finish==7||finish==8||(finish==1&&relief>0.)) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
-            if(skin>0.||WORN>0.) normal=normalize(normal+mat3(viewMatrix)*skinBump);
+            normal=normalize(normal+mat3(viewMatrix)*skinBump);
             if(finish==9) normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(bed),dFdy(bed)),faceDirection);
             if(finish==6){
               // Turn the slope from the board's axes into the view, using how
@@ -417,6 +418,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const plaster = render(1.05, 0, 0.8, 0.93)
   const roughcast = finish(
     { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.75, 0.48], relief: 1.15 },
+    { roughness: 0.95 },
+  )
+  // Roughcast flicked from a machine in even clots of 2 cm, close together, as on the Maison de
+  // Tous (A45438).
+  const tyrol = finish(
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.75, 0.46], relief: 1.5 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.
@@ -536,6 +543,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     plaster,
     limewash,
     roughcast,
+    tyrol,
     mud,
     stucco,
     spatter,
