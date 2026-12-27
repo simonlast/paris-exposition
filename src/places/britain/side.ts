@@ -23,6 +23,9 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
   const metal = layer(m, 0x625649),
     gilt = layer(m, 0x745b4c),
     amber = layer(m, 0xc6ad80),
+    // The spear and the crown over the arch, both paler than the frames in A46152S.
+    spear = layer(m, 0xced0cc),
+    crest = layer(m, 0xcfb091),
     wall = layer(m, plaster),
     ledge = layer(m, pale)
   const w = 0.9,
@@ -157,9 +160,9 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
         ornament[j][0],
         -0.067 + ornament[j][1] * 0.55 * Math.cos((k * tau) / 8),
       )
-    amber.span(8, (k) => [point(k, i - 1), point(k, i)])
+    spear.span(8, (k) => [point(k, i - 1), point(k, i)])
   }
-  gilt.cord(
+  crest.cord(
     path(10, (t) => at((t - 0.5) * 0.61, 7.029 + 0.032 * Math.sin(t * Math.PI), 0.021)),
     0.025,
     4,
@@ -176,7 +179,7 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
       [0, 0.049, 0.164, 0.071],
       [0.164, 0.071, h - 7.01, 0.008],
     ])
-      gilt.span(n, (k) => [atTip(k, y0, r0), atTip(k, y1, r1)], true)
+      crest.span(n, (k) => [atTip(k, y0, r0), atTip(k, y1, r1)], true)
   }
 }
 
