@@ -300,19 +300,20 @@ function seat(f: Form) {
 function plinth(f: Form) {
   const { long, w, brick, top } = seal
   f.at(seal.x, top - brick, seal.z, seal.bearing, () => {
-    f.use('stone', 0x6d5a4b)
+    // The joints are open and black in the plate, the bricks pale and hardly red.
+    f.use('stone', 0x2e2722)
     f.box(0, -0.1, 0, w - 0.02, brick + 0.09, long - 0.02)
     const n = 9
     for (let i = 0; i < n; i++)
       for (const s of [-1, 1]) {
-        f.use('stone', 0x9a7460, f.vary(0.13))
+        f.use('stone', [0xa88e7f, 0xa08573, 0xad9686][Math.floor(f.random() * 3)], f.vary(0.09))
         f.box(
           (s * w) / 4,
           -0.1,
           ((i + 0.5) / n - 0.5) * long,
           w / 2 - 0.006,
           brick + 0.1,
-          long / n - 0.007,
+          long / n - 0.011,
           0.004,
         )
       }

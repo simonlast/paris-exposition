@@ -5,6 +5,8 @@ import { britishSite } from './metal.ts'
 import { bays, fountainSill } from './side.ts'
 import { grassPlot } from '../../plants/gardens.ts'
 import { lights, steps } from './plan.ts'
+import { sites } from './garden.ts'
+import { glazedTub } from './vessel.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
 // the entrance: +z out of the door, the river to the left (-x). Measured from
@@ -169,8 +171,9 @@ function shell(f: Form) {
 
   // Coping: a thin projecting shelf with a soft nose.
   f.use('plaster', white)
+  // It starts behind the wall, which lies 5 cm deeper along the middle of each side.
   const nose = [
-    [0, coping],
+    [-0.1, coping],
     [0.11, coping],
     [0.135, coping + 0.03],
     [0.135, coping + 0.1],
@@ -1370,5 +1373,6 @@ export function britishBody() {
   drawing(f)
   portal(f)
   niche(f)
+  for (const [x, z, , , vessel] of sites) if (vessel === 'blue') glazedTub(f, x, z, -90)
   return f
 }
