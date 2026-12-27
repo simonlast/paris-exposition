@@ -12,10 +12,10 @@ export const sites: [x: number, z: number, top: number, width: number, vessel: V
   [7.61, -0.87, 2.45, 1.17, 'crate'],
   [-8.81, -3.24, 2.9, 0.82, 'blue'],
   [-8.85, -10.13, 2.69, 0.85, 'blue'],
-  [-7.9, -11.1, 2.45, 0.8, 'side'],
   [-7.34, -13.94, 2.33, 0.74, 'side'],
   [-7.34, -15.82, 2.24, 0.71, 'side'],
   [-7.34, -24.3, 2.32, 0.7, 'side'],
+  [-7.9, -11.1, 2.45, 0.8, 'side'],
 ]
 
 // Laurels grown as loose pillars, in crates like the rest along the gallery. A45536 and A46152S
