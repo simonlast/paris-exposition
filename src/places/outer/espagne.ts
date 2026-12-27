@@ -177,7 +177,8 @@ function sides(f: Form) {
       for (const x of [-column, column]) {
         f.use('stone', 0xd6d2c6)
         f.box(x, 0, 0.12, 0.46, floor, 0.44, 0.012)
-        f.use('plaster', 0xe2dfd5)
+        // Cooler than the wall, and a little darker in the sun (A45638S).
+        f.use('stone', 0xc3c5c8)
         f.lathe(
           x,
           0.13,
@@ -308,14 +309,26 @@ function rears(f: Form) {
           0.1,
           0.06,
         )
-        f.use('plaster', 0xd6d4cd)
+        // Grey stone: half as bright as the wall behind it in the same shade (A45637).
+        f.use('stone', 0x9c9b9e)
         f.lathe(
           x + e * 0.98,
           0.1,
           [
             [0, 0.17],
-            [2.98, 0.155],
-            [3.18, 0.155],
+            [3.0, 0.155],
+          ],
+          24,
+        )
+        // The lion's own round foot stands on the collar.
+        f.use('glaze', 0x2b2928)
+        f.lathe(
+          x + e * 0.98,
+          0.1,
+          [
+            [3.08, 0.155],
+            [3.17, 0.155],
+            [3.18, 0.15],
             [3.19, 0.001],
           ],
           24,
@@ -374,9 +387,66 @@ function mudejar(f: Form, shape: readonly P[]) {
   joints(f, -0.56, floor, 0.56, 1.42, 0.002, 0.155, 0x2c333d)
   f.use('tile', 0x55606a)
   for (const s of [-1, 1]) f.box(s * 0.57, floor, 0.01, 0.05, 0.96, 0.02, 0.004)
-  gable(f, 0.34, 1.4, 1.6, 0.16)
+  basinFrame(f)
   f.use('tile', 0x2a3038)
   f.box(0, floor, 0.12, 1.0, 0.26, 0.24, 0.01)
+}
+// Crust of small fruit round the niche of the basin, read from the museum's large scan of
+// A45637: a low gable on upright shoulders over a flattened arch, and a band of the same out
+// to both jambs. The hedge hides it below 1.3 m. There the two uprights are carried down.
+function basinFrame(f: Form) {
+  const inner: [number, number][] = []
+  for (let i = 0; i <= 12; i++) {
+    const a = (i * Math.PI) / 12
+    inner.push([0.27 * Math.cos(a), 1.455 + 0.075 * Math.sin(a) ** 0.8])
+  }
+  const outline: [number, number][] = [
+    [0.27, floor],
+    [0.36, floor],
+    [0.36, 1.335],
+    [0.555, 1.335],
+    [0.555, 1.43],
+    [0.36, 1.43],
+    [0.36, 1.515],
+    [0, 1.6],
+    [-0.36, 1.515],
+    [-0.36, 1.43],
+    [-0.555, 1.43],
+    [-0.555, 1.335],
+    [-0.36, 1.335],
+    [-0.36, floor],
+    [-0.27, floor],
+    ...inner.reverse(),
+  ]
+  f.use('tile', 0x6f6a58)
+  f.slab(outline, 0, 0.05, [], true)
+  // The niche itself lies in deep shade.
+  f.use('tile', 0x26282a)
+  plate(f, [[-0.27, floor], [0.27, floor], ...[...inner].reverse()], 0, 0.006)
+  // Glazed coping along the two slopes, a little proud of the fruit.
+  f.use('tile', 0x5c6871)
+  for (const s of [-1, 1] as const)
+    f.tube(
+      [
+        [s * 0.365, 1.517, 0.05],
+        [0, 1.604, 0.05],
+      ],
+      0.013,
+      6,
+    )
+  const colours = [0xc0b48e, 0x9d9168, 0xb0a27a, 0x85866f, 0x8c8f86]
+  const step = 0.031
+  for (let row = 0; row * step < 1.6 - floor; row++)
+    for (let i = -19; i <= 19; i++) {
+      const x = (i + (row % 2) / 2) * step + f.random() * 0.008 - 0.004,
+        y = floor + 0.015 + row * step + f.random() * 0.008 - 0.004
+      const w = Math.abs(x)
+      const top = 1.588 - 0.235 * w
+      const arch = w < 0.28 ? 1.462 + 0.075 * Math.sqrt(1 - (w / 0.28) ** 2) : 0
+      const upright = w < 0.35 && y > arch && y < top
+      const band = w >= 0.35 && w < 0.548 && y > 1.345 && y < 1.423
+      if (upright || band) fruit(f, x, y, 0.052, 0.0145, colours, 3)
+    }
 }
 // The mosaic of buds and scrolls in both blind doors, laid flat out of A45637 by
 // tools/spain_bench.py. The other door is taken to be the same.
