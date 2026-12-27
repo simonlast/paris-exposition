@@ -22,6 +22,9 @@ import numpy as np
 HOME, SITE = '.test/eyes', 'src/baked/'
 # The galleries on the quay, and the narrower ones behind them, from the first that was measured.
 ALIKE = [{(-528, 132), (-686, 150), (-834, 167), (-377, 126)}, {(-413, 96), (-281, 83), (-468, 103), (-368, 93), (-517, 108)}]
+# The stained glass hall by the river: its glass lets too little light in as traced, and at the mean its walls
+# were hard to see. This far open the windows keep their colours.
+LIFT = {(91, 40): 1.6}
 STRIPS = [-1300, -300, -120, -30, 0, 30, 120, 1300]
 OPEN = ('Porch', 'Passage', 'Eastern', 'Western shops')
 
@@ -137,6 +140,7 @@ def main():
         kind = alike(h)
         h['opened'] = opened[f'hall {i}'] if f'hall {i}' in opened else kinds[kind]
         kinds.setdefault(kind, h['opened'])
+        h['opened'] = round(h['opened'] * next((k for (x, z), k in LIFT.items() if abs(h['x'] - x) < 4 and abs(h['z'] - z) < 4), 1), 1)
         del h['spot']
     kept = {'rooms': {r['name']: opened[r['name']] for r in rooms if r['name'] in opened}, 'halls': halls}
     json.dump(kept, open(SITE + 'roomEyes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
