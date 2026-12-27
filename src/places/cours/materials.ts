@@ -420,6 +420,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.75, 0.48], relief: 1.15 },
     { roughness: 0.95 },
   )
+  // Roughcast flicked from a machine in even clots of 2 cm, close together, as on the Maison de
+  // Tous (A45438).
+  const tyrol = finish(
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.75, 0.46], relief: 1.5 },
+    { roughness: 0.95 },
+  )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: slowField('daub', daub), relief: 1.9 })
   const limewash = render(0.385, 0.45, 0, 0.94, {
@@ -537,6 +543,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     plaster,
     limewash,
     roughcast,
+    tyrol,
     mud,
     stucco,
     spatter,

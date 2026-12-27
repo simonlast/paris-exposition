@@ -720,9 +720,10 @@ ${soil}
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
         }
-        // The street of the village was nearly grey, like its walls, and a third lighter
-        // than the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The street of the village was nearly grey, like its walls, with broad soft stains. Fresh in
+        // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
+        // trodden to half of that (A47987S, A47996S).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.02,1.07)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}
