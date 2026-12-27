@@ -103,8 +103,8 @@ await page.evaluate(async (job) => {
   window.both = async ({ lens, walk, width, height, wide, high, fov, both }) => {
     fit(width, height)
     const comparison = both && (await asJpeg(await still(lens, lens), 0.92))
-    // What a pool mirrors comes side by side over many frames and then fades in. Small ones do.
-    // The card's own way rests by itself.
+    // What came late, such as shadows, needs some frames. Small ones do. The card's own way rests
+    // by itself.
     if (!new URLSearchParams(location.search).has('core')) {
       fit(160, 120)
       for (let i = 0; i < 60; i++) {
@@ -113,7 +113,8 @@ await page.evaluate(async (job) => {
       }
     }
     fit(wide, high)
-    const drawn = await still(walk, undefined, undefined, fov)
+    // Pools get the mirrors at once that a visitor sees after a moment of rest.
+    const drawn = await still({ ...walk, rested: true }, undefined, undefined, fov)
     const cut = new OffscreenCanvas(width, height)
     const paint = cut.getContext('2d')
     paint.imageSmoothingQuality = 'high'
