@@ -4,9 +4,9 @@ import type { Form, XYZ } from '../cours/form.ts'
 // sides on a plinth of eight sides. Scallops hang below its rolled rim, beads run round the
 // shoulder, every second side has a framed panel in relief and the foot has a slot in each side.
 // The scene in the panels is known only as a low bank with something slender leaning over it.
-const glaze = 0xa3b4c4,
-  pale = 0xb4c2cd,
-  deep = 0x7f909f,
+const glaze = 0x798693,
+  pale = 0x8a959e,
+  deep = 0x5e6b77,
   plinth = 0xe6ded0
 const eighth = Math.PI / 4,
   // From a corner to the middle of a side.

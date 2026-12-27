@@ -323,7 +323,7 @@ export function britishSide(scene: T.Scene) {
     glass = new Mold()
   for (const z of bays) bay(m, glass, z, britishSite.d / 2)
   niche(m)
-  // A45536 and the August views show slender wavy flutes, paler than the mast, on
+  // A45536 and the August views show slender wavy flutes, duller than the mast, on
   // the lower reaches of the south masts. Hidden profiles are inferred.
   for (const s of signs) {
     const at = frame(-7 + s * 2.7, 7.83)
@@ -332,7 +332,7 @@ export function britishSide(scene: T.Scene) {
         const a = (j * tau) / 5 + 0.31 * Math.sin(t * 5 * Math.PI)
         return at(0.096 * Math.sin(a), 0.531 + t * 1.487, 0.096 * Math.cos(a))
       }
-      layer(m, 0x9f927c).cord(path(28, point), 0.012, 5)
+      layer(m, 0x75695a).cord(path(28, point), 0.012, 5)
     }
     const ring = (t: number) => at(0.094 * Math.cos(t * tau), 2.02, 0.094 * Math.sin(t * tau))
     layer(m, 0x6f4f3b).cord(path(16, ring), 0.013, 6)
