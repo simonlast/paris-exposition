@@ -284,7 +284,8 @@ export async function world(
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   sendBy(over?.idle)
-  if ((over?.gl.getExtension('MARQUETRY_card') as Card | null)?.blocks) keepBlocks()
+  const card = over?.gl.getExtension('MARQUETRY_card') as Card | null | undefined
+  if (card?.blocks) keepBlocks()
   const renderer = new T.WebGLRenderer({
     canvas,
     context: over?.gl,
@@ -674,6 +675,7 @@ export async function world(
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
+  card?.clock?.tells((ms) => stages.worked(ms, !rested))
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     before = 0
@@ -716,12 +718,12 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
-    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
+    if (!still && !rested && !joined?.landing())
+      stages.came(begun - before, begun, (stage) => ratioFor(w, h, devicePixelRatio, false, stage) ** 2)
     before = begun
     rested = still
-    const stage = lens ? 0 : stages.stage()
+    const stage = stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
