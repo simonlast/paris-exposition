@@ -50,14 +50,21 @@ test('a card that is too slow gets fewer within a moment, and is not tried again
   for (let i = 1; i < seen.length; i++) changes += seen[i] !== seen[i - 1]
   assert.ok(changes <= 2, `${changes} changes`)
 })
-test('nothing changes where the page is late and not the card, or the card tells nothing', () => {
+test('no dots are taken where the page is late and not the card, and none change where it tells nothing', () => {
   const stages = stagesOf(),
     first = stages.stage()
   for (let i = 0; i < 200; i++) {
-    stages.worked(9, true)
+    stages.worked(13, true)
     stages.came(i % 3 ? 16.7 : 33.3, 17 * i, page)
   }
   assert.equal(stages.stage(), first)
+  // A window that shows thirty a second at most.
+  const slow = stagesOf()
+  for (let i = 0; i < 200; i++) {
+    slow.worked(6, true)
+    slow.came(33.3, 33 * i, page)
+  }
+  assert.ok(slow.stage() > first)
   const silent = stagesOf()
   for (let i = 0; i < 200; i++) silent.came(33.3, 33 * i, page)
   assert.equal(silent.stage(), first)
