@@ -4,9 +4,12 @@ import type { Everywhere } from '../marquetry/store.ts'
 /** What of a shape is always there, so that it never shows as something else. */
 export function looksOf(finish: string, name: string, radius: number): Everywhere | undefined {
   // At its coarsest a bamboo is a star of eight large triangles, and it is off by 18 cm only. A few
-  // shapes serve all the beds. Those within arm's reach are large, and nobody jumps so close.
-  if (finish === 'Garden' && !name.endsWith(' · fine'))
-    return { later: Math.max(0.05, 0.06 * radius), share: 0.9 }
+  // shapes serve all the beds. The fine ones, for plants up to some ten metres away, are off by 4 cm
+  // when a geranium is four shards without a flower.
+  if (finish === 'Garden')
+    return name.endsWith(' · fine')
+      ? { later: Math.max(0.012, 0.05 * radius), share: 0.6 }
+      : { later: Math.max(0.05, 0.06 * radius), share: 0.9 }
   if (finish === 'cours-leaf') return { later: 0.2, share: 0.9 }
 }
 
