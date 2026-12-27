@@ -90,15 +90,81 @@ export function riverMirrorLasts() {
       place.copy(eye.position)
       way.copy(eye.quaternion)
       lens.copy(eye.projectionMatrix)
-      // What the guard band leaves over at the nearer edge of the picture, for a turn.
-      const half = 1 / Math.max(lens.elements[0], lens.elements[5])
-      turn = Math.atan(half / scale) - Math.atan(half / mirrorScale)
+      turn = turnLeft(eye, scale)
     },
     /** `from` is how far off the nearest water in the view is, or less. */
     serves: (eye: T.PerspectiveCamera, from = 0) =>
       way.angleTo(eye.quaternion) < turn &&
-      place.distanceTo(eye.position) < Math.max(0.12, 0.02 * from - 0.2) &&
+      place.distanceTo(eye.position) < stepLeft(from) &&
       lens.equals(eye.projectionMatrix),
+  }
+}
+// How far a mirror may be from the eye it serves.
+const stepLeft = (from: number) => Math.max(0.12, 0.02 * from - 0.2)
+// What the guard band leaves over at the nearer edge of the picture, for a turn.
+function turnLeft(eye: T.PerspectiveCamera, scale: number) {
+  const { elements } = eye.projectionMatrix
+  const half = 1 / Math.max(elements[0], elements[5])
+  return Math.atan(half / scale) - Math.atan(half / mirrorScale)
+}
+
+// In more parts than this, what each picture has to do anyway outweighs the rest.
+const mostParts = 6
+/**
+ * A mirror drawn whole makes one picture in every few take much longer than its neighbours. Whoever
+ * moves evenly is soon in a place that is known now, so the next mirror is drawn for the middle of
+ * the way on which it will serve, a part of it in each picture, while the one before still serves.
+ */
+export function riverMirrorAhead() {
+  const eye = new T.PerspectiveCamera()
+  const last = { place: new T.Vector3(), x: 0, y: 0 },
+    step = { place: new T.Vector3(), x: 0, y: 0 },
+    now = new T.Vector3()
+  let known = 0
+  // Where the camera will be some pictures later.
+  const later = (camera: T.PerspectiveCamera, on: number) => {
+    eye.copy(camera)
+    eye.position.addScaledVector(step.place, on)
+    eye.rotation.x += on * step.x
+    eye.rotation.y += on * step.y
+    eye.updateMatrixWorld()
+    return eye
+  }
+  return {
+    /** Where the mirror that is being drawn will serve best. */
+    eye,
+    /** Tells it of every picture. */
+    follow(camera: T.PerspectiveCamera) {
+      const { x, y } = camera.rotation
+      now.subVectors(camera.position, last.place)
+      const dx = x - last.x,
+        dy = Math.atan2(Math.sin(y - last.y), Math.cos(y - last.y))
+      // The way is known once two steps in a row are nearly the same.
+      const even =
+        now.distanceTo(step.place) <= 0.5 * Math.max(now.length(), step.place.length()) &&
+        Math.hypot(dx - step.x, dy - step.y) <= 0.001 + 0.5 * Math.hypot(dx, dy)
+      known = even ? known + 1 : 0
+      step.place.copy(now)
+      Object.assign(step, { x: dx, y: dy })
+      last.place.copy(camera.position)
+      Object.assign(last, { x, y })
+    },
+    /** In how many parts the next mirror can be drawn from this picture on, and one if it can't. */
+    begin(camera: T.PerspectiveCamera, from: number, lasts: ReturnType<typeof riverMirrorLasts>) {
+      if (known < 2 || camera.rotation.order !== 'YXZ') return 1
+      // It is complete after all but one of its parts, and then serves for as many pictures as the
+      // next one takes. So the eye is never farther from it than half of that way.
+      const part = Math.max(
+        step.place.length() / stepLeft(from),
+        Math.hypot(step.x, step.y) / turnLeft(camera, mirrorScaleMoving),
+      )
+      let of = Math.min(mostParts, Math.floor(1 + 1.2 / Math.max(part, 1e-6)))
+      // The one before has to serve until then.
+      while (of > 2 && !lasts.serves(later(camera, of - 2), from)) of--
+      if (of < 2) return 1
+      later(camera, 1.5 * (of - 1))
+      return of
+    },
   }
 }
 
