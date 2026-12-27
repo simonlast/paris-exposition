@@ -116,7 +116,7 @@ export function quayIvy(start: number, end: number, y: number, z: number) {
   const ivy: Seedling[] = []
   for (let x = start + 0.1; x < end - 0.1; x += 0.13) {
     const full = Math.sin(1.3 * x + 2) + 0.8 * Math.sin(3.7 * x)
-    if (r() > 0.85 + 0.3 * full) continue
+    if (r() > 0.98 + 0.25 * full) continue
     const over = r() < 0.6
     ivy.push({
       x,

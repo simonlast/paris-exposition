@@ -99,7 +99,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
   const stems = 8 + Math.floor(3 * f.random())
   for (let i = 0; i < stems; i++) {
     const a = (i * 2 * Math.PI) / stems + f.random(),
-      tall = r * (0.9 + 1.5 * f.random()),
+      tall = r * (0.75 + 1.2 * f.random()),
       out = r * (0.45 + 0.75 * f.random())
     const at = (t: number): XYZ => [
       x + Math.cos(a) * out * t ** 1.4 + 0.3 * r * Math.cos(a) * (1 - t) * 0.6,
@@ -108,8 +108,8 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
     ]
     f.use('leaf', 0x6e7048)
     f.tube([0, 0.3, 0.6, 1].map(at), 0.0045, 5)
-    for (let k = 0; k < 13; k++) {
-      const [p, b] = [at(0.25 + 0.75 * Math.sqrt(k / 13)), f.random() * 6.3]
+    for (let k = 0; k < 19; k++) {
+      const [p, b] = [at(0.25 + 0.75 * Math.sqrt(k / 19)), f.random() * 6.3]
       const reach = 0.025 + 0.045 * f.random()
       const tip: XYZ = [p[0] + reach * Math.cos(b), p[1] + 0.015, p[2] + reach * Math.sin(b)]
       green(f)
@@ -457,11 +457,16 @@ export function bretonGarden() {
   const { x, y, z, r } = daisies
   sow(
     'daisy',
-    Array.from({ length: 34 }, (_, i) => {
+    Array.from({ length: 40 }, (_, i) => {
       const a = i * 2.4,
-        out = 0.27 * Math.sqrt((i + 0.5) / 34)
+        out = 0.3 * Math.sqrt((i + 0.5) / 40)
       // A round bush: the stems at the rim are shorter.
-      return [x + out * Math.cos(a), foot + y + r * 1.5, z + out * Math.sin(a), 1.25 - 1.2 * out]
+      return [
+        x + out * Math.cos(a),
+        foot + y + r * 1.5,
+        z + out * Math.sin(a),
+        1.75 - 2.6 * out + 0.16 * Math.sin(i * 3.7),
+      ]
     }),
   )
   // Uncut on both sides: in September it stands nearly as high as the netting (A47993).
