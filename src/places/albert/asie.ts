@@ -5,6 +5,7 @@ import { painting, paper } from '../../kit/paintings.ts'
 import {
   asie,
   bays,
+  beastHalf,
   beasts,
   heights,
   pilasters,
@@ -89,7 +90,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
 }
 
 // Window of three lights, dark red, with rounded heads.
-function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x5c3022) {
+function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x502d22) {
   f.use('pane', 0x767d79)
   f.quad(
     [x - w / 2, y, z - 0.02],
@@ -129,7 +130,8 @@ const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
-const glaze = [0x5b6557, 0x646f60, 0x535d4f, 0x6d7667, 0x5f6a5b]
+// The gloss adds to the paint: a fifth paler than this, the walk showed .4.
+const glaze = [0x495146, 0x50594d, 0x424a3f, 0x575e52, 0x4c5549]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -170,7 +172,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         )
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
-        f.use('tile', 0x596555, f.vary(0.2))
+        f.use('tile', 0x475144, f.vary(0.2))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -203,7 +205,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       }
     }
     // The channel between two rows.
-    f.use('tile', 0x596355, f.vary(0.15))
+    f.use('tile', 0x474f44, f.vary(0.15))
     const l = u + p * 0.5
     const e = Math.min(far(Math.min(l, ends[1])), out),
       s = near(l)
@@ -239,7 +241,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       const d = (out * 1.03 * i) / 14
       path.push([long + d, top(long + d - 0.001, d) + 0.05 + 0.1 * (i / 14) ** 3, d])
     }
-    f.use('tile', 0x545e50)
+    f.use('tile', 0x434b40)
     for (const [r, y] of [
       [0.075, 0.02],
       [0.055, 0.1],
@@ -260,7 +262,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
       0.44 * size + r * Math.sin(a),
       0,
     ]
-    f.use('tile', 0x525d4f)
+    f.use('tile', 0x424a3f)
     // A broad ribbed ring open at the back, a leaf rolled up inside it (A45449, A45446S).
     for (const [out, thick, deep] of [
       [0.36, 0.062, 0],
@@ -285,7 +287,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
         (t) => size * 0.04 * (1 - 0.8 * t),
         7,
       )
-    f.use('tile', 0x596555)
+    f.use('tile', 0x475144)
     const stalk = (a: XYZ, b: XYZ, r: number) => {
       f.tube([a, b], size * 0.05, 8)
       f.at(b[0], b[1], b[2], 0, () =>
@@ -535,7 +537,7 @@ function face(f: Form, { from, to, ends, holes = [], fields = [], keys = [], pli
     if (tip) {
       curl(f, [tip[0] - 0.12, tip[1] + 0.02, tip[2] - 0.12], 0.86)
       // Upright where the hip meets the parapet.
-      f.use('tile', 0x525d4f)
+      f.use('tile', 0x424a3f)
       f.box(long + 0.09, heights.roof - 0.05, 0.09, 0.17, 0.62, 0.17, 0.03)
     }
   })
@@ -575,13 +577,13 @@ function walls(f: Form) {
     ],
     fields: [
       ...windows.map(bay),
-      field(at(beasts.south) - 1.33, at(beasts.south) + 1.33),
-      field(at(beasts.north) - 1.33, at(beasts.north) + 1.33),
+      field(at(beasts.south) - beastHalf.south, at(beasts.south) + beastHalf.south),
+      field(at(beasts.north) - beastHalf.north, at(beasts.north) + beastHalf.north),
     ],
     keys: [
-      [at(beasts.south) - 1.33, at(beasts.south) + 1.33],
+      [at(beasts.south) - beastHalf.south, at(beasts.south) + beastHalf.south],
       ...windows.map((u): P2 => [at(u) - 1.13, at(u) + 1.11]),
-      [at(beasts.north) - 1.33, at(beasts.north) + 1.33],
+      [at(beasts.north) - beastHalf.north, at(beasts.north) + beastHalf.north],
     ],
     plinth: [
       [0, at(-steps.half)],
@@ -952,7 +954,7 @@ function porch(f: Form) {
     f.at(l, 0, 0, 0, () => {
       const tip = eaves(f, r - l, [1, 1], canopy)
       if (tip) finialTip(f, tip, 45)
-      f.use('tile', 0x525d4f)
+      f.use('tile', 0x424a3f)
       const w = r - l
       f.tube(
         [
@@ -1282,6 +1284,6 @@ export function asieFront() {
       s * wingPanel,
       4.785,
       asie.wing - asie.front - 0.1,
-      { tone: 0x6a6f66, glaze: true, dye: 0xa6aeb4 },
+      { tone: 0x6a6f66, glaze: true, dye: 0x888f94 },
     )
 }

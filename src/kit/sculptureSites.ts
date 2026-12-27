@@ -423,10 +423,11 @@ export const stuffs = {
     weather: 0.2,
     painted: true,
   },
+  // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x8a8868,
-    bloom: 0xa7a489,
-    hollow: 0x47462f,
+    colour: 0x737156,
+    bloom: 0x8b8972,
+    hollow: 0x383826,
     roughness: 0.42,
     metalness: 0,
     weather: 0.4,
@@ -955,7 +956,7 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
-  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
+  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored, wide }): Site => {
     const [x, z] = fromAsie(u, v)
     const stuff = cast.startsWith('ridge')
       ? 'moss'
@@ -976,6 +977,7 @@ const placed: Site[] = [
       facing: -bearing - asie.bearing,
       reach: 60,
       mirrored,
+      wide,
     }
   }),
   // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
