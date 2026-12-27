@@ -27,6 +27,7 @@ import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
 import { paintedStone } from '../renderer/paintedStone.ts'
+import { drawTogether } from '../renderer/seeThrough.ts'
 import { facadeFinish } from '../renderer/facade.ts'
 import { pylon } from './bridge/pylon'
 import { gantPanes } from './gant/gantDisplay'
@@ -219,6 +220,7 @@ export function* pavilions(
     if (name === 'cathedral glass') {
       obj.material = finishes.amber
       obj.customDepthMaterial = amberShadow
+      drawTogether(obj)
       obj.userData.customFinish = true
       return
     }

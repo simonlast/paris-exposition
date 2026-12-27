@@ -35,6 +35,7 @@ import { housed, prepareCasterPrograms, streetShadows, type ShadeFits } from '..
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
+import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
@@ -411,6 +412,7 @@ export async function world(
   leaveCloth()
   if (cutting) keepFinest(scene)
   scene.updateMatrixWorld(true)
+  joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
