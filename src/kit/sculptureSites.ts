@@ -172,11 +172,12 @@ export const stuffs = {
     weather: 0.6,
   },
   // The panels over the gateways are much darker than the plaster round them, with
-  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S). Close by the ground is
+  // only a darker grey (A47920): the shade does the rest, or the figures get a black outline.
   gatePanel: {
     colour: 0xaeb1b2,
     bloom: 0xb8bcbf,
-    hollow: 0x64666a,
+    hollow: 0x878988,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
