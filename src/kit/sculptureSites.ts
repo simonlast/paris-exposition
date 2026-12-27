@@ -64,13 +64,15 @@ type Look = {
   low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
-  // The Lambert garden bronzes read as pale grey-green in both June plates.
+  // The Lambert garden bronzes: dark grey-green, paler where they face the sky. Beside
+  // their pedestal the sides give back 0.4 to 0.5 of its light and the shoulders 0.7
+  // (A45593S, A73232XS). Below .5 metalness it read as painted plaster.
   patina: {
-    colour: 0xa3a9a6,
-    bloom: 0xe0e2dc,
-    hollow: 0x545856,
-    roughness: 0.5,
-    metalness: 0.1,
+    colour: 0x646d63,
+    bloom: 0xaeb5ae,
+    hollow: 0x1b201d,
+    roughness: 0.35,
+    metalness: 0.55,
     weather: 0.7,
   },
   stone: {
@@ -568,6 +570,7 @@ export const toned = new Set<string>([
   'sweden-triton',
   'clichy-sword',
   'lawn-nude',
+  'lambert-mother',
   'clichy-marble',
   'court-elephant',
   'court-elephant-tusks',

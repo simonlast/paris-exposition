@@ -1,6 +1,6 @@
 # A statue computed from its photographs
 
-Used for the mother and child of the Lambert garden (Auguste Guénot). **Unfinished and not used by the site yet**: the statue on the site is unchanged.
+Used for the mother and child of the Lambert garden (Auguste Guénot). Not on the live site before Simon has seen it.
 
 These are working scripts. They expect the solved cameras, the photographs, the model weights and the shapes, which are not in the repository: the photographs are link-only. The full state, the order of steps and what is left to do are in `STATE.md` beside the shapes, in the project's shared folder under `sculpture/mother-work/pixal`.
 
@@ -8,6 +8,13 @@ These are working scripts. They expect the solved cameras, the photographs, the 
 2. `views.py`, `soft.py`: the print re-aimed at the figure, its tones.
 3. `guided.py`, `swap.py`, `cellsof.py`: the coarse shape in the pose that all photographs agree on.
 4. `pixal.py`: the skin (Pixal3D, MIT), at 512 for body and face, at 1024 for hands and feet.
-5. `join3.py`, `legfix.py`, `hip.py`: the sides no photograph shows, continued plainly. These are inferred.
-6. `final.py`, `drawj.py`: the fine skins laid on the closed figure.
-7. `fitmask.py`, `eight.py`, `hq.py`: overlap with the outlines, eight sides, close views.
+5. `legfix.py`, `herfeet.py`: the mother as one closed figure. Her far leg and far foot, which no photograph shows whole, are continued plainly.
+6. `himfix.py` (with `leg.py`): the child as one closed figure. His head is fitted to its outline in 1937, his arms to the finer skin, and his feet stand as that photograph shows them: in profile, toes to the picture's right, the left heel lifted.
+7. `final.py`, `touch.py`: the fine skins laid on the closed figures, then the joins evened and her left hip cut back to its outline of 1937.
+8. `ground.py`: both on the bronze's own plinth, with the low block under his left foot and the post under her heel.
+9. `../pack.py --height 1.657 --faces 40000 --far 9000 --map 2048`, `../plate/patina.py … young-bronze`: files for the site.
+10. `fitmask.py`, `eight.py`, `hq.py`: overlap with the outlines (95, 92, 96 and 88 percent), eight sides, close views.
+
+Feet that no model gets right come from [Anny](https://github.com/naver/anny) (Apache 2.0), a measured body for every age. Only the lower leg and foot are used, placed by the photograph's pixels.
+
+What cost the most time: the child looked deformed until his feet were read again in an enlarged print. The model had turned them backwards. Look at each hand and foot through the photograph's own camera, beside the print, before working on its surface.
