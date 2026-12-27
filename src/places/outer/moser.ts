@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow } from '../../plants/bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { bush, cone, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
+import { bush, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { earth, heap } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
 import { addJet } from '../../renderer/jets.ts'
@@ -868,16 +868,19 @@ function behind(f: Form) {
     f.bar([bench.x - 0.055, drop + 0.52, z], [bench.x - 0.086, drop + 0.79, z], 0.045, 0.016)
   }
 }
+// The nursery's board among the marigolds. A45406S gives its place, its size and its lines, which
+// a visitor reads from the ring.
 function sign(f: Form) {
-  f.at(7.75, level(7.75, -5.47), -5.47, -72, () => {
+  const [x, z] = [7.2, -4.81]
+  f.at(x, level(x, z), z, 75, () => {
     f.use('metal', 0x8d8a80)
-    f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
-    f.use('metal', 0x20211f)
-    f.box(0, 0.44, 0, 0.42, 0.17, 0.012, 0.002)
-    f.use('stucco', 0xe9e5d8)
-    letters(f, 'MOSER ET FILS', 0, 0.561, 0.0065, 0.33, 0.032, 0.005, 0.001)
-    letters(f, 'VERSAILLES', 0, 0.517, 0.0065, 0.2, 0.02, 0.0035, 0.001)
-    letters(f, 'RUE ST SYMPHORIEN', 0, 0.473, 0.0065, 0.32, 0.02, 0.0035, 0.001)
+    f.box(0, 0, -0.012, 0.022, 0.44, 0.008)
+    f.use('metal', 0x23262a)
+    f.box(0, 0.413, 0, 0.415, 0.132, 0.012, 0.002)
+    f.use('stucco', 0xf0ece0)
+    letters(f, 'MOSER ET FILS', 0, 0.499, 0.0065, 0.36, 0.036, 0.008, 0.001)
+    letters(f, 'VERSAILLES', 0, 0.464, 0.0065, 0.24, 0.021, 0.0055, 0.001)
+    letters(f, 'RUE ST SYMPHORIEN', 0, 0.428, 0.0065, 0.36, 0.022, 0.0055, 0.001)
   })
 }
 
@@ -947,7 +950,27 @@ export function moserGarden() {
     const foot = level(h.x - 0.3, 0) - 0.03
     hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, hedgeTop - foot, foot)
   }
-  for (const [x, z, h] of cones) cone(x, z, 0.37, h - level(x, z), level(x, z))
+  // Yews clipped to straight, close cones, nearly black against the light (A45406S).
+  for (const [x, z, h] of cones) {
+    const [foot, r] = [level(x, z), dice(x, z)]
+    const [tall, wide] = [(h - foot) * (0.96 + 0.08 * r()), 0.38 * (0.95 + 0.1 * r())]
+    shorn(
+      x,
+      foot - 0.02,
+      z,
+      [
+        [0.86 * wide, 0],
+        [wide, 0.1 * tall],
+        [0.72 * wide, 0.42 * tall],
+        [0.4 * wide, 0.76 * tall],
+        [0.15 * wide, 0.95 * tall],
+        [0.02, tall],
+      ],
+      0.5,
+      false,
+      0.38,
+    )
+  }
   // A low line of red-violet before the hedge.
   for (const [a, b] of [
     [-5.6, -1.6],
@@ -967,7 +990,24 @@ export function moserGarden() {
     )
   }
   // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, level(x, z) + 0.03)
+  // They are as close as the clipped ones, in the shape of a drop.
+  for (const [x, z, r, h] of evergreens)
+    shorn(
+      x,
+      level(x, z),
+      z,
+      [
+        [0.62 * r, 0],
+        [0.98 * r, 0.16 * h],
+        [r, 0.36 * h],
+        [0.74 * r, 0.64 * h],
+        [0.36 * r, 0.88 * h],
+        [0.03, h],
+      ],
+      0.48,
+      false,
+      0.44,
+    )
   for (const [x, z, r, h] of [
     [13.2, 7.4, 1.2, 1.8],
     [19.6, 6.4, 1.1, 1.7],
@@ -1225,9 +1265,11 @@ function border() {
           y,
           z: pz,
           size: 0.7 + 0.25 * r(),
-          height: 0.62 + 0.3 * r(),
+          // An even carpet over dark leaves, that leaves the board free.
+          height: 0.5 + 0.2 * r(),
           turn: 6.3 * r(),
           colour: orange[Math.floor(4 * r())],
+          shade: 0.35,
         })
         if (r() < 0.6) low.push({ x: px + 0.1, y, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
       }

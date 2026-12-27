@@ -755,7 +755,14 @@ export async function world(
     mirrorTime = seconds
     riverLasts.drawn(eye, scale)
   }
-  const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
+  // `rested`: a tool draws what whoever stands still soon sees, with the true mirrors of the pools.
+  const draw = (
+    v: View & { rested?: boolean },
+    time: number,
+    lens?: Match,
+    crop?: Crop,
+    fov?: number,
+  ) => {
     if (lens) {
       if (crop && metered !== lens.id) draw(v, time, lens)
       v = { ...v, y: lens.eye }
@@ -967,7 +974,7 @@ export async function world(
     if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      poolsLeft = stepPools(light, !!lens, seconds, hidden)
+      poolsLeft = stepPools(light, !!lens || !!v.rested, seconds, hidden)
       // Asked for once this frame is over, or it would be taken as drawn already.
       if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false

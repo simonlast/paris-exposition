@@ -2,7 +2,8 @@
 // old against new (docs/critique/walk-beside.md).
 //   node tools/besideWalk.mjs <folder> <id> … [--size=1400] [--gpu | --new] [--query=&surfaces=]
 // Each photograph gives <id>-walk.jpg. With --both also <id>-comparison.jpg, in the light that was
-// traced for the photograph's own hour.
+// traced for the photograph's own hour. A place of your own, to look at a thing from another side,
+// is written name@x,eye,z,yaw,pitch,fov and gives <name>-walk.jpg.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../src/archive/matches.ts'
@@ -39,8 +40,15 @@ const steppedUp = {
   A73764X: { x: -219, eye: 1.4518, z: 39.94344, yaw: 89.89779, pitch: 0.0275, fov: 22.86341 },
 }
 
+const ownPlace = (text) => {
+  const [id, numbers] = text.split('@')
+  if (!numbers) return undefined
+  const [x, eye, z, yaw, pitch, fov] = numbers.split(',').map(Number)
+  return { id, x, eye, z, yaw, pitch, fov, aspect: 1.4 }
+}
+
 const jobs = ids.map((id) => {
-  const lens = comparisonViews.find((m) => m.id === id)
+  const lens = comparisonViews.find((m) => m.id === id) ?? ownPlace(id)
   if (!lens) throw new Error(`${id} is not a comparison`)
   const visitor = { ...lens, ...steppedUp[id] }
   const width = Math.round(lens.aspect > 1 ? long : long * lens.aspect)
@@ -50,7 +58,7 @@ const jobs = ids.map((id) => {
   const tilt = Math.abs(Math.sin((lens.roll ?? 0) * rad)) * Math.max(lens.aspect, 1 / lens.aspect)
   const more = reach * (1 + tilt) + tilt
   return {
-    id,
+    id: lens.id,
     lens,
     width,
     height,
@@ -95,8 +103,8 @@ await page.evaluate(async (job) => {
   window.both = async ({ lens, walk, width, height, wide, high, fov, both }) => {
     fit(width, height)
     const comparison = both && (await asJpeg(await still(lens, lens), 0.92))
-    // What a pool mirrors comes side by side over many frames and then fades in. Small ones do.
-    // The card's own way rests by itself.
+    // What came late, such as shadows, needs some frames. Small ones do. The card's own way rests
+    // by itself.
     if (!new URLSearchParams(location.search).has('core')) {
       fit(160, 120)
       for (let i = 0; i < 60; i++) {
@@ -105,7 +113,8 @@ await page.evaluate(async (job) => {
       }
     }
     fit(wide, high)
-    const drawn = await still(walk, undefined, undefined, fov)
+    // Pools get the mirrors at once that a visitor sees after a moment of rest.
+    const drawn = await still({ ...walk, rested: true }, undefined, undefined, fov)
     const cut = new OffscreenCanvas(width, height)
     const paint = cut.getContext('2d')
     paint.imageSmoothingQuality = 'high'

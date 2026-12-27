@@ -14,12 +14,14 @@ import {
   tables,
   terrace,
   wall,
+  tea,
 } from './aubergePlan.ts'
 import { orange, roofs } from './aubergeRoof.ts'
 import { terraceTables } from './aubergeGarden.ts'
 import { signs } from './aubergeSign.ts'
 import { block } from '../../kit/signs/block.ts'
 import { border, gap, skin, type Gap, type Skin } from './mairieSkin.ts'
+import { drape } from './tisserand.ts'
 import { deck, facing } from './tousShell.ts'
 
 // The inn La Potée Lorraine: rough render the colour of sand, wide openings without glass over a
@@ -77,8 +79,9 @@ export function sash(
   z: number,
   cols: number,
   rows: number,
+  paint = orange,
 ) {
-  f.use('oak', orange, f.vary(0.04))
+  f.use('oak', paint, f.vary(0.04))
   frame(f, l, r, y0, y1, z, 0.055)
   f.board([0, 1, 0], () => {
     for (let i = 1; i < cols; i++) f.box(l + ((r - l) * i) / cols, y0, z, 0.026, y1 - y0, 0.036, 0.004)
@@ -413,12 +416,16 @@ function west(f: Form) {
   facing(f, [wall.west, wall.north], [wall.west, wall.south], () => {
     const outer = plain(f)
     const { ridge, knee } = roof
+    const hole = gap(at(tea.z[0]), at(tea.z[1]), 0.05, tea.head)
+    f.use('roughcast', render, 0.94)
+    border(outer, hole, -thick, 0)
     const stops = [wall.north, ridge.z, knee.z, wall.south]
     for (let i = 1; i < stops.length; i++) {
       const [a, b] = [stops[i - 1], stops[i]]
       const head = (x: number) => (i === 1 ? street(x + wall.north) : river(x + wall.north)) - 0.07
-      skin(outer, 'roughcast', render, { from: at(a), to: at(b), foot: () => -0.05, head })
+      skin(outer, 'roughcast', render, { from: at(a), to: at(b), foot: () => -0.05, head }, [hole])
     }
+    teaDoor(f, at(tea.z[0]), at(tea.z[1]))
     // A lead pipe down the wall, beside the bakery's roof.
     f.use('metal', 0x8b8980)
     f.tube(
@@ -430,6 +437,41 @@ function west(f: Form) {
       8,
     )
   })
+}
+// A glazed door and a window beside it, open to the tea terrace behind the brick piers: four panes one
+// above the other, gathered white curtains, a sunk panel below. A45440 and A45622S see them between the
+// piers, and both cameras agree on the left post, the rails and the head.
+function teaDoor(f: Form, l: number, r: number) {
+  const { head, post, bar, low } = tea
+  const m = post - wall.north
+  const z = -0.14
+  dark(f, l, r, 0.05, head, 0.3, thick)
+  f.use('stone', slab)
+  f.box((l + r) / 2, -0.03, -0.1, r - l, 0.1, 0.34, 0.012)
+  const wood = 0x5c2d1d
+  for (const [a, b] of [
+    [l, m],
+    [m, r],
+  ]) {
+    const door = a === l
+    f.use('oak', wood, f.vary(0.04))
+    frame(f, a, b, 0.07, head, z, 0.075, 0.09)
+    f.board([1, 0, 0], () => {
+      const rails = door ? [2.2, 1.83, 1.48] : [2.19]
+      for (const y of rails) f.box((a + b) / 2, y - 0.014, z, b - a - 0.1, 0.028, 0.04, 0.004)
+      if (!door) f.box((a + b) / 2, bar - 0.04, z + 0.01, b - a - 0.1, 0.09, 0.07, 0.006)
+      f.box((a + b) / 2, low - 0.06, z + 0.005, b - a - 0.1, 0.11, 0.06, 0.006)
+    })
+    f.board([0, 1, 0], () => f.box((a + b) / 2, 0.1, z - 0.012, b - a - 0.13, low - 0.13, 0.024, 0.004))
+    f.use('pane', 0x7d898c)
+    f.quad(
+      [a + 0.06, low, z],
+      [b - 0.06, low, z],
+      [b - 0.06, head - 0.07, z],
+      [a + 0.06, head - 0.07, z],
+    )
+    drape(f, a + 0.05, b - 0.05, low - 0.02, head - 0.07, z - 0.05, 1, 0xa9a69c)
+  }
 }
 function riverFront(f: Form) {
   const at = (x: number) => x - wall.west
@@ -501,8 +543,10 @@ function riverFront(f: Form) {
       )
   })
 }
-// A glazed door between two windows, set back in a deep reveal: thick orange posts, stone sills
+// A glazed door between two windows, set back in a deep reveal: thick posts, stone sills
 // on low walls, and two steps down to the walk.
+// The same paint as on the street side looks a dark red brown here, in the shade of A45440.
+const russet = 0x4c281e
 function entrance(f: Form, l: number, r: number, sill: number, head: number) {
   const m = (l + r) / 2
   const [half, post, z] = [0.46, 0.12, -0.36]
@@ -515,17 +559,17 @@ function entrance(f: Form, l: number, r: number, sill: number, head: number) {
     f.use('stone', slab)
     f.box((a + b) / 2, sill - 0.05, -thick / 2 + 0.03, b - a + 0.02, 0.09, thick + 0.1, 0.016)
     const cut = 1.56
-    sash(f, a, b, cut, head, z, 2, 2)
-    sash(f, a, b, sill + 0.03, cut, z, 1, 1)
-    f.use('oak', orange, 0.96)
+    sash(f, a, b, cut, head, z, 2, 2, russet)
+    sash(f, a, b, sill + 0.03, cut, z, 1, 1, russet)
+    f.use('oak', russet, 0.96)
     const x = m + s * (half + post / 2)
     f.board([0, 1, 0], () => f.box(x, level - 0.02, z + 0.03, post, head - level + 0.02, 0.16, 0.01))
   }
   // The door: panes above, a sunk panel below.
   const [a, b] = [m - half, m + half]
   const cut = 0.98
-  sash(f, a, b, cut, head - 0.04, z + 0.02, 2, 4)
-  f.use('oak', orange, 1.02)
+  sash(f, a, b, cut, head - 0.04, z + 0.02, 2, 4, russet)
+  f.use('oak', russet, 1.02)
   frame(f, a, b, level, cut + 0.06, z + 0.02, 0.11, 0.055)
   f.board([0, 1, 0], () => {
     for (let i = 0; i < 5; i++)

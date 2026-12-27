@@ -18,6 +18,7 @@ import { tousCasts } from '../places/albert/tousCasts.ts'
 import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
 import { outer } from '../places/outer/plan.ts'
+import { seal } from '../world/seal.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
 import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
 import { floorAt, galerie } from '../places/galerie/layout.ts'
@@ -60,6 +61,8 @@ type Look = {
   tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
+  // Laid over that picture.
+  dye?: number
   // Painted another colour below this height, in metres.
   low?: { under: number; colour: number; hollow?: number }
 }
@@ -172,11 +175,12 @@ export const stuffs = {
     weather: 0.6,
   },
   // The panels over the gateways are much darker than the plaster round them, with
-  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S). Close by the ground is
+  // only a darker grey (A47920): the shade does the rest, or the figures get a black outline.
   gatePanel: {
     colour: 0xaeb1b2,
     bloom: 0xb8bcbf,
-    hollow: 0x64666a,
+    hollow: 0x878988,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
@@ -405,7 +409,7 @@ export const stuffs = {
   limewash: {
     colour: 0xcbc1a7,
     bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.35,
@@ -413,16 +417,17 @@ export const stuffs = {
   frieze: {
     colour: 0xcbc1a7,
     bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.2,
     painted: true,
   },
+  // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x8a8868,
-    bloom: 0xa7a489,
-    hollow: 0x47462f,
+    colour: 0x737156,
+    bloom: 0x8b8972,
+    hollow: 0x383826,
     roughness: 0.42,
     metalness: 0,
     weather: 0.4,
@@ -454,6 +459,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.1,
     painted: true,
+    // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
+    dye: 0xbdc8df,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -503,6 +510,16 @@ export const stuffs = {
     weather: 0,
     runs: 0.001,
   },
+  // Two of the smaller ones, dark and grey green against the wall of Indochina (A46141S).
+  verdigris: {
+    colour: 0x59655f,
+    bloom: 0x59655f,
+    hollow: 0x161c1b,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -521,6 +538,25 @@ export const stuffs = {
     metalness: 0,
     weather: 0.12,
     painted: true,
+  },
+  // The panel of the two women at Limoges: a cooler white than the lime wall round it, with
+  // grey in the cut lines (A45563S). A little darker than the wall in the same light (A47895S).
+  coolPlaster: {
+    colour: 0xd6d6ce,
+    bloom: 0xdfdfd7,
+    hollow: 0x5e5e5a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
+  },
+  // The seal behind Spain: nearly black stone, polished, silver where the sky lies on it (A45638S).
+  blackStone: {
+    colour: 0x3a3b3b,
+    bloom: 0x55575a,
+    hollow: 0x1c1c1c,
+    roughness: 0.16,
+    metalness: 0,
+    weather: 0.2,
   },
   // Pale plaster of Nancy's ironworkers, with the tones of the plate.
   nancyPlaster: {
@@ -920,7 +956,7 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
-  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
+  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored, wide }): Site => {
     const [x, z] = fromAsie(u, v)
     const stuff = cast.startsWith('ridge')
       ? 'moss'
@@ -941,6 +977,7 @@ const placed: Site[] = [
       facing: -bearing - asie.bearing,
       reach: 60,
       mirrored,
+      wide,
     }
   }),
   // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
@@ -973,6 +1010,21 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // The seal on the lawn behind Spain, seen from both sides in A45637 and A45638S.
+  ((): Site => {
+    const { x, z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Spain · seal of polished stone',
+      cast: 'espagne-seal',
+      stuff: 'blackStone',
+      x: x + seal.x * Math.cos(a) - seal.z * Math.sin(a),
+      y: seal.top,
+      z: z + seal.x * Math.sin(a) + seal.z * Math.cos(a),
+      facing: -bearing - seal.bearing,
+      reach: 24,
+    }
+  })(),
   // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
   // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
   ((): Site => {
@@ -999,8 +1051,8 @@ const placed: Site[] = [
     ),
   ...strays.map((p): Site =>
     elephant(
-      p.dark ? 'court-elephant-tusks' : 'court-elephant',
-      p.dark ? 'treacle' : 'drip',
+      p.tusks ? 'court-elephant-tusks' : 'court-elephant',
+      p.glaze,
       p.x,
       p.z,
       p.y,
@@ -1051,7 +1103,7 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'coolPlaster' },
     // Turned as in A47896S, which looks at it from the north-east.
     {
       ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),

@@ -7,7 +7,7 @@ import { brick, ink, knob, pinnacle, refine, white } from './mairieShell.ts'
 
 // Roofs, gables, gutters and downpipes of the town hall. Pale brown tiles of the French
 // pattern (A47996S), cast gutters and embossed pipes from two close views of 1925.
-const clay = [0x85786a, 0x8f8170, 0x7b7063, 0x988a78, 0x81756b, 0x8a7a66]
+const clay = [0x938a7f, 0x9c9184, 0x888076, 0xa4998a, 0x8f867c, 0x958a7a]
 const both = [-1, 1]
 const run = -ridge.z + eave.out,
   up = ridge.y - eave.y

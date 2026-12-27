@@ -133,7 +133,7 @@ export function head(floors = false) {
       const w = (2 * half) / n,
         r = w * 0.46
       // Broad, softly rounded bands with a fine black line between them.
-      const bulge = (k: number) => 0.8 * r * (Math.sqrt(1 - k * k) - 0.75)
+      const bulge = (k: number) => 1.1 * r * (Math.sqrt(1 - k * k) - 0.75)
       for (let i = 0; i < n; i++) {
         const x = -half + w * (i + 0.5)
         g.sheet(
@@ -143,7 +143,7 @@ export function head(floors = false) {
         )
         if (!i) continue
         const line = x - w / 2
-        g.sunk(line - w * 0.055, line + w * 0.055, t.y + 0.1, t.y + t.h - roll, bulge(0.88))
+        g.sunk(line - w * 0.1, line + w * 0.1, t.y + 0.1, t.y + t.h - roll, bulge(0.88))
       }
       foam(g, half, n, t.y)
       g.sunk(-half, half, t.y, t.y + 0.026, 0.012)

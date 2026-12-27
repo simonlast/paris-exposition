@@ -1,5 +1,5 @@
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import type { Result } from './jobs.ts'
+import type { Result } from './result.ts'
 import type { Pack } from './pack.ts'
 
 // Finished jobs as files. tools/shapes.mjs makes them for every build, and a

@@ -1,5 +1,6 @@
 // Maison de Mulhouse. The ridge runs east to west over a cross wing. The flare,
-// bands, dormers and stepped lights follow A45549S and A45578S. The west half,
+// bands, dormers and stepped lights follow A45549S and A45578S. The garden side
+// with its bay is measured on A45500, and its mirror image stands for the south. The west half,
 // its bands, dark squares and great oval window follow pc-esplanade-night, which
 // looks down on it from the wine tower.
 import * as T from 'three'
@@ -82,8 +83,8 @@ const wing = profile([
   [4.7, 1.68],
   [4, 2.15],
   [3.5, 2.5],
-  [3.1, 2.78],
-  [2.9, 2.95],
+  [3.1, 2.85],
+  [2.9, 3.2],
 ])
 const reach = profile([
   [8.1, 0],
@@ -283,49 +284,64 @@ function roof() {
   for (const s of [-1, 1]) {
     for (const [x, y, top, half, deep] of [
       [-22.22, 8.18, 9.25, 0.44, 0.75],
-      [-21.32, 6.38, 7.74, 0.47, 0.95],
-      [-20.0, 4.66, 5.85, 0.45, 0.9],
+      [-21.32, 6.28, 7.62, 0.47, 0.95],
+      [-20.0, 4.42, 5.68, 0.45, 0.9],
       [-24.94, 8.18, 9.25, 0.44, 0.75],
-      [-25.92, 6.38, 7.74, 0.47, 0.95],
-      [-26.98, 4.66, 5.85, 0.45, 0.9],
+      [-25.92, 6.28, 7.62, 0.47, 0.95],
+      [-26.98, 4.42, 5.68, 0.45, 0.9],
     ])
       hood(faces, x, y, top, half, s, (h) => cz + s * main(h), deep)
-    hood(faces, -23.85, 6.3, 7.75, 0.47, s, (h) => cz + s * (4.22 + reach(h)), 0.62)
-    // The broad shed over the window in the wing.
+    // On the wing one more, over a broad hipped one with a window between two such lights.
     const z = (h: number) => cz + s * (4.22 + reach(h))
-    const l: Edge = [
-        [-22.75, 4.93, z(4.93) + s * 0.82],
-        [-23.5, 6.05, z(6.05)],
-      ],
-      r: Edge = [
-        [-25.05, 4.93, z(4.93) + s * 0.82],
-        [-23.95, 6.05, z(6.05)],
-      ]
-    faces.push(s < 0 ? tiledFace(l, r, shedTone, 31) : tiledFace(r, l, shedTone, 32))
-    cap(lifted(l), 0.09)
-    cap(lifted(r), 0.09)
-    lantern(faces, -23.9, 4.9, 0.94, 0.42, s, z, 0x8d8353)
-    // A curved eyebrow of tiles over each porch.
-    const strips = 8
+    hood(faces, wx, 6.1, 7.48, 0.43, s, z, 0.55)
+    const [low, high, half, crest] = [4.52, 5.76, 1.18, 0.33]
+    const front = z(low) + s * 0.78
+    const top = (q: number): V3 => [wx + q * crest, high, z(high) + s * 0.03],
+      eave = (q: number): V3 => [wx + q * half, low, front],
+      root = (q: number): V3 => [wx + q * half * 0.86, low, z(low) - s * 0.05]
+    const face = (a: Edge, b: Edge, seed: number) =>
+      faces.push(
+        s < 0
+          ? tiledFace(a, b, shedTone, seed, 0.085, 0.14)
+          : tiledFace(b, a, shedTone, seed, 0.085, 0.14),
+      )
+    face([eave(1), top(1)], [eave(-1), top(-1)], 31)
+    face([root(1), top(1)], [eave(1), top(1)], 32)
+    face([eave(-1), top(-1)], [root(-1), top(-1)], 33)
+    for (const q of [-1, 1]) cap([eave(q), top(q)], 0.07)
+    cap([top(1), top(-1)], 0.06)
+    lantern(faces, wx, low, 0.68, 0.38, 0.8, s, z, 0x4a4638)
+    // Rafter ends under the hood.
+    faces.push(slab(wx, low - 0.05, front - s * 0.08, 2 * half - 0.12, 0.045, 0.06, timber))
+    for (let i = 0; i < 9; i++)
+      faces.push(
+        slab(wx + (i / 4 - 1) * (half - 0.1), low - 0.07, front - s * 0.04, 0.05, 0.05, 0.1, white),
+      )
+    // The last courses swell out over the bay and dip a little.
+    const strips = 10
     for (let i = 0; i < strips; i++) {
       const at = (k: number): Edge => {
         const u = (2 * k) / strips - 1,
-          arch = 0.34 * Math.cos((u * Math.PI) / 2)
-        return [0, 1, 2, 3].map((j) => [
-          wx - 1.5 * u,
-          2.2 + arch * (1 - j * 0.15) + 0.22 * j,
-          cz + s * (4.22 + 3.3 - 0.3 * j),
-        ])
+          swell = Math.cos((u * Math.PI) / 2) ** 1.3
+        return [0, 1, 2, 3].map((j) => {
+          const t = j / 3,
+            y = 2.9 + 0.42 * t
+          return [
+            wx - 1.55 * u,
+            y - 0.13 * swell * (1 - t) + 0.02,
+            z(y) + s * (0.34 * swell * (1 - t) ** 0.8 + 0.02),
+          ]
+        })
       }
       const a = at(i),
         b = at(i + 1)
-      faces.push(s < 0 ? tiledFace(a, b, wingTone, 33 + i) : tiledFace(b, a, wingTone, 33 + i))
+      faces.push(s < 0 ? tiledFace(a, b, wingTone, 34 + i) : tiledFace(b, a, wingTone, 34 + i))
       faces.push(
         stick(
-          [a[0][0], a[0][1] - 0.07, a[0][2]],
-          [b[0][0], b[0][1] - 0.07, b[0][2]],
-          0.07,
-          0.12,
+          [a[0][0], a[0][1] - 0.06, a[0][2] - s * 0.05],
+          [b[0][0], b[0][1] - 0.06, b[0][2] - s * 0.05],
+          0.05,
+          0.08,
           timber,
         ),
       )
@@ -391,62 +407,59 @@ function oval(out: T.BufferGeometry[]) {
   bar(at(0, 0.66, high), at(0, -0.66, high), 0.05)
   bar(at(-0.52, 0, high), at(0.52, 0, high), 0.05)
 }
-// The body under a hood stands on the slope. Its cheeks are glazed, and the white
-// frame of each climbs the tiles in steps (A45578S, A45549S).
+// The body under a hood stands on the slope and narrows to its front: a post, or a window
+// when `half` is wide enough for one, between two glazed cheeks that run back to `wide` at the
+// roof. The white frame of each cheek climbs the tiles in steps (A45500, A45578S, A45549S).
 function lantern(
   out: T.BufferGeometry[],
   x: number,
   y: number,
   h: number,
   half: number,
+  wide: number,
   s: number,
   z: (y: number) => number,
   glass: number,
 ) {
-  // An apron of slates lifts the foot of the frame off the slope.
-  const foot = (at: number) => z(at) + s * 0.2 * Math.min(1, (y - at) / h)
-  const front = foot(y - h) + s * 0.05,
-    post = Math.min(0.1, half * 0.4),
+  const foot = y - h,
+    front = z(foot) + s * 0.05,
     steps = 4
-  const across = (from: number, to: number, y0: number, y1: number, at: number, w: number, c: number) =>
-    out.push(slab(at, y0, (from + to) / 2, w, y1 - y0, Math.abs(to - from), c))
-  const level = (i: number) => y - h + 0.05 + ((h - 0.05) * i) / steps
-  for (let i = 0; i < steps; i++) {
-    const low = level(i),
-      high = level(i + 1),
-      back = foot(low),
-      before = i ? foot(level(i - 1)) : front - s * post
-    across(back - s * 0.02, front - s * 0.05, low, high, x, 2 * half - 0.05, glass)
-    for (const q of [-1, 1]) {
-      const cheek = x + q * (half - 0.02)
-      across(back - s * 0.02, before + s * 0.02, low, low + 0.04, cheek, 0.05, white)
-      across(back - s * 0.02, back + s * 0.02, low, high + 0.04, cheek, 0.05, white)
-    }
-    // Slates fill the corner under a step.
-    across(z(high), before, i ? level(i - 1) : low - 0.1, low, x, 2 * half - 0.03, 0x66737a)
-  }
+  const level = (i: number) => foot + 0.03 + ((h - 0.03) * i) / steps
+  // How far back a cheek reaches at a height, from none at the front to all at the hood.
+  const deep = Math.abs(front - z(y))
+  const back = (at: number) => clamp(Math.abs(front - z(at)) / deep)
   for (const q of [-1, 1]) {
-    const cheek = x + q * (half - 0.02)
-    across(front - s * (post + 0.035), front - s * post, level(0), y, cheek, 0.05, white)
-    out.push(
-      slab(
-        x + q * (half - post / 2),
-        y - h - 0.05,
-        front - s * (post / 2),
-        post,
-        h + 0.05,
-        post,
-        timber,
-      ),
-    )
-    out.push(
-      slab(x + q * (half - post - 0.015), y - h + 0.05, front - s * 0.04, 0.035, h - 0.05, 0.05, white),
-    )
+    const run = (wide - half) * q,
+      turn = Math.atan2(s * deep, run),
+      long = Math.hypot(run, deep)
+    // A piece of the cheek between two shares of its length, `rise` before the glass.
+    const piece = (a: number, b: number, y0: number, y1: number, thick: number, c: number) => {
+      const g = new T.BoxGeometry((b - a) * long, y1 - y0, thick)
+      g.rotateY(turn)
+      const t = (a + b) / 2
+      out.push(painted(g.translate(x + q * half + run * t, (y0 + y1) / 2, front - s * deep * t), c))
+    }
+    const w = 0.035 / long
+    for (let i = 0; i < steps; i++) {
+      const low = level(i),
+        high = level(i + 1),
+        end = Math.max(back((low + high) / 2), 2 * w),
+        before = i ? Math.max(back((level(i - 1) + low) / 2), 2 * w) : 0
+      piece(0, end, low, high, 0.02, glass)
+      piece(Math.max(0, before - w), end, low - 0.012, low + 0.026, 0.045, white)
+      piece(end - w, end + w * 0.2, low - 0.012, high + 0.026, 0.045, white)
+    }
+    piece(0, 1, y - 0.045, y - 0.005, 0.045, white)
+    out.push(slab(x + q * half, foot - 0.04, front, 0.07, h + 0.04, 0.07, timber))
+    piece(w * 1.2, w * 2.4, level(0), y, 0.045, white)
   }
-  const wide = 2 * (half - post)
-  out.push(slab(x, y - h - 0.05, front - s * 0.05, wide, 0.1, 0.1, timber))
-  out.push(slab(x, y - h + 0.05, front - s * 0.04, wide, 0.035, 0.05, white))
-  out.push(slab(x, y - 0.06, front - s * 0.04, wide, 0.035, 0.05, white))
+  if (half < 0.1) return
+  out.push(slab(x, foot, front - s * 0.03, 2 * half, h, 0.03, glass))
+  for (const at of [foot + 0.02, y - 0.05])
+    out.push(slab(x, at, front, 2 * half - 0.07, 0.045, 0.05, white))
+  for (const q of [-1, 1])
+    out.push(slab(x + q * (half - 0.057), foot + 0.02, front, 0.045, h - 0.03, 0.05, white))
+  out.push(slab(x, foot - 0.09, front, 2 * half + 0.1, 0.1, 0.09, timber))
 }
 function hood(
   out: T.BufferGeometry[],
@@ -476,8 +489,8 @@ function hood(
   cap([l, peak(1)], 0.06)
   cap([r, peak(-1)], 0.06)
   cap([peak(1), peak(-1)], 0.05)
-  const h = 0.56
-  lantern(out, x, y, h, 0.17, s, z, 0x23292a)
+  const h = 0.5
+  lantern(out, x, y, h, 0.03, 0.3, s, z, 0x23292a)
   out.push(slab(x, y - 0.05, front - s * 0.06, half * 1.9, 0.045, 0.06, timber))
   // Slate shield with a white heart below the sill, following the slope.
   const from = y - h - 0.02,
@@ -541,6 +554,126 @@ function drape(x: number, jamb: number, to: number, wide: number, out: number) {
 }
 
 const ends = { wall: -30.2 }
+// Half the wing, a hand inside its eaves.
+const wingHalf = 2.75
+// Window in three parts towards the garden, with looped curtains and a ribbed sill (A45500).
+// The lights beside the middle one are turned away a little.
+const bay = { half: 0.95, mid: 0.4, out: 0.3, foot: 0.96, top: 2.42 }
+function gardenBay(parts: T.BufferGeometry[], panes: T.BufferGeometry[], front: number, s: number) {
+  const wx = -23.2,
+    { half, mid, out, foot, top } = bay
+  const h = top - foot
+  const light = (a: [number, number], b: [number, number], full: boolean) => {
+    const [dx, dz] = [b[0] - a[0], b[1] - a[1]],
+      long = Math.hypot(dx, dz),
+      turn = Math.atan2(-s * dz, dx)
+    // Placed along the light from its middle, `rise` before its face.
+    const put = (g: T.BufferGeometry, to = parts) =>
+      to.push(g.rotateY(turn).translate(wx + (a[0] + b[0]) / 2, foot, front + (s * (a[1] + b[1])) / 2))
+    const bar = (u: number, y: number, w: number, tall: number, rise: number, c: number) =>
+      put(slab(u, y, s * rise, w, tall, 0.06, c))
+    put(slab(0, 0, -s * 0.03, long, h, 0.02, 0x1b2224), panes)
+    for (const e of [-1, 1]) {
+      bar(e * (long / 2 - 0.02), 0, 0.08, h, 0.01, timber)
+      bar(e * (long / 2 - 0.075), 0.05, 0.035, h - 0.1, 0.005, white)
+    }
+    for (const [y, tall] of [
+      [0, 0.07],
+      [h * 0.68, 0.07],
+      [h - 0.07, 0.07],
+    ])
+      bar(0, y, long, tall, 0.01, timber)
+    for (const y of [0.07, h * 0.68 - 0.03, h * 0.68 + 0.07, h - 0.1])
+      bar(0, y, long - 0.12, 0.03, 0.004, white)
+    if (full) bar(0, h * 0.31, long - 0.12, 0.02, 0, white)
+    // Muslin: gathered in arcs across the middle, drawn to the outside on the others.
+    const outer = a[0] + b[0] < 0 ? -1 : 1,
+      w = long - 0.14
+    const cloth = sheet(
+      26,
+      14,
+      (u, v): V3 => {
+        const fold = 0.012 * Math.sin(u * 40)
+        if (full) {
+          const drop = 0.24 + 0.1 * Math.abs(Math.sin(u * Math.PI * 2.5))
+          return [(u - 0.5) * w, h - 0.09 - drop * (1 - v), s * (0.006 * u * u + fold * 0.4 - 0.008)]
+        }
+        const tie = clamp((v - 0.4) / 0.6)
+        const spread = v > 0.4 ? 0.16 + (w - 0.16) * tie ** 1.4 : 0.16 + 0.05 * Math.sin((0.4 - v) * 4)
+        return [
+          outer * (w / 2 - spread * u),
+          0.08 + (h - 0.16) * v,
+          s * (0.006 * u * u + fold * 0.4 - 0.008),
+        ]
+      },
+      (x) => (Math.sin(x * 90) > 0 ? 0xdcdcd6 : 0xbfc1bd),
+    )
+    // Seen from both sides.
+    put(cloth.clone())
+    const reverse = cloth.clone()
+    const index = reverse.index!
+    for (let i = 0; i < index.count; i += 3) {
+      const k = index.getX(i)
+      index.setX(i, index.getX(i + 1))
+      index.setX(i + 1, k)
+    }
+    reverse.computeVertexNormals()
+    put(reverse)
+  }
+  light([-half, 0.03], [-mid, out], false)
+  light([-mid, out], [mid, out], true)
+  light([mid, out], [half, 0.03], false)
+  // Breast, sill and head follow the three sides.
+  const plan = new T.Shape(
+    [
+      [-half - 0.04, -0.05],
+      [half + 0.04, -0.05],
+      [half + 0.04, 0.05],
+      [mid + 0.03, out + 0.05],
+      [-mid - 0.03, out + 0.05],
+      [-half - 0.04, 0.05],
+    ].map(([x, z]) => new T.Vector2(x, z)),
+  )
+  const course = (y: number, tall: number, c: number, k = 1) => {
+    const g = new T.ExtrudeGeometry(plan, { depth: tall, bevelEnabled: false })
+    // Drawn flat with z out, then stood up. The south one is turned round.
+    g.rotateX(Math.PI / 2).translate(0, tall, 0)
+    if (s < 0) g.rotateY(Math.PI)
+    parts.push(painted(g.scale(k, 1, k).translate(wx, y, front), c))
+  }
+  course(0, foot - 0.24, plaster, 0.94)
+  course(foot - 0.24, 0.17, 0xd2d0c8, 0.96)
+  course(foot - 0.07, 0.07, white, 1.04)
+  course(top, 0.5, timber, 0.98)
+  // Short ribs under the sill.
+  for (let i = 0; i < 9; i++)
+    parts.push(
+      slab(
+        wx + (i / 8 - 0.5) * 2 * mid,
+        foot - 0.23,
+        front + s * (out + 0.055),
+        0.045,
+        0.14,
+        0.03,
+        white,
+      ),
+    )
+  for (const q of [-1, 1])
+    for (let i = 1; i < 6; i++) {
+      const t = i / 6
+      parts.push(
+        slab(
+          wx + q * (mid + (half - mid) * t),
+          foot - 0.23,
+          front + s * (0.055 + out - (out - 0.03) * t),
+          0.045,
+          0.14,
+          0.03,
+          white,
+        ),
+      )
+    }
+}
 // The walls, or only the glass of their windows and doors.
 function walls(glazed = false) {
   const parts: T.BufferGeometry[] = [],
@@ -552,82 +685,39 @@ function walls(glazed = false) {
   parts.push(slab((room.back - 26.93) / 2, 0, cz, room.back + 26.93, 3.4, 7.1, plaster))
   for (const s of [-1, 1]) {
     parts.push(slab((room.back - 18.97) / 2, 0, cz + s * 3.485, -18.97 - room.back, 3.4, 0.13, plaster))
-    parts.push(slab(wx, 0, cz + s * 5.095, 4.6, 3.1, 3.1, plaster))
+    parts.push(slab(wx, 0, cz + s * 5.095, 2 * wingHalf, 3.0, 3.1, plaster))
   }
   for (const s of [-1, 1]) {
     const front = cz + s * 6.65,
       back = cz + s * 3.55
-    // Raised slats and rafter ends give the low walls their fine shadow.
-    for (let x = -30.06; x < -19; x += 0.24) {
-      const inWing = Math.abs(x - wx) < 2.3
+    // Ribs of plaster to the height of a man, smooth above, and rafter ends under the eaves.
+    for (let x = -30.12; x < -19; x += 0.137) {
+      const inWing = Math.abs(x - wx) < wingHalf
       const z = inWing ? front : back
-      if (inWing && Math.abs(x - wx) < 0.85) continue
-      parts.push(slab(x, 0.1, z + s * 0.02, 0.13, 1.35, 0.09, 0xf7f4ee))
+      if (inWing && Math.abs(x - wx) < bay.half + 0.06) continue
+      parts.push(slab(x, 0.1, z + s * 0.018, 0.07, 1.78, 0.07, 0xf7f4ee))
+    }
+    for (let x = -30.06; x < -19; x += 0.48) {
+      const inWing = Math.abs(x - wx) < wingHalf
+      const z = inWing ? front : back
       const under = inWing ? 2.86 : x < wx ? westEave - 0.14 : 2.72
       parts.push(
         slab(
           x,
           under,
-          z + s * (inWing ? 0.45 : x < wx ? 0.2 : 0.55),
+          z + s * (inWing ? 0.25 : x < wx ? 0.2 : 0.55),
           0.07,
           0.1,
-          x < wx - 2.3 ? 0.4 : 0.9,
-          timber,
+          inWing ? 0.55 : x < wx ? 0.4 : 0.9,
+          white,
         ),
       )
     }
-    parts.push(slab(wx, 0.08, front + s * 0.005, 4.5, 1.4, 0.03, 0xcdccc7))
+    parts.push(slab(wx, 0, front + s * 0.02, 2 * wingHalf + 0.06, 0.1, 0.1, 0xd7d6d1))
     parts.push(
-      slab((ends.wall - 19.05) / 2, 0.08, back + s * 0.005, -19.05 - ends.wall, 1.4, 0.03, 0xcdccc7),
+      slab((ends.wall - 19) / 2, 0, back + s * 0.02, -19 - ends.wall + 0.05, 0.1, 0.1, 0xd7d6d1),
     )
-    parts.push(
-      slab((ends.wall - 19) / 2, 1.45, back + s * 0.03, -19 - ends.wall + 0.05, 0.07, 0.09, 0xd7d6d1),
-    )
-    parts.push(slab(wx, 1.45, front + s * 0.02, 4.62, 0.07, 0.07, 0xd7d6d1))
-    // Door with stepped jambs under the curved tile eyebrow.
-    parts.push(slab(wx, 0, front + s * 0.05, 1.5, 2.5, 0.16, timber))
-    for (const q of [-1, 1]) {
-      parts.push(slab(wx + q * 0.35, 0.1, front + s * 0.12, 0.58, 2.2, 0.09, white))
-      panes.push(slab(wx + q * 0.35, 0.95, front + s * 0.155, 0.44, 1.2, 0.05, 0x1b2021))
-      parts.push(slab(wx + q * 0.35, 1.5, front + s * 0.17, 0.44, 0.04, 0.05, white))
-      parts.push(
-        stick([wx + q * 1.2, 1.75, front], [wx + q * 1.2, 2.55, front + s * 1.0], 0.09, 0.1, timber),
-      )
-      parts.push(slab(wx + q * 1.7, 0.95, front + s * 0.04, 0.62, 1.3, 0.09, timber))
-      panes.push(slab(wx + q * 1.7, 1.02, front + s * 0.08, 0.46, 1.16, 0.06, 0x1d2223))
-      parts.push(slab(wx + q * 1.7, 1.62, front + s * 0.1, 0.46, 0.035, 0.05, white))
-    }
-    // Three-light window beside the gable, with looped white curtains. A47222.
-    for (const [x, w] of [
-      [-19.95, 1.5],
-      [-26.2, 0.9],
-      [-28.7, 1.5],
-    ]) {
-      const n = w > 1 ? 3 : 2
-      parts.push(slab(x, 0.86, back + s * 0.04, w, 1.62, 0.1, timber))
-      for (let i = 0; i < n; i++) {
-        const l = w / n - 0.08,
-          at = x + ((i + 0.5) / n - 0.5) * w
-        parts.push(slab(at, 0.94, back + s * 0.075, l, 1.46, 0.07, white))
-        panes.push(slab(at, 0.98, back + s * 0.09, l - 0.07, 1.38, 0.06, 0x1d2223))
-        parts.push(slab(at, 1.98, back + s * 0.1, l, 0.035, 0.06, white))
-        // Curtain drawn to the outer jamb, narrowing downwards.
-        if (i !== 1 || n < 3)
-          for (let k = 0; k < 5; k++)
-            parts.push(
-              slab(
-                at + (i ? 1 : -1) * (l / 2 - 0.06 - 0.012 * k),
-                0.99 + 0.196 * k,
-                back + s * 0.1,
-                0.05 + 0.05 * k,
-                0.2,
-                0.045,
-                0xd8d8d2,
-              ),
-            )
-      }
-      parts.push(slab(x, 0.8, back + s * 0.07, w + 0.1, 0.07, 0.18, 0xd7d6d1))
-    }
+    gardenBay(parts, panes, front, s)
   }
   // The wing's returns: a broad window against the main body, then a slatted
   // pier at the corner. A47222 shows both ends of the front.
@@ -641,7 +731,7 @@ function walls(glazed = false) {
         out: number,
         paint: number,
         to = parts,
-      ) => to.push(slab(wx + q * (2.3 + out / 2), y, cz + s * z, out, h, w, paint))
+      ) => to.push(slab(wx + q * (wingHalf + out / 2), y, cz + s * z, out, h, w, paint))
       for (let v = 5.97; v < 6.65; v += 0.2) face(v, 0.1, 0.1, 1.98, 0.05, 0xf7f4ee)
       face(6.31, 2.08, 0.72, 0.07, 0.07, 0xd7d6d1)
       face(4.74, 0.1, 2.28, 0.74, 0.04, 0xf7f4ee)
@@ -658,7 +748,7 @@ function walls(glazed = false) {
         // Looped curtain, narrowing downwards on the outer jamb.
         parts.push(
           drape(
-            wx + q * 2.415,
+            wx + q * (wingHalf + 0.115),
             cz + s * (z + (z > 4.5 ? 1 : -1) * (w / 2 - 0.05)),
             (z > 4.5 ? -1 : 1) * s,
             w * 0.62,

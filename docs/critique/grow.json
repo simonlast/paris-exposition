@@ -27,30 +27,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45410S",
-   "score": 10,
-   "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
-   "why": "Ville de Paris pavilion and the bird garden",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "A45608S",
-   "score": 5,
-   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
-   "why": "The architects' club and its terrace",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "A47997S",
-   "score": -5,
-   "guess": "x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right",
-   "why": "Street of the French village with Guimard's town hall",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
    "id": "A47155S",
    "score": 40,
    "guess": "Located: x -64.62, z 60.83, 1.2 m above the low quay, yaw 59.05, pitch -6.58, roll -2.41, fov 33.3. In October the barge lay some 2 m off the quay. Ours lies against it as in June, so the quay hides the painted hull",
@@ -1038,6 +1014,26 @@
   {
    "id": "A45625S",
    "why": "near-copy of A45626S, taken from the same spot"
+  },
+  {
+   "id": "A45410S",
+   "why": "near-copy of A45409S"
+  },
+  {
+   "id": "A45608S",
+   "why": "near-copy of A45607S"
+  },
+  {
+   "id": "A47997S",
+   "why": "near-copy of A47996S"
+  },
+  {
+   "id": "A45620S",
+   "why": "near-copy of A45619S"
+  },
+  {
+   "id": "A47896S",
+   "why": "near-copy of A47895S"
   }
  ]
 }
