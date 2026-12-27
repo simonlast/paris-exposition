@@ -265,7 +265,8 @@ export function airWalk(renderer: T.WebGLRenderer) {
       begun = true
     },
     waits: () => wanted + asked.size,
-    missing: () => wanted + asked.size,
+    /** What the last place lacks of its light. `waits` counts that of the next one too. */
+    lacks: () => wanted,
   }
 }
 
