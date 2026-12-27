@@ -1630,5 +1630,49 @@
         "first": "The piers burn to one blank white sheet"
       }
     }
+  },
+  "release-42": {
+    "photo": {
+      "A45520S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "Children like moulded dolls and repeated worm veins"
+      },
+      "A47087S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "White stone bleached against a pale sky"
+      },
+      "A47065X": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "A hall front like corrugated sheet, and burnt paving"
+      },
+      "A47122S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 3.0,
+        "first": "Kerbs, eave and basin rim at blank white"
+      },
+      "A47125S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "Empty, flat niches in even grey shade"
+      }
+    }
   }
 }
