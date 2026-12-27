@@ -784,6 +784,15 @@ export const villageCourt = {
   to: [68, 27],
 } as const
 
+// Courts of loose gravel, raked or fresh, whose chips show one by one: middle and half size, along
+// the site's axes. The colonial court (A46203S, A48001S, A45449), the toy village (A47196S) and
+// the court of the Club des architectes (A45586). The French village takes it too (A45617, A45619S).
+export const looseGravel = [
+  [-634, -30, 30, 24],
+  [-180, 131, 42, 27],
+  [140, -201, 9, 7],
+] as const
+
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
   verge = 1.6
