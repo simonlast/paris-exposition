@@ -53,3 +53,12 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/places/outer/rouxS
 - A second fountain by Roux-Spitz, with bronze figures by Martial (plate LIX of the report's volume XI). Its place is not known.
 - Three benches before each wing are on the plan only, and their form is not known.
 - The hall of the Office national du vin, R34 on plan VI, east of its kiosks: an outline 10 by 15 m and no photograph, so it is left out. The words on the oval board of the kiosks cannot be read and are left blank. What follows RABELAIS after its M is not known.
+
+## The zinc pavilion of the Asturienne des Mines (R 42b)
+
+Plot 42r here, behind the drive and north of Limoges, by an unnamed architect. Code in `src/places/outer/asturienne.ts`, measures in `src/world/asturienne.ts`. [Why it looks so](../../notes/A47889.md).
+
+- **Evidence:** plan VI for the outline, the side windows, the fountains and the trees; A47889, the only photograph, for everything on the front and the rim of the canopy on the right side. Its camera was solved to about 3 of 2,000 pixels.
+- Plan VI prints R 42b twice. The other one is the tiled kiosk nearer to Limoges ([Cours-la-Reine](cours-la-reine.md)).
+- Two trees of the plan were missing in `northTrees.json` and are added.
+- **Open:** the room, the monument R 45c behind it, and R 42a, the mausoleum of Reims, beside it (A47891).

@@ -1129,6 +1129,25 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 593 / 800,
   },
   {
+    // Solved on plan VI and the symmetry of the front, to about 3 of the plate's 2,000 pixels.
+    id: 'A47889',
+    name: 'Zinc pavilion of the Asturienne',
+    scope: 'Zinc front, dome, towers, waved eaves, door with its flowers, shell fountains and chestnuts',
+    preview: true,
+    stop: 0,
+    ref: '42r',
+    x: 129.343,
+    z: -177.463,
+    y: 1.595,
+    eye: 1.595,
+    yaw: -58.4386,
+    pitch: -1.2017,
+    roll: 0.682,
+    fov: 39.8229,
+    shift: 0.21,
+    aspect: 960 / 712,
+  },
+  {
     // Solved on plan VI from the portal, the vases, the trees and the fountain.
     id: 'A47657S',
     name: 'Ville de Paris · portal and fountain',

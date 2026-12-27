@@ -71,6 +71,7 @@ import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { homeDuJour, homeGlass, homePlants } from '../outer/homeDuJour.ts'
 import { oratoire, oratoirePlants } from '../outer/oratoire.ts'
+import { asturienne, asturiennePlants, asturienneWater } from '../outer/asturienne.ts'
 import { valleyForm, valleyPlants, valleyWater } from '../outer/valley.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
 import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
@@ -423,6 +424,7 @@ export const coursForms = {
   'Home du Jour': () => homeDuJour(),
   'Vallée suisse': () => valleyForm(),
   Oratoire: () => oratoire(),
+  Asturienne: () => asturienne(),
   Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
@@ -731,6 +733,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Home du Jour'](), homePlants)
   within(outerFrames['Vallée suisse'](), valleyPlants)
   within(outerFrames.Oratoire(), oratoirePlants)
+  within(outerFrames.Asturienne(), asturiennePlants)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
@@ -850,6 +853,16 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   for (const { level, sheet } of valleyWater()) {
     sheet.position.y = level
     scene.add(sheet)
+  }
+  // The two basins of the zinc pavilion.
+  for (const { level, shape } of asturienneWater()) {
+    const still = stillWater(1, 1)
+    still.geometry.dispose()
+    still.geometry = shape
+    still.applyMatrix4(
+      new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Asturienne()),
+    )
+    scene.add(still)
   }
   // The ring of water in Moser's garden, and its canal with the second pool.
   for (const { level, shape, tiles, seat, alone } of moserWater()) {

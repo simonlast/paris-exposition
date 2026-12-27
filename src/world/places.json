@@ -1391,6 +1391,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "42r",
+  "name": "Compagnie royale asturienne des Mines",
+  "x": 113.35,
+  "z": -187.93,
+  "w": 12,
+  "d": 12,
+  "h": 9,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47889",
+  "evidence": "plan"
+ },
+ {
   "ref": "97b",
   "name": "Jardin de Ploquin",
   "x": 171.65,

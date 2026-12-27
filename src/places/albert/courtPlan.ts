@@ -120,7 +120,7 @@ export const benches: { x: number; z: number; bearing: number; pale?: boolean; t
   { x: 15.2, z: -6.1, bearing: 272 }, // Seen in A45405; the log hides it in A45449
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
-  { x: -4.08, z: -7.51, bearing: 60 }, // Its back to the court, by the steps (A46141S, A48004S)
+  { x: -4.08, z: -7.51, bearing: 60, pale: true }, // Its back to the court, by the steps (A46141S, A48004S)
   { x: -10.15, z: -15.6, bearing: 270, pale: true },
   { x: -0.2, z: 6, bearing: 212, pale: true, tag: true },
 ]
