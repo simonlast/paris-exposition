@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { inTime } from '../src/app/ahead.ts'
+
+const settled = () => new Promise((done) => setTimeout(done))
+
+test('No more pictures are handed over than the card gets through', async () => {
+  const card = []
+  let most = 1
+  const pictures = inTime(
+    () => new Promise((done, lost) => card.push({ done, lost })),
+    () => most,
+  )
+  assert.ok(!pictures.full(0))
+  pictures.handed()
+  assert.ok(!pictures.full(16), 'one may wait behind the one at work')
+  pictures.handed()
+  assert.ok(pictures.full(32))
+  card.shift().done()
+  await settled()
+  assert.ok(!pictures.full(48))
+  pictures.handed()
+  assert.ok(pictures.full(64))
+  most = 2
+  assert.ok(!pictures.full(80), 'a test may allow more at any time')
+  most = 1
+  card.shift().lost(Error('gone'))
+  await settled()
+  assert.ok(!pictures.full(96), 'a lost card holds nothing up')
+})
+
+test('A card that never answers does not stop the scene, and without one nothing waits', () => {
+  const pictures = inTime(
+    () => new Promise(() => {}),
+    () => 1,
+  )
+  pictures.handed()
+  pictures.handed()
+  assert.ok(pictures.full(1000))
+  assert.ok(pictures.full(1150))
+  assert.ok(!pictures.full(1200))
+  const without = inTime(
+    () => undefined,
+    () => 1,
+  )
+  for (let i = 0; i < 9; i++) without.handed()
+  assert.ok(!without.full(0))
+})
