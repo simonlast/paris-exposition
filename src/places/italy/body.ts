@@ -73,7 +73,12 @@ const mirror = (path: Point[]) => path.map(([x, z]): Point => [-x, z]).reverse()
 function plinth(f: Mason) {
   f.use('marble', tones.trim)
   const north: Point[] = [[1.6, 0], ...trace, [3.3, wing.back]]
-  for (const path of [north, mirror(north)]) moulded(f, path, ['footing', 'torus', 'bell', 'band'])
+  for (const path of [north, mirror(north)]) {
+    f.use('marble', tones.foot)
+    moulded(f, path, ['footing'])
+    f.use('marble', tones.trim)
+    moulded(f, path, ['torus', 'bell', 'band'])
+  }
   // Lilies mark the corners of the band.
   const spots: [number, number, number][] = [
     [half - 0.12, 0, 0],
@@ -128,11 +133,11 @@ function cornices(f: Mason) {
 }
 function attic(f: Mason) {
   const base = L.lip - 0.1
-  f.use('brick', 0xffffff)
+  f.use('brick', tones.attic)
   f.quad([-half, base, 0], [half, base, 0], [half, L.attic, 0], [-half, L.attic, 0])
   for (const s of both)
     f.at(s * half, 0, back / 2, s * -90, () => {
-      f.use('brick', 0xffffff)
+      f.use('brick', tones.attic)
       plain(f, -back / 2, base, L.attic)
     })
   // The west wall above the wing is plain render with two small lights.
@@ -220,7 +225,7 @@ function quoins(f: Mason, x: number, hand: number, b: number, t: number) {
 // One undivided bay. `open` names the free edge that carries the roundels.
 function stage(f: Mason, w: number, open: number) {
   rustic(f, -w, w, open ? [open * (w - 0.24)] : [-w + 0.3, w - 0.3])
-  f.use(open ? 'travertine' : 'brick', open ? tones.pier : 0xffffff)
+  f.use(open ? 'travertine' : 'brick', open ? tones.pier : tones.brick)
   const top = open ? L.meander : L.middle
   plain(f, w, 7.42, top)
   if (!open) for (const s of both) quoins(f, s * w, s, L.string, 13.6)
@@ -232,7 +237,7 @@ function flank(f: Mason, w: number, windows: number[]) {
     const [a, b] = [stops[i], stops[i + 1]]
     rustic(f, a, b, i === 0 ? [a + 0.24] : i === stops.length - 2 ? [b - 0.24] : [])
   }
-  f.use('brick', 0xffffff)
+  f.use('brick', tones.brick)
   const upper = Math.abs(w - (F - back) / 2) < 0.01 ? L.meander : L.middle
   const holes = windows.map((c) => rect(c - 1.7, L.string + 0.05, c + 1.7, 10.95))
   f.slab(rect(-w, 7.42, w, upper), -0.25, 0.25, holes)

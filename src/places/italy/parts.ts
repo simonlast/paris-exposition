@@ -15,6 +15,11 @@ export const tones = {
   step: 0xc6c2ba,
   course: 0xcdcac3,
   boss: 0xaca79f,
+  // Against the marble beside them in A47919S: the foot a fifth darker than the mouldings on it,
+  // the brick a tenth quieter than its picture, and the band under the roof darker still.
+  foot: 0xbab7b1,
+  brick: 0xf3f3f4,
+  attic: 0xdedee0,
 }
 const half = (y: number, r: number, o: number): Point[] =>
   Array.from({ length: 8 }, (_, i): Point => {

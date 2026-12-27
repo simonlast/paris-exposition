@@ -115,7 +115,7 @@ function walls(f: Mason) {
       [c + n.half, n.sill],
       ...arc(c, n.spring, n.half, 0, Math.PI, 20),
     ]
-    f.use('brick', 0xffffff)
+    f.use('brick', tones.brick)
     // It runs a little behind the pier and the bay, so that no light shows between.
     f.slab(rect(l - 0.04, level.string - 0.02, r + 0.04, 14.3), z - 0.4, 0.4, [hole])
     // Plaster back and reveal, then a flat marble margin.
@@ -663,7 +663,7 @@ function tablet(f: Mason) {
       const [u, v] = [Math.min(s * p, s * q), Math.max(s * p, s * q)]
       f.quad([u, b, d], [v, b, d], [v, t, d], [u, t, d])
     }
-    f.use('brick', 0xffffff)
+    f.use('brick', tones.brick)
     strip(near - 0.03, seam, deep)
     f.use('travertine', tones.wall)
     strip(seam, far, z)
