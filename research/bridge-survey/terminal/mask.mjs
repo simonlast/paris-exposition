@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 const repo = (path) => import(pathToFileURL(path))
 const { quay } = await repo('src/places/quays/quay.ts')
 const { lens } = await repo('tests/galleryRoof.mjs')
-const { parisLight } = await repo('src/light/parisLight.ts')
+const { parisLight } = await repo('tools/light/photoHours.ts')
 
 const scene = new T.Scene()
 quay(scene, new T.MeshStandardMaterial(), new T.Texture())

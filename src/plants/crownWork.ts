@@ -4,7 +4,7 @@ import { leafGrowth } from './neighbours.ts'
 
 // What has to be worked out about trees while somebody walks, and what nobody can see come a
 // picture or two late. A worker does it beside the page (crowns.worker.ts). Where there is none,
-// or after a leap, the page does it itself with the same result.
+// the page does it itself with the same result. After a leap it sorts the nearest trees in haste.
 
 /** What is known of the trees of one form, all in plain lists. */
 export type FormFacts = {
@@ -34,7 +34,12 @@ export type FormFacts = {
 }
 export const siteLong = 26
 /** The clusters of a tree by level, one level after the other. */
-export type Sorted = { bunches: Float32Array; from: Uint16Array }
+export type Sorted = {
+  bunches: Float32Array
+  from: Uint16Array
+  /** Whether clusters are among them that neighbours have left nothing of. They cost, but don't show. */
+  hasty?: boolean
+}
 /** The leaves that are drawn one by one, and the balls they stay in. */
 export type Picked = {
   /** The trees they belong to, nearest first, and how near a leaf of theirs must be. */
@@ -157,16 +162,18 @@ export function crownWork(forms: FormFacts[]) {
 
   /**
    * The level of every cluster of a tree, each from its own distance. Leaves behind others count
-   * as further away, by how much of the crown lies between.
+   * as further away, by how much of the crown lies between. To find the clusters of which nothing
+   * is left takes ten times as long as the rest, so in `haste` they stay in.
    */
-  function sort(form: number, row: number, eye: T.Vector3, zoom: number): Sorted {
+  function sort(form: number, row: number, eye: T.Vector3, zoom: number, haste = false): Sorted {
     const { radius, top, base, balls, many, thick, levels, sites } = forms[form]
     const m = sites.subarray(siteLong * row, siteLong * (row + 1))
     const size = m[17],
       scale = m[18] / radius
     p.copy(eye).applyMatrix4(back.fromArray(m).invert())
     const { x: ex, y: ey, z: ez } = p
-    const bare = goneOf(form, row)
+    const hasty = haste && !!m[25] && !gone[form].has(row)
+    const bare = hasty ? undefined : goneOf(form, row)
     const from = new Uint16Array(levels.length + 1),
       level = new Uint8Array(many)
     const wide = 1.1 * radius,
@@ -204,7 +211,7 @@ export function crownWork(forms: FormFacts[]) {
     const next = from.slice(),
       bunches = new Float32Array(from[levels.length])
     for (let b = 0; b < many; b++) if (!bare?.[b]) bunches[next[level[b]]++] = 4096 * row + 2048 + b
-    return { bunches, from }
+    return { bunches, from, hasty }
   }
 
   // Where the leaves of trees close by are once their tree is bent, and how large they are. Worked

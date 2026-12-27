@@ -201,7 +201,5 @@ if __name__ == '__main__':
         except Exception as e:
             print(ID, 'failed:', repr(e), flush=True)
             lost.append(ID)
-    if out == 'public/light/plates':
-        subprocess.run([sys.executable, 'tools/light/plate/known.py'], check=True)
     if lost:
         sys.exit('Without light: ' + ' '.join(lost))

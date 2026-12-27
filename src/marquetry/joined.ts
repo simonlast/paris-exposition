@@ -23,7 +23,7 @@ import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
-import { offWithout, storeOf, type Shape, type Source } from './store.ts'
+import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import { castsInto, sharpestTwo } from './shadeSides.ts'
@@ -669,6 +669,8 @@ type Place = {
   moves?: number
   // How far it bends each part of the shape.
   bends?: Bends
+  // Copies of it stand everywhere, so it is there and stays wherever one goes.
+  everywhere?: Everywhere
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -909,6 +911,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
+    place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -2115,7 +2118,7 @@ export function* joining(
       way: repeating.has(camera) ? wayOf : undefined,
     }
     by.choose(look)
-    if (sun && walker && !unseen && !probe?.sameRank && (unfinished() || leaps())) {
+    if (sun && walker && !unseen && !shadeHeld && !probe?.sameRank && (unfinished() || leaps())) {
       // Most of the map throws its shadows where the picture doesn't show them. What does show counts
       // more, though less than the picture itself.
       onlyShadeOf(walker, camera)
@@ -2144,8 +2147,9 @@ export function* joining(
   // How much less than the eye's own picture all else counts until that is there: next to nothing. With
   // a quarter, a new place had three times as many bytes sent before its picture was whole.
   const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
-  // The same for what throws a shadow into that picture.
+  // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
+  let shadeHeld = false
   // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
   // before theirs, so that can't be told from `landed` yet.
   let walker: T.PerspectiveCamera | undefined
@@ -2734,14 +2738,14 @@ export function* joining(
             if (pause) await pause
             if (place.ready) {
               const { head, source } = place.ready
-              found.set(place, await store!.add(head, source))
+              found.set(place, await store!.add(head, source, place.everywhere))
               continue
             }
             const made = await shapes.get(place)
             shapes.delete(place)
             if (!made) continue
             const { head, body, source = (from: number, to: number) => body.subarray(from, to) } = made
-            found.set(place, await store!.add(head, source))
+            found.set(place, await store!.add(head, source, place.everywhere))
           }
           const sheet = some[0].sheet!
           const then = function* () {
@@ -2848,7 +2852,8 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
-      if (store) store.deaf = so ? 'mirror' : undefined
+      store?.deaf.clear()
+      if (so) store?.deaf.add('mirror')
       unseen = so
       chooser?.unseen(so)
       if (!opens || !views) return
@@ -2859,6 +2864,15 @@ export function* joining(
       for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
         told.came++
       recastAt = mirroredAt = -Infinity
+    },
+    /**
+     * Whether another map has the shade close by for now. Then the sun's shapes can wait: before the door
+     * opens it asks for none, and after a leap none of them comes before what one sees.
+     */
+    shadeHeld(so: boolean) {
+      shadeHeld = so
+      if (unseen && so) store?.deaf.add('sun')
+      else store?.deaf.delete('sun')
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => store?.outlinesNow(),

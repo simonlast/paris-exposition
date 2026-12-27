@@ -9,9 +9,7 @@ import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
-import type { Match } from '../archive/matches'
 import { outline } from '../world/fair.ts'
-import { parisLight } from '../light/parisLight.ts'
 import {
   eastApron,
   farBank,
@@ -684,9 +682,12 @@ function throughGlass() {
 
 const sunShadow = `
   // Leaves set fewer. Their own texture hides the grain, and their normals
-  // are those of the crown, so they keep to a plain step off the leaf.
+  // are those of the crown, so they keep to a plain step off the leaf. Garden plants have
+  // normals of their own: they set SUN_STEP to 0 beside it and compare along the leaf's plane.
   #ifdef SUN_TAPS
+  #ifndef SUN_STEP
   #define SUN_STEP 1.
+  #endif
   #else
   #define SUN_TAPS 16
   #define SUN_STEP 0.
@@ -696,8 +697,13 @@ const sunShadow = `
   // and the block then shares the mean. A turn that varied across the screen
   // drew woven dots on plain walls instead.
   float quadCorner(){
-    vec2 odd=mod(floor(gl_FragCoord.xy),2.);
-    return odd.x+2.*odd.y;
+    // The corner of a triangle has no block. Its samples stay the same wherever it is seen.
+    #ifdef FINISH_AT_CORNERS
+      return 0.;
+    #else
+      vec2 odd=mod(floor(gl_FragCoord.xy),2.);
+      return odd.x+2.*odd.y;
+    #endif
   }
   // Zero on one side of a difference hands the other side to every corner.
   // This also holds where a card takes one difference for the whole block. The
@@ -1180,7 +1186,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   const held = new Array<string>(tiles * tiles).fill('')
   const old = new Set<number>()
   let whole = true
-  let wasPhoto = false
+  // How much of the crisp circle shows (sunCircle.ts).
+  let crisp = 1
   // Whether every tile is there and drawn from the finest shapes that have come.
   let complete = false
   const wrap = (n: number) => ((n % tiles) + tiles) % tiles
@@ -1198,85 +1205,54 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     shadow.updateMatrices(sun)
   }
   /** Lay the map around a view. Tells whether it moved. */
-  const update = (v: View, lens?: Match) => {
-    const photo = !!lens
-    // Under a veiled sky the light comes from a wide glow round the sun, and nothing
-    // that stands far off draws an edge (the bridge arch in A47154).
-    // A pale sky with a strong sun still throws crisp shadows.
-    const { haze, strength } = parisLight(lens?.id || 'walk')
-    const veil = lens
-      ? T.MathUtils.smoothstep(haze, 0.6, 0.9) * (1 - T.MathUtils.smoothstep(strength, 1.4, 3))
-      : 0
-    span.z = spread(v) * (1 + 5 * veil)
-    sunBlur.value = Math.max(sunBlur.value, 0.08 * veil)
-    span.w = Math.tan((((lens?.fov ?? 56) / 2) * Math.PI) / 180) / 1100
+  const update = (v: View, fov = 56) => {
+    span.z = spread(v)
+    span.w = Math.tan(((fov / 2) * Math.PI) / 180) / 1100
     incoming.subVectors(sun.position, target.position).normalize()
-    const reset = photo !== wasPhoto || incoming.distanceToSquared(direction) > 1e-16
-    wasPhoto = photo
+    const reset = incoming.distanceToSquared(direction) > 1e-16
     if (reset) {
       direction.copy(incoming)
       right.crossVectors(camera.up, direction).normalize()
       up.crossVectors(direction, right)
       whole = true
     }
-    let r = street
-    if (photo) {
-      // Plates are static. Keep the original framing and fine bias for crops.
-      const bridge = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
-      r = bridge ? (v.z > -36 && v.z < 14 ? 22 : 47) : v.y > 16 ? 152 : 96
-      // Keep the full pavilion in view and resolve narrow mast shadows.
-      if (lens?.id === 'A45534' || lens?.id === 'A45536') r = 32
-      if (lens?.shadowTarget) ground.set(lens.shadowTarget[0], 0, lens.shadowTarget[1])
-      else if (bridge) ground.set(0, 0, Math.round(v.z / 12) * 12)
-      else {
-        const a = (v.yaw * Math.PI) / 180
-        ground.set(v.x + Math.sin(a) * 24, 0, v.z - Math.cos(a) * 24)
+    const r = street
+    ground.set(v.x, 0, v.z)
+    const x = ground.dot(right) / tile,
+      y = ground.dot(up) / tile
+    const refresh = reset || (v.y < 26 && (Math.abs(x - cx) > 0.75 || Math.abs(y - cy) > 0.75))
+    if (refresh) {
+      // Beyond half the map hardly anything of it can stay.
+      whole ||= Math.max(Math.abs(Math.round(x) - cx), Math.abs(Math.round(y) - cy)) > tiles / 2
+      cx = Math.round(x)
+      cy = Math.round(y)
+      if (whole) {
+        fromX = cx
+        fromY = cy
       }
-      if (!reset && r === reach && target.position.equals(ground)) return false
-      target.position.copy(ground)
-      focus.set(0.5, 0.5, 0)
-      shift.set(0, 0)
-      whole = true
-      away = 270
-      Object.assign(camera, { near: 5, far: 540 })
-    } else {
-      ground.set(v.x, 0, v.z)
-      const x = ground.dot(right) / tile,
-        y = ground.dot(up) / tile
-      const refresh = reset || (v.y < 26 && (Math.abs(x - cx) > 0.75 || Math.abs(y - cy) > 0.75))
-      if (refresh) {
-        // Beyond half the map hardly anything of it can stay.
-        whole ||= Math.max(Math.abs(Math.round(x) - cx), Math.abs(Math.round(y) - cy)) > tiles / 2
-        cx = Math.round(x)
-        cy = Math.round(y)
-        if (whole) {
-          fromX = cx
-          fromY = cy
-        }
-        shift.set(wrap(cx - fromX) / tiles, wrap(cy - fromY) / tiles)
-        target.position
-          .copy(right)
-          .multiplyScalar(cx * tile)
-          .addScaledVector(up, cy * tile)
-      }
-      // On the way up the crisp circle closes in and leaves the fixed map of the
-      // whole site, so nothing switches and a flight never redraws a shadow.
-      const coverage = T.MathUtils.lerp(street, 0.01, T.MathUtils.smoothstep(v.y, 6, 26))
-      focus.set(0.5 + ((x - cx) * tile) / (2 * r), 0.5 + ((y - cy) * tile) / (2 * r), r / coverage)
-      if (!refresh) return false
-      complete = false
-      if (reset) {
-        // Deep enough for the whole fair, so that a tile holds wherever the visitor goes.
-        away = 60 + Math.max(...fairCorners.map((c) => Math.abs(c.dot(direction))))
-        Object.assign(camera, { near: 5, far: 2 * away })
-      }
+      shift.set(wrap(cx - fromX) / tiles, wrap(cy - fromY) / tiles)
+      target.position
+        .copy(right)
+        .multiplyScalar(cx * tile)
+        .addScaledVector(up, cy * tile)
     }
-    const detail = r === 22 || r === 32
+    // On the way up the crisp circle closes in and leaves the fixed map of the
+    // whole site, so nothing switches and a flight never redraws a shadow.
+    const high = T.MathUtils.smoothstep(v.y, 6, 26)
+    const coverage = Math.max(0.01, crisp * T.MathUtils.lerp(street, 0.01, high))
+    focus.set(0.5 + ((x - cx) * tile) / (2 * r), 0.5 + ((y - cy) * tile) / (2 * r), r / coverage)
+    if (!refresh) return false
+    complete = false
+    if (reset) {
+      // Deep enough for the whole fair, so that a tile holds wherever the visitor goes.
+      away = 60 + Math.max(...fairCorners.map((c) => Math.abs(c.dot(direction))))
+      Object.assign(camera, { near: 5, far: 2 * away })
+    }
     const deep = camera.far - camera.near
-    shadow.normalBias = detail ? 0.004 : photo ? 0.022 : 0.009
+    shadow.normalBias = 0.009
     // In metres along the light.
-    shadow.bias = -(detail ? 0.0059 : photo ? 0.0246 : 0.0118) / deep
-    shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
+    shadow.bias = -0.0118 / deep
+    shadow.radius = 1
     span.set(1 / (2 * r), 1 / deep, span.z, span.w)
     reach = r
     settle()
@@ -1306,7 +1282,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
    */
   const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
     const { x: size } = shadow.mapSize
-    if (whole || (wasPhoto && again)) {
+    if (whole) {
       settle()
       map.scissor.set(0, 0, size, size)
       cast(renderer, eye)
@@ -1314,11 +1290,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       complete = true
       old.clear()
       const [i, j] = [cx - tiles / 2, cy - tiles / 2]
-      for (let k = 0; k < held.length; k++)
-        held[k] = wasPhoto ? '' : `${i + (k % tiles)},${j + Math.floor(k / tiles)}`
+      for (let k = 0; k < held.length; k++) held[k] = `${i + (k % tiles)},${j + Math.floor(k / tiles)}`
       return
     }
-    if (wasPhoto || (complete && !again)) return
+    if (complete && !again) return
     if (again) for (let k = 0; k < held.length; k++) old.add(k)
     // The tile that belongs in a square of the picture.
     const place = (square: number, from: number, middle: number) => {
@@ -1384,5 +1359,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       camera.layers,
       bare,
     )
-  return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
+  /** How much of the crisp circle is to show from the next `update` on. Without it, all. */
+  const crispness = (share: number) => void (crisp = share)
+  return { update, draw, drawSite, crispness, renewSite: site.renew, stepSite: site.step, site }
 }
