@@ -2,10 +2,11 @@ import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { grow, type Seedling } from '../../plants/bedding.ts'
 import { bush, climber, grassPlot, hedge, ledge, looseHedge, shorn, soil } from '../../plants/gardens.ts'
+import { seal } from '../../world/seal.ts'
 import { group } from '../../kit/kit.ts'
 import { paper } from '../../kit/paintings.ts'
 import { chair, type P } from './alsace.ts'
-import { bench, half, young } from './espagnePlan.ts'
+import { bench, half, sealTurf, young } from './espagnePlan.ts'
 import { shrub } from './shrub.ts'
 import { hydrangea as bloom } from './clubPorch.ts'
 import { leafyMound } from '../../plants/flowerBeds.ts'
@@ -13,8 +14,8 @@ import { cityLamp } from './cityLamp.ts'
 
 // Round the Spanish pavilion: lawns with low clipped scrolls, hydrangeas by the walls, bay
 // trees on tall stems to the east and a bench of painted tiles behind. Read from
-// RP-F-2012-96-156, A45542S, A45544, A45634S, A45637, A45638S and A45645S. The animals of
-// polished stone that lay on the grass wait for a statue maker.
+// RP-F-2012-96-156, A45542S, A45544, A45634S, A45637, A45638S and A45645S. The seal of
+// polished stone lies on its block behind. The great bird beside the walk waits for a statue maker.
 const box = [0x2b3f24, 0x365030, 0x45613a, 0x587447]
 const whites = [0xf4f2ea, 0xecefdf, 0xe2e8d0, 0xf8f6f0]
 // Places, half widths and heights.
@@ -33,6 +34,7 @@ const hydrangeas = [
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
   seat(f)
+  plinth(f)
   hedges(f)
   guard(f, ...young[0])
   cityLamp(f, -10.46, 1.78)
@@ -263,15 +265,57 @@ function guard(f: Form, x: number, z: number) {
 }
 
 // The bench: blue scrolls on straw yellow tiles, within bands of deep blue (A45637).
-const blue = 0x465080
+const blue = 0x34416a
 function seat(f: Form) {
   const { w, d } = bench
   f.at(bench.x, 0, bench.z, bench.bearing, () => {
     const [back_, arm, wide] = [1.32, 0.83, 0.2]
-    f.use('tile', blue)
-    f.box(0, 0, -d / 2 + 0.12, w - 0.36, back_, 0.24, 0.012)
-    for (const s of [-1, 1]) f.box(s * (w / 2 - wide / 2), 0, 0, wide, arm, d, 0.012)
-    f.box(0, 0, 0.06, w - 2 * wide, 0.42, d - 0.16, 0.012)
+    // Built of glazed tiles a hand's length wide, each its own dip of blue, with fine joints.
+    const laid = (x: number, z: number, wide: number, high: number, deep: number) => {
+      f.use('tile', 0x4b5061)
+      f.box(x, 0, z, wide - 0.006, high - 0.003, deep - 0.006)
+      const [n, m, k] = [wide, high, deep].map((long) => Math.max(1, Math.round(long / 0.2)))
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < m; j++)
+          for (let l = 0; l < k; l++) {
+            if (i > 0 && i < n - 1 && l > 0 && l < k - 1 && j < m - 1) continue
+            f.use('tile', blue, f.vary(0.16))
+            f.box(
+              x + ((i + 0.5) / n - 0.5) * wide,
+              (j * high) / m,
+              z + ((l + 0.5) / k - 0.5) * deep,
+              wide / n - 0.003,
+              high / m - 0.003,
+              deep / k - 0.003,
+              0.004,
+            )
+          }
+    }
+    laid(0, -d / 2 + 0.12, w - 0.36, back_, 0.24)
+    for (const s of [-1, 1]) laid(s * (w / 2 - wide / 2), 0, wide, arm, d)
+    laid(0, 0.06, w - 2 * wide, 0.42, d - 0.16)
+  })
+}
+// Bricks on edge under the seal, their long sides upright, in open joints (A45638S).
+function plinth(f: Form) {
+  const { long, w, brick, top } = seal
+  f.at(seal.x, top - brick, seal.z, seal.bearing, () => {
+    f.use('stone', 0x6d5a4b)
+    f.box(0, -0.1, 0, w - 0.02, brick + 0.09, long - 0.02)
+    const n = 9
+    for (let i = 0; i < n; i++)
+      for (const s of [-1, 1]) {
+        f.use('stone', 0x9a7460, f.vary(0.13))
+        f.box(
+          (s * w) / 4,
+          -0.1,
+          ((i + 0.5) / n - 0.5) * long,
+          w / 2 - 0.006,
+          brick + 0.1,
+          long / n - 0.007,
+          0.004,
+        )
+      }
   })
 }
 // The painted tiles, each piece laid flat out of the photograph by tools/spain_bench.py: the back,
@@ -340,12 +384,12 @@ function privet(bushes: readonly (readonly [number, number, number, number])[]) 
         x: x + q * Math.cos(2.39996 * i),
         y: 0,
         z: z + q * Math.sin(2.39996 * i),
-        size: 0.55 + 0.15 * Math.abs(k),
-        height: (h / 0.98) * (1 - 0.3 * (q / r) - 0.12 * Math.abs(k)),
+        size: 0.5 + 0.2 * Math.abs(k),
+        height: (h / 1.2) * (1 - 0.3 * (q / r) - 0.12 * Math.abs(k)),
         turn: 2.1 * i + x,
       })
     }
-  grow('privet', shoots)
+  grow('quickset', shoots)
 }
 
 export function espagneGarden() {
@@ -365,14 +409,14 @@ export function espagneGarden() {
     bush(x, z, r, h)
   // A close privet hedge along the wall behind the bench, a little over its back, its shoots
   // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
-  group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.4))
+  group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.29))
   privet([
-    [3.72, -12.35, 0.3, 1.15],
-    [3.78, -12.9, 0.34, 1.25],
-    [3.72, -13.45, 0.34, 1.25],
-    [3.5, -13.9, 0.32, 1.05],
-    [3.05, -13.88, 0.3, 0.92],
-    [2.6, -13.86, 0.28, 0.85],
+    [3.66, -12.35, 0.2, 1.12],
+    [3.68, -12.9, 0.22, 1.16],
+    [3.62, -13.42, 0.22, 1.05],
+    [3.35, -13.82, 0.2, 0.92],
+    [2.95, -13.8, 0.2, 0.86],
+    [2.58, -13.78, 0.18, 0.8],
   ])
   // A bed in the grass to the east, between the two animals: low plants with pale leaves close
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
@@ -412,7 +456,7 @@ export function espagneGarden() {
       Array.from({ length: 10 }, (_, i): [number, number] => {
         const a = (i / 9) * Math.PI
         // The heads are a little flat below, where the shears hardly reach.
-        return [0.9 * r * Math.sin(a) ** 0.75, y - 0.86 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
+        return [0.84 * r * Math.sin(a) ** 0.75, y - 0.78 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
       }),
       0.05,
       'baySprig',
@@ -491,7 +535,7 @@ export function espagneGarden() {
       [8.6, -10.3],
       [half + 0.1, -10.2],
     ],
-    flat,
+    sealTurf,
   )
   // Right round the oval of gravel. The line goes in to the oval and out again by the same way.
   const bed = Array.from({ length: 25 }, (_, i) => round(Math.PI / 2 - (i * Math.PI) / 12))
@@ -512,7 +556,7 @@ export function espagneGarden() {
       [8.6, -11.8],
       [8.6, -10.3],
     ],
-    flat,
+    sealTurf,
   )
   grassPlot(
     'espagne-north',

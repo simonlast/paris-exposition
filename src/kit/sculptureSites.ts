@@ -18,6 +18,7 @@ import { tousCasts } from '../places/albert/tousCasts.ts'
 import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
 import { outer } from '../places/outer/plan.ts'
+import { seal } from '../world/seal.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
 import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
 import { floorAt, galerie } from '../places/galerie/layout.ts'
@@ -523,6 +524,15 @@ export const stuffs = {
     weather: 0.12,
     painted: true,
   },
+  // The seal behind Spain: nearly black stone, polished, silver where the sky lies on it (A45638S).
+  blackStone: {
+    colour: 0x3a3b3b,
+    bloom: 0x55575a,
+    hollow: 0x1c1c1c,
+    roughness: 0.27,
+    metalness: 0,
+    weather: 0.2,
+  },
   // Pale plaster of Nancy's ironworkers, with the tones of the plate.
   nancyPlaster: {
     colour: 0xe0ddd7,
@@ -974,6 +984,21 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // The seal on the lawn behind Spain, seen from both sides in A45637 and A45638S.
+  ((): Site => {
+    const { x, z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Spain · seal of polished stone',
+      cast: 'espagne-seal',
+      stuff: 'blackStone',
+      x: x + seal.x * Math.cos(a) - seal.z * Math.sin(a),
+      y: seal.top,
+      z: z + seal.x * Math.sin(a) + seal.z * Math.cos(a),
+      facing: -bearing - seal.bearing,
+      reach: 24,
+    }
+  })(),
   // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
   // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
   ((): Site => {

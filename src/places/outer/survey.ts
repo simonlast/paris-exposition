@@ -435,7 +435,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A45638S',
     name: 'The walk beside the Spanish pavilion',
-    scope: 'Clipped trees, lamp and walk · two stone animals missing',
+    scope: 'Clipped trees, lamp, walk and stone seal · the great bird is missing',
     preview: true,
     stop: 0,
     ref: '87',
@@ -454,7 +454,7 @@ export const survey: (Match & { scope: string })[] = [
     // Solved on the columns, the door and the corner of the wall. The bench was placed from it.
     id: 'A45637',
     name: 'The tiled bench of Spain',
-    scope: 'Bench, columns and tiled door · the seal on the lawn is missing',
+    scope: 'Bench, columns, tiled door and stone seal',
     preview: true,
     stop: 0,
     ref: '87',
