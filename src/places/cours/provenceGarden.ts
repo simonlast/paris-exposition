@@ -261,6 +261,61 @@ export function provenceGarden() {
   group(court.west + 0.03, 0.5, -2.3, 90, () => climber(0, 0, 0, 0.4, 3.1, 0.5))
   group(court.west + 0.03, 0.5, -5.5, 90, () => climber(0, 0, 0, 0.4, 3, 0.45))
   group(-5.27, 0.6, -5.9, -90, () => climber(0, 0, 0, 0.5, 3, 0.5))
+  // A creeper has run along the eave of the low roof in the north-east, heaped at both ends, and
+  // hangs from there in thin strands (A46192S, read off through the camera of that view).
+  const eave = 2.62
+  for (const [x, wide, long, cover] of [
+    [-7.35, 0.55, 0.95, 0.9],
+    [-6.75, 0.8, 0.4, 0.55],
+    [-6.1, 0.7, 0.45, 0.6],
+    [-5.5, 0.6, 0.95, 0.9],
+  ])
+    climber(x, eave - long + 0.3, -5.84, wide, long, cover)
+  for (const [x, long] of [
+    [-7.5, 1.75],
+    [-7.28, 0.9],
+    [-6.88, 0.55],
+    [-5.62, 1.0],
+    [-5.42, 1.7],
+    [-5.3, 1.35],
+  ])
+    climber(x, eave - long, -5.87, 0.3, long + 0.3, 0.55)
+  // A loose climbing rose on the gallery's pale wall, seen through the eastern window of the arcade.
+  group(-5.27, 0, -2.75, -90, () => {
+    const canes: Seedling[] = []
+    for (let i = 0; i < 17; i++) {
+      const t = i / 17
+      canes.push({
+        x: (0.12 + 0.42 * t) * (r() - 0.5) * 2,
+        y: 0.7 + 1.95 * t,
+        z: 0.07 + 0.08 * r(),
+        size: 0.6 + 0.3 * r(),
+        height: 0.55 + 0.3 * r(),
+        turn: 6.28 * r(),
+        colour: 0xe0a2a4,
+        shade: 0.15 * r(),
+      })
+    }
+    grow('wallRose', canes)
+  })
+  // Small blue flowers along the front of the eastern bank.
+  const edge: Seedling[] = []
+  const [from, to] = [court.banks.east[1], court.banks.east[2]]
+  for (let i = 0; i < 16; i++) {
+    const t = (i + r()) / 16
+    const x = from[0] + (to[0] - from[0]) * t + 0.12,
+      z = from[1] + (to[1] - from[1]) * t
+    edge.push({
+      x,
+      y: bankHeight(x, z),
+      z,
+      size: 0.75 + 0.4 * r(),
+      turn: 6.28 * r(),
+      colour: 0x7f86b8,
+      shade: 0.2,
+    })
+  }
+  grow('lobelia', edge)
   // Clipped bays in the third arch of the porch.
   for (const z of [-11.15, -12.95]) ball(43.55, z, 0.62, 1.7)
 }
