@@ -593,8 +593,9 @@ export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
   f.use('tile', 0xa39480)
   f.slab(face, -0.03, 0.045)
-  // Raised pale rim round a small brown rosette, seen best in A45523S.
-  f.use('marble', tones.trim)
+  // Raised rim of paler clay round a small brown rosette, seen best in A45523S. On the scan of
+  // A47919S the ends are weathered and stand no brighter than the stone below them.
+  f.use('tile', 0xbdb1a0)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])

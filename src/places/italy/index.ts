@@ -132,6 +132,8 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   const back = plan.back - 3
   for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenLooking(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
+  // On A47919S a mask is 0.38 m wide and 0.46 m high and stands well out.
+  const mask = new T.Matrix4().makeScale(0.83, 0.88, 1.15).setPosition(0, 0, 0.055)
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
     const material = materials.marble
     const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
@@ -146,7 +148,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
         new T.Matrix4()
           .makeRotationY((-turn * Math.PI) / 180)
           .setPosition(x, y, z)
-          .multiply(new T.Matrix4().makeTranslation(0, 0, k === 4 ? 0.055 : 0))
+          .multiply(k === 4 ? mask : new T.Matrix4())
           .multiply(matrix),
       )
     })

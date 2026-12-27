@@ -1,5 +1,4 @@
 import type { XYZ } from '../cours/form.ts'
-import { paints } from './reliefs.ts'
 import { hall, level, lions, wing } from './plan.ts'
 import { along, arc, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { egg, lily, meander, moulded, stone, tones } from './parts.ts'
@@ -158,7 +157,8 @@ function attic(f: Mason) {
     [-half, back],
   ]
   run(f, ring, stone.attic, true)
-  f.use('marble', paints[4])
+  // The square behind each mask is of the same stone as the wall and hardly shows on A47919S.
+  f.use('marble', tones.cornice)
   for (const at of lionSites())
     f.at(...at, () => f.box(0, -lions.tall / 2, 0.03, lions.size, lions.tall, 0.07, 0.008))
 }
@@ -613,7 +613,7 @@ function roofs(f: Mason) {
     true,
   )
   f.use('tile', 0xa99a87)
-  along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.095), true)
+  along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.086), true)
   // Small tiles on the lip of the coping and over the front cornice.
   for (const [at, out] of [
     [L.crown, 0.35],
