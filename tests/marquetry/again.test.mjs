@@ -307,3 +307,19 @@ test('What gets other pictures in every frame does not have the others written d
   for (let i = 0; i < 100; i++) later += frame(world).written
   assert.equal(later, 0)
 })
+
+test('What gets another picture only now and then stays where it is', () => {
+  const { frame } = stage(640)
+  const looks = Array.from({ length: 640 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks }
+  for (let i = 0; i < 20; i++) frame(world)
+  // After a jump: three others in every frame, each of them three times, some ten frames apart.
+  let all = 0
+  for (let i = 0; i < 200; i++) {
+    world.sharper = (n) => [0, 10, 21].some((late) => i >= late && Math.floor(n / 3) === i - late)
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    all += written
+  }
+  assert.ok(all / 200 < 100, `${all / 200} written down in a frame`)
+})
