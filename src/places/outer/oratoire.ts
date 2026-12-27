@@ -12,7 +12,7 @@ import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
 // Timber beside the white boards in the same shade: browner and duller than fresh oak (A47139).
 // Weighed against the plaster it is hardly redder than that, and the roof's underside nearly black.
 const honey = 0x8b8268,
-  pale = 0x9c947b,
+  pale = 0x80786a,
   dark = 0x453a2f,
   lime = 0xaaa89c,
   stone = 0xb4aea0
