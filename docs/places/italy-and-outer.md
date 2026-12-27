@@ -250,11 +250,12 @@ By Stjepan Hribar. Code in `src/places/outer/yougoslavie.ts`, measures in `src/p
 
 ## The Greek house (plot 80)
 
-By C. Skyrianos. Code in `src/places/outer/grece.ts`, measures in `src/places/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md). The climbers, the bed and the pots are in `src/places/outer/greceCreeper.ts`, on stems traced from A45553 in `greceTraced.ts` ([how](../../log/2026-12-23-greek-climbers.md)).
+By C. Skyrianos. Code in `src/places/outer/grece.ts`, measures in `src/places/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md). The climbers, the bed and the pots are in `src/places/outer/greceCreeper.ts`, on stems traced from A45553 in `greceTraced.ts` ([how](../history/log/2026-12-23-greek-climbers.md)). The garden on the south and west side is in `src/places/outer/greceSouth.ts`, from A47119S.
 
 - Three photographs (A45553, A47119S, II-79) show all but the west side, which D-117_0024 shows from the air. The roof is of red pan tiles, as A45553 shows in colour, though it looks like slate in that plate. The creepers, the irises and the clematis are traced from A45553.
 - Walls are drawn in one tone and stained as a whole at the end (`src/places/outer/greceStain.ts`): nearly plain above, ochre and blotched near the ground, bare cement on the curved wall and the pier across from it. Curtains fill the windows. The relief (`src/places/outer/greceRelief.ts`) is one carved surface traced from the plate laid flat, not limbs put together.
 - The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
+- The rose canes by the south door stand where A47119S shows them, traced in upright planes a hand before the wall. The plum yew, the thuja, the climber behind the fountain and the round leaves by the pool are placed from the same plate. The foot of the climber, hidden by the figure, is inferred, and so are the far sides of the evergreens.
 - Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
 
 ## The Danish pavilion (plot 79)
