@@ -58,6 +58,7 @@ import {
   avenue as villeAvenue,
   elms as villeElms,
   trees as villeTrees,
+  villeHeight,
   villeHit,
 } from './villePlan.ts'
 import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
@@ -1197,6 +1198,8 @@ function breizHeight(u: number, v: number) {
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
 }
 export function gardenHeight(x: number, z: number) {
+  const court = villeHeight(x, z)
+  if (court) return court
   if (x < -429 && x > -455 && z < -36 && z > -60) {
     const { x: X, z: Z, bearing } = outer.Bretagne
     const a = (bearing * Math.PI) / 180

@@ -1,10 +1,11 @@
 import { worn } from '../../renderer/worn.ts'
-import { Vector3 } from 'three'
+import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow, type Seedling } from '../../plants/bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { cageField, cageSquare, earth, heap } from '../../plants/flowerBeds.ts'
+import { cageField, cageSquare, dug, earth, heap } from '../../plants/flowerBeds.ts'
 import { cone, dice, grassPlot, hedge } from '../../plants/gardens.ts'
-import { brick, kerb, parterre, pot, strip } from './villePlan.ts'
+import { group, groundForm } from '../../kit/kit.ts'
+import { brick, kerb, parterre, pot, slope, strip, villeRise } from './villePlan.ts'
 
 // The garden at the east end of the Ville de Paris: five gilt bird cages over sunk beds with
 // daisies, a wall of pale brick, and the portico where the quarries of Saint-Pons showed their
@@ -301,7 +302,7 @@ function edges(f: Form) {
         ],
         f.vary(0.12),
       )
-      f.box(kerb.x, 0, z, 0.11, 0.155 + 0.006 * f.random(), 0.062, 0.006)
+      f.box(kerb.x, 0, z, 0.11, slope.kerb + 0.18 + 0.006 * f.random(), 0.062, 0.006)
     }
 }
 // Deep bowl of brown clay on a block of pale brick, whose top course lies on edge.
@@ -323,7 +324,7 @@ function tub(f: Form) {
     })
   f.use('stucco', clay[2])
   f.box(0, 0, 0, 0.8, rows * course + 0.115, 0.8)
-  f.use('stone', 0x94755c)
+  f.use('stucco', 0x84705c)
   const high = rim - foot
   f.lathe(
     0,
@@ -353,6 +354,54 @@ function tub(f: Form) {
     ],
     24,
   )
+}
+
+// The raised ground as a sheet, finer where it bends.
+function court() {
+  const { west, foot, north, south } = slope
+  const us: number[] = []
+  for (let u = west; u < kerb.x - 1.4; u += 0.5) us.push(u)
+  for (let u = kerb.x - 1.3; u < kerb.x - 0.06; u += 0.2) us.push(u)
+  us.push(kerb.x - 0.05, kerb.x)
+  for (let u = kerb.x + 0.2; u < foot; u += 0.2) us.push(u)
+  us.push(foot)
+  const vs: number[] = []
+  for (let v = north; v < -0.31; v += 0.6) vs.push(v)
+  for (const v of slope.gap) vs.push(v - 0.01, v + 0.01)
+  vs.push(-0.31, -0.29)
+  vs.sort((a, b) => a - b)
+  for (let v = 0; v < south + 2.6; v += 0.26) vs.push(v)
+  vs.push(south + 2.6)
+  const g = new BufferGeometry()
+  // Its rim dips under the ground beside it.
+  const last = (i: number, n: number) => i === 0 || i === n - 1
+  g.setAttribute(
+    'position',
+    new Float32BufferAttribute(
+      vs.flatMap((v, j) =>
+        us.flatMap((u, i) => [
+          u,
+          villeRise(u, v) + (last(i, us.length) || last(j, vs.length) ? -0.01 : 0.004),
+          v,
+        ]),
+      ),
+      3,
+    ),
+  )
+  const index: number[] = []
+  for (let j = 1; j < vs.length; j++)
+    for (let i = 1; i < us.length; i++) {
+      const [a, b, c, d] = [
+        (j - 1) * us.length + i - 1,
+        (j - 1) * us.length + i,
+        j * us.length + i - 1,
+        j * us.length + i,
+      ]
+      index.push(a, c, b, b, c, d)
+    }
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
 }
 
 // Planting of the garden: beds closed with leaves round the cages, a border in red and
@@ -412,43 +461,78 @@ export function villeMarbleGarden() {
     earth(ground(left, right, zz, zz + 0.3), -0.02, 0, 0, undefined, 0.07)
   for (const x of [left, right - 0.3])
     earth(ground(x, x + 0.3, back + 0.28, front - 0.28), -0.02, 0, 0, undefined, 0.07)
-  // South side: red leaves, silver, lawn and hedge.
+  // South side: red leaves, silver, lawn and hedge. They climb to the kerb with the path.
   const s = strip
-  const [mid, long] = [(s.left + s.right) / 2, s.right - s.left]
+  const outline = ground(s.left, s.right, s.border - 0.12, s.lawn + 0.12)
   // One row of dark red plants with earth between them, then a low grey line along the grass.
-  earth(ground(s.left, s.right, s.border - 0.12, s.lawn + 0.12), 0, 0, 0, undefined, 0.07)
-  heap('bloodleaf', mid, s.border + 0.02, long, 0.13, {
-    y: 0.02,
-    tall: 0.52,
-    size: 0.46,
-    step: 0.17,
-    dome: 0.05,
-    power: 20,
-    lean: 0.2,
-    wave: 0.25,
-  })
-  heap('silver', mid, s.border + 0.24, long, 0.13, {
-    y: 0.02,
-    tall: 0.6,
-    size: 0.6,
-    step: 0.09,
-    dome: 0.1,
-    power: 20,
-    lean: 0.3,
-    wave: 0.2,
-    shade: 0.35,
-  })
+  earth(outline, 0, 0, 0, (x, z) => dug(outline, x, z) + villeRise(x, z), 0.07)
+  const flat = slope.foot
+  const climb = 5
+  const reach = (flat - s.left) / climb
+  for (let k = 0; k <= climb; k++) {
+    const [l, r] = k < climb ? [s.left + k * reach, s.left + (k + 1) * reach] : [flat, s.right]
+    const [mid, long] = [(l + r) / 2, r - l]
+    const up = villeRise(mid, 0)
+    heap('bloodleaf', mid, s.border + 0.02, long, 0.13, {
+      y: up + 0.02,
+      tall: 0.52,
+      size: 0.46,
+      step: 0.17,
+      dome: 0.05,
+      power: 20,
+      lean: 0.2,
+      wave: 0.25,
+    })
+    heap('silver', mid, s.border + 0.24, long, 0.13, {
+      y: up + 0.02,
+      tall: 0.6,
+      size: 0.6,
+      step: 0.09,
+      dome: 0.1,
+      power: 20,
+      lean: 0.3,
+      wave: 0.2,
+      shade: 0.35,
+    })
+    // The hedge starts at the block of the pot.
+    const from = Math.max(l, pot.x + 0.45)
+    hedge(
+      (from + r) / 2,
+      (s.hedge + s.end) / 2,
+      r - from,
+      s.end - s.hedge,
+      up + 0.52,
+      0,
+      0.3,
+      'dwarfBox',
+    )
+  }
   grassPlot(
     'ville-strip',
-    [
-      [s.left, s.lawn],
-      [s.right, s.lawn],
-      [s.right, s.hedge + 0.1],
-      [s.left, s.hedge + 0.1],
-    ],
-    () => 0.045,
+    ground(s.left, s.right, s.lawn, s.hedge + 0.1),
+    (x, z) => 0.045 + villeRise(x, z),
   )
-  hedge(mid, (s.hedge + s.end) / 2, long, s.end - s.hedge, 0.52, 0, 0.3, 'dwarfBox')
+  // Gravel on the slope and before the doors.
+  groundForm('ville', court, 0xcdc8c1)
+  // At the south door the lawn runs on to the cheek of its step, with box at the foot of the wall.
+  // The row that closes it towards the river stands behind the pot in A45410S, its length is inferred.
+  grassPlot(
+    'ville-door',
+    [
+      [36.35, -0.75],
+      [36.95, -0.42],
+      [38.4, 0.02],
+      [39.5, -0.05],
+      [40, -0.28],
+      [s.left, s.lawn],
+      [s.left, 0.6],
+      [36.4, 0.62],
+      [35.9, 0.1],
+    ],
+    (x, z) => 0.03 + villeRise(x, z),
+  )
+  group(37, slope.court - 0.02, -2.2, -45, () => hedge(-2.08, 0.38, 1.04, 0.5, 0.56))
+  hedge(38.25, 0.86, 3.6, 0.5, 0.56, slope.court - 0.02)
   // Lawn between the end of the building and its kerb, with box and small yews before the wall.
   grassPlot(
     'ville-north',
@@ -456,24 +540,24 @@ export function villeMarbleGarden() {
       [35.6, -11.6],
       [39.0, -8.2],
       [39.0, -7.3],
-      [41.14, -7.3],
-      [41.14, -13.8],
+      [39.98, -7.3],
+      [39.98, -13.8],
       [34.8, -13.8],
       [34.8, -11.6],
     ],
-    () => 0.13,
+    () => slope.court + 0.02,
   )
   grassPlot(
     'ville-corner',
     [
       [39.0, -4.5],
-      [41.14, -4.5],
-      [41.14, -2.9],
+      [39.98, -4.5],
+      [39.98, -2.9],
       [39.0, -3.7],
     ],
-    () => 0.13,
+    () => slope.court + 0.02,
   )
-  for (const [a, b] of [[35.4, 41.0]]) hedge((a + b) / 2, brick.z + 0.62, b - a, 0.55, 0.72, 0.05)
+  for (const [a, b] of [[35.4, 41.0]]) hedge((a + b) / 2, brick.z + 0.62, b - a, 0.55, 0.72, slope.court)
   hedge(66.4, brick.z + 0.62, 6.4, 0.55, 0.72, 0.02)
   for (const [x, h] of [
     [36.2, 2.0],
@@ -483,7 +567,7 @@ export function villeMarbleGarden() {
     [66.8, 1.8],
     [69.2, 1.6],
   ])
-    cone(x, brick.z + 1.0, 0.3, h, 0.05)
+    cone(x, brick.z + 1.0, 0.3, h, 0.05 + villeRise(x, brick.z + 1))
   // The pot: a loose heap of leaves with small blue flowers, and nasturtiums that hang over the rim.
   const r = dice(8, 8)
   const heaped = (n: number, wide: number, up: number, size: number, colours: number[], lean = 1.3) =>
@@ -503,6 +587,21 @@ export function villeMarbleGarden() {
     })
   grow('petuniaLate', heaped(18, 0.36, -0.05, 1, [0x8d92c8, 0xd8d6e6]))
   grow('ageratum', heaped(7, 0.32, -0.02, 1, [0x7d86c4, 0x8f97d2]))
-  // The nasturtium is a climber of 0.6 m: young and laid almost flat it creeps over the rim.
-  grow('capucine', heaped(11, 0.4, -0.02, 0.5, [0xd9762c, 0xc9601f, 0xe08a35], 6))
+  // Leafy trails lean out over the rim on every side, with a few orange nasturtiums between them.
+  const over = (n: number, size: number, from: number, colours?: number[]) =>
+    Array.from({ length: n }, (_, i): Seedling => {
+      const a = from + ((i + 0.6 * r()) / n) * 2 * Math.PI
+      return {
+        x: pot.x + 0.37 * Math.cos(a),
+        y: pot.rim - 0.03,
+        z: pot.z + 0.37 * Math.sin(a),
+        size: size * (0.8 + 0.4 * r()),
+        height: 0.8 + 0.5 * r(),
+        turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
+        tilt: new Vector3(1.1 * Math.cos(a), 1, 1.1 * Math.sin(a)).normalize(),
+        ...(colours && { colour: colours[i % colours.length] }),
+      }
+    })
+  grow('potTrail', over(22, 0.62, 0))
+  grow('capucine', over(9, 0.3, 0.3, [0xd9762c, 0xc9601f, 0xe08a35]))
 }
