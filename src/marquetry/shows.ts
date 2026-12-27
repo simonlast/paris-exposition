@@ -10,6 +10,7 @@ import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
+import { placeOf, rowsFor, rowWords } from './recalled.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
@@ -21,12 +22,12 @@ const block = 512
  * itself. To write down each of them took the card longer than many a finish, and 4 bytes a
  * corner that nearly nobody reads: of all these triangles only one in forty shows.
  */
-export const blockOf = 48,
-  blockBits = 6
+export const blockOf = 6,
+  blockBits = 9
 /** So many blocks are drawn with one list of numbers, so that corners are shared, see pairs.ts. */
-export const inOneGo = 64
+export const inOneGo = 512
 /** So many blocks can be named in a picture. That is 67 million triangles. */
-export const mostBlocks = 2 ** 22
+export const mostBlocks = 2 ** 25
 
 const shared = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> draws:array<u32>;
@@ -89,6 +90,9 @@ const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums')
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
 @group(0) @binding(6) var slots:texture_2d<f32>;
 @group(0) @binding(7) var held:texture_2d<u32>;
+// The pieces that are drawn, and what of each showed lately (recalled.ts).
+@group(0) @binding(8) var<storage,read> seen:array<vec4u>;
+@group(0) @binding(9) var<storage,read_write> rows:array<atomic<u32>>;
 var<workgroup> kept:array<atomic<u32>,${block / 16}>;
 // The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
@@ -129,8 +133,30 @@ fn count(k:u32,at:vec3u)->vec2u{
   let n=count(k,at);
   for(var h=0u;h<2u;h++){if(n[h]>0u){atomicAdd(&less[5u*(given.z+h*${most}u)],n[h]);}}
 }
+fn recallAll(k:u32,task:vec4u){
+  for(var t=k;t<task.y;t+=64u){
+    let i=task.x+t;
+    if(((bits[i>>5u]>>(i&31u))&1u)==0u){continue;}
+    // Two triangles are one block, and count once.
+    if((i&1u)>0u&&((bits[i>>5u]>>(i&30u))&1u)>0u){continue;}
+    let entry=list[i/${blockOf / 3}u];
+    let its=seen[entry>>${blockBits}u].w;
+    let nth=(its&${placeOf.mask}u)>>${placeOf.from}u;
+    if(nth==0u){continue;}
+    let row=${rowWords}u*(nth-1u);
+    let b=entry&${2 ** blockBits - 1}u;
+    let word=row+${rowsFor.head}u+(b>>5u);let bit=1u<<(b&31u);
+    var had=atomicLoad(&rows[word]);
+    if((had&bit)==0u){atomicOr(&rows[word],bit);}
+    if((its&${placeOf.some}u)>0u){continue;}
+    // Drawn whole: how many showed, and how many of those nobody knew of.
+    let older=((had|atomicLoad(&rows[word+${rowsFor.words}u]))&bit)>0u;
+    atomicAdd(&rows[row+4u],select(65537u,1u,older));
+  }
+}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
   let n=count(k,at);
+  recallAll(k,workgroupUniformLoad(&given));
   if(k==0u){
     for(var h=0u;h<2u;h++){
       begin[h]=0xffffffffu;
@@ -349,6 +375,9 @@ export type List = {
   goes: GPUBuffer
   slots: GPUTexture
   held: GPUTexture
+  /** Its pieces, and what of each showed lately, see recalled.ts. */
+  seen: GPUBuffer
+  rows: GPUBuffer
 }
 const once = <T>(make: () => T) => {
   let made: T | undefined
@@ -672,7 +701,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         from.draws === list.draws &&
         from.goes === list.goes &&
         from.slots === list.slots &&
-        from.held === list.held
+        from.held === list.held &&
+        from.seen === list.seen &&
+        from.rows === list.rows
       )
         return false
       from = list
@@ -832,7 +863,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       const { width, height, sampleCount } = picture!
       const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
       if (!binds.length) {
-        const { slots, held } = from!
+        const { slots, held, seen, rows } = from!
         // What only counts has no use for the lists of corners.
         const all = [from!.draws, sums, bits!, draws]
         binds = [
@@ -840,7 +871,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           bind(jobs[1], [picture!.createView(), bits!]),
           bind(jobs[2], all),
           bind(jobs[3], [draws]),
-          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView()]),
+          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView(), seen, rows]),
         ]
       }
       encoder.clearBuffer(bits!)
