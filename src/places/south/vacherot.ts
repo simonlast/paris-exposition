@@ -22,6 +22,8 @@ import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../../kit/kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
+import { addJet } from '../../renderer/jets.ts'
+import { stirBasins } from './fountainWater.ts'
 import {
   ball,
   blend,
@@ -559,6 +561,12 @@ function potShape() {
     painted(new T.CircleGeometry(0.265, 24).rotateX(-Math.PI / 2).translate(0, 0.405, 0), 0x3a2d21),
   )
 }
+// Edge of the half bowl of a wall fountain, and where its three lips pour.
+const lip = (i: number): [number, number] => {
+  const a = (i / 6 - 0.5) * Math.PI
+  return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
+}
+const lips = [1.45, 3, 4.55]
 // Wall fountain, y from its water and front +z. Thick rounded cheeks hold a
 // hollow wall, with a tiled flower trough on top, a laughing mask that pours from
 // a tiled tablet, and a half bowl with three lips. All from A47055S.
@@ -731,10 +739,6 @@ function fountain() {
   )
   parts.push(model(mask, [-0.17, 0.9, 0.02], [0.17, 1.19, 0.27], 92, 0xcfccc5))
   // Half bowl in flat faces, with three pouring lips.
-  const lip = (i: number): [number, number] => {
-    const a = (i / 6 - 0.5) * Math.PI
-    return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
-  }
   for (let i = 0; i < 6; i++) {
     const a = lip(i),
       b = lip(i + 1)
@@ -765,7 +769,7 @@ function fountain() {
       m[1],
     )
   }
-  for (const i of [1.45, 3, 4.55]) {
+  for (const i of lips) {
     const p = lip(i)
     stand(slab(0, 0.39, 0, 0.075, 0.052, 0.09, 0xd2cfc8), ((i - 3) * Math.PI) / 7, p[0], p[1])
     stand(slab(0, 0.443, 0, 0.034, 0.002, 0.092, 0x5a574b), ((i - 3) * Math.PI) / 7, p[0], p[1])
@@ -1772,6 +1776,12 @@ function corner() {
         ),
       wider,
     )
+    // A47055S: a thread falls from the lip on the left. The others are taken to run too.
+    for (const i of lips) {
+      const [x, z] = lip(i),
+        out = 1 + 0.05 / Math.hypot(x, z)
+      thread(x * out * wider, 0.435 * 1.12, z * out * wider, 0, 0.0026)
+    }
     // Short blades close the turf against the kerb of the pool.
     grow(
       'sward',
@@ -1860,6 +1870,28 @@ function cedars() {
     at.map(([x, z, h]) => ({ x, y: -0.03, z, size: h / 7.4, height: h / 6, turn: 5 * x + z })),
   )
 }
+// Water that falls with hardly a push, from `(x,y,z)` of the frame at hand down to `floor`.
+function thread(x: number, y: number, z: number, floor: number, bore: number) {
+  const frame = placement(),
+    from = new T.Vector3(x, y, z).applyMatrix4(frame)
+  addJet({
+    from,
+    push: new T.Vector3(x, 0, z).transformDirection(frame).multiplyScalar(0.07),
+    floor: new T.Vector3(x, floor, z).applyMatrix4(frame).y,
+    bore,
+    basin: stirBasins,
+  })
+}
+// A46722S and A46721S: water runs over the rim of the lowest disc all round and falls into the
+// basin as a curtain of fine threads, clearest where one looks along it.
+function curtain() {
+  const roll = dice(29),
+    many = 88
+  for (let k = 0; k < many; k++) {
+    const a = ((k + 0.7 * roll()) * 2 * Math.PI) / many
+    thread(0.752 * Math.sin(a), 1.1, 0.752 * Math.cos(a), -0.33, 0.0009 + 0.0011 * roll() ** 2)
+  }
+}
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
@@ -1899,6 +1931,7 @@ function garden() {
         } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
       }
     })
+  curtain()
   group(0, -0.338, 0, 0, () =>
     water('centre', () => new T.CircleGeometry(1.06, 64).rotateX(-Math.PI / 2)),
   )
