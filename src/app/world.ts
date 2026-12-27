@@ -4,7 +4,7 @@ import { aerialDetail, eyeDetail } from '../renderer/detail.ts'
 import { keepFinest } from '../renderer/finest.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
-import { eyeOccluders, renderStatic } from '../renderer/staticBatches.ts'
+import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
 import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
@@ -49,6 +49,7 @@ import {
   riverBehindBank,
   riverBehindDeck,
   riverFarFromDeck,
+  riverMirrorAhead,
   riverMirrorLasts,
   mirrorScale,
   mirrorScaleMoving,
@@ -320,7 +321,7 @@ export async function world(
     plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
-  const { water, mirror, reflection, upstream } = riverSurface(scene, air)
+  const { water, pictures: riverPictures, upstream } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
   for (const mesh of scene.children) if (mesh.renderOrder === 100) mesh.layers.enable(skyline)
@@ -510,7 +511,7 @@ export async function world(
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
-  renderer.setRenderTarget(mirror)
+  renderer.setRenderTarget(riverPictures[0].target)
   const restoreLight = install?.(renderer, finishes.probes)
   restoreLight?.()
   const ready = Promise.all([
@@ -559,7 +560,8 @@ export async function world(
   let sendRest =
     opening &&
     (async () => {
-      const prepare = (mesh: T.Mesh) => prepareLate(renderer, scene, camera, mirror, mesh)
+      const prepare = (mesh: T.Mesh) =>
+        prepareLate(renderer, scene, camera, riverPictures[0].target, mesh)
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
@@ -574,6 +576,9 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   const riverLasts = riverMirrorLasts()
+  const riverAhead = riverMirrorAhead()
+  // How much of the river's next mirror is drawn.
+  let nextMirror: Turn | undefined
   // Whether a mirror was drawn before its shapes were there.
   let mirrorsWait = false
   let unsharp = false
@@ -707,6 +712,48 @@ export async function world(
     nativePixels?: boolean
   }
   // A photograph, `lens`, gives nothing but its camera. All that is seen through it is the walk.
+  /** Draws the river's mirror for an eye, or a part of the things in it. */
+  function drawRiverMirror(
+    { target, eye: reflection }: (typeof riverPictures)[number],
+    eye: T.PerspectiveCamera,
+    turn?: Turn,
+  ) {
+    probe?.begin('river', gl)
+    if (!turn?.part) {
+      target.setSize(
+        Math.min(1024, Math.ceil(canvas.width * 0.6)),
+        Math.min(640, Math.ceil(canvas.height * 0.6)),
+      )
+      if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
+      else {
+        reflection.layers.set(0)
+        reflection.layers.enable(4)
+        reflection.layers.enable(5)
+        reflection.layers.enable(reflectedGround)
+        reflection.layers.enable(reflectedCity)
+      }
+    }
+    const clears = renderer.autoClear
+    water.visible = false
+    renderer.autoClear = !turn?.part
+    renderer.setRenderTarget(target)
+    renderStatic(renderer, scene, reflection, turn)
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    water.visible = true
+    probe?.end()
+  }
+  /** The first mirror shows, now that it is drawn. */
+  function showRiverMirror(eye: T.PerspectiveCamera, scale: number) {
+    const [{ target, eye: reflection }] = riverPictures
+    const { uniforms } = water.material
+    uniforms.mirror.value = target.texture
+    uniforms.reflectedDepth.value = target.depthTexture
+    uniforms.mirrorFocal.value = target.height * 0.5 * reflection.projectionMatrix.elements[5]
+    uniforms.project.value.multiplyMatrices(reflection.projectionMatrix, reflection.matrixWorldInverse)
+    mirrorTime = seconds
+    riverLasts.drawn(eye, scale)
+  }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
     if (lens) {
       if (crop && metered !== lens.id) draw(v, time, lens)
@@ -974,43 +1021,33 @@ export async function world(
     const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
     const hides = reflects && !lens && !riverGlimpse.likely(camera)
     water.material.uniforms.indirect.value = hides
-    if (
-      reflects &&
-      !hides &&
-      ((moved && !riverLasts.serves(camera, riverFrom(frustum, camera.position))) ||
-        relit ||
-        again ||
-        unmirrored ||
-        Math.abs(seconds - mirrorTime) >= 0.5) &&
-      reflectCamera(camera, reflection, still ? mirrorScale : mirrorScaleMoving)
-    ) {
-      mirrorTime = seconds
-      riverLasts.drawn(camera, still ? mirrorScale : mirrorScaleMoving)
-      probe?.begin('river', gl)
-      mirror.setSize(
-        Math.min(1024, Math.ceil(canvas.width * 0.6)),
-        Math.min(640, Math.ceil(canvas.height * 0.6)),
-      )
-      water.material.uniforms.mirrorFocal.value =
-        mirror.height * 0.5 * reflection.projectionMatrix.elements[5]
-      if (riverFarFromDeck(camera)) reflection.layers.set(skyline)
-      else {
-        reflection.layers.set(0)
-        reflection.layers.enable(4)
-        reflection.layers.enable(5)
-        reflection.layers.enable(reflectedGround)
-        reflection.layers.enable(reflectedCity)
+    riverAhead.follow(camera)
+    const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
+    const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
+    const mirrorStale = relit || again || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5
+    if (!reflects || hides || mirrorStale || !moved) nextMirror = undefined
+    if (reflects && !hides) {
+      if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
+        const of = riverAhead.begin(camera, waterFrom, riverLasts)
+        if (of > 1 && reflectCamera(riverAhead.eye, riverPictures[1].eye, mirrorScaleMoving))
+          nextMirror = { part: 0, of }
       }
-      water.material.uniforms.project.value.multiplyMatrices(
-        reflection.projectionMatrix,
-        reflection.matrixWorldInverse,
-      )
-      water.visible = false
-      renderer.setRenderTarget(mirror)
-      renderStatic(renderer, scene, reflection)
-      renderer.setRenderTarget(null)
-      water.visible = true
-      probe?.end()
+      if (nextMirror) {
+        drawRiverMirror(riverPictures[1], riverAhead.eye, nextMirror)
+        if (++nextMirror.part === nextMirror.of) {
+          nextMirror = undefined
+          riverPictures.reverse()
+          showRiverMirror(riverAhead.eye, mirrorScaleMoving)
+        }
+      }
+      if (mirrorStale || !mirrorServes()) {
+        nextMirror = undefined
+        const scale = still ? mirrorScale : mirrorScaleMoving
+        if (reflectCamera(camera, riverPictures[0].eye, scale)) {
+          drawRiverMirror(riverPictures[0], camera)
+          showRiverMirror(camera, scale)
+        }
+      }
     }
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
