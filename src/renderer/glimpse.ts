@@ -38,13 +38,15 @@ export function glimpse(renderer: T.WebGLRenderer, meshes: T.Mesh[]) {
   }
   return {
     // True unless the card has just found nothing from almost the same view.
-    // Two frames of an unhurried walk or turn fit within these limits.
+    // The card may be four long frames behind somebody who turns quickly. With less room than that
+    // the answer always came too late, and the mirror that was drawn meanwhile made it later still.
+    // What new water comes in at the edge has the light of the sky until then.
     likely(camera: T.Camera) {
       answers()
       return !(
         empty &&
-        empty.place.distanceTo(camera.position) < 0.7 &&
-        empty.way.angleTo(camera.quaternion) < 0.1
+        empty.place.distanceTo(camera.position) < 1.5 &&
+        empty.way.angleTo(camera.quaternion) < 0.35
       )
     },
     // Ask about whatever is drawn until `stop`.
