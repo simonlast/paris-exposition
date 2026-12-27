@@ -364,14 +364,9 @@ export function teaTerrace(f: Form) {
   f.box(line + 0.03, 0, -28.2, 0.74, foot, 6.1, 0.012)
   f.at(0, foot, 0, 0, () => bricks(f))
   // Granite kerb of the little lawn, with an upright stone at its end.
-  for (const [x, w] of [
-    [17.62, 0.5],
-    [18.12, 0.5],
-  ]) {
-    f.use('stone', 0xa7a298, f.vary(0.06))
-    f.box(x, 0, -21.3, w - 0.01, 0.37, 0.2, 0.015)
-  }
-  f.box(18.58, 0, -21.4, 0.4, 0.68, 0.42, 0.02)
+  f.use('stone', 0xa7a298, f.vary(0.06))
+  f.box(17.52, 0, -21.3, 0.3, 0.37, 0.2, 0.015)
+  f.box(17.95, 0, -21.4, 0.56, 0.68, 0.46, 0.02)
 
   // Chairs and tables of the tea room, turned about as the guests left them.
   const seats: [number, number, number][] = [
