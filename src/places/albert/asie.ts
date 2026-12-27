@@ -90,7 +90,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
 
 // Window of three lights, dark red, with rounded heads.
 function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x5c3022) {
-  f.use('pane', 0x7e8a94)
+  f.use('pane', 0x767d79)
   f.quad(
     [x - w / 2, y, z - 0.02],
     [x + w / 2, y, z - 0.02],
@@ -128,8 +128,8 @@ type Roof = { out: number; low: number; high: number; pitch: number; lift: numbe
 const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.212, lift: 0.34 }
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
-// A48004S and is much darker without one in A46141S. This lies between.
-const glaze = [0x747d6f, 0x7f887a, 0x6a7365, 0x8a9183, 0x798274]
+// A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
+const glaze = [0x5b6557, 0x646f60, 0x535d4f, 0x6d7667, 0x5f6a5b]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -170,7 +170,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         )
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
-        f.use('tile', 0x727c6d, f.vary(0.2))
+        f.use('tile', 0x596555, f.vary(0.2))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -203,7 +203,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       }
     }
     // The channel between two rows.
-    f.use('tile', 0x717a6c, f.vary(0.15))
+    f.use('tile', 0x596355, f.vary(0.15))
     const l = u + p * 0.5
     const e = Math.min(far(Math.min(l, ends[1])), out),
       s = near(l)
@@ -226,7 +226,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   for (let i = 0; i < m; i++) {
     const [u, v] = [i, i + 1].map((q) => ends[0] + ((ends[1] - ends[0]) * q) / m)
     const deep = (q: number, d: number): XYZ => [q, top(q, d) - 0.07, d]
-    f.use('wood', 0x35332d)
+    f.use('wood', 0x24231e)
     const [nu, nv, fu, fv] = [near(u), near(v), far(u), far(v)]
     f.quad(deep(u, nu), deep(v, nv), deep(v, Math.max(nv, fv - 0.03)), deep(u, Math.max(nu, fu - 0.03)))
     if (fu >= out && fv >= out)
@@ -239,7 +239,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       const d = (out * 1.03 * i) / 14
       path.push([long + d, top(long + d - 0.001, d) + 0.05 + 0.1 * (i / 14) ** 3, d])
     }
-    f.use('tile', 0x6b7466)
+    f.use('tile', 0x545e50)
     for (const [r, y] of [
       [0.075, 0.02],
       [0.055, 0.1],
@@ -260,7 +260,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
       0.44 * size + r * Math.sin(a),
       0,
     ]
-    f.use('tile', 0x697365)
+    f.use('tile', 0x525d4f)
     // A broad ribbed ring open at the back, a leaf rolled up inside it (A45449, A45446S).
     for (const [out, thick, deep] of [
       [0.36, 0.062, 0],
@@ -285,7 +285,7 @@ function curl(f: Form, [x, y, z]: XYZ, size: number, bearing = 45) {
         (t) => size * 0.04 * (1 - 0.8 * t),
         7,
       )
-    f.use('tile', 0x727c6d)
+    f.use('tile', 0x596555)
     const stalk = (a: XYZ, b: XYZ, r: number) => {
       f.tube([a, b], size * 0.05, 8)
       f.at(b[0], b[1], b[2], 0, () =>
@@ -318,10 +318,10 @@ function corbel(f: Form, x: number, z: number, y: number) {
     [0.47, 0.13, 0.95, 0.12],
   ]
   for (const [up, h, out, w] of parts) {
-    f.use('wood', 0x67625a, f.vary(0.1))
+    f.use('wood', 0x4b453c, f.vary(0.1))
     f.box(x, y + up, z + out / 2 - 0.02, w, h - 0.012, out, 0.02)
     // Rounded nose, paler where it catches the light.
-    f.use('stone', 0x8b8675, f.vary(0.1))
+    f.use('stone', 0x6b6557, f.vary(0.1))
     f.box(x, y + up + 0.03, z + out - 0.03, w + 0.02, h - 0.07, 0.07, 0.03)
   }
 }
@@ -339,7 +339,7 @@ function corbels(f: Form, long: number, [a, b]: Ends) {
   if (b > 0)
     f.at(long, 0, 0, -45, () => {
       for (const [k, out] of [0.72, 1.02, 1.32, 1.58].entries()) {
-        f.use('wood', 0x5e5a50)
+        f.use('wood', 0x453f36)
         const h = y + 0.02 + k * 0.145
         f.box(0, h, out / 2 - 0.1, 0.13, 0.085, out, 0.02)
         f.box(0, h + 0.05, out - 0.08, 0.12, 0.11, 0.13, 0.03)
@@ -535,7 +535,7 @@ function face(f: Form, { from, to, ends, holes = [], fields = [], keys = [], pli
     if (tip) {
       curl(f, [tip[0] - 0.12, tip[1] + 0.02, tip[2] - 0.12], 0.86)
       // Upright where the hip meets the parapet.
-      f.use('tile', 0x697365)
+      f.use('tile', 0x525d4f)
       f.box(long + 0.09, heights.roof - 0.05, 0.09, 0.17, 0.62, 0.17, 0.03)
     }
   })
@@ -653,7 +653,8 @@ function walls(f: Form) {
       fields: [field(0.1, deep - 0.1)],
       keys: [[0.1, deep - 0.1]],
       dress: (g) => {
-        lights(g, x, 1, 0.84, 2.86, -0.3, 1, 0x3b2a22)
+        // Red brown like those over the porch (A46141S).
+        lights(g, x, 1, 0.84, 2.86, -0.3, 2, 0x55301f)
         g.use('plaster', cream)
         g.box(x, 4.05, 0.012, 1.24, 0.04, 0.05, 0.006)
       },
@@ -951,7 +952,7 @@ function porch(f: Form) {
     f.at(l, 0, 0, 0, () => {
       const tip = eaves(f, r - l, [1, 1], canopy)
       if (tip) finialTip(f, tip, 45)
-      f.use('tile', 0x697365)
+      f.use('tile', 0x525d4f)
       const w = r - l
       f.tube(
         [
@@ -974,7 +975,7 @@ function porch(f: Form) {
 // The hips of the porch turn up at the end into a stem with a rolled head (A45446S, A45449).
 function finialTip(f: Form, [x, y, z]: XYZ, bearing: number) {
   f.at(x, y, z, bearing, () => {
-    f.use('tile', 0x8a8f79)
+    f.use('tile', 0x6d745f)
     f.tube(
       [
         [-0.6, -0.08, 0],
@@ -1257,7 +1258,7 @@ export function asiePictures() {
         index.push(a, a + 1, b + 1, a, b + 1, b)
       }
   }
-  paper('asie-vase', p, uv, index, { tone: 0x767a68, glaze: true })
+  paper('asie-vase', p, uv, index, { tone: 0x767a68, glaze: true, dye: 0xdde1ea })
 }
 // These face the court, in the frame of a front that looks east.
 export function asieFront() {
@@ -1281,6 +1282,6 @@ export function asieFront() {
       s * wingPanel,
       4.785,
       asie.wing - asie.front - 0.1,
-      { tone: 0x9d9a87, glaze: true },
+      { tone: 0x6a6f66, glaze: true, dye: 0xa6aeb4 },
     )
 }

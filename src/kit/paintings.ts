@@ -27,6 +27,8 @@ type Surface = {
   glaze?: boolean
   // Every other repeat is turned over, for a pattern without a natural join.
   mirror?: boolean
+  // Laid over the whole picture where the plate it was copied from shows it darker beside the wall.
+  dye?: number
   // Stained glass. Above zero is how brightly daylight shines through it, below
   // zero how pale it looks from outside.
   lit?: number
@@ -190,6 +192,7 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
     map.needsUpdate = !!map.image
     const material = new T.MeshStandardMaterial({
       map,
+      color: finish.dye ?? 0xffffff,
       normalMap: plaster.normalMap,
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.glaze ? 0.42 : finish.oil ? 0.78 : 0.93,

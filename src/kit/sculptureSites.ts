@@ -61,6 +61,8 @@ type Look = {
   tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
+  // Laid over that picture.
+  dye?: number
   // Painted another colour below this height, in metres.
   low?: { under: number; colour: number; hollow?: number }
 }
@@ -407,7 +409,7 @@ export const stuffs = {
   limewash: {
     colour: 0xcbc1a7,
     bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.35,
@@ -415,7 +417,7 @@ export const stuffs = {
   frieze: {
     colour: 0xcbc1a7,
     bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.2,
@@ -456,6 +458,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.1,
     painted: true,
+    // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
+    dye: 0xbdc8df,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -501,6 +505,16 @@ export const stuffs = {
     bloom: 0x5a4a3c,
     hollow: 0x120c08,
     roughness: 0.18,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
+  // Two of the smaller ones, dark and grey green against the wall of Indochina (A46141S).
+  verdigris: {
+    colour: 0x59655f,
+    bloom: 0x59655f,
+    hollow: 0x161c1b,
+    roughness: 0.3,
     metalness: 0,
     weather: 0,
     runs: 0.001,
@@ -1035,8 +1049,8 @@ const placed: Site[] = [
     ),
   ...strays.map((p): Site =>
     elephant(
-      p.dark ? 'court-elephant-tusks' : 'court-elephant',
-      p.dark ? 'treacle' : 'drip',
+      p.tusks ? 'court-elephant-tusks' : 'court-elephant',
+      p.glaze,
       p.x,
       p.z,
       p.y,
