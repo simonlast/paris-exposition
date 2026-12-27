@@ -215,7 +215,8 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
   const knots = Array.from({ length: nx + 1 }, (_, i) =>
     Array.from({ length: ny + 1 }, (_, j) => knot(i, j)),
   )
-  f.use('metal', 0x9aa0a0)
+  // Old lead: it hardly shows in the shade and turns pale where the sun touches it (A47139).
+  f.use('metal', 0x575c5d)
   for (let i = 0; i <= nx; i++)
     for (let j = 0; j <= ny; j++) {
       if (i < nx) f.bar(knots[i][j], knots[i + 1][j], 0.007, 0.008)
@@ -232,7 +233,7 @@ function flowers(f: Form, w: number) {
       y + long * t * Math.cos(lean) - o * Math.sin(lean),
       z,
     ]
-    const half = (t: number) => 0.028 * k * Math.sin(Math.PI * Math.pow(t, 0.8))
+    const half = (t: number) => 0.035 * k * Math.sin(Math.PI * Math.pow(t, 0.8))
     for (let i = 0; i < 6; i++) {
       const [s, e] = [i / 6, (i + 1) / 6]
       f.quad(at(s, -half(s)), at(s, half(s)), at(e, half(e)), at(e, -half(e)))
