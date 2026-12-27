@@ -102,7 +102,7 @@ function log(f: Form, x: number, z: number, r: number) {
   }
   // Leaves and tendrils carved round the head: they stand out of a darker sunk ground and catch
   // the light. The plate shows that band, but not its lines.
-  f.use('oak', 0x6e5c42)
+  f.use('oak', 0x7f6f51)
   f.lathe(
     x,
     z,
@@ -138,7 +138,7 @@ function log(f: Form, x: number, z: number, r: number) {
           on(e, k * width[i + 1], 0),
           on(t, k * width[i], 0),
         ]
-        if (k < 0) f.quad(...four)
+        if (k > 0) f.quad(...four)
         else f.quad(four[3], four[2], four[1], four[0])
       }
     }
