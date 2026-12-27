@@ -49,6 +49,8 @@ type Sheet = {
 const stepped = 0.6
 // Pixels across, below which a window is a glint of plain daylight.
 const least = 5
+// From here on it shows what stands opposite and nothing of the plain daylight.
+const full = 2.4 * least
 // Pixels across, from which a window begins to show a mirror of its own, and from which it
 // shows nothing else. Below that it takes the picture of the street that its neighbours share.
 // Clear glass sends back so little that this can hardly be told from a mirror until it is large.
@@ -380,8 +382,35 @@ type Sheets = Sheet[] & { street: Street }
 // Windows so far away that they are a glint of plain daylight, whatever stands opposite. From
 // the air that is nearly every one, so all of one shape are drawn at once. Only where the
 // visitor stands decides which they are, so nothing changes when the eye turns.
-export function glints(scene: T.Scene, sheets: Sheets) {
-  const dull = new Set<Sheet>()
+export const glints = (scene: T.Scene, sheets: Sheets) =>
+  together(scene, sheets, 'shop windows far away', (s, size, away) => s.widest * size < least * away)
+
+// Windows large enough to show the street, and too small for a mirror of their own. They differ
+// only in the spot whose picture they look into, so they are drawn at once as well.
+function streetOnly(scene: T.Scene, sheets: Sheets) {
+  const { street } = sheets
+  return together(
+    scene,
+    sheets,
+    'shop windows with the street',
+    (s, size, away) => {
+      const across = (s.widest * size) / Math.max(away, 1e-3)
+      return across >= full && across <= own[s.coat ? 'coat' : 'clear'][0]
+    },
+    street,
+  )
+}
+
+// Draws the windows at once for which `are` holds, where `away` is how far off the nearest of a
+// plane is. With `street` each pane knows its spot, and shows what lies opposite.
+function together(
+  scene: T.Scene,
+  sheets: Sheets,
+  name: string,
+  are: (s: Sheet, size: number, away: number) => boolean,
+  street?: Street,
+) {
+  const chosen = new Set<Sheet>()
   const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
   for (const s of sheets)
     for (const p of s.panes) {
@@ -397,9 +426,18 @@ export function glints(scene: T.Scene, sheets: Sheets) {
       first.material.uniforms.daylight.value,
       sheets.street.uniforms,
     )
+  if (street && material) material.uniforms.shown.value = 1
   const sets = [...shapes].map(([shape, panes]) => {
-    const mesh = new T.InstancedMesh(shape, material, panes.length)
-    mesh.name = 'shop windows far away'
+    const own = street
+      ? withSpots(
+          shape,
+          panes.map(({ p }) => p),
+        )
+      : shape
+    const mesh = new T.InstancedMesh(own, material, panes.length)
+    mesh.name = name
+    // Before the nearer windows, which may stand in front of these.
+    if (street) mesh.renderOrder = -1
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.layers.set(3)
     mesh.frustumCulled = false
@@ -411,30 +449,32 @@ export function glints(scene: T.Scene, sheets: Sheets) {
   let tall = 0
   /** `size` is how many pixels a metre fills at a distance of one. */
   return (eye: T.Vector3, size: number) => {
-    if (from.equals(eye) && tall === size) return dull
+    if (from.equals(eye) && tall === size) return chosen
     from.copy(eye)
     tall = size
     let changed = false
     for (const s of sheets) {
-      const far = s.widest * size < least * s.box.distanceToPoint(eye)
-      if (far === dull.has(s)) continue
+      const now = are(s, size, s.box.distanceToPoint(eye))
+      if (now === chosen.has(s)) continue
       changed = true
-      if (far) dull.add(s)
-      else dull.delete(s)
+      if (now) chosen.add(s)
+      else chosen.delete(s)
     }
-    if (!changed) return dull
+    if (!changed) return chosen
     for (const { mesh, panes } of sets) {
       let n = 0
       for (const { s, p } of panes) {
-        if (!dull.has(s)) continue
+        if (!chosen.has(s)) continue
         p.mesh.getMatrixAt(p.index, m)
+        if (street) mesh.geometry.attributes.opposed.setX(n, p.spot)
         mesh.setMatrixAt(n++, m)
       }
+      if (street) mesh.geometry.attributes.opposed.needsUpdate = true
       mesh.count = n
       mesh.visible = n > 0
       mesh.instanceMatrix.needsUpdate = true
     }
-    return dull
+    return chosen
   }
 }
 
@@ -604,7 +644,8 @@ export type WindowUpdate = {
 }
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
-  const farOnes = glints(scene, sheets)
+  const farOnes = glints(scene, sheets),
+    middling = streetOnly(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   mirror.layers.set(0)
@@ -743,13 +784,20 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       for (const p of panes) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
     // A still picture shows even these with what they mirror.
-    const glint = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
+    const size = eye.projectionMatrix.elements[5] * height * 0.5
+    const glint = farOnes(from, still ? Infinity : size)
+    const shared = middling(from, still ? Infinity : size)
     for (const s of sheets) {
       s.material.visible = false
       if (glint.has(s)) continue
       if (from.dot(s.normal) - s.offset < 0.01) continue
       const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
       if (!panes.length) continue
+      if (shared.has(s)) {
+        s.material.uniforms.trust.value = s.trust = 0
+        ask(panes)
+        continue
+      }
       const fold = foldOver(s)
       pastScreen(eye)
       // While the eye turns, a little of what comes into view next, or a pane at the edge
@@ -773,7 +821,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const { shown, trust } = s.material.uniforms
       const glassy = s.coat ? 'coat' : 'clear',
         [begins, alone] = own[glassy]
-      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
+      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, full)
       if (across < least && !still) continue
       const most = still ? 1 : T.MathUtils.smoothstep(across, begins, alone)
       if (most < 1) ask(panes)
