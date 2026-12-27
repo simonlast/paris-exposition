@@ -24,7 +24,6 @@ import {
 } from '../../kit/southKit.ts'
 import { prism } from './courtArt.ts'
 import { fountain } from './courtSites.ts'
-import { stirBasins } from './fountainWater.ts'
 import { mix } from './plumet.ts'
 
 const rings = [
@@ -533,7 +532,7 @@ function spring(y: number, up: number, r: number) {
   const from = new Vector3(0, up, r).applyMatrix4(frame)
   const out = new Vector3(aside, 0, 1).transformDirection(frame).multiplyScalar(speed)
   out.y = -0.22 * speed
-  addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005, basin: stirBasins })
+  addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005 })
 }
 function standing() {
   for (let i = 0; i < 4; i++) relief('lalique-base', quarter, 0, 0.1, 0, 1, 1, 1, 0xffffff, i * 90 - 2)
