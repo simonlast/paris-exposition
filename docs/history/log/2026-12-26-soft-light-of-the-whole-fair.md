@@ -1,0 +1,3 @@
+# The walk has traced soft light everywhere
+
+26 December 2026, release 55.13. Light from the sky and thrown back from walls, ground and leaves was traced for all 218 squares of the fair and 5,765 trees, and the walk reads it from one file as it needs it. The first try was turned down on film: the eye took three seconds to settle after a turn, and it was black under trees where nothing had been traced. Both are mended here, as are leaves that were half as bright as traced and dark smudges in the covered hall of A47127S. The sun and its shadows stay as they were. How it is made and held against the truth: [soft light](../../soft-light.md).

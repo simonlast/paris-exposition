@@ -1,8 +1,8 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
-// how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
+// how the page shades that leaf and what it draws ready lit. photo.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --missing leaves out what is drawn already, to go on after the browser was lost.
-// --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
+// --picture saves the finished picture instead, as a visitor sees it.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/archive/matches.ts'
@@ -32,7 +32,7 @@ const patches = {
     'renderer.render(sheet, screen)',
     'renderer.render(sheet, screen);globalThis.last={renderer,mesh:sheet,screen}',
   ],
-  'src/app/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
+  'src/app/world.ts': ['const relit = !lit', 'globalThis.air=air;const relit = !lit'],
   // Below minus one, a finish tells how much it glows by itself, and below that which way it
   // faces, with every fold and grain that is drawn.
   'src/renderer/air.ts': [
@@ -45,13 +45,6 @@ const patches = {
        if(smoke<-2.5) outgoingLight=vec3(.5);
        #endif`,
   ],
-  // The light that is there already must not get in the way.
-  ...(!picture && {
-    'src/archive/surveys/lightPlates.ts': [
-      'export function lightPlate(id: string): LightPlate | undefined {',
-      'export function lightPlate(id: string): LightPlate | undefined {\n  if (id) return',
-    ],
-  }),
 }
 const { page, close } = await openStage({
   width: size + 100,
@@ -254,7 +247,8 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
-  // A machine whose number is far below that of the others had not loaded the whole fair.
+  // A fair with too few was drawn with the wrong plan. Now and then a Mac draws bare trees and black
+  // walls; its numbers climb from one photograph to the next. Look at the pictures before tracing.
   const shapes = await page.evaluate(() => window.locate.shapes())
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)

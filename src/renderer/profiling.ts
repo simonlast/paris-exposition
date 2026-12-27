@@ -41,10 +41,33 @@ export interface RenderProbe extends Switches {
   ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // Is waited for just before the scene is first shown, and may draw it again meanwhile.
+  door?: (draw: () => void) => Promise<void>
   // Leaves the pictures on the card as they came, see packAway.ts.
   spread?: boolean
+  // Lets the light around the visitor come as on a visit, a few blocks in a picture. Otherwise a test has
+  // all of it at once, which makes the first pictures after a jump long.
+  asVisited?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
+  // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
+  drawMirrors?: boolean
+  // Draws none at all, for a visitor who only looks round so that shapes come.
+  withoutMirrors?: boolean
+  // Takes those pictures, for tools/makeMirrors.mjs.
+  mirrors?: {
+    pools: import('./around.ts').Water[]
+    windows: ReturnType<typeof import('./opposite.ts').oppositePictures>['spots']
+    /** The left half of window n is 2 n, the right one 2 n + 1. */
+    takeWindow(
+      half: number,
+    ): ReturnType<ReturnType<typeof import('./opposite.ts').oppositePictures>['place']>
+    takePool(
+      pool: import('./around.ts').Water,
+      rest?: () => Promise<void>,
+    ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
+    renderer: import('three').WebGLRenderer
+  }
   // What draws with WebGPU, and reads its picture back.
   over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void

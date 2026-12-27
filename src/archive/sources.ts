@@ -1,5 +1,5 @@
 import { file } from '../loading/files.ts'
-import { escape } from '../app/icons'
+import { escape } from './icons'
 import { arrive } from '../loading/arrive.ts'
 
 // Built by tools/sources.mjs from the catalogue in research/sources.

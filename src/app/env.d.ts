@@ -59,12 +59,18 @@ declare module 'virtual:library' {
   export const shapes: { url: string; jobs: number[] }[]
   // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
   export const shade: string[]
+  /** A rough picture of all of them in one file (tools/roughShade.mjs), or an empty string. */
+  export const roughShade: string
   /** The file of translated shaders, or nothing. */
   export const shaders: string
   /** The same for what only photographs need. It comes after the opening. */
   export const later: string
   /** What the view from the entrance needs, in one file (src/marquetry/first.ts), or an empty string. */
   export const first: string
+  /** What gives all shapes their outline, in one such file, or an empty string. */
+  export const outlines: string
+  /** Where a list tells what the view needs (src/marquetry/places.ts). */
+  export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
 }

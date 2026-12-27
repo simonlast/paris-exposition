@@ -407,7 +407,7 @@ function entrance() {
   for (let i = 0; i < 8; i++) {
     relief(
       'primavera-stair',
-      () => new T.CylinderGeometry(1, 1, 1, 36),
+      () => new T.CylinderGeometry(1, 1, 1, 144),
       0,
       ((i + 0.5) * 1.134) / 8,
       stair.center,

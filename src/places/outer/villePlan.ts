@@ -180,15 +180,37 @@ const across: readonly Point[] = [
 ]
 export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   const r = (i * 0.618) % 1
+  // Behind the garden of the birds they close up into a wall of upright tufts, dark between them.
+  // Its skyline in A45409S begins at the roof, two trees in, and climbs to the right.
+  const closed = x > 230 && x < 264
+  const skyline = z > -224 ? { 231.6: 17.4, 236.4: 16.8, 241: 16.8, 246: 15, 250.6: 13 }[x] : undefined
   return {
     x,
     z,
-    height: 14.4 + 2.8 * r,
+    height: skyline ?? 14.4 + 2.8 * r,
     angle: (i * 2.4) % 6.283,
-    width: 0.72 + 0.16 * ((i * 0.37) % 1),
-    within: true,
+    width: 0.72 + 0.16 * ((i * 0.37) % 1) + (x === 231.6 ? -0.25 : closed ? 0.05 : 0),
+    ...(closed ? { tufted: true } : { within: true }),
   }
 })
+// Three old trees on the landings of the flight into the garden of the birds, solid round trunks
+// 60 cm thick on plan VI. The first hangs into A45409S and A45410S from the left, bough by bough
+// as in tools/plants/hangingElm.mjs. A-144_0025 has the three as one closed canopy. The kind of the
+// other two is inferred from the first.
+export const elms = [
+  {
+    x: 247.8,
+    z: -194.3,
+    height: 15.96,
+    angle: 0,
+    width: 1,
+    traced: 4 as const,
+    exact: true,
+    seen: true,
+  },
+  { x: 246, z: -189.8, height: 16.2, angle: 1.3, width: 0.86, elm: true },
+  { x: 244.7, z: -186.5, height: 15.2, angle: 4.1, width: 0.9, elm: true },
+]
 // Edging, grass and hedge between the garden and the gravel square by the river, across the feet
 // of A45409S.
 export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }

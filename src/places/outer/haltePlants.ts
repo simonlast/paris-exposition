@@ -147,9 +147,10 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
     u: 0.6997 * (x + 158.83) - 0.7145 * (z + 171),
     v: 0.7145 * (x + 158.83) + 0.6997 * (z + 171),
   })
-  for (const [x, z, w, h] of [
+  for (const [x, z, w, h, broad] of [
     [-154.45, -149.1, 0.75, 1.4],
-    [-155.3, -147.9, 0.85, 1.65],
+    // Slender, so that its twigs keep off the armchair before it.
+    [-155.3, -147.9, 0.6, 1.65, 0.6],
     [-155.5, -149.8, 0.95, 1.85],
     [-156.7, -148.5, 1.0, 2.0],
     [-156.5, -150.6, 0.95, 2.05],
@@ -162,7 +163,7 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
     [-153.75, -148.6, 0.45, 0.75],
   ]) {
     const { u, v } = local(x, z)
-    bush(u, v, w, h)
+    bush(u, v, w, h, 0, false, broad)
   }
   // The clipped yew, a little fuller to one side of its line.
   shorn(

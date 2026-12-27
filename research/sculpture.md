@@ -79,6 +79,14 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Photographs: Cadé's square-on plate in *La Construction moderne*, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
 - Shape: `tools/sculpture/arcade_fruit.py`, then `pack.py --still`.
 - Seen: gourds, larger blooms, hanging bunches, outline of the heap, flowers over and under the grille. Inferred: the small fruit between, the undersides, and the kinds of flower.
+
+## Lamps of the Pont Alexandre III
+
+- Photographs: Rol 751 (x 6000 to 6450, y 1980 to 3080), which gives every height and width; close views of the same castings today at [eutouring.com](https://www.eutouring.com/images_paris_statues_564.html) (link only), which give the forms.
+- Shape: `tools/sculpture/bridge_lamp.py` (up to the leaves of the shaft) and `bridge_lamp_top.py` (up to the great lantern), both on `bronze.py`, then `pack.py --still --clean` on the same file. Two castings for all 28. The lanterns and the last piece of stem are in `src/places/bridge/bridgeCandelabrum.ts`. Only the foot may be turned from lamp to lamp: the arms stand along the bridge.
+- Seen: slab, paws, scrolls, garlands, ring of shells, leaves, and the ship, the eagle and RF on the shields. Inferred: which shield looks to the street on which lamp, the fourth shield, and the small leaves behind the scrolls.
+- Seen on the upper part: the collar of shells with hanging husks, the eight-sided plate, the ribbed gourd, the two arms wrapped in acanthus and the four bulrushes. Inferred: the course of the single leaves, and that all four rushes are alike.
+
 ## Figure with the garland, decorators' court
 
 - Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.

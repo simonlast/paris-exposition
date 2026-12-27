@@ -1,4 +1,4 @@
-import { button, el, escape } from '../app/icons'
+import { button, el, escape } from './icons'
 import { findMatch, type Match } from './matches'
 import { places, type Place } from '../world/model'
 import { credit, sources, type Source } from './sources'

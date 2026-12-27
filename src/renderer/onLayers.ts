@@ -1,4 +1,4 @@
-import type * as T from 'three'
+import * as T from 'three'
 import { watch } from '../marquetry/roster.ts'
 
 // Three goes through all children of a scene for every picture, a couple of thousand, and
@@ -12,7 +12,18 @@ type Lists = {
 }
 const scenes = new WeakMap<T.Scene, Lists>()
 
-const shows = (o: T.Object3D, mask: number) => o.children.length > 0 || (o.layers.mask & mask) !== 0
+// Joined drawing takes the shapes out of the scene and leaves something empty where each hung, so
+// that what decides between near and far forms still can. It lets those decide itself before every
+// picture (`swaps` in joined.ts). So a thing without anything to draw beneath it is passed over,
+// unless it chooses in a way of its own.
+type Any = T.Object3D &
+  Partial<Record<'isMesh' | 'isLine' | 'isPoints' | 'isSprite' | 'isLight', boolean>>
+const counts = (o: Any): boolean =>
+  !!(o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight) ||
+  (o instanceof T.LOD && o.autoUpdate && o.update !== T.LOD.prototype.update) ||
+  o.children.some(counts)
+const shows = (o: T.Object3D, mask: number) =>
+  o.children.length ? counts(o) : (o.layers.mask & mask) !== 0 && counts(o)
 
 export function onLayers(scene: T.Scene, { mask }: T.Layers) {
   const { children } = scene
@@ -38,8 +49,16 @@ export function onLayers(scene: T.Scene, { mask }: T.Layers) {
     for (const o of children) {
       if (known.has(o)) continue
       known.add(o)
-      const forget = () => byMask.clear()
-      o.addEventListener('childadded', forget)
+      // Something to draw may come to hang anywhere beneath.
+      const follow = (o: T.Object3D) =>
+        o.traverse((part) => {
+          if (!part.hasEventListener('childadded', added)) part.addEventListener('childadded', added)
+        })
+      const added = ({ child }: { child: T.Object3D }) => {
+        byMask.clear()
+        follow(child)
+      }
+      follow(o)
       watch(o.layers as unknown as Record<'mask', unknown>, 'mask', (before) => {
         if (o.children.length) return
         for (const mask of byMask.keys())

@@ -1,0 +1,22 @@
+name: Old files at the shapes' home
+# Lists what only old releases read, and deletes it once tools/publish/tidy.txt agrees with the
+# list. See tools/publish/tidy.sh.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/tidy.yml', 'tools/publish/tidy.*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash tools/publish/tidy.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

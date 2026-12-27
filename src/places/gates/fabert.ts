@@ -327,22 +327,19 @@ function title(f: Form) {
   f.box(0, 6.56, z - 0.2, 15.9, 0.2, 0.9, 0.025)
 }
 
+// Eight flat sides that meet in sharp edges (A48046S).
+function eightSided(f: Form, r: number, y0: number, y1: number, r1: number) {
+  const at = (i: number, q: number, y: number) =>
+    [q * Math.sin((i * Math.PI) / 4), y, q * Math.cos((i * Math.PI) / 4)] as const
+  for (let i = 0; i < 8; i++) f.quad(at(i, r, y0), at(i + 1, r, y0), at(i + 1, r1, y1), at(i, r1, y1))
+}
 function finial(f: Form, x: number, z: number) {
   f.at(x, 0, z, 0, () => {
-    const oct = (r: number, y0: number, y1: number, r1 = r) =>
-      f.lathe(
-        0,
-        0,
-        [
-          [y0, r],
-          [y0, r],
-          [y1, r1],
-          [y1, r1],
-        ],
-        8,
-      )
+    const oct = (r: number, y0: number, y1: number, r1 = r) => eightSided(f, r, y0, y1, r1)
     f.use('stone', grey)
     oct(0.82, 0, 0.5)
+    // The foot's ledge round the shaft.
+    oct(0.82, 0.5, 0.5, 0.7)
     f.use('plaster', white)
     oct(0.76, 0.5, 8.45)
     oct(0.76, 8.45, 8.72, 0.5)
@@ -613,20 +610,10 @@ function body(f: Form) {
       // Three-sided buttress between one bay and the next.
       if (i < 6) {
         f.use('plaster', white)
-        f.at(s * side, 0, z - 3.31, 0, () =>
-          f.lathe(
-            0,
-            0,
-            [
-              [0, 0.5],
-              [0, 0.5],
-              [6.5, 0.42],
-              [6.5, 0.42],
-              [6.7, 0],
-            ],
-            8,
-          ),
-        )
+        f.at(s * side, 0, z - 3.31, 0, () => {
+          eightSided(f, 0.5, 0, 6.5, 0.42)
+          eightSided(f, 0.42, 6.5, 6.7, 0)
+        })
       }
     }
   }

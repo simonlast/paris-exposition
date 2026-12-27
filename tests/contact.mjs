@@ -56,20 +56,44 @@ try {
     ]) {
       wall.position.z = -distance
       wall.rotation.set(0.157, (angle * Math.PI) / 180, 0.19)
-      rows.push({ distance, angle, ...range(1) })
+      const bare = range(0)
+      rows.push({ distance, angle, ...range(1), from: bare.lo, to: bare.hi })
     }
     wall.rotation.set(0, 0, 0)
     wall.position.z = -3
     const block = new T.Mesh(new T.BoxGeometry(0.28, 0.5, 0.025), grey)
     block.position.z = -2.9875
     scene.add(block)
-    return { rows, flat: range(0), corner: range(1) }
+    const flat = range(0),
+      corner = range(1)
+    // Fillets as wide as a pixel, as on the halls of Sèvres. The shade may darken the wall, but
+    // must not draw arcs on it: means over more than a fillet and its strip stay alike.
+    scene.remove(block)
+    const reeds = new T.InstancedMesh(new T.BoxGeometry(0.015, 40, 0.022), grey, 400)
+    for (let i = 0; i < 400; i++)
+      reeds.setMatrixAt(i, new T.Matrix4().makeTranslation((i - 200) * 0.083, 0, 0))
+    wall.position.z = 0
+    const reeded = new T.Group().add(wall, reeds)
+    reeded.position.z = -14
+    reeded.rotation.y = 0.7
+    scene.add(reeded)
+    range(1)
+    const means = []
+    for (let y = 0; y < 13; y++)
+      for (let x = 0; x < 10; x++) {
+        let sum = 0
+        for (let k = 0; k < 400; k++)
+          sum += buf[4 * ((20 * y + Math.floor(k / 20)) * 200 + 20 * x + (k % 20))]
+        means.push(sum / 400)
+      }
+    return { rows, flat, corner, arcs: Math.max(...means) - Math.min(...means) }
   })
   console.table(result.rows)
-  console.log('Contact shading', result.flat, result.corner)
+  console.log('Contact shading', result.flat, result.corner, 'arcs', result.arcs)
   assert.deepEqual(errors, [])
   assert.ok(result.flat.lo > 100 && result.flat.hi < 200)
-  for (const row of result.rows) assert.ok(row.lo >= result.flat.lo - 1 && row.hi <= result.flat.hi + 1)
+  for (const row of result.rows) assert.ok(row.lo >= row.from - 1 && row.hi <= row.to + 1)
+  assert.ok(result.arcs < 3.5)
   assert.ok(result.corner.lo < result.flat.lo - 12)
 } finally {
   await browser.close()

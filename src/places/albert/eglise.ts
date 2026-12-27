@@ -106,7 +106,12 @@ function greatWindow(f: Form) {
       ...Array.from({ length: 8 }, (_, i) => spin(kite, ((i + 0.5) * Math.PI) / 4)),
     ]
     f.use('plaster', lime, 0.99)
-    plate(f, octagon(1.51), -0.27, 0.14, holes)
+    // Wider than its opening, so that no sun passes between it and the wall of the nave.
+    const wide = octagon(1.7)
+    plate(f, wide, -0.27, 0.14, holes)
+    // Its back, towards the nave, or one looks past the bars into the sky.
+    const mirrored = (line: readonly P[]) => line.map(([x, y]): P => [-x, y]).reverse()
+    f.at(0, 0, -0.27, 180, () => plate(f, mirrored(wide), 0, 0, holes.map(mirrored)))
     panes(f, holes)
     for (const h of holes) {
       const ring = [...h, h[0], h[1]].map(([x, y]): [number, number, number] => [x, y, -0.13])

@@ -3,8 +3,9 @@ import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { heap } from '../../plants/flowerBeds.ts'
 import { grow } from '../../plants/bedding.ts'
+import { addJet } from '../../renderer/jets.ts'
 import { bush, dice, hedge, shorn } from '../../plants/gardens.ts'
-import { group } from '../../kit/kit.ts'
+import { group, placement } from '../../kit/kit.ts'
 import { paper } from '../../kit/paintings.ts'
 import { chair } from './alsace.ts'
 import { grille, portalDoor } from './villeIron.ts'
@@ -1021,7 +1022,22 @@ function basin(f: Form) {
 }
 
 // Marble, hedges and ivy, in the same frame.
+// A thread of water hangs from each spout in A47657S and A47658S.
+function spouts() {
+  for (let k = 0; k < 4; k++)
+    group(fountain.x, 0, fountain.z, 90 * k, () => {
+      const frame = placement(),
+        at = (y: number, z: number) => new Vector3(0, y, z).applyMatrix4(frame)
+      addJet({
+        from: at(1.78, 1.08),
+        push: new Vector3(0, 0, 0.1).transformDirection(frame).multiplyScalar(0.1),
+        floor: at(0.04, 1.08).y,
+        bore: 0.0017,
+      })
+    })
+}
 export function villeGarden() {
+  spouts()
   veins()
   for (const [x, z, w, d] of beds) {
     for (const e of [-1, 1]) {

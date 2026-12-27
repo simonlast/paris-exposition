@@ -1267,6 +1267,8 @@ function front(k: number) {
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
   // Backing block behind the curtains and between the corner cases.
   box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd4d0c9)
+  // To the west the raised walk of the shops comes up to the wall.
+  if (k === 5) return
   // A strip of grass along the foot of the wall, in all three plates.
   grassPlot(
     'louvre-foot',
@@ -1282,8 +1284,10 @@ function front(k: number) {
     { fine: 0.4 },
   )
   // A45551 has only a strip of grass behind the chairs on the east side.
-  if (k !== 2) hedge(0, 0, wall + 0.62, 4.0, 0.5, 0.46)
-  for (const s of both) planting('cone', s * 2.42, 0, wall + 0.72, 0.54, 1.22, 0.54)
+  // To the south-west the raised walk of the shops leaves them 70 cm.
+  const near = k === 4 ? 0.34 : 0
+  if (k !== 2) hedge(0, 0, wall + 0.62 - near, 4.0, 0.5, 0.46)
+  for (const s of both) planting('cone', s * 2.42, 0, wall + 0.72 - near, 0.54, 1.22, 0.54)
 }
 function entrance() {
   const half = 1.7,

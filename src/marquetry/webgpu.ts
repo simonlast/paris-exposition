@@ -2,9 +2,14 @@
 // site was built are read from a file. Two translators make any other. They are always
 // there before the first program: what is drawn once and kept, such as the light of the
 // sky, would stay empty if its shader were still on its way.
-import { glOver, type Compile } from './gl.ts'
+import { spreading } from './again.ts'
+import { programs as choosing } from './chooser.ts'
+import { glOver, weaving, type Compile } from './gl.ts'
 import { alike, lists, numbered, remainders } from './glsl.ts'
 import { answersOf, keep, nameOf, reader, type Kept } from './kept.ts'
+import { layingOut } from './packed.ts'
+import { programsOn, type Program } from './programs.ts'
+import { programs as showing } from './shows.ts'
 import { learn, learned } from './told.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
@@ -92,6 +97,11 @@ export async function openWebGPU(
   const { compile, known, told } = await translator(kept)
   const ways = kept?.ahead && { ways: kept.ahead, text: compile.recall }
   const over = await glOver(canvas, compile, { known: ways, ...options })
+  const { mark, farthest, ...others } = showing()
+  // Pictures have one dot a point or four, and depth in them is 1 near by.
+  const each = [1, 4].flatMap((samples) => [mark(samples), farthest(samples, true)])
+  const own = [choosing(), others].flatMap((all): Program[] => Object.values(all))
+  void programsOn(over.device).ahead([...own, ...each, layingOut, spreading, weaving])
   return Object.assign(over, {
     shaders: known,
     translating: told,

@@ -1,5 +1,6 @@
 import type { Piece, Pieces } from './file.ts'
 import type { Card } from './gl.ts'
+import { programsOn } from './programs.ts'
 import { across } from './sheet.ts'
 
 // Shapes on their way to the card, packed. In a piece all vertices lie close together, so each of
@@ -195,12 +196,12 @@ function allEnds(from: Int32Array, first: number, words: number, many: number) {
   ends[12] = p3
   ends[13] = q3
 }
-function parted(from: Int32Array, first: number, words: number, many: number) {
+function parted(from: Int32Array, first: number, words: number, many: number, word = first) {
   // Many words are the same in all vertices of a piece.
   const one = from[first] >>> 0
   let same = true
   for (let v = 1, i = first + words; same && v < many; v++, i += words) same = from[i] >>> 0 === one
-  if (same) return add(first, 0, plain, one, 0, 1)
+  if (same) return add(word, 0, plain, one, 0, 1)
   allEnds(from, first, words, many)
   let best = 0,
     fewest = Infinity
@@ -217,7 +218,7 @@ function parted(from: Int32Array, first: number, words: number, many: number) {
   }
   for (let n = 0; n < ways[best].length; n++) {
     const k = 2 * (n + (best && 2 * best - 1))
-    add(first, ways[best][n][0], plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
+    add(word, ways[best][n][0], plain, ends[k], bitsFor(ends[k + 1] - ends[k]), 1)
   }
 }
 
@@ -313,7 +314,7 @@ function packOne(
   let to = start + intro
   for (let f = 0; f < 6 * used; f += 6) {
     const bits = fields[f + 4]
-    out[to++] = fields[f] | (fields[f + 1] << 4) | (fields[f + 2] << 9) | (bits << 11) | (wide << 17)
+    out[to++] = fields[f] | (fields[f + 1] << 5) | (fields[f + 2] << 10) | (bits << 12) | (wide << 18)
     out[to++] = fields[f + 3]
     out[to++] = wordOf(fields[f + 5])
     wide += bits
@@ -325,8 +326,8 @@ function packOne(
   out[start + 1] = corner.length | (small << 16)
   out[start + 2] = wide | (used << 16)
   for (let f = 0, bit = 32 * to; f < 6 * used; bit += fields[f + 4], f += 6) {
-    if (fields[f + 2] === plain) layPart(out, bit, wide, whole, fields[f], words, f, many)
-    else lay(out, bit, wide, held[f / 6], f, many)
+    if (fields[f + 2] !== plain) lay(out, bit, wide, held[f / 6], f, many)
+    else layPart(out, bit, wide, whole, fields[f], words, f, many)
   }
   to += Math.ceil((many * wide) / 32)
   if (small) layCorners(out, to, corner, small)
@@ -354,12 +355,12 @@ export function unpacked({ data }: Parcel, from: number): Uint32Array<ArrayBuffe
   for (let v = 0; v < many; v++)
     for (let f = 0; f < own; f++) {
       const [how, base, step] = data.subarray(from + intro + each * f)
-      const one = (base + read(first + v * wide + (how >>> 17), (how >>> 11) & 63)) | 0
-      const mode = (how >>> 9) & 3
+      const one = (base + read(first + v * wide + (how >>> 18), (how >>> 12) & 63)) | 0
+      const mode = (how >>> 10) & 3
       float[0] = 0
       const grain = ((asWord[0] = step), float[0])
       const value = mode === plain ? one : mode === real ? wordOf(one * grain) : (one * grain) & 0xffff
-      out[v * words + (how & 15)] |= value << ((how >>> 4) & 31)
+      out[v * words + (how & 31)] |= value << ((how >>> 5) & 31)
     }
   const behind = 32 * Math.ceil((first + many * wide) / 32)
   for (let c = 0; c < corners; c++)
@@ -394,14 +395,16 @@ fn lay(at:u32,texel:vec4u){ textureStore(store,vec2u(at%${across}u,at/${across}u
     for(var f=0u;f<fields;f++){
       let at=job.at+${intro}u+${each}u*f;
       let how=data[at];
-      let one=data[at+1u]+bitsAt(first+i*wide+(how>>17u),(how>>11u)&63u);
-      let mode=(how>>9u)&3u;
+      let one=data[at+1u]+bitsAt(first+i*wide+(how>>18u),(how>>12u)&63u);
+      let mode=(how>>10u)&3u;
       var value=one;
       if(mode==${real}u){ value=bitcast<u32>(f32(bitcast<i32>(one))*bitcast<f32>(data[at+2u])); }
       if(mode==${short}u){ value=u32(bitcast<i32>(one)*i32(bitcast<f32>(data[at+2u])))&0xffffu; }
-      out[how&15u]|=value<<((how>>4u)&31u);
+      out[how&31u]|=value<<((how>>5u)&31u);
     }
-    for(var t=0u;t<words/4u;t++){ lay(job.to+i*(words/4u)+t,vec4u(out[4u*t],out[4u*t+1u],out[4u*t+2u],out[4u*t+3u])); }
+    for(var t=0u;t<words/4u;t++){
+      lay(job.to+i*(words/4u)+t,vec4u(out[4u*t],out[4u*t+1u],out[4u*t+2u],out[4u*t+3u]));
+    }
     return;
   }
   if(8u*i>=corners){ return; }
@@ -413,6 +416,7 @@ fn lay(at:u32,texel:vec4u){ textureStore(store,vec2u(at%${across}u,at/${across}u
   }
   lay(job.to+many*(words/4u)+i,texel);
 }`
+export const layingOut = { code: shader }
 
 /** Lays packed pieces out in a picture on the card. */
 export type Layer = {
@@ -426,11 +430,7 @@ export type Layer = {
 }
 export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'hands'>): Layer {
   const { device } = card
-  const pipeline = device.createComputePipeline({
-    label: 'pieces laid out',
-    layout: 'auto',
-    compute: { module: device.createShaderModule({ code: shader }), entryPoint: 'main' },
-  })
+  const pipeline = programsOn(device).of(layingOut)
   const listOf = (words: number) => {
     let numbers = new Uint32Array(words)
     let buffer: GPUBuffer | undefined

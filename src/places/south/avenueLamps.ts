@@ -307,6 +307,13 @@ export const lawnPost = { x: 24.5, z: 245 }
 // Lambert's western garden. A45591S shows it whole, and no lamp of three
 // lights near it.
 export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
+// Two more on the eastern kerb towards the river. A47087S shows one whole beside La Maîtrise's
+// walk, A45593S the other before the Gant and Lambert gardens; both give 5.5 m. There is no lamp
+// on the roadway of the quay: the air photograph and A45593S have nothing there.
+export const quayLamps = [
+  { x: 10.3, z: 186.8, size: 1 },
+  { x: 9.35, z: 146.5, size: 1 },
+]
 // One more stood at the kerb before the east doorway of the Cour des Métiers. A45561S
 // shows it from its foot to about 6 m, and the air photograph has it with its shadow. Which way its arms point is inferred.
 export const courtPost = { x: 29.55, z: 494.82 }
@@ -318,8 +325,10 @@ export function avenueLamps() {
   relief('avenue-bowls', bowls, courtPost.x, 0, courtPost.z, 1, 1, 1, 0xffffff, 90)
   relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
-  relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
-  relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
+  for (const at of [gardenLamp, ...quayLamps]) {
+    relief('door-post', doorPost, ...foot(at), 0xffffff)
+    relief('door-lantern', doorLantern, ...foot(at), 0xffffff)
+  }
   for (const [x, z, turn] of crossing) {
     relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, turn)
     relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, turn)

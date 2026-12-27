@@ -439,10 +439,10 @@ function course(f: Form) {
   f.box(to + kerb / 2, level - 0.3, 0, kerb, 0.345 - level, 2 * half + 2 * kerb, 0.008)
   for (const e of [-1, 1])
     f.box(
-      (from + to) / 2,
+      (from + to + kerb) / 2,
       0,
       e * ((half + kerb + margin) / 2),
-      to - from,
+      to + kerb - from,
       0.04,
       margin - half - kerb,
       0.006,
@@ -594,24 +594,26 @@ export function slabs(f: Form, floor: Floor & { seed?: number }, low: number, th
 const margin = 0.81
 // The gravel of the fair lies a finger high here, so the earth in the joints stands over it.
 const joint = 0.036
+// Behind the end of the canal the slabs begin at once (A45406S).
+const begins = canal.to + canal.kerb
 const walks: readonly Point[][] = [
   [
     [paved.left, paved.north],
-    [canal.to + 0.4, paved.north],
-    [canal.to + 0.4, -margin],
+    [begins, paved.north],
+    [begins, -margin],
     [paved.left, -margin],
   ],
   [
     [paved.left, margin],
-    [canal.to + 0.4, margin],
-    [canal.to + 0.4, paved.south],
+    [begins, margin],
+    [begins, paved.south],
     [paved.left, paved.south],
   ],
   [
-    [canal.to + 0.4, -2.6],
+    [begins, -2.6],
     [paved.right, -2.6],
     [paved.right, 2.6],
-    [canal.to + 0.4, 2.6],
+    [begins, 2.6],
   ],
 ]
 const clear = (x: number, z: number) =>
@@ -655,16 +657,11 @@ const inner = {
   },
 }
 function paving(f: Form) {
-  const soil = () => f.use('mud', 0x5c6539)
-  soil()
-  // The strip between the end of the canal and the second pool.
-  const [end, from] = [canal.to + canal.kerb, canal.to + 0.4]
-  f.quad([end, 0.018, -0.46], [end, 0.018, 0.46], [from, 0.018, 0.46], [from, 0.018, -0.46])
   for (const floor of outer) {
     const { line } = floor
     const [[l, t], , [r, b]] = line
     const step = 0.15
-    soil()
+    f.use('mud', 0x5c6539)
     // Earth in the joints, left out over the water.
     for (let x = Math.min(l, r); x < Math.max(l, r) - 0.01; x += step)
       for (let z = Math.min(t, b); z < Math.max(t, b) - 0.01; z += step) {
@@ -895,14 +892,17 @@ const lilac = [0xc9c6e6, 0xd6d3ec, 0xbcb8de, 0xd0cce9],
 // dark pipe. Its top is above the edge of that plate, over 2.6 m up. A45406S, in the misty
 // morning, shows the round without it.
 function fountain() {
-  for (let k = 0; k < 3; k++) {
-    const lean = 0.02 + 0.012 * k
+  // The plate shows one slender stem that loosens above two metres. No jet this strong stays
+  // whole: its strands reach unequal heights, so that the top is ragged.
+  for (let k = 0; k < 4; k++) {
+    const lean = 0.004 + 0.02 * Math.sqrt(k / 3),
+      turn = 2.4 * k + 0.6
     addJet({
       from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
-      push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
+      push: new Vector3(lean * Math.cos(turn), 8 - 0.36 * k, lean * Math.sin(turn)),
       floor: ring.paved - drop,
       bore: 0.006,
-      off: ['A45406S'],
+      tight: 0.45,
     })
   }
 }
@@ -1302,7 +1302,9 @@ export function moserWater() {
   const [l, r, h] = [canal.from - 0.1, canal.to, canal.half + 0.01]
   const mid: Point = [24.5, 0]
   return [
-    { level: ring.level, shape: flat(annulus), tiles: 0 },
+    // Looked round from the widest gap between the clumps. From close beside one, its leaves
+    // drew streaks across the whole mirror.
+    { level: ring.level, shape: flat(annulus), tiles: 0, seat: flatAt(-26, 3.9) },
     {
       level: canal.level,
       shape: flat([
@@ -1316,9 +1318,19 @@ export function moserWater() {
           [r, h],
           [r, -h],
         ],
-        ...pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p]),
       ]),
       tiles: 0.075,
+      seat: [19.04, 0.16] as Point,
+      alone: true,
+    },
+    // Each of the three has its own mirror. In that of the canal, taken 5 m away, the pots round
+    // this one broke up into lines of dots.
+    {
+      level: canal.level,
+      shape: flat(pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p])),
+      tiles: 0.075,
+      seat: mid,
+      alone: true,
     },
   ]
 }

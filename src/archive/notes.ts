@@ -1,4 +1,4 @@
-import { el, escape, icon } from '../app/icons'
+import { el, escape, icon } from './icons'
 import { findMatch } from './matches'
 import { sources, type Source } from './sources'
 import { arrive } from '../loading/arrive.ts'

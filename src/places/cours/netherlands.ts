@@ -723,7 +723,8 @@ function gableEnd(f: Form) {
   }
   // Grey stone frame, mullion and bars.
   f.use('stone', 0x9fa7a8)
-  f.box(0, y1 - 0.21, back + 0.02, 2 * w, 0.21, 0.24, 0.006)
+  // The lintel ends inside the brick, or its arris catches the light as a dashed line.
+  f.box(0, y1 - 0.21, back + 0.02, 2 * w, 0.225, 0.24, 0.006)
   f.box(0, y0 - 0.03, back + 0.02, 2 * w, 0.05, 0.28, 0.006)
   f.box(0, y0, back + 0.02, 0.36, y1 - y0, 0.24, 0.006)
   // Screen before the terrace, lower in the middle, with its name in brick.

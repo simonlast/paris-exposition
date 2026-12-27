@@ -22,7 +22,10 @@ export type About = {
   box: number[]
   triangles: number
 }
-export type Ready = { head: Uint32Array<ArrayBuffer>; source: Source }
+export type Ready = {
+  head: Uint32Array<ArrayBuffer>
+  source: Source
+}
 const files = new WeakMap<T.BufferGeometry, Ready>()
 /** The pieces that a geometry stands for. */
 export const readyIn = (g: T.BufferGeometry) => files.get(g)

@@ -182,6 +182,7 @@ import {
   tall as tallLamp,
 } from '../gates/fence.ts'
 import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
+import { palaceWall } from '../gates/gardenWall.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
 import { greatLamp, thinPost, lampForm, lampRows } from '../gates/streetLamps.ts'
@@ -346,6 +347,7 @@ export const coursForms = {
   Souks: soukCourt,
   'Maison isotherme': insulatedHouse,
   'Fence stretch': fenceStretch,
+  'Garden wall': palaceWall,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
@@ -484,6 +486,14 @@ const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
+// Panes that let the day into a room behind them. The trace of the light takes the others for walls.
+const panes: Partial<Record<CoursForm, string[]>> = {
+  // Strips under the eaves and the lantern, and the stamped slabs of the front.
+  Netherlands: ['glass', 'tile'],
+  // The outer panes of the choir and the chapels. Those one sees inside are white glass.
+  Eglise: ['glass'],
+}
+
 export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
   yield
@@ -523,6 +533,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
       if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
         mesh.userData.sheer = true
+      if (panes[name]?.includes(finish)) mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       const reach =
@@ -602,6 +613,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   )
   add('Poiret fence', posterFrame())
   add('Barge quay', bankFrame())
+  add('Garden wall', new T.Matrix4())
   within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
@@ -816,10 +828,12 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   )
   scene.add(eight)
   // The ring of water in Moser's garden, and its canal with the second pool.
-  for (const { level, shape, tiles } of moserWater()) {
+  for (const { level, shape, tiles, seat, alone } of moserWater()) {
     const still = stillWater(1, 1, { tiles })
     still.geometry.dispose()
     still.geometry = shape
+    still.userData.seat = seat
+    still.userData.alone = alone
     still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Moser()))
     scene.add(still)
   }

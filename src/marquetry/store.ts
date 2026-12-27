@@ -1,10 +1,13 @@
 import type * as T from 'three'
+import { drawnOf, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
+import { probe } from './switches.ts'
+import { foremost } from './wishes.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -14,7 +17,9 @@ import { spent } from './handed.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
-  steps?: (s: number, by?: number) => Promise<Piece[] | Parcel>
+  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'cut'>
+  /** Reads pieces from the file of a place (drawn.ts). */
+  cut?: (cut: Cut, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
 }
@@ -38,22 +43,67 @@ export type Shape = Pieces & {
   under: number[][]
   /** 0 for a step that is away, 1 on its way, 2 on the card. */
   state: Uint8Array
+  /**
+   * Steps that have to be drawn however far away they are, as some of what they replace never came
+   * (`fill`). Nothing for a shape that has all pieces of its steps.
+   */
+  lean?: Uint8Array
 }
 type Inner = Shape & {
   number: number
   // How many of the finer steps that are there stand on each one.
   above: Uint32Array
   gone?: boolean
+  everywhere?: Everywhere
 }
+/**
+ * For a shape whose copies stand all over the place: which of its steps come before anybody needs them and
+ * stay, by the error in metres that they mend. Those down to `outline` come first of all, as without
+ * them it shows something else: a crown of leaves throws the shadow of a block. Those down to `later` come
+ * once all shapes have their outline.
+ */
+export type Everywhere = { outline?: number; later: number }
+/** What serves both, if two that share a shape say otherwise. */
+export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undefined =>
+  a && b
+    ? {
+        outline: Math.min(a.outline ?? Infinity, b.outline ?? Infinity),
+        later: Math.min(a.later, b.later),
+      }
+    : (a ?? b)
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
+// How much more a step counts that a place is known to need.
+const first = 4
 const hurry = 2
+// A form this far off, as a share of how wide it is, has lost its outline: a house is a triangle on
+// its tip. In metres it has to be so much as well, or nobody would see it.
+const shapeless = 0.2
+const coarsest = 0.1
+// The card has room for one place, and to read another one again takes a second. So many bytes of
+// what went to the card stay in memory as well, packed, which is two or three times as much there.
+const recalls = 384e6
+// So many steps that mend that may be on their way at once while nobody needs them yet.
+const quietly = 128
+// What is missed this many times over anybody sees at once.
+const plainly = 3
+// How much they are missed then: more than what only gets finer, less than what is plainly wrong in
+// view. Whoever jumps in the first seconds comes among those that have not come.
+const beforehand = 20
+// What stands everywhere comes after all that a view misses.
+const someday = 2
+// Where somebody goes, an outline that is off by so many dots comes before all else, which waits
+// until it is there. On a line that many share, what comes first would otherwise be there last.
+const glaring = 32
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
+// Gaps are filled a little at a time, and only after so many frames in which nobody asked for
+// anything. Nobody sees them, and at once they took the line and the card from whoever came there.
+const settled = 60
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -64,10 +114,15 @@ const least = 0.25
 const gives = 2
 // After how many answers in a row a small excess counts.
 const lasts = 4
-// The share of the room that views may fill. The rest is for what they needed a moment ago.
-const share = 0.94
 // After so many answers without room, though all should fit, it is taken for smaller.
 const settle = 8
+
+/** How far off a shape is without a step, as a share of its width, if it has no outline then. */
+export function offWithout({ steps }: Shape, step: number) {
+  const [radius, error] = steps.subarray(5 * step + 3, 5 * step + 5)
+  const off = error / (2 * radius)
+  return error >= coarsest && off >= shapeless ? off : 0
+}
 
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
@@ -129,6 +184,13 @@ export type Reader = {
   turned(shape: Shape, step: number): void
   /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
+  /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
+  lately?(shape: Shape, step: number): boolean
+  /**
+   * How many times too rough it would be without this step for whoever stands where the eye is and
+   * turns to it. At most 1 if they would not miss it.
+   */
+  round?(shape: Shape, step: number): number
   /** Goes up whenever it knows anew what is needed. */
   heard(): number
   wants(): Wants
@@ -141,6 +203,8 @@ export type Wants = {
   floor: number
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
+  /** The bytes of what views need that come by turns, such as mirrors, and nobody else. */
+  passes?: number
 }
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
@@ -153,10 +217,12 @@ export function storeOf(
   corners = false,
   /** Lays packed pieces out on the card. Without it only whole ones may come. */
   layer?: Layer,
+  /** The share of the room that views may fill. The rest is for what they needed a moment ago. */
+  share = 0.94,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
-  const limit = Math.max(16, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
+  const limit = Math.max(8, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
   let texture: WebGLTexture | undefined
   const bind = (which = texture!) => {
     // Three only goes to the unit if something else is bound there.
@@ -171,14 +237,45 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
-  // Steps on the card with a piece longer than a row. Only their going makes room for another.
-  const tall = new Set<number>()
+  // Steps that will be needed soon, such as at the end of a flight.
+  const kept = new Set<number>()
+  // The steps without which a shape has lost its outline, the worst first. They stay for good.
+  const outlines = new Set<number>()
+  let worst: { shape: Inner; step: number; off: number }[] | undefined
+  // Steps of what stands everywhere, but for those that are among the outlines.
+  let often: { shape: Inner; step: number; error: number }[] = []
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  let asked: { shape: Inner; step: number; by: number; call: number }[] = []
-  let came: { shape: Inner; step: number; by: number; pieces: Piece[] | Parcel }[] = []
+  type Asked = {
+    shape: Inner
+    step: number
+    by: number
+    call: number
+    who: string
+    /** Whether it is being read. */
+    reads?: boolean
+  }
+  let asked: Asked[] = []
+  // These and the ones that are being read, by name.
+  const pending = new Map<number, Asked>()
+  const want = (one: Asked) => {
+    asked.push(one)
+    pending.set(nameOf(one.shape, one.step), one)
+  }
+  // Whether whoever set out for the place of a list is there.
+  let arrived = true
+  type Came = {
+    shape: Inner
+    step: number
+    by: number
+    pieces: Piece[] | Parcel
+    who: string
+  }
+  let came: Came[] = []
+  // The steps that came since somebody counts (`counts`).
+  const once = new Set<number>()
   const store = {
     unit,
     bind: () => bind(),
@@ -186,6 +283,13 @@ export function storeOf(
     reader: undefined as Reader | undefined,
     /** Bytes of what the reader needs. */
     read: 0,
+    /**
+     * Whether the gaps in steps that came for one place are filled while nobody waits for anything.
+     * Nobody meets them before they walk.
+     */
+    mends: true,
+    /** Who asks in vain, while others are waited for. */
+    deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
     /** Bytes in use, and bytes sent so far. */
@@ -197,7 +301,20 @@ export function storeOf(
     use,
     leave,
     load,
+    feed,
     bring,
+    arrive,
+    keepNone,
+    fill,
+    bringDrawn,
+    outline,
+    outlinesNow,
+    /** Whether an outline is on its way that all else waits for. */
+    urges: () => urges,
+    /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
+    outlined: false,
+    /** Whether steps are there of which some pieces never came. */
+    gaps: () => gappy.size > 0,
     present,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
@@ -211,20 +328,34 @@ export function storeOf(
     wide: wideNotch ** notches,
     /** The bytes it needs of that. */
     around: 0,
+    /** And of what views need that come by turns. */
+    passes: 0,
     /** Whether something had to wait for room. */
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
     crowded: () => needed + store.read > 0.6 * line * limit,
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
-    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
-    waits: () => asked.length + came.length + away > 0,
+    waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether anything is on its way that this one asked for. */
+    brings: (who: string) =>
+      came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
+    /**
+     * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
+     * wants to know puts an empty object here.
+     */
+    counts: undefined as Record<string, { sent: number; again: number }> | undefined,
     /** How many steps were given up as they waited too long. Who still wants them asks again. */
     forgotten: 0,
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
     queue: () => ({ asked: asked.length, away, came: came.length, early: early.size }),
   }
+  // Whether an outline is on its way that all else waits for.
+  let urges = false
   let calls = 0,
+    // When something was last asked for that is no gap.
+    wished = 0,
     strained = 0,
     // How many times coarser, in notches, and what was known when that was looked at last.
     at = 0,
@@ -240,6 +371,8 @@ export function storeOf(
     fits = share * line * limit,
     lends = lent,
     wideAt = notches,
+    // The notch that the views would need if nothing stood around them, as far as is known.
+    lone = 0,
     // What the views leave to what stands around them.
     held = 0,
     // For how many answers in a row the views have needed a little too much.
@@ -274,6 +407,7 @@ export function storeOf(
     rows = to
   }
   function give(shape: Inner, i: number) {
+    if (shape.place[i] < 0) return
     const texels = texelsOf(shape, i)
     room.give(4 * shape.place[i], texels)
     store.used -= 16 * room.size(texels)
@@ -289,15 +423,21 @@ export function storeOf(
     if (laying.has(name)) lay()
     idle.delete(name)
     early.delete(name)
-    tall.delete(name)
+    mending.delete(name)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+    if (shape.lean && !dropping) leanOn(shape)
     // What it stood on may have been passed over for its sake, and can go now.
     const { reader } = store
     if (!reader) return
     for (const u of shape.under[s])
-      if (!shape.above[u] && idle.has(nameOf(shape, u)) && !reader.uses(shape, u))
+      if (
+        !shape.above[u] &&
+        idle.has(nameOf(shape, u)) &&
+        !reader.uses(shape, u) &&
+        !stays(reader, shape, u)
+      )
         going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
@@ -306,7 +446,16 @@ export function storeOf(
   let going: number[] = [],
     heard = -1,
     queue = idle.values(),
-    left = 0
+    left = 0,
+    // How much may go, as nothing else is left: what was in use a moment ago and what is hardly missed
+    // when one turns round, then also outlines and what is plainly missed, and in the end all.
+    pressed = 0
+  const stays = (reader: Reader, shape: Inner, s: number) => {
+    if (pressed > 1) return false
+    const name = nameOf(shape, s)
+    if (outlines.has(name) || (reader.round?.(shape, s) ?? 0) > (pressed ? plainly : 1)) return true
+    return !pressed && (kept.has(name) || !!reader.lately?.(shape, s))
+  }
   function oldest() {
     const { reader } = store
     if (!reader) {
@@ -318,30 +467,73 @@ export function storeOf(
       going = []
       queue = idle.values()
       left = idle.size
+      pressed = probe?.forgets ? 2 : 0
     }
-    const stands = (name: number) => !!shapes[Math.floor(name / most)].above[name % most]
+    const stands = (name: number) => {
+      const { above, lean } = shapes[Math.floor(name / most)]
+      return !!above[name % most] || !!lean?.[name % most]
+    }
     while (going.length) {
       const name = going.pop()!
       if (idle.has(name) && !stands(name)) return name
     }
-    while (left-- > 0) {
-      const { value: name, done } = queue.next()
-      if (done) break
-      if (reader.uses(shapes[Math.floor(name / most)], name % most)) {
-        // It goes to the end.
-        idle.delete(name)
-        idle.add(name)
-      } else if (!stands(name)) return name
+    for (;;) {
+      while (left-- > 0) {
+        const { value: name, done } = queue.next()
+        if (done) break
+        const shape = shapes[Math.floor(name / most)],
+          s = name % most
+        if (reader.uses(shape, s) || stays(reader, shape, s)) {
+          // It goes to the end.
+          idle.delete(name)
+          idle.add(name)
+        } else if (!stands(name)) return name
+      }
+      if (pressed > 1) return
+      pressed++
+      queue = idle.values()
+      left = idle.size
     }
   }
-  /** One of no use with a piece longer than a row, if there is any. */
-  function oldestTall() {
-    const { reader } = store
-    for (const name of tall) {
-      const shape = shapes[Math.floor(name / most)],
-        s = name % most
-      if (idle.has(name) && !shape.above[s] && !reader?.uses(shape, s)) return name
+  /** Finds out which steps of a shape have to be drawn as others have gaps. */
+  function leanOn(shape: Inner) {
+    const { begin, step, place, here, under } = shape
+    const before = shape.lean
+    const now = new Uint8Array(here.length)
+    let any = false
+    for (let s = 0; s < here.length; s++) {
+      if (!here[s]) continue
+      for (let i = begin[s]; i < begin[s + 1]; i++)
+        if (place[i] < 0) {
+          now[step[i]] = 1
+          any = true
+        }
     }
+    // What a step stands on has a lower number.
+    if (any) for (let s = now.length - 1; s >= 0; s--) if (now[s]) for (const u of under[s]) now[u] = 1
+    shape.lean = any ? now : undefined
+    if (any) gappy.add(shape)
+    else gappy.delete(shape)
+    for (let s = 0; s < now.length; s++)
+      if (now[s] !== (before?.[s] ?? 0)) store.reader?.turned(shape, s)
+  }
+  // Shapes with gaps. Steps that have to be drawn for them can't go one by one.
+  const gappy = new Set<Inner>()
+  let dropping = false
+  /** Has one of them that nobody uses go back to its simplest pieces. Tells whether there was one. */
+  function dropWhole() {
+    const { reader } = store
+    if (!reader) return false
+    for (const shape of gappy) {
+      const steps = [...shape.here.keys()].filter((s) => shape.here[s])
+      if (steps.some((s) => shape.users[s] || reader.uses(shape, s))) continue
+      dropping = true
+      for (const s of steps.reverse()) drop(nameOf(shape, s))
+      dropping = false
+      leanOn(shape)
+      return true
+    }
+    return false
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
@@ -372,15 +564,11 @@ export function storeOf(
   // Whether there was room for it.
   function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
-    let at = room.take(texels),
-      seeks = texels > across
+    let at = room.take(texels)
     while (at === undefined) {
-      // Any others would have to go by the thousand until two rows side by side are free.
-      const last = seeks ? oldestTall() : undefined
-      seeks &&= last !== undefined
-      const name = last ?? oldest()
-      if (name === undefined) return false
-      drop(name)
+      const name = oldest()
+      if (name !== undefined) drop(name)
+      else if (!dropWhole()) return false
       at = room.take(texels)
     }
     if (room.rows() > rows) lay()
@@ -396,6 +584,13 @@ export function storeOf(
     const { corner, rows: list } = piece
     // Its corners lie behind its vertices already.
     const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
+    write(at, texels, data)
+    // A reader finds them on the card.
+    if (!store.reader) shape.corner[i] = corner
+    store.sent += data.byteLength
+    return true
+  }
+  function write(at: number, texels: number, data: Uint32Array) {
     const { state } = renderer
     bind()
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -414,18 +609,33 @@ export function storeOf(
         data,
         4 * from,
       )
-    const full = texels > across ? Math.floor(texels / across) : 0
-    if (full) send(0, across, full)
-    if (texels > full * across) send(full * across, texels - full * across, 1)
-    // A reader finds them on the card.
-    if (!store.reader) shape.corner[i] = corner
-    store.sent += data.byteLength
-    return true
+    // To the end of its first row, then whole rows, then what is left.
+    const begin = Math.min(texels, (across - (at % across)) % across),
+      full = Math.floor((texels - begin) / across),
+      done = begin + full * across
+    if (begin) send(0, begin, 1)
+    if (full) send(begin, across, full)
+    if (texels > done) send(done, texels - done, 1)
   }
   // The card has them. Without a reader their corners are still read here.
   function giveBack({ source }: Inner, pieces: Piece[] | Parcel) {
     if (isParcel(pieces)) return spent(pieces.data.buffer)
     if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
+  }
+  const recalled = new Map<number, Parcel>()
+  let recalling = 0
+  /** What went to the card last can go there again without being read. */
+  function recall(name: number, parcel: Parcel) {
+    const before = recalled.get(name)
+    if (before) recalled.delete(name)
+    else recalling += parcel.data.byteLength
+    recalled.set(name, parcel)
+    for (const [other, { data }] of recalled) {
+      if (recalling <= recalls) break
+      recalled.delete(other)
+      recalling -= data.byteLength
+      spent(data.buffer)
+    }
   }
   function land(shape: Inner, s: number, given: Piece[] | Parcel) {
     const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
@@ -434,33 +644,237 @@ export function storeOf(
       ? (k: number) => pieces.data.subarray(pieces.at[k], pieces.at[k + 1])
       : (k: number) => pieces[k]
     if (isParcel(pieces)) laying.add(nameOf(shape, s))
-    for (let i = from; i < to; i++)
+    mending.delete(nameOf(shape, s))
+    // It may be there already but for some gaps.
+    const had = shape.state[s] === 2,
+      mine: number[] = []
+    for (let i = from; i < to; i++) {
+      if (had && shape.place[i] >= 0) continue
       if (!put(shape, i, pieceAt(i - from))) {
         // No room. Give back what went before, and let it be asked for again.
-        if (i > from) lay()
-        for (let k = from; k < i; k++) give(shape, k)
-        shape.state[s] = 0
+        if (mine.length) lay()
+        for (const k of mine) give(shape, k)
+        if (!had) shape.state[s] = 0
         store.reader?.turned(shape, s)
-        giveBack(shape, pieces)
+        if (recalled.get(nameOf(shape, s)) !== pieces) giveBack(shape, pieces)
         return false
       }
-    giveBack(shape, pieces)
+      mine.push(i)
+    }
+    if (isParcel(pieces) && !probe?.forgetful) recall(nameOf(shape, s), pieces)
+    else giveBack(shape, pieces)
+    if (had) {
+      leanOn(shape)
+      store.version++
+      return true
+    }
     open(shape, s, true, store.reader?.turned)
-    for (let i = from; i < to; i++)
-      if (texelsOf(shape, i) > across) {
-        tall.add(nameOf(shape, s))
-        break
-      }
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
     return true
   }
 
+  /**
+   * Takes in steps of a shape of which only some pieces came: those that a view draws, and not the
+   * coarser ones that others of these steps replace anyway. What replaces a missing one is then
+   * drawn from everywhere, until the gaps are filled as well (`mend`). `which` tells the pieces by
+   * their numbers in the shape. False if there is no room or something doesn't fit together.
+   */
+  function fill(
+    into: Shape,
+    steps: number[],
+    some: { which: ArrayLike<number>; pieces: Piece[] | Parcel }[],
+  ) {
+    const shape = into as Inner
+    const { begin, step, taker, under, here, state, place } = shape
+    if (shape.gone || !store.reader) return false
+    const all = new Set(steps),
+      there = (s: number) => !!here[s] || all.has(s)
+    const comes = new Set(some.flatMap(({ which }) => Array.from(which)))
+    for (const s of all) {
+      if (!under[s].every(there)) return false
+      for (let i = begin[s]; i < begin[s + 1]; i++)
+        if (place[i] < 0 && !comes.has(i) && !(step[i] >= 0 && there(step[i]))) return false
+    }
+    // None of them may go to make room for the others.
+    const holds = [...all].flatMap((s) => (here[s] ? [s] : under[s].filter((u) => here[u])))
+    for (const s of holds) hold(shape, s)
+    const mine: number[] = []
+    let roomy = true
+    for (const { which, pieces: given } of some) {
+      const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
+      for (let k = 0; k < which.length && roomy; k++) {
+        const i = which[k]
+        // A step that is on its way by itself brings its own.
+        if (place[i] >= 0 || !all.has(taker[i])) continue
+        roomy = put(
+          shape,
+          i,
+          isParcel(pieces) ? pieces.data.subarray(pieces.at[k], pieces.at[k + 1]) : pieces[k],
+        )
+        if (roomy) mine.push(i)
+      }
+      giveBack(shape, pieces)
+    }
+    if (roomy) {
+      for (const s of [...all].sort((a, b) => a - b)) {
+        if (here[s]) continue
+        laying.add(nameOf(shape, s))
+        state[s] = 2
+        // Before it may be drawn it has to be known what must not be.
+        here[s] = 1
+        for (const u of under[s]) shape.above[u]++
+        if (!shape.users[s]) idle.add(nameOf(shape, s))
+        early.delete(nameOf(shape, s))
+      }
+      leanOn(shape)
+      for (const s of all) store.reader.turned(shape, s)
+      // Finer steps that came before may have waited for these.
+      for (const s of all)
+        for (let i = begin[s]; i < begin[s + 1]; i++)
+          if (step[i] >= 0) open(shape, step[i], false, store.reader.turned)
+      store.version++
+    } else {
+      lay()
+      for (const i of mine) give(shape, i)
+    }
+    for (const s of holds) letGo(shape, s)
+    return roomy
+  }
+  // Steps from the file of a place, those of one shape in their order.
+  type Lots = {
+    /** The number of that file. */
+    of: number
+    shape: Inner
+    lots: Lot[]
+    /** The first lot that is not on the card yet, and its pieces once they are there. */
+    next: number
+    pieces: ({ which: number[]; pieces: Piece[] | Parcel }[] | undefined)[]
+    gone?: boolean
+  }
+  let coming: Lots[] = [],
+    // The number of the last file of a place.
+    comesOf = -1
+  /**
+   * Brings what the file of a place has (drawn.ts). It takes the place of any such file before it.
+   * With `keep` nothing of it goes until `keepNone`. Number 0 is no place, but what gives the
+   * shapes of the whole scene their outline. It comes beside all others, and who misses some of it
+   * meanwhile still asks for that.
+   */
+  function bringDrawn(of: number, drawn: (shape: Shape) => Lot[] | undefined, keep = false) {
+    if (keep) keepNone()
+    // Of the same file what is on its way goes on coming.
+    if (of && of !== comesOf) for (const one of [...coming]) if (one.of) giveUp(one)
+    if (of) comesOf = of
+    const comes = new Set(coming.flatMap((one) => (one.of === of ? [one.shape] : [])))
+    for (const shape of shapes) {
+      const cut = shape.source.cut
+      const told = (!shape.gone && cut && drawn(shape)) || []
+      // One that went back to before its finest steps has other numbers.
+      if (!cut || !told.length || told.some(({ steps }) => steps.some((s) => s >= shape.here.length)))
+        continue
+      const steps = told.flatMap((lot) => lot.steps)
+      if (keep) for (const s of steps) kept.add(nameOf(shape, s))
+      // Whoever was here before still has it.
+      if (comes.has(shape) || steps.every((s) => shape.here[s])) continue
+      const one: Lots = { of, shape, lots: told, next: 0, pieces: [] }
+      coming.push(one)
+      const before: number[] = []
+      for (const [n, lot] of told.entries()) {
+        const all = drawnOf(shape, lot.steps, before)
+        before.push(...lot.steps)
+        for (const s of lot.steps)
+          if (of && !shape.state[s]) {
+            shape.state[s] = 1
+            store.reader?.turned(shape, s)
+          }
+        if (lot.steps.every((s) => shape.here[s])) {
+          one.pieces[n] = []
+          continue
+        }
+        let at = 0
+        const parts = lot.chunks.map(async ([part, from, many]) => {
+          const which = all.slice(at, (at += many))
+          // As the file has them. What the views miss far too much goes before.
+          return {
+            which,
+            pieces: await cut({ of, part, from, which }, (of ? 1 : beforehand) + 1 / (1 + part)),
+          }
+        })
+        Promise.all(parts).then(
+          (pieces) => void (one.pieces[n] = pieces),
+          () => giveUp(one),
+        )
+      }
+    }
+  }
+  /** What has not come of it can be asked for by whoever misses it. */
+  function giveUp(one: Lots) {
+    if (one.gone) return
+    one.gone = true
+    coming = coming.filter((other) => other !== one)
+    if (!one.of) return void store.version++
+    // Another may have asked for some before.
+    const others = new Set(
+      [...asked, ...came].flatMap(({ shape, step }) => (shape === one.shape ? [step] : [])),
+    )
+    for (const { steps } of one.lots.slice(one.next))
+      for (const step of steps)
+        if (one.shape.state[step] === 1 && !others.has(step)) forget({ shape: one.shape, step })
+    store.version++
+  }
+  /** Takes in the lots that are there, those first that the file has first. */
+  function takeIn(enough: () => boolean) {
+    for (const one of [...coming]) {
+      const { shape, lots, pieces } = one
+      while (!one.gone && pieces[one.next]) {
+        if (enough()) return
+        const { steps } = lots[one.next]
+        const some = pieces[one.next]!
+        pieces[one.next] = undefined
+        if (some.length && !fill(shape, steps, some)) {
+          giveUp(one)
+          break
+        }
+        if (++one.next < lots.length) continue
+        one.gone = true
+        coming = coming.filter((other) => other !== one)
+      }
+    }
+  }
+  /** Asks for what is missing in steps that came with gaps, for when nobody waits for anything else. */
+  function mend(bytes: number) {
+    for (const shape of gappy) {
+      const { begin, here, place } = shape
+      for (let s = 0; s < here.length && bytes > 0; s++) {
+        if (!here[s] || mending.has(nameOf(shape, s))) continue
+        let gap = false
+        for (let i = begin[s]; i < begin[s + 1] && !gap; i++) gap = place[i] < 0
+        if (!gap) continue
+        mending.add(nameOf(shape, s))
+        bytes -= shape.bytes[s]
+        want({ shape, step: s, by: 1e-3, call: Infinity, who: 'gaps' })
+      }
+    }
+  }
+  const mending = new Set<number>()
+
+  function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
+    if (!store.counts) return
+    const name = nameOf(shape, step)
+    const one = (store.counts[who] ??= { sent: 0, again: 0 })
+    one.sent += shape.bytes[step]
+    if (once.has(name)) one.again += shape.bytes[step]
+    once.add(name)
+  }
+
   /** Take a shape in. Its simplest pieces are sent at once. */
-  async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
+  async function add(head: Uint32Array<ArrayBuffer>, source: Source, everywhere?: Everywhere) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
+    shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
+    worst = undefined
     const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
       let sum = 0
@@ -489,13 +903,19 @@ export function storeOf(
     const mine = shape as Inner
     if (mine.gone) return
     mine.gone = true
+    worst = undefined
+    gappy.delete(mine)
+    mine.lean = undefined
     whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
+    for (const one of coming) if (one.shape === mine) one.gone = true
+    coming = coming.filter((one) => one.shape !== mine)
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
-      tall.delete(nameOf(mine, s))
+      kept.delete(nameOf(mine, s))
+      pending.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0
@@ -515,32 +935,157 @@ export function storeOf(
     store.version++
   }
   /** Ask for what a step replaces. `by` says how much it is missed. */
-  function ask(shape: Shape, step: number, by: number) {
+  function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone || state[step]) return
+    if (gone || store.deaf.has(who)) return
+    if (state[step]) {
+      // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
+      // it can't be drawn before it is there, so it comes no later than that. What a place is known
+      // to need waits in the measure of its list until somebody is there.
+      const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
+      if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
+      if (one.call < calls) one.call = calls
+      if (by <= 1.001 * one.by) return
+      one.by = by
+      if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
+      askUnder(shape as Inner, step, by, who)
+      return
+    }
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
     if (starved && store.reader) {
       if (store.reader.heard() === fullAt) return
       starved = false
     }
     state[step] = 1
+    wished = calls
     store.reader?.turned(shape, step)
-    asked.push({ shape: shape as Inner, step, by, call: calls })
-    askUnder(shape as Inner, step, by)
+    want({ shape: shape as Inner, step, by, call: who === 'outline' ? Infinity : calls, who })
+    askUnder(shape as Inner, step, by, who)
   }
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
-   * They wait for as long as it takes.
+   * They wait for as long as it takes. With `keep` they also stay while anything else can go,
+   * those that are there already as well, until they are brought anew with others or `keepNone`.
+   * They go before what the views ask for: a view that has only just come there also misses what is
+   * hidden, several times as much.
    */
-  function bring(steps: (shape: Shape) => number[] | undefined) {
-    for (const shape of shapes)
-      for (const step of (!shape.gone && steps(shape)) || []) {
+  function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
+    arrived = !keep
+    if (keep) {
+      keepNone()
+      for (const one of [...coming]) giveUp(one)
+    }
+    for (const shape of shapes) {
+      const some = (!shape.gone && steps(shape)) || []
+      const roughness = roughnessIn(some)
+      for (const step of some) {
+        if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        // The simpler ones first.
-        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity })
+        want({ shape, step, by: roughness(shape, step), call: Infinity, who: 'first' })
       }
+    }
+  }
+  function withoutOutline() {
+    if (worst) return worst
+    outlines.clear()
+    worst = []
+    often = []
+    for (const shape of shapes) {
+      if (shape.gone) continue
+      for (let step = 0; step < shape.state.length; step++) {
+        const error = shape.steps[5 * step + 4],
+          { outline = Infinity, later = Infinity } = shape.everywhere ?? {}
+        const off = error >= outline ? 1 + error : offWithout(shape, step)
+        if (off) worst.push({ shape, step, off })
+        else if (error >= later) often.push({ shape, step, error })
+        else continue
+        outlines.add(nameOf(shape, step))
+      }
+    }
+    often.sort((a, b) => b.error - a.error)
+    return worst.sort((a, b) => b.off - a.off)
+  }
+  /**
+   * The simplest pieces of a shape may be off by as much as it is large, and whoever comes there of
+   * a sudden would see them. So this asks for the steps that give it its outline. `missed` tells how
+   * much an error of so many metres is missed in a shape, if it is.
+   */
+  function outline(missed: (shape: Shape, error: number) => number | undefined) {
+    for (const { shape, step } of withoutOutline()) {
+      if (shape.state[step] === 2) continue
+      const by = missed(shape, shape.steps[5 * step + 4])
+      if (!by) continue
+      ask(shape, step, by < glaring ? by : foremost + by, 'outline')
+      if (by >= glaring) urges = true
+    }
+  }
+  /** The same for all shapes there are, a few at a time while there is room. */
+  function outlineAll() {
+    // What their file has need not come step by step.
+    if (store.crowded() || starved || coming.some(({ of }) => !of)) return
+    let free = quietly
+    for (const { who } of pending.values()) if (who === 'outline') free--
+    let left = 0
+    for (const { shape, step, off } of withoutOutline()) {
+      if (shape.state[step] === 2) continue
+      left++
+      if (shape.state[step] || free <= 0) continue
+      free--
+      ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    if (left) return
+    outlineTold.splice(0).forEach((done) => done())
+    // Then what copies stand of all over the place, so that it is there already wherever one goes.
+    for (const { shape, step } of often) {
+      if (free <= 0) break
+      if (shape.state[step]) continue
+      free--
+      ask(shape, step, someday, 'outline')
+    }
+  }
+  /** Has them all come from now on, and tells when they are there. */
+  function outlinesNow() {
+    store.outlined = true
+    return new Promise<void>((done) => outlineTold.push(done))
+  }
+  const outlineTold: (() => void)[] = []
+  /**
+   * Whoever set out is there. From now on the views tell what is missed, and what was only known to
+   * be needed counts no more than they say of anything as rough. Much of it may be hidden.
+   */
+  function arrive() {
+    if (arrived) return
+    arrived = true
+    for (const one of asked) if (one.who === 'first') one.by /= first
+  }
+  /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
+  function keepNone() {
+    if (!kept.size) return
+    asked = asked.filter((one) => {
+      const waits = one.who !== 'first' || !kept.has(nameOf(one.shape, one.step))
+      if (!waits) forget(one)
+      return waits
+    })
+    kept.clear()
+  }
+  /**
+   * How much a step of a place is missed there, in the measure of the views. The finest that a
+   * shape needs there is about as fine as one can see, and the others are that much rougher.
+   */
+  function roughnessIn(some: number[]) {
+    const errorOf = ({ steps }: Shape, s: number) => steps[5 * s + 4]
+    let finest: number | undefined
+    return (shape: Shape, step: number) => {
+      finest ??= some.reduce(
+        (least, s) => (s < shape.state.length ? Math.min(least, errorOf(shape, s)) : least),
+        Infinity,
+      )
+      const by = Math.min(1e3, errorOf(shape, step) / Math.max(finest, 1e-9))
+      // What others stand on comes before them. Simpler steps have lower numbers.
+      return first * by * (1 - (1e-3 * step) / shape.state.length)
+    }
   }
   /** What is there of each shape beyond its simplest pieces. */
   function present(): { shape: Shape; steps: number[] }[] {
@@ -553,8 +1098,8 @@ export function storeOf(
   }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
-  function askUnder(shape: Inner, step: number, by: number) {
-    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by)
+  function askUnder(shape: Inner, step: number, by: number, who?: string) {
+    for (const u of shape.under[step]) if (shape.state[u] < 2) ask(shape, u, 1.01 * by, who)
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -573,7 +1118,7 @@ export function storeOf(
     if (reader.heard() === judged) return
     judged = reader.heard()
     if (fullAt < judged - 1) short = 0
-    const { above, floor, around } = reader.wants()
+    const { above, floor, around, passes = 0 } = reader.wants()
     const needs = (from: number) => {
       let sum = needed
       for (let k = from + 1; k <= notches; k++) sum += above[k]
@@ -590,16 +1135,25 @@ export function storeOf(
     for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
       held += around[k]
     // But with little room in all the views don't get coarser by more than `gives` for it. How
-    // fine they could be without is known down to `floor`.
-    let alone = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    // fine they could be without is told down to `floor`. If all of that would fit they might be
+    // finer still, so then it only counts as an upper end, and they get as fine as is told. Or each
+    // answer would add to the one before, and they would end three times coarser than they have to.
+    const told = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    let alone = told
     while (alone < notches && needs(alone) > fits) alone++
-    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
+    lone = alone > told ? alone : Math.min(lone, alone)
+    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, Math.max(told, lone + gives)))))
     let to = at
     while (to < notches && needs(to) > fits - held) to++
     // Right after a change other pieces hide less, and the sun's squares still want what they
-    // had. So a view that is coarser already only gets more so for a small excess that lasts.
-    if (to > at && at && needs(at) <= 1.1 * fits && ++over < lasts) to = at
-    else over = 0
+    // had. So a view that is coarser already only gets more so for a small excess that lasts, and
+    // then by one notch. How much each notch saves is known only roughly: all at once it once went
+    // from 1.6 to 4.6 times coarser, where 1.9 was enough, and would not come back.
+    if (to > at && at && needs(at) <= 1.1 * fits) {
+      const waits = ++over < lasts
+      to = waits ? at : at + 1
+      if (!waits) over = 0
+    } else over = 0
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
@@ -618,7 +1172,10 @@ export function storeOf(
     lastNeeds = needs(to)
     store.read = lastNeeds - needed
     // What is around takes what is left, and gets finer only if that fits with some to spare.
-    const left = lends * fits - lastNeeds
+    // What views need that come by turns goes before that, but for the least that is held for it.
+    const all = lends * fits - lastNeeds
+    const left = all - Math.max(0, Math.min(passes, all - held))
+    store.passes = passes
     let sum = 0,
       wide = notches
     // By and by, as the views may not have told all yet.
@@ -644,6 +1201,10 @@ export function storeOf(
       }
   }
   function forget({ shape, step }: { shape: Inner; step: number }) {
+    // One that is there but for some gaps stays as it is, also if it was on its way when it came.
+    mending.delete(nameOf(shape, step))
+    pending.delete(nameOf(shape, step))
+    if (shape.state[step] === 2) return
     shape.state[step] = 0
     store.reader?.turned(shape, step)
   }
@@ -657,9 +1218,9 @@ export function storeOf(
       long *= hurry
     }
     const until = performance.now() + long
-    const before = store.sent
-    let full = false
     calls++
+    if (gappy.size && store.mends && !probe?.gaps && calls - wished > settled && !store.waits())
+      if (!store.crowded()) mend(1e6)
     if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
@@ -672,6 +1233,7 @@ export function storeOf(
       store.forgotten += old.length
       store.version++
     }
+    if (store.outlined) outlineAll()
     // They would wait for ever if what they need was given up.
     if (early.size && calls % patience === 0)
       for (const name of [...early]) {
@@ -680,30 +1242,57 @@ export function storeOf(
         if (shape.here[s]) early.delete(name)
         else askUnder(shape, s, 1)
       }
+    return send(bytes, until)
+  }
+  /**
+   * Go on with it before the next picture, for when much of this one is too rough: whoever reads
+   * runs out of work long before a picture of 40 ms is over. What to ask for next is only judged
+   * with a picture.
+   */
+  function feed(bytes: number, long: number) {
+    return send(bytes, performance.now() + long)
+  }
+  function send(bytes: number, until: number) {
+    const before = store.sent
+    let full = false
+    takeIn(() => store.sent - before >= bytes || performance.now() > until)
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
-    while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
-      if (long < Infinity && performance.now() > until) break
+    if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
+    const goes = () => {
+      if (!asked.length) return false
+      return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
+    }
+    while ((came.length || goes()) && store.sent - before < bytes && !full) {
+      if (performance.now() > until) break
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.pieces)
+        if (!full) counted(next)
         continue
       }
-      const { shape, step, by } = asked.pop()!
-      const part = shape.read(step, by)
-      if (!(part instanceof Promise)) full = !land(shape, step, part)
-      else {
+      const one = asked.pop()!
+      const { shape, step, by, who } = one
+      const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
+      if (!(part instanceof Promise)) {
+        pending.delete(nameOf(shape, step))
+        full = !land(shape, step, part)
+        if (!full) counted({ shape, step, who })
+      } else {
         away++
+        one.reads = true
         const name = nameOf(shape, step)
         part
           .then(
             (pieces) => {
               lost.delete(name)
-              came.push({ shape, step, by, pieces })
+              if (pending.get(name) === one) pending.delete(name)
+              came.push({ shape, step, by: one.by, pieces, who })
             },
             (error) => {
               // A line that drops is back soon. A file that is not there is asked for less and less.
               const times = lost.get(name) ?? 0
+              if (pending.get(name) === one) pending.delete(name)
               if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
               lost.set(name, times + 1)
               setTimeout(
@@ -739,7 +1328,7 @@ export function storeOf(
     }
     return store.sent - before
   }
-  resize(Math.min(limit, 1024))
+  resize(Math.min(limit, 512))
   return store
 }
 export type Store = ReturnType<typeof storeOf>

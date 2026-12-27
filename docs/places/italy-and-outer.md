@@ -13,8 +13,10 @@ Code in `src/places/honour/honour.ts` and `src/places/honour/honour/`, cameras i
 - Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
 - The trees behind the western screen (`clockGrove` in `src/world/model.ts`) are five upright, dense heads, each on its line of sight on that postcard and as high as it shows. A46137S and 696 agree. Flat, layered chestnuts are wrong here: one hid the quadriga and the columns.
 - That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
+- The gate's plaster has clouds, stains and runs of its own, read from Brandt's print 361422 (`skin==COAT` with the gate's place in `src/renderer/facade.ts`). They stay faint: from A47920's distance the towers must still read as white.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [docs/crafts/flags.md](../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
+- East of the last gateway a pale wall 2.3 m high ran to the Petit Palais: plan VII gives its line, CNAM-III-5 its coping and the slots under it (`src/places/gates/gardenWall.ts`). The two bills on it cannot be read and are left out. The small building with six cells behind it on the plan is in no photograph and is left out too.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
@@ -40,12 +42,11 @@ Code in `src/places/intransigeant/`, carvings from [the maker's prints](../../to
 
 Code in `src/places/nacrolaque/`. By Pierre Patout for Jean Paisseau, who made an acetate that looks like mother of pearl. [Ministry photograph 00159555](https://pop.culture.gouv.fr/notice/memoire/00159555) shows it from the west in spring, [a printed one](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2813) from closer by in full leaf.
 
-- Place, octagon, disc and turn are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The Élégance and the trunk behind the kiosk at (41.6, -176) then fall where they stand.
+- Place, octagon and disc are those of plan VII. The disc, 8.4 m across, gives 00159555 its scale. The side with the name faces south-west there, 25 degrees off the wall of the Élégance behind, while the plan draws the octagon square to it: the photograph counts.
 - Two rings of eight ovals, each of fifteen sheets, hang in front of a glazed cabin whose sides have an oval window each. The kiosk was built round a tree. The name is known on the west side only.
 - Both photographs are black and white: the clouds in the sheets and the differences between them are from the print, the tint of pearl is inferred. So are the plain timber behind the ovals and the flat roof.
 - On the table stand only things that the photographs show, the clock and two small lamps. The rest is too blurred to name.
 - Plan VII draws every tree here. Four guessed trunks are gone, and the scene plants none of its own (`surveyed` in `src/ground/landscape.ts`).
-- Open: the west wall of the Élégance behind it. 00159555 shows a balcony over a door with an iron grille, a row of upper windows and a broad fluted pilaster. Ours is plain.
 
 ## The pavilion of L'Illustration (60i, plan VII R. 60)
 
@@ -133,7 +134,7 @@ Code in `src/places/outer/alsace.ts` and `src/places/outer/artAlsace.ts`. [Measu
 - Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/places/outer/plan.ts`.
 - The rooms, the porch and the passage have traced light of their own since December 2026. They were painted darker by hand before that, and for a while they were dark twice. Keep their paint plain.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
-- Clipped shrubs are `src/places/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- Clipped shrubs are `src/places/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by. The loose leaves cover less than half of the face, so a closer layer lies behind them, sized to cover it nearly twice whatever `leaf` is. Without it a bare core showed from arm's length (Austria, Turkey, Spain).
 - The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../history/log/2026-12-22-alsace-planting.md).
 - A48013 was made near 10:15 by the sun, not at noon: the shadow of the eaves ends 0.7 m down the creeper.
 - Open: the market with its brass lamps and carpets, the show inside the hall. The two green columns before the hall still have square flakes for leaves up close.

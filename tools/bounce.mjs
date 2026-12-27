@@ -1,9 +1,15 @@
 // Export the assembled district for the offline light bake in bounce.py.
 // CHROME_PATH selects a specific browser binary.
+// With the name of a room, only what stands within 90 m of it, for bounceRoom.py.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { mkdirSync, openSync, writeSync, closeSync, writeFileSync } from 'node:fs'
-const dir = '.test/bounce'
+import { mkdirSync, openSync, readFileSync, writeSync, closeSync, writeFileSync } from 'node:fs'
+const [name] = process.argv.slice(2)
+const { rooms } = JSON.parse(readFileSync('src/baked/bounceGrid.json', 'utf8'))
+const room = name && rooms.find((r) => r.name === name)
+if (name && !room) throw Error('No room is called ' + name)
+const near = room && [room.at[0], room.at[2], 90]
+const dir = near ? '.test/bounce-near' : '.test/bounce'
 mkdirSync(dir, { recursive: true })
 const server = await createServer({
   server: { host: '127.0.0.1', port: 4219, watch: null, hmr: false },
@@ -26,7 +32,10 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<html></html>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'light.html')
-  const info = await page.evaluate(async () => (await import('/tools/exportBounce.js')).exportScene())
+  const info = await page.evaluate(
+    async (near) => (await import('/tools/exportBounce.js')).exportScene(near),
+    near,
+  )
   for (const name of ['positions', 'colours', 'leaves']) {
     const file = openSync(`${dir}/${name}.bin`, 'w')
     for (let at = 0; ; at += 24000000) {

@@ -42,7 +42,11 @@ function drawn(pieces, eye, slope) {
     assert.ok(taker[i] < 0 || state[taker[i]] === 2, 'a piece that has not come')
     const { corner, rows } = pieceOf(pieces, i)
     const own = new Float32Array(rows.buffer)
-    for (const c of corner) out.push(own[4 * c + 3])
+    for (let t = 0; t < corner.length; t += 3) {
+      const [a, b, c] = corner.subarray(t, t + 3)
+      // What stands beside a triangle that has no other to go with has no size.
+      if (a !== b) out.push(...[a, b, c].map((v) => own[4 * v + 3]))
+    }
   })
   return out
 }

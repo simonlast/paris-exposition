@@ -308,6 +308,8 @@ export class Tiers extends T.LOD {
       count: sphere.length / 4,
     }))
     this.forms = []
+    // Nothing is left to choose for the eye.
+    this.autoUpdate = false
     this.clear()
     return parts
   }

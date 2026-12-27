@@ -1,4 +1,3 @@
-import type { Coming } from './first.ts'
 import { readPieces, type Piece } from './file.ts'
 import { packHeads, rounded, unpackHeads } from './heads.ts'
 import type { Parcel } from './packed.ts'
@@ -90,10 +89,10 @@ export function markOf({ index, from, count, numbers, scale, massed, layout }: J
   }
 }
 // How far two marks of one name are apart, or Infinity if they cannot be the same shape. The
-// second may be told by its first numbers only.
+// One of them may be told by its first numbers only.
 function apart(a: number[], b: number[]) {
   let sum = 0
-  for (let i = 0; i < b.length; i++) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
     const off = Math.abs(a[i] - b[i])
     // Whole numbers may be rounded the other way.
     if (
@@ -268,15 +267,12 @@ export async function openLibrary(
     reads,
     spans,
     unpack,
-    given,
     kept,
   }: {
     keep?: number
     reads?: Reads
     spans?: Spans
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
-    /** Packed blocks that came some other way, by file and number (first.ts). */
-    given?: Promise<Pick<Coming, 'take'> | undefined>
     /** Where packed blocks stay for the next visit (shelf.ts). */
     kept?: Promise<BlockStore | undefined>
   } = {},
@@ -352,9 +348,7 @@ export async function openLibrary(
   }
   /** A block as it is packed, from wherever it is soonest there. */
   const packedOf = async (file: number, k: number): Bytes =>
-    (await (await given)?.take(file, k)) ??
-    (await (await kept)?.get(file, k, blocks[file][k])) ??
-    ask(file, k)
+    (await (await kept)?.get(file, k, blocks[file][k])) ?? ask(file, k)
   // Whoever could not unpack it asks again and gets it anew.
   const broken = async (file: number, k: number) => {
     parts.delete(`packed ${file} ${k}`)
@@ -429,20 +423,6 @@ export async function openLibrary(
       }
       return out
     },
-    /** How long a file is if `kept` has every block of it, and otherwise 0. */
-    async stocked(file: number) {
-      const store = await kept
-      const long = blocks[file] ?? []
-      return long.every((size, k) => store?.has(file, k, size)) ? long.reduce((a, b) => a + b, 0) : 0
-    },
-    /** Puts all blocks of a file into `kept`, still packed. One of another length is not that file. */
-    async stock(file: number, packed: Uint8Array) {
-      const store = await kept
-      const long = blocks[file] ?? []
-      if (long.reduce((a, b) => a + b, 0) !== packed.length) return
-      let at = 0
-      for (const [k, size] of long.entries()) store?.put(file, k, packed.subarray(at, (at += size)))
-    },
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),
     /** The pieces of a shape, unless it is unknown or stays whole. */
@@ -468,7 +448,10 @@ export async function openLibrary(
         await Promise.all(wanted)
         return out
       }
-      if (reads) source.steps = reads(where)
+      if (reads) {
+        source.steps = reads(where)
+        source.cut = source.steps.cut
+      }
       source.where = where
       return { head, source }
     },
@@ -479,4 +462,6 @@ export async function openLibrary(
  * missed most comes first. Asked again while it is still coming, it only changes that. With 0
  * nobody wants it any more: unless it is under way by then, it fails with an AbortError.
  */
-export type Reads = (where: number[]) => (step: number, by?: number) => Promise<Piece[] | Parcel>
+export type Reads = (where: number[]) => ((step: number, by?: number) => Promise<Piece[] | Parcel>) & {
+  cut?: Source['cut']
+}

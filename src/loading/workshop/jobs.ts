@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { architecture } from '../../places/architecture.ts'
+import { cutting } from '../../renderer/cutting.ts'
 import { keepPlants, raisePlants } from '../../plants/bedding.ts'
 import { keepMonument, monuments, raiseMonument, type Monument } from '../../places/city/index.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../../places/cours/index.ts'
@@ -25,7 +26,7 @@ export type Job =
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
-  | { kind: 'plants'; share: number; fine: boolean }
+  | { kind: 'plants'; share: number; fine: boolean; whole?: boolean }
   | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
@@ -47,6 +48,7 @@ export const later: Job[] = Array.from({ length: beds }, (_, share): Job => ({
   kind: 'plants',
   share,
   fine: true,
+  whole: cutting,
 }))
 
 type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
@@ -80,7 +82,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return { result: { kind: 'monuments', pack: packer.pack }, transfer: packer.buffers() }
   }
   if (job.kind === 'plants') {
-    for (const g of raisePlants(job.share, beds, job.fine)) packer.add(g)
+    for (const g of raisePlants(job.share, beds, job.fine, job.whole)) packer.add(g)
     return {
       result: { kind: 'plants', share: job.share, fine: job.fine, pack: packer.pack },
       transfer: packer.buffers(),
