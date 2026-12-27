@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
+import { pebbles } from '../ground/pebbles.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
@@ -389,7 +390,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -457,7 +458,10 @@ ${village}
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
-        if(strewn) laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);`
+        if(strewn){
+          laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
+          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))));
+        }`
         }
 
         ${
