@@ -24,7 +24,15 @@ Example garden with a railing, 1.57 dots of the screen to one drawn, walking, he
 | at rest                          | 10.6       | 29.7          |
 | first picture after stopping     | 9.6        | 24.5          |
 
-How far a sample reaches: at 1.7 (square, in dots of the screen) level edges had a fine dotted line, which at 2 is gone.
+A sample reaches 0.88 of a dot of the scene far. With less, level edges had a fine dotted line.
+
+## How many dots, by the card's own time
+
+Simon, the same night, at two places: "frame rate right here moving is bad". On the Mac mini both were nearly in time. But a machine that is slower or warm had nothing to give: 2.4 million dots were the least. More were tried after each good walk, and given up after a dozen late pictures.
+
+- `src/marquetry/clock.ts`: the card notes when it begins a picture and when it ends it. What overlaps the picture before isn't counted twice.
+- `stagesOf` in `src/renderer/dots.ts` chooses between 1.6 and 8.3 million by that. Down when the card needs over 15 ms and more than one picture in ten is late, by as many steps as it takes. Up when the next step would still leave it under 13.5 ms. If only the page is late nothing changes, as fewer dots wouldn't help.
+- With 1.6 million the picture is as near to the fine one as 2.4 million were when stretched (13.9 and 13.6), and has more fine contrast (17.7 and 14.2).
 
 ## Tried and left out
 

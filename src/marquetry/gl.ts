@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { clockOf, type Clock } from './clock.ts'
 import { stockOf, type Stock } from './stock.ts'
 import { cornered, dull, less, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
@@ -116,6 +117,8 @@ export type Card = {
     never(picture: WebGLTexture): void
     shrink(picture: WebGLTexture, sizes: number): boolean
   }
+  /** Has the card tell how many milliseconds it worked on each picture, if it can. */
+  clock?: Clock
   drawIndirect(
     index: GPUBuffer,
     args: GPUBuffer,
@@ -338,6 +341,7 @@ export async function glOver(
       'rg11b10ufloat-renderable',
       'texture-compression-bc',
       'primitive-index',
+      'timestamp-query',
     ] as GPUFeatureName[]
   ).filter((f) => adapter.features.has(f))
   const limits: Record<string, number> = {}
@@ -438,9 +442,11 @@ export async function glOver(
     if (q.ended && !q.parts) q.ready = true
   }
 
+  const clock = has('timestamp-query') ? clockOf(device) : undefined
   const begin = () => {
     if (!encoder) {
       encoder = device.createCommandEncoder()
+      clock?.begins(encoder)
       void Promise.resolve().then(present)
     }
     return encoder
@@ -699,9 +705,10 @@ export async function glOver(
     return found
   }
 
-  // The square of how far a sample reaches when a picture is laid out larger, in dots of that one.
-  // Held against the same view drawn twice as fine: with less it is grainy and level edges are dotted, with more it is soft.
-  const samplesReach = 2
+  // The square of how far a sample reaches when a picture is laid out larger, in dots of the smaller.
+  // Held against the same view drawn twice as fine: with less it is grainy and level edges are dotted,
+  // with more it is soft.
+  const samplesReach = 0.78
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -777,14 +784,14 @@ export async function glOver(
       // Where the four samples of a dot lie, as WebGPU has it.
       const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
       @fragment fn f(i:V)->@location(0) vec4f{
-        let size=vec2f(textureDimensions(t));let wide=r.xy/size;let p=i.p.xy/wide;
+        let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
         let first=floor(p-.5);
         var sum=vec4f(0.);
         for(var y=0.;y<2.;y+=1.){for(var x=0.;x<2.;x+=1.){
           let dot_=first+vec2f(x,y);let at=vec2i(clamp(dot_,vec2f(0.),size-1.));
           for(var k=0;k<4;k++){
-            // How far off, in dots of the larger picture. Some sample always lies within reach.
-            let off=(dot_+places[k]-p)*wide;let near=max(0.,1.-dot(off,off)/${samplesReach});
+            // Some sample always lies within reach.
+            let off=dot_+places[k]-p;let near=max(0.,1.-dot(off,off)/${samplesReach});
             sum+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;
           }
         }}
@@ -2631,6 +2638,7 @@ export async function glOver(
         colorAttachments: [
           { view: shows.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
         ],
+        timestampWrites: clock?.ends(),
       })
       p.setPipeline(presenter)
       p.setBindGroup(
@@ -2642,7 +2650,9 @@ export async function glOver(
       )
       p.draw(3)
       p.end()
-    }
+      const read = clock?.ended(encoder)
+      if (read) later.push(read)
+    } else clock?.idles()
     submit()
     weigh()
   }
@@ -2971,6 +2981,7 @@ export async function glOver(
     // Not of WebGL: a way to the card itself, for what it can do alone (card.ts).
     MARQUETRY_card: {
       device,
+      clock,
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
