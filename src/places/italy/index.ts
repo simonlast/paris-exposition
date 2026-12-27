@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
-import { bearing, front, vestibule as plan } from './plan.ts'
+import { bearing, front, lions, vestibule as plan } from './plan.ts'
 import { body, core, lionSites } from './body.ts'
 import { door, entrance, leaf } from './front.ts'
 import { vestibule } from './hall.ts'
@@ -132,8 +132,8 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   const back = plan.back - 3
   for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenLooking(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
-  // On A47919S a mask is 0.38 m wide and 0.46 m high and stands well out.
-  const mask = new T.Matrix4().makeScale(0.83, 0.88, 1.15).setPosition(0, 0, 0.055)
+  // On A47919S a mask is 0.36 m wide, a little higher, and stands well out from its block.
+  const mask = new T.Matrix4().makeScale(0.78, 0.74, 1.15).setPosition(0, -0.02, lions.out)
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
     const material = materials.marble
     const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]

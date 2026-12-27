@@ -157,14 +157,14 @@ function attic(f: Mason) {
     [-half, back],
   ]
   run(f, ring, stone.attic, true)
-  // The square behind each mask is of the same stone as the wall and hardly shows on A47919S.
+  // The block behind each mask fills the frieze and stands well out (A47919S).
   f.use('marble', tones.cornice)
   for (const at of lionSites())
-    f.at(...at, () => f.box(0, -lions.tall / 2, 0.03, lions.size, lions.tall, 0.07, 0.008))
+    f.at(...at, () => f.box(0, -lions.tall / 2, lions.out / 2, lions.size, lions.tall, lions.out, 0.008))
 }
 // Middle of each lion head and its bearing.
 export function lionSites(): [number, number, number, number][] {
-  const o = 0.07
+  const o = 0.13
   return [
     ...lions.front.map((x): [number, number, number, number] => [x, lions.y, o, 0]),
     ...both.flatMap((s) =>
@@ -600,7 +600,7 @@ function roofs(f: Mason) {
     hip(f, [-(w - d), L.ridge + 0.07, 0], [w - d, L.ridge + 0.07, 0], 0.15)
   })
   // A low upstand of tiles carries the antefixes, with a dark gap at its head.
-  f.use('tile', 0x8d7a6c)
+  f.use('tile', 0x67594f)
   run(
     f,
     ring,
@@ -612,32 +612,26 @@ function roofs(f: Mason) {
     ],
     true,
   )
-  f.use('tile', 0xa99a87)
+  f.use('tile', 0x83776a)
   along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.086), true)
-  // Small tiles on the lip of the coping and over the front cornice.
-  for (const [at, out] of [
-    [L.crown, 0.35],
-    [L.lip, 0.35],
-  ] as const) {
-    f.use('tile', 0xb7a690)
-    const path = at === L.crown ? ring : ring.slice(0, 2)
-    along(
-      f,
-      path,
-      at - 0.01,
-      out - 0.09,
-      0.42,
-      () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02),
-      at === L.crown,
-    )
-  }
+  // Small tiles over the front cornice. The lip of the coping has none (A47919S).
+  f.use('tile', 0x8c7f6e)
+  along(
+    f,
+    ring.slice(0, 2),
+    L.lip - 0.01,
+    0.26,
+    0.42,
+    () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02),
+    false,
+  )
   // Tiled ledge where the attic stands back from each flank.
   for (const s of both) {
     const reachIn = S + 0.36 - half
     f.at(s * (S + 0.36), L.lip, (F + back) / 2, s * -90, () => {
       const w = (F - back) / 2 + 0.36
       slope(f, { half: w, rise: 0.36, reach: (q) => Math.min(reachIn, w + s * q) })
-      f.use('tile', 0xa99a87)
+      f.use('tile', 0x83776a)
       along(
         f,
         [
@@ -667,7 +661,7 @@ function roofs(f: Mason) {
       const w = length / 2
       // West is towards +x here on the north side and -x on the south.
       slope(f, { half: w, rise: pitch, reach: (q) => Math.min(p, w - s * q) })
-      f.use('tile', 0xa99a87)
+      f.use('tile', 0x83776a)
       along(
         f,
         [
@@ -684,7 +678,7 @@ function roofs(f: Mason) {
   }
   f.at(0, eave, tail, 180, () => {
     slope(f, { half: p, rise: pitch, reach: (q) => p - Math.abs(q) })
-    f.use('tile', 0xa99a87)
+    f.use('tile', 0x83776a)
     along(
       f,
       [

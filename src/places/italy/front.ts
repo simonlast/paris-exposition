@@ -560,7 +560,7 @@ function canopy(f: Mason) {
   egg(f, path, 16.77, 0.77, 0.14, 0.095)
   run(f, path, bead(16.89, 0.8, 0.018))
   // Tile lip and antefixes along the top of the cornice.
-  f.use('tile', 0xa29381)
+  f.use('tile', 0x7d7162)
   const top = path.map(([x, z]): Point => [x, z])
   along(f, top, 17.1, 0.85, 0.4, () => antefix(f, 0.092))
 }
@@ -591,17 +591,17 @@ function modillion(f: Mason) {
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
-  f.use('tile', 0xa39480)
+  f.use('tile', 0x7d7162)
   f.slab(face, -0.03, 0.045)
   // Raised rim of paler clay round a small brown rosette, seen best in A45523S. On the scan of
   // A47919S the ends are weathered and stand no brighter than the stone below them.
-  f.use('tile', 0xbdb1a0)
+  f.use('tile', 0x9c9284)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])
-  f.use('tile', 0xa8937e)
+  f.use('tile', 0x86755f)
   lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
-  f.use('tile', 0xa99a87)
+  f.use('tile', 0x83776a)
   // Barrel tile running back from the ornament.
   const p = (k: number, z: number): XYZ => {
     const a = (k * Math.PI) / 4
@@ -735,8 +735,8 @@ function tablet(f: Mason) {
   ]
   f.slab(outline, 0, panel + 0.02)
   f.slab(rect(-0.84, base, 0.84, base + 0.2), 0, panel + 0.004)
-  // Cut in the stone itself: from the avenue the plates hardly show them.
-  f.use('marble', 0xa39b8d)
+  // Cut in the stone, with dirt in the strokes: they read from the avenue on A47919S.
+  f.use('marble', 0x857c6f)
   for (const [text, y, h, w] of inscription) cut(f, text, -0.05, y, panel + 0.02, w, h)
   // Titles of the medallions, on the flat field below the children.
   cut(f, 'IVVENTVS', -7.23, 5.2, 0.071, 0.62, 0.075)
