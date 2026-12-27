@@ -9,6 +9,7 @@ import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
+import { roomsAround } from '../light/roomEyes.ts'
 import { outline } from '../world/fair.ts'
 import {
   eastApron,
@@ -1129,20 +1130,11 @@ const sunSteps = { value: new T.Vector3() }
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
 // How far the visitor stands inside one of the traced rooms, from 0 to 1.
 export const housed = { value: 0 }
-function spread({ x, y, z }: View) {
+function spread(view: View) {
   let within = 0
   sunBlur.value = 0
-  for (const { name, at, turn, size } of grid.rooms) {
+  for (const { name, share } of roomsAround(view)) {
     if (passages.includes(name)) continue
-    const dx = x - at[0],
-      dz = z - at[2]
-    if (y < at[1] - 0.5 || y > at[1] + size[1]) continue
-    const a = (turn * Math.PI) / 180
-    const inset = Math.min(
-      size[0] / 2 - Math.abs(Math.cos(a) * dx - Math.sin(a) * dz),
-      size[2] / 2 - Math.abs(Math.sin(a) * dx + Math.cos(a) * dz),
-    )
-    const share = T.MathUtils.smoothstep(inset, -0.5, 0.7)
     within = Math.max(within, share)
     sunBlur.value = Math.max(sunBlur.value, share * (glazed[name] ?? 0))
   }

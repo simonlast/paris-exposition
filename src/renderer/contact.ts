@@ -12,6 +12,7 @@ import type { LightPlate } from '../light/truth.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
@@ -456,6 +457,8 @@ export function contactPass() {
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
         reach: { value: 1 },
+        // How far the eye opens in the room it stands in, and how much that counts.
+        settled: { value: new T.Vector2(1, 0) },
         meter: uniforms.meter,
         zBuffer: uniforms.zBuffer,
         looked: uniforms.looked,
@@ -468,7 +471,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -509,12 +512,15 @@ export function contactPass() {
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
      wanted=mix(seen,wanted,looked.y);
     }
+    // Indoors the place sets it, whatever is in the frame (light/roomEyes.ts).
+    wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
     float slow=wanted>before?.9:.4;
-    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
-    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
+    // Going in or out it takes its time, once.
+    if(looked.x>0.&&walk>0.)slow=mix(mix(.15,.6,smoothstep(.7,2.,abs(log2(wanted/max(before,.4))))),slow,looked.y);
+    float pace=lapse<0.||!(before>=.4&&before<=900.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
@@ -661,6 +667,8 @@ export function contactPass() {
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
     iris.material.uniforms.reach.value = eyeRange(camera.position)
+    const { share, opened } = roomEye(camera.position)
+    iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
