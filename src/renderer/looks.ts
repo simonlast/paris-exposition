@@ -1,0 +1,29 @@
+import * as T from 'three'
+import type { Everywhere } from '../marquetry/store.ts'
+
+/** What of a shape is always there, so that it never shows as something else. */
+export function looksOf(finish: string, name: string, radius: number): Everywhere | undefined {
+  // At its coarsest a bamboo is a star of eight large triangles, and it is off by 18 cm only. A few
+  // shapes serve all the beds. Those within arm's reach are large, and nobody jumps so close.
+  if (finish === 'Garden' && !name.endsWith(' · fine'))
+    return { later: Math.max(0.05, 0.06 * radius), share: 0.9 }
+  if (finish === 'cours-leaf') return { later: 0.2, share: 0.9 }
+}
+
+/**
+ * Some shapes have their outline and still show something else at their coarsest. What they lack comes
+ * with the outlines of all (tools/places/looks.json.gz), and this keeps it there wherever one goes.
+ * Call it before the scene is joined.
+ */
+export function keepLooks(scene: T.Object3D) {
+  scene.traverse((mesh) => {
+    if (!(mesh instanceof T.Mesh) || Array.isArray(mesh.material)) return
+    const geometry: T.BufferGeometry = mesh.geometry
+    if (geometry.userData.everywhere) return
+    const { name } = mesh.material
+    if (name !== 'Garden' && name !== 'cours-leaf') return
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+    const looks = looksOf(name, mesh.name, geometry.boundingSphere!.radius)
+    if (looks) geometry.userData.everywhere = looks
+  })
+}

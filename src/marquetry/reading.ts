@@ -149,6 +149,8 @@ export function readingApart(
       }),
     /** At first only what is furthest off without. This has the rest of it come. */
     allOutlines: () => post({ outlines: true }),
+    /** And then what else that file brings, for whoever has begun to walk. */
+    looks: () => post({ looks: true }),
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),

@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, inTwo, wholeFile } from './wholeFile.ts'
+import { fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -34,6 +34,8 @@ export type Ask =
    * off without comes at once, the rest with `true`.
    */
   | { outlines: string | true }
+  /** The end of that file: finer steps of what has its outline and still looks like something else. */
+  | { looks: true }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
@@ -235,14 +237,23 @@ async function press(id: number) {
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
 let restOfThem = () => {}
+let looks = () => {}
 // Whoever writes the file puts what is plainly wrong without first: 6 MB, in a scene of 6,000
 // shapes.
 const plainest = 6 * 2 ** 20
+// Last in it is what keeps a bamboo from looking like a star. One walks before one sees that.
+const withoutLooks = 14 * 2 ** 20
 async function outline(file: string) {
   onLine++
   try {
     const rest = new Promise<void>((done) => (restOfThem = done))
-    const line = await wholeFile(file, await store, { priority: 'low' }, inTwo(plainest, rest))
+    const walks = new Promise<void>((done) => (looks = done))
+    const line = await wholeFile(
+      file,
+      await store,
+      { priority: 'low' },
+      inTwo(plainest, rest, thenInTwo(withoutLooks, walks)),
+    )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
     await outlines.whole
@@ -317,6 +328,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('looks' in data) return looks()
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()

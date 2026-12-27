@@ -16,7 +16,7 @@ The Mac mini filmed a fixed walk and a fixed flight on release 55.30, once with 
 - `tools/places/looks.json.gz` names 636 shapes and down to which error in metres their steps come along in the file of outlines: garden plants to 8 % of their size and at least 3 cm, roofs of tiles and shingles to 10 cm, leaves on pavilions to 20 cm. The wood of the tree at the gate for 12 to 20 m and the low gates of the entrance come first of all in the file, in the part that is there before the door opens.
 - The page keeps those plants, roofs and leaves wherever one goes (`src/renderer/looks.ts`), so they are not lost again. It goes by the name of the finish in a file of its own, so that no shape has to be cut anew.
 
-2,590 steps, 30 MB unpacked. The file grows from 12.1 to 17.6 MB, the part before the door from 5 to 6 MB. A list that no longer fits a shape is passed over; the page then fetches these steps by itself once all outlines are there.
+2,590 steps, 30 MB unpacked. The file grows from 14.4 to 17.6 MB, the part before the door from 5 to 6 MB. A list that no longer fits a shape is passed over; the page then fetches these steps by itself once all outlines are there.
 
 ## Checked
 
@@ -30,3 +30,12 @@ The file was made here from the live shapes: all 2,590 steps are in it, the gate
 ## Afterwards: only the gate stays
 
 The Mac mini filmed the same walk and flight. Of the five finds only the low gate was better: round drops and fine bars from the start. The half-timbered house's roof was as torn as before, the palm and the ivy the same, and the tree at the gate still lost its branches as soon as one walked. A first visit took up to 0.6 s longer in two of three tries. So the list now holds only the five shapes at the gate, and nothing is kept everywhere. `src/renderer/looks.ts` is taken out until it is known why what comes along doesn't show; it is in f14405423.
+
+## Why it didn't show, and what comes now
+
+- In the live page all these steps were there when the door opened. They were the wrong ones. This time each shape was drawn by itself at every step before a rule was made of it.
+- A bamboo at its coarsest is a star of eight large triangles, and off by 18 to 27 cm only. 8 % of its size is 20 cm, so nothing of it came, or one step that still looks like shards. With 6 % it has stems and leaves. Ivy is off by 7 cm at most, less than the rule asked for, so of ivy nothing came at all. Now a shape gets at least what lies within a tenth of its largest error (`share` in `Everywhere`).
+- The roof has holes at every step but its finest. No early step helps it, so the 14 MB of tiles are gone from the list. It needs boards of the colour of the tiles beneath them.
+- The tree at the gate has its distance measured to the edge of its crown, not to the trunk. So on the first steps the wood for 7 to 12 m is due, not that for 12 to 20 m. Its steps from 30 cm of error on have all branches.
+- Plants within arm's reach (`fine`) are left out. Nobody jumps that close.
+- Only the gate comes before the door, as in 55.33. Plants lie last in the file and are fetched once the door is open (`withoutLooks` in `library.worker.ts`), so a first visit doesn't wait for them.
