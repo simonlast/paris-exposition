@@ -146,6 +146,8 @@ function bay(f: Form, a: P, b: P) {
     f.use('glass', 0x20262b)
     f.quad([-w / 2, rail, -0.01], [w / 2, rail, -0.01], [w / 2, top, -0.01], [-w / 2, top, -0.01])
     leads(f, -w / 2, rail + 0.17, w / 2, top)
+    // The same leads from within, where the open door shows them.
+    f.at(0, 0, -0.03, 0, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
     f.use('glass', 0x2c343a)
     f.quad([w / 2, rail, -0.012], [-w / 2, rail, -0.012], [-w / 2, top, -0.012], [w / 2, top, -0.012])
     f.board([1, 0, 0], () => {
@@ -436,13 +438,15 @@ function greatGable(f: Form) {
   const z = porch.back
   const y = (x: number) => main.ridge - 0.2 - main.fall * Math.abs(x)
   const foot = head + 0.24,
-    out = (main.ridge - 0.2 - foot) / main.fall
+    wide = ends[1] + 0.1
   f.use('stucco', 0xcac4b2)
   f.slab(
     [
-      [-out, foot],
-      [out, foot],
+      [-wide, foot],
+      [wide, foot],
+      [wide, y(wide)],
       [0, y(0)],
+      [-wide, y(wide)],
     ],
     z - 0.1,
     0.16,
@@ -760,7 +764,7 @@ function doors(f: Form) {
         })
       }
       // Turned buttons where the bars are pegged.
-      f.use('oak', 0xa0673f)
+      f.use('oak', 0x8f6d4a)
       for (let i = 0; i < 4; i++)
         for (const y of [0.62, 1.02, 1.42, 1.82, 2.22]) {
           const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
