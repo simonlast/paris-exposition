@@ -1,3 +1,4 @@
+import { probe } from '../marquetry/switches.ts'
 import { compileInTurns } from './prepare.ts'
 import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
@@ -1265,7 +1266,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     // Where nothing here is on the sun's own layer, three fills the map with the next picture.
     const drawn = !renderer.shadowMap.needsUpdate
     if (drawn) steps?.(map.scissor, tilt)
-    sunSteps.value.set(drawn && steps ? 1 : 0, tilt.x, tilt.y)
+    sunSteps.value.set(drawn && steps && !probe?.noSunSteps ? 1 : 0, tilt.x, tilt.y)
   }
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the
@@ -1330,6 +1331,20 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       frame((i - cx) * tile, (j - cy) * tile, wide * tile, high * tile)
       viewport.set(column / tiles, row / tiles, wide / tiles, high / tiles)
       const dots = size / tiles
+      probe?.sunLog?.push({
+        t: performance.now(),
+        what: 'cast',
+        first,
+        column,
+        row,
+        wide,
+        high,
+        tile: [i, j],
+        missing: missing.length,
+        again,
+        cx,
+        cy,
+      })
       map.scissor.set(column * dots, row * dots, wide * dots, high * dots)
       cast(renderer, eye)
       drew = true

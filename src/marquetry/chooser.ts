@@ -1763,6 +1763,23 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           lists.shows?.showed(told.showing)
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
+          if (called === 'sun')
+            probe?.sunLog?.push({
+              t: performance.now(),
+              what: 'told',
+              at,
+              frame,
+              chunks: got[0],
+              pieces: got[1],
+              missed: got[2],
+              corners: got[3],
+              rough: got[4],
+              room: [lists.seen, lists.corners],
+              need: [...lists.need],
+              short: told.short,
+              counts: [...told.counts].map((n) => Math.round(n / 3)),
+              strain: store.strain,
+            })
           enough(got, lists)
           ask(got, called)
           worst.learn(got, rank)
@@ -1876,6 +1893,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           told.short = false
         }
         told.chosen = frame
+        if (called === 'sun')
+          probe?.sunLog?.push({
+            t: performance.now(),
+            what: 'choose',
+            frame,
+            news,
+            same,
+            room: [lists.seen, lists.corners],
+            eye: Array.from(to.eye),
+            slope: to.slope,
+            flat: to.flat,
+            clip: to.picture && Array.from(to.picture.clip),
+            size: to.picture && [...to.picture.size],
+            shown: to.shown.reduce((n, x) => n + x.toString(2).replace(/0/g, '').length, 0),
+            sides: Array.from(to.sides),
+          })
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()

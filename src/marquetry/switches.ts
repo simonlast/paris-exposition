@@ -64,6 +64,10 @@ export interface Switches {
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
+  /** What the sun's map did, one line after the other, for tools. */
+  sunLog?: unknown[]
+  /** Ask the sun's map dot by dot, without its smaller steps. */
+  noSunSteps?: boolean
 }
 /** Cutting also runs in workers, which have no window. */
 export const probe =

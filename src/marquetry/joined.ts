@@ -2891,6 +2891,8 @@ export function* joining(
     landing: () => !!views && unfinished(),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /** The names of the groups, in the order of `counts`. */
+    names: () => cards.map(({ mesh }) => mesh.name),
     /**
      * How the last part of a map in `byParts` is doing: whether the card has told what it
      * lacks, whether all of that has come since, and whether it lacked nothing. It is `exact`
