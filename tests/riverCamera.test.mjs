@@ -12,6 +12,8 @@ import {
   reflectCamera,
   waterLevel,
   mirrorScale,
+  mirrorScaleMoving,
+  riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
@@ -349,4 +351,39 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
   eye.near = 1.5
   eye.updateProjectionMatrix()
   assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
+})
+
+test('Seine · a mirror drawn on the way serves a step and a small turn, and all the water it is asked for', () => {
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500),
+    drawn = new T.PerspectiveCamera(),
+    lasts = riverMirrorLasts()
+  eye.rotation.order = 'YXZ'
+  eye.position.set(0, 4, -20)
+  eye.rotation.set(-0.1, 0.4, 0)
+  eye.updateMatrixWorld()
+  reflectCamera(eye, drawn, mirrorScaleMoving)
+  lasts.drawn(eye, mirrorScaleMoving)
+  const seen = new T.Matrix4().multiplyMatrices(drawn.projectionMatrix, drawn.matrixWorldInverse)
+  const looks = (turn, step = 0) => {
+    eye.position.x = step
+    eye.rotation.y = 0.4 + turn
+    eye.updateMatrixWorld()
+    return lasts.serves(eye)
+  }
+  assert.ok(looks(0))
+  assert.ok(!looks(0, 0.2))
+  assert.ok(!looks(0.3))
+  let most = 0
+  for (let turn = 0; looks(turn); turn += 0.005) {
+    most = turn
+    // Every dot of water in the view lies in the mirror.
+    for (const x of [-1, 0, 1])
+      for (const y of [-1, -0.5]) {
+        const way = new T.Vector3(x, y, 0.5).unproject(eye).sub(eye.position)
+        const water = eye.position.clone().addScaledVector(way, (waterLevel - eye.position.y) / way.y)
+        const { x: u, y: v } = water.applyMatrix4(seen)
+        assert.ok(Math.abs(u) < 0.98 && Math.abs(v) < 0.98, `${turn}: ${u}, ${v}`)
+      }
+  }
+  assert.ok(most > 0.05, `lasts for a turn of ${most}`)
 })
