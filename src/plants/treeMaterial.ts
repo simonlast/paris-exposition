@@ -46,6 +46,15 @@ vec3 rounded(vec3 p,float root){
   // The stubs on a twig are of no width of their own, and go when it goes.
   float thick=root*root, left=woodGrowth(thick,p,stand.y,stand.z);
   gone=step(left,0.);
+  if(habit>0. && thick>.05){
+    // A bole is no lathe work (A45406S, A46192S). It leans one way and back, is flat or fluted here and
+    // there, and swells where a bough was sawn off long ago. Two such knees to a tree, each its own.
+    vec4 a=6.283*fract(habit*vec4(19.7,83.1,37.9,61.3));
+    float one=atan(normal.z,normal.x), up=p.y*g.y;
+    float sway=.13*cos(one-a.x-1.1*up)+.05*cos(2.*one-a.y+.8*up)+.035*cos(3.*one-a.z+.3*up)+.04*sin(2.3*up+a.w);
+    float knee=pow(max(0.,cos(one-a.z)),6.)*exp(-14.*pow(up-1.5-.22*a.x,2.))+pow(max(0.,cos(one-a.w)),6.)*exp(-20.*pow(up-2.4-.2*a.y,2.));
+    left*=1.+smoothstep(.05,.16,thick)*smoothstep(0.,.5,up)*(sway+.2*knee);
+  }
   return p+normal*thick*(left*sqrt(g.x*sqrt(g.x*g.y))/g-1.);
 }
 `
@@ -135,14 +144,14 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         vec2 other=vMapUv+shift+vec2(.43,.27);
         diffuseColor.rgb*=mix(texture2D(map,vMapUv+shift).rgb,texture2D(map,other).rgb,patchwork);
         // Plain young bark on the small branches.
-        // Grey the scan towards the lichened bark of a street tree.
+        // Grey the scan: trunks are neutral grey in every plate, never brown (A45406S, A48012, A46192S).
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.05,1.,.88),.4);
+        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.03,1.,.93),.8);
         // In June the trunks are dark, darkest in the furrows (A46137S).
         diffuseColor.rgb*=.75+.25*smoothstep(.04,.42,barkTone);
         // Limbs keep a smoother, paler and greyer skin than the old trunk.
         float aged=smoothstep(.9,1.,vLeaf.w);
-        diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
+        diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.155,.15,.138)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
         // Old bark lifts in long plates, each weathered in its own way. Pale
         // lichen spots the ridges, and green algae the side away from the sun.
         // Each of these noises is left out where it could not be seen.
@@ -155,8 +164,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         spots=mix(spots,.5,smoothstep(.012,.03,grainy));
         float lichen=smoothstep(.62,.72,.55*coat+.45*spots+.12*(barkTone-.3))*smoothstep(.4,1.6,vLeaf.y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.285,.22)*(.6+barkTone),.45*lichen);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,1.08,.62),.7*smoothstep(.45,.75,coat)*(1.-smoothstep(1.,4.,vLeaf.y)));
-        diffuseColor.rgb*=mix(vec3(.84,.86,.9),vec3(1.14,1.08,.98),fract(vBark.w*7.7));
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.92,1.05,.74),.7*smoothstep(.45,.75,coat)*(1.-smoothstep(1.,4.,vLeaf.y)));
+        diffuseColor.rgb*=mix(vec3(.84,.86,.9),vec3(1.12,1.08,1.01),fract(vBark.w*7.7));
         // Rain splashes soil up the foot, higher in the furrows, and moss
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
@@ -168,7 +177,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.175,.125)*(.55+1.1*barkTone),.8*(1.-smoothstep(torn-.02,torn+.03,vLeaf.y)));
         }
         // Every plate shows the trunks near black beside the stone (A45403, A48000).
-        diffuseColor.rgb*=.42;`,
+        diffuseColor.rgb*=.37;`,
         )
         .replace(
           '#include <normal_fragment_maps>',
