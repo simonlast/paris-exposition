@@ -457,6 +457,21 @@ function ridge(f: Form) {
     sheetOf(l, r, from, last)
   }
   f.box(0, top - 0.02, (near + last) / 2, 0.22, 0.05, near - last, 0.01)
+  // The glass over the front hall, dark from the air. Ribbed like that of the gallery, it lets the
+  // day in and no beam of the sun: A45534 shows the hall behind the open door without a fleck. Only
+  // its upper side is drawn, so from the hall one still sees the bars against the sky.
+  const h = lights.hall
+  f.use('glaze', 0x5f6866)
+  face(
+    f,
+    [
+      [-h.half, 11.39, h.near],
+      [h.half, 11.39, h.near],
+      [h.half, 11.39, h.far],
+      [-h.half, 11.39, h.far],
+    ],
+    up,
+  )
 }
 
 // Hanging borders under the coping of the shoulders and sides.
