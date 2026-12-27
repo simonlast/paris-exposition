@@ -566,6 +566,10 @@ function door(f: Form) {
   }
   f.use('metal', gilt)
   f.box(0, 3.465, face + 0.035, 1.825, 0.095, 0.09, 0.012)
+  // Nothing of the inside shows on the plate, only trees and chairs mirrored on black. The pane is
+  // clear, so a dark board closes the room behind it.
+  f.use('wood', 0x0b0b0a, 0.95)
+  f.box(0, 0.15, 3.63, 1.72, 3.38, 0.02)
   f.use('pane', 0x1b1d1c)
   f.box(0, 0.15, 3.7, 1.7, 3.36, 0.02)
   grille(f)
