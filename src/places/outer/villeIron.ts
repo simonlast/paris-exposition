@@ -1,7 +1,7 @@
 import type { Form, XYZ } from '../cours/form.ts'
 
 // Ironwork by Baguès on the Ville de Paris, blue-black. The grille before every opening follows
-// A45409S: two leaves, each with a pair of long bows that cross under an oval boss, and a
+// A45409S: two leaves, each with a U of two rods over an oval boss and an arch under it, and a
 // narrow ladder at either side. The door of the portal follows A47657S and 00159085.
 const iron = 0x3c444e
 const bend = (n: number, at: (t: number) => readonly [number, number], z = 0): XYZ[] =>
@@ -9,12 +9,14 @@ const bend = (n: number, at: (t: number) => readonly [number, number], z = 0): X
 
 export function grille(f: Form, half: number) {
   f.use('metal', iron)
-  const top = 2.45
+  const [top, boss] = [2.45, 1.42]
   const flat = (x: number, y: number, w: number, h: number, d = 0.03) => f.box(x, y, 0, w, h, d, 0.004)
   flat(0, 0.02, 2 * half, 0.07, 0.05)
   flat(0, top - 0.05, 2 * half, 0.06, 0.05)
   for (const x of [-half + 0.02, -half + 0.3, 0, half - 0.3, half - 0.02])
     flat(x, 0.02, 0.035, top, 0.035)
+  // A plate along the foot.
+  flat(0, 0.05, 2 * half - 0.6, 0.17, 0.012)
   // The head of the two leaves rises to a small peak.
   for (const e of [-1, 1])
     f.tube(
@@ -42,51 +44,40 @@ export function grille(f: Form, half: number) {
     flat(e * (half - 0.16), 0.05, 0.014, top - 0.1, 0.014)
     const c = (e * (half - 0.3)) / 2
     const w = (half - 0.3) / 2 - 0.04
+    // Measured on the middle door: over the boss a deep U that hugs the rails, under it a
+    // narrower arch on upright legs, each of two rods.
+    const bow = (s: number, wide: number, from: number, to: number) => (u: number) =>
+      [c + s * wide * Math.sqrt(1 - (1 - u) ** 3), from + (to - from) * u] as const
     for (const s of [-1, 1]) {
-      for (const k of [0, 0.045]) {
-        // Upper bow opens to the head; the lower one hangs from the boss.
-        f.tube(
-          bend(16, (t) => [
-            c + s * (w - k) * Math.sin((1 - t) * 1.5) ** 0.8,
-            top - 0.08 - (top - 1.22) * t,
-          ]),
-          0.0095,
-          6,
-        )
-        f.tube(
-          bend(16, (t) => [
-            c + s * (w * 0.92 - k) * Math.sin(t * 2.6) ** 0.9 * (1 - 0.15 * t),
-            1.02 - 0.92 * t,
-          ]),
-          0.0095,
-          6,
-        )
-      }
+      for (const k of [0, 0.045])
+        for (const at of [
+          bow(s, w - k, boss + 0.16 + k, top - 0.04),
+          bow(s, 0.68 * w - k, boss - 0.16 - k, 0.21),
+        ])
+          f.tube(
+            bend(16, (t) => at(t * t)),
+            0.0095,
+            6,
+          )
       // Beads along the bow.
-      for (let i = 1; i < 8; i++) {
-        const t = i / 8
-        f.at(
-          c + s * (w - 0.085) * Math.sin((1 - t) * 1.5) ** 0.8,
-          top - 0.08 - (top - 1.22) * t,
-          0,
-          0,
-          () =>
-            f.lathe(
-              0,
-              0,
-              [
-                [-0.016, 0],
-                [0, 0.016],
-                [0.016, 0],
-              ],
-              7,
-            ),
+      const beads = bow(s, w - 0.085, boss + 0.24, top - 0.08)
+      for (let i = 1; i < 8; i++)
+        f.at(...beads((i / 8) ** 1.5), 0, 0, () =>
+          f.lathe(
+            0,
+            0,
+            [
+              [-0.016, 0],
+              [0, 0.016],
+              [0.016, 0],
+            ],
+            7,
+          ),
         )
-      }
     }
     // Boss: an oval ring with a flower, and small scrolls over and under it.
     f.tube(
-      bend(22, (t) => [c + 0.085 * Math.cos(t * 2 * Math.PI), 1.12 + 0.13 * Math.sin(t * 2 * Math.PI)]),
+      bend(22, (t) => [c + 0.085 * Math.cos(t * 2 * Math.PI), boss + 0.13 * Math.sin(t * 2 * Math.PI)]),
       0.014,
       7,
     )
@@ -94,16 +85,16 @@ export function grille(f: Form, half: number) {
       const a = (k / 7) * 2 * Math.PI
       f.tube(
         [
-          [c, 1.12, 0.01],
-          [c + 0.03 * Math.cos(a), 1.12 + 0.045 * Math.sin(a), 0.022],
-          [c + 0.055 * Math.cos(a), 1.12 + 0.085 * Math.sin(a), 0.006],
+          [c, boss, 0.01],
+          [c + 0.03 * Math.cos(a), boss + 0.045 * Math.sin(a), 0.022],
+          [c + 0.055 * Math.cos(a), boss + 0.085 * Math.sin(a), 0.006],
         ],
         (t) => 0.014 * (1 - 0.6 * t),
         6,
       )
     }
     for (const s of [-1, 1])
-      for (const y of [1.31, 0.93])
+      for (const y of [boss + 0.19, boss - 0.19])
         f.tube(
           bend(12, (t) => {
             const a = 4.8 * t

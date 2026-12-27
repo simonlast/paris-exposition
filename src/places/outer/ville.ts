@@ -372,6 +372,10 @@ function window_(f: Form, steps: boolean, end: boolean) {
   f.slab(inner, z + 0.01, 0)
   f.use('cloth', 0x2a2420)
   f.slab(eight(0, half, level.sill - 0.1, head, cut, 0.3), -1.1, 0)
+  // Behind the glass the opening is lined dark: its white sides shone through as a bright corner.
+  f.slab(eight(0, half, level.sill, head, cut, 0.02), -0.95, 0.66, [
+    eight(0, half, level.sill + 0.02, head, cut, -0.012),
+  ])
   for (const e of [-1, 1]) f.box(e * (half + 0.2), 0.3, -0.7, 0.05, 5.6, 0.8)
   f.box(0, head + 0.16, -0.7, 2.5, 0.05, 0.8)
   f.use('wood', 0x4b3a2c)
