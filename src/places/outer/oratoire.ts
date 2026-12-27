@@ -772,13 +772,13 @@ function doors(f: Form) {
           }
         })
       }
-      // Turned buttons where the bars are pegged.
-      f.use('oak', 0x8f6d4a)
+      // Turned rings between the bars, as pale as they are (A47139).
+      f.use('oak', 0x9c8262)
       for (let i = 0; i < 4; i++)
         for (const y of [0.62, 1.02, 1.42, 1.82, 2.22]) {
           const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
           f.at(x, y + (i % 2) * 0.12, 0, 0, () =>
-            f.slab(round(0, 0, 0.04, 12), -0.02, 0.04, [round(0, 0, 0.018, 10)], true),
+            f.slab(round(0, 0, 0.034, 14), -0.007, 0.014, [round(0, 0, 0.023, 12)], true),
           )
         }
     })
