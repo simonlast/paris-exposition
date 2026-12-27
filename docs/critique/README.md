@@ -7,6 +7,12 @@ The scene improves in two ways, and both can go on without end.
 
 Simon asked for both on 22 December 2026, with about three rounds a photograph, once the large and obvious jobs are done.
 
+## One light everywhere
+
+Simon, 26 December 2026: "remove the comparison image thing [...] instead of having localized light at time, just keep it global. So the image that we show is just like the same as the walk around, except obviously like a different like focal length or crop [...] And then we use that for comparison. Taking into account that the light and the shadows might be slightly different, and that's fine."
+
+So a comparison is the walk itself, seen through the photograph's camera, in the sun of 9:30 on 21 June. No photograph gets an hour, weather or light of its own any more. A critic or judge never marks down another hour, another sky or a shadow that falls another way. Shapes, surfaces, detail, the colour of materials and whether it all looks real count as before.
+
 ## What to take next
 
 - To climb, take the photograph with the most left to gain: how much it matters to the whole, times how far off it is. Skip one whose owner is rebuilding it.
@@ -25,7 +31,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [Statues from every side](statues/README.md)                                               | The all-round check that every statue has to pass, and what fails now                                                                           |
 | `details.json`                                                                             | The close-ups of each photograph, and what to walk up to                                                                                        |
 | `views/`, one page an owner                                                                | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next                    |
-| `views.json`, `grow.json`                                                                  | The lists behind those pages. Edit these, then run `npm run bake -- record`                                                                             |
+| `views.json`, `grow.json`                                                                  | The lists behind those pages. Edit these, then run `npm run bake -- record`                                                                     |
 
 ## One round
 

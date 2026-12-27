@@ -23,6 +23,54 @@ export const freshness = `
    }
 `
 
+// The crisp map of the sun ends some 30 m away, and the one beyond it tells nothing smaller than a
+// hand: dentils, letters and mouldings of a far front threw no shadow. So from there on a sunlit dot
+// goes a short way towards the sun through the depth of the picture itself, and has the sun only
+// where nothing stands out before it. Gives the light that is left, against what the frame holds.
+// Close by it looks only as far as a flute or a bead is deep, which that map is too coarse for as well.
+const farSun = `
+   vec3 placeOf(vec2 u){
+    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
+    return vec3(ray.xy*u+ray.zw,-1.)*z;
+   }
+   float farSun(vec3 light){
+    vec3 p=placeOf(st);
+    float far=-p.z,beyond=smoothstep(28.,38.,far),part=1.-smoothstep(110.,150.,far);
+    // What shines less than dull paint in the sun has none to lose.
+    part*=smoothstep(.55,1.1,dot(light,vec3(.2126,.7152,.0722))/looked.x);
+    if(walk<=0.||looked.x<=0.||part<=0.||sun.w<=0.)return 1.;
+    vec3 r=placeOf(st+vec2(pixels.x,0.))-p,l=p-placeOf(st-vec2(pixels.x,0.));
+    vec3 u=placeOf(st+vec2(0.,pixels.y))-p,d=p-placeOf(st-vec2(0.,pixels.y));
+    float dot_=far/focal;
+    // Leaves and grass jump from dot to dot. They have their own shade.
+    vec4 jumps=abs(vec4(r.z,l.z,u.z,d.z));
+    part*=step(3.,dot(step(jumps,vec4(3.*dot_)),vec4(1.)));
+    if(part<=0.)return 1.;
+    vec3 n=normalize(cross(dot(r,r)<dot(l,l)?r:l,dot(u,u)<dot(d,d)?u:d));
+    float faces=dot(n,sun.xyz),seen=-dot(n,normalize(p));
+    if(faces<.08||seen<.08)return 1.;
+    // As far as those maps look past: a third of a metre off the face, and close by the depth of a
+    // flute or a cut letter.
+    float least=mix(.003,.008,beyond)+.7*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
+    for(int i=1;i<=6;i++){
+     float way=float(i)/6.;
+     vec3 q=p+sun.xyz*max(reach*way*way,.6*dot_*float(i));
+     vec2 at=(floor((q.xy/-q.z-ray.zw)/ray.xy/pixels)+.5)*pixels;
+     if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))break;
+     vec3 there=placeOf(at);
+     // It stands out of this face, and before the way to the sun.
+     float out_=dot(n,there-p),over=there.z-q.z;
+     hid+=.55*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
+    }
+    // One hit alone may be the rim of a leaf, and drew specks. Between two dots a thin edge comes and
+    // goes along its length: never quite dark, it doesn't break up into dashes.
+    hid=min(.75,hid);
+    // What sky and walls give, against that and the sun.
+    float soft=.8/(.8+5.*faces);
+    return 1.-part*hid*(1.-soft);
+   }
+`
+
 // Leaves, blades of grass and window bars thinner than a pixel light up and go
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
@@ -55,7 +103,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
-   uniform float fresh;
+   uniform float fresh,focal,gain,walk;uniform vec2 looked;uniform vec4 sun;
    ${squeezing}
    ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
@@ -71,8 +119,11 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     return max(vec3(0.),sum.rgb/sum.a);
    }
    ${contactShade}
+   ${farSun}
    void main(){
-    float dim=settled();
+    // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
+    vec3 plain=texelFetch(frame,ivec2(gl_FragCoord.xy),0).rgb;
+    float dim=mix(settled(),1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*farSun(plain);
     ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(frame,0)-1;
     vec3 here=squeeze(texelFetch(frame,at,0).rgb);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
