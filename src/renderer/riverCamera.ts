@@ -77,6 +77,8 @@ export function reflectCamera(
  * Remembers from where the river's mirror was drawn, and tells whether it serves another view.
  * What water mirrors hangs on where the eye is, not on where it looks. The river is never quite
  * still, and nothing in it is nearer than the quay, so a step of a hand's breadth doesn't show.
+ * Water farther off allows more: what it mirrors is looked up by the place on the water, and
+ * turns by no more than the step seen from there. On the way through the air that is metres.
  */
 export function riverMirrorLasts() {
   const place = new T.Vector3(),
@@ -92,9 +94,10 @@ export function riverMirrorLasts() {
       const half = 1 / Math.max(lens.elements[0], lens.elements[5])
       turn = Math.atan(half / scale) - Math.atan(half / mirrorScale)
     },
-    serves: (eye: T.PerspectiveCamera) =>
+    /** `from` is how far off the nearest water in the view is, or less. */
+    serves: (eye: T.PerspectiveCamera, from = 0) =>
       way.angleTo(eye.quaternion) < turn &&
-      place.distanceTo(eye.position) < 0.12 &&
+      place.distanceTo(eye.position) < Math.max(0.12, 0.02 * from - 0.2) &&
       lens.equals(eye.projectionMatrix),
   }
 }
@@ -160,9 +163,12 @@ const reaches = Array.from({ length: 22 }, (_, i) => {
     new T.Vector3(to, waterLevel + 1, 58 - 0.1 * from),
   )
 })
+const waters = [...reaches, southeast, ...northeast]
 // Whether any of the river lies within the view, whatever stands before it.
-export const riverInView = (view: T.Frustum) =>
-  [...reaches, southeast, ...northeast].some((box) => view.intersectsBox(box))
+export const riverInView = (view: T.Frustum) => waters.some((box) => view.intersectsBox(box))
+/** No water in the view is nearer than this. */
+export const riverFrom = (view: T.Frustum, eye: T.Vector3) =>
+  Math.min(...waters.filter((box) => view.intersectsBox(box)).map((box) => box.distanceToPoint(eye)))
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82
