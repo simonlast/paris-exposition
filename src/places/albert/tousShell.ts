@@ -16,7 +16,7 @@ import {
   wall,
 } from './tousPlan.ts'
 
-export const ochre = 0xa89d8b
+export const ochre = 0xaa9d86
 export const concrete = 0xaea596
 // The undersides of the roofs, which every plate shows in deep shade.
 const soffit = 0x4b443b
