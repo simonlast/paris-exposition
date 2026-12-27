@@ -323,39 +323,40 @@ function posts() {
   return fuse(...parts)
 }
 
-// Nasturtiums round a tower. Their stems start in the bed and reach `top`. The columns are as
-// broad as the planters over them and bulge where they please, so the rails and posts stand deep
-// in the leaves. The last shoots at the top are thin and stray.
+// Nasturtiums round a tower. Their stems start in the bed and reach `top`. With leaves that
+// stand off a hand from the stems the columns are nearly as broad as the planters over them, and
+// they bulge where they please, so the rails and posts stand deep in the leaves. The last shoots
+// at the top are thin and stray.
 function climbers(x: number, z: number, top: number, seed: number) {
   const r = dice(seed * 31 + 47),
     plants: Seedling[] = []
   const foot = 0.95
   // A shorter climber is a weaker one.
   const strong = Math.min(1, 0.55 + 0.45 * ((top - 1.6) / 1.7))
-  for (let h = foot; h < top - 0.25; h += 0.17) {
+  // Some columns are lean and some have grown into the next.
+  const lean = 0.8 + 0.32 * r()
+  for (let h = foot; h < top - 0.25; h += 0.18) {
     const t = (h - foot) / (top - foot)
     const crown = Math.max(0, t - 0.72) / 0.28
-    const n = Math.round((14 + 3 * (1 - t)) * strong * (1 - 0.45 * crown))
+    const n = Math.round((8 + 4 * (1 - t)) * strong * (0.75 + 0.25 * lean) * (1 - 0.4 * crown))
     for (let i = 0; i < n; i++) {
       const a = (6.283 * (i + 0.9 * r())) / n + 2.4 * h
       const bulge =
         0.055 * Math.sin(2.6 * h + 2.1 * seed) +
         0.06 * Math.sin(2 * a + 1.7 * seed + 1.9 * h) +
         0.04 * Math.sin(3 * a - 3.1 * h)
-      const half = strong * (0.33 + 0.13 * (1 - t) ** 2.5 + bulge) * (1 - 0.4 * crown ** 2)
+      const half = strong * (0.16 * lean + 0.17 * (1 - t) ** 2 + 0.8 * bulge) * (1 - 0.4 * crown ** 2)
       // Near the top it is patchy, so that posts and sky show through.
       if (crown > 0 && Math.sin(2 * a + 1.7 * seed) + 0.8 * r() < -0.9 + 0.8 * crown) continue
-      // One in four grows inside, in the shade of the others.
-      const deep = i % 4 === 3
       const [c, s] = [Math.sin(a), Math.cos(a)],
-        out = half * (deep ? 0.55 : 0.88 + 0.2 * r())
+        out = half * (0.8 + 0.28 * r())
       const wide = Math.max(Math.abs(c), Math.abs(s)) ** 0.5
       plants.push({
         x: x + (c * out) / wide,
         y: h + 0.14 * (r() - 0.5),
         z: z + (s * out) / wide,
-        size: 0.72 + 0.36 * r(),
-        height: Math.min(1.15, (top - h + 0.16 * r()) / 0.6),
+        size: 0.66 + 0.3 * r(),
+        height: Math.min(1.1, (top - h + 0.16 * r()) / 0.6),
         turn: a + 0.8 * (r() - 0.5),
         tilt: new T.Vector3(
           -c * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
@@ -363,13 +364,14 @@ function climbers(x: number, z: number, top: number, seed: number) {
           -s * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
         ).normalize(),
         colour: [0x7a2018, 0x8e2c1a, 0xb55a26, 0xcf9a3c][Math.floor(4 * r() ** 1.8)],
-        shade: deep ? 0.6 : 0.2 * r(),
+        // Hollows between the bulges are dark.
+        shade: Math.min(0.7, Math.max(0, 0.18 - 3.2 * bulge) + 0.25 * r()),
       })
     }
   }
   grow('capucine', plants)
 }
-function towerRows() {
+export function towerRows() {
   for (const [k, { turn, out, step, climbed }] of towers.entries())
     group(0, 0, 0, turn, () => {
       const at = (i: number) => (i - 1.5) * step
@@ -467,12 +469,12 @@ const hanging = (r: () => number, size: number): Pick =>
 function raggedBush(x: number, y: number, z: number, wide: number, tall: number) {
   const r = dice(911)
   const sprigs: Seedling[] = []
-  for (let i = 0; i < 74; i++) {
+  for (let i = 0; i < 60; i++) {
     const a = 2.39996 * i + 0.6 * (r() - 0.5),
-      flat = Math.sqrt((i + 0.4) / 74)
+      flat = Math.sqrt((i + 0.4) / 60)
     // The outermost boughs hang.
-    const reach = wide * flat * (0.86 + 0.34 * r()),
-      top = tall * (1 - 0.62 * flat ** 2.6) * (0.84 + 0.3 * r())
+    const reach = wide * flat * (0.72 + 0.55 * r()),
+      top = tall * (1 - 0.62 * flat ** 2.6) * (0.7 + 0.5 * r())
     const [c, s] = [Math.cos(a), Math.sin(a)]
     for (let k = 0; k < 4; k++) {
       const t = 1 - 0.2 * k - 0.1 * r()
@@ -481,8 +483,8 @@ function raggedBush(x: number, y: number, z: number, wide: number, tall: number)
         x: x + c * out + 0.06 * (r() - 0.5),
         y: y + Math.max(0.02, (top - 0.2) * t ** 1.15),
         z: z + s * out + 0.06 * (r() - 0.5),
-        size: 1.15 + 0.4 * r(),
-        height: 0.85 + 0.55 * r(),
+        size: 0.95 + 0.35 * r(),
+        height: 1 + 0.6 * r(),
         turn: 6.3 * r(),
         tilt: new T.Vector3(c * (0.25 + 0.9 * flat), 1 - 0.55 * flat, s * (0.25 + 0.9 * flat))
           .add(new T.Vector3(0.5 * (r() - 0.5), 0, 0.5 * (r() - 0.5)))
@@ -491,10 +493,10 @@ function raggedBush(x: number, y: number, z: number, wide: number, tall: number)
       })
     }
   }
-  grow('spindle', sprigs)
+  grow('darkSprig', sprigs)
 }
 
-function flowers() {
+export function flowers() {
   for (const [q, [sx, sz]] of quarters.entries()) {
     const turned = (line: readonly Corner[]): Corner[] => line.map(([x, z]) => [x * sx, z * sz])
     // Petunias, violet and white, heaped in the low boxes and hanging out of them.

@@ -33,9 +33,10 @@ export async function draw(canvas, shot) {
     const beds = await import('/src/plants/flowerBeds.ts')
     beds[shot.bed](...(shot.args ?? []))
   }
-  // `garden` and `wood` name exported functions, as [module, name]: one that grows plants and
-  // one that takes a Form.
-  if (shot.garden) (await import(/* @vite-ignore */ shot.garden[0]))[shot.garden[1]]()
+  // `garden` (or several `gardens`) and `wood` name exported functions, as [module, name]:
+  // those that grow plants and one that takes a Form.
+  for (const [module, name] of shot.gardens ?? (shot.garden ? [shot.garden] : []))
+    (await import(/* @vite-ignore */ module))[name]()
   if (shot.wood) {
     const { Form } = await import('/src/places/cours/form.ts')
     const form = new Form(80)

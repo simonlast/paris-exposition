@@ -135,7 +135,7 @@ export function alpesClimbers() {
           1,
           0.5 * d * (Math.cos(a) * q + Math.sin(a) * c) + 0.4 * (r() - 0.5),
         ).normalize(),
-        colour: [0xc07f86, 0xb0686f, 0xd3a09f, 0xa65a58][Math.floor(4 * r())],
+        colour: [0xb5868a, 0xa67274, 0xc9a5a2, 0x9c6a64][Math.floor(4 * r())],
       }
       if (r() < 0.3) green.push({ ...seed, size: 0.4 + 0.2 * r(), height: 0.42 + 0.3 * r() })
       else low.push(seed)
@@ -148,7 +148,7 @@ export function alpesClimbers() {
   // shoots above.
   const [tx, tz] = alpes.trees[1]
   const ivy: Seedling[] = []
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 330; i++) {
     const h = r() ** 1.25,
       a = 6.283 * r()
     const y = 2.0 * h
@@ -162,9 +162,9 @@ export function alpesClimbers() {
       x: tx + off * Math.sin(a),
       y: terrace + y - 0.05,
       z: tz + off * Math.cos(a),
-      size: (0.42 + 0.34 * r()) * (1 - 0.3 * h),
-      height: (0.38 + 0.4 * r()) * (1 - 0.3 * h),
-      turn: a + 0.9 * (r() - 0.5),
+      size: (0.27 + 0.22 * r()) * (1 - 0.3 * h),
+      height: (0.24 + 0.24 * r()) * (1 - 0.3 * h),
+      turn: a + 1.3 * (r() - 0.5),
       tilt: new T.Vector3(
         0.35 * r() * Math.sin(a) + 0.6 * (r() - 0.5),
         1,
