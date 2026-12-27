@@ -3,7 +3,9 @@ import { Finish, type Mass } from './mass.ts'
 
 // Parts that the stone bridges west of the fair share.
 
-// A block that is also seen from the water, so it has an underside.
+// A block that is also seen from the water, so it has an underside. What stands on it covers the
+// place `under`, west to east and then north to south: no top is drawn there, or the two would
+// fight for the same dots from the air.
 export function solid(
   m: Mass,
   x: number,
@@ -14,12 +16,30 @@ export function solid(
   deep: number,
   tint: number,
   finish = Finish.stone,
+  under?: [number, number, number, number],
 ) {
-  m.box(x, y, z, wide, high, deep, tint, finish)
   const a = x - wide / 2,
     b = x + wide / 2,
     c = z - deep / 2,
-    d = z + deep / 2
+    d = z + deep / 2,
+    e = y + high
+  if (!under) m.box(x, y, z, wide, high, deep, tint, finish)
+  else {
+    m.quad([a, y, d], [b, y, d], [b, e, d], [a, e, d], tint, finish, 0, y)
+    m.quad([b, y, c], [a, y, c], [a, e, c], [b, e, c], tint, finish, 0, y)
+    m.quad([b, y, d], [b, y, c], [b, e, c], [b, e, d], tint, finish, 0, y)
+    m.quad([a, y, c], [a, y, d], [a, e, d], [a, e, c], tint, finish, 0, y)
+    const [p, q] = under.slice(0, 2).map((v) => Math.min(b, Math.max(a, v)))
+    const [r, s] = under.slice(2).map((v) => Math.min(d, Math.max(c, v)))
+    for (const [x0, x1, z0, z1] of [
+      [a, b, c, r],
+      [a, b, s, d],
+      [a, p, r, s],
+      [q, b, r, s],
+    ])
+      if (x1 - x0 > 1e-6 && z1 - z0 > 1e-6)
+        m.quad([x0, e, z1], [x1, e, z1], [x1, e, z0], [x0, e, z0], tint, finish)
+  }
   m.quad([a, y, c], [b, y, c], [b, y, d], [a, y, d], tint, finish)
 }
 

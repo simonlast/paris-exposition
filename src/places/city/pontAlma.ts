@@ -202,9 +202,10 @@ export function pontDeLAlma(m: Mass) {
       const lay = (a: number, b: number, out: number) => {
         strip(a, b, -0.03, 0.16, out + 0.1, white, -0.3)
         strip(a, b, 0.16, 0.22, out + 0.16, white, -0.3)
-        strip(a, b, 0.22, 0.42, out + 0.34, white, -0.3)
-        strip(a, b, 0.42, 0.49, out + 0.4, white, -0.3)
-        strip(a, b, 0.49, 0.53, out + 0.36, worn, -0.3)
+        strip(a, b, 0.22, 0.405, out + 0.34, white, -0.3)
+        // The ledge starts where the footway ends, and its lip lies before it, not under it.
+        strip(a, b, 0.405, 0.49, out + 0.4, white, out + 0.36)
+        strip(a, b, 0.405, 0.53, out + 0.36, worn)
       }
       const flat = 3.65
       const breaks = [-end, -pier - flat, -pier + flat, pier - flat, pier + flat, end]
@@ -232,7 +233,7 @@ export function pontDeLAlma(m: Mass) {
       strip(-end, end, 1.3, 1.36, 0.25, white, -0.05)
       strip(-end, end, 1.36, 1.49, 0.32, white, -0.12)
       for (let i = -20; i <= 20; i++)
-        strip(i * bay - 0.19, i * bay + 0.19, 0.53, 1.5, 0.29, white, -0.09)
+        strip(i * bay - 0.19, i * bay + 0.19, 0.53, 1.36, 0.29, white, -0.09)
       for (let i = -20; i < 20; i++) {
         const x = (i + 0.5) * bay
         if (onPier(x)) strip(x - 1.63, x + 1.63, 0.71, 1.3, 0.2, stone)

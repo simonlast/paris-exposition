@@ -133,7 +133,16 @@ function cornice(m: Mass, a: number, b: number, s: number, out: number) {
   strip(teeth, slab - teeth, 0.1, worn)
   strip(slab, 0.3, 0.42, white)
   strip(slab + 0.3, 0.05, 0.47, white)
-  strip(slab + 0.35, foot - slab - 0.35, 0.52, white)
+  // Blocks and balustrade stand on the last course from end to end. Over a pier it also meets
+  // the course on either side, which runs on until it is under the block.
+  const top = slab + 0.35,
+    across = [s * (wall - 0.03), s * (wall + (out ? 0.52 : 0.27))].sort((p, q) => p - q)
+  solid(m, x, top, z(0.12), long + (out ? 1.04 : 0.08), foot - top, 0.92, white, Finish.stone, [
+    -Infinity,
+    Infinity,
+    across[0],
+    across[1],
+  ])
   const count = Math.round(long / 0.262)
   for (let i = 0; i < count; i++)
     solid(
@@ -195,11 +204,19 @@ function parapetBlock(m: Mass, x: number, s: number, out: number) {
   const z = s * (wall + out / 2 + 0.05),
     deep = 0.72 + out
   solid(m, x, foot, z, block + 0.12, 0.16, deep + 0.12, white)
-  solid(m, x, foot + 0.16, z, block, 0.98, deep, white)
+  const under = (wide: number, d: number): [number, number, number, number] => [
+    x - wide / 2,
+    x + wide / 2,
+    z - d / 2,
+    z + d / 2,
+  ]
+  const cap = under(block - 0.1, deep - 0.1),
+    crest = under(block - 0.36, deep - 0.3)
+  solid(m, x, foot + 0.16, z, block, 0.98, deep, white, Finish.stone, cap)
   // Two joints run across it, and its top is worn round.
   for (const y of [foot + 0.48, foot + 0.82])
     solid(m, x, y, z, block + 0.006, 0.014, deep + 0.006, joint)
-  solid(m, x, foot + 1.14, z, block - 0.1, 0.05, deep - 0.1, white)
+  solid(m, x, foot + 1.14, z, block - 0.1, 0.05, deep - 0.1, white, Finish.stone, crest)
   solid(m, x, foot + 1.19, z, block - 0.36, 0.045, deep - 0.3, white)
 }
 
@@ -219,7 +236,7 @@ export function pontDesInvalides(m: Mass) {
     const long = south - north,
       middle = (south + north) / 2
     for (const s of [-1, 1]) {
-      solid(m, middle, -0.24, s * 6.97, long, 0.28, 3.27, 0x8f8a81)
+      solid(m, middle, -0.24, s * 6.9525, long, 0.28, 3.235, 0x8f8a81)
       m.at(0, 0, 0, s > 0 ? 0 : 180, () => {
         for (const mid of middles) archStones(m, mid, s)
       })
@@ -240,8 +257,9 @@ export function pontDesInvalides(m: Mass) {
           z = s * (wall + 0.12)
         solid(m, x, foot, z, b - a, 0.07, 0.3, white)
         solid(m, x, foot + 0.07, z, b - a, 0.05, 0.13, paint, Finish.iron)
-        solid(m, x, foot + 0.94, z, b - a, 0.045, 0.12, paint, Finish.iron)
-        solid(m, x, foot + 0.985, z, b - a, 0.05, 0.19, paint, Finish.iron)
+        const rail = (d: number): [number, number, number, number] => [a, b, z - d / 2, z + d / 2]
+        solid(m, x, foot + 0.94, z, b - a, 0.045, 0.12, paint, Finish.iron, rail(0.12))
+        solid(m, x, foot + 0.985, z, b - a, 0.05, 0.19, paint, Finish.iron, rail(0.13))
         solid(m, x, foot + 1.035, z, b - a, 0.025, 0.13, paint, Finish.iron)
       }
     }
