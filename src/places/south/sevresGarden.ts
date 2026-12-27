@@ -800,11 +800,11 @@ function water() {
     pottedPelargoniums(
       Array.from({ length: 19 }, (_, i) => {
         const r = 0.47 * Math.sqrt((i + 0.4) / 19)
-        return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.145 }
+        return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.16 }
       }),
       [0xa8432f, 0x96392a, 0xb5573f],
-      // A tall, loose bunch (A45520S, A47066).
-      1.22,
+      // A tall, loose bunch (A45520S, A47066), wider than high in A47087S.
+      1.06,
     )
     const bed = full,
       shore = 1.93

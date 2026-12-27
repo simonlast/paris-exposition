@@ -1338,8 +1338,9 @@ export function begonia(w: Weave) {
 // pairs of broad drooping leaves that crowd at its head. A45673S, in the beds
 // of the patio.
 export function perilla(w: Weave) {
-  const dark: Rgb = [0.06, 0.02, 0.02],
-    fresh: Rgb = [0.3, 0.1, 0.055]
+  // Dull plum, not orange: beside the white stone A47087S gives 1.2 times as much red as green.
+  const dark: Rgb = [0.05, 0.022, 0.024],
+    fresh: Rgb = [0.21, 0.092, 0.068]
   for (let k = 0; k < 3; k++) {
     w.part(1, k)
     const a = k * 2.2 + w.jit(0.6)
