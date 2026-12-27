@@ -1784,7 +1784,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
-      peak.fill(0)
+      // A map of the sun is drawn in parts, at times a strip and at times a quarter. A list that only fits
+      // the last strip cuts the quarter short, and what finds no room throws no shadow until the card
+      // has told so. So here the largest part counts for good.
+      if (!gathers) peak.fill(0)
       last = undefined
     }
     if (kept) idle.add(giveBack)
