@@ -1,4 +1,4 @@
-// Fourrures Weil, plot 5. Bakes src/weil.bin from the 1925 plate. Metres in
+// Fourrures Weil, plot 5. Bakes src/places/bridge/shops/weil.bin from the 1925 plate. Metres in
 // the shop's own frame: x to the right, y up from the deck and z towards the
 // street, with 0 at the jamb faces. Positions come from the plate rectified
 // through the fitted camera. See research/storefronts.md.
@@ -9,7 +9,7 @@ import { stuffs } from './drape.mjs'
 import { hung } from './tailor.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
 import { pose, on, stock } from './parts.mjs'
-import { bow, stage } from '../../src/weilPlan.ts'
+import { bow, stage } from '../../src/places/bridge/shops/weilPlan.ts'
 
 const { parts, part, grid, box, tube, emit, bake } = stock(new URL('./weil.json', import.meta.url))
 const panels = JSON.parse(readFileSync(process.argv[2]))
@@ -1058,7 +1058,7 @@ pelt(
   tube(line, 0.0032, 'bronze', { finish: 'gloss', sides: 5 })
 }
 
-bake(new URL('../../src/weil.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/weil.bin', import.meta.url), {
   finishes: ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur'],
   cell: 0.018,
   low: V(-1.75, 0, -1.4),

@@ -1,7 +1,7 @@
 """Draw the cloths, boards and white cut-outs of three fronts opposite Delza as one
 atlas: Gimel (12), Duranton (10) and the white front (14), all avenue side.
 
-Writes src/gimel.webp and tools/storefront/gimel.json (regions and outlines). The
+Writes src/places/bridge/shops/gimel.webp and tools/storefront/gimel.json (regions and outlines). The
 front of Gimel is straightened from A45530, its grain taken out, and the white
 cut-outs and the flowers of the cloth are traced there. Colours are read from the
 same autochrome. What the cards say is too small to read, so they stay blank.
@@ -198,7 +198,7 @@ im = im if im.ndim == 3 else im[..., None]
 place('hair', rgb(226, 219, 204) * np.clip(0.75 + 0.25 * im.mean(2, keepdims=True) / im.mean(), 0.7, 1.15), 496, 588)
 place('face', face(skin=(232, 226, 214), lips=(150, 104, 92), brow=(150, 140, 128), iris=(74, 66, 60)), 740, 588)
 
-Image.fromarray(atlas).save(root / 'src/gimel.webp', quality=92, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/gimel.webp', quality=92, method=6)
 out = {n: [round(q / S, 6) for q in v] for n, v in rects.items()}
 (root / 'tools/storefront/gimel.json').write_text(json.dumps(out, indent=1) + '\n')
 rows = ',\n'.join(f' "{n}": {json.dumps(v)}' for n, v in outlines.items())

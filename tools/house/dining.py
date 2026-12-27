@@ -141,7 +141,7 @@ v = 0.6 * cv2.GaussianBlur(np.maximum(v, -2.6), (0, 0), 1.6) + 0.4 * cv2.Gaussia
 rows, columns = 183, 176
 v = np.tanh(cv2.resize(v, (columns, rows), interpolation=cv2.INTER_AREA) / 2.4)
 data = np.uint8(np.clip(128 + 127 * v, 0, 255))
-with open("src/south/janniotPanel.json", "w") as o:
+with open("src/places/south/janniotPanel.json", "w") as o:
     json.dump({"columns": columns, "rows": rows, "depths": base64.b64encode(data.tobytes()).decode()}, o)
 
 # ---- Portor marble of the mantel and the sideboard, 1 by 1 m: black, with a net of

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { alexandre } from '../src/alexandre.ts'
+import { alexandre } from '../src/places/bridge/shops/alexandre.ts'
 import {
   alexandreBow,
   alexandreCase,
   alexandreDoor,
   alexandreLens as lens,
-} from '../src/alexandrePlan.ts'
+} from '../src/places/bridge/shops/alexandrePlan.ts'
 import { alexandreStock } from '../tools/storefront/stock.mjs'
 
 const glass = new T.MeshBasicMaterial({ transparent: true })

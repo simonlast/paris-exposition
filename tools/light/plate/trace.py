@@ -36,7 +36,7 @@ LEAF = 0.78
 # groves shows clearly. So the light meets six leaves in ten of a tree, or with their size four.
 LEAVES = 0.65
 LAMP = 3
-# A lamp is as bright as the page draws it. This is the page's brightness in the unit of src/look.ts.
+# A lamp is as bright as the page draws it. This is the page's brightness in the unit of src/light/look.ts.
 DRAWN = 0.66 / 0.8
 
 
@@ -131,7 +131,7 @@ def normals(p, d):
 
 # Under old leaded glass: every small pane lies a little askew, so the sun arrives spread and
 # weaker, without the sharp net of the bars (A45684S).
-ROOFS = [r for r in json.load(open('src/bounceGrid.json'))['rooms'] if 'lantern' in r]
+ROOFS = [r for r in json.load(open('src/baked/bounceGrid.json'))['rooms'] if 'lantern' in r]
 ASKEW = np.radians(4)
 
 

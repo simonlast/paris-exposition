@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { quay, passageLight } from '../src/quay.ts'
+import { quay, passageLight } from '../src/places/quays/quay.ts'
 import { masonryLayer, sunlight } from '../src/renderer/sunlight.ts'
-import { matches } from '../src/matches.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { matches } from '../src/archive/matches.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 
 test('Landing · local shadow covers every scroll and preserves the masonry sample grid', () => {
   const scene = new T.Scene()

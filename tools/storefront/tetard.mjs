@@ -1,4 +1,4 @@
-// Tétard Frères, silversmiths, plot 21. Bakes src/tetard.bin: the beaten iron
+// Tétard Frères, silversmiths, plot 21. Bakes src/places/bridge/shops/tetard.bin: the beaten iron
 // front and the silver and crystal in the window, measured from MAD EALP 0 221,
 // a plate taken square on. Nothing of the plate is copied.
 import { CatmullRomCurve3, Matrix4 } from 'three'
@@ -439,7 +439,7 @@ for (const s of both) {
   const hang = door - 0.036
   const c = at(1003, 1272.5, hang)
   const R = size(97, hang)
-  // Its glass is the shared pane of src/tetard.ts, silvered: it mirrors the shop opposite.
+  // Its glass is the shared pane of src/places/bridge/shops/tetard.ts, silvered: it mirrors the shop opposite.
   for (const [r, w, z, print, finish] of [[R - 0.012, 0.003, 0.009, 'silver', 'steel'], [R - 0.001, 0.0095, 0.002, 'lacquer', 'gloss']]) // prettier-ignore
     tube(Array.from({ length: 145 }, (_, i) => V(c.x + r * Math.cos((i * Math.PI) / 72), c.y + r * Math.sin((i * Math.PI) / 72), c.z + z)), w, print, { finish, sides: 8 }) // prettier-ignore
   for (const a of [46, 56, 66, 114, 124, 134, 206, 217, 228, 239, 301, 312, 323, 334]) {
@@ -816,7 +816,7 @@ for (const [i, y] of shelves.entries()) {
   }
 }
 
-bake(new URL('../../src/tetard.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/tetard.bin', import.meta.url), {
   finishes: ['steel', 'iron', 'forge', 'silver', 'plate', 'crystal', 'cloth', 'goods', 'gloss'],
   low: V(-1.6, 0.2, -1.7),
   dims: [146, 180, 82],

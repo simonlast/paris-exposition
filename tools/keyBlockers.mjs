@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { bridgeIron } from '../src/bridgeIron.ts'
-import { keyCasting } from '../src/keyCasting.ts'
+import { bridgeIron } from '../src/places/bridge/bridgeIron.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 
 // Both visibility recipes use the same occluders in bridge coordinates.
 export function keyBlockers(figures, range, shape = keyCasting()) {

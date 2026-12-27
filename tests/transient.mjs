@@ -109,7 +109,7 @@ try {
 
 async function measure() {
   const canvas = document.querySelector('canvas')
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const draw = await world(canvas)
   draw({ x: 11.25, z: -2.8, y: 1.72, yaw: 0, pitch: 4 }, 0)
   const gl = canvas.getContext('webgl2')

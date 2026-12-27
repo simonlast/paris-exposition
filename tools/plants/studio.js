@@ -1,7 +1,7 @@
 // The page behind studio.mjs. One sun, an open sky and dark soil.
 import * as T from 'three'
-import { grow, plantBedding } from '/src/bedding.ts'
-import { closeCity } from '/src/kit.ts'
+import { grow, plantBedding } from '/src/plants/bedding.ts'
+import { closeCity } from '/src/kit/kit.ts'
 
 export async function draw(canvas, shot) {
   const [w, h] = shot.size ?? [1400, 900]
@@ -30,7 +30,7 @@ export async function draw(canvas, shot) {
   soil.receiveShadow = true
   scene.add(soil)
   if (shot.bed) {
-    const beds = await import('/src/flowerBeds.ts')
+    const beds = await import('/src/plants/flowerBeds.ts')
     beds[shot.bed](...(shot.args ?? []))
   }
   for (const [kind, plants] of Object.entries(shot.plants ?? {})) grow(kind, plants)

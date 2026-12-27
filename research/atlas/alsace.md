@@ -1,6 +1,6 @@
 # Alsace: the house (plot 119) and L'Art en Alsace (plot 118)
 
-[Atlas](README.md) · code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`, positions and floors in `src/outer/plan.ts`, cameras in `src/outer/survey.ts`
+[Atlas](README.md) · code in `src/places/outer/alsace.ts` and `src/places/outer/artAlsace.ts`, positions and floors in `src/places/outer/plan.ts`, cameras in `src/places/outer/survey.ts`
 
 ## Evidence
 

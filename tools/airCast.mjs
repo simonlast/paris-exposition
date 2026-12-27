@@ -12,9 +12,9 @@
 // shows a capital or an urn close up long before the whole scene has loaded.
 import * as T from 'three'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { castForm, coursFrames } from '../src/cours/index.ts'
-import { coursHeight } from '../src/cours/plan.ts'
-import { comparisonViews } from '../src/matches.ts'
+import { castForm, coursFrames } from '../src/places/cours/index.ts'
+import { coursHeight } from '../src/places/cours/plan.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 
 const [photo, ...rest] = process.argv.slice(2)
 const [u0, v0, u1, v1, scale] = rest.map(Number)

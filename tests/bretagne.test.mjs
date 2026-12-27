@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkable } from '../src/model.ts'
-import { bretagne, gardenHeight, outer, outerSize } from '../src/outer/plan.ts'
-import { bretonHouse } from '../src/outer/bretagne.ts'
+import { walkable } from '../src/world/model.ts'
+import { bretagne, gardenHeight, outer, outerSize } from '../src/places/outer/plan.ts'
+import { bretonHouse } from '../src/places/outer/bretagne.ts'
 
 const site = (u, v) => {
   const { x, z, bearing } = outer.Bretagne,

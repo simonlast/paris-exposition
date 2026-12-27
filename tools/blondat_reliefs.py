@@ -2,7 +2,7 @@
 
 A47088S, laid flat on the wall with the camera found for it, shows the boy of the air at 3.4 mm to a
 pixel. The other three reliefs are too coarse on every plate to be carved this way and stay as drawn in
-src/south/blondat.ts. The wall opens round him like torn paper. Every outline below is traced on that
+src/places/south/blondat.ts. The wall opens round him like torn paper. Every outline below is traced on that
 picture, 750 by 1080 cells of 2.13 mm, and slides to the edge of its own shadow. The scalloped edges
 and tips of the wings are the plate's. Quills between them, locks of hair and most of the face are
 inferred, and so is the foot of the opening, behind the blue vase.
@@ -161,7 +161,7 @@ def masks_head(masks):
 
 def plate(z0):
     """A47088S laid flat on the bowed front of the west hall, square on to the relief."""
-    text = (ROOT / 'src/locatedSurvey.ts').read_text()
+    text = (ROOT / 'src/archive/surveys/locatedSurvey.ts').read_text()
     text = text[text.index("id: 'A47088S'") :][:900]
     cam = [float(re.search(rf'\b{n}: (-?[\d.]+)', text)[1]) for n in ('x', 'z', 'eye', 'yaw', 'pitch', 'roll', 'fov', 'shift')]
     cam[2] += 0.52 * 1.19  # The garden's floor.

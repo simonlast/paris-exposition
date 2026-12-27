@@ -1,6 +1,6 @@
 """Draw the furs, cloths, card and carpets of Fourrures MAX as one atlas.
 
-Writes src/max.webp and tools/storefront/max.json (regions). The plate is black
+Writes src/places/bridge/shops/max.webp and tools/storefront/max.json (regions). The plate is black
 and white: shapes and tones follow it, hues are inferred. The card repeats the
 traced panel, as the plate shows. Usage: python tools/storefront/max_prints.py <bold-font.ttf>
 """
@@ -301,7 +301,7 @@ plain('cord', (198, 180, 144), 0.12, 0.8, 1116, 1240, w=60)
 # Browsers lose the colour of clear texels, which drew a dark line round every hair.
 # The cut-off is at half, so this floor keeps the colour and stays unseen.
 atlas[..., 3] = np.maximum(atlas[..., 3], 72)
-Image.fromarray(atlas).save(root / 'src/max.webp', quality=88, method=6, alpha_quality=80)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/max.webp', quality=88, method=6, alpha_quality=80)
 (root / 'tools/storefront/max.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

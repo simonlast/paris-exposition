@@ -118,7 +118,7 @@ def errors(p, k):
 
 # The stone edge of the quay at the lower right: its horizontal place at three
 # heights. The coping ends 0.51 m on the river side of the abutment line, see
-# westEdge in src/quayBoat.ts and the cap in src/landscape.ts.
+# westEdge in src/places/quays/quayBoat.ts and the cap in src/ground/landscape.ts.
 edge = np.array([[2450, 1300], [2350, 1500], [2240, 1720]], float)
 along = np.linspace(-104, -90, 57)
 root = np.sqrt(1.01)

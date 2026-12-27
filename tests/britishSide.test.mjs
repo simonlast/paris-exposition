@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { britain } from '../src/places/britain/index.ts'
 import { britishSide } from '../src/places/britain/side.ts'
-import { group, flush } from '../src/kit.ts'
+import { group, flush } from '../src/kit/kit.ts'
 import { britishPlaster } from './britishScene.mjs'
 import { britishFrame } from '../src/places/britain/metal.ts'
-import { places, groundHeight, rad } from '../src/model.ts'
-import { findMatch } from '../src/matches.ts'
+import { places, groundHeight, rad } from '../src/world/model.ts'
+import { findMatch } from '../src/archive/matches.ts'
 
 test('British gallery · four recessed glazed bays and thirteen channels at the river niche', () => {
   const site = places.find((p) => p.ref === '76' && p.w > 40)

@@ -179,6 +179,6 @@ function pack() {
     console.log(k, flat.length, 'points', faces.length, 'faces')
   }
   const file = gzipSync(Buffer.concat([Buffer.from(Uint32Array.from(head).buffer), ...chunks]), { level: 9 }) // prettier-ignore
-  writeFileSync(new URL('../../src/curtains.bin', import.meta.url), file)
+  writeFileSync(new URL('../../src/places/bridge/shops/curtains.bin', import.meta.url), file)
   console.log(file.length, 'bytes')
 }

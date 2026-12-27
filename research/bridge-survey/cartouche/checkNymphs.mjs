@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { keyCasting } from '../../../src/keyCasting.ts'
-import { bridgeIron } from '../../../src/bridgeIron.ts'
+import { keyCasting } from '../../../src/places/bridge/keyCasting.ts'
+import { bridgeIron } from '../../../src/places/bridge/bridgeIron.ts'
 const b = readFileSync(process.argv[2] || 'nymphs.bin')
 const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
 const [tag, n, ni, mi] = new Uint32Array(buf, 0, 4)

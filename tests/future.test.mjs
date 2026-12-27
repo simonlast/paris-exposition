@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { future } from '../src/future.ts'
-import { matches, findMatch } from '../src/matches.ts'
+import { future } from '../src/places/bridge/shops/future.ts'
+import { matches, findMatch } from '../src/archive/matches.ts'
 import originals from '../research/photographs/originals.json' with { type: 'json' }
-import lamps from '../src/lampSources.json' with { type: 'json' }
+import lamps from '../src/archive/surveys/lampSources.json' with { type: 'json' }
 
 test('The comparison queue links each source to a registered view without borrowing its camera', () => {
   const graded = new Set(matches.map((m) => m.id))

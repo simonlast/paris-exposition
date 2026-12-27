@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 import assert from 'node:assert/strict'
 
 // M49. noGain now bypasses the whole material treatment. plain
@@ -18,7 +18,7 @@ function change(src, from, to) {
   return src.replace(from, to)
 }
 function variant(trial, src, id) {
-  if (id.endsWith('/src/pomone.ts')) {
+  if (id.endsWith('/src/places/pomone/pomone.ts')) {
     if (trial === 'flat' || trial === 'plain')
       src = change(
         src,
@@ -88,7 +88,7 @@ try {
       )
       await page.goto(server.resolvedUrls.local[0] + 'study.html')
       await page.evaluate(async () => {
-        window.draw = await (await import('/src/world.ts')).world(document.querySelector('canvas'))
+        window.draw = await (await import('/src/app/world.ts')).world(document.querySelector('canvas'))
       })
       mkdirSync(directory + '/' + trial, { recursive: true })
       for (const [key, view, crop] of cases) {

@@ -1,4 +1,4 @@
-"""Put the carved Victories into src/italy/reliefs.bin in place of the first ones.
+"""Put the carved Victories into src/places/italy/reliefs.bin in place of the first ones.
 
   python pack.py vL-h.npz vR-h.npz
 """
@@ -10,7 +10,7 @@ spec=importlib.util.spec_from_file_location('reliefs',at/'pack.py');reliefs=impo
 CELL=1/800
 def old():
     """the panels as they stand in the file"""
-    b=open(at.parents[1]/'src/italy/reliefs.bin','rb').read();k=4;out=[]
+    b=open(at.parents[1]/'src/places/italy/reliefs.bin','rb').read();k=4;out=[]
     for _ in range(struct.unpack('<I',b[:4])[0]):
         n,f,x,y,_z,q=struct.unpack('<2I4f',b[k:k+24]);k+=24
         v=np.frombuffer(b[k:k+n*6],'<i2').reshape(-1,3)*q+[x,y,0];k+=n*6

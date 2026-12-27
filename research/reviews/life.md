@@ -1,6 +1,6 @@
 # Period furniture
 
-Loose things on the grounds: chairs, plant crates, tubs, stone planters, a signpost and kiosks. No people, at Simon's request (22 December 2026). Positions are in [sites.ts](../../src/life/sites.ts), each with the plate it was read from. Plants come from `gardens.ts`.
+Loose things on the grounds: chairs, plant crates, tubs, stone planters, a signpost and kiosks. No people, at Simon's request (22 December 2026). Positions are in [sites.ts](../../src/kit/furniture/sites.ts), each with the plate it was read from. Plants come from `gardens.ts`.
 
 ![Photograph, before and after](life/forecourt.jpg)
 

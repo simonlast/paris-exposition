@@ -3,8 +3,8 @@
 // node tools/region.mjs 2560x1900 350,1150,320,250 old/A45593S.png new/A45593S.png
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
-import { outlines } from '../src/scoring/edges.ts'
-import { lightPattern } from '../src/scoring/light.ts'
+import { outlines } from '../src/archive/scoring/edges.ts'
+import { lightPattern } from '../src/archive/scoring/light.ts'
 
 const [, , size, rect, ...files] = process.argv
 const [w, h] = size?.split('x').map(Number) ?? []

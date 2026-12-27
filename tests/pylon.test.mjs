@@ -1,17 +1,17 @@
 import { editedCasting } from '../tools/blender/casting.mjs'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
-import { decodeGilding, loadGilding } from '../src/gilding.ts'
+import { decodeGilding, loadGilding } from '../src/kit/gilding.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { matches } from '../src/matches.ts'
-import { groundHeight, pylons, rad, walkable } from '../src/model.ts'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { pylon } from '../src/pylon.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, pylons, rad, walkable } from '../src/world/model.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { pylon } from '../src/places/bridge/pylon.ts'
 
-const file = new URL('../src/gilding.bin', import.meta.url)
+const file = new URL('../src/kit/gilding.bin', import.meta.url)
 const binary = readFileSync(file)
 const gilding = decodeGilding(
   binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),

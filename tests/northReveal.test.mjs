@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { northwest } from '../src/northQuay.ts'
+import { northwest } from '../src/places/quays/northQuay.ts'
 
 test('Rol 751 · diagonal splay meets both jambs and leaves the right passage open', () => {
   const scene = new T.Scene()

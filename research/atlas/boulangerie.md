@@ -1,6 +1,6 @@
 # The bakery of the French village, Au Pain de France
 
-Plot 120 J, by Alfred Levard, run by the baker Kern, between the inn and Ti Breiz: a hall open to the street on four thick pillars, under a tall roof of red tiles with white cement hips, and behind it an oven with a tall slab of a chimney in whitewashed brick, 65 cm thick and tied to the hall by two irons (A45440). Code in `src/albert/boulangerie*.ts`, all measures in `boulangeriePlan.ts`. The terrace of brick piers on the river walk belongs to the same yard. It is drawn by `teaTerrace` in `src/outer/bretagneGarden.ts`.
+Plot 120 J, by Alfred Levard, run by the baker Kern, between the inn and Ti Breiz: a hall open to the street on four thick pillars, under a tall roof of red tiles with white cement hips, and behind it an oven with a tall slab of a chimney in whitewashed brick, 65 cm thick and tied to the hall by two irons (A45440). Code in `src/places/albert/boulangerie*.ts`, all measures in `boulangeriePlan.ts`. The terrace of brick piers on the river walk belongs to the same yard. It is drawn by `teaTerrace` in `src/places/outer/bretagneGarden.ts`.
 
 ## Sources
 

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { deck, eastAxis, eastCentral, galleryAt } from '../src/model.ts'
-import { delzaFrame } from '../src/drapery.ts'
-import { tetard, tetardDoor } from '../src/tetard.ts'
+import { deck, eastAxis, eastCentral, galleryAt } from '../src/world/model.ts'
+import { delzaFrame } from '../src/places/bridge/shops/drapery.ts'
+import { tetard, tetardDoor } from '../src/places/bridge/shops/tetard.ts'
 import { tetardStock } from '../tools/storefront/stock.mjs'
 import { lattice } from '../tools/storefront/tetard_lattice.mjs'
 
 import { tetard as pose } from '../tools/studies.mjs'
 import { lens } from '../tools/lens.mjs'
-import { future } from '../src/future.ts'
+import { future } from '../src/places/bridge/shops/future.ts'
 
 const wall = eastAxis + eastCentral.half
 const parts = [],

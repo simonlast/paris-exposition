@@ -1,6 +1,6 @@
 """Draw the wallpaper, veneers and cards of the Pleyel shop as one atlas.
 
-Writes src/pleyel.webp, tools/storefront/pleyel.json (regions) and
+Writes src/places/bridge/shops/pleyel.webp, tools/storefront/pleyel.json (regions) and
 tools/storefront/pleyel_plates.json (the sign, cut along its grooves). The
 wallpaper, letters and discs were traced from Maciet 309-20-39. Hues are
 inferred, since the plate is grey.
@@ -249,7 +249,7 @@ def score(w=190, h=240):
 place('score', score(), 1480, 1804)
 place('cover', tone(200, 150, (150, 84, 58), (0.02, 0.8), (0.03, 20)), 1700, 1804)
 
-Image.fromarray(atlas).save(root / 'src/pleyel.webp', quality=90, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/pleyel.webp', quality=90, method=6)
 (root / 'tools/storefront/pleyel.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

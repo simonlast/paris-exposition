@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { belgium } from '../src/belgium.ts'
-import { places, rad, groundHeight, walkable, belgianSteps } from '../src/model.ts'
-import { group, flush } from '../src/kit.ts'
+import { belgium } from '../src/places/belgium/belgium.ts'
+import { places, rad, groundHeight, walkable, belgianSteps } from '../src/world/model.ts'
+import { group, flush } from '../src/kit/kit.ts'
 import { belgianAvenue as lens } from '../tools/studies.mjs'
 
 const site = places.find((p) => p.ref === '75')

@@ -1,6 +1,6 @@
 // Hold the scan fixed. Map every gained or lost oriented contour to the
 // original negative, including the origin of a registered detail crop.
-import { outlines } from '../src/scoring/edges.ts'
+import { outlines } from '../src/archive/scoring/edges.ts'
 export function recallDelta(scan, before, after, width, height, rect) {
   const [x, y, w, h] = rect
   const hits = new Uint8Array(scan.length)

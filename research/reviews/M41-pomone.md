@@ -34,7 +34,7 @@ I made the leaf sprays. I reviewed the assembled broad leading, fans and name st
 
 ### Evidence and changes
 
-Use the 2560 × 1900 A47152S scan, upper-left pixel origin. Corners (940,741), (1503,709), (1498,1190), (940,1197) map onto a 534 × 435 cm rectangle. The cuts in `src/pomoneLights.ts` use half-centimetres. Rectification removes perspective but leaves parallax between the leading and raised details.
+Use the 2560 × 1900 A47152S scan, upper-left pixel origin. Corners (940,741), (1503,709), (1498,1190), (940,1197) map onto a 534 × 435 cm rectangle. The cuts in `src/places/pomone/pomoneLights.ts` use half-centimetres. Rectification removes perspective but leaves parallax between the leading and raised details.
 
 The plate shows opposed rows of pale, curved strokes with broad shoulders below the left-hand arc and long, tilted paired blades under the right-hand cup. The series below the middle diagonal advances in steps. Repeating a straight line of triangular prisms produced regular crossed marks. Each revised blade has a five-point outline seated in the backing, opposite winding for the two hands, and one high facet or a broken pair of ridges. The long runs interpolate the stagger. The turns use measured individual centres and estimated lengths. No continuous stem is evident. The exact facet slope, concealed edge and number of short strokes remain uncertain.
 

@@ -1,6 +1,6 @@
 # Paintings copied from photographs
 
-Murals and canvases in the scene are the works themselves, taken from period photographs. Nothing is redrawn, and no image generator touches them. `tools/paintings.py` and `tools/sgraffiti.py` write the pictures into `public/paintings`, and `src/paintings.ts` hangs them.
+Murals and canvases in the scene are the works themselves, taken from period photographs. Nothing is redrawn, and no image generator touches them. `tools/paintings.py` and `tools/sgraffiti.py` write the pictures into `public/paintings`, and `src/kit/paintings.ts` hangs them.
 
 ## Le Poète · Jean Adler
 
@@ -185,7 +185,7 @@ The National Museum in Warsaw keeps fragments and records of the six canvases. Z
 
 ## Papers, mosaics and bills of the street gates
 
-Each picture comes from one autochrome by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. `src/paintings.ts` hangs them, and `paper()` there wraps a picture round a vault or a bowl.
+Each picture comes from one autochrome by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. `src/kit/paintings.ts` hangs them, and `paper()` there wraps a picture round a vault or a bowl.
 
 | Picture | Plate | How |
 |---|---|---|
@@ -213,7 +213,7 @@ What was filled:
 
 ## Pictures of the toy village
 
-Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/jouet/court.ts` and `src/jouet/arches.ts`.
+Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/places/jouet/court.ts` and `src/places/jouet/arches.ts`.
 
 | Picture | Plates | How |
 |---|---|---|
@@ -225,7 +225,7 @@ Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung b
 
 ## The carnations of the blue barge · Paul Poiret
 
-`tools/carnations.py`, hung by `src/carnations.ts`. A47155S and A47156S, 5 October 1925, Auguste Léon, CC0, were made from one place on the quay. A45420S, 10 June 1925, shows the whole river side from the bridge. The archive's caption calls this boat Amours, a name that A47104S gives to the white one. This page only says the blue barge.
+`tools/carnations.py`, hung by `src/plants/carnations.ts`. A47155S and A47156S, 5 October 1925, Auguste Léon, CC0, were made from one place on the quay. A45420S, 10 June 1925, shows the whole river side from the bridge. The archive's caption calls this boat Amours, a name that A47104S gives to the white one. This page only says the blue barge.
 
 1. Eighteen marks on the window frames, the head and the foot of the wall give the camera, within 8 pixels. The size comes from the 20.3 m cabin already in the scene. The wall is then 1.88 m high, which is what the scene had.
 2. Both photographs show two windows, then three in one frame, then two, even about the middle of the cabin. The scene had seven equal ones. In A45420S this layout fits all twenty corners within 10 pixels.
@@ -245,7 +245,7 @@ What was filled or guessed:
 
 ## Stained glass of the Dutch pavilion · Richard Roland Holst
 
-`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
+`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/kit/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
 
 ## Pictures of the Provence pavilion
 
@@ -276,4 +276,4 @@ What was filled or guessed:
 
 ## The choir of the village church · Denis, Desvallières, Marret, De Maistre
 
-`tools/egliseMurals.py`, hung by `src/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.
+`tools/egliseMurals.py`, hung by `src/places/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.

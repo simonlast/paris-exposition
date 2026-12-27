@@ -4,17 +4,17 @@ import * as T from 'three'
 import { britishBanners } from '../src/places/britain/banners.ts'
 import { britain } from '../src/places/britain/index.ts'
 import { britishSite, britishFrame } from '../src/places/britain/metal.ts'
-import { group, flush } from '../src/kit.ts'
-import { matches } from '../src/matches.ts'
-import { rad, groundHeight } from '../src/model.ts'
+import { group, flush } from '../src/kit/kit.ts'
+import { matches } from '../src/archive/matches.ts'
+import { rad, groundHeight } from '../src/world/model.ts'
 import { britishPlaster } from './britishScene.mjs'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
-import { hoistFlags } from '../src/flags/index.ts'
-import { clothKind, keepCloth, unpackCloth } from '../src/flags/cloth.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { hoistFlags } from '../src/kit/flags/index.ts'
+import { clothKind, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 
-const pack = gunzipSync(readFileSync(new URL('../src/flags/cloth.bin', import.meta.url)))
+const pack = gunzipSync(readFileSync(new URL('../src/kit/flags/cloth.bin', import.meta.url)))
 keepCloth(unpackCloth(pack.buffer.slice(pack.byteOffset, pack.byteOffset + pack.byteLength)))
 function hung(scene) {
   britishBanners(scene)

@@ -76,8 +76,8 @@ def smooth(a, b, v):
 
 # The fair on the left bank was placed on plan-1925.jpg, which is about 2 per
 # cent too large. tools/airFrame.py measures that. Houses and streets there take
-# the frame of the fair. src/backdrop/frame.ts does the same for the monuments.
-FAIR = json.loads((ROOT / 'src/backdrop/frame.json').read_text())
+# the frame of the fair. src/places/city/frame.ts does the same for the monuments.
+FAIR = json.loads((ROOT / 'src/places/city/frame.json').read_text())
 
 
 def settle(p):
@@ -205,10 +205,10 @@ OWN = unary_union([box(*b) for b in [
     (-1480, 550, -1220, 815),  # Eiffel Tower
     (515, -480, 775, -390),  # The two palaces on the Concorde
 ]])
-# Outline of the Grand Palais, as in src/backdrop/grandPalais.ts.
+# Outline of the Grand Palais, as in src/places/city/grandPalais.ts.
 PALACE = Polygon([(-43.6, -157), (-43.6, -383), (-92, -389), (-135, -381), (-135, -321), (-199, -321), (-200, -340), (-245, -340),
                   (-245, -250), (-232, -195), (-186, -195), (-187, -218), (-135, -218), (-135, -157), (-92, -150)])
-# Drawn by src/backdrop/landmarks.ts: name, x, z, radius.
+# Drawn by src/places/city/landmarks.ts: name, x, z, radius.
 LANDMARKS = [(747, -693, 62), (69, -1373, 60), (-1837, 296, 110), (2517, 1775, 55), (2743, 1001, 72)]
 
 
@@ -293,7 +293,7 @@ CLEARED = unary_union([
     slant(-845, -600, -112, -48), slant(-705, -285, -122, -48), slant(-845, -250, 48, 110), slant(100, 395, 48, 80),
     LineString([(300, 35), (345, 35), (520, 104)]).buffer(8),
     Polygon([(296, 34), (341, 34), (341, 55.2), (306, 58.7)])])  # The slip road up from the port
-# The pavement above the river, up to the wall that src/concorde.ts draws. Its
+# The pavement above the river, up to the wall that src/places/quays/concorde.ts draws. Its
 # two rows of trees stood behind the kerb, not on the port (A-144_0005).
 RIVERSIDE = Polygon([(372, -111), (378, -124), (400, -118), (455, -95), (474, -84), (480, -40), (380, -60)])
 QUAY_ROWS = [LineString([(383, -118.5), (401, -114.3), (456, -91)]), LineString([(418, -101.5), (452, -86)])]
@@ -365,7 +365,7 @@ GROWN = [
 
 
 def avenue_trees(survey):
-    """Trees round the end of the avenue, for src/backdrop/greenery.ts."""
+    """Trees round the end of the avenue, for src/places/city/greenery.ts."""
     out = []
     for x, z, h in survey:
         p = Point(x, z)
@@ -392,9 +392,9 @@ def eased(corners, rounds=3):
     return corners
 
 
-# Lawns, as src/plazaPlan.ts lays them. They show green from the air.
+# Lawns, as src/ground/plazaPlan.ts lays them. They show green from the air.
 def avenue_lawns():
-    text = (ROOT / 'src/plazaPlan.ts').read_text()
+    text = (ROOT / 'src/ground/plazaPlan.ts').read_text()
     return [Polygon(json.loads(re.sub(r',\s*\]', ']', text.split(f'const {name}: Spot[] = ')[1].split('\n]')[0] + ']')))
             for name in ('cornerLawn', 'sideLawn', 'westLawn')]
 
@@ -435,7 +435,7 @@ def flanked(roads):
 
 
 # Woods the present survey no longer holds, clear of the pavilions among them.
-PLOTS = json.loads((ROOT / 'src/places.json').read_text())
+PLOTS = json.loads((ROOT / 'src/world/places.json').read_text())
 GROVES = [g.difference(unary_union([box(p['x'] - p['w'] / 2, p['z'] - p['d'] / 2, p['x'] + p['w'] / 2, p['z'] + p['d'] / 2)
                                     .buffer(4.5) for p in PLOTS if p['ref'] not in ('H', 'GP') or p['z'] > -200]
                                    + [PALACE.buffer(4)]))
@@ -773,7 +773,7 @@ def replant(fresh=False):
     data = zlib.decompress((ROOT / 'public/city/houses.bin').read_bytes())
     count = int(np.frombuffer(data, '<u4', 5)[4])
     old = [tuple(t) for t in np.frombuffer(data, '<i2', count * 3, 28).reshape(-1, 3) / 10]
-    path = ROOT / 'src/backdrop/avenueTrees.json'
+    path = ROOT / 'src/places/city/avenueTrees.json'
     new = avenue_trees(old)
     last = [] if fresh else json.loads(path.read_text())
     path.write_text('[\n' + ',\n'.join('  ' + json.dumps(t) for t in new) + '\n]\n')
@@ -956,7 +956,7 @@ def outskirts(out, green, roads):
 
 # Metres on either side of a kerb that the picture can tell apart.
 KERB = 6
-# Shadow of a one metre post under the walking sun of src/parisLight.ts.
+# Shadow of a one metre post under the walking sun of src/light/parisLight.ts.
 SUN = (2.0756, 0.1032)
 if __name__ == '__main__':
     main()

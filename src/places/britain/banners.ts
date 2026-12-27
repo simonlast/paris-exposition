@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { mastSite } from './garden.ts'
 import { britishFrame, tintedCasting } from './metal.ts'
-import { badges, type DesignName } from '../../flags/bunting.ts'
-import { fly, sheets } from '../../flags/index.ts'
+import { badges, type DesignName } from '../../kit/flags/bunting.ts'
+import { fly, sheets } from '../../kit/flags/index.ts'
 import { layer, type Mold } from '../../geometry/mold.ts'
 
 // Four banners hang from bars on the masts beside the British pavilion: Wales,

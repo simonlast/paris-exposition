@@ -169,7 +169,7 @@
   ],
   "shows": "The west front with its long dormer, the porch and the carved stone.",
   "files": [
-   "src/outer/bretonRelief.json"
+   "src/places/outer/bretonRelief.json"
   ]
  },
  "A45690S": {
@@ -178,7 +178,7 @@
   ],
   "shows": "The same front a few steps back. Its grain cancels that of A45689S on the carved stone.",
   "files": [
-   "src/outer/bretonRelief.json"
+   "src/places/outer/bretonRelief.json"
   ]
  },
  "A45692S": {

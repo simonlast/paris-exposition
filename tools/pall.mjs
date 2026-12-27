@@ -1,7 +1,7 @@
 // The stone pall of the tomb with a canopy in the village graveyard (A45615S), laid by gravity
 // over its four posts instead of modelled by hand.
 //
-//   node tools/pall.mjs   writes src/albert/pall.json: the grid and its points in millimetres
+//   node tools/pall.mjs   writes src/places/albert/pall.json: the grid and its points in millimetres
 //
 // The sheet is cut as in the plate: short between the posts, long at the corners. Posts,
 // height and drop are measured there (research/atlas/cimetiere.md).
@@ -114,6 +114,6 @@ console.log(
   p[at(30, 0) + 1].toFixed(2),
 )
 writeFileSync(
-  new URL('../src/albert/pall.json', import.meta.url),
+  new URL('../src/places/albert/pall.json', import.meta.url),
   JSON.stringify({ across: nu, along: nv, points: Array.from(p, (v) => Math.round(v * 1000)) }),
 )

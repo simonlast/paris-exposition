@@ -12,11 +12,11 @@ On the hosted Mac the longest part of loading is neither building nor downloadin
 
 Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then drops all but the last 64](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_pipeline_cache.h). By our count a frame that needs more than about 85 rebuilds some of them every time it is drawn, which costs 25 to 40 ms on the hosted Mac. A pipeline is one program with one vertex layout (the type, stride and instance step of each attribute), one target and one blending. `npm run perf:check` counts them per view and the limit is 80. To stay under it:
 
-- Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](../src/italy/materials.ts) and [cours/materials.ts](../src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
+- Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](../src/places/italy/materials.ts) and [cours/materials.ts](../src/places/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
 - [alike.ts](../src/renderer/alike.ts) evens out finishes that differ only in maps, vertex colours and number formats. It does so by itself for plain finishes and for code that never asks which maps are there (`USE_MAP` and the like).
 - Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
 - [blend.ts](../src/marquetry/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
-- Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/treeCrown.ts). Each step rate is a layout of its own.
+- Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/plants/treeCrown.ts). Each step rate is a layout of its own.
 
 ## What walls hide
 

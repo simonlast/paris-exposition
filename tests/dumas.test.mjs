@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { dumas, dumasZ } from '../src/dumas.ts'
-import { dumasLens } from '../src/dumasPlan.ts'
+import { dumas, dumasZ } from '../src/places/bridge/shops/dumas.ts'
+import { dumasLens } from '../src/places/bridge/shops/dumasPlan.ts'
 import { dumasStock } from '../tools/storefront/stock.mjs'
-import { workshop } from '../src/boutiques.ts'
-import { decorator } from '../src/herbstPlan.ts'
-import { deck, places } from '../src/model.ts'
+import { workshop } from '../src/places/bridge/shops/boutiques.ts'
+import { decorator } from '../src/places/bridge/shops/herbstPlan.ts'
+import { deck, places } from '../src/world/model.ts'
 
 const front = new T.MeshBasicMaterial({ transparent: true })
 const rear = front.clone()

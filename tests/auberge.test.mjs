@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { auberge, aubergeInside } from '../src/albert/auberge.ts'
-import { floor } from '../src/albert/aubergePlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { auberge, aubergeInside } from '../src/places/albert/auberge.ts'
+import { floor } from '../src/places/albert/aubergePlan.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 test('Inn · from the square over the terrace into the open room', () => {

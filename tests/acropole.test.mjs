@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { workshop, acropoleZ } from '../src/boutiques.ts'
+import { workshop, acropoleZ } from '../src/places/bridge/shops/boutiques.ts'
 import { acropoleStock } from '../tools/storefront/stock.mjs'
-import { matches } from '../src/matches.ts'
-import { deck, groundHeight, rad, places } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, groundHeight, rad, places } from '../src/world/model.ts'
 
 // Assemble the actual shop in its street frame without a renderer or textures.
 const plate = matches.find((m) => m.id === 'A47195')

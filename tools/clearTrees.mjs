@@ -1,6 +1,6 @@
 // Cuts trees back from buildings and takes out those whose trunk stands in one.
 // Run after a building or a tree has moved: node tools/clearTrees.mjs
-// Writes src/treeTrim.json. tools/geometry.mjs fails while anything is left.
+// Writes src/baked/treeTrim.json. tools/geometry.mjs fails while anything is left.
 import { readFile, writeFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
@@ -8,7 +8,7 @@ import { createServer } from 'vite'
 import { allowed, keepsTree, pressed, treeCheck } from '../tests/treesClear.mjs'
 import { assemble } from './assemble.mjs'
 
-const file = new URL('../src/treeTrim.json', import.meta.url)
+const file = new URL('../src/baked/treeTrim.json', import.meta.url)
 const before = await readFile(file, 'utf8')
 await writeFile(file, '[]\n')
 const server = await createServer({
@@ -19,9 +19,9 @@ const server = await createServer({
 try {
   const mod = (name) => server.ssrLoadModule('/src/' + name + '.ts')
   const { scene } = await assemble(mod)
-  const { standing } = await mod('foliage')
-  const { readTrees } = await mod('treeMesh')
-  const packed = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
+  const { standing } = await mod('plants/foliage')
+  const { readTrees } = await mod('plants/treeMesh')
+  const packed = gunzipSync(await readFile(new URL('../src/plants/trees.bin', import.meta.url)))
   const forms = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
   const check = treeCheck(scene, forms)
   // The least change that clears the building: narrower, lower, or drawn up

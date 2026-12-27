@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { outer } from '../src/outer/plan.ts'
-import { centralHit, east, high, rooms, step } from '../src/outer/centralPlan.ts'
-import { northTrees } from '../src/northTrees.ts'
+import { outer } from '../src/places/outer/plan.ts'
+import { centralHit, east, high, rooms, step } from '../src/places/outer/centralPlan.ts'
+import { northTrees } from '../src/plants/northTrees.ts'
 
 test('The exchange is solid, and its step is free', () => {
   for (const [x, z] of [

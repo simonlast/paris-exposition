@@ -1,11 +1,11 @@
-// Packs the pictures of the first steps (tools/makeOutlook.mjs) for src/outlook.ts.
+// Packs the pictures of the first steps (tools/makeOutlook.mjs) for src/loading/outlook.ts.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { kept, names } from './outlook.mjs'
 
 /**
- * `places` are where they were taken (`Way` in src/outlook.worker.ts), the entrance first, and `shots` the six of each: the picture
+ * `places` are where they were taken (`Way` in src/loading/outlook.worker.ts), the entrance first, and `shots` the six of each: the picture
  * and how far away all in it is, both `side` dots wide. The entrance keeps its size, as visitors
  * stand there longest. The others are for eyes that move.
  */

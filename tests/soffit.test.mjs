@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { paintedBoard } from '../src/soffitBoard.ts'
+import { paintedBoard } from '../src/places/bridge/shops/soffitBoard.ts'
 
 test('Leaves, flowers and the pale branch of the ceiling panel stand off its ground, both ways round and at each rail cut', () => {
   for (const [sign, span] of [

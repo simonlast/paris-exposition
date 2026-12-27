@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { bridgeCasting, ironPitch, underBridge } from '../src/bridgeIron.ts'
-import { bridgePoint, railOffset } from '../src/bridgeSurvey.ts'
+import { bridgeCasting, ironPitch, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { bridgePoint, railOffset } from '../src/archive/surveys/bridgeSurvey.ts'
 
 const mesh = new T.Mesh(bridgeCasting(underBridge), new T.MeshBasicMaterial({ side: T.DoubleSide }))
 // Intersect the modelled upright's vertical generators with a horizontal scan line.

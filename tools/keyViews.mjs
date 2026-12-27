@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
-import { keyCasting } from '../src/keyCasting.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 
 const directory = 'research/bridge-survey/cartouche'
 const out = resolve(process.env.KEY_OUT || '.test/key')
@@ -184,7 +184,7 @@ try {
     await page.route('**/ref-' + id + '.jpg', (r) => r.fulfill({ path, contentType: 'image/jpeg' }))
   await page.goto(server.resolvedUrls.local[0] + 'study.html')
   await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     window.draw = await world(document.querySelector('canvas'), (cam) => (window.eye = cam))
   })
   for (const view of views) {

@@ -20,7 +20,7 @@ The [east stair and gallery](../garden.md) have their own urns, chairs, turf, st
 
 ## In the simulation
 
-[Front](../../src/pomone.ts) · [Glass](../../src/pomoneLights.ts) · [Covered walk](../../src/pomoneBeds.ts) · [Garden checks](../../tests/garden.test.mjs) · [Feedback P03–P07](../../docs/feedback.md)
+[Front](../../src/places/pomone/pomone.ts) · [Glass](../../src/places/pomone/pomoneLights.ts) · [Covered walk](../../src/places/pomone/pomoneBeds.ts) · [Garden checks](../../tests/garden.test.mjs) · [Feedback P03–P07](../../docs/feedback.md)
 
 Compare a rectified repeat with the next bay, then inspect the cast shadow, transmission and highlights from the moving camera. A convincing outline alone cannot pass the interior pattern.
 
@@ -113,7 +113,7 @@ The two [October front exposures](pomone.md#second-exposure-of-the-front) agree 
 
 [Full A47099](../../public/photos/full/A47099.jpg) · [Museum record](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-galerie-des-boutiques-francaises-125-m-le-long-de-la-gare-des-invalides/617a7a42cf8b8968b337a51a) · [Camera ambiguity](../holdouts.md#gallery-beside-the-station). Auguste Léon, 24 September 1925, Musée départemental Albert-Kahn, Département des Hauts-de-Seine. CC0 1.0.
 
-The long screen belongs to the station-side gallery, plot 50. The October front has its dark corner around x205 y1061. The eaves run left to x94 y1110 and right to x388 y1072. In June, inspect A45587S x1840–2505. The first narrow opening behind the pier admits daylight. The corner and side bay are rebuilt in [the garden](../../src/pomoneGarden.ts). Gallery position, short return length, the shallow roof behind the parapet and the tree depth are fitted estimates. The full 125 m gallery has yet to be detailed.
+The long screen belongs to the station-side gallery, plot 50. The October front has its dark corner around x205 y1061. The eaves run left to x94 y1110 and right to x388 y1072. In June, inspect A45587S x1840–2505. The first narrow opening behind the pier admits daylight. The corner and side bay are rebuilt in [the garden](../../src/places/pomone/pomoneGarden.ts). Gallery position, short return length, the shallow roof behind the parapet and the tree depth are fitted estimates. The full 125 m gallery has yet to be detailed.
 
 In A47099 the dark horizontal tie alternates between passing under the small paired coils centred on the piers and crossing exposed fields. Look closely at x1217–1610 below the band for a rolled head with transverse ribs. The light passes around a round shaft with five collars. Compare the overlapping drops above the grille at x1643–1844 y594–820 with the lower group at y835–950. Neither the material of the carved clusters nor the exact count of concealed ribs is certain. The grille has four openings across and five down. The fourth was lost in shadow in the earlier oblique reading. [Counts and relief](../reviews/M74.md#gallery) use September and both October exposures. The planted boxes and framed displays vary. Verify individual locations before populating the walk.
 

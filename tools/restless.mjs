@@ -26,9 +26,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { comparisonViews } from '../src/matches.ts'
-import { pace } from '../src/flight.ts'
-import { approach, flightFloor, places, walkable } from '../src/model.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { pace } from '../src/app/flight.ts'
+import { approach, flightFloor, places, walkable } from '../src/world/model.ts'
 
 const args = process.argv.slice(2)
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)

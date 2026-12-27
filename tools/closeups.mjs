@@ -22,8 +22,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { comparisonViews, photoPath } from '../src/matches.ts'
-import { walkable, walkingEye } from '../src/model.ts'
+import { comparisonViews, photoPath } from '../src/archive/matches.ts'
+import { walkable, walkingEye } from '../src/world/model.ts'
 import { asTheSite } from './newWay.mjs'
 import { openStage, tidy } from './stage.mjs'
 

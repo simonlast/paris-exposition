@@ -384,7 +384,7 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     await now.over.idle()
     await wait()
   }
-  // As the page does before its door opens (src/world.ts).
+  // As the page does before its door opens (src/app/world.ts).
   joined.unseen(!!shows)
   for (let k = 0, still = 0; !unrested && k < 900 && still < 6; k++) {
     if (k % 8 === 0) now.renderer.shadowMap.needsUpdate = true

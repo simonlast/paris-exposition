@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { galleryAt } from '../src/model.ts'
-import { pieces as boardPieces, plaque, signDepth, signs } from '../src/simultaneName.ts'
-import { bayScale, simultane } from '../src/simultane.ts'
+import { galleryAt } from '../src/world/model.ts'
+import { pieces as boardPieces, plaque, signDepth, signs } from '../src/places/bridge/shops/simultaneName.ts'
+import { bayScale, simultane } from '../src/places/bridge/shops/simultane.ts'
 import { simultaneStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

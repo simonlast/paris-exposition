@@ -43,9 +43,9 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'flicker.html')
   const photos = await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
-    const { tilt } = await import('/src/flight.ts')
-    const { comparisonViews, walkingAxis } = await import('/src/matches.ts')
+    const { world } = await import('/src/app/world.ts')
+    const { tilt } = await import('/src/app/flight.ts')
+    const { comparisonViews, walkingAxis } = await import('/src/archive/matches.ts')
     const canvas = document.getElementById('view')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')

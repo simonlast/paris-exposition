@@ -163,7 +163,7 @@ def facing(im, seeds=(1, 2, 3)):
 
 
 def wall(y):
-    """How far the pedestal's foot stands out before its face, by height (src/pylon.ts)."""
+    """How far the pedestal's foot stands out before its face, by height (src/places/bridge/pylon.ts)."""
     return np.interp(y, [1.51, 1.6, 1.74, 1.86, 2, 2.12, 2.24, 2.32], [0.53, 0.46, 0.34, 0.24, 0.16, 0.1, 0.06, 0]).astype('f4')
 
 

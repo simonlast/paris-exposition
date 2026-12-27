@@ -1,6 +1,6 @@
 // The whole fair, put together with the ready-made files of a build and without
 // them, must be the same to the last bit. A builder that passes through made() of
-// src/workshop/made.ts with a key that leaves something out fails here. So does a
+// src/loading/workshop/made.ts with a key that leaves something out fails here. So does a
 // large shape whose light version is told apart wrongly from the full one.
 //   npm run check:ready
 import assert from 'node:assert/strict'
@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib'
 import { createServer } from 'vite'
 import { assemble } from '../tools/assemble.mjs'
 import { readyShapes } from '../tools/shapes.mjs'
-import { open } from '../src/workshop/stored.ts'
+import { open } from '../src/loading/workshop/stored.ts'
 
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
 const { files, later } = await readyShapes(root)
@@ -30,8 +30,8 @@ async function build(ready) {
     logLevel: 'error',
   })
   if (ready) {
-    const { receive } = await server.ssrLoadModule('/src/workshop/jobs.ts')
-    const { unpack } = await server.ssrLoadModule('/src/workshop/pack.ts')
+    const { receive } = await server.ssrLoadModule('/src/loading/workshop/jobs.ts')
+    const { unpack } = await server.ssrLoadModule('/src/loading/workshop/pack.ts')
     const read = async ({ path }) => open(gunzipSync(readFileSync(path)))
     const whole = []
     for (const file of later) whole.push((await read(file)).flatMap(({ pack }) => unpack(pack)))

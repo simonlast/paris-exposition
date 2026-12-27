@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { nursery, raisePlants } from '../src/bedding.ts'
-import { framed, leavesOf, NearLeaves, reached } from '../src/nearLeaves.ts'
-import { needles, sprigged } from '../src/sprigs.ts'
+import { nursery, raisePlants } from '../src/plants/bedding.ts'
+import { framed, leavesOf, NearLeaves, reached } from '../src/plants/nearLeaves.ts'
+import { needles, sprigged } from '../src/plants/sprigs.ts'
 
 const area = (position, index, from, to) => {
   let sum = 0

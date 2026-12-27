@@ -8,7 +8,7 @@ import pymupdf
 from PIL import Image, ImageFilter
 
 source = Path(__file__).with_name('soffit.svg')
-target = Path('src/soffitPaint.webp')
+target = Path('src/places/bridge/shops/soffitPaint.webp')
 size = 640, 840
 with pymupdf.open(stream=source.read_bytes(), filetype='svg') as doc:
     pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(4,4), alpha=False)

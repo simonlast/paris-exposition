@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { herbst } from '../src/herbst.ts'
-import { decorator } from '../src/herbstPlan.ts'
+import { herbst } from '../src/places/bridge/shops/herbst.ts'
+import { decorator } from '../src/places/bridge/shops/herbstPlan.ts'
 import { herbstStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

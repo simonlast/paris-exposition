@@ -10,15 +10,15 @@ import {
   seats,
   signposts,
   standards,
-} from '../src/life/sites.ts'
-import { matches } from '../src/matches.ts'
-import { survey } from '../src/survey.ts'
-import { banks, inside, places, stops, walkable } from '../src/model.ts'
-import { foldedChair, ironChair, slatChair } from '../src/life/chairs.ts'
-import { cafeTable, parkBench } from '../src/life/seating.ts'
-import { crate, kiosk, trough, tub } from '../src/life/stands.ts'
-import { noticeBoard, signpost } from '../src/life/signs.ts'
-import { bicycle, chest, fountain } from '../src/life/street.ts'
+} from '../src/kit/furniture/sites.ts'
+import { matches } from '../src/archive/matches.ts'
+import { survey } from '../src/archive/surveys/survey.ts'
+import { banks, inside, places, stops, walkable } from '../src/world/model.ts'
+import { foldedChair, ironChair, slatChair } from '../src/kit/furniture/chairs.ts'
+import { cafeTable, parkBench } from '../src/kit/furniture/seating.ts'
+import { crate, kiosk, trough, tub } from '../src/kit/furniture/stands.ts'
+import { noticeBoard, signpost } from '../src/kit/furniture/signs.ts'
+import { bicycle, chest, fountain } from '../src/kit/furniture/street.ts'
 
 test('Furniture stands clear of buildings and of the camera stations', () => {
   const things = [...seats.map(([x, z]) => ({ x, z })), ...crates, ...signposts, ...kiosks, ...chests]

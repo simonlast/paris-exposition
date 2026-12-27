@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { carving } from '../src/carving.ts'
-import { acropoleHeights } from '../src/acropoleCast.ts'
+import { carving } from '../src/kit/carving.ts'
+import { acropoleHeights } from '../src/places/bridge/shops/acropoleCast.ts'
 const g = carving()
 const { widthSegments: nx, heightSegments: ny } = g.parameters
 // 570 x 356 chart traced on A47195, y down. Projection in mm after street.ts places the panel.

@@ -1,7 +1,7 @@
 // Walks a stretch of the fair for ownWork.mjs. The page's work is timed there, not the card's.
 import { places } from '/tools/proof/views.mjs'
 import { wayThrough, viewsAlong } from '/tools/proof/roam.mjs'
-import { entrance } from '/src/flight.ts'
+import { entrance } from '/src/app/flight.ts'
 
 const none = () => {}
 const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
@@ -22,7 +22,7 @@ const toAndFro = ([x, z, yaw]) =>
 export async function ready(metres, each, asks = 0, at = undefined) {
   Object.assign(probe, window.renderProbe)
   window.renderProbe = probe
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
   const { over } = probe
   // The pretend card misses nothing. So steps are asked for by chance, as many as `asks` says.

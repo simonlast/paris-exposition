@@ -29,7 +29,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 | Houses east of the esplanade, z 510    |         +3 |         +7 |
 | Invalides, front (0, 731)              |         +2 |        +13 |
 
-- **Placing something read off IGN or OpenStreetMap on the left bank?** Carry it over with `settle` in `src/backdrop/frame.ts`. `tools/parisCity.py` does it for the houses and streets.
+- **Placing something read off IGN or OpenStreetMap on the left bank?** Carry it over with `settle` in `src/places/city/frame.ts`. `tools/parisCity.py` does it for the houses and streets.
 - **Placing something read off `plan-1925.jpg` or fitted to pavilions?** Change nothing.
 - **The right bank follows the survey**, see below. Do not carry anything there with that map.
 - Beyond the edge of the photograph (x -330 to 400) the map is a guess. It fades out between 1,000 and 1,200 m from the bridge.
@@ -44,14 +44,14 @@ Since release 24 everything north of the river follows plans VI, VII, IX and XI 
 | --- | --- | --- |
 | VI | Bridge to the Concorde | `x = 405.347 - 0.18498 X - 0.021983 Y`, `z = -92.345 + 0.021983 X - 0.18498 Y` |
 | VII | Pont des Invalides to the bridge | `x = 104.123 - 0.190347 X - 0.0201329 Y`, `z = -50.476 + 0.0207078 X - 0.1874755 Y` |
-| IX, XI | Cours Albert I<sup>er</sup> | `frames` in [`src/albert/plan.ts`](../../src/albert/plan.ts) |
+| IX, XI | Cours Albert I<sup>er</sup> | `frames` in [`src/places/albert/plan.ts`](../../src/places/albert/plan.ts) |
 
 X and Y are pixels of the plate scaled to 1900 wide. Scripts are in `outline/north-block/` of the shared folder.
 
 - **Trust the plan over A-144_0025 away from the bridge.** Its camera was solved on the four pylons. East of x 140 it reads 2 to 4 m wrong, and on the low quays about 2 m too far south.
-- **Trust photographs for shape, and the plan for size.** A pavilion fitted to its photographs alone can be any size. Sweden stood 16% too large until plate VI fixed its front at 9 m. Bretagne was 13% too large, Poland 5%. The quickest check is to lay the footprint that stops a visitor (`inside` in `src/model.ts`), the cameras and the trunks over the plan: a trunk or a fence in front of a lens means that something has the wrong size. Poland was 8 m too long behind a correct front; the section's own floor plan and three photographs settled it (`polishPlan` in `src/cours/plan.ts`). The Netherlands and Czechoslovakia stand at their places on plate VI since then.
+- **Trust photographs for shape, and the plan for size.** A pavilion fitted to its photographs alone can be any size. Sweden stood 16% too large until plate VI fixed its front at 9 m. Bretagne was 13% too large, Poland 5%. The quickest check is to lay the footprint that stops a visitor (`inside` in `src/world/model.ts`), the cameras and the trunks over the plan: a trunk or a fence in front of a lens means that something has the wrong size. Poland was 8 m too long behind a correct front; the section's own floor plan and three photographs settled it (`polishPlan` in `src/places/cours/plan.ts`). The Netherlands and Czechoslovakia stand at their places on plate VI since then.
 - **The main gate** is a compromise. Plan VII puts its middle at x 0.6 and its front pillars at z -161.3. A46137S, which looks across it to the clock tower, wants 1.5 m further west and 1 m further north. It stands at -0.2 and -162.6. RP-F-2012-96-155, from the Petit Palais, asks for the same: with the camera solved on the gate's own shafts, the clock tower comes out 0.75 degrees too far right, which a gate about 1.5 m further west would mend.
-- **Trunks, kerbs and boards** come straight from the plans: `src/northTrees.json`, `src/ground/layout.ts` and `src/gates/fencePlan.ts`.
+- **Trunks, kerbs and boards** come straight from the plans: `src/plants/northTrees.json`, `src/ground/layout.ts` and `src/places/gates/fencePlan.ts`.
 - Do not move the palaces, the clock tower or L'Esprit Nouveau. They follow the survey, and plan VII agrees with them.
 - To lay the slanted scan flat, a pixel of the 3600 px picture is 1.79195 pixels of the full scan, from (147.9, 151.0). Scaling by the widths is wrong by 5% and moves the ground by up to 10 m.
 
@@ -68,7 +68,7 @@ Pixels of the full scan (steedman 145): `x = (1156 - X) * 0.47`, `z = (1400 - Y)
 - Fits that agree with each other can all be wrong. The Lambert gardens' cameras agreed and were 10 m out. Italy was fitted to two views from the same side and was 4.5 m out. Tie every fit to a point measured from elsewhere.
 - Solve several plates at once with one shared layout, and give the air positions as loose limits.
 - A camera height of about 1.55 m gives the scale.
-- `src/places.json` holds the general plan, and `src/model.ts` overrides many sizes and positions. Check both before calling a building wrong.
+- `src/world/places.json` holds the general plan, and `src/world/model.ts` overrides many sizes and positions. Check both before calling a building wrong.
 - Museum dates can be wrong. A47963 is catalogued as 30 November, but its shadows fit mid-September.
 
 ## Adding a photo comparison

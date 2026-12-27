@@ -8,11 +8,11 @@ Separate the shallow crown above the little dark openings from the much longer f
 
 ## Interpretation and limits
 
-A change in tangent near the cap is clearer than curvature along the roof slope. Measure both relative to the lens and the octagonal plan. Patout plate 48, plan 7 informs the [geometry study](../../src/primavera.ts). The original does not establish species or calibrated foliage or plaster colour. The September photograph and the simulated June planting can differ.
+A change in tangent near the cap is clearer than curvature along the roof slope. Measure both relative to the lens and the octagonal plan. Patout plate 48, plan 7 informs the [geometry study](../../src/places/primavera/primavera.ts). The original does not establish species or calibrated foliage or plaster colour. The September photograph and the simulated June planting can differ.
 
 ## In the simulation
 
-[Placement and seating](../../src/primaveraSites.ts) · [Tests](../../tests/primavera.test.mjs) · [Shared vegetation](environment.md) · [Feedback P01, P02, F01](../../docs/feedback.md)
+[Placement and seating](../../src/places/primavera/primaveraSites.ts) · [Tests](../../tests/primavera.test.mjs) · [Shared vegetation](environment.md) · [Feedback P01, P02, F01](../../docs/feedback.md)
 
 Check the summit and shoulder from the original lens. Then walk toward the shaft to reveal any flat plant sheets, exposed understructure, unnaturally regular trails or hard edges in the curved crown.
 

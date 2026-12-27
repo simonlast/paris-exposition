@@ -11,7 +11,7 @@ python3 research/bridge-survey/water/rays.py
 python3 research/bridge-survey/water/rays.py --pair .test/comparisons/A73764X.jpg
 ```
 
-The [script](rays.py) freezes [camera](../../../src/matches.ts), [river](../../../src/renderer/river.ts), [span](../../../src/bridgeProfile.ts) and [survey](../../../src/bridgeSurvey.ts) inputs from `33977a4cf238`. Recheck these before comparing a changed camera or bridge. Units are metres, +x toward Concorde, +z south, +y up, water y = −8.
+The [script](rays.py) freezes [camera](../../../src/archive/matches.ts), [river](../../../src/renderer/river.ts), [span](../../../src/places/bridge/bridgeProfile.ts) and [survey](../../../src/archive/surveys/bridgeSurvey.ts) inputs from `33977a4cf238`. Recheck these before comparing a changed camera or bridge. Units are metres, +x toward Concorde, +z south, +y up, water y = −8.
 
 The 1896 × 724 comparison contains two 942 × 699 panels starting at (0,25) and (954,25). Local coordinates start at the upper left of each panel. Pixel (x,y) samples (x+½,y+½). Scale these edge-relative coordinates by (2560/942,1899/699) for the original scan. The solver uses the integer viewport aspect, positive screen y down, the shifted principal point, and the YXZ rotation including roll. The continuous panel ray (170,434) meets the water at (−37.63733,−8,7.64598), checked against Three.js unprojection.
 

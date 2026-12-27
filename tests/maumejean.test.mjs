@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { maumejean } from '../src/maumejean.ts'
-import { flush, group } from '../src/kit.ts'
-import { places, rad, walkable } from '../src/model.ts'
+import { maumejean } from '../src/places/maumejean/maumejean.ts'
+import { flush, group } from '../src/kit/kit.ts'
+import { places, rad, walkable } from '../src/world/model.ts'
 import { lens } from '../tools/lens.mjs'
 
 test('Plot 54 · one straight head, two curved heads and a bank-aligned wall', () => {

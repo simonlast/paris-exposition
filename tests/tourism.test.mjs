@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { survey } from '../src/generalSurvey.ts'
-import { groundHeight, rad, walkable } from '../src/model.ts'
-import { tourism, tourist } from '../src/outer/tourism.ts'
-import { outer } from '../src/outer/plan.ts'
+import { survey } from '../src/archive/surveys/generalSurvey.ts'
+import { groundHeight, rad, walkable } from '../src/world/model.ts'
+import { tourism, tourist } from '../src/places/outer/tourism.ts'
+import { outer } from '../src/places/outer/plan.ts'
 
 const { x, z } = outer.Tourisme
 

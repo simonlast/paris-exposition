@@ -7,7 +7,7 @@ flat, 1 cm to a unit, and added together, which halves the grain: every tooth
 and dart then stands clear. The leads were read off that picture by eye and are
 nudged here onto the brightest line. The small raised cuts are outlined where
 they stand out from the glass round them. What the shop's name hides stays bare.
-Writes src/pomoneGlass.json.
+Writes src/places/pomone/pomoneGlass.json.
 """
 import json
 import sys
@@ -402,7 +402,7 @@ def main():
 
     flatten = lambda ps: [[round(float(v), 1) for v in p.ravel()] for p in ps]
     data = {'heavy': flatten(broad), 'thin': flatten(fine), 'panes': flatten(panes), 'dim': flatten(dim), 'rims': flatten(rims), 'discs': flatten(discs), 'cuts': flatten(cuts), 'shallow': flatten(shallow), 'cracks': flatten(cracks)}
-    (root / 'src/pomoneGlass.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    (root / 'src/places/pomone/pomoneGlass.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     print(len(shallow), 'shallow,', len(panes), 'panes,', len(cuts), 'cuts,', sum(len(c) for c in cuts), 'corners,', len(cracks), 'cracks,', sum(len(c) for c in cracks), 'corners')
     if '--look' in sys.argv:
         v = cv2.cvtColor(np.clip((m + 3) / 8 * 255, 0, 255).astype('u1'), cv2.COLOR_GRAY2BGR)

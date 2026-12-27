@@ -9,7 +9,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const check = process.argv.includes('--check')
   const sky = process.argv.includes('--sky')
-  const path = sky ? 'src/shelter.bin' : 'src/delza-daylight.bin'
+  const path = sky ? 'src/baked/shelter.bin' : 'src/light/delza-daylight.bin'
   const task = sky ? 'npm run bake -- shelter' : 'npm run bake -- daylight'
   const page = await browser.newPage()
   page.on('console', (m) => console.log(m.text()))

@@ -21,7 +21,15 @@ export function plainNumbers(a: Numbers) {
 }
 
 // Whether every fourth number stands for one, such as the opacity of a colour.
-export function fourthIsOne({ array, size, step }: { array: ArrayLike<number>; size: number; step: number }) {
+export function fourthIsOne({
+  array,
+  size,
+  step,
+}: {
+  array: ArrayLike<number>
+  size: number
+  step: number
+}) {
   for (let i = 3; i < array.length; i += size) if (array[i] !== step) return false
   return true
 }

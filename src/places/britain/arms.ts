@@ -1,6 +1,6 @@
 import { setSmoothNormals } from '../../geometry/mold.ts'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
-import { relief } from '../../kit.ts'
+import { relief } from '../../kit/kit.ts'
 
 // The royal arms above the east arch. Measured in the A45534 crop beginning
 // at (1020, 535). A45535 confirms the open spaces around the supporters.

@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { decodeGilding } from '../../../src/gilding.ts'
+import { decodeGilding } from '../../../src/kit/gilding.ts'
 
-const bytes = readFileSync(new URL('../../../src/gilding.bin', import.meta.url))
+const bytes = readFileSync(new URL('../../../src/kit/gilding.bin', import.meta.url))
 const { northeast, southeast } = decodeGilding(
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
 )

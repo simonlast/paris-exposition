@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { prepareCasterPrograms, streetShadows } from '../src/renderer/shadow.ts'
 import { sunAt } from '../src/renderer/sky.ts'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 
 test('Lambert · prepare ordinary and instanced depth variants once, including off-camera casters', async () => {
   const scene = new T.Scene()

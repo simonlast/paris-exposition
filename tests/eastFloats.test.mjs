@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { eastFloats } from '../src/eastFloats.ts'
-import { waterLevel } from '../src/bridgeSurvey.ts'
+import { eastFloats } from '../src/places/quays/eastFloats.ts'
+import { waterLevel } from '../src/archive/surveys/bridgeSurvey.ts'
 
 // Upstream lens from research/bridge-survey/rol750.md. Set absolute
 // eye height since there is no matching public walk at this station.

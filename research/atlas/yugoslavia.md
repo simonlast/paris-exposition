@@ -1,6 +1,6 @@
 # Pavilion of the Serbs, Croats and Slovenes
 
-Stjepan Hribar, 1925, plot 86. Code: `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`, the outline of the painting in `src/outer/yougoslavie.json`.
+Stjepan Hribar, 1925, plot 86. Code: `src/places/outer/yougoslavie.ts`, measures in `src/places/outer/yougoslaviePlan.ts`, the outline of the painting in `src/places/outer/yougoslavie.json`.
 
 ## Evidence
 

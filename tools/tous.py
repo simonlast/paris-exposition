@@ -23,7 +23,7 @@ plates = {
     'A47995': (24.500, -4.116, 1.555, -2.716, 2849.506, 1513.375, -0.008),
 }
 blur = lambda a, s: cv2.GaussianBlur(np.float32(a), (0, 0), s)
-# The figures are the render of the wall (`ochre` in src/albert/tousShell.ts).
+# The figures are the render of the wall (`ochre` in src/places/albert/tousShell.ts).
 OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((168, 157, 139), (74, 85, 134), (172, 173, 174)))
 
 
@@ -326,7 +326,7 @@ def letters():
     cv2.fillPoly(body, [np.int32(g) for g in grounds], 0)
     oval = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
     line = lines(L, ppm, 1 - cv2.dilate(body, oval(7))) * (1 - body)
-    # The letters themselves are cut in the wall, see lettering() in src/albert/tousShell.ts.
+    # The letters themselves are cut in the wall, see lettering() in src/places/albert/tousShell.ts.
     save('letters', blur(0.004 + 0.002 * line, 0.9), wide, paint(np.where(body > 0, 90, L), line, np.ones_like(L), ppm, 0.35))
 
 

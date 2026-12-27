@@ -2332,4 +2332,4 @@ for y, panel in [(532, drum_head()), (644, garden_head())]:
     base.paste(panel.crop((0, 0, 16, 68)), (576, y))
 
 tile = Image.merge("RGBA", (regular, step, base, dots))
-tile.save("src/pomoneGold.png", optimize=True)
+tile.save("src/places/pomone/pomoneGold.png", optimize=True)

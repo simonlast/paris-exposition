@@ -1,6 +1,6 @@
 """Draw the hide, paint, glass and leathers of Chaussures Cécil as one atlas.
 
-Writes src/cecil.webp and tools/storefront/cecil.json (regions). Tones follow the
+Writes src/places/bridge/shops/cecil.webp and tools/storefront/cecil.json (regions). Tones follow the
 report plate XXI. Hues are inferred, since the plate is grey.
 Usage: python tools/storefront/cecil_prints.py
 """
@@ -108,7 +108,7 @@ card = tone(280, 160, (238, 231, 214), (0.01, 0.8))
 card[92:95, 40:120] *= 0.82
 place('card', card, 788, 1312)
 
-Image.fromarray(atlas).save(root / 'src/cecil.webp', quality=90, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/cecil.webp', quality=90, method=6)
 (root / 'tools/storefront/cecil.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

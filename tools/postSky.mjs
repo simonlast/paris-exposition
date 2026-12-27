@@ -1,5 +1,5 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { landingPost } from '../src/landingPost.ts'
+import { landingPost } from '../src/places/bridge/landingPost.ts'
 import { localVisibility } from './cosineAccess.mjs'
 
 // The two copies share the same self-occlusion. Their surroundings differ.

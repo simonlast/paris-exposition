@@ -1,8 +1,8 @@
 // Prints the camera and the sun of photographs for trace.py: node tools/light/plate/views.mjs <id> …
-import { comparisonViews } from '../../../src/matches.ts'
-import { groundHeight } from '../../../src/model.ts'
-import { parisLight } from '../../../src/parisLight.ts'
-import { weatherOf } from '../../../src/weather.ts'
+import { comparisonViews } from '../../../src/archive/matches.ts'
+import { groundHeight } from '../../../src/world/model.ts'
+import { parisLight } from '../../../src/light/parisLight.ts'
+import { weatherOf } from '../../../src/light/weather.ts'
 
 const views = {}
 for (const id of process.argv.slice(2)) {

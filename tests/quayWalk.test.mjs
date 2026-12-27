@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eyeLevel, standHeight, walkable, walkingEye, walkStep } from '../src/model.ts'
-import { landing, look, move } from '../src/flight.ts'
-import { route } from '../src/route.ts'
+import { eyeLevel, standHeight, walkable, walkingEye, walkStep } from '../src/world/model.ts'
+import { landing, look, move } from '../src/app/flight.ts'
+import { route } from '../src/app/route.ts'
 
 // Each stair from the street to the low quay by the river, corner by corner.
 const stairs = {

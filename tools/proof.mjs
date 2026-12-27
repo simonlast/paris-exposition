@@ -114,7 +114,7 @@ const sides = { new: version('new') }
 sides.old = option('old') ? version('old') : { ...sides.new, side: 'old' }
 
 if (bench || option('photos')) {
-  const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
+  const { comparisonViews } = await import(join(sides.new.path, 'src/archive/matches.ts'))
   const photos = (option('photos')?.split(',') ?? []).map((id) => {
     const m = comparisonViews.find((m) => m.id === id)
     if (!m) throw Error('No photograph ' + id)

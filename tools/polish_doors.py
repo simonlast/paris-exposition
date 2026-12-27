@@ -22,7 +22,7 @@ scale = 400  # pixels per unit of the Polish model, as in polish_hall.py
 half, foot, head = 1.95, 1.18, 4.84  # above the floor of the hall
 wide, high = round(2 * half * scale), round((head - foot) * scale)
 # Corners of flat pieces of wall in the full scans, from the cameras of
-# src/coursSurvey.ts: top left, top right, bottom right, bottom left.
+# src/archive/surveys/coursSurvey.ts: top left, top right, bottom right, bottom left.
 strip = dict(plate='A45684S', x=(1.5, 2.0), y=(2.9, 3.7), corners=[[70.2, 522.5], [174.0, 554.9], [172.1, 782.6], [68.1, 762.5]])
 gable = dict(plate='zpe', x=(-1.4, 1.25), y=(2.7, 4.1), corners=[[745.4, 218.7], [1242.8, 206.5], [1241.7, 474.9], [744.5, 477.8]])
 ochre = np.float32([184, 155, 76])

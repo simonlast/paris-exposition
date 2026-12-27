@@ -1,14 +1,14 @@
-import { standards } from '../src/clippedCrown.ts'
+import { standards } from '../src/plants/clippedCrown.ts'
 import { britishLamp } from '../src/places/britain/lamp.ts'
 import { britishArms } from '../src/places/britain/arms.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { groundHeight, places, rad, walkable } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, places, rad, walkable } from '../src/world/model.ts'
 import { britain, britishPlanting } from '../src/places/britain/index.ts'
 import { britishTrees, britishPots } from '../src/places/britain/garden.ts'
-import { group, flush } from '../src/kit.ts'
+import { group, flush } from '../src/kit/kit.ts'
 
 // Crown centres in x and top edges in y, read from both 2560 × 1900
 // photographs. The last four plants are concealed from the front.

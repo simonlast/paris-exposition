@@ -3,12 +3,12 @@ import test from 'node:test'
 import * as T from 'three'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { gant } from '../src/gant.ts'
-import { decodeDisplay, pane } from '../src/gantDisplay.ts'
-import { gantGlass, gantGlobe, gantRoof, globe, roofHeight } from '../src/gantFace.ts'
-import { gantTile, gantTileSize } from '../src/gantTile.ts'
-import { flush, group } from '../src/kit.ts'
-import { approach, inside, places, walkable } from '../src/model.ts'
+import { gant } from '../src/places/gant/gant.ts'
+import { decodeDisplay, pane } from '../src/places/gant/gantDisplay.ts'
+import { gantGlass, gantGlobe, gantRoof, globe, roofHeight } from '../src/places/gant/gantFace.ts'
+import { gantTile, gantTileSize } from '../src/places/gant/gantTile.ts'
+import { flush, group } from '../src/kit/kit.ts'
+import { approach, inside, places, walkable } from '../src/world/model.ts'
 
 const p = places.find((site) => site.ref === '46')
 const half = p.w / 2,
@@ -55,7 +55,7 @@ test('Ganterie case recesses, open door and its cord, clipped shoulders and thre
 })
 
 test('Ganterie windows hold their goods behind the glass and inside the hollow', () => {
-  const pack = gunzipSync(readFileSync(new URL('../src/gantDisplay.bin', import.meta.url)))
+  const pack = gunzipSync(readFileSync(new URL('../src/places/gant/gantDisplay.bin', import.meta.url)))
   const data = pack.buffer.slice(pack.byteOffset, pack.byteOffset + pack.byteLength)
   const [south, north, ...panels] = decodeDisplay(data)
   for (const [name, g] of panels) {

@@ -10,7 +10,7 @@ const server = await createServer({
   logLevel: 'error',
 })
 after(() => server.close())
-const { monuments, raiseMonument } = await server.ssrLoadModule('/src/backdrop/index.ts')
+const { monuments, raiseMonument } = await server.ssrLoadModule('/src/places/city/index.ts')
 
 const cell = 0.25,
   apart = 0.12

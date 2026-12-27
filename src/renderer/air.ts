@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
-import { halfSpan } from '../bridgeProfile.ts'
+import { waterLevel, skew, drift, railOffset } from '../archive/surveys/bridgeSurvey.ts'
+import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'

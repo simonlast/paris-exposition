@@ -1,6 +1,6 @@
 # Cours-la-Reine · Poland, Sweden, Monaco, Japan and the Porte de la Concorde
 
-Each building is drawn in its own frame, with its front on +z, in `src/cours/`. A camera with unknown position, turn, roll, lens and rise was solved for each plate against the edges of the model. The fits used the 960 pixel previews. Full scans were not available when this was written, so fine ornament is still a reading of small images.
+Each building is drawn in its own frame, with its front on +z, in `src/places/cours/`. A camera with unknown position, turn, roll, lens and rise was solved for each plate against the edges of the model. The fits used the 960 pixel previews. Full scans were not available when this was written, so fine ornament is still a reading of small images.
 
 | Building             | Plates                                         | What fixes the scale                                              |
 | -------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
@@ -13,7 +13,7 @@ Each building is drawn in its own frame, with its front on +z, in `src/cours/`. 
 
 ## Comparison cameras
 
-Fifteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
+Fifteen cameras are in `src/archive/surveys/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
 
 ## Read from the plates
 

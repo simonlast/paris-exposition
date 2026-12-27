@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { forecourt, clearGround, walkable } from '../src/model.ts'
-import { forecourtTrees } from '../src/forecourt.ts'
+import { forecourt, clearGround, walkable } from '../src/world/model.ts'
+import { forecourtTrees } from '../src/ground/forecourt.ts'
 import { roadway } from '../src/ground/layout.ts'
 
 test('Forecourt · groves stand off the roads and clear of the buildings', () => {

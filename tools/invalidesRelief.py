@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 
 SCALE, MIDDLE, FOOT = 55.4, 728, 1422  # Pixels to the metre, axis, ground.
-OUT = 'src/backdrop/invalidesRelief.json'
+OUT = 'src/places/city/invalidesRelief.json'
 
 # Outlines in pixels of an enlarged cut: origin, enlargement, points, thickness in metres.
 FIGURES = {

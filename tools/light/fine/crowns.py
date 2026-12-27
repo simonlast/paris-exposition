@@ -1,6 +1,6 @@
 """How much of the sun gets past everything else to the leaves of each tree: python3 crowns.py OUT [X Z]
 
-A leaf knows its own crown (`beam` in src/treeCrown.ts). What stands outside it, other crowns and
+A leaf knows its own crown (`beam` in src/plants/treeCrown.ts). What stands outside it, other crowns and
 buildings, changes slowly from leaf to leaf, so a grid of a few cells for each tree says it, in the
 space of the tree itself. The rays start where they leave the crown, as `vExit` does.
 """

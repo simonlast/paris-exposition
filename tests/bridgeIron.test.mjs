@@ -1,6 +1,6 @@
 import { smooth } from '../src/geometry/normals.ts'
 import { readFileSync } from 'node:fs'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -14,12 +14,12 @@ import {
   lampCentres,
   underBridge,
   visibleIron,
-} from '../src/bridgeIron.ts'
-import { ribTop } from '../src/bridgeProfile.ts'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
-import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/bridgeSurvey.ts'
-import { bridgeLights, lampShadow } from '../src/bridgeLights.ts'
+} from '../src/places/bridge/bridgeIron.ts'
+import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { deck, groundHeight, rad } from '../src/world/model.ts'
+import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
+import { bridgeLights, lampShadow } from '../src/places/bridge/bridgeLights.ts'
 
 const scene = new T.Scene()
 bridgeIron(scene)

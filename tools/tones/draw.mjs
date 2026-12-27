@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { comparisonViews } from '../../src/matches.ts'
+import { comparisonViews } from '../../src/archive/matches.ts'
 import { openStage, tidy } from '../stage.mjs'
 
 const args = process.argv.slice(2)
@@ -48,7 +48,7 @@ const { page, close } = await openStage({
       name: 'tones',
       enforce: 'pre',
       transform(code, id) {
-        if (!id.endsWith('/src/world.ts')) return
+        if (!id.endsWith('/src/app/world.ts')) return
         if (!code.includes(spot)) throw Error('world.ts no longer has: ' + spot)
         return code.replace(spot, spot + '\n  ;(window as any).toneKinds(scene, finishes)')
       },

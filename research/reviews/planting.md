@@ -16,7 +16,7 @@ have lobes, gaps and a skirt that hangs lower on one side, as in A45403 and A455
 
 ![A45403 and A45526 beside the scene](planting/cours.jpg)
 
-Rows seen from the ground on the Cours-la-Reine are in [coursTrees.ts](../../src/coursTrees.ts). The closed canopy seen from the air is in [canopy.ts](../../src/canopy.ts).
+Rows seen from the ground on the Cours-la-Reine are in [coursTrees.ts](../../src/plants/coursTrees.ts). The closed canopy seen from the air is in [canopy.ts](../../src/plants/canopy.ts).
 Two trunks are measured in A45403. The rest are extrapolated. The avenue row is
 clipped into a wall, as in A45526. The renders include
 the pavilions of a separate branch.
@@ -24,8 +24,8 @@ the pavilions of a separate branch.
 ## How it works
 
 - Trees were remade in December 2026 with every leaf modelled. See [how the trees are made](../foliage/trees.md). The pictures above show the earlier crowns.
-- [bedding.ts](../../src/bedding.ts) grows beds, tubs and hedges leaf by leaf, with three lighter versions for distance.
-- [gardens.ts](../../src/gardens.ts) has `lawn`, `hedge`, `cone`, `globe`, `bush` and `flowerBed` for any plot, `mound` for tubs and urns, `ledge` for planted edges at any height, and `climber` and `pier` for creeper. Call them while laying out a garden. They follow `group()` and `within()`, so a turned building can use its own frame.
+- [bedding.ts](../../src/plants/bedding.ts) grows beds, tubs and hedges leaf by leaf, with three lighter versions for distance.
+- [gardens.ts](../../src/plants/gardens.ts) has `lawn`, `hedge`, `cone`, `globe`, `bush` and `flowerBed` for any plot, `mound` for tubs and urns, `ledge` for planted edges at any height, and `climber` and `pier` for creeper. Call them while laying out a garden. They follow `group()` and `within()`, so a turned building can use its own frame.
 
 ## Limits
 

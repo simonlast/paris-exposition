@@ -1,6 +1,6 @@
 # The town hall of the French village
 
-Hector Guimard, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/albert/mairie*.ts`, all measures in `mairiePlan.ts`.
+Hector Guimard, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/places/albert/mairie*.ts`, all measures in `mairiePlan.ts`.
 
 ## Sources
 

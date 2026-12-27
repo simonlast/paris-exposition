@@ -26,7 +26,7 @@ export const fingerprint = (cast) =>
     .slice(0, 16)
 
 export async function figures() {
-  const { sites } = await import('../src/sculptureSites.ts')
+  const { sites } = await import('../src/kit/sculptureSites.ts')
   return [...new Set(sites.map((s) => s.cast))].filter((c) => !ornament.test(c)).sort()
 }
 

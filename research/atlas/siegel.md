@@ -12,7 +12,7 @@ A low barrier and open entrance fit both views better than a frontal sheet of gl
 
 ## In the simulation
 
-[Recess study](../bridge-survey/siegel/README.md) · [Mirror rays](../bridge-survey/siegel/optics.md) · [Model](../../src/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback H02 and H09](../../docs/feedback.md)
+[Recess study](../bridge-survey/siegel/README.md) · [Mirror rays](../bridge-survey/siegel/optics.md) · [Model](../../src/places/bridge/shops/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback H02 and H09](../../docs/feedback.md)
 
 Inspect from inside the recess as well as the street. The suspended letters must reflect behind the viewer and stay connected under lateral motion. Do not use the oblique view to grade hidden right-hand stock.
 

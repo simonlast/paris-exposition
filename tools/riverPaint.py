@@ -2,7 +2,7 @@
 La Tamise, on one sheet. The tent comes straight from A45418: denoised on the
 plate, laid flat and cleared of its cast. What that plate shows too small to
 lift is redrawn at the size and colour measured in A45418, A45566S and A73765X.
-src/river/sheet.ts holds the same table of places.
+src/places/river/sheet.ts holds the same table of places.
 
     python3 tools/riverPaint.py <folder with A45418.jpg, the Albert-Kahn scan>
 """

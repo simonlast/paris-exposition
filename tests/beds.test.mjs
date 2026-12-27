@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { grow, plantBedding } from '../src/bedding.ts'
+import { grow, plantBedding } from '../src/plants/bedding.ts'
 import { clusters, ready } from '../src/marquetry/cut.ts'
 
 test('Beds that are left alone on a walk look as if they had been asked at each step', () => {

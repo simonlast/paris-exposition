@@ -2,8 +2,8 @@
 // entrance and from every few metres further on, and how far away everything is in them. A little
 // more is drawn than is kept, since what a picture knows of its neighbourhood, such as the shade in
 // corners, ends at its edge.
-import { entrance } from '/src/flight.ts'
-import { eyeLevel } from '/src/model.ts'
+import { entrance } from '/src/app/flight.ts'
+import { eyeLevel } from '/src/world/model.ts'
 import { stills } from '/tools/newWayPage.js'
 
 export const more = 1.1

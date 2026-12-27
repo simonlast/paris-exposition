@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bridgeCasting, ironDatum, ironPitch, underBridge } from '../src/bridgeIron.ts'
-import { reflectedCity } from '../src/kit.ts'
-import { ribTop } from '../src/bridgeProfile.ts'
+import { bridgeCasting, ironDatum, ironPitch, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { reflectedCity } from '../src/kit/kit.ts'
+import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
 
 test('Rol 751 · shortened castings seat on the rib either side of the key', () => {
   const web = new T.Mesh(bridgeCasting(underBridge))

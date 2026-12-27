@@ -1,6 +1,6 @@
 """Draw the finishes of Paul Kiss's shop as one atlas.
 
-Writes src/kiss.webp and tools/storefront/kiss.json (regions). The plates are
+Writes src/places/bridge/shops/kiss.webp and tools/storefront/kiss.json (regions). The plates are
 black and white, so hues are inferred: iron as in the surviving grille, marble,
 oak and velvet from their tone. Usage: python3 tools/storefront/kiss_prints.py
 """
@@ -111,6 +111,6 @@ place("glass", g, 1024, 768)
 place("floor", tone((112, 88, 66), 252, 252, (0.05, 1, 1), (0.05, 20)), 512, 768)
 place("mirror", tone((150, 152, 150), 124, 124, (0.05, 30)), 768, 768)
 
-cv2.imwrite(str(root / "src/kiss.webp"), cv2.cvtColor(atlas, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
+cv2.imwrite(str(root / "src/places/bridge/shops/kiss.webp"), cv2.cvtColor(atlas, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_WEBP_QUALITY, 90])
 (root / "tools/storefront/kiss.json").write_text(json.dumps({k: [round(x, 5) for x in r] for k, r in rects.items()}, indent=2) + "\n")
 print(len(rects), "regions")

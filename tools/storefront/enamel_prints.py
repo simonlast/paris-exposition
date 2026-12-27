@@ -1,6 +1,6 @@
 """Draw the enamelled pots, ironwork and cloths of Fers émaillés as one atlas.
 
-Writes src/enamel.webp and tools/storefront/enamel.json (regions). Every pot
+Writes src/places/bridge/shops/enamel.webp and tools/storefront/enamel.json (regions). Every pot
 gets its own wrap: across is once round with the side facing the photographer
 in the middle, down is lip to foot along the measured outline. Bands, panels,
 ribs, dots and rings follow the plate. It is black and white, so the hues are
@@ -212,6 +212,6 @@ place('linen', weave(500, 500, (238, 232, 216), 0.02, 0.014), 880, y)
 place('curtain', weave(500, 500, (172, 157, 134), 0.03, 0.04), 1384, y)
 
 atlas_image = cv2.cvtColor(atlas, cv2.COLOR_RGB2BGR)
-cv2.imwrite(str(root / 'src/enamel.webp'), atlas_image, [cv2.IMWRITE_WEBP_QUALITY, 90])
+cv2.imwrite(str(root / 'src/places/bridge/shops/enamel.webp'), atlas_image, [cv2.IMWRITE_WEBP_QUALITY, 90])
 flat = {k: [round(q / S, 6) for q in r] for k, r in rects.items()}
 (root / 'tools/storefront/enamel.json').write_text(json.dumps(flat) + '\n')

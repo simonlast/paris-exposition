@@ -31,7 +31,7 @@ const server = await createServer({
       name: 'private-plate32',
       enforce: 'pre',
       transform(code, id) {
-        if (id !== resolve('src/world.ts')) return
+        if (id !== resolve('src/app/world.ts')) return
         assert(code.includes('return draw\n'), 'world factory changed')
         return code.replace(
           'return draw\n',
@@ -69,7 +69,7 @@ try {
       if (ref.width !== width || ref.height !== height)
         throw Error('Supply uncropped 623 × 814 figure 7, upright positive')
       const canvas = document.querySelector('canvas')
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       const { draw, camera, scene, T, panes } = await world(canvas)
       draw({ ...lens, y: lens.eye }, 0, { ...lens, id: 'Herbst-32' })
       const frame = canvas.toDataURL()

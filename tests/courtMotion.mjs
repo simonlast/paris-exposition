@@ -7,8 +7,8 @@ import { createServer } from 'vite'
 
 import * as T from 'three'
 import { ObjectBVH, MeshBVH, acceleratedRaycast } from 'three-mesh-bvh'
-import { pomone } from '../src/pomone.ts'
-import { rad, walkable } from '../src/model.ts'
+import { pomone } from '../src/places/pomone/pomone.ts'
+import { rad, walkable } from '../src/world/model.ts'
 
 // A nearby grille moves several pixels against its background. Compare
 // the same exposed patches of plaster on consecutive frames separately.
@@ -120,7 +120,7 @@ try {
   const samples = await page.evaluate(
     async ({ views }) => {
       const canvas = document.querySelector('canvas')
-      const draw = await (await import('/src/world.ts')).world(canvas)
+      const draw = await (await import('/src/app/world.ts')).world(canvas)
       const read = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
       read.canvas.width = 1280
       read.canvas.height = 950

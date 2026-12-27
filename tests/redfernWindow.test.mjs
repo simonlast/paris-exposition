@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { redfernWindow } from '../src/redfernWindow.ts'
+import { redfernWindow } from '../src/places/bridge/shops/redfernWindow.ts'
 import { falls } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

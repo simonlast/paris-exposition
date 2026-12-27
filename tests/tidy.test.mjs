@@ -58,6 +58,18 @@ function rings() {
   return out.sort()
 }
 
+// From the lowest up. A folder that is not named here fails the test.
+const layers = [
+  ['marquetry'],
+  ['world'],
+  ['renderer', 'light', 'loading', 'geometry', 'baked'],
+  ['kit', 'plants', 'ground'],
+  ['places'],
+  ['archive'],
+  ['app'],
+]
+const layer = (file) => layers.findIndex((folders) => folders.includes(file.split('/')[1]))
+
 const rules = {
   loose: {
     says: 'lie loose in src. Put them into the folder of their place or subject',
@@ -66,6 +78,16 @@ const rules = {
   outside: {
     says: 'import from tools or tests, which the site must not need',
     finds: () => source.filter((f) => uses.get(f).some((to) => /^(tools|tests)\//.test(to))),
+  },
+  order: {
+    says: 'import from a folder above their own (src/CLAUDE.md, Order). Move what they need down',
+    finds: () =>
+      source.flatMap((f) =>
+        uses
+          .get(f)
+          .filter((to) => layer(to) > layer(f))
+          .map((to) => `${f} > ${to}`),
+      ),
   },
   rings: {
     says: 'import each other in a ring. Move what both need into a file below them',
@@ -90,6 +112,10 @@ for (const [name, { says, finds }] of Object.entries(rules))
     const mended = known[name].filter((f) => !now.includes(f))
     assert.deepEqual(mended, [], 'Mended. Take them off the list: node tests/tidy.test.mjs --shrink')
   })
+
+test('every folder of src has its layer', () => {
+  assert.deepEqual([...new Set(source.filter((f) => layer(f) < 0).map(dirname))], [])
+})
 
 test('nothing lies loose in the root', () => {
   const kept =

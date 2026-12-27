@@ -48,8 +48,8 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   const pen = new Proxy({}, { get: () => () => {}, set: () => true })
   globalThis.document ??= { createElement: () => ({ getContext: () => pen }) }
   const load = (file) => server.ssrLoadModule('/src/' + file + '.ts')
-  const { streetMaterials } = await load('streetMaterials')
-  const { street } = await load('street')
+  const { streetMaterials } = await load('kit/streetMaterials')
+  const { street } = await load('places/bridge/street')
   const { atOnce } = await load('marquetry/turns')
   const { supports, covered, renderStatic } = await load('renderer/staticBatches')
   const scene = new T.Scene()

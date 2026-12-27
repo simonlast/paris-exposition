@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { decodeCast } from '../src/sculpture.ts'
-import { sites, stuffs } from '../src/sculptureSites.ts'
+import { decodeCast } from '../src/kit/sculpture.ts'
+import { sites, stuffs } from '../src/kit/sculptureSites.ts'
 const read = (name) => {
   const b = readFileSync('public/sculpture/' + name + '.bin')
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)

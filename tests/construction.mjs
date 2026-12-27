@@ -95,12 +95,12 @@ try {
             { loadForms },
           ] = await Promise.all([
             import('/node_modules/three/build/three.module.js'),
-            import('/src/district.ts'),
-            import('/src/streetMaterials.ts'),
-            import('/src/gilding.ts'),
-            import('/src/foliage.ts'),
-            import('/src/ironTask.ts'),
-            import('/src/architectureForms.ts'),
+            import('/src/places/district.ts'),
+            import('/src/kit/streetMaterials.ts'),
+            import('/src/kit/gilding.ts'),
+            import('/src/plants/foliage.ts'),
+            import('/src/loading/ironTask.ts'),
+            import('/src/places/architectureForms.ts'),
           ])
           const renderer = new WebGLRenderer()
           const startBuild = performance.now()

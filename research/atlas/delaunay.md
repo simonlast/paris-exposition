@@ -22,7 +22,7 @@ The quay pane uses a broader sun highlight than the standard secondary glazing. 
 
 ## What the stills establish
 
-The [display geometry](../../src/simultane.ts) and [individual letters](../../src/simultaneName.ts) follow the two photographs independently. The letters have a nominal depth of 21 mm on the avenue and 36 mm on the quay. Neither relief depth is a survey measurement. The photographs support relative values, lettering, fabric motifs and the positions of the larger articles. Colours, cuts, repeats behind the stock and internal supports are estimates.
+The [display geometry](../../src/places/bridge/shops/simultane.ts) and [individual letters](../../src/places/bridge/shops/simultaneName.ts) follow the two photographs independently. The letters have a nominal depth of 21 mm on the avenue and 36 mm on the quay. Neither relief depth is a survey measurement. The photographs support relative values, lettering, fabric motifs and the positions of the larger articles. Colours, cuts, repeats behind the stock and internal supports are estimates.
 
 [Jess Berry, *Cinematic Style*, chapter 5, note 23](https://www.bloomsbury.com/uk/cinematic-style-9781350137615/) describes patterned scarves on rollers in the 1924 and 1925 displays, citing Robert Delaunay in Arthur Cohen, ed., *The New Art of Colour* (1978), p.140. Berry’s fig. 5.2 shows a later reconstruction. The model represents a single arrangement. Neither photograph establishes which pieces moved, where the rollers sat, how quickly the display changed or whether the two views were taken on the same day.
 

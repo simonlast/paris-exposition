@@ -1,6 +1,6 @@
 """How much of its ground each crown of the esplanade covers in the air photograph.
 
-Writes the third number of src/esplanadeTrees.json. Run with the plan as argument,
+Writes the third number of src/plants/esplanadeTrees.json. Run with the plan as argument,
 the vertical view of 24 May 1925 in site metres: x = px / 5 - 230, z = py / 5 - 215.
 """
 import json
@@ -9,7 +9,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-path = 'src/esplanadeTrees.json'
+path = 'src/plants/esplanadeTrees.json'
 trunks = [t[:2] for t in json.load(open(path))]
 view = Image.open(sys.argv[1]).convert('L').filter(ImageFilter.GaussianBlur(3))
 grey = np.asarray(view).astype('f4')

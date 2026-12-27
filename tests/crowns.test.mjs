@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { answer, crownWork } from '../src/crownWork.ts'
+import { answer, crownWork } from '../src/plants/crownWork.ts'
 import { everything, plot } from './plants.mjs'
 
 // Trees that a worker sets out while somebody walks, held against the same trees that the page

@@ -32,7 +32,7 @@ try {
       if (e.detail.isScene) scene ??= e.detail
     })
     const T = await import('/node_modules/three/build/three.module.js')
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     await world(document.getElementById('view'))
     scene.updateMatrixWorld(true)
     const near = spots.map(([x, y, z, reach = 1.5]) => ({

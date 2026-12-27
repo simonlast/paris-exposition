@@ -2,7 +2,7 @@
 
 python3 tools/turf.py writes public/plants/turf.webp, 80 cm square, which
 repeats at its edges. Red is the light a blade returns, green how dry it is and
-blue its height. src/bedding.ts gives it colour. Needs numpy and Pillow.
+blue its height. src/plants/bedding.ts gives it colour. Needs numpy and Pillow.
 
 Twenty-two thousand blades are laid from the ground up. Each is a bent, tapered
 strip that lies the way its tuft leans, darker at the root, with a narrow shadow

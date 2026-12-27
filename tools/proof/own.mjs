@@ -193,7 +193,7 @@ await p.evaluate(async (files) => {
     })
     return c
   }
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   window.draw = await world(document.querySelector('#view'))
 }, process.env.MARQUETRY === '1')
 say('world')

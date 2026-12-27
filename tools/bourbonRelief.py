@@ -21,7 +21,7 @@ import urllib.request
 import cv2
 import numpy as np
 
-OUT = 'src/backdrop/bourbonRelief.json'
+OUT = 'src/places/city/bourbonRelief.json'
 FOCUS = 2048 / math.tan(math.radians(47.5))
 # Place, height above the street, and turn of the camera, from the middle of the
 # front: x to the right as one looks at it, z towards the river.

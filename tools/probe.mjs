@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 import { resolve } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { walkProbes } from '../src/walkProbes.ts'
+import { walkProbes } from '../src/light/walkProbes.ts'
 
 const args = process.argv.slice(2)
 const check = args.includes('--check')
@@ -25,7 +25,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 // Run in a fresh document per site so a previous camera cannot change
 // the shadow map or cached illumination of the next capture.
 async function capture({ id, eye, smooth }) {
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   let renderer, target
   const draw = await world(document.querySelector('canvas'), undefined, async () => (r, glass) => {
     renderer = r
@@ -55,7 +55,7 @@ async function capture({ id, eye, smooth }) {
 
 try {
   for (const site of sites) {
-    const out = resolve('src/' + site.id + '-probe.webp')
+    const out = resolve('src/light/' + site.id + '-probe.webp')
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } })
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/pomoneSeats.ts'
+import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/places/pomone/pomoneSeats.ts'
 
 // Trace each bloom and fork back to the substrate using actual world matrices.
 // Mesh batches and ordering differ from the original placement calls.

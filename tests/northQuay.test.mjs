@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { findMatch } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
-import { northwest } from '../src/northQuay.ts'
+import { findMatch } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
+import { northwest } from '../src/places/quays/northQuay.ts'
 
 test('Rol 751 · one covered urn and two ears on the stair end pier', () => {
   const scene = new T.Scene()

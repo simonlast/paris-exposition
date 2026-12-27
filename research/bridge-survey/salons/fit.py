@@ -1,5 +1,5 @@
 """Maciet 309-19-15, 2000 x 1275 original. Positive image y down.
-World coordinate convention of src/world.ts. All numbers in metres or degrees.
+World coordinate convention of src/app/world.ts. All numbers in metres or degrees.
 Run with NumPy and SciPy, no image dependency or renderer needed.
 """
 

@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { wireChairs } from '../src/pomoneWire.ts'
-import { hitsPomoneGarden } from '../src/pomoneSeats.ts'
-import { flush } from '../src/kit.ts'
-import { matches } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { wireChairs } from '../src/places/pomone/pomoneWire.ts'
+import { hitsPomoneGarden } from '../src/places/pomone/pomoneSeats.ts'
+import { flush } from '../src/kit/kit.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
 
 const scene = new T.Scene()
 wireChairs()

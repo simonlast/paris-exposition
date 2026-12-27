@@ -15,7 +15,7 @@ B lives only in this note. A won because visitors stand under these trees.
 
 ## Recipe
 
-1. `node tools/plants/grow.mjs` grows four trees and writes `src/trees.bin`
+1. `node tools/plants/grow.mjs` grows four trees and writes `src/plants/trees.bin`
    (`--check` compares). Buds compete for light in a shade grid, so the clear
    trunk, the few limbs, the layered boughs and the holes are results, not
    drawings. Method: Palubicki et al. 2009, "Self-organizing tree models for
@@ -26,7 +26,7 @@ B lives only in this note. A won because visitors stand under these trees.
 3. Every leaf stores the sky it sees and the sun that reaches it from four
    sides, measured through the leaf mass and a hedge of neighbours. That is
    what makes the inside of the crown almost black.
-4. `src/treeCrown.ts` draws sixteen leaves per instance and reads their
+4. `src/plants/treeCrown.ts` draws sixteen leaves per instance and reads their
    places from a texture. Leaves come in an order whose every prefix covers the
    crown, with hidden leaves last. A distant tree draws the first few and
    enlarges them. Method: Cook et al. 2007, "Stochastic simplification of
@@ -45,5 +45,5 @@ B lives only in this note. A won because visitors stand under these trees.
 
 ## Known gaps
 
-- Four forms are grown. Each tree bends its form its own way (`treeHabit` in `src/treeMaterial.ts`: trunk, longer and shorter sides, uneven skirt). The branching pattern itself still repeats. Trees fitted to a photograph keep the form as grown (`exact`). The elm grows by the same rules and differs in outline and leaf.
+- Four forms are grown. Each tree bends its form its own way (`treeHabit` in `src/plants/treeMaterial.ts`: trunk, longer and shorter sides, uneven skirt). The branching pattern itself still repeats. Trees fitted to a photograph keep the form as grown (`exact`). The elm grows by the same rules and differs in outline and leaf.
 - From below, chestnut leaflets show a midrib and veins on one triangle each. Within 1.2 m they are folded, with a rim and a stalk. Thick boughs still kink at the joints from an arm's length.

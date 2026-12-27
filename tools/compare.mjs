@@ -1,4 +1,4 @@
-import { survey } from '../src/survey.ts'
+import { survey } from '../src/archive/surveys/survey.ts'
 import { measurementLenses, studies, studyCrops, studyMeasurements } from './studies.mjs'
 import { selection, selectedPlates } from './selection.mjs'
 import { crops, cropName, measurements } from './crops.mjs'
@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 
 // Compare contrast across broad facets in the paired A45530 crops.
 // Use ratios of neighbouring strips, since exposure and colour on the
@@ -167,7 +167,7 @@ try {
     await page.setViewportSize({ width: 1920, height: 2240 })
     await page.goto(url + 'study.html')
     await page.evaluate(async () => {
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       window.drawDetail = await world(document.querySelector('#model'))
     })
     if (fixed) {

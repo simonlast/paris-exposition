@@ -1,4 +1,4 @@
-// Draws eyes on the way out of the kept pictures (src/outlook.worker.ts), to lay beside the real thing.
+// Draws eyes on the way out of the kept pictures (src/loading/outlook.worker.ts), to lay beside the real thing.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
@@ -48,7 +48,7 @@ export async function seenFrom(eyes, size, ahead) {
     await page.evaluate(
       (told) => {
         const canvas = document.querySelector('canvas').transferControlToOffscreen()
-        window.worker = new Worker('/src/outlook.worker.ts', { type: 'module' })
+        window.worker = new Worker('/src/loading/outlook.worker.ts', { type: 'module' })
         worker.postMessage({ canvas, ...told }, [canvas])
       },
       {

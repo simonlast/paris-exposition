@@ -2,13 +2,13 @@
 
 [South approach](south-approach.md) · [Gant](gant.md) · [Pomone](pomone.md) · [Atlas](README.md)
 
-Three comparisons use this plot: [A45590 and A45499S](../../src/clichySurvey.ts) and [A45568S](../../src/esplanadeSurvey2.ts). The two pavilions share a chamfered display facing south-west. The glass, dress shapes, ceramic wares and figures are approximations. Only the legible signs on the two display headers and the raised arcade title are transcribed.
+Three comparisons use this plot: [A45590 and A45499S](../../src/archive/surveys/clichySurvey.ts) and [A45568S](../../src/archive/surveys/esplanadeSurvey2.ts). The two pavilions share a chamfered display facing south-west. The glass, dress shapes, ceramic wares and figures are approximations. Only the legible signs on the two display headers and the raised arcade title are transcribed.
 
 ## Position
 
 The straight-down aerial photograph of 24 May 1925 shows two buildings about 15 m deep, at z 146.5 to 162 and 181 to 196.5. An earlier model read them as 8.7 m deep and stood up to 18 m too far north, because one photograph alone hides an error in depth. The cameras of A45590, A45499S and A45568S were therefore solved together with one shared layout and the Lambert, Ganterie and Pomone positions. The aerial readings served only as loose starting values.
 
-| | Solved x, z | Used in [clichySites.ts](../../src/clichySites.ts) |
+| | Solved x, z | Used in [clichySites.ts](../../src/places/clichy/clichySites.ts) |
 |---|---|---|
 | Break of the northern display | 40.19 ± .14, 159.73 ± .45 | 40.20, 159.70 |
 | Break of the southern display | 40.14, 194.42 | 40.15, 194.40 |

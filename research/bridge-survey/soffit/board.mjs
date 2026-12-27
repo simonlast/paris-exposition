@@ -15,8 +15,8 @@ const vite = await createServer({
 const scene = new T.Scene()
 T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 try {
-  const { streetMaterials } = await vite.ssrLoadModule('/src/streetMaterials.ts')
-  const { street } = await vite.ssrLoadModule('/src/street.ts')
+  const { streetMaterials } = await vite.ssrLoadModule('/src/kit/streetMaterials.ts')
+  const { street } = await vite.ssrLoadModule('/src/places/bridge/street.ts')
   street(scene, await streetMaterials(Promise.resolve({ scans: new T.Texture(), wear: new T.Texture() }), displays))
   scene.updateMatrixWorld()
 } finally {

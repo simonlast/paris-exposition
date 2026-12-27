@@ -2,12 +2,12 @@ import views from '../research/bridge-survey/return/poses.json' with { type: 'js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { bridgeIron, ironDatum, railLimit, underBridge } from '../src/bridgeIron.ts'
-import { bridgePoint, station, transverse } from '../src/bridgeSurvey.ts'
-import { bed } from '../src/ground.ts'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
-import { quay } from '../src/quay.ts'
+import { bridgeIron, ironDatum, railLimit, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { bridgePoint, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
+import { bed } from '../src/ground/ground.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { deck, groundHeight, rad } from '../src/world/model.ts'
+import { quay } from '../src/places/quays/quay.ts'
 import { lens } from './galleryRoof.mjs'
 
 const scene = new T.Scene()

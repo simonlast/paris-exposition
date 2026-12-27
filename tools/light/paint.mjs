@@ -15,7 +15,7 @@ const { page, close } = await openStage({ width: 700, height: 700 })
 
 // Where the photographers stood, and the views of the light checks. Take the
 // one furthest from all before it, over and over.
-const { comparisonViews } = await import('../../src/matches.ts')
+const { comparisonViews } = await import('../../src/archive/matches.ts')
 const spots = Object.entries(JSON.parse(readFileSync('tools/light/views.json', 'utf8'))).map(
   ([id, [x, z, y, yaw, pitch]]) => ({ id, x, z, y, yaw, pitch }),
 )

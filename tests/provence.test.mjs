@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { provence } from '../src/cours/provencePlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { provence } from '../src/places/cours/provencePlan.ts'
 
 // Points in the pavilion's own frame, x along the front and z to the avenue.
 const a = (5.71 * Math.PI) / 180

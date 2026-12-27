@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { fourruresMax } from '../src/max.ts'
-import { salon } from '../src/maxPlan.ts'
+import { fourruresMax } from '../src/places/bridge/shops/max.ts'
+import { salon } from '../src/places/bridge/shops/maxPlan.ts'
 import { maxStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

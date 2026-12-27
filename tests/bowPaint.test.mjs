@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { berth, places } from '../src/model.ts'
-import { group } from '../src/kit.ts'
+import { berth, places } from '../src/world/model.ts'
+import { group } from '../src/kit/kit.ts'
 import { flush } from './boatFlush.mjs'
-import { quayBoat } from '../src/quayBoat.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { quayBoat } from '../src/places/quays/quayBoat.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 import { lens } from './galleryRoof.mjs'
 
 // Native 751. Origin at the lower edge of the collar, x ±16 every 4 px.

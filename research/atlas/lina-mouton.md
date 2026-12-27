@@ -12,7 +12,7 @@ The garment silhouettes are evidence for static display forms. They do not estab
 
 ## In the simulation
 
-[Shop](../../src/lina.ts) · [Physical lettering](../../src/lettering.ts) · [Tests](../../tests/lina.test.mjs) · [Feedback L01–L02, G05 and M02](../../docs/feedback.md)
+[Shop](../../src/places/bridge/shops/lina.ts) · [Physical lettering](../../src/kit/lettering.ts) · [Tests](../../tests/lina.test.mjs) · [Feedback L01–L02, G05 and M02](../../docs/feedback.md)
 
 Inspect a lateral walk for pull attachment, garment volume and the second side of the showcase. A successful lettering measurement says nothing about the dress forms.
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 // Byte per receiver. Only the offline command traces rays. During
 // checks validate both the input recipe and the exact stored output.
 export function visibilityAsset(name, fingerprint, count, bake) {
-  const file = new URL('../src/' + name + '.json', import.meta.url)
+  const file = new URL('../src/baked/' + name + '.json', import.meta.url)
   const check = process.argv.includes('--check')
   const saved = check ? readFileSync(file, 'utf8') : null
   const bytes = check ? Buffer.from(JSON.parse(saved).exposure, 'base64') : bake()

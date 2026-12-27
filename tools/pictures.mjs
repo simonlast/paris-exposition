@@ -47,7 +47,7 @@ try {
   })
   await page.goto(url)
   await page.evaluate(async () => {
-    window.draw = await (await import('/src/world.ts')).world(document.querySelector('#view'))
+    window.draw = await (await import('/src/app/world.ts')).world(document.querySelector('#view'))
   })
   for (const { view } of [...stills, ...close]) await page.evaluate((v) => window.draw(v, 0), view)
   found = await page.evaluate(() => {

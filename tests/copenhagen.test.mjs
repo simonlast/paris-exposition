@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, places, walkable } from '../src/model.ts'
-import { bow, danes, deck, pane } from '../src/south/copenhagenSites.ts'
+import { groundHeight, places, walkable } from '../src/world/model.ts'
+import { bow, danes, deck, pane } from '../src/places/south/copenhagenSites.ts'
 
 // Follow straight legs in steps of 10 cm.
 function follow(points) {

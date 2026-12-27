@@ -1,6 +1,6 @@
 # Paintings and frescoes
 
-[All expert areas](README.md) · code in `tools/paintings.py` and `tools/sgraffiti.py` · hung by `src/paintings.ts` · each work and its plates in [research/paintings.md](../../research/paintings.md)
+[All expert areas](README.md) · code in `tools/paintings.py` and `tools/sgraffiti.py` · hung by `src/kit/paintings.ts` · each work and its plates in [research/paintings.md](../../research/paintings.md)
 
 ## Best method
 

@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { ecole, ecoleInside } from '../src/albert/ecole.ts'
-import { rise } from '../src/albert/ecolePlan.ts'
-import { cimetiere } from '../src/albert/cimetiere.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { ecole, ecoleInside } from '../src/places/albert/ecole.ts'
+import { rise } from '../src/places/albert/ecolePlan.ts'
+import { cimetiere } from '../src/places/albert/cimetiere.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 const walk = (way) => {

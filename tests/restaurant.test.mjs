@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { villageRestaurant } from '../src/albert/restaurant.ts'
-import { restaurant, restaurantHit } from '../src/albert/restaurantPlan.ts'
-import { bankHeight, bankHit } from '../src/albert/quayPlan.ts'
-import { levels } from '../src/albert/quayLevels.ts'
-import { toSite } from '../src/albert/plan.ts'
+import { villageRestaurant } from '../src/places/albert/restaurant.ts'
+import { restaurant, restaurantHit } from '../src/places/albert/restaurantPlan.ts'
+import { bankHeight, bankHit } from '../src/places/albert/quayPlan.ts'
+import { levels } from '../src/places/albert/quayLevels.ts'
+import { toSite } from '../src/places/albert/plan.ts'
 
 const at = (u, v) => toSite('IX', u, v)
 const stopped = (u, v) => restaurantHit(...at(u, v), 0.35) || bankHit(...at(u, v), 0.35)

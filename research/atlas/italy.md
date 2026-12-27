@@ -1,6 +1,6 @@
 # Italie, plot 83
 
-Armando Brasini, architect. The pavilion is a tall hall facing the avenue with a lower wing behind it, on one axis. Code in `src/italy`, dimensions in `src/italy/plan.ts`.
+Armando Brasini, architect. The pavilion is a tall hall facing the avenue with a lower wing behind it, on one axis. Code in `src/places/italy`, dimensions in `src/places/italy/plan.ts`.
 
 ## Sources
 
@@ -31,7 +31,7 @@ The coping stands at 19.7 m, scaled from the 16.4 m front of the 1:50 plan in A4
 
 ## Cameras
 
-`src/italy/survey.ts`. Eye height is assumed to be 1.62 m. Root mean square misses are 0.57% of picture height for A45525 (18 corners), 0.47% for A47919S (18) and 0.46% for A45523S (13). The hour of the two front views comes from cast shadows: the corner of the great cornice falls about 2.2 m along and 0.8 m down the wall in A47919S, and almost straight down in A45523S.
+`src/places/italy/survey.ts`. Eye height is assumed to be 1.62 m. Root mean square misses are 0.57% of picture height for A45525 (18 corners), 0.47% for A47919S (18) and 0.46% for A45523S (13). The hour of the two front views comes from cast shadows: the corner of the great cornice falls about 2.2 m along and 0.8 m down the wall in A47919S, and almost straight down in A45523S.
 
 Brick courses repeat every 4.4 to 4.7 cm in the spectrum of both plates. The horizontal repeat near 36 cm is taken as one stretcher. In June sun the raked joints and set-back bricks cast shadows, in November the wall looks nearly flat. The material computes that relief from the direction of the sun.
 
@@ -39,7 +39,7 @@ The tubs of A45525 fit within 5 px when seated on successive steps, and two of t
 
 ## Carving and lettering
 
-Made by `tools/italyReliefs`, held in `src/italy/reliefs.bin`.
+Made by `tools/italyReliefs`, held in `src/places/italy/reliefs.bin`.
 
 | Piece | From the photographs | Inferred |
 | --- | --- | --- |

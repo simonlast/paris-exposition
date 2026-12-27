@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { devambez, duranton, paulRene } from '../src/quayFronts.ts'
+import { devambez, duranton, paulRene } from '../src/places/quays/quayFronts.ts'
 
 const cube = new T.BoxGeometry()
 const flat = () => new T.MeshBasicMaterial({ side: T.DoubleSide })

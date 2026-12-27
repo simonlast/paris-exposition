@@ -1,7 +1,7 @@
 import { recallDelta } from '../tools/recall.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { outlines } from '../src/scoring/edges.ts'
+import { outlines } from '../src/archive/scoring/edges.ts'
 const w = 128
 function block(x = 0, extra = false) {
   const g = new Uint8Array(w * w)

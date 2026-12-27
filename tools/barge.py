@@ -23,7 +23,7 @@ from restore import quiet
 plate = root / 'public/photos/full/A73765X.jpg'
 rad = np.pi / 180
 # An early fit of the camera: x, eye, z, yaw, pitch, roll, field of view, shift.
-# lay_flat() takes up what it lacks. The camera in use is mayQuay in src/survey.ts.
+# lay_flat() takes up what it lacks. The camera in use is mayQuay in src/archive/surveys/survey.ts.
 camera = -134.421926, -2.361486, 80.779505, 24.8221758, 0.5198351, 0.4749385, 33.010564, -0.0492752
 # Outer corners of the frames: middle of the window along the boat, side, and
 # whether it is the top or the shoulder below it. Then its place on the plate.

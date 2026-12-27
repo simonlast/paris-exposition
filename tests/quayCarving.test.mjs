@@ -4,8 +4,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { Masonry } from '../src/quayStone.ts'
-import { northwestCarving, southwestCarving } from '../src/quayCarving.ts'
+import { Masonry } from '../src/places/quays/quayStone.ts'
+import { northwestCarving, southwestCarving } from '../src/places/quays/quayCarving.ts'
 
 // Test the indexed stone surface, separately from the obscuring iron and wall.
 const stone = new Masonry()

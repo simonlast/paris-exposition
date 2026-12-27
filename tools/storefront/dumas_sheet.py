@@ -2,14 +2,14 @@
 
 The sheet was struck from behind, so it is covered edge to edge with low, round
 bumps, about 18 mm across and uneven. The plate is brought square to the head by
-the camera of src/dumasPlan.ts. The middle of every bump that can be told from its
+the camera of src/places/bridge/shops/dumasPlan.ts. The middle of every bump that can be told from its
 neighbours is kept, in millimetres. In most of the sheet a bump is a pale blob
 with a dark crease round it. Near the middle the light turns and the crease is the
 paler. Letters, bars, shadows and the awning hide the rest, and there the bumps go
 on at the same spacing. Nothing of the picture itself is stored.
 
 Usage: python tools/storefront/dumas_sheet.py dumas.jpg
-Writes src/dumasSheet.ts.
+Writes src/places/bridge/shops/dumasSheet.ts.
 """
 import base64
 import math
@@ -123,7 +123,7 @@ every = fill(found, r.shape)
 print(len(found), "bumps read,", len(every) - len(found), "continued")
 every = every[np.lexsort((every[:, 0], every[:, 1] // 40))]
 data = base64.b64encode(np.clip(every * 10, 0, 65535).astype("<u2").tobytes()).decode()
-Path("src/dumasSheet.ts").write_text(
+Path("src/places/bridge/shops/dumasSheet.ts").write_text(
     "// Written by tools/storefront/dumas_sheet.py. The middle of every bump in the\n"
     "// beaten head, from its upper left corner, in tenths of a millimetre.\n"
     f"export const sheetSize = [{r.shape[1] / 1000}, {r.shape[0] / 1000}]\n"

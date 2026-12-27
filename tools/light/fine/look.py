@@ -1,6 +1,6 @@
 """Traced light as the walk shows it, in the bytes of a tile."""
 import json, os, numpy as np
-grid = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../src/bounceGrid.json')))
+grid = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../src/baked/bounceGrid.json')))
 SUN, SKY = np.array(grid['sun'], 'f4'), np.array(grid['sky'], 'f4')
 top = 4.
 L = np.array([.2126, .7152, .0722], 'f4')
@@ -16,7 +16,7 @@ def looks(T):
     return (A * 255 + .5).astype('u1')
 def light(E):
     """The light of a white sky and of a white sun's bounces (6 numbers) in the unit of the one look: 1 is the
-    open sky on level ground. Colours of sky and sun as `dayLight` in src/look.ts gives them for the walk."""
+    open sky on level ground. Colours of sky and sun as `dayLight` in src/light/look.ts gives them for the walk."""
     back = E[..., 3:6] * WALK_SUN
     # On the plates the shade of a road has as much red as blue. As traced it came out a quarter too red, so
     # what the ground and the walls throw back keeps half of its colour.

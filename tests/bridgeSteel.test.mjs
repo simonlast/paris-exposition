@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { bridgeCasting, ironPitch, underBridge } from '../src/bridgeIron.ts'
-import { ribTop, ribDepth } from '../src/bridgeProfile.ts'
-import { bridgePoint, railOffset } from '../src/bridgeSurvey.ts'
+import { bridgeCasting, ironPitch, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { ribTop, ribDepth } from '../src/places/bridge/bridgeProfile.ts'
+import { bridgePoint, railOffset } from '../src/archive/surveys/bridgeSurvey.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 

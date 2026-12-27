@@ -1,6 +1,6 @@
 # The pharmacy of the French village
 
-The Pharmacie-dispensaire, plot 120c of the village on the Cours Albert I<sup>er</sup>: a corner shop under a steep glazed roof, with a taller house behind it. Code in `src/albert/pharmacie*.ts`, all measures in `pharmaciePlan.ts`.
+The Pharmacie-dispensaire, plot 120c of the village on the Cours Albert I<sup>er</sup>: a corner shop under a steep glazed roof, with a taller house behind it. Code in `src/places/albert/pharmacie*.ts`, all measures in `pharmaciePlan.ts`.
 
 ## Sources
 

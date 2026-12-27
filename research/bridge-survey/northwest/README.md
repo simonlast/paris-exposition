@@ -15,7 +15,7 @@ The horse and the figure use signed-distance volumes sampled at 17 and 13.6 mm, 
 The contact check starts at all parts with a sample on the raised table. It walks real 3D triangle intersections and removes detached fragments from the decimated mesh. Reverse-wound coincident triangles from edge collapses are removed in pairs. Many parts are deliberately overlapping. The result is for a viewer and is unsuitable for a watertight bronze cast. The two meshes have separately measured contact, silhouette and bounds. The crown has the same material and lights as the SW sculpture, no additional light or outline.
 
 1. Run `npm ci`. Use a local Python 3 environment with NumPy, SciPy and scikit-image. The packed study used Python 3.14, NumPy 2.5.5, SciPy 1.18.1 and scikit-image 0.26.0. These belong only to the offline build. The profile script also uses Pillow.
-2. Run the offline packer from the project root. It builds both groups into a single src/gilding.bin. The main and reflected NW meshes are emitted in a private temporary directory and discarded after packing.
+2. Run the offline packer from the project root. It builds both groups into a single src/kit/gilding.bin. The main and reflected NW meshes are emitted in a private temporary directory and discarded after packing.
 3. Run `node --experimental-strip-types --test tests/pylon.test.mjs` for the lightweight runtime packing and physical placement tests, including the southwest survey. This does not need a Python environment.
 4. Run the assembly check with `node tools/geometry.mjs`, then refresh the district lighting and reflection data on a release candidate. Compare the official pairs and keep the existing performance gates.
 

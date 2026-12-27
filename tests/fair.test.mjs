@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beyond, edge, gates, inFair, outline, sections } from '../src/fair.ts'
-import { fenceRuns, runs } from '../src/gates/fencePlan.ts'
+import { beyond, edge, gates, inFair, outline, sections } from '../src/world/fair.ts'
+import { fenceRuns, runs } from '../src/places/gates/fencePlan.ts'
 
 test('The outline is one simple ring', () => {
   const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])

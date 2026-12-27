@@ -27,7 +27,7 @@ export const digestOf = (file) => existsSync(join(root, file)) && digest(readFil
 const others = new Set([
   'src/marquetry/ahead.ts',
   'src/renderer/shadow.ts',
-  'src/world.ts',
+  'src/app/world.ts',
   'src/marquetry/files.ts',
   'src/marquetry/kept.worker.ts',
   'src/marquetry/keptBeside.ts',

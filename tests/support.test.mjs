@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Masonry } from '../src/quayStone.ts'
-import { support } from '../src/quayPortal.ts'
-import { quay } from '../src/quay.ts'
+import { Masonry } from '../src/places/quays/quayStone.ts'
+import { support } from '../src/places/quays/quayPortal.ts'
+import { quay } from '../src/places/quays/quay.ts'
 import { lens } from './galleryRoof.mjs'
 
 test('Inner upright spans the bright gap and seats on the rolled foot and through the paving', () => {

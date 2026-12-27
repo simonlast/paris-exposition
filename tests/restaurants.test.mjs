@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { corne } from '../src/river/corne.ts'
-import { tamise } from '../src/river/tamise.ts'
-import { houseboat } from '../src/river/houseboat.ts'
-import { group, flush } from '../src/kit.ts'
-import { places, rad, standHeight, walkable, flightFloor } from '../src/model.ts'
+import { corne } from '../src/places/river/corne.ts'
+import { tamise } from '../src/places/river/tamise.ts'
+import { houseboat } from '../src/places/river/houseboat.ts'
+import { group, flush } from '../src/kit/kit.ts'
+import { places, rad, standHeight, walkable, flightFloor } from '../src/world/model.ts'
 
 // Everything a builder makes, both the shared shapes and the painted sheet,
 // with rays cast in the builder's own frame.

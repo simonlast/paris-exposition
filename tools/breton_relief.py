@@ -1,4 +1,4 @@
-"""The carved stone at the steps of Ti Breiz, for src/outer/bretonRelief.json.
+"""The carved stone at the steps of Ti Breiz, for src/places/outer/bretonRelief.json.
 
     python3 tools/breton_relief.py <A45689S.jpg> <A45690S.jpg>, both 2000 by 1484
 
@@ -51,7 +51,7 @@ small = lambda p: cv2.resize(p.astype(np.float32), size, interpolation=cv2.INTER
 span = lambda p, lo, hi: np.uint8(np.clip((p - lo) / (hi - lo), 0, 1) * 255)
 z, light = small(z), small(light)
 packed = lambda p: base64.b64encode(p.tobytes()).decode()
-out = Path(__file__).parents[1] / "src/outer/bretonRelief.json"
+out = Path(__file__).parents[1] / "src/places/outer/bretonRelief.json"
 out.write_text(
     json.dumps(
         {

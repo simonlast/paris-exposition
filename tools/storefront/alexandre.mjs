@@ -1,5 +1,5 @@
 // Gants Alexandre, plot 25, by L. Charrière-Térechtchenko. Bakes
-// src/alexandre.bin: the beaten iron front, the cloth shades, every glove, bag
+// src/places/bridge/shops/alexandre.bin: the beaten iron front, the cloth shades, every glove, bag
 // and card of EALP 0 222 at its place in the plate, and the room behind.
 // alexandre_prints.py gives each piece its swell and its print.
 import { readFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ import {
   alexandreCase,
   alexandreBow,
   alexandreHeights as at,
-} from '../../src/alexandrePlan.ts'
+} from '../../src/places/bridge/shops/alexandrePlan.ts'
 
 const kit = stock(new URL('./alexandre.json', import.meta.url))
 const { part, grid, box, tube, lathe, random, bake } = kit
@@ -1170,7 +1170,7 @@ const motto = [
   }
 }
 
-bake(new URL('../../src/alexandre.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/alexandre.bin', import.meta.url), {
   finishes: ['steel', 'iron', 'forge', 'gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze', 'lustre'],
   low: V(-1.9, 0, -2.75),
   dims: [174, 168, 132],

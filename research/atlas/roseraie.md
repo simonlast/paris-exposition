@@ -1,6 +1,6 @@
 # The rose garden of Luxembourg
 
-Plot 88, G 88 on plate VII, between the post office and Spain. By the architect Van Werveke, planted by Vacherot. Low tiled walls with roses over them, a bed of standard roses in the middle, and one porch of white tiles over the east way. Code in `src/outer/roseraie.ts`, measures in `roseraiePlan.ts`.
+Plot 88, G 88 on plate VII, between the post office and Spain. By the architect Van Werveke, planted by Vacherot. Low tiled walls with roses over them, a bed of standard roses in the middle, and one porch of white tiles over the east way. Code in `src/places/outer/roseraie.ts`, measures in `roseraiePlan.ts`.
 
 ## Sources
 

@@ -4,9 +4,9 @@
 
 ## Worked
 
-- **Trace stems, not a mass of leaves.** 59 stems of the two Virginia creepers were followed in enlargements of A45553, with how leafy each is at every point, and laid on the three walls by the solved camera (`src/outer/greceTraced.ts`). The dark bundle at the foot, the arching single shoots and the bare wall between come from that alone. The old climber had 7 stems and ellipses full of cut-out leaves, square at arm's length.
+- **Trace stems, not a mass of leaves.** 59 stems of the two Virginia creepers were followed in enlargements of A45553, with how leafy each is at every point, and laid on the three walls by the solved camera (`src/places/outer/greceTraced.ts`). The dark bundle at the foot, the arching single shoots and the bare wall between come from that alone. The old climber had 7 stems and ellipses full of cut-out leaves, square at arm's length.
 - Few leaves. The first try had twice as many and hid every stem.
-- New plants in `src/wallGarden.ts`: `vineTuft` (some leaves of creeper at one place on a traced stem), `clematis`, `flagIris` with its spent `flagStalk`, and `fern`. Iris leaves read as real only when most of them are narrow and fold over in the middle. Broad upright ones looked like agaves.
+- New plants in `src/places/wallGarden.ts`: `vineTuft` (some leaves of creeper at one place on a traced stem), `clematis`, `flagIris` with its spent `flagStalk`, and `fern`. Iris leaves read as real only when most of them are narrow and fold over in the middle. Broad upright ones looked like agaves.
 - Pelargoniums on the stair, the terrace and the sills are the leggy kind with bare stalks. Heaped cushions of red were wrong in both photographs.
 - The parapet of the stair measured 2.85 and 2.45 m on the plate, 19 cm lower than ours.
 - Provence, A46192S: troughs dark and close below, single stalks with small heads above, one end fallen over the wall. Climbers behind the gate from their own places in the plate.
@@ -25,7 +25,7 @@
 ## Second round, the same evening
 
 - The conifer stands on the ground beside the porch, behind the pot at the turn of the stair, and not in the pot: the photograph shows its right side going on down behind the pot to the wall. It is 3.7 m high. Its outline is read off the plate as far down as the stair wall. The lower part, and the kind (an oriental thuja, from its upright flat sprays), are inferred.
-- `thuyaSpray` in `src/wallGarden.ts`: flat fans of narrow scale leaves that fork twice. With leaves that spread wide it read as bamboo; at a small angle to their twig they read as thuja.
+- `thuyaSpray` in `src/places/wallGarden.ts`: flat fans of narrow scale leaves that fork twice. With leaves that spread wide it read as bamboo; at a small angle to their twig they read as thuja.
 - West of the porch: a standard rose, a second young one on its stake, low roses, a tongue of grass on the walk, and a dark climber on the corner of the house. The kind of the climber is inferred.
 - The first pictures of the light study still had the old climbers, because this branch had not been joined. Check which commit a picture was drawn from before mending what it shows.
 

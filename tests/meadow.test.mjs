@@ -11,9 +11,9 @@ globalThis.OffscreenCanvas = class {
     return { drawImage() {}, getImageData: () => ({ data: this.data }) }
   }
 }
-const { groundPicture } = await import('../src/backdrop/groundPicture.ts')
-const { cell, meadow, standing, standingGLSL } = await import('../src/meadow.ts')
-const { inMoserFloor } = await import('../src/outer/moserPlan.ts')
+const { groundPicture } = await import('../src/places/city/groundPicture.ts')
+const { cell, meadow, standing, standingGLSL } = await import('../src/plants/meadow.ts')
+const { inMoserFloor } = await import('../src/places/outer/moserPlan.ts')
 groundPicture.value = { image: { width: 3120, height: 2400 } }
 
 const blades = 3400,
