@@ -154,6 +154,19 @@ export const seats: Seat[] = [
   [-11.75, 170.6, 200, 'iron'],
   [-11.3, 171.6, 168, 'iron'],
   [-11.9, 172.6, 120],
+  // The loose flock at the southern end of that bay. Rays through the plate's feet end up to a
+  // metre inside our kerb, so they stand just outside it.
+  [-12.05, 174.3, 74],
+  [-12.15, 175.05, 112],
+  [-11.45, 174.6, 236],
+  [-12.05, 176.2, 62],
+  [-11.75, 176.95, 98],
+  [-11.3, 176.4, 281],
+  [-11.5, 175.5, 158],
+  // Wire armchairs further down the walk, past the lamp.
+  [-11.2, 194.7, 250, 'arm'],
+  [-11.3, 198.8, 282, 'arm'],
+  [-12.0, 200.45, 215, 'arm'],
   // A45570 and A45568S. The group off the corner of the archer's lawn.
   [36.4, 164.5, 78],
   [36.85, 164.95, 172],
