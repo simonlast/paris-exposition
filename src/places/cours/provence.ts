@@ -87,9 +87,9 @@ function reveal(f: Form, hole: Hole, z: number, deep: number, closed: boolean) {
   f.quad([l, y, z + deep], [r, y, z + deep], [r, y, z], [l, y, z])
 }
 
-// A wall whose street face, at z = 0, was darkened by a summer of dust: most at the
-// foot and under the sills, in patches and not in bands (A46128S, A46192S). The openings stay without
-// their thickness, see `reveal`.
+// A wall whose street face, at z = 0, was darkened by a summer of dust: brown with splashed
+// earth over the lowest half metre, and streaked under the sills, in patches and not in bands
+// (A46128S, A46192S). The openings stay without their thickness, see `reveal`.
 function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, holes: Hole[]) {
   const foot = 0
   f.use('plaster', rose)
@@ -115,18 +115,18 @@ function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, 
   const bump = (a: number, b: number, n: number) =>
     Math.sin(a * 1.7 + n) * Math.cos(b * 2.1 - n * 1.3) + 0.5 * Math.sin(a * 4.3 - b * 3.1 + n * 2.7)
   const tint = (x: number, y: number): XYZ => {
-    const reach = 0.42 + 0.2 * bump(x, 0, 1)
+    const reach = 0.5 + 0.2 * bump(x, 0, 1)
     const dust = Math.max(0, 1 - y / Math.max(0.15, reach + 0.25)) ** 1.4
-    let k = 0.8 * (1 + 0.045 * bump(x * 0.8, y, 4)) * (1 - 0.32 * dust)
+    let k = 0.8 * (1 + 0.045 * bump(x * 0.8, y, 4)) * (1 - 0.42 * dust)
     // Water from the plant boxes has run down the wall below them.
     for (const h of holes)
       if (h[0][1] > 0.5) {
         const [l, r] = [h[0][0], h[h.length - 1][0]]
         const across = Math.max(0, Math.min(1, (x - l + 0.15) / 0.3, (r + 0.15 - x) / 0.3))
         const down = Math.max(0, h[0][1] - y)
-        if (down > 0) k *= 1 - 0.16 * across * Math.exp(-down / 0.45) * (0.7 + 0.5 * bump(x * 3, 0, 9))
+        if (down > 0) k *= 1 - 0.26 * across * Math.exp(-down / 0.45) * (0.7 + 0.5 * bump(x * 3, 0, 9))
       }
-    return [base.r * k, base.g * k * (1 - 0.03 * dust), base.b * k * (1 - 0.09 * dust)]
+    return [base.r * k, base.g * k * (1 - 0.05 * dust), base.b * k * (1 - 0.2 * dust)]
   }
   const cuts = new Set<number>([x0, x1])
   for (const h of holes) for (const [x] of h) if (x > x0 && x < x1) cuts.add(x)
@@ -309,14 +309,6 @@ function gardenCourt(f: Form) {
     for (let z = z0 + 0.25; z < z1; z += 0.42)
       beam(f, [west + 0.28, pier + 0.3, z], [west - 0.68, pier + 0.3, z], 0.07, 0.1)
   }
-  // Gravel in the court.
-  f.use('mud', 0xd0c8ba)
-  f.quad(
-    [west, ground, -0.4],
-    [passage.west[0], ground, -0.4],
-    [passage.west[0], ground, range.wall],
-    [west, ground, range.wall],
-  )
   // White bases on the bank, with a chain from one to the other. The small painted saint on the left one
   // is left out until it can be carved well.
   f.use('plaster', lime)

@@ -1,6 +1,6 @@
 import { grow, pottedPelargoniums, thicket, type Seedling } from '../../plants/bedding.ts'
 import { ball, conifer, climber, grassPlot } from '../../plants/gardens.ts'
-import { group } from '../../kit/kit.ts'
+import { group, groundSheet } from '../../kit/kit.ts'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 
@@ -8,7 +8,7 @@ import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 // A46145S, A46192S and A46193S: two turfed banks, little trees with crooked
 // stems, evergreens behind the bronze-dark gap in the west wall and pink
 // geraniums on the sills. The gallery follows A45648S and A45649S.
-const { court, gallery, mas } = provence
+const { court, gallery, mas, passage, range } = provence
 const roll = (seed: number) => {
   let s = Math.imul(seed + 11, 2654435761) >>> 0
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -92,6 +92,10 @@ export const jarAt = [
 ]
 
 export function provenceGarden() {
+  // Coarse pale gravel in the court, as it shows through the gate in A46192S.
+  const [west, east] = [court.west, passage.west[0]]
+  const [back, front] = [range.wall, -0.4]
+  groundSheet((west + east) / 2, court.ground, (back + front) / 2, east - west, front - back, 0xcdc8c1)
   // Turf on the banks in the north-west and north-east of the court.
   grassPlot('provence-west', court.banks.west, bankHeight)
   grassPlot('provence-east', court.banks.east, bankHeight)

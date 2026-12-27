@@ -52,10 +52,14 @@ Scans are CC0 from [Poly Haven](https://polyhaven.com/textures) (P) and [ambient
 
 The trees thread takes leaves and bark at the same time. Each counts as done when a blind judge prefers it at eye height and at 50 cm, its time is measured, and its line here says what was found.
 
-## Where this stopped
+## Blank surfaces, one after the other
 
-Paused on 26 December 2026 for the stretch that puts solid and instant before detail. All of it lies on branch `claude/project-thread-jdzap6`, not live, not timed and not judged blind.
+Simon, 27 December 2026: "Like a lot of places have like pretty blank textures, like just looks like a flat polygon or something, and that really detracts from the realism."
 
-- **Done:** the trial switch is gone and its finishes are fixed. Slow stains are set to what the plates measure: pale plaster strays by 4 % of its tone in patches a foot wide, mud by 12 % and more, ours were at 1 and 3 (`stainShare` in `src/renderer/scans.ts`). The scan of stains strays by a twentieth only, so it is stretched five times first. Gravel stands up in three sizes (`src/ground/grit.ts`), and the larger ones are faded by a dot's width ACROSS the line of sight, so they still show across a road.
-- **Looked at:** A45579S gains most, then A45561S, CNAM-II-80, A45409S, A47096S, A45534, A45405, and the ground of the north square from standing height.
-- **Next:** mud still lacks patches several metres wide (A45405). Streaks lie over the tops of the bridge's plinths (14.7, -8.7). The village, the avenue (A45504S) and the grove have not been looked at. The ground's shader does up to 30 steps more for each dot, so time it first.
+Walk the usual ways, list what is flat by how much of the view it fills, and mend from the top.
+
+- **In the scene:** a scan of floated plaster and slow stains on every pale wall (`stainShare` in `src/renderer/scans.ts`, 3 or 4 picture readings a dot), thin cracks in cement, loose pebbles on roads (`src/ground/pebbles.ts`, one sparse layer without a picture), the splashed foot of the Provence street wall, and the French gallery's plaster copied from its plate (`tools/court_plaster.py`).
+- **Next:** roughcast of the Maison de Tous (A45438 shows clots of 1 to 2 cm), the town hall's tower in one white tone (A47996S), gravel of the walks, shaded concrete, walls of the halls. Mud lacks patches several metres wide (A45405). Streaks lie over the tops of the bridge's plinths (14.7, -8.7).
+- **Leave Britain's stains as they are.** Its plate shows a clean wall in the sun.
+- **Compare at one size.** A picture 800 dots wide looks flatter than one of 1,200, and that is not the wall's fault.
+- Gravel that stands up in three sizes took up to 30 steps a dot and new shapes. It was dropped for the pebbles.
