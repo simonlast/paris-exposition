@@ -737,8 +737,10 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
-    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
-      renderer.setDrawingBufferSize(w, h, ratio)
+    // The picture itself keeps its size, so that nothing changes but the scene when one stops.
+    const full = sweep || (lens && crop?.nativePixels) ? ratio : ratioFor(w, h, devicePixelRatio, true)
+    if (canvas.width !== Math.floor(w * full) || canvas.height !== Math.floor(h * full))
+      renderer.setDrawingBufferSize(w, h, full)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
@@ -1034,6 +1036,7 @@ export async function world(
           paint()
         },
       },
+      ratio / full,
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined

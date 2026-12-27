@@ -698,6 +698,9 @@ export async function glOver(
     return found
   }
 
+  // The square of how far a sample reaches when a picture is laid out larger, in dots of that one.
+  // Held against the same view drawn twice as fine: with less it is grainy and level edges are dotted, with more it is soft.
+  const samplesReach = 2
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -755,6 +758,60 @@ export async function glOver(
       }),
     )
     p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
+    p.draw(3)
+    p.end()
+    doomed.push(uniform)
+    from.picture.used = to.picture.used = epoch
+  }
+  /**
+   * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
+   * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
+   * is as fine as in a picture that was drawn that large.
+   */
+  function stretch(from: Side, to: Side, size: number[]) {
+    const format = to.picture.format
+    const pipeline = helper(
+      `stretch ${format}`,
+      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;
+      // Where the four samples of a dot lie, as WebGPU has it.
+      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
+      @fragment fn f(i:V)->@location(0) vec4f{
+        let size=vec2f(textureDimensions(t));let wide=r.xy/size;let p=i.p.xy/wide;
+        let first=floor(p-.5);
+        var sum=vec4f(0.);
+        for(var y=0.;y<2.;y+=1.){for(var x=0.;x<2.;x+=1.){
+          let dot_=first+vec2f(x,y);let at=vec2i(clamp(dot_,vec2f(0.),size-1.));
+          for(var k=0;k<4;k++){
+            // How far off, in dots of the larger picture. Some sample always lies within reach.
+            let off=(dot_+places[k]-p)*wide;let near=max(0.,1.-dot(off,off)/${samplesReach});
+            sum+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;
+          }
+        }}
+        return vec4f(sum.rgb/max(sum.a,1e-6),1.);
+      }`,
+      { fragment: { targets: [{ format }] } as Any },
+    )
+    const uniform = device.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    })
+    new Float32Array(uniform.getMappedRange()).set(size)
+    uniform.unmap()
+    const p = begin().beginRenderPass({
+      colorAttachments: [{ view: sideView(to), loadOp: 'clear', storeOp: 'store' }],
+    })
+    p.setPipeline(pipeline)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: sideView(from) },
+          { binding: 1, resource: { buffer: uniform } },
+        ],
+      }),
+    )
     p.draw(3)
     p.end()
     doomed.push(uniform)
@@ -3633,7 +3690,8 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-            if (from.picture.samples > 1) {
+            if (from.picture.samples > 1 && !same) stretch(from, to, [a1 - a0, b1 - b0])
+            else if (from.picture.samples > 1) {
               const p = begin().beginRenderPass({
                 colorAttachments: [
                   {
