@@ -62,7 +62,7 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
-import { espagne, espagneFlag } from '../outer/espagne.ts'
+import { espagne, espagneFlag, espagneMosaics } from '../outer/espagne.ts'
 import { autriche, autricheFlag, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
@@ -705,6 +705,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   yield
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Espagne(), espagneMosaics)
   within(outerFrames.Roseraie(), roseraieGarden)
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())

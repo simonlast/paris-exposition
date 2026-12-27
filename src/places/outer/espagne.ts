@@ -1,3 +1,5 @@
+import { group } from '../../kit/kit.ts'
+import { painting } from '../../kit/paintings.ts'
 import { mast } from '../../kit/flags/mast.ts'
 import { Form, raised, type XYZ } from '../cours/form.ts'
 import { shift } from '../../kit/signs/pen.ts'
@@ -13,7 +15,6 @@ import {
   cap,
   corbel,
   corbelBeam,
-  curl,
   cut,
   fruit,
   grey,
@@ -254,24 +255,25 @@ function plainLight(f: Form, x: number) {
   f.quad([x + l, b, -0.17], [x + r, b, -0.17], [x + r, t, -0.17], [x + l, t, -0.17])
 }
 
+// Outline of the blind doors from `foot` up.
+const blind = (foot: number): P[] => [
+  [0.6, foot],
+  [0.6, 2.53],
+  [0.54, 2.53],
+  [0.54, 2.85],
+  ...arched(0.48, 2.85, 3.22, 3.72),
+  [-0.54, 2.85],
+  [-0.54, 2.53],
+  [-0.6, 2.53],
+  [-0.6, foot],
+]
 function rears(f: Form) {
   for (const s of [-1, 1] as const)
     f.at(s * 5.75, 0, back, 180, () => {
       // Tall blind arch faced with painted tiles, between two columns. Heights and the
       // width of the arch from A45637, solved with the cornice and the crown of the arch.
       const x = s * -0.15 * -1
-      const niche = [...arched(0.48, 2.85, 3.22, 3.72)]
-      const shape: P[] = [
-        [0.6, floor],
-        [0.6, 2.53],
-        [0.54, 2.53],
-        [0.54, 2.85],
-        ...niche,
-        [-0.54, 2.85],
-        [-0.54, 2.53],
-        [-0.6, 2.53],
-        [-0.6, floor],
-      ]
+      const shape = blind(floor)
       const hole = move(shape, x)
       cut(f, [-1.85, 0, 1.85, 5.04], [hole], 0.16, worn(6 + s, 0, [[-1.85, 1.85, 5, 1]]))
       f.use('stucco', white, 0.95)
@@ -330,7 +332,8 @@ function rears(f: Form) {
           ],
           24,
         )
-        lion(f, x + e * 0.98, 3.18, 0.1, 0.64, pale, 30)
+        // Nearly black, with a sheen (A45637).
+        lion(f, x + e * 0.98, 3.18, 0.1, 0.64, 0x2b2928, 30)
         f.use('stone', brown)
       }
     })
@@ -364,42 +367,33 @@ function rears(f: Form) {
   })
 }
 
-// Tiles with scrolls and buds round a pointed oval, over a small gabled basin (A45637).
+// Dark tiles over a small gabled basin. The mosaic on them hangs in espagneMosaics().
 function mudejar(f: Form, shape: readonly P[]) {
   f.use('tile', 0x39414c)
   plate(f, shape, 0, 0)
-  const lead = 0x69707c,
-    bud = 0xa9ada8
-  joints(f, -0.56, floor, 0.56, 2.53, 0.002, 0.155, 0x2c333d)
-  for (let row = 0; row < 9; row++) {
-    const y = 1.22 + row * 0.29,
-      w = y > 3.2 ? 0.2 : 0.36
-    for (const s of [-1, 1]) {
-      curl(f, s * w * 0.5, y, 0.005, 0.1, s > 0 ? Math.PI : 0, s * 0.9, 0.018, [lead])
-      curl(f, s * w, y + 0.13, 0.006, 0.08, s > 0 ? 0 : Math.PI, -s * 1.1, 0.014, [lead])
-      f.use('tile', bud, f.vary(0.2))
-      plate(
-        f,
-        move(
-          stepped([
-            [0.002, 0],
-            [0.018, 0.03],
-            [0.02, 0.07],
-            [0.002, 0.11],
-          ]),
-          s * w * (row % 2 ? 0.3 : 0.62),
-          y,
-        ),
-        0.004,
-        0.008,
-      )
-    }
-  }
+  joints(f, -0.56, floor, 0.56, 1.42, 0.002, 0.155, 0x2c333d)
   f.use('tile', 0x55606a)
-  for (const s of [-1, 1]) f.box(s * 0.57, floor, 0.01, 0.05, 2.07, 0.02, 0.004)
+  for (const s of [-1, 1]) f.box(s * 0.57, floor, 0.01, 0.05, 0.96, 0.02, 0.004)
   gable(f, 0.34, 1.4, 1.6, 0.16)
   f.use('tile', 0x2a3038)
   f.box(0, floor, 0.12, 1.0, 0.26, 0.24, 0.01)
+}
+// The mosaic of buds and scrolls in both blind doors, laid flat out of A45637 by
+// tools/spain_bench.py. The other door is taken to be the same.
+export function espagneMosaics() {
+  for (const s of [-1, 1])
+    group(s * 5.75, 0, back, 180, () =>
+      group(s * 0.15, 0, -0.16, 0, () =>
+        painting(
+          'spain-door',
+          blind(1.42).map(([a, b]): [number, number] => [a, b]),
+          0,
+          0,
+          0.004,
+          { tone: 0x34373f, glaze: true },
+        ),
+      ),
+    )
 }
 // Row of fruit and shells that climbs to a point, as over both kinds of fountain.
 function gable(

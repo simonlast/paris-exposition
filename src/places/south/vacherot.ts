@@ -312,13 +312,30 @@ function chequer(
     ])
       place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
 }
-// One flight, its plinths and the low walls behind them. Runs out along +z.
-function flight(open: boolean, gate: boolean) {
+// One flight, its plinths and the low walls behind them. Runs out along +z. The arm towards
+// Mulhouse is `shut`: past one step a low wall closes it, with a bench before it (A45500).
+function flight(open: boolean, gate: boolean, shut = false) {
   const parts: T.BufferGeometry[] = []
   const stone = speck(21, 0xcfc8b8)
-  const { steps, plinth, aisle, floor, half } = court
+  const { plinth, aisle, floor, half, wall } = court
+  const steps = shut ? court.steps.slice(0, 1) : court.steps
+  if (shut) {
+    const earth = (half + 0.55 + wall.at) / 2,
+      deep = half + 0.35 - wall.at
+    parts.push(slab(0, floor - 0.1, earth, 3.7, 0.1 - floor, deep, 0x5b4d3b))
+    // The chequer looks to the middle of the garden.
+    const face: T.BufferGeometry[] = []
+    chequer(face, [aisle, wall.at], [-aisle, wall.at], floor, wall.top - floor)
+    parts.push(...face)
+    const seat = steps[0][1] + 0.31,
+      z = wall.at - 0.42
+    for (const d of [-0.12, 0.12])
+      parts.push(slab(0, seat - 0.045, z + d, 2.14, 0.045, 0.21, speck(38 + 9 * d, 0x5a3f33)))
+    for (const x of [-0.57, 0.57])
+      parts.push(slab(x, steps[0][1], z, 0.1, 0.265, 0.36, speck(41 + x, 0x4e382e)))
+  }
   steps.forEach(([at, top], i) => {
-    const to = steps[i + 1]?.[0] ?? half + 0.25
+    const to = steps[i + 1]?.[0] ?? (shut ? wall.at + 0.02 : half + 0.25)
     const from = i ? steps[i - 1][1] : floor
     const wide = 2 * (i ? aisle : aisle + 0.12)
     parts.push(
@@ -367,7 +384,7 @@ function flight(open: boolean, gate: boolean) {
     }
     // Thin iron posts of the gate that closed at night. A45514 shows none on
     // the avenue side.
-    for (const [x, z] of !gate
+    for (const [x, z] of !gate || shut
       ? []
       : [
           [1.4, 6.52],
@@ -1918,8 +1935,20 @@ function garden() {
       // Arms run out along +z: south, west, north to the house, and east.
       const house = k === 2
       const gate = k < 2
-      relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief(
+        'vacherot-flight' + house + gate + !k,
+        () => flight(!house, gate, !k),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
       if (!house) pergola(k === 1)
+      // Behind the low wall the hedge runs on below its neighbours (A45500).
+      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0)
       if (k === 1)
         grow('plume', [
           // On its line in A45489, before the last pier: its boughs reach across the pergola.

@@ -267,6 +267,14 @@ What was filled or guessed:
 - Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
 - Morocco's bronze door: as photographed, without the scratch and with even light.
 
+## Tiles of the bench and the blind doors behind Spain
+
+- Plate: A45637, Roger Dumas, 1 July 1925. The museum's 2000 pixel copy.
+- Method: `tools/spain_bench.py` lays the back, one arm and a length of the narrow strip flat from their corners, takes out the grain and the veil of the shade. No line was drawn and nothing was sharpened.
+- Seen: two thirds of the back and the whole arm. The near arm hides the lower left of the back, which is mirrored from the right.
+- Inferred: 14 cm in the middle of the foot, where neither side is seen. The bud there is the one from above. Seat, front and outsides repeat the arm.
+- Blind door: the mosaic from the gable of shells up, 1.2 m wide, seen in deep shade. Its plain border is drawn out by 7 cm at the right, where the jamb hides it, and turned over for the left. The second door, which no plate shows, has the same.
+
 ## Glazes and boards of Indochina, Colonial Art and the flower court
 
 - Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.
