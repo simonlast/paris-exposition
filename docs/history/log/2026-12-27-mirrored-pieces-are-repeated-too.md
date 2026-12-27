@@ -22,9 +22,10 @@ Live page of 55.30 with this put in, in a container:
 | -------------------------------------------------- | --------- | --- |
 | pieces of the recording drawn one by one, entrance | 70 to 147 | 20  |
 | the same on the bridge                             | 35        | 20  |
-| pictures in the same nine seconds at the entrance  | 160       | 186 |
 
-A new test has a sixth of 600 draws mirrored. Before, 6,028 of them were wrong for a picture or more in 370 pictures, now none.
+A new test has a sixth of 600 draws mirrored. With the earlier way 6,139 draws in 370 pictures had a wrong value there, now none.
+
+The container's times say little: single runs of the same version differ by a third.
 
 ## Open
 
