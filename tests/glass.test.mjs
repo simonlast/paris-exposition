@@ -485,3 +485,22 @@ test('A window mirrors the same with few dots in motion and with all of them at 
   }
   assert.ok(kinds.has(0) && kinds.has(2), 'both kinds are met')
 })
+
+test('In flight a clear window keeps its mirror for longer than a silvered one', () => {
+  const passes = (shape) => {
+    // As wide as the front of a hall, seen from 45 m up while one flies towards it.
+    const { scene, sheets } = streetOf(shape, [[0, 4, 0, 22, 6, 0]])
+    const eye = new T.PerspectiveCamera(55, 1.6, 0.45, 2500)
+    const renderer = recorder()
+    const update = drawnBy(windowMirrors(scene, sheets))
+    for (let i = 0; i < 160; i++) {
+      eye.position.set(12, 45, 128 - 0.9 * Math.max(0, i - 80))
+      const frustum = look(eye, [0, 4, 0])
+      update({ renderer, scene, eye, frustum, light: 'walk', still: false })
+      if (i === 80) renderer.drawn.length = 0
+    }
+    return renderer.drawn.length
+  }
+  const [clear, coat] = [passes(plane), passes(silvered)]
+  assert.ok(clear > 0 && 2 * clear <= coat, `${clear} and ${coat} passes`)
+})

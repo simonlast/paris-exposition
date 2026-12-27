@@ -23,15 +23,19 @@ const plane = new T.Plane(),
 
 // Water gives back all light at a glancing view and a fiftieth from straight above, so from
 // high up an error in the mirror is that much harder to see. Schlick's approximation, for
-// the most glancing ray of the view.
+// the most glancing ray of the view that still meets the river.
 const ray = new T.Vector3()
 function strengthOf(eye: T.PerspectiveCamera) {
+  const high = eye.position.y - waterLevel
+  view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
+  const far = riverUpTo(view, eye.position)
   let down = 1
   for (const x of [-1, 0, 1])
     for (const y of [-1, 1]) {
       ray.set(x, y, 0.5).unproject(eye).sub(eye.position).normalize()
       down = Math.min(down, Math.max(0, -ray.y))
     }
+  if (far > 0) down = Math.max(down, Math.min(1, high / far))
   return 0.02 + 0.98 * (1 - down) ** 5
 }
 
@@ -240,6 +244,20 @@ export const riverInView = (view: T.Frustum) => waters.some((box) => view.inters
 /** No water in the view is nearer than this. */
 export const riverFrom = (view: T.Frustum, eye: T.Vector3) =>
   Math.min(...waters.filter((box) => view.intersectsBox(box)).map((box) => box.distanceToPoint(eye)))
+/** And none in the view is farther than this. */
+function riverUpTo(view: T.Frustum, { x, y, z }: T.Vector3) {
+  let far = 0
+  for (const { min, max } of waters.filter((box) => view.intersectsBox(box)))
+    far = Math.max(
+      far,
+      Math.hypot(
+        Math.max(max.x - x, x - min.x),
+        Math.max(max.y - y, y - min.y),
+        Math.max(max.z - z, z - min.z),
+      ),
+    )
+  return far
+}
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82

@@ -4,6 +4,7 @@ import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
+import { shutAway } from './rooms.ts'
 import type { shopOccluders } from './occluders.ts'
 import { isWatched, joinedIn, trimsOnly, type Hidden } from './joined.ts'
 
@@ -283,14 +284,17 @@ function still(scene: T.Scene) {
   return list
 }
 // Whether nothing of it can show. Something placed again is measured again.
-function unseen(item: Standing, frustum: T.Frustum, cover: Cover) {
+function unseen(item: Standing, frustum: T.Frustum, cover: Cover, eye: T.Vector3) {
   const { mesh, bounds } = item
   const version = mesh instanceof T.InstancedMesh ? mesh.instanceMatrix.version : 0
   if (item.placed !== version) {
     enclose(item)
     item.placed = version
   }
-  return !bounds.isEmpty() && (!frustum.intersectsBox(bounds) || cover.hidden(bounds))
+  return (
+    !bounds.isEmpty() &&
+    (!frustum.intersectsBox(bounds) || shutAway(mesh, eye, bounds) || cover.hidden(bounds))
+  )
 }
 
 // A picture that several frames share: which part of the things this one draws. What is
@@ -304,6 +308,7 @@ const away: { layers: T.Layers; mask: number }[] = []
 
 const view = new T.Frustum()
 const projection = new T.Matrix4()
+const stood = new T.Vector3()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, turn?: Turn) {
   const joined = joinedIn(scene)
   const { children } = scene
@@ -326,14 +331,17 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         camera.layers.isEnabled(3) && camera instanceof T.PerspectiveCamera
           ? eyeCover(scene, camera)
           : undefined
-      if (cover)
+      if (cover) {
+        stood.setFromMatrixPosition(camera.matrixWorld)
         for (const item of still(scene)) {
           const { mesh } = item
-          if (!mesh.visible || !mesh.layers.test(camera.layers) || !unseen(item, view, cover)) continue
+          if (!mesh.visible || !mesh.layers.test(camera.layers) || !unseen(item, view, cover, stood))
+            continue
           if (isWatched(mesh)) continue
           restore.push(mesh)
           mesh.visible = false
         }
+      }
       // Both rows render their opaque supports in the river. Use the
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
