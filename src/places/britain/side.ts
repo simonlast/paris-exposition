@@ -254,7 +254,7 @@ function niche(m: Colours) {
   const at = frame(fountainSill.centre, fountainSill.plane)
   // Pale as straw beside the sunlit wall in A46152S.
   const gold = layer(m, 0xdfc08c),
-    inside = layer(m, 0x745230)
+    inside = layer(m, 0x966d40)
   const rx = 1.259,
     spring = 5.85,
     ry = 2.065
