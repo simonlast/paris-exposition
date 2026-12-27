@@ -1365,11 +1365,63 @@ export function britishRidge() {
   return f
 }
 
+// White irons that hold each mast to the wall, a metre and a half under the coping: a collar with
+// a disc in front, and two rods that end in forks (A46152S, A45536).
+function clasps(f: Form) {
+  const y = 0.87 * coping
+  for (const s of both)
+    for (const z of [-4.3, -9.7]) {
+      const mast = s * 7.83
+      f.use('metal', 0xe8e5dc)
+      f.lathe(
+        mast,
+        z,
+        [
+          [y - 0.05, 0.08],
+          [y - 0.045, 0.1],
+          [y + 0.045, 0.1],
+          [y + 0.05, 0.08],
+        ],
+        14,
+      )
+      f.tube(
+        [
+          [mast + s * 0.08, y, z],
+          [mast + s * 0.15, y, z],
+        ],
+        0.085,
+        14,
+      )
+      for (const e of [-1, 1]) {
+        const wall = s * (shoulder.x + shoulder.r - 0.01)
+        f.tube(
+          [
+            [mast, y, z + e * 0.09],
+            [wall, y, z + e * 0.09],
+          ],
+          0.02,
+          6,
+        )
+        // The fork, let into the plaster.
+        for (const d of [-1, 1])
+          f.tube(
+            [
+              [wall + s * 0.12, y, z + e * 0.09],
+              [wall, y + d * 0.09, z + e * 0.13],
+            ],
+            0.014,
+            5,
+          )
+      }
+    }
+}
+
 export function britishBody() {
   const f = new Form(76)
   shell(f)
   gallery(f)
   border(f)
+  clasps(f)
   drawing(f)
   portal(f)
   niche(f)
