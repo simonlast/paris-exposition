@@ -99,7 +99,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 round kiosk | fail | fail | Crumpled roof rim with gaps |
 | 07 path and grass | fail | fail | Smooth grey ground |
 
-**Next:** The ground is smooth, instead of coarse, bright, loose gravel.
+**Next:** The chimney behind is missing.
 
 ## A48046S
 
