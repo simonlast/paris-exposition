@@ -107,7 +107,7 @@ function pier(f: Form, x: number, z: number, w: number, tile?: number) {
       f.box(e * (half + 0.004), y - half, face, 0.012, 2 * half, 0.012, 0.002)
       f.box(0, y + e * (half + 0.004) - 0.006, face, 2 * half + 0.02, 0.012, 0.012, 0.002)
     }
-    f.use('tile', 0x93aaa9)
+    f.use('tile', 0x71867f)
     const square = (r: number) => [
       [0, y - r],
       [r, y],

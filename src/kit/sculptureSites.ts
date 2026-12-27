@@ -415,8 +415,8 @@ export const stuffs = {
     weather: 0.35,
   },
   frieze: {
-    colour: 0xcbc1a7,
-    bloom: 0xd8cfb7,
+    colour: 0xcdbf9f,
+    bloom: 0xd9cdb0,
     hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
@@ -425,9 +425,9 @@ export const stuffs = {
   },
   // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x737156,
-    bloom: 0x8b8972,
-    hollow: 0x383826,
+    colour: 0x66674a,
+    bloom: 0x8d8a66,
+    hollow: 0x2b2e1e,
     roughness: 0.42,
     metalness: 0,
     weather: 0.4,
@@ -443,8 +443,8 @@ export const stuffs = {
     painted: true,
   },
   olive: {
-    colour: 0x605c4a,
-    bloom: 0x8f8b74,
+    colour: 0x7a745c,
+    bloom: 0xa39d82,
     hollow: 0x2c2a20,
     roughness: 0.52,
     metalness: 0,
