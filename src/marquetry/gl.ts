@@ -791,7 +791,8 @@ export async function glOver(
           let dot_=first+vec2f(x,y);let at=vec2i(clamp(dot_,vec2f(0.),size-1.));
           for(var k=0;k<4;k++){
             // Some sample always lies within reach.
-            let off=dot_+places[k]-p;let near=max(0.,1.-dot(off,off)/${samplesReach});
+            let off=dot_+places[k]-p;let near=1.-dot(off,off)/${samplesReach};
+            if(near<=0.){continue;}
             sum+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;
           }
         }}
