@@ -45,7 +45,6 @@ const lift = 0.3
 // takes short steps. So it misses nothing narrow. In radians, seen from the seat.
 const stride = 0.035,
   strides = 90,
-  short = 16,
   // Texels by which the small map looks past the edge of each block.
   beyond = 12
 // Things lower than this over the seat's own water are its rim, and no ray meets them.
@@ -190,7 +189,7 @@ const chart = `
   }`
 const zenith = Math.PI / 2
 
-// `poolAround(at, ray, seen)` gives in `seen` the light that comes back along the ray, and
+// `poolAround(at, ray, steps, seen)` gives in `seen` the light that comes back along the ray, and
 // returns how far that picture has faded in: 0 where there is none. `at` lies on the
 // water, `ray` is of length 1 and points up.
 export const aroundGLSL = `
@@ -198,10 +197,13 @@ export const aroundGLSL = `
   uniform mat4 mirrorProject[${mirrors}];uniform vec4 mirrorPart[${mirrors}];uniform vec4 mirrorOver[${mirrors}];uniform float mirrorLevel[${mirrors}];uniform float mirrorShown;
   ${chart}
   // The layer is 0 for the whole picture and 1 for the one without the rim.
-  float aroundFar(vec3 d,int slot,int layer){
+  float aroundFarAt(vec2 place,int slot,int layer){
     int rows=layer==0?${high}:${rest};
-    ivec2 k=ivec2(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)})*vec2(${wide}.,float(rows)));
-    return texelFetch(around,ivec2(k.x%${wide},clamp(k.y,0,rows-1)+slot*${tall}+layer*${high}),0).a;
+    ivec2 k=ivec2(vec2(fract(place.x),place.y)*vec2(${wide}.,float(rows)));
+    return texelFetch(around,ivec2(min(k.x,${wide - 1}),clamp(k.y,0,rows-1)+slot*${tall}+layer*${high}),0).a;
+  }
+  float aroundFar(vec3 d,int slot,int layer){
+    return aroundFarAt(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)}),slot,layer);
   }
   vec3 aroundLight(vec3 d,float away,int slot,int layer){
     float rows=layer==0?${high}.:${rest}.;
@@ -225,23 +227,24 @@ export const aroundGLSL = `
     vec2 p=(q.xz+seat-aroundOver[slot].xy)/aroundOver[slot].zw;
     return dot(p,p)<aroundLevel[slot].z;
   }
-  bool aroundClear(vec3 q,float l,float s,float least,int slot,int layer){
-    if(l<s||q.y/l<${f(Math.sin(lowest + 0.01))}) return true;
-    if(aroundMiddle(q*s/l,slot,layer)) least-=${f(kerb - foot)};
-    return q.y*s/l<least;
+  // It lies \`l\` away in the direction \`d\`, where the picture sees something \`s\` away.
+  bool aroundClear(vec3 d,float l,float s,float least,int slot,int layer){
+    if(l<s||d.y<${f(Math.sin(lowest + 0.01))}) return true;
+    if(aroundMiddle(d*s,slot,layer)) least-=${f(kerb - foot)};
+    return d.y*s<least;
   }
   // Where the ray stops being clear, between a clear point and one that is not.
   float aroundCross(vec3 from,vec3 ray,float lo,float hi,int slot,int layer,float least){
-    for(int k=0;k<8;k++){
+    for(int k=0;k<6;k++){
       float m=.5*(lo+hi); vec3 q=from+ray*m; float l=length(q);
-      if(aroundClear(q,l,aroundFar(q/l,slot,layer),least,slot,layer)) lo=m; else hi=m;
+      if(aroundClear(q/l,l,aroundFar(q/l,slot,layer),least,slot,layer)) lo=m; else hi=m;
     }
     return hi;
   }
   // Nothing in this direction, nor close to it, stands nearer than this.
-  float aroundNear(vec3 d,int slot,int layer){
-    ivec2 k=ivec2(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)})*vec2(${wide / block}.,layer==0?${high / block}.:${rest / block}.));
-    k.x=k.x%${wide / block}+layer*${wide / block};
+  float aroundNear(vec2 place,int slot,int layer){
+    ivec2 k=ivec2(vec2(fract(place.x),place.y)*vec2(${wide / block}.,layer==0?${high / block}.:${rest / block}.));
+    k.x=min(k.x,${wide / block - 1})+layer*${wide / block};
     return texelFetch(around,ivec2(k.x,min(k.y,layer==0?${high / block - 1}:${rest / block - 1})+slot*${tall}+${high + rest}),0).r;
   }
   // What the true mirror of this pool shows, and how much of it counts. Somebody who only turns still
@@ -266,7 +269,8 @@ export const aroundGLSL = `
     }
     return 0.;
   }
-  float poolTraced(vec3 at,vec3 ray,out vec3 seen){
+  // \`steps\` are the short ones in each stride where something may stand in the way.
+  float poolTraced(vec3 at,vec3 ray,int steps,out vec3 seen){
     seen=vec3(0.);
     int slot=-1;
     for(int i=0;i<${slots};i++){
@@ -287,7 +291,13 @@ export const aroundGLSL = `
       // Some basins are drawn as a window at the rim, with the water lower down.
       float floorAt=max(from.y,${f(-lift)})+${f(kerb)};
       off=length(from);
-      float sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.,gone=off;
+      // Seen from there the ray turns from \`start\` by up to \`sweep\`, and lies on one great circle:
+      // turned by \`a\` it is in the direction start*cos(a)+side*sin(a), and off*wide/sin(sweep-a) away.
+      vec3 start=from/off;
+      float along=clamp(dot(start,ray),-1.,1.),sweep=acos(along),wide=sqrt(max(1e-8,1.-along*along)),before=0.,gone=off;
+      vec3 side=(ray-start*along)/wide;
+      float crown=pass==0?${f(zenith)}:${f(brow)};
+      vec2 place=aroundPlace(start,crown);
       // Even strides as seen from where the picture was taken.
       float turns=clamp(ceil(sweep/${f(stride)}),8.,${strides}.);
       look=ray; layer=pass; met=false;
@@ -296,16 +306,19 @@ export const aroundGLSL = `
       for(int i=1;i<${strides}&&!met;i++){
         if(float(i)>=turns) break;
         float last=sweep*(float(i)-1.)/turns,turned=sweep*float(i)/turns;
-        float mid=.5*(last+turned),end=off*sin(turned)/max(1e-4,sin(sweep-turned)),reach=length(from+ray*end);
-        vec3 aim=normalize(from+ray*(off*sin(mid)/max(1e-4,sin(sweep-mid))));
-        if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=born=false; before=end; gone=reach; continue; }
-        for(int j=1;j<=${short};j++){
-          float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a)),since=before;
-          vec3 q=from+ray*t; float l=length(q); bool low=q.y/l<${f(Math.sin(brow - 0.03))};
+        float ends=max(1e-4,sin(sweep-turned)),reach=off*wide/ends;
+        // Within a stride the picture is flat, so the places between lie on a line.
+        vec2 past=place;
+        place=aroundPlace(start*cos(turned)+side*sin(turned),crown);
+        place.x+=floor(past.x-place.x+.5);
+        if(max(gone,reach)<aroundNear(.5*(past+place),slot,layer)){ hidden=born=false; before=off*sin(turned)/ends; gone=reach; continue; }
+        for(int j=1;j<=steps;j++){
+          float a=mix(last,turned,float(j)/float(steps)),turn=sin(a),left=max(1e-4,sin(sweep-a)),t=off*turn/left,since=before;
+          vec3 q=start*cos(a)+side*turn; float l=off*wide/left; bool low=q.y<${f(Math.sin(brow - 0.03))};
           before=t;
           // Above the second picture nothing is known.
           if(pass==1&&!low){ hidden=true; was=1e5; continue; }
-          float s=aroundFar(q/l,slot,layer);
+          float s=aroundFarAt(mix(past,place,float(j)/float(steps)),slot,layer);
           if(aroundClear(q,l,s,floorAt,slot,layer)){ hidden=born=false; continue; }
           // Water that the rim hides from the seat: the ray begins behind it.
           if(born&&!hidden){ hidden=seek=deep=true; was=1e5; }
@@ -324,11 +337,11 @@ export const aroundGLSL = `
             hidden=true; deep=false; seek=!pair&&was<9.;
           }
           // It comes out from behind that thing, and is behind the next: it went in unseen.
-          if(low&&s>1.05*was+.15){ if(clearly){ met=true; look=q/l; break; } clearly=true; continue; }
+          if(low&&s>1.05*was+.15){ if(clearly){ met=true; look=q; break; } clearly=true; continue; }
           clearly=false;
           if(!born) was=s;
           if(!seek||!low) continue;
-          if(aroundClear(q,l,aroundFar(q/l,slot,1),floorAt,slot,1)){ deep=false; continue; }
+          if(aroundClear(q,l,aroundFar(q,slot,1),floorAt,slot,1)){ deep=false; continue; }
           if(deep) continue;
           vec3 h=from+ray*aroundCross(from,ray,since,t,slot,1,floorAt);
           float far=length(h);
@@ -348,11 +361,11 @@ export const aroundGLSL = `
     seen=aroundLight(look,aroundFar(look,slot,layer),slot,layer);
     return aroundFrom[slot].w;
   }
-  float poolAround(vec3 at,vec3 ray,out vec3 seen){
+  float poolAround(vec3 at,vec3 ray,int steps,out vec3 seen){
     vec3 still=vec3(0.);
     float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,ray,still) : 0.;
     if(calm>=1.){ seen=still; return 1.; }
-    float known=poolTraced(at,ray,seen);
+    float known=poolTraced(at,ray,steps,seen);
     if(calm<=0.) return known;
     float whole=known+(1.-known)*calm;
     seen=mix(seen*known,still,calm)/max(1e-4,whole);
