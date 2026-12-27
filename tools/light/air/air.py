@@ -30,18 +30,19 @@ BESIDE, BELOW, ABOVE = [12, 40], 1., 3.5
 PLACES, RAYS = [6, 6, 8, 24], 24
 # In a room the light comes in by a few windows, so its cells are asked more often and with more rays. The finest
 # ones fill it up to the ceiling: a wide cell there is half loft, and made black clouds.
-INDOORS = dict(places=16, rays=64, dark=.003)
+INDOORS = dict(places=16, rays=64, dark=.003, room=True)
 EYE = 1.62
 
 
-def indoors(at, more):
-    """Which places lie in one of the fair's rooms, or no further than `more` outside its walls."""
+def indoors(at, more, over=False):
+    """Which places lie in one of the fair's rooms, or no further than `more` outside its walls. With `over` those
+    that lie so little above its ceiling."""
     out = np.zeros(len(at), '?')
     for room in json.load(open('src/baked/bounceGrid.json'))['rooms']:
         a, d = np.radians(room['turn']), at - room['at']
         x, z = np.cos(a) * d[:, 0] - np.sin(a) * d[:, 2], np.sin(a) * d[:, 0] + np.cos(a) * d[:, 2]
         w, h, l = room['size']
-        out |= (abs(x) < w / 2 + more) & (abs(z) < l / 2 + more) & (d[:, 1] > -more) & (d[:, 1] < h + more)
+        out |= (abs(x) < w / 2 + more) & (abs(z) < l / 2 + more) & (d[:, 1] > (h if over else -more)) & (d[:, 1] < h + more)
     return out
 
 
@@ -99,7 +100,7 @@ def seen(at, P, rays, seed, reach):
     return np.stack(falls, 1), np.stack(stands, 1), open_, backs
 
 
-def lit(at, low, cell, seed, places, rays=RAYS, dark=.02):
+def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
     """What falls on the six sides in cells that begin at `low`, and how much each side counts. A side is asked most
     where a face stands that looks there. So a wall has the light from before it, and its back in the same cell
     that of the room."""
@@ -107,10 +108,14 @@ def lit(at, low, cell, seed, places, rays=RAYS, dark=.02):
     total, weight = np.zeros((len(low), 6, 3)), np.zeros((len(low), 6))
     for turn in range(places):
         for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) * rays // 4_800_000))):
-            got, stands, open_, backs = seen(at, low[k] + rng.random((len(k), 3)) * cell, rays, seed + 97 * turn + part, 1.5 * cell)
+            asked = low[k] + rng.random((len(k), 3)) * cell
+            got, stands, open_, backs = seen(at, asked, rays, seed + 97 * turn + part, 1.5 * cell)
             # What shows of a hedge or a wall is where it is open. In a gap between two slabs nobody sees anything.
             # Nor does anybody see the inside of a hollow body, where next to no light comes.
             hollow = got.mean((1, 2)) < dark
+            # The day on a roof is a hundred times that under its ceiling, and shone through as bright spots.
+            if room:
+                hollow |= indoors(asked, cell, over=True)
             w = np.where((backs > .1) | (open_ < .2) | hollow, 0, open_ ** 2)[:, None] * (stands + .003)
             total[k] += got * w[..., None]
             weight[k] += w
