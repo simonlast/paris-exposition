@@ -28,8 +28,9 @@ function walk(path, stride) {
 // Up from the walk, along the grass and off again on another side.
 const ways = {
   "Lambert's western garden": [
-    [-8, 175],
-    [-15.1, 175],
+    // Beside the loose chairs of A45591S, which stand by the kerb from z 174 on.
+    [-8, 172],
+    [-15.1, 172],
     [-15.1, 159.6],
     [-17, 159.6],
     [-17, 157],
