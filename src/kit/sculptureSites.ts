@@ -539,10 +539,10 @@ export const stuffs = {
     painted: true,
   },
   // The panel of the two women at Limoges: a cooler white than the lime wall round it, with
-  // grey in the cut lines (A45563S).
+  // grey in the cut lines (A45563S). A little darker than the wall in the same light (A47895S).
   coolPlaster: {
-    colour: 0xdddeda,
-    bloom: 0xe7e8e5,
+    colour: 0xd6d6ce,
+    bloom: 0xdfdfd7,
     hollow: 0x5e5e5a,
     roughness: 0.88,
     metalness: 0,
