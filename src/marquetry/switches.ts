@@ -47,6 +47,12 @@ export interface Switches {
   hardMirrors?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
+  /** Tells the milliseconds, where pictures are drawn slower than a visitor's. */
+  clock?: () => number
+  /** Asks for nothing that the eye sees only in a second. */
+  noForward?: boolean
+  /** Shapes go to the card in motion as if one stood, however long the picture took so far. */
+  untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
