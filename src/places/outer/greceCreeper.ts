@@ -310,6 +310,16 @@ function eastBed() {
     dome: 0.35,
     lean: 0.7,
   })
+  // Loose leafy stems stand between the irises and the stair, nearly as high as the irises.
+  heap('roseSprig', 11.86, -6.95, 0.6, 1.9, {
+    tall: 1.35,
+    size: 1.1,
+    step: 0.25,
+    wave: 0.45,
+    dome: 0.4,
+    lean: 0.7,
+  })
+  heap('bigleaf', 11.8, -5.75, 0.45, 0.6, { tall: 1.2, size: 1, step: 0.24, wave: 0.4, lean: 0.7 })
   // Low leaves close the soil between them.
   const low: Seedling[] = []
   for (let i = 0; i < 150; i++)
@@ -494,19 +504,21 @@ const girth = (h: number) => {
   const [[y, r], [Y, R]] = [flame[i - 1], flame[i]]
   return r + ((R - r) * (h - y)) / (Y - y)
 }
-export function thuyaWood(f: Form) {
+// `tall` and `wide` are shares of that tree, for others of its kind.
+type Tree = { x: number; z: number; tall?: number; wide?: number }
+export function thuyaWood(f: Form, { x, z, tall = 1, wide = 1 }: Tree = thuya) {
   f.use('leaf', 0x141b0e, 0.6)
   f.lathe(
-    thuya.x,
-    thuya.z,
-    flame.map(([y, r]) => [y + 0.02, Math.max(0.005, 0.62 * r)]),
+    x,
+    z,
+    flame.map(([y, r]) => [tall * y + 0.02, Math.max(0.005, 0.62 * wide * r)]),
     12,
   )
 }
-function thuyaTree() {
+export function thuyaTree({ x, z, tall = 1, wide = 1 }: Tree = thuya) {
   const r = random(77)
   const sprays: Seedling[] = []
-  for (let i = 0; i < 1150; i++) {
+  for (let i = 0; i < 1150 * tall * wide; i++) {
     const h = 3.54 * r() ** 0.9,
       a = 6.283 * r()
     // It grows in flames: upright bodies side by side, with dark clefts between them.
@@ -516,12 +528,12 @@ function thuyaTree() {
       Math.sin(7 * h + 2 * a) * 0.35
     const stray = r() < 0.07 ? 0.05 * r() : 0
     const deep = r() ** 2
-    const reach = girth(h) * (0.93 + 0.14 * body) * (1 - 0.28 * deep) + stray - 0.03
+    const reach = wide * girth(h) * (0.93 + 0.14 * body) * (1 - 0.28 * deep) + stray - 0.03
     const [c, s] = [Math.cos(a), Math.sin(a)]
     sprays.push({
-      x: thuya.x + Math.max(0, reach) * c + 0.05 * (h / 3.6) ** 3,
-      y: h + 0.04,
-      z: thuya.z + Math.max(0, reach) * s,
+      x: x + Math.max(0, reach) * c + 0.05 * (h / 3.6) ** 3,
+      y: tall * h + 0.04,
+      z: z + Math.max(0, reach) * s,
       size: 0.58 + 0.3 * r(),
       height: 0.62 + 0.45 * r(),
       turn: 6.3 * r(),

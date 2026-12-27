@@ -1,6 +1,6 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, grassPlot } from '../../plants/gardens.ts'
+import { grassPlot } from '../../plants/gardens.ts'
 import { chair } from '../../kit/furniture/index.ts'
 import type { P } from './alsace.ts'
 import { arched, box, cut, move } from './espagneTile.ts'
@@ -31,10 +31,10 @@ import {
   potGarden,
   thuyaWood,
 } from './greceCreeper.ts'
+import { southGarden, southWood } from './greceSouth.ts'
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
 import { noise } from './coaster.ts'
 import { seated } from './greceRelief.ts'
-import { shrub } from './shrub.ts'
 import { wear } from './wear.ts'
 
 // The Greek pavilion by Costas Skyrianos: a plastered island house with horseshoe arches on
@@ -1467,7 +1467,13 @@ export function grece() {
     [0.95, 1.05],
   ])
   pots(f)
-  evergreens(f)
+  thuyaWood(f)
+  cornerCanes(f)
+  southWood(f)
+  mast(f)
+  weeping(f)
+  creeperStems(f)
+  hangingThreads(f)
   return f
 }
 // Clay pots of pelargoniums up the stair.
@@ -1495,145 +1501,6 @@ function pots(f: Form) {
       16,
     )
   }
-}
-function evergreens(f: Form) {
-  const dark = [0x24382a, 0x2f4733, 0x3c573c, 0x4d6a48]
-  // The plants about the fountain and gallery.
-  shrub(f, {
-    x: -0.36,
-    z: -3.2,
-    rx: 0.3,
-    rz: 0.3,
-    h: 2.72,
-    square: 2,
-    crown: 0.6,
-    foot: 0.8,
-    leaf: 0.04,
-    density: 1500,
-    colours: dark,
-  })
-  // The yew beside the fountain: upright shoots that fan out from a narrow foot, never clipped.
-  for (let i = 0; i < 17; i++) {
-    const [a, r] = [i * 2.4, 0.09 + 0.3 * Math.sqrt(i / 17)]
-    const h = 1.95 - 0.75 * r * r * 6 + 0.35 * f.random()
-    shrub(f, {
-      x: -0.45 + r * Math.cos(a),
-      z: -0.98 + r * Math.sin(a),
-      y: 0.3 + 0.5 * r,
-      rx: 0.13,
-      rz: 0.13,
-      h,
-      square: 2,
-      crown: 0.5,
-      foot: 0.45,
-      leaf: 0.055,
-      density: 1300,
-      colours: dark,
-    })
-  }
-  shrub(f, {
-    x: 3.72,
-    z: 0.4,
-    rx: 0.37,
-    rz: 0.34,
-    h: 1.6,
-    square: 2.2,
-    crown: 0.5,
-    foot: 0.85,
-    leaf: 0.05,
-    density: 1300,
-    colours: dark,
-  })
-  // A small conifer either side of the round pier.
-  for (const [x, z] of [
-    [10.75, 0.62],
-    [12.4, -0.52],
-  ])
-    shrub(f, {
-      x,
-      z,
-      rx: 0.3,
-      rz: 0.3,
-      h: 2.0,
-      square: 2,
-      crown: 0.9,
-      foot: 0.8,
-      leaf: 0.05,
-      density: 1200,
-      colours: dark,
-    })
-  thuyaWood(f)
-  cornerCanes(f)
-  mast(f)
-  weeping(f)
-  creepers(f)
-}
-
-const bine = [0x4a5a36, 0x55653c, 0x627147, 0x6f7d52, 0x415131]
-function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number) {
-  const at = (t: number) => {
-    const k = Math.min(line.length - 1.0001, t * (line.length - 1)),
-      i = Math.floor(k)
-    return line[i].map((v, j) => v + (line[i + 1][j] - v) * (k - i)) as [number, number, number]
-  }
-  const wave = f.random() * 9
-  const n = line.length * 5
-  const stem = Array.from({ length: n + 1 }, (_, i): XYZ => {
-    const [x, y, z] = at(i / n)
-    const d = 0.03 * Math.sin(i * 1.3 + wave)
-    return [x + (out.x ? 0.02 : d), y, z + (out.x ? d : -0.02)]
-  })
-  f.use('wood', 0x6b5a43, f.vary(0.12))
-  f.tube(stem, (t) => thick * (1 - 0.75 * t), 5)
-  let long = 0
-  for (let i = 1; i < line.length; i++) long += Math.hypot(...line[i].map((v, j) => v - line[i - 1][j]))
-  // Side twigs with their leaves, few by the foot and most towards the ends.
-  for (let i = 0; i < long * leaves; i++) {
-    const t = Math.sqrt(0.04 + 0.96 * f.random())
-    const [x, y, z] = at(t)
-    const [a, r] = [f.random() * 6.283, 0.05 + 0.26 * f.random() ** 1.5]
-    const [u, v] = [r * Math.cos(a), 0.8 * r * Math.sin(a) + 0.03]
-    const tip: XYZ = out.x
-      ? [x + 0.05 + 0.06 * f.random(), y + v, z + u]
-      : [x + u, y + v, z - 0.05 - 0.06 * f.random()]
-    if (i % 3 === 0) {
-      f.use('wood', 0x75674c)
-      f.tube([[x, y, z], tip], 0.0025, 3)
-    }
-    for (let k = 0; k < 3; k++)
-      f.leaf(
-        [tip[0], tip[1] + 0.05 * (f.random() - 0.5), tip[2] + (out.x ? 0.06 * (f.random() - 0.5) : 0)],
-        out,
-        0.05 * f.vary(0.4),
-        bine,
-      )
-  }
-}
-function creepers(f: Form) {
-  creeperStems(f)
-  hangingThreads(f)
-  // Roses by the south door and the corner: a few bare canes with leaves near the top.
-  for (const [x, z, n, h] of [
-    [0.75, 0.3, 5, 2.1],
-    [2.55, 0.34, 6, 2.3],
-    [-0.12, 0.25, 4, 2.7],
-    [1.0, 0.45, 3, 1.3],
-  ] as const)
-    for (let i = 0; i < n; i++) {
-      const [a, b] = [0.34 * (f.random() - 0.5), 0.5 * (f.random() - 0.5)]
-      shoot(
-        f,
-        [
-          [x + a, 0, z],
-          [x + a + 0.2 * b, h * 0.4, z - 0.04],
-          [x + a + 0.6 * b, h * 0.75, z - 0.08],
-          [x + a + b, h * (0.85 + 0.25 * f.random()), z - 0.12],
-        ],
-        new Vector3(0.3, 0, 1).normalize(),
-        0.008,
-        15,
-      )
-    }
 }
 // The round pier that leans out at the south-east corner, with the flagstaff in its head. Plate
 // II-79 shows it whole. The staff leaves that plate, but the air photograph D-117_0024 shows its
@@ -1744,7 +1611,7 @@ function weeping(f: Form) {
       f.leaf(
         [px + 0.05 * (f.random() - 0.5), py + 0.04 * (f.random() - 0.5), pz + 0.05 * (f.random() - 0.5)],
         new Vector3(f.random() - 0.5, 0.6, f.random() - 0.5).normalize(),
-        0.045 * f.vary(0.4),
+        0.03 * f.vary(0.4),
         leaves,
       )
     }
@@ -1757,10 +1624,7 @@ export function greceGarden() {
   grassPlot('grece-corner', bedCorner, low)
   grassPlot('grece-west', bedWest, low)
   creeperGarden()
-  // Leaves in the beds, thinner by the walk.
-  for (let i = 0; i < 16; i++)
-    bush(3.4 + i * 0.36, 0.45 + 0.35 * Math.sin(i * 2.7), 0.3, 0.35 + 0.35 * ((i * 0.618) % 1), 0.03)
-  for (let i = 0; i < 7; i++) bush(-0.6 - 0.35 * Math.sin(i * 2.1), 0.7 - i * 0.14, 0.24, 0.3, 0.03)
+  southGarden()
   potGarden(potted)
   // Iron chairs in a loose row before the south bed, as in A47119S.
   for (const [x, z, facing] of [

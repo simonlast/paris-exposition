@@ -55,7 +55,16 @@ import {
   youngStandard,
 } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
-import { clematis, fern, flagIris, flagStalk, thuyaSpray, vineTuft } from '../places/wallGarden.ts'
+import {
+  clematis,
+  fern,
+  flagIris,
+  flagStalk,
+  roseTwig,
+  thuyaSpray,
+  vineTuft,
+  yewShoot,
+} from '../places/wallGarden.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
@@ -1723,7 +1732,9 @@ const species = {
   },
   flagIris: { grow: flagIris, fine: 2.4, near: 8, plain: 20, coarse: 1.5, forms: 6 },
   flagStalk: { grow: flagStalk, fine: 2, near: 8, plain: 20, coarse: 1.5, forms: 4 },
-  thuyaSpray: { grow: thuyaSpray, fine: 1.5, near: 6, plain: 17, coarse: 1.8, forms: 5 },
+  roseTwig: { grow: roseTwig, fine: 1.9, near: 6, plain: 17, coarse: 1.7, forms: 8 },
+  yewShoot: { grow: yewShoot, fine: 1.5, near: 8, coarse: 1.8, forms: 4 },
+  thuyaSpray: { grow: thuyaSpray, fine: 1.5, near: 8, coarse: 1.8, forms: 5 },
   fern: { grow: fern, fine: 1.6, near: 5, plain: 15, coarse: 1.7, forms: 4 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
@@ -1905,6 +1916,8 @@ const singles = new Set<Species>([
   'flagStalk',
   'fern',
   'thuyaSpray',
+  'yewShoot',
+  'roseTwig',
   'rhododendron',
   'rhododendronGreen',
   'roundleaf',
@@ -2017,6 +2030,8 @@ const mixed = new Set<Species>([
   'flagStalk',
   'fern',
   'thuyaSpray',
+  'yewShoot',
+  'roseTwig',
 ])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
@@ -2027,6 +2042,8 @@ const small = new Set<Species>([
   'flagStalk',
   'fern',
   'thuyaSpray',
+  'yewShoot',
+  'roseTwig',
   'edging',
   'feather',
   'creamleaf',

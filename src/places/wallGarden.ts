@@ -9,7 +9,7 @@ const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
 // off a wall at its back. The stem itself is traced from the plate and drawn with the house.
 export function vineTuft(w: Weave) {
   const dark: Rgb = [0.027, 0.043, 0.022],
-    fresh: Rgb = [0.105, 0.138, 0.06],
+    fresh: Rgb = [0.074, 0.098, 0.043],
     red: Rgb = [0.17, 0.1, 0.06]
   for (let i = 0; i < 4; i++) {
     if (w.part(1, i) >= 1) continue
@@ -360,6 +360,83 @@ export function thuyaSpray(w: Weave) {
           0.3,
         )
       }
+    }
+  }
+}
+
+// The end of a bough of the upright plum yew, 0.3 m: blunt needles of four centimetres all round
+// a thick stem, dark above and pale beneath, close as a bottle brush. A47119S.
+export function yewShoot(w: Weave) {
+  w.limp = true
+  const deep: Rgb = [0.026, 0.045, 0.026],
+    green: Rgb = [0.062, 0.092, 0.05],
+    tip: Rgb = [0.14, 0.18, 0.085]
+  w.part(1)
+  const path = shoot(w, V(0, -0.02, 0), V(w.jit(0.15), 1, w.jit(0.15)), 0.29, 6, 0.1, -0.02)
+  if (w.coarse < 2) w.stem(path, 0.004, 0.002, [0.1, 0.1, 0.05], 0.3, 0.1)
+  const needles = 118
+  for (let i = 0; i < needles; i++) {
+    if (w.part(2, i) >= 1) continue
+    const t = (i + 0.5) / needles
+    const { p, d } = along(path, t)
+    // Denser in whorls, where each year's growth ended.
+    const a = i * 2.39996 + w.jit(0.35)
+    const young = smooth(4 * t - 2.9)
+    const out = bearing(a, 0.35 + 1.5 * young + w.jit(0.3))
+      .normalize()
+      .addScaledVector(d, 0.25)
+      .normalize()
+    const long = (0.042 + 0.014 * w.rnd()) * (1 - 0.4 * young) * (0.72 + 0.28 * smooth(6 * t))
+    const c = mix(mix(deep, green, w.rnd()), tip, young * (0.45 + 0.4 * w.rnd()) + 0.12 * w.rnd())
+    w.oval(
+      p,
+      out,
+      V(0, 1, 0).addScaledVector(out, -out.y).normalize(),
+      long,
+      0.0056,
+      c,
+      0.35 + 0.65 * smooth(1.4 * t),
+      0.15,
+    )
+  }
+}
+
+// A side twig of a rose, 0.13 m, with a few leaves of five leaflets on thin stalks. Few enough
+// that the cane it sits on and the wall behind it show. A47119S.
+export function roseTwig(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.04, 0.06, 0.03],
+    fresh: Rgb = [0.135, 0.165, 0.078],
+    red: Rgb = [0.2, 0.12, 0.07]
+  w.part(1)
+  const twig = shoot(w, V(0, -0.01, 0), V(w.jit(0.4), 1, w.jit(0.4)), 0.12, 5, 0.35, 0.05)
+  if (w.coarse < 3) w.stem(twig, 0.0018, 0.0009, red, 0.7, 0.2)
+  for (let i = 0; i < 5; i++) {
+    const { p } = along(twig, 0.25 + (0.75 * i) / 4)
+    const a = i * 2.39996 + w.jit(0.6)
+    const out = bearing(a, 0.35 + w.jit(0.5)).normalize()
+    const long = 0.062 * (0.75 + 0.5 * w.rnd())
+    const path = shoot(w, p, out, long, 4, 0.12, 0.13)
+    if (w.coarse === 1) w.stem(path, 0.0009, 0.0006, fresh, 0.8, 0.3)
+    const c = mix(dark, fresh, w.rnd() ** 1.4)
+    for (let j = 0; j < 5; j++) {
+      if (w.part(2, i, j) >= 1) continue
+      const t = j === 4 ? 1 : j < 2 ? 0.42 : 0.74
+      const { p: at, d } = along(path, t)
+      const hand = j % 2 ? 1 : -1
+      const side = V(-d.z, 0, d.x).normalize()
+      const way =
+        j === 4
+          ? d.clone()
+          : d
+              .clone()
+              .multiplyScalar(0.55)
+              .addScaledVector(side, hand)
+              .add(V(0, -0.1, 0))
+              .normalize()
+      const face = V(0, 1, 0).addScaledVector(side, w.jit(0.6)).addScaledVector(way, -way.y).normalize()
+      const size = (j === 4 ? 0.034 : 0.027) * (0.8 + 0.4 * w.rnd())
+      leaf(w, at, way, face, size, 0.6 * size, 0.5, mix(c, fresh, 0.25 * w.rnd()), 0.6 + 0.4 * w.rnd())
     }
   }
 }

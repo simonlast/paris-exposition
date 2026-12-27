@@ -202,5 +202,10 @@
   "fern · middle": [1,1.17],
   "fern · distant": [1,1.27],
   "fern · far": [1,1.24],
-  "thuyaSpray · far": [1,1.19]
+  "thuyaSpray · far": [1,1.19],
+  "yewShoot · distant": [1,1.14],
+  "roseTwig · plain": [1,1.31],
+  "roseTwig · middle": [1,1.3],
+  "roseTwig · distant": [1,1.5],
+  "roseTwig · far": [1,1.5]
 }
