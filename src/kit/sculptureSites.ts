@@ -554,7 +554,7 @@ export const stuffs = {
     colour: 0x3a3b3b,
     bloom: 0x55575a,
     hollow: 0x1c1c1c,
-    roughness: 0.27,
+    roughness: 0.16,
     metalness: 0,
     weather: 0.2,
   },
