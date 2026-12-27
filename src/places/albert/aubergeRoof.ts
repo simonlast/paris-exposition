@@ -78,7 +78,7 @@ export function roofs(f: Form) {
 }
 // Orange boards along the slopes with a pale strip of lead over them, and the ends of the purlins.
 function boards(f: Form, n: number, s: number) {
-  const edge = (x: number, a: number, b: number, wide = 0.17, hex = 0xa4664a) => {
+  const edge = (x: number, a: number, b: number, wide = 0.17, hex = 0xa8603a) => {
     const [p, q]: XYZ[] = [
       [x, roofAt(a), a],
       [x, roofAt(b), b],
@@ -168,7 +168,8 @@ function dormer(f: Form, d: Dormer) {
   ]
   if (d.side < 0) cover.reverse()
   laid(f, cover)
-  lining(f, cover, under, 0.06)
+  // Deep shade lies under these low roofs (A45440).
+  lining(f, cover, 0x3c2219, 0.06)
   for (const x of [L, R]) {
     plank(f, [x, y, z], [x, Y, top], 0.1, 0.03, honey, 0.05)
     f.use('stucco', lead)
@@ -176,16 +177,17 @@ function dormer(f: Form, d: Dormer) {
   }
   plank(f, [L, y, z], [R, y, z], 0.1, 0.028, 0x7d4a32, 0.05)
   f.use('oak', honey, 0.86)
+  // The river ones have only a short block on each post (A45440).
+  const [reach, long, drop] =
+    d.side > 0 ? [0.2, 0.3, 0.07] : [Math.abs(z - d.z), Math.abs(z - d.z) + 0.3, 0.17]
   for (const x of [l, r])
-    f.board([0, 0, 1], () =>
-      f.box(x, y - 0.17, (z + d.z) / 2, 0.09, 0.11, Math.abs(z - d.z) + 0.3, 0.006),
-    )
+    f.board([0, 0, 1], () => f.box(x, y - drop, d.z + (d.side * reach) / 2, 0.09, 0.11, long, 0.006))
   // The cheeks.
   const ceiling = (at: number) => y + rise * Math.abs(at - z) - 0.05
   for (const s of [-1, 1]) {
     const x = s < 0 ? l : r
     const n = 10
-    f.use('roughcast', 0xaaa79f)
+    f.use('roughcast', d.side > 0 ? 0xc2beb4 : 0xaaa79f)
     for (let i = 0; i < n; i++) {
       const [a, b] = [i, i + 1].map((k) => d.z + ((top - d.z) * k) / n)
       const p: XYZ[] = [
@@ -205,9 +207,12 @@ function dormer(f: Form, d: Dormer) {
   f.at(d.side < 0 ? r : l, 0, d.z, d.side < 0 ? 180 : 0, () => {
     const long = r - l
     f.use('plaster', 0x1b1916)
-    f.quad([0, foot, -0.09], [long, foot, -0.09], [long, head, -0.09], [0, head, -0.09])
-    f.use('pane', 0x7d898c)
-    f.quad([0, foot, -0.03], [long, foot, -0.03], [long, head, -0.03], [0, head, -0.03])
+    f.quad([0, foot, -0.045], [long, foot, -0.045], [long, head, -0.045], [0, head, -0.045])
+    // The river ones stood open: their hatches are dark in A45440.
+    if (d.side < 0) {
+      f.use('pane', 0x7d898c)
+      f.quad([0, foot, -0.03], [long, foot, -0.03], [long, head, -0.03], [0, head, -0.03])
+    }
     f.use('oak', orange, 0.8)
     f.board([1, 0, 0], () => {
       f.box(long / 2, foot - 0.09, 0.01, long + 0.04, 0.1, 0.14, 0.008)
