@@ -24,6 +24,8 @@ export interface Switches {
   sorted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
   turns?: number
+  // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.
+  serves?: number
   // Also draw triangles that make no dot in the picture.
   uncut?: boolean
   // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).
