@@ -66,7 +66,7 @@ vec4 pebble(vec2 at,vec3 look,vec2 lean,float share,float px,out float lit){
 // (A45522S, A45486). Loose gravel, chips 1, keeps its unevenness as far as one sees it (A48004S).
 void strew(inout Dusty d,vec2 at,vec3 look,vec2 lean,float px,float chips){
   float stray=dot(d.colour,vec3(.3,.6,.1))/.43-.93;
-  d.colour*=clamp(1.+mix(.55,mix(-.35,.7,chips),smoothstep(.004,.014,px))*stray,.6,1.35);
+  d.colour*=clamp(1.+mix(.55,mix(-.35,1.2,chips),smoothstep(.004,.014,px))*stray,.6,1.35);
   float lit; vec4 stone=pebble(at,look,lean,clamp(1.2*d.loose-.04,.18,.85),px,lit);
   d.colour=mix(d.colour,dustTone*mix(vec3(.85,.84,.83),vec3(1.75,1.72,1.68),sqrt(stone.z)),stone.w);
   d.tilt=mix(d.tilt,stone.xy,stone.w);
