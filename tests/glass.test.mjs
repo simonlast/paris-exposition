@@ -345,10 +345,23 @@ test('Windows too far away to mirror anything are drawn together, and each windo
   assert.equal(far.material.uniforms.shown.value, 0)
   assert.deepEqual(frame(-1500, -40).places, away.places, 'a turn changes nothing')
   assert.equal(far.instanceMatrix.version, version)
-  // Half way, some mirror and the others do not. Out here all are in view.
-  const between = frame(-300, 60)
-  assert.ok(between.draws > 1 && between.draws < 40)
-  assert.equal(new Set(between.places).size, between.places.length)
+  // Half way, each shows as much of the street as its own distance asks for. Out here all are in view.
+  const size = eye.projectionMatrix.elements[5] * 500
+  for (const z of [-900, -700, -702, -500, -300]) {
+    const between = frame(z, 60)
+    assert.ok(between.draws <= 2, `${between.draws} draws`)
+    assert.deepEqual(between.places, away.places)
+    for (const mesh of scene.children.filter((m) => m.visible && m.geometry.attributes.fades))
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix)
+        const s = sheets.find(
+          ({ box }) => Math.abs(box.max.x + box.min.x - 2 * matrix.elements[12]) < 1e-3,
+        )
+        const across = (s.widest * size) / s.box.distanceToPoint(eye.position)
+        const fade = T.MathUtils.smoothstep(across, 2.5, 6)
+        assert.ok(Math.abs(mesh.geometry.attributes.fades.getX(i) - fade) < 1e-6)
+      }
+  }
   renderer.drawn.length = 0
   assert.equal(frame(-1500, 60, { still: true }).renders, 40, 'a still picture mirrors in all')
 })
