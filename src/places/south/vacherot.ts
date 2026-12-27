@@ -1364,15 +1364,17 @@ function shields(n: number, full: boolean) {
         x,
         y,
         z,
-        size: 1.36 * size,
+        // Leaves a hand wide, measured against the tiles of the kerb in A47055S.
+        size: 1.06 * size,
         height: size * (1 + 0.2 * r()),
         turn: face + 0.5 * (r() - 0.5),
         tilt: (turned ? new T.Vector3(side, 1, b) : new T.Vector3(b, 1, side)).normalize(),
         colour: gold[Math.floor(4 * r())],
       })
     }
-    for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.75; t += 0.21) {
-      const high = 1 + 0.14 * wave(t + 3 * s)
+    for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.5; t += 0.165) {
+      // They sink towards the fountain and leave its bowl free.
+      const high = (1 + 0.14 * wave(t + 3 * s)) * (1 - 0.35 * Math.max(0, Math.min(1, (t - 4.7) / 0.7)))
       const at = () => t + 0.12 * (r() - 0.5)
       const ground = turf(low.at, t)
       // Near the fountain they fall to the grass on both pictures.
@@ -1996,14 +1998,14 @@ function corner() {
     // Yellow and orange heads heaped in the bowl, with leaves over its lip.
     heap('marigold', 0, 0.18, 0.95, 0.34, {
       y: 1.55,
-      tall: 0.75,
-      size: 0.8,
-      step: 0.13,
+      tall: 1.2,
+      size: 1,
+      step: 0.105,
       power: 3,
-      lean: 0.8,
+      lean: 1.1,
       colours: [0xe8c24a, 0xd98a3a, 0xefd88a],
     })
-    heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
+    heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.8, step: 0.12, power: 8, lean: 1.4 })
     // Young thujas on both sides and a drooping one behind. Those of the two
     // corners by the avenue stand further back, see `cedars`.
     if (placement().elements[12] > court.x) return
