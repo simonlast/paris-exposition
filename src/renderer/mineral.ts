@@ -357,7 +357,7 @@ const bankDust = `
 const deckDust = `
         size_=1.; along_=walk?p.yx:lane; more_=walk?-.22:-.1; uneven_=walk?.5:.25;
         const bool gate=false, court=false;
-        const float rim=0., veil=0.;`
+        const float rim=0., veil=0., south_y=0.;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
