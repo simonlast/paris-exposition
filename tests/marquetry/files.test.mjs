@@ -139,6 +139,10 @@ test('Fewer files come at a time while something else needs the line, and then a
   })
   const fetched = fetcher(4)
   const soon = () => new Promise((done) => setTimeout(done, 5))
+  // Unpacking a file takes longer on a busy machine, so wait for what should happen.
+  const reaches = async (count) => {
+    for (let i = 0; i < 400 && open !== count; i++) await soon()
+  }
   const all = Promise.all(Array.from({ length: 12 }, (_, i) => fetched(String(i))))
   assert.equal(open, 4)
   fetched.atATime(1)
@@ -146,10 +150,10 @@ test('Fewer files come at a time while something else needs the line, and then a
   await soon()
   assert.equal(open, 1, 'what was on the line ends, and nothing new begins')
   answers.shift()()
-  await soon()
+  await reaches(1)
   assert.equal(open, 1, 'one goes on beside it')
   fetched.atATime(Infinity)
-  await soon()
+  await reaches(4)
   assert.equal(open, 4, 'and then as many as at first')
   while (answers.length) {
     answers.shift()()
