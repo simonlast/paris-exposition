@@ -37,30 +37,36 @@ mS=(sR+sL)/2;ac_=nn(sR-sL);dp=nn(vd-np.array([0,vd[1],0]));smax=lambda a,b,k:-su
 bd=body.reshape(n_).astype('f4');lw=sm((g[:,1]+.72)/.10).reshape(n_);body=(bd*(1-lw)+nd.gaussian_filter(bd,5)*lw).ravel() # his back is one full calm slope
 fc=vd-np.array([0,vd[1],0])+[0,-.25,0];fc=nn(fc);t_=(g-HC)@fc;pr=np.linalg.norm(g-HC-t_[:,None]*fc-np.outer(np.zeros(len(g)),fc),axis=1);yy=(g-HC)[:,1];head=np.sqrt((pr/.985)**2+(t_/1.09)**2)-R*(1-.05*sm((-yy-.02)/.08)) # a skull is a little longer than wide and narrower at the nape
 print('shoulders',sR.round(3),sL.round(3),'elbow',eL.round(3),'wrist',wL.round(3),J['krwr'],'fist',w3.round(3));nk=mid((780,955),.055);nk=nk+(HC-nk)*.25;neck=cap(nk,HC,.056,.05)
-armR=roll([sR*.6+sL*.4,sR,at((868,920),sR*.75+w3*.25),eR,at((932,872),sR*.2+w3*.8),w3],np.array([27,28,27,25.5,23.5,20])*px)
+armR=roll([sR*.6+sL*.4,sR,at((868,920),sR*.75+w3*.25),eR,at((930,875),sR*.2+w3*.8),at((944,856),w3)],np.array([27,28,27,25.5,22,17])*px)
 armL=np.minimum(roll([sL,at((702,936),sL*.5+eL*.5),eL],np.array([26,22,19])*px),roll([eL,at((675,868),eL*.5+wL*.5),wL],np.array([19,16.5,11])*px))
 D=su(body,neck,.03);D=su(D,armR,.050);D=su(D,armL,.034);D=su(D,head,.006)
 # the short curls along the lower right edge of his hair, and a few beside her fingertips
 q=(lambda q:q[:,:2]/q[:,2:])(np.c_[g,np.ones(len(g))]@P.T)
 N_=nd.gaussian_filter(np.random.default_rng(8).normal(size=n_).astype('f4'),13);N_/=N_.std();N2=nd.gaussian_filter(np.random.default_rng(9).normal(size=n_).astype('f4'),5);N2/=N2.std();D=np.where(np.abs(head)<.02,D+(.0017*N_+.00035*N2).ravel()*sm((.02-np.abs(head))/.006),D) # modelled by hand, never a perfect ball
-near=(np.abs(head)<.01);rg=np.random.default_rng(4);rel=np.zeros(len(g))
-for a,b,nm in(((766,888),(806,924),16),((760,902),(796,934),12),((727,803),(748,818),5)):
-    for i in range(nm):
-        t=(i+.5)/nm;c=np.array(a)*(1-t)+np.array(b)*t+rg.normal(size=2)*3.0;r=rg.uniform(5,9);an=rg.uniform(0,6.28);d=np.linalg.norm(q-c,axis=1);ang=np.arctan2(q[:,1]-c[1],q[:,0]-c[0]);w=sm((r-d)/2.5)*(((g-HC)@vd)<0);rel+=w*(.0022+.0016*np.cos(2*np.pi*d/5.5-ang+an))
-D=D-rel*near
+# short soft locks, as the photograph shows them along the lower right edge of his hair; led on round the nape and thinning out to the smooth crown (inferred)
+hu=nn(np.array([0,1.,0])-fc*fc[1]);hs=np.cross(hu,fc);k=np.where(np.abs(head)<.012)[0];gg=g[k]-HC;la=np.arcsin(np.clip(gg@hu/R,-1,1));lo_=np.arctan2(gg@hs,-(gg@fc)) # 0 at the back of his head
+nz=lambda s_,a_:(lambda A_:A_/A_.std())(nd.gaussian_filter(np.random.default_rng(s_).normal(size=n_).astype('f4'),a_)).ravel()[k]
+wv=nz(21,9);ph=15*lo_+2.6*np.sin(5.5*la+1.2*wv)+1.5*wv;lk=np.sin(ph)*.6+.4*np.sin(2.3*ph+2*nz(22,6))
+band=sm((.05-la)/.55)*sm((la+1.25)/.2);rel=(lk*.0021*band+lk*.0003)*sm((.012-np.abs(head[k]))/.004)*sm((1.9-np.abs(lo_))/.5);D[k]-=rel
+hem=np.zeros(len(g));D=D
 # his upright hand
 Z=np.load(HD);v0=Z['v'].astype(float)*[-1,1,1];h0=Z['h']*[-1,1,1];t0=Z['t']*[-1,1,1];w0=Z['w'];f0=Z['f'][:,::-1];h1,t1,v1=h0-h0[0],t0-h0[0],v0-h0[0];fw=nn(h1[[4,7,10,13]].mean(0));ac=nn(h1[4]-h1[13]);pn=nn(np.cross(fw,ac));pn*=np.sign(((t1[[6,9,12,15]]-h1[[4,7,10,13]])@pn).mean())
-Y=np.zeros_like(v1)
-Rn=[Ro.identity()]+[None]*15;On=[np.zeros(3)]+[None]*15
-for fi in range(5):
-    i=1+3*fi;d_=nn(t1[i+2]-h1[i]);a_=nn(np.cross(d_,pn));b=(.40,.45,.30) if fi else (.35,.2,.2);p=h1[i];r=Ro.identity() if fi else Ro.from_rotvec(-nn(np.cross(d_,fw))*-.45)
-    for k in range(3):
-        r=r*Ro.from_rotvec(a_*b[k]);Rn[i+k]=r;On[i+k]=p
-        if k<2:p=p+r.apply(h1[i+k+1]-h1[i+k])
-Y=sum(w0[:,[i]]*(Rn[i].apply(v1-h1[i])+On[i]) for i in range(16))
+def bent(bf,bt,sp=0.): # the hand with its fingers bent
+    Rn=[Ro.identity()]+[None]*15;On=[np.zeros(3)]+[None]*15
+    for fi in range(5):
+        i=1+3*fi;d_=nn(t1[i+2]-h1[i]);a_=nn(np.cross(d_,pn));b=bf if fi else bt;p=h1[i];r=Ro.identity() if fi else Ro.from_rotvec(-nn(np.cross(d_,fw))*sp)
+        for q_ in range(3):
+            r=r*Ro.from_rotvec(a_*b[q_]);Rn[i+q_]=r;On[i+q_]=p
+            if q_<2:p=p+r.apply(h1[i+q_+1]-h1[i+q_])
+    return sum(w0[:,[i]]*(Rn[i].apply(v1-h1[i])+On[i]) for i in range(16))
+def lay(Y,fwd,palm,s_,o):
+    H=Ro.align_vectors([fwd,palm],[fw,pn])[0].apply(Y)*s_+o;hm=trimesh.Trimesh(H,f0,process=True);e=hm.edges[trimesh.grouping.group_rows(hm.edges_sorted,require_count=1)];ci=len(hm.vertices);hm=trimesh.Trimesh(np.r_[hm.vertices,[hm.vertices[np.unique(e)].mean(0)]],np.r_[hm.faces,np.c_[e[:,1],e[:,0],np.full(len(e),ci)]],process=False);o=trimesh.remesh.subdivide_loop(hm.vertices,hm.faces,2);q=np.c_[o[0],np.ones(len(o[0]))]@P.T;q=q[:,:2]/q[:,2:];print('hand px',q.min(0).round(),q.max(0).round());return o
 up=nn(wL-eL);top=at((682,790),wL,.006);fwd=nn(top-wL);toher=nn(np.array([J['rkn'][0],0,J['rkn'][2]])*.5+np.array([J['lkn'][0],0,J['lkn'][2]])*.5-np.array([wL[0],0,wL[2]]));toher=nn(toher-fwd*(toher@fwd)) # palm towards her thighs
-Rh=Ro.align_vectors([fwd,toher],[fw,pn])[0];s_=.62;H=Rh.apply(Y*[1,1,1])*s_+wL-up*.004;hm=trimesh.Trimesh(H,f0,process=True);e=hm.edges[trimesh.grouping.group_rows(hm.edges_sorted,require_count=1)];ci=len(hm.vertices);hm=trimesh.Trimesh(np.r_[hm.vertices,[hm.vertices[np.unique(e)].mean(0)]],np.r_[hm.faces,np.c_[e[:,1],e[:,0],np.full(len(e),ci)]],process=False);vv,ff=trimesh.remesh.subdivide_loop(hm.vertices,hm.faces,2);print('hand px',(lambda q:(q[:,:2]/q[:,2:]))(np.c_[vv,np.ones(len(vv))]@P.T).min(0).round(),(lambda q:(q[:,:2]/q[:,2:]))(np.c_[vv,np.ones(len(vv))]@P.T).max(0).round())
-D=su(D,field(vv,ff),.006)
+vv,ff=lay(bent((.40,.45,.30),(.35,.25,.25),-.15),fwd,toher,.62,wL-up*.004);D=su(D,field(vv,ff),.006)
+# his other hand is closed in hers: a small fist, its smooth back to us as in 1937
+f0=f0[:,::-1];v1,h1,t1=[a_*[-1,1,1] for a_ in (v1,h1,t1)];fw=nn(h1[[4,7,10,13]].mean(0));ac=nn(h1[4]-h1[13]);pn=nn(np.cross(fw,ac));pn*=np.sign(((t1[[6,9,12,15]]-h1[[4,7,10,13]])@pn).mean())
+fd=nn(w3-at((932,872),sR*.2+w3*.8));pl=nn(vd-fd*(vd@fd));vv,ff=lay(bent((1.35,1.55,.9),(.75,.7,.6),-.25),fd,pl,.80,w3-fd*.036);D=su(D,field(vv,ff),.006)
+
 b0=lo+.01;b1=lo+(np.array(n_)-1)*h-.01
 ed=np.minimum(g-b0,b1-g).min(1);W=sm((ed)/.04);D=D0*(1-W)+D*W
 S=nd.gaussian_filter(D.reshape(n_).astype('f4'),.8);v2,f2,_,_=marching_cubes(np.pad(S,1,constant_values=.05),0);v2=(v2-1)*h+lo;m=trimesh.Trimesh(v2,f2,process=False);m.invert() if m.volume<0 else None

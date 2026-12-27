@@ -30,7 +30,7 @@ for _ in range(6):mask=mask[j].mean(1)
 import os
 if os.path.exists('/tmp/facefit.npz'): # with the new face in place its own hairline says where hair is
     from scipy.spatial.transform import Rotation as Ro
-    xf=np.load('/tmp/facefit.npz')['x'];q0=Ro.from_rotvec(xf[:3]).inv().apply(p-xf[3:6])/xf[6]+np.array([0,.66,.08]);X_,Y_,Z_=q0.T;hl=.7435-7.5*X_**2;hl=np.where(Z_>.075,hl,np.maximum(hl-(.075-Z_)*2.2,.652))-np.maximum(.03-Z_,0)*1.6;mask=sm((Y_-hl-.001)/.010)*np.where(Z_>.0,1,back)
+    xf=np.load('/tmp/facefit.npz')['x'];q0=Ro.from_rotvec(xf[:3]).inv().apply(p-xf[3:6])/xf[6]+np.array([0,.66,.08]);X_,Y_,Z_=q0.T;hl=.7435-7.5*X_**2;hl=np.where(Z_>.075,hl,np.maximum(hl-(.075-Z_)*2.2,.652))-np.maximum(.03-Z_,0)*1.6;mask=sm((Y_-hl-.001)/.024)*np.where(Z_>.0,1,back)
 near=sm((np.linalg.norm(k_,axis=1)-.062)/.03)*np.clip(np.hypot(k_@up,k_@fw)/.16,.25,1) # the knot keeps its own shape
 ro=np.hypot(k_@up,k_@fw)[:,None]+1e-6;tq=(np.outer(k_@fw,up)-np.outer(k_@up,fw))/ro;lie=sm((1-(q*tq).sum(1)**2-.10)/.35) # where the head lies flat along a strand's plane there is no groove
 d=r*mask*lie*near*AMP*.6
