@@ -1,11 +1,7 @@
 import * as T from 'three'
-import { grow, type Seedling } from '../../plants/bedding.ts'
-import { cone, dice, shorn } from '../../plants/gardens.ts'
-import { box, group, within } from '../../kit/kit.ts'
-import { concordeBays, concordeTubs } from './concorde.ts'
-import type { coursFrames } from './index.ts'
-import { czechSite } from './plan.ts'
-import { edging, sweden, swedishTubs } from './sweden.ts'
+import { grow, type Seedling } from './bedding.ts'
+import { cone, dice, shorn } from './gardens.ts'
+import { box, group, within } from '../kit/kit.ts'
 
 // A ball of box or bay as rings of radius and height, from its seat to its crown.
 const round = (r: number, tall: number) =>
@@ -40,11 +36,18 @@ function low(long: number, h: number) {
 }
 
 // Small plants of the Cours-la-Reine that were chips of leaf on a dark ball.
-export function clippedBox(frames: ReturnType<typeof coursFrames>) {
-  const { landing } = sweden
+type Spot = { x: number; z: number }
+type Pair = readonly number[]
+export function clippedBox(
+  frames: Record<'czech' | 'gate' | 'monaco' | 'sweden', T.Matrix4>,
+  sweden: { landing: number; tubs: readonly Pair[]; edging: readonly Pair[] },
+  gate: { bays: readonly Pair[]; tubs: readonly Pair[] },
+  czech: { fountain: Spot; kiosk: Spot },
+) {
+  const { landing, tubs, edging } = sweden
   within(frames.sweden, () => {
     // Close and even, a little wider than its tub. A45526.
-    for (const [x, z] of swedishTubs) shorn(x, 0.58 - landing, z, round(0.37, 0.74), 0.4, false, 0.38)
+    for (const [x, z] of tubs) shorn(x, 0.58 - landing, z, round(0.37, 0.74), 0.4, false, 0.38)
     // The low box edging of the long grass and the path that crosses it. The
     // grass is in swedenGrounds.ts.
     // It stops just past the tub, where the gravel of the path comes in. A45526.
@@ -63,9 +66,9 @@ export function clippedBox(frames: ReturnType<typeof coursFrames>) {
   })
   within(frames.gate, () => {
     for (const s of [-1, 1]) {
-      for (const [x, z] of concordeBays) shorn(s * x, 1.68, z, round(0.44, 0.84), 0.2, 'baySprig')
+      for (const [x, z] of gate.bays) shorn(s * x, 1.68, z, round(0.44, 0.84), 0.2, 'baySprig')
       // Ragged growth, higher in the middle.
-      for (const [x, z] of concordeTubs)
+      for (const [x, z] of gate.tubs)
         grow(
           'privet',
           Array.from({ length: 5 }, (_, i) => ({
@@ -81,7 +84,7 @@ export function clippedBox(frames: ReturnType<typeof coursFrames>) {
   })
   within(frames.czech, () => {
     // Pink flowers in the four bowls round the fountain, and red in the round bed.
-    const { fountain, kiosk } = czechSite
+    const { fountain, kiosk } = czech
     group(fountain.x, 0, fountain.z, 45, () => {
       for (let k = 0; k < 4; k++)
         group(0, 0, 0, 90 * k, () =>

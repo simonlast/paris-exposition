@@ -1,11 +1,11 @@
 import { bush, conifer, grassPlot, soil } from './gardens.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
-import { coursFrames } from '../places/cours/index.ts'
+import { concordeBays, concordeTubs, coursFrames, czechSite } from '../places/cours/index.ts'
+import { clippedBox } from './clippedBox.ts'
 import { monaco } from '../places/cours/monaco.ts'
 import { bedding } from '../places/cours/monacoGarden.ts'
-import { clippedBox } from '../places/cours/clippedBox.ts'
-import { sweden, swedishPots } from '../places/cours/sweden.ts'
+import { edging, sweden, swedishPots, swedishTubs } from '../places/cours/sweden.ts'
 import { patioPlants } from '../places/gates/patioBeds.ts'
 import { within } from '../kit/kit.ts'
 import { maghrebPlants } from '../places/albert/maghrebPlants.ts'
@@ -29,7 +29,12 @@ export function coursBeds() {
   maghrebPlants()
   hallPlants()
   const frames = coursFrames()
-  clippedBox(frames)
+  clippedBox(
+    frames,
+    { landing: sweden.landing, tubs: swedishTubs, edging },
+    { bays: concordeBays, tubs: concordeTubs },
+    czechSite,
+  )
   // A45691. No two pots are of a height. The fifth is the fullest, and the
   // one nearest the camera holds a cutting of three or four leaves.
   within(frames.sweden, () => {
