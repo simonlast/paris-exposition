@@ -313,6 +313,32 @@ test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   assert.throws(() => shopWindows(scene, glass, new T.Texture(), new T.Color()), /Bent glass/)
 })
 
+test('Windows too small for a mirror of their own are drawn together, each with the street before it', () => {
+  // Planes of their own again, two metres apart, and side by side far along the street.
+  const rows = Array.from({ length: 30 }, (_, i) => [6 * i - 90, 2, 2 * (i % 5), 2, 2, 0])
+  const { scene, sheets } = street(...rows)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  const renderer = recorder()
+  const update = drawnBy(windowMirrors(scene, sheets))
+  eye.position.set(0, 2, 60)
+  const frustum = look(eye, [0, 2, 0])
+  update({ renderer, scene, eye, frustum, light: 'walk', still: false })
+  const drawn = scene.children.filter((m) => m.visible && m.material.visible && m.count)
+  const [all] = drawn
+  assert.equal(drawn.length, 1)
+  assert.equal(all.name, 'shop windows with the street')
+  assert.equal(all.count, rows.length)
+  assert.equal(all.material.uniforms.shown.value, 1)
+  // Each looks into the picture of its own stretch of the street.
+  const spots = new Map(sheets.flatMap((s) => s.panes.map((p) => [p.box.getCenter(new T.Vector3()).x.toFixed(2), p.spot])))
+  const matrix = new T.Matrix4()
+  for (let i = 0; i < all.count; i++) {
+    all.getMatrixAt(i, matrix)
+    assert.equal(all.geometry.attributes.opposed.getX(i), spots.get(matrix.elements[12].toFixed(2)))
+  }
+  assert.ok(new Set(spots.values()).size > 1)
+})
+
 test('Windows too far away to mirror anything are drawn together, and each window once', () => {
   // Each has a plane of its own, so each had a draw of its own.
   const rows = Array.from({ length: 40 }, (_, i) => [3 * i, 2, 5 * i, 1 + (i % 3), 2, Math.PI])
