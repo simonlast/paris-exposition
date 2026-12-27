@@ -346,8 +346,8 @@ export function contactPass() {
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
     float span=radius*focal/-p.z;
-    // The small reveals fade out at 75 m, where they are as narrow as a dot.
-    if(p.z> -75.){
+    // The small reveals fade out at 34 m.
+    if(p.z> -34.){
     #pragma unroll_loop_start
     for ( int i = 0; i < 8; i ++ ) {
     {
@@ -378,7 +378,7 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
-    float near=1.-min(.72,sum*.5)*(1.-smoothstep(34.,75.,-p.z));
+    float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
     // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
     // Only what is smaller than its cells of half a metre is left to add.
     // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
