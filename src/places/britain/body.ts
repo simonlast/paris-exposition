@@ -1381,7 +1381,7 @@ export function britishRidge() {
 }
 
 // White irons that hold each mast to the wall, a metre and a half under the coping: a collar with
-// a disc in front, and two rods that end in forks (A46152S, A45536).
+// a broad disc in front, and two rods that end in forks (A46152S, A45536).
 function clasps(f: Form) {
   const y = 0.87 * coping
   for (const s of both)
@@ -1401,30 +1401,33 @@ function clasps(f: Form) {
       )
       f.tube(
         [
-          [mast + s * 0.08, y, z],
-          [mast + s * 0.15, y, z],
+          [mast + s * 0.09, y, z],
+          [mast + s * 0.095, y, z],
+          [mast + s * 0.125, y, z],
+          [mast + s * 0.13, y, z],
         ],
-        0.085,
-        14,
+        (t) => (t > 0.02 && t < 0.98 ? 0.165 : 0.001),
+        18,
       )
+      // One rod above the other. Both run along the wall towards the street and end in a fork.
+      const along = 0.75
+      const wall = s * (shoulder.x + shoulder.r - 0.01)
       for (const e of [-1, 1]) {
-        const wall = s * (shoulder.x + shoulder.r - 0.01)
         f.tube(
           [
-            [mast, y, z + e * 0.09],
-            [wall, y, z + e * 0.09],
+            [mast, y + e * 0.09, z],
+            [wall, y + e * 0.09, z + along],
           ],
-          0.02,
+          0.022,
           6,
         )
-        // The fork, let into the plaster.
         for (const d of [-1, 1])
           f.tube(
             [
-              [wall + s * 0.12, y, z + e * 0.09],
-              [wall, y + d * 0.09, z + e * 0.13],
+              [wall + s * 0.035, y + e * 0.09, z + 0.88 * along],
+              [wall, y + e * 0.09 + d * 0.07, z + along + 0.03],
             ],
-            0.014,
+            0.015,
             5,
           )
       }
