@@ -89,8 +89,17 @@ function reveal(f: Form, hole: Hole, z: number, deep: number, closed: boolean) {
 
 // A wall whose street face, at z = 0, was darkened by a summer of dust: brown with splashed
 // earth over the lowest half metre, and streaked under the sills, in patches and not in bands
-// (A46128S, A46192S). The openings stay without their thickness, see `reveal`.
-function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, holes: Hole[]) {
+// (A46128S, A46192S). The openings stay without their thickness, see `reveal`. `beside` is how high and deep the walls are that go on at its two ends.
+// What they cover is left out: the sunlit end of a wall showed as a pale line where two faces meet.
+function streetWall(
+  f: Form,
+  x0: number,
+  x1: number,
+  top: number,
+  deep: number,
+  holes: Hole[],
+  beside: (readonly [top: number, deep: number] | undefined)[] = [],
+) {
   const foot = 0
   f.use('plaster', rose)
   // The face towards the court, the two ends and the top.
@@ -108,8 +117,15 @@ function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, 
     holes.filter((h) => h[0][1] > foot),
     true,
   )
-  f.quad([x0, foot, -deep], [x0, foot, 0], [x0, top, 0], [x0, top, -deep])
-  f.quad([x1, foot, 0], [x1, foot, -deep], [x1, top, -deep], [x1, top, 0])
+  for (const [i, x] of [x0, x1].entries()) {
+    const [high, back] = beside[i] ?? [foot, 0]
+    const end = (y0: number, y1: number, z: number) => {
+      const [a, b] = i ? [z, -deep] : [-deep, z]
+      f.quad([x, y0, a], [x, y0, b], [x, y1, b], [x, y1, a])
+    }
+    if (high < top) end(high, top, 0)
+    if (high > foot && back < deep) end(foot, Math.min(high, top), -back)
+  }
   f.quad([x0, top, 0], [x1, top, 0], [x1, top, -deep], [x0, top, -deep])
   const base = new Color(rose)
   const bump = (a: number, b: number, n: number) =>
@@ -278,7 +294,18 @@ function gardenCourt(f: Form) {
   ]
   const [g0, g1] = gate
   const head = arch(g0, g1, -0.1, apex)
-  streetWall(f, wall.x0, wall.x1, wall.top, wall.deep, [holes[0], head, holes[1]])
+  streetWall(
+    f,
+    wall.x0,
+    wall.x1,
+    wall.top,
+    wall.deep,
+    [holes[0], head, holes[1]],
+    [
+      [low, 0.4],
+      [low, 0.4],
+    ],
+  )
   for (const h of holes) reveal(f, h, -wall.deep, wall.deep, true)
   reveal(f, head, -wall.deep, wall.deep, false)
   coping(f, wall.x0 - 0.1, wall.x1 + 0.1, wall.top, -wall.deep, 0)
@@ -289,8 +316,17 @@ function gardenCourt(f: Form) {
   f.box((g0 + g1) / 2, 0, -0.02, g1 - g0 + 0.62, 0.125, 1.2, 0.012)
   f.box((g0 + g1) / 2, 0.125, -0.12, g1 - g0 - 0.01, 0.125, 0.78, 0.012)
   // Low walls either side of the arcade.
-  streetWall(f, wall.x1, passage.west[0] + 0.2, low, 0.4, [])
-  streetWall(f, west - 0.4, wall.x0, low, 0.4, [])
+  streetWall(f, wall.x1, passage.west[0] + 0.2, low, 0.4, [], [[wall.top, wall.deep]])
+  streetWall(f, west - 0.4, wall.x0, low, 0.4, [], [undefined, [wall.top, wall.deep]])
+  // A strip right behind each joint, so that no light from the court shows between the two faces.
+  f.use('plaster', rose)
+  for (const x of [wall.x0, wall.x1])
+    f.quad(
+      [x - 0.03, 0, -0.005],
+      [x + 0.03, 0, -0.005],
+      [x + 0.03, low, -0.005],
+      [x - 0.03, low, -0.005],
+    )
   column(f, west - 0.05, -0.32, low, pier, 0.17, rose)
   column(f, west - 0.1, 0.02 - 0.3, low, 2.8, 0.1, rose)
   // The west wall behind the statue is open in the middle, with a pier on each side.
