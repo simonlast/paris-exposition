@@ -124,3 +124,36 @@ test('In a rush what is on the line waits and begins anew, but for what the rush
   clearInterval(awake)
   assert.deepEqual(came.sort(), ['a0', 'a4', 'a8', 'b0'])
 })
+
+test('Fewer files come at a time while something else needs the line, and then all go on', async (t) => {
+  let open = 0
+  const answers = []
+  t.mock.method(globalThis, 'fetch', () => {
+    open++
+    return new Promise((done) =>
+      answers.push(() => {
+        open--
+        done(new Response(gzipSync(Buffer.from('file'))))
+      }),
+    )
+  })
+  const fetched = fetcher(4)
+  const soon = () => new Promise((done) => setTimeout(done, 5))
+  const all = Promise.all(Array.from({ length: 12 }, (_, i) => fetched(String(i))))
+  assert.equal(open, 4)
+  fetched.atATime(1)
+  for (let i = 0; i < 3; i++) answers.shift()()
+  await soon()
+  assert.equal(open, 1, 'what was on the line ends, and nothing new begins')
+  answers.shift()()
+  await soon()
+  assert.equal(open, 1, 'one goes on beside it')
+  fetched.atATime(Infinity)
+  await soon()
+  assert.equal(open, 4, 'and then as many as at first')
+  while (answers.length) {
+    answers.shift()()
+    await soon()
+  }
+  assert.equal((await all).length, 12)
+})
