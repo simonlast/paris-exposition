@@ -320,7 +320,7 @@ function chequer(
     const z = 0.01 + (i + (i === 0 ? 0.095 : i === n ? -0.095 : 0)) * pitch
     place(slab(-0.001, h - 0.092, z, 0.012, 0.058, half * pitch, 0xf0eee8))
     if (i < n)
-      place(slab(-0.001, h - 0.092, 0.01 + (i + 0.5) * pitch, 0.012, 0.058, 0.6 * pitch, 0x2b3136))
+      place(slab(-0.001, h - 0.092, 0.01 + (i + 0.5) * pitch, 0.012, 0.058, 0.6 * pitch, 0x3b444d))
   }
 }
 const kerbDeep = 0.15
@@ -432,7 +432,7 @@ function paving() {
   }
   // The joints show as fine dark lines in A45500 and A46722S.
   const l = 0.222,
-    gap = 0.0055,
+    gap = 0.004,
     y = court.floor + 0.004
   // u and v run along the two directions of the bricks.
   const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const

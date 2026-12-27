@@ -44,9 +44,6 @@ const against = ([x, z, facing]: [number, number, number], n: number): Seat[] =>
 ]
 
 export const seats: Seat[] = [
-  // A45514. Two by the kerb of Vacherot's garden.
-  [-24.17, 333.55, 237, 'folded'],
-  [-24.7, 333.05, 228, 'folded'],
   // CNAM-II-8. Before the west side of the pavilion of applied arts.
   [16.5, 309.0, 300, 'iron'],
   [15.64, 310.08, 285, 'iron'],
@@ -289,7 +286,7 @@ export const seats: Seat[] = [
   [-58.34, 276.1, 320, 'iron'],
   [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
-  // the paving below, which A47058S and A46722S show clear.
+  // the paving below, which A45500, A47058S and A46722S show clear.
   [-27.6, 327.5, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [155.5, -95.8, 84, 'arm'],
