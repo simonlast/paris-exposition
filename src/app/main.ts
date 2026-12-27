@@ -392,9 +392,14 @@ const pictures = inTime(
 function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   if (draw && pictures.full(time)) {
-    requestAnimationFrame(frame)
+    const turn = requestAnimationFrame(frame)
+    pictures.then(() => {
+      cancelAnimationFrame(turn)
+      frame(performance.now())
+    })
     return
   }
+  pictures.then(undefined)
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
