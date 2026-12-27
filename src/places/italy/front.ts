@@ -498,13 +498,10 @@ function impost(f: Mason) {
     [-0.02, 15.38],
     [-0.02, 16.1],
   ])
-  // Three uprights with guttae.
-  for (const x of [-0.45, 0, 0.45]) {
-    f.box(x, 15.39, 0.59, 0.28, 0.68, 0.06, 0.008)
-    f.use('travertine', tones.shadow)
-    for (const s of both) f.box(x + s * 0.06, 15.45, 0.602, 0.035, 0.5, 0.04)
-    f.use('marble', tones.trim)
-    for (let i = 0; i < 4; i++) f.box(x + (i - 1.5) * 0.065, 15.99, 0.625, 0.036, 0.06, 0.04)
+  // Three plain uprights with guttae, broad fields between them. In A47919S each throws one line of shade.
+  for (const x of [-0.455, 0, 0.455]) {
+    f.box(x, 15.39, 0.59, 0.25, 0.68, 0.1, 0.008)
+    for (let i = 0; i < 4; i++) f.box(x + (i - 1.5) * 0.058, 15.99, 0.645, 0.034, 0.06, 0.04)
   }
 }
 // The great cornice over the columns: cavetto, eleven modillions, egg and dart.
@@ -752,8 +749,8 @@ function tablet(f: Mason) {
   balcony(f)
 }
 // The parapet under the inscription, between two plain dies that carry the
-// statues. Read from A45523S at 450 pixels a metre: three little arches in a
-// plain band, two gilded scaled corbels, a row of tongues, and below them four
+// statues. Read from A45523S at 450 pixels a metre and A47919S: three slots with round
+// heads, two gilded scaled corbels between them, tongues, and below them four
 // fluted consoles that sink back into the wall.
 function balcony(f: Mason) {
   f.use('marble', tones.trim)
@@ -797,25 +794,37 @@ function balcony(f: Mason) {
     lip,
   )
   const arches = [-pitch, 0, pitch]
-  const head = (c: number) => [[c - 0.1, 9.34], [c + 0.1, 9.34], ...arc(c, 9.56, 0.1, 0, Math.PI, 12)]
-  f.slab(rect(-half, 9.34, half, 9.72), 0.2, front - 0.2, arches.map(head))
+  // Three slots under round heads cut the band into four blocks, down to its lower edge.
+  const w = 0.105
+  f.slab(
+    [
+      [-half, 9.13],
+      ...arches.flatMap((c) => [[c - w, 9.13], ...arc(c, 9.56, w, Math.PI, 0, 12), [c + w, 9.13]]),
+      [half, 9.13],
+      [half, 9.72],
+      [-half, 9.72],
+    ],
+    0.2,
+    front - 0.2,
+  )
   f.quad([-half, 9.13, 0.24], [half, 9.13, 0.24], [half, 9.7, 0.24], [-half, 9.7, 0.24])
-  f.box(0, 9.13, front / 2 - 0.02, 2 * half - 0.02, 0.21, front - 0.04, 0.006)
+  f.box(0, 9.12, 0.22, 2 * half - 0.02, 0.02, 0.44, 0.004)
   for (const c of arches) {
-    // A rounded lip closes the foot of each arch.
-    f.box(c, 9.34, 0.34, 0.2, 0.07, 0.26, 0.01)
-    lobe(f, c, 9.42, 0.36, 0.1, 0.045, 0.1, 12, 3)
+    // Deep in each slot runs a sill with tongues of its own.
+    f.box(c, 9.3, 0.31, 2 * w, 0.11, 0.16, 0.008)
+    f.box(c, 9.13, 0.29, 2 * w, 0.17, 0.12, 0.004)
+    for (const k of [-1, 0, 1]) lobe(f, c + 0.066 * k, 9.235, 0.35, 0.024, 0.07, 0.04, 8, 3)
   }
-  // Tongues along the lower edge.
-  for (let i = 0; i < 20; i++) {
-    const x = (i - 9.5) * 0.09
-    if (both.some((s) => Math.abs(x - s * pitch * 0.5) < 0.12)) continue
-    lobe(f, x, 9.24, front - 0.045, 0.03, 0.085, 0.045, 8, 3)
+  // Tongues along the foot of the outer blocks.
+  for (const s of both)
+    for (let i = 0; i < 4; i++) lobe(f, s * (0.63 + 0.076 * i), 9.225, front, 0.026, 0.08, 0.045, 8, 3)
+  for (const s of both) {
+    f.box(s * 0.745, 9.32, front - 0.01, 0.3, 0.022, 0.05, 0.005)
+    f.at(s * pitch * 0.5, 0, front, 0, () => scales(f))
   }
-  for (const s of both) f.at(s * pitch * 0.5, 0, front, 0, () => scales(f))
-  // Wall under the arches, four panels with open joints between.
+  // Wall under the slots, and a console under each block.
   f.quad([-half, 8.02, 0.2], [half, 8.02, 0.2], [half, 9.14, 0.2], [-half, 9.14, 0.2])
-  for (const x of [-0.78, -0.24, 0.24, 0.78]) f.at(x, 0, 0.2, 0, () => bracket(f))
+  for (const x of [-0.735, -0.24, 0.24, 0.735]) f.at(x, 0, 0.2, 0, () => bracket(f))
   // Four blocks at the foot, with open joints between them (A47919S, A45525).
   for (const [l, r] of [
     [-0.8, -0.585],
@@ -839,7 +848,7 @@ function bracket(f: Mason) {
     const u = (i / n) * flutes,
       hollow = Math.sin(Math.PI * Math.min(1, Math.max(0, ((u % 1) - 0.15) / 0.7)))
     const fade = Math.min(1, Math.max(0, (y - 8.27) / 0.14))
-    return [-w + (2 * w * i) / n, y, out(y) - 0.02 * hollow * fade]
+    return [-w + (2 * w * i) / n, y, out(y) - 0.034 * hollow * fade]
   }
   for (let j = 0; j < rows.length - 1; j++) {
     const [y, Y] = [rows[j], rows[j + 1]]
@@ -867,7 +876,7 @@ function scales(f: Mason) {
     const [y, z] = roll((i + 0.6) / 10)
     const count = i % 2 ? 4 : 5
     for (let k = 0; k < count; k++)
-      lobe(f, (k - (count - 1) / 2) * 0.042, y, z - 0.004, 0.018, 0.022, 0.012, 6, 2)
+      lobe(f, (k - (count - 1) / 2) * 0.042, y, z - 0.004, 0.021, 0.025, 0.02, 6, 3)
   }
   f.use('marble', tones.trim)
 }
