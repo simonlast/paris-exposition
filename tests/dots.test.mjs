@@ -52,32 +52,41 @@ test('more dots in motion where there is time, from the next time one sets off, 
   plain.setsOff(1512, 982, 1, 2000)
   assert.equal(plain.stage(), 1)
 })
-test('where the card falls behind for long, half the dots are drawn, and all again soon after', () => {
+test('where the card falls behind for long, half the dots are drawn, and all again some way on', () => {
   const stages = stagesOf()
-  const walk = (ms, from, many = 60) => {
-    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i)
+  const walk = (ms, from, many = 80, at = { x: 0, z: 0 }) => {
+    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, at)
     return stages.stage()
   }
+  const setsOff = (now, x) => (stages.setsOff(1512, 982, 2, now, { x, z: 0 }), stages.stage())
   assert.equal(drawnAt(stages.stage()), 1)
   assert.equal(
-    walk((i) => (i % 5 ? 16.7 : 40), 0),
+    walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
     1,
-    'something loads',
+    'bursts of late pictures, as while something loads',
   )
   assert.equal(
-    walk(() => 21, 2000, 6),
+    walk(() => 18, 20_000, 400),
     1,
-    'only for a moment',
+    'a little late',
   )
-  assert.equal(drawnAt(walk(() => 21, 3000)), 0.5)
+  assert.equal(
+    walk(() => 21, 40_000, 40),
+    1,
+    'only once',
+  )
+  assert.equal(drawnAt(walk(() => 21, 41_000)), 0.5)
   assert.equal(
     ratioFor(1512, 982, 2, false, 0),
     ratioFor(1512, 982, 2, false, 1),
     'the picture stays as large',
   )
-  walk(() => 17, 4000)
-  stages.setsOff(1512, 982, 2, 5000)
-  assert.equal(stages.stage(), 0, 'not right away')
-  stages.setsOff(1512, 982, 2, 10_000)
-  assert.equal(stages.stage(), 1)
+  walk(() => 17, 43_000)
+  assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
+  assert.equal(setsOff(51_000, 16), 1)
+  walk(() => 21, 52_000, 120, { x: 16, z: 0 })
+  assert.equal(stages.stage(), 0)
+  walk(() => 17, 55_000)
+  assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
+  assert.equal(setsOff(60_000, 47), 1)
 })

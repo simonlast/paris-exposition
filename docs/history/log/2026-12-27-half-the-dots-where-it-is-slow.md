@@ -23,7 +23,7 @@ How far a sample reaches decides between soft and dotted, as the samples never l
 
 ## Changed
 
-- A stage below the usual one (`src/renderer/dots.ts`): half the dots of the scene in a picture as large as before. It comes only where 16 of 40 pictures in a row are late, not while something loads, and all dots are tried again after 5 seconds, from the next time one sets off. Elsewhere, and at rest, all is as before.
+- A stage below the usual one (`src/renderer/dots.ts`): half the dots of the scene in a picture as large as before. It comes only where the middle one of 40 pictures took over 19 ms, twice in a row. With 16 late ones of 40 it also came at the bridge, the entrance and the avenue after single bursts, and went up and down there. All dots are tried again 15 m on or after a minute, and twice as far on where that failed. Elsewhere, and at rest, all is as before.
 - The picture is laid out from the samples (`src/renderer/stretched.ts`, `stretch` in `src/marquetry/gl.ts`) and sharpened by what it lacks (`lacking` in `src/renderer/contact.ts`).
 - `renderProbe.drawn` says how many dots of the scene there are to one of the picture, at any time. `walkPixels = 2.4e6` without it is the usual stage, with `drawn = 0.5` the new one, in the same build.
 

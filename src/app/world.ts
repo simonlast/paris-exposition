@@ -777,9 +777,9 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
-    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
+    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
     before = begun
     rested = still
     const stage = lens ? undefined : stages.stage()

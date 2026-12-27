@@ -47,11 +47,14 @@ const lately = 40,
 /** This long nothing is tried again after a bad try, and twice as long after each further one. */
 const caution = 60_000
 /**
- * To the first stage it goes only where so many of all `lately` pictures are late, as in a large garden
- * and not while something loads. Back is tried soon: the picture has the same size, so that costs nothing.
+ * To the first stage it goes only where the card is behind for long, as in a large garden: twice in a
+ * row half of all `lately` pictures took more than this. A burst while something loads is not enough.
  */
-const behind = 0.4,
-  brief = 5_000
+const behind = 19,
+  rounds = 2
+/** All dots are tried again so many metres on, or after `caution`. Each time it fails, twice as far. */
+const further = 15
+
 /**
  * Finds out how many dots there is time for while one moves. How long the card takes for a picture
  * can't be told while the page works on the next one. So where nearly all pictures come in time it is
@@ -61,26 +64,35 @@ export function stagesOf() {
   let stage = usual,
     after: number[] = [],
     bad = 0,
-    fell = 0,
     careful = -Infinity,
-    later = -Infinity
+    seen = 0,
+    slow = 0,
+    fell = -1,
+    down: { x: number; z: number; now: number } | undefined
+  const middle = () => [...after].sort((a, b) => a - b)[after.length >> 1]
   const share = () => after.filter((ms) => ms > late).length / after.length
   const to = (next: number) => {
     stage = next
     after = []
+    seen = slow = 0
   }
   return {
     stage: () => stage,
-    /** One sets off, on a page of so many dots of its own and with a screen that has more. */
-    setsOff(w: number, h: number, screen: number, now: number) {
+    /** One sets off from a place, on a page of so many dots of its own and with a screen that has more. */
+    setsOff(w: number, h: number, screen: number, now: number, { x, z } = { x: 0, z: 0 }) {
       if (after.length < lately || stage === more.length) return
-      if (!stage) return void (now >= later && share() <= 0.1 && to(usual))
+      if (!stage) {
+        const { now: since, x: a, z: b } = down!
+        const far = Math.hypot(x - a, z - b) > further * 2 ** fell
+        if ((far || now - since > caution) && share() <= 0.1) to(usual)
+        return
+      }
       if (now < careful || share() > 0.05) return
       const dots = (stage: number) => ratioFor(w, h, screen, false, stage) ** 2
       if (dots(stage + 1) > 1.01 * dots(stage)) to(stage + 1)
     },
-    /** A picture drawn in motion came so long after the one before. */
-    took(ms: number, now: number) {
+    /** A picture drawn in motion from there came so long after the one before. */
+    took(ms: number, now: number, { x, z } = { x: 0, z: 0 }) {
       after.push(ms)
       if (after.length > lately) after.shift()
       if (!stage || after.length < soonest) return
@@ -88,11 +100,18 @@ export function stagesOf() {
         if (share() <= 0.15) return
         to(stage - 1)
         careful = now + caution * 2 ** bad++
-      } else if (after.length === lately) {
-        if (share() <= 0.05) fell = 0
-        if (share() < behind) return
-        to(stage - 1)
-        later = now + Math.min(caution, brief * 2 ** fell++)
+      } else if (++seen >= lately) {
+        seen = 0
+        if (middle() <= behind) {
+          // It held, so the next slow place is the first again.
+          slow = 0
+          fell = -1
+          return
+        }
+        if (++slow < rounds) return
+        fell = Math.min(3, fell + 1)
+        to(0)
+        down = { x, z, now }
       }
     },
   }
