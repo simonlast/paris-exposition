@@ -145,7 +145,9 @@ function join(list: T.Mesh<T.BufferGeometry, T.Material>[]) {
   mesh.receiveShadow = first.receiveShadow
   mesh.customDepthMaterial = first.customDepthMaterial
   mesh.layers.mask = first.layers.mask
-  mesh.renderOrder = first.renderOrder
+  // A mesh this wide has no distance of its own, so its turn among other clear things would change
+  // while the visitor looks around. It goes first: whatever stands before a pane is drawn over it.
+  mesh.renderOrder = Math.min(first.renderOrder, -1)
   Object.assign(mesh.userData, first.userData)
   return mesh
 }

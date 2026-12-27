@@ -63,6 +63,7 @@ test('Panes of one finish become one mesh that draws the same corners', () => {
   joinSeeThrough(scene)
   assert.equal(scene.children.length, 2)
   assert.equal(scene.children[0], free)
+  assert.ok(scene.children[1].renderOrder < free.renderOrder, 'its turn never changes')
   close(drawn(scene.children[1]), before)
 })
 
