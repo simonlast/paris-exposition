@@ -913,6 +913,16 @@ export function* landscape(
     )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
+  // Along the lane by the wine tower the boughs lean away from it: in A45415 sky and tower stand
+  // free of leaves to the right of the row. Turns and widths were searched for that edge.
+  const laneElms: Record<number, { width: number; angle: number }> = {
+    325: { width: 0.55, angle: 4.1 },
+    329: { width: 0.6, angle: 0.78 },
+    335: { width: 0.62, angle: 4.16 },
+    340: { width: 0.7, angle: 0.91 },
+    345: { width: 0.8, angle: 1.04 },
+    350: { width: 0.72, angle: 0.6 },
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -922,7 +932,13 @@ export function* landscape(
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     // Close behind the Studium Louvre none stands over its roof (A45560S).
     if (t.x < -62 && t.z < 262) return { ...t, height: 12.4 + 1.6 * vigour, width: 0.62, elm: true }
-    return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
+    return {
+      ...t,
+      height: 16.4 + 4.2 * vigour,
+      width: 0.72 + 0.2 * vigour,
+      elm: true,
+      ...(Math.abs(t.x + 70.8) < 0.3 && laneElms[Math.round(t.z)]),
+    }
   }
   const near = (list: Planting[], t: Planting) =>
     list.some((c) => Math.abs(c.x - t.x) <= 5 && Math.hypot(c.x - t.x, c.z - t.z) <= 5)

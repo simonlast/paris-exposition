@@ -553,7 +553,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
 }
 export const bunch = 16
 export const speciesOf = (form: number) =>
-  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0][form]
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
 
 /** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
 function halver({ leaves, count }: Tree) {

@@ -14,6 +14,8 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
+import { greekChestnut } from './greekChestnut.mjs'
+import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
 
 // Two natural horse chestnuts, an elm with a few forked limbs that rise to
@@ -21,8 +23,8 @@ import { tracedTrees } from './tracedTrees.mjs'
 // along the avenue, as in A45526. Its row runs along x. Last, the airy tree
 // with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
-  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.45 },
-  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.35, thick: 0.5 },
+  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.15, thick: 0.3 },
+  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.25, thick: 0.4 },
   { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 8, loose: true, sprays: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, fine: 0.8, wall: { along: 4, half: 2.2, base: 2 } },
   { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
@@ -46,6 +48,10 @@ const forms = [
   { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
   { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
+  // The three young chestnuts before the court of Provence (A46192S). Much sky shows through.
+  ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
+  // The one whose rim hangs before the Greek house (A45553).
+  { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -706,11 +712,15 @@ function hang(live, rnd, tiers, thick = 0.24) {
     if (index.has(i) || !index.has(n.parent)) return
     starts.push([index.get(n.parent), unit(add(n.at, live[n.parent].at, -1))])
   })
-  // Boughs hold their leaves in level sheets, one above the other, that sink
-  // towards the rim. The light that one lets by feeds the next (A48012).
+  // Boughs hold their leaves in level sheets that sink towards the rim. The light that one lets
+  // by feeds the next. Every bough has its own, at its own height and an arm or two wide, so they
+  // overlap like shingles and never run round the crown as one shelf (A48012).
   const [ta, tb, tc] = [rnd() * 9, rnd() * 9, rnd() * 9]
   const sheet = ([x, y, z]) => {
-    const wave = 0.2 * Math.sin(0.9 * x + ta) + 0.2 * Math.sin(1.1 * z + tb) + 0.1 * Math.sin(1.7 * x - 1.3 * z + tc) - 0.036 * (x * x + z * z)
+    const out = Math.hypot(x, z), ring = Math.floor(out / 1.7 + 0.3 * Math.sin(1.3 * y + tc))
+    const part = Math.floor(((Math.atan2(z, x) + 0.35 * Math.sin(1.1 * y + ta) + 0.7 * ring) / 6.2832) * (3 + 3 * ring))
+    const own = Math.abs(Math.sin(part * 127.1 + ring * 311.7 + ta) * 43758.5) % 1
+    const wave = own * tiers + 0.15 * Math.sin(1.9 * x + ta) + 0.15 * Math.sin(2.1 * z + tb) - 0.03 * out * out - 0.1 * Math.max(0, out - 2.6) ** 2
     const k = Math.round((y - wave) / tiers)
     return k * tiers + wave - y
   }
