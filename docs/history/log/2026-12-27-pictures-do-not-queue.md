@@ -8,4 +8,10 @@ The page prepares a picture in 10 ms, the card needs 21. So the page handed over
 
 Now the page starts a picture only when at most one waits behind the one that the card draws (`src/app/ahead.ts`). Until then it does nothing, and the next picture goes as far as the time in between, so walking keeps its pace. Should the card not answer for 200 ms, a picture goes out all the same.
 
-`renderProbe.queued` sets how many may wait, 0 for as many as the browser takes, at any time. With one, Moser should come down to some 40 to 60 ms at the same number of pictures. That is reckoned, not measured yet. The risk is that the card runs dry between two pictures; then 2 is the better number.
+`renderProbe.queued` sets how many may wait, 0 for as many as the browser takes, at any time.
+
+## Measured
+
+Mouse to finished picture at Moser: 103 ms without a limit, 64 with two waiting, 43 with one. At the entrance 62 and 33, then 34, then 30. On the bridge 18 throughout.
+
+With one waiting, the same turn at Moser had some 250 pictures instead of 300. The page looked for room only when the screen had its next turn, up to 17 ms after the card was done, and then needed 10 ms to prepare a picture. Together that is longer than the 21 ms the card has work for, so it ran dry. Now the page starts at the very moment the card is done with one. That this brings the pictures back is not measured yet.
