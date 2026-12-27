@@ -40,7 +40,7 @@ test('Shrub leaves within reach are the ones their shrub leaves out, each in its
     let before = 0,
       after = 0
     for (const v of left.slice(0, 200)) {
-      const place = near.held.get(`${matrix[12]},${matrix[14]},${v}`)
+      const place = near.held.get(v)
       const start = new T.Vector3().fromBufferAttribute(position, v).applyMatrix4(turned)
       assert.ok(new T.Vector3().fromBufferAttribute(g.attributes.position, place * size + 3).distanceTo(start) < 0.001)
       after += area(g.attributes.position, g.index, place * perLeaf, (place + 1) * perLeaf)
@@ -71,7 +71,7 @@ test('Conifer sprigs within reach turn into single needles of the same area', ()
     let before = 0,
       after = 0
     for (const [key, place] of [...near.held].slice(0, 100)) {
-      const v = Number(key.split(',')[2])
+      const v = key
       after += area(g.attributes.position, g.index, place * perLeaf, (place + 1) * perLeaf)
       for (let k = v; k < v + sprigged; k++) for (const i of starts.get(k) ?? []) before += area(position, shape.index, i, i + 3)
     }

@@ -533,9 +533,16 @@ const shares = [
   [600, 0.0095],
 ]
 export const crownShare = (distance: number) => {
-  const i = shares.findIndex(([d]) => d > distance)
-  if (i < 1) return i ? 0.0095 : 1
-  const [[a, p], [b, q]] = [shares[i - 1], shares[i]]
+  // Asked for every tree of the fair in every picture, so nothing is made anew here.
+  let i = 0
+  while (i < shares.length && shares[i][0] <= distance) i++
+  if (i < 1 || i === shares.length) return i ? 0.0095 : 1
+  const from = shares[i - 1],
+    to = shares[i]
+  const a = from[0],
+    p = from[1],
+    b = to[0],
+    q = to[1]
   return p * (q / p) ** (Math.log(distance / a) / Math.log(b / a))
 }
 
@@ -1290,9 +1297,17 @@ export function plantCrowns(
     seen.mirrored = mirrored
     seen.eye.copy(eye)
     frustum.planes.forEach(({ normal, constant }, k) => {
-      const plane = [normal.x, normal.y, normal.z, constant]
-      if (plane.every((v, c) => seen.planes[4 * k + c] === v)) return
-      seen.planes.set(plane, 4 * k)
+      const at = 4 * k,
+        had = seen.planes
+      if (
+        had[at] === normal.x &&
+        had[at + 1] === normal.y &&
+        had[at + 2] === normal.z &&
+        had[at + 3] === constant
+      )
+        return
+      normal.toArray(had, at)
+      had[at + 3] = constant
       still = false
     })
     let placing = placedAtOnce,
