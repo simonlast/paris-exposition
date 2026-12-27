@@ -63,6 +63,10 @@ const walkHold = 0.76
 // gravel, .6, walls and roofs from above were half a stop brighter than on foot, and no crown needs that.
 export const aloftHold = walkHold / (0.9 * 2.1)
 
+// How far the eye opens in a street half in the sun, in the same units. With everything evened out a wall in the
+// shade came out as pale as one in the sun (27 December 2026).
+export const sunnyEye = 0.4
+
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
 export function dayLight(up: number, cloud: number) {
@@ -106,41 +110,54 @@ export const filmGLSL = `
     return c*${f(1 - globalLook.black)}+${f(globalLook.black)};
    }
 `
-// The exposure rule on the graphics card, from 96 small spots of the frame. It came within
-// four parts in a hundred of what every dot gives, in the arcade, in the road and under trees.
-// It reads `frame` and `zBuffer`. `unit` is the brightness of ground of paint 1 under the open sky alone.
+// The exposure rule on the graphics card, from 384 small spots of the frame: with every part counted the same (x),
+// and with the middle of the frame counting most, where one looks (y). It reads `frame` and `zBuffer`. `unit` is
+// the brightness of ground of paint 1 under the open sky alone.
+// A step of ten centimetres under trees moves the sky between the leaves from spot to spot. So a spot counts by
+// how little sky it holds, and the brightest parts are read from a histogram with soft steps. When a spot was left
+// out for any sky at all, and one single spot was taken for the brightest part, the whole picture wavered by a tenth.
+const cells = 32
 export const exposureGLSL = `
-   float lookExposure(float unit){
+   vec2 lookExposures(float unit){
     vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
-    float level=log2(size.x)-6.,sum=0.,count=0.,sky=0.;
-    float seen[96];
-    for(int i=0;i<96;i++){
-     vec2 u=(vec2(i%12,i/12)+.5)/vec2(12.,8.);
+    float level=log2(size.x)-6.,sky=0.,land=0.;
+    vec2 sum=vec2(0.),count=vec2(0.),heap[${cells + 1}];
+    for(int k=0;k<${cells + 1};k++)heap[k]=vec2(0.);
+    for(int i=0;i<384;i++){
+     vec2 u=(vec2(i%24,i/24)+.5)/vec2(24.,16.);
      float open=0.;
-     for(int k=0;k<4;k++)open+=step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
-     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit;
-     seen[i]=open>0.?-1.:l;
-     sky+=open*.25;
-     if(open>0.)continue;
-     sum+=log(l+.01);count++;
+     for(int k=0;k<4;k++)open+=.25*step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
+     sky+=open/4.;
+     if(open==1.)continue;
+     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit,own=(1.-open)*(1.-open)*(1.-open);
+     vec2 aside=(u-vec2(.5,.45))/vec2(.28,.3),worth=own*vec2(1.,.12+exp(-dot(aside,aside)));
+     land+=own/384.;
+     sum+=log(l+.01)*worth;count+=worth;
+     // Twelve doublings of the light, from 2^-9 on.
+     float place=clamp((log2(max(l,1e-6))+9.)*${f((cells - 1) / 12)},0.,${f(cells - 1.001)});
+     int cell=int(place);
+     heap[cell]+=worth*(1.-fract(place));heap[cell+1]+=worth*fract(place);
     }
-    if(count<4.)return ${f(walkHold)}/2.;
-    float bright=1e6,top=1e6;
-    for(int i=0;i<96;i++){
-     if(seen[i]<0.)continue;
-     float under=0.;
-     for(int j=0;j<96;j++)under+=seen[j]>=0.&&seen[j]<=seen[i]?1.:0.;
-     if(under>=.88*count)bright=min(bright,seen[i]);
-     if(under>=.97*count)top=min(top,seen[i]);
+    if(land<.02)return vec2(${f(walkHold)}/(2.*unit));
+    vec2 bright=vec2(8.),top=vec2(8.),below=vec2(0.);
+    for(int k=0;k<${cells};k++){
+     vec2 upTo=below+heap[k],wide=max(heap[k],vec2(1e-6));
+     vec2 one=vec2(lessThan(below,.88*count))*vec2(greaterThanEqual(upTo,.88*count));
+     vec2 two=vec2(lessThan(below,.97*count))*vec2(greaterThanEqual(upTo,.97*count));
+     bright=mix(bright,exp2((float(k)-.5+(.88*count-below)/wide)*${f(12 / (cells - 1))}-9.),one);
+     top=mix(top,exp2((float(k)-.5+(.97*count-below)/wide)*${f(12 / (cells - 1))}-9.),two);
+     below=upTo;
     }
-    float middle=exp(sum/count);
-    float even=${f(globalLook.key)}/middle*pow(middle/.2,${f(1 - globalLook.adapt)});
+    vec2 middle=exp(sum/count);
+    vec2 even=${f(globalLook.key)}/middle*pow(middle/.2,vec2(${f(1 - globalLook.adapt)}));
     // Without sky it is printed as light as a photograph is. That comes in little by little
-    // while one turns, over the last six spots of sky.
-    float print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
+    // while one turns, over the last sixteenth of sky.
+    vec2 print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
     // No more than twice: a dark wall under a roof once came out fifty times as bright as beside a window.
     print=min(print,2.*even);
-    even=pow(pow(even,4.)+pow(print,4.),.25);
-    return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
+    even=pow(pow(even,vec2(4.))+pow(print,vec2(4.)),vec2(.25));
+    even=pow(pow(even,vec2(-4.))+pow(${f(walkHold)}/max(bright,1e-4),vec2(-4.)),vec2(-.25))/unit;
+    // Hardly any land under a wide sky says little.
+    return mix(vec2(${f(walkHold)}/(2.*unit)),even,smoothstep(.02,.06,land));
    }
 `
