@@ -2467,7 +2467,9 @@ export const tussockGLSL = `
   // 0.8 to 0.9 of green (A47096S, A45691). Over 12 plates lawns have lightness 48, green -5
   // and yellow 10, while pale walls and paintings keep their colour, so it is not the plates'
   // veil (tones of release 35). We stay a little lighter and fresher than that.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.69,.67,.69); }
+  // Beside pale paving in the same picture (A45591S, A45409S) the walk's lawns were still 9 % short
+  // of red, which looked like mint, and a third too pale. The tone curve halves every change here.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.63,.54,.555); }
   // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
