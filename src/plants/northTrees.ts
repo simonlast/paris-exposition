@@ -47,7 +47,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside L'Illustration, clear of its roof as in the colour plate.
   { x: 40.3, z: -157.9, as: { height: 23, width: 0.55 } },
   // On the mound of the mausoleum. The bare one of A47891 stands in outerTrees.
-  { x: 110, z: -176.5, as: { height: 14.6, width: 0.8 } },
+  { x: 110, z: -176.5, as: { height: 14.6, width: 0.8, angle: 5.11 } },
   { x: 100.7, z: -180.1, as: { height: 14.8, width: 0.8, high: true } },
   { x: 95.9, z: -181.9, as: { height: 15, width: 0.8, high: true } },
   { x: 98.4, z: -169.5, as: { height: 14.2, width: 0.66, high: true } },

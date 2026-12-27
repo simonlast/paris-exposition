@@ -19,9 +19,10 @@ import {
 // lantern through it, and a steep gable of letters and laurel over the door. All of the front is
 // read from A47891, the only photograph. The back repeats what shows of the sides, by plan VI.
 type P = readonly [number, number]
-const pale = 0xbdb6a4,
-  stone = 0xada591,
-  dark = 0x8f8672,
+// Cement as grey as on A47891, where the front is no warmer than the whitewashed kerbs.
+const pale = 0xbdb7ac,
+  stone = 0xada698,
+  dark = 0x8f8778,
   bronze = 0x756d5b,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
@@ -64,7 +65,7 @@ function ground(f: Form) {
     return [cx + r * sin(a), y, cz + r * cos(a)]
   }
   // Gravel round the steps and up to the flight.
-  f.use('roughcast', 0xaaa28f)
+  f.use('roughcast', 0xaaa396)
   for (let i = 0; i < n; i++)
     f.quad(
       at(1.5, top, i, -PI, PI),
@@ -97,7 +98,7 @@ function ground(f: Form) {
       [k < 3 ? rings[k + 1].r - 0.06 : 1.0, y],
     ]
     for (let i = 0; i < n; i++) {
-      f.use('stone', 0x9d947f, 1 + 0.05 * sin(i * 1.7) * sin(i * 0.61))
+      f.use('stone', 0x9d9585, 1 + 0.05 * sin(i * 1.7) * sin(i * 0.61))
       for (let j = 1; j < section.length; j++) {
         const [[a, ya], [b, yb]] = [section[j - 1], section[j]]
         f.quad(
@@ -123,7 +124,7 @@ function ground(f: Form) {
     const [t, u] = [i / flight.n, (i + 1) / flight.n]
     const [z, Z] = [t, u].map((k) => flight.z + (flight.foot - flight.z) * k)
     const y = top - rise * i
-    f.use('stone', 0x857b68, f.vary(0.05))
+    f.use('stone', 0x6b655a, f.vary(0.05))
     f.quad(
       [w(t, -1), y - rise, z],
       [w(t, 1), y - rise, z],
@@ -132,7 +133,7 @@ function ground(f: Form) {
     )
     f.box((w(t, 1) + w(t, -1)) / 2, y - 0.04, z - 0.01, w(t, 1) - w(t, -1), 0.04, 0.05, 0.012)
     if (i === flight.n - 1) continue
-    f.use('stone', 0xa1977f, f.vary(0.05))
+    f.use('stone', 0x827b6e, f.vary(0.05))
     f.quad(
       [w(t, -1), y - rise, z],
       [w(u, -1), y - rise, Z],
@@ -152,10 +153,10 @@ function ground(f: Form) {
   f.at(south.x, 0, south.z, -atan2(south.way[0], south.way[1]) * deg, () => {
     const run = south.long / south.n
     for (let i = 0; i < south.n; i++) {
-      f.use('stone', 0x8d836f, f.vary(0.05))
+      f.use('stone', 0x8d8475, f.vary(0.05))
       f.box(0, 0, (i * run) / 2 - 0.45, 2 * south.half, top - rise * i - rise, i * run + 0.9, 0.012)
     }
-    f.use('stone', 0x8d836f, f.vary(0.05))
+    f.use('stone', 0x8d8475, f.vary(0.05))
     f.box(0, 0, -0.45, 2 * south.half, top - 0.002, 0.9, 0.012)
     for (const s of [-1, 1]) {
       f.use('limewash', 0xd9d4c6)
@@ -285,14 +286,14 @@ function tent(f: Form) {
           }
           return [a[0] + (b[0] - a[0]) * q, y, a[1] + (b[1] - a[1]) * q]
         }
-        f.use('stone', y > 4.4 ? 0x9f9681 : stone, 1 + 0.02 * sin(1.3 * k + i))
+        f.use('stone', y > 4.4 ? 0x9f9787 : stone, 1 + 0.02 * sin(1.3 * k + i))
         f.quad(p(H, Y, j / m), p(H, Y, (j + 1) / m), p(h, y, (j + 1) / m), p(h, y, j / m))
       }
     }
   // The top runs up a little to the lantern.
   for (let i = 0; i < 8; i++) {
     const [a, b] = [corner(flare[0][1], i), corner(flare[0][1], i + 1)]
-    cast(f, 0x9f9681)
+    cast(f, 0x9f9787)
     f.tri([a[0], 7.12, a[1]], [b[0], 7.12, b[1]], [0, 7.4, axis])
   }
 }
@@ -489,7 +490,7 @@ function gable(f: Form) {
   for (const s of [-1, 1])
     for (let i = 0; i < n; i++) {
       const [y, Y] = [foot + ((apex - foot) * i) / n, foot + ((apex - foot) * (i + 1)) / n]
-      cast(f, 0xa59d89)
+      cast(f, 0xa59e90)
       const q: XYZ[] = [
         [s * slope(y), y, face],
         [s * slope(y), y, axis],
@@ -511,7 +512,7 @@ function gable(f: Form) {
     back - 0.1,
     0.1,
   )
-  f.use('stone', 0xa8a08d)
+  f.use('stone', 0xa8a194)
   f.slab(
     [
       [-slope(5.4), 5.4],
@@ -540,7 +541,7 @@ function gable(f: Form) {
     0.4,
   )
   for (const s of [-1, 1]) {
-    f.use('stone', 0xb2aa97)
+    f.use('stone', 0xb2ab9e)
     const w = 0.085
     f.slab(
       [
@@ -570,7 +571,7 @@ function gable(f: Form) {
       0.055,
     )
   }
-  f.use('stone', 0xc5beac)
+  f.use('stone', 0xc5bfb4)
   const say = (word: string, i: number, a: number, b: number, h = 0.182, up = 0) => {
     const [l, r] = [text(a), text(b)]
     // The letters of the plate are broad and stand close, so the drawing is made narrow and stretched.
@@ -639,7 +640,7 @@ function gable(f: Form) {
       half = slope(y) - 0.13
     const m = Math.floor(half / 0.094)
     for (let i = -m; i <= m; i++) {
-      f.use('stone', 0xb7b09e)
+      f.use('stone', 0xb7b1a6)
       const x = i * 0.094
       const u = (i + k) % 2 ? -1 : 1
       f.slab(
@@ -720,11 +721,11 @@ const leaves: readonly (readonly [number, number, number, number, number, number
 function laurel(f: Form) {
   const k = 0.1953 / 127
   leaves.forEach(([x, y, X, Y, w, bend], i) => {
-    f.use('stone', 0xc3bcaa, f.vary(0.04))
+    f.use('stone', 0xc3bdb2, f.vary(0.04))
     blade(f, crop(x, y), crop(X, Y), 1.42 * w * k, back - sunk + 0.012 + 0.018 * (i % 3), 0.05, bend)
   })
   const stem = (r: number, ...p: P[]) => {
-    f.use('stone', 0xbbb4a2)
+    f.use('stone', 0xbbb5aa)
     f.tube(
       soft(p.map(([x, y]): XYZ => [...crop(x, y), back - sunk + 0.045])),
       (t) => r * (1 - 0.5 * t),
@@ -742,7 +743,7 @@ function laurel(f: Form) {
     [520, 1005],
     [410, 935],
   ]) {
-    f.use('stone', 0xc3bcaa)
+    f.use('stone', 0xc3bdb2)
     const [u, v] = crop(x, y)
     berry(f, u, v)
   }
@@ -787,14 +788,14 @@ function porch(f: Form) {
     ]
     const turn = atan2(a[0] - b[0], a[1] - b[1])
     f.at((s * (a[0] + b[0])) / 2, 0, (a[1] + b[1]) / 2, -s * turn * deg, () => {
-      f.use('stone', 0xb5ad9b)
+      f.use('stone', 0xb5aea3)
       f.box(0, from, 0, 0.07, foot + 0.05 - from, hypot(a[0] - b[0], a[1] - b[1]), 0.006)
     })
-    f.use('stone', 0xa79f8c)
+    f.use('stone', 0xa7a093)
     f.box(s * 1.485, from, face - 0.2, 0.32, foot - from, 0.18)
     // Column on the second step, with a mast of bronze on it.
     const [x, z] = [s * 1.715, face + 0.02]
-    f.use('stone', 0xbab3a2)
+    f.use('stone', 0xbab4aa)
     f.lathe(
       x,
       z,
@@ -816,7 +817,7 @@ function porch(f: Form) {
     f.box(x, 3.29, z, 0.31, 0.06, 0.31, 0.012)
     for (const t of [45, 135, 225, 315])
       f.at(x, 0, z, t, () => {
-        f.use('stone', 0xbab3a2)
+        f.use('stone', 0xbab4aa)
         f.tube(
           Array.from({ length: 24 }, (_, i): XYZ => {
             const w = (i / 23) * 3.3 * PI,
@@ -850,12 +851,12 @@ function porch(f: Form) {
   plait(f)
   // Soffit from the beam back to the room.
   for (const s of [-1, 1]) {
-    f.use('stone', 0xb5ad9b)
+    f.use('stone', 0xb5aea3)
     f.box(s * 0.98, from, 1.28, 0.07, foot + 0.1 - from, 0.5)
-    f.use('stone', 0x9d9581)
+    f.use('stone', 0x9d9687)
     f.box(s * 1.46, foot - 0.02, 1.5, 0.34, 0.05, 1.6)
   }
-  f.use('stone', 0x8d8573)
+  f.use('stone', 0x8d8679)
   f.quad(
     [-1.32, foot + 0.09, 1.2],
     [1.32, foot + 0.09, 1.2],
@@ -899,7 +900,7 @@ const side = (x: number, y: number): P => [
 ]
 function scrolls(f: Form) {
   const carve = (r: number, ...p: P[]) => {
-    f.use('stone', 0xb7b09e, f.vary(0.03))
+    f.use('stone', 0xb7b1a6, f.vary(0.03))
     f.tube(
       soft(p.map(([x, y]): XYZ => [...side(x, y), panel + 0.006])),
       (t) => 1.45 * r * (0.55 + 0.45 * sin(PI * t)),
@@ -907,7 +908,7 @@ function scrolls(f: Form) {
     )
   }
   const petal = (x: number, y: number, X: number, Y: number, w: number, bend = 0.1) => {
-    f.use('stone', 0xbdb6a5, f.vary(0.04))
+    f.use('stone', 0xbdb7ad, f.vary(0.04))
     blade(f, side(x, y), side(X, Y), 2 * w, panel - 0.004, 0.045, bend)
   }
   const spiral = (x: number, y: number, r: number, way: number, from: number) =>
@@ -941,11 +942,11 @@ function scrolls(f: Form) {
 // Right panel: two stems wound round each other, with long leaves and a volute at the foot.
 function plait(f: Form) {
   const carve = (r: number, ...p: P[]) => {
-    f.use('stone', 0xb7b09e, f.vary(0.03))
+    f.use('stone', 0xb7b1a6, f.vary(0.03))
     f.tube(soft(p.map(([x, y]): XYZ => [...side(x, y), panel + 0.012])), () => 1.4 * r, 8)
   }
   const petal = (x: number, y: number, X: number, Y: number, w: number, bend: number) => {
-    f.use('stone', 0xbdb6a5, f.vary(0.04))
+    f.use('stone', 0xbdb7ad, f.vary(0.04))
     blade(f, side(x, y), side(X, Y), 2 * w, panel - 0.004, 0.042, bend)
   }
   carve(
@@ -1000,10 +1001,10 @@ function room(f: Form) {
     const [a, b, c] = [wall[0], wall[i], wall[i + 1]]
     f.use('plaster', 0x4a443b)
     f.tri([a[0], 3.45, a[1]], [c[0], 3.45, c[1]], [b[0], 3.45, b[1]])
-    f.use('stone', 0x7d7462)
+    f.use('stone', 0x7d7567)
     f.tri([a[0], sole + 0.002, a[1]], [b[0], sole + 0.002, b[1]], [c[0], sole + 0.002, c[1]])
   }
-  f.use('plaster', 0x7b7262)
+  f.use('plaster', 0x7b7367)
   f.lathe(
     0,
     axis,

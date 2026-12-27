@@ -820,12 +820,13 @@ export const outerTrees: {
   round?: boolean
   high?: boolean
 }[] = [
-  // On the bare stem before the mausoleum.
+  // On the bare stem before the mausoleum. Turned, like the one beside it in northTrees.ts, until
+  // the tower stands free in A47891.
   {
     ...spot(outer.Mausolée, tall.x, tall.z),
-    height: 13.5,
-    angle: 0.6,
-    width: 0.84,
+    height: 14.5,
+    angle: 5.5,
+    width: 0.6,
     lift: tall.high - 0.35,
     high: true,
     seen: true,
