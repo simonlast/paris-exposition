@@ -11,6 +11,18 @@ import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 import { basin, fit, garden } from '../places/south/sevresSites.ts'
 
+// The middle of the bird garden on the ground, and the turn that lays its walls along x.
+const birdTurn = (origin.bearing * Math.PI) / 180
+const [birdCos, birdSin] = [Math.cos(birdTurn), Math.sin(birdTurn)]
+const birdSide = `mat2(${birdCos.toFixed(5)},-${birdSin.toFixed(5)},${birdSin.toFixed(5)},${birdCos.toFixed(5)})`
+const [birdX, birdZ] = [(parterre.left + parterre.right) / 2, parterre.z + 1]
+const birdGarden = [
+  origin.x + birdCos * birdX - birdSin * birdZ,
+  origin.z + birdSin * birdX + birdCos * birdZ,
+]
+  .map((v) => v.toFixed(2))
+  .join(',')
+
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
 // its own tone, worn edges and dirt packed in the joints (A47096S).
 const flags = `
@@ -84,9 +96,9 @@ ${flags}
             if(!raked&&patio<1.){
               earth.colour=laid.colour*vec3(.885,.862,.832)*(.93+.14*drift); earth.tilt=laid.tilt; earth.height=.4+.6*laid.loose;
               float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
-              earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
+              earth.colour*=1.-packed*(1.-.8*aviary_)*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
               // So did the verge of the southern avenue, as pale as its kerb.
-              float sandy=max(packed,verge(p,zone.x,midWear.b));
+              float sandy=max(packed*(1.-aviary_),verge(p,zone.x,midWear.b));
               earth.colour*=mix(vec3(1.),vec3(1.12,1.08,1.02),sandy);
               // Before the French gallery it was worn darkest along the kerb (A45557S).
               float pathway_=p.x-37.2-.5*sin(p.y*.21)-.9*(slowWear.b-.5);
@@ -454,7 +466,10 @@ ${village}
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
         float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
-        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.8*gallery_;
+        // Loose brownish gravel with dark grit lay round the beds of the bird garden (A45409S).
+        vec2 birds_=abs(${birdSide}*(p-vec2(${birdGarden})))-vec2(14.,9.)+2.*(midWear.rb-.5);
+        float aviary_=1.-smoothstep(-1.5,1.5,max(birds_.x,birds_.y));
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-max(brown_,aviary_))+.2*gallery_-.1*village+.16*max(brown_,aviary_), uneven_=.7+.8*max(gallery_,aviary_);
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
@@ -725,7 +740,7 @@ ${soil}
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
-        ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}
+        ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_));'}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).

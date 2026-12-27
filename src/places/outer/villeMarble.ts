@@ -486,7 +486,7 @@ export function villeMarbleGarden() {
     cone(x, brick.z + 1.0, 0.3, h, 0.05)
   // The pot: a loose heap of leaves with small blue flowers, and nasturtiums that hang over the rim.
   const r = dice(8, 8)
-  const heaped = (n: number, wide: number, up: number, size: number, colours: number[]) =>
+  const heaped = (n: number, wide: number, up: number, size: number, colours: number[], lean = 1.3) =>
     Array.from({ length: n }, (_, i): Seedling => {
       const a = i * 2.39996 + r()
       const q = wide * Math.sqrt((i + 0.4) / n)
@@ -497,11 +497,12 @@ export function villeMarbleGarden() {
         size: size * (0.85 + 0.3 * r()),
         height: 0.9 + 0.5 * r(),
         turn: 6.3 * r(),
-        tilt: new Vector3(1.3 * q * Math.cos(a), 1, 1.3 * q * Math.sin(a)).normalize(),
+        tilt: new Vector3(lean * q * Math.cos(a), 1, lean * q * Math.sin(a)).normalize(),
         colour: colours[i % colours.length],
       }
     })
   grow('petuniaLate', heaped(18, 0.36, -0.05, 1, [0x8d92c8, 0xd8d6e6]))
   grow('ageratum', heaped(7, 0.32, -0.02, 1, [0x7d86c4, 0x8f97d2]))
-  grow('capucine', heaped(9, 0.4, -0.03, 1, [0xd9762c, 0xc9601f, 0xe08a35]))
+  // The nasturtium is a climber of 0.6 m: young and laid almost flat it creeps over the rim.
+  grow('capucine', heaped(11, 0.4, -0.02, 0.5, [0xd9762c, 0xc9601f, 0xe08a35], 6))
 }
