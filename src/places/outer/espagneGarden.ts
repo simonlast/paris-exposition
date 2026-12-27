@@ -456,7 +456,7 @@ export function espagneGarden() {
       Array.from({ length: 10 }, (_, i): [number, number] => {
         const a = (i / 9) * Math.PI
         // The heads are a little flat below, where the shears hardly reach.
-        return [0.84 * r * Math.sin(a) ** 0.75, y - 0.78 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
+        return [0.8 * r * Math.sin(a) ** 0.75, y - 0.78 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
       }),
       0.05,
       'baySprig',
@@ -465,7 +465,7 @@ export function espagneGarden() {
   hedge(7.9, -4.05, 0.56, 2.5, 0.95)
   hedge(7.9, -8.6, 0.56, 3.1, 1.05)
   // It turns the corner behind the last bay (A45637, A45638S).
-  hedge(7.62, -10.32, 1.12, 0.5, 1.05)
+  hedge(7.74, -10.32, 0.88, 0.5, 1.05)
   hedge(7.86, -6.4, 0.4, 1.1, 0.4)
   const flat = () => 0.05
   grassPlot(

@@ -83,9 +83,12 @@ export const cases = [
 // The tiled bench on the lawn behind the pavilion. It turns its end to the wall and looks west,
 // solved on A45637 with the columns and the door behind it, good to about 0.1 m.
 export const bench = { x: 2.88, z: -12.5, w: 2.07, d: 0.8, bearing: 87 }
-// The turf rises under the bricks of the seal.
+// The turf rises towards the hedge at this corner, as A45638S shows, and once more under the bricks of
+// the seal.
 export const sealTurf = (x: number, z: number) =>
-  0.05 + (seal.top - seal.brick - 0.04) * Math.exp(-((x - seal.x) ** 2 + (z - seal.z) ** 2) / 0.5)
+  0.05 +
+  0.11 * Math.exp(-((x - 8.9) ** 2 + (z + 10.6) ** 2) / 4.5) +
+  (seal.top - seal.brick - 0.15) * Math.exp(-((x - seal.x) ** 2 + (z - seal.z) ** 2) / 0.5)
 // Two trees that kept their places before the front.
 export const young: readonly (readonly [x: number, z: number])[] = [
   [-6.35, 1.85],
