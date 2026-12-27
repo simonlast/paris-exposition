@@ -62,6 +62,7 @@ import {
 } from './villePlan.ts'
 import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
 import { byOratory, oratoireHit, oratory } from '../../world/oratory.ts'
+import { byReims, reims, reimsHit } from '../../world/reims.ts'
 import { asturienneHit, asturiennePlace, byAsturienne } from '../../world/asturienne.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
@@ -107,6 +108,8 @@ export const outer = {
   Oratoire: oratory,
   // The zinc pavilion of the Asturienne des Mines behind the drive, by plan VI and A47889.
   Asturienne: asturiennePlace,
+  // The mausoleum of Champagne on its mound beside it, by plan VI and A47891.
+  Mausolée: reims,
   // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
   Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
@@ -203,6 +206,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '78g': 'Home du Jour',
   '80g': 'Oratoire',
   '42r': 'Asturienne',
+  '42a': 'Mausolée',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -510,6 +514,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '86') return yougoslavieHit(u, v, pad)
   if (ref === '80g') return oratoireHit(u, v, pad)
   if (ref === '42r') return asturienneHit(u, v, pad)
+  if (ref === '42a') return reimsHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -728,7 +733,7 @@ export function outerClearing(x: number, z: number) {
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
   // The sunken garden round the Home du Jour, whose trees are listed below.
-  if (inValley(x, z) || byOratory(x, z) || byAsturienne(x, z)) return true
+  if (inValley(x, z) || byOratory(x, z) || byAsturienne(x, z) || byReims(x, z)) return true
   // The round basin before the Commissariat général and the bed that rings it.
   if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.

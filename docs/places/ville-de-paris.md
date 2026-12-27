@@ -61,4 +61,15 @@ Plot 42r here, behind the drive and north of Limoges, by an unnamed architect. C
 - **Evidence:** plan VI for the outline, the side windows, the fountains and the trees; A47889, the only photograph, for everything on the front and the rim of the canopy on the right side. Its camera was solved to about 3 of 2,000 pixels.
 - Plan VI prints R 42b twice. The other one is the tiled kiosk nearer to Limoges ([Cours-la-Reine](cours-la-reine.md)).
 - Two trees of the plan were missing in `northTrees.json` and are added.
-- **Open:** the room, the monument R 45c behind it, and R 42a, the mausoleum of Reims, beside it (A47891).
+- **Open:** the room, the monument R 45c behind it.
+
+## The mausoleum of Champagne (R 42a)
+
+Plot 42a, shown by Reims on a mound of lawns between two flights of steps. Code in `src/places/outer/reims.ts`, measures and the shape of the mound in `src/world/reims.ts`. [Why it looks so](../../notes/A47891.md).
+
+- **Evidence:** plan VI for the steps, the columns, the outline of the lawns, the southern flight, shrubs and trees; A47891, the only photograph, for all heights and the whole front.
+- The flight before the door is narrower and has five steps on the plate, eight wide ones on the plan. The plate wins.
+- Lantern and tent stand 0.6 m behind the middle of the plan's octagon.
+- Five trees of the plan were missing in `northTrees.json` and are added.
+- **Open:** the room behind the pillar, with a small window at the back right, and the back.
+

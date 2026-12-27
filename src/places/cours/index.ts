@@ -71,6 +71,7 @@ import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { homeDuJour, homeGlass, homePlants } from '../outer/homeDuJour.ts'
 import { oratoire, oratoirePlants } from '../outer/oratoire.ts'
+import { reimsMausoleum, reimsPlants } from '../outer/reims.ts'
 import { asturienne, asturiennePlants, asturienneWater } from '../outer/asturienne.ts'
 import { valleyForm, valleyPlants, valleyWater } from '../outer/valley.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
@@ -425,6 +426,7 @@ export const coursForms = {
   'Vallée suisse': () => valleyForm(),
   Oratoire: () => oratoire(),
   Asturienne: () => asturienne(),
+  Mausolée: () => reimsMausoleum(),
   Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
@@ -734,6 +736,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Vallée suisse'](), valleyPlants)
   within(outerFrames.Oratoire(), oratoirePlants)
   within(outerFrames.Asturienne(), asturiennePlants)
+  within(outerFrames.Mausolée(), reimsPlants)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)

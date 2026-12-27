@@ -1129,6 +1129,25 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 593 / 800,
   },
   {
+    // Solved on the columns, the ring of steps and the tree of plan VI, to about 2 of 2,048 pixels.
+    id: 'A47891',
+    name: 'Mausoleum of Champagne',
+    scope: 'Gable with its letters and dove, lantern, war cross, open gates, round steps, lawns and box',
+    preview: true,
+    stop: 0,
+    ref: '42a',
+    x: 118.817,
+    z: -168.977,
+    y: 1.438,
+    eye: 1.438,
+    yaw: -75.3581,
+    pitch: -0.0632,
+    roll: 0.1688,
+    fov: 53.0374,
+    shift: 0.2298,
+    aspect: 712 / 960,
+  },
+  {
     // Solved on plan VI and the symmetry of the front, to about 3 of the plate's 2,000 pixels.
     id: 'A47889',
     name: 'Zinc pavilion of the Asturienne',

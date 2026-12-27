@@ -1404,6 +1404,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "42a",
+  "name": "Mausolée des batailles de Champagne",
+  "x": 101.02,
+  "z": -172.97,
+  "w": 13,
+  "d": 13,
+  "h": 12,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47891",
+  "evidence": "plan"
+ },
+ {
   "ref": "97b",
   "name": "Jardin de Ploquin",
   "x": 171.65,
