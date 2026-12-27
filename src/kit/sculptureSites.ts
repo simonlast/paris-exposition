@@ -524,6 +524,16 @@ export const stuffs = {
     weather: 0.12,
     painted: true,
   },
+  // The panel of the two women at Limoges: a cooler white than the lime wall round it, with
+  // grey in the cut lines (A45563S).
+  coolPlaster: {
+    colour: 0xdddeda,
+    bloom: 0xe7e8e5,
+    hollow: 0x5e5e5a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
+  },
   // The seal behind Spain: nearly black stone, polished, silver where the sky lies on it (A45638S).
   blackStone: {
     colour: 0x3a3b3b,
@@ -1077,7 +1087,7 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'coolPlaster' },
     // Turned as in A47896S, which looks at it from the north-east.
     {
       ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
