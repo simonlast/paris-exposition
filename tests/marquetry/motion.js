@@ -260,6 +260,11 @@ export const cases = {
     },
   },
   'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
+  'jumps into what is new': {
+    frames: 100,
+    late: [2, 10],
+    at: (k) => leap(Math.floor(k / 25)),
+  },
   'up and down at speed': {
     frames: 100,
     late: [4, 60],
