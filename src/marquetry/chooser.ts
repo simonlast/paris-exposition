@@ -114,6 +114,8 @@ export type Look = {
    * its shapes. It takes what room is left, and never makes the others coarser.
    */
   passing?: boolean
+  /** Only to learn whether it finds room. Nothing is drawn from it yet. */
+  trial?: boolean
   /** How much what it lacks counts beside what others lack (1). */
   weight?: number
   /** Changes for a group when the way it is drawn may have. */
@@ -1422,6 +1424,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         if (shows?.fit(points)) lists.again?.renew()
       },
+      /** Whether more is needed by now than there is room for. */
+      small: () =>
+        lists.seen > 0 &&
+        (lists.seen < Math.min(mostSeen, lists.need[0]) ||
+          lists.corners < Math.min(mostCorners, lists.need[1])),
       /** Give back the room for what was chosen, until it is wanted again. */
       rest() {
         const old = [seen, slots, out]
@@ -1700,6 +1707,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       chosen: 0,
       // Whether there was too little room in any choice since this was last set to false.
       short: false,
+      /** Whether what was chosen last found room, drawn or not. */
+      fits: true,
       // Whether the last choice was larger than any list on this card, so that the rest is missing.
       cut: false,
       // For a view that is kept: steps that were missed and have come since this was 0.
@@ -1721,19 +1730,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
-    function answer(back: GPUBuffer, at: number, rank: number, by: number, sees: boolean) {
+    function answer(
+      back: GPUBuffer,
+      at: number,
+      rank: number,
+      by: number,
+      sees: boolean,
+      trial: boolean,
+    ) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
           peak[0] = Math.max(peak[0], got[1])
           peak[1] = Math.max(peak[1], got[3])
           // Drawing it again helps only as long as there can be more room.
-          if (
-            lists.seen &&
+          const short =
+            !!lists.seen &&
             ((got[1] > lists.seen && lists.seen < mostSeen) ||
               (got[3] > lists.corners && lists.corners < mostCorners))
-          )
-            told.short = true
+          told.fits = !short
+          // What was only tried has left no holes in any picture.
+          if (short && !trial) told.short = true
           Object.assign(told, {
             frame: at,
             cut: got[1] > mostSeen || got[3] > mostCorners,
@@ -1835,7 +1852,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.numbers.every((n, i) => n === numbers[i]) &&
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
-        const news = lists.block(to.way) || all.some((list) => list.waits())
+        // A list that was too short for what a shadow needs is made anew before anybody asks for more.
+        const short = kept && lists.small()
+        const news = lists.block(to.way) || all.some((list) => list.waits()) || short
         resting = same ? resting + 1 : 0
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
@@ -1943,7 +1962,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             lists.draws.size,
           )
           if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 40 * most)
-          card.after(() => answer(back, at, rank, by, twice))
+          card.after(() => answer(back, at, rank, by, twice, !!to.trial))
           if (remembers) remember(encoder)
         }
         if (alone && to.passing) {

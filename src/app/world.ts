@@ -31,7 +31,7 @@ import { foliageTexture, grownTrees } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
-import { housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
+import { housed, prepareCasterPrograms, streetShadows, type ShadeFits } from '../renderer/shadow'
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
@@ -414,6 +414,8 @@ export async function world(
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
+  // Asked of the joined parts, once there are any.
+  let shadeFits: ShadeFits | undefined
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -426,6 +428,7 @@ export async function world(
     scene,
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
+    (...part) => shadeFits?.(...part) ?? true,
   )
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
@@ -467,6 +470,7 @@ export async function world(
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
   if (probe) probe.joined = joined
+  shadeFits = joined?.shadeFits
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
   if (joined) {

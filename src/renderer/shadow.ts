@@ -4,7 +4,7 @@ import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
-import { castShadows } from './cast.ts'
+import { blind, castShadows } from './cast.ts'
 import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
@@ -1150,7 +1150,18 @@ function spread({ x, y, z }: View) {
   return T.MathUtils.lerp(1, indoors, within)
 }
 
-export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
+// How many pictures a part of the map may wait for room before it is drawn as it is.
+const patience = 40
+
+/** Whether all that a part of the map needs finds room. If not, room is made for the next time. */
+export type ShadeFits = (part: T.OrthographicCamera, eye: T.Camera, dots: [number, number]) => boolean
+
+export function streetShadows(
+  scene: T.Scene,
+  sun: T.DirectionalLight,
+  made?: MadeShade,
+  fits?: ShadeFits,
+) {
   const focus = new T.Vector3()
   // Map units per metre, across the light and along it, then how wide a shadow spreads,
   // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
@@ -1260,6 +1271,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     tilt.set(az * by - bz * ay, ax * bz - bx * az).divideScalar((ax * by - bx * ay) * shadow.mapSize.x)
     return true
   }
+  let waited = 0
   let begun = false
   let steps: ReturnType<typeof shadowSteps>
   const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
@@ -1338,6 +1350,18 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       frame((i - cx) * tile, (j - cy) * tile, wide * tile, high * tile)
       viewport.set(column / tiles, row / tiles, wide / tiles, high / tiles)
       const dots = size / tiles
+      // What is there is good, only coarser. It stays until all that goes over it is sure to be drawn.
+      if (
+        !missing.length &&
+        fits &&
+        waited < patience &&
+        !fits(camera, blind, [wide * dots, high * dots])
+      ) {
+        waited++
+        settle()
+        break
+      }
+      waited = 0
       map.scissor.set(column * dots, row * dots, wide * dots, high * dots)
       cast(renderer, eye)
       drew = true

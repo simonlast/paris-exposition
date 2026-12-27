@@ -6,7 +6,8 @@ import * as T from 'three'
 // of view: 350 pictures and five seconds before the first frame. So let a camera
 // that sees nothing but the sun ask for the shadows, before the eye draws.
 export const sunOnly = 30
-const blind = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
+/** Three asks for shadows with this camera, never with the visitor's. */
+export const blind = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
 blind.layers.set(sunOnly)
 const speck = new T.WebGLRenderTarget(1, 1)
 const swaps = new WeakMap<T.Scene, T.LOD[]>()
