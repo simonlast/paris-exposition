@@ -330,7 +330,9 @@ test('Windows too small for a mirror of their own are drawn together, each with 
   assert.equal(all.count, rows.length)
   assert.equal(all.material.uniforms.shown.value, 1)
   // Each looks into the picture of its own stretch of the street.
-  const spots = new Map(sheets.flatMap((s) => s.panes.map((p) => [p.box.getCenter(new T.Vector3()).x.toFixed(2), p.spot])))
+  const spots = new Map(
+    sheets.flatMap((s) => s.panes.map((p) => [p.box.getCenter(new T.Vector3()).x.toFixed(2), p.spot])),
+  )
   const matrix = new T.Matrix4()
   for (let i = 0; i < all.count; i++) {
     all.getMatrixAt(i, matrix)
