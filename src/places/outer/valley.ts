@@ -29,6 +29,8 @@ import {
 // shrubs of the banks stand where the plan draws them, and their kinds are inferred.
 // The stairs down from the south-east and the crypt under the Cours, G 84, are left out.
 const sand = [0.47, 0.41, 0.31],
+  // The gravel of the fair, as the shader of the ground round the garden shows it.
+  gravel = [0.36, 0.31, 0.215],
   soil = [0.085, 0.07, 0.045],
   turf = [0.075, 0.095, 0.035],
   mud = [0.05, 0.05, 0.035]
@@ -38,6 +40,21 @@ const noise = (x: number, z: number) =>
   0.5 +
   0.25 * Math.sin(1.9 * x + 1.3 * Math.sin(1.1 * z)) +
   0.25 * Math.sin(2.3 * z - 1.7 * Math.sin(0.9 * x))
+// How far the gravel of the fair comes in from the edges of the garden: round the chapel, as far as
+// the head of its stairs, where A47139 has one gravel from the path to the steps, and at the way in
+// from the gate. It frays out where the shrubs begin.
+function gravelled(x: number, z: number) {
+  const { head } = stairs[1]
+  const [[p, q], [s, t]] = wall
+  const over = (z - q) * (s - p) - (t - q) * (x - p)
+  const by = Math.max(
+    -226.2 - x,
+    x + 203,
+    Math.min(1.1 - Math.abs(z - head[1]), head[0] - x),
+    Math.min(-over / Math.hypot(s - p, t - q), t + 1.2 - z),
+  )
+  return clamp(0.5 + by / 0.7 + 1.1 * (noise(2.3 * x, 2.3 * z) - 0.5))
+}
 // The strip of grass between the walk and the ponds, and the banks under the shrubs.
 function tone(x: number, z: number) {
   for (const { line } of waters) if (inside(line, x, z)) return mud
@@ -49,7 +66,12 @@ function tone(x: number, z: number) {
     noise(x, z),
   )
   const bank = mix(soil, turf, clamp(1.6 - 0.9 * Math.abs(from - 0.5) + 0.8 * (noise(x + 7, z) - 0.5)))
-  return mix(own, bank, clamp(0.5 + fray / 0.3))
+  const worn = 0.93 + 0.14 * noise(1.4 * x + 3, 1.4 * z)
+  return mix(
+    mix(own, bank, clamp(0.5 + fray / 0.3)),
+    gravel.map((v) => v * worn),
+    inside(walk, x, z) ? 0 : gravelled(x, z),
+  )
 }
 const size = 0.32
 function ground(f: Form) {
