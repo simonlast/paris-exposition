@@ -895,7 +895,8 @@ export function limogesGarden() {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
-      profile.push([0.2 * Math.sin(a) ** 0.8, 1.49 - 0.2 * Math.cos(a)])
+      // A broad ball: the sprigs stand up and add a hand above it. A47895S, A45563S.
+      profile.push([0.265 * Math.sin(a) ** 0.8, 1.37 - 0.155 * Math.cos(a)])
     }
     shorn(u, 0.04, v, profile, 0.05, 'baySprig')
   }

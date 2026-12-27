@@ -68,7 +68,8 @@ ${flags}
             vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
             bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
             ${walks('surfacePoint.xz')}
-            if(clubWalk>.5) raked=true;
+            // The garden of the birds has a looser gravel of its own, see aviary_.
+            if(clubWalk>.5&&aviary_<.5) raked=true;
             if(raked) smoothed=0.;
             float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
             patio=smoothstep(-.12,.12,patio);
@@ -479,7 +480,7 @@ ${village}
         // Loose brownish gravel with dark grit lay round the beds of the bird garden (A45409S).
         vec2 birds_=abs(${birdSide}*(p-vec2(${birdGarden})))-vec2(14.,9.)+2.*(midWear.rb-.5);
         float aviary_=1.-smoothstep(-1.5,1.5,max(birds_.x,birds_.y));
-        // The paths of the Limoges garden: loose grey grit, coarser than the walks (A47895S).
+        // The paths of the Limoges garden: loose grit, pale and clean in June (A45563S), grey in October (A47895S).
         float nivet_=1.-smoothstep(7.3,7.7,length(p-vec2(${limogesPaths})));
         float yard_=max(aviary_,nivet_);
         float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-max(brown_,yard_))+.2*gallery_-.1*village+.16*max(brown_,yard_), uneven_=.7+.8*max(gallery_,yard_);
@@ -753,7 +754,7 @@ ${soil}
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
-        ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_))*mix(vec3(1.),vec3(.92,.96,.97),nivet_);'}
+        ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_))*mix(vec3(1.),vec3(1.12,1.18,1.2),nivet_);'}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).

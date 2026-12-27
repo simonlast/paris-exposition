@@ -1137,13 +1137,22 @@ export function villeGarden() {
     [36.1, 0.45],
     [38.7, -10.1],
   ])
-    shorn(x, 0, z, [
-      [0.5, 0],
-      [0.52, 0.4],
-      [0.36, 1.3],
-      [0.16, 2.1],
-      [0, 2.4],
-    ])
+    shorn(
+      x,
+      0,
+      z,
+      [
+        [0.5, 0],
+        [0.52, 0.5],
+        [0.37, 1.6],
+        [0.2, 2.5],
+        [0.08, 2.85],
+        [0, 2.92],
+      ],
+      0.5,
+      false,
+      0.36,
+    )
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
   for (const [a, b] of [
