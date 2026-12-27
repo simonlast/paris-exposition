@@ -431,21 +431,8 @@ function porchGable(f: Form) {
   // Round stones stand out of the plaster, hardly darker than it is: a double row along the arch, and
   // over it rings of small ones about a larger pale one. Two rows run along the foot.
   const pebble = (u: number, v: number, size = 0.025, tone?: number) => {
-    const r = size * (0.88 + 0.24 * f.random())
     if (v > slope(u) - 0.1 || Math.hypot(u, v - eye.y) < eye.r + 0.05) return
-    f.use('stone', tone ?? [0x8a8b88, 0x9b9a93, 0x7c7f7f][Math.floor(f.random() * 3)])
-    const o = z + 0.058
-    const ringOf = (k: number, out: number) =>
-      Array.from({ length: 9 }, (_, i): XYZ => {
-        const a = (i / 9) * 2 * Math.PI + v * 9
-        return [u + r * k * Math.cos(a), v + r * k * Math.sin(a), o + out]
-      })
-    const [foot, crown] = [ringOf(1, 0), ringOf(0.74, 0.62 * r)]
-    foot.forEach((p, i) => {
-      const j = (i + 1) % 9
-      f.quad(p, foot[j], crown[j], crown[i])
-      f.tri(crown[i], crown[j], [u, v, o + 0.8 * r])
-    })
+    cobble(f, u, v, z + 0.058, size, tone)
   }
   for (const [row, n] of [
     [0.105, 34],
@@ -526,7 +513,257 @@ function barge(f: Form, r: typeof small, wide: number) {
     })
 }
 
-// The high gable behind, framed in timber: posts, a beam at its foot and a bent brace to the middle.
+// One round stone that stands out of plaster whose face is at `o`.
+function cobble(f: Form, u: number, v: number, o: number, size: number, tone?: number) {
+  const r = size * (0.88 + 0.24 * f.random())
+  f.use('stone', tone ?? [0x8a8b88, 0x9b9a93, 0x7c7f7f][Math.floor(f.random() * 3)])
+  const ringOf = (k: number, out: number) =>
+    Array.from({ length: 9 }, (_, i): XYZ => {
+      const a = (i / 9) * 2 * Math.PI + v * 9
+      return [u + r * k * Math.cos(a), v + r * k * Math.sin(a), o + out]
+    })
+  const [foot, crown] = [ringOf(1, 0), ringOf(0.74, 0.62 * r)]
+  foot.forEach((p, i) => {
+    const j = (i + 1) % 9
+    f.quad(p, foot[j], crown[j], crown[i])
+    f.tri(crown[i], crown[j], [u, v, o + 0.8 * r])
+  })
+}
+
+// Set into the plaster of the high gable: flowers of round stones on stalks and leaves of slate. The
+// left half and the middle are traced from the larger scan of A47139, laid flat on the wall.
+const slate = 0x5d5e5c
+const stalks: P[][] = [
+  [
+    [-1.08, 6.143],
+    [-1.0, 6.16],
+    [-0.94, 6.145],
+    [-0.87, 6.1],
+  ],
+  [
+    [-0.71, 6.12],
+    [-0.64, 6.165],
+    [-0.55, 6.215],
+  ],
+  [
+    [-1.262, 5.838],
+    [-1.225, 5.755],
+  ],
+  [
+    [-1.2, 5.722],
+    [-1.167, 5.68],
+    [-1.155, 5.62],
+  ],
+  [
+    [-1.265, 5.305],
+    [-1.2, 5.35],
+    [-1.155, 5.42],
+    [-1.135, 5.5],
+  ],
+  [
+    [-1.735, 5.28],
+    [-1.645, 5.243],
+  ],
+  [
+    [-1.705, 4.83],
+    [-1.615, 4.862],
+  ],
+  [
+    [-0.6, 6.582],
+    [-0.5, 6.563],
+  ],
+]
+const leaves: P[][] = [
+  [
+    [-0.805, 6.24],
+    [-0.88, 6.16],
+    [-0.84, 6.09],
+    [-0.8, 6.1],
+    [-0.765, 6.15],
+  ],
+  [
+    [-0.79, 6.09],
+    [-0.78, 6.04],
+    [-0.74, 6.01],
+    [-0.655, 6.07],
+    [-0.7, 6.1],
+  ],
+  [
+    [-0.86, 6.04],
+    [-0.9, 5.99],
+    [-0.845, 5.88],
+    [-0.82, 5.86],
+    [-0.8, 5.99],
+  ],
+  [
+    [-1.32, 5.65],
+    [-1.3, 5.605],
+    [-1.23, 5.6],
+    [-1.17, 5.64],
+    [-1.21, 5.69],
+  ],
+  [
+    [-1.22, 5.57],
+    [-1.2, 5.5],
+    [-1.1, 5.545],
+    [-1.14, 5.58],
+  ],
+  [
+    [-1.61, 5.42],
+    [-1.69, 5.33],
+    [-1.605, 5.29],
+  ],
+  [
+    [-0.6, 7.33],
+    [-0.71, 7.23],
+    [-0.61, 7.2],
+    [-0.54, 7.27],
+  ],
+  [
+    [-0.7, 7.2],
+    [-0.79, 7.12],
+    [-0.73, 7.09],
+    [-0.63, 7.15],
+  ],
+  [
+    [-0.52, 7.2],
+    [-0.62, 7.14],
+    [-0.55, 7.1],
+    [-0.49, 7.14],
+  ],
+]
+// Middle, size, and whether it is a dark one.
+const stones: [number, number, number, boolean?][] = [
+  [-1.0, 5.955, 0.027, true],
+  [-0.952, 5.902, 0.021, true],
+  [-1.0, 5.875, 0.023, true],
+  [-0.94, 5.805, 0.03, true],
+  [-1.105, 5.792, 0.026, true],
+  [-1.05, 5.812, 0.018, true],
+  [-1.1, 5.64, 0.045],
+  [-1.035, 5.634, 0.026, true],
+  [-1.235, 5.872, 0.02],
+  [-1.2, 5.85, 0.018],
+  [-1.162, 5.895, 0.02],
+  [-1.72, 5.47, 0.022, true],
+  [-1.71, 5.385, 0.027, true],
+  [-1.65, 5.495, 0.028, true],
+  [-1.585, 4.935, 0.036],
+  [-1.65, 4.92, 0.018, true],
+  [-1.71, 4.965, 0.022],
+  [-0.11, 6.84, 0.045],
+]
+// Sawn and split by hand: the edge slopes back into the plaster.
+function piece(f: Form, ring: P[], o: number, tone: number) {
+  const [cx, cy] = [0, 1].map((k) => ring.reduce((n, p) => n + p[k], 0) / ring.length)
+  f.use('stone', slate, tone)
+  const top = ring.map(([u, v]): XYZ => [cx + (u - cx) * 0.9, cy + (v - cy) * 0.9, o + 0.012])
+  ring.forEach(([u, v], i) => {
+    const j = (i + 1) % ring.length
+    f.quad([u, v, o - 0.004], [ring[j][0], ring[j][1], o - 0.004], top[j], top[i])
+    f.tri(top[i], top[j], [cx, cy, o + 0.016])
+  })
+}
+function inlay(f: Form, o: number) {
+  const pale = 0xb9b6aa
+  const stalk = (path: P[]) => {
+    for (let i = 1; i < path.length; i++) {
+      const [[a, b], [c, d]] = [path[i - 1], path[i]]
+      const l = Math.hypot(c - a, d - b) / 0.014
+      const [x, y] = [(b - d) / l, (c - a) / l]
+      piece(
+        f,
+        [
+          [a - x, b - y],
+          [c - x, d - y],
+          [c + x, d + y],
+          [a + x, b + y],
+        ],
+        o,
+        0.8,
+      )
+    }
+  }
+  const turned = (ring: P[], s: number): P[] =>
+    s < 0 ? ring : ring.map(([u, v]): P => [-u, v]).reverse()
+  for (const s of [-1, 1]) {
+    for (const path of stalks) stalk(turned(path, s))
+    for (const ring of leaves) piece(f, turned(ring, s), o, 0.9 + 0.25 * f.random())
+    for (const [u, v, r, dull] of stones) cobble(f, -s * u, v, o, r, dull ? slate : pale)
+    // Two flower heads of small pale stones about the dark ones.
+    for (const [u, v, r, n] of [
+      [-1.02, 5.92, 0.155, 17],
+      [-1.02, 5.92, 0.105, 11],
+      [-1.68, 5.45, 0.085, 11],
+    ])
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n
+        cobble(f, -s * (u + r * Math.cos(a)), v + r * Math.sin(a), o, 0.0165, 0xa5a398)
+      }
+  }
+  // The flower under the scalloped board, on the middle line.
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI * (i + 0.5)) / 3
+    cobble(f, 0.066 * Math.cos(a), 7.185 + 0.066 * Math.sin(a), o, 0.036, pale)
+  }
+  cobble(f, 0, 7.185, o, 0.024, slate)
+  stalk([
+    [-0.028, 7.085],
+    [-0.045, 6.97],
+    [-0.015, 6.87],
+  ])
+  piece(
+    f,
+    [
+      [-0.17, 7.15],
+      [-0.19, 7.1],
+      [-0.13, 6.99],
+      [-0.11, 7.05],
+    ],
+    o,
+    1,
+  )
+  piece(
+    f,
+    [
+      [0.14, 7.04],
+      [0.1, 6.98],
+      [0.06, 6.9],
+      [0.13, 6.95],
+    ],
+    o,
+    1,
+  )
+}
+
+// The few stones in sight on the belfry, over its sill.
+function tower(f: Form, o: number) {
+  cobble(f, 0.12, 8.484, o, 0.036, 0xb9b6aa)
+  piece(
+    f,
+    [
+      [-0.032, 8.306],
+      [0.079, 8.336],
+      [0.13, 8.418],
+      [0.008, 8.377],
+    ],
+    o,
+    1,
+  )
+  piece(
+    f,
+    [
+      [-0.045, 8.367],
+      [-0.01, 8.377],
+      [0.004, 8.458],
+      [-0.03, 8.448],
+    ],
+    o,
+    1.2,
+  )
+}
+
+// The high gable behind, framed in timber: posts and a beam at its foot, stones set into its plaster.
 function greatGable(f: Form) {
   const z = porch.back
   const y = (x: number) => main.ridge - 0.2 - main.fall * Math.abs(x)
@@ -557,39 +794,14 @@ function greatGable(f: Form) {
   for (const s of [-1, 1]) {
     f.board([0, 1, 0], () => {
       f.use('oak', honey, 0.95)
-      f.box(s * 1.42, 4.95, front + 0.03, 0.23, y(1.53) - 4.95, 0.12, 0.01)
+      f.box(s * 1.45, 5.0, front + 0.02, 0.21, y(1.555) - 5.0, 0.1, 0.01)
     })
     f.board([1, 0, 0], () => {
       f.use('oak', honey, 1.02)
-      f.box(s * 2.05, 4.85, front + 0.03, 1.2, 0.26, 0.13, 0.01)
+      f.box(s * 1.98, 4.95, front + 0.03, 1.24, 0.21, 0.13, 0.01)
     })
-    // The brace bends from the post up to the middle.
-    const bend = (r: number): [number, number][] =>
-      Array.from({ length: 13 }, (_, i) => {
-        const a = (i / 12) * (Math.PI / 2)
-        return [
-          s * (1.36 - r * Math.sin(a) * 1.02),
-          5.35 + (2 - r * 0.62) * 0 + r * 1.16 * (1 - Math.cos(a)),
-        ]
-      })
-    f.use('oak', honey, 0.9)
-    f.slab(
-      [
-        ...bend(1.3),
-        ...bend(1.3)
-          .map(([u, v]): [number, number] => [u + s * 0.02, v + 0.2])
-          .reverse(),
-      ],
-      front - 0.02,
-      0.1,
-      [],
-      true,
-    )
   }
-  f.board([0, 1, 0], () => {
-    f.use('oak', honey, 1.05)
-    f.box(0, small.ridge - 0.25, front + 0.04, 0.34, y(0) - small.ridge + 0.05, 0.16, 0.012)
-  })
+  inlay(f, z + 0.06)
   barge(f, main, 0.24)
   corners(f)
   for (const s of [-1, 1])
@@ -754,7 +966,7 @@ function under(
 
 // The belfry stands out over the high gable on a boarded sill.
 function belfry(f: Form) {
-  const [w, back, front, sill] = [0.4, 0.2, 1.95, 8.02]
+  const [w, back, front, sill] = [0.41, 0.2, 1.71, 8.0]
   f.board([1, 0, 0], () => {
     for (let i = 0; i < 9; i++) {
       f.use('oak', dark, 0.95 + 0.2 * f.random())
@@ -782,9 +994,14 @@ function belfry(f: Form) {
     front - 0.03 - (front - porch.back - 0.12) * t,
   ]
   for (let i = 0; i < steps; i++) {
-    f.use('oak', dark, 0.95 + 0.25 * f.random())
-    const [t, e] = [i / steps, (i + 1) / steps]
+    const tone = 0.7 + 0.2 * f.random()
+    f.use('oak', honey, tone)
+    // A dark joint after every board.
+    const [t, e] = [i / steps, (i + 0.95) / steps]
     f.quad(cove(e, -1), cove(e, 1), cove(t, 1), cove(t, -1))
+    f.use('oak', dark, 0.3)
+    f.quad(cove(t + 1 / steps, -1), cove(t + 1 / steps, 1), cove(e, 1), cove(e, -1))
+    f.use('oak', honey, tone)
     for (const k of [-1, 1]) {
       const [a, b] = [cove(t, k), cove((i + 1) / steps, k)]
       const q: [XYZ, XYZ, XYZ, XYZ] = [a, b, [b[0], sill, b[2]], [a[0], sill, a[2]]]
@@ -792,33 +1009,46 @@ function belfry(f: Form) {
       else f.quad(...q)
     }
   }
-  f.at(0, 0, porch.back + 0.05, -90, () => {
-    f.use('oak', honey, 1.02)
-    f.slab(
-      [
-        [0, 6.7],
-        [0.12, 6.75],
-        [0.3, 7.32],
-        [0.3, 7.5],
-        [0, 7.5],
-      ],
-      -0.16,
-      0.32,
-      [],
-      true,
-    )
-  })
-  const top = 9.35
-  f.use('stucco', 0xd5d0c0)
-  f.box(0, sill + 0.18, (back + front) / 2 - 0.05, 2 * w - 0.12, top - sill - 0.18, front - back - 0.2)
+  // The last board has a foot cut in three arches.
+  f.use('oak', honey, 1.02)
   f.slab(
     [
-      [-w + 0.06, top],
-      [w - 0.06, top],
+      [-0.215, 7.5],
+      ...[-1, 0, 1].flatMap((k) =>
+        Array.from({ length: 7 }, (_, i): [number, number] => {
+          const a = (Math.PI * i) / 6
+          return [0.143 * k - 0.066 * Math.cos(a), 7.26 + 0.045 * Math.sin(a)]
+        }),
+      ),
+      [0.215, 7.5],
+    ],
+    porch.back + 0.04,
+    0.1,
+    [],
+    true,
+  )
+  const top = 9.35
+  f.use('stucco', 0xd5d0c0)
+  f.box(0, sill + 0.18, (back + front) / 2, 2 * w - 0.02, top - sill - 0.18, front - back - 0.08)
+  // Broad boards cover its corners, a ledge crosses the front between them, and slate is set in here too.
+  const face = front - 0.04
+  f.board([0, 1, 0], () => {
+    f.use('oak', pale, 1.15)
+    for (const s of [-1, 1])
+      for (const o of [face - 0.055, back + 0.095])
+        f.box(s * 0.345, sill + 0.18, o, 0.14, top - sill - 0.18, 0.15, 0.006)
+  })
+  f.use('oak', honey)
+  f.box(0, 8.7, face + 0.02, 0.54, 0.03, 0.09, 0.005)
+  tower(f, face)
+  f.slab(
+    [
+      [-w + 0.01, top],
+      [w - 0.01, top],
       [0, top + 0.72],
     ],
-    back + 0.05,
-    front - back - 0.2,
+    back + 0.04,
+    front - back - 0.08,
     [],
     true,
   )
