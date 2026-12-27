@@ -1955,11 +1955,13 @@ export function* joining(
   /**
    * Whether sets that were filled again are taken over now. All of them change together, with a
    * choice for the eye. One that serves two pictures would draw what stood in their places before.
-   * Whoever else looks, and the sun, gets them as they are now, and then the eye chooses anew.
+   * Mirrors and the sun are drawn before it and wait with it, or it would have to choose anew. They get
+   * them as they are now where nobody walks.
    */
   function fills(camera: T.Camera) {
-    if (!isEye(camera)) return true
-    const { matrixWorldInverse: view, projectionMatrix: projection } = camera
+    const eye = isEye(camera) ? camera : others > 20 || probe?.mirrorsFill ? undefined : walker
+    if (!eye) return true
+    const { matrixWorldInverse: view, projectionMatrix: projection } = eye
     return !views?.eye.serves({ view: view.elements, projection: projection.elements })
   }
   // Send a part of the table up again. Each line goes by itself.
@@ -2703,7 +2705,7 @@ export function* joining(
       start.finish()
       frames++
       if (frames % 50 === 0) forgetOld()
-      if (travellers.size) travel(casting || fills(camera))
+      if (travellers.size) travel((casting && isEye(camera)) || fills(camera))
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
       chosen = camera

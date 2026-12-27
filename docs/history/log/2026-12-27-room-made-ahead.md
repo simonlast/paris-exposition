@@ -22,3 +22,9 @@ To pass over pieces that the last choice did not draw would not be safe: what th
 ## Open
 
 Choices a picture and times on the Mac mini, on the bridge and in flight.
+
+## Later the same day: mirrors wait too
+
+In flight a mirror refilled the sets of plants in 167 of 289 pictures, and then the eye had to choose anew. `fills` let every other camera take them over at once. Now mirrors take them when the eye does, and at once only where no eye looks. `renderProbe.mirrorsFill` is the way of before. The motion test "between sets that trade their copies" has a mirror before the eye in every picture now: 0 of 81 wrong either way, 27 served in place of 17.
+
+On the Mac mini the room made ahead does no harm, but no gain could be measured on the bridge.
