@@ -40,6 +40,12 @@ The page draws with it at `?air=<name>`.
 
 `[send air of RUN]` joins what a run traced and sends it to the bucket. The end of its log tells two names: the first draws from anywhere with `?air=<name>.light`, and both belong in `src/baked/softLight.json` once everybody shall have them.
 
+`[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` lays the finest cells of those squares of run OTHER over the older trace, so a better corner needs no new trace of the fair.
+
+## In rooms
+
+Rooms keep the few points of their own bake, except those named in `traced` in `src/renderer/bounce.ts`: the Polish painted hall and the Hall of Algeria. The points there left ceilings and corners black, the cells fill them. All 45 rooms were drawn both ways on 27 December. Where a wall is thinner than a cell of half a metre, the day from behind it comes through in patches (Lalique's rooms, Pomone, the church, the West African gallery), so those are worse with the cells. Look at a room both ways before naming it, and trace its square with this version of `air.py`, which asks indoor cells more often.
+
 ## Leaves
 
 A leaf turns in the wind and is thinner than any cell, so each tree has a small block of its own, 8 by 6 by 8 cells in the space of the tree itself (`tools/light/air/crowns.py`, `src/light/crowns.ts`): what a leaf there takes on both its sides, and how much of the sun gets past everything but its own crown.
