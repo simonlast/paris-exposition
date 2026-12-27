@@ -1110,6 +1110,25 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 960 / 712,
   },
   {
+    // Solved on the posts, the steps and the tree of plan VII, within 15 cm at each.
+    id: 'A47139',
+    name: 'Alsatian oratory',
+    scope: 'Porch, log posts, shingled gables, open doors and the chestnut before them',
+    preview: true,
+    stop: 0,
+    ref: '80g',
+    x: -228.87,
+    z: -133.372,
+    y: 1.666,
+    eye: 1.666,
+    yaw: -3.8811,
+    pitch: 0.3847,
+    roll: -0.144,
+    fov: 44.5708,
+    shift: 0.2342,
+    aspect: 593 / 800,
+  },
+  {
     // Solved on plan VI from the portal, the vases, the trees and the fountain.
     id: 'A47657S',
     name: 'Ville de Paris · portal and fountain',

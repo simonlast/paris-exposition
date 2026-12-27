@@ -1378,6 +1378,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "80g",
+  "name": "Oratoire alsacien",
+  "x": -230.1,
+  "z": -147.2,
+  "w": 10,
+  "d": 10,
+  "h": 9,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47139",
+  "evidence": "plan"
+ },
+ {
   "ref": "97b",
   "name": "Jardin de Ploquin",
   "x": 171.65,

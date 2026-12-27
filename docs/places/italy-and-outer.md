@@ -250,7 +250,7 @@ By Stjepan Hribar. Code in `src/places/outer/yougoslavie.ts`, measures in `src/p
 - In that plate the cornice looks 0.8 m lower than on the drawings, or the wall 2 m farther away. The front stands as A47916S has it.
 - Open: the inside, which is on plan VII.
 
-## The Home du Jour and its sunken garden (plots 78g and G80)
+## The Home du Jour and its sunken garden (plots 78g and 80g)
 
 By an unnamed architect for the Société pour toutes constructions d'art moderne et pratique. Code in `src/places/outer/homeDuJour.ts`, garden in `valley.ts`, measures of both in `src/world/sunkenGarden.ts`. [Why it looks so](../../notes/A45450.md).
 
@@ -260,6 +260,7 @@ By an unnamed architect for the Société pour toutes constructions d'art modern
 - The glass of the dome is copied from the plate by `tools/home_glass.py`.
 - Inferred: the kinds of shrubs away from the plate, the back of the house and the rocks of the far bank.
 - Open: the crypt G84 and the stairs at the south-east.
+- The Alsatian oratory G80 stands above it on the west: `src/places/outer/oratoire.ts`, measures in `src/world/oratory.ts`. [Why it looks so](../../notes/A47139.md). The camera of A47139 was solved on 12 posts of plan VII. A scan larger than 593 pixels would give the painted boards.
 
 ## The Greek house (plot 80)
 

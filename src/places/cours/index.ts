@@ -70,6 +70,7 @@ import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { homeDuJour, homeGlass, homePlants } from '../outer/homeDuJour.ts'
+import { oratoire, oratoirePlants } from '../outer/oratoire.ts'
 import { valleyForm, valleyPlants, valleyWater } from '../outer/valley.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
 import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
@@ -420,6 +421,7 @@ export const coursForms = {
   Moser: () => moser(),
   'Home du Jour': () => homeDuJour(),
   'Vallée suisse': () => valleyForm(),
+  Oratoire: () => oratoire(),
   Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
@@ -726,6 +728,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Home du Jour'](), homeGlass)
   within(outerFrames['Home du Jour'](), homePlants)
   within(outerFrames['Vallée suisse'](), valleyPlants)
+  within(outerFrames.Oratoire(), oratoirePlants)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)

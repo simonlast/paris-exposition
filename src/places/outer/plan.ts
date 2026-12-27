@@ -61,6 +61,7 @@ import {
   villeHit,
 } from './villePlan.ts'
 import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
+import { byOratory, oratoireHit, oratory } from '../../world/oratory.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -101,6 +102,8 @@ export const outer = {
   // The house of the Home du Jour, G 78 on plan VII, and the sunken garden round it.
   'Home du Jour': home,
   'Vallée suisse': { x: 0, z: 0, bearing: 0 },
+  // The Alsatian oratory, G 80, by plan VII and A47139.
+  Oratoire: oratory,
   // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
   Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
@@ -195,6 +198,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '43m': 'Moser',
   '97b': 'Ploquin',
   '78g': 'Home du Jour',
+  '80g': 'Oratoire',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -500,6 +504,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '80') return greceHit(u, v, pad)
   if (ref === '81') return suisseHit(u, v, pad)
   if (ref === '86') return yougoslavieHit(u, v, pad)
+  if (ref === '80g') return oratoireHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -718,7 +723,7 @@ export function outerClearing(x: number, z: number) {
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
   // The sunken garden round the Home du Jour, whose trees are listed below.
-  if (inValley(x, z)) return true
+  if (inValley(x, z) || byOratory(x, z)) return true
   // The round basin before the Commissariat général and the bed that rings it.
   if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.
@@ -849,6 +854,9 @@ export const outerTrees: {
   // The dark forked chestnut on the lawn behind Spain, by its foot and fork in A45637. Its form is
   // that of the one by Monaco's fountain, turned so that the low bough goes to the right as seen.
   { x: -164.65, z: -113.73, height: 16.41, angle: 4.785, width: 1, exact: true, traced: 2 },
+  // The chestnut before the Alsatian oratory, a ring on plan VII and the great dark trunk of A47139.
+  // It has the form of the one behind Spain, turned so that the low bough hangs over the porch.
+  { x: -230.69, z: -144.31, height: 16.41, angle: 0.785, width: 1, exact: true, traced: 2 },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.
