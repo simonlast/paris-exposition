@@ -933,8 +933,21 @@
     "before": "22f44e13a9fdabd6"
   },
   "lambert-mother": {
-    "shape": "21d4ef2177cd2c8d",
-    "verdict": "waiting"
+    "shape": "24456a828d145c7b",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "his legs and feet are plain posts, her fingers too bent, her hip 3 cm too narrow against the 1937 print",
+    "date": "2026-12-27",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",

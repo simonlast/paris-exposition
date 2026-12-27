@@ -33,5 +33,5 @@ if os.path.exists('/tmp/facefit.npz'): # with the new face in place its own hair
     xf=np.load('/tmp/facefit.npz')['x'];q0=Ro.from_rotvec(xf[:3]).inv().apply(p-xf[3:6])/xf[6]+np.array([0,.66,.08]);X_,Y_,Z_=q0.T;hl=.7435-7.5*X_**2;hl=np.where(Z_>.075,hl,np.maximum(hl-(.075-Z_)*2.2,.652))-np.maximum(.03-Z_,0)*1.6;mask=sm((Y_-hl-.001)/.024)*np.where(Z_>.0,1,back)
 near=sm((np.linalg.norm(k_,axis=1)-.062)/.03)*np.clip(np.hypot(k_@up,k_@fw)/.16,.25,1) # the knot keeps its own shape
 ro=np.hypot(k_@up,k_@fw)[:,None]+1e-6;tq=(np.outer(k_@fw,up)-np.outer(k_@up,fw))/ro;lie=sm((1-(q*tq).sum(1)**2-.10)/.35) # where the head lies flat along a strand's plane there is no groove
-d=r*mask*lie*near*AMP*.6
+d=r*mask*lie*near*AMP*.6;d=.5*d+.5*d[j[:,:9]].mean(1) # no saw edge on the coarser far side
 v2=v.copy();v2[i]+=q*d[:,None];np.savez(OUT,**{k_2:z[k_2] for k_2 in z.files if k_2!='v'},v=v2);print('relief mm',np.percentile(np.abs(d)*1000,[50,90,99]).round(2))

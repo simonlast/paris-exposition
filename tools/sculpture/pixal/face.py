@@ -12,7 +12,7 @@ for yaw in (-60,-25,0):
         x0=np.r_[(Ro.from_euler('y',yaw,degrees=True)*Ro.from_euler('x',pit,degrees=True)).as_rotvec(),J['nose']-[0,-.03,.08],1.2];s=least_squares(res,x0);b=s if b is None or s.cost<b.cost else b
 x=b.x;R=Ro.from_rotvec(x[:3]);print('cost',b.cost.round(2),'scale',x[6].round(3),'px off',(px(X(x,LM))-PX).round(1).tolist(),'nose, chin off mm',((X(x,LM[[2]])[0]-J['nose'])*1000).round(),((X(x,LM[[4]])[0]-J['chin'])*1000).round());f=R.apply([0,0,1.]);print('faces',np.degrees(np.arctan2(f[0],f[2])).round(),'bowed',np.degrees(np.arcsin(-f[1])).round())
 hv,hf=trimesh.remesh.subdivide_loop(Z['v'],Z['f'],2);A=X(x,hv);np.savez('/tmp/headlaid.npz',v=A,f=hf);np.savez('/tmp/facefit.npz',x=x)
-h=.002;c=X(x,np.array([[0,.66,.10]]))[0];n_=(170,170,170);lo=c-.17;ax=[lo[i]+np.arange(n_[i])*h for i in range(3)];g=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3)
+h=.002;c=X(x,np.array([[0,.66,.10]]))[0];n_=(212,212,212);lo=c-.212;ax=[lo[i]+np.arange(n_[i])*h for i in range(3)];g=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3)
 from scipy.spatial import cKDTree
 def field(v,f,close=False):
     m=trimesh.Trimesh(v,f,process=False);a,b_,c_=(0,2,1) if close else (0,1,2) # the laid head is open at the neck, so it is counted from the crown down
@@ -27,18 +27,20 @@ side=np.abs(X_);hl=np.where(Z_>.075,hl,np.maximum(hl-(.075-Z_)*2.2,.652));jaw=.5
 DA=np.maximum(DA,((side-.081)*x[6]).reshape(n_)).astype('f4')
 W_=sm((hl-Y_)/.012+.5)*sm((Z_-.028)/.040)*sm((Y_-jaw+.016)/.022);W_=(W_*sm((.158-np.linalg.norm(g-c,axis=1))/.02)).reshape(n_)
 # her hair rises from the brow instead of standing over it like a cap, and the old chin under the new one goes back into the neck
-rim=sm((.150-np.linalg.norm(g-c,axis=1))/.035);rise=.0006+.20*np.maximum(Y_-hl,0)*x[6]+np.maximum(.062-Z_,0)*1.0+(1-rim)*.05;ab=((Y_>hl-.012)&(Z_>-.02)).reshape(n_);DO=np.where(ab,np.maximum(DO,DA-rise.reshape(n_)),DO)
+rim=sm((.190-np.linalg.norm(g-c,axis=1))/.035);rise=.0006+.20*np.maximum(Y_-hl,0)*x[6]+np.maximum(.062-Z_,0)*1.0+(1-rim)*.05;ab=((Y_>hl-.012)&(Z_>-.02)).reshape(n_);DO=np.where(ab,np.maximum(DO,DA-rise.reshape(n_)),DO)
 DO=DO+(.024*sm((Z_-.045)/.045)*sm((Y_-jaw+.060)/.045)*(Y_<jaw+.03)*rim).reshape(n_);RM=rim.reshape(n_);DO=DO*(1-RM)+nd.gaussian_filter(DO,1.2)*RM
 NK=np.clip(1-np.abs(Y_-jaw+.02)/.05,0,1).reshape(n_)*(Z_<.13).reshape(n_)*RM;DO=DO*(1-NK)+nd.gaussian_filter(DO,4)*NK
 D=DO*(1-W_)+DA*W_
-S=nd.gaussian_filter(D,1.0);G=np.gradient(S,h);i=np.where(((V>lo+.01)&(V<lo+.328)).all(1))[0];xx=V[i].copy();cc=lambda A_,p:nd.map_coordinates(A_,((p-lo)/h).T,order=1);wv=nd.map_coordinates(nd.maximum_filter(W_,9),((V[i]-lo)/h).T,order=1)
+S=nd.gaussian_filter(D,1.0);G=np.gradient(S,h);i=np.where(((V>lo+.01)&(V<lo+.412)).all(1))[0];xx=V[i].copy();cc=lambda A_,p:nd.map_coordinates(A_,((p-lo)/h).T,order=1);wv=nd.map_coordinates(nd.maximum_filter(W_,9),((V[i]-lo)/h).T,order=1)
 from skimage.measure import marching_cubes
 # the new skin is cut from the volume and set into hers: outside the box and away from the face nothing moves
 import manifold3d as m3
 v2,f2,_,_=marching_cubes(np.pad(S,1,constant_values=.05),0);v2=(v2-1)*h+lo;m=trimesh.Trimesh(v2,f2,process=False);m.invert() if m.volume<0 else None
-M=lambda v,f:m3.Manifold(m3.Mesh64(v.astype(float),f.astype('u8')));new=M(m.vertices,m.faces);her=M(V,F_);ball=m3.Manifold.sphere(.164,96).translate(tuple(c));print(new.status(),her.status())
+M=lambda v,f:m3.Manifold(m3.Mesh64(v.astype(float),f.astype('u8')));new=M(m.vertices,m.faces);her=M(V,F_);ball=m3.Manifold.sphere(.200,96).translate(tuple(c));print(new.status(),her.status())
 r=((her-ball)+(new^ball)).simplify(2e-5);c_=r.decompose();c_.sort(key=lambda p:-p.volume());print([round(p.volume()*1e6,1) for p in c_[:4]]);o=c_[0].to_mesh64();v9,f9=np.array(o.vert_properties)[:,:3],np.array(o.tri_verts).astype('i4')
 import scipy.sparse as ss # the seam of the ball is evened
-e=trimesh.Trimesh(v9,f9,process=False).edges_unique;A_=ss.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v9),)*2).tocsr();A_=ss.diags(1/np.maximum(np.asarray(A_.sum(1)).ravel(),1))@A_;ww=sm((.009-np.abs(np.linalg.norm(v9-c,axis=1)-.164))/.004)
+e=trimesh.Trimesh(v9,f9,process=False).edges_unique;A_=ss.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v9),)*2).tocsr();A_=ss.diags(1/np.maximum(np.asarray(A_.sum(1)).ravel(),1))@A_;ww=sm((.009-np.abs(np.linalg.norm(v9-c,axis=1)-.200))/.004)
 for k in range(90):v9=v9+(A_@v9-v9)*(ww*(.5 if k%2==0 else -.505))[:,None]
+wl=sm((.026-np.abs(np.linalg.norm(v9-c,axis=1)-.200))/.018)
+for k in range(50):v9=v9+(A_@v9-v9)*(wl*.6)[:,None]
 np.savez(OUT,v=v9,f=f9)
