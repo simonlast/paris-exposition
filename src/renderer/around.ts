@@ -474,6 +474,8 @@ function sightOf(lens: T.PerspectiveCamera) {
   return sight
 }
 
+/** Which of a pool's pictures plants are put out for. */
+export type ForPool = 'side' | 'mirror'
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
   scene: T.Scene
@@ -489,8 +491,11 @@ export type AroundUpdate = {
   busy: boolean
   /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
   full?: boolean
-  /** Puts out all plants, seen from this point. `forPool` keeps what is ready for the visitor. */
-  plant: (eye: T.Vector3, frustum: T.Frustum, forPool?: boolean) => void
+  /**
+   * Puts out all plants, seen from this point, and keeps what is ready for the visitor. A side of
+   * the surroundings is seen from the pool, a mirror from the visitor's own image under the water.
+   */
+  plant: (eye: T.Vector3, frustum: T.Frustum, forPool: ForPool) => void
 }
 /** `taken` are the pictures taken ahead, and `side` the dots of a side while one is drawn. */
 export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sideDots) {
@@ -628,7 +633,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     lens.near = start
     lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
-    plant(seat, sightOf(lens), true)
+    plant(seat, sightOf(lens), 'side')
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
     renderer.autoClear = !part
@@ -785,7 +790,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     around.value = null
     behind(eye, above, pool.level, glass)
     clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
-    plant(glass.position, sight.setFromProjectionMatrix(clip))
+    plant(glass.position, sight.setFromProjectionMatrix(clip), 'mirror')
     aimAt(eye, pool, part)
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)

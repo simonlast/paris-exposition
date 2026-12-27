@@ -5,6 +5,7 @@ import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
+import type { ForPool } from '../renderer/around.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
@@ -481,8 +482,8 @@ export function* grove(
     mirrored?: (bounds: T.Box3) => boolean,
     /** Whether the view is that of the last frame. */
     rests = false,
-    /** Whether a pool takes a picture from its own place, so that all goes back to the visitor soon. */
-    forPool = false,
+    /** Set when this is for a pool's picture, so that all goes back to the visitor soon. */
+    forPool?: ForPool,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
@@ -508,7 +509,7 @@ export function* grove(
       return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
     }
     if (rests && !showTrees.late()) return
-    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
+    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, !!forPool)
   }
   return Object.assign(advance, { material })
 }
