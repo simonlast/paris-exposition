@@ -27,7 +27,7 @@ const orange = 0xb47c5d,
   blue = 0xa9b6d2
 const terracotta = 0xb87c58,
   burnt = 0xa8694a
-const rope = 0xcbc0a4,
+const rope = 0xb3a37c,
   umber = 0x6d5a47,
   gilt = 0xbcae90
 const turn = Math.PI * 2
@@ -53,10 +53,49 @@ function octagon(y0: number, y1: number, a0: number, a1: number, colour: number)
   return painted(g.rotateY(Math.PI / 8).translate(0, (y0 + y1) / 2, 0), colour)
 }
 
+// A gilded rope, thin at both ends and thick where it hangs lowest, with three rings of twine
+// round that place (A45591S at 2,000 px).
+function loop(path: V3[]) {
+  const points = path.map((q) => new T.Vector3(...q)),
+    n = path.length - 1
+  const out = new T.Vector3(),
+    side = new T.Vector3(),
+    along = new T.Vector3()
+  const tube = (from: number, to: number, round: number, rows: number, wide: (t: number) => number) =>
+    sheet(
+      round,
+      rows,
+      (u, v) => {
+        const t = from + (to - from) * v,
+          i = Math.min(n - 1, Math.floor(t * n))
+        along.subVectors(points[Math.min(n, i + 2)], points[Math.max(0, i - 1)]).normalize()
+        const c = points[i].clone().lerp(points[i + 1], t * n - i)
+        out.set(c.x, 0, c.z).normalize()
+        out.addScaledVector(along, -out.dot(along)).normalize()
+        side.crossVectors(along, out)
+        const a = (u - 0.5) * turn
+        return c
+          .addScaledVector(out, wide(t) * Math.cos(a))
+          .addScaledVector(side, wide(t) * Math.sin(a))
+          .toArray()
+      },
+      from === 0 ? rope : umber,
+    )
+  const thick = (t: number) => 0.011 + 0.014 * Math.sin(Math.PI * t) ** 1.6
+  return [
+    tube(0, 1, 5, 16, thick),
+    ...[-1, 0, 1].map((k) =>
+      tube(0.5 + 0.018 * k - 0.007, 0.5 + 0.018 * k + 0.007, 5, 2, (t) =>
+        Math.abs(t - 0.5 - 0.018 * k) < 0.003 ? 0.032 : 0.022,
+      ),
+    ),
+  ]
+}
+
 // A46336S and A45591S, from half as far as any other plate. Orange below, with a pale
 // blue line on each arris. Above, every face has a cream panel with round lower corners,
 // and a grey gutter between. Loops of thin rope hang from the collar, a second row
-// ends in tassels, and the four tall shafts are tied round again beneath it. The bud is a pale core in a cage of six broad leaves and six narrow pale ones, on a heavy ring of paired lobes over a sloping shoulder.
+// ends in tassels, and the four tall shafts are tied round again beneath it. The bud is a pale core in a cage of six broad leaves and six narrow pale ones, on a heavy ring over a sloping shoulder.
 export function beaconForm(h: number, tall: boolean) {
   const base = 0.82,
     top = 0.47,
@@ -89,7 +128,7 @@ export function beaconForm(h: number, tall: boolean) {
       6,
       7,
       (u, v) => {
-        const y = seam + (shoulder - 0.015 - seam) * v ** 1.6
+        const y = seam + (shoulder - 0.015 - seam) * v ** 2.4
         const half = 0.5 * across(y) * Math.tan(Math.PI / 8) - 0.022,
           round = 0.05,
           low = Math.max(0, 1 - (y - seam) / round)
@@ -118,46 +157,40 @@ export function beaconForm(h: number, tall: boolean) {
   for (const [y, dip, phase, span, every] of tiers)
     for (let q = 0; q < 4; q += every) {
       const path: V3[] = []
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12,
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16,
           sink = Math.sqrt(4 * t * (1 - t))
         path.push(
           spoke(((q + phase + 0.5 + span * (t - 0.5)) * turn) / 4, y - dip * sink, 0.014 + 0.016 * sink),
         )
       }
-      // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.014, rope, 0, 5))
-      parts.push(
-        bar(
-          path.map(([x, v, z]): V3 => [x, v - 0.019, z]),
-          0.009,
-          umber,
-          0,
-          3,
-        ),
-      )
+      parts.push(...loop(path))
       if (y > neck - 0.1 || dip < 0.2) continue
       const a = ((q + phase + 0.5) * turn) / 4
       parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.3, 0.03)], 0.026, rope, 0, 6))
     }
-  // Collar of eight pairs of lobes that roll out over a round moulding.
+  // The heavy ring: four long dark rolls, and between them four pale ones with a rib on either
+  // side, each over the ends of two ropes (A45591S).
   parts.push(
     painted(
-      new T.TorusGeometry(0.235, 0.05, 7, 24).rotateX(Math.PI / 2).translate(0, neck - 0.035, 0),
+      new T.TorusGeometry(0.235, 0.05, 5, 20).rotateX(Math.PI / 2).translate(0, neck - 0.035, 0),
       umber,
     ),
   )
-  for (let i = 0; i < 16; i++) {
-    // Two and two, with a dark gap after each pair.
-    const a = ((i + 0.5 + (i % 2 ? -0.11 : 0.11)) * turn) / 16
-    const lobe = new T.SphereGeometry(1, 9, 6)
-      .scale(0.056, 0.088, 0.075)
-      .translate(0, neck + 0.03, 0.272)
-    parts.push(
-      painted(lobe.rotateY(a), (_x, y) =>
-        y > neck + 0.085 ? gilt : y > neck - 0.01 ? 0x6b5b49 : 0x4a3f34,
-      ),
-    )
+  for (let i = 0; i < 4; i++) {
+    const lobe = (a: number, wide: number, high: number, deep: number, tones: [number, number]) =>
+      parts.push(
+        painted(
+          new T.SphereGeometry(1, wide > 0.09 ? 9 : 7, 6)
+            .scale(wide, high, deep)
+            .translate(0, neck + 0.03, 0.262)
+            .rotateY((a * turn) / 4),
+          (_x, y) => (y > neck + 0.01 ? tones[0] : tones[1]),
+        ),
+      )
+    lobe(i, 0.047, 0.1, 0.092, [0xc9bc98, 0x9a8b69])
+    for (const s of [-1, 1]) lobe(i + 0.17 * s, 0.022, 0.092, 0.083, [gilt, 0x7d6d52])
+    for (const s of [-1, 1]) lobe(i + 0.5 + 0.14 * s, 0.1, 0.085, 0.078, [0x6b543c, 0x4a3a2a])
   }
   const profile = [
     [0, 0.6],
@@ -190,7 +223,7 @@ export function beaconForm(h: number, tall: boolean) {
     painted(
       new T.LatheGeometry(
         profile.map(([y, w]) => new T.Vector2((budWidth / 2) * w * 0.84, lift(y))),
-        24,
+        18,
       ),
       0xe9e1cf,
     ),
@@ -222,13 +255,33 @@ export function beaconForm(h: number, tall: boolean) {
       const off =
         Math.abs(x * Math.cos(a) - z * Math.sin(a)) /
         ((broad ? 0.4 : 0.2) * reach(Math.min(0.72, (y - lift(0)) / (lift(1) - lift(0)))))
-      if (broad) return off > 0.8 ? 0x5a4436 : off > 0.45 ? 0x85543f : 0x94614a
+      if (broad) return off > 0.8 ? 0x50402f : off > 0.45 ? 0x775237 : 0x835c3f
       return off < 0.15 || (off > 0.5 && off < 0.8) ? 0xd9d0b9 : 0x7d7264
     }
     parts.push(
       sheet(6, 13, at, colour),
       sheet(4, 4, (u, v) => at(u, 0.72 + 0.28 * v), 0x574a3c, true),
     )
+    // A pale rib runs up the middle of each broad leaf, almost to its point.
+    if (broad)
+      parts.push(
+        sheet(
+          2,
+          11,
+          (u, v) => {
+            const [x, y, z] = at(0.5, 0.97 * v),
+              wide = 0.014 * (1 - 0.6 * v ** 3),
+              s = 2 * u - 1,
+              out = 0.018 * (1 - s * s) - 0.004
+            return [
+              x + Math.sin(a) * out + Math.cos(a) * s * wide,
+              y,
+              z + Math.cos(a) * out - Math.sin(a) * s * wide,
+            ]
+          },
+          0xcdc09c,
+        ),
+      )
   }
   const tip = new T.LatheGeometry(
     [
