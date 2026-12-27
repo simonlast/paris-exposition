@@ -457,7 +457,6 @@ export function contactPass() {
         frame: uniforms.frame,
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
-        reach: { value: 1 },
         // How far the eye opens in the room it stands in, and how much that counts.
         settled: { value: new T.Vector2(1, 0) },
         meter: uniforms.meter,
@@ -472,7 +471,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -492,8 +491,6 @@ export function contactPass() {
     // the street but can be read: the Polish hall, at 6, matches its plate A45684S.
     // A photographer could wait longer than the eye does. The ev of a plate comes on top.
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
-    // A look out of a white room's door does not ask for more.
-    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: wider towards deep shade, but never so far
     // that the sunlit stone in the same view burns out.
     float pale=sqrt(sqrt(high/sum.y));
@@ -537,25 +534,6 @@ export function contactPass() {
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
-  // White rooms where the eye opens further than elsewhere, as their plates do.
-  // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
-  // Lalique's hall is cream from floor to ceiling in A46182S.
-  const white = [
-    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
-    { at: [23.16, 467.31], size: [15, 15], reach: 3 },
-    // Ruhlmann's round salon has grey silk on its walls, and its three windows were
-    // enough for the photographs of 1925 to show every chair.
-    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 11 },
-    // His bathroom of white marble, and the pale damask of his bedroom.
-    { at: [-21.48, 323.5], size: [2.8, 4.8], reach: 5 },
-    { at: [-19.33, 314.6], size: [4.3, 5], reach: 3 },
-  ]
-  function eyeRange({ x, y, z }: T.Vector3) {
-    const room = white.find(
-      ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
-    )
-    return room?.reach ?? 1
-  }
   function elapsed(camera: T.PerspectiveCamera, time: number) {
     const dt = (time - then) / 1000
     const jumped =
@@ -672,7 +650,6 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = eyeRange(camera.position)
     const { share, opened } = roomEye(camera.position)
     iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {

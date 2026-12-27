@@ -45,7 +45,7 @@ export function roomEye(point: Point) {
     all += share
     sum += share * Math.log2(opened)
   }
-  // A traced room without a number follows the view, and so do porches and covered walks, from which one looks out.
+  // Porches and covered walks have no number. One looks out from them, so the view sets the eye.
   const rooms: Record<string, number> = kept.rooms
   for (const { name, share } of roomsAround(point)) if (rooms[name]) add(share, rooms[name])
   for (const hall of kept.halls) add(under(hall, point), hall.opened)

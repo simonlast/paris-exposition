@@ -9,7 +9,10 @@
 `find` looks up from every place to stand. What more than 93 in 100 rays find closed is indoors, and what is
 nowhere three metres wide is only an eave. Each part of the fair is a run of its own, or 16 GB don't hold it.
 `keep` takes the mean, in stops, of what the eye opened to in six directions, by the rule for what is in the frame.
-Halls that are built alike share one measurement (ALIKE). The rooms' eye was judged against plates before.
+Halls that are built alike share one measurement (ALIKE). The traced rooms keep the number they have, from when some
+white ones still opened further, as in their plates; only a new one is measured. Two that open to the sun on one side
+(Esprit Nouveau, Alsace) were set a fifth lower, two with dark walls (Dining room and Study of the Collectionneur) a
+fifth higher. Remove a room's number from roomEyes.json to measure it again.
 """
 import glob
 import json
@@ -24,7 +27,7 @@ HOME, SITE = '.test/eyes', 'src/baked/'
 ALIKE = [{(-528, 132), (-686, 150), (-834, 167), (-377, 126)}, {(-413, 96), (-281, 83), (-468, 103), (-368, 93), (-517, 108)}]
 # The stained glass hall by the river: its glass lets too little light in as traced, and at the mean its walls
 # were hard to see. This far open the windows keep their colours.
-LIFT = {(91, 40): 1.6}
+LIFT = {(91, 40): 2.1}
 STRIPS = [-1300, -300, -120, -30, 0, 30, 120, 1300]
 OPEN = ('Porch', 'Passage', 'Eastern', 'Western shops')
 
@@ -142,7 +145,8 @@ def main():
         kinds.setdefault(kind, h['opened'])
         h['opened'] = round(h['opened'] * next((k for (x, z), k in LIFT.items() if abs(h['x'] - x) < 4 and abs(h['z'] - z) < 4), 1), 1)
         del h['spot']
-    kept = {'rooms': {r['name']: opened[r['name']] for r in rooms if r['name'] in opened}, 'halls': halls}
+    known = json.load(open(SITE + 'roomEyes.json'))['rooms']
+    kept = {'rooms': {r['name']: known.get(r['name'], opened.get(r['name'])) for r in rooms if r['name'] in {**known, **opened}}, 'halls': halls}
     json.dump(kept, open(SITE + 'roomEyes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 
