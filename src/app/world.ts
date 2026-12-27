@@ -47,6 +47,9 @@ import {
   riverBehindBank,
   riverBehindDeck,
   riverFarFromDeck,
+  riverMirrorLasts,
+  mirrorScale,
+  mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
 import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
@@ -567,6 +570,7 @@ export async function world(
     })
   probe?.end()
   let mirrorTime = -Infinity
+  const riverLasts = riverMirrorLasts()
   // Whether a mirror was drawn before its shapes were there.
   let mirrorsWait = false
   let unsharp = false
@@ -970,10 +974,15 @@ export async function world(
     if (
       reflects &&
       !hides &&
-      (moved || relit || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5) &&
-      reflectCamera(camera, reflection)
+      ((moved && !riverLasts.serves(camera)) ||
+        relit ||
+        again ||
+        unmirrored ||
+        Math.abs(seconds - mirrorTime) >= 0.5) &&
+      reflectCamera(camera, reflection, still ? mirrorScale : mirrorScaleMoving)
     ) {
       mirrorTime = seconds
+      riverLasts.drawn(camera, still ? mirrorScale : mirrorScaleMoving)
       probe?.begin('river', gl)
       mirror.setSize(
         Math.min(1024, Math.ceil(canvas.width * 0.6)),

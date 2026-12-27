@@ -13,6 +13,8 @@ import { softer } from './joined.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
+// And a wider one while one moves, so that a picture lasts for some of the way.
+export const mirrorScaleMoving = 0.75
 export const riverMirrors = new WeakSet<T.Camera>()
 const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
 const plane = new T.Plane(),
@@ -35,7 +37,11 @@ function strengthOf(eye: T.PerspectiveCamera) {
 
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
-export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera) {
+export function reflectCamera(
+  eye: T.PerspectiveCamera,
+  mirror: T.PerspectiveCamera,
+  scale = mirrorScale,
+) {
   riverMirrors.add(mirror)
   softer.set(mirror, Math.min(8, 1 / strengthOf(eye)))
   mirror.copy(eye)
@@ -45,10 +51,10 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   mirror.updateMatrixWorld()
   const proj = mirror.projectionMatrix
   const m = proj.elements
-  m[0] *= mirrorScale
-  m[5] *= mirrorScale
-  m[8] *= mirrorScale
-  m[9] *= -mirrorScale
+  m[0] *= scale
+  m[5] *= scale
+  m[8] *= scale
+  m[9] *= -scale
   const inv = mirror.projectionMatrixInverse.copy(proj).invert()
   // Put the near plane on the Seine, retaining the opposite frustum
   // corner. Otherwise underwater foundations obscure their own reflections.
@@ -65,6 +71,32 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   m[14] = clip.w
   inv.copy(proj).invert()
   return true
+}
+
+/**
+ * Remembers from where the river's mirror was drawn, and tells whether it serves another view.
+ * What water mirrors hangs on where the eye is, not on where it looks. The river is never quite
+ * still, and nothing in it is nearer than the quay, so a step of a hand's breadth doesn't show.
+ */
+export function riverMirrorLasts() {
+  const place = new T.Vector3(),
+    way = new T.Quaternion(),
+    lens = new T.Matrix4()
+  let turn = -1
+  return {
+    drawn(eye: T.PerspectiveCamera, scale: number) {
+      place.copy(eye.position)
+      way.copy(eye.quaternion)
+      lens.copy(eye.projectionMatrix)
+      // What the guard band leaves over at the nearer edge of the picture, for a turn.
+      const half = 1 / Math.max(lens.elements[0], lens.elements[5])
+      turn = Math.atan(half / scale) - Math.atan(half / mirrorScale)
+    },
+    serves: (eye: T.PerspectiveCamera) =>
+      way.angleTo(eye.quaternion) < turn &&
+      place.distanceTo(eye.position) < 0.12 &&
+      lens.equals(eye.projectionMatrix),
+  }
 }
 
 // Project the entire flat water mesh onto the top of the nearer bank.
