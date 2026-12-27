@@ -2158,8 +2158,8 @@ function avenueBeds() {
     earth(soil, 0.045, 0, 0, undefined, 0.08)
     grow(
       'quickset',
-      // The near hedge runs on past its bed towards the pergola.
-      Array.from({ length: Math.round(long * 4) + (middle < court.z ? 4 : 0) }, (_, i) => {
+      // Both end with their beds: A45517S looks past them into the pergola.
+      Array.from({ length: Math.round(long * 4) }, (_, i) => {
         const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
         return {
           x: -16 + 0.05 * r(3.1),
@@ -2173,16 +2173,9 @@ function avenueBeds() {
       }),
     )
     // The leafy heart of it. A47222 cannot be seen through at any height.
-    hedge(
-      -16.02,
-      middle + (middle < court.z ? 0.45 : 0),
-      0.4,
-      long + (middle < court.z ? 0.7 : -0.2),
-      1.18,
-    )
+    hedge(-16.02, middle, 0.4, long - 0.2, 1.18)
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.8, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.1, 0.045, 6, 0x3d3325)
-    if (middle < court.z) box(-16, 0, 334.7, 0.75, 0.045, 1.2, 0x3d3325)
     boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.98)
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.98)
     // Tufted grass, a finger long, runs up to the kerbstones and lops over them.

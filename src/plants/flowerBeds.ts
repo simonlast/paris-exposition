@@ -14,6 +14,8 @@ const petals = {
   // Brick, rose and dark red side by side.
   scarlet: [0xbc4630, 0x9c3429, 0xc9604a, 0xb9402c, 0xc25a52, 0xa83a2c],
   orange: [0xd28a64, 0xc4784f, 0xdc9a74, 0xcc8058],
+  // The avenue beds in A45517S, A45578S and A47222 are plain red with a little orange in it.
+  brick: [0xb84a2f, 0xa83f2a, 0xc65f40, 0xb24530],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -252,7 +254,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
       })
       if (clump && r() < 0.15) continue
       const flowering = r() < (full ? 0.56 - 0.42 * front : 0.98 - 0.78 * front + 0.14 * here)
-      const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.orange
+      const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.brick
       ;(flowering ? heads : leafy).push({
         x,
         y: 0.04,
