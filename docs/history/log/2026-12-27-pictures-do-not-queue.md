@@ -15,3 +15,5 @@ Now the page starts a picture only when at most one waits behind the one that th
 Mouse to finished picture at Moser: 103 ms without a limit, 64 with two waiting, 43 with one. At the entrance 62 and 33, then 34, then 30. On the bridge 18 throughout.
 
 With one waiting, the same turn at Moser had some 250 pictures instead of 300. The page looked for room only when the screen had its next turn, up to 17 ms after the card was done, and then needed 10 ms to prepare a picture. Together that is longer than the 21 ms the card has work for, so it ran dry. Now the page starts at the very moment the card is done with one. That this brings the pictures back is not measured yet.
+
+It did not at first, for another reason: the renderer hands over the last part of a picture only after the page's own work, and the card was asked before that. So one picture more was under way than counted, and the delays above are 20 to 30 ms too short: without a limit Moser is some 125 ms behind. Now the card is asked once the last part has gone.
