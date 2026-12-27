@@ -79,8 +79,9 @@ export function sash(
   z: number,
   cols: number,
   rows: number,
+  paint = orange,
 ) {
-  f.use('oak', orange, f.vary(0.04))
+  f.use('oak', paint, f.vary(0.04))
   frame(f, l, r, y0, y1, z, 0.055)
   f.board([0, 1, 0], () => {
     for (let i = 1; i < cols; i++) f.box(l + ((r - l) * i) / cols, y0, z, 0.026, y1 - y0, 0.036, 0.004)
@@ -447,7 +448,7 @@ function teaDoor(f: Form, l: number, r: number) {
   dark(f, l, r, 0.05, head, 0.3, thick)
   f.use('stone', slab)
   f.box((l + r) / 2, -0.03, -0.1, r - l, 0.1, 0.34, 0.012)
-  const wood = 0x7a4029
+  const wood = 0x5c2d1d
   for (const [a, b] of [
     [l, m],
     [m, r],
@@ -542,8 +543,10 @@ function riverFront(f: Form) {
       )
   })
 }
-// A glazed door between two windows, set back in a deep reveal: thick orange posts, stone sills
+// A glazed door between two windows, set back in a deep reveal: thick posts, stone sills
 // on low walls, and two steps down to the walk.
+// The same paint as on the street side looks a dark red brown here, in the shade of A45440.
+const russet = 0x70361f
 function entrance(f: Form, l: number, r: number, sill: number, head: number) {
   const m = (l + r) / 2
   const [half, post, z] = [0.46, 0.12, -0.36]
@@ -556,17 +559,17 @@ function entrance(f: Form, l: number, r: number, sill: number, head: number) {
     f.use('stone', slab)
     f.box((a + b) / 2, sill - 0.05, -thick / 2 + 0.03, b - a + 0.02, 0.09, thick + 0.1, 0.016)
     const cut = 1.56
-    sash(f, a, b, cut, head, z, 2, 2)
-    sash(f, a, b, sill + 0.03, cut, z, 1, 1)
-    f.use('oak', orange, 0.96)
+    sash(f, a, b, cut, head, z, 2, 2, russet)
+    sash(f, a, b, sill + 0.03, cut, z, 1, 1, russet)
+    f.use('oak', russet, 0.96)
     const x = m + s * (half + post / 2)
     f.board([0, 1, 0], () => f.box(x, level - 0.02, z + 0.03, post, head - level + 0.02, 0.16, 0.01))
   }
   // The door: panes above, a sunk panel below.
   const [a, b] = [m - half, m + half]
   const cut = 0.98
-  sash(f, a, b, cut, head - 0.04, z + 0.02, 2, 4)
-  f.use('oak', orange, 1.02)
+  sash(f, a, b, cut, head - 0.04, z + 0.02, 2, 4, russet)
+  f.use('oak', russet, 1.02)
   frame(f, a, b, level, cut + 0.06, z + 0.02, 0.11, 0.055)
   f.board([0, 1, 0], () => {
     for (let i = 0; i < 5; i++)
