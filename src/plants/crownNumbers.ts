@@ -272,7 +272,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Daylight shows between them: joined, they would make a maple leaf (A48013).
     // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
-      star: [7, 1, 1.14],
+      star: [7, 0.94, 1.2],
       fan: [7, 1.1, 1.14],
       hand: [5, 1.35, 1.2],
       chip: [3, 1.6, 1.3],
@@ -283,23 +283,24 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       hub = plain ? put(0, 0, 0, 0, 0.3, 0, 0.3) : 0
     for (const [, , a, full, slim] of chestnut.slice(0, many)) {
       const uneven = Math.sin(9.7 * a + 2)
-      const length = full * (1 + 0.09 * uneven)
-      const x = Math.sin(a * open + 0.07 * uneven),
-        y = Math.cos(a * open + 0.07 * uneven)
+      const length = full * (1 + 0.14 * uneven)
+      const x = Math.sin(a * open + 0.13 * uneven),
+        y = Math.cos(a * open + 0.13 * uneven)
       const half = length * slim * wide
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
-        // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.15 + 0.4 * own,
-          turned = 0.7 + 0.35 * own
+        // The rib leaves the stalk and bends down to its tip, and the sides bend down from the rib,
+        // so that each leaflet is a plump tongue with a dark edge beside the next (A48012).
+        const from = 0.05 + 0.85 * own,
+          turned = 1.15 - 0.35 * own
         const pitch = from + turned * t
         const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
           down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
         const side = Math.sign(w),
-          fold = 0.24 * half * Math.abs(w)
+          fold = -0.3 * half * Math.abs(w)
         const [nx, ny, nz] = [
-          Math.sin(pitch) * x - 0.42 * side * y,
-          Math.sin(pitch) * y + 0.42 * side * x,
+          Math.sin(pitch) * x + 0.75 * side * y,
+          Math.sin(pitch) * y - 0.75 * side * x,
           Math.max(0.2, Math.cos(pitch)),
         ]
         return put(
@@ -321,7 +322,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       // Rounded off at its end. With a point there, which bends down out of
       // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
+        [a0, a1, b1, b0] = [at(0.62, 1), at(0.94, 0.62), at(0.94, -0.62), at(0.62, -1)]
       s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
