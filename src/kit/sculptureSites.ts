@@ -1086,6 +1086,8 @@ const resting = new Set([
   'hanak',
   'petit-tympanum-low',
   'petit-tympanum-high',
+  // The far side ends in a wedge without flippers. Its bricks wait on the lawn.
+  'espagne-seal',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
