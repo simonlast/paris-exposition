@@ -9,8 +9,9 @@ import { annexe, basin, body, face, front, steps, tower } from '../../world/astu
 // rim of the bowed canopy on the right side shows beside the tower. The wide windows under it, the
 // back and the low room behind follow plan VI in plain sheets, which is inferred.
 type P = readonly [number, number]
-const zinc = 0xa2a298,
-  worn = 0x93938a,
+// The large scan of A47889 shows the sheets in a neutral grey, no yellow in them.
+const zinc = 0x97979a,
+  worn = 0x8a8a8b,
   joint = 0x5b5b54,
   gold = 0xb39a5a,
   gilt = 0xb5944f,
@@ -533,7 +534,7 @@ function star(f: Form, x: number, y: number, z: number) {
     )
   }
   // Five points with a ridge down each.
-  f.use('zinc', 0xb9b9ae)
+  f.use('zinc', 0xa9a9a8)
   const p = (i: number): XYZ => {
     const a = (i * PI) / 5,
       r = i % 2 ? 0.062 : 0.145
@@ -742,7 +743,7 @@ function ringed(f: Form, r: number, thick: number, x = 0, y = 0, z = 0) {
 const beat = 0.955
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', ochre)
+  f.use('zinc', 0x6f6c62)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
@@ -755,8 +756,15 @@ function flowers(f: Form) {
     ]
     beaded(
       f,
-      Array.from({ length: 90 }, (_, i) => stem(0.68 + (i * 2.94) / 89)),
+      Array.from({ length: 130 }, (_, i) => stem(0.68 + (i * 2.94) / 129)),
     )
+    // Pressed leaves cover the ground between, one over the other, up the side and over the head.
+    for (let i = 0; i < 230; i++) {
+      const [u, v] = [(i * 0.618034) % 1, i / 230]
+      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z, f.random() * 2 * PI)
+    }
+    for (let i = 0; i < 80; i++)
+      leaflet(f, s * (0.03 + 0.9 * (i / 80)), 3.59 + 0.25 * ((i * 0.618034) % 1), z, f.random() * 2 * PI)
     for (let k = 0; k < 4; k++) {
       const [a, b] = [fan - k * beat, rose - k * beat]
       if (a > 0.75) leafFan(f, s * 0.97, a + 0.08, z, s > 0 ? -35 : 215, s)
@@ -767,12 +775,12 @@ function flowers(f: Form) {
           f.use('metal', gold, f.vary(0.1))
           f.tube(
             Array.from({ length: 12 }, (_, i): XYZ => {
-              const t = (i / 11) * 1.7 * PI,
-                r = 0.045 * (1 - 0.6 * (i / 11))
+              const t = (i / 11) * 2.2 * PI,
+                r = 0.06 * (1 - 0.6 * (i / 11))
               return [s * (1.09 + (y < a ? -1 : 1) * (0.05 - r * cos(t))), y + r * sin(t), z + 0.022]
             }),
-            0.009,
-            5,
+            0.014,
+            6,
           )
         }
     }
@@ -789,22 +797,37 @@ function flowers(f: Form) {
     blossom(f, s * 1.05, 3.74, z, s, 0.95)
   }
 }
+// One small leaf with a rib, a few of them touched with gold.
+function leaflet(f: Form, x: number, y: number, z: number, a: number) {
+  const long = 0.095 * f.vary(0.3),
+    gold = f.random() < 0.25
+  f.use(gold ? 'metal' : 'zinc', gold ? 0x8f8152 : 0x86857d, f.vary(0.14))
+  f.tube(
+    [0, 0.35, 0.7, 1].map((t): XYZ => [
+      x + long * (t - 0.5) * cos(a) - 0.012 * sin(PI * t) * sin(a),
+      y + long * (t - 0.5) * sin(a) + 0.012 * sin(PI * t) * cos(a),
+      z + 0.001 + 0.008 * sin(PI * t),
+    ]),
+    (t) => 0.003 + 0.016 * sin(PI * Math.min(1, 0.1 + 0.85 * t)),
+    5,
+  )
+}
 function beaded(f: Form, line: XYZ[]) {
-  f.use('metal', 0x99895a)
-  f.tube(line, 0.02, 6)
+  f.use('metal', 0xa39365)
+  f.tube(line, 0.027, 7)
   let run = 0
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1], line[i]]
     run += hypot(b[0] - a[0], b[1] - a[1])
     if (run < 0.024) continue
     run = 0
-    f.use('metal', gold, f.vary(0.14))
+    f.use('metal', 0xb8a672, f.vary(0.14))
     const [dx, dy] = [b[1] - a[1], a[0] - b[0]]
-    const k = 0.031 / hypot(dx, dy)
+    const k = 0.0305 / hypot(dx, dy)
     f.tube(
       [
         [b[0] - dx * k, b[1] - dy * k, b[2] - 0.004],
-        [b[0], b[1], b[2] + 0.02],
+        [b[0], b[1], b[2] + 0.028],
         [b[0] + dx * k, b[1] + dy * k, b[2] - 0.004],
       ],
       0.0095,
@@ -821,7 +844,7 @@ function leafFan(f: Form, x: number, y: number, z: number, turn: number, s: numb
     for (let i = 0; i < 8; i++) {
       const a = ((turn + d + (i - 3.5) * 9) * PI) / 180
       const l = long * (1 - 0.018 * (i - 3.5) ** 2)
-      f.use('zinc', 0xa9aba0, f.vary(0.1))
+      f.use('zinc', 0x92938f, f.vary(0.1))
       f.tube(
         [0, 0.35, 0.7, 1].map((t): XYZ => [
           x + l * t * cos(a),
