@@ -12,6 +12,7 @@ import { concordeDeck, deckHalf } from '../quays/concorde.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../../ground/layout.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
+import { valleyFloor } from '../outer/valleyPlan.ts'
 import { scans } from '../../ground/masonry.ts'
 import { dustRoad } from '../../ground/dust.ts'
 import { settStones } from '../../ground/settStones.ts'
@@ -298,7 +299,7 @@ ${walks('vGround')}
   if(lawn<.5) courtPaving(vGround,gx,gy,px,grain,diffuseColor.rgb,groundTilt);
   #endif
   #ifdef OVER_SITE
-  if(officeCourt(vGround)||moserFloor(vGround)) discard;
+  if(officeCourt(vGround)||moserFloor(vGround)||valleyFloor(vGround)) discard;
   // A lawn of today, by the river wall before the Czech pavilion. In 1925 the fair's walk ran there.
   if(road<-.02&&vGround.x>296.&&vGround.x<346.&&vGround.y>-124.&&vGround.y<-92.) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
@@ -418,6 +419,7 @@ export function city(scene: T.Scene) {
         concordeGLSL +
         officeCourtGLSL +
         moserFloor +
+        valleyFloor +
         (forecourt ? '\n#define FORECOURT\n' + courtPaving : '') +
         '\n' +
         s.fragmentShader

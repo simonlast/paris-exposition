@@ -52,6 +52,7 @@ import { greceLevel } from '../places/outer/grecePlan.ts'
 import { yougoslavieLevel } from '../places/outer/yougoslaviePlan.ts'
 import { ussrLevel } from '../places/outer/ussrPlan.ts'
 import { moserFloorAt } from '../places/outer/moserPlan.ts'
+import { inValley, valleyHeight } from '../places/outer/valleyPlan.ts'
 import { gardenHeight, orsayHit, outer } from '../places/outer/plan.ts'
 import { fenceHit } from '../places/gates/fencePlan.ts'
 import { africa } from '../places/albert/africaPlan.ts'
@@ -634,6 +635,7 @@ export function groundHeight(x: number, z: number) {
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (inValley(x, z)) return valleyHeight(x, z)
   const sunk = moserFloorAt(x, z)
   if (sunk < 0) return sunk
   if (x > 108 && x < 168 && z > -240 && z < -170) {

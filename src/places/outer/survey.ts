@@ -1,3 +1,4 @@
+import { valleyHeight } from './valleyPlan.ts'
 import type { Match } from '../../archive/matches.ts'
 
 // Plates of the official report and an autochrome. The first camera was solved with four
@@ -1087,6 +1088,25 @@ export const survey: (Match & { scope: string })[] = [
     ev: 0.7,
     shift: -0.1038,
     aspect: 2000 / 1484,
+  },
+  {
+    // Solved on plan VII and the columns of the Grand Palais behind the house, 14 points within half
+    // a percent. IGN's ground of today confirms the level of pond and walk.
+    id: 'A45450',
+    name: 'Home du Jour · House in the pond',
+    scope: 'Front, dome of painted glass, terrace, boat, gangway and rock garden',
+    stop: 0,
+    ref: '78g',
+    x: -212.543,
+    z: -134.622,
+    y: -0.614,
+    eye: -0.614 - valleyHeight(-212.543, -134.622),
+    yaw: -1.8905,
+    pitch: -0.0497,
+    roll: -0.172,
+    fov: 19.8595,
+    shift: 0.2634,
+    aspect: 960 / 712,
   },
   {
     // Solved on plan VI from the portal, the vases, the trees and the fountain.

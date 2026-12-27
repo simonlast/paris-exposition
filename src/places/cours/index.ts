@@ -69,6 +69,8 @@ import { autricheHall, autricheReception, autricheVelum, autricheWares } from '.
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
+import { homeDuJour, homeGlass, homePlants } from '../outer/homeDuJour.ts'
+import { valleyForm, valleyPlants, valleyWater } from '../outer/valley.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
 import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
 import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
@@ -416,6 +418,8 @@ export const coursForms = {
   Danemark: () => danemark(),
   Morancé: () => morance(),
   Moser: () => moser(),
+  'Home du Jour': () => homeDuJour(),
+  'Vallée suisse': () => valleyForm(),
   Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
@@ -719,6 +723,9 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Morancé(), moranceGarden)
   yield
   within(outerFrames.Moser(), moserGarden)
+  within(outerFrames['Home du Jour'](), homeGlass)
+  within(outerFrames['Home du Jour'](), homePlants)
+  within(outerFrames['Vallée suisse'](), valleyPlants)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
@@ -831,6 +838,11 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation(0, poolLevel, 0).premultiply(outerFrames['Roux-Spitz']()),
   )
   scene.add(eight)
+  // The ponds of the sunken garden round the Home du Jour.
+  for (const { level, sheet } of valleyWater()) {
+    sheet.position.y = level
+    scene.add(sheet)
+  }
   // The ring of water in Moser's garden, and its canal with the second pool.
   for (const { level, shape, tiles, seat, alone } of moserWater()) {
     const still = stillWater(1, 1, { tiles })

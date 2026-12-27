@@ -285,3 +285,9 @@ What was filled or guessed:
 ## The choir of the village church · Denis, Desvallières, Marret, De Maistre
 
 `tools/egliseMurals.py`, hung by `src/places/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.
+
+## Painted glass of the dome of the Home du Jour
+
+- File: `public/paintings/home-dome.webp`. Source: [A45450](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-home-du-jour-societe-pour-toutes-constructions-d-art-moderne-et-pratique/617a7a42cf8b8968b337ae3b), Roger Dumas, 16 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. The painter is not known.
+- Method: `tools/home_glass.py` lays the bay right of the middle rib flat through the solved camera and takes out the grain. No line was drawn and nothing was sharpened. The leads are shapes in the scene.
+- Inferred: the lower left column of the bay, hidden by the mast, is the right one mirrored, as the bay on the other side of the rib shows it. All four bays have this picture.

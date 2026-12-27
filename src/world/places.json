@@ -1365,6 +1365,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "78g",
+  "name": "Home du Jour",
+  "x": -215.8,
+  "z": -156.2,
+  "w": 28.4,
+  "d": 47.6,
+  "h": 7,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A45450",
+  "evidence": "plan"
+ },
+ {
   "ref": "97b",
   "name": "Jardin de Ploquin",
   "x": 171.65,

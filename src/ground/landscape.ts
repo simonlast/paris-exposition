@@ -98,6 +98,7 @@ import { concordeQuay } from '../places/river/concordeQuay.ts'
 import { ledgeTrees, tramway } from '../places/river/tramway.ts'
 import { arm, middle, toSite } from '../places/vitrail/plan.ts'
 import { well as moserWell } from '../places/outer/moserPlan.ts'
+import { valleyWell } from '../places/outer/valleyPlan.ts'
 import { roadway } from './layout.ts'
 import { avenueLamps } from '../places/south/avenueLamps.ts'
 
@@ -519,6 +520,34 @@ export function* landscape(
         // Between two of these ends the bank has its own low quay, see albert/lowQuay.ts.
         // The street stops at the wall above the tram, and covers its mouth.
         const { start, street, climb, turn: slant, inner, end } = farBank
+        // Two gardens were sunk into the ground and bring their own. The slab leaves a hole for
+        // each, square to the river like those of the south bank.
+        const c = Math.cos(5.71059 * (Math.PI / 180)),
+          t = Math.sin(5.71059 * (Math.PI / 180))
+        const open = (
+          [x0, x1, z0, z1]: [number, number, number, number],
+          { x, z, long, wide }: typeof moserWell,
+        ) => {
+          const hole = new T.Vector3(x, 0, z).applyMatrix4(placement().invert())
+          if (hole.x < x0 || hole.x > x1 || hole.z < z0 || hole.z > z1)
+            return groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+          const [across, along] = [long * c + wide * t, long * t + wide * c]
+          for (const [a, b, d, e] of [
+            [x0, x1, z0, hole.z - along],
+            [x0, x1, hole.z + along, z1],
+            [x0, hole.x - across, hole.z - along, hole.z + along],
+            [hole.x + across, x1, hole.z - along, hole.z + along],
+          ])
+            groundBox((a + b) / 2, -10, (d + e) / 2, b - a, 10, e - d, bankTones)
+          group(hole.x, 0, hole.z, 5.71059, () => {
+            const w = along * c + across * t - wide + 0.1
+            const ends = across * c + along * t - long + 0.1
+            for (const e of both) {
+              groundBox(0, -1.004, e * (wide + w / 2), 2 * (long + ends), 1, w, bankTones)
+              groundBox(e * (long + ends / 2), -1.004, 0, ends, 1, 2 * wide, bankTones)
+            }
+          })
+        }
         const far = 1202
         for (const [a, b, d, until] of [
           [-landWest, reach.west, depth, far],
@@ -528,7 +557,7 @@ export function* landscape(
           [start, climb, street + 0.3, inner + 0.3],
           [end, landEast, 16.4, far],
         ])
-          groundBox((a + b) / 2, -10, -(until + d) / 2, b - a, 10, until - d, bankTones)
+          open([a, b, -until, -d], valleyWell)
         // The wall moves inland where the tram begins to climb.
         groundForm(
           'tram-street',
@@ -542,29 +571,7 @@ export function* landscape(
           },
           bankTones,
         )
-        // Between those ends the slab leaves a hole for Moser's garden, which was sunk into the
-        // ground and brings its own. The hole is square to the river, like those of the south bank.
-        const c = Math.cos(5.71059 * (Math.PI / 180)),
-          t = Math.sin(5.71059 * (Math.PI / 180))
-        const { long, wide } = moserWell
-        const hole = new T.Vector3(moserWell.x, 0, moserWell.z).applyMatrix4(placement().invert())
-        const [across, along] = [long * c + wide * t, long * t + wide * c]
-        const back = -(inner + 0.3)
-        for (const [x0, x1, z0, z1] of [
-          [start, end, -1202, hole.z - along],
-          [start, end, hole.z + along, back],
-          [start, hole.x - across, hole.z - along, hole.z + along],
-          [hole.x + across, end, hole.z - along, hole.z + along],
-        ])
-          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
-        group(hole.x, 0, hole.z, 5.71059, () => {
-          const w = along * c + across * t - wide + 0.1
-          const ends = across * c + along * t - long + 0.1
-          for (const e of both) {
-            groundBox(0, -1.004, e * (wide + w / 2), 2 * (long + ends), 1, w, bankTones)
-            groundBox(e * (long + ends / 2), -1.004, 0, ends, 1, 2 * wide, bankTones)
-          }
-        })
+        open([start, end, -1202, -(inner + 0.3)], moserWell)
       }
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.

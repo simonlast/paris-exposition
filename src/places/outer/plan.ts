@@ -60,6 +60,7 @@ import {
   trees as villeTrees,
   villeHit,
 } from './villePlan.ts'
+import { earth, home, inValley, valleyHit, valleyTrees } from './valleyPlan.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -97,6 +98,9 @@ export const outer = {
   Morancé: morance,
   // The garden of the nurserymen Moser beside it, number 43 of the same plan.
   Moser: moser,
+  // The house of the Home du Jour, G 78 on plan VII, and the sunken garden round it.
+  'Home du Jour': home,
+  'Vallée suisse': { x: 0, z: 0, bearing: 0 },
   // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
   Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
@@ -190,6 +194,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '96': 'Morancé',
   '43m': 'Moser',
   '97b': 'Ploquin',
+  '78g': 'Home du Jour',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -438,6 +443,7 @@ const near = (line: readonly (readonly [number, number])[], u: number, v: number
   )
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
+  if (ref === '78g') return valleyHit(x, z, pad)
   if (ref === '136') return quayHit(x, z, pad)
   if (ref === '33')
     return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
@@ -711,6 +717,8 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The sunken garden round the Home du Jour, whose trees are listed below.
+  if (inValley(x, z)) return true
   // The round basin before the Commissariat général and the bed that rings it.
   if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.
@@ -797,6 +805,14 @@ export const outerTrees: {
   elm?: boolean
   round?: boolean
 }[] = [
+  ...valleyTrees.map(([x, z], i) => ({
+    x,
+    z,
+    height: 14 + ((i * 7) % 5),
+    angle: i * 2.4,
+    width: 0.72,
+    lift: earth(x, z),
+  })),
   ...[
     { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
