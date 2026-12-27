@@ -359,7 +359,7 @@ fn consider(id:u32){
   // Its set has room for it, but holds fewer now.
   if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
-  let item=c.item&0x7fffffffu;
+  let item=c.item&0x3fffffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
@@ -512,7 +512,9 @@ fn consider(copy:u32,i:u32){
   var mark=0u;
   if(inBlocks(of_)){
     n=(n+${blockOf - 1}u)/${blockOf}u;
-    if(look.turns>0u){
+    // One that is closed is looked at from outside. What comes out from behind another thing then is a
+    // surface, and that would come in patches. Among leaves nobody sees the few that come late.
+    if(look.turns>0u&&(c.item&0x40000000u)==0u){
       let known=recall(copy,i,n,at,p.ball.w*c.most+carried(c));
       n=known.x;mark=known.y;
       // Nothing of it showed lately, and it isn't its turn.
@@ -1321,6 +1323,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // What of each piece showed lately, once it draws in two goes. And how often it chose.
     let rows = make(4 * rowWords, STORAGE)
     let nth = 0
+    // For which size of the picture that is.
+    let rowsSize = ''
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
@@ -1539,9 +1543,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           if (rows.size < rowsFor.bytes) {
             const old = rows
             card.after(() => old.destroy())
-            rows = make(rowsFor.bytes, STORAGE)
+            rows = make(rowsFor.bytes, STORAGE | COPY_DST)
             bound = ''
           }
+          // Other dots meet other triangles, so what showed in a picture of another size tells little.
+          const size = String(to.picture?.size)
+          if (size !== rowsSize) encoder.clearBuffer(rows)
+          rowsSize = size
           whole.set([1, half, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
         }
@@ -2396,7 +2404,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         real[n + 12] = size
         real[n + 13] = base
         whole[n + 14] = (group | (hows[i] << 16)) >>> 0
-        whole[n + 15] = opaque ? (item | 0x80000000) >>> 0 : item
+        whole[n + 15] = (item | (opaque ? 0x80000000 : 0) | (still?.closed ? 0x40000000 : 0)) >>> 0
         for (let k = 0; k < about[i].many; k++) {
           list[to++] = at + i
           list[to++] = about[i].chunks + k

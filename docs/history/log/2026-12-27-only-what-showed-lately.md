@@ -32,6 +32,7 @@ Turning and running were measured before large pieces were left whole, walking a
 - **Testing a small picture with shapes as fine as for a large one** made it look far worse than it is. `height` in `joinParts` has to fit the picture.
 
 - **Remembering walls too.** Walking past a trunk, a large surface behind it came out in patches, up to eight pictures late (`npm run test:renderer -- motion "past a trunk"`). A piece with more than 64 dots to a block is now drawn whole always. It costs little for what one sees of it.
+- **Going by that size alone.** In a small window a trunk that came out from behind another one still came in patches (`motion "the window"`, 3 to 8 of 81 pictures, and `motion "a random"`, 6 of 301). So whatever is closed, which is all that is drawn from its front only, is now whole always. Only leaves and blades are left out. Both tests are right then, and Moser's garden saves as much: 2.76 million triangles become 1.45 walking.
 
 ## Open
 
