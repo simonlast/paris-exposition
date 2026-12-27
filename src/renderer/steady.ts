@@ -51,7 +51,7 @@ const farSun = `
     if(faces<.08||seen<.08)return 1.;
     // As far as those maps look past: a third of a metre off the face, and close by the depth of a
     // flute or a cut letter.
-    float least=mix(.003,.008,beyond)+.4*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
+    float least=mix(.003,.008,beyond)+.7*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
     for(int i=1;i<=6;i++){
      float way=float(i)/6.;
      vec3 q=p+sun.xyz*max(reach*way*way,.6*dot_*float(i));
@@ -62,8 +62,9 @@ const farSun = `
      float out_=dot(n,there-p),over=there.z-q.z;
      hid+=.55*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
     }
-    // One hit alone may be the rim of a leaf, and drew specks.
-    hid=min(1.,hid);
+    // One hit alone may be the rim of a leaf, and drew specks. Between two dots a thin edge comes and
+    // goes along its length: never quite dark, it doesn't break up into dashes.
+    hid=min(.75,hid);
     // What sky and walls give, against that and the sun.
     float soft=.8/(.8+5.*faces);
     return 1.-part*hid*(1.-soft);
