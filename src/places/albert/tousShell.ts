@@ -70,7 +70,7 @@ export function straight(f: Form, a: P, b: P, face: Face) {
       let k = plain(x, y)
       for (const [at, top, dark] of drips)
         if (Math.abs(x - at) < 1e-3 && y < top) k *= 1 - dark * (0.75 + 0.25 * Math.sin(3 * y + at))
-      for (const at of seams) if (Math.abs(y - at) < 1e-3) k *= 0.93
+      for (const at of seams) if (Math.abs(y - at) < 1e-3) k *= 0.9
       return k
     }
     const outer: Skin = { f, curve: flat, tone }
@@ -192,7 +192,7 @@ function river(f: Form) {
     high: roof.under,
     gaps: [...openings.slice(1), ...holes],
     tone: rain(33, 0.18),
-    drips: [[slits[1][0] + 0.05 - west, slits[1][2] - 0.02, 0.3]],
+    drips: [[slits[1][0] + 0.05 - west, slits[1][2] - 0.02, 0.5]],
     thick: 0.34,
   })
   straight(f, [east, south], [porch.east, south], {
@@ -201,8 +201,8 @@ function river(f: Form) {
     gaps: [gap(0, 0.42, slits[0][2], slits[0][3])],
     tone: rain(34, 0.18),
     drips: [
-      [0.04, slits[0][2] - 0.02, 0.12],
-      [0.39, slits[0][2] - 0.02, 0.36],
+      [0.04, slits[0][2] - 0.02, 0.25],
+      [0.39, slits[0][2] - 0.02, 0.55],
     ],
     seams: [1.7],
     trim: [0, 0.36],

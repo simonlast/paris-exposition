@@ -58,8 +58,8 @@ Simon, 27 December 2026: "Like a lot of places have like pretty blank textures, 
 
 Walk the usual ways, list what is flat by how much of the view it fills, and mend from the top.
 
-- **In the scene:** a scan of floated plaster and slow stains on every pale wall (`stainShare` in `src/renderer/scans.ts`, 3 or 4 picture readings a dot), thin cracks in cement, loose pebbles on roads (`src/ground/pebbles.ts`, one sparse layer without a picture), the splashed foot of the Provence street wall, and the French gallery's plaster copied from its plate (`tools/court_plaster.py`).
-- **Next:** roughcast of the Maison de Tous (A45438 shows clots of 1 to 2 cm), the town hall's tower in one white tone (A47996S), gravel of the walks, shaded concrete, walls of the halls. Mud lacks patches several metres wide (A45405). Streaks lie over the tops of the bridge's plinths (14.7, -8.7).
+- **In the scene:** a scan of floated plaster and slow stains on every pale wall (`stainShare` in `src/renderer/scans.ts`, 3 or 4 picture readings a dot), thin cracks in cement, loose pebbles on roads (`src/ground/pebbles.ts`, one sparse layer without a picture), the splashed foot of the Provence street wall, and the French gallery's plaster copied from its plate (`tools/court_plaster.py`), and `tyrol`, the fine roughcast of the Maison de Tous.
+- **Next:** the town hall's tower in one white tone (A47996S), loose gravel in courts, whose chips show one by one in the plates (A46203S, A45586), shaded concrete, walls of the halls. Mud lacks patches several metres wide (A45405). Streaks lie over the tops of the bridge's plinths (14.7, -8.7).
 - **Leave Britain's stains as they are.** Its plate shows a clean wall in the sun.
 - **Compare at one size.** A picture 800 dots wide looks flatter than one of 1,200, and that is not the wall's fault.
 - Gravel that stands up in three sizes took up to 30 steps a dot and new shapes. It was dropped for the pebbles.
