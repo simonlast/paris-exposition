@@ -699,9 +699,9 @@ export function lambertStand(garden: Garden) {
     if (garden.name === 'east')
       relief('lambert-plinth-' + name, () => plinth(w, top - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
     else {
-      // A low block and a slab, as broad as they are high.
-      relief('lambert-block', () => plinth(w, 0.2, d), u, foot, v, 1, 1, 1, 0xffffff)
-      relief('lambert-slab', () => plinth(1.12, 0.22, 1.12), u, top - 0.22, v, 1, 1, 1, 0xffffff)
+      // A low block and a slab. Heights from A45591S, widths from A46194S too.
+      relief('lambert-block', () => plinth(w, top - 0.16 - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
+      relief('lambert-slab', () => plinth(0.98, 0.16, 0.98), u, top - 0.16, v, 1, 1, 1, 0xffffff)
     }
     if (name === 'dancer') relief('lambert-dancer', dancer, u, top + 0.13, v, 1, 1, 1, 0xffffff)
     if (name === 'draped') relief('lambert-draped', draped, u, top + 0.02, v, 1, 1, 1, 0xffffff, 20)

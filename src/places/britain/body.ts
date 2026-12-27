@@ -945,8 +945,10 @@ function niche(f: Form) {
   const end = quarter + spring - neck
   const lip = (l: number) => {
     const y = spring - (l - quarter)
-    if (l < quarter || y > shoulderY) return 0.49
-    return 0.09 + 0.4 * ((y - neck) / (shoulderY - neck)) ** 0.7
+    // A46152S from the side: the funnel leans out furthest at its head.
+    if (l < quarter) return 0.3 + 0.44 * Math.cos((l / quarter) * (Math.PI / 2))
+    if (y > shoulderY) return 0.3
+    return 0.09 + 0.21 * ((y - neck) / (shoulderY - neck)) ** 0.7
   }
   // Point on the splay. The third number lifts it towards the viewer.
   const splay = (s: number, l: number, r: number, h = 0): XYZ => {
