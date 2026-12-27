@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { groundHeight, rad, walkable } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+import { groundHeight, rad, walkable } from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
 import { readFileSync } from 'node:fs'
 import { visibility } from './sampleSky.mjs'
 import {
@@ -11,10 +11,10 @@ import {
   pomoneReturn as bed,
   pomoneSeats,
   wireSeats,
-} from '../src/pomoneSeats.ts'
-import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { flush } from '../src/kit.ts'
-import { seedlings } from '../src/bedding.ts'
+} from '../src/places/pomone/pomoneSeats.ts'
+import { pomoneGarden } from '../src/places/pomone/pomoneGarden.ts'
+import { flush } from '../src/kit/kit.ts'
+import { seedlings } from '../src/plants/bedding.ts'
 
 test('Pomone · planted return has soil beneath the stems and space to walk along its front and round the corner', () => {
   const scene = new T.Scene()
@@ -116,7 +116,7 @@ test('A47152S · visible tub corners, fold continuity and recessed planting surf
 })
 
 test('Pomone · aisle chart aligns the sky loss under both seat types and across the low border', () => {
-  const pixels = visibility(readFileSync(new URL('../src/aisle-sky.png', import.meta.url)))
+  const pixels = visibility(readFileSync(new URL('../src/baked/aisle-sky.png', import.meta.url)))
   const c = aisleChart
   const sky = (x, z) => pixels({ x: (x - c.x) / c.width, y: (c.z - z) / c.height })
   const near = pomoneSeats.filter(([x]) => x < c.x + c.width)

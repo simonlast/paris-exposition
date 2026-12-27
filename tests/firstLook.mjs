@@ -1,4 +1,4 @@
-// One looks about in the six pictures from the entrance (src/outlook.worker.ts) before it is known how
+// One looks about in the six pictures from the entrance (src/loading/outlook.worker.ts) before it is known how
 // far away things in them are, which comes last, or never if the pictures were made without it.
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -44,7 +44,7 @@ try {
       }
       const shown = document.querySelector('canvas')
       const canvas = shown.transferControlToOffscreen()
-      const worker = new Worker('/src/outlook.worker.ts', { type: 'module' })
+      const worker = new Worker('/src/loading/outlook.worker.ts', { type: 'module' })
       const ready = new Promise((done) => (worker.onmessage = ({ data }) => done(data)))
       const faces = Array(6).fill(plain('rgb(200,120,40)', 16))
       worker.postMessage({ canvas, faces, small: plain('rgb(200,120,40)', 96), yaw: 0, way }, [canvas])

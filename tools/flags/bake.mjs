@@ -1,14 +1,14 @@
 // node tools/flags/bake.mjs [kind ...]
 //
-// Works out how every kind of flag moves, and writes src/flags/cloth.bin. A kind is
+// Works out how every kind of flag moves, and writes src/kit/flags/cloth.bin. A kind is
 // run for two minutes or more, and half a minute of it is closed into a loop. Every
-// moment is kept, ten to the second, packed by src/flags/squeeze.ts to within 3 mm.
+// moment is kept, ten to the second, packed by src/kit/flags/squeeze.ts to within 3 mm.
 // Give kinds by name to redo only those. Each keeps its run in .test/flags.
 // RUN=1 stops after the runs, so that several can go side by side.
 // CLOSE=1 closes the loops again without running the cloth.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { squeeze, unsqueeze } from '../../src/flags/squeeze.ts'
+import { squeeze, unsqueeze } from '../../src/kit/flags/squeeze.ts'
 import { hang } from './cloth.mjs'
 import { kinds, look, shake } from './kinds.mjs'
 import { tangles } from './tangle.mjs'
@@ -364,5 +364,5 @@ const top = new TextEncoder().encode(JSON.stringify(header))
 const out = gzipSync(Buffer.concat([Buffer.from(new Uint32Array([top.length]).buffer), top, ...parts]), {
   level: 9,
 })
-writeFileSync(new URL('src/flags/cloth.bin', root), out)
+writeFileSync(new URL('src/kit/flags/cloth.bin', root), out)
 console.log((out.length / 1e6).toFixed(2), 'MB')

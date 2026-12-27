@@ -1,4 +1,4 @@
-import { flush as draw } from '../src/kit.ts'
+import { flush as draw } from '../src/kit/kit.ts'
 
 // The mast of the blue boat goes into the pools that thin out with distance.
 // They have no net of their own, and the boat checks only look at nets.

@@ -30,7 +30,7 @@ def corr(img, template, blur):
             (b,b[::-1,::-1],b[:,::-1],b[::-1])])
 
 if __name__ == '__main__':
-    asset = Path(sys.argv[1]) if len(sys.argv)>1 else Path('src/soffitPaint.webp')
+    asset = Path(sys.argv[1]) if len(sys.argv)>1 else Path('src/places/bridge/shops/soffitPaint.webp')
     frames = {n:Image.open('public/photos/full/'+n+'.jpg') for n in ['A45530','A47154']}
     template = Image.open(asset).resize((w,h),Image.Resampling.LANCZOS)
     print('panel      span   upright    180° mirrorX mirrorY')

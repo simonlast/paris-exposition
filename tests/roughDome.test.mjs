@@ -11,7 +11,7 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
   logLevel: 'error',
 })
-const { raiseMonument } = await server.ssrLoadModule('/src/backdrop/index.ts')
+const { raiseMonument } = await server.ssrLoadModule('/src/places/city/index.ts')
 test.after(() => server.close())
 await ready
 

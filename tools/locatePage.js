@@ -1,9 +1,9 @@
 // Runs in the page for tools/locate.mjs. Draws a view and reads how far away
 // each pixel is, so a point in the picture can be traced to a point in the scene.
 import * as T from 'three'
-import { world } from '../src/world.ts'
+import { world } from '../src/app/world.ts'
 import { renderWith } from '../src/marquetry/joined.ts'
-import { groundHeight } from '../src/model.ts'
+import { groundHeight } from '../src/world/model.ts'
 import { viewTarget } from '../src/renderer/viewTarget.ts'
 import { asJpeg, stills } from './newWayPage.js'
 

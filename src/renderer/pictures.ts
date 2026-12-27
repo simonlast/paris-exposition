@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { file } from '../files.ts'
-import { again, arrive, few } from '../arrive.ts'
+import { file } from '../loading/files.ts'
+import { again, arrive, few } from '../loading/arrive.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
@@ -55,7 +55,7 @@ export function openSmall(url: string, places: Places) {
 }
 /**
  * For a picture of plain numbers that only the card reads, and that never changes. The page
- * lets go of them once they are there. A lost card starts the page anew (src/main.ts).
+ * lets go of them once they are there. A lost card starts the page anew (src/app/main.ts).
  */
 export function onlyOnCard<M extends T.DataTexture | T.Data3DTexture | T.DataArrayTexture>(map: M) {
   map.onUpdate = () => {

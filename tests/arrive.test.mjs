@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { again, arrive } from '../src/arrive.ts'
+import { again, arrive } from '../src/loading/arrive.ts'
 
 const host = (...answers) => {
   let asked = 0

@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import { quay } from '../src/quay.ts'
+import { quay } from '../src/places/quays/quay.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 

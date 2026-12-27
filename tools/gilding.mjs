@@ -1,7 +1,7 @@
 // Offline only. Keep the source mesh and its survey fit independently reproducible.
 // Run "node tools/gilding.mjs" to rebuild after changes to the original study.
 import { keyBlockers } from './keyBlockers.mjs'
-import { seineFrame } from '../src/bridgeSurvey.ts'
+import { seineFrame } from '../src/archive/surveys/bridgeSurvey.ts'
 import { gildingWithAccess } from './giltAccess.mjs'
 import { editedCasting } from './blender/casting.mjs'
 import { writeFile, readFile, mkdtemp, rm } from 'node:fs/promises'
@@ -88,10 +88,10 @@ try {
     [nymphs, seineFrame.scale, { frame: seineFrame, blockers: keyBlockers }],
   ])
   if (process.argv.includes('--check')) {
-    const stored = await readFile(new URL('../src/gilding.bin', import.meta.url))
+    const stored = await readFile(new URL('../src/kit/gilding.bin', import.meta.url))
     if (!stored.equals(packed))
       throw Error('Rebuild and recheck the five groups before updating the binary')
-  } else await writeFile(new URL('../src/gilding.bin', import.meta.url), packed)
+  } else await writeFile(new URL('../src/kit/gilding.bin', import.meta.url), packed)
 } finally {
   await rm(work, { recursive: true, force: true })
 }

@@ -4,10 +4,10 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import * as T from 'three'
-import { places } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
-import { quayBoat } from '../src/quayBoat.ts'
-import { flush, group } from '../src/kit.ts'
+import { places } from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { quayBoat } from '../src/places/quays/quayBoat.ts'
+import { flush, group } from '../src/kit/kit.ts'
 const blue = places.find((p) => p.kind === 'boat' && p.x > -70)
 group(blue.x, 0, blue.z, blue.rot, () => quayBoat(blue))
 const points = []
@@ -53,7 +53,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'step.html')
   await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     window.draw = await world(document.querySelector('canvas'), (c) => (window.c = c))
   })
   const rol = matches.find((m) => m.id === '751')

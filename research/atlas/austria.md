@@ -1,6 +1,6 @@
 # Austrian pavilion
 
-Josef Hoffmann, 1925, plot 63, with an organ tower by Oskar Strnad, a glass house by Peter Behrens and the Café Viennois on a terrace over the river. Code: `src/outer/autriche.ts`, `autricheGarden.ts`, `behrens.ts` and `swell.ts`, measures in `src/outer/autrichePlan.ts`.
+Josef Hoffmann, 1925, plot 63, with an organ tower by Oskar Strnad, a glass house by Peter Behrens and the Café Viennois on a terrace over the river. Code: `src/places/outer/autriche.ts`, `autricheGarden.ts`, `behrens.ts` and `swell.ts`, measures in `src/places/outer/autrichePlan.ts`.
 
 ## Evidence
 
@@ -38,7 +38,7 @@ The cameras of plate II-69, the café and the glass house were solved on the pla
 | MAK 258867, 259256 | The reception room to the east and to the south |
 
 - Glass fronts stand 0.77 m off the walls, bays 0.894 m wide, eight rows to a height of 4.3 m. White cloth lies over black bars.
-- The leaves on posts, rails and desk ends are outlines traced from the photographs, kept in `src/outer/autricheCases.json`. So is the relief of the frieze: its light and shade give the height of every point.
+- The leaves on posts, rails and desk ends are outlines traced from the photographs, kept in `src/places/outer/autricheCases.json`. So is the relief of the frieze: its light and shade give the height of every point.
 - Reception room 7.1 by 5.1 m and 4.14 m high, slabs 0.86 m square, four arched cases 0.36 m deep.
 - Inferred: every colour, for the photographs are black and white; the goods beyond the west end, the reception cases of the south wall and the last cases of the north side; the north-west arched case; the glass in the roof, which looks like zinc from the air but must have let the light in that fills the ceiling.
 - Left out: small figures on the shelves, Hanak's Burning Man on its cube and the words over the south door, which cannot be read.
@@ -54,7 +54,7 @@ The cameras of plate II-69, the café and the glass house were solved on the pla
 
 - Eight bays of 1.02 m along the window. Rails at 1.0 and 2.0 m, case tops at 2.95 m, ceiling at 3.23 m. Aisle 2.07 m. All from 259253 on plan VI.
 - The floor lies 0.41 m below that of the long hall, level with the covered way. No picture shows how one came down, so the ramp is inferred.
-- The wall of papers follows the coloured slide field by field. The order and width of spines, stripes and folds are measured from it and kept in `src/outer/autrichePapers.json`. Its side walls are out of sight and repeat the same kinds.
+- The wall of papers follows the coloured slide field by field. The order and width of spines, stripes and folds are measured from it and kept in `src/places/outer/autrichePapers.json`. Its side walls are out of sight and repeat the same kinds.
 - Goods in the cases follow the kinds seen in 259253: shades, bags, baskets, vases, cloths over stands. Their exact order is ours. The narrow north hall is not photographed.
 - Left out: the glazed horse on its marble block, the figure on the column and the mask on the wall. They wait for the sculpture method.
 
@@ -78,7 +78,7 @@ The avenue fell half a metre towards the door in 1925 and eight steps led up. Ou
 
 # The Japanese restaurant
 
-The second building of plot 62, R 16 on plan V. Code: `src/outer/japonRestaurant.ts`, measures in `src/outer/japonPlan.ts`.
+The second building of plot 62, R 16 on plan V. Code: `src/places/outer/japonRestaurant.ts`, measures in `src/places/outer/japonPlan.ts`.
 
 - Plan V gives the walls, the kiosk with its hearth and corner benches, and the terrace. The slanted air photograph gives its place, its roofs and the parasols. It stands 3.4 m further east and south than plan V alone puts it.
 - No photograph shows it from the ground. Posts, plaster, tiles, fence and furniture follow the Japanese house on the avenue, so they are inferred.

@@ -1,6 +1,6 @@
 """Draw the cloths, floor and signs of Becker fils as one atlas.
 
-Writes src/becker.webp and tools/storefront/becker.json (regions). The cuts in
+Writes src/places/bridge/shops/becker.webp and tools/storefront/becker.json (regions). The cuts in
 the white cape are redrawn one by one from the Collas print, as are the lengths
 of lamé, the two scalloped tiers and the flowers on the panel. Hues come from
 A47154, which shows a cream dress, a rust sash and a white cape. The colours of
@@ -326,7 +326,7 @@ place('sheet', over(im, cv2.resize(s, (150, 200), interpolation=cv2.INTER_AREA) 
 
 # Face, skin, stockings and shoes are those of Fourrures MAX. Collas shows the
 # shoes in silver kid, and the hair of the first figure dark blonde.
-old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
+old = np.asarray(Image.open(root / 'src/places/bridge/shops/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
 for name, x, y, to in (('face', 644, 1622, None), ('wax', 888, 1700, None), ('hair', 1540, 1492, (128, 100, 72)), ('hose', 908, 1424, None), ('shoe', 1100, 1424, (206, 204, 198))):
     a, b, c, d = (round(q * S) for q in regions[name])
@@ -347,7 +347,7 @@ for name, x, y, to in (('face', 644, 1622, None), ('wax', 888, 1700, None), ('ha
 (root / 'tools/storefront/becker_letters.json').write_text(
     json.dumps({c: [np.round(np.float64(p), 2).tolist() for p in q] for c, q in letters.items()}) + '\n'
 )
-Image.fromarray(atlas).save(root / 'src/becker.webp', quality=90, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/becker.webp', quality=90, method=6)
 (root / 'tools/storefront/becker.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

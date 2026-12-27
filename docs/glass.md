@@ -10,16 +10,16 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
-- In the south pavilions, `hangPane` in `src/shopPanes.ts` hangs one from the frame you are building in (Place Clichy, the diamond workshops, Rouard). Give the window a real depth behind it, about 70 cm: goods pressed flat against a dark board look painted.
-- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/cours/glazing.ts`, which mirrors the same trees, fronts and gravel as a house window. Skylights mirror the sky.
+- In the south pavilions, `hangPane` in `src/places/bridge/shops/shopPanes.ts` hangs one from the frame you are building in (Place Clichy, the diamond workshops, Rouard). Give the window a real depth behind it, about 70 cm: goods pressed flat against a dark board look painted.
+- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/places/cours/glazing.ts`, which mirrors the same trees, fronts and gravel as a house window. Skylights mirror the sky.
 - An arched window can still have a true mirror: one upright rectangle in the wall's thickness, its upper corners hidden by the wall (the house of Alsace).
 - A pane needs a plain `quad`. A `slab` keeps the house glass, because its triangles do not form a rectangle for `panes.ts`.
-- Trees are mirrored as rough masses of 360 plates. Where they stand close before a great window, add the window to `greatWindows` in `src/treeCrown.ts`, and they are mirrored leaf by leaf.
+- Trees are mirrored as rough masses of 360 plates. Where they stand close before a great window, add the window to `greatWindows` in `src/plants/treeCrown.ts`, and they are mirrored leaf by leaf.
 - Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners.
 - Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 
-- Windows of houses and pavilions are too many and too small for a true mirror. Use `backedPane` from `src/kit.ts`, or name a painted shape `glazed window …` and leave its frame out of it. Both carry `src/renderer/houseGlass.ts`.
+- Windows of houses and pavilions are too many and too small for a true mirror. Use `backedPane` from `src/kit/kit.ts`, or name a painted shape `glazed window …` and leave its frame out of it. Both carry `src/renderer/houseGlass.ts`.
 
 ## How it works
 

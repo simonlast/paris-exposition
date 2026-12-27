@@ -14,4 +14,4 @@ bodies. That outline was checked against A47919S and A45523S, so it stays.
 4. `parts.py vL`, then `parts.py vRx`: one mask for every part.
 5. `carve.py vL`, then `carve.py vRx`: a depth for every part, rounded at its
    edge; the slopes that Marigold (OpenRAIL++) sees; dark lines as cuts.
-6. `pack.py vL-h.npz vRx-h.npz` writes both into `src/italy/reliefs.bin`.
+6. `pack.py vL-h.npz vRx-h.npz` writes both into `src/places/italy/reliefs.bin`.

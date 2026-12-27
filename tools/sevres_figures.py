@@ -5,7 +5,7 @@
 The pictures are the walls of the fountain turned upright with the cameras of
 A47066 (the first two) and A47087S (the third), 400 pixels to a metre. The points
 below follow the lines by eye. Each is then drawn to the darkest place across the
-line and thinned out. Writes src/south/sevresFigures.json: strokes in metres, out
+line and thinned out. Writes src/places/south/sevresFigures.json: strokes in metres, out
 from the middle of the fountain and up from the floor.
 """
 from pathlib import Path
@@ -89,5 +89,5 @@ for path, text in zip(sys.argv[1:], ARMS):
     out.append([follow([[float(c) for c in q.split(',')] for q in row.split()], dark) for row in text.strip().splitlines()])
 turn = np.linspace(0, 2 * np.pi, 41)
 out[2].append([[round(1.835 + 0.1025 * np.cos(a), 4), round(0.25 + 0.1025 * np.sin(a), 4)] for a in turn])
-(ROOT / 'src/south/sevresFigures.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+(ROOT / 'src/places/south/sevresFigures.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
 print([sum(len(s) for s in a) for a in out])

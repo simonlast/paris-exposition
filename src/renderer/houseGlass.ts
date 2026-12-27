@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { paneTilt } from '../cours/glazing.ts'
+import { paneTilt } from '../places/cours/glazing.ts'
 
 // Windows of houses and pavilions: closed glass with a dark room or a curtain
 // painted behind it. Too many and too small for true mirrors, so each pixel sends

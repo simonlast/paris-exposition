@@ -23,9 +23,9 @@ await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 const picture = await page.evaluate(
   async (azimuth) => {
     const T = await import('/node_modules/three/build/three.module.js')
-    const { carving, hanging } = await import('/src/carving.ts')
-    const { archRelief, arcProfile, archChart, archTile } = await import('/src/galleryOrnament.ts')
-    const { centralAt } = await import('/src/model.ts')
+    const { carving, hanging } = await import('/src/kit/carving.ts')
+    const { archRelief, arcProfile, archChart, archTile } = await import('/src/places/bridge/galleryOrnament.ts')
+    const { centralAt } = await import('/src/world/model.ts')
     const load = (name) => new T.TextureLoader().loadAsync('/sculpture/' + name + '.webp')
     const { opening } = centralAt(-1)
     const face = arcProfile(opening, 0)

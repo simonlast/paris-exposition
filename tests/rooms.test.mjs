@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import grid from '../src/bounceGrid.json' with { type: 'json' }
+import grid from '../src/baked/bounceGrid.json' with { type: 'json' }
 import { bounceLight } from '../src/renderer/bounce.ts'
 
 const list = (name) => {

@@ -13,10 +13,10 @@ import {
   sink,
   summit,
   tilt,
-} from '../src/flight.ts'
-import { eyeLevel, groundHeight, places, walkable, walkingEye } from '../src/model.ts'
-import { parseBookmark, bookmark } from '../src/bookmark.ts'
-import { comparisonViews, departure } from '../src/matches.ts'
+} from '../src/app/flight.ts'
+import { eyeLevel, groundHeight, places, walkable, walkingEye } from '../src/world/model.ts'
+import { parseBookmark, bookmark } from '../src/app/bookmark.ts'
+import { comparisonViews, departure } from '../src/archive/matches.ts'
 
 const turn = (a, b) => ((((b - a) % 360) + 540) % 360) - 180
 function check(from, to, name) {

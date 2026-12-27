@@ -5,8 +5,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { matches } from '../src/matches.ts'
-import { walkable } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { walkable } from '../src/world/model.ts'
 import { sunAt } from '../src/renderer/sky.ts'
 
 const server = process.env.SITE_URL

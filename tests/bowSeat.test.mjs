@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { ExtendedTriangle } from 'three-mesh-bvh'
-import { bowSeat } from '../src/bowSeat.ts'
+import { bowSeat } from '../src/places/quays/bowSeat.ts'
 
 test('Rol 751 · upholstery turns without folding and meets the cushion and uprights', () => {
   const g = bowSeat()

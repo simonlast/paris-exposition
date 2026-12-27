@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { quay } from '../src/quay.ts'
+import { quay } from '../src/places/quays/quay.ts'
 import { lens } from './galleryRoof.mjs'
 
 test('Rol 751 · landing finial, waist and lower flare follow the measured silhouette', () => {

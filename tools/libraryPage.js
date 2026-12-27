@@ -3,7 +3,7 @@ import { fourthIsOne, plainNumbers } from '/src/geometry/numbers.ts'
 import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
 import { gistOf, mannerOf, wayOf } from '/src/marquetry/apart.ts'
-import { Packer } from '/src/workshop/pack.ts'
+import { Packer } from '/src/loading/workshop/pack.ts'
 import { stretches, toNumbers } from '/src/renderer/keep.ts'
 
 // A description, and behind it the lists.
@@ -182,7 +182,7 @@ export async function handOver() {
       },
     }
     // It looks for the probe as it loads.
-    import('/src/world.ts').then(({ world }) => world(document.querySelector('#view'))).catch(reject)
+    import('/src/app/world.ts').then(({ world }) => world(document.querySelector('#view'))).catch(reject)
   })
   // What was not joined is drawn from its own numbers.
   let scene = joined.groups[0].mesh

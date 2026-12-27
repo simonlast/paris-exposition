@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { portal } from '../src/quayPortal.ts'
+import { portal } from '../src/places/quays/quayPortal.ts'
 import { lens } from './galleryRoof.mjs'
 
 const parts = [],

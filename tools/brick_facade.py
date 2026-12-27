@@ -1,9 +1,9 @@
 """Draw the patterned brickwork of the west shops gallery and its end pavilion.
 
 Every motif is laid out in metres as read from A45551 and A45506, squared up
-with the cameras of src/esplanadeSurvey.ts: the plates resolve the pattern but
+with the cameras of src/archive/surveys/esplanadeSurvey.ts: the plates resolve the pattern but
 not single bricks, so the bricks are drawn here at the size the pattern sets.
-Writes public/south/brick.webp and src/south/brickAtlas.json.
+Writes public/south/brick.webp and src/places/south/brickAtlas.json.
 
     python tools/brick_facade.py
 """
@@ -206,5 +206,5 @@ if __name__ == '__main__':
         where[n] = [x / W, 1 - h / H, (x + w) / W, 1]
         x += w + 8
     cv2.imwrite(str(ROOT / 'public/south/brick.webp'), sheet[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 88])
-    (ROOT / 'src/south/brickAtlas.json').write_text(json.dumps({k: [round(v, 5) for v in q] for k, q in where.items()}) + '\n')
+    (ROOT / 'src/places/south/brickAtlas.json').write_text(json.dumps({k: [round(v, 5) for v in q] for k, q in where.items()}) + '\n')
     print(sheet.shape, where)

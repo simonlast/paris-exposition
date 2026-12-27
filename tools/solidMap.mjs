@@ -1,5 +1,5 @@
 // What stands in a visitor's way off the lawns, read off the finished fair. The
-// outlines in src/model.ts are drawn by hand and forget a terrace wall or a stall.
+// outlines in src/world/model.ts are drawn by hand and forget a terrace wall or a stall.
 // This only ever closes ground, and only where something stands between the knee
 // and the head.
 import * as T from 'three'
@@ -20,7 +20,7 @@ const noFloor = /water|Netherlands inside/i
 // The doors of the Italian hall open for whoever comes up to them, and what fills
 // the hall until then goes away. The low gates round the middle of the Cour des
 // Métiers are drawn shut, as in 1925, but a visitor passes them to reach the lawns.
-// That is a choice for walking, like lawnGates in src/lambertSites.ts.
+// That is a choice for walking, like lawnGates in src/places/lambert/lambertSites.ts.
 const givesWay = /^(Italy · (left|right|core) |cast court gate$)/
 const spread = [0.1, 1, 1.9].flatMap((a) => [0.1, 1, 1.9].map((b) => [a, b]))
 
@@ -247,11 +247,11 @@ function closeShrubs(map, plants, floor) {
   }
 }
 
-// The file src/solids.json for a finished scene.
+// The file src/baked/solids.json for a finished scene.
 export async function bakeSolids(scene, beds, mod) {
-  const { pavedGround, pavedHeight } = await mod('model')
-  const { inFair } = await mod('fair')
-  const { survey } = await mod('survey')
+  const { pavedGround, pavedHeight } = await mod('world/model')
+  const { inFair } = await mod('world/fair')
+  const { survey } = await mod('archive/surveys/survey')
   const read = solids(scene, { clear: pavedGround, floor: pavedHeight, inFair })
   return packSolids(read, survey, shrubs(scene, beds), pavedHeight)
 }

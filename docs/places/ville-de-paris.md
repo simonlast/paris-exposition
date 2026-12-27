@@ -2,7 +2,7 @@
 
 Plot 94, R38 on plan VI of the official report: a long white pavilion with a portal three storeys high, east of the club of the architects. Behind its forecourt with the fountain R40 comes, at the east end, the Jardin des Oiseaux (R36 bis) with the portico of the marble works of Saint-Pons (R36), plot 94b here.
 
-`src/outer/villePlan.ts` holds the measures, `ville.ts` the building, `villeIron.ts` the ironwork by Baguès, `villeMarble.ts` the garden, `tools/ville.py` the marble.
+`src/places/outer/villePlan.ts` holds the measures, `ville.ts` the building, `villeIron.ts` the ironwork by Baguès, `villeMarble.ts` the garden, `tools/ville.py` the marble.
 
 ## Evidence
 
@@ -13,7 +13,7 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 - **Portal, close up.** The frames of the door step back from the face of the wall, 16 cm wide each: every one has a shadow under the one outside it. The arms lie in a sunk square, with a full shield, a crown that widens upwards and a scroll at each shoulder. The two great vases have a pier of blocks up each side that becomes the handle and curls into a shell. Their stone is a neutral grey beside the wall, not blue.
 
 - **Cages.** 1.24 m square, floor 0.61 m and rim 1.73 m above the beds, from A45409S and plate LXXX solved together. Plan VI draws squares of 1.2 m.
-- **Kiosks of the wine office**, R34 bis: `src/outer/vin.ts`, measures as `vin` in `villePlan.ts`. Plan VI has every post of the row: two eight-sided pavilions, two galleries and a middle one open to the garden. Plate LXXX through its solved camera gives the frieze at 3.4 to 3.9 m, the tent roofs up to 5.6 m, the names OFFICE NATIONAL DU VIN, VOUVRAY and SAUMUR, the dark back wall with its openings and the hooped chairs. The southern half repeats the northern one. Colours are inferred, since the plate has none.
+- **Kiosks of the wine office**, R34 bis: `src/places/outer/vin.ts`, measures as `vin` in `villePlan.ts`. Plan VI has every post of the row: two eight-sided pavilions, two galleries and a middle one open to the garden. Plate LXXX through its solved camera gives the frieze at 3.4 to 3.9 m, the tent roofs up to 5.6 m, the names OFFICE NATIONAL DU VIN, VOUVRAY and SAUMUR, the dark back wall with its openings and the hooped chairs. The southern half repeats the northern one. Colours are inferred, since the plate has none.
 - **Kerbs.** On the side of the pavilion the outer kerb is set with white and dark tiles by turns, on plate LXXX. The caption names the garden's makers: composed by Albert Laprade, tiles by the Carreleurs de Paris, cages by the Charpentiers de Paris and Baudet-Donon. By then the beds had grown full, and the daisies of A45409S were over.
 - **Portico, long view.** Plate LXXX of the report's volume XI ([Cnum](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11), link only) looks along it from the west end of the cages: seven slightly pointed arches on six pale columns, stepped blocks over the capitals, pots on a low wall 0.5 m above the platform, shrubs before it, slabs of dark marble on the back wall. The camera was solved on two cages and the six columns. At the far end stand the timber kiosks of the wines, R34 bis: OFFICE NATIONAL DU VIN, and VOUVRAY and SAUMUR on their friezes.
 
@@ -29,7 +29,7 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 
 ## The fountain by Roux-Spitz
 
-R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts`, measures in `rouxSpitzPlan.ts`. It stands on the axis of [Moser's garden](club.md), 61 m from the camera of A45406S.
+R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/places/outer/rouxSpitz.ts`, measures in `rouxSpitzPlan.ts`. It stands on the axis of [Moser's garden](club.md), 61 m from the camera of A45406S.
 
 - **Evidence.** Plate LXXVIII of the report's volume XI shows it close by, A45406S from afar and in colour, plan VI its place and its eight sides. The heights of the three steps agree between plate and photograph to about 1 %: 2.8, 4.4 and 6.1 m.
 - **The relief.** The print shows leaves and stems with deep cuts between them on the upper part and the outline of a figure lower down, about 40 pixels wide. Only the cuts that can be seen are cut. The figure is left out. The other three faces repeat this one.

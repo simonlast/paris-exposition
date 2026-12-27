@@ -1,6 +1,6 @@
 # House of Swiss tourism
 
-1925, plot 81, G 110 on plan V. Architect not yet found. Code: `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`.
+1925, plot 81, G 110 on plan V. Architect not yet found. Code: `src/places/outer/suisse.ts`, measures in `src/places/outer/suissePlan.ts`.
 
 ## Evidence
 

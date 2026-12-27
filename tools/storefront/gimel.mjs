@@ -10,8 +10,8 @@ import { capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { on, pose, stock } from './parts.mjs'
 import { cobbler, curve } from './shoes.mjs'
-import { sail } from '../../src/awning.ts'
-import { fronts, gimelScale } from '../../src/gimelPlan.ts'
+import { sail } from '../../src/places/bridge/shops/awning.ts'
+import { fronts, gimelScale } from '../../src/places/bridge/shops/gimelPlan.ts'
 
 const kit = stock(new URL('./gimel.json', import.meta.url))
 const { parts, part, grid, box, tube, bake } = kit
@@ -388,7 +388,7 @@ const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] // pre
 }
 
 for (const g of parts) for (const p of g.p) p.x += fronts.gimel.offset
-bake(new URL('../../src/gimel.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/gimel.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth'],
   scale: gimelScale,
   cell: 0.03,

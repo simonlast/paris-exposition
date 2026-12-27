@@ -7,7 +7,7 @@
 // Usage: node tools/storefront/kiss.mjs
 import { readFileSync } from 'node:fs'
 import { CatmullRomCurve3 } from 'three'
-import { smithy } from '../../src/kissPlan.ts'
+import { smithy } from '../../src/places/bridge/shops/kissPlan.ts'
 import { V } from './cloth.mjs'
 import { on, pose, stock } from './parts.mjs'
 
@@ -1090,7 +1090,7 @@ const relief = (n, finish) => {
   const d = Math.max(0, n.dot(lamp))
   return 0.2 + 0.62 * d + 1.9 * d ** 14
 }
-bake(new URL('../../src/kiss.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/kiss.bin', import.meta.url), {
   relief,
   finishes: ['steel', 'iron', 'forge', 'wood', 'goods', 'gloss', 'glaze', 'cloth'],
   low: V(smithy.left - 0.05, 0.12, smithy.back - 0.06),

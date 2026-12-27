@@ -1,7 +1,7 @@
 // Camera census of visible shop faces, not an assignment of occupants.
 // Axes are those of model.ts. Count the two faces of through galleries
 // separately so a missing back window cannot pass on the front alone.
-import { galleryAt, landingAt, places, walkingEye, walkable } from '../src/model.ts'
+import { galleryAt, landingAt, places, walkingEye, walkable } from '../src/world/model.ts'
 
 export function shopViews() {
   const views = {}

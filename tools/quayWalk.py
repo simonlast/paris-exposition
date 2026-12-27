@@ -1,5 +1,5 @@
 """Where a visitor can stand below the street: the river stairs, both low quays
-and the gangways. Writes src/quayWalk.json, read by src/quayFloor.ts.
+and the gangways. Writes src/baked/quayWalk.json, read by src/world/quayFloor.ts.
 
   node tools/bounce.mjs && python3 tools/quayWalk.py [--picture=file.png]
 
@@ -219,7 +219,7 @@ for side, name in ((1, 'south'), (-1, 'north')):
     full = fill(side)
     if side < 0:
         # Behind the open leaves of the north gate lies only a dark backdrop. See
-        # gateReveal in src/northQuay.ts for its frame.
+        # gateReveal in src/places/quays/northQuay.ts for its frame.
         dx = west + (np.arange(across) + 0.5)[:, None] * cell + 30.94
         dz = -(near + (np.arange(deep) + 0.5) * cell) - 0.1 * (dx - 30.94) + 68.15
         turn = np.radians(-50)
@@ -240,7 +240,7 @@ for side, name in ((1, 'south'), (-1, 'north')):
         about = slice(i - 140, i + 60)
         on[about] &= ~brink(height[about])
     room = roomy(on)
-    # The bridge and its head have rules of their own, in src/model.ts.
+    # The bridge and its head have rules of their own, in src/world/model.ts.
     x = np.abs(west + (np.arange(across) + 0.5) * cell)[:, None]
     inland = near + (np.arange(deep) + 0.5) * cell
     height[(x < 19.4) | ((x < 28) & (inland < 71) & (height > -0.3))] = np.nan
@@ -254,7 +254,7 @@ for side, name in ((1, 'south'), (-1, 'north')):
     print(name, 'walkable m2', room.sum() * cell**2, 'lowest', np.nanmin(height), 'highest', np.nanmax(height), 'runs', len(runs) // 2)
     pictures += [(full, height, room), (full, low, fits)]
 
-json.dump(out, open('src/quayWalk.json', 'w'), separators=(',', ':'))
+json.dump(out, open('src/baked/quayWalk.json', 'w'), separators=(',', ':'))
 for a in sys.argv:
     if a.startswith('--picture='):
         from PIL import Image

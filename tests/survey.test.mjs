@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { edge, inFair } from '../src/fair.ts'
+import { edge, inFair } from '../src/world/fair.ts'
 import { existsSync } from 'node:fs'
-import { matches, comparisonViews, departureHeight, findMatch } from '../src/matches.ts'
-import { survey } from '../src/survey.ts'
-import { airspace, extent, flightFloor, places, stops } from '../src/model.ts'
+import { matches, comparisonViews, departureHeight, findMatch } from '../src/archive/matches.ts'
+import { survey } from '../src/archive/surveys/survey.ts'
+import { airspace, extent, flightFloor, places, stops } from '../src/world/model.ts'
 import { sizeOf } from './jpeg.mjs'
 import { canLeave } from './leave.mjs'
-import { future } from '../src/future.ts'
-import crops from '../src/plateCrops.json' with { type: 'json' }
+import { future } from '../src/places/bridge/shops/future.ts'
+import crops from '../src/archive/surveys/plateCrops.json' with { type: 'json' }
 import images from '../public/data/images.json' with { type: 'json' }
 
 test('Each camera study opens a credited original, separate from the fixed benchmark', () => {

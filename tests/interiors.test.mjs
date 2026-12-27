@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { outer, passages } from '../src/outer/plan.ts'
-import { bearing, front } from '../src/italy/plan.ts'
-import { direct, route } from '../src/route.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { outer, passages } from '../src/places/outer/plan.ts'
+import { bearing, front } from '../src/places/italy/plan.ts'
+import { direct, route } from '../src/app/route.ts'
 
 test('A visitor can walk up the steps into the Italian hall', () => {
   const steps = passages[1]

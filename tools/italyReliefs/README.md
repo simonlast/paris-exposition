@@ -1,6 +1,6 @@
 # Italy's carved front
 
-Makes `src/italy/reliefs.bin` from A47919S and A45523S. Run in an empty working
+Makes `src/places/italy/reliefs.bin` from A47919S and A45523S. Run in an empty working
 folder with the Python described in `tools/sculpture/README.md`:
 
     python -P solve.py al    # fine surface of both medallions (two plates, one height field)

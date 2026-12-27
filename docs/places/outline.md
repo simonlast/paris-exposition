@@ -1,6 +1,6 @@
 # The outline, gates and fences
 
-The fair was a closed ring with gates in it. One file holds the ring, `src/fair.ts`: the outline that people walk inside, 17 entrances, and 19 lengths of fence, wall or building between them. Each has its kind, its height, what it was read from and how many metres it may be out. Change a point there and everything that reads the edge follows. The corners of the board fence are in `src/gates/fencePlan.ts`, and a test keeps the two together.
+The fair was a closed ring with gates in it. One file holds the ring, `src/world/fair.ts`: the outline that people walk inside, 17 entrances, and 19 lengths of fence, wall or building between them. Each has its kind, its height, what it was read from and how many metres it may be out. Change a point there and everything that reads the edge follows. The corners of the board fence are in `src/places/gates/fencePlan.ts`, and a test keeps the two together.
 
 ## Evidence
 
@@ -25,15 +25,15 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Porte Albert I<sup>er</sup>, the board fences on both banks as far as the Pont de l'Alma | Plans IX, X and XI | Everything above the ground. The four small pavilions with a pointed front, their turnstiles and the plank gates stand where plan XI draws them, but walls, windows and roofs are inferred. The gate at the Pont de l'Alma has plank leaves only, without its two piers |
 | Trees of the Cours Albert I<sup>er</sup> | 170 trunks read from plans IX and XI | 29 more fill gaps in the rows. Heights |
 
-The two streets outside the fence, rue de Constantine and rue Fabert, are built as far as the house fronts: kerbs traced from the photograph from the air (`FLANKS` in `tools/parisCity.py`), a smooth dark road and slab footways after A47114 and A48046S. Gas lamps go on at the 27 m of A48046S. Those rows are inferred, and so are all lamps on the house side (`src/gates/streetLamps.ts`).
+The two streets outside the fence, rue de Constantine and rue Fabert, are built as far as the house fronts: kerbs traced from the photograph from the air (`FLANKS` in `tools/parisCity.py`), a smooth dark road and slab footways after A47114 and A48046S. Gas lamps go on at the 27 m of A48046S. Those rows are inferred, and so are all lamps on the house side (`src/places/gates/streetLamps.ts`).
 
-The place at the Pont des Invalides, outside the fence, follows the slanted air photograph A-144_0024, laid flat with the camera that `tools/placeCamera.py` solves on the fins of the gate. The south kerb comes from plan IX. Its kerbs and islands are in `src/ground/layout.ts`, its tram tracks too, its lamps in `src/gates/streetLamps.ts` and its trees in `src/gates/albertTrees.ts`. The lamp patterns are inferred, and nothing that the photograph does not show was added.
+The place at the Pont des Invalides, outside the fence, follows the slanted air photograph A-144_0024, laid flat with the camera that `tools/placeCamera.py` solves on the fins of the gate. The south kerb comes from plan IX. Its kerbs and islands are in `src/ground/layout.ts`, its tram tracks too, its lamps in `src/places/gates/streetLamps.ts` and its trees in `src/places/gates/albertTrees.ts`. The lamp patterns are inferred, and nothing that the photograph does not show was added.
 
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
 ## The amusement park and the railway
 
-West of the Pont des Invalides. The front is in `src/outer/parkFront.ts`, the quay and deck in `parkDeck.ts`, the coaster in `coaster.ts`, all measures in `parkPlan.ts`, the railway in `quayLine.ts`.
+West of the Pont des Invalides. The front is in `src/places/outer/parkFront.ts`, the quay and deck in `parkDeck.ts`, the coaster in `coaster.ts`, all measures in `parkPlan.ts`, the railway in `quayLine.ts`.
 
 - Cameras of A48037S and A73796X were solved together on the 60 equal bays, and A-144_0048 gives the depth.
 - The second hill of the coaster was over a metre too high. Its height now fits both photographs.
@@ -56,23 +56,23 @@ West of the Pont des Invalides. The front is in `src/outer/parkFront.ts`, the qu
 - The rue de Constantine is 12 m wide from kerb to kerb and the rue Fabert 9 m. The ground of the city, not of the fair, draws both from kerb to kerb.
 - The lamps of A47114 are 4.2 m high. Lower ones would stand in the road.
 - The trees of the four groves stand at the trunks of the plans, in rows 5.33 m apart.
-- The Porte de Latour-Maubourg is a footbridge, not a gate in the fence: stairs up at the toy village, an iron bridge over the avenue at 6 m, two pylons 26 m tall, and stairs down on the far side. It is in `src/gates/maubourg.ts`.
-- The gate of the avenue Victor-Emmanuel III is two equal pavilions 32.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/gates/victor.ts`, the plan and the walls in `src/gates/victorPlan.ts`.
+- The Porte de Latour-Maubourg is a footbridge, not a gate in the fence: stairs up at the toy village, an iron bridge over the avenue at 6 m, two pylons 26 m tall, and stairs down on the far side. It is in `src/places/gates/maubourg.ts`.
+- The gate of the avenue Victor-Emmanuel III is two equal pavilions 32.6 m apart, with a deck at 5.45 m, fins of 8.3 m and pairs of 12 m. The heights come from the air photograph A-144_0048, solved on fifteen points of plan VII. The plan and the photograph then agree to about 0.3 m. The shape is in `src/places/gates/victor.ts`, the plan and the walls in `src/places/gates/victorPlan.ts`.
 - Plates VII and IX put the two halves 34 m apart and the air photograph 32.6 m. The bridge is straight, so the west half follows the axis of plan VII. L'Art en Alsace leans against its back: move them together.
 - The kerbs of the avenue come from the same plans and end at the balustrade of the Pont des Invalides. The roadway is dark in every air photograph.
 - The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
 - The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it. Only the palaces interrupt it.
 - Plan V carries the fence across the low quay to the river at x 186. In A-144_0029, on 24 May 1925, the quay is open there and white boards close it at x 315, so that is where the walk ends.
-- The far banks repeat one 24 m stretch of boards (`reaches` in `src/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
+- The far banks repeat one 24 m stretch of boards (`reaches` in `src/places/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
 
 ## Traps
 
 - `Fence Petit Palais` ends at (86, -204.4), because our plot 63b stands on the rest of the line. Plan VI runs on to (65.5, -196).
-- The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/backdrop/city.ts`.
+- The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/places/city/city.ts`.
 - The outline runs beyond the fence on purpose at the Porte d'Honneur, at the Porte de la Concorde and round the two station trenches.
 - The cameras of the street gates stand outside the fence, on the public pavement. The outline opens there into the rue de l'Université and the rue Saint-Dominique, between the house fronts, never through a house (it did until 22 December 2026, and from inside the corner house one saw a bare plot). Cameras A73233X and A47249S solve to a few metres inside a front, so their place is a little wrong.
-- `src/model.ts` may not import three.js, so corners and collision live in `plan.ts` and `fencePlan.ts`, and the shapes elsewhere.
+- `src/world/model.ts` may not import three.js, so corners and collision live in `plan.ts` and `fencePlan.ts`, and the shapes elsewhere.
 
 ## Open
 

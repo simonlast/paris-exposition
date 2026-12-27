@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { plate, outline } from '../src/scoring/ronde.ts'
+import { plate, outline } from '../src/archive/scoring/ronde.ts'
 const server = process.env.SITE_URL
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4222 } })

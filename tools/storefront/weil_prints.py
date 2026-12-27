@@ -1,6 +1,6 @@
 """Draw the woods, furs, carvings and signs of Fourrures Weil as one atlas.
 
-Writes src/weil.webp, tools/storefront/weil.json (regions) and the reduced
+Writes src/places/bridge/shops/weil.webp, tools/storefront/weil.json (regions) and the reduced
 relief meshes that weil.mjs reads. The plate is black and white, so the woods
 follow the credit "varnished wood" and their relative tone, and hues are
 inferred. Usage: python tools/storefront/weil_prints.py <bold-font.ttf> <panels.json>
@@ -186,7 +186,7 @@ place('harlequin', cloth * (1 + 0.05 * noise(400, 300, 0.7, 5))[..., None], 1732
 # Browsers lose the colour of clear texels, which drew a dark line round every hair.
 # The cut-off is at half, so this floor keeps the colour and stays unseen.
 atlas[..., 3] = np.maximum(atlas[..., 3], 72)
-Image.fromarray(atlas).save(root / 'src/weil.webp', quality=88, method=6, alpha_quality=80)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/weil.webp', quality=88, method=6, alpha_quality=80)
 (root / 'tools/storefront/weil.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

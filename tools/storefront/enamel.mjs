@@ -1,4 +1,4 @@
-// Fers émaillés, plot 13. Bakes src/enamel.bin from the 1925 plate: the
+// Fers émaillés, plot 13. Bakes src/places/bridge/shops/enamel.bin from the 1925 plate: the
 // pierced name board, the iron front and the display behind the glass. Metres
 // in the shop's own frame: x to the right, y up from the deck and z towards the
 // street. Every size on the front was read from the plate straightened at z = 0.
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, floor, plane } from './cloth.mjs'
 import { pose, stock } from './parts.mjs'
-import { front } from '../../src/enamelPlan.ts'
+import { front } from '../../src/places/bridge/shops/enamelPlan.ts'
 
 const here = (f) => new URL(f, import.meta.url)
 const { part, grid, box, tube, emit, random, bake } = stock(here('./enamel.json'))
@@ -774,7 +774,7 @@ for (const [name, p] of Object.entries(ware)) {
       )
 }
 
-bake(new URL('../../src/enamel.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/enamel.bin', import.meta.url), {
   finishes: ['wood', 'glaze', 'goods', 'cloth'],
   low: V(-1.85, 0.15, -1.36),
   dims: [170, 166, 66],

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 
-const files = ['src/bounceGrid.json', 'src/bounce.bin']
+const files = ['src/baked/bounceGrid.json', 'src/baked/bounce.bin']
 const commit = process.argv.find((a) => a.startsWith('--since='))?.slice(8)
 
 function survey([layout, volume]) {
@@ -17,7 +17,7 @@ function survey([layout, volume]) {
   const total = bytes.length / 10
   let first = main + 2 * grid.wings
   const slices = first + grid.rooms.reduce((sum, room) => sum + room.slices, 0)
-  if (total !== slices * layer) throw Error('src/bounce.bin does not fit src/bounceGrid.json')
+  if (total !== slices * layer) throw Error('src/baked/bounce.bin does not fit src/baked/bounceGrid.json')
   return new Map(
     grid.rooms.map((room) => {
       const [a, b] = [first * layer, (first + room.slices) * layer]
@@ -53,7 +53,7 @@ for (const [name, { mean, loose }] of now) {
   if (old) console.log(`${name}: mean light ${old.mean.toPrecision(3)}, now ${mean.toPrecision(3)}`)
   if (Math.abs(change) > 1 / 3)
     faults.push(
-      `${name}: mean light changed by ${Math.round(change * 100)}%. Look at the room. If it is meant, commit src/bounce.bin.`,
+      `${name}: mean light changed by ${Math.round(change * 100)}%. Look at the room. If it is meant, commit src/baked/bounce.bin.`,
     )
 }
 if (faults.length) {

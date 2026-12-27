@@ -20,7 +20,7 @@ All sources are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 1. `sh tools/plants/fetch.sh` downloads the scans into `.test/plants`, outside git.
 2. `node tools/plants/bake.mjs` arranges them into sprigs, renders these with their slopes and thickness, and packs `public/plants`. Set `CHROMIUM` to use a particular browser. Packing needs Python with Pillow and NumPy.
-3. `node tools/plants/grow.mjs` grows the trees into `src/trees.bin`. Its `--check` runs in `npm run check:core`.
+3. `node tools/plants/grow.mjs` grows the trees into `src/plants/trees.bin`. Its `--check` runs in `npm run check:core`.
 
 The branch structure is invented. It follows the space colonisation method of
 Runions, Lane and Prusinkiewicz (2007), with limb widths from da Vinci's rule.

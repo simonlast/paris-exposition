@@ -24,7 +24,7 @@ The article describes box hedges on the terraces and flowering pergolas. The pho
 
 ## In the simulation
 
-The [plan transcription](../../tools/plan.py) places the centre at u238, v779. On the [working grid](../../src/places.json) this gives X40.90, Z228.89 m, 54.61 m south of the centre of the southern Clichy envelope. See the [June registration](../maitrise/README.md) and [independent reviews](../reviews/M92.md).
+The [plan transcription](../../tools/plan.py) places the centre at u238, v779. On the [working grid](../../src/world/places.json) this gives X40.90, Z228.89 m, 54.61 m south of the centre of the southern Clichy envelope. See the [June registration](../maitrise/README.md) and [independent reviews](../reviews/M92.md).
 
 ## The three approaches to La Maîtrise
 

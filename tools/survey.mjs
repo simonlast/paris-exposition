@@ -2,7 +2,7 @@
 // keeping the archive order and both image rectangles from the same run.
 import { chromium } from 'playwright'
 import { existsSync, readFileSync } from 'node:fs'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 import photos from '../public/data/images.json' with { type: 'json' }
 
 const dir = process.env.COMPARE_DIR || '.test/comparisons'

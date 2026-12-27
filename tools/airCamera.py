@@ -19,7 +19,7 @@ SEEN = [(1920.5, 1157.5), (2181.7, 1021.5), (2491.5, 1762.8), (2762, 1596.2)]
 
 
 def project(p, points):
-    """p: x, y, z, yaw, pitch, roll as in src/aerialSurvey.ts."""
+    """p: x, y, z, yaw, pitch, roll as in src/archive/surveys/aerialSurvey.ts."""
     yaw, pitch, roll = (math.radians(v) for v in p[3:])
     ahead = np.array([math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch)])
     right = np.cross(ahead, [0, 1, 0])

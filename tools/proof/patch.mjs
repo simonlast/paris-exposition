@@ -5,7 +5,7 @@ const finer = 'Number(globalThis.proofFiner??1)'
 const rules = [
   // Before anything looks at the shapes.
   {
-    file: 'src/world.ts',
+    file: 'src/app/world.ts',
     find: /^(\s*)drawAlike\(scene\)$/m,
     put: '$1globalThis.proofDetail?.(scene)\n$1drawAlike(scene)',
     for: 'detail',
@@ -31,9 +31,9 @@ const rules = [
     put: `$& * ${finer}`,
     for: 'reference',
   },
-  { file: 'src/foliage.ts', find: '0.12, 1.4)', put: `$& / ${finer}`, for: 'reference' },
+  { file: 'src/plants/foliage.ts', find: '0.12, 1.4)', put: `$& / ${finer}`, for: 'reference' },
   {
-    file: 'src/meadow.ts',
+    file: 'src/plants/meadow.ts',
     find: 'choose(box.distanceToPoint(eye))',
     put: `choose(box.distanceToPoint(eye) / ${finer})`,
     for: 'reference',

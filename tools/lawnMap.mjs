@@ -382,13 +382,13 @@ export function packLawns({ map, shut }) {
 
 // The ground as it is without this map.
 export async function lawnRules(mod) {
-  const { clearGround, pavedHeight } = await mod('model')
-  const { inFair } = await mod('fair')
-  const { quayHeight } = await mod('quayFloor')
-  const { lawnGates } = await mod('lambertSites')
-  const { passages } = await mod('outer/plan')
-  const { gallery } = await mod('clichySites')
-  const { walks } = await mod('outer/moserPlan')
+  const { clearGround, pavedHeight } = await mod('world/model')
+  const { inFair } = await mod('world/fair')
+  const { quayHeight } = await mod('world/quayFloor')
+  const { lawnGates } = await mod('places/lambert/lambertSites')
+  const { passages } = await mod('places/outer/plan')
+  const { gallery } = await mod('places/clichy/clichySites')
+  const { walks } = await mod('places/outer/moserPlan')
   return {
     clear: clearGround,
     floor: pavedHeight,
@@ -409,12 +409,12 @@ export async function lawnRules(mod) {
   }
 }
 
-// The file src/lawns.json for a finished scene. `closed` are the squares beside solid
+// The file src/baked/lawns.json for a finished scene. `closed` are the squares beside solid
 // things, from bakeSolids: nobody leaves a lawn through them.
 export async function bakeLawns(scene, beds, mod, closed) {
   const map = lawnMap(survey(scene, beds), { ...(await lawnRules(mod)), closed })
   // Where a photographer stood in 1925 there was room, even close up to a bed.
-  for (const { x, z, flight } of (await mod('survey')).survey)
+  for (const { x, z, flight } of (await mod('archive/surveys/survey')).survey)
     if (!flight) map.shut.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
   const tiles = Object.entries(packLawns(map)).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`)
   const text = `{\n  "cell": ${cell},\n  "rise": ${rise},\n  "tiles": {\n${tiles.join(',\n')}\n  }\n}\n`

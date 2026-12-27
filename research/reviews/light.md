@@ -5,7 +5,7 @@ Before on the left, after on the right.
 ![Bridge street, arch, forecourt and Primavera](light/walk.jpg)
 ![Comparison plates 11 to 18 after the change](light/plates.jpg)
 
-- Bounced light is traced offline and stored in `src/bounce.bin`. After geometry
+- Bounced light is traced offline and stored in `src/baked/bounce.bin`. After geometry
   or colours change, run `CHROME_PATH=... node tools/bounce.mjs`, then
   `python3 tools/bounce.py 160` (needs numpy and embreex).
 - The volume stops at the esplanade. The Cours-la-Reine keeps the older ambient.

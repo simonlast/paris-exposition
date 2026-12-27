@@ -33,9 +33,9 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'canopy.html')
   const rows = await page.evaluate(async () => {
     const canvas = document.querySelector('canvas')
-    const draw = await (await import('/src/world.ts')).world(canvas)
+    const draw = await (await import('/src/app/world.ts')).world(canvas)
     const gl = canvas.getContext('webgl2')
-    const { walkable } = await import('/src/model.ts')
+    const { walkable } = await import('/src/world/model.ts')
     window.capture = (pose, width, height, ms = 0, crop) => {
       // Check every eye, including lateral offsets and the full retreat.
       // Only the historical plate crops use a surveyed camera off the path.
@@ -47,7 +47,7 @@ try {
         throw Error('Invalid frame')
     }
     // Different amounts of sky, architecture and moving leaves in each pose.
-    const { pomoneTree: tree } = await import('/src/pomoneSeats.ts')
+    const { pomoneTree: tree } = await import('/src/places/pomone/pomoneSeats.ts')
     // Compare the same angular extent against the original 11.71 m tree.
     const scale = tree.height / 11.71
     const results = []
@@ -160,7 +160,7 @@ try {
   // Pull away from the lower Pomone crown at 10 cm intervals. Keep
   // the aim tied to the same part of the crown if the site changes.
   const retreat = await page.evaluate(async () => {
-    const { pomoneTree: tree } = await import('/src/pomoneSeats.ts')
+    const { pomoneTree: tree } = await import('/src/places/pomone/pomoneSeats.ts')
     const gl = document.querySelector('canvas').getContext('webgl2')
     const pixels = new Uint8Array(720 * 360 * 4)
     return Array.from({ length: 131 }, (_, i) => {
@@ -217,7 +217,7 @@ try {
     'A47152S-forecourt',
   ]) {
     const data = await page.evaluate(async (key) => {
-      const { matches } = await import('/src/matches.ts')
+      const { matches } = await import('/src/archive/matches.ts')
       const { crops, cropName } = await import('/tools/crops.mjs')
       const [id, , width, height, x, y, w, h] = crops.find(([id, label]) => cropName(id, label) === key)
       const img = new Image()

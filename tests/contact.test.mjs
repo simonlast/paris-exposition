@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { matches } from '../src/matches.ts'
-import { pavilionContact } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { pavilionContact } from '../src/world/model.ts'
 test('Contact shading reaches all five pavilion lenses and their walkable starting points', () => {
   for (const id of ['A47102S', 'A47152S', 'A45587S', 'A45534', 'A45536']) {
     const { x, z, y, eye } = matches.find((m) => m.id === id)

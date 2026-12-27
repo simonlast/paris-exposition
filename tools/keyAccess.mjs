@@ -3,14 +3,14 @@
 import * as T from 'three'
 import { localVisibility } from './cosineAccess.mjs'
 import { readFileSync } from 'node:fs'
-import { decodeGilding } from '../src/gilding.ts'
-import { seineFrame } from '../src/bridgeSurvey.ts'
+import { decodeGilding } from '../src/kit/gilding.ts'
+import { seineFrame } from '../src/archive/surveys/bridgeSurvey.ts'
 import { keyBlockers } from './keyBlockers.mjs'
-import { keyCasting } from '../src/keyCasting.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 
 const shape = keyCasting()
 const range = 0.68
-const data = readFileSync(new URL('../src/gilding.bin', import.meta.url))
+const data = readFileSync(new URL('../src/kit/gilding.bin', import.meta.url))
 const { main } = decodeGilding(
   data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
 ).nymphs

@@ -43,7 +43,7 @@ Cuts every triangle into 4, 9 or 25 before the renderer sees it and moves each n
 
 ## What a renderer has to offer
 
-- `world(canvas, , , opening)` in `src/world.ts` that returns `draw(view, milliseconds)`.
+- `world(canvas, , , opening)` in `src/app/world.ts` that returns `draw(view, milliseconds)`.
 - The line `drawAlike(scene)` after everything is in the scene. Finer shapes go in just before it.
 - If the picture goes on improving after it opens, a promise from `draw.settled()`. Looks and speed are measured after it, and the wait is reported.
 - A drawn picture that can be read from the canvas in the same task as `draw`.

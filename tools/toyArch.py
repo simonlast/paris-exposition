@@ -1,6 +1,6 @@
 """Flowers of the toy village's arches, read where they stand on A47245S.
 
-The front of the north arch is laid flat with the camera of src/gates/survey.ts. White paint is
+The front of the north arch is laid flat with the camera of src/places/gates/survey.ts. White paint is
 what is lighter than its surroundings, so cast shadows fall away. Whole sprays seen elsewhere on
 the arch fill what the fence, the notices or the arch itself hide. The blue ground with its
 grain is a picture of its own.
@@ -26,7 +26,7 @@ TURN = math.radians(-6.2)
 
 
 def camera(plate):
-    text = open("src/gates/survey.ts").read()
+    text = open("src/places/gates/survey.ts").read()
     text = text[text.index("id: '%s'" % plate):][:700]
     return {k: float(re.search(r"\b%s: ([-\d.]+)" % k, text).group(1))
             for k in ("x", "y", "z", "yaw", "pitch", "roll", "fov", "shift")}

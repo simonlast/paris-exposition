@@ -2,7 +2,7 @@
 
 Draws the view of each photo with the sun at every hour of its day, beside the
 plate: pick the tile whose shadows fall as in the plate, then set the hour in
-src/parisLight.ts. Needs the triangles of the last `node tools/bounce.mjs`.
+src/light/parisLight.ts. Needs the triangles of the last `node tools/bounce.mjs`.
 
   python3 tools/light/hours.py A45607S:182 A47100:267 [--hours=8,8.5,9] [--near=70] [--ahead=28]
 

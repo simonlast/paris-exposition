@@ -1,5 +1,5 @@
 // Impressions Paul Dumas, plot 29, printed cloths, by René Herbst. Bakes
-// src/dumas.bin: two skirts and a gown in each window, the folding cards, the
+// src/places/bridge/shops/dumas.bin: two skirts and a gown in each window, the folding cards, the
 // letters of the head and the things seen through the door. Maciet 309-20-34
 // shows all of it. Outlines and folds are read from its pixels and set at the
 // depth where each piece meets the boards. x to the right, y up, z to the road.
@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { V } from './cloth.mjs'
 import { fall, ground, openness, skin, solid, stuffs } from './drape.mjs'
 import { pose, on, stock } from './parts.mjs'
-import { dumasStrokes } from '../../src/dumasName.ts'
-import { dumasLens as lens, dumasFloors } from '../../src/dumasPlan.ts'
+import { dumasStrokes } from '../../src/places/bridge/shops/dumasName.ts'
+import { dumasLens as lens, dumasFloors } from '../../src/places/bridge/shops/dumasPlan.ts'
 
 const kit = stock(new URL('./dumas.json', import.meta.url))
 const { part, grid, box, tube, lathe, random, bake } = kit
@@ -1142,7 +1142,7 @@ for (const [order, { width, points }] of strips.entries()) {
 }
 
 for (const [k, n] of Object.entries(Object.groupBy(kit.parts, (g) => g.finish))) if (n.some((g) => g.p.some((q) => !isFinite(q.x + q.y + q.z)))) throw Error('Bad vertex in ' + k) // prettier-ignore
-bake(new URL('../../src/dumas.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/dumas.bin', import.meta.url), {
   finishes: ['cloth', 'goods', 'gloss'],
   low: V(-1.85, 0.2, -5.6),
   dims: [170, 160, 262],

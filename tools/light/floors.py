@@ -47,7 +47,7 @@ def nearby(x, z, w, d):
 
 def heights(p):
     script = (
-        "import {groundHeight} from './src/model.ts';let s='';process.stdin.on('data',d=>s+=d)"
+        "import {groundHeight} from './src/world/model.ts';let s='';process.stdin.on('data',d=>s+=d)"
         ".on('end',()=>console.log(JSON.stringify(JSON.parse(s).map(([x,z])=>groundHeight(x,z)))))"
     )
     run = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(p.tolist()), text=True, capture_output=True, check=True)

@@ -2,8 +2,8 @@ import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
 import streets from './streetKerbs.json' with { type: 'json' }
-import { tramTrack } from '../backdrop/concordePlan.ts'
-import { albertKerbs } from '../albert/kerbs.ts'
+import { tramTrack } from '../places/city/concordePlan.ts'
+import { albertKerbs } from '../places/albert/kerbs.ts'
 import { kerbWidth, refuges, roadway, verge, vergeHeight } from './layout.ts'
 import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 

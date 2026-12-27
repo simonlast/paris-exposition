@@ -1,5 +1,5 @@
 // The stored light of the whole fair in two files, so that nobody waits at the gate for that of
-// distant rooms. src/bounce.bin itself stays as the bake writes it (tools/bounce.py).
+// distant rooms. src/baked/bounce.bin itself stays as the bake writes it (tools/bounce.py).
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -43,7 +43,7 @@ export function cut(planes, grid, runs) {
 }
 
 // The grown trees, with the same byte of every node and of every leaf behind each other. That
-// packs a sixth tighter, and nothing is lost (`inRows` in src/treeMesh.ts puts it back).
+// packs a sixth tighter, and nothing is lost (`inRows` in src/plants/treeMesh.ts puts it back).
 export function planesOfTrees(plain) {
   const words = new Uint32Array(plain.buffer, plain.byteOffset, plain.length >> 2)
   const heads = [],
@@ -81,7 +81,7 @@ export function treeFile() {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     load(id) {
       if (id !== '\0' + name) return
-      const whole = join(root, 'src/trees.bin')
+      const whole = join(root, 'src/plants/trees.bin')
       if (!building) return `export { default } from ${JSON.stringify(whole + '?url')}`
       const packed = readFileSync(whole)
       const mark = createHash('sha256').update(packed).update(`${planesOfTrees}`)
@@ -95,7 +95,7 @@ export function treeFile() {
     // Tests plant the trees from the file itself. Nobody who visits asks for that one.
     generateBundle(_, bundle) {
       for (const [key, { originalFileNames }] of Object.entries(bundle))
-        if (originalFileNames?.includes('src/trees.bin')) delete bundle[key]
+        if (originalFileNames?.includes('src/plants/trees.bin')) delete bundle[key]
     },
   }
 }
@@ -112,12 +112,12 @@ export function lightParts() {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     load(id) {
       if (id !== '\0' + name) return
-      const whole = join(root, 'src/bounce.bin')
+      const whole = join(root, 'src/baked/bounce.bin')
       if (!building)
         return `import url from ${JSON.stringify(whole + '?url')}
 export default [{ url }]`
       const packed = readFileSync(whole)
-      const grid = JSON.parse(readFileSync(join(root, 'src/bounceGrid.json'), 'utf8'))
+      const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
       const parts = runsOf(grid)
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })

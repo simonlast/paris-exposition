@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { clearGround, foothold, groundHeight } from '../src/model.ts'
-import { lalique, laliqueInside } from '../src/south/gardenPavilionSites.ts'
-import { roll } from '../src/south/laliqueCeiling.ts'
-const grid = JSON.parse(readFileSync(new URL('../src/bounceGrid.json', import.meta.url), 'utf8'))
+import { clearGround, foothold, groundHeight } from '../src/world/model.ts'
+import { lalique, laliqueInside } from '../src/places/south/gardenPavilionSites.ts'
+import { roll } from '../src/places/south/laliqueCeiling.ts'
+const grid = JSON.parse(readFileSync(new URL('../src/baked/bounceGrid.json', import.meta.url), 'utf8'))
 
 const turn = (lalique.bearing * Math.PI) / 180
 // The pavilion's own axes: u to the right of its front, v out of the front.
@@ -88,14 +88,14 @@ test('The ceiling runs down to the walls in one curve and lies level in the corn
 })
 
 test('Collectionneur · the light of the boudoir moves with the house', async () => {
-  const { salon, ground } = await import('../src/south/hotelSites.ts')
-  const { nook } = await import('../src/south/collectionneur.ts')
+  const { salon, ground } = await import('../src/places/south/hotelSites.ts')
+  const { nook } = await import('../src/places/south/collectionneur.ts')
   const room = grid.rooms.find((r) => r.name === 'Boudoir of the Collectionneur')
   // The middle of the room, 1.8 m in from its chimney wall.
   const at = ground(salon.half[3] - 0.16 - 1.37 * 0.9, nook.window)
   const miss = Math.hypot(room.at[0] - at.x, room.at[2] - at.z)
   assert.ok(
     miss < 0.02,
-    `Set "at" of ${room.name} in src/bounceGrid.json to x ${at.x.toFixed(3)}, z ${at.z.toFixed(3)}`,
+    `Set "at" of ${room.name} in src/baked/bounceGrid.json to x ${at.x.toFixed(3)}, z ${at.z.toFixed(3)}`,
   )
 })

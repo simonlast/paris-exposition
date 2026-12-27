@@ -19,7 +19,7 @@ def panel(h,cell,cx,cy,keep,target,floor=.0015,tone=None):
     n=np.stack([s(n[...,j]) for j in range(3)],1);n/=np.linalg.norm(n,axis=1,keepdims=True)
     v=v+[cx,cy,0]
     return v,n,s(ao),f
-def write(parts,path=pathlib.Path(__file__).parents[2]/'src/italy/reliefs.bin'):
+def write(parts,path=pathlib.Path(__file__).parents[2]/'src/places/italy/reliefs.bin'):
     out=struct.pack('<I',len(parts))
     for v,n,ao,f in parts:
         mid=(v.min(0)+v.max(0))/2;mid[2]=0;q=np.abs(v-mid).max()/32000

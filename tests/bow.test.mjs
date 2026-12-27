@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { berth, places } from '../src/model.ts'
-import { quayBoat } from '../src/quayBoat.ts'
-import { group } from '../src/kit.ts'
+import { berth, places } from '../src/world/model.ts'
+import { quayBoat } from '../src/places/quays/quayBoat.ts'
+import { group } from '../src/kit/kit.ts'
 import { flush } from './boatFlush.mjs'
 import { visibility } from './sampleSky.mjs'
 import { lens } from './galleryRoof.mjs'
@@ -14,7 +14,7 @@ test('Rol 751 · eight upholstered chair feet contact the deck around an open ov
   group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush(scene, new T.MeshBasicMaterial())
   scene.updateMatrixWorld()
-  const sample = visibility(readFileSync(new URL('../src/deck-sky.png', import.meta.url)))
+  const sample = visibility(readFileSync(new URL('../src/baked/deck-sky.png', import.meta.url)))
   const deck = scene.children.find((o) => o.geometry.name === 'Poiret bow')
   const seats = scene.children.find((o) => o.geometry.name === 'Poiret upholstered seat')
   assert.equal(seats.count, 2)

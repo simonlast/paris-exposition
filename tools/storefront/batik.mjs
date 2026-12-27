@@ -1,5 +1,5 @@
-// Le Batik Français, plot WSEnd2. Bakes src/batik.bin. Metres in the shop's own
-// frame, see src/batikPlan.ts. The front is read from the photograph EALP 0 223
+// Le Batik Français, plot WSEnd2. Bakes src/places/bridge/shops/batik.bin. Metres in the shop's own
+// frame, see src/places/bridge/shops/batikPlan.ts. The front is read from the photograph EALP 0 223
 // and the display from the report plate XV, both through a fitted camera.
 import { readFileSync } from 'node:fs'
 import { Matrix3, Matrix4 } from 'three'
@@ -9,8 +9,8 @@ import { mannequins } from './mannequin.mjs'
 import { latticeDress } from './batik_dress.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { cut } from './wrought.mjs'
-import { atelier } from '../../src/batikPlan.ts'
-import { deckSlope } from '../../src/model.ts'
+import { atelier } from '../../src/places/bridge/shops/batikPlan.ts'
+import { deckSlope } from '../../src/world/model.ts'
 
 const kit = stock(new URL('./batik.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
@@ -1301,7 +1301,7 @@ since('The lady in the')
 }
 
 since('bake(new URL')
-bake(new URL('../../src/batik.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/batik.bin', import.meta.url), {
   finishes: ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth'],
   cell: 0.022,
   low: V(-1.7, 0, -1.65),

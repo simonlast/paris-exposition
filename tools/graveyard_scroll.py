@@ -1,5 +1,5 @@
 """Traces the pierced scrollwork of the Robin tomb by Michel Roux-Spitz in the graveyard of the
-French village, for src/albert/scroll.json.
+French village, for src/places/albert/scroll.json.
 
     python tools/graveyard_scroll.py Monument-Roux-Spitz.png
 
@@ -39,7 +39,7 @@ for i, c in enumerate(contours):
         continue
     holes = [points(contours[j]) for j in range(len(contours)) if tree[0][j][3] == i and cv2.contourArea(contours[j]) > 120]
     polygons.append({"line": points(c), "holes": [q for q in holes if len(q) > 2]})
-out = Path(__file__).parent.parent / "src/albert/scroll.json"
+out = Path(__file__).parent.parent / "src/places/albert/scroll.json"
 out.write_text(json.dumps(polygons, separators=(",", ":")))
 print(len(polygons), "pieces", out.stat().st_size, "bytes", round(h * mm), "mm high")
 cv2.imwrite("/tmp/scroll.png", np.hstack([pale * 255, np.uint8(np.clip(a * 2 + 128, 0, 255))]))

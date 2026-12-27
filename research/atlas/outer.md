@@ -1,6 +1,6 @@
 # Pavilions beyond the two avenues
 
-Code: `src/outer`. Origins and walking limits: `src/outer/plan.ts`. Cameras: `src/outer/survey.ts`.
+Code: `src/places/outer`. Origins and walking limits: `src/places/outer/plan.ts`. Cameras: `src/places/outer/survey.ts`.
 
 ## Halte-relais (plot 110), Marcel Bernard
 

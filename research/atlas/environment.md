@@ -10,7 +10,7 @@ For canopy structure compare [A73764X](../../public/photos/full/A73764X.jpg), [A
 
 ## In the simulation
 
-[Sky](../../src/renderer/sky.ts) · [Haze](../../src/renderer/air.ts) · [Water](../../src/renderer/river.ts) · [Trees](../../src/foliage.ts) · [Clipped crowns](../../src/clippedCrown.ts) · [Paving](../../src/ground.ts) · [Material response](../../src/renderer/mineral.ts)
+[Sky](../../src/renderer/sky.ts) · [Haze](../../src/renderer/air.ts) · [Water](../../src/renderer/river.ts) · [Trees](../../src/plants/foliage.ts) · [Clipped crowns](../../src/plants/clippedCrown.ts) · [Paving](../../src/ground/ground.ts) · [Material response](../../src/renderer/mineral.ts)
 
 ### Vegetation experiments
 

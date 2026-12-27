@@ -1,4 +1,4 @@
-// Ready-made shapes for the published build. The jobs of src/workshop/jobs.ts run
+// Ready-made shapes for the published build. The jobs of src/loading/workshop/jobs.ts run
 // here once instead of in every visitor's browser. vite.config.mjs uses the plugin.
 // Finished files are kept in node_modules/.cache until any source they came from
 // changes. Planting stays with the visitor: it takes 40 MB as a file and a few
@@ -36,7 +36,7 @@ const source = (root) => async () => {
 // One result, packed without loss: a description and then the numbers.
 export async function pack(result) {
   const { MeshoptEncoder } = await import('meshoptimizer')
-  const { numbers } = await import('../src/workshop/stored.ts')
+  const { numbers } = await import('../src/loading/workshop/stored.ts')
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js')
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready])
   const parts = []
@@ -95,8 +95,8 @@ const inUse = (server) =>
 // The jobs done, put the whole fair together and keep what was still made on the way.
 export async function theRest(server, done) {
   const { assemble } = await import('./assemble.mjs')
-  const { recordShapes } = await server.ssrLoadModule('/src/workshop/made.ts')
-  const { collect, receive } = await server.ssrLoadModule('/src/workshop/jobs.ts')
+  const { recordShapes } = await server.ssrLoadModule('/src/loading/workshop/made.ts')
+  const { collect, receive } = await server.ssrLoadModule('/src/loading/workshop/jobs.ts')
   const stand = done.map((result) => receive(result))
   const marks = stand.map((shapes) => shapes.map(mark))
   const record = recordShapes()
@@ -105,7 +105,7 @@ export async function theRest(server, done) {
 }
 if (process.send && process.argv[1] === here && process.argv[4]) {
   const [root, folder, count] = process.argv.slice(2)
-  const { open } = await import('../src/workshop/stored.ts')
+  const { open } = await import('../src/loading/workshop/stored.ts')
   const { reads } = await import('./assemble.mjs')
   const server = await source(root)()
   const names = Array.from({ length: +count }, (_, i) => i).filter((i) =>
@@ -116,12 +116,12 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   for (const file of files) results.push(...(await open(file)))
   const { result, stand, scene, done } = await theRest(server, results)
   const jobs = done.map((job, i) => ({ ...job, data: files[i] }))
-  const { Packer, unpack } = await server.ssrLoadModule('/src/workshop/pack.ts')
+  const { Packer, unpack } = await server.ssrLoadModule('/src/loading/workshop/pack.ts')
   jobs.push({ data: await pack(result), stand, marks: unpack(result.pack).map(mark) })
   // Large shapes go to files by place, and a light version of each stays.
   const { shareOf } = await server.ssrLoadModule('/src/renderer/joined.ts')
   const { cells } = await server.ssrLoadModule('/src/renderer/tiers.ts')
-  const { entrance } = await server.ssrLoadModule('/src/flight.ts')
+  const { entrance } = await server.ssrLoadModule('/src/app/flight.ts')
   const one = (g) => {
     const packer = new Packer()
     packer.add(g)
@@ -141,7 +141,7 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
 } else if (process.send && process.argv[1] === here) {
   const [root, folder] = process.argv.slice(2)
   const server = await source(root)()
-  const { jobs, run } = await server.ssrLoadModule('/src/workshop/jobs.ts')
+  const { jobs, run } = await server.ssrLoadModule('/src/loading/workshop/jobs.ts')
   process.on('message', async (i) => {
     if (i === null) {
       process.send({ files: inUse(server) })
@@ -158,7 +158,7 @@ const digest = (data) => createHash('sha256').update(data).digest('hex')
 async function make(root, store) {
   const begun = Date.now()
   const server = await source(root)()
-  const { jobs, needsFresh } = await server.ssrLoadModule('/src/workshop/jobs.ts')
+  const { jobs, needsFresh } = await server.ssrLoadModule('/src/loading/workshop/jobs.ts')
   await server.close()
   const folder = join(store, 'making-' + process.pid)
   mkdirSync(folder, { recursive: true })
@@ -280,7 +280,7 @@ async function findShapes(root) {
   return { files: found.made.map(path), later: found.later.map(path) }
 }
 
-// Gives src/workshop/index.ts its files in a build, and none while developing.
+// Gives src/loading/workshop/index.ts its files in a build, and none while developing.
 export function shapes({ off = false } = {}) {
   const name = 'virtual:shapes'
   let root, building

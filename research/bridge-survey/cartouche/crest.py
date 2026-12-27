@@ -94,7 +94,7 @@ def transfer():
 
 if __name__ == "__main__":
     transfer()
-    xyz = mesh(sys.argv[1] if len(sys.argv) > 1 else "src/keyCasting.ts")
+    xyz = mesh(sys.argv[1] if len(sys.argv) > 1 else "src/places/bridge/keyCasting.ts")
     print("Max Y", xyz[:, :, 1].max().round(3))
     survey("751", ROL, (8470, 6167), (3015, 2530, 3140, 2770), [
         (3037, 3048, 2550, 130), (3056, 3063, 2550, 125),

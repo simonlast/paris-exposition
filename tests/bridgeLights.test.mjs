@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { bridgeLights, lampShadow, ordinaryScale } from '../src/bridgeLights.ts'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { bridgeLights, lampShadow, ordinaryScale } from '../src/places/bridge/bridgeLights.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
 
 test('DELZA · the 181 poses pair the same lamp samples both ways and keep every caster', () => {
   const scene = new T.Scene()

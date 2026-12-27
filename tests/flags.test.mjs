@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { gunzipSync } from 'node:zlib'
-import { clothKind, keepCloth, unpackCloth } from '../src/flags/cloth.ts'
-import { squeeze, unsqueeze } from '../src/flags/squeeze.ts'
-import { fly, flown, hoistFlags, sheets } from '../src/flags/index.ts'
-import { designs } from '../src/flags/bunting.ts'
-import { moment, stretch } from '../src/flags/breeze.ts'
+import { clothKind, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
+import { squeeze, unsqueeze } from '../src/kit/flags/squeeze.ts'
+import { fly, flown, hoistFlags, sheets } from '../src/kit/flags/index.ts'
+import { designs } from '../src/kit/flags/bunting.ts'
+import { moment, stretch } from '../src/kit/flags/breeze.ts'
 import { kinds, quiet } from '../tools/flags/kinds.mjs'
 
-const file = gunzipSync(readFileSync(new URL('../src/flags/cloth.bin', import.meta.url)))
+const file = gunzipSync(readFileSync(new URL('../src/kit/flags/cloth.bin', import.meta.url)))
 keepCloth(unpackCloth(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)))
 const eye = new T.Vector3(0, 1.6, 0)
 const poses = (scene) => scene.children.flatMap((m) => [...m.geometry.attributes.beat.array])

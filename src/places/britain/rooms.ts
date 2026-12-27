@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Form, type XYZ } from '../../cours/form.ts'
+import { Form, type XYZ } from '../cours/form.ts'
 import { between, curve, face, fill, sheet, stroke, type Chart, type Point } from './paint.ts'
 import { bays } from './side.ts'
 import { columns, floor, gallery, hall, lights, opening } from './plan.ts'

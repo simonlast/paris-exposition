@@ -18,8 +18,8 @@ from scipy.spatial.transform import Rotation
 
 CAMERA = """
 import * as T from "three"
-import {matches} from "./src/matches.ts"
-import {places,groundHeight,rad} from "./src/model.ts"
+import {matches} from "./src/archive/matches.ts"
+import {places,groundHeight,rad} from "./src/world/model.ts"
 const site=places.find(p=>p.kind==="pomone"),hall=new T.Object3D()
 hall.position.set(site.x,0,site.z)
 hall.rotation.y=-135*rad

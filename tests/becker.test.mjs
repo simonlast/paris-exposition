@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { beckerFils } from '../src/beckerShop.ts'
-import { becker } from '../src/beckerPlan.ts'
+import { beckerFils } from '../src/places/bridge/shops/beckerShop.ts'
+import { becker } from '../src/places/bridge/shops/beckerPlan.ts'
 import { beckerStock } from '../tools/storefront/stock.mjs'
 
 const m = { secondaryGlass: new T.MeshBasicMaterial({ side: T.DoubleSide }), becker: beckerStock }

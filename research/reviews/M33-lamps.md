@@ -16,7 +16,7 @@ Run from the project root with the same scene for both trials. Only the ordinary
 ```sh
 node tests/lampMotion.mjs --cpu
 node tests/lampMotion.mjs
-git show f4bf0cc94c41:src/bridgeLights.ts > .test/lamp-motion/previous.ts
+git show f4bf0cc94c41:src/places/bridge/bridgeLights.ts > .test/lamp-motion/previous.ts
 node tests/lampMotion.mjs hard .test/lamp-motion/previous.ts
 ```
 

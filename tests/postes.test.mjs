@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { outer } from '../src/outer/plan.ts'
-import { bays, floor, postesHit, postesLevel, pylons } from '../src/outer/postesPlan.ts'
-import { groundHeight, walkable } from '../src/model.ts'
+import { outer } from '../src/places/outer/plan.ts'
+import { bays, floor, postesHit, postesLevel, pylons } from '../src/places/outer/postesPlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
 
 const { x: X, z: Z, bearing } = outer.Postes
 const a = (bearing * Math.PI) / 180

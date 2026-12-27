@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { bridgeIron, ironPitch, ironDatum, lampCentres, underBridge } from '../src/bridgeIron.ts'
-import { closeCity } from '../src/kit.ts'
-import { bridgePoint, transverse } from '../src/bridgeSurvey.ts'
+import { bridgeIron, ironPitch, ironDatum, lampCentres, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { closeCity } from '../src/kit/kit.ts'
+import { bridgePoint, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
 
 test('Rol 751 · the mask, neighbouring shell and stepped cornice project in relief', () => {
   const scene = new T.Scene()

@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, normalize, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { to } from './map.mjs'
 
 const files = execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 28 })
@@ -23,7 +24,9 @@ const find = (path) => {
   for (const end of ends) if (has.has(path + end)) return [path + end, end]
 }
 // A path keeps its ending, or the lack of one.
-const short = (path, end) => (end ? path.replace(/\.\w+$/, '') : path)
+const short = (path, end) =>
+  end === '/index.ts' ? dirname(path) : end ? path.replace(/\.\w+$/, '') : path
+const folders = new Set(files.flatMap((f) => (f.startsWith('src/') ? [dirname(f)] : [])))
 
 // Files that get another name, as long as no other file has the old one.
 const count = new Map()
@@ -54,9 +57,10 @@ for (const file of files) {
         return open + there
       },
     )
-  after = after.replace(/(?<![\w.\/-])(\/?)(src\/[\w\-./]*\w)/g, (all, slash, path) => {
+  after = after.replace(/(?<![\w./-])((?:\.{0,2}\/)*)(src\/[\w\-./]*\w)/g, (all, up, path) => {
     const found = find(path)
-    return !found || to(found[0]) === found[0] ? all : slash + short(to(found[0]), found[1])
+    if (found) return to(found[0]) === found[0] ? all : up + short(to(found[0]), found[1])
+    return folders.has(path) ? up + dirname(to(path + '/any.ts')) : all
   })
   // Tools and tests that load a file by its name below src: mod('britishLantern').
   after = after.replace(/\b(mod|load|read)\('([\w\-./]+)'\)/g, (all, call, name) => {
@@ -64,6 +68,12 @@ for (const file of files) {
     if (!found || to(found[0]) === found[0]) return all
     return `${call}('${short(to(found[0]), found[1]).replace(/^src\//, '')}')`
   })
+  // The same with an ending, in lists and calls: 'cours/materials.ts'.
+  if (/^(tools|tests)\//.test(file) && /src\/['`$]|['"]src['"]/.test(before))
+    after = after.replace(
+      /(?<=read\()'([\w-]+\.\w+)'|'([\w-]+\/[\w\-./]+\.\w+)'/g,
+      (all, call, name = call) => (has.has('src/' + name) ? `'${to('src/' + name).slice(4)}'` : all),
+    )
   // Comments that say only "roof.ts".
   if (renamed.size && !records.test(file))
     after = after.replace(/(?<![\w./-])\w+\.ts\b/g, (name) => {
@@ -80,3 +90,19 @@ for (const file of moved) {
   renameSync(file, to(file))
 }
 console.log(`${moved.length} files moved, ${rewritten} rewritten`)
+
+// One look for all of src, while every file moves anyway. Not the library, whose bytes count.
+const { format, resolveConfig } = await import(
+  pathToFileURL(join(process.cwd(), 'node_modules/prettier/index.mjs')).href
+)
+const options = await resolveConfig(join(process.cwd(), 'src/app/main.ts'))
+let shaped = 0
+for (const file of files.map(to)) {
+  if (!/^src\/.*\.ts$/.test(file) || file.startsWith('src/marquetry/')) continue
+  const before = readFileSync(file, 'utf8')
+  const after = await format(before, { ...options, filepath: file })
+  if (after === before) continue
+  writeFileSync(file, after)
+  shaped++
+}
+console.log(`${shaped} files of src brought to one look`)

@@ -1,6 +1,6 @@
 # The bourgeois house and the village fountain
 
-Plot 120 H of the French village, between the inn and the weaver's house: a bay of three windows over blue tiles, a steep timbered gable with an oval window, flat brown tiles, a porch and a hall two floors high. The octagonal fountain stands before it on the square. Code in `src/albert/bourgeois*.ts` and `src/albert/fontaine.ts`, all measures in `bourgeoisPlan.ts`.
+Plot 120 H of the French village, between the inn and the weaver's house: a bay of three windows over blue tiles, a steep timbered gable with an oval window, flat brown tiles, a porch and a hall two floors high. The octagonal fountain stands before it on the square. Code in `src/places/albert/bourgeois*.ts` and `src/places/albert/fontaine.ts`, all measures in `bourgeoisPlan.ts`.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 [Northern approach](north-approach.md) · [Belgium](belgium.md) · [Atlas](README.md)
 
-The gate and garden views give two distinct ways to test the district east of the bridge landing. The [site plan entries](../../src/places.json) put Japan at X66.74 Z−76.14 m (30.55 × 22.56 m) and X45.59 Z−102.46 m (39.48 × 14.10 m). Both are turned −5.71°. Their rectangular bounds alone do not determine which portion was enclosed, where the high block stood or whether the buildings joined. The [shared gable treatment](../../src/architecture.ts) is provisional.
+The gate and garden views give two distinct ways to test the district east of the bridge landing. The [site plan entries](../../src/world/places.json) put Japan at X66.74 Z−76.14 m (30.55 × 22.56 m) and X45.59 Z−102.46 m (39.48 × 14.10 m). Both are turned −5.71°. Their rectangular bounds alone do not determine which portion was enclosed, where the high block stood or whether the buildings joined. The [shared gable treatment](../../src/places/architecture.ts) is provisional.
 
 ## Photographs
 

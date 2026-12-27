@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { gardenHeight, outer } from '../src/outer/plan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { gardenHeight, outer } from '../src/places/outer/plan.ts'
 
 // From a building's own frame to the site.
 const site = (name, u, v) => {

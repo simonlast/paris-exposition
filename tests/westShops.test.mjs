@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pairedShop } from '../src/westShops.ts'
-import { workshop } from '../src/boutiques.ts'
+import { pairedShop } from '../src/places/bridge/shops/westShops.ts'
+import { workshop } from '../src/places/bridge/shops/boutiques.ts'
 import { beckerStock, gimelStock, siegelStock } from '../tools/storefront/stock.mjs'
-import { deck, galleryAt, portals, westNorthCenter } from '../src/model.ts'
+import { deck, galleryAt, portals, westNorthCenter } from '../src/world/model.ts'
 import { lens as camera } from './galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()

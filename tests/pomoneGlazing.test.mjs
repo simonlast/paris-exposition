@@ -1,16 +1,16 @@
-import { cutGlass } from '../src/pomoneLights.ts'
+import { cutGlass } from '../src/places/pomone/pomoneLights.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
 import { OBB } from 'three/addons/math/OBB.js'
-import { closeCity, reflectedCity } from '../src/kit.ts'
-import { insidePomone, pomone } from '../src/pomone.ts'
-import { pomoneHall } from '../src/pomoneHall.ts'
-import { parisLight } from '../src/parisLight.ts'
-import { matches } from '../src/matches.ts'
-import { pomoneReceiver } from '../src/walkProbes.ts'
-import { groundHeight, pomoneFront, rad, walkable } from '../src/model.ts'
+import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { insidePomone, pomone } from '../src/places/pomone/pomone.ts'
+import { pomoneHall } from '../src/places/pomone/pomoneHall.ts'
+import { parisLight } from '../src/light/parisLight.ts'
+import { matches } from '../src/archive/matches.ts'
+import { pomoneReceiver } from '../src/light/walkProbes.ts'
+import { groundHeight, pomoneFront, rad, walkable } from '../src/world/model.ts'
 function build() {
   const scene = new T.Scene()
   pomone(
@@ -359,7 +359,7 @@ test('A47152S · the two diagonals cross the correct door lights and terminate i
 })
 
 // The screen over the door is traced from the plates by tools/pomone_glass.py.
-const chart = JSON.parse(readFileSync(new URL('../src/pomoneGlass.json', import.meta.url)))
+const chart = JSON.parse(readFileSync(new URL('../src/places/pomone/pomoneGlass.json', import.meta.url)))
 const corners = (line) =>
   Array.from({ length: line.length / 2 }, (_, i) => [line[2 * i], line[2 * i + 1]])
 function gapTo([x, y], [a, b], [c, d]) {
@@ -941,7 +941,7 @@ test('A47152S · flat paint on the exposed faces, plain interior and caps', asyn
   const { PNG } = await import('pngjs')
   const { readFileSync } = await import('node:fs')
   const { data, width, height } = PNG.sync.read(
-    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+    readFileSync(new URL('../src/places/pomone/pomoneGold.png', import.meta.url)),
   )
   // Mipmaps average across adjacent paintings. A change of bare value
   // here would create a light stripe on a blank face as the eye recedes.
@@ -2687,7 +2687,7 @@ test('A45587S · separate interrupted and stepped heads above the garden opening
   const { PNG } = await import('pngjs')
   const { readFileSync } = await import('node:fs')
   const { data, width, height } = PNG.sync.read(
-    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+    readFileSync(new URL('../src/places/pomone/pomoneGold.png', import.meta.url)),
   )
   assert.equal(width, 768)
   assert.equal(height, 768)
@@ -2782,7 +2782,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
   const { PNG } = await import('pngjs')
   const { readFileSync } = await import('node:fs')
   const { data, width, height } = PNG.sync.read(
-    readFileSync(new URL('../src/pomoneGold.png', import.meta.url)),
+    readFileSync(new URL('../src/places/pomone/pomoneGold.png', import.meta.url)),
   )
   assert.equal(width, 768)
   assert.equal(height, 768)

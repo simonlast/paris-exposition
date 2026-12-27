@@ -3,10 +3,10 @@
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { readFileSync } from 'node:fs'
-import { decodeGilding, gildedGroup } from '../../../src/gilding.ts'
-import { pylons, rad } from '../../../src/model.ts'
+import { decodeGilding, gildedGroup } from '../../../src/kit/gilding.ts'
+import { pylons, rad } from '../../../src/world/model.ts'
 import { lens } from '../../../tools/lens.mjs'
-const bin = readFileSync(new URL('../../../src/gilding.bin', import.meta.url))
+const bin = readFileSync(new URL('../../../src/kit/gilding.bin', import.meta.url))
 const groups = decodeGilding(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength))
 const seat = pylons.find((q) => q.x < 0 && q.z < 0)
 const scene = new T.Scene()

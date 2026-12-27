@@ -1,6 +1,6 @@
 # Fishmonger's kiosk of the village
 
-Plot N 120 on plate IX, `120n` in `src/places.json`. Code: `src/albert/poissonneriePlan.ts`, `poissonnerie.ts`. Metres in the frame of the plate.
+Plot N 120 on plate IX, `120n` in `src/world/places.json`. Code: `src/places/albert/poissonneriePlan.ts`, `poissonnerie.ts`. Metres in the frame of the plate.
 
 ## Photographs
 

@@ -1,6 +1,6 @@
 """Draw the printed cloths and small wares of Paul Dumas, plot 29, as one atlas.
 
-Writes src/dumas.webp and tools/storefront/dumas.json (regions). The plate,
+Writes src/places/bridge/shops/dumas.webp and tools/storefront/dumas.json (regions). The plate,
 Maciet 309-20-34, is a link only, so nothing is cut from it. Every motif was
 read from it by eye: the eight signs of the checked print and where each
 stands, and the place, size and kind of each flower over one full repeat of the
@@ -279,6 +279,6 @@ def signature(w=560, h=44):
 a = signature()
 place('signature', rgb(38, 32, 31) * (1 - a) + rgb(226, 218, 200) * a, 948, 1400)
 
-Image.fromarray(atlas).save(root / 'src/dumas.webp', quality=92, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/dumas.webp', quality=92, method=6)
 table = {k: [round(v / d, 6) for v, d in zip(r, (S, H, S, H))] for k, r in rects.items()}
 (root / 'tools/storefront/dumas.json').write_text(json.dumps(table, indent=1) + '\n')

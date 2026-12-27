@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { streetMaterials } from '../src/streetMaterials'
-import { castIron } from '../src/bridgeIron'
-import { district } from '../src/district'
-import { loadGilding } from '../src/gilding'
-import { lower, extent, counts } from '../src/skyGrid'
+import { streetMaterials } from '../src/kit/streetMaterials'
+import { castIron } from '../src/places/bridge/bridgeIron'
+import { district } from '../src/places/district'
+import { loadGilding } from '../src/kit/gilding'
+import { lower, extent, counts } from '../src/light/skyGrid'
 
 const samples = 96
 // Hash only static blockers. Keep a single copy of each shared vertex set.

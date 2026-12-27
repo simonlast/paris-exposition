@@ -8,8 +8,8 @@
 // tested in strips, one per processor.
 import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
-import { comparisonViews } from '../src/matches.ts'
-import { extent, places, walkable } from '../src/model.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { extent, places, walkable } from '../src/world/model.ts'
 
 const step = 0.25
 const box = {

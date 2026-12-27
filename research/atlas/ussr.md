@@ -1,6 +1,6 @@
 # Pavilion of the Soviet Union
 
-Konstantin Melnikov, 1925. Code: `src/outer/ussr.ts`, measures in `src/outer/ussrPlan.ts`, the sign in `src/outer/ussrSign.ts`.
+Konstantin Melnikov, 1925. Code: `src/places/outer/ussr.ts`, measures in `src/places/outer/ussrPlan.ts`, the sign in `src/places/outer/ussrSign.ts`.
 
 ## Photographs
 

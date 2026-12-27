@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { bridgeKey } from '../src/bridgeKey.ts'
-import { bridgeIron } from '../src/bridgeIron.ts'
+import { bridgeKey } from '../src/places/bridge/bridgeKey.ts'
+import { bridgeIron } from '../src/places/bridge/bridgeIron.ts'
 
 function fromRiver(y, z) {
   const ray = new T.Raycaster(new T.Vector3(-24, y, z), new T.Vector3(1, 0, 0))
@@ -158,10 +158,10 @@ test('Flower, apron, lower frame and upper rim each seat in the existing west ir
 })
 
 test('Downstream allegories share a stable pose, surface and vertices in the eye and water', async () => {
-  const { decodeGilding } = await import('../src/gilding.ts')
-  const { attachAllegories } = await import('../src/bridgeKey.ts')
-  const { closeCity, reflectedCity } = await import('../src/kit.ts')
-  const bytes = readFileSync(new URL('../src/gilding.bin', import.meta.url))
+  const { decodeGilding } = await import('../src/kit/gilding.ts')
+  const { attachAllegories } = await import('../src/places/bridge/bridgeKey.ts')
+  const { closeCity, reflectedCity } = await import('../src/kit/kit.ts')
+  const bytes = readFileSync(new URL('../src/kit/gilding.bin', import.meta.url))
   const { nymphs } = decodeGilding(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
   )

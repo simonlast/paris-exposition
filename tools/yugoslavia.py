@@ -42,7 +42,7 @@ before = [
 ]
 # The outline of the group, clockwise from the toes on the left, shared with the scene. Heights here
 # count from the zero of the drawings, 23.5 cm under the ground.
-outline = [(x, y + 0.235) for x, y in json.loads((root / 'src/outer/yougoslavie.json').read_text())]
+outline = [(x, y + 0.235) for x, y in json.loads((root / 'src/places/outer/yougoslavie.json').read_text())]
 left, foot = np.min(outline, 0)
 right, head = np.max(outline, 0)
 

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { workshop } from '../src/boutiques.ts'
-import { delzaFrame } from '../src/drapery.ts'
-import { matches } from '../src/matches.ts'
-import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/model.ts'
+import { workshop } from '../src/places/bridge/shops/boutiques.ts'
+import { delzaFrame } from '../src/places/bridge/shops/drapery.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/world/model.ts'
 import { refine } from '../src/renderer/surfaces.ts'
 
 const parts = []

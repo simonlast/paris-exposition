@@ -37,10 +37,10 @@ await page.route('**/bare.html', (r) =>
 await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 await page.evaluate(async () => {
   const T = await import('/@id/three')
-  const { sculpture, loadSculpture } = await import('/src/sculpture.ts')
-  const { sites } = await import('/src/sculptureSites.ts')
-  const { groundHeight } = await import('/src/model.ts')
-  const { closeCity } = await import('/src/kit.ts')
+  const { sculpture, loadSculpture } = await import('/src/kit/sculpture.ts')
+  const { sites } = await import('/src/kit/sculptureSites.ts')
+  const { groundHeight } = await import('/src/world/model.ts')
+  const { closeCity } = await import('/src/kit/kit.ts')
   const cell = 560
   const r = new T.WebGLRenderer({
     canvas: document.querySelector('canvas'),

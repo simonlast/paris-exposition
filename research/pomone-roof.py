@@ -14,8 +14,8 @@ proj = json.loads(
             "-e",
             """
 import * as T from 'three'
-import {places,rad} from './src/model.ts'
-import {findMatch} from './src/matches.ts'
+import {places,rad} from './src/world/model.ts'
+import {findMatch} from './src/archive/matches.ts'
 const q=places.find(p=>p.kind==='pomone')
 let all={}
 for(const id of ['A47152S','A45587S']){

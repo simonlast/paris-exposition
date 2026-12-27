@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { newerPage } from '../src/release.ts'
+import { newerPage } from '../src/app/release.ts'
 
 const old = '111111111111',
   live = '222222222222'

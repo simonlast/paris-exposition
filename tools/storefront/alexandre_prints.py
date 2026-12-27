@@ -1,6 +1,6 @@
 """Draw the gloves, bags, cards and room of Gants Alexandre, plot 25.
 
-Writes src/alexandre.webp, tools/storefront/alexandre.json (regions) and
+Writes src/places/bridge/shops/alexandre.webp, tools/storefront/alexandre.json (regions) and
 tools/storefront/alexandre_mesh.json (the swell of every piece). All of it is
 drawn from the outlines in alexandre_trace.json. Nothing is cut from a plate.
 Tones follow the plate, every hue is inferred.
@@ -544,7 +544,7 @@ def blind(w=1190, h=52):
 place('blind', blind(), 838, Y)
 print('ends at', Y + 86)
 
-Image.fromarray(atlas).save(root / 'src/alexandre.webp', quality=88, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/alexandre.webp', quality=88, method=6)
 (here / 'alexandre.json').write_text(json.dumps({q: [round(v / S, 6) for v in r] for q, r in rects.items()}, indent=1) + '\n')
 (here / 'alexandre_mesh.json').write_text(json.dumps(meshes, separators=(',', ':')) + '\n')
 print(sum(len(m['p']) for m in meshes.values()), 'points', sum(m['rim'] for m in meshes.values()), 'on edges')

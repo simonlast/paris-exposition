@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh'
-import { workshop, acropoleZ } from '../src/boutiques.ts'
-import { pairedShop } from '../src/westShops.ts'
-import { matches } from '../src/matches.ts'
-import { deck, deckSlope, galleryAt, groundHeight, rad } from '../src/model.ts'
-import { bed, front } from '../src/ground.ts'
+import { workshop, acropoleZ } from '../src/places/bridge/shops/boutiques.ts'
+import { pairedShop } from '../src/places/bridge/shops/westShops.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, deckSlope, galleryAt, groundHeight, rad } from '../src/world/model.ts'
+import { bed, front } from '../src/ground/ground.ts'
 
 const clear = new T.MeshStandardMaterial({ transparent: true })
 const materials = {

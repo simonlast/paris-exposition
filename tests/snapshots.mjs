@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { preview } from 'vite'
-import { comparisonViews } from '../src/matches.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 import { publishedSite, revision } from '../tools/site.mjs'
 import { shopViews } from '../tools/shopViews.mjs'
 const views = {

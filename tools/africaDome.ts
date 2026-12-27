@@ -4,13 +4,13 @@
 // mark is a line in pixels of the 2000 pixel scan. A roll runs from its top to
 // its foot, a peg from the wall to its tip.
 //
-//   node tools/africaDome.ts        writes src/albert/africaDome.json
+//   node tools/africaDome.ts        writes src/places/albert/africaDome.json
 import { writeFileSync } from 'node:fs'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { africaFrame } from '../src/albert/africa.ts'
-import { centre, egg, radius } from '../src/albert/africaPlan.ts'
-import { comparisonViews } from '../src/matches.ts'
-import { groundHeight, rad } from '../src/model.ts'
+import { africaFrame } from '../src/places/albert/africa.ts'
+import { centre, egg, radius } from '../src/places/albert/africaPlan.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
 
 type Mark = [number, number, number, number]
 // Read on crops at four times size: `corner` of the crop, then pixels of it.
@@ -284,7 +284,7 @@ for (const { id, corner, rolls, pegs } of plates) {
 const lines = (list: number[][]) =>
   list.map((l) => '    ' + JSON.stringify(l).replaceAll(',', ', ')).join(',\n')
 writeFileSync(
-  new URL('../src/albert/africaDome.json', import.meta.url),
+  new URL('../src/places/albert/africaDome.json', import.meta.url),
   `{\n  "rolls": [\n${lines(out.rolls)}\n  ],\n  "pegs": [\n${lines(out.pegs)}\n  ]\n}\n`,
 )
 console.log(out.rolls.length, 'rolls', out.pegs.length, 'pegs')

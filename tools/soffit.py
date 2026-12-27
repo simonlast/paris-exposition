@@ -6,7 +6,7 @@ Every panel is the same casting. A45530 shows four of them, three whole, so
 they are lined up and averaged. That takes the plate's grain out and leaves
 the drawing alone. Nothing is redrawn and nothing is sharpened.
 
-Writes src/soffitPaint.webp (colour), and src/soffitRelief.json (the shape, near and far).
+Writes src/places/bridge/shops/soffitPaint.webp (colour), and src/places/bridge/shops/soffitRelief.json (the shape, near and far).
 """
 import base64, json, sys
 import cv2, numpy as np
@@ -196,7 +196,7 @@ if __name__ == '__main__':
     # Its own hollows still lose light that the fair's lights are too coarse for.
     out = paint * (0.5 + 0.5 * crease(h, MM)[..., None])
     out = np.clip(out, 0, 255).astype(np.uint8)
-    Image.fromarray(out[..., ::-1]).save('src/soffitPaint.webp', quality=93, method=6)
+    Image.fromarray(out[..., ::-1]).save('src/places/bridge/shops/soffitPaint.webp', quality=93, method=6)
     gy, gx = np.gradient(blur(h, 1))
     normal = np.dstack([-gx / MM, -gy / MM, np.ones_like(h)])
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
@@ -205,6 +205,6 @@ if __name__ == '__main__':
         'near': pack('near', h, normal, 5200, 0.7),
         'far': pack('far', blur(h, 3), normal, 700, 1.5),
     }
-    json.dump(shapes, open('src/soffitRelief.json', 'w'))
+    json.dump(shapes, open('src/places/bridge/shops/soffitRelief.json', 'w'))
     if len(sys.argv) > 1:
         cv2.imwrite(sys.argv[1], np.hstack([np.clip(looks[0][0] * 1.5, 0, 255).astype(np.uint8), out, cv2.cvtColor(np.clip(h * 7, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)]))

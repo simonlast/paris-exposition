@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { decodeCast, lateStatues, lightCasts, sculpture } from '../src/sculpture.ts'
-import { sites } from '../src/sculptureSites.ts'
+import { decodeCast, lateStatues, lightCasts, sculpture } from '../src/kit/sculpture.ts'
+import { sites } from '../src/kit/sculptureSites.ts'
 import { lightStatues } from '../tools/statues.mjs'
 
 const full = (name) =>

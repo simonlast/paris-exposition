@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { drawn, everything, leafy, plot } from './plants.mjs'
-import { pomoneTree } from '../src/pomoneSeats.ts'
-import { findMatch } from '../src/matches.ts'
-import { groundHeight, places, rad, walkable } from '../src/model.ts'
+import { pomoneTree } from '../src/places/pomone/pomoneSeats.ts'
+import { findMatch } from '../src/archive/matches.ts'
+import { groundHeight, places, rad, walkable } from '../src/world/model.ts'
 
 function lens(id) {
   const m = findMatch(id)

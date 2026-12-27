@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { comparisonViews, photoPath } from '../src/matches.ts'
-import { walkable, flightFloor } from '../src/model.ts'
+import { comparisonViews, photoPath } from '../src/archive/matches.ts'
+import { walkable, flightFloor } from '../src/world/model.ts'
 import { preview } from 'vite'
 const server = process.env.SITE_URL
   ? null

@@ -2,7 +2,7 @@
 
     python3 tools/vitrail.py windows   # copy each window from its plates
     python3 tools/vitrail.py surfaces  # dark lining and floor
-    python3 tools/vitrail.py light     # trace the hall from src/vitrail/plan.ts
+    python3 tools/vitrail.py light     # trace the hall from src/places/vitrail/plan.ts
 
 Plates are the museum's 2048 px scans, kept in the project folder kahn-full.
 Each window is the photograph itself, squared up. Two exposures of one window
@@ -314,7 +314,7 @@ def windows():
                 white = cv2.cvtColor(i, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
                 paint = np.clip((white - 0.3) / 0.4, 0, 1)
                 save("vitrail-" + name + "-" + note, cv2.merge([encode(paint)] * 3))
-    with open(os.path.join(HERE, "src/vitrail/bars.json"), "w") as f:
+    with open(os.path.join(HERE, "src/places/vitrail/bars.json"), "w") as f:
         json.dump(traced, f)
         f.write("\n")
 
@@ -435,7 +435,7 @@ def light():
     Nothing else is added: a corner that no window reaches is left dark.
     """
     script = (
-        "import('%s/src/vitrail/plan.ts').then(async m=>{const l=await import('%s/src/parisLight.ts');"
+        "import('%s/src/places/vitrail/plan.ts').then(async m=>{const l=await import('%s/src/light/parisLight.ts');"
         "const s=l.parisLight('walk').sun;console.log(JSON.stringify({panels:m.panels.map(p=>({...p,door:m.isDoor(p)})),"
         "works:m.works,levels:m.levels,arm:m.arm,bearing:m.site.bearing,sun:[s.x,s.y,s.z]}))})" % (HERE, HERE)
     )
@@ -662,7 +662,7 @@ def light():
         key = w.get("glass", w["name"])
         pic = decode(cv2.imread(OUT + "vitrail-" + key + ".webp"))
         tones[key] = [round(float(v), 3) for v in pic.mean((0, 1))[::-1]]
-    with open(os.path.join(HERE, "src/vitrail/tones.json"), "w") as f:
+    with open(os.path.join(HERE, "src/places/vitrail/tones.json"), "w") as f:
         f.write(json.dumps(tones) + "\n")
 
 

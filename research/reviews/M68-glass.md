@@ -4,7 +4,7 @@ The [M67 review](M67-wall.md#detail-views) found a dark gap between the spray on
 
 ## Drawing the return
 
-On the [534 × 435 cm chart](../pomone-transom.md#two-plate-shape-checks), measure right and down from the upper left. The long diagonal stops on the rising rail near (515,265). A second branch runs from (493,280) toward the jamb at (534,306). Below it a shallow line from (480,318) to (534,307.5) and a stepped edge near (510.5,312)–(520,359) separate small groups of flutes. The previous crossed diagonals ran through these groups. The [new leading and glass](../../src/pomoneLights.ts) follow the fork and the visible ends of the ridges. The lighting, materials, frame and lettering stay fixed.
+On the [534 × 435 cm chart](../pomone-transom.md#two-plate-shape-checks), measure right and down from the upper left. The long diagonal stops on the rising rail near (515,265). A second branch runs from (493,280) toward the jamb at (534,306). Below it a shallow line from (480,318) to (534,307.5) and a stepped edge near (510.5,312)–(520,359) separate small groups of flutes. The previous crossed diagonals ran through these groups. The [new leading and glass](../../src/places/pomone/pomoneLights.ts) follow the fork and the visible ends of the ridges. The lighting, materials, frame and lettering stay fixed.
 
 The first reconstruction crowded the lower row and made its two triangular highlights too large. On each scan, sample a 12 cm square around each point at 0.1 cm intervals. Use the area connected to the centre through horizontal and vertical neighbours above the midpoint between local grey percentiles 20 and 99. This interpolation estimates the extent of a bright patch. The glass footprint depends on the assumed bevel and on how much of it catches light.
 

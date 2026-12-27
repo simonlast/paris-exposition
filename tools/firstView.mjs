@@ -165,7 +165,7 @@ try {
     await page.goto(server.resolvedUrls.local[0] + 'first.html')
     await page.evaluate(() => import('/tools/perfScene.js'))
     const { log, total } = await page.evaluate(async () => {
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       const { parts } = await import('/tools/perfScene.js')
       const view = { x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }
       const draw = await world(document.querySelector('#view'), undefined, undefined, view)

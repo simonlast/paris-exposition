@@ -25,7 +25,7 @@ These are checks of geometric plausibility. No reflected word or decorative plat
 
 ## Controls and limits
 
-Use `node tools/compare.mjs --study --raw` and inspect `.test/studies/MAD-Tetard-shop.png` beside the original at native scale. The [private lens](../../tools/studies.mjs) assumes a nearly frontal view. Keep the MAD photograph at its source. The [comparison record](../../src/future.ts) links to it without redistributing it or borrowing the matched A45530 lens.
+Use `node tools/compare.mjs --study --raw` and inspect `.test/studies/MAD-Tetard-shop.png` beside the original at native scale. The [private lens](../../tools/studies.mjs) assumes a nearly frontal view. Keep the MAD photograph at its source. The [comparison record](../../src/places/bridge/shops/future.ts) links to it without redistributing it or borrowing the matched A45530 lens.
 
 Run `node --test tests/tetard.test.mjs tests/future.test.mjs` for the reflection fit, the letters, the star lattice, the silver at its pixel, the glass and a clear aisle.
 

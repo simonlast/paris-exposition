@@ -13,11 +13,11 @@ const server = await createServer({
   logLevel: 'error',
 })
 after(() => server.close())
-const { plantCrowns } = await server.ssrLoadModule('/src/treeCrown.ts')
-const { readTrees } = await server.ssrLoadModule('/src/treeMesh.ts')
+const { plantCrowns } = await server.ssrLoadModule('/src/plants/treeCrown.ts')
+const { readTrees } = await server.ssrLoadModule('/src/plants/treeMesh.ts')
 
 test('The wood of a tree beside the visitor is listed before a turn shows it', () => {
-  const bytes = new Uint8Array(gunzipSync(readFileSync('src/trees.bin')))
+  const bytes = new Uint8Array(gunzipSync(readFileSync('src/plants/trees.bin')))
   const [tree] = readTrees(bytes.buffer)
   const scene = new T.Scene()
   const site = (z) => ({ x: 0, z, height: 12.9, width: 1, angle: 0 })

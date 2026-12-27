@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { bridgeCasting, underBridge } from '../src/bridgeIron.ts'
-import { reflectedCity } from '../src/kit.ts'
+import { bridgeCasting, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import { reflectedCity } from '../src/kit/kit.ts'
 
 test('Rol 7492 and W29 · six separated points, raised rim and fluted centre', () => {
   const mesh = new T.Mesh(bridgeCasting(underBridge))

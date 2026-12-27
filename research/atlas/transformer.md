@@ -1,6 +1,6 @@
 # Transformer tower of the Compagnie générale d'électricité
 
-Pierre Patout's model of a regional transformer station, 1925. One photograph is known: [plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) of the official report. Code: `src/outer/transformer.ts`, sizes and the quay in `src/albert/quay.ts`.
+Pierre Patout's model of a regional transformer station, 1925. One photograph is known: [plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) of the official report. Code: `src/places/outer/transformer.ts`, sizes and the quay in `src/places/albert/quay.ts`.
 
 ## Where it stood
 

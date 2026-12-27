@@ -2,7 +2,7 @@
 // `view` is the canvas:
 //
 //   const { page, base, close } = await openStage({ width: 700, height: 700 })
-//   await page.evaluate(async () => (window.draw = await (await import('/src/world.ts')).world(view)))
+//   await page.evaluate(async () => (window.draw = await (await import('/src/app/world.ts')).world(view)))
 //
 // Without a graphics card most of the time went into preparing shaders, for minutes and in
 // every run anew. So one browser stays open between runs and keeps them (stage/surface.js).

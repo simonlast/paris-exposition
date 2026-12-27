@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { Packer, unpack } from '../src/workshop/pack.ts'
-import { open } from '../src/workshop/stored.ts'
+import { Packer, unpack } from '../src/loading/workshop/pack.ts'
+import { open } from '../src/loading/workshop/stored.ts'
 import { pack } from '../tools/shapes.mjs'
 
 test('Half floats keep their meaning in a ready-made shape', async () => {

@@ -23,4 +23,4 @@ The east follows June: an orange ribbon, a strip of lawn, green shrubs, and whit
 
 Inferred: pot counts on the upper shelves, the back of the stand, everything behind the trellis, single plants, and the far edge of the lawns. The lawns stop 6 m short of the plan, because the Clichy court still stands too far north. The tubs differ by up to a metre between the plates.
 
-`src/lambertSites.ts` holds the layout in local metres. Run `node --test tests/lambert.test.mjs` for the shafts, the hall, the pylons and the figures against the marks in three plates.
+`src/places/lambert/lambertSites.ts` holds the layout in local metres. Run `node --test tests/lambert.test.mjs` for the shafts, the hall, the pylons and the figures against the marks in three plates.

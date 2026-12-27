@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { quay } from '../src/quay.ts'
+import { quay } from '../src/places/quays/quay.ts'
 
 test('The north apron and bore share one paving surface and lose sky all the way to the skew', () => {
   const scene = new T.Scene()

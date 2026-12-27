@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shade, shopShift } from '../src/awning.ts'
-import { deck, galleryAt, groundHeight } from '../src/model.ts'
+import { shade, shopShift } from '../src/places/bridge/shops/awning.ts'
+import { deck, galleryAt, groundHeight } from '../src/world/model.ts'
 import { lens } from './galleryRoof.mjs'
 
 const block = new T.BoxGeometry()

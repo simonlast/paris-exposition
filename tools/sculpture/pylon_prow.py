@@ -22,7 +22,7 @@ p.add_argument('out')
 p.add_argument('--fine', type=float, default=0.007)
 a = p.parse_args()
 
-FOOT = 1.681  # prowFoot in src/sculptureSites.ts, where the piece begins
+FOOT = 1.681  # prowFoot in src/kit/sculptureSites.ts, where the piece begins
 LOW, HIGH = np.array([-1.26, 1.66, -0.07]), np.array([1.26, 3.7, 1.16])
 s = a.fine
 N = np.ceil((HIGH - LOW) / s).astype(int)

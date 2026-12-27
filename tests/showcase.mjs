@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { walkProbes } from '../src/walkProbes.ts'
+import { walkProbes } from '../src/light/walkProbes.ts'
 import { installProbe } from './renderProbe.mjs'
 
 const server = await createServer({ server: { host: '127.0.0.1', hmr: false, watch: null } })
@@ -46,10 +46,10 @@ async function sample(live, route, firstMs = null) {
   await page.goto(server.resolvedUrls.local[0] + 'case.html')
   const result = await page.evaluate(
     async ({ id, archive, entry, outside, plateCrop, walkCrop, live, firstMs }) => {
-      const { world } = await import('/src/world.ts')
-      const { matches } = await import('/src/matches.ts')
-      const { walkProbes } = await import('/src/walkProbes.ts')
-      const { loadWalkLighting } = await import('/src/walkLighting.ts')
+      const { world } = await import('/src/app/world.ts')
+      const { matches } = await import('/src/archive/matches.ts')
+      const { walkProbes } = await import('/src/light/walkProbes.ts')
+      const { loadWalkLighting } = await import('/src/light/walkLighting.ts')
       const canvas = document.querySelector('canvas')
       const draw = await world(
         canvas,

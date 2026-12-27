@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 
 const padded = (bytes) => Buffer.concat([bytes, Buffer.alloc(-bytes.length & 3)])
 
-// The same file without its full shape. See decodeCast in src/sculpture.ts.
+// The same file without its full shape. See decodeCast in src/kit/sculpture.ts.
 export function lightCast(data) {
   const [count, faces, farCount, farFaces] = [8, 12, 16, 20].map((i) => data.readUInt32LE(i))
   const four = (n) => (n + 3) & ~3
@@ -41,7 +41,7 @@ export function lightStatues(root) {
   return Buffer.concat(parts)
 }
 
-// Gives src/sculpture.ts the address in a build, and none while developing.
+// Gives src/kit/sculpture.ts the address in a build, and none while developing.
 export function statues() {
   const name = 'virtual:statues'
   let root, building

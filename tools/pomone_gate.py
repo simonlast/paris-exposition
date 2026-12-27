@@ -6,7 +6,7 @@ The west leaf stands open and its beaten figure shows on both 2560 px scans. Bot
 are laid flat, 4 px to a centimetre, and added. Grain is smoothed along the folds
 only. Daylight falls from the left, so a bright stroke is a slope that turns left
 and a dark one a slope that turns right. Summing the slopes across the sheet gives
-its height, up to a scale that is a guess. Writes src/pomoneGate.json, one byte a
+its height, up to a scale that is a guess. Writes src/places/pomone/pomoneGate.json, one byte a
 centimetre, from the free edge inwards and from the top down.
 """
 import base64
@@ -86,7 +86,7 @@ def main():
     small = cv2.resize(h.astype('f4'), (wide, high), interpolation=cv2.INTER_AREA)
     data = np.round((small + 2.5) / 6 * 255).astype('u1')
     out = {'wide': wide, 'high': high, 'zero': 106, 'height': base64.b64encode(data.tobytes()).decode()}
-    (Path(__file__).resolve().parent.parent / 'src/pomoneGate.json').write_text(json.dumps(out) + '\n')
+    (Path(__file__).resolve().parent.parent / 'src/places/pomone/pomoneGate.json').write_text(json.dumps(out) + '\n')
     if '--look' in sys.argv:
         cv2.imwrite(str(Path(sys.argv[sys.argv.index('--look') + 1]) / 'gate.png'), cv2.resize(data, None, fx=k, fy=k))
         mean = (a.mean((0, 1)) + b.mean((0, 1))) / 2

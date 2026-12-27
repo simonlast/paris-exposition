@@ -3,7 +3,7 @@
   python tools/gant/stack.py out.png --plates FOLDER [FOLDER]
 
 Every visible half tile is laid flat, moved onto the mean of the others, and
-averaged. Repeats hidden by foliage match badly and drop out. src/gantTile.ts
+averaged. Repeats hidden by foliage match badly and drop out. src/places/gant/gantTile.ts
 is drawn over the result. Needs numpy, scipy and opencv-python-headless. The
 plates are the museum's scans: A47968S 2000 px wide, the other two 2560 px.
 """

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { keyCasting } from '../src/keyCasting.ts'
-import { projectMesh, silhouette } from '../src/scoring/projection.ts'
+import { matches } from '../src/archive/matches.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
+import { projectMesh, silhouette } from '../src/archive/scoring/projection.ts'
 
 // Native dark onsets, measured in crest.py. A 20th-percentile top row
 // in each strip ignores isolated subpixel spikes. A blade can merge with

@@ -4,7 +4,7 @@ import * as T from 'three'
 import kerbs from '../src/ground/kerbs.json' with { type: 'json' }
 import { borderGeometry } from '../src/ground/border.ts'
 import { kerbLine, roadway, vergeHeight, verge } from '../src/ground/layout.ts'
-import { places, inside } from '../src/model.ts'
+import { places, inside } from '../src/world/model.ts'
 
 test('The avenue continues the bridge kerb and stays clear of the plotted buildings', () => {
   assert.ok(Math.abs(roadway(kerbLine, 72)) < 1e-6)

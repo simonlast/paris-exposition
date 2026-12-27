@@ -20,19 +20,19 @@ import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 
-// What each kind of job in src/workshop/jobs.ts calls. All that these files import, however
+// What each kind of job in src/loading/workshop/jobs.ts calls. All that these files import, however
 // far down, counts too.
 const calls = {
   plants: ['bedding.ts'],
-  esplanade: ['architecture.ts', 'south/index.ts', 'pomoneHall.ts', 'kit.ts', 'renderer/tiers.ts'],
+  esplanade: ['architecture.ts', 'places/south/index.ts', 'pomoneHall.ts', 'kit.ts', 'renderer/tiers.ts'],
   lambert: ['lambert.ts', 'kit.ts', 'renderer/tiers.ts'],
-  monuments: ['backdrop/index.ts'],
-  italy: ['italy/index.ts'],
-  cours: ['cours/index.ts'],
+  monuments: ['places/city/index.ts'],
+  italy: ['places/italy/index.ts'],
+  cours: ['places/cours/index.ts'],
 }
-const always = ['workshop/pack.ts', 'workshop/stored.ts']
+const always = ['loading/workshop/pack.ts', 'loading/workshop/stored.ts']
 // It leads to every kind, so only the file itself counts.
-const jobs = 'workshop/jobs.ts'
+const jobs = 'loading/workshop/jobs.ts'
 const quoted = /(?:\bfrom|\bimport|\bnew URL)\s*\(?\s*['"](\.[^'"]+)['"]/g
 const types = /\bimport\s+type\b[^'"]*['"][^'"]+['"]/g
 

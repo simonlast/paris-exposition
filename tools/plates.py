@@ -16,7 +16,7 @@ from PIL import Image
 
 root = Path(__file__).resolve().parent.parent
 photos = root / 'public/photos'
-plates = json.loads((root / 'src/plateCrops.json').read_text())
+plates = json.loads((root / 'src/archive/surveys/plateCrops.json').read_text())
 
 
 def measure(path):

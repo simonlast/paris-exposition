@@ -25,7 +25,7 @@ def uv(r, name):
 
 
 def station(p):
-    # Inverse of bridgePoint in src/bridgeSurvey.ts.
+    # Inverse of bridgePoint in src/archive/surveys/bridgeSurvey.ts.
     return (p[2] + .106 * p[0]) / (1 - .106 * .0065)
 
 

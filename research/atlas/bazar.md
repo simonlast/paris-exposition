@@ -1,6 +1,6 @@
 # The bazaar of the Magasins réunis
 
-Plot 120 B of the French village, between the clog-maker's house and the pharmacy. A shop on a corner cut at 45 degrees: wide windows below, a frieze of small lights, an upper floor that steps out in teeth, tiled eaves, a terrace and a low top floor. Its architect is not known to us. Code in `src/albert/bazar*.ts`, all measures in `bazarPlan.ts`.
+Plot 120 B of the French village, between the clog-maker's house and the pharmacy. A shop on a corner cut at 45 degrees: wide windows below, a frieze of small lights, an upper floor that steps out in teeth, tiled eaves, a terrace and a low top floor. Its architect is not known to us. Code in `src/places/albert/bazar*.ts`, all measures in `bazarPlan.ts`.
 
 ## Sources
 
@@ -39,4 +39,4 @@ The upper floor looked wrong until its long lines were tested for direction. The
 - The dark panel over the door has a faint motif that cannot be read.
 - The words on the round paper in the window.
 
-The trunk to the right in the photograph stands 1.2 m nearer the river than the tree of plan IX that `src/gates/albertTrees.ts` draws at the river wall. The owner of that row has the measurement.
+The trunk to the right in the photograph stands 1.2 m nearer the river than the tree of plan IX that `src/places/gates/albertTrees.ts` draws at the river wall. The owner of that row has the measurement.

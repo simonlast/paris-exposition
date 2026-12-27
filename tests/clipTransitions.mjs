@@ -13,7 +13,7 @@ const server = await createServer({
       name: 'submitted-camera',
       enforce: 'pre',
       transform(code, id) {
-        if (!id.split('?')[0].endsWith('/src/world.ts')) return
+        if (!id.split('?')[0].endsWith('/src/app/world.ts')) return
         const hook = 'markers?.(camera)'
         assert.ok(code.includes(hook))
         return code.replace(

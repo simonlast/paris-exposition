@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { street } from '../src/street'
-import { streetMaterials } from '../src/streetMaterials'
+import { street } from '../src/places/bridge/street'
+import { streetMaterials } from '../src/kit/streetMaterials'
 import { atOnce } from '../src/marquetry/turns'
 import { receivers } from '../src/renderer/daylight'
-import { shopField } from '../src/shopField'
+import { shopField } from '../src/places/bridge/shops/shopField'
 
 export async function bake(check) {
   const samples = 512

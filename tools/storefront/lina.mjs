@@ -1,5 +1,5 @@
 // Lina Mouton, plot 22, "couture, spécialité robes de jeunes filles". Bakes
-// src/lina.bin. Metres in the frame of src/lina.ts: x to the right, y up from
+// src/places/bridge/shops/lina.bin. Metres in the frame of src/places/bridge/shops/lina.ts: x to the right, y up from
 // the deck, z towards the passage. Places are read off the autochrome A47154,
 // whose camera is solved. It shows four figures: a white dress with a long
 // veil by the door, a grey one behind it, a mauve one and a girl in rose.
@@ -434,7 +434,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
 }
 
 export { plate }
-bake(new URL('../../src/lina.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/lina.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle'],
   cell: 0.022,
   low: V(-1.6, 0.2, -1.75),

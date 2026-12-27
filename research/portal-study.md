@@ -32,7 +32,7 @@ Aligning vertical edges in the pylon and shop crops gives apparent leans of abou
 
 ## Revised geometry and remaining errors
 
-Both [southern openings](../src/portals.json) retain their centres at z = 49.875 m and their previous heights. The first two bays retain the measured LINA camera alignment. Sharing the reduction across the next four bays gives a 5.331 m pitch. The short end block loses the same 1.675 m, bringing its returns up to the pier. This division of the available space is provisional. The [walk checks](../tests/model.test.mjs) cross both new edges of the passage and check clearance around the shifted trim.
+Both [southern openings](../src/places/bridge/shops/portals.json) retain their centres at z = 49.875 m and their previous heights. The first two bays retain the measured LINA camera alignment. Sharing the reduction across the next four bays gives a 5.331 m pitch. The short end block loses the same 1.675 m, bringing its returns up to the pier. This division of the available space is provisional. The [walk checks](../tests/model.test.mjs) cross both new edges of the passage and check clearance around the shifted trim.
 
 After the [pylon and camera revision](survey.md#bridge-pylons), the [width test](../tests/matches.test.mjs) projects 123, 95 and 199 px on A73764X, and 681, 530 and 1111 px on 751. All six widths agree within 5.1% of the measured spans. This checks geometry before occlusion. In the rendered 751 view the near shaft now clears the opening but still hides the right pier. The sculptural lamp in front is absent. On A73764X the cornice midpoint still projects about 74 px right and 50 px high in the full scan. Keep 753 as a check on the east row until its camera is independently constrained.
 

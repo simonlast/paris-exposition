@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import plan from '../src/places.json' with { type: 'json' }
+import plan from '../src/world/places.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import {
@@ -16,7 +16,7 @@ import {
   landingAt,
   redfernSite,
   sideCenterAt,
-} from '../src/model.ts'
+} from '../src/world/model.ts'
 const data = (name) => JSON.parse(readFileSync('public/data/' + name + '.json', 'utf8'))
 
 test('Every location has a clear ground approach', () => {

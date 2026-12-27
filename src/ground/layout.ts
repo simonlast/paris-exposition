@@ -1,5 +1,5 @@
 import { nearLine, stretchGLSL } from './nearLine.ts'
-import { fountain } from '../south/courtSites.ts'
+import { fountain } from '../places/south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
 // kerb line of the bridge.
@@ -775,7 +775,7 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as const
 
 // Trodden sand between the houses of the French village, beyond the west edge of the chart
-// (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
+// (A47985, A47107). Corners in the frame of plate IX, see src/places/albert/plan.ts.
 export const villageCourt = {
   x: -389.9,
   z: -63.4,

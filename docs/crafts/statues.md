@@ -1,6 +1,6 @@
 # Statues and carvings
 
-[All expert areas](README.md) · code in `tools/sculpture` · places in `src/sculptureSites.ts` · each piece and its sources in `research/sculpture.md`
+[All expert areas](README.md) · code in `tools/sculpture` · places in `src/kit/sculptureSites.ts` · each piece and its sources in `research/sculpture.md`
 
 ## Best method
 

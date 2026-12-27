@@ -1,11 +1,11 @@
 // Siegel, plot 26, wax and plaster mannequins, by René Herbst. Bakes
-// src/siegel.bin: the folded cheeks, the two wall cases and the display. Metres
+// src/places/bridge/shops/siegel.bin: the folded cheeks, the two wall cases and the display. Metres
 // from the middle of the opening: x to the right, y up from the deck, z towards
 // the road. Maciet 309-20-39 shows it with one figure, seen from behind on a
 // couch. Its camera was solved on fourteen points of the front that plate 32 of
 // the Herbst album had already fixed. See research/shop-cameras.md.
 import { Matrix4 } from 'three'
-import { recess } from '../../src/siegelPlan.ts'
+import { recess } from '../../src/places/bridge/shops/siegelPlan.ts'
 import { V } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { cobbler, curve } from './shoes.mjs'
@@ -583,7 +583,7 @@ const B = line([[0, 440, 868], [0.07, 462, 905], [0.13, 474, 972], [0.2, 510, 10
 }
 
 for (const g of parts) for (const p of g.p) p.x = p.x / scale + recess.offset
-bake(new URL('../../src/siegel.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/siegel.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze'],
   cell: 0.022,
   low: V(-2.1, 0.2, -2.35),

@@ -3,7 +3,7 @@
 // invariant |det D| / ||D||², identical for an invertible 2D matrix or
 // its inverse. We can thus measure the forward UV-to-screen map.
 import * as T from 'three'
-import { grove } from '../../src/foliage.ts'
+import { grove } from '../../src/plants/foliage.ts'
 const scene = new T.Scene(),
   atlas = new T.Texture()
 grove(

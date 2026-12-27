@@ -4,7 +4,7 @@ A-144_0046 and A-144_0047 (24 May 1925) look down on the rue de Constantine,
 A-144_0024 on the place at the Pont des Invalides.
 Both cameras were solved together on corners of the bridge, the Invalides and
 the surveyed houses, and on points that both plates show. Heights then agree to
-about 0.3 m, places along the street to 0.4 m. src/backdrop/streetRow.ts was
+about 0.3 m, places along the street to 0.4 m. src/places/city/streetRow.ts was
 read off these sheets.
 
   python3 tools/streetFronts.py [--place] out.jpg x,z x,z [low high]   metres, left end first as seen from the street

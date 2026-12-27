@@ -2,9 +2,9 @@
 // Run at project root. CIE overcast from pomone-gate, truncated after the first bounce.
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { pomoneSteps as p } from '../src/model.ts'
-import { flush } from '../src/kit.ts'
+import { pomoneGarden } from '../src/places/pomone/pomoneGarden.ts'
+import { pomoneSteps as p } from '../src/world/model.ts'
+import { flush } from '../src/kit/kit.ts'
 const scene = new T.Scene()
 pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), new T.Texture())
 flush(scene, null)

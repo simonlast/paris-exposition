@@ -26,7 +26,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'shopSurvey.html')
   await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     window.drawShop = await world(document.querySelector('canvas'))
   })
   const views = shopViews()

@@ -1,4 +1,4 @@
-// Hands the page the view all round from the entrance (src/outlook.ts), as tools/makeOutlook.mjs
+// Hands the page the view all round from the entrance (src/loading/outlook.ts), as tools/makeOutlook.mjs
 // left it in tools/outlook. Without those pictures the poster hangs until the scene is there.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

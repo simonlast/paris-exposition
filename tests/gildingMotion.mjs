@@ -27,8 +27,8 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'gilding.html')
   const rows = await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
-    const { pylons, walkable, groundHeight, rad } = await import('/src/model.ts')
+    const { world } = await import('/src/app/world.ts')
+    const { pylons, walkable, groundHeight, rad } = await import('/src/world/model.ts')
     const canvas = document.querySelector('canvas')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')

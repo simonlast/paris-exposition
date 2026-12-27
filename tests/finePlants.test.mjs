@@ -9,7 +9,7 @@ import {
   grow,
   plantBedding,
   raisePlants,
-} from '../src/bedding.ts'
+} from '../src/plants/bedding.ts'
 import { lateShapes } from '../src/renderer/late.ts'
 
 test('The plants within arm’s reach and the others make up the whole nursery', () => {

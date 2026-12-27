@@ -1,12 +1,12 @@
 """Brings the light that lies in the bucket into public/light/plates, where a page on a
-machine of its own may read it. src/lightPlates.json then names those files; don't commit it.
+machine of its own may read it. src/archive/surveys/lightPlates.json then names those files; don't commit it.
 
     python3 tools/light/plate/fetch.py
 """
 import json, os, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-FOLDER, LIST = 'public/light/plates', 'src/lightPlates.json'
+FOLDER, LIST = 'public/light/plates', 'src/archive/surveys/lightPlates.json'
 told = json.load(open(LIST))
 os.makedirs(FOLDER, exist_ok=True)
 

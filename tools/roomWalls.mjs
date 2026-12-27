@@ -3,7 +3,7 @@
 //   node tools/roomWalls.mjs                 every room, worst first
 //   node tools/roomWalls.mjs Austria Nancy   only rooms with these words in their name
 //
-// Each room of src/bounceGrid.json is a box, and what stands in it reads the probes of the
+// Each room of src/baked/bounceGrid.json is a box, and what stands in it reads the probes of the
 // room. A box that also holds the outer face of a wall turns that wall black or brown in
 // daylight: the bridge fronts in release 35, the Austrian pavilion in 36.
 // So this shoots level rays at every box from open air, and rays from above. The shader itself
@@ -30,18 +30,18 @@ try {
   const sides = await page.evaluate(async (words) => {
     const T = await import('/node_modules/three/build/three.module.js')
     const bounce = await import('/src/renderer/bounce.ts')
-    const grid = (await import('/src/bounceGrid.json')).default
+    const grid = (await import('/src/baked/bounceGrid.json')).default
     // The finished fair before its shapes are joined and sent away to the card.
     const load = (file) => import('/src/' + file + '.ts')
-    await (await load('architectureForms')).loadForms()
+    await (await load('places/architectureForms')).loadForms()
     const maker = new T.WebGLRenderer(),
       scene = new T.Scene()
-    ;(await load('district')).district(
+    ;(await load('places/district')).district(
       scene,
-      await (await load('streetMaterials')).streetMaterials(),
-      await (await load('foliage')).foliageTexture(maker),
-      await (await load('gilding')).loadGilding(),
-      (await load('bridgeIron')).castIron(),
+      await (await load('kit/streetMaterials')).streetMaterials(),
+      await (await load('plants/foliage')).foliageTexture(maker),
+      await (await load('kit/gilding')).loadGilding(),
+      (await load('places/bridge/bridgeIron')).castIron(),
     )
     scene.updateMatrixWorld(true)
     const step = 0.5, // metres between two rays
@@ -220,7 +220,7 @@ try {
       return t
     }
     const renderer = new T.WebGLRenderer()
-    const volume = await bounce.loadBounce({ url: '/src/bounce.bin' })
+    const volume = await bounce.loadBounce({ url: '/src/baked/bounce.bin' })
     const target = new T.WebGLRenderTarget(wide, high, { type: T.FloatType })
     // Once as the scene does it, and once as if there were no rooms.
     const ask = (light) => {

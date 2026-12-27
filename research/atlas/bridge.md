@@ -6,7 +6,7 @@
 
 - **Street.** [A47154](../../public/photos/full/A47154.jpg) shows a raised walk, a darker central track and projecting awnings. [A47195](../../public/photos/full/A47195.jpg) shows joints in the curb. Distinguish shop reliefs, side carving, the small crown on each pier and the [flat painted units under the arch](../bridge-survey/soffit/README.md).
 - **Arch.** The two close plates constrain different slopes of the same reconstruction. [Light positions and shadow breaks](../bridge-survey/soffit/soffit.md) favour a wider central flat than the distant view supports. Keep this disagreement in the scorecard.
-- **Quay.** Separate the western [passage](../../src/quayPortal.ts) and its proud centre stone at right from the [cartouche at the river span](../bridge-survey/cartouche/README.md). The [signboard](../bridge-survey/foreground.md) is nearly edge-on in 751 and partly lost to exposure in May. No wording has been verified.
+- **Quay.** Separate the western [passage](../../src/places/quays/quayPortal.ts) and its proud centre stone at right from the [cartouche at the river span](../bridge-survey/cartouche/README.md). The [signboard](../bridge-survey/foreground.md) is nearly edge-on in 751 and partly lost to exposure in May. No wording has been verified.
 - **Sculpture.** [La Renommée de la Guerre](../renommee.md), the [Ronde des Amours](../ronde.md) and the midspan ornament have different silhouettes and positions. Later scans can help with surviving forms. Verify the 1925 outline and attachments independently.
 - **Water.** See the [mooring timeline](boats.md) before placing a vessel. A short-lived workboat can be absent from a summer view.
 
@@ -16,7 +16,7 @@ The [plan](../README.md) supplies the coordinate convention. The [street study](
 
 ## In the simulation
 
-[Gallery](../../src/street.ts) · [Cross sections](../../src/portals.json) · [Roof checks](../../tests/galleryRoof.mjs) · [Feedback G01–G06, Q01–Q07](../../docs/feedback.md)
+[Gallery](../../src/places/bridge/street.ts) · [Cross sections](../../src/places/bridge/shops/portals.json) · [Roof checks](../../tests/galleryRoof.mjs) · [Feedback G01–G06, Q01–Q07](../../docs/feedback.md)
 
 Run the two close arch views and A73764X together. Keep the right-hand passage and west key crops separate. Walk down from the street to check sill, curb and contacts in motion.
 

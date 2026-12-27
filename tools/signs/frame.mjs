@@ -21,11 +21,11 @@ await page.route('**/blank', (r) =>
 await page.goto(server.resolvedUrls.local[0] + 'blank')
 const found = await page.evaluate(
   async ({ photo, key, nth }) => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     await world(document.querySelector('#c'))
-    const { comparisonViews } = await import('/src/matches.ts')
-    const { signs } = await import('/src/signs/relief.ts')
-    const { groundHeight } = await import('/src/model.ts')
+    const { comparisonViews } = await import('/src/archive/matches.ts')
+    const { signs } = await import('/src/kit/signs/relief.ts')
+    const { groundHeight } = await import('/src/world/model.ts')
     const m = comparisonViews.find((v) => v.id === photo)
     const sign = signs.filter((s) => s.key === key)[nth]
     if (!m || !sign) return { error: 'signs: ' + [...new Set(signs.map((s) => s.key))].join(' ') }

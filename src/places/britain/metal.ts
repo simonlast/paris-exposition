@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { type Mold, setSmoothNormals } from '../../geometry/mold.ts'
-import { places, rad } from '../../model.ts'
+import { places, rad } from '../../world/model.ts'
 export const britishSite = places.find((p) => p.ref === '76' && p.w > 40)!
 
 export function britishFrame(offset = 0) {

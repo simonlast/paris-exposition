@@ -7,7 +7,7 @@ up, brightness divided by its local mean, 450 by 705 pixels for 1.5 by 2.35 m
 from y 2.4. The relief is too shallow and pale in both plates to be carved
 again without inventing it, so the scene keeps the plates' own shading, cleaned
 of grain, on a wall that fades to plain. The child on the fountain hides the
-right edge in both, so that strip stays plain. Writes src/south/embrace.json."""
+right edge in both, so that strip stays plain. Writes src/places/south/embrace.json."""
 import base64, json, sys
 import cv2
 import numpy as np
@@ -28,6 +28,6 @@ if len(sys.argv) > 2:
     big = cv2.resize(small, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR)
     cv2.imwrite(sys.argv[2], np.uint8(np.clip(200 * big, 0, 255)))
 data = np.uint8(np.clip(np.round(200 * small), 0, 255))
-with open('src/south/embrace.json', 'w') as f:
+with open('src/places/south/embrace.json', 'w') as f:
     json.dump({'columns': 131, 'rows': 197, 'shades': base64.b64encode(data.tobytes()).decode()}, f)
 print(small.min(), small.max())

@@ -4,14 +4,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { open as unpackFile } from '../src/workshop/stored.ts'
+import { open as unpackFile } from '../src/loading/workshop/stored.ts'
 import { pack } from '../tools/shapes.mjs'
 import { bytes, open, same } from './workshopShapes.mjs'
 
 // Everything the two builders place, in a scene of their own.
 async function build(server) {
-  const { architecture } = await server.ssrLoadModule('/src/architecture.ts')
-  const { flush, rnd } = await server.ssrLoadModule('/src/kit.ts')
+  const { architecture } = await server.ssrLoadModule('/src/places/architecture.ts')
+  const { flush, rnd } = await server.ssrLoadModule('/src/kit/kit.ts')
   const scene = new T.Scene()
   architecture()
   const next = rnd()
@@ -24,13 +24,13 @@ async function build(server) {
 test('Shapes from the workshop match shapes built in place', { timeout: 600000 }, async () => {
   const [plain, ahead, bench] = await Promise.all([open(), open(), open()])
   try {
-    const { jobs, run, needsFresh } = await bench.ssrLoadModule('/src/workshop/jobs.ts')
-    const { receive } = await ahead.ssrLoadModule('/src/workshop/jobs.ts')
+    const { jobs, run, needsFresh } = await bench.ssrLoadModule('/src/loading/workshop/jobs.ts')
+    const { receive } = await ahead.ssrLoadModule('/src/loading/workshop/jobs.ts')
     let reliefs = 0
     for (const job of jobs) {
       // A share gets a worker, and so its module state, to itself.
       const own = needsFresh(job) ? await open() : undefined
-      const { result } = own ? (await own.ssrLoadModule('/src/workshop/jobs.ts')).run(job) : run(job)
+      const { result } = own ? (await own.ssrLoadModule('/src/loading/workshop/jobs.ts')).run(job) : run(job)
       reliefs += result.reliefs?.length ?? 0
       const [stored] = await unpackFile(await pack(result))
       assert.deepEqual(stored.pack.arrays, result.pack.arrays)

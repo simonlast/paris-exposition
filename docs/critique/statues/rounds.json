@@ -1178,7 +1178,7 @@
     "human": true,
     "relief": true,
     "instead": {
-      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
       "bad": 4
     },
     "shape": "47328946a33791e4",
@@ -1191,7 +1191,7 @@
     "human": true,
     "relief": true,
     "instead": {
-      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
       "bad": 4
     },
     "shape": "2b9851f31d18352a",

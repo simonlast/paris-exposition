@@ -1,6 +1,6 @@
 """Draw the cloths of Lina Mouton as one atlas.
 
-Writes src/lina.webp and tools/storefront/lina.json (regions). The autochrome
+Writes src/places/bridge/shops/lina.webp and tools/storefront/lina.json (regions). The autochrome
 A47154 gives the hues: ivory white, rose with a lilac shade, a browner mauve, a
 grey blue, auburn hair and a dark brown room. Weaves and stitches are inferred.
 Face, skin, hair, stockings and shoes come from the atlas of Becker fils.
@@ -106,7 +106,7 @@ place('pearl', rgb(240, 232, 214) * (1 + 0.02 * noise(60, 60, 8))[..., None], 10
 place('sole', rgb(150, 128, 104) * (1 + 0.04 * noise(60, 60, 3))[..., None], 1120, 764)
 place('wood', rgb(84, 60, 44) * (1 + 0.12 * noise(160, 160, 40, 1.2))[..., None], 1012, 1068)
 
-old = np.asarray(Image.open(root / 'src/becker.webp').convert('RGB'))
+old = np.asarray(Image.open(root / 'src/places/bridge/shops/becker.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/becker.json').read_text())
 tints = {
     # name: source, column, row, colour
@@ -127,7 +127,7 @@ for name, (source, x, y, to) in tints.items():
         im = rgb(*to) * np.clip(0.5 + 0.5 * tone / tone.mean(), 0.45, 1.35)
     place(name, im, x, y)
 
-Image.fromarray(atlas, 'RGBA').save(root / 'src/lina.webp', quality=90, method=6, exact=True)
+Image.fromarray(atlas, 'RGBA').save(root / 'src/places/bridge/shops/lina.webp', quality=90, method=6, exact=True)
 (root / 'tools/storefront/lina.json').write_text(
     json.dumps({n: [round(q / S, 6) for q in v] for n, v in rects.items()}, indent=1) + '\n'
 )

@@ -1,4 +1,4 @@
-import { redfern } from '../src/redfern.ts'
+import { redfern } from '../src/places/bridge/shops/redfern.ts'
 import { lens } from '../tools/lens.mjs'
 import * as T from 'three'
 import assert from 'node:assert/strict'
@@ -102,7 +102,7 @@ test('Redfern · anchors in the header and both frame stiles, tension rods at th
 })
 
 import { shopViews } from '../tools/shopViews.mjs'
-import { comparisonViews } from '../src/matches.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 import {
   groundHeight,
   deck,
@@ -111,7 +111,7 @@ import {
   lambertPosts,
   walkable,
   walkStep,
-} from '../src/model.ts'
+} from '../src/world/model.ts'
 
 test('Redfern · fixed ground camera, projected size and verified word in walk', () => {
   const m = comparisonViews.find((m) => m.id === 'A45593S')

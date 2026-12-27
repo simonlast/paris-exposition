@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { closedBays, curtains } from '../src/closedShops.ts'
+import { closedBays, curtains } from '../src/places/bridge/shops/closedShops.ts'
 import { falls } from '../tools/storefront/stock.mjs'
-import { displays, museumViews } from '../src/shopDisplays.ts'
+import { displays, museumViews } from '../src/places/bridge/shops/shopDisplays.ts'
 
 const cube = new T.BoxGeometry()
 const m = { falls }

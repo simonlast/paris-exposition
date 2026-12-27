@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { airGLSL } from '../src/renderer/air.ts'
-import { waterLevel, railOffset, bridgePoint } from '../src/bridgeSurvey.ts'
-import { halfSpan } from '../src/bridgeProfile.ts'
+import { waterLevel, railOffset, bridgePoint } from '../src/archive/surveys/bridgeSurvey.ts'
+import { halfSpan } from '../src/places/bridge/bridgeProfile.ts'
 
 // Read back the actual GLSL integral in isolation. No dependence on the
 // archival poses, colour transform, GPU timer queries or river texture.

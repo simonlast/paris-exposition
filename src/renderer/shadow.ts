@@ -1,15 +1,15 @@
 import { compileInTurns } from './prepare.ts'
 import { spent } from '../marquetry/handed.ts'
-import { landWest, southTurn } from '../bridgeSurvey.ts'
+import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
-import grid from '../bounceGrid.json' with { type: 'json' }
-import type { Match } from '../matches'
-import { outline } from '../fair.ts'
-import { parisLight } from '../parisLight.ts'
+import grid from '../baked/bounceGrid.json' with { type: 'json' }
+import type { Match } from '../archive/matches'
+import { outline } from '../world/fair.ts'
+import { parisLight } from '../light/parisLight.ts'
 import {
   eastApron,
   farBank,
@@ -18,7 +18,7 @@ import {
   underTerraces,
   westApron,
   type View,
-} from '../model.ts'
+} from '../world/model.ts'
 
 // A single map around the visitor, kept in square tiles. When the visitor walks on, the
 // map moves by whole tiles along the light's axes and only those that are new are drawn,

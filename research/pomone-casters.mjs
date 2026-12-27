@@ -6,9 +6,9 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const load = (path) => import(pathToFileURL(resolve(path)))
-const { pomone } = await load('src/pomone.ts')
-const { matches } = await load('src/matches.ts')
-const { groundHeight, rad } = await load('src/model.ts')
+const { pomone } = await load('src/places/pomone/pomone.ts')
+const { matches } = await load('src/archive/matches.ts')
+const { groundHeight, rad } = await load('src/world/model.ts')
 const { sunAt } = await load('src/renderer/sky.ts')
 
 const scene = new T.Scene()

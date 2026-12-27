@@ -7,8 +7,8 @@
 //   at.depth(160, 484, 0.2)    -> the same pixel 0.2 m behind the glass
 //   at.project(-0.7, 0.47, 0.1) -> pixel, to check a finished model
 import { PerspectiveCamera, Vector3 } from 'three'
-import { comparisonViews } from '../../src/matches.ts'
-import { deck, groundHeight } from '../../src/model.ts'
+import { comparisonViews } from '../../src/archive/matches.ts'
+import { deck, groundHeight } from '../../src/world/model.ts'
 
 export function frame(id, { x, z, width, height }) {
   const m = comparisonViews.find((v) => v.id === id)

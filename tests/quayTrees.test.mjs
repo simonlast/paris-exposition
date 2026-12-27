@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { drawn, everything, leafy, plot } from './plants.mjs'
-import { upstreamCrown, upstreamRow } from '../src/quayTrees.ts'
-import { matches } from '../src/matches.ts'
-import { groundHeight, places, rad } from '../src/model.ts'
+import { upstreamCrown, upstreamRow } from '../src/plants/quayTrees.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, places, rad } from '../src/world/model.ts'
 
 test('A73764X · upstream crowns register above the arch and clear both stained-glass pavilions', () => {
   const trees = [...Object.values(upstreamRow), upstreamCrown]

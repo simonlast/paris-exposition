@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { flush, group } from '../src/kit.ts'
-import { standHeight, walkable } from '../src/model.ts'
-import { vitrail } from '../src/vitrail/gallery.ts'
-import { arm, levels, middle, panels, site, toLocal, toSite, works } from '../src/vitrail/plan.ts'
-import { survey } from '../src/vitrail/survey.ts'
+import { flush, group } from '../src/kit/kit.ts'
+import { standHeight, walkable } from '../src/world/model.ts'
+import { vitrail } from '../src/places/vitrail/gallery.ts'
+import { arm, levels, middle, panels, site, toLocal, toSite, works } from '../src/places/vitrail/plan.ts'
+import { survey } from '../src/places/vitrail/survey.ts'
 
 const width = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1])
 

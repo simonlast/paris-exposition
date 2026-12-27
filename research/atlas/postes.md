@@ -1,6 +1,6 @@
 # The post office
 
-Plot 89, G 86 on plate VII, between the Porte Victor-Emmanuel III and the Cours-la-Reine: a real post, telegraph and telephone office for visitors. A tall eight-sided hall of pale cast blocks with a door in each of the two eastern corners, a clock tower over the south-east one, two masts, and lower rooms to the west and north. Code in `src/outer/postes*.ts`, all measures in `postesPlan.ts`.
+Plot 89, G 86 on plate VII, between the Porte Victor-Emmanuel III and the Cours-la-Reine: a real post, telegraph and telephone office for visitors. A tall eight-sided hall of pale cast blocks with a door in each of the two eastern corners, a clock tower over the south-east one, two masts, and lower rooms to the west and north. Code in `src/places/outer/postes*.ts`, all measures in `postesPlan.ts`.
 
 By the ministry's captions: glass by Gruber, furniture by Fabre.
 

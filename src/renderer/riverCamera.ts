@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { eastApron, farBank, northApron } from '../model.ts'
+import { eastApron, farBank, northApron } from '../world/model.ts'
 import {
   landEast,
   landWest,
@@ -8,7 +8,7 @@ import {
   transverse,
   waterLevel,
   waterPlane,
-} from '../bridgeSurvey.ts'
+} from '../archive/surveys/bridgeSurvey.ts'
 import { softer } from './joined.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.

@@ -1,6 +1,6 @@
 # Ground
 
-Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layout in `src/ground/layout.ts`.
+Roads, kerbs, paving and lawns. Code in `src/ground/ground.ts` and `src/ground/ground/`. Layout in `src/ground/layout.ts`.
 
 ## Settled
 
@@ -16,9 +16,9 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - The bridge's kerb is about 14 cm tall in A47154: don't lower it. Wear on that road is long and soft; short crisp patches look damp. The village street is grey, not warm. [How](../history/log/2026-12-23-bridge-village-ground.md).
 - No visible repeats from the air (Simon, 22 December). Look down from 60, 120 and 300 m before handing over. Mix two layers of unlike size and direction, and give marks a real cause: wheels, worn edges, patches.
 - Dark, close wheel lines follow both kerbs of the avenue and curve round the basin (air photograph of 24 May 1925; A47957S). `wheelLines` in `src/ground/tiling.ts` draws them from the distance to the kerb.
-- Shade of the city's trees is painted into `public/city/ground.webp`. A tree dropped in `src/backdrop/greenery.ts` must be dropped in `tools/treeShade.py` too.
-- The city's ground ends along z = -196 - 0.1x, inside the palace gardens. `Palace lawns` in `src/backdrop/city.ts` carries the turf and shaded earth on from there. Look at grass from both sides of that line.
-- The Place de la Concorde follows the air photographs of 1925, not today's roads: `SQUARE` and `ISLANDS` in `tools/parisCity.py`. Its street comes in over the site to the kerb of the gate. At other joins with the city, `worn` in `src/backdrop/city.ts` lets the footway fray into the gravel. A straight line between two grounds is always wrong ([log](../history/log/2026-12-22-place-de-la-concorde.md)).
+- Shade of the city's trees is painted into `public/city/ground.webp`. A tree dropped in `src/places/city/greenery.ts` must be dropped in `tools/treeShade.py` too.
+- The city's ground ends along z = -196 - 0.1x, inside the palace gardens. `Palace lawns` in `src/places/city/city.ts` carries the turf and shaded earth on from there. Look at grass from both sides of that line.
+- The Place de la Concorde follows the air photographs of 1925, not today's roads: `SQUARE` and `ISLANDS` in `tools/parisCity.py`. Its street comes in over the site to the kerb of the gate. At other joins with the city, `worn` in `src/places/city/city.ts` lets the footway fray into the gravel. A straight line between two grounds is always wrong ([log](../history/log/2026-12-22-place-de-la-concorde.md)).
 - Street stones: `settBed` in `src/ground/settStones.ts`, one grid for shape, joints, tone and dust. They lie before the main gate (A45523S, A46338S), at the Porte d'Orsay (A45693S) and on the two lanes of the Cour des Métiers, whose stones are nearly square with wide dark joints (A45561S). Between those lanes and the steps the ground is smooth and pale ([log](../history/log/2026-12-22-street-stones.md)).
 - The rue Fabert and the rue de Constantine have small dark blocks, hardly to be seen (A48046S). They belong to the outline owner.
 - The chart ends at z 576, at the gates behind the theatre and the library. The lanes there are read from the air photograph of 24 May 1925.
@@ -28,13 +28,13 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - Lawns: `grassPlot` for ground and blades together, `turfed` for blades on an outline, `roughGrass` for uncut grass (A45691). Never shade grass by tile or swap whole plots with distance ([why](../history/log/2026-12-22-grass-stone-and-even-ground.md)). Paving in separate stones: `flagstone` and `moulding`.
 - Lawn edges are worn and round at the corners. `grassPlot` and `lawn` do it themselves, so give them the true outline. Banks and rough grass keep their line ([log](../history/log/2026-12-23-north-walks.md)).
 - Seen from above, roads are a shade darker than the walks beside them, about 0.92 of their tone (vertical air photograph of 24 May 1925). Behind the kerb of the southern avenue lies pale sand, not paving (A45506, A45578S).
-- Lawns are among the darker, quieter things in a sunny plate: lightness about 48, green -5, yellow 10 over 12 plates. Their tone is `muted` in `src/bedding.ts`, for turf, blades and city alike.
+- Lawns are among the darker, quieter things in a sunny plate: lightness about 48, green -5, yellow 10 over 12 plates. Their tone is `muted` in `src/plants/bedding.ts`, for turf, blades and city alike.
 - Nothing on the ground may look damp. Dark, soft-edged patches beside pale dust read as wet, even when the finish is matt. Keep bare street stones nearly as pale as dusty ones (`src/ground/settStones.ts`).
-- The city's ground (`src/backdrop/city.ts`) reads 16 pictures, the most a Mac allows, and the ground of the fair 15. Put anything new into a free channel or a layer of an existing one.
+- The city's ground (`src/places/city/city.ts`) reads 16 pictures, the most a Mac allows, and the ground of the fair 15. Put anything new into a free channel or a layer of an existing one.
 - No painted green sheet under `turfed`: it stands above the short blades. `grassPlot` brings its own ground. The gain on the grass's sky light belongs after `aomap_fragment` in `bedding.ts` and `gardens.ts`; earlier it is overwritten ([log](../history/log/2026-12-22-lawns-in-shade.md)).
 - The lawns before the Studium Louvre stand 1.5 m behind the kerb, with gravel between (A45551). The road there is even and dusty. The crisp dark patches in A45486 are damp from the hose: leave them out.
 - The road round the Sèvres garden follows `circus` in `src/ground/layout.ts`, traced from the air photograph and confirmed by A46334S ([log](../history/log/2026-12-22-circus-kerb.md)).
-- Kerbstones are square, 0.9 to 2.1 m long, grey and darker than the road, with joints that show as dark ticks and sand at the foot (A45551). `treeLight` shades them with the gravel; a ground material left out of it glows under trees. The Lambert edging stands 21 cm above the walk: `kerbSection` in `src/lambert.ts` ([log](../history/log/2026-12-22-square-kerbs.md)).
+- Kerbstones are square, 0.9 to 2.1 m long, grey and darker than the road, with joints that show as dark ticks and sand at the foot (A45551). `treeLight` shades them with the gravel; a ground material left out of it glows under trees. The Lambert edging stands 21 cm above the walk: `kerbSection` in `src/places/lambert/lambert.ts` ([log](../history/log/2026-12-22-square-kerbs.md)).
 - The paving before Place Clichy lies 18 cm below the avenue. Take the foot of anything there from `clichyFloor(x, z)` in `src/ground/clichyFloor.ts` ([log](../history/log/2026-12-23-clichy-court-lower.md)).
 - Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7, and south of the basin at 9.2 and -10.9 (A45582).
 - Inside the site this owner sets road edges, kerbs, paving and tone. The same shader and pictures draw the streets outside, from `tools/parisCity.py`. The river owner places what stands on them.

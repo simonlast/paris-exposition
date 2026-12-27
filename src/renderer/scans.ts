@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { file } from '../files.ts'
-import { arrive } from '../arrive.ts'
+import { file } from '../loading/files.ts'
+import { arrive } from '../loading/arrive.ts'
 import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
 import { wornGLSL } from './worn.ts'
 
