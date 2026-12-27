@@ -64,6 +64,8 @@ type Kept = {
   part: number
   /** The last frame in which it got other pictures. */
   stirred: number
+  /** And the one before that. */
+  before: number
   /** For how many frames it is not repeated, as its numbers go their own way. */
   own: number
   /** For how many it was not, the last time. */
@@ -98,10 +100,13 @@ const still = 0,
 const quiet = 64
 // What gets other pictures is written down again each time, with all that is in its part. A
 // picture that sharpens does so in every frame for a while, so whatever shows it moves to these.
+// What gets another one only now and then stays, or these few parts would soon hold half of all.
 const restless = 8
 const parts = quiet + restless
+/** Within how many frames it has to change twice. */
+const often = 3
 /** For how many frames nothing of it may have changed before it goes back. */
-const settled = 60
+const settled = 20
 const block = 64
 const rest = 600
 
@@ -586,6 +591,7 @@ export function againOn(device: GPUDevice) {
     }
     /** It got other pictures. If that happens again soon, few others are written down with it. */
     function stir(k: Kept) {
+      if (k.stirred !== frame) k.before = k.stirred
       k.stirred = frame
       bundles[k.part] = undefined
     }
@@ -613,8 +619,10 @@ export function againOn(device: GPUDevice) {
         kept.forEach((k, n) => {
           // Only between frames, or it would be drawn twice in one or not at all.
           if (k.part < quiet) {
-            if (k.stirred === frame - 1) move(k, quiet + (n % restless))
-          } else if (k.part === turn && frame - k.stirred > settled) move(k, n % quiet)
+            if (k.stirred === frame - 1 && k.stirred - k.before <= often) move(k, quiet + (n % restless))
+          } else if ((k.part === turn || !bundles[k.part]) && frame - k.stirred > settled)
+            // Its part is written down again anyway.
+            move(k, n % quiet)
           const before = repeated(k)
           // It is tried again soon, as others may have the same value by then, and later each time.
           if (k.own && !--k.own) watching = false
@@ -719,6 +727,7 @@ export function againOn(device: GPUDevice) {
           drawn,
           part: n % quiet,
           stirred: -1,
+          before: -rest,
           fields: fieldsOf(program),
           at,
           times: 1,

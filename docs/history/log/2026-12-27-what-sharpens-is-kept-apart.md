@@ -24,3 +24,7 @@ A new test sharpens ten of 600 draws in every frame. At most 30 are written down
 ## Open
 
 - The times on the Mac mini. This is only a part of the 6 ms: in the container everything in the page is slower at once while files arrive.
+
+## Later that day: only what changes twice in a row
+
+The Mac mini drew four to five times as many single draws between one and four seconds after a jump. Whatever got a single new picture moved to the eight parts, and after a jump that is half of all things. With hundreds in so few parts, one change had all of them written down again. Now a draw moves only when it changes twice within three frames, and it goes back after 20 quiet frames instead of 60. In the test with things arriving one after the other, fewer than 100 draws are written down in a frame, where it was 249. What sharpens in every frame still costs as little as before.
