@@ -98,7 +98,7 @@ import { concordeQuay } from '../places/river/concordeQuay.ts'
 import { ledgeTrees, tramway } from '../places/river/tramway.ts'
 import { arm, middle, toSite } from '../places/vitrail/plan.ts'
 import { well as moserWell } from '../places/outer/moserPlan.ts'
-import { valleyWell } from '../places/outer/valleyPlan.ts'
+import { valleyWell } from '../world/sunkenGarden.ts'
 import { roadway } from './layout.ts'
 import { avenueLamps } from '../places/south/avenueLamps.ts'
 

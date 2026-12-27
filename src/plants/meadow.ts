@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { groundPicture } from '../places/city/groundPicture.ts'
 import { inMoserFloor } from '../places/outer/moserPlan.ts'
-import { inValley } from '../places/outer/valleyPlan.ts'
+import { inValley } from '../world/sunkenGarden.ts'
 
 // Grass of the gardens beside the two palaces, more than two hectares of it.
 // The city's ground picture says where it grows. Blades are laid only round the

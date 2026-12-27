@@ -252,7 +252,7 @@ By Stjepan Hribar. Code in `src/places/outer/yougoslavie.ts`, measures in `src/p
 
 ## The Home du Jour and its sunken garden (plots 78g and G80)
 
-By an unnamed architect for the Société pour toutes constructions d'art moderne et pratique. Code in `src/places/outer/homeDuJour.ts`, garden in `valley.ts`, measures of both in `valleyPlan.ts`. [Why it looks so](../../notes/A45450.md).
+By an unnamed architect for the Société pour toutes constructions d'art moderne et pratique. Code in `src/places/outer/homeDuJour.ts`, garden in `valley.ts`, measures of both in `src/world/sunkenGarden.ts`. [Why it looks so](../../notes/A45450.md).
 
 - The garden still exists as the Jardin de la Nouvelle France. Today's ground levels (IGN, RGE Alti) put its lowest water 2.4 m below the street and agree with the banks of plan VII, so walk, stairs and three waters stand on measured levels.
 - `valleyHeight()` is the ground there. The street mesh is cut open round it in `landscape.ts`, and grass and gravel follow. Whoever moves an outline moves all four.

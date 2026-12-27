@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
-import { pebbles } from '../ground/pebbles.ts'
+import { pebbles } from './pebbles.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'

@@ -1,4 +1,4 @@
-import { valleyHeight } from './valleyPlan.ts'
+import { valleyHeight } from '../../world/sunkenGarden.ts'
 import type { Match } from '../../archive/matches.ts'
 
 // Plates of the official report and an autochrome. The first camera was solved with four

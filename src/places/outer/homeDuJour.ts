@@ -3,7 +3,7 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { paper } from '../../kit/paintings.ts'
 import { grow } from '../../plants/bedding.ts'
 import { dice } from '../../plants/gardens.ts'
-import { fromHome, gangway, house, upper, walkLevel } from './valleyPlan.ts'
+import { fromHome, gangway, house, upper, walkLevel } from '../../world/sunkenGarden.ts'
 
 // The house of the Home du Jour, G 78 on plan VII, by the Société pour toutes constructions d'art
 // moderne et pratique. The front, the dome of painted glass over the porch, the terrace, the boat

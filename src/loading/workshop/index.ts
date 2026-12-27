@@ -2,7 +2,9 @@ import { owned } from '../../marquetry/handed.ts'
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, later, needsFresh, receive, type Job, type Result } from './jobs.ts'
+import { jobs, later, needsFresh, receive, type Job } from './jobs.ts'
+import type { From, Result } from './result.ts'
+export type { From }
 import { probe } from '../../renderer/profiling.ts'
 import { neededAt, type Around } from './later.ts'
 import { unpack } from './pack.ts'
@@ -15,7 +17,6 @@ import { unpack } from './pack.ts'
 // for grow(), after the first view, and large shapes further off come as light
 // versions (src/renderer/later.ts).
 /** Where the shapes of a job come from: a file and its place there, or done by the page. */
-export type From = { url: string; at: number } | { job: number }
 // Files name them by their place here.
 const every = [...jobs, ...later]
 export function openWorkshop(

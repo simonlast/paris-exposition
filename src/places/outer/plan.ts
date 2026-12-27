@@ -60,7 +60,7 @@ import {
   trees as villeTrees,
   villeHit,
 } from './villePlan.ts'
-import { earth, home, inValley, valleyHit, valleyTrees } from './valleyPlan.ts'
+import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.

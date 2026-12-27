@@ -19,7 +19,7 @@ import {
   wall,
   waters,
   type Spot,
-} from './valleyPlan.ts'
+} from '../../world/sunkenGarden.ts'
 
 // The sunken garden round the Home du Jour: earth, rocks, water, steps and planting. The outlines
 // are those of plan VII. What grows by the upper pond is read from A45450: bamboo and irises among
