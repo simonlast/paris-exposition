@@ -108,12 +108,17 @@ function turnLeft(eye: T.PerspectiveCamera, scale: number) {
   return Math.atan(half / scale) - Math.atan(half / mirrorScale)
 }
 
-// In more parts than this, what each picture has to do anyway outweighs the rest.
-const mostParts = 6
+// Each part takes the page nearly as long as a whole mirror, as it goes through the scene again.
+// Two spare the card its longest pictures.
+const parts = 2
+// How far ahead of its first picture a mirror is drawn, as a share of how far it may be from an eye.
+// The rest is for an eye that changes its pace.
+const lead = 0.75
 /**
  * A mirror drawn whole makes one picture in every few take much longer than its neighbours. Whoever
- * moves evenly is soon in a place that is known now, so the next mirror is drawn for the middle of
- * the way on which it will serve, a part of it in each picture, while the one before still serves.
+ * moves evenly is soon in a place that is known now. So the next mirror is drawn for a place on the
+ * way ahead, in parts, just before the last one stops to serve. It then serves on the way to that
+ * place and on the way from it.
  */
 export function riverMirrorAhead() {
   const eye = new T.PerspectiveCamera()
@@ -149,21 +154,21 @@ export function riverMirrorAhead() {
       last.place.copy(camera.position)
       Object.assign(last, { x, y })
     },
-    /** In how many parts the next mirror can be drawn from this picture on, and one if it can't. */
+    /** In how many parts the next mirror is drawn from this picture on, and one if none is due. */
     begin(camera: T.PerspectiveCamera, from: number, lasts: ReturnType<typeof riverMirrorLasts>) {
       if (known < 2 || camera.rotation.order !== 'YXZ') return 1
-      // It is complete after all but one of its parts, and then serves for as many pictures as the
-      // next one takes. So the eye is never farther from it than half of that way.
-      const part = Math.max(
+      // The share of its way that a mirror gives up in each picture.
+      const share = Math.max(
         step.place.length() / stepLeft(from),
         Math.hypot(step.x, step.y) / turnLeft(camera, mirrorScaleMoving),
       )
-      let of = Math.min(mostParts, Math.floor(1 + 1.2 / Math.max(part, 1e-6)))
-      // The one before has to serve until then.
-      while (of > 2 && !lasts.serves(later(camera, of - 2), from)) of--
-      if (of < 2) return 1
-      later(camera, 1.5 * (of - 1))
-      return of
+      // It has to serve while the next one is drawn, and the last one until it is there.
+      if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
+      // It would be there too early. The water comes nearer, too.
+      const until = parts - 1
+      if (lasts.serves(later(camera, until), from - until * step.place.length())) return 1
+      later(camera, until + lead / Math.max(share, 1e-6))
+      return parts
     },
   }
 }
