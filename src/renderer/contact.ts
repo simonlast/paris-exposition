@@ -786,7 +786,7 @@ export function contactPass() {
     }
     uniforms.drawn.value =
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
-    uniforms.steady.value = steady.render(renderer, camera, wide, high)
+    uniforms.steady.value = steady.render(renderer, camera, wide, high, time, width * height)
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {
