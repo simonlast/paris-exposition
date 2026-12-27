@@ -63,9 +63,10 @@ export function readTrees(file: ArrayBuffer): Tree[] {
   // nothing to the file. Two chestnuts limbed up, then an elm and a chestnut on either hand
   // cut back over a street that lies above their feet.
   const ragged = (a: number, b: number) => Math.sin(1.9 * a + 0.7) + Math.sin(3.1 * b + 1.3 * a)
-  return trees.concat(
-    trees.slice(0, 2).map((tree) => pruned(tree, (x, y, z) => y < limbedTo + 0.45 * ragged(x, z))),
-    [trees[2], trees[2], trees[0], trees[1]].map((tree, i) => {
+  return [
+    ...trees.slice(0, 21),
+    ...trees.slice(0, 2).map((tree) => pruned(tree, (x, y, z) => y < limbedTo + 0.45 * ragged(x, z))),
+    ...[trees[2], trees[2], trees[0], trees[1]].map((tree, i) => {
       const hand = i % 2 ? -1 : 1
       return pruned(
         tree,
@@ -73,7 +74,9 @@ export function readTrees(file: ArrayBuffer): Tree[] {
         true,
       )
     }),
-  )
+    // Grown later. The traced light knows a tree by its form, so no number may change.
+    ...trees.slice(21),
+  ]
 }
 export const limbedTo = 5.6
 

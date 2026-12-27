@@ -14,6 +14,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
+import { alsaceChestnut } from './alsaceChestnut.mjs'
 import { greekChestnut } from './greekChestnut.mjs'
 import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
@@ -52,6 +53,8 @@ const forms = [
   ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
+  // The young one before the house of Alsace (A48012).
+  { seed: 79, habit: 'traced', tall: 13.4, fine: 0.95, traced: alsaceChestnut },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
