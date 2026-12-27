@@ -354,7 +354,7 @@ function leap(n) {
   return [80 * roll() - 40, 80 * roll() - 40, 6.3 * roll(), high ? 20 : 1.7, high ? -0.3 : 0]
 }
 
-export async function run(name, { seed = 1, only, behind = 3 } = {}) {
+export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
   const { frames, at, make, step, late = [0, 0], unrested, shows } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
@@ -410,6 +410,11 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     still = k > 24 && !joined.store().waits() ? still + 1 : 0
   }
   joined.unseen(false)
+  // What is drawn whole only now and then has its turn in other frames.
+  for (let i = 0; i < phase; i++) {
+    now.draw()
+    await turn()
+  }
   // Pictures take longer here than a visitor's, who gets sixty a second.
   let shown = 0
   window.renderProbe.clock = () => (1000 / 60) * shown

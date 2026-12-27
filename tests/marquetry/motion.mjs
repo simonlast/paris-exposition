@@ -1,13 +1,14 @@
 // Whether the picture stays right in every frame while a visitor moves and files arrive. The
 // other tests look at pictures that have come to rest.
 //
-//   node tests/marquetry/motion.mjs [part of a name] [--seed=1] [--show=12,13] [--all]
+//   node tests/marquetry/motion.mjs [part of a name] [--seed=1] [--phase=0] [--show=12,13] [--all]
 //
 // A frame is wrong if a patch of it differs from the same view drawn whole.
 // Late files always leave some frames rough: hold the sums before and after a change against
 // each other there. With all at hand none may be wrong. --show saves
 // frames as pictures: as drawn, as they should be and the difference. A seed gives the
-// same way and the same delays again. --all prints every frame. --switches={"noForward":true} sets
+// same way and the same delays again. --all prints every frame. Leaves are drawn whole in one
+// of eight frames, so --phase=0 to 7 has all of them take their turn elsewhere. --switches={"noForward":true} sets
 // what the renderer has for trials (src/marquetry/switches.ts).
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -19,6 +20,7 @@ const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.s
 const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const only = option('show')?.split(',').map(Number)
 const seed = Number(option('seed') ?? 1)
+const phase = Number(option('phase') ?? 0)
 // How many frames the page may be ahead of the card.
 const behind = Number(option('behind') ?? 3)
 const all = process.argv.includes('--all')
@@ -80,7 +82,7 @@ try {
     const frames = await page
       .evaluate(
         async ([name, settings]) => (await import('/tests/marquetry/motion.js')).run(name, settings),
-        [name, { seed, only, behind }],
+        [name, { seed, only, behind, phase }],
       )
       .catch((error) => (failed++, console.log(`${name}: BROKE ${error.message.slice(0, 600)}`)))
     await page.close()
