@@ -53,7 +53,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       depthTest: false,
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
+      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
    uniform float fresh;
    ${squeezing}
@@ -73,22 +73,24 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
    ${contactShade}
    void main(){
     float dim=settled();
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(frame,0)-1;
-    vec3 here=squeeze(texelFetch(frame,at,0).rgb);
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
+    vec3 here=squeeze(texelFetch(drawn,at,0).rgb);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
     vec3 sum=vec3(0.),square=vec3(0.);
     float z=1.;
+    // The scene may be drawn with fewer dots than the screen has.
+    ivec2 deepest=textureSize(zBuffer,0)-1,under=ivec2(st*vec2(deepest+1));
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
      ivec2 p=clamp(at+ivec2(i,j),ivec2(0),last);
-     vec3 c=squeeze(texelFetch(frame,p,0).rgb);
+     vec3 c=squeeze(texelFetch(drawn,p,0).rgb);
      sum+=c;square+=c*c;
-     z=min(z,texelFetch(zBuffer,p,0).x);
+     z=min(z,texelFetch(zBuffer,clamp(under+ivec2(i,j),ivec2(0),deepest),0).x);
     }
     vec3 was=cameFrom(st,z);
     vec2 u=was.xy;
-    float part=freshly((u-st)*vec2(last+1));
+    float part=freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
