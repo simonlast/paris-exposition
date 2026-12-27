@@ -518,16 +518,16 @@ function roof(f: Form) {
   f.box(middle, crest, (z1 + back - 0.1) / 2, r - l + 0.03, 0.025, z1 - back + 0.13, 0.005)
 }
 
-type Bedded =
+type Bedded = 'pelargonium' | 'ivyGeranium' | 'ivyGreen' | 'petunia' | 'petuniaLate' | 'trailer'
 export function saintPonsPlants() {
   const r = dice(36, 7)
   const spots: Record<Bedded, Seedling[]> = {
-    leggy: [],
     pelargonium: [],
     ivyGeranium: [],
     ivyGreen: [],
     petunia: [],
     petuniaLate: [],
+    trailer: [],
   }
   const red = [0x9c3a2a, 0xa8452f, 0x8f3426],
     pink = [0xd9b3ab, 0xe2c6bd, 0xcf9f98]
