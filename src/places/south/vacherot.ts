@@ -1691,9 +1691,9 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
 const facing = (v: number): RoseMass[] =>
   v < 0
     ? [
-        { toward: 180, half: 46, from: 0.3, to: 2.45, thick: 0.1, thin: 1.4 },
-        { toward: -128, half: 22, from: 0.3, to: 2.2, thick: 0.13, thin: 0.6 },
-        { toward: 128, half: 22, from: 0.3, to: 2.5, thick: 0.13, thin: 0.6 },
+        { toward: 180, half: 46, from: 0.3, to: 2.45, thick: 0.03, thin: 1.4 },
+        { toward: -128, half: 22, from: 0.3, to: 2.2, thick: 0.05, thin: 0.6 },
+        { toward: 128, half: 22, from: 0.3, to: 2.5, thick: 0.05, thin: 0.6 },
       ]
     : [
         { toward: -122, half: 16, from: 0.4, to: 2.75, thick: 0.08, thin: 1.4 },
