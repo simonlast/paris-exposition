@@ -1,0 +1,34 @@
+/**
+ * How many pictures the page may hand the card ahead of the one it works on. Where the card needs
+ * longer for a picture than the page, they queue up to the browser's own limit of five, and each shows
+ * where one looked a tenth of a second ago.
+ */
+export const waiting = 1
+/** Nobody waits longer than this, in milliseconds, whatever the card says. */
+const patience = 200
+
+/** `idle` ends when the card has done all it was handed so far. */
+export function inTime(idle: () => Promise<unknown> | undefined, most: () => number) {
+  let under = 0,
+    since: number | undefined
+  return {
+    /** Whether the next picture has to wait. `time` is that of the frame. */
+    full(time: number) {
+      if (under <= most()) since = undefined
+      else {
+        since ??= time
+        if (time - since < patience) return true
+        since = undefined
+      }
+      return false
+    },
+    /** Call it after each picture. */
+    handed() {
+      const done = idle()
+      if (!done) return
+      under++
+      const over = () => void under--
+      done.then(over, over)
+    },
+  }
+}
