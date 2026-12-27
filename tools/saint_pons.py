@@ -49,19 +49,18 @@ def mix(a, b, t):
 
 grain = lambda k: (r.standard_normal((N, N)) * k)[..., None]
 
-# Shafts: blue grey, the bands run up the shaft, a few white threads.
-bands = bend(heap(18, 300, 5), 22, 70) * 0.75 + bend(heap(14, 34), 10, 40) * 0.45
-turquin = mix((66, 68, 75), (116, 118, 126), 0.5 + 0.55 * bands)
-fleck = np.clip(bend(heap(9, 30), 8, 24) - 0.42, 0, 1) * np.clip(0.5 + cloud(70, 200), 0, 1)
-turquin = mix(turquin, (158, 158, 158), 1.5 * fleck)
+# Shafts: blue grey, mottled all over in specks of a finger's breadth that lean along the shaft.
+speck = 0.5 * bend(heap(26, 60, 5), 14, 40) + 0.7 * bend(heap(9, 15, 4), 6, 18)
+turquin = mix((70, 72, 79), (112, 114, 122), 0.5 + 0.5 * speck)
+fleck = np.clip(bend(heap(9, 18), 8, 24) - 0.5, 0, 1) * np.clip(0.5 + cloud(70, 120), 0, 1)
+turquin = mix(turquin, (164, 164, 163), 1.3 * fleck)
 soft = lambda size: np.clip(0.35 + 1.1 * cloud(size, 1.6 * size), 0, 1)
-turquin = mix(turquin, (42, 43, 48), 0.7 * veins(bend(heap(60, 420, 5), 20, 40), 1.9) * soft(110))
-turquin = mix(turquin, (184, 183, 180), 0.8 * veins(bend(heap(110, 500, 5), 30, 50), 1.3) * soft(80))
-# Tall slabs: nearly black with a net of pale clouds.
-dark = mix((38, 40, 42), (74, 76, 77), 0.42 + 0.6 * bend(heap(60), 40, 70))
-net = np.maximum(veins(bend(heap(75), 30, 50), 2.6), 0.8 * veins(bend(heap(44), 20, 40), 1.6))
-dark = mix(dark, (112, 114, 112), 1.3 * np.clip(bend(heap(24), 14, 30) - 0.45, 0, 1))
-dark = mix(dark, (138, 139, 134), 0.75 * net * np.clip(0.5 + 1.1 * cloud(80), 0, 1))
+turquin = mix(turquin, (184, 183, 180), 0.35 * veins(bend(heap(110, 500, 5), 30, 50), 1.3) * soft(80))
+# Hanging slabs: dark blue grey, broken into small pale and dark pieces.
+piece = 0.45 * bend(heap(50, 80), 40, 70) + 0.75 * bend(heap(13, 19, 4), 9, 22)
+dark = mix((40, 42, 45), (78, 80, 83), 0.45 + 0.55 * piece)
+dark = mix(dark, (92, 93, 92), 0.9 * np.clip(bend(heap(12, 17), 9, 20) - 0.5, 0, 1))
+dark = mix(dark, (108, 109, 106), 0.25 * veins(bend(heap(75), 30, 50), 1.8) * np.clip(0.4 + 1.1 * cloud(80), 0, 1))
 # The low wall under the columns: rose grey with pale scratches.
 rose = mix((140, 126, 119), (170, 158, 148), 0.5 + 0.6 * bend(heap(70), 40, 90))
 rose = mix(rose, (196, 188, 177), 0.7 * veins(bend(heap(60), 30, 30), 1.4) * np.clip(0.2 + cloud(60), 0, 1))
@@ -71,8 +70,8 @@ cream = mix((221, 214, 197), (203, 194, 172), 0.45 + 0.6 * bend(heap(60, 190), 3
 cream = mix(cream, (164, 160, 148), 0.55 * np.clip(bend(heap(26, 110), 22, 60) - 0.35, 0, 1) * 1.6)
 cream = mix(cream, (178, 160, 124), 0.5 * veins(bend(heap(90, 240), 30, 50), 1.9) * np.clip(0.3 + cloud(100), 0, 1))
 # The sunk square over the door: brown grey, clouded all over.
-brown = mix((94, 90, 78), (143, 139, 124), 0.5 + 0.6 * bend(heap(40), 24, 60))
-brown = mix(brown, (178, 172, 155), 0.6 * np.clip(bend(heap(18), 12, 30) - 0.45, 0, 1) * 1.7)
+brown = mix((102, 98, 86), (136, 132, 118), 0.5 + 0.4 * bend(heap(40), 24, 60) + 0.45 * bend(heap(12, 16), 8, 22))
+brown = mix(brown, (168, 162, 146), 0.8 * np.clip(bend(heap(14), 12, 30) - 0.5, 0, 1))
 # Skirting: black with bold white veins.
 black = mix((34, 34, 35), (58, 57, 56), 0.5 + 0.5 * bend(heap(60), 30, 60))
 black = mix(black, (190, 186, 176), 0.9 * veins(bend(heap(52), 34, 26), 2.3) * np.clip(0.45 + 1.2 * cloud(50), 0, 1))
@@ -84,6 +83,6 @@ def lift(c, by):
     return 255 * np.clip(light, 0, 1) ** (1 / 2.2)
 
 
-rows = [[lift(turquin, 1.6), lift(dark, 2.2), lift(rose, 1.5)], [cream, brown, lift(black, 2.2)]]
+rows = [[lift(turquin, 1.9), lift(dark, 4.6), lift(rose, 1.5)], [cream, lift(brown, 1.6), lift(black, 2.2)]]
 sheet = np.vstack([np.hstack([c + grain(2.2) for c in row]) for row in rows])
 Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8)).save('public/paintings/saint-pons.webp', quality=86, method=6)

@@ -103,8 +103,7 @@ export function saintPonsMarble() {
   for (let k = 0; k < 8; k++) {
     const x = slabs + 2.1 * k
     if (k === 3) facing('dark', x - 0.8, x + 0.8, floor, 4.31, back + 0.27, 0.81)
-    else
-      facing(k % 2 ? 'dark' : k % 4 ? 'turquin' : 'black', x - 0.38, x + 0.38, 2.07, 3.73, back + 0.29)
+    else facing(k % 4 === 2 ? 'turquin' : 'dark', x - 0.38, x + 0.38, 2.07, 3.73, back + 0.29)
   }
   // Shafts. The first and the last stand against the pier and are square.
   const round = (x: number, z: number, y0: number, rr: number) =>
