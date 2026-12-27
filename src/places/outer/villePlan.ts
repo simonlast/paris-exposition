@@ -197,6 +197,8 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   // Behind the garden of the birds they close up into a wall of upright tufts, dark between them.
   // Its skyline in A45409S begins at the roof, two trees in, and climbs to the right.
   const closed = x > 230 && x < 264
+  // Right behind the marble portico their leaves begin over its roof, as in A45606S.
+  const over = i < kerbside.length && x > 255 && x < 275
   const skyline = z > -224 ? { 231.6: 17.4, 236.4: 16.8, 241: 16.8, 246: 15, 250.6: 13 }[x] : undefined
   return {
     x,
@@ -204,7 +206,8 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
     height: skyline ?? 14.4 + 2.8 * r,
     angle: (i * 2.4) % 6.283,
     width: 0.72 + 0.16 * ((i * 0.37) % 1) + (x === 231.6 ? -0.25 : closed ? 0.05 : 0),
-    ...(closed ? { tufted: true } : { within: true }),
+    ...(closed && !over ? { tufted: true } : { within: !closed }),
+    ...(over && { high: true }),
   }
 })
 // Three old trees on the landings of the flight into the garden of the birds, solid round trunks
