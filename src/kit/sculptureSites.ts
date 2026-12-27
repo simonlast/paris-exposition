@@ -1193,8 +1193,8 @@ function pylonTrophies(): Site[] {
       const at = (cast: string, y: number, out: number): Site => ({
         name: 'Pont Alexandre III · ' + cast,
         cast,
-        // Up between the columns the wall keeps its soot, and the carving with it.
-        stuff: cast === 'pylon-prow' ? 'pylonStone' : 'sooty',
+        // Pale against the wall between the columns too (A73764X, A73765X).
+        stuff: 'pylonStone',
         x: p.x + out * Math.sin((facing * Math.PI) / 180),
         y,
         z: p.z + out * Math.cos((facing * Math.PI) / 180),

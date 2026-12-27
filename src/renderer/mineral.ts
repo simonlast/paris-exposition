@@ -1,9 +1,17 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
+import { pebbles } from './pebbles.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
-import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
+import {
+  flagCourt,
+  gravelCourt,
+  looseGravel,
+  sandCourt,
+  slabCourt,
+  villageCourt,
+} from '../ground/layout.ts'
 import { wornGLSL } from './worn.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
@@ -389,7 +397,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -449,15 +457,26 @@ ${village}
         float packed=1.-smoothstep(-72.,-62.,p.y);
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
+        // So did some courts, and the street of the village in July.
+        float chips_=max(gallery_,.75*village);
+        ${looseGravel
+          .map(
+            ([x, z, w, d]) =>
+              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); chips_=max(chips_,smoothstep(-1.5,1.5,min(in_.x,in_.y))); }`,
+          )
+          .join('\n        ')}
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
         float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
-        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.8*gallery_;
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*chips_-.1*village+.16*brown_, uneven_=.7+.8*chips_;
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
-        if(strewn) laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);`
+        if(strewn){
+          laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
+          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))));
+        }`
         }
 
         ${
@@ -716,9 +735,10 @@ ${soil}
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
         }
-        // The street of the village was nearly grey, like its walls, and a third lighter
-        // than the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // The street of the village was nearly grey, like its walls, with broad soft stains. Fresh in
+        // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
+        // trodden to half of that (A47987S, A47996S).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.02,1.07)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}

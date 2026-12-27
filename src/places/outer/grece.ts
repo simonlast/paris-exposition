@@ -1345,7 +1345,7 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
     const d = 0.03 * Math.sin(i * 1.3 + wave)
     return [x + (out.x ? 0.02 : d), y, z + (out.x ? d : -0.02)]
   })
-  f.use('wood', 0x6b5a43, f.vary(0.12))
+  f.use('wood', 0x43382b, f.vary(0.12))
   f.tube(stem, (t) => thick * (1 - 0.75 * t), 5)
   let long = 0
   for (let i = 1; i < line.length; i++) long += Math.hypot(...line[i].map((v, j) => v - line[i - 1][j]))
@@ -1359,7 +1359,7 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
       ? [x + 0.05 + 0.06 * f.random(), y + v, z + u]
       : [x + u, y + v, z - 0.05 - 0.06 * f.random()]
     if (i % 3 === 0) {
-      f.use('wood', 0x75674c)
+      f.use('wood', 0x54483a)
       f.tube([[x, y, z], tip], 0.0025, 3)
     }
     for (let k = 0; k < 3; k++)
@@ -1382,8 +1382,8 @@ function creepers(f: Form) {
           ...line.map(([s, y], i): XYZ => [east + 0.03, y + d * i * 0.4, s + d * (1 - i * 0.7)]),
         ],
         toE,
-        d ? 0.008 : 0.014,
-        40,
+        d ? 0.009 : 0.016,
+        21,
       )
   for (const line of shoots.stair)
     for (const d of [0, 0.1])
@@ -1394,8 +1394,8 @@ function creepers(f: Form) {
           ...line.map(([s, y], i): XYZ => [stair.outer + 0.03, y - d * i * 0.6, s - d]),
         ],
         toE,
-        d ? 0.007 : 0.011,
-        46,
+        d ? 0.008 : 0.013,
+        24,
       )
   for (const line of shoots.north)
     shoot(
@@ -1417,7 +1417,7 @@ function creepers(f: Form) {
     [stair.outer, -8.6, 2.12, 0.62, 0.3, 240],
     [stair.outer, -8.5, 0.5, 1.15, 0.5, 260],
   ] as const) {
-    for (let i = 0; i < Math.PI * w * h * n * 1.5; i++) {
+    for (let i = 0; i < Math.PI * w * h * n * 0.75; i++) {
       // Thickest in the middle and frayed at the edge.
       const [a, r] = [f.random() * 6.283, f.random() ** 0.62 * (1 + 0.14 * Math.sin(5 * z + 3 * i))]
       const [u, v] = [r * Math.cos(a), r * Math.sin(a)]

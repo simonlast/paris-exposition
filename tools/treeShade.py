@@ -12,6 +12,9 @@ def standing(x, z):
     shade is left on the ground where no tree stands."""
     if 104 < x < 170 and abs(z + 0.1 * x - 89.5) < 8.6:
         return False
+    # The road of the Pont de l'Alma, `onAlmaRoad` in src/world/pontAlma.ts.
+    if abs(x + 868 - 0.035 * (z - 86.8)) < 9.7 and 14 < z < 166.2:
+        return False
     return not (-343 < z < -205 and abs(x) < 20)
 
 

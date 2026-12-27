@@ -805,7 +805,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 5. The light on the path is separate oval spots; the photograph has broad joined patches in front
 6. Shadows run down the wall of the shed as streaks, and a hard raised kerb crosses the forecourt
 
-**Next:** The crown of the tree at the left swings too far right and covers the tower.
+**Next:** The bronzes on the posts are smooth and dark. The photograph has a smaller, irregular load held up by raised arms.
 
 ## A47970
 

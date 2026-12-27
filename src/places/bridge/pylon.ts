@@ -551,14 +551,16 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
         float wash=texture2D(map,vMapUv*vec2(.43,.16)).g;
         diffuseColor.rgb*=clamp(.35+.39*pore+.33*stone+.38*wash,.38,1.04);
         // Twenty-five years of coal smoke. Rain keeps the columns and the upper
-        // faces pale. Soot stays where it never reaches: under the coping, round
-        // the capitals and on the wall between the columns (A45499S).
+        // faces pale. Soot stays where it never reaches: black under the coping, thinner
+        // on the frieze and round the capitals. Between the columns the wall is only a
+        // seventh darker than they are, and its carving stands out pale (A73764X, A73765X).
         vec3 pierOut=normalize(vNormal)*mat3(viewMatrix);
         float smut=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
-        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smut-.5))*(1.-smoothstep(17.40,17.47,pierHeight));
+        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smut-.5))*(1.-smoothstep(17.40,17.47,pierHeight))
+          *mix(.55,1.,smoothstep(16.5,16.75,pierHeight));
         float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smut-.5));
-        float soot=max(ledge,.72*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smut);
-        diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(.97,1.,1.02);
+        float soot=max(ledge,.2*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smut);
+        diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(1.,.99,.95);
       #endif
     `,
         )

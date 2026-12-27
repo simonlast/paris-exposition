@@ -17,7 +17,9 @@ import {
   speciesOf,
   treesPerForm,
 } from '../src/plants/treeCrown.ts'
-import { clusters, layered } from '../src/plants/crownNumbers.ts'
+import { clusters, layered, leafArea } from '../src/plants/crownNumbers.ts'
+import { atOnce } from '../src/marquetry/turns.ts'
+import { coverOf, growth, leafGrowth } from '../src/plants/neighbours.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -28,13 +30,13 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 23)
+  assert.equal(grown.length, 30)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
     const lowest = [
-      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2,
-      2.2, 2.2,
+      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2,
+      4.5, 4.5, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 2.2,
     ][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
@@ -45,7 +47,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
       assert.ok(at[i].distanceTo(at[parent]) < 0.9)
       assert.ok(nodes[6 * i + 3] <= nodes[6 * parent + 3] + 0.001, 'Limb thicker than its parent')
     }
-    assert.ok(count > (form < 7 ? 12000 : 8000) && Math.abs(top - 12.9) < 0.01)
+    assert.ok(count > (form < 7 ? 12000 : 6500) && Math.abs(top - 12.9) < 0.01)
     const light = []
     for (let i = 0; i < count; i++) {
       const y = place(tree, i)[1]
@@ -242,15 +244,15 @@ test('Leaves within reach of the eye are listed for full detail, and no others',
 test('A slender tree close by keeps its leaves', () => {
   const { scene, advance } = plot([{ ...sample(3, 9), height: 8, width: 0.4 }])
   advance(0, new T.Vector3(3, 1.8, 12.6), everything)
-  const { count } = scene.children.find((m) => m.name === 'Trees 0 · fine')
+  const { count } = scene.children.find((m) => m.name === 'Trees 28 · fine')
   const crown = scene.children.find((m) => m.count && /star/.test(m.name))
   const row = crown.userData.trees.image.data
   const stands = new T.Matrix4().fromArray(row),
     eye = new T.Vector3().fromArray(row, 20)
   // The crown leaves out all within reach, so all of those have to be on the list.
   let within = 0
-  for (let i = 0; i < grown[0].count; i++)
-    if (new T.Vector3(...place(grown[0], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
+  for (let i = 0; i < grown[28].count; i++)
+    if (new T.Vector3(...place(grown[28], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
   assert.ok(count > 0.9 * within, `${count} listed of ${within}`)
 })
 
@@ -285,12 +287,19 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
     mesh.onBeforeRender({ getContext: () => gl })
     return told
   }
-  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
+  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.6 }]
   const { scene, advance } = plot(trees)
   const { order } = clusters(grown[0])
   const { far: outer } = layered(grown[0])
   const leaf = new T.Vector3(),
     stands = new T.Matrix4()
+  // Neighbours take some leaves away, and a ball leaves those out.
+  let blocks
+  const shared = (rows) => {
+    const tree = { ...grown[0], cover: coverOf(grown[0], leafArea[speciesOf(0)]) }
+    const stand = (_, i) => ({ matrix: new T.Matrix4().fromArray(rows, 24 * i), tree })
+    return atOnce(growth(trees.map(stand))).blocks
+  }
   // At once with room to spare, and again when the balls have been made as small as they can be.
   const wide = []
   for (const [i, far] of [8, 25, 45, 100, 200, 400, 8, 25, 45, 100, 200, 400, 60].entries()) {
@@ -304,19 +313,22 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
       const balls = ballsOf(mesh),
         rows = mesh.userData.trees.image.data
       const shape = mesh.geometry.getAttribute('position')
+      blocks ??= shared(rows)
       const reach = Math.max(
         ...Array.from({ length: shape.count }, (_, i) => leaf.fromBufferAttribute(shape, i).length()),
       )
       for (let b = 0; b < mesh.count; b += 7) {
         const [tree, part, cluster] = [list[b] >> 12, list[b] & 2047, list[b] & 2048]
-        const [share, habit] = rows.slice(24 * tree + 16)
+        const [share, habit, , block] = rows.slice(24 * tree + 16)
         stands.fromArray(rows, 24 * tree)
         const at = 4 * (balls.at[list[b] >> 11] + part)
         const [x, y, z, r] = balls.at.slice(at, at + 4)
         for (let k = 0; k < 16; k++) {
           const i = (cluster ? order : outer)[16 * part + k]
           const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
-          bentPoint(leaf.fromArray(place(grown[0], i)), habit).applyMatrix4(stands)
+          leaf.fromArray(place(grown[0], i))
+          if (!leafGrowth(blocks, block, grown[0].radius, ...leaf)) continue
+          bentPoint(leaf, habit).applyMatrix4(stands)
           const out = leaf.distanceTo(new T.Vector3(x, y, z)) + reach * size * stands.getMaxScaleOnAxis()
           assert.ok(out < r, `${far} m, ${mesh.name}: ${out} of ${r}`)
         }

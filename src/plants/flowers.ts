@@ -48,8 +48,9 @@ export function pelargonium(
     leaves = 17,
     leaf = 0.039,
     height = 0.3,
-    dark = [0.08, 0.12, 0.06],
-    fresh = [0.29, 0.355, 0.195],
+    // As dark as any leaf beside white stone (A45591S, A47087S). They were twice as pale as all others.
+    dark = [0.055, 0.076, 0.04],
+    fresh = [0.165, 0.2, 0.1],
     margin,
     lean = 1,
     loose = false,

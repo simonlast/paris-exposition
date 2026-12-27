@@ -77,6 +77,7 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 | [Light and exposure](light.md)                         | Sun, bounced light, rooms, exposure                                          |
 | [Soft light](soft-light.md)                            | The walk's shade, traced ahead and kept in the air                           |
 | [Materials](materials.md), [pale walls](pale-walls.md) | Wood, wool, stone and plaster that hold up close                             |
+| [Surfaces](surfaces.md)                                | The surfaces seen most and closest: what we have, which scan to try          |
 | [Shop windows](glass.md), [pools](water.md)            | One glass with true reflections, and dark still water                        |
 | [Marquetry](../src/marquetry/README.md)                | The renderer library                                                         |
 | [One way of drawing](one-way-of-drawing.md)            | What Marquetry does not draw yet, ranked                                     |

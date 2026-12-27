@@ -141,7 +141,7 @@ const widthAt = (outline: Outline, t: number) => {
 }
 // Leaf area as a share of the square of its length.
 /** How much a leaf of unit size covers, for each species. */
-export const leafArea = [0.44, 0.33, 0.16, 0.16, 0.27]
+export const leafArea = [0.42, 0.33, 0.16, 0.16, 0.27]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [
   [0, 0.19, 0.17, 0.14],
@@ -272,10 +272,10 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Daylight shows between them: joined, they would make a maple leaf (A48013).
     // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
-      star: [7, 1, 1.14],
-      fan: [7, 1.1, 1.14],
-      hand: [5, 1.35, 1.2],
-      chip: [3, 1.6, 1.3],
+      star: [7, 0.88, 1.12],
+      fan: [7, 1.08, 1.1],
+      hand: [5, 1.32, 1.14],
+      chip: [3, 1.58, 1.24],
     }[kind]
     // From across a street a leaflet is one triangle, narrow at the stalk and
     // broad at its end, so the gaps between leaflets still show.
@@ -283,23 +283,25 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       hub = plain ? put(0, 0, 0, 0, 0.3, 0, 0.3) : 0
     for (const [, , a, full, slim] of chestnut.slice(0, many)) {
       const uneven = Math.sin(9.7 * a + 2)
-      const length = full * (1 + 0.09 * uneven)
-      const x = Math.sin(a * open + 0.07 * uneven),
-        y = Math.cos(a * open + 0.07 * uneven)
+      const length = full * (1 + 0.14 * uneven)
+      const turned = 0.24 * uneven
+      const x = Math.sin(a * open + turned),
+        y = Math.cos(a * open + turned)
       const half = length * slim * wide
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
-        // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.15 + 0.4 * own,
-          turned = 0.7 + 0.35 * own
-        const pitch = from + turned * t
-        const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
-          down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
+        // The rib leaves the stalk and bends down to its tip, and the sides bend down from the rib,
+        // so that each leaflet is a plump tongue with a dark edge beside the next (A48012).
+        const from = 0.05 + 0.85 * own,
+          bow = 1.15 - 0.35 * own
+        const pitch = from + bow * t
+        const out = length * ((Math.sin(pitch) - Math.sin(from)) / bow),
+          down = length * ((Math.cos(from) - Math.cos(pitch)) / bow)
         const side = Math.sign(w),
-          fold = 0.24 * half * Math.abs(w)
+          fold = -0.3 * half * Math.abs(w)
         const [nx, ny, nz] = [
-          Math.sin(pitch) * x - 0.42 * side * y,
-          Math.sin(pitch) * y + 0.42 * side * x,
+          Math.sin(pitch) * x + 0.75 * side * y,
+          Math.sin(pitch) * y - 0.75 * side * x,
           Math.max(0.2, Math.cos(pitch)),
         ]
         return put(
@@ -321,8 +323,19 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       // Rounded off at its end. With a point there, which bends down out of
       // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
-      s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
+        hand = s.rib.length % 2 ? 1 : -1,
+        [a0, a1, b1, b0] = [
+          at(0.56, hand),
+          at(0.88, 0.8 * hand),
+          at(0.98, -0.34 * hand),
+          at(0.66, -hand),
+        ]
+      for (const [i, j] of [
+        [a0, a1],
+        [a1, b1],
+        [b1, b0],
+      ])
+        s.index.push(root, hand > 0 ? i : j, hand > 0 ? j : i)
     }
   } else if (
     (species === 2 || species === 3) &&
@@ -553,7 +566,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
 }
 export const bunch = 16
 export const speciesOf = (form: number) =>
-  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0][form]
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0][form]
 
 /** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
 function halver({ leaves, count }: Tree) {

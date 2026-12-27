@@ -69,6 +69,12 @@ paintedCourses.userData.coursed = { tall: 0.12, mean: 0x7f838a }
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
 paintedRoom.userData.smooth = true
+// 'indoors walls' and 'indoors ceiling' are plain plaster, 'glazed floor' is polished stone.
+// See roomFinish.ts for what they get.
+const roomPlaster = paintedRoom.clone()
+roomPlaster.userData = { room: 'plaster' }
+const roomStone = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+roomStone.userData.room = 'stone'
 // 'indoors glasslit' is plaster round a pane of glass. The light grid is far too
 // coarse for it, so its vertex alpha says how much of the pane a point sees, and
 // it returns that much of the light that the pane gives.
@@ -505,35 +511,39 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
             ? pond
             : shape.name.startsWith('glazed window')
               ? paintedWindow
-              : shape.name === 'glazed press'
-                ? pressed
-                : shape.name === 'satin'
-                  ? satin
-                  : shape.name.startsWith('glazed')
-                    ? paintedGlass
-                    : shape.name.startsWith('cast')
-                      ? paintedMetal
-                      : shape.name.startsWith('jointed')
-                        ? paintedJoints
-                        : shape.name.startsWith('coursed')
-                          ? paintedCourses
-                          : shape.name === 'lit ceiling'
-                            ? paintedLoft
-                            : shape.name === 'lit both'
-                              ? paintedBoth
-                              : ['lit net', 'lit high net'].includes(shape.name)
-                                ? paintedNet
-                                : shape.name === 'lit crystal'
-                                  ? paintedLustre
-                                  : ['lit shades', 'lit pleats'].includes(shape.name)
-                                    ? paintedLamp
-                                    : shape.name.startsWith('lit')
-                                      ? paintedLight
-                                      : shape.name.startsWith('indoors glasslit')
-                                        ? glasslit
-                                        : shape.name.startsWith('indoors')
-                                          ? paintedRoom
-                                          : paint
+              : shape.name === 'glazed floor'
+                ? roomStone
+                : shape.name === 'glazed press'
+                  ? pressed
+                  : shape.name === 'satin'
+                    ? satin
+                    : shape.name.startsWith('glazed')
+                      ? paintedGlass
+                      : shape.name.startsWith('cast')
+                        ? paintedMetal
+                        : shape.name.startsWith('jointed')
+                          ? paintedJoints
+                          : shape.name.startsWith('coursed')
+                            ? paintedCourses
+                            : shape.name === 'lit ceiling'
+                              ? paintedLoft
+                              : shape.name === 'lit both'
+                                ? paintedBoth
+                                : ['lit net', 'lit high net'].includes(shape.name)
+                                  ? paintedNet
+                                  : shape.name === 'lit crystal'
+                                    ? paintedLustre
+                                    : ['lit shades', 'lit pleats'].includes(shape.name)
+                                      ? paintedLamp
+                                      : shape.name.startsWith('lit')
+                                        ? paintedLight
+                                        : shape.name.startsWith('indoors glasslit')
+                                          ? glasslit
+                                          : ['indoors walls', 'indoors ceiling'].includes(shape.name)
+                                            ? roomPlaster
+                                            : shape.name.startsWith('indoors')
+                                              ? paintedRoom
+                                              : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

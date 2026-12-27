@@ -130,7 +130,7 @@ function lattice(f: Form, a: number, b: number, low: number, high: number) {
 
 function corner(f: Form) {
   const { x, z, r, base, step } = column
-  f.use('roughcast', ochre)
+  f.use('tyrol', ochre)
   f.lathe(
     x,
     z,
@@ -173,7 +173,7 @@ function bayWindow(f: Form) {
       const [l, r] = [hole.from, hole.to]
       const wide = r - l,
         base = 4.08
-      f.use('roughcast', ochre)
+      f.use('tyrol', ochre)
       f.box(w / 2, low, -0.07, w, 0.02, 0.14)
       f.box(w / 2, sill + 0.05, -0.04, wide - 0.08, base - sill - 0.05, 0.06)
       f.use('oak', timber)
