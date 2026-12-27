@@ -323,38 +323,47 @@ function posts() {
   return fuse(...parts)
 }
 
-// Nasturtiums round a tower. Their stems start in the bed, spread at the foot and
-// reach `top`, ragged at the upper edge.
+// Nasturtiums round a tower. Their stems start in the bed and reach `top`. The columns are as
+// broad as the planters over them and bulge where they please, so the rails and posts stand deep
+// in the leaves. The last shoots at the top are thin and stray.
 function climbers(x: number, z: number, top: number, seed: number) {
   const r = dice(seed * 31 + 47),
     plants: Seedling[] = []
-  const foot = 1.12
-  for (let h = foot; h < top - 0.3; h += 0.2) {
-    const t = (h - foot) / (top - foot),
-      half =
-        0.11 + 0.23 * (1 - t) ** 3 + 0.04 * Math.sin(2.6 * h + 2.1 * seed) - 0.08 * Math.max(0, t - 0.8)
-    const n = Math.round(9 + 5 * (1 - t))
+  const foot = 0.95
+  // A shorter climber is a weaker one.
+  const strong = Math.min(1, 0.55 + 0.45 * ((top - 1.6) / 1.7))
+  for (let h = foot; h < top - 0.25; h += 0.17) {
+    const t = (h - foot) / (top - foot)
+    const crown = Math.max(0, t - 0.72) / 0.28
+    const n = Math.round((14 + 3 * (1 - t)) * strong * (1 - 0.45 * crown))
     for (let i = 0; i < n; i++) {
-      const a = (6.283 * (i + 0.8 * r())) / n + h
-      // Upper growth is patchy, so that posts and sky show through.
-      if (t > 0.55 && Math.sin(2 * a + 1.7 * seed) + 0.8 * r() < -0.35 * (1.6 - t)) continue
+      const a = (6.283 * (i + 0.9 * r())) / n + 2.4 * h
+      const bulge =
+        0.055 * Math.sin(2.6 * h + 2.1 * seed) +
+        0.06 * Math.sin(2 * a + 1.7 * seed + 1.9 * h) +
+        0.04 * Math.sin(3 * a - 3.1 * h)
+      const half = strong * (0.33 + 0.13 * (1 - t) ** 2.5 + bulge) * (1 - 0.4 * crown ** 2)
+      // Near the top it is patchy, so that posts and sky show through.
+      if (crown > 0 && Math.sin(2 * a + 1.7 * seed) + 0.8 * r() < -0.9 + 0.8 * crown) continue
+      // One in four grows inside, in the shade of the others.
+      const deep = i % 4 === 3
       const [c, s] = [Math.sin(a), Math.cos(a)],
-        out = half * (0.82 + 0.26 * r())
+        out = half * (deep ? 0.55 : 0.88 + 0.2 * r())
       const wide = Math.max(Math.abs(c), Math.abs(s)) ** 0.5
       plants.push({
         x: x + (c * out) / wide,
         y: h + 0.14 * (r() - 0.5),
         z: z + (s * out) / wide,
-        size: 0.62 + 0.26 * r(),
-        height: Math.min(1.2, (top - h + 0.12 * r()) / 0.6),
-        turn: a + 0.7 * (r() - 0.5),
+        size: 0.72 + 0.36 * r(),
+        height: Math.min(1.15, (top - h + 0.16 * r()) / 0.6),
+        turn: a + 0.8 * (r() - 0.5),
         tilt: new T.Vector3(
-          -c * 0.16 * (1 - t) + 0.24 * (r() - 0.5),
+          -c * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
           1,
-          -s * 0.16 * (1 - t) + 0.24 * (r() - 0.5),
+          -s * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
         ).normalize(),
         colour: [0x7a2018, 0x8e2c1a, 0xb55a26, 0xcf9a3c][Math.floor(4 * r() ** 1.8)],
-        shade: 0.22 * r(),
+        shade: deep ? 0.6 : 0.2 * r(),
       })
     }
   }
@@ -453,6 +462,38 @@ const from = <A>(list: A[], r: () => number) => list[Math.floor(list.length * r(
 const hanging = (r: () => number, size: number): Pick =>
   r() < 0.5 ? { kind: 'potTrail', size } : { kind: 'petuniaLate', size, colour: from(violets, r) }
 
+// A shrub that was never cut: boughs of all lengths rise and fan out from one foot, with broad
+// glinting leaves at their ends and the dark behind them open. A47960S.
+function raggedBush(x: number, y: number, z: number, wide: number, tall: number) {
+  const r = dice(911)
+  const sprigs: Seedling[] = []
+  for (let i = 0; i < 74; i++) {
+    const a = 2.39996 * i + 0.6 * (r() - 0.5),
+      flat = Math.sqrt((i + 0.4) / 74)
+    // The outermost boughs hang.
+    const reach = wide * flat * (0.86 + 0.34 * r()),
+      top = tall * (1 - 0.62 * flat ** 2.6) * (0.84 + 0.3 * r())
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    for (let k = 0; k < 4; k++) {
+      const t = 1 - 0.2 * k - 0.1 * r()
+      const out = reach * Math.sin(Math.min(1, 1.15 * t) * 1.5708)
+      sprigs.push({
+        x: x + c * out + 0.06 * (r() - 0.5),
+        y: y + Math.max(0.02, (top - 0.2) * t ** 1.15),
+        z: z + s * out + 0.06 * (r() - 0.5),
+        size: 1.15 + 0.4 * r(),
+        height: 0.85 + 0.55 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(c * (0.25 + 0.9 * flat), 1 - 0.55 * flat, s * (0.25 + 0.9 * flat))
+          .add(new T.Vector3(0.5 * (r() - 0.5), 0, 0.5 * (r() - 0.5)))
+          .normalize(),
+        shade: Math.min(0.8, 0.24 * k * (1.1 - 0.5 * flat)),
+      })
+    }
+  }
+  grow('spindle', sprigs)
+}
+
 function flowers() {
   for (const [q, [sx, sz]] of quarters.entries()) {
     const turned = (line: readonly Corner[]): Corner[] => line.map(([x, z]) => [x * sx, z * sz])
@@ -525,8 +566,7 @@ function flowers() {
     if (!large) planting('ball', sx * 7.05, beds.end.top - 0.04, sz * 2.24, 0.86, 0.8, 0.86)
     else {
       // It hides the end of the planter and hangs down almost to the paving.
-      planting('ball', -7.16, 0.12, 2.14, 1.3, 1.32, 1.24)
-      thicket('thicket', [-7.45, 2.0], [-6.85, 2.2], 5, { y: 0.55, size: 0.72, depth: 0.5 })
+      raggedBush(-7.2, 0.1, 2.14, 0.74, 1.32)
     }
     // Loose shrubs close the garden behind the towers, thickest between two rows.
     const shrub = (kind: Species, a: Corner, b: Corner, n: number, size: number, depth = 0.45) =>
