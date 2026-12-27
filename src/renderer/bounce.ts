@@ -73,6 +73,10 @@ const airy = [
   'Porch of Algeria',
   'Porch of West Africa',
 ]
+// Rooms with thick walls, whose own few points left ceilings and corners black beside a long trace. The
+// cells of the walk's light fill them (`indoors` in tools/light/air/air.py). Where a wall is thin,
+// the day from behind it would show in patches, so all others keep their own.
+const traced = ['Polish painted hall']
 // Open porches inside the box of a house. The points of the house know them best, as those of the
 // street stand metres apart and half of them in the dark behind the wall. But a photograph's
 // stronger sky reaches them too: A48013.
@@ -300,10 +304,14 @@ ${list(
   2,
 )}
 // How many rooms there are from this one on where it was found, whether its air is that of
-// the street, and the house that its box also holds, from 1.
+// the street (1) or its light the walk's own (-1), and the house that its box also holds, from 1.
 ${list(
   'roomKind',
-  found.map((r, k) => [many[k], +airy.includes(r.name), houses.indexOf(r) + 1]),
+  found.map((r, k) => [
+    many[k],
+    airy.includes(r.name) ? 1 : traced.includes(r.name) ? -1 : 0,
+    houses.indexOf(r) + 1,
+  ]),
   1,
 )}
 // The houses: ceiling, middle and size of the drum. The walls of all, and which belong to which.
@@ -396,11 +404,11 @@ const rooms = `
     })}
   }`
 // The same without the look at the probes. A covered walk or an open porch has the light of
-// the street.
+// the street, and some rooms that of the walk.
 const roomed = `
   for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
     vec3 d,m;
-    if(roomKind[k].y>0.||!roomHolds(k,p,n,true,d,m)) continue;
+    if(roomKind[k].y!=0.||!roomHolds(k,p,n,true,d,m)) continue;
     street=roomStreet(k,d,street);
     own=1.-street;${only(({ name }) => (porches[name] ? `if(${porches[name]}) own=0.;` : ''))}
   }`
