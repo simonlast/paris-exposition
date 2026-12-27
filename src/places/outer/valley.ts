@@ -136,7 +136,8 @@ function rock(f: Form, x: number, y: number, z: number, size: number, flat = 1, 
     const rough =
       0.03 * Math.sin(5 * d[0] + 7 * d[1] + seed) * Math.sin(6 * d[2] - 4 * d[1] + seed) +
       0.012 * Math.sin(17 * d[0] + seed) * Math.sin(15 * d[2] + 13 * d[1])
-    const r = near ** (-1 / 14) + rough
+    // No plane looks this way at times. The stone then ends at a third more than its size.
+    const r = Math.max(near, 0.02) ** (-1 / 14) + rough
     const [u, w] = [size * r * d[0], 0.72 * size * r * d[2]]
     return [
       x + Math.cos(turn) * u - Math.sin(turn) * w,

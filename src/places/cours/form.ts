@@ -202,7 +202,8 @@ export class Form {
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
     face.crossVectors(ab, ac)
-    if (face.lengthSq() < 1e-14) return
+    // A corner that is no number would hide the whole mesh, so such a face is left out too.
+    if (!(face.lengthSq() >= 1e-14)) return
     face.normalize()
     const ax = Math.abs(face.x),
       ay = Math.abs(face.y),
