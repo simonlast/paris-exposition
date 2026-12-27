@@ -428,7 +428,15 @@ export function city(scene: T.Scene) {
           )
           .replace(
             '#include <aomap_fragment>',
-            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity;',
+            `#include <aomap_fragment>
+            reflectedLight.indirectDiffuse*=groundCavity;
+            #ifdef SOFT_READ
+              // The blades hand on light to each other, and that light is green. The traced cells know
+              // only the ground below them. As in the gardens' own turf (gardens.ts).
+              vec3 above=fromAbove(abs(dot(normalize(vNormal),vViewPosition)));
+              reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.12,1.22,.92)*above,lawn*softKnown);
+              reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.35,1.45,1.1)*above,lawn*softKnown);
+            #endif`,
           )
           .replace('#include <opaque_fragment>', distantAir())
     }

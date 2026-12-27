@@ -15,8 +15,8 @@ export type Jet = {
   floor: number
   // Half the width of the thread, in metres.
   bore: number
-  // Photographs taken while it was turned off.
-  off?: string[]
+  // Which fountain it belongs to. Without a name, the many small ones together.
+  fountain?: string
 }
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
@@ -29,20 +29,10 @@ const drops = 400,
   tallShare = 3,
   near = 16
 
-// One drawing for all jets that run at the same times.
+// One drawing for each fountain.
 export function fairJets() {
-  const kinds = new Set(all.map(({ off = [] }) => off.join()))
-  const groups = [...kinds].map((kind) => {
-    const jets = all.filter(({ off = [] }) => off.join() === kind)
-    return { meshes: jetMeshes(jets), off: jets[0].off }
-  })
-  return {
-    meshes: groups.flatMap(({ meshes }) => meshes),
-    show(photograph?: string) {
-      for (const { meshes, off } of groups)
-        for (const mesh of meshes) mesh.visible = !photograph || !off?.includes(photograph)
-    },
-  }
+  const fountains = new Set(all.map(({ fountain }) => fountain))
+  return [...fountains].flatMap((name) => jetMeshes(all.filter(({ fountain }) => fountain === name)))
 }
 
 // What both shapes share: how fast a jet leaves its pipe at this moment. The pressure is never

@@ -53,7 +53,7 @@ function stack(name: string, colour: boolean) {
 /**
  * The two large ones take 10 MB, and nothing is built from them. So they stay empty until `bring`,
  * which whoever draws must wait for. If there are small versions it brings those, and `sharpen`
- * brings the full ones, one after the other.
+ * brings the full ones: the colours, and once `free` lets it the relief, which shows less.
  */
 export async function groundTextures() {
   const loader = new Pictures()
@@ -72,8 +72,9 @@ export async function groundTextures() {
     wearMap,
     zoneMap,
     bring: () => Promise.all([colour.bring(), relief.bring()]),
-    async sharpen() {
+    async sharpen(free: () => Promise<unknown>) {
       await colour.sharpen()
+      await free()
       await relief.sharpen()
     },
   }

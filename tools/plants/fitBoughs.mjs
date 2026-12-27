@@ -60,7 +60,7 @@ const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
 const views = [view]
 if (sunny) {
   // The court as the sun sees it, filling a second picture.
-  const { sun } = (await mod('light/parisLight')).parisLight(id, true)
+  const { sun } = (await import('../light/photoHours.ts')).parisLight(id, true)
   console.log(
     'sun',
     sun
@@ -89,7 +89,13 @@ function cover(tree, { height, width, angle, x = tree.x, z = tree.z }) {
   const h = height * (tree.matrix[5] / tree.height)
   const matrix = new T.Matrix4()
     .makeRotationY(angle)
-    .scale(new T.Vector3(h * width, h, h * width * (tree.wall || tree.forked || tree.traced !== undefined ? 1 : treeDepth(angle))))
+    .scale(
+      new T.Vector3(
+        h * width,
+        h,
+        h * width * (tree.wall || tree.forked || tree.traced !== undefined ? 1 : treeDepth(angle)),
+      ),
+    )
     .setPosition(x, tree.matrix[13], z)
   const cells = new Float32Array(wide * high * views.length)
   for (const [v, view] of views.entries())

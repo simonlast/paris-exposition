@@ -59,6 +59,8 @@ declare module 'virtual:library' {
   export const shapes: { url: string; jobs: number[] }[]
   // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
   export const shade: string[]
+  /** A rough picture of all of them in one file (tools/roughShade.mjs), or an empty string. */
+  export const roughShade: string
   /** The file of translated shaders, or nothing. */
   export const shaders: string
   /** The same for what only photographs need. It comes after the opening. */
