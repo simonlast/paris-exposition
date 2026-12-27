@@ -972,8 +972,10 @@ export function* landscape(
   // Plan VII does the same east of the Porte d'honneur, round the kiosks of the Nacrolaque
   // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
   // From Moser's garden to the fountain by Roux-Spitz plan VI, A45406S and plate LVI know them all.
+  // It knows those between the mausoleum of Champagne and the zinc pavilion as well (A47889).
   const surveyed = (t: Planting) =>
     (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) ||
+    (t.x > 94 && t.x < 130 && t.z > -200 && t.z < -172) ||
     (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
     (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5) ||
     openGarden(t.x, t.z)

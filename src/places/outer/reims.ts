@@ -1,8 +1,19 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { spread } from '../../kit/signs/block.ts'
 import { Form, letters, raised, type XYZ } from '../cours/form.ts'
-import { bush, shorn, turfed } from '../../plants/gardens.ts'
-import { edge, flight, floor, gravel, lawnAt, ring, rings, south, top } from '../../world/reims.ts'
+import { bush, sheet, shorn, sward, turfed } from '../../plants/gardens.ts'
+import {
+  edge,
+  flight,
+  floor,
+  front,
+  gravel,
+  lawnAt,
+  ring,
+  rings,
+  south,
+  top,
+} from '../../world/reims.ts'
 
 // The mausoleum of the battles of Champagne, cast in concrete: a tent of eight flared sides with a
 // lantern through it, and a steep gable of letters and laurel over the door. All of the front is
@@ -11,7 +22,7 @@ type P = readonly [number, number]
 const pale = 0xbdb6a4,
   stone = 0xada591,
   dark = 0x8f8672,
-  bronze = 0x7c6648,
+  bronze = 0x756d5b,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
 const deg = 180 / PI
@@ -982,17 +993,17 @@ function room(f: Form) {
   ]
   for (let i = 1; i < wall.length; i++) {
     const [a, b] = [wall[i - 1], wall[i]]
-    f.use('plaster', 0x857c6b)
+    f.use('plaster', 0x5d564a)
     f.quad([b[0], sole, b[1]], [a[0], sole, a[1]], [a[0], 3.46, a[1]], [b[0], 3.46, b[1]])
   }
   for (let i = 1; i < wall.length - 1; i++) {
     const [a, b, c] = [wall[0], wall[i], wall[i + 1]]
-    f.use('plaster', 0x6f6759)
+    f.use('plaster', 0x4a443b)
     f.tri([a[0], 3.45, a[1]], [c[0], 3.45, c[1]], [b[0], 3.45, b[1]])
     f.use('stone', 0x7d7462)
     f.tri([a[0], sole + 0.002, a[1]], [b[0], sole + 0.002, b[1]], [c[0], sole + 0.002, c[1]])
   }
-  f.use('plaster', 0x9b917d)
+  f.use('plaster', 0x7b7262)
   f.lathe(
     0,
     axis,
@@ -1011,29 +1022,24 @@ function room(f: Form) {
 }
 
 export function reimsPlants() {
-  // Lawns round the gravel, without the two flights.
-  const round = Array.from({ length: 49 }, (_, i): P => {
-    const a = (i * 2 * PI) / 48
-    return [ring[0] + (gravel + 0.02) * sin(a), ring[1] + (gravel + 0.02) * cos(a)]
+  // Lawns round the gravel, in two parts between the flights.
+  const arc = (from: number, to: number): P[] =>
+    Array.from({ length: 41 }, (_, i) => {
+      const a = from + ((to - from) * i) / 40
+      return [ring[0] + (gravel + 0.02) * sin(a), ring[1] + (gravel + 0.02) * cos(a)]
+    })
+  const beside = flight.half + 0.12
+  const lawns: P[][] = [
+    [...edge.slice(5), [beside, flight.z], ...arc(0.2, 4.98)],
+    [...edge.slice(0, 5), ...arc(5.42, 6.055), [-beside, flight.z]],
+  ]
+  lawns.forEach((lawn, i) => {
+    sward('reims-' + i, () => sheet(lawn, lawnAt, 0.4))
+    turfed(lawn, lawnAt, { tile: 0.36, trim: true })
   })
-  const [x, z] = [south.x, south.z],
-    [a, b] = south.way,
-    w = south.half + 0.12
-  const steps: P[] = [
-    [x - 1 * a - w * b, z - 1 * b + w * a],
-    [x + 2.3 * a - w * b, z + 2.3 * b + w * a],
-    [x + 2.3 * a + w * b, z + 2.3 * b - w * a],
-    [x - 1 * a + w * b, z - 1 * b - w * a],
-  ]
-  const way: P[] = [
-    [-flight.half - 0.12, 4],
-    [flight.half + 0.12, 4],
-    [flight.half + 0.12, flight.z],
-    [flight.wide[1] + 0.14, 8.9],
-    [-flight.wide[0] - 0.14, 8.9],
-    [-flight.half - 0.12, flight.z],
-  ]
-  turfed(edge, lawnAt, { tile: 0.4, bare: [round, steps, way] })
+  const low = () => 0.03
+  sward('reims-front', () => sheet(front, low, 1.5))
+  turfed(front, low, { tile: 0.45, trim: true })
   // Box clipped to domes along the flight and in the lawns, by the plate and the plan.
   const dome = (u: number, v: number, wide: number, high: number) =>
     shorn(u, lawnAt(u, v) - 0.02, v, [
@@ -1049,6 +1055,18 @@ export function reimsPlants() {
   dome(-1.52, 5.75, 0.36, 0.42)
   dome(1.72, 5.85, 0.36, 0.42)
   dome(-3.85, 4.67, 0.7, 0.9)
+  // Round the lawn over the walk, the first by the plate and the others by the plan.
+  dome(-1.19, 11.72, 0.4, 0.37)
+  dome(-2.25, 12.15, 0.62, 0.42)
+  for (const [u, v] of [
+    [2.75, 11.85],
+    [-2.5, 14.4],
+    [-1.95, 16.84],
+    [-0.99, 19.81],
+    [1.9, 16.82],
+    [2.35, 14.71],
+  ])
+    dome(u, v, 0.42, 0.4)
   // Darker shrubs at both sides and behind, where the plan crowds them.
   for (const [u, v, r, h] of [
     [-3.9, 7.4, 0.75, 1.5],

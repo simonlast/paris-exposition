@@ -47,6 +47,33 @@ export const edge: readonly P[] = [
   [1.94, 8.8],
   [1.52, 8.62],
 ]
+// The lawn over the walk, on which the photographer stood: a wedge with a round nose on plan VI. Its
+// edge along the walk is the one of the plate, which runs up to a metre nearer than on the plan.
+export const front: readonly P[] = [
+  [-3.77, 11.54],
+  [3.4, 10.85],
+  [2.45, 16.33],
+  [1.68, 19.71],
+  [1.2, 20.72],
+  [0.4, 21.41],
+  [-0.36, 21.54],
+  [-1.12, 21.08],
+  [-1.61, 20.02],
+]
+// The dark trunk before the mound, bare to its fork seven metres up and more. Its crown stands on it,
+// above the lantern as the camera sees it.
+export const tall = {
+  x: -2.1,
+  z: 5.2,
+  high: 6.3,
+  foot: 0.29,
+  top: 0.24,
+  knots: [
+    [3.35, 1.7, 0.03],
+    [1.9, 3.4, 0.018],
+    [5.1, 0.4, 0.02],
+  ],
+}
 const { abs, hypot, min, max } = Math
 const inside = (x: number, z: number) => {
   let odd = false

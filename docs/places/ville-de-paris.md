@@ -70,6 +70,8 @@ Plot 42a, shown by Reims on a mound of lawns between two flights of steps. Code 
 - **Evidence:** plan VI for the steps, the columns, the outline of the lawns, the southern flight, shrubs and trees; A47891, the only photograph, for all heights and the whole front.
 - The flight before the door is narrower and has five steps on the plate, eight wide ones on the plan. The plate wins.
 - Lantern and tent stand 0.6 m behind the middle of the plan's octagon.
-- Five trees of the plan were missing in `northTrees.json` and are added.
+- Five trees of the plan were missing in `northTrees.json` and are added. The bare one before the mound has its own stem (`tall` in `src/world/reims.ts`), with a grown crown on it.
+- Plan VI knows every tree between here and the zinc pavilion, so no estimated ones grow there.
+- The lawn over the walk follows the plan, its near edge the plate.
 - **Open:** the room behind the pillar, with a small window at the back right, and the back.
 

@@ -62,7 +62,7 @@ import {
 } from './villePlan.ts'
 import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
 import { byOratory, oratoireHit, oratory } from '../../world/oratory.ts'
-import { byReims, reims, reimsHit } from '../../world/reims.ts'
+import { byReims, reims, reimsHit, tall } from '../../world/reims.ts'
 import { asturienneHit, asturiennePlace, byAsturienne } from '../../world/asturienne.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
@@ -799,8 +799,7 @@ export function outerClearing(x: number, z: number) {
 // The first rises through the round eye of its roof. Its bare trunk is in
 // oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
-const clubSpot = (u: number, v: number) => {
-  const { x, z, bearing } = outer.Club
+const spot = ({ x, z, bearing }: { x: number; z: number; bearing: number }, u: number, v: number) => {
   const a = (bearing * Math.PI) / 180
   return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a) }
 }
@@ -819,7 +818,18 @@ export const outerTrees: {
   traced?: 2 | 4
   elm?: boolean
   round?: boolean
+  high?: boolean
 }[] = [
+  // On the bare stem before the mausoleum.
+  {
+    ...spot(outer.Mausolée, tall.x, tall.z),
+    height: 13.5,
+    angle: 0.6,
+    width: 0.84,
+    lift: tall.high - 0.35,
+    high: true,
+    seen: true,
+  },
   ...valleyTrees.map(([x, z], i) => ({
     x,
     z,
@@ -1049,7 +1059,7 @@ export const outerTrees: {
   // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. Two beyond the court and the last
   // three stand by eye, for the leaves that close both sides of A45607S.
   {
-    ...clubSpot(forked.x, forked.z),
+    ...spot(outer.Club, forked.x, forked.z),
     height: (14.5 * 10.5) / 12.9,
     angle: (-outer.Club.bearing * Math.PI) / 180,
     width: 1,
@@ -1072,7 +1082,7 @@ export const outerTrees: {
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
   ).map(([u, v, height, angle, width, lift]) => ({
-    ...clubSpot(u, v),
+    ...spot(outer.Club, u, v),
     height,
     angle,
     width,
