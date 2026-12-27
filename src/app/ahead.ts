@@ -10,7 +10,8 @@ const patience = 200
 /** `idle` ends when the card has done all it was handed so far. */
 export function inTime(idle: () => Promise<unknown> | undefined, most: () => number) {
   let under = 0,
-    since: number | undefined
+    since: number | undefined,
+    next: (() => void) | undefined
   return {
     /** Whether the next picture has to wait. `time` is that of the frame. */
     full(time: number) {
@@ -22,12 +23,19 @@ export function inTime(idle: () => Promise<unknown> | undefined, most: () => num
       }
       return false
     },
+    /** What to do as soon as there is room. Waiting for the screen's next turn would leave the card idle. */
+    then(go: (() => void) | undefined) {
+      next = go
+    },
     /** Call it after each picture. */
     handed() {
       const done = idle()
       if (!done) return
       under++
-      const over = () => void under--
+      const over = () => {
+        under--
+        if (under <= most()) next?.()
+      }
       done.then(over, over)
     },
   }

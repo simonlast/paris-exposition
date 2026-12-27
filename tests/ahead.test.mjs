@@ -46,3 +46,26 @@ test('A card that never answers does not stop the scene, and without one nothing
   for (let i = 0; i < 9; i++) without.handed()
   assert.ok(!without.full(0))
 })
+
+test('What waits goes on at the very moment when there is room, once', async () => {
+  const card = []
+  const pictures = inTime(
+    () => new Promise((done) => card.push(done)),
+    () => 1,
+  )
+  let went = 0
+  for (let i = 0; i < 3; i++) pictures.handed()
+  pictures.then(() => {
+    went++
+    pictures.then(undefined)
+  })
+  card.shift()()
+  await settled()
+  assert.equal(went, 0, 'two are still under way behind it')
+  card.shift()()
+  await settled()
+  assert.equal(went, 1)
+  card.shift()()
+  await settled()
+  assert.equal(went, 1)
+})
