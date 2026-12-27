@@ -1353,7 +1353,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 04 roof verge and loft window | fail | fail | fish scales |
 | 05 climbers, bushes and beds | fail | fail | separate balls |
 
-**Next:** The left tree crosses the great window with a thick, dark trunk.
+**Next:** The left tree has the dense hanging crown of the photograph since 26 December, but its stem is still about twice as thick, and its boughs do not part from each other as clearly.
 
 ## A47910
 
