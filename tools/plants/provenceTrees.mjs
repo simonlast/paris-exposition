@@ -3,7 +3,8 @@ import { plateOf } from './plateTree.mjs'
 // The three young chestnuts before the court of Provence, read in the pixels of A46192S drawn
 // 1800 by 1335, at a depth in metres from its solved camera. Trunks stand on the foot of the
 // plate; the third where its lines of sight in A46192S and A46128S meet. The plate fixes each line of sight; how far a limb leans to or from the camera is
-// not known and is kept small. What rises above the picture carries on plainly.
+// not known and is kept small. What rises above the picture carries on plainly,
+// closed from its edge upwards, as A46128S shows from the other side.
 const plate = plateOf({
   eye: [247.315, 1.72, -137.856],
   foot: 0.44,
@@ -16,7 +17,22 @@ const plate = plateOf({
   size: [1800, 1335],
   frame: [62, 1758, 34],
 })
-const tree = (at, depth, limbs, tufts, over) => plate(at, depth, limbs, tufts, over, 2.6)
+// `close` is how much closer the twigs of a bunch stand than plateOf has them. Near the camera
+// a bunch is small, and too many twigs make a ball of it.
+const tree = (at, depth, limbs, tufts, over, close) => {
+  const read = plate(at, depth, limbs, tufts, over, 2.6)
+  return {
+    ...read,
+    // Shelves that do not run level through the whole crown.
+    broken: 1.4,
+    // The hands hang a little below their twigs.
+    rooms: read.rooms.map(([[x, y, z], reach, many], i) => [
+      [x, y + 0.1, z],
+      reach,
+      Math.round(i < over.length ? many : close * many),
+    ]),
+  }
+}
 const m = (...p) => [p]
 
 export const provenceTrees = [
@@ -145,9 +161,13 @@ export const provenceTrees = [
       [885, 165, 30],
     ],
     [
-      [[-0.3, 9.6, 0.1], [2.9, 3.4, 2.7], 4600],
+      [[-0.3, 10, 0.1], [2.5, 3, 2.4], 4600],
+      [[1.5, 7.6, 0.9], [2.1, 2.1, 2], 2300],
+      [[0.1, 5.9, 0.2], [2.1, 1.2, 2], 1500],
+      [[-1.3, 7.4, 0.8], [1.9, 2, 1.9], 2000],
       [[-2.7, 6.9, -1], [1.1, 1.2, 1.1], 260],
     ],
+    0.6,
   ),
   tree(
     [258, -146.2],
@@ -257,7 +277,12 @@ export const provenceTrees = [
       [1060, 262, 24],
       [1235, 70, 24],
     ],
-    [[[0.2, 10.3, 0.1], [2.2, 2.7, 2.2], 3300]],
+    [
+      [[0.2, 10.2, 0.1], [2, 2.8, 2], 3600],
+      [[-1.2, 7.8, 0.7], [1.8, 2.2, 1.7], 1900],
+      [[1.2, 7.2, -0.6], [1.6, 1.9, 1.7], 1600],
+    ],
+    0.7,
   ),
   tree(
     // A46128S sees the same fork from the side: the right limb leans to the camera of A46192S,
@@ -346,6 +371,11 @@ export const provenceTrees = [
       [1735, 150, 40],
       [1735, 420, 22],
     ],
-    [[[-0.1, 11, 0.1], [2.8, 2, 2.6], 2700]],
+    [
+      [[0.3, 10.1, 0.1], [2.3, 2.9, 2.2], 4300],
+      [[-1.5, 8.2, -0.7], [1.9, 2.3, 1.9], 2300],
+      [[1.4, 7.3, 0.8], [2, 1.9, 1.9], 2100],
+    ],
+    1.3,
   ),
 ]

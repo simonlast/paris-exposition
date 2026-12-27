@@ -49,8 +49,8 @@ const forms = [
   { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
   { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
-  // The three young chestnuts before the court of Provence (A46192S). Much sky shows through.
-  ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
+  // The three young chestnuts before the court of Provence (A46192S): open hands, closed crowns.
+  ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, level: 0.45, traced })),
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // The young one before the house of Alsace (A48012).
@@ -567,7 +567,7 @@ function clearOf({ eye, right, ahead, edge, over, tufts, frame }, p, hang = 0.28
 
 // A tree whose limbs were traced, with leaves only where the plate has them. As in forked(),
 // twigs grow towards free spots, here in a shell round an inside that is bare.
-function traced(rnd, { limbs, rooms, seen, low = 2.9 }) {
+function traced(rnd, { limbs, rooms, seen, low = 2.9, broken = 0 }) {
   const live = []
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   limbs.forEach(([points, radii], k) => {
@@ -612,11 +612,11 @@ function traced(rnd, { limbs, rooms, seen, low = 2.9 }) {
       const p = c.map((v, j) => v + r[j] * q[j])
       const tier = Math.sin(
         5 * p[1] +
-          1.3 * Math.sin(1.3 * p[0] + wave[1]) +
-          1.2 * Math.sin(1.5 * p[2] + wave[2]) +
+          (1.3 + broken) * Math.sin(1.3 * p[0] + wave[1]) +
+          (1.2 + broken) * Math.sin(1.5 * p[2] + wave[2]) +
           0.9 * Math.hypot(p[0], p[2]),
       )
-      if (tier < -0.25 + 0.5 * (rnd() - 0.5)) continue
+      if (tier < -0.25 - 0.3 * broken + 0.5 * (rnd() - 0.5)) continue
       if (r[0] > 3 && out < 0.6 && rnd() < 0.93) continue
       if (p[1] < low || !hangsClear(p)) continue
       spots.push(p)
@@ -1141,7 +1141,7 @@ export function grow(form) {
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
       // upper faces to someone in the street. Those of a tuft lie nearly level.
-      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.26 + 0.6 * tier + 0.7 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (form.level ?? 1) * (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.26 + 0.6 * tier + 0.7 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
       const tuft = form.heads?.candles
@@ -1170,7 +1170,22 @@ export function grow(form) {
   }
   if (form.traced?.seen.cover) carve(live, leaves, rnd, form.traced.seen)
   if (form.traced?.seen.tufts) {
-    const kept = leaves.filter((l) => clearOf(form.traced.seen, l.p, 0))
+    // Bunches of level leaves end raggedly: single hands stand out of them against the sky (A46192S).
+    const { seen } = form.traced
+    const about = () => (form.level ? { ...seen, tufts: seen.tufts.map(([x, y, r]) => [x, y, r * (0.8 + 0.55 * rnd())]) } : seen)
+    const kept = leaves.filter((l) => clearOf(about(), l.p, 0))
+    leaves.length = 0
+    leaves.push(...kept)
+  }
+  if (chestnut && !form.sprays && (form.traced || forked)) {
+    // Many shoots can end in one spot. The first find room there; more would hang as a black ball,
+    // up to 460 leaves in a cube of 30 cm (A46192S).
+    const held = new Map()
+    const kept = leaves.filter(({ p }) => {
+      const k = p.map((v) => Math.floor(v / 0.3)).join()
+      held.set(k, (held.get(k) ?? 0) + 1)
+      return held.get(k) <= 11
+    })
     leaves.length = 0
     leaves.push(...kept)
   }
