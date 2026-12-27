@@ -462,3 +462,26 @@ test('Whoever walks past small windows never sees one lose its own mirror betwee
     for (const s of own) if (s.material.visible) assert.equal(s.trust, 1, `frame ${i}`)
   }
 })
+
+test('A window mirrors the same with few dots in motion and with all of them at rest', () => {
+  // A row in one plane, looked at from ever further away.
+  const { scene, sheets } = street(...[0, 1, 2, 3, 4].map((i) => [3 * i, 1.6, -9, 1.6, 2, 0]))
+  const mirrors = windowMirrors(scene, sheets),
+    renderer = recorder(),
+    eye = new T.PerspectiveCamera(55, 1.54, 0.12, 2500)
+  const kinds = new Set()
+  for (let away = 6; away < 40; away += 1.5) {
+    eye.position.set(-away, 1.62, -6)
+    const frustum = look(eye, [6, 1.62, -9])
+    // How much of its own mirror each shows, once it has settled.
+    const [moving, resting] = [1248, 1964].map((height) => {
+      renderer.domElement = { width: Math.round(1.54 * height), height }
+      for (let i = 0; i < 30; i++)
+        drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
+      return sheets.map((s) => (s.material.visible ? s.material.uniforms.trust.value : 0))
+    })
+    assert.deepEqual(moving, resting, `${away} m away`)
+    kinds.add(moving[0])
+  }
+  assert.ok(kinds.has(0) && kinds.has(2), 'both kinds are met')
+})
