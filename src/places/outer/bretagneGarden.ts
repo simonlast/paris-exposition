@@ -16,7 +16,9 @@ const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
-const foot = 0.2
+// A45440 sees the shelf, the troughs and the ledges of the piers all .17 m higher than bricks on a low
+// foot would be: the walk lies lower there, against a tarred base.
+const foot = 0.4
 const piers = [-23.62, -25.55, -27.3, -29.05, -30.85]
 const pots: [number, number, number, number][] = [
   // Along the beam, then on the steps of the low wall.
@@ -25,7 +27,7 @@ const pots: [number, number, number, number][] = [
   [line, 2.33, -26.35, 0.18],
   [line, 2.34, -28.4, 0.2],
   [line, 2.36, -30.1, 0.2],
-  [17.22, 0.52, -20.22, 0.2],
+  [17.22, 0.52, -20.22, 0.18],
   [17.22, 0.52, -21.98, 0.14],
   [17.22, 0.36, -22.85, 0.09],
 ]
@@ -43,8 +45,8 @@ function brick(f: Form, x: number, z: number, w: number, d: number, from: number
     )
   }
 }
-export function pot(f: Form, x: number, y: number, z: number, r: number) {
-  f.use('tile', clay, f.vary(0.08))
+export function pot(f: Form, x: number, y: number, z: number, r: number, paint = clay) {
+  f.use('tile', paint, f.vary(0.08))
   const h = r * 1.75
   f.lathe(
     x,
@@ -129,7 +131,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
     }
   }
 }
-// Thin climber on the wires: single stems that reach the beam, with loose round leaves.
+// Nasturtium on the wires: single stems with loose round leaves and a few orange and yellow flowers.
 function runner(f: Form, x: number, y: number, z: number, top: number, lean: number) {
   const phase = 6 * f.random()
   const at = (t: number): XYZ => [
@@ -207,14 +209,14 @@ function bricks(f: Form) {
   for (const [a, b, h] of low) brick(f, 17.2, (a + b) / 2, 0.3, a - b, 0.02, h)
   brick(f, 17.27, -21.62, 0.17, 0.17, 0.26, 0.5)
   piers.forEach((z) => {
-    brick(f, line, z, 0.44, 0.44, 0.42, 2.14)
-    brick(f, line, z, 0.56, 0.56, 0, 0.42)
+    brick(f, line, z, 0.38, 0.38, 0.42, 2.14)
+    brick(f, line, z, 0.5, 0.5, 0, 0.42)
   })
   for (const [i, j] of [
     [1, 2],
     [2, 3],
   ]) {
-    const [a, b] = [piers[i] - 0.28, piers[j] + 0.28]
+    const [a, b] = [piers[i] - 0.25, piers[j] + 0.25]
     brick(f, line, (a + b) / 2, 0.34, a - b, 0, 0.3)
     // Painted trough between the piers, full of earth.
     f.use('plaster', rust)
@@ -252,8 +254,9 @@ function bricks(f: Form) {
   }
   // Beam of painted boards with a row of round tile ends.
   f.use('plaster', rust)
-  f.box(line, 2.14, -26.7, 0.34, 0.14, 8.5, 0.008)
-  f.box(line + 0.18, 2.12, -26.7, 0.025, 0.18, 8.5, 0.005)
+  // Only its front board runs on past the first pier.
+  f.box(line, 2.14, -27.18, 0.34, 0.14, 7.54, 0.008)
+  f.box(line + 0.16, 2.12, -26.7, 0.065, 0.18, 8.5, 0.005)
   // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S.
   globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
   pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r)
@@ -262,7 +265,7 @@ function bricks(f: Form) {
     pelargonium(f, x, y + r * 1.5, z, r)
   }
   // Card on the first pier.
-  f.at(line + 0.232, 0, piers[0], -90, () => {
+  f.at(line + 0.202, 0, piers[0], -90, () => {
     f.use('plaster', 0xe9e5d8)
     // Torn card on a cord, hanging a finger off the bricks.
     const { width: w, height: h } = card
@@ -346,22 +349,16 @@ function netting(f: Form, path: readonly (readonly [number, number])[]) {
 export function teaTerrace(f: Form) {
   netting(f, bretagne.fences.road)
   netting(f, bretagne.fences.street)
-  // Walls and piers stand on a tarred foot. A45440 and A45610S both put the bricks this far
-  // above the walk.
+  // Walls and piers stand on a tarred foot.
   f.use('stone', 0x363636)
   f.box(17.2, 0, -21.6, 0.38, foot, 3.5, 0.012)
   f.box(line, 0, piers[0], 0.64, foot, 0.64, 0.012)
   f.box(line + 0.03, 0, -28.2, 0.74, foot, 6.1, 0.012)
   f.at(0, foot, 0, 0, () => bricks(f))
   // Granite kerb of the little lawn, with an upright stone at its end.
-  for (const [x, w] of [
-    [17.62, 0.5],
-    [18.12, 0.5],
-  ]) {
-    f.use('stone', 0xa7a298, f.vary(0.06))
-    f.box(x, 0, -21.3, w - 0.01, 0.37, 0.2, 0.015)
-  }
-  f.box(18.58, 0, -21.4, 0.4, 0.68, 0.42, 0.02)
+  f.use('stone', 0xa7a298, f.vary(0.06))
+  f.box(17.52, 0, -21.3, 0.3, 0.37, 0.2, 0.015)
+  f.box(17.95, 0, -21.4, 0.56, 0.68, 0.46, 0.02)
 
   // Chairs and tables of the tea room, turned about as the guests left them.
   const seats: [number, number, number][] = [
@@ -383,6 +380,15 @@ export function teaTerrace(f: Form) {
     [15.9, -28.2, 250],
     [15.6, -30.3, 115],
     [15.3, -23.3, 340],
+    [15.7, -20.6, 200],
+    [14.6, -20.4, 30],
+    [15.9, -21.9, 300],
+    [14.2, -21.8, 110],
+    [13.2, -22.6, 350],
+    [12.9, -24.9, 60],
+    [12.6, -26.6, 100],
+    [12.8, -28.2, 80],
+    [15.9, -22.7, 250],
   ]
   for (const [x, z, turn] of seats) chair(f, x, z, turn, 0x7e3a30)
   for (const [x, z] of [
@@ -391,6 +397,9 @@ export function teaTerrace(f: Form) {
     [14.4, -28.1],
     [14.2, -29.3],
     [12.3, -23],
+    [15.1, -21.2],
+    [13.5, -25.9],
+    [15.2, -29.7],
   ])
     table(f, x, z)
   // The ladder against the east wall.

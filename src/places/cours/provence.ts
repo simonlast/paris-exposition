@@ -9,7 +9,7 @@ import { provenceHearth } from './provenceHearth.ts'
 // the garden court A46128S, A46145S and A46192S, the gallery A45649S and
 // A73815X. The north side is on no photograph and follows the plan.
 export const wash = 0xebe6dc // the house
-export const rose = 0xddd0c6 // the court, limewashed with a little pink
+export const rose = 0xd7cfc5 // the court, limewashed with a little pink
 const lime = 0xe6e1d9 // inside the arches
 const pillar = 0xcbcac0 // the columns, a greyer wash
 export const straw = 0xd8ccb5 // the gallery
@@ -186,7 +186,9 @@ function streetWall(
   }
 }
 
-const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = green) => {
+// The pergolas were a greyer green than the doors, by the sunlit one in A46192S.
+const weathered = 0x666e65
+const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = weathered) => {
   f.use('wood', colour, f.vary(0.06))
   f.bar(a, b, w, d)
 }
@@ -198,7 +200,8 @@ function pergola(f: Form, x0: number, x1: number, near: number, far: number, y: 
   const over = near > far ? 0.42 : -0.42
   for (let i = 0; i <= n; i++) {
     const x = x0 + 0.12 + ((x1 - x0 - 0.24) * i) / n
-    beam(f, [x, y + 0.3, near + over], [x, y + 0.3, far - over], 0.06, 0.1)
+    // Thin laths: from the avenue the sky shows between them.
+    beam(f, [x, y + 0.28, near + over], [x, y + 0.28, far - over], 0.06, 0.055)
   }
 }
 const column = (f: Form, x: number, z: number, y0: number, y1: number, r: number, colour: number) => {
@@ -585,6 +588,66 @@ function greenDoor(f: Form, x: number, w: number, y: number, apex: number, z: nu
 const greenDoorAt = (f: Form, x: number, bearing: number, ...door: [number, number, number, number]) =>
   f.at(x, 0, 0, bearing, () => greenDoor(f, ...door, -0.1))
 
+// Damp has risen in the west wall over the summer and left its salts in two white bands of
+// blooms over a grey foot, and in runs from the pergola down. A46192S.
+function salts(f: Form) {
+  const { thick, arch: pass } = provence.gallery
+  const [l, r, high] = [pass[1], 0, 4.2]
+  const wall = new Color(straw),
+    grey = new Color(0xa39c90),
+    white = new Color(0xf6f3ee)
+  const dot = (i: number, k: number) => {
+    const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
+    return v - Math.floor(v)
+  }
+  const ease = (a: number, b: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+  const mist = (u: number, y: number) => {
+    const [i, k] = [Math.floor(u), Math.floor(y)],
+      [a, b] = [ease(0, 1, u - i), ease(0, 1, y - k)]
+    const low = dot(i, k) * (1 - a) + dot(i + 1, k) * a,
+      top = dot(i, k + 1) * (1 - a) + dot(i + 1, k + 1) * a
+    return low * (1 - b) + top * b
+  }
+  const cloud = (u: number, y: number) =>
+    0.55 * mist(u * 4.1 + 40, y * 4.6) + 0.45 * mist(u * 10.3 + 70, y * 11.1)
+  const band = (y: number, mid: number, half: number) => ease(half, 0.2 * half, Math.abs(y - mid))
+  const tint = (u: number, y: number): XYZ => {
+    // The colour of the wall itself round the edges.
+    const share = ease(high, high - 0.12, y) * ease(l, l + 0.08, u) * ease(r, r - 0.08, u)
+    const sway = 0.12 * (mist(u * 2.3 + 11, 3.5) - 0.5)
+    const upper = band(y, 1.76 + sway, 0.15) * ease(0.34, 0.62, cloud(u, y)),
+      lower = band(y, 1.4 + sway, 0.21) * ease(0.2, 0.62, cloud(u + 9, y)),
+      runs =
+        0.7 *
+        ease(2.9 + 0.9 * mist(u * 5 + 3, 8.5), 4.1, y) *
+        ease(0.5, 0.8, mist(u * 8.7 + 21, y * 0.8))
+    const damp = 0.5 * ease(1.98, 1.65, y + sway) + 0.4 * ease(1.3, 1.12, y)
+    const c = wall.clone().lerp(grey, share * damp * (0.7 + 0.6 * cloud(u + 3, y)))
+    c.lerp(white, 0.9 * share * Math.min(1, upper + lower + runs))
+    return [c.r, c.g, c.b]
+  }
+  f.use('plaster', straw)
+  facingWest(f, thick, () => {
+    const across = 40,
+      up = 56
+    const at = (i: number, k: number): XYZ => [
+      l + ((r - l) * i) / across,
+      floor + ((high - floor) * k) / up,
+      thick + 0.004,
+    ]
+    for (let i = 0; i < across; i++)
+      for (let k = 0; k < up; k++) {
+        const q = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)],
+          c = q.map(([u, y]) => tint(u, y))
+        f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
+        f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
+      }
+  })
+}
+
 function exhibitionGallery(f: Form) {
   const { east, back, north, thick, bays, fin, roof, ends, arch: pass } = gallery
   // West and east walls: tall towards the salons, then stepping down over the gallery.
@@ -613,6 +676,7 @@ function exhibitionGallery(f: Form) {
     )
   side(thick, straw)
   side(east + 0.1, straw, 0.24)
+  salts(f)
   // Shadows are cast by the faces turned away from the sun, and a wall lets a
   // thin line of light into its corner. A second skin inside it stops that.
   facingWest(f, east + 0.02, () =>

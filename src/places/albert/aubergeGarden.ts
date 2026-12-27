@@ -25,7 +25,7 @@ const pots: readonly (readonly [x: number, y: number, z: number, r: number, kind
 ]
 export function terraceTables(f: Form) {
   for (const [x, z, turn] of outside) f.at(x, level, z, turn, () => folding(f))
-  for (const [x, y, z, r] of pots) pot(f, x, y, z, r)
+  for (const [x, y, z, r] of pots) pot(f, x, y, z, r, 0x7a5140)
 }
 export function folding(f: Form) {
   const [w, d, high] = [0.72, 0.56, 0.725]

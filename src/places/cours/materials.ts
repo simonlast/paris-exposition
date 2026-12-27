@@ -435,8 +435,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
+  // Its grain also shows in the shade, in lumps of 2 cm (A45637).
   const stucco = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.71, 0.34], relief: 0.72 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.71, 0.34], relief: 1.05 },
     { roughness: 0.95 },
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.

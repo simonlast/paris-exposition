@@ -29,6 +29,8 @@ export const court = {
     [6.93, 0],
   ] as [number, number][],
   aisle: 1.56,
+  // The low wall that shuts the arm towards Mulhouse (A45500).
+  wall: { at: 7.02, top: 0.13 },
   plinth: { from: 5.72, to: 6.2, inner: 1.56, outer: 1.97, top: 0.01 },
   // Middle of each pergola, half its depth between posts, and half its span.
   pergola: { at: 7.9, deep: 0.5, span: 1.73 },

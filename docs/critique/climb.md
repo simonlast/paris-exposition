@@ -2,9 +2,9 @@
 
 <!-- Written by npm run bake -- record. Edit the JSON beside it instead. -->
 
-281 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
+290 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
 
-Not recorded yet: A47900S, A45671S, A45647S, A46128S, A46192S, A46145S, A45649S, A45441, A45698S, A45652XS, A47987S, A47995, A47106S, A47985, A47107, A47901SX, CNAM-II-25, CNAM-II-69, A47660, ign-D-117_0024, ign-D-117_0035, pc-bridge-end-night, pc-esplanade-night-2, pc-esplanade-night, pc-fountain-avenue.
+Not recorded yet: A45500, A47900S, A45671S, A45647S, A46128S, A46152S, A46192S, A46145S, A45649S, A45637, A46141S, A45441, A45698S, A45652XS, A47987S, A47995, A47106S, A47985, A47107, A47901SX, CNAM-II-25, CNAM-II-69, A45450, A47139, A47891, A47889, A45606S, A47660, ign-D-117_0024, ign-D-117_0035, pc-bridge-end-night, pc-esplanade-night-2, pc-esplanade-night, pc-fountain-avenue.
 
 By owner: [Bridge](views/bridge.md) · [Cours-la-Reine](views/cours-la-reine.md) · [Gardens by the bridge](views/gardens-by-the-bridge.md) · [Gates and toy village](views/gates-and-toy-village.md) · [Italy and the outer pavilions](views/italy-and-the-outer-pavilions.md) · [River and city](views/river-and-city.md) · [South esplanade](views/south-esplanade.md)
 

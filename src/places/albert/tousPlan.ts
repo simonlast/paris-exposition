@@ -7,7 +7,8 @@ import type { P } from '../outer/alsace.ts'
 export const wall = { east: 18.13, north: 4.46, south: 16.85, west: 7.32, thick: 0.28 }
 // Underside of the upper floor, the floor on it and the ceilings.
 export const floor = { under: 3.0, upper: 3.3, head: 6.47, tea: 0.12, loggia: 0.72 }
-export const roof = { under: 6.47, top: 6.68, out: 0.58 }
+// It stands out less over the river wall. A45438.
+export const roof = { under: 6.47, top: 6.76, out: 0.58, river: 0.35 }
 // The tea room under the upper floor has a sawtooth of windows, each with its flowers above.
 // Points lie outside, on the edge of the ceiling, and valleys lie a tooth deep.
 export const tooth = 0.94
@@ -130,8 +131,8 @@ export const steps = [
 ] as const
 // The outline of the main roof, which follows the bay window.
 export const roofLine: readonly P[] = [
-  [wall.west, wall.south + roof.out],
-  [wall.east + roof.out, wall.south + roof.out],
+  [wall.west, wall.south + roof.river],
+  [wall.east + roof.out, wall.south + roof.river],
   [wall.east + roof.out, wall.north - roof.out],
   [bay.to + 0.33, wall.north - roof.out],
   [bay.mid + 0.33, wall.north - bay.out - roof.out],

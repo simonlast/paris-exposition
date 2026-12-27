@@ -1365,6 +1365,58 @@
   "evidence": "plan"
  },
  {
+  "ref": "78g",
+  "name": "Home du Jour",
+  "x": -215.8,
+  "z": -156.2,
+  "w": 28.4,
+  "d": 47.6,
+  "h": 7,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A45450",
+  "evidence": "plan"
+ },
+ {
+  "ref": "80g",
+  "name": "Oratoire alsacien",
+  "x": -230.1,
+  "z": -147.2,
+  "w": 10,
+  "d": 10,
+  "h": 9,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47139",
+  "evidence": "plan"
+ },
+ {
+  "ref": "42r",
+  "name": "Compagnie royale asturienne des Mines",
+  "x": 113.35,
+  "z": -187.93,
+  "w": 12,
+  "d": 12,
+  "h": 9,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47889",
+  "evidence": "plan"
+ },
+ {
+  "ref": "42a",
+  "name": "Mausolée des batailles de Champagne",
+  "x": 101.02,
+  "z": -172.97,
+  "w": 13,
+  "d": 13,
+  "h": 12,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A47891",
+  "evidence": "plan"
+ },
+ {
   "ref": "97b",
   "name": "Jardin de Ploquin",
   "x": 171.65,

@@ -10,6 +10,7 @@ import { lambert } from '../../places/lambert/lambert.ts'
 import { keepTiers, tierShapes } from '../../renderer/tiers.ts'
 import { pomoneInside } from '../../places/pomone/pomoneHall.ts'
 import { onEsplanade } from '../../places/south/index.ts'
+import type { Relief, Result } from './result.ts'
 import { keepMade, type Made, type Recorded } from './made.ts'
 import { Packer, portable, unpack, type Pack, type Whole } from './pack.ts'
 
@@ -50,24 +51,6 @@ export const later: Job[] = Array.from({ length: beds }, (_, share): Job => ({
   fine: true,
   whole: cutting,
 }))
-
-type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
-export type Result =
-  | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
-  | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
-  // The full version of a shape that came light. See src/renderer/later.ts.
-  | { kind: 'late'; pack: Pack }
-  // What only a build makes: see made.ts.
-  | {
-      kind: 'made'
-      pack: Pack
-      reliefs: Relief[]
-      made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
-    }
-  | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
-  | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; share: number; fine: boolean; pack: Pack }
-  | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
 function measured(g: T.BufferGeometry) {
@@ -185,7 +168,7 @@ function give(result: Result, shapes: T.BufferGeometry[]) {
     )
   if (result.kind === 'cours')
     return keepCastings(
-      result.name,
+      result.name as CoursForm,
       result.castings.map(({ finish, matrix }, i) => ({
         finish: finish as ReturnType<typeof castForm>[number]['finish'],
         geometry: shapes[i],

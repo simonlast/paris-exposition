@@ -11,6 +11,7 @@ import { chair } from './alsace.ts'
 import { grille, portalDoor } from './villeIron.ts'
 import {
   attic,
+  low,
   beds,
   door,
   eave,
@@ -246,11 +247,14 @@ function side(f: Form, w: Wall) {
       }
   cornice(f, 0, long, ends, eave)
   for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w.steps, long < 20))
-  if (!w.plain)
+  // The narrow walls beside the cut corners have none.
+  if (!w.plain && long > 3)
     for (const [a, b] of marble(w))
       for (const x of [a + 0.42, b - 0.42])
         if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
-  // A low wall on the roof, set back a little.
+  // A low wall on the roof, set back a little. It is lower over the cut corners of the ends.
+  const cut = long > 3 && long < 6
+  const crest = cut ? low.wall : attic
   f.use('limewash', white, 1.02)
   run(
     f,
@@ -259,16 +263,17 @@ function side(f: Form, w: Wall) {
     ends,
     [
       [-0.12, eave + 0.2],
-      [-0.12, attic - 0.06],
-      [-0.08, attic - 0.05],
-      [-0.08, attic],
-      [-0.42, attic],
+      [-0.12, crest - 0.06],
+      [-0.08, crest - 0.05],
+      [-0.08, crest],
+      [-0.42, crest],
       [-0.42, eave + 0.2],
     ],
     false,
   )
-  if (long > 3 && long < 6)
-    for (const x of [0.35, long - 0.35]) f.box(x, attic - 0.05, -0.26, 0.95, 0.42, 0.42, 0.015)
+  if (cut)
+    for (const x of [0.35, long - 0.35])
+      f.box(x, crest - 0.05, -0.26, 0.95, low.block - crest + 0.05, 0.42, 0.015)
 }
 // The marble shows between the openings, clear of the bays. Pairs of its ends at the wall.
 function marble({ long, windows, bays }: Wall) {
@@ -367,6 +372,10 @@ function window_(f: Form, steps: boolean, end: boolean) {
   f.slab(inner, z + 0.01, 0)
   f.use('cloth', 0x2a2420)
   f.slab(eight(0, half, level.sill - 0.1, head, cut, 0.3), -1.1, 0)
+  // Behind the glass the opening is lined dark: its white sides shone through as a bright corner.
+  f.slab(eight(0, half, level.sill, head, cut, 0.02), -0.95, 0.66, [
+    eight(0, half, level.sill + 0.02, head, cut, -0.012),
+  ])
   for (const e of [-1, 1]) f.box(e * (half + 0.2), 0.3, -0.7, 0.05, 5.6, 0.8)
   f.box(0, head + 0.16, -0.7, 2.5, 0.05, 0.8)
   f.use('wood', 0x4b3a2c)
@@ -411,11 +420,11 @@ function flower(f: Form, x: number, y: number, z: number, r: number) {
 }
 // Square tile with gilt scrolls: a disc between four corners (A45409S).
 function tile(f: Form) {
-  f.use('glaze', 0xa8864b)
+  f.use('glaze', 0xbf9d62)
   f.slab(rect(-0.21, 0.21, -0.21, 0.21), 0, 0.03, [rect(-0.18, 0.18, -0.18, 0.18)])
-  f.use('glaze', 0x6d4a26)
+  f.use('glaze', 0x8a6a40)
   f.slab(rect(-0.185, 0.185, -0.185, 0.185), 0, 0.01)
-  f.use('glaze', 0xb8965a)
+  f.use('glaze', 0xcaa96c)
   f.box(0, -0.05, 0.02, 0.1, 0.1, 0.03, 0.006)
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -1119,7 +1128,7 @@ export function villeGarden() {
             long / many + 0.06,
             0.4,
             0.3 + 0.16 * r(),
-            attic - 0.3,
+            low.wall - 0.3,
           )
       })
   }
@@ -1128,13 +1137,22 @@ export function villeGarden() {
     [36.1, 0.45],
     [38.7, -10.1],
   ])
-    shorn(x, 0, z, [
-      [0.5, 0],
-      [0.52, 0.4],
-      [0.36, 1.3],
-      [0.16, 2.1],
-      [0, 2.4],
-    ])
+    shorn(
+      x,
+      0,
+      z,
+      [
+        [0.5, 0],
+        [0.52, 0.5],
+        [0.37, 1.6],
+        [0.2, 2.5],
+        [0.08, 2.85],
+        [0, 2.92],
+      ],
+      0.5,
+      false,
+      0.36,
+    )
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
   for (const [a, b] of [

@@ -255,6 +255,8 @@ function plank(long: number, w: number, h: number, seed: number, foot = (_z: num
   return fuse(side, ...caps)
 }
 // Nine cross timbers with a stepped joint at each tip rest on two long beams.
+// Middle of each of the nine rafters along the beams.
+const rafter = (i: number) => -1.94 + (i * 4.24) / 8 - 0.18
 function frame() {
   const parts: T.BufferGeometry[] = []
   const wood = (r: number) =>
@@ -269,7 +271,7 @@ function frame() {
     parts.push(plank(4.84, 0.22, 0.32, 40 + x, splay).translate(x, 2.93, 0))
   }
   for (let i = 0; i < 9; i++) {
-    const z = -1.94 + (i * 4.24) / 8 - 0.18
+    const z = rafter(i)
     const lay = (g: T.BufferGeometry, x: number) =>
       parts.push(g.rotateY(Math.PI / 2).translate(x, 3.23, z + 0.006 * Math.sin(i * 4)))
     lay(plank(1.62, 0.155, 0.17, 60 + i), 0)
@@ -285,13 +287,16 @@ function frame() {
   }
   return fuse(...parts)
 }
-// Kerb with dark and white tiles let into the side that faces the path.
+// Kerb with dark and white tiles let into the side that faces the path. The grey concrete is
+// clearly darker than the white tiles (A47055S). `mitre` moves the back edge along the kerb at
+// either end, so that two lengths close at a corner and the tiles run right up to it (A46722S).
 function chequer(
   parts: T.BufferGeometry[],
-  a: [number, number],
-  b: [number, number],
+  a: readonly [number, number],
+  b: readonly [number, number],
   y: number,
   h: number,
+  mitre: readonly [number, number] = [0, 0],
 ) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     turn = Math.atan2(b[0] - a[0], b[1] - a[1])
@@ -301,23 +306,53 @@ function chequer(
     g.computeVertexNormals()
     parts.push(painted(g))
   }
-  place(slab(0.075, 0, l / 2, 0.15, h, l + 0.05, speck(Math.round(97 * l), concrete)))
-  const n = Math.max(1, Math.round((l - 0.06) / 0.165)),
-    pitch = (l - 0.06) / n
-  for (let i = 0; i < n; i++)
-    for (const [at, w, c] of [
-      [0.31, 0.6, 0x2b3136],
-      [0.81, 0.34, 0xe7e5df],
-    ])
-      place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
+  const stone = slab(kerbDeep / 2, 0, l / 2, kerbDeep, h, l, speck(Math.round(97 * l), 0xbbb6ab))
+  const p = stone.attributes.position
+  for (let i = 0; i < p.count; i++)
+    if (p.getX(i) > kerbDeep / 2) p.setZ(i, p.getZ(i) + mitre[p.getZ(i) > l / 2 ? 1 : 0])
+  place(stone)
+  const n = Math.max(1, Math.round((l - 0.02) / 0.165)),
+    pitch = (l - 0.02) / n
+  // A white tile stands at either end.
+  for (let i = 0; i <= n; i++) {
+    const half = i === 0 || i === n ? 0.19 : 0.38
+    const z = 0.01 + (i + (i === 0 ? 0.095 : i === n ? -0.095 : 0)) * pitch
+    place(slab(-0.001, h - 0.092, z, 0.012, 0.058, half * pitch, 0xf0eee8))
+    if (i < n)
+      place(slab(-0.001, h - 0.092, 0.01 + (i + 0.5) * pitch, 0.012, 0.058, 0.6 * pitch, 0x3b444d))
+  }
 }
-// One flight, its plinths and the low walls behind them. Runs out along +z.
-function flight(open: boolean, gate: boolean) {
+const kerbDeep = 0.15
+// How far the back of the kerb moves along `a` to `b` where it meets the next length at `b`.
+function mitred(a: readonly number[], b: readonly number[], c: readonly number[]) {
+  const from = Math.atan2(b[0] - a[0], b[1] - a[1]),
+    to = Math.atan2(c[0] - b[0], c[1] - b[1])
+  return -kerbDeep * Math.tan(Math.atan2(Math.sin(to - from), Math.cos(to - from)) / 2)
+}
+// One flight, its plinths and the low walls behind them. Runs out along +z. The arm towards
+// Mulhouse is `shut`: past one step a low wall closes it, with a bench before it (A45500).
+function flight(open: boolean, gate: boolean, shut = false) {
   const parts: T.BufferGeometry[] = []
   const stone = speck(21, 0xcfc8b8)
-  const { steps, plinth, aisle, floor, half } = court
+  const { plinth, aisle, floor, half, wall } = court
+  const steps = shut ? court.steps.slice(0, 1) : court.steps
+  if (shut) {
+    const earth = (half + 0.55 + wall.at) / 2,
+      deep = half + 0.35 - wall.at
+    parts.push(slab(0, floor - 0.1, earth, 3.7, 0.1 - floor, deep, 0x5b4d3b))
+    // The chequer looks to the middle of the garden.
+    const face: T.BufferGeometry[] = []
+    chequer(face, [aisle, wall.at], [-aisle, wall.at], floor, wall.top - floor)
+    parts.push(...face)
+    const seat = steps[0][1] + 0.31,
+      z = wall.at - 0.42
+    for (const d of [-0.12, 0.12])
+      parts.push(slab(0, seat - 0.045, z + d, 2.14, 0.045, 0.21, speck(38 + 9 * d, 0x5a3f33)))
+    for (const x of [-0.57, 0.57])
+      parts.push(slab(x, steps[0][1], z, 0.1, 0.265, 0.36, speck(41 + x, 0x4e382e)))
+  }
   steps.forEach(([at, top], i) => {
-    const to = steps[i + 1]?.[0] ?? half + 0.25
+    const to = steps[i + 1]?.[0] ?? (shut ? wall.at + 0.02 : half + 0.25)
     const from = i ? steps[i - 1][1] : floor
     const wide = 2 * (i ? aisle : aisle + 0.12)
     parts.push(
@@ -366,7 +401,7 @@ function flight(open: boolean, gate: boolean) {
     }
     // Thin iron posts of the gate that closed at night. A45514 shows none on
     // the avenue side.
-    for (const [x, z] of !gate
+    for (const [x, z] of !gate || shut
       ? []
       : [
           [1.4, 6.52],
@@ -376,8 +411,10 @@ function flight(open: boolean, gate: boolean) {
   }
   return fuse(...parts)
 }
-// Small paving bricks laid herringbone. A pale concrete margin follows the kerb
-// and rings the centre bed.
+// Small paving bricks laid in pairs, each pair square to the next, and the whole turned by 45
+// degrees to the garden. A46722S, straightened onto the floor, shows every brick, and A45500 the
+// same pattern on the other side. A pale concrete margin follows the kerb and rings the centre
+// bed.
 function paving() {
   const p: number[] = [],
     tones: number[] = [],
@@ -389,46 +426,43 @@ function paving() {
     const a = Math.max(Math.abs(x), Math.abs(z)),
       b = Math.min(Math.abs(x), Math.abs(z))
     if (a > 5.3) return false
-    if (a * Math.cos(Math.PI / 8) + b * Math.sin(Math.PI / 8) < 2.1) return false
+    if (Math.max(a, (a + b) * Math.SQRT1_2) < 2.1) return false
     return b < 1.45 || a + b < 5.75
   }
-  const l = 0.22,
-    w = 0.11,
-    gap = 0.005,
+  // The joints show as fine dark lines in A45500 and A46722S.
+  const l = 0.222,
+    gap = 0.004,
     y = court.floor + 0.004
-  const brick = (x: number, z: number, W: number, D: number) => {
-    if (!inside(x + W / 2, z + D / 2)) return
+  // u and v run along the two directions of the bricks.
+  const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const
+  const brick = (u: number, v: number, W: number, D: number) => {
+    const middle = world(u + W / 2, v + D / 2)
+    if (!inside(...middle)) return
     const k = p.length / 3
     const dy = 0.0018 * (roll() - 0.5),
       tilt = 0.002 * (roll() - 0.5)
-    p.push(
-      x + gap,
-      y + dy,
-      z + gap,
-      x + gap,
-      y + dy + tilt,
-      z + D - gap,
-      x + W - gap,
-      y + dy,
-      z + D - gap,
-      x + W - gap,
-      y + dy - tilt,
-      z + gap,
-    )
+    for (const [du, dv, up] of [
+      [gap, gap, 0],
+      [gap, D - gap, tilt],
+      [W - gap, D - gap, 0],
+      [W - gap, gap, -tilt],
+    ]) {
+      const [x, z] = world(u + du, v + dv)
+      p.push(x, y + dy + up, z)
+    }
     tone
-      .setHex([0xaaa394, 0x9f9889, 0xb3ac9c, 0x979082, 0xa59d8d][Math.floor(roll() * 5)])
-      .multiplyScalar(0.9 + 0.16 * roll())
+      .setHex([0xb9b6ad, 0xb0ada4, 0xc1beb5, 0xa9a69e, 0xb6b2a8][Math.floor(roll() * 5)])
+      .multiplyScalar(0.94 + 0.12 * roll())
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
-  // Each step of the pattern moves one brick width along both axes.
-  for (let i = -60; i < 60; i++)
-    for (let j = -30; j < 30; j++) {
-      const x = i * w + j * 2 * l,
-        z = i * w
-      if (Math.abs(x) > 6.5 || Math.abs(z) > 6.5) continue
-      brick(x, z, l, w)
-      brick(x - w, z, w, l)
+  for (let i = -34; i < 34; i++)
+    for (let j = -34; j < 34; j++) {
+      const u = i * l - 0.027,
+        v = j * l + 0.093
+      for (const s of [0, l / 2])
+        if ((i + j) % 2) brick(u, v + s, l, l / 2)
+        else brick(u + s, v, l / 2, l)
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
@@ -441,11 +475,12 @@ function paving() {
     m.deleteAttribute('uv')
     parts.push(painted(m, speck(61, 0xd2cfc8)))
   }
+  // Eight sides round the grass, one square to each arm of the garden (A46722S).
   const octagon = new T.Shape(
-    Array.from(
-      { length: 8 },
-      (_, i) => new T.Vector2(2.52 * Math.sin((i * Math.PI) / 4), 2.52 * Math.cos((i * Math.PI) / 4)),
-    ),
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((i + 0.5) * Math.PI) / 4
+      return new T.Vector2(2.49 * Math.sin(a), 2.49 * Math.cos(a))
+    }),
   )
   octagon.holes.push(new T.Path().absarc(0, 0, 1.97, 0, 2 * Math.PI, true))
   flat(octagon, y + 0.009)
@@ -948,10 +983,10 @@ function centrepiece() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(71, 0xdddad4),
     wet = 0x3a3d38
-  // Four square shafts with rounded arrises stand close together, dark in the
-  // joints between them. A46722S.
+  // Four shafts, nearly round, stand close together, dark in the joints between
+  // them. A46722S and, much closer, the large scan of A45500.
   const side = 0.0655,
-    soft = 0.024
+    soft = 0.05
   const plan = new T.Shape()
   plan.moveTo(-side + soft, -side)
   for (const [x, y, from] of [
@@ -990,7 +1025,7 @@ function centrepiece() {
           // Lime and rust climb the foot of each shaft.
           const damp =
             0.075 + 0.045 * Math.sin(38 * x + 11) * Math.cos(31 * z) + 0.02 * Math.sin(90 * (x - z))
-          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xa0937a : 0xbfb499
+          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xc0b8a6 : 0xd0cabd
           return stone()
         },
       ),
@@ -1148,7 +1183,14 @@ function child() {
 function quarter() {
   const parts: T.BufferGeometry[] = []
   const { kerb, floor, half } = court
-  for (let i = 1; i < kerb.length; i++) chequer(parts, kerb[i], kerb[i - 1], floor, 0.155)
+  const line = [...kerb].reverse()
+  for (let i = 1; i < line.length; i++) {
+    const [before, a, b, after] = [line[i - 2], line[i - 1], line[i], line[i + 1]]
+    chequer(parts, a, b, floor, 0.155, [
+      before ? -mitred(b, a, before) : 0,
+      after ? mitred(a, b, after) : 0,
+    ])
+  }
   // Earth face between the lawn and the hedge.
   for (const [x, z, w, d] of [
     [half + 0.05, (half + 1.6) / 2, 0.12, half - 1.4],
@@ -1365,7 +1407,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
     0.42 * wide,
     0x0c120a,
   )
-  const n = Math.round(420 * wide * high)
+  const n = Math.round(760 * wide * high)
   grow(
     'yew',
     Array.from({ length: n }, (_, i) => {
@@ -1373,7 +1415,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
         a = i * 2.39996 + 0.4 * r()
       const bump = 1 + 0.2 * Math.sin(3 * a + 9 * t + x) * Math.sin(14 * t + z)
       const q = Math.max(0.01, 0.62 * reach(t) * bump)
-      const size = 0.36 + 0.1 * r()
+      const size = 0.29 + 0.09 * r()
       return {
         x: x + q * Math.cos(a) + lean[0] * t * high,
         y: y + 0.03 + t * (high - 0.14),
@@ -1386,7 +1428,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
           1,
           0.5 * Math.sin(a) * (1 - 0.8 * t),
         ).normalize(),
-        shade: 0.12 + 0.15 * r(),
+        shade: 0.26 + 0.2 * r(),
       }
     }),
   )
@@ -1711,6 +1753,41 @@ function pierRoses(arm: number) {
     })
   grow('roseTwig', leaves)
 }
+// Nasturtiums heap on the beams between the rafters and hang over the side that looks on the
+// court, orange above and yellow lower down. A45500 shows a bunch in each of the eight gaps.
+// The far beam is out of its sight and is inferred to have fewer.
+function garlands() {
+  const r = dice(45500)
+  const warm = [0xe58f2c, 0xeba23a, 0xf0b84a, 0xe07f26, 0xecc45c]
+  // How full each bunch is, from the left on the plate.
+  const full = [1, 0.7, 1, 1.05, 0.65, 0.75, 0.7, 0.8]
+  const lot: Seedling[] = []
+  for (const s of both)
+    full.forEach((k, i) => {
+      if (s < 0 && i % 3 === 1) return
+      const mid = (rafter(i) + rafter(i + 1)) / 2,
+        many = Math.round((s > 0 ? 14 : 7) * k)
+      for (let j = 0; j < many; j++) {
+        const top = j % 2 === 1
+        const out = (s * Math.PI) / 2 + 0.9 * (r() - 0.5)
+        const size = (top ? 0.5 : 0.55 + 0.35 * r()) * (0.75 + 0.3 * k)
+        lot.push({
+          x: s * (top ? 0.5 + 0.12 * r() : 0.67),
+          y: 3.39 + (top ? 0.12 * r() : 0.05 * r()),
+          z: mid + 0.4 * (r() - 0.5) * k,
+          size,
+          height: size * (top ? 0.7 : 0.85),
+          turn: out,
+          // The upper ones stand up from the beam, the others hang.
+          tilt: top
+            ? new T.Vector3(-0.9 * s, 1, 0.8 * (r() - 0.5)).normalize()
+            : new T.Vector3(0.1 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+          colour: warm[Math.floor(warm.length * r())],
+        })
+      }
+    })
+  grow('flowerTrail', lot)
+}
 function pergola(arm: number) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
@@ -1725,7 +1802,9 @@ function pergola(arm: number) {
         ),
       )
     relief('vacherot-frame', whole, 0, 0, 0, 1, 1, 1, 0xffffff)
-    nasturtiums(arm)
+    // A45500 shows each gap on the side to the court.
+    if (arm === 0) garlands()
+    else nasturtiums(arm)
   })
 }
 // Nasturtiums have climbed over the pergolas. Their round leaves fill the gaps between the
@@ -1989,7 +2068,7 @@ function curtain() {
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
-  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
+  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0x4a453b)
   const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
@@ -2006,8 +2085,20 @@ function garden() {
       // Arms run out along +z: south, west, north to the house, and east.
       const house = k === 2
       const gate = k < 2
-      relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief(
+        'vacherot-flight' + house + gate + !k,
+        () => flight(!house, gate, !k),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
       if (!house) pergola(k)
+      // Behind the low wall the hedge runs on below its neighbours (A45500).
+      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0)
       if (k === 1)
         grow('plume', [
           // On its line in A45489, before the last pier: its boughs reach across the pergola.
@@ -2064,18 +2155,19 @@ function garden() {
       }
     }),
   )
-  // Eight low bushes with dark red leaves.
+  // Eight low round bushes with dark red leaves.
   grow(
     'claret',
-    Array.from({ length: 24 }, (_, i) => {
-      const a = (Math.floor(i / 3) * Math.PI) / 4 + 0.09 * ((i % 3) - 1),
-        r = 1.62 + (i % 3 === 1 ? 0.1 : -0.06)
+    Array.from({ length: 32 }, (_, i) => {
+      // Four plants close together, no wider than two hands (A45500, A46722S).
+      const a = (Math.floor(i / 4) * Math.PI) / 4 + 0.05 * [-1, 1, 0, 0][i % 4],
+        r = 1.64 + 0.075 * [0, 0, 1, -1][i % 4]
       return {
         x: r * Math.sin(a),
         y: floor + 0.05,
         z: r * Math.cos(a),
-        size: 0.86 + 0.08 * (i % 4),
-        height: 0.95 + 0.1 * (i % 5),
+        size: 0.64 + 0.06 * (i % 4),
+        height: 0.68 + 0.07 * (i % 5),
         turn: i * 2.4,
       }
     }),

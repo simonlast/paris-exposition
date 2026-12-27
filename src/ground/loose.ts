@@ -5,6 +5,7 @@ import { kerbWidth, verge } from './layout.ts'
 import { groundPicture } from '../places/city/groundPicture.ts'
 import { inGardens } from '../plants/meadow.ts'
 import { moserFloor } from '../places/outer/moserPlan.ts'
+import { valleyFloor } from '../world/sunkenGarden.ts'
 import { court } from '../places/south/gardenSites.ts'
 import { clichyFloorGLSL } from './clichyFloor.ts'
 import { gravelBank } from './porch.ts'
@@ -144,6 +145,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
     s.vertexShader =
       common +
       moserFloor +
+      valleyFloor +
       '\nuniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
@@ -175,9 +177,9 @@ ${stonePlace}
         float last=kind==3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
         size*=1.-smoothstep(last,last+(kind==3?.22:.26),away);
         if(kind!=2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
-        // Moser's garden is sunk, and brings its own floor. At the height of the ground round it,
+        // Moser's garden and the valley are sunk, and bring their own floor. At the height of the ground round it,
         // stones hung over its basin.
-        if(moserFloor(at)) size=vec3(0.);
+        if(moserFloor(at)||valleyFloor(at)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);

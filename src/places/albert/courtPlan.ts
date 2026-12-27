@@ -104,29 +104,37 @@ export const piers: Pier[] = [
   { x: 12.85, z: -19.3, holds: 'nothing' },
 ]
 // Smaller elephants on blocks before the north wing (A45446S): place, top of the
-// block, heading from +z towards +x, scale, dark or pale glaze.
+// block, heading from +z towards +x, scale, glaze. A46141S shows two of them grey green.
 export const strays = [
-  { x: -1, z: -8.75, y: 0.32, turn: 90, scale: 0.62, dark: true },
-  { x: -8.5, z: -10.5, y: 0.42, turn: 280, scale: 1.08, dark: false },
-  { x: -8.6, z: -12.05, y: 0.47, turn: 90, scale: 0.8, dark: true },
-]
+  { x: -1, z: -8.75, y: 0.32, turn: 90, scale: 0.62, tusks: true, glaze: 'verdigris' },
+  { x: -8.5, z: -10.5, y: 0.42, turn: 280, scale: 1.08, tusks: false, glaze: 'verdigris' },
+  { x: -8.6, z: -12.05, y: 0.47, turn: 90, scale: 0.8, tusks: true, glaze: 'treacle' },
+] as const
 // Dark standing log on the north-east lawn, on gravel behind a low wire. A45449
 // and A45446S cut it at the edge of the plate, A45405 shows all of its width.
 export const log = { x: 15.7, z: -7.66, radius: 0.44, top: 1.37, ring: 0.8 } as const
 // Oak benches: place, bearing, and whether the wood is still pale.
-export const benches: { x: number; z: number; bearing: number; pale?: boolean; tag?: boolean }[] = [
+export const benches: {
+  x: number
+  z: number
+  bearing: number
+  pale?: boolean
+  worn?: boolean
+  tag?: boolean
+}[] = [
   { x: 16.85, z: -18.2, bearing: 0 },
-  { x: 11.5, z: -10.6, bearing: 180, tag: true }, // A45449 and A45405 agree on it to 30 cm
+  { x: 11.35, z: -10.4, bearing: 188, tag: true }, // A45449 and A45405 agree on it to 30 cm
   { x: 15.2, z: -6.1, bearing: 272 }, // Seen in A45405; the log hides it in A45449
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
+  { x: -4.08, z: -7.51, bearing: 60, worn: true }, // Its back to the court, by the steps (A46141S, A48004S)
   { x: -10.15, z: -15.6, bearing: 270, pale: true },
   { x: -0.2, z: 6, bearing: 212, pale: true, tag: true },
 ]
 export const lamps: [number, number, number][] = [
   [-5.67, -9.03, 5.1],
   [-5.82, 8.25, 5.1],
-  [6.9, -17.75, 4.9],
+  [6.6, -18.12, 4.9], // Just outside A46141S
   [17, -7.84, 5.25], // A45405
   [53, 8.2, 5.1],
 ]

@@ -150,12 +150,12 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
     const depth = rayAt(u, v).z + 30.25
     assert.ok(depth > 0.016 && depth < 0.04, `joint at ${u},${v}`)
   }
-  // Sweep both turns of the splay through the spring. A crack would expose
-  // the wall behind and a ledge would jump in depth.
+  // Sweep both sides of the splay above its shoulder, which A46152S puts at 5.9 m. A crack would
+  // expose the wall behind and a ledge would jump in depth.
   for (const s of [-1, 1]) {
     let previous
     for (const t of [-0.4, -0.23, -0.06, -0.03, -0.005, 0.005, 0.03, 0.06, 0.23, 0.4]) {
-      const hit = sample(-6.8 + s * 1.58, 5.85 + t)
+      const hit = sample(-6.8 + s * 1.58, 6.4 + t)
       assert.ok(hit.distance < 0.72)
       if (previous !== undefined && Math.abs(t) < 0.01)
         assert.ok(Math.abs(hit.distance - previous) < 0.023)

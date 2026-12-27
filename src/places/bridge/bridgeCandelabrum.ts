@@ -1614,6 +1614,75 @@ export function standard(
   return assemble(metal, lenses, pedestal ? (table?.clone() ?? plinth(sw)) : undefined)
 }
 
+// The four lanterns round an obelisk at the head of the bridge, on scrolled arms from one collar
+// (A45534, left edge). They repeat the lantern of the twin-arm lamps: the same waist, belt and cap
+// at three quarters of its size. The scrolls are read, their leaves are too small to see.
+export function crossLanterns() {
+  const [out, height, r] = [1.26, 4.58, 0.295]
+  const b = new Foundry(2, 16000)
+  const g = new Foundry(2, 10240, true)
+  b.sweep(
+    [
+      [0, 3.72, 0, 0.74],
+      [0, 3.76, 0, 0.82],
+      [0, 3.83, 0, 0.82],
+      [0, 3.86, 0, 0.76],
+      [0, 3.99, 0, 0.76],
+      [0, 4.02, 0, 0.83],
+      [0, 4.09, 0, 0.83],
+      [0, 4.11, 0, 0.74],
+    ],
+    aged,
+    4,
+    0,
+    0,
+    tau / 8,
+  )
+  const collar = [b.used, b.written]
+  lantern(b, g, out, height, r)
+  const arm = (path: number[][], color: number, n: number) =>
+    b.sweep(
+      path.map(([z, y, a, d]) => [0, y, z, a, d]),
+      color,
+      n,
+    )
+  arm(
+    [
+      [0.5, 3.8, 0.075],
+      [0.66, 3.69, 0.07],
+      [0.82, 3.64, 0.064],
+      [1, 3.65, 0.056],
+      [1.14, 3.72, 0.05],
+      [1.23, 3.83, 0.046],
+      [out, 3.94, 0.05],
+      [out, 4, 0.085],
+      [out, 4.03, 0.09],
+      [out, 4.06, 0.06],
+      [out, 4.1, 0.055],
+    ],
+    bronze,
+    12,
+  )
+  // A scroll fills the elbow, a smaller one hangs below the collar.
+  const scroll = (z: number, y: number, size: number, from: number, sense: number, thick: number) =>
+    arm(
+      Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24
+        const a = from + sense * tau * 1.55 * t
+        const reach = size * (1 - 0.84 * t)
+        return [z + reach * cos(a), y + reach * sin(a), thick * (1 - 0.35 * t), thick * 1.5]
+      }),
+      high,
+      8,
+    )
+  scroll(0.95, 3.85, 0.15, -tau / 4, 1, 0.026)
+  scroll(0.69, 3.55, 0.105, tau / 4, 1, 0.022)
+  b.boss(0, 3.93, 0.56, 0.11, 0.085, 0.07, high, 14)
+  b.repeat(collar[0], collar[1], 4)
+  g.repeat(0, 0, 4)
+  return assemble(b.geometry(), g.geometry())
+}
+
 // Principal lamps share their glass, but the southwest bronze carries
 // a different casting. Keep one triplet per density in ascending order.
 // The worker transfers only these buffers, never Three objects.

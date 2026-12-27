@@ -6,7 +6,8 @@ import { deck } from './tousShell.ts'
 
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
-const reds = [0x86736a, 0x8f7b72, 0x7b6a62, 0x968279, 0x827069, 0x776760]
+// Measured against the white walls beside them in A45440 and A45620S: a dull rose.
+const reds = [0x8a7a6e, 0x938376, 0x7f7065, 0x9a897c, 0x86766b, 0x7b6d62]
 const tiling = {
   wide: 0.215,
   long: 0.34,
