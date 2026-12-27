@@ -52,7 +52,8 @@ export function saintPonsMarble() {
         p.push(...at(i / nu, j))
         uv.push(
           (cx + (ou + (Math.min(w, span - 0.04) * i) / nu) / span) / 3,
-          (cy + (ov + Math.min(h, span - 0.04) * j) / span) / 2,
+          // The first row of kinds is the upper half, and v rises.
+          (1 - cy + (ov + Math.min(h, span - 0.04) * j) / span) / 2,
         )
       }
     for (let i = 0; i < nu; i++) {
@@ -517,14 +518,16 @@ function roof(f: Form) {
   f.box(middle, crest, (z1 + back - 0.1) / 2, r - l + 0.03, 0.025, z1 - back + 0.13, 0.005)
 }
 
+type Bedded =
 export function saintPonsPlants() {
   const r = dice(36, 7)
-  const spots: Record<'leggy' | 'pelargonium' | 'ivyGeranium' | 'petunia' | 'trailer', Seedling[]> = {
+  const spots: Record<Bedded, Seedling[]> = {
     leggy: [],
     pelargonium: [],
     ivyGeranium: [],
+    ivyGreen: [],
     petunia: [],
-    trailer: [],
+    petuniaLate: [],
   }
   const red = [0x9c3a2a, 0xa8452f, 0x8f3426],
     pink = [0xd9b3ab, 0xe2c6bd, 0xcf9f98]
@@ -560,7 +563,8 @@ export function saintPonsPlants() {
       })
     }
   }
-  // The planters are filled to overflowing with white and violet petunias.
+  // The planters are a loose mass of leaves that leans over the rim, with a few small white and
+  // violet flowers above it.
   const violet = [0xe6e0de, 0xded6dc, 0x8d86ab, 0xa29cbc]
   for (const [a, b] of planters) {
     const n = Math.round((b - a) / 0.2)
@@ -568,17 +572,24 @@ export function saintPonsPlants() {
       for (let j = 0; j < 4; j++) {
         const x = a + 0.1 + ((b - a - 0.2) * (i + 0.2 + 0.6 * r())) / n
         const z = front + 0.22 + 0.2 * (j + 0.2 + 0.6 * r())
-        spots.petunia.push({
+        const flower = r()
+        spots[flower < 0.07 ? 'petunia' : flower < 0.72 ? 'petuniaLate' : 'ivyGreen'].push({
           x,
           y: 0.83,
           z,
-          size: 0.8 + 0.35 * r(),
-          height: 0.9 + 0.5 * r(),
+          size: (flower < 0.07 ? 0.6 : 0.8) + 0.3 * r(),
+          height: 0.9 + 0.6 * r(),
           turn: 6.3 * r(),
           colour: any(violet),
         })
-        if (j === 3 && r() < 0.6)
-          spots.trailer.push({ x, y: 0.88, z: front + 0.95, size: 0.6 + 0.3 * r(), turn: 6.3 * r() })
+        if (j === 3 && r() < 0.7)
+          spots[r() < 0.5 ? 'trailer' : 'ivyGreen'].push({
+            x,
+            y: 0.88,
+            z: front + 0.95,
+            size: 0.6 + 0.3 * r(),
+            turn: 6.3 * r(),
+          })
       }
   }
   for (const [kind, list] of Object.entries(spots))
