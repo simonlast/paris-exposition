@@ -458,20 +458,20 @@ function ridge(f: Form) {
   }
   f.box(0, top - 0.02, (near + last) / 2, 0.22, 0.05, near - last, 0.01)
   // The glass over the front hall, dark from the air. Ribbed like that of the gallery, it lets the
-  // day in and no beam of the sun: A45534 shows the hall behind the open door without a fleck. Only
-  // its upper side is drawn, so from the hall one still sees the bars against the sky.
+  // day in and no beam of the sun: A45534 shows the hall behind the open door without a fleck. From
+  // the hall it is an even pale sheet behind the bars. Only a face turned from the sun throws a
+  // shadow, so the underside is what stops the beam.
   const h = lights.hall
+  const pane = (y: number): [number, number, number][] => [
+    [-h.half, y, h.near],
+    [h.half, y, h.near],
+    [h.half, y, h.far],
+    [-h.half, y, h.far],
+  ]
   f.use('glaze', 0x5f6866)
-  face(
-    f,
-    [
-      [-h.half, 11.39, h.near],
-      [h.half, 11.39, h.near],
-      [h.half, 11.39, h.far],
-      [-h.half, 11.39, h.far],
-    ],
-    up,
-  )
+  face(f, pane(11.39), up)
+  f.use('plaster', 0xbfc6c0)
+  face(f, pane(11.37), up.clone().negate())
 }
 
 // Hanging borders under the coping of the shoulders and sides.
