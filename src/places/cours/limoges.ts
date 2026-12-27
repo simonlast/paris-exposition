@@ -904,5 +904,18 @@ export function limogesGarden() {
       turn: 6.3 * r(),
     })),
   )
+  // Chairs under the parasols, and the stacks beside the trunk. A47895S.
+  for (const [u, v, way] of [
+    [-3.95, 10.35, 70],
+    [-2.9, 10.55, -60],
+    [-6.1, 10.7, 95],
+    [-5.1, 11.15, -30],
+  ])
+    chair('folded', u, v, way, 0)
+  for (const [u, v, way] of [
+    [2, 9.45, 20],
+    [1.35, 9.75, 14],
+  ])
+    chair('stacked', u, v, way, 0)
   for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0)
 }

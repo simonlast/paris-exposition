@@ -89,17 +89,14 @@ function boards(f: Form) {
     const [a, b] = sign
     const c = (a + b) / 2,
       h = (b - a) / 2
-    const half: number[][] = [
-      [h, top - high],
-      [h, top + 0.03],
-      [0.72 * h, top + 0.06],
-      [0.66 * h, top + 0.13],
-      [0.6 * h, top + 0.3],
-      [0.42 * h, top + 0.34],
-      [0.3 * h, top + 0.42],
-      [0.2 * h, top + 0.58],
-      [0.08 * h, top + 0.66],
-    ]
+    // Down from the middle: a round head, a hollow, and a shoulder that runs out on the boards.
+    const half = Array.from({ length: 25 }, (_, i): number[] => {
+      const t = i / 24
+      const head = 0.18 * (1 + Math.cos(Math.min(1, t / 0.42) * Math.PI))
+      const shoulder = 0.28 * Math.sqrt(1 - Math.max(0, 2 * t - 1) ** 2)
+      return [t * h, top + 0.03 + head + shoulder]
+    }).reverse()
+    half.unshift([h, top - high])
     const outline = [...half, ...half.map(([x, y]) => [-x, y]).reverse()].map(([x, y]) => [c + x, y])
     f.use('wood', 0x566a70)
     f.slab(outline, 0.004, 0.03, [], true)
@@ -189,6 +186,18 @@ function door(f: Form) {
   })
   // The pot on its bracket.
   f.at(to - over, 0, north + 0.8, 270, () => {
+    f.use('metal', 0x3a3834)
+    f.tube(
+      [
+        [0, 0.86, 0.012],
+        [0, 0.95, 0.05],
+        [0, 1.0, 0.13],
+        [0, 1.01, 0.23],
+      ],
+      0.008,
+      6,
+    )
+    f.box(0, 1.005, 0.13, 0.14, 0.014, 0.24, 0.003)
     f.use('stucco', 0x4a4038)
     f.lathe(
       0,
