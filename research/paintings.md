@@ -275,6 +275,12 @@ What was filled or guessed:
 - Inferred: 14 cm in the middle of the foot, where neither side is seen. The bud there is the one from above. Seat, front and outsides repeat the arm.
 - Blind door: the mosaic from the gable of shells up, 1.2 m wide, seen in deep shade. Its plain border is drawn out by 7 cm at the right, where the jamb hides it, and turned over for the left. The second door, which no plate shows, has the same.
 
+## Marbles of the portico of Saint-Pons
+
+- Plates: A45606S and A45605S, Roger Dumas, 1 July 1925. The museum's 2000 pixel copies.
+- Method: `tools/saint_pons.py` reads tone, size of the clouds and run of the veins of six stones from the plates, each against the white wall beside it.
+- Inferred: the course of single veins. The plates are too coarse to show it, so it is drawn at random within what was read.
+
 ## Glazes and boards of Indochina, Colonial Art and the flower court
 
 - Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.

@@ -1146,6 +1146,25 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 2000 / 1484,
   },
   {
+    // Solved on the eight columns and the wine kiosks of plan VI, to about 3 of its 2,000 pixels.
+    id: 'A45606S',
+    name: 'Marbles of Saint-Pons',
+    scope: 'Portico, columns, planters and pots of geraniums; the blue kiosk of the wine office',
+    preview: true,
+    stop: 0,
+    ref: '94b',
+    x: 249.041,
+    y: 1.656,
+    z: -204.938,
+    eye: 1.656,
+    yaw: 77.78,
+    pitch: 0.027,
+    roll: -0.009,
+    fov: 46.567,
+    shift: 0.2411,
+    aspect: 960 / 712,
+  },
+  {
     // Solved on plan VI from the corners of the end wall and two cages, together with plate LXXX of the report's volume XI.
     id: 'A45409S',
     name: 'Garden of the birds · Ville de Paris',

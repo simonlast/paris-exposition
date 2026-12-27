@@ -79,6 +79,7 @@ import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
 import { ville, villeGarden } from '../outer/ville.ts'
 import { wineKiosks } from '../outer/vin.ts'
+import { saintPons, saintPonsMarble, saintPonsPlants } from '../outer/saintPons.ts'
 import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
@@ -426,6 +427,7 @@ export const coursForms = {
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
+  'Ville de Paris marble': () => saintPons(),
   'Ville de Paris wine': () => wineKiosks(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
@@ -733,8 +735,11 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
+  within(outerFrames['Ville de Paris'](), saintPonsMarble)
+  within(outerFrames['Ville de Paris'](), saintPonsPlants)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
   yield
+  add('Ville de Paris marble', outerFrames['Ville de Paris']())
   add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
