@@ -30,6 +30,8 @@ const asks = 4096
 const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
+/** So many at once go through the groups. */
+const lanes = 256
 const lookSize = 624
 /** So many pieces get their boxes in one frame. */
 const boxesAtOnce = 32768
@@ -605,59 +607,74 @@ const count = /* wgsl */ `
 ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
 @compute @workgroup_size(1) fn some(){spread(0u,tally[0]);}
-@compute @workgroup_size(1) fn all(){
-  let many=min(tally[1],look.seen);
+// How many each group has, and how many come before those of its kind. Kept here, as a loop
+// that waits for the card's far memory at every step takes it half a millisecond.
+var<workgroup> own_:array<u32,${most}>;
+var<workgroup> before_:array<u32,${most}>;
+// All that is in blocks, and all others.
+var<workgroup> sums_:vec2u;
+fn addUp(k:u32)->vec2u{
+  for(var g=k;g<look.groups;g+=${lanes}u){own_[g]=tally[${header}u+g];}
+  workgroupBarrier();
+  if(k==0u){
+    var at=vec2u(0u);
+    for(var g=0u;g<look.groups;g++){
+      let n=own_[g];
+      if(inBlocks(g)){before_[g]=at.x;at.x+=n;}else{before_[g]=at.y;at.y+=n;}
+    }
+    sums_=at;
+  }
+  return workgroupUniformLoad(&sums_);
+}
+@compute @workgroup_size(${lanes}) fn all(@builtin(local_invocation_index) k:u32){
+  let sums=addUp(k);
   // Pieces that are taken whole are written by fours, and all is known about them here.
   let whole=look.samples==0u;
-  spread(4u,select(many,(many+3u)/4u,whole));
   // Those in blocks come first, as the names of their triangles follow from where they are.
   // The others go to the end of the list, so that those of a second go find room between.
-  var others=0u;
-  for(var g=0u;g<look.groups;g++){if(!inBlocks(g)){others+=tally[${header}u+g];}}
-  let free=look.corners-min(others,look.corners);
-  tally[9]=blocks(${probe?.listsFrom ?? 0}u,0u,free);
-  tally[10]=free;
-  var at=free;
-  for(var g=0u;g<look.groups;g++){
+  let free=look.corners-min(sums.y,look.corners);
+  for(var g=k;g<look.groups;g+=${lanes}u){
+    block(g,${probe?.listsFrom ?? 0}u,0u,free);
+    // Until there is a second go, it draws nothing.
+    if(arrayLength(&draws)>${5 * most}u){draws[${5 * most}u+5u*g]=0u;draws[${5 * most + 4}u+5u*g]=0u;goes[${5 * most}u+5u*g]=0u;}
     if(inBlocks(g)){continue;}
-    let n=tally[${header}u+g];let a=5u*g;
-    draws[a]=select(0u,min(n,(look.corners-at)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=at;draws[a+3u]=0u;draws[a+4u]=0u;
-    at=min(at+n,look.corners);
+    let a=5u*g;let at=min(free+before_[g],look.corners);
+    draws[a]=select(0u,min(own_[g],(look.corners-at)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=at;draws[a+3u]=0u;draws[a+4u]=0u;
   }
-  tally[3]=tally[9]+others;
+  if(k>0u){return;}
+  let many=min(tally[1],look.seen);
+  spread(4u,select(many,(many+3u)/4u,whole));
+  tally[9]=${probe?.listsFrom ?? 0}u+sums.x;
+  tally[10]=free;
+  tally[3]=tally[9]+sums.y;
   tally[6]=many;
-  // Until there is a second go, it draws nothing.
-  if(arrayLength(&draws)>${5 * most}u){
-    for(var g=0u;g<look.groups;g++){draws[${5 * most}u+5u*g]=0u;draws[${5 * most + 4}u+5u*g]=0u;goes[${5 * most}u+5u*g]=0u;}
-  }
 }
-// Gives the groups in blocks their places from \`from_\` on, and tells where they end.
-fn blocks(from_:u32,as_:u32,free:u32)->u32{
-  var at=from_;
+// Gives a group in blocks its place among those from \`from_\` on.
+fn block(g:u32,from_:u32,as_:u32,free:u32){
   let room_=min(free,${mostBlocks}u);
-  for(var g=0u;g<look.groups;g++){
-    let a=5u*(g+as_);
-    goes[a]=0u;goes[a+1u]=0u;goes[a+2u]=0u;goes[a+3u]=0u;goes[a+4u]=0u;
-    if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}continue;}
-    let n=tally[${header}u+g];
-    let begin=min(at,room_);
-    draws[a]=${blockOf}u*min(n,room_-begin);draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
-    let many=min(n,room_-begin);
-    goes[a]=${blockOf}u*min(many,${inOneGo}u);goes[a+1u]=(many+${inOneGo - 1}u)/${inOneGo}u;goes[a+3u]=${blockOf}u*begin;
-    at+=n;
-  }
-  return at;
+  let a=5u*(g+as_);
+  goes[a]=0u;goes[a+1u]=0u;goes[a+2u]=0u;goes[a+3u]=0u;goes[a+4u]=0u;
+  if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}return;}
+  let begin=min(from_+before_[g],room_);
+  let many=min(own_[g],room_-begin);
+  draws[a]=${blockOf}u*many;draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
+  goes[a]=${blockOf}u*min(many,${inOneGo}u);goes[a+1u]=(many+${inOneGo - 1}u)/${inOneGo}u;goes[a+3u]=${blockOf}u*begin;
 }
 // The second go: chunks and pieces that were left for it are looked at again, 64 at a time.
-@compute @workgroup_size(1) fn late(){
+@compute @workgroup_size(${lanes}) fn late(@builtin(local_invocation_index) k:u32){
+  for(var g=k;g<look.groups;g+=${lanes}u){tally[${header}u+g]=0u;}
+  if(k>0u){return;}
   tally[0]=0u;tally[1]=tally[6];
-  for(var g=0u;g<look.groups;g++){tally[${header}u+g]=0u;}
   spread(0u,(tally[7]+63u)/64u);
   spread(4u,(min(tally[8],${mostLeft}u)+63u)/64u);
 }
-@compute @workgroup_size(1) fn rest(){
+@compute @workgroup_size(${lanes}) fn rest(@builtin(local_invocation_index) k:u32){
+  let sums=addUp(k);
+  let from_=tally[9];
+  for(var g=k;g<look.groups;g+=${lanes}u){block(g,from_,${most}u,tally[10]);}
+  if(k>0u){return;}
   spread(4u,(min(tally[1],look.seen)-tally[6]+3u)/4u);
-  tally[3]=blocks(tally[9],${most}u,tally[10])+look.corners-tally[10];
+  tally[3]=from_+sums.x+look.corners-tally[10];
 }`
 // The corners of what was chosen, all of them. Where each piece goes was settled when it was
 // chosen, so nobody waits for anybody, and small pieces share a group.
