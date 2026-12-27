@@ -303,7 +303,7 @@ vec3 dice3(vec2 c){
   vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
   return fract((q.xxy+q.yzz)*q.zyx);
 }
-// Pale lines left by tyres on dry dust, about 10 cm wide and in pairs. Measured
+// Pale lines left by tyres on dry dust, a hand or two wide and in pairs. Measured
 // on A45486 and A45522S laid flat: they run nearly along the road, wander, and
 // cross at a few degrees. 'at' is metres across and along, dx and dy its slopes
 // on the screen. Lines finer than a pixel keep their mean shade.
@@ -315,9 +315,9 @@ float tyreTracks(vec2 at,vec2 dx,vec2 dy){
     float q=at.x+lean_[k]*at.y+.6*sin(phase), slope=lean_[k]+.6*wave[k]*cos(phase);
     float w=abs(dx.x+slope*dx.y)+abs(dy.x+slope*dy.y);
     float cell=floor(q/wide[k]); vec3 roll=dice3(vec2(cell,float(k)*17.3+5.));
-    float r=.022+.028*roll.y, e=abs(abs(q-(cell+.5+.45*(roll.x-.5))*wide[k])-.7);
+    float r=.03+.045*roll.y, e=abs(abs(q-(cell+.5+.45*(roll.x-.5))*wide[k])-.7);
     float line=(1.-smoothstep(r,r+.03+w,e))*min(1.,(2.*r+.03)/max(w,2.*r+.03));
-    float seen=smoothstep(-.4,.6,sin(at.y*(.05+.07*roll.z)+40.*roll.x));
+    float seen=smoothstep(-.9,.9,sin(at.y*(.05+.07*roll.z)+40.*roll.x));
     sum+=line*seen*mix(.3,1.,roll.z)*(roll.y>.8?-.8:1.);
   }
   return sum;
@@ -652,7 +652,7 @@ ${slabs}
             vec2 sx=dFdx(surfacePoint.xz), sy=dFdy(surfacePoint.xz);
             if(east){ sx=vec2(sx.y+.1*sx.x,sx.x); sy=vec2(sy.y+.1*sy.x,sy.x); }
             float tracks=turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);
-            g.colour*=1.+.12*(1.3-laid.loose)*tracks;
+            g.colour*=1.+.21*(1.3-laid.loose)*tracks;
             // Tyres press a few millimetres into the dust, so one lip of a track
             // is lit and the other shaded (753).
             float rut=wheels+.8*tracks, det=dx.x*dy.y-dx.y*dy.x;
