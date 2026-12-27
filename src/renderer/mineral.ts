@@ -577,7 +577,10 @@ ${slabs}
             // A45523S). It is dry, so the two differ little in tone. On the lanes of the court the
             // stones are nearly square, with wide dark joints between rows (A45561S). Streets in use were swept darker (A48046S, A45693S).
             float dusted=gate?mix(.56+.34*way.z,1.,.6*veil):orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
-            g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.-.8*veil:0.));
+            // Towards the gate it was nearly one grey, with pale freckles (A46338S), and only before
+            // Italy do bare and dusted patches lie side by side (A45523S).
+            float even_=.5+.5*smoothstep(-142.,-129.,south_y);
+            g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?(1.-.8*veil)*even_:0.));
             g.tilt=g.tilt*turn;
             // Where no dust has blown over it, the granite before Italy is a mid grey (A45523S, A47919S).
             if(gate) g.colour*=mix(.82,1.,max(veil,rim));

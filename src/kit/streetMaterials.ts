@@ -415,12 +415,13 @@ export async function streetMaterials(
          float bare=(1.-smoothstep(wide*.6,wide+max(.002,fwidth(underTop.x)),underTop.x))*smoothstep(-1.3,-.4,knock);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.63,.6),.85*bare);
        }
-       // The float leaves slow waves that low sun picks out.
+       // The float leaves slow waves that low sun picks out. Three times as steep, they mottled
+       // the tall piers, which the sun only grazes: 3 % of their tone, and 1 % in A45530.
        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
        vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
        vec2 hand=vec2(dot(onWall,along),onWall.y)*.21;
        float h=texture2D(wear,hand).g;
-       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-1.45*(1.-smoothstep(.6,.8,abs(out_.y)));
+       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-.5*(1.-smoothstep(.6,.8,abs(out_.y)));
        // Arrises lose their skin where people and ladders knock them.
        vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
        float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
