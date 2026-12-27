@@ -30,7 +30,7 @@ from scipy.optimize import least_squares
 cs=[mid((759+a,863+b),0) for a,b in((-35,-35),(0,-40),(30,-30),(-40,0),(-20,-10),(0,0),(20,-10),(40,0),(-10,20),(15,20))];HC=at((759,863),J['khead']);q_=np.array(cs)-HC;q_=q_;tt=np.arange(0,.12,.001)+(q_@vd).min();k_=tt[np.argmin([np.median(np.abs(np.linalg.norm(q_-vd*t,axis=1)-R)) for t in tt+0]+[])];HC=at((759,863),HC+vd*k_);print('head deeper by',k_,(q_@vd).round(3));print('head',HC.round(3),'radius',R)
 # what goes: everything round the head and along the arms outside the shoulders
 sR,sL=mid((840,932),27*px),mid((722,940),25*px)
-w3=at((959,835),J['klwr']);eR=at((900,902),sR*.5+w3*.5);eL=mid((674,912),19*px);wL=mid((680,822),11*px)
+w3=at((960,836),J['klwr']);eR=at((900,902),sR*.5+w3*.5);eL=mid((674,912),19*px);wL=mid((680,822),11*px)
 hz=np.load(HER);hM=trimesh.Trimesh(hz['v'].astype(float),hz['f'],process=False);y_=nn(iv@np.r_[682,800,1.]);y_*=np.sign(y_@vd);l_,_,_=trimesh.ray.ray_pyembree.RayMeshIntersector(hM,scale_to_box=False).intersects_location(C[None],y_[None],multiple_hits=True);td=((l_-C)@vd);td=td[td>(HC-C)@vd-.05].min();print('her thigh behind his hand, m past his wrist',td-(wL-C)@vd);wL=at((680,822),C+vd*(td-.024));print('arm px width',px);
 body=np.maximum.reduce([D,-(np.linalg.norm(g-HC,axis=1)-R-.022),-cap(sR+(eR-sR)*.45,w3+(w3-eR)*.8,.066,.10),-cap(eR,J['klel'],.05,.055),-cap(sL+(eL-sL)*.45,eL,.055,.05),-cap(eL,wL+(wL-eL)*.9,.045,.05)])
 mS=(sR+sL)/2;ac_=nn(sR-sL);dp=nn(vd-np.array([0,vd[1],0]));smax=lambda a,b,k:-su(-a,-b,k);body=smax(body,g[:,1]+.375+1.1*np.maximum(np.abs((g-mS)@ac_)-.05,0)**1.0*.6+.75*np.maximum((g-mS)@dp-.0,0),.05) # nothing of the old stands over the shoulders
@@ -58,7 +58,7 @@ def closed(v,f,n=2):
 hv,hf=closed(fitedge(RH.apply(kv)*x_[6]+HC),KD['f'],2);head=field(hv,hf);gg=g-HC;gl=np.linalg.norm(gg,axis=1)+1e-9;hs_=np.cross(hup,fc);L1=np.arcsin(np.clip(gg@hup/gl,-1,1));L2=np.arctan2(gg@hs_,-(gg@fc));HR=sm((1.55-np.abs(L2)+2.6*np.maximum(L1-.50,0))/.34)*sm((L1+.72)/.22);head=np.maximum(head,-(gg@nn(hup*.8-fc*.35))-.090-.2*sm((gg@fc-.015)/.03));sf=nd.gaussian_filter(head.reshape(n_).astype('f4'),7).ravel()-.0065;head=head*(1-HR)+sf*HR # his hair lies over the ears
 np.savez('/tmp/kidlaid.npz',v=hv,f=hf)
 print('shoulders',sR.round(3),sL.round(3),'elbow',eL.round(3),'wrist',wL.round(3),J['krwr'],'fist',w3.round(3));nk=mid((780,955),.055);nk=nk+(HC-nk)*.25;lw_=hv[hv@hup<(hv@hup).min()+.012].mean(0);nb=mid((772,990),.062);neck=np.minimum(cap(HC-fc*.040-hup*.066,nb-vd*.012,.044,.052),cap(nb,lw_+hup*.012,.060,.052));neck=np.minimum(neck,cap(nk,HC,.056,.05));print('neck from',lw_.round(3),'to',nb.round(3))
-armR=roll([sR*.6+sL*.4,sR,at((868,920),sR*.75+w3*.25),eR,at((930,875),sR*.2+w3*.8),at((944,856),w3)],np.array([27,28,27,25.5,22,17])*px)
+armR=roll([sR*.6+sL*.4,sR,at((868,920),sR*.75+w3*.25),eR,at((930,880),sR*.2+w3*.8),at((947,858),w3),w3],np.array([27,28,27,27,26.5,24,18.5])*px)
 armL=np.minimum(roll([sL,at((702,936),sL*.5+eL*.5),eL],np.array([26,22,19])*px),roll([eL,at((675,868),eL*.5+wL*.5),wL],np.array([19,16.5,11])*px))
 D=su(body,neck,.055);D=su(D,armR,.050);D=su(D,armL,.034);D=su(D,head,.022);nk_=HC-fc*.062-hup*.092;ga=g-HC;w=np.maximum(sm((.066-np.linalg.norm(g-nk_,axis=1))/.03),sm((-.078-ga@hup)/.02)*sm((.165-np.linalg.norm(ga,axis=1))/.03)*sm((.050-ga@fc)/.02)).reshape(n_);bd=D.reshape(n_).astype('f4');D=(bd*(1-w)+nd.gaussian_filter(bd,7)*w).ravel()
 # the short curls along the lower right edge of his hair, and a few beside her fingertips
@@ -85,7 +85,7 @@ up=nn(wL-eL);top=at((682,790),wL,.006);fwd=nn(top-wL);toher=nn(np.array([J['rkn'
 vv,ff=lay(bent((.40,.45,.30),(.35,.25,.25),-.15),fwd,toher,.62,wL-up*.004);D=su(D,field(vv,ff),.006)
 # his other hand is closed in hers: a small fist, its smooth back to us as in 1937
 f0=f0[:,::-1];v1,h1,t1=[a_*[-1,1,1] for a_ in (v1,h1,t1)];fw=nn(h1[[4,7,10,13]].mean(0));ac=nn(h1[4]-h1[13]);pn=nn(np.cross(fw,ac));pn*=np.sign(((t1[[6,9,12,15]]-h1[[4,7,10,13]])@pn).mean())
-fd=nn(w3-at((932,872),sR*.2+w3*.8));pl=nn(vd-fd*(vd@fd));vv,ff=lay(bent((1.35,1.55,.9),(.75,.7,.6),-.25),fd,pl,.80,w3-fd*.036);D=su(D,field(vv,ff),.006)
+fd=nn(w3-at((932,872),sR*.2+w3*.8));pl=nn(vd-fd*(vd@fd));vv,ff=lay(bent((1.35,1.55,.9),(.75,.7,.6),-.25),fd,pl,.70,w3-fd*.040);D=su(D,field(vv,ff),.006)
 
 b0=lo+.01;b1=lo+(np.array(n_)-1)*h-.01
 ed=np.minimum(g-b0,b1-g).min(1);W=sm((ed)/.04);D=D0*(1-W)+D*W
@@ -94,4 +94,4 @@ Mf=lambda v,f:m3.Manifold(m3.Mesh64(v.astype(float),f.astype('u8')));box=m3.Mani
 import scipy.sparse as ss;e=trimesh.Trimesh(y,F9,process=False).edges_unique;A_=ss.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(y),)*2).tocsr();A_=ss.diags(1/np.maximum(np.asarray(A_.sum(1)).ravel(),1))@A_
 dd=np.minimum(np.abs(y-b0),np.abs(y-b1)).min(1);ww=sm((.010-dd)/.005)*((y>b0-.012)&(y<b1+.012)).all(1)
 for i in range(30):y=y+(A_@y-y)*(ww*(.5 if i%2==0 else -.505))[:,None]
-np.savez(OUT,v=y,f=F9);np.savez('/tmp/himaxis.npz',p=np.array([eR,at((932,872),sR*.2+w3*.8),w3]),r=np.array([25.5,23.5,20])*px)
+np.savez(OUT,v=y,f=F9);np.savez('/tmp/himaxis.npz',p=np.array([eR,at((932,872),sR*.2+w3*.8),w3]),r=np.array([27,26,20])*px)

@@ -13,11 +13,12 @@ def off(x): # distance to the roll of his arm
     return o
 sc=1.27;E=nn(J['lel']-J['lwr']);W0=lambda x:Ro.from_rotvec(x[:3]).apply(Z['arm'])
 # index, middle, ring, little: knuckles, middle joints, tips. The outer edge of the back of her hand is at (1018,798), the finger tips end at (994,849) to (976,866)
-KN=np.array([[996,812],[1002,811],[1005,808],[1005,804.]]);PI=np.array([[998,838],[1004,841],[1005,836],[1003,830.]]);TI=np.array([[976,864],[982,864],[984,860],[986,850.]])
+KN=np.array([[996,812],[1002,811],[1005,808],[1005,804.]]);PI=np.array([[993,834],[999,836],[1001,832],[1001,827.]]);TI=np.array([[968,858],[974,859],[978,856],[982,848.]])
 def res(x):
     W,Rn,On,tip=pose(x);k=W(np.array([On[i] for i in (4,7,10,13)]));p=W(np.array([On[i] for i in (5,8,11,14)]));p2=W(np.array([On[i] for i in (6,9,12,15)]));e=W(tip[1:]);th=W(np.array([On[1],On[2],On[3],tip[0]]));b=x[7:23].reshape(4,4)
-    r=[(px(k)-KN)/5,(px(p)-PI)/5,(px(e)-TI)/7,(px(th[2:])-[[929,838],[917,860]])/4,(x[3:6]-J['lwr'])/.0025,[(x[6]-sc)/.04],np.maximum(.011-off(np.r_[p,p2,e]),0)/.002,np.maximum(.010-off(th[1:]),0)/.002,np.maximum(.020-off(k),0)/.003,(off(np.r_[e,p2])-.011)/.012,(off(th[2:])-.010)/.006,[np.maximum(np.arccos(np.clip(W0(x)@E,-1,1))-.2,0)/.05],[(off((.35*x[3:6]+.65*k.mean(0))[None])[0]-.028)/.006]]
+    r=[(px(k)-KN)/5,(px(p)-PI)/3.5,(px(e)-TI)/4,(px(th[2:])-[[938,801],[940,821]])/3,(x[3:6]-J['lwr'])/.0025,[(x[6]-sc)/.04],np.maximum(.011-off(np.r_[p,p2,e]),0)/.002,np.maximum(.010-off(th[1:]),0)/.002,np.maximum(.020-off(k),0)/.003,(off(np.r_[e,p2])-.011)/.012,(off(th[2:])-.010)/.006,[np.maximum(np.arccos(np.clip(W0(x)@E,-1,1))-.2,0)/.05],[(off((.35*x[3:6]+.65*k.mean(0))[None])[0]-.028)/.006]]
     r+=[(b[:,0]-.5)/.4,(b[:,1]-.6)/.3,(b[:,2]-.35)/.15,b[:,3]/.06,np.minimum(b[:,:3],0)/.03,np.diff(b[:,0])/.15,np.diff(b[:,1])/.12,np.diff(b[:,2])/.1,[(x[23]-.2)/.25,x[24]/.4]]
+    r+=[np.maximum((th[2:]-AX[-1])@vd+.022,0)/.004] # the thumb closes over his fist on our side, as the dark edge of her hand in the print shows
     # the thumb is nearest to us and the little finger farthest
     r+=[[np.minimum((k[3]-k[0])@vd-.03,0)/.006]]
     return np.concatenate([np.ravel(a) for a in r])
@@ -38,7 +39,8 @@ hh=.0016;pp=np.vstack([vv]+[[c_+.066,c_-.066] for c_ in (c0,c1)]);lo=pp.min(0)-.
 def fld(v,f):
     t_=trimesh.Trimesh(v,f,process=False);o=np.stack(np.meshgrid(ax[0],ax[1],indexing='ij'),-1).reshape(-1,2);o=np.c_[o+1e-5,np.full(len(o),-3.)];l,r,_=trimesh.ray.ray_pyembree.RayMeshIntersector(t_,scale_to_box=False).intersects_location(o,np.tile([0,0,1.],(len(o),1)),multiple_hits=True);vol=np.zeros((len(o),n_[2]+1),'i4');np.add.at(vol,(r,np.clip(np.ceil((l[:,2]-ax[2][0])/hh).astype(int),0,n_[2])),1);b=(np.cumsum(vol,1)[:,:n_[2]]%2).astype(bool).reshape(n_);D=((nd.distance_transform_edt(~b)-nd.distance_transform_edt(b))*hh).astype('f4').ravel()
     k=((v>lo-.02)&(v<lo+np.array(n_)*hh+.02)).all(1);f=f[k[f].all(1)];sp,_=trimesh.sample.sample_surface(trimesh.Trimesh(v,f,process=False),500000,seed=1);k=np.where(np.abs(D)<.004)[0];d_,_=cKDTree(sp).query(g[k],workers=-1);D[k]=np.where(d_<.005,d_*np.sign(D[k]),D[k]);return D
-D=fld(vv,ff);DO=fld(HV,HF)
+D=fld(vv,ff);tr_=W(np.array([On[1]*.6+On[2]*.4,On[2]*.45+On[3]*.55,On[4]*.45+On[5]*.55,(On[4]*.35+On[1]*.65)]));uu=np.linspace(0,1,45);web=np.concatenate([[(1-a_)*((1-b_)*tr_[0]+b_*tr_[1])+a_*((1-b_)*tr_[3]*.3+(1-b_)*tr_[2]*.7+b_*tr_[2]) for a_ in uu] for b_ in uu]);d_,_=cKDTree(web).query(g,workers=-1,distance_upper_bound=.05);wbD=np.minimum(d_,.05)-.0075;h_=np.clip(.5+.5*(D-wbD)/.014,0,1);D=D*(1-h_)+wbD*h_-.014*h_*(1-h_) # the skin between thumb and first finger is stretched over his fist
+DO=fld(HV,HF)
 D=np.maximum(D,(g-a)@ha-.022) # the laid hand ends just over the wrist, from there one even forearm runs into her own
 q=CubicSpline([-.02,0,1,1.35],np.array([c1,c0,h0_,h0_-ha*.03])[[0,1,2,3]],axis=0) if 0 else None
 T1=np.linspace(0,1,50)[:,None];H1=(c0-c1)/np.linalg.norm(c0-c1);L=np.linalg.norm(h0_-c0);q=(2*T1**3-3*T1**2+1)*c0+(T1**3-2*T1**2+T1)*L*H1+(-2*T1**3+3*T1**2)*h0_+(T1**3-T1**2)*L*(-ha);q=np.vstack([c1,q]);rr=np.r_[r1,r0+(.0290-r0)*(T1[:,0]**.8)]
