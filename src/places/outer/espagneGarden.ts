@@ -28,7 +28,7 @@ const hydrangeas = [
   [8.2, 0.6, 0.6, 0.5],
   [9.75, -0.9, 0.62, 0.42],
   [10.2, -1.5, 0.45, 0.36],
-  [1.2, -12.0, 0.5, 0.42],
+  [1.2, -11.9, 0.45, 0.42],
 ] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
@@ -85,10 +85,10 @@ function hedges(f: Form) {
     [6.9, 0.85, 0.9, 0.42, 0.5],
     [7.0, -10.75, 0.9, 0.45, 0.9],
     [-6.6, -10.75, 1.3, 0.5, 0.6],
-    [2.0, -11.2, 1.0, 0.42, 0.7],
-    [2.95, -13.7, 0.4, 0.8, 1.0],
-    [4.4, -14.5, 1.35, 0.35, 1.15],
-    [5.95, -13.7, 0.4, 0.8, 0.95],
+    // Close round the bench: at its end by the wall, behind its back and beside the near arm.
+    [1.75, -10.95, 1.15, 0.34, 1.3],
+    [3.72, -12.45, 0.33, 1.3, 1.4],
+    [2.95, -13.92, 0.65, 0.3, 0.85],
   ])
     shrub(f, {
       x,
@@ -228,24 +228,24 @@ const blue = 0x3a4a86,
 const strokes = [0x34457f, 0x5a6c9e, 0x8f9bb4]
 function seat(f: Form) {
   const { w, d } = bench
-  f.at(bench.x, 0, bench.z, 180, () => {
-    const [back_, arm, wide] = [1.42, 0.86, 0.2]
+  f.at(bench.x, 0, bench.z, bench.bearing, () => {
+    const [back_, arm, wide] = [1.32, 0.83, 0.2]
     f.use('tile', blue)
     f.box(0, 0, -d / 2 + 0.12, w - 0.36, back_, 0.24, 0.012)
     for (const s of [-1, 1]) f.box(s * (w / 2 - wide / 2), 0, 0, wide, arm, d, 0.012)
     f.box(0, 0, 0.06, w - 2 * wide, 0.42, d - 0.16, 0.012)
     const inner = w - 2 * wide
     // Back, seat and front of the seat.
-    field(f, inner / 2 - 0.03, 0.46, 1.36, 0.002 - d / 2 + 0.24, 1)
+    field(f, inner / 2 - 0.03, 0.46, 1.26, 0.002 - d / 2 + 0.24, 1)
     f.at(0, 0.42, d / 2 - 0.02, 0, () => field(f, inner / 2 - 0.02, 0.03, 0.66, 0.002, 2), -Math.PI / 2)
     field(f, inner / 2 - 0.02, 0.04, 0.39, 0.06 + (d - 0.16) / 2 + 0.002, 2)
-    f.at(0, 0, -d / 2, 180, () => field(f, (w - 0.36) / 2 - 0.06, 0.06, 1.36, 0.002, 1))
+    f.at(0, 0, -d / 2, 180, () => field(f, (w - 0.36) / 2 - 0.06, 0.06, 1.26, 0.002, 1))
     for (const s of [-1, 1]) {
       const x = s * (w / 2 - wide)
       f.at(x, 0, 0.12, s < 0 ? 90 : -90, () =>
-        f.at(0, 0, 0, 180, () => field(f, 0.3, 0.46, 0.82, 0.002, 3)),
+        f.at(0, 0, 0, 180, () => field(f, 0.3, 0.46, 0.79, 0.002, 3)),
       )
-      f.at(s * (w / 2), 0, 0, s < 0 ? 90 : -90, () => field(f, d / 2 - 0.05, 0.05, 0.82, 0.002, 1))
+      f.at(s * (w / 2), 0, 0, s < 0 ? 90 : -90, () => field(f, d / 2 - 0.05, 0.05, 0.79, 0.002, 1))
       f.at(s * (w / 2 - wide / 2), 0, d / 2, 0, () => strip(f, 0.066, 0.05, 0.82))
     }
   })

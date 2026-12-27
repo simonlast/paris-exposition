@@ -7823,5 +7823,27 @@
       "box": [0.8, 0.44, 0.95, 0.79],
       "walk": 4
     }
+  ],
+  "A45637": [
+    {
+      "name": "Painted tiles of the bench",
+      "box": [0.54, 0.57, 0.9, 0.97],
+      "walk": 2.5
+    },
+    {
+      "name": "Tiled door between the columns",
+      "box": [0.46, 0.12, 0.75, 0.58],
+      "walk": 4
+    },
+    {
+      "name": "Roughcast wall and mouldings",
+      "box": [0.7, 0.03, 0.96, 0.56],
+      "walk": 3
+    },
+    {
+      "name": "Lawn, hedges and clipped tree",
+      "box": [0.08, 0.46, 0.46, 0.94],
+      "walk": 3
+    }
   ]
 }

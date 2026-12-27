@@ -79,8 +79,9 @@ export const cases = [
   { x: 2.4, z: -9.72, w: 1.1, d: 0.42 },
   { x: -2.4, z: -9.72, w: 1.1, d: 0.42 },
 ] as const
-// The tiled bench on the lawn behind the pavilion.
-export const bench = { x: 4.4, z: -13.6, w: 2.0, d: 1.0 }
+// The tiled bench on the lawn behind the pavilion. It turns its end to the wall and looks west,
+// solved on A45637 with the columns and the door behind it, good to about 0.1 m.
+export const bench = { x: 2.88, z: -12.5, w: 2.07, d: 0.8, bearing: 87 }
 // Two trees that kept their places before the front.
 export const young: readonly (readonly [x: number, z: number])[] = [
   [-6.35, 1.85],
@@ -135,7 +136,7 @@ export function espagneHit(x: number, z: number, pad: number) {
   if (x < -14 || x > 14 || z < -16 || z > 5) return false
   if (walls.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad)) return true
   if (cases.some((c) => at(c.x, c.z, c.w, c.d))) return true
-  if (at(bench.x, bench.z, bench.w, bench.d)) return true
+  if (at(bench.x, bench.z, bench.d, bench.w)) return true
   for (const s of [-1, 1]) {
     for (const post of [patio.near, patio.far])
       if (Math.hypot(x - s * patio.post, z - post) < 0.2 + pad) return true

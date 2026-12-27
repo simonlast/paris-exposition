@@ -257,19 +257,20 @@ function plainLight(f: Form, x: number) {
 function rears(f: Form) {
   for (const s of [-1, 1] as const)
     f.at(s * 5.75, 0, back, 180, () => {
-      // Tall blind arch faced with painted tiles, between two columns.
+      // Tall blind arch faced with painted tiles, between two columns. Heights and the
+      // width of the arch from A45637, solved with the cornice and the crown of the arch.
       const x = s * -0.15 * -1
-      const niche = [...arched(0.55, 2.55, 3.1, 3.72)]
+      const niche = [...arched(0.48, 2.85, 3.22, 3.72)]
       const shape: P[] = [
-        [0.68, floor],
-        [0.68, 2.3],
-        [0.62, 2.3],
-        [0.62, 2.55],
+        [0.6, floor],
+        [0.6, 2.53],
+        [0.54, 2.53],
+        [0.54, 2.85],
         ...niche,
-        [-0.62, 2.55],
-        [-0.62, 2.3],
-        [-0.68, 2.3],
-        [-0.68, floor],
+        [-0.54, 2.85],
+        [-0.54, 2.53],
+        [-0.6, 2.53],
+        [-0.6, floor],
       ]
       const hole = move(shape, x)
       cut(f, [-1.85, 0, 1.85, 5.04], [hole], 0.16, worn(6 + s, 0, [[-1.85, 1.85, 5, 1]]))
@@ -298,8 +299,8 @@ function rears(f: Form) {
           [
             [e * 1.85, cornice],
             [e * 1.36, cornice],
-            [e * 1.36, 3.3],
-            [e * 1.12, 3.3],
+            [e * 1.36, 2.94],
+            [e * 1.12, 2.94],
           ].map(([p, q]): P => [p + (Math.abs(p) > 1.8 ? 0 : x), q]),
           0,
           0.1,
@@ -311,9 +312,9 @@ function rears(f: Form) {
           0.1,
           [
             [0, 0.17],
-            [3.24, 0.155],
-            [3.44, 0.155],
-            [3.45, 0.001],
+            [2.98, 0.155],
+            [3.18, 0.155],
+            [3.19, 0.001],
           ],
           24,
         )
@@ -322,14 +323,14 @@ function rears(f: Form) {
           x + e * 0.98,
           0.1,
           [
-            [3.25, 0.16],
-            [3.25, 0.185],
-            [3.35, 0.185],
-            [3.35, 0.16],
+            [2.99, 0.16],
+            [2.99, 0.185],
+            [3.09, 0.185],
+            [3.09, 0.16],
           ],
           24,
         )
-        lion(f, x + e * 0.98, 3.44, 0.1, 0.55, pale, 30)
+        lion(f, x + e * 0.98, 3.18, 0.1, 0.64, pale, 30)
         f.use('stone', brown)
       }
     })
@@ -369,7 +370,7 @@ function mudejar(f: Form, shape: readonly P[]) {
   plate(f, shape, 0, 0)
   const lead = 0x69707c,
     bud = 0xa9ada8
-  joints(f, -0.62, floor, 0.62, 2.3, 0.002, 0.155, 0x2c333d)
+  joints(f, -0.56, floor, 0.56, 2.53, 0.002, 0.155, 0x2c333d)
   for (let row = 0; row < 9; row++) {
     const y = 1.22 + row * 0.29,
       w = y > 3.2 ? 0.2 : 0.36
@@ -395,10 +396,10 @@ function mudejar(f: Form, shape: readonly P[]) {
     }
   }
   f.use('tile', 0x55606a)
-  for (const s of [-1, 1]) f.box(s * 0.64, floor, 0.01, 0.05, 1.84, 0.02, 0.004)
-  gable(f, 0.46, 1.06, 1.24, 0.16)
+  for (const s of [-1, 1]) f.box(s * 0.57, floor, 0.01, 0.05, 2.07, 0.02, 0.004)
+  gable(f, 0.34, 1.4, 1.6, 0.16)
   f.use('tile', 0x2a3038)
-  f.box(0, floor, 0.12, 1.1, 0.26, 0.24, 0.01)
+  f.box(0, floor, 0.12, 1.0, 0.26, 0.24, 0.01)
 }
 // Row of fruit and shells that climbs to a point, as over both kinds of fountain.
 function gable(
