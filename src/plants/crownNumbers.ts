@@ -387,7 +387,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       star: species === 4 ? [7, 1.1, 1] : species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
       fan: [
         [5, 1.5, 1.25],
-        whole ? [5, 1.45, 1] : [3, 1.64, 1],
+        whole ? [7, 1.2, 1] : [3, 1.64, 1],
         [7, 1.9, 0.9],
         [7, 2.2, 0.8],
         [7, 1.5, 1],
@@ -435,6 +435,24 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           for (let i = 1; i + 1 < rim.length; i++)
             side > 0 ? s.index.push(root, rim[i], rim[i + 1]) : s.index.push(root, rim[i + 1], rim[i])
         }
+        continue
+      }
+      if (species === 1) {
+        // Across a street one triangle has the point and the broad foot of that leaf, or each would turn
+        // its broad end outwards at the step where the shape changes, and gaps close that were open.
+        const at = (t: number, w: number) => {
+          const side = Math.sign(w)
+          return put(
+            px + x * length * t + y * half * w,
+            py + y * length * t - x * half * w,
+            0.15 * half * Math.abs(w) - drop * t * t,
+            x * hang * t - 0.4 * side * y,
+            y * hang * t + 0.4 * side * x,
+            side,
+            t,
+          )
+        }
+        s.index.push(at(0.2, 1), at(1.05, 0), at(0.2, -1))
         continue
       }
       const root = put(px, py, 0, 0, 0, 0.3)
