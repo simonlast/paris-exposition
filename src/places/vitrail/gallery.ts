@@ -18,6 +18,7 @@ import {
   type Work,
 } from './plan.ts'
 import { siteOf } from '../../renderer/site.ts'
+import { standsIn, type Room } from '../../renderer/rooms.ts'
 
 // The Pavillon du Vitrail: a dark hall on posts over the low quay, with
 // windows of coloured glass in its folded walls. The outside follows the two
@@ -159,6 +160,7 @@ const corner = panels.map((p, i) => {
   const k = lining / (1 + m[0] * n[0] + m[1] * n[1])
   return [p.a[0] + k * (m[0] + n[0]), p.a[1] + k * (m[1] + n[1])]
 })
+const door = { high: 3.5 }
 function shell() {
   const wall: number[] = [],
     wallMap: number[] = [],
@@ -197,7 +199,7 @@ function shell() {
     // Walls run 1 cm on behind each other in the hollow corners.
     const work = works.find((q) => q.wall === i)
     const [l, r, foot, head] = isDoor(p)
-      ? [(w - arm.width) / 2, (w + arm.width) / 2, 0, 3.5]
+      ? [(w - arm.width) / 2, (w + arm.width) / 2, 0, door.high]
       : work
         ? [(w - work.w) / 2, (w + work.w) / 2, work.foot, work.foot + work.h]
         : [end, end, 0, 0]
@@ -425,6 +427,26 @@ export function vitrailHall(scene: T.Scene) {
   room.rotation.y = (-site.bearing * Math.PI) / 180
   room.updateMatrix()
   const { walls, floor, ceiling: top } = shell()
+  // From outside it shows only through its two doors.
+  const hall: Room = {
+    box: new T.Box3()
+      .setFromBufferAttribute(walls.attributes.position as T.BufferAttribute)
+      .applyMatrix4(room.matrix)
+      .expandByScalar(0.3),
+    doors: panels.filter(isDoor).map(({ a, b }) => {
+      const x = (a[0] + b[0]) / 2,
+        wide = arm.width / 2
+      return {
+        corners: [
+          [x - wide, 0],
+          [x + wide, 0],
+          [x + wide, door.high],
+          [x - wide, door.high],
+        ].map(([x, y]) => new T.Vector3(x, y, arm.door).applyMatrix4(room.matrix)),
+        out: new T.Vector3(0, 0, 1).transformDirection(room.matrix),
+      }
+    }),
+  }
   const add = (g: T.BufferGeometry, material: T.Material, name: string) => {
     const mesh = new T.Mesh(g, material)
     mesh.name = g.name = 'Vitrail · ' + name
@@ -439,6 +461,7 @@ export function vitrailHall(scene: T.Scene) {
       material.polygonOffsetUnits = within ? -2600 : 0
     }
     mesh.layers.set(closeCity)
+    standsIn(mesh, hall)
     room.add(mesh)
     return mesh
   }
