@@ -541,7 +541,7 @@ function gable(f: Form) {
       else f.quad(q[1], q[0], q[3], q[2])
     }
   // Sunk field, frame and the arched beam below. Grime in the field sets off the letters.
-  f.use('stone', 0xa39d91)
+  f.use('stone', 0xaca69a)
   f.slab(
     [
       [-slope(3.7), 3.7],
@@ -831,7 +831,8 @@ function porch(f: Form) {
       f.use('stone', 0xb5aea3)
       f.box(0, from, 0, 0.07, foot + 0.05 - from, hypot(a[0] - b[0], a[1] - b[1]), 0.006)
     })
-    f.use('stone', 0xa7a093)
+    // Grime lies in the ground of the carving.
+    f.use('stone', 0x8f887b)
     f.box(s * 1.485, from, face - 0.2, 0.32, foot - from, 0.18)
     // Column on the second step, with a mast of bronze on it.
     const [x, z] = [s * 1.715, face + 0.02]
@@ -933,91 +934,174 @@ function gate(f: Form, s: number) {
   })
 }
 const panel = face - 0.02
-// Left panel: scrolls and shells one over the other. Places in the crop of the plate.
-const side = (x: number, y: number): P => [
-  ((470 + x / 4) / 1.0243 - 696) / 127,
-  3.39 + (1230 - (1255 + y / 4) / 1.0243) / 125.8,
-]
-function scrolls(f: Form) {
-  const carve = (r: number, ...p: P[]) => {
-    f.use('stone', 0xb7b1a6, f.vary(0.03))
-    f.tube(
-      soft(p.map(([x, y]): XYZ => [...side(x, y), panel + 0.006])),
-      (t) => 1.45 * r * (0.55 + 0.45 * sin(PI * t)),
-      8,
-    )
-  }
-  const petal = (x: number, y: number, X: number, Y: number, w: number, bend = 0.1) => {
-    f.use('stone', 0xbdb7ad, f.vary(0.04))
-    blade(f, side(x, y), side(X, Y), 2 * w, panel - 0.004, 0.045, bend)
-  }
-  const spiral = (x: number, y: number, r: number, way: number, from: number) =>
-    carve(
-      0.02,
-      ...Array.from({ length: 22 }, (_, i): P => {
-        const a = from + way * (i / 21) * 3.2 * PI,
-          q = r * (1 - 0.8 * (i / 21))
-        return [x + q * cos(a), y + q * sin(a)]
-      }),
-    )
-  carve(0.026, [165, 60], [235, 75], [262, 140], [235, 220], [180, 290], [160, 335])
-  petal(170, 330, 262, 285, 0.1)
-  petal(165, 260, 205, 150, 0.09, -0.1)
-  petal(180, 240, 245, 120, 0.06, 0.1)
-  spiral(212, 440, 52, 1, -1.6)
-  carve(0.02, [160, 360], [215, 362], [262, 400], [265, 500], [225, 570], [160, 585])
-  petal(170, 480, 175, 390, 0.05)
-  petal(250, 560, 262, 460, 0.04, -0.1)
-  carve(0.024, [160, 600], [215, 610], [235, 680], [210, 760], [155, 800])
-  spiral(198, 640, 34, -1, 1)
-  for (let i = 0; i < 6; i++) petal(150, 800 - 8 * i, 212 + 5 * i, 780 - 36 * i, 0.035, -0.12)
-  for (let i = 0; i < 5; i++) carve(0.011, [145, 830 + 17 * i], [175, 822 + 17 * i], [205, 830 + 17 * i])
-  carve(0.018, [262, 560], [255, 700], [268, 840], [250, 980])
-  for (let i = 0; i < 9; i++) {
-    const a = -1.45 + (i / 8) * 2.9
-    petal(168, 1015, 178 + 48 * cos(a), 1010 + 88 * sin(a), 0.034, 0.02)
-  }
-  carve(0.02, [175, 925], [222, 960], [230, 1020], [205, 1085], [165, 1130])
-}
-// Right panel: two stems wound round each other, with long leaves and a volute at the foot.
-function plait(f: Form) {
-  const carve = (r: number, ...p: P[]) => {
-    f.use('stone', 0xb7b1a6, f.vary(0.03))
-    f.tube(soft(p.map(([x, y]): XYZ => [...side(x, y), panel + 0.012])), () => 1.4 * r, 8)
-  }
-  const petal = (x: number, y: number, X: number, Y: number, w: number, bend: number) => {
-    f.use('stone', 0xbdb7ad, f.vary(0.04))
-    blade(f, side(x, y), side(X, Y), 2 * w, panel - 0.004, 0.042, bend)
-  }
-  carve(
-    0.02,
-    [1700, 90],
-    [1745, 90],
-    [1765, 140],
-    [1740, 200],
-    [1725, 280],
-    [1752, 380],
-    [1735, 480],
-    [1690, 570],
-    [1662, 660],
-    [1660, 780],
-    [1680, 880],
-    [1665, 990],
-    [1690, 1060],
+// The narrow panels beside the door, in thick leaves and stems cut deep into the stone. Places are
+// pixels of the large scan of A47891, enlarged 6.14 times: the left panel, then the right one.
+const west = (x: number, y: number): P => [-1.35 - (392 - x) / 770, 3.312 - (y - 50) / 790]
+const east = (x: number, y: number): P => [1.35 + (x - 705) / 770, 3.312 - (y - 50) / 790]
+type Site = (x: number, y: number) => P
+const limb = (f: Form, at: Site, r: number, ...p: P[]) => {
+  f.use('stone', 0xb9b3a8, f.vary(0.03))
+  f.tube(
+    soft(p.map(([x, y]): XYZ => [...at(x, y), panel + 0.022])),
+    (t) => 1.5 * r * (0.72 + 0.28 * sin(PI * t)),
+    9,
   )
-  carve(0.017, [1660, 110], [1690, 180], [1720, 250], [1775, 330], [1778, 440], [1735, 540], [1700, 600])
-  for (let i = 0; i < 5; i++) petal(1735 - 6 * i, 120 + 32 * i, 1652, 90 + 40 * i, 0.04, 0.12)
-  for (let i = 0; i < 6; i++) petal(1745 - 7 * i, 330 + 38 * i, 1650, 285 + 44 * i, 0.048, 0.12)
-  for (let i = 0; i < 11; i++) petal(1672, 690 + 28 * i, 1784, 590 + 34 * i, 0.05, i < 6 ? -0.14 : 0.12)
-  petal(1690, 1000, 1782, 960, 0.05, 0.1)
-  carve(
-    0.02,
-    ...Array.from({ length: 24 }, (_, i): P => {
-      const a = -2.4 + (i / 23) * 3.4 * PI,
-        r = 42 * (1 - 0.8 * (i / 23))
-      return [1724 + r * cos(a), 1042 + r * sin(a)]
+}
+const frond = (f: Form, at: Site, a: P, b: P, w: number, bend = 0.1, up = 0) => {
+  f.use('stone', 0xbdb7ad, f.vary(0.04))
+  blade(f, at(...a), at(...b), 1.45 * w, panel + up, 0.056, bend)
+}
+const volute = (
+  f: Form,
+  at: Site,
+  x: number,
+  y: number,
+  r: number,
+  thick: number,
+  from: number,
+  way = 1,
+) =>
+  limb(
+    f,
+    at,
+    thick,
+    ...Array.from({ length: 22 }, (_, i): P => {
+      const a = from + way * (i / 21) * 3.1 * PI,
+        q = r * (1 - 0.82 * (i / 21))
+      return [x + q * cos(a), y + q * sin(a)]
     }),
   )
+const pearl = (f: Form, at: Site, x: number, y: number, r: number) => {
+  f.use('stone', 0xbdb7ad)
+  const [u, v] = at(x, y)
+  f.lathe(
+    u,
+    panel + 0.03,
+    Array.from({ length: 9 }, (_, i) => [
+      v - r * cos((PI * i) / 8),
+      Math.max(0.001, r * sin((PI * i) / 8)),
+    ]),
+    12,
+  )
+}
+// Left: a hooked stem over two leaves, a curled shell, an arch with a ring, four hoops and a husk.
+function scrolls(f: Form) {
+  frond(f, west, [218, 445], [250, 235], 0.11, -0.05)
+  frond(f, west, [232, 475], [335, 240], 0.1, -0.06, 0.008)
+  frond(f, west, [340, 335], [348, 170], 0.05, 0.1, 0.01)
+  frond(f, west, [222, 488], [396, 428], 0.115, 0.05, 0.004)
+  limb(
+    f,
+    west,
+    0.028,
+    [228, 480],
+    [290, 402],
+    [345, 330],
+    [375, 250],
+    [380, 170],
+    [350, 100],
+    [300, 66],
+    [236, 62],
+  )
+  pearl(f, west, 372, 362, 0.036)
+  frond(f, west, [238, 850], [300, 590], 0.16, 0.03)
+  limb(f, west, 0.022, [222, 562], [300, 545], [368, 570], [385, 640], [386, 780], [368, 862])
+  volute(f, west, 302, 700, 62, 0.026, -1.7)
+  limb(f, west, 0.016, [225, 640], [238, 760], [262, 850], [330, 868], [392, 852])
+  frond(f, west, [236, 1195], [242, 935], 0.115, -0.05)
+  frond(f, west, [310, 1235], [372, 1050], 0.08, -0.1)
+  limb(
+    f,
+    west,
+    0.03,
+    [225, 892],
+    [310, 882],
+    [368, 950],
+    [385, 1060],
+    [370, 1180],
+    [348, 1300],
+    [382, 1450],
+  )
+  volute(f, west, 276, 952, 30, 0.012, 0)
+  limb(f, west, 0.017, [228, 1215], [290, 1180], [325, 1110], [318, 1020])
+  for (const y of [1262, 1290, 1318, 1346])
+    limb(f, west, 0.0165, [214, y + 4], [250, y - 6], [288, y + 4])
+  frond(f, west, [345, 1580], [372, 1330], 0.09, 0.06)
+  frond(f, west, [238, 1690], [262, 1430], 0.1, -0.16)
+  limb(f, west, 0.021, [245, 1408], [300, 1452], [322, 1540], [298, 1635], [234, 1692])
+}
+// Right: two stems plaited over long feathered leaves, with a volute at the foot.
+function plait(f: Form) {
+  for (const [a, b] of [
+    [
+      [812, 178],
+      [735, 108],
+    ],
+    [
+      [806, 210],
+      [722, 152],
+    ],
+    [
+      [806, 248],
+      [716, 196],
+    ],
+    [
+      [812, 290],
+      [712, 242],
+    ],
+    [
+      [826, 352],
+      [716, 300],
+    ],
+  ] as [P, P][])
+    frond(f, east, a, b, 0.052, 0.12)
+  pearl(f, east, 842, 192, 0.04)
+  for (let i = 0; i < 6; i++)
+    frond(f, east, [874 - 14 * i, 545 + 50 * i], [716, 385 + 66 * i], 0.092, 0.12, 0.004 * (i % 2))
+  for (let i = 0; i < 10; i++)
+    frond(
+      f,
+      east,
+      [776 + (i > 2 && i < 6 ? 34 : 6), 962 + 58 * i],
+      [932, 822 + 66 * i],
+      0.074,
+      i < 6 ? -0.12 : -0.18,
+      0.004 * (i % 2),
+    )
+  frond(f, east, [745, 1500], [742, 1040], 0.085, 0.02)
+  limb(
+    f,
+    east,
+    0.021,
+    [838, 140],
+    [800, 205],
+    [812, 290],
+    [850, 365],
+    [884, 460],
+    [890, 550],
+    [852, 650],
+    [806, 750],
+    [788, 835],
+  )
+  limb(
+    f,
+    east,
+    0.025,
+    [928, 340],
+    [904, 430],
+    [900, 540],
+    [928, 640],
+    [912, 760],
+    [842, 850],
+    [762, 925],
+    [726, 1010],
+    [732, 1110],
+    [778, 1230],
+    [786, 1390],
+    [800, 1500],
+  )
+  limb(f, east, 0.015, [886, 1010], [892, 1110], [872, 1210], [818, 1325])
+  volute(f, east, 846, 1562, 52, 0.022, -2.4)
 }
 
 // The room is only a dark ring round the pillar that carries the lantern.
