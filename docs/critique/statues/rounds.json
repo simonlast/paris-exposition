@@ -941,12 +941,22 @@
     "before": "22f44e13a9fdabd6"
   },
   "lambert-mother": {
-    "shape": "e415cb0a889e64a7",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
-    "date": "2026-12-22",
-    "before": "e415cb0a889e64a7"
+    "shape": "1a1aa5dbf17049e1",
+    "excepted": "1a1aa5dbf17049e1",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "judged one step earlier, before her breasts were set lower into the chest: waist fold too soft, her hand on his head a claw, his back foot a lump",
+    "date": "2026-12-27",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",

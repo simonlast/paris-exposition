@@ -309,7 +309,8 @@
   "files": [
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
-   "sculpture/lambert-mother-shade.webp"
+   "sculpture/lambert-mother-shade.webp",
+   "sculpture/lambert-mother-tone.webp"
   ]
  },
  "A45594S": {
@@ -1359,6 +1360,23 @@
    "mural-transports"
   ]
  },
+ "anny-body": {
+  "type": "scan",
+  "title": "Anny, an open measured body model",
+  "maker": "NAVER LABS Europe",
+  "date": "2025",
+  "archive": "GitHub, naver/anny",
+  "link": "https://github.com/naver/anny",
+  "licence": "Apache 2.0",
+  "colour": false,
+  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows.",
+  "supports": [
+   "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-mother.bin"
+  ]
+ },
  "bernard-danse-marble": {
   "type": "photograph",
   "title": "La Danse, marble by Joseph Bernard, 1911 to 1913",
@@ -1651,7 +1669,8 @@
   "files": [
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
-   "sculpture/lambert-mother-shade.webp"
+   "sculpture/lambert-mother-shade.webp",
+   "sculpture/lambert-mother-tone.webp"
   ]
  },
  "pop-00158873": {
