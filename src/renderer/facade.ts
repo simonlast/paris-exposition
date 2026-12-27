@@ -20,6 +20,44 @@ async function strip(name: string) {
   })
 }
 
+// Only the green of the broad marks is read. The other three channels carry a scan of
+// floated plaster, so that it costs no picture of its own: tone, slope to the right and
+// slope upwards. See tools/plaster_scan.py.
+async function trowelled(marks: HTMLCanvasElement, linear: Uint8Array) {
+  const response = await arrive(file('./south/plaster-scan.webp'))
+  if (!response.ok) throw Error('Cannot load the plaster')
+  const strip = await createImageBitmap(await response.blob(), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const square = (picture: CanvasImageSource, k: number, from: number) => {
+    ctx.drawImage(picture, 0, k * from, from, from, 0, 0, size, size)
+    return ctx.getImageData(0, 0, size, size).data
+  }
+  const packed = new Uint8Array(size * size * 4)
+  const [broad, tone, right, up] = [
+    square(marks, 0, marks.width),
+    ...[0, 1, 2].map((k) => square(strip, k, size)),
+  ]
+  for (let i = 0; i < packed.length; i += 4) {
+    packed[i] = (tone[i] * tone[i]) / 255 + 0.5
+    packed[i + 1] = linear[broad[i + 1]]
+    packed[i + 2] = right[i]
+    packed[i + 3] = up[i]
+  }
+  strip.close()
+  const wear = new T.DataTexture(packed, size, size)
+  wear.magFilter = T.LinearFilter
+  wear.minFilter = T.LinearMipmapLinearFilter
+  wear.generateMipmaps = true
+  wear.anisotropy = 8
+  wear.needsUpdate = true
+  return wear
+}
+
 // Both strips stack one square per layer. Relief keeps X beside Y in grey.
 // See tools/surfaces.py for the sources.
 export async function loadFacade() {
@@ -59,9 +97,8 @@ export async function loadFacade() {
   ctx.globalAlpha = 0.5
   ctx.setTransform(0, 1, 1, 0, 0, 0)
   coat()
-  const wear = new T.CanvasTexture(canvas)
+  const wear = await trowelled(canvas, linear)
   wear.wrapS = wear.wrapT = T.RepeatWrapping
-  wear.colorSpace = T.SRGBColorSpace
   colour.close()
   relief.close()
   const scans = new T.DataArrayTexture(grain, size, size, layers)
@@ -275,6 +312,8 @@ int kind=int(vKind.x+.5);
 float whiteness=smoothstep(.56,.70,vColor.g);
 bool box=vKind.y>.5;
 vec3 facing=abs(vSide);
+// On a round shaft the plane of the scan changes grain by grain, not along a ruled line.
+if(!box) facing+=.16*(scanDice(floor(vPlace.xz*110.)+floor(vPlace.y*110.)*vec2(7.,3.)).x-.5)*vec3(1.,0.,-1.);
 int axis=facing.x>max(facing.y,facing.z)?0:(facing.y>facing.z?1:2);
 vec3 along=axis==0?vec3(0.,0.,1.):vec3(1.,0.,0.);
 vec3 across=axis==1?vec3(0.,0.,1.):vec3(0.,1.,0.);
@@ -509,26 +548,34 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
-    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
-      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
-      if(box){
+    if(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE){
+      // New white staff keeps cleaner ledges than stone.
+      usedShare=skin==PLASTER||skin==COAT?.45:1.; stainShare=skin==STONE?.5:.36;
+      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,diffuseColor.rgb);
+      if(box&&px<.03){
         // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
         vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
         vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
-        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
-        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*max(0.,bite.b-.62)-.02*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
       }
     }
-    if(skin==CAST||skin==PLASTER||skin==COAT){
+    if(skin==PLASTER||skin==COAT){
+      vec3 wall=floatedPlaster(wear,uv+shift*3.,dx,dy,px);
+      float much=skin==COAT?.6:1.;
+      tone+=much*(wall.z+.14*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.));
+      bump+=(along*wall.x+across*wall.y)*much;
+      relief*=.3; tint*=.3;
+    }else if(skin==CAST){
       // Pores and grit up close, slow stains farther off, both from a scan.
-      float much=skin==CAST?1.:skin==COAT?.45:.7;
+      const float much=1.;
       if(px<.02){
         float keep=(1.-smoothstep(.008,.02,px))*much,e=max(px,.0016);
         vec2 p=uv*.8+shift;
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*(skin==COAT?.3:1.);
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
         tone+=keep*(.42*specks(grit.g)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
