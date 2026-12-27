@@ -23,32 +23,42 @@ test('the eye rests a moment after its last change', () => {
   assert.equal(rests([1, 3], 500).rests, false)
   assert.equal(rests([1, 3], 550).rests, true)
 })
-test('more dots in motion where there is time, from the next time one sets off, and fewer at once', () => {
-  const walk = (stages, ms, from) => {
-    for (let i = 0; i < 60; i++) stages.took(ms, from + 16 * i)
-    return stages.stage()
+/** A page of a MacBook: how many dots a stage has. */
+const page = (stage) => ratioFor(1512, 982, 2, false, stage) ** 2
+/** Walks `pictures` pictures long before a card that takes `fixed` ms and `each` for a million dots. */
+function walk(stages, fixed, each, pictures, from = 0) {
+  let now = from
+  const seen = []
+  for (let i = 0; i < pictures; i++) {
+    const ms = fixed + (each * page(stages.stage()) * 1512 * 982) / 1e6
+    stages.worked(ms, true)
+    const came = ms > 16.7 ? 33.3 : 16.7
+    stages.came(came, (now += came), page)
+    seen.push(stages.stage())
   }
-  const setsOff = (stages, now) => (stages.setsOff(1512, 982, 2, now), stages.stage())
-  const quick = stagesOf()
-  assert.equal(setsOff(quick, 0), 0, 'nothing is known yet')
-  assert.equal(walk(quick, 16.7, 0), 0, 'never in the middle of a walk')
-  assert.equal(setsOff(quick, 2000), 1)
-  assert.equal(setsOff(quick, 2100), 1, 'the new number has to prove itself first')
-  walk(quick, 16.7, 3000)
-  assert.equal(setsOff(quick, 5000), 2)
-  assert.equal(walk(quick, 33.3, 6000), 0, 'too slow twice over')
-  walk(quick, 16.7, 9000)
-  assert.equal(setsOff(quick, 30_000), 0, 'no second try right away')
-  assert.equal(setsOff(quick, 200_000), 1)
-  // One late picture in a walk is nothing.
-  for (let i = 0; i < 60; i++) quick.took(i % 20 ? 16.7 : 33.3, 200_000 + 17 * i)
-  assert.equal(quick.stage(), 1)
-  const slow = stagesOf()
-  for (let i = 0; i < 60; i++) slow.took(i % 4 ? 16.7 : 33.3, 17 * i)
-  assert.equal(setsOff(slow, 2000), 0)
-  // A screen with one dot for each has nothing to gain.
-  const plain = stagesOf()
-  walk(plain, 2, 0)
-  plain.setsOff(1512, 982, 1, 2000)
-  assert.equal(plain.stage(), 0)
+  return { seen, now, dots: Math.round((page(stages.stage()) * 1512 * 982) / 1e5) / 10 }
+}
+test('a card with time to spare gets more dots in motion, and stays in time', () => {
+  assert.equal(walk(stagesOf(), 3, 1, 600).dots, 5.9)
+  assert.equal(walk(stagesOf(), 6, 3, 600).dots, 2.4)
+})
+test('a card that is too slow gets fewer within a moment, and is not tried again and again', () => {
+  const { seen, dots } = walk(stagesOf(), 8, 4, 1200)
+  assert.equal(dots, 1.9, 'as many as come in time')
+  assert.ok(seen.findIndex((stage) => stage < seen[0]) < 25)
+  let changes = 0
+  for (let i = 1; i < seen.length; i++) changes += seen[i] !== seen[i - 1]
+  assert.ok(changes <= 2, `${changes} changes`)
+})
+test('nothing changes where the page is late and not the card, or the card tells nothing', () => {
+  const stages = stagesOf(),
+    first = stages.stage()
+  for (let i = 0; i < 200; i++) {
+    stages.worked(9, true)
+    stages.came(i % 3 ? 16.7 : 33.3, 17 * i, page)
+  }
+  assert.equal(stages.stage(), first)
+  const silent = stagesOf()
+  for (let i = 0; i < 200; i++) silent.came(33.3, 33 * i, page)
+  assert.equal(silent.stage(), first)
 })
