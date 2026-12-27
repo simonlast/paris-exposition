@@ -400,8 +400,8 @@ const light = `
       vec3 around=exp2(vAround);
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
-      // through many leaves is greener too.
-      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.92,1.1,.62);
+      // through many leaves is greener too, but needles let nothing through.
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
       reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),5.,evergreen);
       open=min(open,2.*around.g);
     }
