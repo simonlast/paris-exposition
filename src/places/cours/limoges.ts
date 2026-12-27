@@ -35,13 +35,48 @@ const blocks: P[] = [
   [1.25, 2.2],
   [4.7, 5.6],
 ]
+// Between them the wall steps back three times into a long panel of boards, whose sill and
+// ledge gathered the dirt of a summer. A47895S.
+const crown = { low: 5.95, top: 6.36, ledge: 5.6 }
+const weathered = 0xd8cdb4
+const lows: P[] = [
+  [-4.62, -2.05],
+  [-1, 1.25],
+  [2.2, 4.7],
+]
+function panels(f: Form) {
+  const { low, top, ledge } = crown
+  const span = (a: number, b: number, y: number, h: number, out: number) =>
+    f.box(-(a + b) / 2, y, (out - 0.3) / 2, b - a, h, 0.3 + out, 0.004)
+  for (const [a, b] of lows) {
+    f.use('plaster', weathered)
+    for (const k of [0, 1, 2])
+      for (const [p, q] of [
+        [a + 0.09 * k, a + 0.09 * (k + 1)],
+        [b - 0.09 * (k + 1), b - 0.09 * k],
+      ])
+        span(p, q, low, top - low, -0.035 * (k + 1))
+    const high = (top - low) / 3
+    for (const k of [0, 1, 2]) {
+      f.use('plaster', weathered, f.vary(0.05))
+      span(a + 0.27, b - 0.27, low + k * high, high - 0.016, k % 2 ? -0.125 : -0.145)
+    }
+    f.use('plaster', 0x7d745e)
+    span(a + 0.27, b - 0.27, low, top - low - 0.01, -0.16)
+    f.box(-(a + b) / 2, low - 0.004, -0.07, b - a - 0.5, 0.01, 0.13, 0.002)
+  }
+  f.use('plaster', 0xe2d8c0)
+  f.box(0, ledge + 0.02, 0, 11.19, low - ledge - 0.02, 0.012, 0.002)
+  f.use('plaster', 0x857b64)
+  f.box(-0.15, ledge - 0.002, 0.014, 10.08, 0.022, 0.024, 0.004)
+}
 const crest = (v: number) => {
   for (const [a, b] of blocks) {
     const inside = Math.min(v - a, b - v)
     if (inside > 0.16 || Math.abs(v) > 5.4) return 6.58
     if (inside > 0) return 6.5
   }
-  return 6.36
+  return crown.low
 }
 function walls(f: Form) {
   const { x0, x1, half } = hall
@@ -86,6 +121,7 @@ function walls(f: Form) {
       0,
       0.04,
     )
+    panels(f)
     f.use('zinc', 0x8f9294)
     for (const [a, b] of [
       [-4.6, -2.07],
@@ -596,7 +632,8 @@ function fountain(f: Form) {
         f.box(to + 0.012, y - 0.15, z, 0.006, 0.115, 0.13)
       }
     }
-    f.use('stone', 0xd9d0bd)
+    // Slime darkens the walls the water runs over, most where it stood longest.
+    f.use('stone', from < 1 ? 0xb5a88b : 0x93866e)
     f.box(
       to - (to < end ? 0.09 : wall / 2),
       0,
