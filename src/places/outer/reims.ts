@@ -690,7 +690,7 @@ function gable(f: Form) {
           [x, y + 0.036 * u],
         ],
         back,
-        0.012,
+        0.018,
       )
     }
   }
@@ -698,17 +698,17 @@ function gable(f: Form) {
   f.box(0, 5.455, back + 0.02, 2 * slope(5.5) - 0.19, 0.035, 0.04, 0.008)
   laurel(f)
 }
-// A leaf of laurel from stalk to tip, full in the middle, with a furrow along it.
+// A leaf of laurel from stalk to tip: nearly flat, cut steeply at its edge, with a thin rib along it.
 function blade(f: Form, a: P, b: P, w: number, z: number, high: number, bend = 0.08) {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
     long = hypot(dx, dy)
   const [ex, ey] = [dx / long, dy / long]
   const n = 10,
-    across = [-1, -0.72, -0.3, 0, 0.3, 0.72, 1]
-  const rise = [0, 0.75, 1, 0.72, 1, 0.75, 0]
+    across = [-1, -0.86, -0.12, 0, 0.12, 0.86, 1]
+  const rise = [0, 0.72, 0.8, 1, 0.8, 0.72, 0]
   const at = (i: number, j: number): XYZ => {
     const t = i / n
-    const half = (w / 2) * sin(PI * t ** 0.82) ** 0.8
+    const half = (w / 2) * sin(PI * t ** 0.86) ** 1.05
     const off = across[j] * half + bend * long * sin(PI * t)
     return [
       a[0] + ex * long * t - ey * off,
@@ -762,7 +762,7 @@ function laurel(f: Form) {
   const k = 0.1953 / 127
   leaves.forEach(([x, y, X, Y, w, bend], i) => {
     f.use('stone', 0xc3bdb2, f.vary(0.04))
-    blade(f, crop(x, y), crop(X, Y), 1.42 * w * k, back - sunk + 0.012 + 0.018 * (i % 3), 0.05, bend)
+    blade(f, crop(x, y), crop(X, Y), 1.4 * w * k, back - sunk + 0.008 + 0.014 * (i % 3), 0.036, bend)
   })
   const stem = (r: number, ...p: P[]) => {
     f.use('stone', 0xbbb5aa)
@@ -791,7 +791,7 @@ function laurel(f: Form) {
   const z = back + 0.012
   const feather = (a: P, b: P, w: number, up: number, bend: number) => {
     f.use('stone', 0xc9c2b1, f.vary(0.025))
-    blade(f, crop(...a), crop(...b), w * k, z + up, 0.026, bend)
+    blade(f, crop(...a), crop(...b), 1.45 * w * k, z + up, 0.024, bend)
   }
   feather([560, 905], [742, 852], 60, 0, 0.08)
   feather([570, 895], [790, 812], 56, 0.006, 0.08)
@@ -801,12 +801,12 @@ function laurel(f: Form) {
   feather([550, 830], [792, 662], 54, 0.034, 0.07)
   const flesh = (r: (t: number) => number, ...p: P[]) => {
     f.use('stone', 0xccc5b4)
-    f.tube(soft(p.map(([x, y]): XYZ => [...crop(x, y), z + 0.012])), r, 12)
+    f.tube(soft(p.map(([x, y]): XYZ => [...crop(x, y), z - 0.006])), r, 12)
   }
   const s = (t: number) => sin(PI * Math.min(0.999, 0.06 + 0.88 * t)) ** 0.7
-  flesh((t) => 0.075 * s(t), [470, 880], [510, 905], [570, 908], [640, 880], [690, 850])
-  flesh((t) => 0.052 - 0.018 * t, [505, 912], [466, 880], [450, 825], [462, 772], [492, 748])
-  flesh((t) => 0.044 * s(t), [470, 756], [500, 742], [532, 744])
+  flesh((t) => 0.066 * s(t), [470, 880], [510, 905], [570, 908], [640, 880], [690, 850])
+  flesh((t) => 0.044 - 0.014 * t, [505, 912], [466, 880], [450, 825], [462, 772], [492, 748])
+  flesh((t) => 0.038 * s(t), [470, 756], [500, 742], [532, 744])
   flesh((t) => 0.014 * (1 - 0.85 * t), [528, 744], [562, 748], [592, 756])
 }
 function berry(f: Form, x: number, y: number, r = 0.022) {
@@ -905,32 +905,44 @@ function porch(f: Form) {
     [-1.32, foot + 0.09, face - 0.35],
   )
 }
-// A leaf of the gate, pushed inwards: upright bars and rows of drops between them.
+// A leaf of the gate, pushed inwards: four columns of tall drops, every other one half a drop lower,
+// each with an upright bar in it. The iron between them is broad, a double rod with its corners filled.
 function gate(f: Form, s: number) {
   const wide = 0.93,
     [low, high] = [sole + 0.02, 3.28]
-  f.at(s * 0.95, 0, 1.47, s * 74, () => {
+  // The east leaf stands a little more open to the steps than the west one.
+  f.at(s * 0.95, 0, 1.47, s * (s > 0 ? 69 : 82), () => {
     f.use('metal', iron)
     // Towards the middle of the door before it was opened.
     const u = (x: number) => -s * x
     for (const x of [0.02, wide - 0.02]) f.box(u(x), low, 0, 0.035, high - low, 0.035, 0.004)
-    for (const y of [low, low + 0.1, high - 0.03]) f.box(u(wide / 2), y, 0, wide, 0.03, 0.03, 0.004)
-    const n = 3,
-      pitch = wide / n
-    for (let i = 1; i < 2 * n; i++) f.box(u((i * pitch) / 2), low, 0, 0.014, high - low, 0.014)
-    const tall = 0.45
-    for (let i = 0; i < n; i++)
-      for (let k = 0; k < 5; k++) {
-        const y0 = low + 0.13 + tall * k - (i % 2 ? tall / 2 : 0)
-        const drop = Array.from({ length: 21 }, (_, j): XYZ => {
-          const t = j / 20,
-            side = t < 0.5 ? 1 : -1,
-            v = t < 0.5 ? 2 * t : 2 - 2 * t
-          const y = Math.min(high - 0.03, Math.max(low + 0.1, y0 + tall * v))
-          return [u((i + 0.5) * pitch + side * 0.47 * pitch * sin(PI * v ** 1.5) ** 0.8), y, 0]
-        })
-        f.tube(drop, 0.013, 6)
+    for (const y of [low, low + 0.09, high - 0.03]) f.box(u(wide / 2), y, 0, wide, 0.03, 0.03, 0.004)
+    // The drops are filled with a pale sheet, most likely ground glass: it ends where the leaf ends,
+    // and the shade of the beam falls across it.
+    f.use('plaster', 0xc9c4b6)
+    f.box(u(wide / 2), low + 0.02, -0.014, wide - 0.03, high - low - 0.03, 0.006)
+    f.use('metal', iron)
+    const n = 4,
+      pitch = wide / n,
+      tall = 0.6,
+      [from, to] = [low + 0.1, high - 0.02]
+    for (let i = 0; i < n; i++) {
+      f.box(u((i + 0.5) * pitch), low, 0, 0.02, high - low, 0.016)
+      for (let k = -1; k < 4; k++) {
+        const y0 = from + tall * k + (i % 2 ? tall / 2 : 0)
+        // Widest above the middle and pointed below.
+        const side = (e: number, w: number) =>
+          Array.from({ length: 13 }, (_, j): XYZ => {
+            const v = j / 12
+            return [u((i + 0.5) * pitch + e * w * pitch * sin(PI * v ** 1.45) ** 0.85), y0 + tall * v, 0]
+          }).filter(([, y]) => y >= from - 0.02 && y <= to)
+        for (const e of [-1, 1])
+          for (const w of [0.38, 0.49]) {
+            const line = side(e, w)
+            if (line.length > 2) f.tube(line, 0.014, 6)
+          }
       }
+    }
   })
 }
 const panel = face - 0.02
