@@ -2,10 +2,10 @@ import * as T from 'three'
 import { arrivePart, unzip } from '../loading/arrive.ts'
 import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { airName, airStart } from './name.ts'
-import { brightStops, litFrom } from './hues.ts'
+import { litFrom } from './hues.ts'
 import { readCells, type Cells } from './cells.ts'
 import { cellsBeside } from './cellsBeside.ts'
-import { tooBright } from './covered.ts'
+import { brightStops, tooBright } from './covered.ts'
 
 // The soft light of the walk, traced ahead and kept in cells of the air (docs/soft-light.md): how much comes from
 // all sides, and where most of it comes from. Each surface takes what falls on its own side, whatever it is: a
