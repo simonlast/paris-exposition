@@ -205,7 +205,7 @@ export const alsaceChestnut = {
   rooms: read.rooms.map(([centre, reach, many]) => [
     large(centre),
     large(reach),
-    Math.round(1.6 * many),
+    Math.round(2.6 * many),
   ]),
   seen: { ...read.seen, eye: large(read.seen.eye) },
   low: read.low * grown,
