@@ -9,7 +9,7 @@ import { wornGLSL } from './worn.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
-import { limoges } from '../places/cours/limogesPlan.ts'
+import { site as limoges, turn as limogesDegrees } from '../world/limogesSite.ts'
 import { basin, fit, garden } from '../places/south/sevresSites.ts'
 
 // The middle of the bird garden on the ground, and the turn that lays its walls along x.
@@ -25,11 +25,8 @@ const birdGarden = [
   .join(',')
 
 // The middle of the gravel in the garden of Limoges.
-const limogesTurn = (limoges.turn * Math.PI) / 180
-const limogesPaths = [
-  limoges.site.x + 9.4 * Math.cos(limogesTurn),
-  limoges.site.z - 9.4 * Math.sin(limogesTurn),
-]
+const limogesTurn = (limogesDegrees * Math.PI) / 180
+const limogesPaths = [limoges.x + 9.4 * Math.cos(limogesTurn), limoges.z - 9.4 * Math.sin(limogesTurn)]
   .map((v) => v.toFixed(2))
   .join(',')
 

@@ -16,7 +16,9 @@ const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
-const foot = 0.2
+// A45440 sees the shelf, the troughs and the ledges of the piers all .17 m higher than bricks on a low
+// foot would be: the walk lies lower there, against a tarred base.
+const foot = 0.4
 const piers = [-23.62, -25.55, -27.3, -29.05, -30.85]
 const pots: [number, number, number, number][] = [
   // Along the beam, then on the steps of the low wall.
@@ -25,7 +27,7 @@ const pots: [number, number, number, number][] = [
   [line, 2.33, -26.35, 0.18],
   [line, 2.34, -28.4, 0.2],
   [line, 2.36, -30.1, 0.2],
-  [17.22, 0.52, -20.22, 0.2],
+  [17.22, 0.52, -20.22, 0.18],
   [17.22, 0.52, -21.98, 0.14],
   [17.22, 0.36, -22.85, 0.09],
 ]
@@ -99,7 +101,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
   const stems = 8 + Math.floor(3 * f.random())
   for (let i = 0; i < stems; i++) {
     const a = (i * 2 * Math.PI) / stems + f.random(),
-      tall = r * (0.9 + 1.5 * f.random()),
+      tall = r * (0.7 + 1.2 * f.random()),
       out = r * (0.45 + 0.75 * f.random())
     const at = (t: number): XYZ => [
       x + Math.cos(a) * out * t ** 1.4 + 0.3 * r * Math.cos(a) * (1 - t) * 0.6,
@@ -129,7 +131,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
     }
   }
 }
-// Thin climber on the wires: single stems that reach the beam, with loose round leaves.
+// Nasturtium on the wires: single stems with loose round leaves and a few orange and yellow flowers.
 function runner(f: Form, x: number, y: number, z: number, top: number, lean: number) {
   const phase = 6 * f.random()
   const at = (t: number): XYZ => [
@@ -158,7 +160,24 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
     ]
     green(f)
     f.tube([p, tip], 0.0014, 3)
-    blade(f, tip, 0.02 + 0.018 * f.random(), new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b)), b)
+    const face = new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b))
+    if (f.random() < 0.035) {
+      // Five open petals round a deep throat.
+      const hue = [0xd8871f, 0xe0a62a, 0xc9601c][i % 3]
+      for (let k = 0; k < 5; k++) {
+        const c = (k * 2 * Math.PI) / 5 + b
+        f.use('leaf', hue, f.vary(0.1))
+        blade(
+          f,
+          [tip[0] + 0.012, tip[1] + 0.014 * Math.sin(c), tip[2] + 0.014 * Math.cos(c)],
+          0.014,
+          new Vector3(1, 0.5 * Math.sin(c), 0.5 * Math.cos(c)),
+          c,
+        )
+      }
+      continue
+    }
+    blade(f, tip, 0.02 + 0.018 * f.random(), face, b)
   }
 }
 // Round tea table on three thin legs, painted like the chairs.
@@ -201,14 +220,14 @@ function bricks(f: Form) {
   for (const [a, b, h] of low) brick(f, 17.2, (a + b) / 2, 0.3, a - b, 0.02, h)
   brick(f, 17.27, -21.62, 0.17, 0.17, 0.26, 0.5)
   piers.forEach((z) => {
-    brick(f, line, z, 0.44, 0.44, 0.42, 2.14)
-    brick(f, line, z, 0.56, 0.56, 0, 0.42)
+    brick(f, line, z, 0.38, 0.38, 0.42, 2.14)
+    brick(f, line, z, 0.5, 0.5, 0, 0.42)
   })
   for (const [i, j] of [
     [1, 2],
     [2, 3],
   ]) {
-    const [a, b] = [piers[i] - 0.28, piers[j] + 0.28]
+    const [a, b] = [piers[i] - 0.25, piers[j] + 0.25]
     brick(f, line, (a + b) / 2, 0.34, a - b, 0, 0.3)
     // Painted trough between the piers, full of earth.
     f.use('plaster', rust)
@@ -216,13 +235,15 @@ function bricks(f: Form) {
     f.box(line - 0.16, 0.3, (a + b) / 2, 0.03, 0.25, a - b - 0.02, 0.006)
     f.use('stone', 0x3d3024)
     f.box(line - 0.02, 0.3, (a + b) / 2, 0.25, 0.2, a - b - 0.02)
-    for (let k = 0; k < 9; k++)
+    // Thick at the foot and looser above, with a few stems that reach the beam (A45440, A45622S).
+    const stems = 26
+    for (let k = 0; k < stems; k++)
       runner(
         f,
-        line - 0.02 + 0.05 * f.random(),
+        line - 0.08 + 0.14 * f.random(),
         0.5,
-        a + (b - a) * (0.1 + 0.1 * k),
-        k % 3 ? 0.85 + 0.6 * f.random() : 2.1,
+        a + (b - a) * (0.04 + (0.92 * (k + 0.8 * f.random())) / stems),
+        k % 7 === 3 ? 2.1 : 0.72 + 1.05 * f.random() ** 1.3,
         0.12 * (f.random() - 0.5),
       )
     // Wires for the climbers.
@@ -241,8 +262,9 @@ function bricks(f: Form) {
   }
   // Beam of painted boards with a row of round tile ends.
   f.use('plaster', rust)
-  f.box(line, 2.14, -26.7, 0.34, 0.14, 8.5, 0.008)
-  f.box(line + 0.18, 2.12, -26.7, 0.025, 0.18, 8.5, 0.005)
+  // Only its front board runs on past the first pier.
+  f.box(line, 2.14, -27.18, 0.34, 0.14, 7.54, 0.008)
+  f.box(line + 0.16, 2.12, -26.7, 0.065, 0.18, 8.5, 0.005)
   // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S.
   globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
   pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r)
@@ -251,7 +273,7 @@ function bricks(f: Form) {
     pelargonium(f, x, y + r * 1.5, z, r)
   }
   // Card on the first pier.
-  f.at(line + 0.232, 0, piers[0], -90, () => {
+  f.at(line + 0.202, 0, piers[0], -90, () => {
     f.use('plaster', 0xe9e5d8)
     // Torn card on a cord, hanging a finger off the bricks.
     const { width: w, height: h } = card
@@ -335,8 +357,7 @@ function netting(f: Form, path: readonly (readonly [number, number])[]) {
 export function teaTerrace(f: Form) {
   netting(f, bretagne.fences.road)
   netting(f, bretagne.fences.street)
-  // Walls and piers stand on a tarred foot. A45440 and A45610S both put the bricks this far
-  // above the walk.
+  // Walls and piers stand on a tarred foot.
   f.use('stone', 0x363636)
   f.box(17.2, 0, -21.6, 0.38, foot, 3.5, 0.012)
   f.box(line, 0, piers[0], 0.64, foot, 0.64, 0.012)
@@ -372,6 +393,15 @@ export function teaTerrace(f: Form) {
     [15.9, -28.2, 250],
     [15.6, -30.3, 115],
     [15.3, -23.3, 340],
+    [15.7, -20.6, 200],
+    [14.6, -20.4, 30],
+    [15.9, -21.9, 300],
+    [14.2, -21.8, 110],
+    [13.2, -22.6, 350],
+    [12.9, -24.9, 60],
+    [12.6, -26.6, 100],
+    [12.8, -28.2, 80],
+    [15.9, -22.7, 250],
   ]
   for (const [x, z, turn] of seats) chair(f, x, z, turn, 0x7e3a30)
   for (const [x, z] of [
@@ -380,6 +410,9 @@ export function teaTerrace(f: Form) {
     [14.4, -28.1],
     [14.2, -29.3],
     [12.3, -23],
+    [15.1, -21.2],
+    [13.5, -25.9],
+    [15.2, -29.7],
   ])
     table(f, x, z)
   // The ladder against the east wall.

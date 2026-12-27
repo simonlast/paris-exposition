@@ -2,10 +2,12 @@
 // x runs east to the garden, z south, and 0, 0 lies on the ground under the middle
 // of the carved pier. The plan gives the walls; heights and the garden come from
 // the colour plates A45563S and A47895S, whose cameras agree within 5 cm.
+import { site, turn as degrees } from '../../world/limogesSite.ts'
+
 type P = [number, number]
 export const limoges = {
-  site: { x: 100.55, z: -135.34 },
-  turn: 5.71,
+  site,
+  turn: degrees,
   floor: 0.6,
   // Faces of the hall, and of the lower room of show windows behind it.
   hall: { x0: -11.2, x1: -2.9, half: 5.6 },

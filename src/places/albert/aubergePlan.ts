@@ -71,6 +71,8 @@ export const stack = {
   neck: 10.14,
   crown: 10.34,
 } as const
+// The glazed door and window to the tea terrace, along the west wall.
+export const tea = { z: [14.88, 16.95], post: 15.8, head: 2.62, bar: 1.82, low: 1.12 } as const
 // The river side: two doors between low windows, and one small window.
 export const quay = {
   doors: [
