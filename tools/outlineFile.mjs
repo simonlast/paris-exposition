@@ -27,8 +27,8 @@ const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
 // Shapes that have their outline and still show something else at their coarsest: a palm as a star of
 // large leaves, a roof of shingles with holes. By their marks, and down to which error in metres their
-// steps come along. Those of `door` stand where a visitor passes first. The page keeps them
-// (src/renderer/looks.ts). A mark that no longer fits is passed over.
+// steps come along. Those of `door` stand where a visitor passes first.
+// A mark that no longer fits is passed over.
 const looks = join(import.meta.dirname, 'places/looks.json.gz')
 const early = existsSync(looks)
   ? JSON.parse(gunzipSync(readFileSync(looks)))
