@@ -1,10 +1,11 @@
 import * as T from 'three'
+import { froth } from './froth.ts'
 import type { Loop } from './rippleLoop.ts'
 import { pace, steepest, type Swell } from './swell.ts'
 
 // The moving water of a basin under jets, as pictures of its slopes: a loop of the small rings
 // of single drops (rippleLoop.ts), and the waves that cross the whole basin and come back from
-// its walls (swell.ts). A worker works both out once. Until they are there the water is flat.
+// its walls (swell.ts), and the foam where they land (froth.ts). A worker works them out once. Until they are there the water is flat.
 export type Ripples = { small: Loop; swell: Swell }
 
 const none = (channels: number, format: T.PixelFormat) => {
@@ -13,7 +14,10 @@ const none = (channels: number, format: T.PixelFormat) => {
   t.needsUpdate = true
   return t
 }
+const bare = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1)
+bare.needsUpdate = true
 export const rippleUniforms = {
+  foam: { value: bare },
   ripples: { value: none(2, T.RGFormat) },
   swell: { value: none(4, T.RGBAFormat) },
 }
@@ -23,7 +27,12 @@ export const reach = 0.8
 export const packRipples = (slopes: Float32Array) =>
   Uint8Array.from(slopes, (v) => Math.min(1, Math.max(0, 0.5 + v / (2 * reach))) * 255 + 0.5)
 
-export function keepRipples({ small, swell }: Ripples, rings: Uint8Array, waves: Uint8Array) {
+export function keepRipples(
+  { small, swell }: Ripples,
+  rings: Uint8Array,
+  waves: Uint8Array,
+  raft: Uint8Array,
+) {
   const picture = (
     bytes: Uint8Array,
     size: number,
@@ -43,10 +52,18 @@ export function keepRipples({ small, swell }: Ripples, rings: Uint8Array, waves:
   }
   rippleUniforms.ripples.value = picture(rings, small.size, T.RGFormat, 2, T.RepeatWrapping)
   rippleUniforms.swell.value = picture(waves, swell.size, T.RGBAFormat, 4, T.ClampToEdgeWrapping)
+  const foam = new T.DataTexture(raft, froth.size, froth.size)
+  foam.wrapS = foam.wrapT = T.RepeatWrapping
+  foam.magFilter = T.LinearFilter
+  foam.minFilter = T.LinearMipmapLinearFilter
+  foam.anisotropy = 4
+  foam.generateMipmaps = true
+  foam.needsUpdate = true
+  rippleUniforms.foam.value = foam
 }
 export function prepareRipples(of: Ripples) {
   const worker = new Worker(new URL('./ripples.worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }: MessageEvent<[Uint8Array, Uint8Array]>) => {
+  worker.onmessage = ({ data }: MessageEvent<[Uint8Array, Uint8Array, Uint8Array]>) => {
     keepRipples(of, ...data)
     worker.terminate()
   }
@@ -98,5 +115,5 @@ const swellGLSL = ({ wide, waves }: Swell) => {
   }`
 }
 export const rippleGLSL = ({ small, swell }: Ripples) =>
-  `uniform mediump sampler2DArray ripples;uniform mediump sampler2DArray swell;
+  `uniform mediump sampler2DArray ripples;uniform mediump sampler2DArray swell;uniform sampler2D foam;
   ${ringsGLSL(small)}${swellGLSL(swell)}`

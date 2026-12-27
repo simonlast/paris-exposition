@@ -1,6 +1,7 @@
 // The water of Lalique's basin, never at rest: sixteen jets land in each of eight places round
 // the shaft. From there waves run over the whole basin, cross, and come back from its rim and from
 // the stone arms (src/renderer/swell.ts). Single drops add small rings (rippleLoop.ts).
+import { froth } from '../../renderer/froth.ts'
 import { pace } from '../../renderer/swell.ts'
 import { prepareRipples, rippleGLSL, type Ripples } from '../../renderer/ripples.ts'
 import { fountain } from './courtSites.ts'
@@ -72,12 +73,12 @@ export const fountainRipples = (): Ripples => ({
     waves: [
       { long: 1.1, steep: 0.03 },
       { long: 0.8, steep: 0.034 },
-      { long: 0.6, steep: 0.038 },
-      { long: 0.45, steep: 0.04 },
-      { long: 0.35, steep: 0.04 },
-      { long: 0.28, steep: 0.038 },
-      { long: 0.22, steep: 0.034 },
-      { long: 0.17, steep: 0.028 },
+      { long: 0.6, steep: 0.044 },
+      { long: 0.45, steep: 0.05 },
+      { long: 0.35, steep: 0.052 },
+      { long: 0.28, steep: 0.052 },
+      { long: 0.22, steep: 0.05 },
+      { long: 0.17, steep: 0.046 },
     ],
   },
 })
@@ -90,25 +91,52 @@ export function stirBasins() {
 
 // Needs waterNoise and breeze of src/renderer/water.ts.
 export const fountainWaterGLSL = `${rippleGLSL(fountainRipples())}
-  // How thickly drops fall here, 1 in the middle of a place.
-  float fallHere(vec2 p){
-    float turn=(floor(atan(p.x,p.y)/${f(eighth)})+.5)*${f(eighth)};
+  // The nearest of the eight places where jets land: how far along and across it \`p\` lies.
+  vec3 fallsAt(vec2 p){
+    float place=floor(atan(p.x,p.y)/${f(eighth)}),turn=(place+.5)*${f(eighth)};
     vec2 out_=vec2(sin(turn),cos(turn));
-    float along=dot(p,out_)-${f(lands)},across=dot(p,vec2(out_.y,-out_.x));
-    return exp(-along*along*3.-across*across*5.);
+    return vec3(dot(p,out_)-${f(lands)},dot(p,vec2(out_.y,-out_.x)),place);
   }
-  // The slope of the water at \`p\` metres from the shaft, and in z the air in it. \`dx\` and
-  // \`dy\` are how far the next pixels lie.
-  vec3 stirred(vec2 p,vec2 dx,vec2 dy){
-    float here=fallHere(p);
-    vec2 slope=swellSlope(p,breeze,dx,dy);
-    // Rings of single drops: dense where the jets land, and none a few steps farther out. The
-    // second layer lies turned and runs at another pace, so nothing is seen to repeat.
+  // Sixteen jets bring four litres a second to each place, some at 16 metres a second. They
+  // drag air to the floor of the basin. It comes up as a cloud of bubbles that wells outwards,
+  // and lies on top as foam that is closed in the middle and tears into lace as it drifts off.
+  // \`far\` is how far out a point lies, 1 where the foam is about to end. x is the foam that
+  // hides the water, y how high it stands, z the bubbles under water.
+  vec3 churned(vec3 at,vec2 dx,vec2 dy,out float far){
+    vec2 q=at.xy,own=vec2(.37,.71)*at.z;
+    dx*=${f(1 / froth.wide)};dy*=${f(1 / froth.wide)};
+    // Eddies push the edge out here and in there, and never rest.
+    vec2 eddies=vec2(textureGrad(foam,q*.38+own+vec2(.021,-.017)*breeze,dx*.38,dy*.38).z,
+      textureGrad(foam,q*.9-own-vec2(.05,.04)*breeze,dx*.9,dy*.9).z);
+    float eddy=eddies.x+eddies.y-1.;
+    float out_=length(q*vec2(.8,1.));
+    far=out_*(1.-.75*eddy)/1.35;
+    // The raft rides outwards. Two layers take turns, each let go while it can't be seen.
+    vec2 ride=q/max(.02,length(q))*.62*smoothstep(0.,.35,out_)*exp(-.9*out_);
+    vec2 raft=vec2(0.);
+    for(int i=0;i<2;i++){
+      float round_=breeze/1.7+.5*float(i)+.13*at.z,go=fract(round_),turn=floor(round_)+.5*float(i);
+      vec2 on=(q-ride*(go-.5)*1.7)*${f(1 / froth.wide)}+own+turn*vec2(.29,.53)+(eddies-.5)*.3*smoothstep(.1,.8,out_);
+      raft+=(1.-abs(2.*go-1.))*textureGrad(foam,on,dx,dy).xy;
+    }
+    float tears=mix(.12,1.12,smoothstep(.0,1.,far));
+    // What drifts far is thin, and full of holes finer than a bubble's wall.
+    float lies=mix(1.,.4,smoothstep(.45,1.,far))*smoothstep(tears-.26,tears+.2,raft.x)*smoothstep(1.3,1.1,abs(q.y));
+    float under=exp(-far*far*.85)*clamp(.8+1.2*eddy,0.,1.)*smoothstep(1.32,.9,abs(q.y));
+    return vec3(lies,raft.y,under);
+  }
+  // The slope of the water at \`p\` metres from the shaft. \`dx\` and \`dy\` are how far the next
+  // pixels lie.
+  vec2 stirred(vec2 p,float far,vec2 dx,vec2 dy){
+    // Steep where it boils, and rings of single drops round it: dense where the jets land, and
+    // none a few steps farther out. The second layer lies turned and runs at another pace, so
+    // nothing is seen to repeat.
+    float here=exp(-far*far*1.1);
+    vec2 slope=(1.+2.2*here)*swellSlope(p,breeze,dx,dy);
     const mat2 turned=mat2(.8,.6,-.6,.8);
-    slope+=1.2*here*ripple(p,breeze,dx,dy);
-    slope+=.8*here*(ripple(turned*p*.83+.37,breeze*.91+.5,turned*dx*.83,turned*dy*.83)*turned);
-    float froth=waterNoise(p*31.+vec2(3.,-2.)*breeze)*.6+.4*waterNoise(p*67.-vec2(4.,3.)*breeze);
-    return vec3(slope,here*smoothstep(.75-.5*here,1.,froth+.25*here));
+    slope+=1.*here*ripple(p,breeze,dx,dy);
+    slope+=0.7*here*(ripple(turned*p*.83+.37,breeze*.91+.5,turned*dx*.83,turned*dy*.83)*turned);
+    return slope;
   }`
 
 // Small basins of Vacherot's garden into which threads of water fall: the middle, how far from

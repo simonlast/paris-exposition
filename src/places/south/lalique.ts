@@ -355,7 +355,13 @@ function quarter() {
             ? 0xcfcabb
             : 0xe2ddcf
           : wave(l + x0 * 3, y, y0 + ((y1 - y0) * l) / run)
-        return y < wet ? new Color(tone).multiplyScalar(0.4).getHex() : tone
+        // Beside the places where the jets land they throw it higher, in runs and drops.
+        const off = ((x + z) * Math.SQRT1_2 - 3.4) / 0.75,
+          reach = plain ? 0.2 : 0.62 * Math.exp(-off * off),
+          drips =
+            0.55 + 0.6 * cell(Math.floor(l * 14), 9) + 0.3 * cell(Math.floor(l * 26), Math.floor(y * 26))
+        const dark = y < wet ? 0.4 : y < reach * drips ? 0.55 : 1
+        return dark < 1 ? new Color(tone).multiplyScalar(dark).getHex() : tone
       },
     )
     return plain ? face : fuse(face, crests(x0, z0, y0, y1, run, dir))

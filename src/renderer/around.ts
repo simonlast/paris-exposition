@@ -348,16 +348,48 @@ export const aroundGLSL = `
     seen=aroundLight(look,aroundFar(look,slot,layer),slot,layer);
     return aroundFrom[slot].w;
   }
-  float poolAround(vec3 at,vec3 ray,out vec3 seen){
+  // Water that jets stir. Its waves send each ray elsewhere, and followed one by one they fall
+  // apart into dots. So what level water would mirror here tells how far things are, closing in
+  // on it in a few looks, and the wave only turns the ray. This costs a tenth of the way above.
+  float poolRough(vec3 at,vec3 ray,vec3 bent,out vec3 seen){
+    seen=vec3(0.);
+    int slot=-1;
+    for(int i=0;i<${slots};i++){
+      vec2 off=abs(at.xz-aroundOver[i].xy)-aroundOver[i].zw;
+      if(slot<0&&aroundFrom[i].w>0.&&max(off.x,off.y)<.3&&at.y>aroundLevel[i].x&&at.y<aroundLevel[i].y) slot=i;
+    }
+    if(slot<0) return 0.;
+    vec3 from=at-aroundFrom[slot].xyz,look=ray;
+    float off=length(from),b=dot(from,ray),far=0.;
+    for(int k=0;k<4;k++){
+      float s=max(aroundFar(look,slot,0),off+.01);
+      far=sqrt(max(0.,b*b-off*off+s*s))-b;
+      look=normalize(from+ray*far);
+    }
+    look=normalize(from+bent*max(.3,far));
+    vec2 p=aroundPlace(look,${f(zenith)})*vec2(${wide}.,${high}.);
+    // A pixel of steep water sees a wide piece of the picture.
+    for(int k=0;k<9;k++){
+      float turn=2.4*float(k)+.7,out_=.95*sqrt(float(k)+.5);
+      vec2 o=p+out_*vec2(cos(turn),sin(turn));
+      seen+=textureLod(around,vec2(o.x/${wide}.,(clamp(o.y,.5,${high}.-.5)+float(slot*${tall}))/${storeHigh}.),0.).rgb;
+    }
+    seen/=9.;
+    return aroundFrom[slot].w;
+  }
+  // The same for rough water: \`ray\` as level water would throw it back, \`bent\` as the wave does.
+  float poolShown(vec3 at,vec3 ray,vec3 bent,bool rough,out vec3 seen){
     vec3 still=vec3(0.);
-    float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,ray,still) : 0.;
+    float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,bent,still) : 0.;
     if(calm>=1.){ seen=still; return 1.; }
-    float known=poolTraced(at,ray,seen);
+    float known=rough?poolRough(at,ray,bent,seen):poolTraced(at,ray,seen);
     if(calm<=0.) return known;
     float whole=known+(1.-known)*calm;
     seen=mix(seen*known,still,calm)/max(1e-4,whole);
     return whole;
-  }`
+  }
+  float poolAround(vec3 at,vec3 ray,out vec3 seen){ return poolShown(at,ray,ray,false,seen); }
+  float poolStirred(vec3 at,vec3 ray,vec3 bent,out vec3 seen){ return poolShown(at,ray,bent,true,seen); }`
 
 // Copies one side into the round picture, with distances.
 const sheet = new T.Mesh(
