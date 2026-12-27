@@ -1361,7 +1361,11 @@ export async function world(
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
   let going: typeof awaited
-  const expect = (v: View) => {
+  // Whether that is only a place somebody may go to next.
+  let supposed = false
+  const expect = (v: View, guess = false) => {
+    const breaks = !guess || supposed
+    supposed = guess
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
     const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
@@ -1371,7 +1375,8 @@ export async function world(
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]
-    if (!file && camera.position.distanceTo(new T.Vector3(v.x, eyeLevel(v), v.z)) >= 20) library.leave()
+    if (breaks && !file && camera.position.distanceTo(new T.Vector3(v.x, eyeLevel(v), v.z)) >= 20)
+      library.leave()
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
       .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))
@@ -1399,23 +1404,25 @@ export async function world(
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
   /**
-   * Fetch what a photograph needs that may be opened next. A mere guess waits until all is there of
-   * the place where somebody is.
+   * Fetch what a photograph needs that is opened, or may be `next`. That waits until all is there of
+   * the place where somebody is or goes to, or its file would be broken off. A mere guess also waits
+   * until that is on the card.
    */
-  async function foresee(next: Match, guess = false) {
+  async function foresee(next: Match, why: 'opened' | 'pointed at' | 'guess' = 'opened') {
     if (!library) return
     const mine = ++fetching
-    if (guess) {
-      const here = going
-      const on = () => mine === fetching && here === going
-      await library.free()
+    const here = going
+    const on = () => mine === fetching && here === going
+    if (why !== 'opened' && !supposed) await library.free()
+    if (!on()) return
+    if (why === 'guess') {
       // What has come goes to the card first.
       for (let n = 0; n < 180 && on() && joined?.store()?.waits(); n++)
         await new Promise((done) => setTimeout(done, 16))
       if (!on()) return
     }
     const { x, y, z, yaw, pitch } = next
-    expect({ x, y, z, yaw, pitch })
+    expect({ x, y, z, yaw, pitch }, why !== 'opened')
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
       joined?.fetchAhead()
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
