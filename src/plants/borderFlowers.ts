@@ -689,7 +689,7 @@ function ivyLeaf(
 // large florets on long bare stalks. A47096S.
 export function ivyGeranium(w: Weave, heads = 0.42) {
   const dark: Rgb = [0.034, 0.056, 0.026],
-    fresh: Rgb = [0.225, 0.25, 0.105],
+    fresh: Rgb = [0.185, 0.207, 0.092],
     wire: Rgb = [0.15, 0.17, 0.085]
   const stems = 11
   for (let k = 0; k < stems; k++) {

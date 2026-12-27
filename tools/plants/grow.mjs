@@ -14,6 +14,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
+import { alsaceChestnut } from './alsaceChestnut.mjs'
 import { greekChestnut } from './greekChestnut.mjs'
 import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
@@ -52,6 +53,8 @@ const forms = [
   ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
+  // The young one before the house of Alsace (A48012).
+  { seed: 79, habit: 'traced', tall: 13.4, fine: 0.95, traced: alsaceChestnut },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -1114,7 +1117,7 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const count = n.shoot > (form.thick ?? 0.24) ? 0 : n.shoot ? (n.tip ? 5 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang || form.heads ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
+    const count = n.shoot > (form.thick ?? 0.24) ? 0 : n.shoot ? (n.tip ? 3 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang || form.heads ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -1128,17 +1131,17 @@ export function grow(form) {
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const size = n.shoot ? 0.15 + 0.11 * tier + 0.07 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
+      const size = n.shoot ? 0.19 + 0.14 * tier + 0.09 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
       const span = size * (form.fine ?? 1)
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
       // upper faces to someone in the street. Those of a tuft lie nearly level.
-      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.22 + 0.6 * tier + 0.35 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.26 + 0.6 * tier + 0.7 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
       const tuft = form.heads?.candles
-      const loose = n.shoot ? (tuft ? 0.34 : 0.4) : 0.75, open = n.shoot ? (tuft ? 0.32 : 0.5) : 0.3
+      const loose = n.shoot ? (tuft ? 0.6 : 0.8) : 0.75, open = n.shoot ? (tuft ? 0.32 : 0.5) : 0.3
       let up = unit([loose * (rnd() - 0.5) + out[0] * open, 1, loose * (rnd() - 0.5) + out[2] * open])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.
@@ -1266,7 +1269,7 @@ export function grow(form) {
       : form.airy
         ? 18000
         : form.hang || form.heads || form.traced
-          ? 32000
+          ? 23000
           : 24000
   console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
