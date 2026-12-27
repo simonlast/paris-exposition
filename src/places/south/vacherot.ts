@@ -256,6 +256,8 @@ function plank(long: number, w: number, h: number, seed: number, foot = (_z: num
   return fuse(side, ...caps)
 }
 // Nine cross timbers with a stepped joint at each tip rest on two long beams.
+// Middle of each of the nine rafters along the beams.
+const rafter = (i: number) => -1.94 + (i * 4.24) / 8 - 0.18
 function frame() {
   const parts: T.BufferGeometry[] = []
   const wood = (r: number) =>
@@ -270,7 +272,7 @@ function frame() {
     parts.push(plank(4.84, 0.22, 0.32, 40 + x, splay).translate(x, 2.93, 0))
   }
   for (let i = 0; i < 9; i++) {
-    const z = -1.94 + (i * 4.24) / 8 - 0.18
+    const z = rafter(i)
     const lay = (g: T.BufferGeometry, x: number) =>
       parts.push(g.rotateY(Math.PI / 2).translate(x, 3.23, z + 0.006 * Math.sin(i * 4)))
     lay(plank(1.62, 0.155, 0.17, 60 + i), 0)
@@ -966,10 +968,10 @@ function centrepiece() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(71, 0xdddad4),
     wet = 0x3a3d38
-  // Four square shafts with rounded arrises stand close together, dark in the
-  // joints between them. A46722S.
+  // Four shafts, nearly round, stand close together, dark in the joints between
+  // them. A46722S and, much closer, the large scan of A45500.
   const side = 0.0655,
-    soft = 0.024
+    soft = 0.05
   const plan = new T.Shape()
   plan.moveTo(-side + soft, -side)
   for (const [x, y, from] of [
@@ -1008,7 +1010,7 @@ function centrepiece() {
           // Lime and rust climb the foot of each shaft.
           const damp =
             0.075 + 0.045 * Math.sin(38 * x + 11) * Math.cos(31 * z) + 0.02 * Math.sin(90 * (x - z))
-          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xa0937a : 0xbfb499
+          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xc0b8a6 : 0xd0cabd
           return stone()
         },
       ),
@@ -1383,7 +1385,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
     0.42 * wide,
     0x0c120a,
   )
-  const n = Math.round(420 * wide * high)
+  const n = Math.round(760 * wide * high)
   grow(
     'yew',
     Array.from({ length: n }, (_, i) => {
@@ -1391,7 +1393,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
         a = i * 2.39996 + 0.4 * r()
       const bump = 1 + 0.2 * Math.sin(3 * a + 9 * t + x) * Math.sin(14 * t + z)
       const q = Math.max(0.01, 0.62 * reach(t) * bump)
-      const size = 0.36 + 0.1 * r()
+      const size = 0.29 + 0.09 * r()
       return {
         x: x + q * Math.cos(a) + lean[0] * t * high,
         y: y + 0.03 + t * (high - 0.14),
@@ -1404,7 +1406,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
           1,
           0.5 * Math.sin(a) * (1 - 0.8 * t),
         ).normalize(),
-        shade: 0.12 + 0.15 * r(),
+        shade: 0.26 + 0.2 * r(),
       }
     }),
   )
@@ -1659,8 +1661,43 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
     ],
   ],
 ]
+// Nasturtiums heap on the beams between the rafters and hang over the side that looks on the
+// court, orange above and yellow lower down. A45500 shows a bunch in each of the eight gaps.
+// The far beam is out of its sight and is inferred to have fewer.
+function garlands() {
+  const r = dice(45500)
+  const warm = [0xe58f2c, 0xeba23a, 0xf0b84a, 0xe07f26, 0xecc45c]
+  // How full each bunch is, from the left on the plate.
+  const full = [1, 0.7, 1, 1.05, 0.65, 0.75, 0.7, 0.8]
+  const lot: Seedling[] = []
+  for (const s of both)
+    full.forEach((k, i) => {
+      if (s < 0 && i % 3 === 1) return
+      const mid = (rafter(i) + rafter(i + 1)) / 2,
+        many = Math.round((s > 0 ? 14 : 7) * k)
+      for (let j = 0; j < many; j++) {
+        const top = j % 2 === 1
+        const out = (s * Math.PI) / 2 + 0.9 * (r() - 0.5)
+        const size = (top ? 0.5 : 0.55 + 0.35 * r()) * (0.75 + 0.3 * k)
+        lot.push({
+          x: s * (top ? 0.5 + 0.12 * r() : 0.67),
+          y: 3.39 + (top ? 0.12 * r() : 0.05 * r()),
+          z: mid + 0.4 * (r() - 0.5) * k,
+          size,
+          height: size * (top ? 0.7 : 0.85),
+          turn: out,
+          // The upper ones stand up from the beam, the others hang.
+          tilt: top
+            ? new T.Vector3(-0.9 * s, 1, 0.8 * (r() - 0.5)).normalize()
+            : new T.Vector3(0.1 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+          colour: warm[Math.floor(warm.length * r())],
+        })
+      }
+    })
+  grow('flowerTrail', lot)
+}
 // The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
-function pergola(clear: boolean) {
+function pergola(clear: boolean, flowers: boolean) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
@@ -1686,6 +1723,7 @@ function pergola(clear: boolean) {
         ),
       )
     relief('vacherot-frame', whole, 0, 0, 0, 1, 1, 1, 0xffffff)
+    if (flowers) return garlands()
     // Long shoots that have reached the beams and lie across them.
     grow(
       'spray',
@@ -1946,7 +1984,7 @@ function garden() {
         1,
         0xffffff,
       )
-      if (!house) pergola(k === 1)
+      if (!house) pergola(k === 1, !k)
       // Behind the low wall the hedge runs on below its neighbours (A45500).
       if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0)
       if (k === 1)
