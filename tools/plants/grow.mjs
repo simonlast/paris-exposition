@@ -54,7 +54,7 @@ const forms = [
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // The young one before the house of Alsace (A48012).
-  { seed: 79, habit: 'traced', tall: 13.4, fine: 0.95, traced: alsaceChestnut },
+  { seed: 79, habit: 'traced', tall: 13.4, fine: 0.6, traced: alsaceChestnut },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
