@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { wishes } from '../../src/marquetry/wishes.ts'
+import { foremost, wishes } from '../../src/marquetry/wishes.ts'
 
 const turn = () => new Promise((done) => setTimeout(done))
 
@@ -37,4 +37,20 @@ test('What is missed most goes first, however late it was asked for', async () =
   ends.get(4)[0]()
   await turn()
   assert.ok(!wanted.busy())
+})
+
+test('The foremost never waits for others to end', async () => {
+  const wanted = wishes(1)
+  const went = []
+  for (const [id, by] of [
+    [1, 2],
+    [2, 9],
+    [3, 5],
+  ])
+    wanted.add(id, by, () => (went.push(id), new Promise(() => {})))
+  await turn()
+  wanted.rank(3, foremost + 1)
+  wanted.add(4, foremost + 2, () => (went.push(4), new Promise(() => {})))
+  await turn()
+  assert.deepEqual(went, [2, 4, 3])
 })

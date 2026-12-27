@@ -328,11 +328,12 @@ const bankDust = `
         bool gate=abs(surfacePoint.x)<63.&&abs(surfacePoint.z+123.)<40.;
         bool court=surfacePoint.z>470.&&abs(surfacePoint.x)<90.;
         // No photograph shows the stones of this square end. Towards the bridge ever more dust
-        // lay on them (A45523S, A46151S, A45534), and from the air the tone climbs evenly from
-        // z -146 to -122 with no line in it. 'veil' is that film, 'rim' the dust deep enough to hide stones.
+        // lay on them (A45523S, A46151S, A45534), and from the air the tone climbs evenly with no line
+        // in it. Before Italy they still lay bare, .36 to .39 as bright as its sunlit wall in June and in
+        // November (A45523S, A47919S). 'veil' is that film, 'rim' the dust deep enough to hide stones.
         float south_y=surfacePoint.z+9.*(slowWear.b-.5)+5.*(midWear.b-.5), aside_=abs(surfacePoint.x-3.)+6.*(slowWear.g-.5);
-        float veil=gate?max(smoothstep(-154.,-114.,south_y),smoothstep(26.,44.,aside_)):0.;
-        float rim=gate?max(max(smoothstep(-126.,-92.,south_y),smoothstep(34.,54.,aside_)),smoothstep(-2.,.2,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
+        float veil=gate?max(smoothstep(-130.,-98.,south_y),smoothstep(26.,44.,aside_)):0.;
+        float rim=gate?max(max(smoothstep(-114.,-90.,south_y),smoothstep(34.,54.,aside_)),smoothstep(-2.,.2,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
         // Dry roads were as pale as the pavements (A45486, A47154, A47967S). Loose
         // stone gathers against the kerb.
         float verge_=smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x));
@@ -559,6 +560,8 @@ ${slabs}
             float dusted=gate?mix(.56+.34*way.z,1.,.6*veil):orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
             g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.-.8*veil:0.));
             g.tilt=g.tilt*turn;
+            // Where no dust has blown over it, the granite before Italy is a mid grey (A45523S, A47919S).
+            if(gate) g.colour*=mix(.82,1.,max(veil,rim));
             if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).
@@ -722,8 +725,16 @@ ${soil}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).
+        vec3 soil_=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
         if(!upright&&surfacePoint.y<-5.5&&surfacePoint.x<-66.&&surfacePoint.x>-222.&&surfacePoint.z<0.)
-          diffuseColor.rgb*=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
+          diffuseColor.rgb*=soil_;
+        // Across the river the path is pale. The earth thrown up along the poster fence and the slope
+        // behind it, up to the wall of the street, are browner (A45420S).
+        if(!upright&&surfacePoint.y<-4.&&surfacePoint.x<-40.&&surfacePoint.x>-178.&&surfacePoint.z>56.){
+          vec2 shore_=vec2(surfacePoint.x-.1*(surfacePoint.z-56.),surfacePoint.z-56.+.1*surfacePoint.x)*.99504;
+          float planted_=smoothstep(-104.,-102.,shore_.x)*(1.-smoothstep(-67.,-65.,shore_.x));
+          diffuseColor.rgb*=mix(vec3(1.),soil_,smoothstep(-.35,.35,shore_.y-mix(12.8,7.3,planted_)+1.2*(midWear.g-.5)));
+        }
       `,
         )
         .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')

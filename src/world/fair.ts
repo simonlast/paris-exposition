@@ -396,13 +396,26 @@ export const sections: readonly Section[] = [
     ],
   },
   {
+    name: 'Porte d’Honneur to the Petit Palais',
+    kind: 'wall',
+    height: 2.3,
+    sure: 2,
+    from: 'plan VII, CNAM-III-5',
+    line: [
+      [35.7, -195.8],
+      [46.3, -195.8],
+      [52.9, -195.1],
+      [67.3, -197.1],
+    ],
+  },
+  {
     name: 'Petit Palais garden',
     kind: 'boards',
     height: 2.4,
     sure: 2,
     from: 'plan VI',
     line: [
-      [65.4, -196.3],
+      [67.3, -197.1],
       [126.4, -221.1],
       [129.1, -218.5],
       [141.3, -220.7],
@@ -471,7 +484,24 @@ export function edge(x: number, z: number) {
   return best
 }
 // Metres outside the fair, and 0 within it.
-export const beyond = (x: number, z: number) => (inFair(x, z) ? 0 : edge(x, z).away)
+export function beyond(x: number, z: number) {
+  if (inFair(x, z)) return 0
+  // A map asks this of thousands of points while the page opens, so nothing is made here.
+  let least = Infinity
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const from = outline[j],
+      to = outline[i]
+    const dx = to[0] - from[0],
+      dz = to[1] - from[1],
+      px = x - from[0],
+      pz = z - from[1]
+    const t = Math.max(0, Math.min(1, (px * dx + pz * dz) / (dx * dx + dz * dz)))
+    const right = px - dx * t,
+      down = pz - dz * t
+    least = Math.min(least, right * right + down * down)
+  }
+  return Math.sqrt(least)
+}
 
 /** How low an eye may go so many metres outside. The lowest way rises with the distance. */
 export const riseBeyond = (out: number) => 5 + out * 0.8

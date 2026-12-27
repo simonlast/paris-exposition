@@ -2,7 +2,6 @@
 Offsets below are relative to crops on the source scan, never display pixels.
 Output units metres, x toward east, z toward Invalides, origin on the bridge.
 """
-from pathlib import Path
 from math import atan, degrees
 import json
 
@@ -107,5 +106,6 @@ for n,name,u,v,w,d in [(118,'Art en Alsace',150,532,39,16),(119,'Pavillon alsaci
 (59,'Galerie du quai',543,104,282,16),(59,'Galerie du quai',865,69,286,16),
 (59,'Galerie du quai',1200,34,273,16),(60,'Pavillon du quai',163,155,72,32)]:
     add(n,name,(-455-u)*.47,(410-v)*.47,w*.47,d*.47,6 if n==59 else 10,'gallery' if n==59 else 'hall',-5.71,'A48011' if n==120 else '')
-Path('src/world/places.json').write_text(json.dumps(places,ensure_ascii=False,indent=1)+'\n')
-print(len(places),'volumes')
+# Many plots have been measured anew since, so this only shows what the plan alone gives and writes nothing.
+if __name__ == '__main__':
+    print(json.dumps(places,ensure_ascii=False,indent=1))

@@ -33,7 +33,7 @@ export const pit = { west: 0, east: 31.1, north: -6.5, south: 5.8 }
 // Underfoot, in the frame of the fair.
 export function moserFloorAt(x: number, z: number) {
   const [u, v] = [x - origin.x, z - origin.z]
-  return u > pit.west && u < pit.east && v > pit.north && v < pit.south ? level(u, v) - drop : 0
+  return inMoserFloor(x, z) ? level(u, v) - drop : 0
 }
 
 // The ring of water is open to the west. The plan ends it 64 degrees either side of the canal.
@@ -76,13 +76,10 @@ bool moserFloor(vec2 p){
   return q.x>${pit.west.toFixed(2)}&&q.x<${pit.east.toFixed(2)}&&q.y>${pit.north.toFixed(2)}&&q.y<${pit.south.toFixed(2)};
 }
 `
-/** The same for the grass, which leaves these places out before it is drawn (src/plants/meadow.ts). */
+/** The same for the grass, which leaves the garden out before it is drawn (src/plants/meadow.ts). */
 export function inMoserFloor(x: number, z: number) {
-  const [p, q] = [x - origin.x, z - origin.z]
-  return (
-    (Math.hypot(p, q) < ring.out - 0.05 && p > -2.3) ||
-    (p > 4.4 && p < 28.5 && ((q > -2 && q < 2.12) || (p > 22 && Math.abs(q) < 2.6)))
-  )
+  const [u, v] = [x - origin.x, z - origin.z]
+  return u > pit.west && u < pit.east && v > pit.north && v < pit.south
 }
 export const jars = [0, 1, 2, 3].map((k): Point => [8.53 + 3.58 * k, -2.3])
 export const jar = { r: 0.46, high: 0.95 }

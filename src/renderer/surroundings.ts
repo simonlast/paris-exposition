@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { beyond } from '../world/fair.ts'
+import { beforehand } from '../loading/beforehand/index.ts'
 import { horizonGLSL } from './air.ts'
+import { middle, reach, size, span } from './hazeMap.ts'
 
 // How thick the haze over the city beyond the fair gets when you look at it
 // from the air: 0 leaves it alone, 1 is the full weight. The one number to turn.
@@ -8,42 +9,12 @@ export const fade = 1
 // Eye heights in metres where the haze begins and where it is complete.
 const from = 35,
   full = 380
-// Metres outside the fair held by the map. Farther out all is haze.
-const reach = 600
 
 export const risen = (y: number) => fade * T.MathUtils.smoothstep(y, from, full)
 
-// Metres outside the fair, drawn once as a small soft map. The outline has
-// sharp corners. Averaging it over a few cells keeps them from showing.
-const size = 128,
-  span = 3200,
-  middle = [-230, 100]
+// Metres outside the fair, as a small soft map.
 export function surroundings() {
-  const raw = new Float32Array(size * size)
-  for (let j = 0; j < size; j++)
-    for (let i = 0; i < size; i++) {
-      const away = beyond(
-        middle[0] + ((i + 0.5) / size - 0.5) * span,
-        middle[1] + ((j + 0.5) / size - 0.5) * span,
-      )
-      raw[j * size + i] = 1 - Math.exp(-away / reach)
-    }
-  const data = new Uint8Array(size * size)
-  for (let j = 0; j < size; j++)
-    for (let i = 0; i < size; i++) {
-      let sum = 0,
-        weight = 0
-      for (let v = -2; v <= 2; v++)
-        for (let u = -2; u <= 2; u++) {
-          const x = Math.min(size - 1, Math.max(0, i + u)),
-            y = Math.min(size - 1, Math.max(0, j + v))
-          const w = 1 / (1 + u * u + v * v)
-          sum += raw[y * size + x] * w
-          weight += w
-        }
-      data[j * size + i] = Math.round((sum / weight) * 255)
-    }
-  const map = new T.DataTexture(data, size, size, T.RedFormat)
+  const map = new T.DataTexture(beforehand('haze'), size, size, T.RedFormat)
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
   return map

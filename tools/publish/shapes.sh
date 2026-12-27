@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sends the shapes in dist-shapes to their own home, a bucket at Cloudflare R2. A file is
+# Sends the shapes and other large files in dist-shapes to their own home, a bucket at Cloudflare R2. A file is
 # named by what is in it, so one that is there already is right, and old ones stay for
 # visitors with an older page. Runs before the page that asks for them goes live.
 #
@@ -10,13 +10,18 @@ bucket=${1:-paris-exhibition}
 export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
 home=(--endpoint-url "$(cat "$(dirname "$0")/bucket.txt")")
 aws configure set default.s3.max_concurrent_requests 20
-aws s3 sync dist-shapes "s3://$bucket" "${home[@]}" --size-only --no-progress --only-show-errors \
-  --content-type application/octet-stream --cache-control 'public, max-age=31536000, immutable'
+kinds=(bin:application/octet-stream webp:image/webp jpg:image/jpeg jpeg:image/jpeg png:image/png)
+for kind in "${kinds[@]}"; do
+  aws s3 sync dist-shapes "s3://$bucket" "${home[@]}" --size-only --no-progress --only-show-errors \
+    --exclude '*' --include "*.${kind%%:*}" --content-type "${kind#*:}" \
+    --cache-control 'public, max-age=31536000, immutable'
+done
 # Nothing may be missing when the page goes live.
 aws s3api list-objects-v2 --bucket "$bucket" "${home[@]}" --query 'Contents[].Key' --output text |
-  tr '\t' '\n' | sort > /tmp/there
-missing=$(ls dist-shapes | sort | comm -23 - /tmp/there | wc -l)
-echo "$(ls dist-shapes | wc -l) shapes files, $missing missing"
+  tr '\t' '\n' | LC_ALL=C sort > /tmp/there
+find dist-shapes -type f -printf '%P\n' | LC_ALL=C sort > /tmp/here
+missing=$(LC_ALL=C comm -23 /tmp/here /tmp/there | wc -l)
+echo "$(wc -l < /tmp/here) files, $missing missing"
 [ "$missing" = 0 ]
 # Where each shape lies in them, for the next machine that would cut it (tools/cutBefore.mjs).
 if [ -f dist-shapes.json ]; then

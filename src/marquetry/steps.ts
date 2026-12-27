@@ -3,7 +3,8 @@
 // shapes of its own (steps.worker.ts). One other worker fetches for all of them and says what
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
-import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import type { Cut } from './drawn.ts'
+import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
 
@@ -13,6 +14,8 @@ export type Where = number[]
 /** What a reader is told, and what it gets when it asked for something itself. */
 export type Order =
   | { read: number; where: Where; step: number }
+  /** The same for pieces from the file of a place. */
+  | { read: number; where: Where; cut: Cut }
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
   /** What was read early and not asked for can go. */
@@ -22,39 +25,43 @@ export type Order =
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
+  /** A part of the file of the place with that number. */
+  | { need: number; part: number; of: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
 export type Read = { pieces: Piece[] | Parcel; move: Transferable[] }
 
 /**
- * Which of `many` readers has a step. Neighbours share blocks, so small shapes that lie together
- * go to the same one. A large one is shared out: a step is written against simpler ones, so each
- * of its rough steps goes to a reader with all that comes from it.
+ * Shares shapes out among `many` readers. Each has whole shapes, as a step is written against
+ * simpler ones of its own: shared among several, those were read once by each. Whoever has the
+ * least to do gets a shape when it is first asked for, and keeps it, since what is read of it stays
+ * there for a while. A shape that nobody asked for in the last `rests` steps is shared out anew, or
+ * after some places one reader could have most of the next.
  */
-export function sharer(many: number, headOf: (where: Where) => Uint32Array<ArrayBuffer>) {
-  const roots = 8 * many
-  const shares = new Map<number, Uint32Array | undefined>()
-  function share(where: Where) {
-    const { begin, step } = readPieces(headOf(where))
-    const steps = begin.length - 1
-    if (steps < 2 * roots) return
-    // The first simpler step under each. The simplest pieces of all belong to none.
-    const under = new Int32Array(steps).fill(-1)
-    for (let s = 0; s < steps; s++)
-      for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) under[step[i]] = s
-    const of = new Uint32Array(steps)
-    for (let s = 0; s < steps; s++) of[s] = s < roots || under[s] < 0 ? s % many : of[under[s]]
-    return of
-  }
-  return (where: Where, step: number) => {
-    if (many < 2) return 0
-    if (!shares.has(where[0])) shares.set(where[0], share(where))
-    const own = shares.get(where[0])
-    if (own) return own[step]
-    // The finest stretch of its body comes last: its end, its file and where it begins there.
-    const file = where.length > 5 ? where[where.length - 2] : 0
-    return (file || where[0] >> 4) % many
+export function sharer(many: number, rests = 20000) {
+  const has = new Map<number, { reader: number; busy: number; last: number }>()
+  const busy = new Array<number>(many).fill(0)
+  let count = 0
+  return {
+    /** The reader of a shape, which gets so many steps of it to read. */
+    give(where: Where, steps = 1) {
+      count += steps
+      let one = has.get(where[0])
+      if (!one) has.set(where[0], (one = { reader: -1, busy: 0, last: count }))
+      if (one.reader < 0 || (!one.busy && count - one.last > rests))
+        one.reader = busy.indexOf(Math.min(...busy))
+      one.last = count
+      one.busy += steps
+      busy[one.reader] += steps
+      return one.reader
+    },
+    /** It has read them. */
+    done(where: Where, steps = 1) {
+      const one = has.get(where[0])!
+      one.busy -= steps
+      busy[one.reader] -= steps
+    },
   }
 }
 
@@ -81,7 +88,11 @@ export function steps({
   const waiting = new Map<number, [done: (bytes: Bytes) => void, failed: (error: Error) => void]>()
   // Each kind of need has a number put in, by which its answer is known.
   const get = (
-    what: { head: Where } | { file: number; block: number } | { where: Where; from: number; to: number },
+    what:
+      | { head: Where }
+      | { part: number; of: number }
+      | { file: number; block: number }
+      | { where: Where; from: number; to: number },
   ) =>
     new Promise<Bytes>((done, failed) => {
       const need = needs++
@@ -91,12 +102,11 @@ export function steps({
 
   const held = new Map<string, { bytes: Promise<Bytes>; size: number }>()
   let used = 0
-  function blockOf(file: number, block: number) {
-    const name = `${file} ${block}`
+  function kept(name: string, bring: () => Promise<Bytes>, failed: () => void) {
     let found = held.get(name)
     if (found) held.delete(name)
     else {
-      const one = (found = { bytes: get({ file, block }).then(unpack), size: 0 })
+      const one = (found = { bytes: bring().then(unpack), size: 0 })
       one.bytes.then(
         ({ length }) => {
           used += one.size = length
@@ -109,7 +119,7 @@ export function steps({
         },
         () => {
           held.delete(name)
-          tell({ broken: [file, block] })
+          failed()
         },
       )
     }
@@ -117,6 +127,18 @@ export function steps({
     held.set(name, found)
     return found.bytes
   }
+  const blockOf = (file: number, block: number) =>
+    kept(
+      `${file} ${block}`,
+      () => get({ file, block }),
+      () => tell({ broken: [file, block] }),
+    )
+  const partOf = (of: number, part: number) =>
+    kept(
+      `part ${of} ${part}`,
+      () => get({ part, of }),
+      () => {},
+    )
   /** Bytes of a shape's body, from one place to another. */
   const bodyOf = (where: Where) => async (from: number, to: number) => {
     const out = new Uint8Array(to - from)
@@ -164,7 +186,14 @@ export function steps({
   async function stepOf(where: Where, step: number): Promise<Read> {
     const { told, read } = await shapeOf(where)
     // What was read stays here, as finer steps are written against it.
-    const list = await read(step)
+    return handed(await read(step), told)
+  }
+  /** Pieces from the file of a place. Nothing is written against them, so none stay. */
+  async function cutOf(where: Where, { of, part, from, which }: Cut) {
+    const { told } = await shapeOf(where)
+    return handed(readAlone(told, which, await partOf(of, part), from), told)
+  }
+  function handed(list: Piece[], told: Pieces): Read {
     if (packs) {
       const parcel = packUp(list, told)
       return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
@@ -179,7 +208,7 @@ export function steps({
     return { pieces, move: pieces.map(({ rows }) => rows.buffer) }
   }
 
-  // The page asks for the first view only once the scene stands, seconds after its file has come.
+  // The page asks for a first view only once the scene stands, seconds after it is known.
   // Until then its steps are read here, so that they need only be handed over. Each once.
   const early = new Map<string, Promise<Read> | undefined>()
   async function readEarly(some: [where: Where, steps: number[]][]) {
@@ -202,7 +231,7 @@ export function steps({
         since = performance.now()
       }
     }
-    // Several, as some wait for their part of the file.
+    // Several, as some wait for the line.
     await Promise.all(Array.from({ length: 16 }, next))
   }
 
@@ -214,7 +243,18 @@ export function steps({
     }
     if ('early' in order) return void readEarly(order.early)
     if ('late' in order) return early.clear()
-    const { read: id, where, step } = order
+    const { read: id, where } = order
+    if ('cut' in order) {
+      const { cut } = order
+      return void cutOf(where, cut)
+        .then(
+          (read) => give(id, read),
+          // Its steps come block by block then, which was said once for all.
+          () => give(id),
+        )
+        .finally(() => tell({ read: id }))
+    }
+    const { step } = order
     const name = `${where[0]} ${step}`
     const read = early.get(name) ?? stepOf(where, step)
     early.delete(name)

@@ -35,7 +35,7 @@ async function trace(page) {
         const file = url.split('/src/')[1]?.split('?')[0]
         if (!file) continue
         site ??= file + ':' + (lineNumber + 1) + ' ' + functionName
-        if (file === 'district.ts' && functionName === 'district') {
+        if (file === 'places/district.ts' && functionName === 'district') {
           builders.set(site, (builders.get(site) ?? 0) + 1)
           break
         }

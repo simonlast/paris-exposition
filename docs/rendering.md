@@ -34,16 +34,16 @@ On a Mac every separate object costs 10 to 20 µs and a piece of a joined object
 
 A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
 
-| What the mesh does | What to do |
-|---|---|
-| Swaps its shape with distance | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
-| Draws fewer triangles with distance | `thinsBy(mesh, share)` |
-| Is filled again as the visitor walks | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
-| Hangs from something that moves | `movesAlone(group)` |
-| Needs to know who looks at it | `whenSeen(mesh, tell)` |
-| Carries a number for each copy | One instanced attribute of up to four parts |
-| Shows, hides or changes layers | Nothing. The mesh object still decides |
-| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart |
+| What the mesh does                                     | What to do                                                                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Swaps its shape with distance                          | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
+| Draws fewer triangles with distance                    | `thinsBy(mesh, share)`                                                                                                 |
+| Is filled again as the visitor walks                   | Give `instanceMatrix` dynamic usage and set `boundingSphere`                                                           |
+| Hangs from something that moves                        | `movesAlone(group)`                                                                                                    |
+| Needs to know who looks at it                          | `whenSeen(mesh, tell)`                                                                                                 |
+| Carries a number for each copy                         | One instanced attribute of up to four parts                                                                            |
+| Shows, hides or changes layers                         | Nothing. The mesh object still decides                                                                                 |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart                                                              |
 
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
@@ -65,8 +65,8 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 
 A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller sizes. [keep.ts](../src/renderer/keep.ts) keeps each picture on the card at the size that the nearest thing using it can show, and fetches the finer sizes as the visitor comes closer. Fair pictures loaded through `Pictures` or `fetchPicture` take part by themselves. They also open that way: a build puts small versions in one file ([smallPictures.mjs](../tools/smallPictures.mjs)), and `keep.ts` fetches the full ones that the opening view needs, or that it cannot judge, before the first picture.
 
+- The card packs pictures at rest in blocks, which take a quarter of the room ([packAway.ts](../src/renderer/packAway.ts)). What it made in one visit the browser keeps in files of its own (up to 1.2 GB, [keptBlocks.ts](../src/renderer/keptBlocks.ts)), and the next visit has those pictures in blocks from the start, without fetching, unpacking or packing them. It also keeps which ones look worse in blocks. A picture that hangs only in a `normalMap` slot may be further off than others, as nobody sees that where slopes change from dot to dot. They go by the name a build gives them, so while developing nothing is kept. Raise `packedAs` in `src/marquetry/blocks.ts` whenever blocks are made in another way. `node tests/marquetry/keptBlocks.mjs` makes two visits.
 - The most stretched part of a shape decides, so an atlas with one enlarged swatch stays large. Give enlarged parts their own picture.
 - A picture stays whole when its finish cuts holes with it, when it is filled again later, when its coordinates are turned, or when the shader reads it in a way that [reads.ts](../src/renderer/reads.ts) cannot follow.
 - Finer sizes are asked for one second ahead of the walk, and for the end of a flight when it starts. One that comes late sharpens gently.
 - It never drops sizes while the pictures fit in 350 MB. Tools that open the scene without a start view keep everything whole.
-

@@ -8,3 +8,5 @@ research/raw/
 .test/
 *.log
 __pycache__/
+/public/light/truth
+/public/light/air

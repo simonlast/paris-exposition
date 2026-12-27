@@ -71,6 +71,8 @@ export class Crowd extends T.LOD {
       count: this.order.length,
     }))
     this.members = []
+    // Nothing is left to choose for the eye.
+    this.autoUpdate = false
     this.clear()
     return parts
   }

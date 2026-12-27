@@ -1,10 +1,19 @@
-import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../light/look.ts'
-import type { LightPlate } from '../archive/surveys/lightPlates.ts'
+import {
+  aloftHold,
+  dayLight,
+  exposureGLSL,
+  filmGLSL,
+  globalLook,
+  walkAir,
+  walkSky,
+  walkWhites,
+} from '../light/look.ts'
+import type { LightPlate } from '../light/truth.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { beamsPass } from './beams.ts'
-import { fineName, fineUnit } from './fine.ts'
+import { softHere, softUnit } from '../light/air.ts'
+import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -39,9 +48,6 @@ export const look = {
   knee: 0.45,
   colour: 0.92,
 }
-
-// How much of the sun a metre of dusty air throws aside.
-const dust = 0.003
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -144,6 +150,8 @@ export function contactPass() {
     outside: { value: surroundings() },
     recession: { value: 0 },
     skyHeld: { value: 1 },
+    // How far the eye has risen above the ground, from 0 to 1, for its exposure.
+    aloft: { value: 0 },
     solarDirection: { value: new T.Vector3(0, 1, 0) },
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
@@ -151,12 +159,11 @@ export function contactPass() {
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
-    looked: { value: new T.Vector2(fineName ? fineUnit / Math.PI : 0, 0) },
-    beams: { value: null as T.Texture | null },
-    beaming: { value: 0 },
+    looked: { value: new T.Vector2(lightKept ? softUnit / Math.PI : 0, 0) },
+    softHere,
+    // Where this picture lies in the whole of a photograph: left, bottom, width, height.
+    part: { value: new T.Vector4(0, 0, 1, 1) },
   }
-  const beams = beamsPass(uniforms)
-  if (beams) uniforms.beams.value = beams.texture
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
   const plated = plateQuad({
@@ -176,7 +183,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,beaming;uniform sampler2D beams;uniform vec2 looked;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,softHere;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -276,13 +283,6 @@ export function contactPass() {
      rgb=recede(rgb,metres,eye,recession);
     }
     // A block of four by four holds every start of the march once.
-    if(beaming>0.){
-     float sum=0.;
-     for(int y=0;y<4;y++)for(int x=0;x<4;x++)sum+=textureLod(beams,st+pixels*2.*(vec2(x,y)-1.5),0.).x;
-     vec3 lit=beaming*sum/16.*vec3(1.,.9,.74);
-     source+=lit;
-     rgb+=lit;
-    }
     vec3 c=gain*iris*mix(source,rgb,strength);
     if(walk>0.){
      // A wide open eye would turn the veil into fog.
@@ -290,12 +290,15 @@ export function contactPass() {
      float older=looked.x>0.?looked.y:1.;
      c=mix(c,gain*iris*min(veil(),vec3(2.5)),mix(.006,.03/iris,older));
      c+=dazzle()*mix(.5,1.,older);
-     vec2 q=st-.5;
+     vec2 q=part.xy+st*part.zw-.5;
      c*=1.-.32*older*dot(q,q);
     }
     vec3 plate;
     if(looked.x>0.&&walk>0.){
-     plate=lookFilm(c);
+     // Corners finer than the cells of the soft light stay a little too light in it. Beside light
+     // that was traced for every dot, only the darkest tones of the walk were off.
+     float dim=dot(c,vec3(.2126,.7152,.0722));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
@@ -314,7 +317,7 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D zBuffer;
-   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal;
+   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,walk,softHere;uniform vec2 looked;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
@@ -325,12 +328,20 @@ export function contactPass() {
     return vec3(ray.xy*at+ray.zw,-1.)*texelFetch(coarse,cell,0).x;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
+   // The way the face runs. Over seven pixels where this one lies on their line, or a reed as
+   // wide as a pixel would tilt it.
+   vec3 slope(vec3 p,vec2 e,float unseen){
+    vec3 a=point(st+3.*e)-p,b=p-point(st-3.*e);
+    if(length(cross(a,b))<unseen*length(a+b))return a+b;
+    return closer(point(st+e)-p,p-point(st-e));
+   }
    float contact(vec3 p,float seed,float start){
     if(p.z< -160.)return 1.;
-    vec2 ex=vec2(pixels.x,0.),ey=vec2(0.,pixels.y);
-    vec3 x=closer(point(st+ex)-p,p-point(st-ex));
-    vec3 y=closer(point(st+ey)-p,p-point(st-ey));
-    vec3 n=normalize(cross(x,y));
+    // Metres of a pixel and a half, and never more than 2 cm. Reeds and fillets that stand
+    // out less than this fall into step with the turns of the samples and would draw arcs on
+    // their wall.
+    float unseen=min(-1.6*p.z/focal,.02);
+    vec3 n=normalize(cross(slope(p,vec2(pixels.x,0.),unseen),slope(p,vec2(0.,pixels.y),unseen)));
     float radius=clamp(-p.z*.033,.072,.47),wide=1.7,sum=0.,room=0.;
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
@@ -348,7 +359,7 @@ export function contactPass() {
      vec2 u=st+pixels*round(dir*max(1.75,r*r*span));
      vec3 delta=point(u)-p;
      float d=length(delta);
-     sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
+     sum+=max(0.,(dot(n,delta)-max(.001,unseen))/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
     }
     }
     #pragma unroll_loop_end
@@ -368,7 +379,11 @@ export function contactPass() {
     }
     #pragma unroll_loop_end
     float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
-    return near*(1.-min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
+    // Soft light that was traced ahead knows eaves, corners and steps, and would be darkened twice.
+    // Only what is smaller than its cells of half a metre is left to add.
+    // Farther off they are one and two metres wide, and flutes and mouldings lose what they know of them.
+    float known=walk>0.?softHere*(1.-looked.y)*mix(1.,.3,smoothstep(16.,56.,-p.z)):0.;
+    return mix(near,1.,.25*known)*(1.-(1.-known)*min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
     // Sixteen turns, each once in every block of four by four.
@@ -444,6 +459,7 @@ export function contactPass() {
         meter: uniforms.meter,
         zBuffer: uniforms.zBuffer,
         looked: uniforms.looked,
+        aloft: uniforms.aloft,
         walk: uniforms.walk,
         outside: { value: new T.Vector4(1, 1, 0.5, 0.16) },
       },
@@ -452,7 +468,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -486,10 +502,19 @@ export function contactPass() {
     if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
-    if(looked.x>0.&&walk>0.)wanted=mix(lookExposure(looked.x),wanted,looked.y);
+    if(looked.x>0.&&walk>0.){
+     // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
+     // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
+     float seen=lookExposure(looked.x);
+     seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
+     wanted=mix(seen,wanted,looked.y);
+    }
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // and back finds the picture as it was, and not a darker one that opens for three seconds.
+    float slow=wanted>before?.9:.4;
+    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
+    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
@@ -534,6 +559,7 @@ export function contactPass() {
     faced.copy(camera.quaternion)
     uniforms.lapse.value = jumped ? -1 : dt
   }
+  const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms, contactShade)
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
@@ -544,34 +570,33 @@ export function contactPass() {
     scene: T.Scene,
     camera: T.PerspectiveCamera,
     strength: number,
-    ev = 0,
-    walk = true,
+    // How the eye opens: as one walks, for a new picture, or not at all for a part of the last one.
+    opens: 'eases' | 'at once' | 'stays' = 'eases',
     sun?: T.Vector3,
     clear = 1,
     time = 0,
-    plate?: { light: LightPlate; window: T.Vector4; paint: (draw: () => void) => void },
+    part = whole,
+    plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
   ) => {
-    if (sun && walk) {
+    if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
       uniforms.sun.value.set(d.x, d.y, d.z, clear)
       uniforms.solarDirection.value.copy(sun)
       uniforms.cloudCover.value = 1 - clear
     } else uniforms.sun.value.set(0, 0, 1, 0)
-    uniforms.walk.value = Number(walk)
-    uniforms.recession.value = walk ? risen(camera.position.y) : 0
-    uniforms.skyHeld.value = walk ? heldSky(walkAir) : 1
+    uniforms.recession.value = risen(camera.position.y)
+    uniforms.skyHeld.value = heldSky(walkAir)
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
     // From the air crowns and shaded roofs fill most of the view, and a photographer
     // opens up a little for them. The iris takes it back over sunlit paving.
     const { y } = camera.position
-    const above = walk
-      ? 0.2 * T.MathUtils.smoothstep(y, 20, 120) - 0.1 * T.MathUtils.smoothstep(y, 130, 330)
-      : 0
+    const above = 0.2 * T.MathUtils.smoothstep(y, 20, 120) - 0.1 * T.MathUtils.smoothstep(y, 130, 330)
     uniforms.looked.value.y = housed.value
+    uniforms.aloft.value = T.MathUtils.smoothstep(y, 4, 24)
     // The rule of the one look sees for itself how much roof and crown the view holds.
-    uniforms.gain.value = 2 ** (ev + (uniforms.looked.value.x > 0 ? above * housed.value : above))
-    const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
+    uniforms.gain.value = 2 ** (uniforms.looked.value.x > 0 ? above * housed.value : above)
+    const { balance, depth, open, glance } = daylight
     // Under the trees the eye makes up for more of the missing light. Rooms and views
     // from the air keep what they had.
     const under = (1 - housed.value) * (1 - T.MathUtils.smoothstep(y, 6, 30))
@@ -586,6 +611,7 @@ export function contactPass() {
       depth,
     )
     uniforms.strength.value = strength
+    uniforms.part.value.copy(part)
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width, height } = renderer.domElement
@@ -610,7 +636,7 @@ export function contactPass() {
       })
       steady.reset()
       dazzled = false
-      plated.show(renderer, plate.light, bare.texture, plate.window, camera.position.y)
+      plated.show(renderer, plate.light, bare.texture, part, plate.held, camera.position.y)
       return
     }
     probe?.begin('contact', gl)
@@ -622,8 +648,10 @@ export function contactPass() {
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
     }
-    if (sun && walk) {
+    if (opens === 'stays') dazzled = false
+    else if (sun) {
       elapsed(camera, time)
+      if (opens === 'at once') uniforms.lapse.value = -1
       renderer.setRenderTarget(disc)
       renderer.render(watch, screen)
     } else {
@@ -632,9 +660,11 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? eyeRange(camera.position) : 1
-    renderer.setRenderTarget(next)
-    renderer.render(iris, screen)
+    iris.material.uniforms.reach.value = eyeRange(camera.position)
+    if (opens !== 'stays') {
+      renderer.setRenderTarget(next)
+      renderer.render(iris, screen)
+    }
     if (probe?.light)
       for (const [target, held] of [
         [next, probe.light.iris] as const,
@@ -645,20 +675,13 @@ export function contactPass() {
         renderer.setRenderTarget(target)
         renderer.render(holding, screen)
       }
-    uniforms.opened.value = next.texture
-    eyes.reverse()
-    // A photograph is compared as a single exact frame.
-    if (walk) {
-      uniforms.steady.value = steady.render(renderer, camera, width, height)
-      uniforms.crisp.value = steady.crisp()
-    } else {
-      steady.reset()
-      uniforms.crisp.value = 0
-      uniforms.steady.value = target.texture
+    if (opens === 'stays') uniforms.opened.value = last.texture
+    else {
+      uniforms.opened.value = next.texture
+      eyes.reverse()
     }
-    // The eye opens in a room, and what little dust shines there lay over it as a grey veil.
-    uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
-    if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
+    uniforms.steady.value = steady.render(renderer, camera, width, height)
+    uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {
       telling ??= teller(uniforms)
@@ -713,7 +736,7 @@ function holder() {
 }
 
 /** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
-export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, housed.value) : 1)
+export const heldSky = (out = walkSky) => (lightKept ? T.MathUtils.lerp(out, 1, housed.value) : 1)
 
 const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 
@@ -732,10 +755,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     sunLight: { value: new T.Vector3() },
     // Haze per metre, cloud, and mist on the ground.
     weather: { value: new T.Vector3() },
+    held: { value: 1 },
     measured: { value: null },
   }
   const reading = `varying vec2 st;uniform sampler2D frame,paint,skyPart,sunPart,range;uniform highp sampler2D zBuffer;
-   uniform vec2 depth;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
+   uniform vec2 depth;uniform float held;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
    const vec3 grey=vec3(.2126,.7152,.0722);
    float metres(vec2 at){
     return length(vec3(ray.xy*at+ray.zw,1.))/(depth.x*textureLod(zBuffer,at,0.).x+depth.y);
@@ -762,7 +786,22 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float cost=apart+.02*dot(off,off);
      if(cost<best){best=cost;near=c;ready=told.r>.5;}
     }
-    return all>.0005?sum/all:near;
+    if(all>.0005)return sum/all;
+    // A leaf that has moved since the trace hangs before what was sky then, and would be black. It
+    // takes the light of the nearest dot as far off as itself.
+    if(best>.3)for(int ring=0;ring<6;ring++){
+     for(int k=0;k<12;k++){
+      float a=float(k)*.5236+float(ring)*.26;
+      ivec2 cell=ivec2(clamp(at+3.*exp2(float(ring))*vec2(cos(a),sin(a)),vec2(0.),size-1.));
+      vec2 told=texelFetch(range,cell,0).rg;
+      float apart=abs(told.g-deep)*16.;
+      if(told.r>.5||apart>=best)continue;
+      best=apart;ready=false;
+      near=exp2(texelFetch(skyPart,cell,0).rgb*9.-8.)*skyLight+exp2(texelFetch(sunPart,cell,0).rgb*9.-8.)*sunLight;
+     }
+     if(best<.3)break;
+    }
+    return near;
    }
 `
   const flat = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -848,9 +887,16 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float far=metres(st);
      vec3 light=lightAt(st,far);
      if(ready)c*=.66;
-     // Dark glass shows what the scene drew in it.
-     else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
-     else c=p*light;
+     else{
+      // Dark glass and lacquer show what the scene drew in them. That is brighter than dull paint
+      // as dark as this could be in full sun, or a dark wall would turn blotchy (A48037S).
+      float dull=dot(p*(skyLight+sunLight),grey)+.002;
+      float mirrored=(1.-smoothstep(.02,.05,max(p.r,max(p.g,p.b))))*smoothstep(1.,2.,dot(c,grey)/dull);
+      // The drawn sky is held down and greyed under cloud, what mirrors it isn't, and shone like a
+      // lamp there (A45409S).
+      vec3 shine=mix(c,vec3(dot(c,grey))*vec3(1.02,1.,.95),.6*weather.y)*held;
+      c=mix(p*light,max(p*light,shine*1.08),mirrored);
+     }
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
      // Mist is lit by the shaded wood round it, as in renderer/air.ts.
      c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));
@@ -868,6 +914,7 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       plate: LightPlate,
       paint: T.Texture,
       window: T.Vector4,
+      held: number,
       height: number,
     ) {
       const { sun, sky } = dayLight(plate.up, plate.weather.cloud)
@@ -876,6 +923,7 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.sunPart.value = plate.sun
       uniforms.range.value = plate.depth
       uniforms.window.value.copy(window)
+      uniforms.held.value = held
       uniforms.skyLight.value.fromArray(sky)
       uniforms.sunLight.value.fromArray(sun)
       // Haze lies low. This is its mean on the way down to the ground.

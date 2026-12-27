@@ -25,6 +25,7 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 
 - **The avenue behind.** Plan VI has two rows of street trees along the back wall, one every five metres (`avenue` in `villePlan.ts`). They are the dark wall of leaves in A45409S and A45410S.
 - **The light of A45409S** is an even pale sky: nothing throws a shadow, on this plate or its twin. It is cream on everything: red is one and a half times blue on walls and gravel alike, in linear light. Its own `warm` in `parisLight.ts` gives that.
+- **The old trees at the garden of the birds.** Plan VI draws three thick round trunks on the landings of the flight into the garden (`elms` in `villePlan.ts`). The first hangs into A45409S and A45410S. It is grown limb by limb from the plate in `tools/plants/hangingElm.mjs`, whose rims say where leaves may be seen. Change the camera of A45409S and it has to be grown again.
 - **The forecourt.** Plan VI draws two small beds and a paved strip where A47657S has two large ones, close to the fountain, with a chestnut at the inner corner of each, big-leaved shrubs and a row of folding chairs. The photograph gives these (`near`). The plan keeps the rest.
 
 ## The fountain by Roux-Spitz

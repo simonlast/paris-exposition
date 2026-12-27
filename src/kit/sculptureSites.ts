@@ -19,6 +19,7 @@ import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
 import { outer } from '../places/outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
+import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
 import { floorAt, galerie } from '../places/galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from '../places/italy/plan.ts'
 import {
@@ -294,6 +295,15 @@ export const stuffs = {
     roughness: 0.42,
     metalness: 0.62,
     weather: 0.9,
+  },
+  // The lamps of the Pont Alexandre III, 25 years on their piers: brown, darker in the hollows.
+  lampBronze: {
+    colour: 0x5a4e43,
+    bloom: 0x7a7061,
+    hollow: 0x1b1713,
+    roughness: 0.4,
+    metalness: 0.6,
+    weather: 0.55,
   },
   // Milles's triton: dark bronze under a blue-green bloom (A46147S, A45691).
   seaBronze: {
@@ -759,6 +769,22 @@ const placed: Site[] = [
       reach: 45,
     }
   }),
+  // The ordinary lamps on the bridge below their glass, two castings. The feet of neighbours
+  // are turned by a quarter, as today the ship, the eagle and the letters each face the street
+  // somewhere. Which shield faced it on which lamp in 1925 is inferred.
+  ...lampSites.flatMap(({ x, y, z }, i) =>
+    ['bridge-lamp', 'bridge-lamp-top'].map((cast): Site => ({
+      name: 'Pont Alexandre III · Lamp ' + (i + 1),
+      cast,
+      stuff: 'lampBronze',
+      x,
+      y: cast === 'bridge-lamp' ? y : y + 1.2 * ordinaryScale,
+      z,
+      facing: cast === 'bridge-lamp' ? 90 * (i % 4) : 0,
+      scale: ordinaryScale,
+      reach: 14,
+    })),
+  ),
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',

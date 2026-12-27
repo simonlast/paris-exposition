@@ -6,7 +6,7 @@
 /** The text of a shader. What the card makes of it is only held while it is needed. */
 export type Code = { code: string }
 type Texts = GPUBindGroupLayoutDescriptor[]
-type Way = Omit<GPURenderPipelineDescriptor, 'layout' | 'vertex' | 'fragment'> & {
+export type WayToDraw = Omit<GPURenderPipelineDescriptor, 'layout' | 'vertex' | 'fragment'> & {
   layout: GPUPipelineLayout
   vertex: Omit<GPUVertexState, 'module'> & { module: Code }
   fragment?: Omit<GPUFragmentState, 'module'> & { module: Code }
@@ -17,7 +17,15 @@ type Told<M> = Omit<GPURenderPipelineDescriptor, 'layout' | 'vertex' | 'fragment
   vertex: Omit<GPUVertexState, 'module'> & { module: M }
   fragment?: Omit<GPUFragmentState, 'module'> & { module: M }
 }
-export type Ways = { layouts: Texts; ways: Told<string>[] }
+export type Ways = {
+  layouts: Texts
+  ways: Told<string>[]
+  /** How many of them, from the first on, a page can't be shown without. All, if it doesn't say. */
+  door?: number
+}
+/** Stands for a way that the card has yet to make. Whoever draws with it is left out meanwhile. */
+export type Coming = { over: boolean }
+export const isComing = (way: GPURenderPipeline | Coming): way is Coming => 'over' in way
 
 function named<A, B>({ vertex, fragment, ...way }: Told<A>, name: (m: A) => B): Told<B> {
   const told: Told<B> = { ...way, vertex: { ...vertex, module: name(vertex.module) } }
@@ -55,8 +63,12 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const early = new Map<string, GPURenderPipeline>()
   // How many the card was asked for ahead, how many of those were ready when they were first
   // needed or not yet, and what nobody had asked for.
-  const told = { asked: 0, taken: 0, late: 0, unknown: 0 }
+  // And how many draws were left out as their way was still being made.
+  const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0 }
   const asked = new Set<string>()
+  const coming = new Map<string, Coming>()
+  let makeRest = async () => {},
+    behind: Promise<void> | undefined
 
   function group(text: GPUBindGroupLayoutDescriptor) {
     const key = JSON.stringify(text)
@@ -104,13 +116,13 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       )
     return made
   }
-  const real = ({ vertex, fragment, ...way }: Way): GPURenderPipelineDescriptor => ({
+  const real = ({ vertex, fragment, ...way }: WayToDraw): GPURenderPipelineDescriptor => ({
     ...way,
     vertex: { ...vertex, module: moduleOf(vertex.module) },
     ...(fragment ? { fragment: { ...fragment, module: moduleOf(fragment.module) } } : {}),
   })
   // Always in the same order, as the text of it is what tells two ways apart.
-  function tell({ layout, vertex, fragment, ...way }: Way): Told<number> {
+  function tell({ layout, vertex, fragment, ...way }: WayToDraw): Told<number> {
     const plain = <S extends { module: Code }>({ module, ...rest }: S) => ({
       ...rest,
       module: numbers.get(module)!,
@@ -127,11 +139,14 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     layout,
     shader,
     told,
-    pipeline(way: Way) {
+    /** `waits` says that the draw may be left out while the card is still making it. */
+    pipeline(way: WayToDraw, waits: boolean): GPURenderPipeline | Coming {
       const plain = tell(way),
         key = JSON.stringify(plain)
       let made = used.get(key)?.made
       if (made) return made
+      const still = waits && coming.get(key)
+      if (still) return still
       const found = early.get(key)
       early.delete(key)
       if (found) told.taken++
@@ -141,35 +156,87 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       used.set(key, { plain, made })
       return made
     },
+    /** Has it that the draw is left out for now. */
+    leave: () => void told.left++,
     /**
-     * Asks for what a file knows, and ends when the card has made it all. `text` gives a
-     * shader by its name there. A few at a time, as the page stands still while more is
+     * Asks for what a file knows, and ends when the card has made what the door waits for. `text`
+     * gives a shader by its name there. A few at a time, as the page stands still while more is
      * sent to the card than it can take.
      */
-    async ahead({ layouts, ways }: Ways, text: (name: string) => string | undefined, most = 16) {
+    async ahead(
+      { layouts, ways, door = ways.length }: Ways,
+      text: (name: string) => string | undefined,
+      most = 16,
+    ) {
       const known = layouts.map(group)
-      const next = ways.values()
-      async function some() {
-        for (const way of next) {
-          const code = [way.vertex, way.fragment].map((s) => s && text(s.module))
-          if (code[0] === undefined || (way.fragment && code[1] === undefined)) continue
-          const whole = {
-            ...way,
-            layout: layout(way.layout.map((n) => known[n])),
-            vertex: { ...way.vertex, module: shader(code[0]) },
-            ...(way.fragment ? { fragment: { ...way.fragment, module: shader(code[1]!) } } : {}),
-          } as Way
-          const key = JSON.stringify(tell(whole))
-          if (asked.has(key) || used.has(key)) continue
-          asked.add(key)
-          told.asked++
-          // This card may lack what the other one had. Then nothing asks for it either.
-          const made = await device.createRenderPipelineAsync(real(whole)).catch(() => {})
-          if (made && !used.has(key)) early.set(key, made)
+      /** One of the file as this page would ask for it, unless it did. */
+      function wanted(way: Told<string>) {
+        const code = [way.vertex, way.fragment].map((s) => s && text(s.module))
+        if (code[0] === undefined || (way.fragment && code[1] === undefined)) return
+        const whole = {
+          ...way,
+          layout: layout(way.layout.map((n) => known[n])),
+          vertex: { ...way.vertex, module: shader(code[0]) },
+          ...(way.fragment ? { fragment: { ...way.fragment, module: shader(code[1]!) } } : {}),
+        } as WayToDraw
+        const key = JSON.stringify(tell(whole))
+        if (asked.has(key) || used.has(key)) return
+        asked.add(key)
+        told.asked++
+        return { key, whole }
+      }
+      async function make({ key, whole }: { key: string; whole: WayToDraw }) {
+        // This card may lack what the other one had. Then nothing asks for it either.
+        const made = await device.createRenderPipelineAsync(real(whole)).catch(() => {})
+        if (made && !used.has(key)) early.set(key, made)
+      }
+      const now = ways.slice(0, door).values()
+      const first = Promise.all(
+        Array.from({ length: most }, async () => {
+          for (const way of now) {
+            const one = wanted(way)
+            if (one) await make(one)
+          }
+        }),
+      )
+      // The page must know these before it draws, so that it leaves out what needs them. To put
+      // the text of one together takes a millisecond or more, so the page gets its turn in between.
+      const rest: { key: string; whole: WayToDraw; waits: Coming }[] = []
+      let since = performance.now()
+      for (const way of ways.slice(door)) {
+        const one = wanted(way)
+        if (!one) continue
+        const waits = { over: false }
+        coming.set(one.key, waits)
+        rest.push({ ...one, waits })
+        if (performance.now() - since < 8) continue
+        await new Promise((done) => setTimeout(done))
+        since = performance.now()
+      }
+      await first
+      if (!rest.length) return
+      const next = rest.values()
+      const several = async (_: unknown, i: number) => {
+        // One at first, then one more at a time, or the page would stand still for all their texts
+        // in the very picture in which one begins to walk.
+        await new Promise((done) => setTimeout(done, i * 150))
+        for (const one of next) {
+          // It may have been drawn since with something that could not wait.
+          if (!used.has(one.key)) await make(one)
+          coming.delete(one.key)
+          one.waits.over = true
         }
       }
-      await Promise.all(Array.from({ length: most }, some))
+      makeRest = async () => {
+        await Promise.all(Array.from({ length: Math.min(4, most) }, several))
+      }
     },
+    /**
+     * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so
+     * call it once `ahead` has ended and the first view stands. Earlier they would only hold
+     * that up.
+     */
+    behind: () => (behind ??= makeRest()),
     /** Every way that was drawn with so far, in that order. `name` keeps a shader by a name. */
     ways: (name: (code: string) => string): Ways => ({
       layouts: texts,

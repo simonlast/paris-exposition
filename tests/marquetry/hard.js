@@ -147,6 +147,113 @@ export const cases = {
     }
     return pictures
   },
+  // A place whose shapes came without the coarser pieces that finer ones replace there. It looks the
+  // same, also from elsewhere, and what was left out comes once nobody waits for anything.
+  async 'only the pieces that a place draws'(plain, told) {
+    const world = { trees: 60, grass: 3000, houses: 8 }
+    const places = [
+      [0, 9, 0],
+      [30, 60, 0.2],
+      [-3, 7, 2.5],
+    ]
+    let known
+    if (!plain) {
+      const it = await open(false, world)
+      await it.ready
+      look(it.world.camera, ...places[0])
+      await it.rest()
+      known = it.joined
+        .store()
+        .present()
+        .map(({ steps }) => steps)
+      it.joined.dispose?.()
+    }
+    const it = await open(plain, world)
+    await it.ready
+    const { camera } = it.world
+    const { joined } = it
+    look(camera, ...places[0])
+    if (joined) {
+      // Nothing may be on its way when they come, or it would bring the rest of them.
+      window.renderProbe.unfed = true
+      it.draw()
+      await it.turn()
+      const store = joined.store()
+      let [came, all] = [0, 0]
+      for (const [n, { shape }] of store.present().entries()) {
+        const needs = new Set(known[n])
+        if (!needs.size) continue
+        const lots = []
+        for (const step of needs) {
+          const which = []
+          const { begin } = shape
+          for (let i = begin[step]; i < begin[step + 1]; i++)
+            if (!needs.has(shape.step[i])) which.push(i)
+          const pieces = await shape.read(step)
+          lots.push({ which, pieces: which.map((i) => pieces[i - begin[step]]) })
+          came += which.length
+          all += begin[step + 1] - begin[step]
+        }
+        if (!store.fill(shape, [...needs], lots)) throw Error('It does not fit')
+      }
+      window.renderProbe.gaps = true
+      Object.assign(told, { came, all, gaps: store.gaps() })
+      if (!store.gaps()) throw Error('Nothing was left out')
+    }
+    const pictures = {}
+    for (const [k, place] of places.entries()) {
+      look(camera, ...place)
+      // The first ones are drawn with the gaps.
+      if (k < 2) window.renderProbe.gaps = !plain
+      await it.rest()
+      told[`triangles ${k}`] = joined?.told().triangles
+      pictures[['at once', 'elsewhere', 'mended'][k]] = await it.picture()
+      if (joined && k === 1 && !joined.store().gaps()) throw Error('The gaps are gone too early')
+      window.renderProbe.gaps = false
+    }
+    look(camera, ...places[0])
+    await it.rest()
+    for (let n = 0; joined?.store().gaps(); n++) {
+      if (n > 600) throw Error('Something never came')
+      it.draw()
+      await it.turn()
+    }
+    await it.rest()
+    if (joined) told.last = joined.told().triangles
+    pictures['back again'] = await it.picture()
+    return pictures
+  },
+  // At rest a picture gets all the dots of the screen, and fewer again once one moves.
+  async 'more dots at rest'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    const { camera } = it.world
+    const pictures = {}
+    look(camera, 0, 9, 0)
+    await it.rest()
+    for (const [name, by, x] of [
+      ['at rest', 1.6, 0],
+      ['moving again', 1, 1],
+      ['at rest again', 1.6, 1],
+    ]) {
+      look(camera, x, 9, 0)
+      it.draw()
+      await it.turn()
+      const before = it.joined?.told().triangles
+      it.size(wide * by, high * by)
+      const drawn = []
+      for (let k = 0; k < 3; k++) {
+        it.draw()
+        await it.turn()
+        drawn.push(it.joined?.told().triangles)
+      }
+      // What is hidden is known from the picture before, whatever its size.
+      if (Math.max(...drawn) > 1.2 * before) throw Error(`${drawn} triangles after ${before}`)
+      told[name] = { before, drawn }
+      pictures[name] = await it.picture()
+    }
+    return pictures
+  },
   async 'things added while others load'(plain, told) {
     const it = await open(plain)
     const { finishes } = it.world
@@ -164,6 +271,41 @@ export const cases = {
     await Promise.all([...come, it.ready])
     told['all there'] = await it.rest()
     return { 'all there': await it.picture() }
+  },
+  // All shapes are there before the first picture, as when a list brought them. It doesn't know
+  // yet what is hidden, and must not draw far more than any later one.
+  async 'the first pictures of a page'(plain, told) {
+    const it = await open(plain, { trees: 200, grass: 6000, houses: 20 })
+    await it.ready
+    const { joined } = it
+    look(it.world.camera, 0, 9, 0)
+    if (joined) {
+      const steps = new Map()
+      joined
+        .store()
+        .present()
+        .forEach(({ shape }, i) => {
+          shape.source.where = [i]
+          steps.set(i, [...shape.here.keys()])
+        })
+      await joined.bring(steps)
+      joined.unseen(true)
+      const drawn = []
+      let whole
+      for (let k = 0; k < 30; k++) {
+        it.draw()
+        await it.turn()
+        const { triangles, plain: missing } = joined.told()
+        drawn.push(triangles)
+        if (missing) whole = undefined
+        else whole ??= k + 1
+      }
+      joined.unseen(false)
+      Object.assign(told, { most: Math.max(...drawn), last: drawn.at(-1), 'whole after': whole })
+      if (told.most > 1.2 * told.last) throw Error(`${told.most} triangles at once, ${told.last} later`)
+      if (!(whole < 20)) throw Error('The first view is not whole soon')
+    }
+    return { 'first view': await it.picture() }
   },
   'too little memory': (plain, told) => crowded(plain, told),
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
@@ -258,6 +400,7 @@ export const cases = {
         quiet = it.joined.store().waits() ? 0 : quiet + 1
       }
       look(camera, x, z, yaw)
+      const sent = it.joined?.store().sent
       // The very first picture, before the card can ask for anything.
       it.renderer.shadowMap.needsUpdate = true
       it.draw()
@@ -270,7 +413,19 @@ export const cases = {
         ...(known ? { mostRough: 1 } : {}),
       }
       if (known) pictures[name] = await it.picture()
-      else await it.rest()
+      else {
+        // How much comes until the picture is as fine as it should be, and how much in all.
+        for (let k = 0; !plain && k < 600; k++) {
+          it.draw()
+          await it.turn()
+          const { rough, seen } = it.joined.told()
+          if (k < 5 || rough > 0.005 * seen) continue
+          told[name].finished = { pictures: k, sent: (it.joined.store().sent - sent) / 1e6 }
+          break
+        }
+        await it.rest()
+        if (!plain) told[name].sent = (it.joined.store().sent - sent) / 1e6
+      }
     }
     return pictures
   },

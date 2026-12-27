@@ -7,11 +7,19 @@ import { notchBy, notches, notchOf, wideNotch } from './notches.ts'
 /** A shape: where its steps begin among all, their bytes, and which steps each one stands on. */
 export type Table = { step: number; bytes: ArrayLike<number>; under: number[][] }
 /** What the card told of a view, from `at` on: how many times too rough it was without each step. */
-export type Heard = { at: number; many: number; around: boolean }
+export type Heard = {
+  at: number
+  many: number
+  around: boolean
+  /** What it needs may stay as long as there is room, but nothing gets coarser for its sake. */
+  yields?: boolean
+}
 export type Question = {
   got: Float32Array<ArrayBuffer>
   lists: Heard[]
   strain: number
+  /** The same for what only stands around the views. */
+  wide: number
   /** Whether to tell the views apart. */
   telling: boolean
 }
@@ -19,6 +27,12 @@ export type Counted = {
   /** The most by which a step is missed in view, and of those only around the eye. */
   needed: Float32Array<ArrayBuffer>
   surrounds: Float32Array<ArrayBuffer>
+  /** The last answer in which somebody needed each step, or 0. */
+  lately: Uint32Array<ArrayBuffer>
+  /** The same for those whose needs yield alone. */
+  passing: Uint32Array<ArrayBuffer>
+  /** The bytes of what those needed in the last `stays` answers, and nobody else does now. */
+  passes: number
   /** The bytes of all steps by how much they are missed, in notches. */
   above: Float64Array
   around: Float64Array
@@ -26,16 +40,36 @@ export type Counted = {
   views: { bytes: number; alone: number; above: number[] }[]
 }
 
-export function count(tables: Table[], { got, lists, strain, telling }: Question): Counted {
+/**
+ * For how many answers of the card what a view needed goes after what nobody did. They come a few
+ * times a second.
+ */
+export const stays = 16
+
+/** `before` is what the last answer gave, and `now` the number of this one. */
+export function count(
+  tables: Table[],
+  { got, lists, strain, wide: far, telling }: Question,
+  before?: Pick<Counted, 'lately' | 'passing'>,
+  now = 1,
+): Counted {
   const last = tables.at(-1)
   const all = last ? last.step + last.bytes.length : 0
   const needed = new Float32Array(all),
-    surrounds = new Float32Array(all)
+    surrounds = new Float32Array(all),
+    lately = new Uint32Array(all),
+    passing = new Uint32Array(all),
+    yielding = new Float32Array(all)
+  if (before) {
+    lately.set(before.lately)
+    passing.set(before.passing)
+  }
+  let passes = 0
   const above = new Float64Array(notches + 1),
     around = new Float64Array(notches + 1)
   const views = lists.map(() => ({ bytes: 0, alone: 0, above: new Array<number>(notches + 1).fill(0) }))
-  for (const { at, many, around } of lists) {
-    const most = around ? surrounds : needed
+  for (const { at, many, around, yields } of lists) {
+    const most = yields ? yielding : around ? surrounds : needed
     const end = Math.min(all, many)
     for (let s = 0; s < end; s++) if (got[at + s] > most[s]) most[s] = got[at + s]
   }
@@ -55,16 +89,21 @@ export function count(tables: Table[], { got, lists, strain, telling }: Question
     // What stands on a step needs it as well, though it may be out of view. Those come after it.
     for (let s = bytes.length; s--;) {
       const by = needed[step + s],
-        wide = surrounds[step + s]
-      if (!by && !wide) continue
+        wide = surrounds[step + s],
+        soft = yielding[step + s]
+      if (!by && !wide && !soft && !passing[step + s]) continue
       for (const u of under[s]) {
         if (by > needed[step + u]) needed[step + u] = by
         if (wide > surrounds[step + u]) surrounds[step + u] = wide
+        if (soft > yielding[step + u]) yielding[step + u] = soft
       }
+      if (by > strain || wide > far || soft > strain) lately[step + s] = now
+      if (soft > strain) passing[step + s] = now
+      if (passing[step + s] > Math.max(0, now - stays) && by <= strain && wide <= far) passes += bytes[s]
       if (by > 1) above[notchOf(by)] += bytes[s]
       // The room for what is seen is counted already.
       if (wide > 1 && by <= strain) around[notchBy(wide, wideNotch)] += bytes[s]
     }
   }
-  return { needed, surrounds, above, around, views }
+  return { needed, surrounds, lately, passing, passes, above, around, views }
 }

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 const load = (p) => import(pathToFileURL(resolve(p)))
 const { lens } = await load('tests/galleryRoof.mjs')
 const { portal } = await load('src/places/quays/quayPortal.ts')
-const { parisLight } = await load('src/light/parisLight.ts')
+const { parisLight } = await load('tools/light/photoHours.ts')
 const stone = portal(new T.Scene(), new T.MeshStandardMaterial())
 stone.updateWorldMatrix(true, false)
 const cam = lens('751')

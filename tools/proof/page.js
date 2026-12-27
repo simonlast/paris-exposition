@@ -370,6 +370,8 @@ window.proof = {
     this.way = undefined
     const again = async (frame) => {
       const from = Math.max(0, frame - 6)
+      // The picture itself first: in a fast turn its last six frames see things for the first time.
+      await whole(way[frame].view, way[frame].time)
       await whole(way[from].view, way[from].time)
       let picture
       for (let i = from; i <= frame; i++) {
@@ -397,9 +399,17 @@ window.proof = {
   },
   // From one place, with everything there, straight to another: milliseconds until the picture
   // is the one that stays, but for `least` of its dots. The clock is held, so nothing moves.
-  async leap({ from, to, seconds, least }) {
+  // With `ahead` the scene is told so many seconds before, as when somebody flies there.
+  async leap({ from, to, seconds, least, ahead }) {
     const time = (window.proofClock += 33)
     await whole(from, time)
+    if (ahead !== undefined) {
+      draw.expect(to)
+      for (const until = performance.now() + 1000 * ahead; performance.now() < until;) {
+        draw(from, time)
+        await new Promise((done) => requestAnimationFrame(done))
+      }
+    }
     const kept = []
     let began,
       last,

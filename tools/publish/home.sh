@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Whether the home of the shapes works: the keys, the bucket, the address and who may read.
 # Sends one tiny file, reads it back as the site would, and takes it away again. The log of
-# a run is public, so of an error only its name is told.
+# a run is public, so of an error only its name is told. Then says how full the bucket is.
 #   R2_ACCESS_KEY_ID=.. R2_SECRET_ACCESS_KEY=.. bash tools/publish/home.sh [bucket] [address]
 set -uo pipefail
 bucket=${1:-paris-exhibition}
@@ -41,4 +41,11 @@ if card 'The keys may write to it' aws s3api put-object --bucket "$bucket" --key
   tr -d '\r' < /tmp/heads 2>/dev/null | grep -iE '^(cache-control|cf-cache-status|content-type):'
   card 'The file is taken away again' aws s3api delete-object --bucket "$bucket" --key "$name" "${home[@]}"
 fi
+# How full it is, as 10 GB are free: by folder, and what lies loose by the kind of its name.
+aws s3api list-objects-v2 --bucket "$bucket" "${home[@]}" --query 'Contents[].[Size,LastModified,Key]' --output text 2>/dev/null |
+  awk '{k=$3; if (k ~ /\//) sub(/\/.*/, "/", k); else {gsub(/[0-9a-f]{8,}/, "#", k); sub(/-[A-Za-z0-9_-]{8}\./, "-#.", k)}
+    day=substr($2, 1, 10); n[k]++; b[k]+=$1; d[day]+=$1; all+=$1}
+    END {for (k in b) if (b[k] > 1e6) printf "%8.0f MB in %6d files  %s\n", b[k]/1e6, n[k], k
+      for (x in d) printf "%8.0f MB  of %s\n", d[x]/1e6, x
+      printf "%8.0f MB in all\n", all/1e6}' | sort -k1,1nr | head -60
 exit $bad

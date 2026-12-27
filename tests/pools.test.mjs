@@ -61,3 +61,19 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     assert.equal(shown(), 1, `${i} pictures after something new came`)
   }
 })
+
+test('Sheets that touch share a picture, unless one asks for its own', () => {
+  const canal = new T.PlaneGeometry(10, 1).rotateX(-Math.PI / 2),
+    basin = new T.PlaneGeometry(3, 3).rotateX(-Math.PI / 2)
+  const at = (x) => new T.Matrix4().makeTranslation(x, 0, 100)
+  addWater(canal, at(0))
+  addWater(basin, at(-7))
+  addWater(basin, at(7), false, false, 0, [0, 0], true)
+  const seats = poolPictures(new T.Scene())
+    .pools.filter(({ spot }) => spot.z > 90)
+    .map(({ box }) => [box.min.x, box.max.x])
+  assert.deepEqual(seats, [
+    [-8.5, 5],
+    [5.5, 8.5],
+  ])
+})

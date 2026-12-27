@@ -41,13 +41,24 @@ test('A continuous path passes the lamps and bends around the wide plinths', () 
 test('Legacy river cameras and both abutment shadow probes remain reachable', () => {
   // Bookmarks shared before the pylon survey. Current positions are checked in matches.test.mjs.
   assert.ok(walkable(-50.5382, 85.5521))
-  // The Pont des Invalides was turned to its 1925 line on 22 December 2026, which put the
-  // old station at x -225, z 13 over the water. The photograph's station at z 38 stays on the deck.
-  assert.ok(walkable(-225, 38.436))
-  assert.ok(walkable(-227, 13.1769) && walkable(-243, 13.1769))
   for (const x of [20.9997, 21.0003]) {
     assert.ok(walkable(x, 62))
     assert.ok(walkable(x, 75))
+  }
+})
+
+test('The Pont des Invalides is open from balustrade to balustrade, and leads onto the quay', () => {
+  // Its axis in `westBridges`, 17.2 m wide (D-117_0024).
+  const axis = (z) => -228.1 + 0.1074 * (z - 27.4)
+  for (let z = -24; z < 64; z += 4)
+    for (const s of [-1, 1]) {
+      assert.ok(walkable(axis(z) + s * 7.7, z), 'footway at ' + z)
+      assert.ok(!walkable(axis(z) + s * 8.7, z), 'over the water at ' + z)
+    }
+  for (const s of [-5.8, 0, 5.8, 7.2]) {
+    const v = { x: axis(66) + s, z: 66 }
+    for (let i = 0; i < 220; i++) walkStep(v, 0, 0.06)
+    assert.ok(v.z > 79, 'stopped at ' + v.z)
   }
 })
 

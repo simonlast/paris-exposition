@@ -9,12 +9,13 @@ import { Form, raised, type XYZ } from './form.ts'
 // with patterned walls to either side. The front follows the ministry's photograph
 // 159174 and the patterned wall its neighbour 159571. Both are black and white, so
 // the colours are inferred. The air photograph A-144_0025 shows the flat roof and its
-// skylight. The west side follows the ministry's photograph 159555, whose camera was
-// solved from the kiosk before it and the plan. The kiosk hides its southern half, which
-// repeats the northern one, as the plan does. Nobody photographed the east side and the
-// back: they carry on the plain wall and the cornice.
+// skylight. The west side follows the ministry's photograph 159555 and the left edge of
+// CNAM-III-5, solved together. The kiosk hides its southern half, which repeats the
+// northern one. Nobody photographed the east side and the back. The plan draws shut walls
+// there with a pier at every corner: they carry on the plain wall, the cornice and the
+// piers of the west side.
 // Plumet's winged figures on the patterned walls are missing until they can be carved.
-const { top, block, columns, step, hall, apse, annex, barrier, pots, potsAt } = elegance
+const { top, block, columns, step, hall, apse, wing, annex, barrier, pots, potsAt } = elegance
 const lime = 0xeee6d6
 const iron = 0x25272a
 type P = [number, number]
@@ -34,6 +35,10 @@ const outline: P[] = [
   [apse.x0, apse.back],
   [apse.x0, hall.back],
   [-hall.half, hall.back],
+  [-hall.half, wing.door - wing.half],
+  [-hall.half - wing.out, wing.door - wing.half],
+  [-hall.half - wing.out, wing.door + wing.half],
+  [-hall.half, wing.door + wing.half],
   [-hall.half, hall.front],
   [-block.half, hall.front],
 ]
@@ -44,66 +49,68 @@ const box = (x0: number, y0: number, x1: number, y1: number) => [
   [x0, y1],
 ]
 
-// The west side, seen from the avenue's kiosk, in metres north (-) and south (+) of its door.
+// The west side, in metres north and south of its door.
 const west = {
-  door: -10.75,
-  half: 1.96,
-  head: 3.94,
-  // Beside the door, on both sides: from, to, foot and head of every opening.
-  loggia: [2.04, 4.55, 5.45, 7.95],
-  high: [5, 6, 6.95, 7.8],
-  low: [
-    [4.95, 6.5, 0.9, 4.17],
-    [6.85, 9.3, 0.9, 4.17],
-  ],
-  // The bay that carries the loggia: how far it stands out, its foot, and its pier.
-  bay: { out: 0.42, from: 2.0, to: 4.6, foot: 4.24, top: 5.45, pier: 3.68 },
+  // The door behind its iron, and the window over it.
+  half: 2.45,
+  head: 3.44,
+  window: 1.72,
+  // Openings of the wing's upper floor and of the wall beside it: from, to, foot and head.
+  loggia: [2.34, 5.3, 5.17, 8],
+  post: 3.76,
+  high: [6.9, 8.4, 7.2, 8],
+  low: [6.5, 9.34, 0.9, 3.5],
+  // Foot of the upper floor, over the ground floor that lies back.
+  foot: 3.95,
 }
-const westHoles = sides.flatMap((s) =>
-  [west.loggia, west.high, ...west.low].map(([a, b, y0, y1]) =>
-    box(west.door + Math.min(s * a, s * b), y0, west.door + Math.max(s * a, s * b), y1),
-  ),
-)
+// Faces of the outline that are not plain: the front, the wing and the wall on both sides of it.
+const face = { front: 0, north: 9, wing: 11, south: 13 }
 
 function walls(f: Form) {
+  const n = outline.length
   outline.forEach(([x, z], i) => {
-    const [X, Z] = outline[(i + 1) % outline.length]
+    const [X, Z] = outline[(i + 1) % n]
     const long = Math.hypot(X - x, Z - z)
-    // The three faces of the front block hang over the porch.
-    const hung = i === 0 || i === 1 || i === outline.length - 1
+    // The three faces of the front block hang over the porch, and the wing over its door.
+    const hung = i === 0 || i === 1 || i === n - 1
+    // Into the ground, or a line of sun creeps in under the wall.
+    const foot = hung ? block.under : i === face.wing ? west.foot : -0.3
+    const wide = (half: number) => box(long / 2 - half, window.sill, long / 2 + half, window.head)
+    // From metres beside the side door to metres along the face.
+    const along = ([a, b, y0, y1]: number[], s: number) => {
+      const u = [a, b].map((v) => wing.door + s * v - z).sort((p, q) => p - q)
+      return box(u[0], y0, u[1], y1)
+    }
+    const holes =
+      i === face.front
+        ? [wide(window.half)]
+        : i === face.wing
+          ? [wide(west.window), ...sides.map((s) => along(west.loggia, s))]
+          : i === face.north || i === face.south
+            ? [west.high, west.low].map((hole) => along(hole, i === face.north ? -1 : 1))
+            : []
     f.at(x, 0, z, (Math.atan2(Z - z, X - x) * 180) / Math.PI, () => {
       f.use('limewash', lime)
-      const wide = (at: number) => box(at - window.half, window.sill, at + window.half, window.head)
-      const along = (u: number) => u - hall.back
-      const holes =
-        i === 0
-          ? [wide(long / 2)]
-          : i === outline.length - 3
-            ? [
-                wide(along(west.door)),
-                box(along(west.door - west.half), 0.02, along(west.door + west.half), west.head),
-                ...westHoles.map((hole) => hole.map(([u, y]) => [along(u), y])),
-              ]
-            : []
-      f.slab(box(0, hung ? block.under : 0, long, frieze), -0.3, 0.3, holes)
+      f.slab(box(0, foot, long, frieze), -0.3, 0.3, holes)
       if (hung) f.box(long / 2, block.under, -0.24, long, 0.55, 0.48)
+      // A lining behind the shut walls. It casts their shadow right up to their foot.
+      if (i > 2 && i < face.north) f.slab(box(0.05, foot, long - 0.05, 8), -0.7, 0.04)
     })
   })
   // The cornice is one moulding, mitred at every corner.
   const profile: P[] = [
     [0, frieze],
     [0.03, frieze],
-    [0.03, 8.72],
-    [0.15, 8.78],
-    [0.15, 9.05],
-    [0.25, 9.11],
-    [0.25, 9.45],
-    [0.33, 9.51],
+    [0.03, 8.7],
+    [0.15, 8.75],
+    [0.15, 8.9],
+    [0.25, 8.95],
+    [0.25, 9.1],
+    [0.33, 9.15],
     [0.33, top],
     [-0.3, top],
-    [-0.3, 9.3],
+    [-0.3, 8.9],
   ]
-  const n = outline.length
   const out = outline.map(([x, z], i): P => {
     const [a, b] = [outline[(i + n - 1) % n], outline[(i + 1) % n]]
     const way = (p: P, q: P): P => {
@@ -126,22 +133,23 @@ function walls(f: Form) {
   f.use('zinc', 0x8b9093)
   const flat = (x0: number, x1: number, z0: number, z1: number, y: number) =>
     f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
-  flat(-hall.half, hall.half, hall.back, hall.front, 9.32)
-  flat(apse.x0, apse.x1, apse.back, hall.back, 9.32)
-  flat(-block.half, block.half, hall.front, block.front, 9.45)
-  f.box(0, 9.32, hall.front, 2 * block.half, 0.13, 0.04)
+  flat(-hall.half, hall.half, hall.back, hall.front, 8.92)
+  flat(apse.x0, apse.x1, apse.back, hall.back, 8.92)
+  flat(-hall.half - wing.out, -hall.half, wing.door - wing.half, wing.door + wing.half, 8.92)
+  flat(-block.half, block.half, hall.front, block.front, 9.05)
+  f.box(0, 8.92, hall.front, 2 * block.half, 0.13, 0.04)
   const [w, d, z] = [5, 5.6, -11]
-  f.box(0, 9.3, z, 2 * w, 0.42, 2 * d)
+  f.box(0, 8.9, z, 2 * w, 0.42, 2 * d)
   f.use('pane', 0x6f7c80)
   for (const s of sides) {
     const [a, b] = [s * (w - 0.1), z + s * (d - 0.1)]
-    f.quad([a, 9.73, b], [a, 9.73, 2 * z - b], [0, 10.35, 2 * z - b], [0, 10.35, b])
+    f.quad([a, 9.33, b], [a, 9.33, 2 * z - b], [0, 9.95, 2 * z - b], [0, 9.95, b])
     f.use('zinc', 0x8b9093)
     const end = z + s * (d - 0.1)
-    f.tri([-s * (w - 0.1), 9.73, end], [s * (w - 0.1), 9.73, end], [0, 10.35, end])
+    f.tri([-s * (w - 0.1), 9.33, end], [s * (w - 0.1), 9.33, end], [0, 9.95, end])
     for (let i = 0; i <= 12; i++) {
       const at = z - d + 0.1 + ((2 * d - 0.2) * i) / 12
-      f.bar([s * (w - 0.1), 9.75, at], [0, 10.37, at], 0.035)
+      f.bar([s * (w - 0.1), 9.35, at], [0, 9.97, at], 0.035)
     }
     f.use('pane', 0x6f7c80)
   }
@@ -284,17 +292,17 @@ function porch(f: Form) {
 }
 
 // Wide window with pale blinds, and the bowed balcony before it.
-function balcony(f: Form) {
-  const { half, sill, head } = window
+function balcony(f: Form, half = window.half) {
+  const { sill, head } = window
   const z = block.front
   f.use('plaster', 0xe7e0d0)
   f.slab(box(-half, sill, half, head), z - 0.27, 0.01)
   f.use('pane', 0xdfe8e6)
   f.slab(box(-half, sill, half, head), z - 0.19, 0.006)
   f.use('metal', 0x3a3b3c)
-  for (const x of [-half + 0.02, -1.6, 0, 1.6, half - 0.02])
+  for (const x of [-half + 0.02, 0.58 - half, 0, half - 0.58, half - 0.02])
     f.box(x, sill, z - 0.17, 0.05, head - sill, 0.06)
-  for (const x of [-0.8, 0.8]) f.box(x, sill, z - 0.17, 0.045, 2.75, 0.05)
+  for (const x of [-0.37 * half, 0.37 * half]) f.box(x, sill, z - 0.17, 0.045, 2.75, 0.05)
   for (const y of [sill, 7.05, head - 0.05]) f.box(0, y, z - 0.168, 2 * half, 0.05, 0.062)
   const n = 40
   const bow = (t: number, grow = 0): P => {
@@ -424,103 +432,150 @@ function wings(f: Form) {
   }
 }
 
-// The side towards the kiosk: a wide door under a bowed balcony like the one in front,
-// a loggia over a pier to either side, and dark windows between flat pilasters.
+// A broad pier with shallow flutes at a corner, from x0 to x1 along a wall and out from it.
+function cornerPier(f: Form, x0: number, x1: number) {
+  const gap = (x1 - x0 - 0.12) / 4
+  f.box((x0 + x1) / 2, 0, 0.03, x1 - x0, frieze, 0.08, 0.008)
+  for (let i = 0; i < 4; i++)
+    f.box(x0 + 0.06 + (i + 0.5) * gap, 0.5, 0.07, gap - 0.09, frieze - 0.8, 0.05, 0.02)
+}
+
+// The side towards the kiosk. A wing stands out round a wide door: its upper floor has an
+// open loggia on either side of a window with a bowed balcony like the one in front, and
+// its ground floor lies back between two piers. Beside it are dark windows and fluted corners.
 function westSide(f: Form) {
-  f.at(-hall.half, 0, west.door, 90, () => {
-    const { bay, half, head } = west
+  // Dark glass with thin bars, some way inside an opening of the wall.
+  const glazing = ([a, b, y0, y1]: number[], posts: number, deep = 0.27) => {
+    f.use('metal', 0x1d1f21)
+    f.slab(box(a, y0, b, y1), -deep, 0.01)
+    f.use('pane', 0xaab4b4)
+    f.slab(box(a, y0, b, y1), 0.07 - deep, 0.006)
+    f.use('metal', 0x3a3b3c)
+    for (let i = 0; i <= posts; i++)
+      f.box(a + 0.022 + ((b - a - 0.044) * i) / posts, y0, 0.09 - deep, 0.045, y1 - y0, 0.05)
+    for (const y of [y0, y0 + 0.66 * (y1 - y0), y1 - 0.045])
+      f.box((a + b) / 2, y, 0.092 - deep, b - a, 0.045, 0.05)
+  }
+  const mirror = ([a, b, y0, y1]: number[], s: number) => (s > 0 ? [a, b, y0, y1] : [-b, -a, y0, y1])
+  const { half, head, foot, loggia, post } = west
+  f.at(-hall.half - wing.out, 0, wing.door, 90, () => {
     // A lining inside the wall. The sun stands behind this side in the morning, and without
     // it the light creeps along every edge that turns a little upwards.
     f.use('limewash', lime)
-    f.slab(box(-10.3, 0, 10.3, frieze), -0.75, 0.04)
-    f.at(0, 0, -block.front, 0, () => balcony(f))
-    // Three leaves of pale iron before the dark, shut.
-    f.use('metal', 0x15171a)
-    f.slab(box(-half, 0, half, head), -0.28, 0.01)
-    const leaf = (2 * half) / 3
-    for (let k = 0; k < 3; k++) {
-      const x0 = -half + k * leaf
-      f.use('metal', 0xbdb8ab)
-      for (const x of [x0 + 0.025, x0 + leaf - 0.025]) f.box(x, 0.04, -0.17, 0.045, head - 0.06, 0.045)
-      for (const y of [0.04, 0.32, head - 0.62, head - 0.07])
-        f.box(x0 + leaf / 2, y, -0.17, leaf - 0.05, 0.04, 0.04)
-      // Upright bars that swing out and in again, so that long drops stand between them.
-      const bars = 6,
-        gap = (leaf - 0.05) / bars,
-        rows = 6,
-        [y0, y1] = [0.36, head - 0.62]
-      for (let i = 0; i < bars; i++)
-        for (const t of sides)
-          f.tube(
-            Array.from({ length: rows * 6 + 1 }, (_, j): XYZ => {
-              const v = j / (rows * 6)
-              const swing = 0.5 - 0.5 * Math.cos(2 * Math.PI * (v * rows + (i % 2) / 2))
-              return [
-                x0 + 0.025 + (i + 0.5) * gap + t * gap * (0.08 + 0.4 * swing),
-                y0 + (y1 - y0) * v,
-                -0.17,
-              ]
-            }),
-            0.009,
-            5,
-          )
-    }
-    f.use('stone', 0xcfc6b4)
-    f.box(0, 0, 0.2, 2 * half + 0.5, 0.15, 0.7, 0.012)
+    f.slab(box(-wing.half + 0.3, foot, wing.half - 0.3, frieze), -0.75, 0.04)
+    f.at(0, 0, -block.front, 0, () => balcony(f, west.window))
+    // The ceiling over the ground floor, and its wall with the door.
+    f.use('limewash', lime)
+    f.box(0, foot, -wing.back / 2 - 0.15, 2 * wing.half - 0.04, 0.12, wing.back + 0.26)
+    f.slab(
+      [
+        [-wing.half + 0.02, 0],
+        [-half, 0],
+        [-half, head],
+        [half, head],
+        [half, 0],
+        [wing.half - 0.02, 0],
+        [wing.half - 0.02, foot + 0.05],
+        [-wing.half + 0.02, foot + 0.05],
+      ],
+      -wing.back - 0.3,
+      0.3,
+    )
+    f.at(0, 0, -wing.back, 0, () => {
+      // Three leaves of pale iron before the dark, shut.
+      f.use('metal', 0x15171a)
+      f.slab(box(-half, 0, half, head), -0.28, 0.01)
+      const leaf = (2 * half) / 3
+      for (let k = 0; k < 3; k++) {
+        const x0 = -half + k * leaf
+        f.use('metal', 0xbdb8ab)
+        for (const x of [x0 + 0.025, x0 + leaf - 0.025]) f.box(x, 0.04, -0.17, 0.045, head - 0.06, 0.045)
+        for (const y of [0.04, 0.32, head - 0.55, head - 0.07])
+          f.box(x0 + leaf / 2, y, -0.17, leaf - 0.05, 0.04, 0.04)
+        // Upright bars that swing out and in again, so that long drops stand between them.
+        const bars = 8,
+          gap = (leaf - 0.05) / bars,
+          rows = 6,
+          [y0, y1] = [0.36, head - 0.55]
+        for (let i = 0; i < bars; i++)
+          for (const t of sides)
+            f.tube(
+              Array.from({ length: rows * 6 + 1 }, (_, j): XYZ => {
+                const v = j / (rows * 6)
+                const swing = 0.5 - 0.5 * Math.cos(2 * Math.PI * (v * rows + (i % 2) / 2))
+                return [
+                  x0 + 0.025 + (i + 0.5) * gap + t * gap * (0.08 + 0.4 * swing),
+                  y0 + (y1 - y0) * v,
+                  -0.17,
+                ]
+              }),
+              0.009,
+              5,
+            )
+      }
+      f.use('stone', 0xcfc6b4)
+      f.box(0, 0, 0.2, 2 * half + 0.5, 0.15, 0.7, 0.012)
+      // A dark board on the wall by the door. Its words cannot be read.
+      f.use('wood', 0x35332f)
+      f.box(-3.18, 2.5, 0.03, 0.96, 0.92, 0.05, 0.006)
+    })
     for (const s of sides) {
-      const span = (a: number, b: number, y0: number, y1: number, z: number, d: number, e = 0.008) =>
-        f.box((s * (a + b)) / 2, y0, z, b - a, y1 - y0, d, e)
       f.use('limewash', lime)
-      span(bay.from, bay.to, bay.foot, bay.top, bay.out / 2, bay.out)
-      span(bay.pier, bay.to, 0, bay.foot, bay.out / 2, bay.out)
-      // Broad pilasters with shallow flutes at the corner and between the windows.
-      span(6.5, 6.85, 0, 5.2, 0.03, 0.06)
-      const corner = [9.3, 10.35]
-      span(corner[0], corner[1], 0, frieze, 0.03, 0.08)
-      for (let i = 0; i < 4; i++)
-        span(
-          corner[0] + 0.09 + i * 0.25,
-          corner[0] + 0.25 + i * 0.25,
-          0.5,
-          frieze - 0.3,
-          0.07,
-          0.05,
-          0.02,
-        )
-      // Band of long stones over the lower windows.
-      for (const [y0, y1] of [
-        [4.17, 4.64],
-        [4.65, 5.2],
+      f.box((s * (wing.pier + wing.half)) / 2, 0, -0.32, wing.half - wing.pier, foot + 0.02, 0.64, 0.008)
+      // Dark behind, with a pale post in the middle of its front.
+      glazing(mirror(loggia, s), 2, 0.4)
+      f.use('limewash', lime)
+      const [, , y0, y1] = loggia
+      f.lathe(s * post, -0.14, [
+        [y0, 0.13],
+        [y1, 0.13],
       ])
+    }
+  })
+  f.at(-hall.half, 0, wing.door, 90, () => {
+    f.use('limewash', lime)
+    f.slab(box(-10.3, 0, 10.3, frieze), -0.75, 0.04)
+    for (const s of sides) {
+      f.use('limewash', lime)
+      f.at(0, 0, 0, 0, () =>
+        s > 0 ? cornerPier(f, west.low[1], 10.35) : cornerPier(f, -10.35, -west.low[1]),
+      )
+      // Band of long stones over the lower windows.
+      const [from, to, , over] = west.low
+      for (const [y0, y1, cut] of [
+        [over, 4.06, 0.45],
+        [4.07, 4.6, 0.62],
+      ]) {
+        const joint = from + cut * (to - from)
         for (const [a, b] of [
-          [4.95, 6.1],
-          [6.11, 7.9],
-          [7.91, 9.3],
+          [from, joint - 0.005],
+          [joint + 0.005, to],
         ]) {
           f.use('limewash', lime, f.vary(0.03))
-          span(a, b, y0, y1, 0.015, 0.05, 0.006)
+          f.box((s * (a + b)) / 2, y0, 0.015, b - a, y1 - y0, 0.05, 0.006)
         }
-      // Dark glass, with thin bars, and the pale post in the loggia.
-      for (const [a, b, y0, y1] of [west.loggia, west.high, ...west.low]) {
-        f.use('metal', 0x1d1f21)
-        f.slab(box(Math.min(s * a, s * b), y0, Math.max(s * a, s * b), y1), -0.27, 0.01)
-        f.use('pane', 0xaab4b4)
-        f.slab(box(Math.min(s * a, s * b), y0, Math.max(s * a, s * b), y1), -0.2, 0.006)
-        f.use('metal', 0x3a3b3c)
-        for (const x of b - a > 1.2 ? [a + 0.02, (a + b) / 2, b - 0.02] : [a + 0.02, b - 0.02])
-          span(x - 0.025, x + 0.025, y0, y1, -0.18, 0.05, 0)
-        for (const y of [y0, y0 + 0.66 * (y1 - y0), y1 - 0.045])
-          span(a, b, y, y + 0.045, -0.178, 0.05, 0)
       }
-      f.use('limewash', lime)
-      f.lathe(s * 3.32, -0.05, [
-        [bay.top, 0.14],
-        [west.loggia[3], 0.14],
-      ])
+      glazing(mirror(west.low, s), 2)
+      glazing(mirror(west.high, s), 1)
     }
-    // A dark board on the wall by the door. Its words cannot be read.
-    f.use('wood', 0x35332f)
-    f.box(-2.42, 3, 0.03, 0.78, 0.84, 0.05, 0.006)
+  })
+}
+
+// The plan draws a pier at every corner of the back and the east side.
+function backPiers(f: Form) {
+  f.use('limewash', lime)
+  const wide = 10.35 - west.low[1]
+  f.at(hall.half, 0, hall.back, 180, () => {
+    cornerPier(f, 0, wide)
+    cornerPier(f, 2 * hall.half - wide, 2 * hall.half)
+  })
+  f.at(apse.x1, 0, apse.back, 180, () => {
+    cornerPier(f, 0, wide)
+    cornerPier(f, apse.x1 - apse.x0 - wide, apse.x1 - apse.x0)
+  })
+  f.at(hall.half, 0, hall.front, -90, () => {
+    cornerPier(f, 0, wide)
+    cornerPier(f, hall.front - hall.back - wide, hall.front - hall.back)
   })
 }
 
@@ -540,6 +595,7 @@ export function elegancePavilion() {
   balcony(f)
   wings(f)
   westSide(f)
+  backPiers(f)
   return f
 }
 
@@ -568,7 +624,7 @@ export function eleganceGarden() {
   // Beds along both sides and behind, as the plan draws them.
   thicket('laurel', [9.5, -20.5], [9.5, -1], 26, { size: 0.95, depth: 1.1, uneven: 0.4 })
   thicket('foliage', [10.2, -20.5], [10.2, -1], 34, { size: 0.5, depth: 0.7 })
-  thicket('foliage', [-9.15, -5.6], [-9.15, -0.8], 22, { size: 0.75, depth: 0.5, uneven: 0.4 })
-  thicket('foliage', [-9.15, -20.6], [-9.15, -15.4], 24, { size: 0.75, depth: 0.5, uneven: 0.4 })
+  thicket('foliage', [-9.15, -4.9], [-9.15, -0.8], 22, { size: 0.75, depth: 0.5, uneven: 0.4 })
+  thicket('foliage', [-9.15, -20.6], [-9.15, -16.6], 20, { size: 0.75, depth: 0.5, uneven: 0.4 })
   thicket('laurel', [9, -24.5], [6, -25.5], 7, { size: 1.3, depth: 1.2, uneven: 0.4 })
 }

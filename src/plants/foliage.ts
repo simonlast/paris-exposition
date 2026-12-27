@@ -12,6 +12,8 @@ import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
+import { leafArea, speciesOf } from './crownNumbers.ts'
+import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
 import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
 
 // So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
@@ -84,10 +86,13 @@ export type Planting = {
   forked?: boolean
   // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
   // the right one of the front and the one by the fountain (A45403, A46149), and the one that
-  // hangs in beside the Spanish pavilion (A45638S). Such a form faces true north.
-  traced?: 0 | 1 | 2 | 3
+  // hangs in beside the Spanish pavilion (A45638S). The last is the elm of the garden of the
+  // birds (A45409S). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3 | 4
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
+  // A narrower chestnut in a closed row, built of upright tufts with dark between them (A45409S).
+  tufted?: boolean
   // Limbed up, so its leaves begin at two fifths of its height: where a photograph taken from
   // beside the trunk shows no leaf, and for young trees by a walk.
   high?: boolean
@@ -116,6 +121,7 @@ export const treeForm = ({
   poplar,
   forked,
   round,
+  tufted,
   traced,
   high,
   street,
@@ -133,15 +139,17 @@ export const treeForm = ({
   | 'poplar'
   | 'forked'
   | 'round'
+  | 'tufted'
   | 'traced'
   | 'high'
   | 'street'
 >) => {
-  if (street !== undefined) return (elm ? 17 : 19) + street
+  if (street !== undefined) return (elm ? 19 : 21) + street
   if (traced !== undefined) return 11 + traced
-  if (high) return 15 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  if (high) return 17 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
+  if (tufted) return 16
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
@@ -428,6 +436,17 @@ export function* grove(
   }
   standing.length = 0
   for (const tree of trees) standing.push({ tree, form: treeForm(tree), matrix: matrixOf(tree) })
+  // Neighbours share their room. What is clipped keeps the shape it was given, and what was grown
+  // for a closed row, or bough by bough from a plate, its leaves.
+  const free = standing.filter(
+    ({ form, tree }) => grown[form] && !tree.clipped && !tree.fir && !tree.tufted && tree.traced !== 4,
+  )
+  const covers = grown.map((tree, form) => coverOf(tree, leafArea[speciesOf(form)]))
+  const left = yield* growth(
+    free.map(({ form, matrix }) => ({ matrix, tree: { ...grown[form], cover: covers[form] } })),
+  )
+  showGrowth(left)
+  yield
   const showTrees = plantCrowns(
     scene,
     grown,
@@ -435,6 +454,10 @@ export function* grove(
     bole,
     clock,
     matrixOf,
+    {
+      blocks: left.blocks,
+      of: new Map(free.map(({ tree }, i) => [tree, blockWithShare(left.of[i], left.share[i])])),
+    },
   )
   yield
 

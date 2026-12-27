@@ -1,48 +1,37 @@
-// What the first view needs, in one file. The card tells what it lacks picture by picture, as
-// each step of a shape only shows once the simpler one is there. A visitor starts where all
-// others start, so the build can find that out and write it down (tools/makeFirst.mjs): the
-// steps of each shape, and the packed blocks of the library that hold them.
+import type { Drawn } from './drawn.ts'
 
 /** The steps that are needed of each shape, by where its head lies in the library. */
 export type Steps = Map<number, number[]>
-/** A packed block, by its file and its number there. */
-export type Block = [file: number, block: number, bytes: Uint8Array]
-
-export function writeFirst(steps: Steps, blocks: Block[]) {
-  const told = {
-    steps: [...steps],
-    blocks: blocks.map(([file, block, { length }]) => [file, block, length]),
-  }
-  const text = new TextEncoder().encode(JSON.stringify(told))
-  const all = new Uint8Array(blocks.reduce((sum, [, , { length }]) => sum + length, 4 + text.length))
-  new DataView(all.buffer).setUint32(0, text.length, true)
-  all.set(text, 4)
-  let at = 4 + text.length
-  for (const [, , bytes] of blocks) {
-    all.set(bytes, at)
-    at += bytes.length
-  }
-  return all
-}
-
-/** What a file with the first view's needs hands out while it still comes. */
-export type Coming = {
+/** What a view is known to need. */
+export type Known = {
   steps: Steps
-  /**
-   * A packed block, once it is there, or nothing if the file has it not or broke off before it.
-   * It is handed out once: whoever took it keeps it.
-   */
-  take(file: number, block: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
+  /** Instead of whole steps the file of a place has only what is drawn there (drawn.ts). */
+  drawn?: Drawn
+  /** Which such file that is. */
+  of?: number
 }
+
+/** What a file hands out while it still comes. */
+export type Coming = {
+  /** Ends once the last part is there, or the file broke off. */
+  whole: Promise<void>
+  /** A packed part, once it is there, or nothing if the file broke off before it. */
+  part(i: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
+  /** How many bytes of the file there are up to the end of a part. */
+  ends(i: number): number
+}
+type Line = ReadableStream<Uint8Array<ArrayBuffer>>
 
 /**
- * Reads such a file as it comes, so that the first steps needn't wait for the last. Gives up on a
- * line that is silent for `patience` milliseconds.
+ * Any file that tells first which parts it has, and then has them one behind the other. Gives up on
+ * a line that is silent for `patience` milliseconds.
  */
-export async function readFirst(
-  stream: ReadableStream<Uint8Array<ArrayBuffer>>,
+export async function readParts<Told extends { parts: number[] }>(
+  stream: Line,
   patience = 20_000,
-): Promise<Coming> {
+  /** What it tells may be packed. */
+  unpack: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array | Promise<Uint8Array> = (bytes) => bytes,
+) {
   const reader = stream.getReader()
   let rest = new Uint8Array(0)
   async function more() {
@@ -71,15 +60,14 @@ export async function readFirst(
     }
   }
   const [long] = new Uint32Array((await next(4)).buffer)
-  const told = JSON.parse(new TextDecoder().decode(await next(long)))
-  type Packed = Uint8Array<ArrayBuffer> | undefined
-  const blocks = new Map<string, Promise<Packed>>()
-  const order = (told.blocks as number[][]).map(([file, block, size]) => {
-    let done = (_: Packed) => {}
-    blocks.set(`${file} ${block}`, new Promise<Packed>((give) => (done = give)))
-    return { size, done }
+  const told: Told = JSON.parse(new TextDecoder().decode(await unpack(await next(long))))
+  const { parts } = told
+  const order = parts.map((size) => {
+    let done = (_?: Uint8Array<ArrayBuffer>) => {}
+    const bytes = new Promise<Uint8Array<ArrayBuffer> | undefined>((give) => (done = give))
+    return { size, bytes, done }
   })
-  void (async () => {
+  const whole = (async () => {
     let broken = false
     for (const { size, done } of order)
       done(
@@ -93,13 +81,6 @@ export async function readFirst(
             }),
       )
   })()
-  return {
-    steps: new Map(told.steps),
-    take(file, block) {
-      const name = `${file} ${block}`
-      const found = blocks.get(name)
-      blocks.delete(name)
-      return found
-    },
-  }
+  const ends = (i: number) => parts.slice(0, i + 1).reduce((a, b) => a + b, 4 + long)
+  return { told, whole, part: (i: number) => order[i]?.bytes, ends }
 }

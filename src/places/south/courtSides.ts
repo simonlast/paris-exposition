@@ -1065,12 +1065,15 @@ function walk(side: number) {
         at((x + range.outer) / 2, z + r, 90, way, () => eave(x - range.outer))
       }
       const middle = (inner + outer) / 2
-      for (const [y, tone] of [
-        [5.5, 0xf0ece7],
-        [5.86, 0x8b857a],
+      // The ceiling ends in the heads of the two beams (`beam` in galleryEave.ts), so no sky
+      // shows between.
+      const under = 5.28
+      for (const [y, across, tone] of [
+        [under, wide + 0.1, 0xf0ece7],
+        [5.86, wide - 0.4, 0x8b857a],
       ]) {
-        box(side * (x + middle), y, z - 1.9, wide - 0.4, 0.06, 3.8, tone)
-        box((side * (x + range.outer)) / 2, y, z + middle, x - range.outer, 0.06, wide - 0.4, tone)
+        box(side * (x + middle), y, z - 1.9, across, 0.06, 3.8, tone)
+        box((side * (x + range.outer)) / 2, y, z + middle, x - range.outer, 0.06, across, tone)
       }
       // Ceiling and deck.
       relief(
@@ -1086,10 +1089,11 @@ function walk(side: number) {
                 return [side * r * Math.sin(t), y, r * Math.cos(t)]
               },
               tone,
-              true,
+              // The other side is its mirror image, so its faces turn round.
+              side < 0,
             )
           return fuse(
-            arc(5.52, inner - 0.1, outer + 0.1, 0xf0ece7, false),
+            arc(under, inner - 0.05, outer + 0.05, 0xf0ece7, false),
             arc(5.92, inner + 0.6, outer - 0.6, 0x8b857a, true),
           )
         },

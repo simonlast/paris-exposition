@@ -27,6 +27,7 @@ function lawn() {
       1,
     ),
   )
+  g.setAttribute('dim', new T.InstancedBufferAttribute(new Uint8Array(4 * tiles * tiles), 4, true))
   const mesh = new T.InstancedMesh(g, new T.MeshBasicMaterial(), tiles * tiles)
   for (let k = 0; k < tiles * tiles; k++)
     mesh.setMatrixAt(

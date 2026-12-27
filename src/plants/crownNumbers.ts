@@ -44,7 +44,18 @@ const needles: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
   const pair = Math.ceil(i / 2)
   return [0, i ? 0.78 - 0.1 * pair : 0.72, i ? (i % 2 ? 0.85 : -0.85) : 0, 0.24 + 0.016 * pair, 0.13]
 })
-const leaflets = [chestnut, elm, locust, needles]
+// The hanging twigs of the old elm at the garden of the birds: leaves half as large, one after
+// the other with daylight between them (A45409S).
+const slender: Leaflet[] = [
+  [0.01, 0.66, 0.2, 0.34, 0.35],
+  [0.01, 0.52, 1.25, 0.31, 0.36],
+  [-0.01, 0.4, -0.8, 0.37, 0.34],
+  [0.02, 0.12, 0.75, 0.38, 0.35],
+  [-0.01, 0.0, -1.3, 0.33, 0.37],
+  [0.01, -0.3, 1.1, 0.3, 0.36],
+  [-0.01, -0.4, -0.65, 0.29, 0.35],
+]
+const leaflets = [chestnut, elm, locust, needles, slender]
 // Up close the same sprig is a flat spray of twigs, each set with tufts of short
 // stiff needles: foot, direction and length of each twig.
 const spray: [number, number, number][] = [
@@ -129,13 +140,15 @@ const widthAt = (outline: Outline, t: number) => {
   return p + ((q - p) * (t - a)) / (b - a)
 }
 // Leaf area as a share of the square of its length.
-const leafArea = [0.44, 0.33, 0.16, 0.16]
+/** How much a leaf of unit size covers, for each species. */
+export const leafArea = [0.44, 0.33, 0.16, 0.16, 0.27]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [
   [0, 0.19, 0.17, 0.14],
   [0, 0.35, 0.15, 0.22],
   [0, 0.32, 0.1, 0.2],
   [0.01, 0.55, 0.16, 0.25],
+  [0, 0.24, 0.16, 0.3],
 ]
 // `whole` gives a leaflet across the street both its halves. The shadows and the
 // far trees make do with one.
@@ -194,7 +207,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else if (kind === 'fine') {
     // A leaf at arm's length: every leaflet curves down from its root, folds up
     // from its midrib and has the outline and teeth of its kind.
-    const [outline, teeth, from, turned, fold] = finery[species]
+    const [outline, teeth, from, turned, fold] = finery[species === 4 ? 1 : species]
     for (const [px, py, a, length, slim] of leaflets[species]) {
       const x = Math.sin(a),
         y = Math.cos(a)
@@ -312,7 +325,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
-    species > 1 &&
+    (species === 2 || species === 3) &&
     (kind === 'hand' || kind === 'chip' || kind === 'pair' || kind === 'plate')
   ) {
     // One sliver along the sprig and one across it, for its reach both ways.
@@ -371,8 +384,14 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
-      star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], whole ? [5, 1.45, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      star: species === 4 ? [7, 1.1, 1] : species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
+      fan: [
+        [5, 1.5, 1.25],
+        whole ? [5, 1.45, 1] : [3, 1.64, 1],
+        [7, 1.9, 0.9],
+        [7, 2.2, 0.8],
+        [7, 1.5, 1],
+      ][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2,
@@ -393,7 +412,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
-      if (species === 1 && kind === 'star') {
+      if ((species === 1 || species === 4) && kind === 'star') {
         // An elm leaf is oval with a point, folded along its midrib. Leaves
         // within 5 m have a finer mesh of their own, so four corners will do.
         const at = (t: number, w: number) => {
@@ -439,6 +458,13 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     }
   }
   const blades = s.index.length
+  // The twig that its leaves hang from.
+  if (species === 4 && (kind === 'star' || kind === 'fan'))
+    s.index.push(
+      put(0.008, -0.5, 0.05, 0, 0, 2),
+      put(-0.008, -0.5, 0.05, 0, 0, 2),
+      put(0, 0.82, -0.02, 0, 0, 2),
+    )
   if (kind === 'fine' || (!species && kind === 'star')) {
     // The stalk, back towards the twig and nearly level while the leaf hangs
     // from its end, round and swollen at its foot up close.
@@ -527,7 +553,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
 }
 export const bunch = 16
 export const speciesOf = (form: number) =>
-  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0][form]
 
 /** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
 function halver({ leaves, count }: Tree) {
@@ -653,12 +679,20 @@ function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Arra
 }
 
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
-export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
+// With `buds` each corner knows where its leaf begins, so that it can go as a whole.
+export function crownGeometry(
+  { leaves, count }: Tree,
+  some: number,
+  shape: Shape,
+  swell = 1,
+  buds = false,
+) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some),
     normal = new Int8Array(4 * n * some),
     leaf = new Uint8Array(4 * n * some),
     beam = new Uint8Array(4 * n * some)
+  const bud = buds ? new Float32Array(3 * n * some) : undefined
   const corners = shape.index.length
   const index = new Uint16Array(some * corners)
   const y = new T.Vector3(),
@@ -680,6 +714,7 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     const [sky, tone] = [leaves.getUint8(o + 11), leaves.getUint8(o + 15)]
     for (let k = 0; k < n; k++) {
       const q = n * i + k
+      if (bud) at.toArray(bud, 3 * q)
       v.copy(at)
         .addScaledVector(x, shape.position[3 * k] * size)
         .addScaledVector(y, shape.position[3 * k + 1] * size)
@@ -701,14 +736,15 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     }
     for (let k = 0; k < corners; k++) index[corners * i + k] = shape.index[k] + n * i
   }
-  return shapeFrom({ position, normal, leaf, beam, index })
+  return shapeFrom({ position, normal, leaf, beam, index, ...(bud && { bud }) })
 }
-function shapeFrom({ position, normal, leaf, beam, index }: Lists) {
+function shapeFrom({ position, normal, leaf, beam, index, bud }: Lists) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(position, 3))
   g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
   g.setAttribute('leaf', new T.BufferAttribute(leaf, 4, true))
   g.setAttribute('beam', new T.BufferAttribute(beam, 4, true))
+  if (bud) g.setAttribute('bud', new T.BufferAttribute(bud, 3))
   g.setIndex(new T.BufferAttribute(index, 1))
   g.computeBoundingBox()
   g.computeBoundingSphere()
@@ -720,6 +756,7 @@ type Lists = {
   leaf: Uint8Array<ArrayBuffer>
   beam: Uint8Array<ArrayBuffer>
   index: Uint16Array<ArrayBuffer>
+  bud?: Float32Array<ArrayBuffer>
 }
 const listsOf = (g: T.BufferGeometry) =>
   ({
@@ -728,7 +765,11 @@ const listsOf = (g: T.BufferGeometry) =>
     leaf: g.attributes.leaf.array,
     beam: g.attributes.beam.array,
     index: g.index!.array,
+    ...(g.attributes.bud && { bud: g.attributes.bud.array }),
   }) as Lists
+
+// How wide the few leaves are that cast a crown's shadow, by species.
+const fleck = [1, 0.8, 1, 0.9]
 
 /** The clusters of a crown, its leaves as a picture, and its first leaves as plain meshes. */
 export function crownNumbers(tree: Tree, form: number): Crown {
@@ -744,9 +785,10 @@ export function crownNumbers(tree: Tree, form: number): Crown {
     balls,
     many,
     texels: leafTexels(tree, order, far),
-    mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form))),
-    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
-    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), 0.64),
+    mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form)), 1, true),
+    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf. Together they
+    // hide as much of the sun as all leaves do, about nine tenths of it under a chestnut.
+    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), fleck[speciesOf(form)], true),
   }
 }
 type Crown = {

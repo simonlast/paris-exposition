@@ -4,11 +4,13 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { library } from './tools/library.mjs'
+import { away, builtAway } from './tools/home.mjs'
 import { lightHome } from './tools/lightHome.mjs'
 import { outlook } from './tools/outlook.mjs'
 import { lightParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
+import { startsWith } from './tools/startsWith.mjs'
 import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
@@ -36,9 +38,12 @@ export default defineConfig(({ command, isPreview }) => {
   return {
     define: {
       __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}),
+      // Where pictures and lists of numbers stand, if not in the site (tools/home.mjs).
+      __HOME__: JSON.stringify((building && process.env.SHAPES?.replace(/\/+$/, '')) || ''),
       // Such a site draws with Marquetry. See src/renderer/cutting.ts.
       __PIECES__: JSON.stringify(building && process.env.MARQUETRY === '1'),
     },
+    experimental: { renderBuiltUrl: builtAway },
     // A second working copy borrows the installed packages of the first.
     server: {
       fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] },
@@ -78,6 +83,7 @@ export default defineConfig(({ command, isPreview }) => {
             }
         },
       },
+      away(() => contents(import.meta.dirname)),
       shapes(),
       library(),
       statues(),
@@ -86,6 +92,7 @@ export default defineConfig(({ command, isPreview }) => {
       treeFile(),
       lightHome(),
       outlook(),
+      startsWith(),
       {
         name: 'release',
         apply: 'build',

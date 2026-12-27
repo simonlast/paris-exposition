@@ -241,7 +241,7 @@ try {
         void main(){
           vec3 p=texelFetch(places,ivec2(gl_FragCoord.xy),0).xyz,n=texelFetch(normals,ivec2(gl_FragCoord.xy),0).xyz,m;
           float edge;
-          vec4 l=indirectLight(p,n,n,1.,edge,m);
+          vec4 l=indirectLight(p,n,n,n,1.,edge,m);
           told=vec4(roomAir,dot(l.rgb+l.a*${bounce.openSky},vec3(.2126,.7152,.0722)),0.,1.);
         }`,
       })

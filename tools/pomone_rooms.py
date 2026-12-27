@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
-out = Path('src/places/pomone/pomone')
+out = Path('src/places/pomone')
 out.mkdir(exist_ok=True)
 rng = np.random.default_rng(1925)
 

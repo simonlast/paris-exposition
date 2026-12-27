@@ -124,4 +124,4 @@ if __name__ == '__main__':
         solid = clear[:, part, 0] > 0.5
         rgb[:, part][~(clear[:, part, 0] > 0.02)] = rgb[:, part][solid].mean(0)
     out = np.dstack([rgb, 255 * clear]).clip(0, 255).astype(np.uint8)
-    Image.fromarray(out, 'RGBA').save(Path(__file__).resolve().parents[2] / 'src' / 'flags' / 'badges.webp', quality=88)
+    Image.fromarray(out, 'RGBA').save(Path(__file__).resolve().parents[2] / 'src/kit/flags/badges.webp', quality=88)

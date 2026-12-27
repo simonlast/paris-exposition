@@ -1,8 +1,9 @@
-import { Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import type { Form } from '../cours/form.ts'
 
 // A clipped evergreen that has grown out since: a lumpy body with rounded shoulders,
-// covered in single leaves at three depths, so that no flat core shows between them.
+// covered in single leaves at three depths. Those that show are thin on the ground, so a closer
+// layer lies flat behind them and a dark core behind that: no bare core shows from close by.
 // `square` runs from 2, an ellipse from above, to about 5, a box with soft corners.
 export interface Shrub {
   x: number
@@ -52,17 +53,18 @@ export function shrub(
     const q = r * width(t) * lump(a, t) * k
     return [x + rx * q * c, y + h * t * (0.9 + 0.1 * k), z + rz * q * s]
   }
-  // The body behind the leaves, in their own shade of green.
-  const [sides, rows] = [18, 9]
-  f.use('leaf', colours[0], 0.5)
+  // The dark inside.
+  const [sides, rows, deep] = [18, 9, 0.76]
+  f.use('leaf', 0x141a0d, 0.5)
   for (let j = 0; j < rows; j++)
     for (let i = 0; i < sides; i++) {
       const [a, b] = [(i * 2 * Math.PI) / sides, ((i + 1) * 2 * Math.PI) / sides]
       const [t, u] = [j / rows, (j + 1) / rows]
-      f.quad(at(b, t, 0.84), at(a, t, 0.84), at(a, u, 0.84), at(b, u, 0.84))
+      f.quad(at(b, t, deep), at(a, t, deep), at(a, u, deep), at(b, u, deep))
     }
   const area = 2 * Math.PI * Math.sqrt((rx * rx + rz * rz) / 2) * h + Math.PI * rx * rz
   const count = Math.round(area * density)
+  lining(f, at, area, (Math.PI * rx * rz) / area, crown, leaf * 1.35, colours, x, z)
   const out = new Vector3()
   for (let i = 0; i < count; i++) {
     const a = f.random() * 2 * Math.PI
@@ -78,9 +80,66 @@ export function shrub(
   }
 }
 
+// The older leaves inside, in the shade of the others. Together they cover the face nearly twice.
+// They draw their chances from a source of their own, so that nothing made after a shrub moves.
+function lining(
+  f: Form,
+  at: (a: number, t: number, k: number) => [number, number, number],
+  area: number,
+  top: number,
+  crown: number,
+  size: number,
+  colours: number[],
+  x: number,
+  z: number,
+) {
+  let seed = Math.round(7919 * x + 104729 * z) | 0
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let v = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    v = (v + Math.imul(v ^ (v >>> 7), 61 | v)) ^ v
+    return ((v ^ (v >>> 14)) >>> 0) / 4294967296
+  }
+  const count = Math.round((1.8 * area) / (0.32 * size * size))
+  const shades = colours.slice(0, 3).map((c) => new Color(c).multiplyScalar(0.62).getHex())
+  const [p, q, up, out, along, across] = Array.from({ length: 6 }, () => new Vector3())
+  for (let i = 0; i < count; i++) {
+    const a = random() * 2 * Math.PI
+    const t = random() < top ? 1 - crown * random() ** 2 : random()
+    const k = 0.8 + 0.1 * random()
+    p.set(...at(a, t, k))
+    // The lie of the face here, from two steps along it.
+    q.set(...at(a + 0.02, t, k)).sub(p)
+    up.set(...at(a, t > 0.02 ? t - 0.02 : t + 0.02, k)).sub(p)
+    if (t > 0.02) up.negate()
+    out.crossVectors(up, q)
+    if (out.lengthSq() < 1e-14) out.set(0, 1, 0)
+    out.normalize()
+    along.set(random() - 0.5, random() - 0.5, random() - 0.5)
+    along.addScaledVector(out, 0.25 * random() - along.dot(out)).normalize()
+    across.crossVectors(out, along).normalize()
+    f.use('leaf', shades[Math.floor(random() * shades.length)], 0.8 + 0.4 * random())
+    const s = size * (0.8 + 0.4 * random())
+    const place = (l: number, w: number): [number, number, number] => [
+      p.x + s * (l * along.x + w * across.x),
+      p.y + s * (l * along.y + w * across.y),
+      p.z + s * (l * along.z + w * across.z),
+    ]
+    const n = [out, out, out]
+    const [foot, left, right, tip] = [
+      place(-0.6, 0),
+      place(-0.1, 0.27),
+      place(-0.1, -0.27),
+      place(0.6, 0),
+    ]
+    f.tri(foot, right, tip, n)
+    f.tri(foot, tip, left, n)
+  }
+}
+
 // One pointed leaf, half as wide as it is long and folded a little along its rib. The halves
 // catch the light apart, which keeps a leaf from reading as a square of paper. Small ones are
-// drawn with two faces, larger ones with four.
+// drawn with two faces, larger ones with four, and those as long as a finger with a round rim.
 const [dir, side, lift] = [new Vector3(), new Vector3(), new Vector3()]
 export function blade(
   f: Form,
@@ -123,6 +182,21 @@ export function blade(
     if (size < 0.045) {
       if (e < 0) f.tri(foot, tip, low, three)
       else f.tri(foot, low, tip, three)
+      continue
+    }
+    if (size >= 0.055) {
+      const rib = at(0.48, 0, 0.02)
+      const rim = [
+        foot,
+        at(0.13, 0.15 * e, 0.045),
+        low,
+        at(0.58, 0.25 * e, 0.055),
+        at(0.8, 0.13 * e, 0),
+        tip,
+      ]
+      for (let i = 1; i < rim.length; i++)
+        if (e < 0) f.tri(rib, rim[i], rim[i - 1], three)
+        else f.tri(rib, rim[i - 1], rim[i], three)
       continue
     }
     const high = at(0.7, 0.2 * e, 0.03)
