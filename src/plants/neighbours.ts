@@ -203,6 +203,78 @@ function wished(own: Room, others: Room[], tight: number, x: number, y: number, 
   const light = 1 / (1 + 1.5 * shade)
   return Math.max(1.25 * tight * skin, Math.min(claim, light + (1 - light) * 0.5 * step(0.55, 1, mine)))
 }
+// From how many sides one looks at a group of trees, and how far a glance falls with each metre, as
+// it goes up into crowns.
+const sides = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * 2 * Math.PI
+  return [Math.cos(a), -0.2, Math.sin(a)] as const
+})
+/** How many metres of a crown lie before a place, for somebody who looks at it from that side. */
+function before(r: Room, x: number, y: number, z: number, out: readonly [number, number, number]) {
+  const dx = x - r.x,
+    dz = z - r.z,
+    u = (dx * r.cos + dz * r.sin) / r.along,
+    v = (dz * r.cos - dx * r.sin) / r.across,
+    w = (y - r.middle) / r.half
+  const a = (out[0] * r.cos + out[2] * r.sin) / r.along,
+    b = (out[2] * r.cos - out[0] * r.sin) / r.across,
+    c = out[1] / r.half
+  const p = a * a + b * b + c * c,
+    q = u * a + v * b + w * c,
+    root = q * q - p * (u * u + v * v + w * w - 1)
+  if (root <= 0) return 0
+  const s = Math.sqrt(root)
+  return Math.max(0, (s - q) / p) - Math.max(0, (-s - q) / p)
+}
+/** The sides from which one sees this tree with no other whole crown before it. */
+const openSides = (own: Room, others: Room[]) =>
+  sides.flatMap((out) => {
+    const near = others.filter((o) => (o.x - own.x) * out[0] + (o.z - own.z) * out[2] > -o.wide)
+    // The middle of its face on that side.
+    const [x, z] = [own.x + 0.6 * own.wide * out[0], own.z + 0.6 * own.wide * out[2]]
+    let least = 9
+    for (const aside of [-0.7, 0, 0.7]) {
+      let through = 0
+      for (const o of near)
+        through += before(
+          o,
+          x - aside * own.wide * out[2],
+          own.middle,
+          z + aside * own.wide * out[0],
+          out,
+        )
+      least = Math.min(least, through)
+    }
+    return least < 1.5 ? [{ out, near }] : []
+  })
+/** How much a place belongs to the face of the group that one sees from outside, from 0 to 1. */
+function faced(
+  own: Room,
+  others: Room[],
+  open: ReturnType<typeof openSides>,
+  x: number,
+  y: number,
+  z: number,
+) {
+  let least = 9
+  for (const { out, near } of open) {
+    let through = before(own, x, y, z, out)
+    for (const o of near) {
+      if (through >= least) break
+      through += before(o, x, y, z, out)
+    }
+    least = Math.min(least, through)
+  }
+  const part = 1 - step(face[0], face[1], least)
+  if (!part) return 0
+  // Where two crowns meet, the one whose middle is nearer has the leaves.
+  const mine = depth(own, x, y, z)
+  let claim = 1
+  for (const o of others) claim = Math.min(claim, step(-0.2, 0.15, depth(o, x, y, z) - mine))
+  return part * claim
+}
+/** How deep that face is, in metres: whole up to the first, and gone at the second. */
+const face = [6, 9]
 /** No tree gives way so far that its outside, where it stands in the open, shows bare boughs. */
 const outside = 0.35
 /**
@@ -218,6 +290,7 @@ function grown(
 ) {
   // Where many crowns stand in each other, sharing alone would leave a few leaves at the top.
   const tight = 1 - step(0.3, 0.36, share)
+  const open = openSides(own, others)
   const wide = past * tree.radius,
     [pa, pb, pc] = places
   for (let i = 0, n = 0; i < pa; i++)
@@ -226,14 +299,12 @@ function grown(
         const a = ((2 * i) / (pa - 1) - 1) * wide,
           b = low + (j / (pb - 1)) * (high - low),
           c = ((2 * k) / (pc - 1) - 1) * wide
-        wish[n] = wished(
-          own,
-          others,
-          tight,
-          m[0] * a + m[4] * b + m[8] * c + m[12],
-          m[1] * a + m[5] * b + m[9] * c + m[13],
-          m[2] * a + m[6] * b + m[10] * c + m[14],
-        )
+        const x = m[0] * a + m[4] * b + m[8] * c + m[12],
+          y = m[1] * a + m[5] * b + m[9] * c + m[13],
+          z = m[2] * a + m[6] * b + m[10] * c + m[14]
+        wish[n] = wished(own, others, tight, x, y, z)
+        // One sees the face of a group whole, so what it has too much goes from inside.
+        if (open.length) wish[n] = Math.max(wish[n], 1.3 * faced(own, others, open, x, y, z))
       }
   for (let i = 0, n = 0; i < across; i++)
     for (let j = 0; j < up; j++)
@@ -379,8 +450,9 @@ float growthAt(vec3 p,float block,float radius){
   at.yz+=vec2(floor(i/${abreast}.)*${up}.,mod(i,${abreast}.)*${deep}.);
   return (textureLod(crownGrowth,at.zyx/vec3(textureSize(crownGrowth,0)),0.).r-.5)*${float(span)};
 }
-// Light that got past some leaves of a whole crown gets past fewer of them now.
-float letThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),fract(block)); }
+// Light that got past some leaves of a whole crown gets past fewer of them now. Most of a leaf's
+// shade comes from its own spray, which stays whole, so it is the root of the share that counts.
+float letThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),sqrt(fract(block))); }
 float leafGrowth(vec3 p,float block,float radius){
   if(block<1.) return 1.;
   float grows=growthAt(p,block,radius);

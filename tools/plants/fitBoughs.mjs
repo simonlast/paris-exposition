@@ -44,7 +44,7 @@ if (!existsSync(list)) {
 }
 const trees = JSON.parse(readFileSync(list, 'utf8'))
 const { readTrees } = await mod('plants/treeMesh')
-const { treeDepth, treeForm } = await mod('plants/foliage')
+const { treeDepth, treeForm, widthOf } = await mod('plants/foliage')
 const packed = gunzipSync(readFileSync('src/plants/trees.bin'))
 const forms = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
 
@@ -85,7 +85,8 @@ const leaf = new T.Vector3()
 // Leaves of one tree in each cell of the plate.
 function cover(tree, { height, width, angle, x = tree.x, z = tree.z }) {
   // Half the directions belong to a second form of chestnut.
-  const { leaves, count } = forms[treeForm({ ...tree, angle })]
+  const { leaves, count } = forms[treeForm({ ...tree, angle, width })]
+  width = widthOf({ ...tree, angle, width })
   const h = height * (tree.matrix[5] / tree.height)
   const matrix = new T.Matrix4()
     .makeRotationY(angle)
