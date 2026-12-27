@@ -243,6 +243,9 @@ export function airWalk(renderer: T.WebGLRenderer) {
             )
       const one = reach[level]
       if (far < side) one.set(0, 0)
+      // Cells of 1 and 2 m still hold some of the day outside. In a room that waits for its light the finest come
+      // first, or it would brighten once more on the way.
+      else if (level && dimmed && slowly && reach[0].y < 1) one.set(far, 0)
       // A block that comes in at the rim spreads as slowly as one walks.
       else if (!slowly || !one.y) one.set(far, slowly ? step / slowly : 1)
       else one.set(Math.min(far, one.x + 4 * step), Math.min(1, one.y + step / slowly))
