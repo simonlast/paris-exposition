@@ -30,7 +30,7 @@ import {
 // The stairs down from the south-east and the crypt under the Cours, G 84, are left out.
 const sand = [0.47, 0.41, 0.31],
   // The gravel of the fair, as the shader of the ground round the garden shows it.
-  gravel = [0.36, 0.31, 0.215],
+  gravel = [0.5, 0.445, 0.365],
   soil = [0.085, 0.07, 0.045],
   turf = [0.075, 0.095, 0.035],
   mud = [0.05, 0.05, 0.035]
