@@ -33,25 +33,45 @@ const shared = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> draws:array<u32>;
 @group(0) @binding(1) var<storage,read_write> sums:array<u32>;
 @group(0) @binding(2) var<storage,read_write> args:array<u32>;`
+// Puts in place of each number the sum of those before it, and tells the sum of all. The numbers are
+// kept near by, as a loop that waits for the card's far memory at every step takes it half a
+// millisecond.
+const lanes = 256
+const adding = /* wgsl */ `
+var<workgroup> own_:array<u32,${2 * most}>;
+var<workgroup> all_:u32;
+fn addUp(k:u32)->u32{
+  workgroupBarrier();
+  if(k==0u){
+    var at=0u;
+    for(var g=0u;g<${2 * most}u;g++){let n=own_[g];own_[g]=at;at+=n;}
+    all_=at;
+  }
+  return workgroupUniformLoad(&all_);
+}`
 // How many stretches of triangles there are in each group that is listed in blocks.
 const planning = /* wgsl */ `${shared}
 @group(0) @binding(3) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${2 * most}u;g++){
-    sums[g]=at;
-    if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
+${adding}
+@compute @workgroup_size(${lanes}) fn main(@builtin(local_invocation_index) k:u32){
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){
+    own_[g]=select(0u,(draws[5u*g]/3u+${block - 1}u)/${block}u,draws[5u*g+4u]>0u);
     less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;
   }
+  let at=addUp(k);
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){sums[g]=own_[g];}
+  if(k>0u){return;}
   sums[${2 * most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
 }`
 // Once it is known how many of each group show, one after the other gets its place.
 const placing = /* wgsl */ `
 @group(0) @binding(0) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${2 * most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
+${adding}
+@compute @workgroup_size(${lanes}) fn main(@builtin(local_invocation_index) k:u32){
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){own_[g]=less[5u*g];}
+  addUp(k);
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){less[5u*g]=0u;less[5u*g+2u]=own_[g];}
 }`
 // A triangle that fills four dots side by side is wide. Any other touches more blocks of dots
 // than it is worth, and may be finished at its corners (corners.ts). Which are wide stands in the
@@ -876,7 +896,15 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           bind(jobs[1], [picture!.createView(), bits!]),
           bind(jobs[2], all),
           bind(jobs[3], [draws]),
-          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView(), seen, rows]),
+          bind(jobs[4], [
+            ...all,
+            from!.index,
+            index!,
+            slots.createView(),
+            held.createView(),
+            seen,
+            rows,
+          ]),
         ]
       }
       encoder.clearBuffer(bits!)

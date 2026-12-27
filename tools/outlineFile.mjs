@@ -21,30 +21,50 @@ import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
 
 /** Count this up when the same library gives another file. */
-const form = 2
+const form = 3
 // The lists of what the view needs at many places (tools/places.mjs).
 const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
+// Shapes that have their outline and still show something else at their coarsest: a palm as a star of
+// large leaves, a roof of shingles with holes. By their marks, and down to which error in metres their
+// steps come along. Those of `door` stand where a visitor passes first. The page keeps them
+// (src/renderer/looks.ts). A mark that no longer fits is passed over.
+const looks = join(import.meta.dirname, 'places/looks.json.gz')
+const early = existsSync(looks)
+  ? JSON.parse(gunzipSync(readFileSync(looks)))
+  : { marks: [], metres: [], door: [] }
 
 /**
  * Whether the page has it before its first view (`plainest` in src/marquetry/library.worker.ts): what
  * is off by 4 m without, and by 1 m where it is seen from close by. A house of one floor is off by 2
  * or 3, and fills the picture of whoever stands before it as well as a palace does.
  */
-const plain = ({ by, close }) => by >= 4 || (close && by >= 1)
+const plain = ({ by, close, door }) => door || by >= 4 || (close && by >= 1)
 
 /** Those that are plainly wrong without come first, by how far they are off. */
-export async function outlinesOf(library, marks = seen) {
+export async function outlinesOf(library, marks = seen, { metres, door, ...more } = early) {
   await Promise.all([ready, MeshoptEncoder.ready])
   const read = reader()
   const lots = []
   const near = new Set(marks.flatMap((mark) => library.where(mark)?.[0] ?? []))
+  // Two marks may tell of one shape.
+  const downTo = new Map(),
+    first = new Set()
+  more.marks.forEach((mark, i) => {
+    const at = library.where(mark)?.[0]
+    if (at === undefined) return
+    downTo.set(at, Math.min(downTo.get(at) ?? Infinity, metres[i]))
+    if (door.includes(i)) first.add(at)
+  })
   for (const [mark, where] of library.named()) {
     const { head, source } = library.at(where)
     const pieces = readPieces(head)
-    const some = pieces.begin
-      .slice(1)
-      .reduce((some, _, s) => (offWithout(pieces, s) ? [...some, s] : some), [])
+    const least = downTo.get(where[0]) ?? Infinity
+    const comes = (s) => {
+      const error = pieces.steps[5 * s + 4]
+      return offWithout(pieces, s) || (error >= least && Number.isFinite(error))
+    }
+    const some = pieces.begin.slice(1).reduce((some, _, s) => (comes(s) ? [...some, s] : some), [])
     if (!some.length) continue
     const steps = standing(pieces, some)
     const drawn = async () => {
@@ -57,16 +77,19 @@ export async function outlinesOf(library, marks = seen) {
       return all
     }
     const by = Math.max(...some.map((s) => pieces.steps[5 * s + 4]))
-    lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]) })
+    lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]), door: first.has(where[0]) })
   }
-  lots.sort((a, b) => plain(b) - plain(a) || b.by - a.by)
+  lots.sort((a, b) => b.door - a.door || plain(b) - plain(a) || b.by - a.by)
   return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }
 
 /** Writes it into `folder` unless it is there. `files` are those of the library. */
 export async function outlineFile(files, folder) {
   // Other lists of places put them in another order.
-  const order = createHash('sha256').update(JSON.stringify(seen)).digest('hex').slice(0, 8)
+  const order = createHash('sha256')
+    .update(JSON.stringify([seen, early]))
+    .digest('hex')
+    .slice(0, 8)
   const path = join(folder, `outlines-${form}-${order}-${basename(files[0])}`)
   for (const name of readdirSync(folder))
     if (name.startsWith('outlines-') && join(folder, name) !== path) rmSync(join(folder, name))

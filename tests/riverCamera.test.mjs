@@ -13,6 +13,7 @@ import {
   waterLevel,
   mirrorScale,
   mirrorScaleMoving,
+  riverFrom,
   riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground/ground.ts'
@@ -351,6 +352,55 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
   eye.near = 1.5
   eye.updateProjectionMatrix()
   assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
+})
+
+test('Seine · from the air a mirror serves longer, and what it shows stays where it belongs', () => {
+  const eye = new T.PerspectiveCamera(35, 1.6, 0.12, 2500),
+    drawn = new T.PerspectiveCamera(),
+    lasts = riverMirrorLasts()
+  eye.rotation.order = 'YXZ'
+  const fly = (z, y = 45) => {
+    eye.position.set(0, y, z)
+    eye.rotation.set(-0.24, Math.PI, 0)
+    eye.updateMatrixWorld()
+    const matrix = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    return riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
+  }
+  // Where the light of a thing meets the water, seen from a place.
+  const water = (thing, { x, y, z }) => {
+    const t = (y - waterLevel) / (y + thing.y - 2 * waterLevel)
+    return new T.Vector3(x + (thing.x - x) * t, waterLevel, z + (thing.z - z) * t)
+  }
+  assert.ok(fly(-300) > 200 && fly(-300) <= 243)
+  assert.ok(fly(-100) < 70)
+  let served = 0
+  for (let from = -300; from < -90; from += 10) {
+    fly(from)
+    reflectCamera(eye, drawn, mirrorScaleMoving)
+    lasts.drawn(eye, mirrorScaleMoving)
+    const was = eye.position.clone()
+    for (let on = 0; ; on += 0.1) {
+      const near = fly(from + on)
+      if (!lasts.serves(eye, near)) break
+      served = Math.max(served, on)
+      // A house on the far quay, a tower behind it, and the dome of the Invalides.
+      for (const thing of [
+        new T.Vector3(20, 15, 75),
+        new T.Vector3(-30, 40, 160),
+        new T.Vector3(0, 107, 1000),
+      ]) {
+        const now = water(thing, eye.position)
+        if (Math.abs(now.z) > 57) continue
+        // The old mirror shows there what its own eye saw by way of that place.
+        const ray = now.clone().sub(was)
+        const reach = (thing.z - now.z) / ray.z
+        const seen = now.clone().add(new T.Vector3(ray.x, -ray.y, ray.z).multiplyScalar(reach))
+        const off = Math.abs(seen.y - thing.y) / eye.position.distanceTo(thing)
+        assert.ok(off < 0.0025, `${from} and ${on}: ${off}`)
+      }
+    }
+  }
+  assert.ok(served > 4 && served < 5, `${served} m`)
 })
 
 test('Seine · a mirror drawn on the way serves a step and a small turn, and all the water it is asked for', () => {
