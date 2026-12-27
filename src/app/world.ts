@@ -55,7 +55,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnFor, mirroredAs, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -794,6 +794,8 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
+    const drawn = still || sweep ? 1 : drawnFor(w, h, devicePixelRatio, false, stage)
+    mirroredAs.value = Math.min(1, Math.sqrt(1.5 * drawn))
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -1084,6 +1086,7 @@ export async function world(
           paint()
         },
       },
+      Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined

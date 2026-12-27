@@ -3,6 +3,7 @@ import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { behind, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
+import { mirroredAs } from './dots.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
 
@@ -720,7 +721,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   type Mirror = Size & { pool: Water; part: T.Box2 }
   // Which part of the picture each pool fills, one above the other.
   function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
-    const { width, height } = renderer.domElement
+    const width = mirroredAs.value * renderer.domElement.width,
+      height = mirroredAs.value * renderer.domElement.height
     let y = 0
     const laid = pools.flatMap((pool): Mirror[] => {
       const { min, max } = pool.box,

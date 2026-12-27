@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
+import { drawnFor, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
-test('a MacBook gets all of its dots at rest, and as many as before in motion', () => {
+test('a MacBook gets all of its dots at rest, and enough in motion', () => {
   assert.equal(ratioFor(1512, 982, 2, true), 2)
-  assert.equal(dots(1512, 982, 2, false), 2.4)
+  assert.equal(dots(1512, 982, 2, false), 3.4)
   assert.equal(dots(3008, 1692, 2, true), 8.3)
+})
+test('in motion the scene is drawn with fewer dots than the picture has, and never at rest', () => {
+  const drawn = (w, h, screen, stage) =>
+    ratioFor(w, h, screen, false, stage) ** 2 * w * h * drawnFor(w, h, screen, false, stage)
+  assert.equal(Math.round(drawn(1512, 982, 2, 0) / 1e4), 160)
+  assert.equal(Math.round(drawn(1512, 982, 2, 1) / 1e4), 240)
+  assert.equal(drawnFor(1512, 982, 2, true), 1)
+  // A small window on a plain screen keeps all it has.
+  assert.equal(drawnFor(1200, 800, 1, false), 1)
 })
 test('a screen with one dot for each never changes', () => {
   for (const rests of [true, false]) assert.equal(ratioFor(1920, 1080, 1, rests), 1)
@@ -46,9 +55,9 @@ test('more dots in motion where there is time, from the next time one sets off, 
   const slow = stagesOf()
   for (let i = 0; i < 60; i++) slow.took(i % 4 ? 16.7 : 33.3, 17 * i)
   assert.equal(setsOff(slow, 2000), 0)
-  // A screen with one dot for each has nothing to gain.
+  // A small window on a screen with one dot for each has nothing to gain.
   const plain = stagesOf()
   walk(plain, 2, 0)
-  plain.setsOff(1512, 982, 1, 2000)
+  plain.setsOff(1200, 800, 1, 2000)
   assert.equal(plain.stage(), 0)
 })

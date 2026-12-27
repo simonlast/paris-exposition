@@ -725,6 +725,10 @@ export async function glOver(
     return found
   }
 
+  // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
+  // of how far along a clean edge. With less, level edges are dotted, with more it is soft.
+  const samplesReach = 0.5,
+    alongEdges = 2
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -782,6 +786,82 @@ export async function glOver(
       }),
     )
     p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
+    p.draw(3)
+    p.end()
+    doomed.push(uniform)
+    from.picture.used = to.picture.used = epoch
+  }
+  /**
+   * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
+   * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
+   * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
+   * along a clean edge those farther off count too, or it would be dotted.
+   */
+  function stretch(from: Side, to: Side, size: number[]) {
+    const format = to.picture.format
+    const pipeline = helper(
+      `stretch ${format}`,
+      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;
+      // Where the four samples of a dot lie, as WebGPU has it.
+      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
+      @fragment fn f(i:V)->@location(0) vec4f{
+        let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
+        let first=floor(p-.5);
+        var seen:array<vec3f,16>;var off:array<vec2f,16>;var light:array<f32,16>;
+        // The slope of the light across all of them: weight, middle and mean, then how they vary.
+        var all=0.;var middle=vec2f(0.);var mean=0.;
+        for(var i=0;i<16;i++){
+          let dot_=first+vec2f(vec2i((i>>2u)&1,i>>3u));
+          let c=textureLoad(t,vec2i(clamp(dot_,vec2f(0.),size-1.)),i&3).rgb;
+          let l=dot(c,vec3f(.2126,.7152,.0722));
+          let o=dot_+places[i&3]-p;let n=max(0.,1.-dot(o,o)/1.1);
+          seen[i]=c;off[i]=o;light[i]=l/(1.+l);
+          all+=n;middle+=n*o;mean+=n*light[i];
+        }
+        middle/=all;mean/=all;
+        var wide_=vec3f(1e-3,0.,1e-3)*all;var lean=vec2f(0.);var varies=0.;
+        for(var i=0;i<16;i++){
+          let o=off[i]-middle;let d=light[i]-mean;let n=max(0.,1.-dot(off[i],off[i])/1.1);
+          wide_+=n*vec3f(o.x*o.x,o.x*o.y,o.y*o.y);lean+=n*o*d;varies+=n*d*d;
+        }
+        let slope=vec2f(wide_.z*lean.x-wide_.y*lean.y,wide_.x*lean.y-wide_.y*lean.x)/(wide_.x*wide_.z-wide_.y*wide_.y);
+        // On a clean edge the slope tells most of it, among leaves next to nothing.
+        let clean=smoothstep(.35,.75,dot(slope,lean)/max(varies,1e-6*all));
+        let across=slope/max(length(slope),1e-6);
+        let by=vec2f(1./${samplesReach},1./mix(${samplesReach},${alongEdges}.,clean));
+        var sum=vec4f(0.);
+        for(var i=0;i<16;i++){
+          let o=vec2f(dot(off[i],across),dot(off[i],vec2f(-across.y,across.x)));
+          // Where nothing slopes there is no direction, and all counts alike.
+          let far=select(dot(off[i],off[i])/${samplesReach},dot(o*o,by),clean>0.);
+          let n=max(0.,1.-far);
+          sum+=vec4f(seen[i],1.)*n*n;
+        }
+        return vec4f(sum.rgb/max(sum.a,1e-6),1.);
+      }`,
+      { fragment: { targets: [{ format }] } as Any },
+    )
+    const uniform = device.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    })
+    new Float32Array(uniform.getMappedRange()).set(size)
+    uniform.unmap()
+    const p = begin().beginRenderPass({
+      colorAttachments: [{ view: sideView(to), loadOp: 'clear', storeOp: 'store' }],
+    })
+    p.setPipeline(pipeline)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: sideView(from) },
+          { binding: 1, resource: { buffer: uniform } },
+        ],
+      }),
+    )
     p.draw(3)
     p.end()
     doomed.push(uniform)
@@ -3657,7 +3737,8 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-            if (from.picture.samples > 1) {
+            if (from.picture.samples > 1 && !same) stretch(from, to, [a1 - a0, b1 - b0])
+            else if (from.picture.samples > 1) {
               const p = begin().beginRenderPass({
                 colorAttachments: [
                   {
