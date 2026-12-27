@@ -865,7 +865,7 @@ export function courtGlazes() {
   turned('court-vase', tall, bed.x, vaseFoot, bed.z, 3, 0.4, 0x889089)
   for (const [i, p] of piers.entries())
     // Dark bottle green beside the sunlit wall (A46141S).
-    if (p.holds === 'jar') turned('court-jar', jar, p.x, pierTop, p.z, 4, i * 1.7, 0x263130, 0xb7c4da)
+    if (p.holds === 'jar') turned('court-jar', jar, p.x, pierTop, p.z, 4, i * 1.7, 0x263130, 0xd4e6ec)
 }
 function turned(
   name: string,

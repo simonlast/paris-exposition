@@ -978,14 +978,13 @@ function portal(f: Form) {
 
 // A46152S and A46153S. A red funnel leans out of the wall. Shells in green,
 // white and cobalt sit in it, large and small in turn, and shrink on the way
-// down. The arch below has a rounded frame and a cobalt reveal.
+// down. Their tones were measured beside the ivory in the same shade. The arch below has a rounded frame and a slate grey reveal.
 function niche(f: Form) {
   const { centre, plane } = fountainSill
   const rx = 1.259,
     ry = 2.065,
     spring = 5.85,
-    neck = 4.4,
-    shoulderY = 4.9
+    neck = 5.5
   const at = (x: number, y: number, d: number): XYZ => [-plane - d, y, centre + x]
   // Follow the arch from the head (0) down one side, by angle then height.
   const quarter = 2.75
@@ -996,23 +995,23 @@ function niche(f: Form) {
           spring + (ry + w * 1.35) * Math.cos((l / quarter) * (Math.PI / 2)),
         ]
       : [rx + w, spring - (l - quarter)]
+  // The rim, fitted to fifteen points of A46152S: an ellipse down to the shoulder, just above the
+  // spring of the arch, then a hollow curve in to the frame.
+  const rim = { x: 1.78, foot: 1.708, y: 5.9, high: 3.12, l: 2.65 }
   const outer = (l: number): Point => {
-    if (l < quarter) {
-      const a = (l / quarter) * (Math.PI / 2)
-      return [1.87 * Math.sin(a), spring + 3.138 * Math.cos(a)]
+    if (l < rim.l) {
+      const a = (l / rim.l) * (Math.PI / 2)
+      const pinch = 0.45 * Math.max(0, l / rim.l - 0.6) ** 2
+      return [rim.x * Math.sin(a) - pinch, rim.y + rim.high * Math.cos(a)]
     }
-    const y = spring - (l - quarter)
-    if (y > shoulderY) return [1.87 - 0.13 * ((spring - y) / (spring - shoulderY)) ** 2, y]
-    const c = Math.min(1, (y - neck) / (shoulderY - neck))
-    return [1.74 - (1.74 - rx - 0.19) * Math.sqrt(Math.max(0, 1 - c * c)), y]
+    const c = Math.max(0, 1 - (l - rim.l) / (end - rim.l))
+    return [rim.foot - (rim.foot - rx - 0.19) * Math.sqrt(1 - c * c), neck + (rim.y - neck) * c]
   }
   const end = quarter + spring - neck
   const lip = (l: number) => {
-    const y = spring - (l - quarter)
     // A46152S from the side: the funnel leans out furthest at its head.
-    if (l < quarter) return 0.3 + 0.44 * Math.cos((l / quarter) * (Math.PI / 2))
-    if (y > shoulderY) return 0.3
-    return 0.09 + 0.21 * ((y - neck) / (shoulderY - neck)) ** 0.7
+    if (l < rim.l) return 0.32 + 0.4 * Math.cos((l / rim.l) * (Math.PI / 2)) ** 0.5
+    return 0.09 + 0.23 * Math.max(0, 1 - (l - rim.l) / (end - rim.l)) ** 0.7
   }
   // Point on the splay. The third number lifts it towards the viewer.
   const splay = (s: number, l: number, r: number, h = 0): XYZ => {
@@ -1032,10 +1031,10 @@ function niche(f: Form) {
     f.use('plaster', 0x7a4c3f)
     sheet(f, 60, 3, (u, v) => splay(s, u * end, v), inwards)
     // Cobalt ground that shows between the feet of the shells.
-    f.paint(0x414f82)
-    sheet(f, 50, 2, (u, v) => splay(s, u * 3.55, 0.46 * v, 0.008), inwards)
-    f.paint(0x475e60)
-    sheet(f, 50, 1, (u, v) => splay(s, u * 3.55, 0.46 + 0.12 * v, 0.008), inwards)
+    f.paint(0x5f6488)
+    sheet(f, 50, 2, (u, v) => splay(s, u * 2.55, 0.4 * v, 0.008), inwards)
+    f.paint(0x5d625a)
+    sheet(f, 50, 1, (u, v) => splay(s, u * 2.55, 0.4 + 0.08 * v, 0.008), inwards)
     // Rounded lip, then the plaster back of the hood.
     const n = 72
     const row = Array.from({ length: n + 1 }, (_, i) => {
@@ -1052,7 +1051,7 @@ function niche(f: Form) {
       4,
       (u, v) => {
         const [x, y] = outer(u * end)
-        const flare = 0.02 + 0.09 * v * v
+        const flare = 0.02 + 0.15 * v * v
         const a = Math.min(1, (u * end) / quarter) * (Math.PI / 2)
         return at(s * (x + flare * Math.sin(a)), y + flare * Math.cos(a), lip(u * end) * (1 - v) - 0.004)
       },
@@ -1090,8 +1089,8 @@ function niche(f: Form) {
     // Thin moulding that runs down outside the frame from the neck.
     f.paint(0x9b6a56)
     f.tube([at(s * (rx + 0.215), neck + 0.05, 0.02), at(s * (rx + 0.215), 1.0, 0.02)], 0.022, 6)
-    // Cobalt reveal back to the gilded slats, with a brown shadow gap.
-    f.use('plaster', 0x3a4672)
+    // Slate grey reveal back to the gilded slats, with a brown shadow gap.
+    f.use('plaster', 0x5a5658)
     sheet(
       f,
       44,
@@ -1115,16 +1114,16 @@ function niche(f: Form) {
     )
   }
 
-  // Shells. Where along the arch, half its spread at the foot and the round
-  // end, and whether it is a large green one or a small cobalt one.
+  // Shells. Where along the arch, half its spread at the foot and at the round
+  // end, how far out it reaches, and whether it is a large green one or a small cobalt one.
   const cells: { l: number; foot: number; r: number; reach: number; large: boolean }[] = [
-    { l: 0.8, foot: 0.2, r: 0.29, reach: 0.6, large: false },
-    { l: 1.42, foot: 0.2, r: 0.36, reach: 0.64, large: true },
-    { l: 1.96, foot: 0.16, r: 0.2, reach: 0.58, large: false },
-    { l: 2.38, foot: 0.16, r: 0.25, reach: 0.58, large: true },
-    { l: 2.76, foot: 0.13, r: 0.16, reach: 0.52, large: false },
-    { l: 3.06, foot: 0.12, r: 0.21, reach: 0.56, large: true },
-    { l: 3.46, foot: 0.24, r: 0.25, reach: 0.44, large: true },
+    { l: 0.5, foot: 0.13, r: 0.28, reach: 0.77, large: false },
+    { l: 1.03, foot: 0.17, r: 0.32, reach: 0.75, large: true },
+    { l: 1.44, foot: 0.1, r: 0.17, reach: 0.65, large: false },
+    { l: 1.77, foot: 0.11, r: 0.2, reach: 0.66, large: true },
+    { l: 2.04, foot: 0.09, r: 0.15, reach: 0.6, large: false },
+    { l: 2.28, foot: 0.1, r: 0.17, reach: 0.63, large: true },
+    { l: 2.6, foot: 0.14, r: 0.2, reach: 0.51, large: true },
   ]
   const span = (l: number) => {
     const p = new T.Vector3(...splay(1, l, 0)),
@@ -1133,11 +1132,11 @@ function niche(f: Form) {
   }
   const stretch = (l: number, r: number) =>
     new T.Vector3(...splay(1, l + 0.01, r)).distanceTo(new T.Vector3(...splay(1, l - 0.01, r))) / 0.02
-  const green = new T.Color(0x566b5c),
+  const green = new T.Color(0x626750),
     ivory = new T.Color(0xdfe3d6),
-    teal = new T.Color(0x475e60),
-    cobalt = new T.Color(0x414f82),
-    pale = new T.Color(0x86a097)
+    teal = new T.Color(0x5d625a),
+    cobalt = new T.Color(0x5f6488),
+    pale = new T.Color(0xa2aba0)
   const shellAt = (
     s: number,
     c: { l: number; foot: number; r: number; reach: number; large: boolean },
@@ -1145,7 +1144,7 @@ function niche(f: Form) {
     last: boolean,
   ) => {
     const deep = span(c.l),
-      rc = c.reach - 0,
+      rc = c.reach - c.r / deep,
       wide = stretch(c.l, rc)
     // Round end drawn in metres on the splay, then carried back to l and r.
     const rimAt = (p: number): [number, number] => {
@@ -1174,43 +1173,43 @@ function niche(f: Form) {
         .lerp(c.large ? green : teal, t)
         .multiplyScalar(side)
     })
-    f.paint(0xb79c78)
+    f.paint(0x857558)
     f.tube(
       Array.from({ length: 21 }, (_, i) => dish(i / 20, 1)).map(
         (p) => [p[0] - 0.004, p[1], p[2]] as XYZ,
       ),
-      0.011,
+      0.007,
       5,
     )
   }
   for (const s of both) {
     for (const c of cells) if (!c.large) shellAt(s, c, 0.022, false)
-    cells.forEach((c, i) => c.large && shellAt(s, c, 0.034 + 0.002 * i, i === cells.length - 1))
+    cells.forEach((c, i) => c.large && shellAt(s, c, 0.044 + 0.002 * i, i === cells.length - 1))
   }
-  shellAt(1, { l: 0, foot: 0.32, r: 0.46, reach: 0.55, large: true }, 0.036, false)
+  shellAt(1, { l: 0, foot: 0.2, r: 0.37, reach: 0.8, large: true }, 0.062, false)
 
   // Row of small gilt shells standing on the frame round the head.
-  const count = 19
+  const count = 15
   for (let i = 0; i < count; i++) {
-    const l = ((i - (count - 1) / 2) * 2 * 2.3) / (count - 1),
+    const l = ((i - (count - 1) / 2) * 2 * 1.42) / (count - 1),
       s = l < 0 ? -1 : 1
-    const hw = 0.127
+    const hw = 0.108
     const fan = (p: number, q: number): XYZ => {
       const a = Math.PI * p
-      const m = l - hw * Math.cos(a) * (0.35 + 0.65 * q) * 1
-      const rise = 0.02 + 0.19 * q * (0.3 + 0.7 * Math.sin(a))
+      const m = l - hw * Math.cos(a) * (0.72 + 0.28 * q)
+      const rise = 0.005 + 0.165 * q * (0.3 + 0.7 * Math.sin(a))
       return splay(
         m < 0 ? -1 : 1,
         Math.abs(m),
         rise / span(Math.abs(m)),
-        0.05 + 0.02 * Math.sin(a * 7) ** 2 * q * 0.4,
+        0.082 + 0.02 * Math.sin(a * 7) ** 2 * q * 0.4,
       )
     }
     f.use('plaster')
     sheet(f, 14, 3, fan, inwards, (p, q) =>
-      new T.Color(0xb39a5e).multiplyScalar((0.82 + 0.2 * Math.cos(p * Math.PI * 14)) * (0.8 + 0.3 * q)),
+      new T.Color(0xd2bf8e).multiplyScalar((0.82 + 0.2 * Math.cos(p * Math.PI * 14)) * (0.8 + 0.3 * q)),
     )
-    f.paint(0xd8c79a)
+    f.paint(0xe2d3aa)
     f.tube(
       Array.from({ length: 13 }, (_, k) => fan(k / 12, 1)),
       0.009,

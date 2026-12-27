@@ -9,7 +9,7 @@ import { provenceHearth } from './provenceHearth.ts'
 // the garden court A46128S, A46145S and A46192S, the gallery A45649S and
 // A73815X. The north side is on no photograph and follows the plan.
 export const wash = 0xebe6dc // the house
-export const rose = 0xddd0c6 // the court, limewashed with a little pink
+export const rose = 0xd7cfc5 // the court, limewashed with a little pink
 const lime = 0xe6e1d9 // inside the arches
 const pillar = 0xcbcac0 // the columns, a greyer wash
 export const straw = 0xd8ccb5 // the gallery
