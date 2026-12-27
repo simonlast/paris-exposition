@@ -273,6 +273,9 @@ export function pontDesInvalides(m: Mass) {
       [1.4, pierTop + 0.42, white],
       [0, pierTop + 0.42, white],
     ])
+    // Stand-ins for Diebolt's and Vilain's Victories, seen from far off only, until both are
+    // carved (bridgeCarvings). The plate shows seated figures; these are the plain ones of before.
+    m.figure(0, pierTop + 0.42, wall + 0.7, 4.2, white)
   })
 }
 
