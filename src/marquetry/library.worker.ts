@@ -242,7 +242,7 @@ let looks = () => {}
 // shapes.
 const plainest = 6 * 2 ** 20
 // Last in it is what keeps a bamboo from looking like a star. One walks before one sees that.
-const withoutLooks = 14 * 2 ** 20
+const withoutLooks = 14.5 * 2 ** 20
 async function outline(file: string) {
   onLine++
   try {

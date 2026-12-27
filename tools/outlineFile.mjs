@@ -21,7 +21,7 @@ import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
 
 /** Count this up when the same library gives another file. */
-const form = 3
+const form = 4
 // The lists of what the view needs at many places (tools/places.mjs).
 const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
@@ -77,9 +77,12 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
       return all
     }
     const by = Math.max(...some.map((s) => pieces.steps[5 * s + 4]))
-    lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]), door: first.has(where[0]) })
+    const door = first.has(where[0])
+    // Those that have their outline without wait until the door is open (`withoutLooks` there).
+    const last = !door && !some.some((s) => offWithout(pieces, s))
+    lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]), door, last })
   }
-  lots.sort((a, b) => b.door - a.door || plain(b) - plain(a) || b.by - a.by)
+  lots.sort((a, b) => b.door - a.door || a.last - b.last || plain(b) - plain(a) || b.by - a.by)
   return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }
 

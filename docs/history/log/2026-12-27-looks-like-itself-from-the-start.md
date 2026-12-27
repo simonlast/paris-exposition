@@ -39,3 +39,5 @@ The Mac mini filmed the same walk and flight. Of the five finds only the low gat
 - The tree at the gate has its distance measured to the edge of its crown, not to the trunk. So on the first steps the wood for 7 to 12 m is due, not that for 12 to 20 m. Its steps from 30 cm of error on have all branches.
 - Plants within arm's reach (`fine`) are left out. Nobody jumps that close.
 - Only the gate comes before the door, as in 55.33. Plants lie last in the file and are fetched once the door is open (`withoutLooks` in `library.worker.ts`), so a first visit doesn't wait for them.
+
+2,900 steps of 810 shapes, 29 MB unpacked. The file is 17.2 MB, 2.8 MB more than in 55.32: 0.8 MB of it before the door, 2.1 MB behind it.
