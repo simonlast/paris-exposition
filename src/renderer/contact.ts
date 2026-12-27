@@ -1,5 +1,6 @@
 import {
   aloftHold,
+  sunnyEye,
   dayLight,
   exposureGLSL,
   filmGLSL,
@@ -508,18 +509,23 @@ export function contactPass() {
     if(looked.x>0.&&walk>0.){
      // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
      // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
-     float seen=lookExposure(looked.x);
+     float even=lookExposure(looked.x,0.);
+     // What one looks at counts most, but never so far that the rest of the view washes out.
+     float seen=mix(min(lookExposure(looked.x,1.),even*1.6),even,aloft);
+     // An eye makes up for most of what a shaded view lacks, not for all of it. Shade stays shade.
+     float sunny=${sunnyEye}/looked.x;
+     seen=min(seen,sunny*pow(seen/sunny,.75));
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
      wanted=mix(seen,wanted,looked.y);
     }
     // Indoors the place sets it, whatever is in the frame (light/roomEyes.ts).
     wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // Eyes take longer to open than to close. Out of doors it is done within a second: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
     float slow=wanted>before?.9:.4;
     // Going in or out it takes its time, once.
-    if(looked.x>0.&&walk>0.)slow=mix(mix(.15,.6,smoothstep(.7,2.,abs(log2(wanted/max(before,.4))))),slow,looked.y);
+    if(looked.x>0.&&walk>0.)slow=mix(mix(.3,.6,smoothstep(.7,2.,abs(log2(wanted/max(before,.4))))),slow,looked.y);
     float pace=lapse<0.||!(before>=.4&&before<=900.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,

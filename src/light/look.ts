@@ -60,6 +60,10 @@ const walkHold = 0.76
 // gravel, .6, walls and roofs from above were half a stop brighter than on foot, and no crown needs that.
 export const aloftHold = walkHold / (0.9 * 2.1)
 
+// How far the eye opens in a street half in the sun, in the same units. With everything evened out a wall in the
+// shade came out as pale as one in the sun (27 December 2026).
+export const sunnyEye = 0.4
+
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
 export function dayLight(up: number, cloud: number) {
@@ -104,28 +108,31 @@ export const filmGLSL = `
 `
 // The exposure rule on the graphics card, from 96 small spots of the frame. It came within
 // four parts in a hundred of what every dot gives, in the arcade, in the road and under trees.
+// With `gaze` 1 the middle of the frame counts most, with 0 every part the same.
 // It reads `frame` and `zBuffer`. `unit` is the brightness of ground of paint 1 under the open sky alone.
 export const exposureGLSL = `
-   float lookExposure(float unit){
+   float lookExposure(float unit,float gaze){
     vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
-    float level=log2(size.x)-6.,sum=0.,count=0.,sky=0.;
-    float seen[96];
+    float level=log2(size.x)-6.,sum=0.,count=0.,sky=0.,spots=0.;
+    float seen[96],worth[96];
     for(int i=0;i<96;i++){
      vec2 u=(vec2(i%12,i/12)+.5)/vec2(12.,8.);
      float open=0.;
      for(int k=0;k<4;k++)open+=step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
      float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit;
+     vec2 aside=(u-vec2(.5,.45))/vec2(.28,.3);
+     worth[i]=mix(1.,.12+exp(-dot(aside,aside)),gaze);
      seen[i]=open>0.?-1.:l;
      sky+=open*.25;
      if(open>0.)continue;
-     sum+=log(l+.01);count++;
+     sum+=log(l+.01)*worth[i];count+=worth[i];spots++;
     }
-    if(count<4.)return ${f(walkHold)}/2.;
+    if(spots<4.)return ${f(walkHold)}/(2.*unit);
     float bright=1e6,top=1e6;
     for(int i=0;i<96;i++){
      if(seen[i]<0.)continue;
      float under=0.;
-     for(int j=0;j<96;j++)under+=seen[j]>=0.&&seen[j]<=seen[i]?1.:0.;
+     for(int j=0;j<96;j++)under+=seen[j]>=0.&&seen[j]<=seen[i]?worth[j]:0.;
      if(under>=.88*count)bright=min(bright,seen[i]);
      if(under>=.97*count)top=min(top,seen[i]);
     }
