@@ -17,6 +17,7 @@ import {
   riverMirrorAhead,
   riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
+import { softer } from '../src/renderer/joined.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
 
@@ -514,4 +515,22 @@ test('Seine · a stop, a jump and an uneven way still get a mirror that fits', (
   })
   // A mirror that is dropped halfway costs no more than its parts.
   assert.ok(shares.every((s) => s <= 1.5))
+})
+
+test('Seine · what the river gives back faintly may be mirrored more coarsely', () => {
+  const coarser = (y, z, pitch) => {
+    const eye = turned(),
+      mirror = new T.PerspectiveCamera()
+    eye.position.set(0, y, z)
+    eye.rotation.set(pitch * rad, Math.PI, 0)
+    eye.updateMatrixWorld()
+    reflectCamera(eye, mirror)
+    return softer.get(mirror)
+  }
+  // The horizon is in all three views, but no water that is seen at so flat an angle.
+  const [far, near, above] = [-300, -120, -60].map((z) => coarser(45, z, -14))
+  assert.ok(1 < far && far < near && near < above, `${far}, ${near}, ${above}`)
+  assert.ok(above <= 8)
+  // Low over the water it gives back nearly all.
+  assert.ok(coarser(waterLevel + 1.5, 0, 0) < 1.3)
 })
