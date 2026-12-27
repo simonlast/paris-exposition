@@ -1,6 +1,6 @@
 // What makes a picture late while one walks through a published site: the page's own drawing, other work that
 // held the page when the picture was due, or the card? Walks as a visitor does and sorts every late picture.
-//   node tools/proof/late.mjs --url=https://… [--gpu] [--ratio=2] [--out=.test/late]
+//   node tools/proof/late.mjs --url=https://… [--gpu] [--ratio=2] [--only=Moser] [--out=.test/late]
 // Without --gpu there is no card and nothing is drawn. That tries the script, its times mean nothing.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -39,7 +39,9 @@ if (!gpu) {
   const [pretend] = readFileSync('tools/pretend.js', 'utf8').split('// Nor does anyone')
   const none =
     "for (const name of ['writeTexture', 'copyExternalImageToTexture']) GPUQueue.prototype[name] = none"
-  await page.addInitScript({ content: `window.renderProbe={unseen:true};${pretend};${none}` })
+  await page.addInitScript({
+    content: `window.renderProbe={unseen:true,begin(){},end(){},frame(){},present(){},mark(){}};${pretend};${none}`,
+  })
 }
 // Notes for each picture: when it was due, when the page began it, and when it was done with it.
 await page.addInitScript(() => {
@@ -113,7 +115,9 @@ const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0
 const rows = [],
   kept = {},
   causes = {}
-for (const [name, x, z, yaw, key, before] of ways) {
+for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
+  name.startsWith(option('only', '')),
+)) {
   // A leap from far away, so that a place which should arrive does.
   if (name.endsWith('arriving') || name === 'entrance') {
     await page.evaluate(() => (location.hash = '#0,0,400,1.62,180,0,0'))
@@ -149,9 +153,10 @@ for (const [name, x, z, yaw, key, before] of ways) {
     for (const [who, ms] of work(zero + was, zero + due)) blame[who] = (blame[who] ?? 0) + ms
     // The picture before took the page past this one's turn, or something else did, or neither.
     const took = done - start
-    if (start - was > 4 || began - due > 4) row['page held by other work']++
-    else if (took > 14 && took > usual + 4) row['more in the drawing than usual']++
+    // A long picture also makes the next one begin late, so its own length is looked at first.
+    if (took > 14 && took > usual + 4) row['more in the drawing than usual']++
     else if (took > 14) row['drawing as usual, too long']++
+    else if (start - was > 4 || began - due > 4) row['page held by other work']++
     else row.card++
   }
   rows.push(row)
