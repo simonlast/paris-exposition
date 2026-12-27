@@ -68,7 +68,8 @@ const spray: [number, number, number][] = [
   [0.68, -0.72, 0.21],
 ]
 // Up close: half width along the leaflet, steps along each edge, pitch at the
-// root, how far it bends down and how sharply it folds.
+// root, how far it bends down and how sharply it folds. A chestnut leaflet runs out in a short sharp
+// point. Bent down much further than this the point is out of sight and the leaflet looks cut off.
 type Outline = [number, number][]
 const finery: [Outline, number, number, number, number][] = [
   [
@@ -78,15 +79,16 @@ const finery: [Outline, number, number, number, number][] = [
       [0.3, 0.38],
       [0.45, 0.64],
       [0.58, 0.86],
-      [0.7, 1],
-      [0.8, 0.98],
-      [0.87, 0.82],
-      [0.93, 0.48],
+      [0.66, 1],
+      [0.73, 0.96],
+      [0.8, 0.76],
+      [0.86, 0.44],
+      [0.92, 0.17],
       [1, 0],
     ],
     13,
     0.13,
-    1.05,
+    0.55,
     0.34,
   ],
   [
