@@ -64,6 +64,13 @@ export const dormers = [
   { x: [-25.75, -24.81], z: 13.52, eave: [6.04, 14.0], over: 0.36, lights: 1, sill: 0.05, side: 1 },
 ] as const
 export const flue = { x: -24.55, z: 3.08, top: 4.86, box: [6.68, 7.1], cap: 7.42 } as const
+export const stack = {
+  x: [-30.65, -30.24],
+  z: [9.53, 10.53],
+  foot: 8,
+  neck: 10.14,
+  crown: 10.34,
+} as const
 // The river side: two doors between low windows, and one small window.
 export const quay = {
   doors: [

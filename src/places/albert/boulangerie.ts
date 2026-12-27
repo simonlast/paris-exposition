@@ -214,32 +214,15 @@ function ovenOf(f: Form) {
   for (const { x, z, top } of steps) {
     wall(f, [x[0], z[1]], [x[1], z[1]], top)
     wall(f, [x[0], z[0]], [x[0], z[1]], top)
+    // The brick ends bare, without a slab that stands out.
     f.use('stucco', cement)
-    f.box(
-      (x[0] + x[1]) / 2,
-      top - 0.01,
-      (z[0] + z[1]) / 2,
-      x[1] - x[0] + 0.03,
-      0.045,
-      z[1] - z[0] + 0.03,
-      0.01,
-    )
+    f.box((x[0] + x[1]) / 2, top - 0.012, (z[0] + z[1]) / 2, x[1] - x[0], 0.02, z[1] - z[0], 0.006)
   }
-  // The cap, with bulbs along its edge, and the plaster hood of the flue.
+  // The cap lies flush with the brick, with bulbs along its edge. The block that shows over it on
+  // the plates is the chimney of the inn.
   f.use('stucco', cement)
-  f.box((W + E) / 2, stack.top - 0.01, (N + S) / 2, E - W + 0.08, 0.07, S - N + 0.08, 0.014)
+  f.box((W + E) / 2, stack.top - 0.01, (N + S) / 2, E - W + 0.02, 0.07, S - N + 0.02, 0.014)
   globes(f, [W + 0.02, stack.top + 0.12, S - 0.02], [E - 0.02, stack.top + 0.12, S - 0.02], 0.045, 0.112)
-  const hood = (k: number, y: number): XYZ[] => [
-    [-35.42 - 0.26 * k, y, 13.68 + 0.3 * k],
-    [-35.42 + 0.26 * k, y, 13.68 + 0.3 * k],
-    [-35.42 + 0.26 * k, y, 13.68 - 0.3 * k],
-    [-35.42 - 0.26 * k, y, 13.68 - 0.3 * k],
-  ]
-  f.use('roughcast', 0x9f9d97)
-  const [a, b] = [hood(1, stack.top + 0.05), hood(0.66, 7.04)]
-  for (let i = 0; i < 4; i++) f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
-  f.use('plaster', 0x2a2622)
-  f.quad(b[0], b[1], b[2], b[3])
   // Two irons tie the slab to the wall of the hall.
   f.use('metal', 0x3a3834)
   for (const y of [4.12, 4.62])

@@ -496,7 +496,8 @@ function ends(f: Form) {
       const line = cuts
         .map((v): P => [s > 0 ? wall.back - v : v - wall.front, heightAt(v, s < 0) - 0.05])
         .sort((p, q) => q[0] - p[0])
-      f.use('roughcast', render, 0.96)
+      // The west wall rises white over the roof of the inn (A45622S).
+      f.use('roughcast', s < 0 ? 0xc0bdb4 : render, 0.96)
       f.slab([[0, -0.1], [long, -0.1], ...line.map((q) => [...q])], -0.2, 0.2, [], true)
     })
   }

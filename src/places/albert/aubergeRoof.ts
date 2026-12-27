@@ -1,5 +1,5 @@
 import type { Form, XYZ } from '../cours/form.ts'
-import { dormers, flue, river, roof, roofAt, street, wall } from './aubergePlan.ts'
+import { dormers, flue, river, roof, roofAt, stack, street, wall } from './aubergePlan.ts'
 import { crest, gutter, lining, plainTiles, plank } from './bourgeoisRoof.ts'
 
 // The roofs of the inn: rough flat tiles, grey with a little moss, orange boards along the gables,
@@ -89,14 +89,16 @@ function boards(f: Form, n: number, s: number) {
   }
   edge(E, eave.z, n + 0.02, 0.085, honey)
   edge(W, eave.z, ridge.z)
-  edge(W, ridge.z, knee.z)
+  // Pale mortar closes the tiles here, and the orange board begins at the knee (A45622S).
+  f.use('stucco', lead)
+  f.bar([W, roofAt(ridge.z) - 0.05, ridge.z], [W, roofAt(knee.z) - 0.05, knee.z], 0.15, 0.2)
   edge(W, knee.z, low.z)
   const purlin = (x: number, z: number, y: number, long: number) => {
     f.use('oak', honey, 0.86)
     f.board([1, 0, 0], () => f.box(x, y - 0.34, z, long, 0.2, 0.11, 0.008))
   }
   for (const z of [2.25, 2.85, 4.68, 6.56]) purlin(E - 0.13, z, roofAt(z), 0.42)
-  for (const z of [4, 6.5, 9, 11.4, 13.85, 17.3]) purlin(W + 0.18, z, roofAt(z), 0.42)
+  for (const z of [4, 6.5, 13.85, 17.3]) purlin(W + 0.18, z, roofAt(z), 0.42)
   // The level eave of the half hip.
   const y = hip.y - 0.03
   plank(f, [hip.x, y, n - 0.06], [hip.x, y, s + 0.06], 0.1, 0.03, honey, 0.09)
@@ -284,26 +286,24 @@ function chimney(f: Form) {
   f.quad(tip[0], tip[1], tip[2], tip[3])
 }
 
-// The white chimney at the west gable, read in A45619S: its sides lean in and the top corners are cut.
+// The white chimney near the west gable. A45619S sees it from the square and A45440 and A45622S from
+// the river, over the bakery's stack. Together they give its place: a slab a metre wide and shallow,
+// with leaning sides and the edges of its head cut.
 function flueOf(f: Form) {
-  const [x0, x1] = [W + 0.5, W + 1.1]
-  const line: [z: number, y: number][] = [
-    [9.86, 8.5],
-    [9.96, 10.18],
-    [10.08, 10.62],
-    [10.86, 10.62],
-    [10.98, 10.2],
-    [11.1, 7.6],
+  const { x, z, foot, neck, crown } = stack
+  const ring = (y: number, out: number, cut: number): XYZ[] => [
+    [x[0] - out, y, z[1] + out],
+    [x[1] + out - cut * 0.5, y, z[1] + out],
+    [x[1] + out - cut * 0.5, y, z[0] - out + cut],
+    [x[0] - out, y, z[0] - out + cut],
   ]
-  f.use('roughcast', 0xaaa79f)
-  // Looked at from the east, z runs to the left.
-  f.at(x0, 0, 0, -90, () =>
-    f.slab(
-      line.map(([z, y]) => [-z, y]),
-      -(x1 - x0),
-      x1 - x0,
-      [],
-      true,
-    ),
-  )
+  const rings = [ring(foot, 0.08, 0), ring(neck, 0, 0), ring(crown, 0, 0.16)]
+  f.use('roughcast', 0xbab7ae)
+  for (let k = 1; k < rings.length; k++)
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = [rings[k - 1], rings[k]]
+      f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
+    }
+  const [a, b, c, d] = rings[2]
+  f.quad(a, b, c, d)
 }
