@@ -21,6 +21,8 @@ export type Jet = {
   bore: number
   // Under 1 for a pipe whose water holds together well: how fast it spreads, against others.
   tight?: number
+  // Indoors: the light of the room against that of the open sky, in linear red, green and blue.
+  room?: [number, number, number]
   // Photographs taken while it was turned off.
   off?: string[]
   // Called once, when somebody first sees it from nearer than `soon` metres: its basin.
@@ -49,7 +51,10 @@ export function fairJets() {
   const places: Jet[][] = []
   for (const jet of all) {
     const near = places.find(
-      ([first]) => first.from.distanceTo(jet.from) < 30 && first.off?.join() === jet.off?.join(),
+      ([first]) =>
+        first.from.distanceTo(jet.from) < 30 &&
+        first.off?.join() === jet.off?.join() &&
+        first.room?.join() === jet.room?.join(),
     )
     if (near) near.push(jet)
     else places.push([jet])
@@ -118,7 +123,7 @@ function material(name: string, shared: Shared, vertex: [string, string], paint:
               against*=against;
             #endif
             float hides=max(wet.x,.002);
-            diffuseColor.rgb=vec3(.95,.98,1.)*(wet.z*(.85+.5*against)+wet.y*(2.+4.*against))/hides;
+            diffuseColor.rgb=diffuse*vec3(.95,.98,1.)*(wet.z*(.85+.5*against)+wet.y*(2.+4.*against))/hides;
             diffuseColor.a*=min(1.,wet.x);
           }`,
         )
@@ -138,7 +143,8 @@ export function jetMeshes(jets: Jet[]) {
   box.expandByScalar(0.8)
   const middle = box.getCenter(new T.Vector3()),
     eye = new T.Vector3()
-  const finish = (g: T.BufferGeometry, m: T.Material, name: string, far?: () => void) => {
+  const finish = (g: T.BufferGeometry, m: T.MeshLambertMaterial, name: string, far?: () => void) => {
+    m.color.setRGB(...(jets[0].room ?? [1, 1, 1]))
     g.boundingBox = box
     g.boundingSphere = box.getBoundingSphere(new T.Sphere())
     const mesh = new T.Mesh(g, m)

@@ -901,6 +901,8 @@ function fountain(extra: Extras) {
       push: new T.Vector3(lean * Math.sin(a), 2.05 + 0.45 * roll(), lean * Math.cos(a)),
       floor: new T.Vector3(0, 1.16, 0).applyMatrix4(frame).y,
       bore: 0.0018,
+      // Half as bright again as the pale stones of the floor beside it.
+      room: [0.4, 0.3, 0.19],
     })
   }
   // Fluted round planters fill the corners between the benches.
