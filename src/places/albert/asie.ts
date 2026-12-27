@@ -54,7 +54,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
   const n = Math.max(1, Math.round((x1 - x0) / 0.4)),
     p = (x1 - x0) / n,
     tall = 0.3475,
-    g = 0.009 // half a groove
+    g = 0.013 // half a groove
   // Each T stands on one edge and reaches almost to the other, its arms bent back.
   // At the ends of the band the arms run into the frame (A48003S, A48004S).
   const holes: number[][][] = [
@@ -82,7 +82,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
     tee(x0 + p * (i + 0.36), false)
     tee(x0 + p * (i + 0.86), true)
   }
-  f.use('plaster', cream, 0.5)
+  f.use('plaster', cream, 0.3)
   f.quad([x0, y, z], [x1, y, z], [x1, y + tall, z], [x0, y + tall, z])
   f.use('plaster', cream)
   f.slab(rect(x0, x1, y, y + tall + 0.01), z, 0.014, holes)
