@@ -1824,6 +1824,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let toldOf: number[] | undefined
     views.add(mine)
     views.add(earlier)
+    const forgetNeeds = () => {
+      written = toldOf = undefined
+      round.clear()
+    }
+    forgets.add(forgetNeeds)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
@@ -2158,6 +2163,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         before?.end()
         waiting.delete(follow)
         idle.delete(giveBack)
+        forgets.delete(forgetNeeds)
       },
     }
   }
@@ -2437,6 +2443,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     yields?: boolean
   }
   const views = new Set<Needs>()
+  // What has each view tell anew what it needs, see `anew`.
+  const forgets = new Set<() => void>()
   // Views that are kept once they are drawn, each with what gives its room back.
   const idle = new Set<() => void>()
   // Whether only what is chosen in passing counts, and each part of it for itself.
@@ -2591,6 +2599,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     about,
     surrounded,
+    /**
+     * From now on only what is chosen from here on counts as needed. The sun's view adds up what up to
+     * 64 of its maps need, and whoever goes from place to place to write down what each needs would
+     * find that of the places before in it. Tells when all of the new place is known.
+     */
+    anew() {
+      for (const one of views) one.many = 0
+      for (const forget of forgets) forget()
+      Object.assign(round, { next: 0, eye: [NaN, 0, 0], whole: false })
+      const before = round.rounds
+      let over = Infinity
+      return () => {
+        if (round.rounds > before && !round.next) over = Math.min(over, heard)
+        return heard > over + 1
+      }
+    },
     without,
     /**
      * Whether nobody sees the pictures yet. Until then only what the scene can't be shown

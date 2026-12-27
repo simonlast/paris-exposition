@@ -32,7 +32,7 @@ function missedBy(held, without) {
 export async function goRound() {
   const { places, most } = window.wanted
   const none = () => {}
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, noForward: true }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
@@ -41,12 +41,15 @@ export async function goRound() {
   for (const [i, view] of places.entries()) {
     const from = performance.now()
     let calm = 0
+    // What the places before needed must not count. The chooser is there from the second one on.
+    const known = probe.joined?.chooser()?.anew() ?? (() => true)
     // The card answers a few pictures later, and what one mirror asks for comes after the rest.
     for (let n = 0; calm < 20 && performance.now() - from < most; n++) {
       draw({ ...view }, performance.now())
       // Pictures that pile up only delay what it says.
       await Promise.all([draw.idle(), new Promise((done) => setTimeout(done, 8))])
-      calm = n > 20 && draw.calm() && draw.resting() && probe.joined.surrounded() ? calm + 1 : 0
+      calm =
+        n > 20 && known() && draw.calm() && draw.resting() && probe.joined.surrounded() ? calm + 1 : 0
     }
     const held = probe.joined.store().present(),
       { without } = probe.joined.chooser()
