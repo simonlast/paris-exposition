@@ -24,6 +24,9 @@
 - **Shade of leaves on leaves near by** comes from `dapple` in `src/plants/treeMaterial.ts`, used by trees and shrubs. Judge shrubs in the sun too: the Gant shrubs seen from (22.3, 162.5) stand in the shade of a wall.
 - **No change of plant with distance.** A lighter mesh is the same plant with leaves left out. Give a species a `whole` distance in `src/plants/bedding.ts`, call `w.keep()` before every leaf, and never let `w.coarse` decide whether a random number is drawn. `tests/steady.test.mjs` checks it. For trees, every shape in `leafShape` must keep the centre, area and spread of the full leaf, and a finish follows the distance of the tree, never the step.
 - **Grass.** The turf below the blades must be nearly as light as the blades, or they read as threads on a dark carpet. Colour and brightness come from A47096S: pale and strawy in sun, never golf green. Judge it against pale paving in the same picture, since plates have casts: as much red as green, about 0.6 of the paving's light (A45591S). Turf under long grass needs its own deep shade. Set no height or colour by regular waves, which show as bands ([log](../history/log/2026-12-23-grass-you-can-stand-on.md)). For a verge that is cut now and then, lay `blades` at 40 cm with `mown` 1.65 over mown turf. `rough` over mown turf shows dark threads on a light ground (A45549S).
+- **A thin climber on a wall.** Trace each stem with its leafiness and lay it on the wall by the camera (`src/places/outer/greceCreeper.ts`), then hang `vineTuft` along it. Start with half the leaves you think it needs. For a full wall use `woodbineWall`.
+- **Bare canes with leaves at the top.** Read each cane off the plate as a line in an upright plane (`canes` in `src/places/outer/greceSouth.ts`), then `dress` it with `roseTwig` in tufts. A whole sprig such as `roseSprig` turns a cane into a column.
+- **A garden by itself.** A shot for `studio.mjs` may name `garden` and `wood`, two functions of a place, and plain `walls` behind them. Set the camera of the plate and correct the outline there, in seconds instead of ten minutes.
 - **Measure a bed.** Take the haze off the plate, then compare the mean and the red to green and blue to green ratios of leaves, heads and box one by one. `node tools/plants/studio.mjs` shows shape in seconds, but its light is not the fair's: judge colour with `tools/matchScore.mjs`.
 - **Cost.** Do not thin what a visitor can see. Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
@@ -93,16 +96,16 @@ Made for the Maison d'Alsace (A48013), after Simon wrote that "the real photo fo
 
 ## Tried and dropped
 
-| Tried | Why it was dropped |
-|---|---|
-| Coloured polyhedra for flower beds | Read as toys |
-| Leaf tiles on a dark block for low edging | The block shows at the foot and the corners |
-| Flower heads as one flat patch in the middle distance | They look like coins. Make them smaller, with a ragged outline |
-| Lobed leaves drawn with few corners | They turn into stars in the middle distance |
-| Photographed twig cards on grown trees | Leaves two to three times too large, sparse round crowns, insides too light and yellow |
+| Tried                                                          | Why it was dropped                                                                                          |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Coloured polyhedra for flower beds                             | Read as toys                                                                                                |
+| Leaf tiles on a dark block for low edging                      | The block shows at the foot and the corners                                                                 |
+| Flower heads as one flat patch in the middle distance          | They look like coins. Make them smaller, with a ragged outline                                              |
+| Lobed leaves drawn with few corners                            | They turn into stars in the middle distance                                                                 |
+| Photographed twig cards on grown trees                         | Leaves two to three times too large, sparse round crowns, insides too light and yellow                      |
 | Boughs of a detailed tree photographed from 16 sides and relit | Full and heavy from afar, but smears into moss within about 15 m. Its large cutouts also overlap many times |
-| Fewer than about 10,000 leaves on a tree | Limbs and sky show through as they never do in the plates |
-| Storing the leaves of each tree shape separately | 39 MB. Sharing one modelled spray took 13 MB and looked the same |
+| Fewer than about 10,000 leaves on a tree                       | Limbs and sky show through as they never do in the plates                                                   |
+| Storing the leaves of each tree shape separately               | 39 MB. Sharing one modelled spray took 13 MB and looked the same                                            |
 
 ## Next
 

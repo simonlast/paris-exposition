@@ -438,8 +438,9 @@ export const kiosks = [
   { x: -44.1, z: -103.9, facing: 92, w: 3.5, d: 2.1, h: 3.5, dark: true },
 ]
 
-// A45578S. On the turf before the Mulhouse hedge.
-export const boards = [{ x: -15.1, z: 338, facing: 25 }]
+// On 18 June it stood edge on to the avenue beside the pier of Vacherot's pergola (A45517S).
+// Four days later it had moved two metres out, before the Mulhouse hedge (A45578S).
+export const boards = [{ x: -16.9, z: 337.75, facing: 347 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
 export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]

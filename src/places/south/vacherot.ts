@@ -13,10 +13,9 @@ import {
   paleBed,
   petuniaPot,
   leafyMound,
-  roseLeaves,
-  rosePier,
   type RoseMass,
 } from '../../plants/flowerBeds.ts'
+import { dress } from '../../plants/canes.ts'
 import { blades, cone, fringe, grassGround, hedge, turfed } from '../../plants/gardens.ts'
 import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
@@ -1642,24 +1641,81 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
     ],
   ],
 ]
-// The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
-function pergola(clear: boolean) {
+// Climbing roses on the piers. A45514 and A45517S show single canes that cross the faces, with
+// loose bunches of leaves and bare stone between them. Each pier in A45514 has its own share of
+// them, as listed above. The other pergolas are inferred.
+type P3 = [number, number, number]
+function pierRoses(arm: number) {
+  const { deep, span } = court.pergola
+  const canes: { line: P3[]; about: [number, number]; loose: boolean }[] = []
+  const r = dice(720 + arm)
+  // Where a ray from the middle of a pier leaves its faces.
+  const wall = (a: number) => Math.min(0.205 / Math.abs(Math.cos(a)), 0.176 / Math.abs(Math.sin(a)))
+  // The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
+  const share = (masses: RoseMass[]) =>
+    arm === 1
+      ? masses.slice(0, 1).map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06 }))
+      : masses
+  for (const [u, v, masses] of roses(deep, span))
+    for (const { toward, half, from, to, thick, thin = 0 } of share(masses)) {
+      const n = Math.max(2, Math.round((half * (1 + thin)) / 13))
+      for (let k = 0; k < n; k++) {
+        const start = toward + half * (1.6 * r() - 0.8),
+          end = toward + half * (2.2 * r() - 1.1)
+        // The first one goes all the way, the others stop where they like.
+        const top = k ? from + (to - from) * (0.35 + 0.65 * r()) : to
+        const sway = 6.3 * r(),
+          stand = 0.3 + 0.7 * r()
+        const line = Array.from({ length: 13 }, (_, j): P3 => {
+          const t = j / 12
+          const a = (start + (end - start) * t) / 57.3 + 0.16 * Math.sin(sway + 6 * t)
+          const off =
+            wall(a) + 0.015 + 0.35 * thick * stand * Math.sin(3.1 * t) ** 2 + 0.05 * (1 - t) ** 6
+          return [u + off * Math.cos(a), 0.06 + (top - 0.06) * t, v + off * Math.sin(a)]
+        })
+        canes.push({ line, about: [u, v], loose: false })
+        // Side shoots stand off the pier and nod.
+        for (let q = 0; q < 4; q++) {
+          const [x, y, z] = line[4 + Math.floor(9 * r())]
+          if (y < from || r() < 0.2) continue
+          const a = Math.atan2(z - v, x - u) + 1.5 * (r() - 0.5),
+            long = (0.14 + 0.26 * r()) * (0.7 + 2 * thick)
+          canes.push({
+            line: Array.from({ length: 5 }, (_, m): P3 => {
+              const t = m / 4
+              const out = 0.8 * long * t
+              return [x + out * Math.cos(a), y + long * (0.9 * t - 0.75 * t * t), z + out * Math.sin(a)]
+            }),
+            about: [u, v],
+            loose: true,
+          })
+        }
+      }
+    }
+  const wood = () =>
+    fuse(
+      ...canes.map(({ line, loose }) => {
+        const curve = new T.CatmullRomCurve3(line.map((p) => new T.Vector3(...p)))
+        return new T.TubeGeometry(curve, loose ? 4 : 16, loose ? 0.0024 : 0.0055, 4)
+      }),
+    )
+  relief('vacherot-canes-' + arm, wood, 0, 0, 0, 1, 1, 1, 0x6a5b41)
+  const leaves: Parameters<typeof grow>[1] = []
+  for (const { line, about, loose } of canes)
+    dress(leaves, r, line, {
+      round: about,
+      foot: !loose,
+      from: 0.4,
+      step: loose ? 0.04 : 0.055,
+      size: loose ? 0.95 : 1.1,
+    })
+  grow('roseTwig', leaves)
+}
+function pergola(arm: number) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
-    // Climbing roses, thick at the foot of each pier. A45514.
-    for (const u of [-deep, deep])
-      for (const v of [-span, span])
-        rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32, v > 0 ? 2 : 0)
-    // Each pier in A45514 has its own mass of leaves. The other pergolas are inferred.
-    for (const [u, v, masses] of roses(deep, span)) {
-      const shown = clear
-        ? masses
-            .slice(0, 1)
-            .map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06, thin: -0.05 }))
-        : masses
-      roseLeaves(u, v, 0.42, shown, 3 * u + v + at)
-    }
+    pierRoses(arm)
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1669,56 +1725,88 @@ function pergola(clear: boolean) {
         ),
       )
     relief('vacherot-frame', whole, 0, 0, 0, 1, 1, 1, 0xffffff)
-    // Long shoots that have reached the beams and lie across them.
-    grow(
-      'spray',
-      [
-        [0.57, -1.75, 0.8],
-        [0.6, -1.1, 0.6],
-        [0.6, 1.4, 0.85],
-        [-0.57, -1.4, 0.8],
-        [-0.6, 0.3, 0.6],
-        [-0.57, 1.6, 0.8],
-        [0.2, -1.66, 0.65],
-        [-0.3, 1.86, 0.7],
-        [0.1, -0.6, 0.55],
-      ].map(([u, v, k]) => ({
-        x: u,
-        y: 3.38,
-        z: v,
-        size: k,
-        height: k,
-        turn: 9 * v,
-        tilt: new T.Vector3(1.6 * Math.sign(u), 1, 1.2 * Math.sin(7 * v)).normalize(),
-        colour: 0xe2dad1,
-      })),
-    )
-    // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.
-    const gold = [0xdcc472, 0xd9bd62, 0xe0cd8a, 0xd3ae58]
-    grow(
-      'spray',
-      Array.from({ length: 9 }, (_, i) => {
-        // One soft clump above a front pier and a few wisps beyond it. A45514.
-        const bunch = i < 4
-        const v = bunch ? -1.5 + 0.7 * ((i * 0.618) % 1) : -0.5 + 2.4 * ((i * 0.618) % 1),
-          u = bunch || i % 2 ? -0.72 : 0.72
-        return {
-          x: u + 0.08 * Math.sin(i * 5.3),
-          y: 3.32 - 0.28 * ((i * 0.37) % 1),
-          z: v,
-          size: bunch ? 0.52 : 0.36,
-          height: bunch ? 0.55 : 0.35,
-          turn: 2.4 * i,
-          tilt: new T.Vector3(
-            Math.sign(u),
-            -0.5 + 0.9 * Math.sin(i * 3.1),
-            0.5 * Math.sin(i * 1.7),
-          ).normalize(),
-          colour: gold[i % 4],
-        }
-      }),
-    )
+    nasturtiums(arm)
   })
+}
+// Nasturtiums have climbed over the pergolas. Their round leaves fill the gaps between the
+// rafters, and trails full of orange and yellow flowers hang over the long beams. For the side to
+// the avenue A45517S gives each gap: how full it is, how much of it flowers, and where trails hang
+// and how far. The other sides are inferred from it, each in its own order. A45578S, A45549S.
+const orange = [0xe58a26, 0xdf7420, 0xe9a53a],
+  yellow = [0xe6c65a, 0xdfb648, 0xead58a]
+const gaps: { full: number; flowers: number; colours: number[] }[] = [
+  { full: 0.5, flowers: 0.1, colours: yellow },
+  { full: 0.8, flowers: 0.35, colours: yellow },
+  { full: 1.2, flowers: 0.35, colours: yellow },
+  { full: 1.3, flowers: 0.8, colours: orange },
+  { full: 0.8, flowers: 0.2, colours: yellow },
+  { full: 1.5, flowers: 0.9, colours: orange },
+  { full: 1, flowers: 0.25, colours: yellow },
+  { full: 1, flowers: 0.8, colours: orange },
+]
+const trails: { v: number; long: number; colours: number[] }[] = [
+  { v: 1.4, long: 0.4, colours: yellow },
+  { v: 1.18, long: 0.75, colours: yellow },
+  { v: 0.82, long: 0.65, colours: yellow },
+  { v: 0.35, long: 0.6, colours: yellow },
+  { v: 0.17, long: 0.85, colours: orange },
+  { v: -0.68, long: 0.6, colours: orange },
+  { v: -0.92, long: 0.95, colours: orange },
+  { v: -1.02, long: 0.6, colours: orange },
+  { v: -1.72, long: 1.05, colours: orange },
+  { v: -1.84, long: 0.8, colours: orange },
+]
+function nasturtiums(arm: number) {
+  const leaves: Parameters<typeof grow>[1] = [],
+    hanging: Parameters<typeof grow>[1] = []
+  for (const s of both) {
+    const avenue = arm === 3 && s > 0
+    const r = dice(880 + 7 * arm + s)
+    // Elsewhere the same plants stand in another order.
+    const flip = avenue || r() < 0.5 ? 1 : -1,
+      shift = avenue ? 0 : 1 + Math.floor(6 * r())
+    for (let i = 0; i < gaps.length; i++) {
+      const { full, flowers, colours } = gaps[(i + shift) % gaps.length]
+      // The first gap is the southern one, where a rafter stands every 0.53 m.
+      const v = flip * (1.9 - 0.53 * i)
+      const n = Math.max(1, Math.round(2.6 * full))
+      for (let k = 0; k < n; k++)
+        leaves.push({
+          x: s * (0.6 + 0.16 * (r() - 0.6)),
+          y: 3.4,
+          z: v + 0.34 * (r() - 0.5),
+          size: 0.62 + 0.24 * r(),
+          height: (0.75 + 0.55 * r()) * Math.min(1.2, 0.6 + 0.5 * full),
+          turn: 6.3 * r(),
+          tilt: new T.Vector3(s * 0.35 * r(), 1, 0.5 * (r() - 0.5)).normalize(),
+          colour: r() < flowers + 0.2 ? colours[Math.floor(3 * r())] : 0x9aa35c,
+        })
+      if (flowers > 0.5)
+        hanging.push({
+          x: s * 0.7,
+          y: 3.5,
+          z: v + 0.2 * (r() - 0.5),
+          size: 0.75 + 0.2 * r(),
+          height: 0.45 + 0.2 * r(),
+          turn: (s * Math.PI) / 2 + 0.5 * (r() - 0.5),
+          colour: colours[Math.floor(3 * r())],
+        })
+    }
+    for (const { v, long, colours } of trails) {
+      if (!avenue && r() < 0.35) continue
+      hanging.push({
+        x: s * 0.695,
+        y: 3.43,
+        z: flip * v + (avenue ? 0 : 0.3 * (r() - 0.5)),
+        size: 0.7 + 0.35 * r(),
+        height: long * (0.9 + 0.2 * r()),
+        turn: (s * Math.PI) / 2 + 0.4 * (r() - 0.5),
+        colour: colours[Math.floor(3 * r())],
+      })
+    }
+  }
+  grow('nasturtium', leaves)
+  grow('flowerTrail', hanging)
 }
 // A45514 sees the carving of the near pot through a gap in the leaves. This is
 // the direction of its camera from a place in the current frame.
@@ -1919,7 +2007,7 @@ function garden() {
       const house = k === 2
       const gate = k < 2
       relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
-      if (!house) pergola(k === 1)
+      if (!house) pergola(k)
       if (k === 1)
         grow('plume', [
           // On its line in A45489, before the last pier: its boughs reach across the pergola.
@@ -2077,8 +2165,8 @@ function avenueBeds() {
     earth(soil, 0.045, 0, 0, undefined, 0.08)
     grow(
       'quickset',
-      // The near hedge runs on past its bed towards the pergola.
-      Array.from({ length: Math.round(long * 4) + (middle < court.z ? 4 : 0) }, (_, i) => {
+      // Both end with their beds: A45517S looks past them into the pergola.
+      Array.from({ length: Math.round(long * 4) }, (_, i) => {
         const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
         return {
           x: -16 + 0.05 * r(3.1),
@@ -2092,16 +2180,9 @@ function avenueBeds() {
       }),
     )
     // The leafy heart of it. A47222 cannot be seen through at any height.
-    hedge(
-      -16.02,
-      middle + (middle < court.z ? 0.45 : 0),
-      0.4,
-      long + (middle < court.z ? 0.7 : -0.2),
-      1.18,
-    )
+    hedge(-16.02, middle, 0.4, long - 0.2, 1.18)
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.8, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.1, 0.045, 6, 0x3d3325)
-    if (middle < court.z) box(-16, 0, 334.7, 0.75, 0.045, 1.2, 0x3d3325)
     boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.98)
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.98)
     // Tufted grass, a finger long, runs up to the kerbstones and lops over them.
