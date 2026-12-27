@@ -678,6 +678,10 @@ export async function world(
   let previousHeight = 0
   // When the view last changed.
   let movedAt = 0
+  // While the pictures of the way in still fade before it, nobody sees what the scene lacks behind them.
+  let shows: (() => void) | undefined
+  // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
+  let shapesFirst = false
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
@@ -772,7 +776,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
+    if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
@@ -821,7 +825,10 @@ export async function world(
     }
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
-    if (moved) movedAt = performance.now()
+    if (moved) {
+      movedAt = performance.now()
+      shows?.()
+    }
     // Shapes that were on their way when a shadow was drawn, or late statues and plants once
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all.
@@ -1132,6 +1139,7 @@ export async function world(
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true, camera)
+    shapesFirst = true
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
@@ -1159,7 +1167,16 @@ export async function world(
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     doorShut = false
-    joined?.unseen(false)
+    // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
+    // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
+    shows = () => {
+      shows = undefined
+      shapesFirst = false
+      joined?.unseen(false)
+      window.dispatchEvent(new Event('picture'))
+    }
+    if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
+    else shows()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
