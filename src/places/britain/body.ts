@@ -4,7 +4,7 @@ import { between, curve, face, fill, oval, sheet, stroke, type Chart, type Point
 import { britishSite } from './metal.ts'
 import { bays, fountainSill } from './side.ts'
 import { grassPlot } from '../../plants/gardens.ts'
-import { lights } from './plan.ts'
+import { lights, steps } from './plan.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
 // the entrance: +z out of the door, the river to the left (-x). Measured from
@@ -23,13 +23,6 @@ const plaster = 0xebddc4,
 const both = [-1, 1]
 const tau = 2 * Math.PI
 
-// The corner turns forward in four narrow steps, each deeper than the last.
-const steps = [
-  { x: 3.62, z: 0 },
-  { x: 3.85, z: -0.27 },
-  { x: 4.01, z: -0.66 },
-  { x: 4.1, z: -1.16 },
-]
 const top = 12.4,
   coping = 11.49
 const shoulder = { x: 6.2, z: -3.1, r: 1.35, front: -1.75, back: -10.5 }
@@ -639,7 +632,7 @@ function drawing(f: Form) {
     )
   line.push([2.99, y0])
   f.paint(sage)
-  stroke(f, front, line, 0.03)
+  stroke(f, front, line, 0.02)
   for (const s of both) {
     const m: Chart = (x, y, h) => [s * x, y, h]
     f.paint(sage)
@@ -656,18 +649,25 @@ function drawing(f: Form) {
         [3.24, 10.93],
         [3.4, 10.93],
       ],
-      0.028,
+      0.02,
     )
-    for (const i of [0, 1, 2])
+    // Three rectangles inside each other (A45536).
+    for (const i of [1, 2]) {
+      const [l, t] = [3.24 + 0.032 * i, 0.045 * i]
+      const r = 3.41 - 0.032 * i
       stroke(
         f,
         m,
         [
-          [3.29 + 0.035 * i, 10.66],
-          [3.29 + 0.035 * i, 10.87],
+          [l, 10.6 + t],
+          [r, 10.6 + t],
+          [r, 10.93 - t],
+          [l, 10.93 - t],
+          [l, 10.6 + t],
         ],
         0.012,
       )
+    }
     f.paint(ink)
     stroke(
       f,
@@ -680,32 +680,26 @@ function drawing(f: Form) {
           return [3.4 + r * Math.cos(a) * 1.05, 12.17 + r * Math.sin(a)]
         }),
       ],
-      (t) => 0.034 - 0.018 * t,
+      (t) => 0.026 - 0.012 * t,
       0.014,
     )
-    // Front and side face of every step carry one drop.
+    // Front and side face of every step carry one drop, as wide as the face (A45536).
     for (let k = 1; k < steps.length; k++) {
       const { x, z } = steps[k],
-        w = x - steps[k - 1].x
-      dropped(
-        f,
-        (a, y, h) => [s * a, y, z + h],
-        (x + steps[k - 1].x) / 2,
-        Math.min(0.1, w * 0.42),
-        10.44,
-      )
+        inner = steps[k - 1].x
+      dropped(f, (a, y, h) => [s * a, y, z + h], (x + inner) / 2, (x - inner) / 2 - 0.008, 10.44)
     }
     for (let k = 0; k < steps.length; k++) {
       const { x, z } = steps[k],
         back = steps[k + 1]?.z ?? shoulder.front
       const side: Chart = (a, y, h) => [s * (x + h), y, a]
-      if (k < 3) dropped(f, side, (z + back) / 2, Math.min(0.13, (z - back) * 0.36), 10.4)
+      if (k < 3) dropped(f, side, (z + back) / 2, (z - back) / 2 - 0.008, 10.4)
       else {
         // Two long S curves close the row beside the shoulder.
         f.paint(ink)
         for (const [o, l] of [
-          [-0.2, 0.62],
-          [-0.42, 0.52],
+          [-0.33, 0.62],
+          [-0.47, 0.52],
         ])
           stroke(
             f,
@@ -718,27 +712,32 @@ function drawing(f: Form) {
               const a = (Math.PI * 1.7 * (t - 0.7)) / 0.3
               return [z + o - 0.055 + 0.055 * Math.cos(a), 12.36 - l - 0.055 * Math.sin(a)]
             }),
-            (t) => 0.012 + 0.018 * Math.sin(Math.PI * t),
+            (t) => 0.012 + 0.034 * Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 2,
             0.014,
           )
-        dropped(f, side, z - 0.06, 0.05, 10.4)
+        dropped(f, side, z - 0.13, 0.122, 10.4)
       }
     }
   }
 }
 function dropped(f: Form, chart: Chart, c: number, w: number, end: number) {
   const high = 12.36,
-    join = 11.72
+    join = 11.72,
+    // Two cords come together at a small bar and run on side by side to the tassel.
+    neck = Math.min(0.026, w * 0.4)
   f.finish = 'plaster'
-  f.paint(0xcfc7b8)
+  f.paint(0xbfc3b4)
   fill(
     f,
     chart,
     [
       [c - w, high],
       [c + w, high],
-      ...curve(8, (t): Point => [c + w * (1 - t) ** 1.7, high - (high - join) * t]),
-      ...curve(8, (t): Point => [c - w * t ** 1.7, join + (high - join) * t]).slice(1, -1),
+      ...curve(8, (t): Point => [c + neck + (w - neck) * (1 - t) ** 1.7, high - (high - join) * t]),
+      ...curve(8, (t): Point => [c - neck - (w - neck) * t ** 1.7, join + (high - join) * t]).slice(
+        0,
+        -1,
+      ),
     ],
     0.006,
   )
@@ -748,12 +747,25 @@ function dropped(f: Form, chart: Chart, c: number, w: number, end: number) {
       f,
       chart,
       [
-        ...curve(9, (t): Point => [c + s * w * (1 - t) ** 1.7, high - (high - join) * t]),
-        [c + s * 0.004, end + 0.03],
+        ...curve(9, (t): Point => [
+          c + s * (neck + (w - neck) * (1 - t) ** 1.7),
+          high - (high - join) * t,
+        ]),
+        [c + s * 0.006, end + 0.03],
       ],
       0.013,
       0.012,
     )
+  stroke(
+    f,
+    chart,
+    [
+      [c - neck - 0.008, join],
+      [c + neck + 0.008, join],
+    ],
+    0.016,
+    0.014,
+  )
   // Little yoke and a russet tassel.
   stroke(
     f,

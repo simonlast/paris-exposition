@@ -66,3 +66,11 @@ export function britishHeight(x: number, z: number) {
   if (z < g.piers[0] && z > g.far && a > g.aisle) return floor + g.step
   return floor
 }
+
+// The corner turns forward in four narrow steps, each deeper than the last.
+export const steps = [
+  { x: 3.62, z: 0 },
+  { x: 3.85, z: -0.27 },
+  { x: 4.01, z: -0.66 },
+  { x: 4.1, z: -1.16 },
+] as const
