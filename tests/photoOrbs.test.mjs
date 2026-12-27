@@ -54,8 +54,9 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
         // A camera that solves to just inside a house front is seen from the street.
         const away = inFair(m.x, m.z) ? 2.5 : 8
         const back = (yaw) => [m.x - Math.sin(yaw * rad) * away, m.z + Math.cos(yaw * rad) * away]
-        // Indoors a wall can stand between the photograph and one of these spots.
-        return ![0, 180, 90, -90].some((yaw) => {
+        // Indoors a wall can stand between the photograph and one of these spots. In Gréber's
+        // garden (A47177) the free walk lies askew between the planters.
+        return ![0, 180, 90, -90, 45, 135, -135, -45].some((yaw) => {
           const [x, z] = back(yaw)
           if (m.flight ? y < flightFloor(x, z) : !walkable(x, z)) return false
           camera.position.set(x, groundHeight(x, z) + y, z)

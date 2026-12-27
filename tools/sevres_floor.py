@@ -27,7 +27,7 @@ SIZE = 5.0 / 0.873
 PX = SIZE / N
 roll = np.random.default_rng(1925)
 hexes = lambda s: np.array([int(s[i : i + 2], 16) for i in (0, 2, 4)], float)
-PALE, MID, WARM, BAND, JOINT = map(hexes, ('dcd6c8', 'c6bfaf', 'cabfad', 'a3a196', '7d776b'))
+PALE, MID, WARM, BAND, JOINT = map(hexes, ('dcd6c8', 'c6bfaf', 'cabfad', 'aeaba0', '7d776b'))
 
 x = (np.arange(N) + 0.5) * PX
 X, Z = np.meshgrid(x, x)
@@ -57,7 +57,8 @@ kinds = {}
 
 def region(mask, cells, colour, vary=0.05, joint=0.35, gap=0.0022):
     k = len(kinds) + 1
-    kinds[k] = (cells, colour, vary, joint, gap)
+    # Fired in one batch: beside each other the tiles hardly differ, and the joints are pale (A47066).
+    kinds[k] = (cells, colour, vary * 0.45, joint * 0.7, gap)
     kind[mask] = k
 
 
@@ -170,14 +171,14 @@ for m in MEDALS:
     r = np.hypot(X - m[0], Z - m[1])
     a = np.arctan2(X - m[0], Z - m[1])
     region((r < 0.95) & (R > RING), round_(m, (0.905,), 0.09), PALE, 0.05)
-    region((r < 0.86) & (R > RING), round_(m, (0.715,), 0.17), BAND * 1.06, 0.12)
+    region((r < 0.86) & (R > RING), round_(m, (0.715,), 0.17), BAND * 1.09, 0.1)
     # Every other tile of the grey ring has a pale tooth.
     n = 28
     t = (a / (2 * np.pi) * n) % 1
-    region((r < 0.70) & (r > 0.57) & (np.abs(t - 0.5) < (0.70 - r) / 0.13 * 0.5), round_(m, (0.6,), 0.128), MID * 1.04, 0.05)
+    region((r < 0.70) & (r > 0.57) & (np.abs(t - 0.5) < (0.70 - r) / 0.13 * 0.5), round_(m, (0.6,), 0.128), MID * 1.0, 0.05)
     region(r < 0.57, broken(0.045), PALE * 1.06, 0.05, 0.4, 0.0026)
-    region((r < 0.33) & (r > 0.2), round_(m, (0.265,), 0.06), MID, 0.06)
-    region(r < 0.045, lambda box, m=m: m[None], BAND, 0.02)
+    region((r < 0.33) & (r > 0.2), round_(m, (0.265,), 0.06), MID * 1.06, 0.06)
+    region(r < 0.045, lambda box, m=m: m[None], BAND * 1.1, 0.02)
 # The pale ring round the bed, in narrow tiles that point to the middle.
 region(R < RING, round_(O, np.arange(0.05, 3.0, 0.147), 0.07), PALE * 1.02, 0.045, 0.3, 0.002)
 
@@ -237,9 +238,9 @@ sx, sz = np.meshgrid(x, x[: N // 2])
 for c, flip, w in ((0.9, 1, 1.0), (2.6, -1, 0.9), (4.2, 1, 0.7)):
     d = ((sx - c + SIZE / 2) % SIZE) - SIZE / 2
     strip[(np.abs(d) < w * (0.25 + 0.75 * (sz / 2.5 if flip > 0 else 1 - sz / 2.5)) * 0.62) & (np.abs(sz - 1.25) < 0.9)] = 2 + (flip < 0)
-kinds[2] = (grid(0.1, 30), MID, 0.06, 0.35, 0.0022)
-kinds[3] = (grid(0.1, 60), BAND * 1.08, 0.06, 0.35, 0.0022)
-kinds[1] = (broken(0.095), PALE, 0.1, 0.75, 0.0055)
+kinds[2] = (grid(0.1, 30), MID, 0.03, 0.25, 0.0022)
+kinds[3] = (grid(0.1, 60), BAND * 1.08, 0.03, 0.25, 0.0022)
+kinds[1] = (broken(0.095), PALE, 0.05, 0.6, 0.0055)
 paths = draw(strip, (0, SIZE, 0, SIZE / 2), True)
 sheet = np.concatenate([quarter, paths])
 sheet = np.clip(sheet, 0, 255).astype(np.uint8)

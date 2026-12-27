@@ -1,9 +1,11 @@
+import { atOnce } from './marquetry/turns.ts'
 import { loftLight, pressedGlass } from './south/laliqueGlass.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { houseWindow } from './renderer/houseGlass.ts'
 import { pondWater } from './south/pondWater.ts'
+import { addWater } from './renderer/around.ts'
 import { rad } from './model.ts'
 import { recordRelief } from './workshop/made.ts'
 import { quayStone } from './backdrop/quayStone.ts'
@@ -59,6 +61,10 @@ paint.userData.bankShadow = true
 // A name beginning 'jointed' has joints between its pieces. See southKit.ts.
 const paintedJoints = paint.clone()
 paintedJoints.userData.jointed = true
+// A shape whose name begins 'coursed' is a roof of slates laid one by one. Where a course is
+// finer than a pixel it melts into the mean of its paint instead of breaking into rings.
+const paintedCourses = paint.clone()
+paintedCourses.userData.coursed = { tall: 0.12, mean: 0x7f838a }
 // A name beginning 'indoors' is smooth plaster or cloth in a room, which no
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
@@ -99,6 +105,13 @@ glasslit.onBeforeCompile = (s) => {
       totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(${(0.5 * loftLight).toFixed(4)},${(0.44 * loftLight).toFixed(4)},${(0.33 * loftLight).toFixed(4)});
       diffuseColor.a = 1.;`,
     )
+    // Ground glass scatters the day, so no ray of the sun comes whole to the plaster
+    // under it. The shadow map cannot tell: the panes lie a hand's breadth behind.
+    .replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      reflectedLight.directDiffuse=vec3(0.);reflectedLight.directSpecular=vec3(0.);`,
+    )
 }
 glasslit.customProgramCacheKey = () => 'glasslit'
 const pressed = pressedGlass()
@@ -121,9 +134,24 @@ const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88,
 // For the light bake it lets about half of the day through.
 const paintedLight = new T.MeshBasicMaterial({ vertexColors: true })
 paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
+// 'lit both' is a net that shows on the street as well as in its room.
+const paintedBoth = paintedLight.clone()
+paintedBoth.side = T.DoubleSide
+paintedBoth.userData = paintedLight.userData
 const paintedLoft = paintedLight.clone()
 paintedLoft.color.setScalar(loftLight)
 paintedLoft.userData = paintedLight.userData
+// Net before a window in the shade: no brighter than the shaded garden and the lower
+// sky make it, or the eye closes and the room turns black.
+const paintedNet = paintedLight.clone()
+paintedNet.color.setScalar(0.4)
+paintedNet.userData = paintedLight.userData
+// Lamps that burn in the photographs. The trace takes them for lights, as bright as drawn.
+const paintedLamp = new T.MeshBasicMaterial({ vertexColors: true })
+paintedLamp.userData.lamp = true
+const paintedLustre = paintedLamp.clone()
+paintedLustre.color.setScalar(0.25)
+paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -213,7 +241,7 @@ function place(
       finish:
         key === 'pane'
           ? glazing
-          : key === 'quay'
+          : key === 'quay' || key.startsWith('quay:')
             ? quay
             : key === 'flag' || key.startsWith('relief:flag-')
               ? flags
@@ -290,6 +318,10 @@ export function quayBox(
 ) {
   place('quay', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
 }
+// Quay stone of any other shape, in the axes of the current group.
+export function quayForm(name: string, make: () => T.BufferGeometry, c: number) {
+  place('quay:' + name, make, 0, 0, 0, 1, 1, 1, c)
+}
 // One stone of a pavement. Leave a few millimetres between neighbours. A
 // relief whose name begins 'flag-' is drawn in the same stone.
 export function flagstone(
@@ -301,8 +333,10 @@ export function flagstone(
   d: number,
   c: number,
   ry = 0,
+  // Fall along its length, in radians.
+  fall = 0,
 ) {
-  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
+  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad, fall)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
@@ -442,7 +476,8 @@ export const closeCity = 8,
   // the eye has put away.
   cityShade = 23
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
-export function flush(scene: T.Scene, ground: T.Material) {
+export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
+export function* flushing(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
   // Painted forms are pooled over the whole ground and drawn by distance.
   // Forms with a chart or a name of their own are finished in district.ts.
@@ -460,6 +495,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
+      yield
+      if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
+        for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
       const material =
         shape.name === 'glazed lacquer'
           ? lacquered
@@ -477,20 +515,31 @@ export function flush(scene: T.Scene, ground: T.Material) {
                       ? paintedMetal
                       : shape.name.startsWith('jointed')
                         ? paintedJoints
-                        : shape.name === 'lit ceiling'
-                          ? paintedLoft
-                          : shape.name.startsWith('lit')
-                            ? paintedLight
-                            : shape.name.startsWith('indoors glasslit')
-                              ? glasslit
-                              : shape.name.startsWith('indoors')
-                                ? paintedRoom
-                                : paint
+                        : shape.name.startsWith('coursed')
+                          ? paintedCourses
+                          : shape.name === 'lit ceiling'
+                            ? paintedLoft
+                            : shape.name === 'lit both'
+                              ? paintedBoth
+                              : ['lit net', 'lit high net'].includes(shape.name)
+                                ? paintedNet
+                                : shape.name === 'lit crystal'
+                                  ? paintedLustre
+                                  : ['lit shades', 'lit pleats'].includes(shape.name)
+                                    ? paintedLamp
+                                    : shape.name.startsWith('lit')
+                                      ? paintedLight
+                                      : shape.name.startsWith('indoors glasslit')
+                                        ? glasslit
+                                        : shape.name.startsWith('indoors')
+                                          ? paintedRoom
+                                          : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
   }
   for (const bin of bins.values()) {
+    yield
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
     // A local diffuse field needs its own program even when the finish is shared.
     if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()

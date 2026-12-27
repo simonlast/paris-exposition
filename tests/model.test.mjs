@@ -52,14 +52,18 @@ test('Local image files, rights metadata and scene references agree', () => {
   assert.equal(files.length, photos.length)
   assert.ok(photos.length >= 88)
   const scans = photos.filter((p) => p.scan)
+  // Scans that the site never opens are kept out of what it publishes.
+  const aside = readdirSync('research/photographs/full').filter((f) => f.endsWith('.jpg'))
   assert.deepEqual(
     readdirSync('public/photos/full')
       .filter((f) => f.endsWith('.jpg'))
+      .concat(aside)
       .sort(),
     scans.map((p) => p.id + '.jpg').sort(),
   )
   for (const p of scans) {
-    const bytes = readFileSync('public/photos/full/' + p.id + '.jpg')
+    const folder = aside.includes(p.id + '.jpg') ? 'research/photographs/full/' : 'public/photos/full/'
+    const bytes = readFileSync(folder + p.id + '.jpg')
     assert.equal(bytes.readUInt16BE(0), 0xffd8)
     let i = 2
     // Read the frame header, skipping the EXIF thumbnail and other metadata.
@@ -78,7 +82,9 @@ test('Local image files, rights metadata and scene references agree', () => {
     }
   }
   for (const p of photos) {
-    assert.ok(['CC0 1.0', 'CC BY 3.0', 'CC BY-SA 4.0', 'Etalab 2.0', 'Public domain'].includes(p.license))
+    assert.ok(
+      ['CC0 1.0', 'CC BY 3.0', 'CC BY-SA 4.0', 'Etalab 2.0', 'Public domain'].includes(p.license),
+    )
     assert.ok(p.author && p.date && p.url)
     assert.equal(readFileSync('public/photos/' + p.id + '.jpg').readUInt16BE(0), 0xffd8)
   }

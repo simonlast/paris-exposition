@@ -2,6 +2,7 @@ import * as T from 'three'
 import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
 import streets from './streetKerbs.json' with { type: 'json' }
+import { tramTrack } from '../backdrop/concordePlan.ts'
 import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, refuges, roadway, verge, vergeHeight } from './layout.ts'
 import { leaveOutSlivers, settle } from '../renderer/settle.ts'
@@ -32,17 +33,33 @@ function beforeFabert(line: number[]) {
   return kept
 }
 
-// The chart shuts the street north of the Petit Palais at its edge. The road goes
-// on there, and streetKerbs.json has its kerbs.
-function openStreet<K extends { line: number[] }>(kerb: K): K[] {
+// The runs of a kerb that are left without the stones at which `shut` holds.
+type Kerb = { closed: boolean; line: number[] }
+function parted<K extends Kerb>(kerb: K, shut: (x: number, z: number) => boolean): K[] {
   const { line } = kerb
-  const shut = (i: number) => line[i] > 47.45 && line[i + 1] < -330
   const runs: number[][] = [[]]
   for (let i = 0; i < line.length; i += 3)
-    if (!shut(i)) runs.at(-1)!.push(...line.slice(i, i + 3))
+    if (!shut(line[i], line[i + 1])) runs.at(-1)!.push(...line.slice(i, i + 3))
     else if (runs.at(-1)!.length) runs.push([])
   return runs.filter((run) => run.length > 3).map((run) => ({ ...kerb, line: run }))
 }
+// The chart shuts the street north of the Petit Palais at its edge. The road goes
+// on there, and streetKerbs.json has its kerbs.
+const openStreet = <K extends Kerb>(kerb: K) => parted(kerb, (x, z) => x > 47.45 && z < -330)
+// Today's survey has a footway where the tram came up its ramp before the Porte de la
+// Concorde. The kerb ends at the wall above the ramp, and opens for the rails (D-117_0002).
+const openRamp = <K extends Kerb>(kerb: K) =>
+  parted(kerb, (x, z) => {
+    if (x > 345 && x < 375.5 && z > -81.3 - 0.1 * x) return true
+    return tramTrack.slice(1, 4).some(([u, v], i) => {
+      const [a, b] = tramTrack[i]
+      const along = Math.max(
+        0,
+        Math.min(1, ((x - a) * (u - a) + (z - b) * (v - b)) / ((u - a) ** 2 + (v - b) ** 2)),
+      )
+      return Math.hypot(x - a - along * (u - a), z - b - along * (v - b)) < 3.2
+    })
+  })
 
 // On the house side the footway lies level with the kerb and runs in under the
 // fronts. Ten metres on `out` tell the material that these are slabs.
@@ -98,7 +115,7 @@ export function borderGeometry() {
       side: 1,
       across: k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) ? section : paved,
     })),
-    ...concorde.map((k) => ({ ...k, side: 1 })),
+    ...concorde.flatMap(openRamp).map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])
 }

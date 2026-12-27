@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { britishPlaster } from './britishScene.mjs'
-import { britishFrame } from '../src/britishMetal.ts'
+import { britishFrame } from '../src/places/britain/metal.ts'
 import { lens } from './galleryRoof.mjs'
-import { britishCrown } from '../src/britishCrown.ts'
+import { britishCrown } from '../src/places/britain/crown.ts'
 
 test('Britain · folded crest and returned pendants fit both exposures', () => {
   const scene = new T.Scene()

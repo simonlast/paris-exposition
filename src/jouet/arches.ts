@@ -3,35 +3,35 @@ import { paper } from '../paintings.ts'
 import { both, paint } from './parts.ts'
 
 // Two board arches papered with painted flowers. Half widths against height,
-// read on A47245S, then scaled to the size that all
+// read on A47245S laid flat (tools/toyArch.py), then scaled to the size that all
 // eight plates agree on. A second, smaller arch stands
 // behind the first and shows as a step inside it.
 type Curve = number[][]
 const outer: Curve = [
   [3.24, 0],
   [3.24, 1.73],
-  [3.16, 2.1],
-  [2.99, 2.57],
-  [2.69, 3.21],
-  [2.32, 3.82],
-  [1.85, 4.39],
-  [1.31, 4.86],
-  [0.71, 5.2],
-  [0.3, 5.36],
-  [0, 5.43],
+  [3.17, 2.1],
+  [3.04, 2.53],
+  [2.8, 3.39],
+  [2.47, 3.95],
+  [2.1, 4.41],
+  [1.77, 4.77],
+  [1.12, 5.24],
+  [0.5, 5.49],
+  [0, 5.55],
 ]
 const inner: Curve = [
   [2.05, 0],
   [2.03, 1.23],
   [1.97, 1.83],
   [1.85, 2.44],
-  [1.72, 2.94],
-  [1.58, 3.31],
-  [1.28, 3.78],
-  [0.98, 4.15],
-  [0.54, 4.49],
-  [0.24, 4.62],
-  [0, 4.67],
+  [1.73, 2.86],
+  [1.57, 3.35],
+  [1.39, 3.85],
+  [1.12, 4.25],
+  [0.73, 4.61],
+  [0.35, 4.8],
+  [0, 4.86],
 ]
 for (const c of [outer, inner])
   for (const p of c) {
@@ -164,14 +164,14 @@ export function archPapers() {
 }
 
 export function arch(f: Form) {
-  // Green foot, just proud of the paper.
-  f.use('plaster', 0x5f7a66)
+  // Pale green foot, just proud of the paper.
+  f.use('plaster', 0xb0b89a)
   for (const s of both) {
     f.box(s * 2.725, 0, -step / 2, 1.25, plinth, step + 0.03, 0.006)
     f.box(s * 2.555, 0, -(step + deep) / 2 - 0.01, 1.59, plinth, deep - step + 0.02, 0.006)
     f.use('plaster', paint.blue, 0.9)
     f.box(s * 3.65, 1.78, -0.36, 0.76, 0.03, 0.16, 0.004)
-    f.use('plaster', 0x5f7a66)
+    f.use('plaster', 0xb0b89a)
     f.box(s * 3.65, 0, -0.36, 0.74, plinth, 0.15, 0.006)
   }
 }

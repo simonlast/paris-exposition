@@ -19,11 +19,13 @@ export const porch = {
   inner: { eave: 4.07, top: 4.9, cut: 1.04 },
   plinth: 1.2,
   out: 0.09,
-  // Two narrow openings on each side, from the east face inwards.
+  // Two narrow openings on each side, from the east face inwards, between bands that stand proud.
+  // Measured on A46206S.
   slots: [
-    [0.34, 0.65],
-    [1.05, 1.38],
+    [0.36, 0.84],
+    [1.18, 1.66],
   ],
+  proud: 0.05,
   head: 3.03,
   // Daylight comes through two open bands across the slopes and the top, crossed by bars.
   open: [

@@ -37,10 +37,10 @@ export async function assemble(mod) {
   // Drawing the beds empties the list of plants, so keep a copy for the checks.
   const { seedlings } = await mod('bedding')
   const sown = seedlings(),
-    plants = []
-  sown.push = (...beds) => {
-    plants.push(...beds.flatMap((b) => b.plants))
-    return Array.prototype.push.apply(sown, beds)
+    beds = []
+  sown.push = (...sowing) => {
+    beds.push(...sowing)
+    return Array.prototype.push.apply(sown, sowing)
   }
   const scene = new T.Scene()
   const built = district(
@@ -56,5 +56,5 @@ export async function assemble(mod) {
     forms,
     (await mod('bridgeIron')).castIron(),
   )
-  return { ...built, scene, finishes, forms, plants }
+  return { ...built, scene, finishes, forms, beds, plants: beds.flatMap((b) => b.plants) }
 }

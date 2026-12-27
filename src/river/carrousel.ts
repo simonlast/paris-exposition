@@ -10,7 +10,7 @@ import { keepTiers } from '../renderer/tiers.ts'
 // A45420S, with a camera fitted to the Pont des Invalides, the Eiffel Tower and
 // plot 55, every height. Metres along the bank and inland from it, except for
 // the drum, which stands in site axes round its own middle.
-export const attractions = { east: -147.4, west: -178.3, deck: -2.85 }
+export const attractions = { east: -147.4, west: -176.55, deck: -2.85 }
 const middle = { x: -156, z: 76.3 }
 
 const white = 0xe9e2d3,
@@ -101,11 +101,14 @@ const at = (r: number, a: number, y: number): [number, number, number] => [
 // Striped canvas in soft folds, one to a stripe, with a scalloped valance over
 // its head and the pleated edge of the roof above the painted band.
 const stripes = 170
+const faded = 0xb39b9a
 const canvas = () => cuts(drape(6, 6), drape(4, 3), drape(2, 2))
 function drape(steps: number, rows: number) {
   const s = new Skin()
-  const red = new T.Color(0xa65a52),
-    pale = new T.Color(0xe8dccd)
+  // Faded: between it and the pale stripe the plate averages 0.38, 0.34, 0.33 in linear light,
+  // beside a painted band whose reds it keeps (A45420S).
+  const red = new T.Color(faded),
+    pale = new T.Color(0xf3e9df)
   const n = stripes * steps,
     top = 1.98
   const height = (j: number) => sill + ((top - sill) * j) / rows
@@ -162,6 +165,11 @@ function eaves() {
       [at(r(i + 1), b, 2.8), at(r(i), a, 2.8), at(r(i) + 0.03, a, 3.17), at(r(i + 1) + 0.03, b, 3.17)],
       tones[i % 2],
     )
+    // The inner side of the rim, down to the hollow of the roof.
+    s.quad(
+      [at(r(i), a, 2.2), at(r(i + 1), b, 2.2), at(r(i + 1) + 0.03, b, 3.17), at(r(i) + 0.03, a, 3.17)],
+      tones[i % 2],
+    )
     // Under the edge, back to the band.
     s.quad([at(7.42, b, 2.84), at(7.42, a, 2.84), at(r(i), a, 2.8), at(r(i + 1), b, 2.8)], tones[1])
   }
@@ -181,11 +189,14 @@ function roof() {
         a = (i / n) * 2 * Math.PI
       const sag = Math.sin(((i % across) / across) * Math.PI)
       const r = 7.6 * t
-      // A steep little tent in the middle, then nearly flat behind the pleated edge.
+      // A steep little tent in the middle (A45420S), then a hollow behind the edge, which stands up
+      // round it like a rim (D-117_0035).
       const y =
         r < 2.7
           ? 4.32 - 1.02 * (r / 2.7) ** 0.85
-          : 3.3 - 0.3 * ((r - 2.7) / 4.9) - 0.05 * sag * Math.sin(((r - 2.7) / 4.9) * Math.PI)
+          : 3.3 -
+            1.05 * Math.sin((Math.min(1, (r - 2.7) / 4.6) * Math.PI) / 2) -
+            0.05 * sag * Math.sin(((r - 2.7) / 4.9) * Math.PI)
       p.push(...at(0.02 + r, a, y))
       if (i < n && j < along) {
         const k = j * (n + 1) + i
@@ -283,7 +294,7 @@ function wall() {
 function inside() {
   drum(0, foot + 0.02, 0, 5.9, 0.24, plank, 48)
   drum(0, foot + 0.02, 0, 5.94, 0.2, tar, 48)
-  drum(0, 2.62, 0, 7.2, 0.04, 0xb8ad9a, 48)
+  drum(0, 2, 0, 7.2, 0.04, 0xb8ad9a, 48)
   drum(0, foot + 0.2, 0, 1.5, 5.4, 0xc8b79c, 12, 0.92)
   finish('paint', () => {
     for (const [n, r] of [
@@ -299,10 +310,10 @@ function inside() {
     const a = (i / 16) * 2 * Math.PI
     beam(
       1.2 * Math.cos(a),
-      3.4,
+      2.95,
       1.2 * Math.sin(a),
       7.1 * Math.cos(a),
-      2.75,
+      2.06,
       7.1 * Math.sin(a),
       0.08,
       0.14,
@@ -342,7 +353,7 @@ function lining() {
         [X, h(X), 0],
         [x, h(x), 0],
       ],
-      new T.Color(i % 8 < 4 ? 0xa65a52 : 0xe8dccd),
+      new T.Color(i % 8 < 4 ? faded : 0xf3e9df),
     )
   }
   return cuts(s.form())
@@ -636,7 +647,8 @@ function hut() {
 // the end of the coaster beside the bridge, which is in outer/coaster.ts.
 const truss = 4.6
 function station() {
-  const [from, to] = [-181.4, -201.6],
+  // Its ends and its distance from the bank from D-117_0035, whose camera agrees with the gate.
+  const [from, to] = [-177.9, -195.6],
     d = 8.95,
     eave = 8.35,
     ridge = 9.8,
@@ -644,7 +656,6 @@ function station() {
   finish('paint', () => {
     const middle = (from + to) / 2,
       long = from - to
-    box(middle - 6, 0, d - truss + 1.1, long + 12, 5.55, 0.3, plaster)
     box(middle, floor - 0.2, d, long, 0.2, 2 * truss - 0.8, sageDark)
     for (let a = from; a >= to - 0.1; a -= long / 5) {
       for (const s of [-1, 1]) {
@@ -675,9 +686,9 @@ function station() {
     for (const z of [d - 1, d + 1.6]) box(from, 0, z, 0.18, floor, 0.18, sage)
     // Stairs down along the front.
     for (const h of [0, 0.95])
-      beam(from + 0.7, 5.35 + h, d - 3.4, from + 0.7, 0.6 + h, d + 4.4, 0.24 - 0.17 * h, 0.09, sage)
+      beam(from + 0.62, 5.35 + h, d - 3.4, from + 0.62, 0.6 + h, d + 4.4, 0.24 - 0.17 * h, 0.09, sage)
     for (let i = 0; i < 26; i++)
-      box(from + 0.45, 0.65 + i * 0.187, d + 4.3 - i * 0.3, 0.75, 0.04, 0.3, sageDark)
+      box(from + 0.36, 0.65 + i * 0.187, d + 4.3 - i * 0.3, 0.52, 0.04, 0.3, sageDark)
   })
   for (const s of [-1, 1]) {
     const lean = Math.atan2(ridge - eave, truss)
@@ -705,7 +716,7 @@ export function carrousel() {
 export function carrouselDrum() {
   group(middle.x, 0, middle.z, 0, () => {
     relief('carrousel-canvas', canvas, 0, 0, 0, 1, 1, 1, 0xffffff)
-    relief('carrousel-backing', backing, 0, 0, 0, 1, 1, 1, 0xb79a8c)
+    relief('carrousel-backing', backing, 0, 0, 0, 1, 1, 1, 0xb3a49b)
     relief('carrousel-valance', valance, 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('carrousel-eaves', eaves, 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('carrousel-roof', roof, 0, 0, 0, 1, 1, 1, 0xd9d2c2)

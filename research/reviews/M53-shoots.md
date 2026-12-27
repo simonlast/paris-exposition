@@ -1,6 +1,6 @@
 # Looking up through the summer canopy · M53
 
-[Open issue F01](../../FEEDBACK.md) · [Previous study and CC0 sources](M52-trees.md) · [Shoots](../../src/treeShoots.ts) · [Packing](../../src/treeGeometry.ts) · [Selection](../../src/foliage.ts)
+[Open issue F01](../../docs/feedback.md) · [Previous study and CC0 sources](M52-trees.md) · [Shoots](../../src/treeShoots.ts) · [Packing](../../src/treeGeometry.ts) · [Selection](../../src/foliage.ts)
 
 The low view looking back across Pomone exposed flat, disconnected-looking fans against the sky. A high-resolution leaf texture could still turn into a line when seen from below. The objective here is physical separation at the bottom of the crown while retaining the skyline measured in M52.
 

@@ -1,48 +1,62 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
-import { basin, flank, lamp } from './monacoPlan.ts'
+import { basin, flank, lamp, roofLight } from './monacoPlan.ts'
 
 // The garden side of Monaco, solved from A46149 in the frame of the pavilion:
 // x runs right across the front, y = 0 is the ground and z = 0 the front wall.
 // The slanting air photograph of 24 May 1925 shows the same windows in the
 // west wall, so both sides are built alike.
-const pale = 0xe4e1d5,
-  plaster = 0xd9d6c9,
-  oak = 0x7f6248
+const pale = 0xf0f1ee,
+  plaster = 0xeaebe8,
+  oak = 0x977453
 
 // Three tall windows between slim piers, with a pair of fine fillets to the
 // left of them and one to the right.
 const windows = { middle: -3.575, pitch: 1.225, pier: 0.17, sill: 1.86, head: 4.26, depth: 0.26 }
+// A long half-round reed on a wall, from the ground to `top`.
+export function reed(f: Form, x: number, z: number, r: number, top: number, foot = 0) {
+  f.lathe(
+    x,
+    z,
+    [
+      [foot, r],
+      [top, r],
+    ],
+    20,
+  )
+}
+// Two reeds in a sunk strip by the windows, and a plain band under the eave that starts there.
+const strip = { rear: -5.97, front: -5.51, sunk: 0.022, band: 7.2 }
 export function sideWall(f: Form, s: number) {
   const { face, back, eave } = flank
   const { middle, pitch, pier, sill, head, depth } = windows
   f.at(s * face, 0, middle, s < 0 ? 90 : -90, () => {
     // Along the wall: towards the street is positive on the east side.
-    const [street, rear] = [-0.2 - middle, back - middle]
+    const [street, rear] = [-0.1 - middle, back - middle]
     const run = (from: number, to: number, y0: number, y1: number, z = -0.3, d = 0.6) => {
       const [a, b] = [from * -s, to * -s]
       f.box((a + b) / 2, y0, z, Math.abs(b - a), y1 - y0, d)
     }
     const wide = 1.5 * pitch + pier / 2
     f.use('plaster', plaster)
-    run(rear, -wide, 0, eave.y)
+    const [a, b] = [strip.rear - middle, strip.front - middle]
+    run(rear, a, 0, eave.y)
+    run(a, b, 0, eave.y, -0.3 - strip.sunk)
+    run(b, -wide, 0, eave.y)
     run(wide, street, 0, eave.y)
     run(-wide, wide, 0, sill)
     run(-wide, wide, head, eave.y)
     f.use('plaster', pale)
     for (let i = 0; i < 4; i++)
       run((i - 1.5) * pitch - pier / 2, (i - 1.5) * pitch + pier / 2, sill, head)
-    // Behind the glass, a dark room seen through long curtains.
-    f.use('plaster', 0x4a4335)
-    run(-wide, wide, sill, head, -0.56, 0.06)
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * pitch,
         w = pitch - pier
       const z = -depth
       f.use('stone', 0xd8d2c3)
-      f.box(x, sill - 0.03, -depth / 2 + 0.012, w, 0.03, depth + 0.03, 0.006)
+      f.box(x, sill - 0.03, -depth / 2 + 0.012, w, 0.03, depth + 0.03, 0.008)
       f.use('wood', oak)
-      const [rail, foot] = [0.085, 0.13]
+      const [rail, foot] = [0.07, 0.12]
       for (const e of [-1, 1])
         f.standing(() => f.box(x + e * (w / 2 - rail / 2), sill, z, rail, head - sill, 0.07, 0.008))
       f.box(x, sill, z, w - 2 * rail, foot, 0.07, 0.008)
@@ -62,22 +76,38 @@ export function sideWall(f: Form, s: number) {
         [x + iw / 2, y1, z - 0.03],
         [x - iw / 2, y1, z - 0.03],
       )
-      curtain(f, x, z - 0.13, iw + 0.1, y0 - 0.05, y1 + 0.02, i)
     }
-    // Fillets run from the ground to the eave.
     f.use('plaster', pale)
-    const line = (z: number, w: number, out: number) =>
-      f.box((z - middle) * -s, 0, out / 2, w, eave.y, out, 0.004)
-    line(-5.66, 0.13, 0.035)
-    line(-5.83, 0.06, 0.05)
-    line(-1.645, 0.045, 0.03)
-    // The rounded corner of the front is parted from the wall by two more.
-    line(-0.32, 0.05, 0.04)
-    line(-0.2, 0.06, 0.055)
+    const along = (z: number) => (z - middle) * -s
+    for (const [z, r] of [
+      [-5.835, 0.066],
+      [-5.678, 0.076],
+    ])
+      reed(f, along(z), -strip.sunk - 0.03, r, strip.band)
+    run(a, street, strip.band, eave.y, 0.005, 0.03)
+    // The window frame goes on as a fine edge up to the band.
+    reed(f, along(-1.645), -0.014, 0.022, strip.band, sill)
   })
 }
-// Straight hanging folds, deeper at the foot. They hide the room behind.
-function curtain(f: Form, x: number, z: number, w: number, y0: number, y1: number, i: number) {
+// The curtains of those windows, for monaco.ts.
+export function sideCurtains(f: Form, s: number) {
+  const { middle, pitch, pier, sill, head, depth } = windows
+  f.at(s * flank.face, 0, middle, s < 0 ? 90 : -90, () => {
+    for (let i = 0; i < 3; i++)
+      curtain(f, (i - 1) * pitch, -depth - 0.13, pitch - pier - 0.07, sill + 0.08, head - 0.065, i)
+  })
+}
+// Straight hanging folds, deeper at the foot.
+export function curtain(
+  f: Form,
+  x: number,
+  z: number,
+  w: number,
+  y0: number,
+  y1: number,
+  i: number,
+  tone = 0xc3b98d,
+) {
   const n = 64
   const fold = (k: number, t: number): [number, number] => {
     const u = k / n
@@ -92,28 +122,112 @@ function curtain(f: Form, x: number, z: number, w: number, y0: number, y1: numbe
       const slope = (p: [number, number], q: [number, number]) =>
         new Vector3(p[1] - q[1], 0, q[0] - p[0]).normalize()
       const [m, o] = [slope(a, b), slope(d, c)]
-      f.use('plaster', 0xc3b98d, 0.94 + 0.06 * Math.sin(k * 1.7))
+      f.use('plaster', tone, 0.94 + 0.06 * Math.sin(k * 1.7))
       f.tri([a[0], ya, a[1]], [b[0], ya, b[1]], [c[0], yb, c[1]], [m, m, o])
       f.tri([a[0], ya, a[1]], [c[0], yb, c[1]], [d[0], yb, d[1]], [m, o, o])
+      // And its other side, towards the room.
+      const [k0, k1] = [m.clone().negate(), o.clone().negate()]
+      f.tri([a[0], ya, a[1]], [c[0], yb, c[1]], [b[0], ya, b[1]], [k0, k1, k0])
+      f.tri([a[0], ya, a[1]], [d[0], yb, d[1]], [c[0], yb, c[1]], [k0, k1, k1])
     }
 }
 
 // The flat eave reaches a metre past the walls. Long hollow-ended panels are
 // sunk into its underside before the doors.
 export function eaves(f: Form, bay: number) {
-  const { y, side, front, back } = flank.eave
-  const [d, z] = [front - back, (front + back) / 2]
+  const { y, side, corner, front, back } = flank.eave
   f.use('plaster', pale)
-  f.box(0, y, z, 2 * side, 0.09, d, 0.012)
-  f.box(0, y + 0.09, z, 2 * side - 0.05, 0.17, d - 0.05, 0.012)
-  f.box(0, y + 0.26, z, 2 * side + 0.05, 0.06, d + 0.05, 0.012)
-  // A plain moulding where the walls meet the eave.
-  for (const s of [-1, 1])
-    f.box(s * (flank.face + 0.04), y - 0.09, flank.back / 2, 0.1, 0.09, -flank.back, 0.01)
-  f.box(0, y - 0.09, flank.back - 0.03, 2 * flank.face + 0.1, 0.09, 0.1, 0.01)
+  // Open in the middle, under the glass of skylights() in monaco.ts.
+  const { half, near, far } = roofLight
+  // The sides are cut askew: more than a metre deep at the river, nothing at the avenue. The
+  // edge of A46149 and both air photographs of October agree.
+  const edge = (z: number) => corner + ((side - corner) * (front - z)) / (front - back)
+  const face = (points: XYZ[], out: XYZ) => {
+    const [p, q, r] = points.map((v) => new Vector3(...v))
+    const turned =
+      q
+        .sub(p)
+        .cross(r.sub(p))
+        .dot(new Vector3(...out)) < 0
+    const [i, j, k, l] = turned ? [...points].reverse() : points
+    f.quad(i, j, k, l)
+  }
+  const sheet = (h: number, out: number, up: number) => {
+    const [z0, z1] = [front + out, back - out]
+    for (const s of [-1, 1]) {
+      const strips = [z0, near, far, z1]
+      for (let k = 1; k < 4; k++) {
+        const [a, b] = [strips[k - 1], strips[k]]
+        const inside = k === 2 ? half : 0
+        face(
+          [
+            [s * inside, h, a],
+            [s * (edge(a) + out), h, a],
+            [s * (edge(b) + out), h, b],
+            [s * inside, h, b],
+          ],
+          [0, up, 0],
+        )
+      }
+    }
+  }
+  const rim = (y0: number, y1: number, out: number) => {
+    const [z0, z1] = [front + out, back - out]
+    const [x0, x1] = [edge(z0) + out, edge(z1) + out]
+    const wall = (a: [number, number], b: [number, number], n: XYZ) =>
+      face(
+        [
+          [a[0], y0, a[1]],
+          [b[0], y0, b[1]],
+          [b[0], y1, b[1]],
+          [a[0], y1, a[1]],
+        ],
+        n,
+      )
+    wall([-x0, z0], [x0, z0], [0, 0, 1])
+    wall([-x1, z1], [x1, z1], [0, 0, -1])
+    for (const s of [-1, 1]) wall([s * x0, z0], [s * x1, z1], [s, 0, 0])
+  }
+  // Soffit with a drip a finger high, the plain white fascia, and a strip of zinc on top.
+  sheet(y, -0.02, -1)
+  rim(y, y + 0.02, -0.02)
+  sheet(y + 0.02, 0, -1)
+  rim(y + 0.02, y + 0.265, 0)
+  f.use('zinc', 0x5b6163)
+  sheet(y + 0.265, 0.018, -1)
+  rim(y + 0.265, y + 0.295, 0.018)
+  sheet(y + 0.295, 0.018, 1)
+  f.use('plaster', pale)
+  // The daylight shaft through the thickness of the eave.
+  for (const s of [-1, 1]) f.box(s * (half + 0.02), y, (near + far) / 2, 0.04, 0.29, near - far)
+  for (const z of [near + 0.02, far - 0.02]) f.box(0, y, z, 2 * half + 0.08, 0.29, 0.04)
+  // A thicker inner field on the sides runs along with the slanting edge.
+  for (const s of [-1, 1]) {
+    const [z1, inset, drop] = [flank.back, 0.58, 0.018]
+    const z0 = front - ((flank.face + inset - corner) * (front - back)) / (side - corner)
+    const [wall, a, b] = [s * (flank.face - 0.02), s * (edge(z1) - inset), s * (edge(z0) - inset)]
+    face(
+      [
+        [wall, y - drop, z1],
+        [a, y - drop, z1],
+        [b, y - drop, z0],
+        [wall, y - drop, z0],
+      ],
+      [0, -1, 0],
+    )
+    face(
+      [
+        [a, y - drop, z1],
+        [b, y - drop, z0],
+        [b, y, z0],
+        [a, y, z1],
+      ],
+      [s, 0, 0],
+    )
+  }
   for (const x of [-bay, 0, bay]) {
     const [w, h0, h1, r] = [1.36, 0.36, 0.72, 0.12]
-    const ring = (k0: number, k1: number, drop: number) => {
+    const oval = (k0: number, k1: number, drop: number) => {
       const line: XYZ[] = []
       for (const [cx, cz, from] of [
         [w, h0, Math.PI],
@@ -134,7 +248,7 @@ export function eaves(f: Form, bay: number) {
       [0.978, 0.88, 0.008, plaster],
     ] as const) {
       f.use('plaster', tone)
-      const line = ring(k0, k1, drop)
+      const line = oval(k0, k1, drop)
       const c: XYZ = [x, y - drop, (h0 + h1) / 2]
       line.forEach((a, i) => {
         const b = line[(i + 1) % line.length]
@@ -151,7 +265,9 @@ export function wing(f: Form) {
   const { face, front, back, top } = flank.wing
   const [d, z] = [front - back, (front + back) / 2]
   f.use('plaster', plaster)
-  f.box(0, 0, z, 2 * face, top - 0.06, d)
+  // Its end walls and roof. The wall towards the river is in monaco.ts, with its windows.
+  for (const s of [-1, 1]) f.box(s * (face - 0.125), 0, z, 0.25, top - 0.06, d)
+  f.box(0, 3.4, z, 2 * face, top - 0.06 - 3.4, d)
   f.use('plaster', pale)
   f.box(0, 3.34, z - 0.07, 2 * face + 0.28, 0.24, d + 0.14, 0.012)
   f.box(0, 3.58, z - 0.03, 2 * face + 0.1, 0.07, d + 0.06, 0.012)
@@ -464,9 +580,10 @@ function pads(f: Form, x: number, y: number, z: number, count: number, size: num
   }
 }
 // A dracaena on a thin bare stem.
-function dracaena(f: Form, x: number, y: number, z: number, stem: number, size: number) {
+function dracaena(f: Form, x: number, y: number, z: number, stem: number, size: number, tip?: number) {
   f.use('wood', 0x6b5a45)
-  const lean = 0.05 * (f.random() - 0.5)
+  // How far the crown stands from the foot, over six steps.
+  const lean = tip === undefined ? 0.05 * (f.random() - 0.5) : tip / 1.2
   f.tube(
     Array.from({ length: 7 }, (_, i): XYZ => [
       x + lean * i * 0.2 + 0.01 * Math.sin(i * 2),
@@ -516,44 +633,50 @@ function dracaena(f: Form, x: number, y: number, z: number, stem: number, size: 
 // Dark stone. An eight-sided bowl on a drum, and a carved block and plinth
 // that carried a crouching figure. The figure is still to be carved.
 function fountain(f: Form) {
-  const dark = 0x68645c
+  const dark = 0x55524c
   f.at(bowl.x, 0, bowl.z, 0, () => {
     f.use('stone', dark)
     f.lathe(
       0,
       0,
       [
-        [-0.1, 0.5],
-        [0.13, 0.5],
-        [0.13, 0.465],
-        [0.16, 0.45],
-        [0.3, 0.45],
-        [0.33, 0.44],
-        [0.34, 0.415],
-        [0.46, 0.4],
+        [-0.1, 0.45],
+        [0.13, 0.463],
+        [0.155, 0.458],
+        [0.17, 0.44],
+        [0.175, 0.427],
+        [0.33, 0.43],
+        [0.352, 0.42],
+        [0.362, 0.4],
+        [0.365, 0.37],
+        [0.49, 0.37],
       ],
       32,
     )
     // Eight broad faces with sharp arrises.
     const ring = (r: number, y: number): XYZ[] =>
       Array.from({ length: 8 }, (_, i) => {
-        const a = ((i + 0.5) * Math.PI) / 4
+        const a = ((i + 0.32) * Math.PI) / 4
         return [r * Math.sin(a), y, r * Math.cos(a)]
       })
     const profile: [number, number][] = [
-      [0.42, 0.44],
-      [0.5, 0.47],
-      [0.86, 0.8],
+      [0.36, 0.47],
+      [0.6, 0.53],
+      [0.735, 0.6],
+      [0.83, 0.71],
+      [0.875, 0.82],
+      [0.895, 0.875],
       [0.9, 0.9],
-      [0.885, 0.915],
-      [0.79, 0.915],
-      [0.76, 0.86],
-      [0.55, 0.8],
-      [0, 0.78],
+      [0.892, 0.908],
+      [0.845, 0.908],
+      [0.835, 0.895],
+      [0.76, 0.78],
+      [0.6, 0.7],
+      [0, 0.68],
     ]
     for (let k = 1; k < profile.length; k++) {
       const [a, b] = [ring(...profile[k - 1]), ring(...profile[k])]
-      f.use('stone', dark, k > 6 ? 0.8 : f.vary(0.05))
+      f.use('stone', dark, k > 9 ? 0.85 : f.vary(0.05))
       for (let i = 0; i < 8; i++) {
         const j = (i + 1) % 8
         f.quad(a[i], a[j], b[j], b[i])
@@ -875,12 +998,13 @@ export function monacoGarden() {
       d += r * 2.05
     }
   }
-  // Plant by plant from the photograph.
-  agave(f, -6.95, 0.24, -0.55, 1.02, 30)
-  agave(f, -6.42, 0.24, 0.95, 0.72, 20)
+  // Plant by plant from the photograph. The tall dracaena, the two agaves before it and
+  // the jars stand where the lines of sight of A46149 and A45403 cross.
+  agave(f, -6.75, 0.26, -0.46, 1.06, 30)
+  agave(f, -6.72, 0.24, 0.42, 0.72, 20)
   agave(f, -7.55, 0.25, -8.75, 1.22, 28)
   agave(f, -7.75, 0.22, -7.35, 0.6, 18)
-  dracaena(f, -6.35, 0.28, -1.12, 2.05, 0.62)
+  dracaena(f, -6.64, 0.26, -1.07, 2.52, 0.72, -0.13)
   dracaena(f, -7.6, 0.26, -6.95, 2.55, 0.6)
   column(f, -6.75, 0.24, -2.3, 1.82, 0.075, 0.02, 40)
   column(f, -6.68, 0.24, -2.02, 1.22, 0.07, -0.03, 10)

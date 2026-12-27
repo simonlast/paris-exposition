@@ -35,7 +35,7 @@ def measure(path, offset):
 
 
 measure("public/photos/full/A47152S.jpg", (0, 0))
-measure("public/photos/full/A47153S.jpg", (-7, 4))
+measure("research/photographs/full/A47153S.jpg", (-7, 4))
 for file in sys.argv[1:]:
     image = Path(file)
     with Image.open(image) as source:

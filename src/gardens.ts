@@ -1,11 +1,12 @@
 import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
+import { noise } from './south/plumet.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
 import {
   ballRadius,
   grow,
-  plantBedding,
+  bedding,
   tuftLOD,
   tussockGLSL,
   tussocks,
@@ -146,15 +147,22 @@ export function turfed(
   // No grass grows inside the outlines in `bare`.
   { wild = false, tile = 0.52, trim = false, mown = 1, bare = [] as readonly Ring[] } = {},
 ) {
-  const within = (line: Ring, x: number, z: number) => {
-    let odd = false
-    line.forEach(([a, b], i) => {
-      const [c, d] = line[(i + 1) % line.length]
-      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
-    })
-    return odd
+  // Asked nine times for every tile, so the corners lie in plain lists.
+  const within = (line: Ring) => {
+    const p = Float64Array.from([...line, line[0]].flatMap(([x, z]) => [x, z]))
+    return (x: number, z: number) => {
+      let odd = false
+      for (let i = 0; i < p.length - 2; i += 2) {
+        const b = p[i + 1],
+          d = p[i + 3]
+        if (b > z !== d > z && x < p[i] + ((p[i + 2] - p[i]) * (z - b)) / (d - b)) odd = !odd
+      }
+      return odd
+    }
   }
-  const inside = (x: number, z: number) => within(line, x, z) && !bare.some((bed) => within(bed, x, z))
+  const lawn = within(line),
+    beds = bare.map(within)
+  const inside = (x: number, z: number) => lawn(x, z) && !beds.some((bed) => bed(x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
@@ -190,38 +198,33 @@ type Ring = readonly (readonly [x: number, z: number])[]
 // halved by their length alone, so neighbours always meet.
 export function sheet(line: Ring, height: (x: number, z: number) => number, size: number) {
   const flat = line.map(([x, z]) => new T.Vector2(x, z))
-  let triangles = T.ShapeUtils.triangulateShape(flat, []).map((t) => t.map((i) => line[i]))
-  for (let cut = true; cut;) {
-    cut = false
-    triangles = triangles.flatMap((t) => {
-      const sides = [0, 1, 2].map((i) => {
-        const [a, b] = [t[i], t[(i + 1) % 3]]
-        return Math.hypot(a[0] - b[0], a[1] - b[1])
-      })
-      const i = sides.indexOf(Math.max(...sides))
-      if (sides[i] < size) return [t]
-      cut = true
-      const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
-      const m: readonly [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-      return [
-        [a, m, c],
-        [m, b, c],
-      ]
-    })
+  const long = (a: Ring[0], b: Ring[0]) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  const triangles: Ring[] = []
+  const halve = (t: Ring) => {
+    const sides = [long(t[0], t[1]), long(t[1], t[2]), long(t[2], t[0])]
+    const i = sides[0] >= sides[1] && sides[0] >= sides[2] ? 0 : sides[1] >= sides[2] ? 1 : 2
+    if (sides[i] < size) return void triangles.push(t)
+    const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
+    const m: Ring[0] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    halve([a, m, c])
+    halve([m, b, c])
   }
-  const known = new Map<string, number>(),
+  for (const t of T.ShapeUtils.triangulateShape(flat, [])) halve(t.map((i) => line[i]))
+  // Corners within a tenth of a millimetre are one.
+  const known = new Map<number, number>(),
     xyz: number[] = [],
     index: number[] = []
   for (const t of triangles) {
     const [a, b, c] = t
     const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0
     for (const [x, z] of up ? t : [a, c, b]) {
-      const key = x.toFixed(4) + ' ' + z.toFixed(4)
-      if (!known.has(key)) {
-        known.set(key, xyz.length / 3)
+      const key = Math.round(x * 1e4) * 2 ** 26 + Math.round(z * 1e4)
+      let at = known.get(key)
+      if (at === undefined) {
+        known.set(key, (at = xyz.length / 3))
         xyz.push(x, height(x, z), z)
       }
-      index.push(known.get(key)!)
+      index.push(at)
     }
   }
   const g = new T.BufferGeometry()
@@ -264,7 +267,7 @@ export function grassPlot(
   line: Ring,
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
-  options: { wild?: boolean; tile?: number; fine?: number } = {},
+  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[] } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)
@@ -313,9 +316,22 @@ export function roughGrass(
     }
   grow('rough', sod)
 }
-// The mower leaves some yards longer than others.
+// The same on ground of its own.
+export function shaggy(...[area, y, spill]: Parameters<typeof roughGrass>) {
+  const [x0, x1, z0, z1] = area
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('shaggy ' + area.map((v) => v.toFixed(2)), line, () => y, true)
+  roughGrass(area, y, spill)
+}
+// The mower leaves some yards longer than others, in no order. Regular waves
+// showed as dark bands across Lambert's lawn.
 const uneven = (x: number, z: number) =>
-  1 + 0.2 * Math.sin(x * 1.7 + z) + 0.14 * Math.sin(3.1 * z - 2.3 * x + 1)
+  0.78 + 0.28 * noise(1.1 * x + 7, 1.1 * z) + 0.16 * noise(3.1 * z, 3.1 * x + 3)
 const quarter = (x: number, z: number) => Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2)
 // Longer grass that the mower leaves along a kerb, inside a closed outline.
 // It follows the line, stands `inset` metres back and leans out over it.
@@ -421,9 +437,21 @@ export function bankFoot(line: Ring, height: (x: number, z: number) => number, w
 }
 
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0) {
+// `old` from 0 to 1 is how many years of shears it has had: closer, flatter, sharper and
+// darker, like the hedge of the main gate in A46137S, a sixth as bright as the wall behind.
+export function hedge(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  y = 0,
+  old = 0,
+  kind: 'box' | 'dwarfBox' = 'box',
+) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
+  const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
   box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
@@ -433,8 +461,8 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     place: (u: number, v: number) => [number, number, number],
     normal: T.Vector3,
   ) => {
-    const nu = Math.max(1, Math.round(long / 0.27)),
-      nv = Math.max(1, Math.round(wide / 0.23))
+    const nu = Math.max(1, Math.round(long / (0.27 - 0.08 * old))),
+      nv = Math.max(1, Math.round(wide / (0.23 - 0.07 * old)))
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nv; j++) {
         const [px, py, pz] = place(
@@ -447,25 +475,25 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           top = edge(y + h - py) * (normal.y ? 0 : 1),
           south = Math.sign(pz - z) * edge(d / 2 - Math.abs(pz - z)) * (normal.z ? 0 : 1)
         const round = Math.min(1, Math.hypot(east, top, south))
-        const out = 0.035 * swell(px, py, pz) - 0.055 - 0.035 * round
+        const out = (0.035 - 0.02 * old) * swell(px, py, pz) - 0.055 - (0.035 - 0.015 * old) * round
         tiles.push({
           x: px + normal.x * out,
           y: py + normal.y * out,
           z: pz + normal.z * out,
-          size: 0.95 + 0.25 * r(),
-          height: 0.85 + 0.5 * r(),
+          size: 0.95 + 0.25 * r() - 0.2 * old,
+          height: 0.85 + (0.5 - 0.3 * old) * r(),
           turn: r() * 6.3,
           tilt: normal
             .clone()
             .add(
               new T.Vector3(
-                0.5 * (r() - 0.5) + 0.7 * east,
+                loose * (r() - 0.5) + 0.7 * east,
                 0.25 * r() + 0.7 * top,
-                0.5 * (r() - 0.5) + 0.7 * south,
+                loose * (r() - 0.5) + 0.7 * south,
               ),
             )
             .normalize(),
-          shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
+          shade: old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
         })
       }
   }
@@ -474,7 +502,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     face(w, h, (u, v) => [x + u * w, y + v * h, z + (s * d) / 2], new T.Vector3(0, 0, s))
   }
   face(w, d, (u, v) => [x + u * w, y + h, z + (v - 0.5) * d], new T.Vector3(0, 1, 0))
-  grow('box', tiles)
+  grow(kind, tiles)
 }
 
 // A hedge nobody has clipped since spring: a dense heart, then whips of uneven
@@ -518,8 +546,16 @@ function planted(x: number, z: number, h: number, y: number): Planting {
   return { x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: 1, angle: 7 * p.x + p.z }
 }
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  // The grown yew is 12.9 m high and 2.3 m in radius.
-  topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.3, clipped: true })
+  // The grown cone is 12.9 m high and 2.3 m in radius. No two along a walk are cut
+  // to one height, or stand quite straight.
+  const r = dice(x, z)
+  const tall = h * (0.93 + 0.12 * r())
+  topiary.push({
+    ...planted(x, z, tall, y),
+    width: ((radius / h) * 12.9 * (0.9 + 0.2 * r())) / 2.3,
+    lean: 0.05 * (r() - 0.5),
+    clipped: true,
+  })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
@@ -586,19 +622,21 @@ const up = new T.Vector3(0, 1, 0)
 // Box or yew cut to a turned shape, seen from close by. `profile` gives [radius,
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
-// is cherry laurel, cut loosely. A45582.
+// is cherry laurel, cut loosely (A45582), or a bay on a stem (A45563S, A47895S).
+// `close` is the size of the tufts, smaller where the shape has thin parts.
 export function shorn(
   x: number,
   y: number,
   z: number,
   profile: [number, number][],
   shade = 0.3,
-  laurel = false,
+  laurel: boolean | 'baySprig' = false,
+  close = 0.5,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : 0.5,
+  const fine = laurel ? 1 : close,
     // Bunches of laurel reach further out than tufts of box.
-    under = laurel ? 0.1 : 0.03
+    under = laurel ? 0.1 : 0.06 * close
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -629,7 +667,7 @@ export function shorn(
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / (laurel ? 0.0165 : 0.0135))
+    const n = Math.ceil(area / (laurel ? 0.0165 : 0.108 * close ** 3))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,
@@ -658,7 +696,7 @@ export function shorn(
       })
     }
   }
-  grow(laurel ? 'laurelSprig' : 'box', tufts)
+  grow(laurel === true ? 'laurelSprig' : laurel || 'box', tufts)
 }
 
 // A small ball of box on a pot. y is the underside. A45420S.
@@ -991,12 +1029,12 @@ export function flowerBed(
   plant('daisy', white)
 }
 
-export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
+export function* plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
   const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
   // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
   flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
   // Below uncut grass the turf lies in deep shade.
-  const deep = new T.Color(0.46, 0.62, 0.44)
+  const deep = new T.Color(0.3, 0.29, 0.25)
   const material = turfMaterial(textures.turf)
   for (const { shape, at, wild } of [flat, ...swards.values()]) {
     if (!at.length) continue
@@ -1013,7 +1051,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
   }
   turfs.length = 0
   swards.clear()
-  return plantBedding(scene, clock)
+  yield
+  return yield* bedding(scene, clock)
 }
 
 function turfMaterial(map: T.Texture) {
@@ -1054,18 +1093,18 @@ function turfMaterial(map: T.Texture) {
         // Single blades run together a few metres away.
         mown.x=mix(mown.x,1.,.6*smoothstep(2.5,7.,away));
         // Between the standing blades the turf is a little darker.
-        vec3 thatch=mix(vec3(.112,.136,.055),vec3(.134,.162,.066),tuft.x)*grassTone(tuft,.8);
+        vec3 thatch=mix(vec3(.116,.156,.055),vec3(.134,.18,.064),tuft.x)*grassTone(tuft,.8);
         // Where no blades stand, the same grass from afar, in the same light.
         vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*grassTone(tuft,1.);
         // It lightens with distance as the blades do.
         float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
-        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown.y))*mown.x;`,
+        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown))*mown.x;`,
         )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.32;`,
+        reflectedLight.directDiffuse*=.95;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(

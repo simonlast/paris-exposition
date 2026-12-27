@@ -8,7 +8,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 
 - `plan-1925.jpg` looks straight down, north up, 5 pixels to the metre: `x = px / 5 - 230`, `z = py / 5 - 215`. It covers x -230 to 230 and z -168 to 700, and is good to about 2 m at ground level.
 - Tall things lean away from about (62, 353) by 1/2200 of their distance for each metre of height. On the Cours-la-Reine that is about 0.2 m per metre. Read the foot, not the roof. Shadows fall north. Until 22 December this page gave a lean more than twice as large, so check positions that were corrected with it.
-- The whole scene is drawn beside it at each release. [What differs, in metres](../../critique/layout.md).
+- The whole scene is drawn beside it at each release. [What differs, in metres](../critique/layout.md).
 - `plan-1925-plots-*.jpg` shows the same with our plots in red.
 - A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof. Give `tools/airCamera.py` pixels of `public/photos/full/A-144_0025.jpg`: other copies keep the border of the scan, which moves everything 15 m.
 - More frames are at `data.geopf.fr/telechargement/resource/pva/CF0A-1445`. Ask for one a second.
@@ -50,7 +50,7 @@ X and Y are pixels of the plate scaled to 1900 wide. Scripts are in `outline/nor
 
 - **Trust the plan over A-144_0025 away from the bridge.** Its camera was solved on the four pylons. East of x 140 it reads 2 to 4 m wrong, and on the low quays about 2 m too far south.
 - **Trust photographs for shape, and the plan for size.** A pavilion fitted to its photographs alone can be any size. Sweden stood 16% too large until plate VI fixed its front at 9 m. Bretagne was 13% too large, Poland 5%. The quickest check is to lay the footprint that stops a visitor (`inside` in `src/model.ts`), the cameras and the trunks over the plan: a trunk or a fence in front of a lens means that something has the wrong size. Poland was 8 m too long behind a correct front; the section's own floor plan and three photographs settled it (`polishPlan` in `src/cours/plan.ts`). The Netherlands and Czechoslovakia stand at their places on plate VI since then.
-- **The main gate** is a compromise. Plan VII puts its middle at x 0.6 and its front pillars at z -161.3. A46137S, which looks across it to the clock tower, wants 1.5 m further west and 1 m further north. It stands at -0.2 and -162.6.
+- **The main gate** is a compromise. Plan VII puts its middle at x 0.6 and its front pillars at z -161.3. A46137S, which looks across it to the clock tower, wants 1.5 m further west and 1 m further north. It stands at -0.2 and -162.6. RP-F-2012-96-155, from the Petit Palais, asks for the same: with the camera solved on the gate's own shafts, the clock tower comes out 0.75 degrees too far right, which a gate about 1.5 m further west would mend.
 - **Trunks, kerbs and boards** come straight from the plans: `src/northTrees.json`, `src/ground/layout.ts` and `src/gates/fencePlan.ts`.
 - Do not move the palaces, the clock tower or L'Esprit Nouveau. They follow the survey, and plan VII agrees with them.
 - To lay the slanted scan flat, a pixel of the 3600 px picture is 1.79195 pixels of the full scan, from (147.9, 151.0). Scaling by the widths is wrong by 5% and moves the ground by up to 10 m.
@@ -77,4 +77,4 @@ Pixels of the full scan (steedman 145): `x = (1156 - X) * 0.47`, `z = (1400 - Y)
 - Draw a rough camera, match about ten corners by eye, find them in the scene and solve. Under 2% of the picture height is a good fit. A large miss usually means that the scene is wrong, not the camera.
 - When a building moves, move its cameras too, and compare again.
 - Crop report plates with `tools/plates.py`. Set the box by hand when the sky is pale.
-- Run `npm run sources` afterwards. A new comparison needs a catalogue entry.
+- Run `npm run bake -- sources` afterwards. A new comparison needs a catalogue entry.

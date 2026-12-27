@@ -1,5 +1,4 @@
 import { Finish, Mass } from './mass.ts'
-import { forecourt } from './invalidesCourt.ts'
 import { northFront } from './invalidesFront.ts'
 
 // A45492 has the whole Hôtel far darker than the pavilions in front of it.
@@ -22,7 +21,6 @@ const stone = 0x5e5547,
 // level, so the building carries the difference. A45492 agrees within half a metre.
 const rise = 3.4
 export function invalides(m: Mass) {
-  forecourt(m)
   m.at(-1.85, rise, 744.1, 180, () => northFront(m))
   m.at(-1.2, rise, 76.4, 0, () => {
     m.box(0, -rise, 733.6, 206, rise - 0.02, 130, 0xb9ae98)
@@ -57,8 +55,8 @@ function dome(m: Mass) {
     for (const turn of [0, 90, 180, 270])
       m.at(0, 0, 0, turn, () => {
         for (const x of [-26, -21, -9.5, -6, 6, 9.5, 21, 26]) {
-          m.column(x, 1, 28.7, 0.75, 13.4, pale)
-          m.column(x, 16, 28.7, 0.66, 13.4, pale)
+          m.column(x, 1, 28.7, 0.75, 13.6, pale)
+          m.column(x, 15.7, 28.7, 0.66, 13.9, pale)
         }
         m.box(0, 30, 27.5, 23, 1, 4, pale)
         m.roof(0, 31, 27.5, 23, 5, 4, 11.4, pale, Finish.stone)

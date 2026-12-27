@@ -552,7 +552,7 @@ function rose(f: Form, [x, y, z]: XYZ, out: Vector3, r: number) {
 }
 const petals = [0xf1dce6, 0xf7edf1, 0xe9cfdf, 0xf9f4f5, 0xe2c6da]
 // A round head of small flat flowers, close enough to hide the stalks between them.
-function hydrangea(f: Form, [x, y, z]: XYZ, r: number) {
+export function hydrangea(f: Form, [x, y, z]: XYZ, r: number, tints = petals) {
   for (const [n, depth, dim] of [[60, 0.86, 0.66], [96, 1, 1]])
     for (let i = 0; i < n; i++) {
       const t = 1 - (1.75 * (i + 0.5)) / n,
@@ -561,7 +561,7 @@ function hydrangea(f: Form, [x, y, z]: XYZ, r: number) {
         R = r * depth * (0.95 + 0.1 * f.random())
       const out = new Vector3(q * Math.cos(a), t, q * Math.sin(a))
       const c: XYZ = [x + out.x * R, y + out.y * R * 0.82, z + out.z * R]
-      f.use('leaf', petals[Math.floor(f.random() * petals.length)], dim * (0.74 + 0.2 * (0.5 + 0.5 * t) + 0.1 * f.random()))
+      f.use('leaf', tints[Math.floor(f.random() * tints.length)], dim * (0.74 + 0.2 * (0.5 + 0.5 * t) + 0.1 * f.random()))
       const lean = out.clone().add(new Vector3(f.random() - 0.5, f.random() - 0.5, f.random() - 0.5).multiplyScalar(0.5)).normalize()
       const spin = f.random() * 1.57,
         first = new Vector3(0.1, 1, 0.3).cross(lean).normalize(),

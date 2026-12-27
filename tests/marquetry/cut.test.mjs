@@ -1,0 +1,415 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
+import { chosen, measured } from '../../src/marquetry/measure.ts'
+
+await ready
+// A bumpy closed ring, so that every edge must have a triangle on both sides.
+function ring(n, m) {
+  const position = [],
+    normal = [],
+    index = []
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const a = (2 * Math.PI * i) / n,
+        b = (2 * Math.PI * j) / m
+      const r = 1 + 0.05 * Math.sin(13 * a) * Math.sin(5 * b)
+      position.push(
+        (4 + r * Math.cos(b)) * Math.cos(a),
+        r * Math.sin(b),
+        (4 + r * Math.cos(b)) * Math.sin(a),
+      )
+      normal.push(Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a))
+      const at = (x, y) => (x % n) * m + (y % m)
+      index.push(at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1))
+    }
+  return [new Float32Array(position), new Uint32Array(index), new Float32Array(normal)]
+}
+const [position, index, normal] = ring(400, 100)
+const shape = clusters(position, index, normal, [0.02, 0.02, 0.02])
+const drawn = (eye, slope) => {
+  const corners = []
+  cut(shape, ...eye, slope, (i) =>
+    corners.push(...shape.index.subarray(shape.first[i], shape.first[i] + shape.count[i])),
+  )
+  return corners
+}
+
+test('Close up, a shape cut in pieces is the whole shape', () => {
+  assert.equal(drawn([4, 0, 0], 1e-12).length, index.length)
+})
+
+test('Any mix of steps closes without a gap', () => {
+  for (const [eye, slope] of [
+    [[5.2, 0, 0], 0.0005],
+    [[5.2, 0, 0], 0.003],
+    [[9, 3, 2], 0.002],
+    [[30, 5, 0], 0.001],
+  ]) {
+    const edges = new Map()
+    const corners = drawn(eye, slope)
+    for (let t = 0; t < corners.length; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const a = corners[t + k],
+          b = corners[t + ((k + 1) % 3)]
+        const e = `${Math.min(a, b)},${Math.max(a, b)}`
+        edges.set(e, (edges.get(e) ?? 0) + (a < b ? 1 : -1))
+      }
+    assert.equal([...edges.values()].filter((n) => n).length, 0)
+  }
+})
+
+test('Triangles follow the distance', () => {
+  const near = drawn([5.2, 0, 0], 0.0004).length,
+    far = drawn([60, 0, 0], 0.0004).length
+  assert.ok(far < near / 4, `${near / 3} near, ${far / 3} far`)
+  assert.ok(far > 0)
+})
+
+test('A flat sheet with a front and a back keeps its outline', () => {
+  const position = [],
+    index = []
+  const n = 60
+  for (let back = 0; back < 2; back++)
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) position.push(i / n, 0, j / n)
+  const at = (back, i, j) => back * (n + 1) ** 2 + i * (n + 1) + j
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const [a, b, c, d] = [
+        [i, j],
+        [i, j + 1],
+        [i + 1, j],
+        [i + 1, j + 1],
+      ]
+      index.push(at(0, ...a), at(0, ...b), at(0, ...c), at(0, ...c), at(0, ...b), at(0, ...d))
+      index.push(at(1, ...a), at(1, ...c), at(1, ...b), at(1, ...c), at(1, ...d), at(1, ...b))
+    }
+  const sheet = clusters(new Float32Array(position), new Uint32Array(index), new Float32Array(0), [])
+  let area = 0,
+    corners = 0
+  cut(sheet, 0.5, 1, 0.5, 0.01, (i) => {
+    for (let t = sheet.first[i]; t < sheet.first[i] + sheet.count[i]; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => 3 * sheet.index[t + k])
+      const u = [position[b] - position[a], position[b + 2] - position[a + 2]]
+      const v = [position[c] - position[a], position[c + 2] - position[a + 2]]
+      area += Math.abs(u[0] * v[1] - u[1] * v[0]) / 2
+      corners += 3
+    }
+  })
+  assert.ok(Math.abs(area - 2) < 1e-4, `area ${area}`)
+  assert.ok(corners < index.length / 4, `corners ${corners} of ${index.length}`)
+})
+
+test('A lawn of loose blades does not go bald far off', () => {
+  const position = [],
+    index = []
+  let seed = 1
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  // Eight blades to a square decimetre, each of two triangles.
+  for (let i = 0; i < 12800; i++) {
+    const [x, z, turn, wide, tall] = [
+      4 * random(),
+      4 * random(),
+      6.3 * random(),
+      0.002,
+      0.03 + 0.02 * random(),
+    ]
+    const [dx, dz] = [wide * Math.cos(turn), wide * Math.sin(turn)]
+    const at = position.length / 3
+    position.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x - dx, tall, z - dz, x + dx, tall, z + dz)
+    index.push(at, at + 1, at + 2, at + 2, at + 1, at + 3)
+  }
+  const corners = new Uint32Array(index)
+  const lawn = clusters(
+    new Float32Array(position),
+    corners,
+    new Float32Array(position.length),
+    [0, 0, 0],
+    [0, 0, 0],
+    true,
+    true,
+  )
+  const p = [...position]
+  // Vertices added for blades that grew.
+  for (const n of lawn.stand) p.push(n)
+  const area = (list) => {
+    let sum = 0
+    for (let t = 0; t < list.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => new Array(3).fill(0).map((_, j) => p[3 * list[t + k] + j]))
+      const [u, v] = [b.map((n, k) => n - a[k]), c.map((n, k) => n - a[k])]
+      sum +=
+        Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2
+    }
+    return sum
+  }
+  const all = area(index)
+  let last = Infinity
+  for (const away of [5, 10, 20, 40, 80]) {
+    const list = []
+    cut(lawn, 2, 0, 2 + away, 0.5 / 1250, (i) =>
+      list.push(...lawn.index.subarray(lawn.first[i], lawn.first[i] + lawn.count[i])),
+    )
+    const share = area(list) / all
+    assert.ok(share > 0.85 && share < 1.15, `${share} of the blades at ${away} m`)
+    assert.ok(list.length <= last)
+    last = list.length
+  }
+  assert.ok(last < index.length / 4, `${last / 3} of ${index.length / 3} at 80 m`)
+})
+
+test('Loose bars grow no further out than their error tells', () => {
+  // Three hundred thin boxes of four triangles each side, as the glazing of a shop.
+  const position = [],
+    index = []
+  for (let n = 0; n < 300; n++) {
+    const [x, z] = [(n % 20) * 0.3, Math.floor(n / 20) * 0.3]
+    const from = position.length / 3
+    for (let y = 0; y <= 4; y++)
+      for (const [u, v] of [
+        [0, 0],
+        [0.02, 0],
+        [0.02, 0.02],
+        [0, 0.02],
+      ])
+        position.push(x + u, y, z + v)
+    for (let y = 0; y < 4; y++)
+      for (let k = 0; k < 4; k++) {
+        const [a, b] = [from + 4 * y + k, from + 4 * y + ((k + 1) % 4)]
+        index.push(a, a + 4, b, b, a + 4, b + 4)
+      }
+  }
+  const p = new Float32Array(position)
+  const bars = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+  const given = p.length / 3
+  bars.step.forEach((s, i) => {
+    const error = s < 0 ? 0 : bars.steps[5 * s + 4]
+    for (let k = bars.first[i]; k < bars.first[i] + bars.count[i]; k++) {
+      const v = bars.index[k]
+      const y = v < given ? p[3 * v + 1] : bars.stand[3 * (v - given) + 1]
+      assert.ok(Math.max(-y, y - 4) <= 4 * error + 1e-4, `${y} with an error of ${error}`)
+    }
+  })
+})
+
+test('A sign keeps every letter that can be read', () => {
+  // Forty boxes of 6 by 10 cm in rows, as raised letters, each a part of its own.
+  const position = [],
+    index = []
+  for (let n = 0; n < 40; n++) {
+    const [x, y] = [(n % 10) * 0.1, Math.floor(n / 10) * 0.2]
+    const box = [
+      [0, 0],
+      [0.06, 0],
+      [0.06, 0.1],
+      [0, 0.1],
+    ]
+    const from = position.length / 3
+    for (const z of [0, 0.015]) for (const [u, v] of box) position.push(x + u, y + v, z)
+    index.push(4, 5, 6, 4, 6, 7)
+    for (let k = 0; k < 4; k++) {
+      const next = (k + 1) % 4
+      index.push(k, next, 4 + next, k, 4 + next, 4 + k)
+    }
+    for (let i = index.length - 30; i < index.length; i++) index[i] += from
+  }
+  const p = new Float32Array(position)
+  const sign = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+  const given = p.length / 3
+  // At 100 m a letter is a dot and a half high. A missing one would still leave a gap.
+  const letters = new Set()
+  cut(sign, 0.5, 0.4, 100, 0.5 / 1400, (i) => {
+    for (let k = sign.first[i]; k < sign.first[i] + sign.count[i]; k++) {
+      const v = sign.index[k]
+      const [x, y] = v < given ? p.subarray(3 * v) : sign.stand.slice(3 * (v - given))
+      letters.add(10 * Math.floor((y + 0.05) / 0.2) + Math.floor((x + 0.02) / 0.1))
+    }
+  })
+  assert.equal(letters.size, 40)
+})
+
+test('Petals only make room for petals, and steps are as far off as they look', () => {
+  // A ball of leaves with one small petal to four of them.
+  const position = [],
+    index = [],
+    colour = [],
+    sorts = []
+  let seed = 1
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let n = 0; n < 6000; n++) {
+    const petal = n % 5 === 0,
+      size = petal ? 0.006 : 0.015
+    const middle = [0, 1, 2].map(() => chance() - 0.5)
+    const [a, b] = [0, 1].map(() => [0, 1, 2].map(() => size * (chance() - 0.5)))
+    const from = position.length / 3
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ])
+      position.push(...middle.map((v, k) => v + s * a[k] + t * b[k]))
+    index.push(from, from + 1, from + 2, from, from + 2, from + 3)
+    for (let k = 0; k < 4; k++) {
+      colour.push(petal ? 1 : 0)
+      sorts.push(petal ? 3 : 0)
+    }
+  }
+  const p = new Float32Array(position),
+    c = new Float32Array(colour)
+  const bed = clusters(p, new Uint32Array(index), c, [0], [8], true, true, sorts)
+  const surface = (pieces) => {
+    const sum = [0, 0]
+    const at = (v) =>
+      3 * v < p.length
+        ? p.slice(3 * v, 3 * v + 3)
+        : bed.stand.slice(3 * v - p.length, 3 * v - p.length + 3)
+    for (const i of pieces)
+      for (let k = bed.first[i]; k < bed.first[i] + bed.count[i]; k += 3) {
+        const [a, b, d] = [0, 1, 2].map((j) => at(bed.index[k + j]))
+        const [u, w] = [b.map((n, j) => n - a[j]), d.map((n, j) => n - a[j])]
+        const v = bed.index[k]
+        const petal = sorts[v < sorts.length ? v : bed.like[v - sorts.length]] ? 1 : 0
+        sum[petal] +=
+          Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2
+      }
+    return sum
+  }
+  const before = Float32Array.from(bed.steps)
+  measured(bed, p, c, 1, [8])
+  // What was simpler before still is, so no part is drawn twice.
+  const order = [...bed.steps.keys()].filter((i) => i % 5 === 4).sort((a, b) => before[a] - before[b])
+  for (let i = 1; i < order.length; i++) assert.ok(bed.steps[order[i]] >= bed.steps[order[i - 1]])
+  const [leaves, petals] = surface(chosen(bed, 0))
+  const errors = order.map((i) => bed.steps[i])
+  for (const share of [0.3, 0.6, 0.85]) {
+    const pieces = chosen(bed, errors[Math.floor(share * errors.length)])
+    const [l, q] = surface(pieces)
+    assert.ok(Math.abs(l / leaves - 1) < 0.1, `${l / leaves} of the leaves`)
+    assert.ok(Math.abs(q / petals - 1) < 0.1, `${q / petals} of the petals`)
+  }
+})
+
+test('A town far off keeps its houses in place, and walls and roofs their own light', () => {
+  const position = [],
+    normal = [],
+    index = []
+  // Every side has corners of its own, as they face its way.
+  const side = (...corners) => {
+    const [a, b, c] = corners
+    const [u, v] = [b, c].map((p) => p.map((n, k) => n - a[k]))
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const first = position.length / 3
+    for (const p of corners) {
+      position.push(...p)
+      normal.push(...n.map((x) => x / Math.hypot(...n)))
+    }
+    for (let i = 2; i < corners.length; i++) index.push(first, first + i - 1, first + i)
+  }
+  for (let i = 0; i < 20; i++)
+    for (let j = 0; j < 20; j++) {
+      const high = 8 + ((7 * i + 11 * j) % 9)
+      const at = (x, y, z) => [20 * i + 12 * x, y, 20 * j + 12 * z]
+      const [top, ridge] = [high, high + 5]
+      side(at(0, 0, 0), at(0, 0, 1), at(0, top, 1), at(0, top, 0))
+      side(at(1, 0, 1), at(1, 0, 0), at(1, top, 0), at(1, top, 1))
+      side(at(1, 0, 0), at(0, 0, 0), at(0, top, 0), at(0.5, ridge, 0), at(1, top, 0))
+      side(at(0, 0, 1), at(1, 0, 1), at(1, top, 1), at(0.5, ridge, 1), at(0, top, 1))
+      side(at(0, top, 0), at(0, top, 1), at(0.5, ridge, 1), at(0.5, ridge, 0))
+      side(at(1, top, 1), at(1, top, 0), at(0.5, ridge, 0), at(0.5, ridge, 1))
+    }
+  const places = new Float32Array(position),
+    light = new Float32Array(normal)
+  const town = clusters(places, new Uint32Array(index), light, [0, 0, 0], [6, 6, 6])
+  assert.ok(beyond(town, places) < 0.1, `reaches ${beyond(town, places)} beyond`)
+  const given = places.length / 3
+  const read = (v, own, added) =>
+    [0, 1, 2].map((k) => (v < given ? own[3 * v + k] : added[3 * (v - given) + k]))
+  const last = [...town.top].flatMap((i) => [
+    ...town.index.subarray(town.first[i], town.first[i] + town.count[i]),
+  ])
+  assert.ok(last.length <= index.length / 8, `${last.length} of ${index.length}`)
+  // Seen from above, something stands in nearly every part of the town.
+  const parts = new Set()
+  let all = 0,
+    wrong = 0
+  for (let t = 0; t < last.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => read(last[t + k], places, town.stand))
+    for (const p of [a, b, c]) parts.add(Math.floor(p[0] / 100) + ',' + Math.floor(p[2] / 100))
+    const [u, v] = [b, c].map((p) => p.map((n, k) => n - a[k]))
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const area = Math.hypot(...n)
+    all += 3 * area
+    for (let k = 0; k < 3; k++) {
+      const own = read(last[t + k], light, town.looks)
+      if (own.reduce((sum, x, i) => sum + x * n[i], 0) < 0.5 * area) wrong += area
+    }
+  }
+  assert.ok(parts.size >= 14, `${parts.size} of 16 parts`)
+  assert.ok(wrong < 0.05 * all, `${((100 * wrong) / all).toFixed(1)} % is lit from elsewhere`)
+})
+
+test('Of a mass of leaves those go first that others hide, and a bunch holds whole leaves', () => {
+  let seed = 1
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const position = [],
+    index = []
+  // Leaves all over a ball, laid like scales, and as many deep inside it.
+  const leaves = 1200
+  for (let i = 0; i < 2 * leaves; i++) {
+    const y = 1 - (2 * ((i % leaves) + 0.5)) / leaves,
+      turn = 2.39996 * (i % leaves),
+      flat = Math.sqrt(1 - y * y)
+    const out = [flat * Math.cos(turn), y, flat * Math.sin(turn)],
+      far = i < leaves ? 1 - 0.03 * roll() : 0.5
+    const long = Math.hypot(out[0], out[2]),
+      right = [-out[2] / long, 0, out[0] / long]
+    const up = [
+      out[1] * right[2] - out[2] * right[1],
+      out[2] * right[0] - out[0] * right[2],
+      out[0] * right[1] - out[1] * right[0],
+    ]
+    const first = position.length / 3
+    for (const [a, b] of [
+      [-0.1, 0],
+      [0, -0.1],
+      [0.1, 0],
+      [0, 0.1],
+    ])
+      position.push(...out.map((v, k) => far * v + a * right[k] + b * up[k]))
+    index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+  }
+  const n = position.length / 3
+  const shape = clusters(
+    new Float32Array(position),
+    new Uint32Array(index),
+    new Float32Array(n),
+    [0],
+    [0],
+    true,
+    true,
+    undefined,
+    undefined,
+    fewest,
+  )
+  const leafOf = (v) => Math.floor((v < n ? v : shape.like[v - n]) / 4)
+  const errors = [...new Set(shape.steps.filter((_, i) => i % 5 === 4))].sort((a, b) => a - b)
+  const left = (most) => {
+    const found = new Set()
+    for (const i of chosen(shape, most))
+      for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++)
+        found.add(leafOf(shape.index[k]))
+    return [...found]
+  }
+  assert.equal(left(0).length, 2 * leaves)
+  // Every second one would be as many from outside as from inside.
+  const half = errors.map(left).find((some) => some.length <= 1.3 * leaves)
+  const outer = half.filter((leaf) => leaf < leaves).length
+  assert.ok(outer > 0.66 * half.length, `${outer} of ${half.length} leaves show`)
+  for (const i of chosen(shape, 0)) {
+    assert.ok(shape.count[i] <= 3 * 128)
+    const own = new Map()
+    for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++)
+      own.set(leafOf(shape.index[k]), (own.get(leafOf(shape.index[k])) ?? 0) + 1)
+    for (const corners of own.values()) assert.equal(corners, 6)
+  }
+})

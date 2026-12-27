@@ -46,8 +46,15 @@ export const east = {
   eave: {
     beam: { foot: 5.37, top: 5.72, half: 0.165 },
     soffit: { y: 5.735, out: 0.59 },
-    fascia: { foot: 5.72, top: 5.955, out: 0.81, balls: 0.905 },
-    trough: { top: 6.59, out: 0.61, deep: 0.5 },
+    // Where the orange ends and the brown board begins.
+    board: 0.47,
+    fascia: { foot: 5.72, top: 5.925, out: 0.81, crown: { out: 0.884, back: 0.84, top: 6.055 } },
+    // A lamp's socket leaves the cornice here. The glass is 0.1 m further out.
+    lamp: { y: 5.965, foot: 0.865 },
+    // Two plates look at it from steeply below and from far off (A46158S, A47960S). Where
+    // their lines cross, it stands on blocks over the beam, clear of the edge.
+    trough: { foot: 6.49, top: 6.93, out: 0.03, deep: 0.5 },
+    roof: 6.14,
   },
 } as const
 // Pedestals before the wall of the eastern hall on 22 June (A45594S, A45595S): the posts
@@ -61,6 +68,10 @@ export const runs = [
   { kind: 'court', from: 21, to: 24 },
   { kind: 'hall', from: 24, to: 27 },
 ] as const
+
+// The Dutch end wall: how far its middle lies behind the posts, its size, how far its
+// face stands out from the third post, and its two carved panels from the middle, before scaling.
+export const dutchEnd = { x: -13.35, scale: 0.931, face: 0.35, panels: [-5.42, 5.38], foot: 0.98 }
 
 // The court with Joseph Bernard's dancers: the faces of its two fronts, the
 // line about which it is mirrored, and the piers of each hedge from east to west.
@@ -101,6 +112,9 @@ export const firstCourt = {
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
+  // The two carved slabs beside the door: metres from the court's middle, foot, and how far
+  // the ground of the carving lies behind the wall. The casts are in sculptureSites.ts.
+  carved: { left: -5.13, right: 4.79, foot: 1.44, sunk: 0.03 },
   middle: line.east.post + 12.8,
   north: line.east.start + 21 * pitch + 0.35,
   south: 3 * pitch - 0.7,

@@ -1,6 +1,8 @@
+import { owned } from './marquetry/handed.ts'
 import * as T from 'three'
 import { pedestalLayerCount } from './bridgeCandelabrum.ts'
 import { castingLayers } from './bridgeIron.ts'
+import { again } from './arrive.ts'
 import type { IronData } from './cast.worker.ts'
 
 // Reserve each geometry before building the street. Both banks must share
@@ -8,15 +10,24 @@ import type { IronData } from './cast.worker.ts'
 export function beginIron() {
   const layers = castingLayers.map(() => new T.BufferGeometry())
   const lamps = Array.from({ length: pedestalLayerCount }, () => new T.BufferGeometry())
-  const worker = new Worker(new URL('./cast.worker.ts', import.meta.url), { type: 'module' })
-  const ready = new Promise<IronData | Error>((resolve) => {
-    worker.onerror = (event) => resolve(new Error(event.message || 'Cannot build bridge ironwork'))
-    worker.onmessageerror = () => resolve(new Error('Cannot transfer bridge ironwork'))
-    worker.onmessage = (event: MessageEvent<IronData>) => resolve(event.data)
-  }).finally(() => worker.terminate())
-  async function finish() {
+  const build = () => {
+    const worker = new Worker(new URL('./cast.worker.ts', import.meta.url), { type: 'module' })
+    return new Promise<IronData>((resolve, reject) => {
+      worker.onerror = (event) => reject(new Error(event.message || 'Cannot build bridge ironwork'))
+      worker.onmessageerror = () => reject(new Error('Cannot transfer bridge ironwork'))
+      worker.onmessage = (event: MessageEvent<IronData>) => resolve(owned(event.data))
+    }).finally(() => worker.terminate())
+  }
+  // Nobody may be waiting yet when it fails, so the error is handed over as a value.
+  const ready = again(build).catch((error: Error) => error)
+  /** The ironwork, or the reason why it will not come. */
+  async function arrived() {
     const data = await ready
     if (data instanceof Error) throw data
+    return data
+  }
+  async function finish() {
+    const data = await arrived()
     if (data.layers.length !== layers.length || data.lamps.length !== lamps.length)
       throw Error('Incomplete bridge ironwork')
     data.layers.forEach(({ position, color, normal, index, access }, i) => {
@@ -36,5 +47,5 @@ export function beginIron() {
       geometry.userData.marks = marks
     })
   }
-  return { layers, lamps, finish }
+  return { layers, lamps, arrived, finish }
 }

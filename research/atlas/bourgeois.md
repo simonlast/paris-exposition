@@ -40,6 +40,10 @@ Where the photograph and the plan differ, the photograph wins: the panelled wall
 - The shape of the petals in the fountain's ceramic panels. Their places, sizes and colours are read from two plates.
 - The door of the porch stood shut. It is folded back here, so that one can walk in.
 
+## Seen since
+
+A45440 shows the house over the roof of the inn: a hipped roof with a finial on its west end, and a pale rendered gable beside it. Both agree with what is built.
+
 ## Left out
 
 - The lettering on the rail of the stable door and two small notices beside it. They are too small to read.

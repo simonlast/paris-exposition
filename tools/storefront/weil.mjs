@@ -4,7 +4,9 @@
 // through the fitted camera. See research/storefronts.md.
 // Usage: node tools/storefront/weil.mjs <panels.json from weil_prints.py>
 import { readFileSync } from 'node:fs'
-import { V, drape, floor, ellipsoid } from './cloth.mjs'
+import { V } from './cloth.mjs'
+import { stuffs } from './drape.mjs'
+import { hung } from './tailor.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { bow, stage } from '../../src/weilPlan.ts'
@@ -458,7 +460,12 @@ for (const s of [-1, 1]) {
   o.done()
 }
 
-const ground = floor(stage, 0.006)
+// A skin with its lining: heavy and slow to bend, so it falls in few, round folds.
+const skin = { weight: 0.7, bend: 6e-5, shear: 60, thick: 0.002, grip: 0.6 }
+const under = (list) => (x, y, z) => {
+  const p = V(x, y, z)
+  return Math.min(...list.map((f) => f(p)))
+}
 // Hair stands off a hide in shells: the same strands, thinner at each step.
 function shells(
   sim,
@@ -728,15 +735,13 @@ function stand(x, z, y, top, foot, yaw) {
   // Closed cape with the fullness of a circular cut, hung from the shoulders.
   const nx = 96,
     ny = 30
-  const sim = drape({
+  const sim = hung({
     nx,
     ny,
     closed: true,
-    steps: 260,
-    bend: 0.05,
     at: (u, v) => {
       const a = -2 * Math.PI * u
-      const r = 0.05 + 0.118 * Math.min(1, v * 2.4) ** 0.6 + 0.05 * v * v
+      const r = 0.05 + 0.1 * Math.min(1, v * 2.4) ** 0.6 + 0.035 * v * v
       return at(
         r * (1 + 0.04 * v * Math.sin(9 * a) + 0.02 * v * Math.sin(17 * a + 1)),
         a,
@@ -746,16 +751,18 @@ function stand(x, z, y, top, foot, yaw) {
     rest: (a, b, w) => {
       const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      const girth = 0.3 + 0.72 * Math.min(1, v * 2.2) ** 0.7 + 0.22 * v
+      const girth = 0.3 + 0.56 * Math.min(1, v * 2.2) ** 0.7 + 0.2 * v
       return Math.hypot((girth * i) / w, ((Math.floor(a / w) - Math.floor(b / w)) * 0.35) / ny)
     },
     pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids: [
-      ellipsoid(V(0, 0.47, 0).applyMatrix4(f), V(0.125, 0.085, 0.082)),
-      ellipsoid(V(0, 0.36, 0).applyMatrix4(f), V(0.1, 0.15, 0.078)),
-    ],
+    body: under([
+      egg(V(0, 0.47, 0).applyMatrix4(f), V(0.1, 0.085, 0.07)),
+      egg(V(0, 0.36, 0).applyMatrix4(f), V(0.09, 0.15, 0.068)),
+    ]),
+    stuff: skin,
+    cell: 0.013,
   })
-  shells(sim, 'seal', { pile: 0.009, su: 8, sv: 3, tint: 1 })
+  shells(sim, 'seal', { pile: 0.009, su: 8, sv: 3, tint: 0.5 })
   // The white band follows the finished hem of the cape.
   const hem = ring(96, 12, (a, v) => {
     const i = Math.round((a / (2 * Math.PI)) * 96) % 96,
@@ -791,16 +798,6 @@ function stand(x, z, y, top, foot, yaw) {
     ).applyMatrix4(f)
   })
   shells(roll, 'lamb', { pile: 0.009, su: 4, sv: 2, droop: 0.05 })
-  // A dark stole leaves the neck and trails away to the right.
-  const line = [
-    at(0.07, 0.4, 0.575),
-    at(0.1, 0.8, 0.53),
-    at(0.145, 1.0, 0.43),
-    at(0.2, 1.15, 0.36),
-    at(0.27, 1.25, 0.335),
-    at(0.36, 1.35, 0.33),
-  ]
-  pelt(line, (t) => 0.024 + 0.01 * Math.sin(Math.PI * t), 'seal', 0.8)
 }
 // A dressed skin with its tail, swept along a line and flattened.
 function pelt(line, r, kind, tint = 1, lie = 0) {
@@ -874,23 +871,21 @@ function pelt(line, r, kind, tint = 1, lie = 0) {
     ],
     turn: -0.35,
     arm: [
-      [-0.1, 0.5, 0.01],
-      [-0.158, 0.418, 0.05],
-      [-0.215, 0.445, 0.095],
+      [-0.08, 0.5, 0.01],
+      [-0.112, 0.41, 0.045],
+      [-0.155, 0.445, 0.1],
     ],
   })
   const at = (r, a, h, dx = 0) => V(dx + r * Math.sin(a), h, 0.74 * r * Math.cos(a)).applyMatrix4(f)
   const nx = 96,
     ny = 40
-  const sim = drape({
+  const sim = hung({
     nx,
     ny,
     closed: true,
-    steps: 280,
-    bend: 0.05,
     at: (u, v) => {
       const a = -2 * Math.PI * u
-      const r = 0.052 + 0.1 * Math.min(1, v * 3) ** 0.6 + 0.05 * v
+      const r = 0.052 + 0.058 * Math.min(1, v * 3) ** 0.6 + 0.012 * v
       return at(
         r * (1 + 0.05 * v * Math.sin(7 * a) + 0.025 * v * Math.sin(15 * a + 2)),
         a,
@@ -900,30 +895,32 @@ function pelt(line, r, kind, tint = 1, lie = 0) {
     rest: (a, b, w) => {
       const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      const girth = 0.31 + 0.55 * Math.min(1, v * 2.6) ** 0.7 + 0.26 * v
+      const girth = 0.31 + 0.31 * Math.min(1, v * 2.6) ** 0.7 + 0.06 * v
       return Math.hypot((girth * i) / w, ((Math.floor(a / w) - Math.floor(b / w)) * 0.43) / ny)
     },
     pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids: [
-      ellipsoid(V(0, 0.5, 0).applyMatrix4(f), V(0.12, 0.09, 0.078)),
-      ellipsoid(V(0, 0.36, 0).applyMatrix4(f), V(0.095, 0.17, 0.07)),
-      ellipsoid(V(-0.13, 0.46, 0.03).applyMatrix4(f), V(0.055, 0.055, 0.05)),
-    ],
+    body: under([
+      egg(V(0, 0.5, 0).applyMatrix4(f), V(0.09, 0.08, 0.064)),
+      egg(V(0, 0.36, 0).applyMatrix4(f), V(0.078, 0.17, 0.06)),
+      egg(V(-0.09, 0.46, 0.025).applyMatrix4(f), V(0.035, 0.05, 0.036)),
+    ]),
+    stuff: skin,
+    cell: 0.013,
   })
-  shells(sim, 'seal', { pile: 0.0085, su: 8, sv: 4, tint: 0.82 })
+  shells(sim, 'seal', { pile: 0.0085, su: 8, sv: 4, tint: 0.42 })
   // Shawl collar and deep cuff.
   const collar = ring(64, 12, (a, v) => {
     const t = 2 * Math.PI * v,
-      r = 0.066 + 0.03 * Math.cos(t)
+      r = 0.058 + 0.024 * Math.cos(t)
     return at(
       r * (1 + 0.05 * Math.sin(3 * a)),
       -a,
       0.583 + 0.034 * Math.sin(-t) - 0.03 * Math.cos(a) + 0.012,
     )
   })
-  shells(collar, 'seal', { pile: 0.013, su: 8, sv: 2, tint: 1.05, droop: 0.2 })
-  const [e, w] = [V(-0.128, 0.455, 0.035), V(-0.178, 0.432, 0.066)].map((p) => p.applyMatrix4(f))
-  pelt([e, e.clone().lerp(w, 0.5), w], () => 0.034, 'seal', 0.9)
+  shells(collar, 'seal', { pile: 0.013, su: 8, sv: 2, tint: 0.55, droop: 0.2 })
+  const [e, w] = [V(-0.1, 0.44, 0.035), V(-0.134, 0.43, 0.074)].map((p) => p.applyMatrix4(f))
+  pelt([e, e.clone().lerp(w, 0.5), w], () => 0.026, 'seal', 0.5)
   // The hat sits low, a turned-up brim in the same dark skin.
   const h = on(f, 0, 0, 0, 0, -0.35)
   const cap = ring(56, 12, (a, v) => {
@@ -935,7 +932,7 @@ function pelt(line, r, kind, tint = 1, lie = 0) {
       r * 1.06 * Math.cos(a) - 0.008,
     ).applyMatrix4(h)
   })
-  shells(cap, 'seal', { pile: 0.005, su: 4, sv: 2, tint: 1.15, droop: 0.1 })
+  shells(cap, 'seal', { pile: 0.005, su: 4, sv: 2, tint: 0.6, droop: 0.1 })
 }
 
 // Loose goods on the floor of the cases.
@@ -943,28 +940,28 @@ function pelt(line, r, kind, tint = 1, lie = 0) {
 {
   const nx = 24,
     ny = 34
-  const c = V(-0.78, 1.0, -0.72)
-  const sim = drape({
+  const c = V(-0.76, 0.93, -0.72)
+  const sim = hung({
     nx,
     ny,
-    steps: 320,
-    bend: 0.05,
     at: (u, v) =>
-      V(c.x - 0.13 + 0.26 * u, c.y + 0.02 - 0.5 * v, c.z + 0.02 * Math.sin(u * 14 + v) + 0.05 * v),
+      V(c.x - 0.1 + 0.2 * u, c.y + 0.02 - 0.44 * v, c.z + 0.02 * Math.sin(u * 14 + v) + 0.05 * v),
     rest: (a, b, w) =>
       Math.hypot(
-        ((a % w) - (b % w)) * (0.34 / nx),
-        (Math.floor(a / w) - Math.floor(b / w)) * (0.62 / ny),
+        ((a % w) - (b % w)) * (0.26 / nx),
+        (Math.floor(a / w) - Math.floor(b / w)) * (0.55 / ny),
       ),
     pins: [0, 6, 12, 18, 24].map((i) => [i, 0]),
-    solids: [ground],
+    body: (_x, y) => y - stage - 0.006,
+    stuff: stuffs.silk,
+    cell: 0.014,
   })
-  emit(sim, 'harlequin', (u, v) => [u * 0.8, v * 1.1], { tint: 0.85 })
-  tube([V(c.x - 0.15, c.y + 0.02, c.z), V(c.x + 0.15, c.y + 0.02, c.z)], 0.005, 'bronze', {
+  emit(sim, 'harlequin', (u, v) => [u * 0.95, v * 1.5], { tint: 0.85 })
+  tube([V(c.x - 0.115, c.y + 0.02, c.z), V(c.x + 0.115, c.y + 0.02, c.z)], 0.005, 'bronze', {
     finish: 'gloss',
   })
   for (const s of [-1, 1])
-    tube([V(c.x + s * 0.145, c.y + 0.02, c.z), V(c.x + s * 0.145, stage, c.z - 0.02)], 0.005, 'bronze', {
+    tube([V(c.x + s * 0.11, c.y + 0.02, c.z), V(c.x + s * 0.11, stage, c.z - 0.02)], 0.005, 'bronze', {
       finish: 'gloss',
     })
 }

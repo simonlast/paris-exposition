@@ -2,13 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
-import { rad } from '../src/model.ts'
+import { groundHeight, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { flush } from '../src/kit.ts'
 
 function project(lens) {
   const c = new T.PerspectiveCamera(lens.fov, 2560 / 1900, 0.12, 2500)
-  c.position.set(lens.x, lens.eye, lens.z)
+  c.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
   c.rotation.set(lens.pitch * rad, -lens.yaw * rad, 0, 'YXZ')
   c.projectionMatrix.elements[9] = 2 * lens.shift
   c.updateMatrixWorld()
@@ -20,7 +20,10 @@ function project(lens) {
 
 test('Pomone · both guards are seated, keep clear of the vessels and retain the right opening', () => {
   const meshes = []
-  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
+  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), {
+    map: new T.Texture(),
+    relief: new T.Texture(),
+  })
   flush({ add: (...items) => meshes.push(...items) }, null)
   const bars = [],
     curbs = [],

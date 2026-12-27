@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { britishFrame, britishSite } from '../src/britishMetal.ts'
+import { britishFrame, britishSite } from '../src/places/britain/metal.ts'
 import { walkable } from '../src/model.ts'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'

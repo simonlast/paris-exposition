@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
+import { raise } from '../flags/mast.ts'
 import { bowlLamp } from './autricheWares.ts'
 import { autricheGarden } from './autricheGarden.ts'
 import { behrensHouse } from './behrens.ts'
 import {
-  apseLine, cafeSteps, cases, courtWindow, deck, floor, front, hall, names, organStep, pillar, plinths, portico, porticoSteps, river, riverLine, riverSouth,
+  apseLine, cafeSteps, cases, courtWindow, deck, floor, front, hall, mast, names, organStep, pillar, plinths, portico, porticoSteps, river, riverLine, riverSouth,
   show, showcase, steps, step, terrace, tower, towerPorch, towerTop, way,
 } from './autrichePlan.ts'
 import { high, low, pierced, sweep, type Hole, type Spot } from './swell.ts'
@@ -831,6 +832,8 @@ function platform(f: Form) {
   }
 }
 
+// Red, white and red, read from a bright middle stripe between darker cloth in D-117_0024.
+export const autricheFlag = () => raise('square', 'austria', mast.x, mast.top - 0.05, mast.z, 0.065, { size: 1.1 })
 // The pillar of the café with its flaring head and iron flame of eight tongues.
 function cafePillar(f: Form) {
   const { x, z, w, top } = pillar

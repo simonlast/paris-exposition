@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:40Z
+seen: 2026-12-23T06:39Z
 expect: 6
 why: Moving one lamp post and laying the row of curved iron seats are clear gains.
 ---
@@ -18,7 +18,9 @@ The lettered board follows the plate line for line.
 
 ## Left out or changed
 
-What the glass frieze shows is not known, so it is left plain.
+From outside, the glass frieze of the hall is left plain. Its pictures are drawn inside, after three prints of 1925.
+
+People beside the porch stand half as tall as its lowest platform is high. With the plan's widths that platform would be 1.2 times higher than here. The other photographs of the tower do not agree, so the heights stay until a better plate decides.
 
 ## What still differs
 

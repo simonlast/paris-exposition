@@ -28,15 +28,15 @@ export const ringuet = {
     ...Array.from({ length: 6 }, (_, i): P => [9.45, -13.55 + i * 1.48]),
   ],
 }
-// 0, 0 is where the high roof begins, half-way through the building.
+// 0, 0 is half-way through the building.
 export const clos = {
   site: { x: 153.83, z: -141.99 },
   turn,
   // West room with the terrace on its roof, and its round end to the north.
   west: { x0: -9.99, x1: -3.61, z0: -6.8, z1: 6.67, top: 3.3 },
   round: { x: -6.1, z: -11.6, r: 3.9 },
-  main: { x0: 0, x1: 9.35, z0: -6.8, z1: 6.67, top: 4.5 },
-  wing: { x0: 9.35, x1: 15.2, z0: -6.95, z1: 5.7, top: 5.7 },
+  main: { x0: 0, x1: 9.35, z0: -6.8, z1: 6.67, top: 3.3 },
+  wing: { x0: 9.35, x1: 15.2, z0: -6.95, z1: 5.7, top: 3.3 },
   bay: { x0: 7.75, x1: 11.45, z: -10.45, top: 3.3 },
   court: {
     x1: 15.64,
@@ -99,6 +99,9 @@ export const northSolids = [
   solid(ringuet.site, 5.5, 9.75, -4.65, 4.65, 3.4),
   solid(clos.site, clos.west.x0, 0, clos.west.z0, clos.west.z1, 3.3),
   solid(clos.site, clos.round.x - 3.4, clos.round.x + 3.4, -15, -6.8, 3.3),
-  solid(clos.site, 0, clos.main.x1, clos.main.z0, clos.main.z1, 4.5),
-  solid(clos.site, clos.wing.x0, clos.wing.x1, clos.wing.z0, clos.wing.z1, 5.7),
+  solid(clos.site, 0, clos.main.x1, clos.main.z0, clos.main.z1, 3.3),
+  solid(clos.site, clos.wing.x0, clos.wing.x1, clos.wing.z0, clos.wing.z1, 3.3),
+  // The high roof, and the lower one with the chimneys.
+  solid(clos.site, -2, 8.3, -3, 3, 8.4),
+  solid(clos.site, 8.3, 14.3, -3, 3, 6.4),
 ]

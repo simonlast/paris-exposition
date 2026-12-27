@@ -1,4 +1,4 @@
-import { movesAlone, whenSeen } from '../renderer/joined.ts'
+import { movesAlone, whenLooking } from '../renderer/joined.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
@@ -130,10 +130,10 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
       swing(Math.min(1, Math.max(0, ajar.value + Math.sign(want - ajar.value) * step * 0.9)))
   }
   const back = plan.back - 3
-  for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenSeen(mesh, watch)
+  for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenLooking(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
-    const material = materials[k === 3 ? 'gilt' : 'marble']
+    const material = materials.marble
     const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
     const placed = sites.map(([x, y, z, turn]) => {
       const g = geometry.clone()

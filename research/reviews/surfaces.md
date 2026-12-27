@@ -1,6 +1,6 @@
 # Building surfaces
 
-Stream D of [the realism plan](../../REALISM.md). Before is on the left.
+Stream D of [the realism plan](../../docs/history/REALISM.md). Before is on the left.
 
 ![Pavilions](surfaces/pavilions.jpg)
 ![Shop galleries](surfaces/galleries.jpg)

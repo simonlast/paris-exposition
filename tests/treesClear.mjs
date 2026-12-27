@@ -158,6 +158,7 @@ export function leavesBefore(match, boxes, standing, forms) {
   return { share: hidden.size / area, trees: found }
 }
 export function checkSight(clear, findMatch, standing, forms) {
+  assert.ok(standing.length > 1500)
   const faults = Object.entries(clear).flatMap(([id, boxes]) => {
     const { share, trees } = leavesBefore(findMatch(id), boxes, standing, forms)
     return share > hiding ? [`${id}: ${Math.round(100 * share)}% behind the trees at ${trees.join(' and ')}`] : []

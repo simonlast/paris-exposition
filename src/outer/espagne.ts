@@ -37,9 +37,10 @@ import { westDoor, eastGlass, eastLight } from './espagneGlass.ts'
 // roofs, terraces under pergolas, and columns of glazed ware that carry lions. Heights come from
 // the drawing of the front, and the rest from eighteen photographs. No photograph shows
 // the middle of the back, so its plain wall and window follow the plan.
-const paint = 0x39504c
-const pale = 0x8b8f92
-const yellow = 0xa88a3f
+// Weathered grey-green: the slats lit from above in A45634S, A45645S and A46206S.
+const paint = 0x66736c
+const pale = 0xb4b5b2
+const yellow = 0xcdc4a4
 const sea = 0x3f5d58
 const blues = [0x33487d, 0x3b5188, 0x2e4274, 0x40568a]
 const brick = 0x96705d
@@ -84,19 +85,25 @@ function sides(f: Form) {
           ? [[-3.6, 5.0], [3.6, 5.0], [3.6, 5.34], [-1.95, 5.34], [-1.95, 5.23], [-2.65, 5.23], [-2.65, 5.12], [-3.6, 5.12]]
           : [[-3.6, 5.0], [3.6, 5.0], [3.6, 5.5], [0.1, 5.5], [0.1, 5.3], [-1.35, 5.3], [-1.35, 5.1], [-3.6, 5.1]]
       f.slab(top.map(([x, y]) => [x, y]), -0.24, 0.24, [], true)
-      f.use('plaster', 0xc9c7be)
+      // The frames are a shade greyer than the wall (A45634S).
+      f.use('plaster', 0xcfcdc5)
       for (const x of lamps) plate(f, move(surround(), x), 0, 0.022, [box(x + pane.l, pane.b, x + pane.r, pane.t)])
-      f.use('plaster', 0xc9c7be)
+      f.use('plaster', 0xe0ddd3)
       plate(f, medal, 0, 0.018)
       f.use('stone', brown)
-      // The band steps up over the door between its two columns.
-      const step: P[] = [[1.1, 2.8], [1.1, 3.6], [1.03, 3.6], [1.03, 4.57], [0.82, 4.57], [0.82, 5.07]]
+      // The band steps up over the door between its two columns. To the east the columns stand closer
+      // and the step is narrower (A45638S and A45645S agree on them within 9 cm).
+      const column = s < 0 ? 1.3 : 1.08
+      const step: P[] =
+        s < 0
+          ? [[1.1, 2.8], [1.1, 3.6], [1.03, 3.6], [1.03, 4.57], [0.82, 4.57], [0.82, 5.07]]
+          : [[0.79, 2.8], [0.79, 3.6], [0.68, 3.6], [0.68, 4.57], [0.48, 4.57], [0.48, 5.07]]
       mould(f, [...step, ...[...step].reverse().map(([x, y]): P => [-x, y])], 0, 0.085, 0.05)
-      for (const [a, b] of [[1.46, 3.62], [-3.62, -1.46]]) mould(f, [[a, cornice], [b, cornice]], 0, 0.1, 0.06)
-      for (const x of [-1.3, 1.3]) {
-        f.use('stone', 0xbcb7a8)
+      for (const [a, b] of [[column + 0.16, 3.62], [-3.62, -column - 0.16]]) mould(f, [[a, cornice], [b, cornice]], 0, 0.1, 0.06)
+      for (const x of [-column, column]) {
+        f.use('stone', 0xd6d2c6)
         f.box(x, 0, 0.12, 0.46, floor, 0.44, 0.012)
-        f.use('plaster', 0xb5b1a5)
+        f.use('plaster', 0xe2dfd5)
         f.lathe(x, 0.13, [[floor, 0.18], [3.95, 0.16], [3.97, 0.16], [3.97, 0.19], [4.09, 0.19], [4.09, 0.16], [4.3, 0.158], [4.31, 0.001]], 26)
         f.use('stone', brown)
         f.lathe(x, 0.13, [[3.965, 0.17], [3.965, 0.2], [4.095, 0.2], [4.095, 0.17]], 26)
@@ -134,7 +141,8 @@ function tread(f: Form, w: number, i: number, out: number) {
 // The two panes of a west window, with one bar across.
 function plainLight(f: Form, x: number) {
   const { l, r, b, t } = pane
-  f.use('plaster', 0x4c4a44)
+  // White frame and bar before dark rooms (A45634S).
+  f.use('plaster', 0xdcd9cf)
   for (const e of [l + 0.02, r - 0.02]) f.box(x + e, b, -0.16, 0.04, t - b, 0.05)
   for (const y of [b, 2.72, t - 0.04]) f.box(x, y, -0.16, r - l, 0.04, 0.05)
   f.use('pane', 0x8d9aa0)
@@ -160,7 +168,7 @@ function rears(f: Form) {
       f.use('stone', brown)
       for (const e of [-1, 1]) {
         mould(f, [[e * 1.85, cornice], [e * 1.36, cornice], [e * 1.36, 3.3], [e * 1.12, 3.3]].map(([p, q]): P => [p + (Math.abs(p) > 1.8 ? 0 : x), q]), 0, 0.1, 0.06)
-        f.use('plaster', 0xa9a69c)
+        f.use('plaster', 0xd6d4cd)
         f.lathe(x + e * 0.98, 0.1, [[0, 0.17], [3.24, 0.155], [3.44, 0.155], [3.45, 0.001]], 24)
         f.use('stone', brown)
         f.lathe(x + e * 0.98, 0.1, [[3.25, 0.16], [3.25, 0.185], [3.35, 0.185], [3.35, 0.16]], 24)
@@ -393,7 +401,7 @@ function balcony(f: Form, x: number) {
 const loggia = { outer: 6.62, inner: 4.1, low: 5.3, high: 8.18 }
 function terrace(f: Form, s: 1 | -1) {
   const { outer, inner, low, high } = loggia
-  arcade(f, s * outer, s, s < 0 ? [yellow, 0xb0924a, 0x9c803a] : [sea, 0x476762, 0x3a5651])
+  arcade(f, s * outer, s, s < 0 ? [yellow, 0xd3cbb0, 0xc2b795] : [sea, 0x476762, 0x3a5651])
   arcade(f, s * inner, -s as 1 | -1, blues)
   // The two walls show their ends to the front, thicker there.
   f.use('stucco', white, 0.96)
@@ -735,7 +743,7 @@ function uppers(f: Form) {
   for (const s of [-1, 1]) {
     belvedere(f, s * mid, near, h)
     lowTower(f, s * mid, far, h)
-    f.at(s * (outer - 0.04), 0, (near + far) / 2, s < 0 ? 90 : -90, () => gallery(f, (near - far) / 2 - h, s < 0 ? [yellow, 0xb0924a] : [sea, 0x476762]))
+    f.at(s * (outer - 0.04), 0, (near + far) / 2, s < 0 ? 90 : -90, () => gallery(f, (near - far) / 2 - h, s < 0 ? [yellow, 0xd3cbb0] : [sea, 0x476762]))
   }
   f.at(0, 0, near + h - 0.04, 0, () => gallery(f, inner, blues))
   f.at(0, 0, far - h + 0.04, 180, () => gallery(f, inner, blues))
@@ -801,23 +809,31 @@ function lowTower(f: Form, x: number, z: number, h: number) {
 function gallery(f: Form, half: number, ware: number[]) {
   const pitch = 0.805,
     top = 9.52
-  const outline: P[] = [[0.3, 7.12], [0.3, 7.98], [0.262, 7.98], ...arched(0.262, 8.02, 8.36, 8.62, 16).slice(1, -1), [-0.262, 7.98], [-0.3, 7.98], [-0.3, 7.12]]
+  // Lower half of an opening, narrower half under the arch, shoulder and crown (A46206S).
+  const [wide, slim, crook, crown] = [0.247, 0.197, 8.2, 8.7]
+  const outline: P[] = [[wide, 7.12], [wide, crook], [slim, crook], ...arched(slim, crook + 0.02, crown - 0.2, crown, 16).slice(1, -1), [-slim, crook], [-wide, crook], [-wide, 7.12]]
   const at = [-2, -1, 0, 1, 2].map((i) => i * pitch)
+  const lateral = ware !== blues
   cut(f, [-half, deck, half, top], at.map((x) => move(outline, x)), 0.2, worn(100 + half, deck, [[-half, half, 7.0, 1.6]]))
   for (const x of at)
     f.at(x, 0, -0.16, 0, () => {
       // Stepped frame of painted wood filled with crossed laths, over white balusters.
-      f.use('plaster', 0x2a2a2c)
-      f.quad([-0.3, 7.1, -0.05], [0.3, 7.1, -0.05], [0.3, 8.62, -0.05], [-0.3, 8.62, -0.05])
-      const wood = 0x35506f
-      const inner: P[] = stepped([[0.235, 7.4], [0.235, 7.92], [0.18, 7.92], [0.18, 8.08], [0.11, 8.08], [0.11, 8.3]])
-      const rim_: P[] = stepped([[0.285, 7.34], [0.285, 7.97], [0.235, 7.97], [0.235, 8.14], [0.16, 8.14], [0.16, 8.37]])
+      // Towards the sides the glass behind is deep blue and the laths are green (A46207S, A45645S).
+      f.use('plaster', lateral ? 0x34427c : 0x2a2a2c)
+      f.quad([-0.3, 7.1, -0.05], [0.3, 7.1, -0.05], [0.3, 8.72, -0.05], [-0.3, 8.72, -0.05])
+      const wood = lateral ? 0x4c6263 : 0x35506f
+      const inner: P[] = stepped([[0.218, 7.33], [0.218, 8.06], [0.165, 8.06], [0.165, 8.19], [0.105, 8.19], [0.105, 8.33]])
+      const rim_: P[] = stepped([[0.24, 7.31], [0.24, 8.083], [0.187, 8.083], [0.187, 8.213], [0.127, 8.213], [0.127, 8.353]])
       f.use('plaster', wood)
       plate(f, rim_, 0.02, 0.04, [inner])
-      f.use('plaster', 0x4a6888)
-      const inside = (u: number, v: number) => Math.abs(u) < 0.235 && (v < 7.92 || Math.abs(u) < 0.18) && (v < 8.08 || Math.abs(u) < 0.11) && v > 7.4 && v < 8.3
+      if (lateral) {
+        f.use('plaster', 0x2e3f4c)
+        f.slab(inner.map(([x, y]) => [x, y]), 0, 0.012)
+      }
+      f.use('plaster', lateral ? 0x92aa9c : 0x4a6888)
+      const inside = (u: number, v: number) => Math.abs(u) < 0.218 && (v < 8.06 || Math.abs(u) < 0.165) && (v < 8.19 || Math.abs(u) < 0.105) && v > 7.33 && v < 8.33
       for (const turn of [-1, 1])
-        for (let c = -0.62; c < 0.7; c += 0.062) {
+        for (let c = -0.72; c < 0.72; c += 0.05) {
           // Each lath is cut where the frame ends.
           let from: number | undefined
           const line = (t: number): [number, number] => [turn * t, 7.85 + c + t]
@@ -826,22 +842,28 @@ function gallery(f: Form, half: number, ware: number[]) {
             if (on && from === undefined) from = t
             if (!on && from !== undefined) {
               const [a, b] = [line(from), line(t)]
-              f.bar([a[0], a[1], 0.03 + 0.004 * turn], [b[0], b[1], 0.03 + 0.004 * turn], 0.011, 0.006)
+              f.bar([a[0], a[1], 0.03 + 0.004 * turn], [b[0], b[1], 0.03 + 0.004 * turn], lateral ? 0.0085 : 0.011, 0.006)
               from = undefined
             }
           }
         }
       f.use('plaster', 0xd8d3c5)
-      f.box(0, 7.33, 0.05, 0.58, 0.035, 0.06, 0.006)
-      for (let i = 0; i < 7; i++) f.box(-0.24 + i * 0.08, 7.12, 0.05, 0.03, 0.21, 0.03, 0.004)
+      f.box(0, 7.28, 0.05, 0.48, 0.03, 0.06, 0.006)
+      for (let i = 0; i < 8; i++) f.box(-0.21 + i * 0.06, 7.12, 0.05, 0.036, 0.16, 0.03, 0.005)
     })
-  for (let i = -3; i < 3; i++) {
-    const x = (i + 0.5) * pitch
-    if (Math.abs(x) > half + 0.05) continue
+  // The columns stand on a white parapet that comes out of the wall. A sunk panel over a ledge lies
+  // between each two, and a low plinth runs below them all (A46206S).
+  const feet = [-3, -2, -1, 0, 1, 2].map((i) => (i + 0.5) * pitch).filter((x) => Math.abs(x) <= half + 0.05)
+  const [l, r] = [feet[0] - 0.115, feet[feet.length - 1] + 0.115]
+  f.use('stucco', white, 0.98)
+  f.box((l + r) / 2, 6.6, 0.05, r - l, 0.5, 0.12, 0.012)
+  f.box((l + r) / 2, 6.48, 0.08, r - l, 0.13, 0.18, 0.012)
+  for (let i = 0; i + 1 < feet.length; i++) f.box((feet[i] + feet[i + 1]) / 2, 6.74, 0.1, pitch - 0.2, 0.06, 0.24, 0.012)
+  for (const x of feet) {
     f.use('stucco', white, 0.98)
-    f.box(x, 6.88, 0.09, 0.2, 0.18, 0.2, 0.02)
-    shaft(f, x, 0.1, 7.06, 8.66, 0.083, ware, 4, 8)
-    lion(f, x, 8.66, 0.1, 0.33, 0xb5ad98, 14)
+    f.box(x, 6.6, 0.1, 0.23, 0.72, 0.24, 0.012)
+    shaft(f, x, 0.1, 7.32, 8.84, 0.062, ware, 4, 8)
+    lion(f, x, 8.84, 0.1, 0.32, 0xb5ad98, 14)
   }
   for (let i = 0; i < 9; i++) {
     f.use('plaster', paint, f.vary(0.08))

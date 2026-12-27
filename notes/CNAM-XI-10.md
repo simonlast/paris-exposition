@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T07:25Z
 expect: 6
 why: The plaques and the furs in the windows are what to do next.
 ---

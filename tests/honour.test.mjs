@@ -3,7 +3,16 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { honour } from '../src/honour.ts'
 import { group, flush } from '../src/kit.ts'
-import { clockGrove, honourGate, honourPlace, honourWidth, places, walkable, rad } from '../src/model.ts'
+import {
+  clockGrove,
+  groundHeight,
+  honourGate,
+  honourPlace,
+  honourWidth,
+  places,
+  walkable,
+  rad,
+} from '../src/model.ts'
 import { survey } from '../src/northSurvey.ts'
 
 const p = places.find((p) => p.ref === 'H')
@@ -34,7 +43,11 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
         continue
       }
       // One side of each iron pier is free.
-      for (let i = -2; i <= 2; i += 0.25) assert(walkable(x + 0.85, z + i), `gateway ${j} at ${i}`)
+      // The first one west has a barrier on both, as in CNAM-II-10.
+      const barred = sign < 0 && j === 0
+      let free = true
+      for (let i = -2; i <= 2; i += 0.25) free &&= walkable(x + 0.85, z + i)
+      assert(free !== barred, `gateway ${j}`)
       assert(!hit([x + 0.85, 1.62, z - 2], [0, 0, 1], 4))
       assert(!walkable(x + sign * 3.37, z - 5.5))
       assert(hit([x, 1, z - 5.5], [sign, 0, 0], 4))
@@ -46,17 +59,21 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
       }
       assert(strikes >= 12 && strikes <= 52, strikes)
     }
-  assert(walkable(-28.9, -182.3), 'Tourisme clearance')
+  // The booking hall came out 0.46 m wider on its four sharp prints.
+  assert(walkable(-28.5, -182.3), 'Tourisme clearance')
 })
 
-test('Tourisme · three stems clear the through route between portal and hall', () => {
+test('Tourisme · five stems clear the through route between portal and hall', () => {
   for (const { x, z } of clockGrove) {
     assert(!walkable(x, z))
     assert(!hit([x, 0.01, z], [0, 1, 0], 12))
   }
   // On either side of the middle stem.
   for (let z = -180; z <= -158; z += 0.25)
-    assert([-23, -22.5, -22.15].some((x) => walkable(x, z)), 'route at z=' + z)
+    assert(
+      [-23, -22.5, -22.15].some((x) => walkable(x, z)),
+      'route at z=' + z,
+    )
 })
 
 test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
@@ -78,7 +95,7 @@ test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
   function check(id, pts, marks, w, h) {
     const l = survey.find((s) => s.id === id)
     const c = new T.PerspectiveCamera(l.fov, l.aspect, 0.1, 500)
-    c.position.set(l.x, l.eye, l.z)
+    c.position.set(l.x, l.eye + groundHeight(l.x, l.z), l.z)
     c.rotation.set(l.pitch * rad, -l.yaw * rad, l.roll * rad, 'YXZ')
     c.projectionMatrix.elements[9] = 2 * l.shift
     c.updateMatrixWorld()

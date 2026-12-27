@@ -97,8 +97,10 @@ export class NearLeaves {
     this.mesh.visible = false
     scene.add(this.mesh)
   }
-  // `plants` are those near enough to have full leaves.
-  sort(eye: T.Vector3, plants: Plant[]) {
+  // `plants` are those near enough to have full leaves. Makes at most `atOnce` leaves that are not
+  // there yet, the nearest first. The shrubs show all others themselves, so nothing is missing.
+  // Returns whether some are left for the next picture.
+  sort(eye: T.Vector3, plants: Plant[], atOnce = Infinity) {
     const near: { key: string; plant: Plant; first: number; d: number }[] = []
     for (const plant of plants) {
       const { first, root } = leavesOf(plant.shape, plant.needled)
@@ -119,17 +121,26 @@ export class NearLeaves {
       reach = (near[most - 1].d + near[most].d) / 2
       near.length = most
     }
+    let more = false
+    if (near.reduce((n, { key }) => n + Number(!this.held.has(key)), 0) > atOnce) {
+      near.sort((a, b) => a.d - b.d)
+      let made = 0
+      const first = near.findIndex(({ key }) => !this.held.has(key) && ++made > atOnce)
+      reach = (near[first - 1].d + near[first].d) / 2
+      near.length = first
+      more = true
+    }
     reached.value.set(eye.x, eye.y, eye.z, near.length ? reach : 0)
     const wanted = new Set(near.map(({ key }) => key))
     const { attributes } = this.mesh.geometry
-    let changed = false
+    const changed: number[] = []
     for (const [key, place] of this.held)
       if (!wanted.has(key)) {
         // A leaf that has gone is folded into a point.
         ;(attributes.position.array as Float32Array).fill(0, 3 * size * place, 3 * size * (place + 1))
         this.free.push(place)
         this.held.delete(key)
-        changed = true
+        changed.push(place)
       }
     for (const { key, plant, first } of near) {
       if (this.held.has(key)) continue
@@ -143,11 +154,17 @@ export class NearLeaves {
       }
       if (plant.needled) this.sprig(place, plant, first)
       else this.blade(place, plant, first)
-      changed = true
+      changed.push(place)
     }
-    if (changed)
-      for (const name of ['position', 'normal', 'tone', 'data', 'seat']) attributes[name].needsUpdate = true
+    if (changed.length)
+      for (const name of ['position', 'normal', 'tone', 'data', 'seat']) {
+        const attribute = attributes[name] as T.BufferAttribute
+        const n = size * attribute.itemSize
+        for (const place of changed) attribute.addUpdateRange(n * place, n)
+        attribute.needsUpdate = true
+      }
     this.mesh.visible = near.length > 0
+    return more
   }
   // Needles stand all round the twig, as much of them as the plain sprig has.
   sprig(place: number, { shape, matrix: m, at }: Plant, first: number) {

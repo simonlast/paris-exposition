@@ -1,7 +1,7 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T07:55Z
 expect: 6.5
-why: Stronger reflections and a better face for the mannequin are what is left.
+why: A stronger street in the glass and a better face for the mannequin are what is left.
 ---
 
 # Madame Pangon's batik shop
@@ -22,7 +22,7 @@ Visitors see the shop at the same slant as the photographer did.
 
 ## What still differs
 
-- The glass lacks the strong reflections: reversed letters, bright leaves and diagonal stripes.
+- The glass mirrors the pillar opposite, the street and the sky, more faintly than the plate, and without its reversed letters and diagonal stripes.
 - The mannequin's head is a wax blank.
 - The iron cluster at the corner is one part, mirrored four times.
 - The striped garment in the middle window can be seen through.

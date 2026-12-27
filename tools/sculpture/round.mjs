@@ -6,7 +6,7 @@
 // order below, so a critic can't tell which side the photograph shows.
 //
 // --keep also stores a small copy and the shape's fingerprint in
-// critique/statues, which tools/statueCheck.mjs --check asks for.
+// docs/critique/statues, which tools/statueCheck.mjs --check asks for.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
@@ -185,7 +185,7 @@ for (const cast of casts) {
   writeFileSync(`${out}/${cast}.jpg`, Buffer.from(sheet, 'base64'))
   if (keep) {
     writeFileSync(
-      new URL(`../../critique/statues/${cast}.webp`, import.meta.url),
+      new URL(`../../docs/critique/statues/${cast}.webp`, import.meta.url),
       Buffer.from(small, 'base64'),
     )
     const all = JSON.parse(readFileSync(record, 'utf8'))

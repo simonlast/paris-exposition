@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { solidAt } from '../src/solidGround.ts'
 import * as T from 'three'
 import { flush } from '../src/kit.ts'
 import { lens } from '../tools/lens.mjs'
@@ -137,5 +138,7 @@ test('Galerie · the aisle runs from Pomone to La Maîtrise, and every opening l
     if (z < 161 || z > 183) assert.ok(!walkable(walk.west, z), 'off the edge at ' + z)
   }
   // East of the building the river road stays clear.
-  for (let z = 112; z < 236; z += 0.5) assert.ok(walkable(69.2, z), 'east at ' + z)
+  // Two walls of the station reach a step into it.
+  for (let z = 112; z < 236; z += 0.5)
+    assert.ok(walkable(69.2, z) || (solidAt(69.2, z) && walkable(68.4, z)), 'east at ' + z)
 })

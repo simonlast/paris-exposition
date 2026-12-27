@@ -60,7 +60,9 @@ test('24 · both figures and the name stand where the Collas print has them', ()
   const name = (hit) => hit.object.geometry.name.split(' · ')[1]
   // Heads, the knot of the sash and the post, against the walls beside them.
   assert.equal(name(seen(345, 425)), 'wax')
-  assert.equal(name(seen(868, 455)), 'wax')
+  // The carved head has its hair down to the brow here, and the face just below.
+  assert.ok(far(seen(945, 455)) > far(seen(868, 455)) + 0.7)
+  assert.equal(name(seen(868, 485)), 'wax')
   assert.equal(name(seen(290, 950)), 'cloth')
   assert.equal(name(seen(645, 900)), 'gloss')
   assert.ok(far(seen(868, 455)) > far(seen(345, 425)) + 0.7)

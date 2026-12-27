@@ -6,11 +6,14 @@ import { Finish, type Mass } from './mass.ts'
 // the lawns behind low rails, and the captured guns of 1925. IGN's laser survey
 // gives the levels and walls, carried to the frame of the fair (frame.ts).
 // 101069, from the roof of the palace, shows what stood here in 1925. Half of
-// it is written down, and the other half mirrors it about `axis`.
-const stone = 0x767064,
-  pale = 0x89837a,
+// it is written down, and the other half mirrors it about `axis`. Laid
+// flat with its solved camera, it gives every row of setts and each gun.
+const stone = 0x97907f,
+  pale = 0xb3ac9b,
+  white = 0xc9c5b8,
   iron = 0x25282a,
-  gun = 0x3f463d,
+  gun = 0x545b50,
+  bronze = 0x6c6c55,
   yew = 0x26301d
 
 const axis = -1.8,
@@ -72,6 +75,59 @@ const span = (z: number) => {
   return a + (c - a) * Math.min(1, Math.max(0, z - b) / (d - b))
 }
 
+// Paving of the court as 101069 shows it: a drive of small setts between two rows of
+// long stones, rough cobbles beside it and before the lodges, a cobbled way to either
+// side between the lawns, and two beds of gravel along the drive. The rest is gravel.
+// The photograph is grey, so the colours of the stones are the town's own.
+export const courtPaving = `
+void courtPaving(vec2 p,vec2 dx,vec2 dy,float px,float grain,inout vec3 colour,inout vec2 tilt){
+  if(p.y<617.||vDown>.6) return;
+  float u=p.x+1.35, s=abs(u), z=p.y;
+  float stray=.22*(grain-.5)+.12*sin(z*5.3+u)*sin(u*4.1);
+  // The upper and the lower edge of the way that leaves the drive.
+  float upper=4.9+(z-630.2)/1.72-s, lower=3.65+(z-640.)/1.66-s;
+  float drive=step(s,3.42), border=step(3.42,s)*step(s,3.71);
+  float fan=step(z,634.+stray)*step(s,10.1-.24*(z-628.)+stray)*step(623.6,z);
+  float way=step(0.,upper)*step(lower,0.)*step(630.,z);
+  float band=step(upper,.29)*step(633.,z)*way;
+  float bed=step(4.8,s)*step(.7,lower)*step(645.7,z);
+  float beside=step(3.71,s)*step(0.,max(lower,4.8-s))*(1.-bed);
+  float paved=max(max(drive,border),max(fan,max(way,beside)));
+  vec3 gravel=vec3(.33,.305,.262)*(.84+.32*grain);
+  gravel*=.93+.14*noise2(p*.31)+.1*(noise2(p*vec2(7.,6.))-.5)*(1.-smoothstep(.05,.2,px));
+  colour=gravel; tilt=vec2(0.);
+  #ifdef SCANS
+  if(paved<.5) {
+    Ground loose=hexGround(p,dx,dy,PEBBLES);
+    float near=1.-smoothstep(.02,.09,px);
+    colour*=mix(1.,.5+.5*min(dot(loose.colour,vec3(.33))*2.9,2.),near);
+    tilt=loose.tilt*near;
+    return;
+  }
+  float drift=texture2D(wearMap,p*.0171+.37).b*.6+texture2D(wearMap,p.yx*.083).b*.4;
+  // The way as it runs: along it, then across.
+  float side=sign(u);
+  mat2 run=mat2(.503*side,.864*side,.864,-.503);
+  Ground stones;
+  // Two rows of long stones, end to end.
+  if(border>.5) stones=settBed(vec2(z,s-3.42),dx.yx,dy.yx,.1+.3*drift,vec3(.46,.004,0.));
+  else if(band>.5) stones=settBed(vec2((run*p).x,upper*.864),run*dx,run*dy,.1+.3*drift,vec3(.46,.004,0.));
+  else if(drive>.5) stones=settBed(p,dx,dy,.12+.4*drift,vec3(.2,.002,0.));
+  else {
+    // Rough cobbles of every size, with open joints. Those of the ways lie across them.
+    mat2 turn=way>.5&&fan<.5?mat2(run[0].yx,run[1].yx):mat2(1.);
+    vec2 q=turn*p+.05*vec2(noise2(p*2.3),noise2(p.yx*2.1+7.));
+    stones=settBed(q,turn*dx,turn*dy,.25+.5*drift,vec3(.24,.014,.6));
+    // Their joints darken them from afar too, where settBed no longer draws them.
+    stones.colour*=(.93+.2*noise2(p*3.1))*(1.-.17*smoothstep(.03,.11,px));
+  }
+  // Grit lies over the last stones.
+  float edge=1.-smoothstep(0.,.35,min(way>.5?upper:9.,fan>.5?10.1-.24*(z-628.)-s:9.)+stray);
+  colour=mix(stones.colour,gravel,.55*edge*smoothstep(.35,.7,noise2(p*4.7)));
+  tilt=stones.tilt;
+  #endif
+}`
+
 // The ground itself, for the finish of the streets.
 export function courtGround() {
   const p: number[] = [],
@@ -123,7 +179,7 @@ export function courtGround() {
 
 // A wall along a line in plan, its top following a height at each corner,
 // under a coping. The corners are mitred.
-function wall(m: Mass, line: Point[], tops: number[], thick: number) {
+function wall(m: Mass, line: Point[], tops: number[], thick: number, ledge = false) {
   const normals = line.map((q, i): Point => {
     const unit = (a: Point, b: Point): Point => {
       const long = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -137,6 +193,7 @@ function wall(m: Mass, line: Point[], tops: number[], thick: number) {
   for (const [w, foot, head, color] of [
     [thick / 2, undefined, -0.24, stone],
     [thick / 2 + 0.07, -0.24, 0, pale],
+    ...(ledge ? [[thick / 2 + 0.1, -1.2, -1.02, pale] as const] : []),
   ] as const) {
     const at = (i: number, s: number, up: boolean): Vector3Tuple => [
       line[i][0] + normals[i][0] * s * w,
@@ -319,56 +376,171 @@ function howitzer(m: Mass) {
   )
   for (const z of [-0.62, 0.62]) m.box(-0.35, 1.5, z, 0.5, 0.45, 0.16, gun, Finish.iron)
 }
-// Mortar on its bed. The barrel points along x and up.
-function mortar(m: Mass) {
-  m.box(0, 0, 0, 1.25, 0.16, 0.52, iron, Finish.iron)
-  for (const z of [-0.2, 0.2]) {
-    m.beam([-0.45, 0.2, z], [0.1, 0.62, z], 0.1, gun)
-    m.beam([0.45, 0.2, z], [0.1, 0.62, z], 0.1, gun)
-  }
+// An old bronze barrel on the ground, its breech with the knob at the origin, the muzzle
+// towards the river.
+function barrel(m: Mass, long: number, thick: number, y: number) {
+  const r = thick / 2
   tube(
     m,
-    [-0.38, 0.2, 0],
-    [0.55, 1.28, 0],
+    [0, y, 0.3],
+    [0, y + long * 0.07, -long],
     [
       [0, 0.001],
-      [0, 0.13],
-      [0.35, 0.15],
-      [0.36, 0.12],
-      [0.93, 0.105],
-      [0.94, 0.13],
-      [1, 0.13],
-      [1, 0.08],
-      [0.94, 0.001],
+      [0.012, r * 0.3],
+      [0.04, r * 0.34],
+      [0.06, r * 0.2],
+      [0.085, r * 0.3],
+      [0.1, r * 1.02],
+      [0.125, r * 1.04],
+      [0.13, r * 0.93],
+      [0.3, r * 0.88],
+      [0.305, r * 0.96],
+      [0.325, r * 0.96],
+      [0.33, r * 0.82],
+      [0.56, r * 0.74],
+      [0.565, r * 0.82],
+      [0.585, r * 0.82],
+      [0.59, r * 0.7],
+      [0.92, r * 0.56],
+      [0.97, r * 0.74],
+      [1, r * 0.7],
+      [1, r * 0.4],
+      [0.97, 0.001],
     ],
-    0x666c61,
+    bronze,
+    16,
   )
-}
-// Small gun between two cheeks, on its white slab.
-function fieldGun(m: Mass) {
-  for (const z of [-0.42, 0.42]) {
-    m.at(0.1, 0.42, z * 1.35, 0, () => wheel(m, 0.42, 0.12, 8))
-    m.beam([-0.95, 0.2, z * 0.8], [0.15, 0.95, z * 0.8], 0.16, gun)
-    m.beam([0.5, 0.35, z * 0.8], [0.15, 0.95, z * 0.8], 0.14, gun)
+  // Trunnions, and the two handles over them.
+  const at = -long * 0.42,
+    up = y + long * 0.03
+  const pin: Point[] = [
+    [0, 0.001],
+    [0, r * 0.3],
+    [1, r * 0.3],
+    [1, 0.001],
+  ]
+  tube(m, [-r * 1.5, up, at], [r * 1.5, up, at], pin, bronze, 8)
+  for (const q of [-1, 1]) {
+    const x = q * r * 0.34,
+      top = up + r * 1.12
+    m.beam([x, up + r * 0.6, at + 0.16], [x, top, at + 0.09], 0.05, bronze)
+    m.beam([x, top, at + 0.09], [x, top, at - 0.09], 0.05, bronze)
+    m.beam([x, top, at - 0.09], [x, up + r * 0.6, at - 0.16], 0.05, bronze)
   }
-  m.box(0.1, 0.34, 0, 0.16, 0.16, 1.1, gun, Finish.iron)
-  m.box(-0.9, 0, 0, 0.35, 0.3, 0.8, gun, Finish.iron)
+}
+// One of four heavy round discs that stand behind each other beside the west lodge.
+function disc(m: Mass) {
+  const r = 0.82
   tube(
     m,
-    [-0.5, 0.72, 0],
-    [1.05, 1.95, 0],
+    [0, r, -0.1],
+    [0, r, 0.1],
     [
       [0, 0.001],
-      [0, 0.15],
-      [0.3, 0.16],
-      [0.31, 0.12],
-      [0.94, 0.085],
-      [0.95, 0.11],
-      [1, 0.11],
-      [1, 0.06],
+      [0, r],
+      [1, r],
+      [1, r * 0.92],
+      [0.86, r * 0.9],
+      [0.86, r * 0.87],
+      [0.86, r * 0.22],
+      [0.86, r * 0.2],
+      [1.25, r * 0.17],
+      [1.25, r * 0.07],
+      [1, 0.001],
+    ],
+    0x8d8778,
+    40,
+  )
+  const holes = (n: number, far: number, wide: number) => {
+    for (let k = 0; k < n; k++) {
+      const t = (k / n) * 2 * Math.PI,
+        [x, y] = [Math.cos(t) * r * far, r + Math.sin(t) * r * far]
+      const plug: Point[] = [
+        [0, wide / 2],
+        [1, wide / 2],
+        [1, 0.001],
+      ]
+      tube(m, [x, y, 0.06], [x, y, 0.076], plug, 0x24231f, 8)
+    }
+  }
+  holes(24, 0.8, 0.045)
+  holes(6, 0.45, 0.1)
+}
+// The old barrels in a row on two white rails, behind them a low kerb with a railing.
+function battery(m: Mass, s: number) {
+  const west = s < 0
+  const pieces = Array.from({ length: 8 }, (_, k) => [
+    west ? -21.7 + k * 0.737 : 13.3 + k * 0.77,
+    3,
+    0.52,
+  ])
+  // Two short mortars at the end of the row.
+  if (west) pieces.push([-15.75, 1.5, 0.4], [-15.1, 1.5, 0.4])
+  else pieces.push([19.55, 2, 0.7], [20.4, 2, 0.66])
+  const z = 628.4,
+    from = pieces[0][0] - 0.5,
+    to = pieces[9][0] + 0.5,
+    mean = (from + to) / 2,
+    ground = court(mean, z - 1)
+  for (const back of [0.5, 1.45]) m.box(mean, ground - 0.05, z - back, to - from, 0.21, 0.18, white)
+  for (const [x, long, thick] of pieces)
+    m.at(x, ground, z, 0, () => barrel(m, long, thick, 0.16 + thick / 2))
+  if (west)
+    for (let k = 0; k < 4; k++) {
+      const x = -13.85 + k * 0.25,
+        q = z - 0.1 - k * 0.55
+      m.at(x, court(x, q), q, 0, () => disc(m))
+    }
+  const [a, b] = west ? [-20.6, -13.4] : [10.6, 17.2],
+    line = 619.6,
+    foot = court((a + b) / 2, line)
+  m.box((a + b) / 2, foot - 0.1, line, b - a, 0.36, 0.4, pale)
+  for (let x = a + 0.1; x < b; x += 0.21)
+    m.box(x, foot + 0.2, line, 0.022, 0.72, 0.022, iron, Finish.iron)
+  for (const y of [0.34, 0.86])
+    m.box((a + b) / 2, foot + y, line, b - a, 0.035, 0.035, iron, Finish.iron)
+}
+// Small gun high on a trestle with four little wheels, on its white slab.
+function trestleGun(m: Mass) {
+  for (const z of [-0.36, 0.36]) {
+    for (const x of [-0.55, 0.5]) m.at(x, 0.17, z * 1.2, 0, () => wheel(m, 0.17, 0.09, 4))
+    m.box(0, 0.24, z, 1.4, 0.14, 0.12, gun, Finish.iron)
+    m.beam([-0.5, 0.3, z], [-0.32, 1.12, z * 0.9], 0.1, gun)
+    m.beam([0.45, 0.3, z], [0.22, 1.42, z * 0.9], 0.1, gun)
+    m.beam([-0.42, 1.06, z * 0.9], [0.32, 1.42, z * 0.9], 0.11, gun)
+  }
+  for (const x of [-0.5, 0.45]) m.box(x, 0.26, 0, 0.1, 0.1, 0.84, gun, Finish.iron)
+  tube(
+    m,
+    [-0.78, 1, 0],
+    [1.15, 2.02, 0],
+    [
+      [0, 0.001],
+      [0.02, 0.06],
+      [0.05, 0.06],
+      [0.07, 0.17],
+      [0.12, 0.2],
+      [0.34, 0.18],
+      [0.36, 0.2],
+      [0.39, 0.16],
+      [0.93, 0.115],
+      [0.96, 0.15],
+      [1, 0.14],
+      [1, 0.08],
       [0.95, 0.001],
     ],
+    bronze,
+    14,
   )
+}
+// A white garden bench, its back to the lawn.
+function bench(m: Mass) {
+  for (const x of [-0.8, 0.8]) {
+    m.box(x, 0, 0, 0.07, 0.42, 0.42, white)
+    m.beam([x, 0.4, 0.2], [x, 0.86, 0.3], 0.06, white)
+  }
+  for (const z of [-0.13, 0, 0.13]) m.box(0, 0.42, z, 1.9, 0.04, 0.11, white)
+  for (const y of [0.56, 0.72]) m.box(0, y, 0.25 + (y - 0.5) * 0.2, 1.9, 0.1, 0.035, white)
 }
 
 // Clipped yew: a cone with a rounded foot, rough with shoots.
@@ -510,6 +682,7 @@ export function forecourt(m: Mass) {
       line,
       line.map((_, i) => (i < 5 ? 0.85 : 0.9)),
       0.62,
+      true,
     )
     // Wall of the court, half a metre above the ground behind it.
     const inner: Point[] = [
@@ -539,21 +712,27 @@ export function forecourt(m: Mass) {
     ]) {
       const u = put(x),
         y = court(u, z)
-      m.box(u, y - 0.1, z, 3.2, 0.2, 4.2, 0xa9a28f)
-      m.at(u, y + 0.1, z, -s * 38 - 90, () => fieldGun(m))
+      const [wide, deep] = Math.abs(x) < 40 ? [3.9, 5.2] : [3.2, 3.4]
+      m.box(u, y - 0.1, z, wide, 0.2, deep, white)
+      m.at(u, y + 0.1, z, -s * 22 - 90, () => trestleGun(m))
     }
-    for (let k = 0; k < 10; k++) {
-      const x = put(-20.6 + k * 0.78)
-      m.at(x, court(x, 625), 625, -90 - s * 18, () => mortar(m))
-    }
-    // The gun nearer the palace in front, both aimed across the drive.
+    battery(m, s)
+    // The long gun nearer the palace, the howitzer close behind it, their trails apart.
     for (const [x, z, turn, draw] of [
-      [20.4, 635.5, 10, longGun],
-      [23.4, 631.2, 4, howitzer],
+      [20.7, 638.6, 32, longGun],
+      [22.7, 635, 12, howitzer],
     ] as const) {
       const u = mid(x)
       m.at(u, court(u, z), z, s < 0 ? -turn : 180 + turn, () => draw(m))
     }
+    for (const [x, z, turn] of [
+      [-50.4, 639, -9],
+      [-42.3, 637.7, -9],
+      [-34.2, 636.4, -9],
+      [-31, 638.6, 66],
+      [-29.9, 641.2, 66],
+    ])
+      m.at(put(x), court(put(x), z), z, s < 0 ? turn : -turn, () => bench(m))
     lamp(m, mid(8.35), 650, 3.7)
     for (const lawn of lawns) lawnEdge(m, lawn, put)
   }

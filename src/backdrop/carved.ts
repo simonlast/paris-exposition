@@ -74,31 +74,63 @@ export function boss(
   for (let k = 0; k < around; k++) m.triangle(rows[rings - 1][k], rows[rings - 1][(k + 1) % around], tip)
 }
 
+// One hanging leaf: narrow at its root, broad above the middle, pointed, with a ridge down its back,
+// a hollow on either side of it and edges that go down into the ground. `lean` swings it about the root.
+function leaf(m: Mass, x: number, y: number, z: number, wide: number, long: number, out: number, lean = 0, fine = false) {
+  m = m.carving
+  const c = Math.cos(lean),
+    s = Math.sin(lean)
+  // A fine leaf is hollow between a narrow midrib and a rolled edge, with side ribs in the hollow.
+  const blade = (t: number, a: number) => {
+    const hollow = Math.sin(Math.PI * Math.min(1, a / 0.86))
+    const side = 0.09 * hollow * Math.cos((t * 4 - 1.1 * a) * 2 * Math.PI) * Math.sin(Math.PI * t)
+    const edge = a < 0.8 ? 1 : 1 - ((a - 0.8) / 0.2) ** 2 * 1.15
+    return (0.5 + 0.5 * Math.exp(-((a / 0.1) ** 2)) + 0.32 * a ** 2 - 0.2 * hollow + side) * edge
+  }
+  const at = (t: number, v: number): [number, number, number] => {
+    const wave = fine ? 1 + 0.08 * Math.cos((t * 4 - 1.1) * 2 * Math.PI) * Math.sin(Math.PI * t) : 1
+    const full = fine ? 1.1 * Math.sin(Math.PI * Math.min(1, t ** 0.62)) ** 0.95 : 1.02 * Math.sin(Math.PI * t ** 0.7) ** 0.8
+    const half = (wide / 2) * (0.2 * (1 - t) + full) * wave
+    const rise = 0.35 + 0.65 * Math.sin(Math.PI * (0.1 + 0.68 * t)) + 0.2 * t ** 5
+    const a = Math.abs(v)
+    const section = fine ? blade(t, a) : 0.95 * (1 - a) ** 1.7 + 0.42 * Math.sin(Math.PI * a) ** 1.3 - 0.12 * a ** 3
+    const [u, w] = [v * half, -t * long]
+    return [x + u * c - w * s, y + u * s + w * c, z + out * rise * section]
+  }
+  const n = fine ? 18 : 7
+  const near = fine ? 0.05 : 0.12
+  const side = fine ? [0, 0.08, 0.2, 0.45, 0.72, 0.88, 1] : [0, 0.45, 1]
+  const across = [...side.map((v) => [-v, -1]).reverse(), ...side.map((v) => [v, 1])]
+  const rows = Array.from({ length: n + 1 }, (_, i) =>
+    // The ridge belongs to both halves, each with a slope of its own, so it stays sharp.
+    across.map(([v, half]) => {
+      const t = i / n
+      const mid = Math.min(0.94, Math.max(0.05, t))
+      const [from, to] = half < 0 ? [Math.max(-1, v - near), Math.min(0, v + near)] : [Math.max(0, v - near), Math.min(1, v + near)]
+      const [l, r] = [at(mid, from), at(mid, to)]
+      const [a, b] = [at(Math.max(0, t - 0.03), v), at(Math.min(1, t + 0.03), v)]
+      const [e, f] = [r.map((q, k) => q - l[k]), a.map((q, k) => q - b[k])]
+      return m.vertex(...at(t, v), e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0], plain, plain, pale, Finish.stone)
+    }),
+  )
+  for (let i = 1; i < rows.length; i++)
+    for (let k = 1; k < across.length; k++) if (k !== side.length) m.face(rows[i][k - 1], rows[i][k], rows[i - 1][k], rows[i - 1][k - 1])
+}
 // A chain of husks hung from a ring, the ornament that runs all over the front
 // (plates 70 and 83). Each husk opens into three leaves over the next.
-export function husks(m: Mass, x: number, y: number, z: number, length: number, wide = 0.3) {
-  const count = Math.max(2, Math.round(length / (wide * 1.15))),
+export function husks(m: Mass, x: number, y: number, z: number, length: number, wide = 0.3, fine = false) {
+  const count = Math.max(2, Math.round(length / (wide * 0.95))),
     step = length / count
   for (let i = 0; i < count; i++) {
     const top = y - i * step,
       w = wide * (1 - 0.32 * (i / count))
-    boss(m, x, top - step * 0.16, z, w * 0.44, step * 0.4, w * 0.3)
-    for (const s of [-1, 1]) {
-      boss(m, x + s * w * 0.27, top - step * 0.52, z, w * 0.34, step * 0.86, w * 0.3, pale, s * 0.42)
-      boss(
-        m,
-        x + s * w * 0.13,
-        top - step * 0.66,
-        z + w * 0.08,
-        w * 0.24,
-        step * 0.8,
-        w * 0.32,
-        pale,
-        s * 0.14,
-      )
-    }
+    // The leaves lie over the head of the husk below, so the chain has no gaps.
+    for (const s of [-1, 1]) leaf(m, x + s * w * 0.08, top - step * 0.1, z - w * 0.02, w * 0.5, step * 1.12, w * 0.24, s * 0.34, fine)
+    leaf(m, x, top - step * 0.12, z + w * 0.1, w * 0.56, step * 1.3, w * 0.3, 0, fine)
+    // The hollow of a fine leaf would let the knob below it through.
+    if (!fine || i === 0) boss(m, x, top - step * 0.1, z, w * 0.34, step * 0.22, w * 0.42)
   }
-  boss(m, x, y - length - wide * 0.1, z, wide * 0.3, wide * 0.42, wide * 0.24)
+  boss(m, x, y - length - wide * 0.18, z, wide * 0.2, wide * 0.26, wide * 0.2)
 }
 
 // Leaves laid along a level band, all pointing outward from the middle.
@@ -124,7 +156,7 @@ export function laurel(m: Mass, x: number, y: number, z: number, wide: number, h
 }
 
 // One face of a scroll: a band that winds inward over a sunk ground.
-function scroll(m: Mass, r: number, thick: number) {
+export function scroll(m: Mass, r: number, thick: number) {
   const back = new Shape()
   back.absarc(0, 0, r * 0.97, 0, 2 * Math.PI, false)
   m.slab(back, 0, thick, stone, Finish.stone, 24)
@@ -269,7 +301,17 @@ function capital(m: Mass, close: boolean) {
 // The shaft of the main order: a third of the height up, two rows of leaves
 // close the lower part, whose grooves are filled; above it they are open. At
 // the foot the grooves are cut free for the height of a hand rail.
-export function giant(m: Mass, x: number, y: number, z: number, r: number, h: number, close = true) {
+// `banded` leaves that ornament off, as on the Palais d'Antin.
+export function giant(
+  m: Mass,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  close = true,
+  banded = true,
+) {
   const flutes = 24
   m.turned(
     x,
@@ -305,12 +347,16 @@ export function giant(m: Mass, x: number, y: number, z: number, r: number, h: nu
     [0, 0],
     [r * 0.18, 0],
     [r * 0.24, 1],
-    [r * 1.12, 1],
-    [r * 1.18, 0.22],
-    [third, 0.22],
-    [third + r * 0.1, 0.05],
-    [third + r * 1.7, 0.05],
-    [third + r * 1.8, 1],
+    ...((banded
+      ? [
+          [r * 1.12, 1],
+          [r * 1.18, 0.22],
+          [third, 0.22],
+          [third + r * 0.1, 0.05],
+          [third + r * 1.7, 0.05],
+          [third + r * 1.8, 1],
+        ]
+      : [[third, 1]]) as [number, number][]),
     [tall * 0.65, 1],
     [tall - r * 0.34, 1],
     [tall - r * 0.24, 0],
@@ -344,7 +390,7 @@ export function giant(m: Mass, x: number, y: number, z: number, r: number, h: nu
       m.face(rows[k - 1][i], rows[k - 1][j], rows[k][j], rows[k][i])
     }
   // Leaves of the band, and tongues of leaf at the head of each groove.
-  if (close)
+  if (close && banded)
     for (let i = 0; i < flutes; i++)
       m.at(x, 0, z, -(i + 0.6) * (360 / flutes), () => {
         const wide = r * (1 - 0.15 * 0.32 ** 1.7)

@@ -1,8 +1,10 @@
 import {
+  aloft,
   banks,
   extent,
   clearGround,
   eyeLevel,
+  footing,
   flightFloor,
   places,
   pylons,
@@ -18,7 +20,7 @@ import {
 } from './model.ts'
 import { lowerWay, onQuay, wayOut } from './passage.ts'
 import { quayHeight, underHeight, underRoom } from './quayFloor.ts'
-import { beyond, edge, inFair } from './fair.ts'
+import { beyond, edge, inFair, riseBeyond } from './fair.ts'
 import { route } from './route.ts'
 
 // The map is the scene itself. A scroll rises straight from the pavement to
@@ -232,14 +234,26 @@ function within(x: number, z: number, y: number) {
 // Whether a visitor put down here could walk away. A spot shut in between walls
 // or tables is open ground too, but a trap. Outward ways are tried first, so in
 // the open this takes a few dozen looks.
+// Strides of 25 cm can miss a slot between two houses, so a no is asked again in short
+// ones. That takes a third of a second in a large court, so it is asked once for each.
+const courts = new Set<number>()
+const square = (x: number, z: number) => Math.round(x * 10) * 16384 + Math.round(z * 10)
 export function leads(x: number, z: number, far = 25) {
-  const cell = 0.25
+  if (courts.has(square(x, z))) return false
+  if (!shutIn(x, z, far, 0.25)) return true
+  const court = shutIn(x, z, far, 0.1)
+  court?.forEach((at) => courts.add(square(at.x, at.z)))
+  return !court
+}
+// The ground that can be reached from here, if none of it lies further off.
+function shutIn(x: number, z: number, far: number, cell: number) {
   const start: Spot = { x, z }
   const seen = new Set([0])
+  const court = [start]
   const next = [{ i: 0, j: 0, at: start }]
   for (let spot = next.pop(); spot; spot = next.pop()) {
     const { i, j, at } = spot
-    if (Math.hypot(i, j) * cell > far) return true
+    if (Math.hypot(i, j) * cell > far) return
     const ways = [
       { i: i + 1, j },
       { i: i - 1, j },
@@ -251,10 +265,12 @@ export function leads(x: number, z: number, far = 25) {
       if (seen.has(key)) continue
       seen.add(key)
       const step = foothold(at, x + way.i * cell, z + way.j * cell)
-      if (step) next.push({ ...way, at: step })
+      if (!step) continue
+      court.push(step)
+      next.push({ ...way, at: step })
     }
   }
-  return false
+  return court
 }
 // Nearest open ground, searching outwards.
 export function openGround(x: number, z: number): Ground | undefined {
@@ -419,7 +435,7 @@ export function lowest(x: number, z: number) {
   // Beyond the fence the lowest way rises with the distance. The higher the
   // eye, the further out it may go, and coming down leads back to the fair.
   const out = beyond(x, z)
-  if (out) return Math.max(clearance(x, z, 0.5), 5 + out * 0.8)
+  if (out) return Math.max(clearance(x, z, 0.5), riseBeyond(out))
   const low = flightFloor(x, z)
   return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
 }
@@ -444,18 +460,45 @@ export function move(v: View, dx: number, dz: number) {
   const parts = v.y < 40 ? Math.ceil(Math.hypot(dx, dz) / reach) : 1
   for (let i = 0; i < parts; i++) step(v, dx / parts, dz / parts)
 }
+// The nearest height that puts the eye at a level. Beside a wall the eye does not
+// always rise with the height, so look outwards a little at a time.
+function heightFor(v: View, level: number) {
+  const off = (y: number) => eyeLevel({ ...v, y }) - level
+  const start = off(v.y)
+  let best: number | undefined
+  for (const way of [1, -1]) {
+    let last = start
+    for (let k = 1; k <= 160; k++) {
+      const y = v.y + way * k * 0.05
+      if (y < walkingEye || (best !== undefined && Math.abs(y - v.y) > Math.abs(best - v.y))) break
+      const now = off(y)
+      if (now * start <= 0) {
+        best = y - way * 0.05 * (now / (now - last))
+        break
+      }
+      last = now
+    }
+  }
+  return best
+}
 function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const was = { ...v }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
-  const eye = v.y < walkingEye + 3.1 && v.y > 1 && !overWater(v.x, v.z) ? eyeLevel(v) : undefined
+  const near = v.y < walkingEye + 3.1 && v.y > 1 && !overWater(v.x, v.z)
+  const foot = near ? footing(v.x, v.z) : 0
   slide(v, dx, dz, (x, z) => lowest(x, z) <= floor)
   // Low over the edge of a quay the ground drops away or rises like a wall. The
-  // eye keeps its level over the drop, and stops at the wall.
-  if (eye !== undefined && v.y > 1 && Math.abs(eyeLevel(v) - eye) > 0.5) {
-    for (let i = 0; i < 8; i++) v.y -= eyeLevel(v) - eye
-    if (v.y < walkingEye) Object.assign(v, was)
+  // eye goes on as if the wall were not there, and stops at it if it is too low.
+  if (near && v.y > 1) {
+    const wall = footing(v.x, v.z) - foot
+    if (Math.abs(wall) > 0.5) {
+      const jump = wall * (1 - aloft(v.y))
+      const y = heightFor(v, eyeLevel(v) - jump)
+      if (y !== undefined) v.y = y
+      else if (Math.abs(jump) > 0.5) Object.assign(v, was)
+    }
   }
   confine(v, from)
 }

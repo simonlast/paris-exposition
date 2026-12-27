@@ -1,7 +1,8 @@
 import { buildCity } from './paris.ts'
+import { arrive } from '../arrive.ts'
 
 async function build(url: string) {
-  const answer = await fetch(url)
+  const answer = await arrive(url)
   if (!answer.ok || !answer.body) throw Error('Cannot load the city')
   const plain = new Response(answer.body.pipeThrough(new DecompressionStream('deflate')))
   const city = buildCity(await plain.arrayBuffer())

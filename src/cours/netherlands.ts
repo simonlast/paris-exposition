@@ -4,6 +4,7 @@ import { lion } from './netherlandsArms.ts'
 import { capitals } from './netherlandsLetters.ts'
 import { pot, pots } from './netherlandsGarden.ts'
 import { holland } from './netherlandsPlan.ts'
+import { dice } from '../southKit.ts'
 
 // The Dutch pavilion, plot 67, by J. F. Staal. The front follows A45545,
 // A45546, A45631S and the Rijksmuseum's card RP-F-2012-96-157, the garden end
@@ -383,6 +384,10 @@ function porch(f: Form) {
   capitals(f, 'PAYSBAS', -1.0 + board.pitch, floor + 2.222, out - 0.012, board)
 }
 
+const bleached = [0xbfa99d, 0xc3ac9c, 0xbca49a, 0xc4aea0, 0xbba8a1, 0xc0a698]
+// Rain and dust shade a big roof in soft clouds, a few metres wide.
+const cloud = (across: number, course: number) =>
+  1 + 0.045 * Math.sin(1.3 * across + 0.21 * course) + 0.04 * Math.sin(0.55 * across - 0.13 * course + 2)
 type Ring = { x: number; z: number; y: number }
 // Flat clay tiles in level courses round three sides, each lapping the next.
 function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) {
@@ -403,6 +408,7 @@ function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) 
     return ring((i - 1 + (s - run[i - 1]) / (run[i] - run[i - 1] || 1)) / fine)
   }
   const wide = 0.185
+  const roll = dice(67)
   for (let k = 0; k < n; k++) {
     const a = at(k),
       b = at(k + 1)
@@ -430,6 +436,8 @@ function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) 
       const shift = (k % 2) * 0.5
       const first = Math.floor(from / wide - shift) - 1,
         last = Math.ceil(to / wide - shift) + 1
+      // The line of dirt wavers from joint to joint.
+      let shade = -0.17
       for (let i = first; i <= last; i++) {
         const l = (i + shift) * wide + 0.0025,
           r = l + wide - 0.005
@@ -438,18 +446,40 @@ function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) 
           R = Math.min(r, low, to),
           l1 = Math.max(l, -high, from),
           r1 = Math.max(l1, Math.min(r, high, to))
-        const tone = [0x907569, 0x967b6e, 0x876d64, 0x9b8377, 0x836a62][Math.floor(5 * f.random())]
-        f.use('stone', tone, f.vary(0.06))
-        const lift = butt + 0.007 * f.random(),
-          tip = 0.004
-        const [p, q, u, v] = [
-          put(L, 0, lift),
-          put(R, 0, lift + 0.003 * (f.random() - 0.5)),
-          put(r1, 1, tip),
-          put(l1, 1, tip),
-        ]
+        // One firing, bleached by the sun to a dusty pink, with a burnt tile here and there
+        // (A45545, A45546).
+        const burnt = roll() < 0.05 ? 0.82 : 1
+        f.use(
+          'stone',
+          bleached[Math.floor(bleached.length * roll())],
+          burnt * cloud(l, k) * (0.97 + 0.06 * roll()),
+        )
+        const lift = butt + 0.004 * roll() ** 3 + 0.002 * roll(),
+          tip = 0.004,
+          skew = 0.0025 * (roll() - 0.5),
+          slip = 0.07 * (roll() - 0.5),
+          turn = 0.05 * (roll() - 0.5)
+        const u = put(r1, 1, tip),
+          v = put(l1, 1, tip)
+        // Laid by hand, each hangs a little higher or lower than its neighbour.
+        const hang = (q: XYZ, top: XYZ, by: number) =>
+          [0, 1, 2].map((j) => q[j] + by * (top[j] - q[j])) as unknown as XYZ
+        const p = hang(put(L, 0, lift), v, slip - turn),
+          q = hang(put(R, 0, lift + skew), u, slip + turn)
         f.quad(p, q, u, v)
         f.quad(put(L, 0, -0.004), put(R, 0, -0.004), q, p)
+        if (!k) continue
+        // Dirt and shade under the edge draw every course as a dark line, however far off.
+        f.use('stone', 0x665a59, 0.75 + 0.5 * roll())
+        const before = shade
+        shade = -0.1 - 0.14 * roll()
+        const over = 0.012
+        f.quad(
+          hang(put(L, 0, over + 0.005), put(l1, 1, over + 0.005), before),
+          hang(put(R, 0, over + 0.005), put(r1, 1, over + 0.005), shade),
+          put(R, 0, over),
+          put(L, 0, over),
+        )
       }
     }
     side(a.x, b.x, -a.x, a.x, (s, e, l) => {

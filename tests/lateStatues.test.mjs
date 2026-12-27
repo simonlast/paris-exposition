@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { decodeCast, lightCasts, sculpture } from '../src/sculpture.ts'
+import { decodeCast, lateStatues, lightCasts, sculpture } from '../src/sculpture.ts'
 import { sites } from '../src/sculptureSites.ts'
 import { lightStatues } from '../tools/statues.mjs'
 
@@ -33,5 +33,29 @@ test('A statue that waits for its full shape is drawn light from every distance'
     eye.updateMatrixWorld()
     lod.update(eye)
     assert.ok(far.visible && !near.visible)
+  }
+})
+
+test('A statue that was joined with others stays out of the scene once its pictures are there', () => {
+  const maps = () => ({ normals: new T.Texture(), shade: new T.Texture() })
+  for (const joined of [false, true]) {
+    const stock = new Map([...light].map(([name, cast]) => [name, { ...cast, ...maps(), late: 'maps' }]))
+    const scene = new T.Scene()
+    const statues = sculpture(scene, stock)
+    scene.updateMatrixWorld(true)
+    if (joined) for (const { near } of statues.waiting) near.removeFromParent()
+    for (const late of lateStatues(statues)) late.show()
+    const eye = new T.PerspectiveCamera()
+    for (const { lod, near, far } of statues.waiting) {
+      assert.ok(near.parent === (joined ? null : lod), 'Its close-up shape is back in the scene')
+      eye.position.copy(lod.position)
+      eye.updateMatrixWorld()
+      lod.update(eye)
+      assert.ok(near.visible && !far.visible)
+      eye.position.x += 500
+      eye.updateMatrixWorld()
+      lod.update(eye)
+      assert.ok(far.visible && !near.visible)
+    }
   }
 })

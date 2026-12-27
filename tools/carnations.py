@@ -216,7 +216,20 @@ def whole(a, own):
     seen = (look(own, here) > 0.99) | (here > 750)
     seen &= ~((here < 750) & (v[:, None] > 434))  # the seam runs in a pale gap
     w = np.clip(soft(cv2.erode(np.float32(seen), np.ones((13, 13)), borderValue=1), 4), 0, 1)[..., None]
-    return look(a, here) * w + look(a, there) * (1 - w)
+    return even_columns(look(a, here) * w + look(a, there) * (1 - w))
+
+
+def even_columns(a):
+    """The far end is stretched from a few columns of the plate, so any that came
+    out lighter shows as a line from head to foot. No line of the drawing does
+    that. What a whole column shares, and its neighbours lack, is taken out."""
+    light = np.log(np.maximum(a.mean(2), 1e-3))
+    for sigma in (1.5, 4, 9):
+        apart = light - cv2.GaussianBlur(light, (0, 0), sigmaX=sigma * 2, sigmaY=0.1)
+        for band in (24, 90):  # px. A line may fade on its way down.
+            line = cv2.GaussianBlur(np.clip(apart, -0.09, 0.09), (0, 0), sigmaX=0.1, sigmaY=band)
+            light, apart = light - line, apart - line
+    return np.float32(a * np.exp(light - np.log(np.maximum(a.mean(2), 1e-3)))[..., None])
 
 
 def lattice(a, across):
@@ -236,18 +249,16 @@ def weathered(a):
     """The side as A45420S shows it from across the deck. Beside the white hull
     of the next boat, in the same light, the paint averages 44, 45 and 53%. The
     white frames stay bright, so the pale petals are dull paint, not white. The
-    foot is dirtier, and rain has run down from the flower boxes."""
+    foot is dirtier. No rain lines: the paint was weeks old."""
     n, m = a.shape[:2]
     light = a.mean(2, keepdims=True)
     a = light + (a - light) * 0.85
     a = a * (0.84 - 0.16 * light)
     rng = np.random.default_rng(1925)
-    runs = cv2.GaussianBlur(np.float32(rng.normal(size=(max(n // 40, 4), m))), (0, 0), sigmaX=2.2, sigmaY=2)
-    runs = cv2.resize(runs / runs.std(), (m, n), interpolation=cv2.INTER_CUBIC)
     worn = cv2.resize(cv2.GaussianBlur(np.float32(rng.normal(size=(n // 8, m // 8))), (0, 0), 5), (m, n), interpolation=cv2.INTER_CUBIC)
     v = np.linspace(0, 1, n)[:, None]
-    a = a * (1 + 0.035 * runs * (1 - 0.6 * v) + 0.05 * worn / worn.std())[..., None]
-    grime = np.clip((v - 0.80) / 0.20, 0, 1) ** 1.5 * (0.75 + 0.12 * runs)
+    a = a * (1 + 0.04 * worn / worn.std())[..., None]
+    grime = np.clip((v - 0.80) / 0.20, 0, 1) ** 1.5 * (0.75 + 0.1 * worn / worn.std())
     dirt = np.float32([0.105, 0.10, 0.082])
     return np.float32(a * (1 - 0.45 * grime[..., None]) + dirt * 0.45 * grime[..., None])
 

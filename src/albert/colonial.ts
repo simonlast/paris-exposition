@@ -11,9 +11,12 @@ import { colonial } from './colonialPlan.ts'
 //
 // Everything stands in the frame of the front: u to the right as the court sees
 // it, z out towards the court.
-const cream = 0xd6cbb2
-const brown = 0x3a3029 // painted timber
-const dark = 0x362d26
+// Nearly neutral: red over blue 1.21, green between. Under the even sky of A46139S the walls are 1.12 of the
+// sky, and in shade 1.0 to 1.2 (A45449, A46203S, A48001S). The cream they had, 1.5, was that of Indochina.
+const cream = 0xcfcabe
+// Painted timber, near black in A45449 and A46203S and only faintly brown in the sun.
+const brown = 0x292420
+const dark = 0x27221d
 const both = [-1, 1]
 type P2 = readonly [number, number]
 const rect = (x0: number, x1: number, y0: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
@@ -23,8 +26,8 @@ const rear = front - back
 const ends = [middle - colonial.east, middle - colonial.west] as const
 const wood = (f: Form, colour = brown, k = 1) => f.use('wood', colour, k * f.vary(0.1))
 
-// Flat brown tiles in broken bond, each with its own lift and burn.
-const burnt = [0x767069, 0x817a70, 0x6a655e, 0x898174, 0x716b63, 0x7d7569, 0x68625a]
+// Flat tiles in broken bond, sun-bleached to a grey tan (A48001S), each with its own lift and burn.
+const burnt = [0x8b867d, 0x928c82, 0x827d75, 0x979084, 0x88827a, 0x8f887d, 0x7e7971]
 type Slope = {
   rows: number
   at: (u: number, t: number) => XYZ // t runs from the top to the eave
@@ -42,8 +45,8 @@ function tiles(f: Form, { rows, at, span, up }: Slope, wide = 0.165) {
       const a = Math.max(l, (k + (i % 2) / 2) * wide),
         b = Math.min(r, (k + 1 + (i % 2) / 2) * wide - 0.006)
       if (b - a < 0.02) continue
-      f.use('tile', burnt[Math.floor(f.random() * burnt.length)], f.vary(0.13))
-      const h = 0.021 + 0.011 * f.random(),
+      f.use('tile', burnt[Math.floor(f.random() * burnt.length)], f.vary(0.07))
+      const h = 0.021 + 0.007 * f.random(),
         skew = 0.006 * (f.random() - 0.5)
       const [p, q] = [lift(at(a, e), h + skew), lift(at(b, e), h - skew)]
       f.quad(p, q, lift(at(b, t), 0.006), lift(at(a, t), 0.006))
@@ -65,9 +68,9 @@ function tiles(f: Form, { rows, at, span, up }: Slope, wide = 0.165) {
 // the wall. The wall goes on up to the boards.
 function rafters(f: Form, u0: number, u1: number, wallZ: number, eaveZ: number, high: number, low: number, c0 = u0, c1 = u1, pitch = 0.36) {
   const n = Math.round((u1 - u0) / pitch)
-  f.use('wood', 0x3d2b22)
+  f.use('wood', 0x2b2420)
   f.quad([c0, high, wallZ], [c1, high, wallZ], [u1, low, eaveZ], [u0, low, eaveZ])
-  f.use('plaster', 0xb8ab93)
+  f.use('plaster', 0x8d8474)
   f.quad([c0, low - 0.35, wallZ - 0.004], [c1, low - 0.35, wallZ - 0.004], [c1, high, wallZ - 0.004], [c0, high, wallZ - 0.004])
   for (let i = 0; i <= n; i++) {
     const u = u0 + ((u1 - u0) * i) / n
@@ -76,7 +79,7 @@ function rafters(f: Form, u0: number, u1: number, wallZ: number, eaveZ: number, 
       wood(f, 0x4c3428)
       f.bar([u, high + (low - high) * t - 0.05, wallZ + (eaveZ - wallZ) * t], [u, low - 0.05, eaveZ - 0.05], 0.075, 0.09)
     }
-    f.use('plaster', 0xa3917d, f.vary(0.1))
+    f.use('plaster', 0x61554a, f.vary(0.1))
     f.box(u, low - 0.105, eaveZ - 0.045, 0.07, 0.085, 0.012)
   }
 }
@@ -111,9 +114,9 @@ function block(f: Form) {
         run(f, flip[0], flip[1], 0, cornice(5.39, 0.12, 0.09), false)
         run(f, flip[0], flip[1], 0, cornice(5.98, 0.11, 0.08), false)
         run(f, flip[0], flip[1], 0, cornice(7.1, 0.22, 0.08), false)
-        // The green belt turns the corner. Its carving is seen on the front only.
-        f.use('tile', 0x66755c)
-        f.quad([flip[0], 5.5, 0.035], [flip[1], 5.5, 0.035], [flip[1], 5.99, 0.035], [flip[0], 5.99, 0.035])
+        // The green belt turns the corner. Its carving is a cast, see colonialPlan.ts.
+        f.use('tile', 0x4d5946)
+        f.quad([flip[0], 5.5, 0.012], [flip[1], 5.5, 0.012], [flip[1], 5.99, 0.012], [flip[0], 5.99, 0.012])
       })
     })
   f.use('plaster', cream, 0.98)
@@ -122,6 +125,9 @@ function block(f: Form) {
   for (const [a, b] of [[-half, l - 0.02], [r + 0.02, half]]) {
     run(f, a, b, 0, cornice(7.1, 0.22, 0.08))
   }
+  // Green lattice fills the wall round the window up to the boards of the eave (A48001S).
+  f.use('tile', 0x46534a)
+  f.slab([[-1.69, 7.3], [l - 0.03, 7.3], [l - 0.03, y1 - 0.1], [l + 0.1, y1 + 0.03], [r - 0.1, y1 + 0.03], [r + 0.03, y1 - 0.1], [r + 0.03, 7.3], [1.69, 7.3], [1.69, 9.26], [-1.69, 9.26]], 0, 0.006)
   // Rolled frame round the head of the window.
   f.use('plaster', cream, 0.95)
   f.tube([[l - 0.02, 7.32, 0.03], [l - 0.02, y1 - 0.14, 0.03], [l + 0.03, y1 - 0.03, 0.03], [l + 0.14, y1 + 0.03, 0.03], [r - 0.14, y1 + 0.03, 0.03], [r - 0.03, y1 - 0.03, 0.03], [r + 0.02, y1 - 0.14, 0.03], [r + 0.02, 7.32, 0.03]], 0.045, 10)
@@ -206,13 +212,21 @@ function gabled(f: Form) {
     up: [0, out / slant, rise / slant],
   })
   rafters(f, -side + 0.1, side - 0.1, 0, out, foot - 0.1, eave - 0.03, -half, half)
-  // Beam of terracotta with a round boss at every half metre.
-  const clay = 0x8c7468
+  // Beam of pinkish grey terracotta with a round boss at every half metre (A46139S, A48001S).
+  const clay = 0x7f7572
   f.use('tile', clay)
   f.box(0.03, 9.32, -0.08, 6.4, 0.22, 0.22, 0.02)
   f.use('tile', clay, 1.12)
   f.box(0.03, 9.5, -0.07, 6.4, 0.045, 0.27, 0.014)
-  for (let i = 0; i < 10; i++) disc(f, -2.36 + 0.518 * i + 0.03, 9.43, 0.035, 0.078, clay)
+  for (let i = 0; i < 10; i++) {
+    const u = -2.33 + 0.518 * i
+    f.use('tile', clay, 1.08)
+    f.tube([[u, 9.43, 0], [u, 9.43, 0.075]], 0.092, 20)
+    disc(f, u, 9.43, 0.075, 0.092, clay)
+  }
+  // Pale bed of mortar where the tiles meet it.
+  f.use('plaster', 0xa8a199)
+  f.box(0.03, 9.315, 0.045, 6.4, 0.04, 0.06, 0.012)
   for (const s of both) {
     // Its ends are drums with a ringed face.
     const u = s * 3.52 + 0.03
@@ -228,9 +242,9 @@ function gabled(f: Form) {
   jar(f, 0, 11.7, -0.12, 1.06)
   // The gable: a wall, a pale moulded rake and glazed tiles along the verge.
   const [w, y] = [2.72, 9.54]
-  f.use('plaster', 0xb3a48f)
+  f.use('plaster', 0xaca498)
   f.slab([[-w, y], [w, y], [0, 11.18]], -0.16, 0.16)
-  f.use('plaster', 0xcabda8)
+  f.use('plaster', 0xc3bcb2)
   const rake = (inner: number, outer: number, z: number, d: number) => {
     // Measured up from the line of the slope, along the vertical.
     const k = (11.2 - y) / w
@@ -239,9 +253,9 @@ function gabled(f: Form) {
     f.slab([a[0], a[1], a[2], b[2], b[1], b[0]].map((p) => [...p]), z, d)
   }
   rake(-0.27, -0.03, 0, 0.055)
-  f.use('plaster', 0xb9a78f)
+  f.use('plaster', 0xb2a799)
   rake(-0.14, -0.05, 0.05, 0.045)
-  f.use('plaster', 0xd2c6b1)
+  f.use('plaster', 0xcbc5bb)
   rake(-0.09, -0.02, 0.09, 0.04)
   f.box(0.03, 9.545, 0.02, 4.1, 0.065, 0.06, 0.01)
   // Verge tiles, blue green, lapped down the slope.
@@ -249,13 +263,13 @@ function gabled(f: Form) {
     const n = 17
     for (let i = 0; i < n; i++) {
       const [a, b] = [i / n, (i + 1.15) / n].map((t): P2 => [s * (w + 0.12) * t, 11.26 - (11.26 - 9.55) * t])
-      f.use('tile', [0x666c5f, 0x737866, 0x5b6156, 0x7b7f6b][i % 4], f.vary(0.14))
+      f.use('tile', [0x7a8584, 0x88928f, 0x707c7e, 0x8f968b][i % 4], f.vary(0.14))
       f.bar([a[0], a[1] - 0.02, 0.02], [b[0], b[1] + 0.012, 0.02], 0.1, 0.3)
     }
     f.use('tile', 0x70776a)
     f.tube([[0, 11.27, 0.1], [s * (w + 0.1), 9.61, 0.1]], 0.045, 8)
     // Hips of the skirt.
-    f.use('tile', 0x7a675a)
+    f.use('tile', 0x625852)
     f.tube([[s * turn, foot + 0.04, 0], [s * (turn + side) * 0.5, (foot + eave) / 2 + 0.03, out / 2], [s * side, eave + 0.05, out]], 0.05, 8)
   }
   // Ridge running back into the long roof.
@@ -273,21 +287,21 @@ function disc(f: Form, u: number, y: number, z: number, r: number, colour: numbe
   }
 }
 function pedestal(f: Form, u: number, y: number, z: number, w: number, h: number) {
-  f.use('stone', 0x8d7b6f, f.vary(0.05))
+  f.use('stone', 0x6d675d, f.vary(0.05))
   f.box(u, y, z, w * 0.88, h * 0.62, w * 0.88, 0.012)
-  f.use('stone', 0x9b8a78, f.vary(0.05))
+  f.use('stone', 0x78726a, f.vary(0.05))
   f.box(u, y + h * 0.58, z, w * 1.06, h * 0.12, w * 1.06, 0.02)
   f.box(u, y + h * 0.7, z, w * 0.94, h * 0.3, w * 0.94, 0.03)
 }
 // Glazed jar with a flared mouth of eight petals.
 function jar(f: Form, u: number, y: number, z: number, k = 1) {
-  f.use('tile', 0x8d8a5f, f.vary(0.06))
+  f.use('tile', 0x6d7260, f.vary(0.06))
   const p = [[0, 0.115], [0.03, 0.13], [0.1, 0.17], [0.18, 0.185], [0.26, 0.17], [0.33, 0.135], [0.39, 0.105], [0.43, 0.1], [0.48, 0.12], [0.53, 0.152], [0.56, 0.15], [0.54, 0.11], [0.46, 0.075]]
   f.lathe(u, z, p.map(([h, r]) => [y + h * k, r * k]), 56, 0.055, 8)
   // A band of curled leaves round the belly.
   for (let i = 0; i < 8; i++)
     f.at(u, y, z, 45 * i + 22, () => {
-      f.use('tile', 0x7c7a50, f.vary(0.1))
+      f.use('tile', 0x5f6553, f.vary(0.1))
       f.tube([[-0.045, 0.1 * k, 0.168 * k], [-0.05, 0.2 * k, 0.186 * k], [0, 0.29 * k, 0.17 * k], [0.05, 0.2 * k, 0.186 * k], [0.045, 0.1 * k, 0.168 * k]], 0.013 * k, 6)
     })
 }
@@ -369,7 +383,7 @@ function porch(f: Form) {
     f.slab([g(0, 4.0), g(0.3, 4.2), g(0.55, 4.5), g(0, 4.6)], 0.14, 0.5, [], true)
   }
   // Boards below the tiles.
-  f.use('wood', 0x33261f)
+  f.use('wood', 0x221c18)
   const [a, b, c, d] = [point(-1, 1, -0.06), point(1, 1, -0.06), point(1, 0, -0.55), point(-1, 0, -0.55)]
   f.quad(d, c, b, a)
 }
@@ -382,7 +396,7 @@ function doorCase(f: Form) {
   wood(f, dark)
   // Head: a wide tablet in a frame, then the beam.
   f.slab(rect(L, R, 2.94, 4.5), -0.1, 0.18, [rect(-1.14, 1.18, 3.47, 4.41), rect(-0.8, 0.85, 3.07, 3.35)])
-  f.use('wood', 0x2b201b)
+  f.use('wood', 0x211c18)
   f.quad([L, 2.9, 0.0], [R, 2.9, 0.0], [R, 4.5, 0.0], [L, 4.5, 0.0])
   // Dark up to the boards of the roof (A46139S).
   wood(f, dark, 0.9)
@@ -397,7 +411,7 @@ function doorCase(f: Form) {
     // Outer pilaster with an upright strip of green fret.
     wood(f, dark)
     f.slab(rect(a, b, 0.72, 4.45), 0, 0.19, [rect(c - 0.135, c + 0.135, 0.88, 2.97), rect(c - 0.14, c + 0.14, 3.06, 3.34)])
-    f.use('wood', 0x2b201b)
+    f.use('wood', 0x211c18)
     f.quad([a, 0.7, 0.13], [b, 0.7, 0.13], [b, 3.45, 0.13], [a, 3.45, 0.13])
     wood(f, dark, 1.12)
     f.slab(rect(c - 0.165, c + 0.165, 0.85, 3), 0.19, 0.012, [rect(c - 0.137, c + 0.137, 0.878, 2.972)])
@@ -418,9 +432,9 @@ function doorCase(f: Form) {
     f.box(m, -0.02, 0.17, w + 0.14, 0.17, 0.42, 0.015)
     // Inner post, lighter and worn, moulded in three shallow steps.
     const [p, q] = s < 0 ? [inner[0], open[0]] : [open[1], inner[1]]
-    f.use('wood', 0x43342a, 0.95)
+    f.use('wood', 0x332a23, 0.95)
     f.box((p + q) / 2, 0.02, 0.02, q - p, 2.93, 0.16, 0.012)
-    f.use('wood', 0x4c3b2f, 0.95)
+    f.use('wood', 0x3b3028, 0.95)
     f.box((p + q) / 2, 0.02, 0.09, (q - p) * 0.62, 2.9, 0.06, 0.014)
     f.box(s < 0 ? open[0] - 0.02 : open[1] + 0.02, 0.02, 0.0, 0.05, 2.9, 0.26, 0.01)
     // Hanging bracket: a chain of turned drops under a scroll.

@@ -1,7 +1,11 @@
+import { atOnce, type Turns } from './marquetry/turns.ts'
 import { fittedCours } from './cours/plan.ts'
 import { maitrise } from './maitrise.ts'
 import { maitriseTrim } from './maitriseTrim.ts'
 import { honour } from './honour.ts'
+import { illustrationPavilion } from './illustration/index.ts'
+import { intransigeantTower } from './intransigeant/index.ts'
+import { nacrolaqueKiosk } from './nacrolaque/index.ts'
 import { gant } from './gant.ts'
 import { clichy } from './clichy.ts'
 import { corne } from './river/corne.ts'
@@ -33,7 +37,7 @@ import {
 } from './kit'
 import { maumejean } from './maumejean'
 import { vitrail } from './vitrail/gallery.ts'
-import { britain } from './britain'
+import { britain } from './places/britain/index'
 import { south } from './south/index.ts'
 import { places, type Place } from './model'
 
@@ -79,6 +83,9 @@ function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   // Added later, and built in outer/. It must not disturb the shared chance.
   if (ref === '112' || ref === '106') return
+  if (kind === 'intransigeant') return intransigeantTower()
+  if (kind === 'nacrolaque') return nacrolaqueKiosk()
+  if (kind === 'illustration') return illustrationPavilion()
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
@@ -235,8 +242,9 @@ function pavilion(p: Place) {
       }
   }
 }
-export function architecture(chosen: (p: Place) => boolean = () => true) {
-  for (const p of places)
+export const architecture = (chosen?: (p: Place) => boolean) => atOnce(eachPavilion(chosen))
+export function* eachPavilion(chosen: (p: Place) => boolean = () => true): Turns<void> {
+  for (const p of places) {
     if (p.kind !== 'shops' && chosen(p))
       group(p.x, 0, p.z, p.rot, () => {
         // Italy is cast on its own, see src/italy. Its one draw keeps the
@@ -244,4 +252,6 @@ export function architecture(chosen: (p: Place) => boolean = () => true) {
         if (p.ref === '83') rnd()
         else pavilion(p)
       })
+    yield
+  }
 }

@@ -1,14 +1,14 @@
-import { Form } from '../cours/form.ts'
+import { Form, type XYZ } from '../cours/form.ts'
 import { deck, facing } from '../albert/tousShell.ts'
 import { gap, skin } from '../albert/mairieSkin.ts'
 import type { P } from './alsace.ts'
 import { backing, blocks, foot, pale, reveal, shut, wide, type Light } from './postes.ts'
-import { doorway, east, floor, hallTop, high, roomTop, rooms, step } from './centralPlan.ts'
+import { doorway, east, floor, hallTop, high, ridge, roomTop, rooms, step } from './centralPlan.ts'
 import { offset } from './postesPlan.ts'
 
-// The telephone exchange of the exhibition. Only its plan is known, so this is the plainest house
-// that fits it: smooth walls on a granite foot, flat roofs, the windows and the one door where the
-// plan has them. Its windows are milky and its door is shut, because no picture shows the inside.
+// The telephone exchange of the exhibition. Its plan and its roofs from the air are known, so this is
+// the plainest house that fits them: smooth walls on a granite foot, the windows and the one door
+// where the plan has them. Its windows are milky and its door is shut, because no picture shows the inside.
 export function central() {
   const f = new Form(82)
   walls(f, high, hallTop, (a, b, long) => {
@@ -18,14 +18,14 @@ export function central() {
     return long < 0.5 ? [[0, long, 1.1, 3.3]] : []
   })
   walls(f, rooms, roomTop, (a, b, long) => {
-    if (a[1] === b[1]) return [[long / 2 - 0.85, long / 2 + 0.85, 1.1, 2.7]]
+    if (a[1] === b[1]) return [[long / 2 - 0.85, long / 2 + 0.85, 1.1, 2.55]]
     if (a[0] !== b[0]) return []
     const at = (z: number) => a[1] - z
     return [
-      [at(4.95), at(3.15), 1.1, 2.7],
-      [at(2.8), at(1.2), 1.1, 2.7],
-      [at(-1.05), at(-2.6), 1.1, 2.7],
-      [at(-3.4), at(-4.95), 1.1, 2.7],
+      [at(4.95), at(3.15), 1.1, 2.55],
+      [at(2.8), at(1.2), 1.1, 2.55],
+      [at(-1.05), at(-2.6), 1.1, 2.55],
+      [at(-3.4), at(-4.95), 1.1, 2.55],
     ]
   })
   f.use('stone', 0x9c9484)
@@ -55,7 +55,13 @@ function walls(f: Form, line: readonly P[], top: number, find: (a: P, b: P, long
           : undefined
       const cuts = mine.map(([l, r, y0, y1]) => gap(l, r, y0, y1))
       if (door) cuts.push(gap(door[0], door[1], floor, doorway.head))
-      skin({ f, curve: () => 0, tone: blocks }, 'plaster', pale, gap(0, long, behind ? 3 : 0, top), cuts)
+      skin(
+        { f, curve: () => 0, tone: blocks },
+        'plaster',
+        pale,
+        gap(0, long, behind ? 2.6 : 0, top),
+        cuts,
+      )
       backing(f, cuts, 0, top)
       for (const [l, r, y0, y1] of mine) {
         f.use('plaster', pale, 0.95)
@@ -80,14 +86,47 @@ function walls(f: Form, line: readonly P[], top: number, find: (a: P, b: P, long
       if (long - r > 0.02) foot(f, r, long, 0, 0.03, 0.62)
     })
   })
+  if (line === high) return hip(f)
   // A thin coping stands out a little, with the flat roof behind it.
-  const [out, back] = [offset(line, 0.12, line === high), offset(line, -0.2, line === high)]
+  const [out, back] = [offset(line, 0.12), offset(line, -0.2)]
   f.use('plaster', pale, 1.06)
   line.forEach((_, i) => {
     const j = (i + 1) % line.length
-    if (!j && line === rooms) return
+    if (!j) return
     deck(f, [out[i], out[j], back[j], back[i]], top, top + 0.1)
   })
   f.use('zinc', 0x77777a)
-  deck(f, offset(line, -0.1, line === high), top - 0.2, top - 0.16)
+  deck(f, offset(line, -0.1), top - 0.2, top - 0.16)
+}
+// Pale zinc in four slopes, with a white board and gutter round the eaves and a boarded soffit.
+function hip(f: Form) {
+  const eave = offset(high, 0.6, true),
+    lip = offset(high, 0.66, true),
+    y = hallTop + 0.12
+  const end = ([, z]: P): XYZ => [
+    ridge.x,
+    ridge.y,
+    Math.max(-ridge.half, Math.min(ridge.half, z * 0.62)),
+  ]
+  f.use('plaster', 0xd9d2c2, 0.9)
+  deck(f, eave, hallTop - 0.04, hallTop)
+  eave.forEach((a, i) => {
+    const j = (i + 1) % eave.length,
+      b = eave[j]
+    f.use('zinc', 0xa9a8a2)
+    const [p, q] = [end(a), end(b)]
+    f.tri([a[0], y, a[1]], [b[0], y, b[1]], q)
+    if (p[2] !== q[2]) f.tri([a[0], y, a[1]], q, p)
+    f.use('plaster', 0xe6e0d2)
+    deck(f, [a, b, lip[j], lip[i]], hallTop - 0.06, y + 0.03)
+  })
+  f.use('zinc', 0x96958f)
+  f.tube(
+    [
+      [ridge.x, ridge.y, -ridge.half],
+      [ridge.x, ridge.y, ridge.half],
+    ],
+    0.06,
+    8,
+  )
 }

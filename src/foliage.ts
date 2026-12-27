@@ -1,16 +1,21 @@
 import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
+import { again } from './arrive.ts'
 import { file } from './files.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import { loadTrees } from './treeMesh.ts'
+import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
-import { distantCrown, plantCrowns } from './treeCrown.ts'
+import { growLimbs } from './limbs.ts'
+import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
+
+// So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
+const around = 30
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -20,7 +25,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
   try {
     const [init, scan] = await Promise.allSettled([
       loader.init(),
-      loader.loadAsync(file('./bridge/bark.ktx2')),
+      again(() => loader.loadAsync(file('./bridge/bark.ktx2'))),
     ])
     if (init.status === 'rejected') throw init.reason
     if (scan.status === 'rejected') throw scan.reason
@@ -32,18 +37,24 @@ async function loadBark(renderer: T.WebGLRenderer) {
   }
 }
 
-export async function foliageTexture(renderer: T.WebGLRenderer) {
+/** The trees as they were grown. `limbs` ends when workers have made their wood. */
+export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href) {
+  const trees = await loadTrees(url)
+  return { trees, limbs: growLimbs(trees, limbsOf) }
+}
+
+export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {
   const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, bark, slopes, plants, trees] = await Promise.all([
+  const [atlas, bark, slopes, plants, grown] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
-    loadTrees(new URL('./trees.bin', import.meta.url).href),
+    growing,
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  return { atlas, bark, slopes, plants, trees }
+  return { atlas, bark, slopes, plants, ...grown }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
@@ -71,12 +82,24 @@ export type Planting = {
   poplar?: boolean
   // The forked chestnut of the architects' club, grown limb by limb from A45607S.
   forked?: boolean
+  // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
+  // the right one of the front and the one by the fountain (A45403, A46149), and the one that
+  // hangs in beside the Spanish pavilion (A45638S). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3
+  // A chestnut with room around it: a closed dome of round heads (A46137S).
+  round?: boolean
+  // Limbed up, so its leaves begin at two fifths of its height: where a photograph taken from
+  // beside the trunk shows no leaf, and for young trees by a walk.
+  high?: boolean
+  // Its local x (0) or -x (1) points to a street some 6 m above its foot. The boughs over the
+  // footway are cut to walk under.
+  street?: 0 | 1
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
   seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
-  within?: boolean
+  within?: boolean | number
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
@@ -92,11 +115,33 @@ export const treeForm = ({
   elm,
   poplar,
   forked,
+  round,
+  traced,
+  high,
+  street,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked'
+  | 'x'
+  | 'z'
+  | 'angle'
+  | 'wall'
+  | 'airy'
+  | 'cedar'
+  | 'clipped'
+  | 'fir'
+  | 'elm'
+  | 'poplar'
+  | 'forked'
+  | 'round'
+  | 'traced'
+  | 'high'
+  | 'street'
 >) => {
+  if (street !== undefined) return (elm ? 17 : 19) + street
+  if (traced !== undefined) return 11 + traced
+  if (high) return 15 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
+  if (round) return 10
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
@@ -340,7 +385,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
 export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
   distantCrown(trees[form], form)
 
-export function grove(
+export function* grove(
   scene: T.Scene,
   { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
   trees: Planting[],
@@ -362,13 +407,22 @@ export function grove(
   decorate?.(scene, material, trunk, clock, bole)
 
   // The sky and geometry tools plant no grown trees.
+  yield
   if (grown.length) treeFeet(scene, trees, dug)
-  const showGardens = plantGardens(scene, plants, clock)
-  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, lift = 0 }: Planting) => {
+  yield
+  const showGardens = yield* plantGardens(scene, plants, clock)
+  yield
+  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)
-      .scale(new T.Vector3(h * width, h, h * width * (wall || forked ? 1 : treeDepth(angle))))
+      .scale(
+        new T.Vector3(
+          h * width,
+          h,
+          h * width * (wall || forked || traced !== undefined ? 1 : treeDepth(angle)),
+        ),
+      )
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
     return matrix.setPosition(x, lift, z)
   }
@@ -382,26 +436,45 @@ export function grove(
     clock,
     matrixOf,
   )
+  yield
 
+  let zoom = 0
   const advance = (
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
+    mirrored?: (bounds: T.Box3) => boolean,
+    /** Whether the view is that of the last frame. */
+    rests = false,
+    /** Whether a pool takes a picture from its own place, so that all goes back to the visitor soon. */
+    forPool = false,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
-    showGardens(eye, zoom)
+    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
+    // then every bed was looked at again.
+    if (Math.abs(now - zoom) > 1e-6) zoom = now
+    showGardens(eye, zoom, forPool)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
-      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      // A window shows a tree behind the visitor small and dim. Nearer than this it would
+      // also lose the leaves outside the picture.
+      if (!frustum.intersectsBox(box) || hidden?.(box))
+        return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
-    showTrees(distanceTo, eye)
+    // Trees around the visitor that only a turn of the head keeps out of the picture.
+    const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+    }
+    if (rests && !showTrees.late()) return
+    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
   }
   return Object.assign(advance, { material })
 }

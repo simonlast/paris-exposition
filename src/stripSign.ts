@@ -203,10 +203,24 @@ export function stripSign(
     for (const v of n) normal.push(...v)
     index.push(a, a + 1, a + 2, a, a + 2, a + 3)
   }
-  function strip(path: Stroke) {
+  function strip(path: Stroke): void {
     const p = path
       .filter(([x, y], i) => !i || Math.hypot(x - path[i - 1][0], y - path[i - 1][1]) > 1e-5)
       .map(([x, y]) => new T.Vector2(x, y))
+    // A strip cannot fold back on itself without losing its width, as in N, M and A.
+    // There the maker began a new piece.
+    for (let i = 1; i < p.length - 1; i++) {
+      const a = p[i]
+          .clone()
+          .sub(p[i - 1])
+          .normalize(),
+        b = p[i + 1].clone().sub(p[i]).normalize()
+      if (a.dot(b) < -0.45) {
+        const piece = (q: T.Vector2[]) => strip(q.map(({ x, y }) => [x, y]))
+        piece(p.slice(0, i + 1))
+        return piece(p.slice(i))
+      }
+    }
     const last = p.length - 1,
       closed = p[0].distanceTo(p[last]) < 1e-5
     const side = p.slice(1).map((b, i) => new T.Vector2(p[i].y - b.y, b.x - p[i].x).normalize())

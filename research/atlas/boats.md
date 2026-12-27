@@ -48,7 +48,7 @@ At [A73765X](../../public/photos/full/A73765X.jpg) x606–1875 y1153–1315, clo
 
 ## In the simulation
 
-[Atlas](README.md) · [Stair sections](../bridge-survey/poiret-pc26.md) · [Arch spacing and nets](../bridge-survey/amours.md) · [Motion test](../../tests/treadMotion.mjs) · [Feedback Q02, Q06 and I01–I03](../../FEEDBACK.md)
+[Atlas](README.md) · [Stair sections](../bridge-survey/poiret-pc26.md) · [Arch spacing and nets](../bridge-survey/amours.md) · [Motion test](../../tests/treadMotion.mjs) · [Feedback Q02, Q06 and I01–I03](../../docs/feedback.md)
 
 Use the blue boat nearest the bridge as the stair identifier. Names attached to the coloured hulls conflict across sources. Check the [April landing](../../public/photos/full/751.jpg), [May view](../../public/photos/full/A73764X.jpg), [June reverse](../../public/photos/full/A45420S.jpg) and [September quay](../../public/photos/full/A47104S.jpg) separately.
 

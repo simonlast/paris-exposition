@@ -37,6 +37,11 @@ const named = new Map<number, Finish>([
   [0xf3efe5, 'coat'],
   [0xf7f3ea, 'coat'],
   [0xd8d2c5, 'coat'],
+  // Place Clichy, one smooth pale coat with no joints and no blotches, from the
+  // beams of its gallery to the pavilions (A45571X, A45499S).
+  [0xf5f2ec, 'coat'],
+  [0xf8f5ef, 'coat'],
+  [0xcfcbc0, 'coat'],
   // La Maîtrise: stairs, columns and parapets, then the backs of the porches.
   [0xf0ece2, 'marble'],
   [0xcfc6b4, 'marble'],
@@ -44,10 +49,12 @@ const named = new Map<number, Finish>([
   [0x0b0a08, 'coat'],
   // Belgium. La Construction moderne calls its walls large plates of staff on
   // a timber frame, with no imitation of stone.
-  [0xdad0bf, 'staff'],
+  [0xd8d3cb, 'staff'],
+  [0xe1ddd6, 'staff'],
+  [0xcac5bc, 'staff'],
+  [0xa19d97, 'stone'],
+  // The curtain wall of La Maîtrise shares its former cream.
   [0xe2dac9, 'staff'],
-  [0xcdc3b1, 'staff'],
-  [0xa39b8e, 'stone'],
 ])
 
 export function classify(color: number): Finish {

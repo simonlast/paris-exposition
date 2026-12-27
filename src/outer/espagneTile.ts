@@ -7,7 +7,7 @@ import { weathered } from './masonry.ts'
 // tiles, the glazed lions, painted tiles, ironwork and leaded glass. The drawing of each is
 // read from RP-F-2012-96-156, A45542S, A45544, A45637, A45645S and A47116S.
 export const white = 0xdddedd
-export const brown = 0xa39b8b
+export const brown = 0xb3aa96
 export const grey = 0xb3b8b9
 export const iron = 0x23272a
 export const navy = 0x23355f

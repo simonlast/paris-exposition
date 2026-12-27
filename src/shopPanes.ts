@@ -16,7 +16,9 @@ import { placement } from './kit.ts'
 const hung: Matrix4[] = []
 export function hangPane(x: number, y: number, z: number, w: number, h: number, bearing = 0) {
   const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (-bearing * Math.PI) / 180)
-  hung.push(placement().multiply(new Matrix4().compose(new Vector3(x, y, z), turn, new Vector3(w, h, 1))))
+  hung.push(
+    placement().multiply(new Matrix4().compose(new Vector3(x, y, z), turn, new Vector3(w, h, 1))),
+  )
 }
 export function shopPanes() {
   const material = new MeshStandardMaterial({

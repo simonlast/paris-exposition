@@ -1701,6 +1701,28 @@ function fascia(strip: Casting['strip'], detail: boolean, a: number, b: number, 
   )
 }
 
+// Height, radius and shade up a baluster. One walks within a metre of them,
+// so the swelling is turned on a curve and only the fillets keep an edge.
+const pear: [number, number, number?][] = [
+  [0.356, 0.111, 0.7],
+  [0.397, 0.11],
+  [0.43, 0.068, 0.42],
+  [0.447, 0.064, 0.4],
+  [0.468, 0.084, 0.5],
+  [0.504, 0.117, 0.62],
+  [0.54, 0.13, 0.86],
+  [0.585, 0.128],
+  [0.64, 0.112],
+  [0.7, 0.088],
+  [0.85, 0.053, 0.86],
+  [0.935, 0.048, 0.7],
+  [0.95, 0.064, 0.52],
+  [0.992, 0.083, 0.78],
+  [1.012, 0.074, 0.62],
+  [1.062, 0.1, 0.5],
+  [1.1, 0.114, 0.29],
+]
+
 // Rol 100132 (751), crop x=5070–6720 y=2625–4425: nine pear-shaped
 // balusters each side of a square die, alternating with lamp pedestals.
 function railing({ sweep, block, panel, lathe, shell }: Casting, detail: boolean) {
@@ -1820,26 +1842,7 @@ function railing({ sweep, block, panel, lathe, shell }: Casting, detail: boolean
     const step = (end - start) / count
     for (let j = 0; j < count; j++) {
       const p = start + (j + 0.5) * step
-      if (detail)
-        lathe(
-          edge,
-          road(p),
-          p,
-          [
-            [0.356, 0.111, 0.7],
-            [0.397, 0.11],
-            [0.447, 0.064, 0.35],
-            [0.504, 0.121, 0.55],
-            [0.568, 0.128],
-            [0.782, 0.061, 0.92],
-            [0.944, 0.048, 0.68],
-            [0.977, 0.081, 0.46],
-            [1.034, 0.075, 0.68],
-            [1.1, 0.114, 0.29],
-          ],
-          iron,
-          7,
-        )
+      if (detail) lathe(edge, road(p), p, pear, iron, 14)
       else sweep(rect(edge, road(p) + 0.35, 0.137, 0.75), p - 0.073, p + 0.073, 1, () => 0, iron)
     }
   }
@@ -2473,7 +2476,7 @@ export function bridgeCasting(layer: number, web: Selection | null = access.sele
     layer === underBridge
       ? casting(118000, 116000)
       : detail
-        ? casting(40000, 48000)
+        ? casting(84000, 140000)
         : casting(12000, 8000)
   if (layer !== underBridge) {
     railing(castingSide, detail)

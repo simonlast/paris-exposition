@@ -21,7 +21,7 @@ const crooked: [x: number, z: number, y: number, tall: number, lean: number][] =
   [-18.05, -0.75, 0, 1.75, 40],
   [-18.0, -1.75, 0, 1.6, -30],
   [-17.9, -6.0, 0, 1.55, 150],
-  [-6.55, -5.75, 0, 1.75, 200],
+  [-6.62, -5.6, 0, 1.75, 300],
   [-6.4, -0.75, 0, 1.9, 10],
 ]
 export function crookedTrees() {
@@ -102,6 +102,20 @@ export function provenceGarden() {
   ball(50.35, -14.6, 0.05, 2.7)
   ball(50.7, -18.6, 0.05, 2.3)
 
+  // Loose green in the iron stand by the gate.
+  grow(
+    'pelargonium',
+    [-0.13, 0, 0.12].map((d, i) => ({
+      x: -10.79 + d,
+      y: court.ground + 0.12,
+      z: -1.05 + 0.04 * (i - 1),
+      size: 0.42,
+      height: 0.4,
+      turn: 2 * i,
+      colour: 0xe0a2a4,
+      shade: 0.1,
+    })),
+  )
   // Dark evergreens fill the gap in the west wall, behind the statue.
   for (const [x, z, r, h] of [
     [-19.6, -2.75, 0.62, 4.1],
@@ -114,31 +128,63 @@ export function provenceGarden() {
   // The tall narrow tree seen through the east arch in A45649S.
   grow('cypress', [{ x: 28.9, y: 1.02, z: -12.35, size: 1.15, height: 1.75, turn: 2, shade: 0.1 }])
 
-  // Geraniums and ivy leaves along both sills of the arcade.
-  const sill: Seedling[] = [],
+  // Boxes on both sills, as A46192S has them: a low dark layer of leaves, bare
+  // woody geraniums with small heads over it, so loose that the white pier shows
+  // between them, and a few thin sprays down the front of the wall.
+  const low: Seedling[] = [],
+    tall: Seedling[] = [],
+    spray: Seedling[] = [],
     hang: Seedling[] = []
   const r = roll(7)
-  const pinks = [0xe0a2a4, 0xd98d92, 0xebc4bd, 0xcf6f73, 0xe8dcd2]
-  for (const [x0, x1] of court.windows) {
-    for (let x = x0 + 0.12; x < x1 - 0.08; x += 0.2)
-      for (const z of [-0.33, -0.15]) {
-        const size = 1.05 + 0.5 * r()
-        sill.push({
-          x: x + 0.07 * (r() - 0.5),
-          y: court.sill + 0.12,
-          z,
-          size,
-          height: size * (0.9 + 0.35 * r()),
-          turn: 6.28 * r(),
-          colour: pinks[Math.floor(5 * r())],
-          shade: 0.1,
-        })
-      }
-    for (let x = x0 + 0.2; x < x1 - 0.1; x += 0.42)
-      if (r() > 0.3)
-        hang.push({ x, y: court.sill + 0.08, z: 0.0, size: 0.8 + 0.6 * r(), turn: (r() - 0.5) * 0.8 })
-  }
-  grow('pelargonium', sill)
+  const pinks = [0xe0a2a4, 0xd98d92, 0xebc4bd, 0xb8545c, 0xe8dcd2]
+  court.windows.forEach(([x0, x1], window) => {
+    const wide = x1 - x0,
+      high = window ? 0.62 : 0.86
+    for (let x = x0 + 0.1; x < x1 - 0.06; x += 0.11) {
+      const size = 0.55 + 0.2 * r()
+      low.push({
+        x: x + 0.06 * (r() - 0.5),
+        y: court.sill + 0.12,
+        z: -0.2 + 0.18 * (r() - 0.5),
+        size,
+        height: size * (0.55 + 0.35 * r()),
+        turn: 6.28 * r(),
+        colour: pinks[Math.floor(5 * r())],
+        shade: 0.3,
+      })
+    }
+    for (let x = x0 + 0.15; x < x1 - 0.1; x += 0.13 + 0.12 * r()) {
+      // Thinner towards the east end of the wide box, where the light comes through.
+      const t = (x - x0) / wide
+      if (!window && t > 0.55 && r() < 0.3) continue
+      const size = high * (0.72 + 0.4 * r()) * (window ? 1 : 1.08 - 0.25 * t)
+      tall.push({
+        x,
+        y: court.sill + 0.12,
+        z: -0.25 + 0.14 * (r() - 0.5),
+        size,
+        height: size * (0.85 + 0.25 * r()),
+        turn: 6.28 * r(),
+        colour: pinks[Math.floor(5 * r())],
+        shade: 0.15,
+      })
+    }
+    for (let x = x0 + 0.2; x < x1 - 0.1; x += 0.3) {
+      const t = (x - x0) / wide
+      if (r() < (window ? 0.45 : 0.6 - 0.45 * t)) continue
+      spray.push({
+        x,
+        y: court.sill + 0.13,
+        z: -0.06,
+        size: 0.6 + 0.55 * r(),
+        turn: 0.7 * (r() - 0.5),
+        shade: 0.1,
+      })
+    }
+  })
+  grow('leggy', tall)
+  grow('trailer', spray)
+  grow('pelargonium', low)
 
   pottedPelargoniums(
     ledgePots.map(({ x, z, size }) => ({
@@ -191,7 +237,7 @@ export function provenceGarden() {
         turn: a,
       })
     }
-  grow('ivy', hang)
+  grow('trailer', hang)
 
   // Leaves on the crooked trees, thin enough for the stems to show.
   const leaves: Seedling[] = []

@@ -55,17 +55,27 @@ export function slatHut() {
     sheet(8, 1, (u, v) => roof(1 - u, 0, 0.07 * v), 0xb4aea2),
     sheet(8, 1, (u, v) => roof(u, 1, 0.07 * v), 0xb4aea2),
   )
+  // The boards stand on the gravel, nailed to two rails between posts. A47983 looks at their
+  // bare face from the west, so posts and rails stand behind it, inferred.
   for (const [from, to] of [
     [z0 - 2.9, z0 - 0.4],
     [z1 + 0.5, z1 + 6.6],
-  ])
+  ]) {
+    const n = Math.ceil((to - from) / 2)
+    for (let k = 0; k <= n; k++) {
+      const z = from + 0.05 + ((to - from) * k) / n
+      parts.push(slab(x1 + 0.1, -0.1, z, 0.08, 1.56, 0.08, wood))
+    }
+    for (const y of [0.3, 1.15])
+      parts.push(slab(x1 + 0.036, y, (from + to) / 2 + 0.05, 0.045, 0.08, to - from + 0.12, wood))
     for (let z = from; z < to; z += 0.185) {
       const tone = shade(0xb9b0a1, 0.88 + 0.16 * roll())
       parts.push(
-        slab(x1, 0.04, z + 0.09, 0.03, 1.5 + 0.02 * roll(), 0.18, (_x, y, Z) =>
+        slab(x1, -0.06, z + 0.09, 0.03, 1.6 + 0.02 * roll(), 0.18, (_x, y, Z) =>
           shade(tone, 0.86 + 0.18 * cloud(Z * 30, y * 1.6)),
         ),
       )
     }
+  }
   return fuse(...parts)
 }

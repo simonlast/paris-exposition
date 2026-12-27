@@ -91,6 +91,19 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Plates: A47122S and A47125S, two faces of the pylon with the same carving, about 160 by 535 plate pixels each. Sculptor not known to us.
 - Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `tools/court_builder_head.py` then brings the head onto the outline and the locks of the plate. `panel.py` cuts the mesh.
 - Seen: the whole figure, a nude with a mallet in the raised hand and a tool in the other, hair and drapery blown back. Inferred: the depth, 6 cm, and that all four faces carry it.
+
+## Ironworkers over the portals of Nancy
+
+- Plate: A47973, square on, the frieze 1,450 pixels wide. Sculptor not known to us.
+- Shape: `tools/nancy_shapes.py` holds every head, arm, apron, tool and machine part as traced on the plate. `tools/nancy_frieze.py` slides each outline to its own shadow, lays the forms over each other and cuts the finer lines from `relief.py`, which sharpens with Swin2SR (Apache 2.0) and takes surface directions from Marigold (OpenRAIL++). `panel.py` packs it.
+- Seen: every outline, the folds, the grate and the places where daylight shows through. Inferred: the depth, up to 16 cm, the back, and the frieze over the east portal. The narrow sides of the ring carry the middle of the frieze, as the far one does in the plate.
+
+## Slabs on the pylons of Nancy
+
+- Plates: A46213S from the right, about 260 pixels wide, and CNAM-II-57 from straight ahead, about 100 pixels wide each.
+- Shape: `tools/nancy_pylons.py`, leaf by leaf, then `panel.py`.
+- Seen: frame, bar and panels, the right rosette, discs and rings, the garland's large leaves, flowers and dark hollows at their heights, and that the slab stands out about 14 cm. The left panel is read from CNAM-II-57 alone and is rougher. Inferred: small leaves between the large ones, the garland on the inner edge, which repeats the outer one because its hollows sit at the same heights, and the foot behind the geraniums.
+
 ## Girl with a flower basket, French gallery
 
 - Plates: A47113 (Auguste Léon, 26 September 1925, CC0) from the front, A45594S and A45595S (Roger Dumas, 22 June 1925, CC BY-SA 4.0) from her left side, about 100 pixels high. Sculptor not known. White marble.

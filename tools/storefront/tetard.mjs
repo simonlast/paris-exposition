@@ -43,9 +43,12 @@ function beaten(
   const curve = points.length > 2 ? new CatmullRomCurve3(points, false, 'centripetal') : null
   const length = curve ? curve.getLength() : points[0].distanceTo(points[1])
   const n = Math.max(2, 2 * Math.round(length / blow))
-  const line = curve
-    ? curve.getSpacedPoints(n)
-    : Array.from({ length: n + 1 }, (_, i) => points[0].clone().lerp(points[1], i / n))
+  // Painted bar is even. On beaten iron no two blows are equally far apart or as deep.
+  const plain = print === 'white' || print === 'steel'
+  const line = Array.from({ length: n + 1 }, (_, i) => {
+    const t = (i + (plain || !i || i === n ? 0 : 0.7 * (random() - 0.5))) / n
+    return curve ? curve.getPointAt(t) : points[0].clone().lerp(points[1], t)
+  })
   finish ??= forges[turn++ % 3]
   const o = part(finish, print, { fill: 0.35, tint }),
     e = part(finish, print, { fill: 0.35, tint })
@@ -56,6 +59,8 @@ function beaten(
   const face = [],
     sides = [[], []]
   line.forEach((p, i) => {
+    // Ridges are rubbed bright, hollows stay dark.
+    const glint = plain ? 1 : i % 2 ? 0.55 + 0.4 * random() : 1.2 + 0.9 * random() ** 2
     const a = line[Math.max(0, i - 1)],
       b = line[Math.min(n, i + 1)]
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
@@ -77,7 +82,7 @@ function beaten(
       )
     }
     const top = (s) => front + lift - low * (s ? 0.55 : 1) - (s ? Math.min(0.0016, 0.12 * half) : 0)
-    face.push([-1, 0, 1].map((s) => v(o, s, top(s), 0.24 * (s + 1), i % 2 ? 0.8 : 1.12)))
+    face.push([-1, 0, 1].map((s) => v(o, s, top(s), 0.24 * (s + 1), glint)))
     if (i % 2 && i !== n) return
     for (const k of [0, 1]) {
       const s = 2 * k - 1
@@ -132,7 +137,7 @@ const run = (x, y, u, v, w, o = {}) => beaten([at(x, y, o.at), at(u, v, o.at)], 
     const deep = y < 344 && y < slope ? 1 : 0
     // The cloth is seamed over the two uprights behind it.
     const seam = Math.exp(-(((x - 783) / 9) ** 2)) + Math.exp(-(((x - 1216) / 9) ** 2))
-    return (deep ? 0.055 : 0.105) * (1 - 0.2 * seam) * (1 + 0.08 * Math.sin(x * 0.021 + y * 0.013))
+    return (deep ? 0.065 : 0.125) * (1 - 0.2 * seam) * (1 + 0.08 * Math.sin(x * 0.021 + y * 0.013))
   }
   grid(o, cols.length - 1, lines.length - 1, (u, v) => {
     const i = Math.round(u * (cols.length - 1)),
@@ -169,7 +174,7 @@ const mid = [247, 277]
 // apart: over the top, left, below, right.
 const reach = [78, 72, 65.5, 56, 54, 50, 45, 39, 35, 30, 26, 20, 17, 13, 10, 7.5, 5.5, 3]
 const large = [
-  560, 320, 530, 313.5, 500, 305, 470, 294, 440, 281, 410, 264.5, 380, 246.5, 350, 229, 320, 215, 285,
+  584, 323, 530, 313.5, 500, 305, 470, 294, 440, 281, 410, 264.5, 380, 246.5, 350, 229, 320, 215, 285,
   203.5,
 ]
 for (let i = 0; i < reach.length * 3 - 2; i++) {
@@ -186,7 +191,11 @@ for (const [name, map] of Object.entries(mirror)) {
     pairs(large, map),
     (t) =>
       size(
-        t < 0.16 ? 16 : 16 - 4.2 * Math.min(1, (t - 0.16) / 0.14) - 5.5 * Math.max(0, (t - 0.68) / 0.32),
+        t < 0.09
+          ? 4 + 12 * (t / 0.09) ** 0.7
+          : t < 0.16
+            ? 16
+            : 16 - 4.2 * Math.min(1, (t - 0.16) / 0.14) - 5.5 * Math.max(0, (t - 0.68) / 0.32),
       ),
     scroll,
   )
@@ -241,10 +250,10 @@ for (const x of [416, 434, 1579, 1595])
   const inner = ring.map(([x, y]) => [1003.5 + (x - 1003.5) * 0.984, 454.7 + (y - 454.7) * 0.955])
   for (let i = 0; i < 8; i++) {
     const j = (i + 1) % 8
-    // Between the clips the strip is dark steel.
-    const pieces = i === 1 || i === 5 ? [[0, 0.09, 'white'], [0.09, 0.91, 'steel'], [0.91, 1, 'white']] : [[0, 1, 'white']] // prettier-ignore
-    for (const [t, u, print] of pieces) {
-      const o = part(print === 'white' ? 'goods' : 'steel', print, { fill: 0.5 })
+    // Between the clips the strip is a shade darker.
+    const pieces = i === 1 || i === 5 ? [[0, 0.09, 1], [0.09, 0.91, 0.62], [0.91, 1, 1]] : [[0, 1, 1]] // prettier-ignore
+    for (const [t, u, tint] of pieces) {
+      const o = part('goods', 'white', { fill: 0.5, tint })
       const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
       const [a, b] = [mix(ring[i], ring[j], t), mix(ring[i], ring[j], u)],
         [c, d] = [mix(inner[i], inner[j], t), mix(inner[i], inner[j], u)]
@@ -280,8 +289,9 @@ for (const x of [416, 434, 1579, 1595])
 }
 // Letters cut from flat silvered bar, each stroke measured on the plate.
 {
-  const o = { front: 0.031, deep: 0.02, blow: 0.03, bite: 0.0001, print: 'white', finish: 'goods' }
-  const stroke = (w, ...list) => beaten(pairs(list), size(w), o)
+  const o = { front: 0.031, deep: 0.02, bite: 0, print: 'white', finish: 'goods' }
+  const stroke = (w, ...list) =>
+    beaten(pairs(list), size(w), { ...o, blow: list.length > 4 ? 0.005 : 0.03 })
   const line = (w, x, y, u, v) => stroke(w, x, y, u, v)
   for (const x of [595, 821]) {
     line(9, x - 43, 409, x + 43, 409)
@@ -376,7 +386,8 @@ for (const s of both) {
   post(jamb, door + 0.012, size(27, door), 0.07)
   const a = V(s * 0.955, 0, -0.012),
     b = V(s * 0.432, 0, door + 0.02)
-  const l = a.distanceTo(b),
+  // The bars run into the posts at both ends.
+  const l = a.distanceTo(b) + 0.06,
     face = Math.atan2(s * (a.z - b.z), Math.abs(a.x - b.x))
   for (const [y, w, d, blow] of [
     [2.7, 0.05, 0.05, 0.0065],
@@ -414,7 +425,7 @@ for (const s of both) {
     [1060, 1162],
   ])
     // prettier-ignore
-    knob(at(x, y, door + 0.03), 0.0095)
+    knob(at(x, y, door + 0.03), 0.0075, 'iron')
   // A dappled yoke with a curl at each end.
   const end = [838, 1164, 846, 1160, 842, 1170, 828, 1172, 818, 1163, 823, 1152, 840, 1149]
   const back = Array.from({ length: 7 }, (_, i) => [2010 - end[12 - 2 * i], end[13 - 2 * i]]).flat()
@@ -423,17 +434,17 @@ for (const s of both) {
     (t) => size(6 + 7 * Math.sin(Math.PI * t) ** 2, door),
     { front: door + 0.036, deep: 0.03, blow: 0.0085, bite: 0.0034, skew: 0.35 },
   )
-  // Round mirror in a double silver hoop with bosses. It hangs behind the glass of the
+  // Round mirror in a dark band with a thin bright edge and small bosses. It hangs behind the glass of the
   // door, because the street lies over its cords in the plate, on two twisted cords.
   const hang = door - 0.036
   const c = at(1003, 1272.5, hang)
   const R = size(97, hang)
   // Its glass is the shared pane of src/tetard.ts, silvered: it mirrors the shop opposite.
-  for (const [r, w, z] of [[R - 0.008, 0.0045, 0.008], [R + 0.004, 0.0035, 0.004]]) // prettier-ignore
-    tube(Array.from({ length: 73 }, (_, i) => V(c.x + r * Math.cos((i * Math.PI) / 36), c.y + r * Math.sin((i * Math.PI) / 36), c.z + z)), w, 'silver', { finish: 'silver', sides: 6 }) // prettier-ignore
+  for (const [r, w, z, print, finish] of [[R - 0.012, 0.003, 0.009, 'silver', 'steel'], [R - 0.001, 0.0095, 0.002, 'lacquer', 'gloss']]) // prettier-ignore
+    tube(Array.from({ length: 145 }, (_, i) => V(c.x + r * Math.cos((i * Math.PI) / 72), c.y + r * Math.sin((i * Math.PI) / 72), c.z + z)), w, print, { finish, sides: 8 }) // prettier-ignore
   for (const a of [46, 56, 66, 114, 124, 134, 206, 217, 228, 239, 301, 312, 323, 334]) {
     const t = (a * Math.PI) / 180
-    knob(V(c.x + (R + 0.006) * Math.cos(t), c.y + (R + 0.006) * Math.sin(t), c.z + 0.008), 0.0055)
+    knob(V(c.x + (R + 0.001) * Math.cos(t), c.y + (R + 0.001) * Math.sin(t), c.z + 0.011), 0.0045)
   }
   // The right pair of clips sits a little lower.
   for (const [s, ys] of [
@@ -490,8 +501,8 @@ function twisted(from, to, radius) {
     tube(strand, 0.52 * radius, 'canvas', { finish: 'goods', sides: 6, tint: 0.17 })
   }
 }
-function knob(p, r) {
-  const o = part('silver', 'silver')
+function knob(p, r, metal = 'silver') {
+  const o = part(metal, metal)
   grid(o, 10, 4, (u, v) => {
     const a = 2 * Math.PI * u, b = (v * Math.PI) / 2 // prettier-ignore
     return [p.x + r * Math.cos(a) * Math.cos(b), p.y + r * Math.sin(a) * Math.cos(b), p.z + r * 0.8 * Math.sin(b)]

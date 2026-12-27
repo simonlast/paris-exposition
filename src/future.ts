@@ -254,7 +254,7 @@ export const future: Target[] = [
       'Where does the post cross the letters on the falling canvas? Check both ends of the roller against the towers.',
     related: 'A47154',
     preview: './photos/A73232XS.jpg',
-    full: './photos/full/A73232XS.jpg',
+    full: '../research/photographs/full/A73232XS.jpg',
     size: '2560 × 1899',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -316,7 +316,7 @@ export const future: Target[] = [
       'How high is the parapet above the springing of the arches? Compare the profile with the rebuilt crossing before using it to place the 1925 camera.',
     related: 'A73764X',
     preview: './photos/PH2641.jpg',
-    full: './photos/full/PH2641.jpg',
+    full: '../research/photographs/full/PH2641.jpg',
     size: '6096 × 4558',
   },
   {
@@ -370,7 +370,8 @@ export const future: Target[] = [
     question: p.detail,
     related: '751',
     preview: './photos/controls/' + p.id + '-preview.jpg',
-    full: './photos/controls/' + p.id + '.jpg',
+    // Too large for the site, which never shows it.
+    full: '../research/photographs/controls/' + p.id + '.jpg',
     size: p.width + ' × ' + p.height,
     license: p.license,
     licenseUrl: p.licenseUrl,

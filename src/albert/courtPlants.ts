@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { grow, type Seedling } from '../bedding.ts'
-import { climber, hedge, lawn, ledge, poplar, soil } from '../gardens.ts'
+import { climber, grassGround, hedge, ledge, poplar, soil, turfed } from '../gardens.ts'
 import { group, within } from '../kit.ts'
 import { colonial } from './colonialPlan.ts'
 import { courtFrame } from './court.ts'
@@ -8,14 +8,12 @@ import { bed, greens, pierSpots, strays, piers, poplars, turf, type P2 } from '.
 
 // Planting of the flower court. The round bed is A46203S and A46204S:
 // geraniums with cream-edged leaves and orange heads, a skirt of dark red
-// bloodleaf that hangs over the kerb, and pink geraniums in the elephants' pots.
+// leaves that hangs over the kerb, and pink geraniums in the elephants' pots.
 const dice = (i: number) => {
   const v = Math.sin(i * 91.7 + 1.3) * 43758.5453
   return v - Math.floor(v)
 }
-// The plates show these leaves duller and more purple than in the Lambert garden.
-const plum = (plants: Seedling[]) => plants.map((p, i) => ({ ...p, colour: [0x6e5f80, 0x605172, 0x7b6a8a][i % 3] }))
-const orange = [0xa84a2c, 0xb05434, 0x9e4327, 0xaf5c3d]
+const orange = [0xc4744a, 0xcc8058, 0xb96a42, 0xd08c66]
 const rose = [0xe7b3b4, 0xecc4c2, 0xe09fa4]
 const lean = (x: number, z: number) => new Vector3(x, 1, z).normalize()
 const inside = (line: readonly P2[], x: number, z: number) => {
@@ -84,7 +82,7 @@ function roundBed() {
   }
   grow('edged', flowers)
   grow('edgedLeaf', leaves)
-  grow('bloodleaf', plum(skirt))
+  grow('plumleaf', skirt)
   soil([...flowers, ...leaves], 0.12)
   // Shoots that hang over the skirt, and small green stuff on the ledge.
   grow(
@@ -102,10 +100,10 @@ function roundBed() {
   const moss: Seedling[] = []
   for (let i = 0; i < 28; i++) {
     const side = i % 4,
-      t = 1.06 * (dice(i + 500) - 0.5),
-      o = 0.44 + 0.05 * dice(i + 520)
+      t = 0.54 * (dice(i + 500) - 0.5),
+      o = 0.262 + 0.022 * dice(i + 520)
     const [x, z] = [[t, o], [t, -o], [o, t], [-o, t]][side]
-    moss.push({ x: bed.x + x, y: 0.415, z: bed.z + z, size: 0.24 + 0.14 * dice(i + 540), height: 0.1 + 0.12 * dice(i + 560), turn: i })
+    moss.push({ x: bed.x + x, y: 0.445, z: bed.z + z, size: 0.24 + 0.14 * dice(i + 540), height: 0.1 + 0.12 * dice(i + 560), turn: i })
   }
   grow('sprig', moss)
   soil(moss, 0.12)
@@ -135,27 +133,12 @@ function roundBed() {
   grow('leggy', potted)
 }
 
-// Turf laid in strips up to the slanting borders.
+// One sheet of turf up to the slanting borders. Laid in strips, the ground showed in every joint.
 function turfs() {
-  const step = 0.5
-  for (const line of greens) {
-    const xs = line.map((p) => p[0]),
-      zs = line.map((p) => p[1])
-    const z0 = Math.min(...zs),
-      z1 = Math.max(...zs)
-    for (let x = Math.min(...xs); x < Math.max(...xs) - 0.05; x += step) {
-      const mid = x + step / 2
-      let from: number | undefined
-      for (let z = z0; z <= z1 + 0.1; z += 0.1) {
-        const green = z <= z1 && inside(line, mid, z + 0.05)
-        if (green && from === undefined) from = z
-        if (!green && from !== undefined) {
-          if (z - from > 0.25) lawn(mid, (from + z) / 2, step, z - from, turf)
-          from = undefined
-        }
-      }
-    }
-  }
+  greens.forEach((line, i) => {
+    grassGround('court-green-' + i, line, () => turf)
+    turfed(line, () => turf)
+  })
 }
 // Patches of dark leaves with a few yellow flowers (A45446S, A45405).
 function patches() {
@@ -184,7 +167,7 @@ function patches() {
   for (let i = 0; i < 44; i++)
     white.push({ ...oval(0.99 + 0.05 * dice(i + 430), (i * Math.PI) / 22), size: 0.9 + 0.2 * dice(i + 440), height: 0.8, turn: i, colour: 0xe9e8df })
   grow('lobelia', white)
-  grow('bloodleaf', plum([...dark, ...low]))
+  grow('plumleaf', [...dark, ...low])
   grow('edged', leafy)
   soil([...dark, ...low, ...leafy], 0.32)
 }

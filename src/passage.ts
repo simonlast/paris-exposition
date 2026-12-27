@@ -1,4 +1,4 @@
-import { clearGround } from './model.ts'
+import { clearGround, walkable } from './model.ts'
 import { quayHeight, quayRoom, underRoom } from './quayFloor.ts'
 
 // Ways on the lower floor: along both quays and through the passages that join
@@ -7,7 +7,7 @@ type Ground = { x: number; z: number }
 // The low quay in the open, where nothing passes over it.
 export const onQuay = (x: number, z: number) =>
   quayRoom(x, z) && quayHeight(x, z)! < -1 && !clearGround(x, z)
-const open = (x: number, z: number) => underRoom(x, z) || onQuay(x, z)
+const open = (x: number, z: number) => underRoom(x, z) || (onQuay(x, z) && walkable(x, z))
 
 const cell = 0.5
 function direct(a: Ground, b: Ground) {

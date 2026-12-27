@@ -1,7 +1,9 @@
+import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { basket, bunch, dark, drop, ivory, lace, shade, strokes } from './parkCarving.ts'
+import { noise } from './coaster.ts'
 import { rain, wear } from './wear.ts'
-import { awnings, bay, bays, deckLevel, gate, highUntil, isTower, pitch, post, tower } from './parkPlan.ts'
+import { awnings, bay, bays, deckLevel, gate, stage, stages, highUntil, isTower, pitch, post, tower } from './parkPlan.ts'
 
 // The plaster front of the amusement park, one bay at a time, in the frame of parkPlan.ts. Each
 // form stands on the deck with its middle on x 0, and src/cours/index.ts sets its copies in a row.
@@ -263,8 +265,9 @@ export function parkGate() {
   const ground = -deckLevel - 0.1
   const [start, end] = [gate.top[0][0], gate.towers[1] + half + 0.45]
   f.use('plaster', wall)
+  // East of the station the wall ends in a slanting bracket.
   const over = gate.top.map(([x, y]): P => [x, y]).reverse()
-  f.slab([[start, gate.foot], [opening.l, gate.foot], [opening.l, opening.y], [opening.r, opening.y], [opening.r, ground], [end, ground], [end, 8.15], ...over], -0.28, 0.24, [], true)
+  f.slab([[start, 1.95], [start + 2, gate.foot], [opening.l, gate.foot], [opening.l, opening.y], [opening.r, opening.y], [opening.r, ground], [end, ground], [end, 8.15], ...over], -0.28, 0.24, [], true)
   f.use('plaster', ivory)
   for (let i = 1; i < gate.top.length; i++) {
     const [[a, b], [c, d]] = [gate.top[i - 1], gate.top[i]]
@@ -273,7 +276,8 @@ export function parkGate() {
   // Reveals of the opening, and the timber that carries the wall towards the station.
   for (const x of [opening.l, opening.r]) f.box(x, x < -60 ? gate.foot : ground, -0.24, 0.2, opening.y - (x < -60 ? gate.foot : ground), 0.5)
   f.box((opening.l + opening.r) / 2, opening.y - 0.05, -0.24, opening.r - opening.l + 0.2, 0.2, 0.5)
-  for (let x: number = opening.l; x >= start; x -= pitch / 2) {
+  // The bracket at the end hangs free over the wall of the street.
+  for (let x: number = opening.l; x >= start + 4; x -= pitch / 2) {
     f.use('wood', board, f.vary(0.08))
     f.box(x, ground, -0.22, 0.24, gate.foot - ground + 0.3, 0.24, 0.01)
     f.bar([x, 1.2, -0.3], [x, ground, -1.6], 0.12)
@@ -297,7 +301,105 @@ export function parkGate() {
       f.box(0, sides, -deep - 0.05, 2 * half, spring - sides, 0.08)
       frame(f, half - 0.18, sides, spring - 0.15, deep)
     })
+  weather(f, [start, end], ground)
+  landingStages(f)
   return f
+}
+// The top of the wall of the gateway at `x`.
+const wallTop = (x: number) => {
+  const i = Math.max(1, gate.top.findIndex(([a]) => a >= x))
+  const [[a, b], [c, d]] = [gate.top[i - 1], gate.top[i]]
+  return b + ((d - b) * Math.min(1, Math.max(0, (x - a) / (c - a))))
+}
+// The gateway is of the same plaster as the hill behind it, skimmed on in sheets (A48037S). It turns
+// its back to the sun all day, so only its hollows, seams and stains tell it from a cut-out. No
+// photograph shows them here: they repeat what the hill and the bays show, and are inferred.
+const sheet = { wide: 2.3, high: 2.05 }
+function weather(f: Form, [start, end]: [number, number], ground: number) {
+  const { half, spring, eye, opening } = gate
+  const tower = (x: number) => gate.towers.find((t) => Math.abs(x - t) < half + 0.4)
+  const wet = rain(21, [], ground)
+  wear(f, 'plaster', 0.44, (x, y, z, up) => {
+    const over = tower(x) !== undefined && y > 7
+    const drop = (from: number, long: number) => (y < from + 0.03 ? Math.exp((y - from) / long) : 0)
+    const under = Math.max(drop(over ? spring : wallTop(x), 1.7), over ? 0.8 * drop(eye - 0.45, 1.2) : 0)
+    const runs = under * noise(x * 3.7 + z + 3, y * 0.14) ** 1.8
+    const own = noise(Math.floor((x - start) / sheet.wide) * 5.3, Math.floor((y - ground) / sheet.high) * 7.1)
+    // Splashes and soot at the foot of the wall, and along the edge over the road.
+    const low = y < ground + 1.3 ? 0.14 * (1 - (y - ground) / 1.3) * noise(x * 2.6, y) : 0
+    return 0.07 + wet(x, y, z, up) - 0.34 * runs - 0.05 * own - low
+  })
+  // Hollows and swellings of a hand's breadth, as slopes only: the wall itself stays straight.
+  const swell = (x: number, y: number) => 0.075 * (0.65 * noise(x * 1.5 + 2, y * 0.42) + 0.35 * noise(x * 3.4, y * 1.2 + 6))
+  const part = f.parts.get('plaster')!
+  for (let i = 0; i < part.count; i++) {
+    const [x, y, z] = part.p.subarray(3 * i, 3 * i + 3)
+    if (part.n[3 * i + 2] < 0.99 || Math.abs(z + 0.034) > 0.03) continue
+    const n = new Vector3((swell(x - 0.05, y) - swell(x + 0.05, y)) / 0.1, (swell(x, y - 0.05) - swell(x, y + 0.05)) / 0.1, 1).normalize()
+    part.n.set([n.x, n.y, n.z], 3 * i)
+  }
+  // Seams between the sheets, filled by hand and opened again by the weather.
+  const wide = (x: number, y: number) => 0.004 + 0.014 * noise(x * 1.7, y * 1.3 + 8)
+  const face = (x: number, y: number) => {
+    const t = tower(x)
+    if (y > wallTop(x) - 0.1) return t !== undefined && Math.abs(x - t) < half - 0.03 && y < spring - 0.1 && Math.hypot(x - t, y - eye) > 0.62
+    return x > start + 2 && x < end - 0.05 && (x > opening.r + 0.15 || (y > gate.foot + 0.2 && (x < opening.l - 0.15 || y > opening.y + 0.2)))
+  }
+  const seam = (at: (t: number) => P, long: number) => {
+    const n = Math.ceil(long / 0.32)
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [at((i / n) * long), at(((i + 1) / n) * long)]
+      if (!face(...a) || !face(...b) || noise(a[0] * 0.9 + 4, a[1] * 0.9) < 0.3) continue
+      const flat = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1])
+      const [u, v] = [wide(...a), wide(...b)]
+      f.use('plaster', wall, 0.66)
+      if (flat) f.quad([a[0], a[1] - u, seamAt(a[0])], [b[0], b[1] - v, seamAt(b[0])], [b[0], b[1] + v, seamAt(b[0])], [a[0], a[1] + u, seamAt(a[0])])
+      else f.quad([a[0] - u, a[1], seamAt(a[0])], [a[0] + u, a[1], seamAt(a[0])], [b[0] + v, b[1], seamAt(b[0])], [b[0] - v, b[1], seamAt(b[0])])
+    }
+  }
+  // The towers stand 1.5 cm proud of the wall.
+  const seamAt = (x: number) => (tower(x) === undefined ? -0.037 : -0.022)
+  const shake = (t: number, k: number) => 0.03 * (noise(t * 1.1, k * 3.3) - 0.5)
+  for (let x = start + sheet.wide, k = 1; x < end; x += sheet.wide, k++) seam((t) => [x + shake(t, k), ground + t], spring - ground)
+  for (let y = ground + sheet.high, k = 40; y < spring; y += sheet.high, k++) seam((t) => [start + t, y + shake(t, k)], end - start)
+}
+// Flat roofs on thin posts over floating decks. The posts, their spacing and the rail are inferred.
+function landingStages(f: Form) {
+  const { water, deck: top, roof } = stage
+  for (const { l, r, near, far, tone } of stages) {
+    const [mid, long] = [(l + r) / 2, r - l]
+    f.use('wood', 0x4a4540)
+    f.box(mid, water - 0.5, (near + far) / 2, long + 0.7, top - water + 0.42, far - near + 0.7, 0.03)
+    for (let x = l - 0.2; x < r + 0.2; x += 0.24) {
+      f.use('wood', 0xa89c86, f.vary(0.12))
+      f.box(x + 0.12, top - 0.08, (near + far) / 2, 0.225, 0.08, far - near + 0.7, 0.006)
+    }
+    const n = 5
+    f.use('wood', 0xd6cfbf)
+    for (let i = 0; i <= n; i++)
+      for (const z of [near + 0.15, far - 0.15]) {
+        const x = l + 0.15 + ((long - 0.3) * i) / n
+        f.box(x, top, z, 0.13, roof - top, 0.13, 0.012)
+        if (i < n) f.bar([x, roof - 0.55, z], [x + 0.55, roof - 0.05, z], 0.07)
+        if (i) f.bar([x, roof - 0.55, z], [x - 0.55, roof - 0.05, z], 0.07)
+      }
+    f.box(mid, roof - 0.02, near + 0.15, long, 0.14, 0.1)
+    f.box(mid, roof - 0.02, far - 0.15, long, 0.14, 0.1)
+    for (let i = 0; i <= n; i++) f.box(l + 0.15 + ((long - 0.3) * i) / n, roof - 0.02, (near + far) / 2, 0.1, 0.12, far - near)
+    // Boards under tarred cloth in sheets, whose seams show from above.
+    f.use('wood', 0x9b907c)
+    f.box(mid, roof + 0.1, (near + far) / 2, long + 0.5, 0.05, far - near + 0.5)
+    f.use('roughcast', tone)
+    f.box(mid, roof + 0.15, (near + far) / 2, long + 0.56, 0.05, far - near + 0.56, 0.01)
+    f.use('roughcast', tone, 0.84)
+    for (let i = 1; i < n; i++) f.box(l + (long * i) / n, roof + 0.2, (near + far) / 2, 0.09, 0.02, far - near + 0.5)
+    // Rail on the side of the bank and at both ends.
+    f.use('wood', 0xd6cfbf)
+    for (const y of [0.5, 0.95]) {
+      f.box(mid, top + y, near - 0.05, long, 0.06, 0.05)
+      for (const x of [l, r]) f.box(x, top + y, (near + far) / 2 - 0.6, 0.05, 0.06, far - near - 1.4)
+    }
+  }
 }
 
 export function parkLace(fine: boolean) {
@@ -408,7 +510,7 @@ function cloth(f: Form) {
     const p = (x: number, t: number, drop = 0): XYZ => [x, 3.55 - 1.45 * t - 0.12 * Math.sin(Math.PI * t) - drop, 0.17 + 2.35 * t]
     const strips = Math.round((r - l) / 0.11)
     for (let i = 0; i < strips; i++) {
-      f.use('leaf', i % 2 ? 0xbcb29d : 0x8f8672)
+      f.use('weave', i % 2 ? 0xdcc497 : 0xb39b70)
       const [x, X] = [l + ((r - l) * i) / strips, l + ((r - l) * (i + 1)) / strips]
       for (let j = 0; j < n; j++) {
         f.quad(p(x, (j + 1) / n), p(X, (j + 1) / n), p(X, j / n), p(x, j / n))

@@ -15,8 +15,8 @@ export type Fold = {
   depth: number
   pleats?: number
 }
-const blend = 0.022
-function distance(limbs: Limb[], x: number, y: number, z: number) {
+const soft = 0.022
+function distance(limbs: Limb[], x: number, y: number, z: number, blend = soft) {
   let d = 1
   for (const [a, b, r, R] of limbs) {
     const bx = b[0] - a[0],
@@ -33,7 +33,16 @@ function distance(limbs: Limb[], x: number, y: number, z: number) {
   return d
 }
 // Surface nets. One vertex per crossed cell, one quad per crossed edge.
-export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0.0125, drape?: Fold) {
+// `blend` is how far a limb melts into the next.
+export function sculpt(
+  f: Form,
+  limbs: Limb[],
+  at: XYZ,
+  height: number,
+  cell = 0.0125,
+  drape?: Fold,
+  blend = soft,
+) {
   const lo = [1, 1, 1],
     hi = [-1, -1, -1]
   for (const [a, b, r, R] of limbs)
@@ -45,7 +54,7 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
   const origin = lo.map((v) => v - 2 * cell)
   const [nx, ny, nz] = n
   const value = (x: number, y: number, z: number, near: Limb[]) => {
-    let d = distance(near, x, y, z)
+    let d = distance(near, x, y, z, blend)
     if (drape && Math.abs(d) < 0.04) {
       const edge = drape.top + drape.rise * x
       const fade = Math.min(1, Math.max(0, (edge - y) * 22), Math.max(0, (y - drape.hem) * 40))
@@ -70,8 +79,10 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
       for (let i = 0; i < nx; i += block) {
         const at = (v: number, m: number) => origin[m] + (v + (block - 1) / 2) * cell
         const centre: XYZ = [at(i, 0), at(j, 1), at(k, 2)]
-        const d = distance(limbs, ...centre)
-        const near = limbs.filter((limb) => distance([limb], ...centre) < d + 2 * (reach + cell) + blend)
+        const d = distance(limbs, ...centre, blend)
+        const near = limbs.filter(
+          (limb) => distance([limb], ...centre, blend) < d + 2 * (reach + cell) + blend,
+        )
         nearby[blockOf(i, j, k)] = near
         const far = Math.abs(d) > reach + 0.045 + cell
         for (let c = k; c < Math.min(nz, k + block); c++)

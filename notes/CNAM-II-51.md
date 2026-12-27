@@ -1,7 +1,7 @@
 ---
-seen: 2026-12-22T22:40Z
-expect: 5
-why: The great shrub at the left, a crowded terrace and softer leaves are the steps.
+seen: 2026-12-23T03:52Z
+expect: 3
+why: Light, the shrub of the foreground and the finer planting of the lawn are the steps left.
 ---
 
 # The motorists' halt, café and terrace
@@ -20,14 +20,13 @@ The word CAFÉ stands on the wall because it is here. [[A45626S]] shows the wall
 
 - Its first letter, which a bracket covers.
 
+- The kind of the low plants on the lawn. Their flowers cannot be told, so they are green.
+
 ## What still differs
 
-- The huge shrub of the left foreground is missing, and a hanging tree hides part of the front instead.
-- The leaves are flat chips. The photograph has deep, soft masses on the stair and long tresses under the windows.
-- The terrace is nearly empty, where the photograph is crowded with light chairs and tables.
-- The parasol should have broad, concentric stripes.
-- The curtains need their dense, interlocking squares.
-- The hoops of the lawn are too tall and pointed.
+- The shrub of the left foreground had larger, rounder leaves.
+- A branch still touches the small window at the right edge.
+- The bands of the lawn were finer, with a sharper pattern.
 
 ## Must not be lost
 
@@ -36,3 +35,4 @@ The word CAFÉ stands on the wall because it is here. [[A45626S]] shows the wall
 ## History
 
 - 20: First judging.
+- 33: Moved onto plate VII, which clears the front. Terrace full of cane chairs, ivy in tresses, squared curtains, low round hoops.

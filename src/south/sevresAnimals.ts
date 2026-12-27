@@ -198,7 +198,7 @@ function skin(body: Field, spine: [number, number], up: number, reach: V3, nu: n
   return painted(g, (x, y, z) => {
     const hollow = body(x * 1.0, y + 0.012, z) + body(x, y, z + (z > 0 ? 0.012 : -0.012))
     return mix(
-      mix(0xf3efe6, 0xddd6c8, 0.5 * noise(x * 9 + 4, z * 9 + y * 6)),
+      mix(0xf1efeb, 0xd9d6d0, 0.5 * noise(x * 9 + 4, z * 9 + y * 6)),
       0xb4ab9a,
       0.5 * ease(0.012, 0.0, hollow) + 0.35 * ease(0.05, 0, y),
     )

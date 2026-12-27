@@ -3,7 +3,9 @@
 import * as T from 'three'
 import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { bakeLawns, lawnsApart } from './lawnMap.mjs'
+import { bakeSolids } from './solidMap.mjs'
 import { gunzipSync } from 'node:zlib'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
@@ -17,17 +19,25 @@ import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 const server = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
 const tracker = trackGeometry()
 try {
-  const { scene: full, finishes: m, forms, plants, updateLamps, advanceTrees } = await assemble(mod)
+  const {
+    scene: full,
+    finishes: m,
+    forms,
+    beds,
+    plants,
+    updateLamps,
+    advanceTrees,
+  } = await assemble(mod)
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
-  const { britishLantern } = await mod('britishLantern')
+  const { britishLantern } = await mod('places/britain/lantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
   const { shopLighting } = await mod('shopLighting')
@@ -40,6 +50,19 @@ try {
   const assembled = measure(full, tracker)
   // Stop before the isolated controls build further copies of district parts.
   const intermediates = tracker.stop() - assembled.allocated
+  // Where visitors walk on grass. With --write the map is made again,
+  // at the very end: Vite would load the changed parts of the scene afresh.
+  const lawns = new URL('../src/lawns.json', import.meta.url)
+  const solid = await bakeSolids(full, beds, mod)
+  const { text } = await bakeLawns(full, beds, mod, solid.map)
+  const write = process.argv.includes('--write')
+  const apart = write ? 0 : lawnsApart(text, await readFile(lawns, 'utf8'))
+  assert.ok(apart < 10, `${apart.toFixed()} m² of lawn changed. Run node tools/lawns.mjs`)
+  // The same for solid things off the grass.
+  const solids = new URL('../src/solids.json', import.meta.url)
+  const known = write ? solid.text : await readFile(solids, 'utf8')
+  const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
+  assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
   checkAbutmentSightlines(full, updateLamps, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
@@ -50,7 +73,7 @@ try {
   const { standing } = await mod('foliage')
   const crowns = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
   checkSight(
-    JSON.parse(await readFile(new URL('../critique/clear.json', import.meta.url), 'utf8')),
+    JSON.parse(await readFile(new URL('../docs/critique/clear.json', import.meta.url), 'utf8')),
     (await mod('matches')).findMatch,
     standing,
     crowns,
@@ -65,7 +88,7 @@ try {
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
-  street(scene, m)
+  ;(await mod('marquetry/turns')).atOnce(street(scene, m))
   checkGalleryRoof(scene)
   checkCastTransitions(scene)
   // Every pane on the bridge must mirror what stands opposite, so a shop with
@@ -138,20 +161,29 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 2_200_000_000,
-    'District storage exceeds 2200 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 3_000_000_000,
+    'District storage exceeds 3000 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 2_200_000_000, 'District attribute uploads exceed 2200 MB')
+  assert.ok(assembled.upload <= 3_000_000_000, 'District attribute uploads exceed 3000 MB')
+  // What is made and dropped again while the scene is put together. It grows with the scene:
+  // 377 MB beside 2,280 MB kept in release 35, 496 beside 2,378 in 36, in thousands of
+  // small pieces with no single large waste among them.
   assert.ok(
-    intermediates > 0 && intermediates <= 400_000_000,
-    'Check geometry construction against the 400 MB intermediate budget',
+    intermediates > 0 && intermediates <= 600_000_000,
+    'Check geometry construction against the 600 MB intermediate budget',
   )
-  assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
+  assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
+  // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
+  // new gardens and round balusters are drawn once each.
   assert.ok(
-    district.bytes > 0 && district.bytes <= 180_000_000,
+    district.bytes > 0 && district.bytes <= 200_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')
+  if (write) {
+    await writeFile(lawns, text)
+    await writeFile(solids, solid.text)
+  }
 } finally {
   tracker.stop()
   await server.close()

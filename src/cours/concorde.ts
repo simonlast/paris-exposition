@@ -6,8 +6,8 @@ import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 // from the Place de la Concorde. x runs right across that view, +z comes
 // towards it and the ring is centred on the origin. Ten square piers turn
 // with the ring. The rear inner pair rests on a loose fit of a few pixels.
-const wall = 0xece6d8,
-  bright = 0xf3eee2,
+const wall = 0xebe8df,
+  bright = 0xf2f0e9,
   shade = 0xcac3b4
 const top = 14.2
 
@@ -54,7 +54,8 @@ function pier(f: Form, x: number, z: number, bearing: number) {
       })
     // Shallow dish, wider than the pier and lipped like a lamp shade.
     // It bellies down over the balusters and hides their heads.
-    f.use('plaster', 0xb5ab97)
+    // A47212S: a third as bright as the wall under it, and browner.
+    f.use('plaster', 0x857a67)
     f.lathe(
       0,
       0,
@@ -175,8 +176,32 @@ function kiosk(f: Form, x: number, z: number, bearing: number, side: number) {
       [1.86, 1.98, 0.26, 0xb3b4a4],
       [1.98, 2.13, 0.4, 0xb9baa9],
     ]) {
-      f.use('plaster', colour, f.vary(0.02))
-      f.box(0, y0, 0, w - inset, y1 - y0, w - inset, 0.008)
+      if (y0 > 1.3) {
+        f.use('plaster', colour, f.vary(0.02))
+        f.box(0, y0, 0, w - inset, y1 - y0, w - inset, 0.008)
+        continue
+      }
+      // The two lower bands are upright boards on a dark core. The plate shows the bands and
+      // their colours; that the boards have joints is inferred.
+      f.use('plaster', 0x3a3c33)
+      f.box(0, y0, 0, w - 0.03, y1 - y0, w - 0.03)
+      const [n, wide] = [6, (w - inset) / 6]
+      for (let k = 0; k < 4; k++)
+        f.at(0, 0, 0, k * 90, () => {
+          for (let i = 0; i < n; i++) {
+            f.use('plaster', colour, f.vary(0.035))
+            const long = i ? wide - 0.004 : wide - 0.024
+            f.box(
+              (i - (n - 1) / 2) * wide + (i ? 0 : 0.01),
+              y0,
+              w / 2 - 0.01 - inset / 2,
+              long,
+              y1 - y0 - 0.004,
+              0.02,
+              0.003,
+            )
+          }
+        })
     }
     f.use('plaster', 0xe8e6dc)
     {
@@ -351,8 +376,8 @@ function relief(f: Form, x: number, y: number, z: number) {
   const lay = ([au, av, bu, bv, cu, cv, half]: (typeof fronds)[number], base: number, swell: number) => {
     if (!inside(cu / 100 + 0.05, cv / 100 + 0.05) || cv < 1) return
     f.use('plaster', bright, f.vary(0.02))
-    const steps = 16,
-      across = 6
+    const steps = 20,
+      across = 10
     const rows: T.Vector3[][] = []
     for (let i = 0; i <= steps; i++) {
       const t = i / steps,
@@ -371,12 +396,12 @@ function relief(f: Form, x: number, y: number, z: number) {
       rows.push(
         Array.from({ length: across + 1 }, (_, n) => {
           const k = (2 * n) / across - 1
-          // Two rounded halves on either side of a sunk middle rib.
-          const rise = 0.022 * Math.sqrt(1 - k * k) - 0.016 * Math.exp(-((k / 0.2) ** 2))
+          // Two full halves on either side of a sunk middle rib.
+          const rise = 0.05 * (1 - k * k) ** 0.6 - 0.026 * Math.exp(-((k / 0.16) ** 2))
           return new T.Vector3(
             x + Math.min(w - 0.02, Math.max(0.01, u - dv * k * body)),
             y - Math.max(0.01, v + du * k * body),
-            z + base + rise * full + 0.014 * Math.sin(Math.PI * t),
+            z + base + rise * full + 0.012 * Math.sin(Math.PI * t) + 0.022 * t * t,
           )
         }),
       )

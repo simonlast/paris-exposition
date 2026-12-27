@@ -12,7 +12,7 @@ import { cloud, mix } from './plumet.ts'
 
 const cement = (x: number, y: number, z: number) => {
   const run = cloud(x * 9 + z * 7, y * 0.8)
-  return mix(0xcfc9bd, 0xf4f0e6, 0.35 + 0.5 * cloud(x * 3 + z * 2, y * 4) + 0.3 * run)
+  return mix(0xcfc9bd, 0xf2f0ec, 0.35 + 0.5 * cloud(x * 3 + z * 2, y * 4) + 0.3 * run)
 }
 // A cast slab between four corners, 5 cm thick.
 function cast(corners: V3[], thick = 0.05) {

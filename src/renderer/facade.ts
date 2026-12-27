@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
+import { onlyOnCard } from './pictures.ts'
 import { loadScans, scanGLSL } from './scans.ts'
+import { arrive } from '../arrive.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -10,7 +12,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await fetch(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file('./bridge/' + name + '.webp'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -69,7 +71,7 @@ export async function loadFacade() {
   scans.generateMipmaps = true
   scans.anisotropy = 4
   scans.needsUpdate = true
-  return { scans, wear, stone: await stone }
+  return { scans: onlyOnCard(scans), wear, stone: await stone }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 
@@ -341,7 +343,8 @@ if(kind!=PLAIN){
       }
       scale=.62;relief=.9;finishRough=.93;
     }else if(skin==COAT){
-      scale=.9;relief=.7;tint=.35;finishRough=.93;
+      // Staff leaves its mould smooth. Low sun turned more relief into roughcast.
+      scale=.9;relief=.2;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
       diffuseColor.rgb*=.92;
     }else if(skin==MARBLE){
@@ -506,6 +509,16 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
+    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
+      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
+      if(box){
+        // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
+        vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
+        vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+      }
+    }
     if(skin==CAST||skin==PLASTER||skin==COAT){
       // Pores and grit up close, slow stains farther off, both from a scan.
       float much=skin==CAST?1.:skin==COAT?.45:.7;
@@ -515,13 +528,13 @@ if(kind!=PLAIN){
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
-        tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*(skin==COAT?.3:1.);
+        tone+=keep*(.42*specks(grit.g)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
       bump+=(along*hand.x+across*hand.y)*much*upright;
       tone+=hand.z*much*upright;
-      tone+=.30*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
+      tone+=.14*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
     }
     // Past a few centimetres per pixel every scan averages to its mean.
     float close=1.-smoothstep(.024,.036,px);
@@ -543,7 +556,7 @@ if(kind!=PLAIN){
     // A45494 and A45579S show new white walls almost uniform. Mottle on them
     // reads as veined marble. On the wine towers of A45489 and A45415 even a
     // third of it looked like stained concrete, so keep a sixth.
-    if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
+    if(skin==PLASTER) cloud*=mix(.5,.16,whiteness);
     if(skin==COAT) cloud*=.12;
     if(skin==MARBLE) cloud*=.05;
      if(skin==COAT) cloud*=.12;
@@ -607,18 +620,23 @@ if(kind!=PLAIN){
       diffuseColor.rgb*=1.-upright*splash*.24*vec3(.85,1.,1.18);
     }
     if((skin==CAST||skin==PLASTER)&&upright>0.){
-      // Rain leaves thin dark threads, close together under a ledge and here
-      // and there in groups (the plinths in A45501S and A46215S).
-      vec2 group=vec2(.55,.031);
-      float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-      float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
-      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      if(skin==CAST){
+        // Rain leaves thin dark threads on cast plinths, close together under a
+        // ledge and here and there in groups (A45501S and A46215S). Plaster walls
+        // show none in A47154 and A47195.
+        vec2 group=vec2(.55,.031);
+        float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
+        float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
+        diffuseColor.rgb*=1.-upright*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      }
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving. Boats and the low quay lie below it.
-      float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
+      float over=world.y-clichyFloor(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
-      // Boats and quays below the street take none.
-      diffuseColor.rgb*=1.-step(-.3,world.y)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
+      // Boats, quays and the sides of basins, below the street, take none. Nor does a block
+      // that goes on down into a basin.
+      float sunk=box?step(world.y-spot.y-reach.y,-.15):0.;
+      diffuseColor.rgb*=1.-(1.-sunk)*smoothstep(-.05,-.02,over)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
     }
     if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
@@ -628,7 +646,7 @@ if(kind!=PLAIN){
       float wet=exp(-drop*1.1)*(1.-drop/3.5)*step(.35,2.*reach.y);
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
-    float foot=max(0.,world.y)+.5*step(world.y,-.4);
+    float high=world.y-clichyFloor(world.xz),foot=max(0.,high)+.5*step(high,-.4);
     float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);

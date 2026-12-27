@@ -6,9 +6,12 @@ flat, the second is fitted to the first, and the mean loses most of the grain.
   python tools/court_builder.py mean.png
   python tools/sculpture/relief.py mean.png builder.npz --quad 4,14,636,14,636,2126,4,2126
          --size 640,2140 --metres 0.396 --shrink 0.4 --light 0.6,0.8 --broad 0.5
-  python tools/court_builder_head.py builder.npz builder-flat.png fitted.npz
+  python tools/court_builder_head.py builder.npz builder-flat.png plain.npz
+  python tools/sculpture/relief.py ... the same with --again --fine 3.4 --wide 12
+  python tools/court_builder_head.py builder.npz builder-flat.png fine.npz
+  python tools/court_builder_fine.py plain.npz fine.npz builder-flat.png fitted.npz public/sculpture/court-builder
   python tools/sculpture/panel.py fitted.npz public/sculpture/court-builder
-         --faces 40000 --far 4000 --map 2048 --back 0.004 --whole
+         --faces 40000 --far 4000 --map 2048 --back 0.004 --whole --depth 0.65 --fine --halo 0.45
 """
 import sys
 

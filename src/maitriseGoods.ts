@@ -54,7 +54,7 @@ export class Facets {
 // with the folds in its paint. `parted` leaves dark gaps between the lengths,
 // `clear` one gap at a given place, as shares of the width.
 type Gap = readonly [from: number, to: number]
-function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0], white = 170) {
+function sheer(folds: number, seed: number, parted: number, clear: Gap = [0, 0], white = 170) {
   const r = dice(seed)
   const tones = [0.98, 1, 0.84, 0.58, 0.36, 0.56, 0.82]
   const edges: number[] = [0]
@@ -72,7 +72,7 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean, cle
     }
   }
   stops.push([1, 0.9])
-  const rows = mirror ? 26 : 5,
+  const rows = 5,
     n = stops.length
   const position = new Float32Array(n * rows * 3),
     color = new Uint8Array(n * rows * 4),
@@ -84,18 +84,16 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean, cle
       // Folds wander a little towards the hem.
       const u = clamp(stops[i][0] + (1 - v) * 0.006 * Math.sin(i * 0.9 + seed))
       position.set([u - 0.5, v, 0], k * 3)
-      let light = stops[i][1] * (0.86 + 0.14 * v) * (0.9 + 0.1 * Math.sin(stops[i][0] * 9 + seed))
-      // Trees across the garden stand in the glass, faintly, as in A47095 and A45572S.
-      const crowns =
-        0.36 + 0.3 * u + 0.1 * Math.sin(u * 14 + 1) + 0.05 * Math.sin(u * 41) + 0.03 * Math.sin(u * 97)
-      if (mirror) light *= 0.8 + 0.2 * clamp((v - crowns) / 0.3 + 0.5)
+      const light = stops[i][1] * (0.86 + 0.14 * v) * (0.9 + 0.1 * Math.sin(stops[i][0] * 9 + seed))
       // The glass before it takes about a third of the light.
       color.set([white * light, 0.982 * white * light, 0.918 * white * light, 255], k * 4)
       normal.set([0, 0, 127, 0], k * 4)
       if (i && j) index.push(k - n - 1, k - n, k, k - n - 1, k, k - 1)
     }
   const g = new T.BufferGeometry()
-  g.name = 'glazed sheer'
+  // The clear pane before it mirrors the trees across the garden, faintly, as in A47095 and
+  // A45572S.
+  g.name = 'glazed window, sheer'
   g.setAttribute('position', new T.BufferAttribute(position, 3))
   g.setAttribute('color', new T.BufferAttribute(color, 4, true))
   g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
@@ -114,12 +112,12 @@ export function curtained(
   y: number,
   h: number,
   seed: number,
-  { tint = 0xffffff, parted = 0.05, mirror = false, bare = false, white = 170, clear = undefined as Gap | undefined } = {},
+  { tint = 0xffffff, parted = 0.05, bare = false, white = 170, clear = undefined as Gap | undefined } = {},
 ) {
   const folds = Math.max(4, Math.round(w * 15))
   relief(
-    `maitrise-sheer-${folds}-${seed}-${mirror}`,
-    () => sheer(folds, seed, parted, mirror, clear, white),
+    `maitrise-sheer-${folds}-${seed}`,
+    () => sheer(folds, seed, parted, clear, white),
     0,
     y,
     0.012,

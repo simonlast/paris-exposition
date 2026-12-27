@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial import Delaunay
 
-from alexandre_pieces import frieze as painted, frieze_box, looks, pieces
+from alexandre_pieces import frieze as painted, frieze_box, hands, looks, pieces
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
@@ -61,6 +61,52 @@ def lift(m, s):
     return (g - np.roll(g, (-1, -1), (0, 1))) * -1
 
 
+def capsule(x, y, f):
+    """How far each point lies from the line of a finger, in shares of its half width, and that width."""
+    x0, y0, x1, y1, r0, r1 = f
+    u = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+    # The plate shows no gap between fingers that hang close.
+    r = 1.1 * (r0 + (r1 - r0) * u)
+    return np.hypot(x - x0 - u * (x1 - x0), y - y0 - u * (y1 - y0)) / r, r
+
+
+def hand(name, x0, y0, w, h, Z):
+    """Swell of a glove: each finger round by itself, so a true crease lies between two."""
+    palm, fingers = hands[name]
+    y, x = np.mgrid[: h * Z, : w * Z].astype(np.float32) / Z
+    x, y = x + x0, y + y0
+    high = np.zeros((h * Z, w * Z), np.float32)
+    for f in fingers:
+        d, r = capsule(x, y, f)
+        high = np.maximum(high, np.sqrt(np.clip(1 - d * d, 0, 1)) * r / 8)
+    if palm:
+        m = np.zeros((h * Z, w * Z), np.uint8)
+        cv2.fillPoly(m, [np.int32((np.float32(palm) - (x0, y0)) * Z * 16)], 255, cv2.LINE_AA, 4)
+        # The palm lies flatter than the fingers and runs out over their roots.
+        d = cv2.distanceTransform((m > 127).astype(np.uint8), cv2.DIST_L2, 5) / Z
+        flat = 0.92 * np.sqrt(np.clip(1 - (1 - np.clip(d / 9, 0, 1)) ** 2, 0, 1))
+        high = np.maximum(high, flat)
+    return high
+
+
+def outline(name):
+    """The edge of a glove from its palm and fingers."""
+    palm, fingers = hands[name]
+    all_ = list(palm or []) + [(f[i] + a * 10, f[i + 1] + b * 10) for f in fingers for i in (0, 2) for a in (-1, 1) for b in (-1, 1)]
+    x0, y0 = np.floor(np.min(all_, 0)).astype(int) - 2
+    w, h = np.ceil(np.max(all_, 0)).astype(int) + 2 - (x0, y0)
+    m = cv2.GaussianBlur((hand(name, x0, y0, int(w), int(h), 6) > 0.02).astype(np.float32), (0, 0), 3) > 0.5
+    c = max(cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+    c = cv2.approxPolyDP(c, 0.8, True)[:, 0]
+    return [[float(a) / 6 + float(x0), float(b) / 6 + float(y0)] for a, b in c]
+
+
+for name in hands:
+    traced[name]['edge'] = outline(name)
+
+
+# Leather bound or turned over in pale kid along its edge, as the plate shows.
+bound = {'brown tooled', 'black and white', 'brown and white', 'violet and white', 'black ribbon'}
 satin = {'black ribbon', 'black silks', 'steel beads', 'black calf'}
 
 
@@ -79,7 +125,7 @@ def skin(name):
     folds = cv2.GaussianBlur(rings(t['fold'], x0, y0, w, h, k), (0, 0), 3.2)
     deeps = cv2.GaussianBlur(rings(t['deep'], x0, y0, w, h, k), (0, 0), 2.6)
     plain = look in ('white', 'tan', 'grey kid', 'brown', 'black', 'fur')
-    a, b = (0.5, 0.75) if plain else (0.97, 0.85)
+    a, b = (0.75 if look in ('tan', 'brown') else 0.3, 0.42) if name in hands else (0.5, 0.75) if plain else (0.97, 0.85)
     im = im * (1 - lines[..., None] * a) + light * lines[..., None] * a
     im = im * (1 - inks[..., None] * b) + dark * inks[..., None] * b
     if 'solid' in t:
@@ -87,10 +133,21 @@ def skin(name):
         im = im * (1 - m) + dark * m
     # Thread lies over the kid, a cut lies in it.
     relief = lift(lines, 0.8) * 0.5 - lift(inks, 0.8) * 0.4
-    im = im * (1 + (0.35 if plain else 0.7) * np.clip(relief, -0.5, 0.5))[..., None]
-    im = im * (1 - 0.3 * folds)[..., None] * (1 - 0.34 * deeps)[..., None]
+    im = im * (1 + (0.15 if plain else 0.25) * np.clip(relief, -0.5, 0.5))[..., None]
+    a, b = (0.12, 0.14) if name in hands else (0.22, 0.28)
+    im = im * (1 - a * folds)[..., None] * (1 - b * deeps)[..., None]
+    if name in hands:
+        # Shade gathers where two fingers touch.
+        high = cv2.resize(hand(name, x0, y0, int(np.ceil(w / k)), int(np.ceil(h / k)), 4), None, fx=k / 4, fy=k / 4, interpolation=cv2.INTER_AREA)
+        high = cv2.copyMakeBorder(high, 0, max(0, h - high.shape[0]), 0, max(0, w - high.shape[1]), cv2.BORDER_REPLICATE)[:h, :w]
+        return im * (0.7 + 0.3 * np.clip(high / 0.45, 0, 1))[..., None], (x0, y0)
+    if look in bound:
+        band = np.zeros((h * Q, w * Q), np.uint8)
+        cv2.polylines(band, [np.int32((e - (x0, y0)) * k * Q * 16)], True, 255, round(2.4 * k * Q), cv2.LINE_AA, 4)
+        band = cv2.resize(band, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+        return im * (1 - band) + rgb((206, 192, 166)) * band, (x0, y0)
     rim = cv2.GaussianBlur(rings([t['edge']], x0, y0, w, h, k), (0, 0), 1.6)
-    return im * (0.8 + 0.2 * np.clip(rim * 2 - 1, 0, 1))[..., None], (x0, y0)
+    return im * (0.9 + 0.1 * np.clip(rim * 2 - 1, 0, 1))[..., None], (x0, y0)
 
 
 def mesh(name):
@@ -103,34 +160,49 @@ def mesh(name):
     m = np.zeros((h * Z, w * Z), np.uint8)
     cv2.fillPoly(m, [np.int32((e - (x0, y0)) * Z)], 255)
     d = cv2.distanceTransform(m, cv2.DIST_L2, 5) / Z
-    wide = max(3.0, min(13.0, float(d.max()) * 0.8))
-    round_ = np.sqrt(np.clip(1 - (1 - np.clip(d / wide, 0, 1)) ** 2, 0, 1))
-    sink = np.zeros_like(d, np.float32)
-    for q, v, s in (('fold', 0.26, 3.0), ('deep', 0.4, 2.4), ('dark', 0.35, 0.9)):
+    sheet = any(q in name for q in ('cuff', 'wing', 'petals', 'wrist'))
+    if name in hands:
+        high = hand(name, x0, y0, w, h, Z)
+        high[m == 0] = 0
+    elif sheet or name in ('n bag', 'o bag', 'q bag', 'r bag', 'w bag', 'v purse'):
+        # Kid is a thin sheet: a turned edge, a slow bow across, and long soft folds.
+        # Needlework is print and thread, never a ridge.
+        most = float(d.max())
+        turned = np.sqrt(np.clip(1 - (1 - np.clip(d / 2.6, 0, 1)) ** 2, 0, 1))
+        bow = np.clip(cv2.GaussianBlur(d, (0, 0), 4 * Z) / most, 0, 1)
         f = np.zeros_like(m)
-        if q == 'fold' and pieces[name][3] == 'white':
-            v = 0.12
-        if t[q] and not (q == 'dark' and pieces[name][3] not in ('white', 'tan', 'grey kid', 'brown', 'black')):
-            cv2.fillPoly(f, [np.int32((np.float32(r) - (x0, y0)) * Z) for r in t[q]], 255)
-        sink += v * cv2.GaussianBlur(f.astype(np.float32) / 255, (0, 0), s * Z)
-    high = np.clip(round_ * (1 - np.clip(sink, 0, 0.8)), 0, 1)
+        for q in t['deep']:
+            if cv2.contourArea(np.float32(q)) > 60:
+                cv2.fillPoly(f, [np.int32((np.float32(q) - (x0, y0)) * Z)], 255)
+        f = cv2.GaussianBlur(f.astype(np.float32) / 255, (0, 0), 4.5 * Z)
+        high = np.clip(turned * (0.3 + 0.6 * bow - (0.45 if sheet else 0.1) * f), 0, 1)
+    else:
+        wide = max(3.0, min(13.0, most_ * 0.8)) if (most_ := float(d.max())) else 3.0
+        round_ = np.sqrt(np.clip(1 - (1 - np.clip(d / wide, 0, 1)) ** 2, 0, 1))
+        sink = np.zeros_like(d, np.float32)
+        for q, v, s in (('fold', 0.2, 4.0), ('deep', 0.3, 3.4)):
+            f = np.zeros_like(m)
+            if t[q]:
+                cv2.fillPoly(f, [np.int32((np.float32(r) - (x0, y0)) * Z) for r in t[q]], 255)
+            sink += v * cv2.GaussianBlur(f.astype(np.float32) / 255, (0, 0), s * Z)
+        high = np.clip(round_ * (1 - np.clip(sink, 0, 0.8)), 0, 1)
     # Edge points at most five pixels apart, then a staggered net inside.
     ring = []
     for a, b in zip(e, np.roll(e, -1, 0)):
-        n = max(1, int(np.ceil(np.linalg.norm(b - a) / 5)))
+        n = max(1, int(np.ceil(np.linalg.norm(b - a) / (3.6 if name in hands else 5))))
         ring += [a + (b - a) * i / n for i in range(n)]
     thin = [ring[0]]
     for p in ring[1:]:
         if np.linalg.norm(p - thin[-1]) > 1.6:
             thin.append(p)
     ring = np.float32(thin)
-    step = 4.6 if e.max(0)[0] - e.min(0)[0] < 130 else 5.4
+    step = 2.7 if name in hands else 4.6 if e.max(0)[0] - e.min(0)[0] < 130 else 5.4
     inner = []
     for j in range(int(h / (step * 0.87)) + 1):
         for i in range(int(w / step) + 1):
             x, y = (i + (j % 2) / 2) * step, j * step * 0.87
             u, v = int(x * Z), int(y * Z)
-            if 0 <= u < w * Z and 0 <= v < h * Z and d[v, u] > 1.9:
+            if 0 <= u < w * Z and 0 <= v < h * Z and d[v, u] > (1.1 if name in hands else 1.9):
                 inner.append((x + x0, y + y0))
     p = np.concatenate([ring, np.float32(inner).reshape(-1, 2)])
     keep = []
@@ -170,7 +242,7 @@ serif = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 
 
 def pen(size, path='LiberationSans-Regular'):
-    for f in (f'/usr/share/fonts/truetype/liberation/{path}.ttf', serif):
+    for f in (f'/usr/share/fonts/truetype/crosextra/{path}.ttf', f'/usr/share/fonts/truetype/liberation/{path}.ttf', serif):
         if Path(f).exists():
             return ImageFont.truetype(f, size)
 
@@ -181,7 +253,7 @@ def card(w, h, rows, ink=(86, 80, 72), rule=None, base=(216, 210, 196)):
     im = Image.new('RGB', (w * q, h * q), base)
     d = ImageDraw.Draw(im)
     for text, cap, cx, by, colour, wide in rows:
-        f = pen(round(cap * q / 0.69), 'LiberationSans-Bold' if colour else 'LiberationSans-Regular')
+        f = pen(round(cap * q / 0.69), 'Carlito-Bold' if colour else 'Carlito-Regular')
         t = Image.new('L', (round(f.getlength(text)) + 8, round(cap * q * 2)), 0)
         ImageDraw.Draw(t).text((4, cap * q * 1.45), text, fill=255, font=f, anchor='ls')
         t = t.resize((max(1, round(wide * q)), t.height), Image.LANCZOS)
@@ -194,9 +266,19 @@ def card(w, h, rows, ink=(86, 80, 72), rule=None, base=(216, 210, 196)):
 
 
 gold = (120, 90, 42)
+
+
+def sign(name, w, h, base, ink):
+    """Letters on the outlines read from the plate."""
+    t = trace['signs'][name]
+    m = rings(t['rings'], 0, 0, w, h, w / t['size'][0])[..., None]
+    im = rgb(base) * (1 - m) + rgb(ink) * m
+    return im * (1 + 0.012 * noise(h, w, 1.2) + 0.01 * noise(h, w, 20))[..., None]
+
+
 cards = {
     # Capitals taller at the head of each word, as printed.
-    'card prix': card(300, 118, [('G', 40, 34, 74, gold, 30), ('RAND', 31, 98, 74, gold, 94), ('P', 40, 178, 74, gold, 25), ('RIX', 31, 224, 74, gold, 62)], rule=[(26, 274, 88)]),
+    'card prix': sign('prix', 306, 118, (216, 210, 196), gold),
     'card detail': card(214, 118, [('MANUFACTURE DES GANTS ALEXANDRE', 9, 107, 22, None, 190), ('Vente au', 12, 66, 48, None, 56), ('DETAIL', 15, 140, 49, (58, 52, 46), 76), ('pendant l’Exposition', 11, 107, 72, None, 130), ('SEULEMENT', 13, 107, 98, None, 100)], rule=[(14, 200, 29)]),
     'card retail': card(214, 118, [('ALEXANDRE GLOVES FACTORY', 9, 107, 22, None, 180), ('Our Gloves are sold', 12, 96, 48, None, 146), ('at', 11, 66, 70, None, 14), ('RETAIL', 14, 118, 71, (58, 52, 46), 74), ('during the Exhibition', 11, 118, 90, None, 140), ('ONLY', 14, 38, 108, (58, 52, 46), 50)], rule=[(14, 200, 29)]),
     'card paris': card(196, 96, [('Pas de', 17, 98, 30, (74, 67, 57), 64), ('Maison de Détail', 18, 98, 60, (74, 67, 57), 168), ('dans Paris', 17, 98, 88, (74, 67, 57), 100)]),
@@ -208,27 +290,18 @@ for name, im in cards.items():
     x += im.shape[1] + 8
 
 
-def modeles(w=330, h=214):
-    """The bag maker's card: a script between two sprigs. The name is read as Simone Gans."""
-    q = 3
-    im = Image.new('RGB', (w * q, h * q), (218, 212, 198))
-    d = ImageDraw.Draw(im)
-    script = lambda s: ImageFont.truetype(str(next(Path('/usr/share/fonts').rglob('*Serif-Italic.ttf'))), s * q)
-    ink = (80, 73, 64)
-    for text, s, cy in (('Les Modèles', 23, 34), ('de', 18, 58), ('Simone Gans', 40, 98), ('Sacs à Main · Colifichets', 15, 134), ('175, rue St Honoré, Paris', 21, 184)):
-        d.text((w * q / 2, cy * q), text, fill=ink, font=script(s), anchor='mm')
-    for s in (-1, 1):
-        x = (w / 2 + s * w * 0.4) * q
-        for j in range(24):
-            y = (14 + j * 8) * q
-            if j % 2:
-                d.line([(x, y), (x, y + 5 * q)], fill=ink, width=q)
-        for a, b in ((26, 1), (188, -1)):
-            for j in range(3):
-                c = (w / 2 + s * (w * 0.445 - j * 5)) * q
-                d.ellipse([c - 4 * q, (a + b * j * 9 - 6) * q, c + 4 * q, (a + b * j * 9 + 6) * q], outline=ink, width=q)
-    im = np.float32(im.resize((w, h), Image.LANCZOS))
-    return im * (1 + 0.012 * noise(h, w, 1.2))[..., None]
+def modeles(w=330, h=185):
+    """The bag maker's card, 175 rue St Honoré. Only the round letters of the name
+    are clear on the plate, read as Simone Gans, so that line is written out."""
+    im = sign('modeles', w, h, (218, 212, 198), (84, 76, 66))
+    y0, y1 = round(0.25 * h), round(0.56 * h)
+    im[y0:y1, 40:285] = rgb((218, 212, 198))
+    q = 4
+    t = Image.new('L', (w * q, h * q), 0)
+    f = ImageFont.truetype('/usr/share/fonts/truetype/crosextra/Caladea-Italic.ttf', 36 * q)
+    ImageDraw.Draw(t).text((0.49 * w * q, 0.44 * h * q), 'Simone Gans', fill=230, font=f, anchor='ms')
+    m = np.float32(t.resize((w, h), Image.LANCZOS))[..., None] / 255
+    return im * (1 - m) + rgb((96, 88, 78)) * m
 
 
 place('card modeles', modeles(), 1300, Y)
@@ -281,7 +354,7 @@ def chequer(w=200, h=200):
     y, x = np.mgrid[:h, :w]
     on = ((x // 50 + y // 50) % 2).astype(np.float32)[..., None]
     straw = 1 + 0.05 * noise(h, w, 0.5, 4) + 0.05 * noise(h, w, 4, 0.5)
-    return (rgb((206, 184, 140)) * on + rgb((70, 50, 38)) * (1 - on)) * straw[..., None]
+    return (rgb((146, 124, 94)) * on + rgb((66, 48, 38)) * (1 - on)) * straw[..., None]
 
 
 def marbled(n=296):
@@ -302,21 +375,26 @@ def marbled(n=296):
         own = np.where(near, i, own)
         first = np.minimum(first, d)
     gap = second - first
-    ring = np.exp(-((gap - 1.0) / 1.1) ** 2) + 0.35 * np.exp(-((first + 3.2) / 0.9) ** 2)
-    tone = rng.uniform(0.82, 1.18, len(c))[own]
-    im = rgb((58, 52, 56)) * tone[..., None]
+    ring = np.exp(-((first + 0.6 + 0.6 * noise(n, n, 3)) / 0.95) ** 2) + 0.3 * np.exp(-((gap - 0.5) / 0.8) ** 2)
+    tone = rng.uniform(0.7, 1.3, len(c))[own] * (1 + 0.1 * noise(n, n, 2))
+    im = rgb((74, 66, 66)) * tone[..., None]
     return im * (1 - 0.75 * np.clip(ring, 0, 1))[..., None] + rgb((158, 146, 120)) * 0.75 * np.clip(ring, 0, 1)[..., None]
 
 
 def mirror(w=300, h=360):
-    """A soft street in the mirror: pale sky and paving between dark uprights. Inferred."""
-    im = np.zeros((h, w, 3), np.float32)
-    t = np.linspace(0, 1, h)[:, None, None]
-    im[:] = rgb((206, 210, 206)) * (1 - 0.25 * t) + rgb((150, 140, 124)) * 0.25 * t
-    for a, b, c in ((0.0, 0.1, 40), (0.24, 0.29, 60), (0.34, 0.66, 74), (0.72, 0.8, 48), (0.93, 1.0, 38)):
-        im[:, int(a * w) : int(b * w)] = c
-    im[int(h * 0.7) :] = im[int(h * 0.7) :] * 0.45 + 48
-    return cv2.GaussianBlur(im, (0, 0), 5)
+    """The street in the mirror as the plate has it, without the camera and the man beside it."""
+    im = np.zeros((h, w), np.float32)
+    im[:] = 74
+    X, Y_ = lambda x: int((x - 812) / 400 * w), lambda y: int((y - 1200) / 662 * h)
+    # The far side of the bridge above, pale paving below, dark posts between.
+    for x0, y0, x1, y1, v in (
+        (812, 1200, 1212, 1480, 92), (875, 1200, 930, 1222, 215), (848, 1222, 868, 1400, 205), (868, 1330, 902, 1412, 225), (902, 1230, 920, 1412, 140),
+        (930, 1330, 1100, 1480, 120), (1126, 1215, 1160, 1400, 165), (848, 1480, 1040, 1772, 226), (1040, 1480, 1096, 1690, 196), (1120, 1560, 1158, 1700, 214),
+        (1190, 1270, 1212, 1410, 214), (1190, 1620, 1212, 1700, 220), (1160, 1200, 1188, 1862, 20), (812, 1200, 846, 1772, 34), (812, 1772, 1212, 1862, 62),
+    ):
+        im[max(0, Y_(y0)) : Y_(y1), max(0, X(x0)) : X(x1)] = v
+    im = cv2.GaussianBlur(im, (0, 0), 2.2) * (1 + 0.03 * noise(h, w, 14))
+    return im[..., None] * np.float32((1.0, 0.985, 0.95))
 
 
 def bead(w=128, h=64):
@@ -393,14 +471,9 @@ def frieze():
 place('frieze', frieze(), 0, Y)
 
 
-def notice(w=520, h=250, s=0.76):
-    """Boxed notice below the frieze. The plate gives every word."""
-    pale = (222, 214, 192)
-    rows = [('ALEXANDRE', 27, 260, 40, pale, 430), ('KID GLOVES', 13, 260, 74, pale, 200), ('GRAND PRIX PARIS 1900', 17, 260, 114, pale, 336), ('MARSHALL FIELD & Cº', 27, 260, 194, pale, 438), ('CHICAGO · NEW YORK', 13, 260, 219, pale, 270), ('SOLE AGENTS for U.S.A', 14, 260, 243, pale, 300)]
-    im = card(w, h, rows, base=(96, 88, 76))
-    im[142:146, 215:305] = pale
-    im[150:154, 215:305] = pale
-    return cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+def notice(w=333, h=190):
+    """Boxed notice below the frieze, letter by letter from the plate."""
+    return sign('notice', w, h, (92, 84, 72), (228, 220, 198))
 
 
 place('notice', notice(), 996, Y)

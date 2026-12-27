@@ -2,9 +2,9 @@
 
 **No evidence, no room** (Simon, 22 December 2026): where no picture or plan shows the inside of a building, leave the inside out and keep its doors shut. An open archway that needs something behind it is the exception. What a photograph shows through a window stays, with darkness or a curtain behind it.
 
-Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
+Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../looking.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
-A room without evidence of its inside stays closed, and that is not a fault. See [don't make things up](../README.md#dont-make-things-up).
+A room without evidence of its inside stays closed, and that is not a fault. See [don't make things up](../looking.md#dont-make-things-up).
 
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
 
@@ -20,7 +20,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
 | 14   | Nancy                                | Hall                                                | CNAM-II-58                | Walk in from the garden side                                            |
 | 15   | Lyon et Saint-Étienne                | Round hall under the lantern                        | pc-lyon-inside            | Closed                                                                  |
-| 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A47059S, A47060S, A46733S, A46734S | Walk in from the avenue through the SORTIE door, along the gallery and between the columns into the round salon. Boudoir seen through its window and its closed doorway. Study closed |
+| 19   | Hôtel du Collectionneur              | Grand salon, dining room, study, bedroom, bathroom, boudoir | A47059S, A47060S, A46733S, A46734S | Walk in from the avenue through the SORTIE door, along the gallery and between the columns into the round salon. Dining room and study open from the gallery, bedroom from the passage. Bathroom seen over the wall of its bath. Boudoir seen through its window and its closed doorway |
 | 36   | Diamantaires                         | Show room                                           | A47092S                   | Closed                                                                  |
 | 37   | Manufacture de Sèvres                | Salon d'honneur and the court between the two halls | A47071, A47072            | Halls closed                                                            |
 | 53   | Pavillon du Vitrail                  | Hall of stained glass                               | A47240S, A47239S, A47229S, A47232S | Can be walked, in by one footbridge and out by the other |

@@ -207,12 +207,16 @@ def tile():
     dark = np.maximum(0.925 - soft, 3 * line - 0.055)
     k = 2
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
-    cuts = big(chisel(dark, 0, mm, 15, 9, 420, 5, True))
+    cuts = big(chisel(dark, 0, mm, 15, 5, 300, 2, True))
     forms, edges = flowers(H * k, W * k, TILE, curve)
     # Along an outline the drawn form makes the shadow. Cut there as well, the
     # edge comes out chewed. Inside a form the plate's own lines and holes stay.
     cuts = np.where(cuts < 0, cuts * np.clip((edges - 7) / 9, 0, 1), cuts * np.clip((edges - 7) / 40, 0, 1))
-    h = np.maximum(blur(big(form) + forms + cuts, 1, True), 0)
+    # Thin lines, such as the ribs across the broad leaf, are too faint to be cuts. They are
+    # followed along their length and scored a few millimetres deep.
+    line = big(along(valley(tone, 3.5, True), 31, True))
+    cuts = cuts - 6 * np.clip((line - 0.012) / 0.03, 0, 1) * np.clip((edges - 7) / 9, 0, 1) * (cuts > -3)
+    h = np.maximum(blur(big(form) + forms + cuts, 0.8, True), 0)
     # The forms cast their own shade. Of the plate's tone only the scratches,
     # chips and stains are left, so nothing looks lit when the sun has moved on.
     plate, mm = big(blur(tone, 1.2, True)), mm / k

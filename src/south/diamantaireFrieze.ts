@@ -196,7 +196,7 @@ export function heap() {
     const r = size / S,
       x = px / S - 1.39,
       y = 4.98 - py / S
-    const bright = gilt(shade(0xe3dfd4, 0.9 + 0.1 * ((i * 0.618) % 1)), x, y),
+    const bright = gilt(shade(0xe1dfda, 0.9 + 0.1 * ((i * 0.618) % 1)), x, y),
       low = shade(bright, 0.86)
     const h = i < small.length ? 0.006 + 0.004 * ((i * 0.382) % 1) : 0.013 + 0.009 * ((i * 0.382) % 1)
     const g: T.BufferGeometry[] = []

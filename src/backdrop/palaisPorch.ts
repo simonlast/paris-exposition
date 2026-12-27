@@ -186,6 +186,9 @@ export function porch(m: Mass) {
       for (const s of [-1, 1]) m.at(s * 25.6, 0, 0, 0, () => bayOfStand(m))
     })
     for (const s of [-1, 1]) stands(m, s)
+    // Soot of 25 years lay on the arch and its groups, a good deal darker than the
+    // front below (A47920).
+    m.open = () => 0.5
     gable(m)
   })
   m.open = undefined
@@ -658,7 +661,7 @@ function stands(m: Mass, s: number) {
   m.box(-40.4, y, z, 6.2, 0.35, 8.3, pale)
   m.box(-40.3, y + 0.35, z, 5.8, lift(28.4) - y - 0.35, 6.8, stone)
   m.box(-40.3, lift(28.4), z, 6.9, 0.45, 7.5, pale)
-  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0xadaa9e, Finish.stone))
+  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0x7d7a70, Finish.stone))
   // An oval shield on the front, its cornice bowed over it, and leaf bands on
   // the slopes at either side (plate 51).
   m.at(-37.3, 0, z, -90, () => {

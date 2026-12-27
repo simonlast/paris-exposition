@@ -7,7 +7,7 @@ import { back, gaps, piers, souks } from './souksPlan.ts'
 // Mouldings, doors and the glazing bars are inferred and kept plain.
 const lime = 0xe9e5da
 const wood = 0x5a3d2a
-const { west, east, north, floor: F, foot, stairs, hall, shops, passage } = souks
+const { west, east, north, floor: F, foot, coping, stairs, hall, shops, passage } = souks
 const rect = (x0: number, x1: number, y0: number, y1: number) => [
   [x0, y0],
   [x1, y0],
@@ -26,7 +26,7 @@ function wall(
   z1: number,
   top: number,
   holes: Hole[] = [],
-  base: number = foot,
+  base: number = coping,
   thick = 0.22,
 ) {
   const long = Math.hypot(x1 - x0, z1 - z0)
@@ -122,7 +122,7 @@ function deck(f: Form) {
   const inner = [stairs.x0 + 2 * stairs.inset, stairs.x1 - 2 * stairs.inset]
   const rail = (x0: number, x1: number, z0: number, z1: number) => {
     f.use('limewash', lime, f.vary(0.02))
-    f.box((x0 + x1) / 2, foot, (z0 + z1) / 2, x1 - x0, F + 0.86 - foot, z1 - z0)
+    f.box((x0 + x1) / 2, coping, (z0 + z1) / 2, x1 - x0, F + 0.86 - coping, z1 - z0)
     f.box((x0 + x1) / 2, F + 0.84, (z0 + z1) / 2, x1 - x0 + 0.08, 0.09, z1 - z0 + 0.08, 0.025)
   }
   rail(west, inner[0], north - 0.13, north + 0.13)
@@ -203,7 +203,7 @@ function stalls(f: Form) {
   f.at(0, 0, z1, 0, () => {
     f.use('limewash', lime)
     f.slab(
-      rect(x0, x1, foot, F + 2.401),
+      rect(x0, x1, coping, F + 2.401),
       -0.22,
       0.22,
       panes.map((x) => rect(x, x + 0.95, F + 1.05, F + 2.2)),
@@ -234,7 +234,7 @@ function shop(f: Form, x0: number, x1: number, z1: number, side: number) {
       const w = (x1 - x0) / 2
       f.use('limewash', lime)
       f.slab(
-        rect(-w, w, foot, top),
+        rect(-w, w, coping, top),
         -0.22,
         0.22,
         windows.map(([a, b, c, d]) => rect(a - w, b - w, F + c, F + d)),
@@ -249,7 +249,7 @@ function shop(f: Form, x0: number, x1: number, z1: number, side: number) {
     const s = side < 0 ? 1 : -1
     f.use('limewash', lime)
 
-    f.slab(rect(s > 0 ? z0 : -z1, s > 0 ? z1 : -z0, foot, top), -0.22, 0.22, lane, true)
+    f.slab(rect(s > 0 ? z0 : -z1, s > 0 ? z1 : -z0, coping, top), -0.22, 0.22, lane, true)
   })
   // Long side towards the court: a low wall, then glass between posts.
   f.at(court, 0, 0, side < 0 ? 270 : 90, () => {
@@ -259,7 +259,7 @@ function shop(f: Form, x0: number, x1: number, z1: number, side: number) {
     const [g0, g1] = span(15.05, 18.25)
     f.use('limewash', lime)
     f.slab(
-      rect(a, b, foot, top),
+      rect(a, b, coping, top),
       -0.22,
       0.22,
       [rect(g0, g1, F + 0.62, F + 2.9), ...(side < 0 ? [rect(-q, -p, F, F + 2.35)] : [])],

@@ -40,6 +40,20 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**Threads too fine for the plate.** `tools/marble_threads.py` lays them between the drifts a plate does show. Use it only where the plate has drifts and no pattern: where the plate shows the pattern, as on the post of A46160, two judges preferred the tracing.
+
+**More of the same stone than the plate shows.** Don't sew a sheet from pieces of a traced face and shrink it: every piece returns, and the veins turn into worms. Read the sizes and the lie of the veins from the plates and lay new ones by those rules, as `shells` in `tools/sevres_marble.py` does. Compare the drawn sheet with the tracing at the same scale before looking at the scene. Then measure red over blue, brightness and spread of the stone beside the plate: ours was a third too red and half as bright, and no judge had said so. About half of the veins are solid; an even rim round a hollow middle reads as a sticker.
+
+**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
+
+## Worn edges
+
+No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
+
+## Brick
+
+`brickMaterial` in `src/renderer/brick.ts` draws brickwork brick by brick from its place in the world, with sunk joints and no repeating picture. Measure the course height and the tones on a plate first. Roubaix: 64.5 mm a course.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.
@@ -49,7 +63,7 @@ When a plate shows a wall square on, take its real veins. `tools/sevres_marble.p
 
 ## Traps
 
-- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `npm run check:leaks`.
+- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `python3 tools/light/leaks.py --check`.
 - Boards of a wall must touch. Leave `bow` at 0 there.
 - Tiny bevels far away sparkle. Keep them under 3 mm on dark wood.
 - Never use `polygonOffset` with a factor for a thin layer on the ground. Seen edge-on it jumps in front of everything, as white dashes on dark walls along the horizon. Call `settle` in `src/renderer/settle.ts`.
@@ -59,7 +73,7 @@ When a plate shows a wall square on, take its real veins. `tools/sevres_marble.p
 
 Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the whole material beyond that, so it vanishes. Ours stop at 15. Every lit surface starts with eight: the site map, sky and bounce (5), the sky reflection and its table (2), and the sun's shadow (1 or 2 with `sunDepth`). That leaves six or seven for the surface.
 
-- `npm run check:pictures` draws the scene from many places, counts, and fails above 15. Run it after adding a sampler. `-- --all` lists every material.
+- `node tools/pictures.mjs` draws the scene from many places, counts, and fails above 15. Run it after adding a sampler. `-- --all` lists every material.
 - Full today, at 15: the ground, the park ground, the lettered floor, and stone with `sunDepth` or with carving. The `Form` finishes have 13. Add nothing to a full one without taking a picture out.
 - To share: put single-channel data into the free channels of a picture that is already bound. The stone scan holds four things. Of `wear` only the green channel is read, so it has room. Shade (`aoMap`) and roughness of one stone could be one picture, which would free one in most of the full materials.
 
@@ -70,3 +84,13 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 - Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
 - One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
 - A gilt relief in stone (`courtGilt`) is stone washed with gold: .7 as bright as its stone in A47122S.
+
+## Slates and other fine courses
+
+A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.
+
+## A reflection worked out in a shader
+
+Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).
+
+**Limewashed brick.** `brickwork` in `src/albert/tisserand.ts` with `washed` lays rough bricks under many coats: one white for all, slow clouds of 3 %, joints closed with wash for about three quarters of their length and dark elsewhere, courses that waver by a few millimetres. Bricks of different greys were what gave the old wall away.

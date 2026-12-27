@@ -26,7 +26,7 @@ The cameras, the front, the stair, the boards and the sign were solved together 
 | Boards | 5.82 long, 2.48 wide, 4.28 apart, rising 29.6 degrees |
 | Tower, flagstaff | 24.3, 28.4 |
 
-The three posts of the tower come from the air photograph and two views from the ground, good to about half a metre. The slanted air photograph leaves a shift of 10 pixels between its roof and its tower.
+The three posts of the tower come from the air photograph and two views from the ground, good to about half a metre. The slanted air photograph leaves a shift of 10 pixels between its roof and its tower. In the air photograph of 9 October (D-117_0024) the stages of the tower come out at the same heights within 0.3 m, but its lit side measures 2.9 m instead of 2.0 m. The sharp print from the ground decides.
 
 ## Colours
 

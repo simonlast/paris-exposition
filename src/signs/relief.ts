@@ -3,6 +3,7 @@ import { classify } from '../finishes.ts'
 import { chosenFinish, finish as madeOf, placement, relief } from '../kit.ts'
 import { extent, type Form } from './pen.ts'
 import { solid } from './solid.ts'
+import { onlyOnCard } from '../renderer/pictures.ts'
 import { settle } from '../renderer/settle.ts'
 
 // Every sign outside the bridge shops. The sun's shadow map has texels of
@@ -134,7 +135,7 @@ function drawing(list: [string, Sign][], regions: Map<string, Region>, height: n
   map.generateMipmaps = true
   map.anisotropy = 8
   map.needsUpdate = true
-  return map
+  return onlyOnCard(map)
 }
 
 function finish(map: T.Texture) {

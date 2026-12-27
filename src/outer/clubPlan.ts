@@ -3,6 +3,9 @@
 // of the official report, where the club is R44, and the drawing printed in La Construction moderne of
 // 29 November 1925. Heights come from the camera of A45607S, solved on the two. All heights
 // here count from the terrace. See docs/places/club.md.
+import { courtRise, floorOf, fromClub } from './morancePlan.ts'
+import { villeCourt } from './villePlan.ts'
+
 export type Point = readonly [x: number, z: number]
 export const terrace = 0.75
 export const floor = 0.45
@@ -32,6 +35,7 @@ export const statue = { x: 12.05, z: 11.2, half: 0.55 }
 // chestnut that grew on in the gap between the hall and the right porch.
 export const forked = { x: 5.65, z: 8.4 }
 export const kept = { x: 7.46, z: 4.6 }
+export const clubStem = { ...kept, high: 4.95, foot: 0.3, top: 0.24, knots: [] }
 // Fountain of the right porch and the radius of its basin.
 export const jet = { x: 9.6, z: 5.17, r: 0.68 }
 // Outer walls behind the right porch, from the terrace round to the salon.
@@ -46,6 +50,12 @@ export const shell: Point[] = [
 export function level(x: number, z: number, built = true) {
   const inside = built && Math.abs(x) < 10 && Math.abs(z) < 14 ? gateLevel(x, z) : undefined
   if (inside !== undefined) return terrace + inside
+  // The house of Morancé stands in the slope on the left, and its court on the terrace.
+  const beside = x < -14 ? fromClub(x, z) : undefined
+  if (beside && built) {
+    const y = floorOf(...beside)
+    if (y !== undefined) return y
+  }
   if (z > edge.z) {
     if (x < edge.left || x > edge.right) return 0
     const { count, high, tread } = risers
@@ -58,7 +68,7 @@ export function level(x: number, z: number, built = true) {
     back = slopes.back + 10.5 * draw * draw * (3 - 2 * draw)
   const off = Math.max(back - z, slopes.left - x, x - slopes.right, 0)
   const t = Math.min(1, off / slopes.run)
-  const y = terrace * (1 - t * t * (3 - 2 * t))
+  const y = Math.max(terrace * (1 - t * t * (3 - 2 * t)), beside ? courtRise(...beside) : 0)
   // The court behind lies three steps lower. The ways through slope down to it.
   const ease = (v: number) => {
     const k = Math.max(0, Math.min(1, v))
@@ -247,8 +257,9 @@ export const clubCasts = (
 })
 
 // The walks before the terrace and on both sides of the parterre on its axis had fresh pale
-// gravel, raked even (A45607S). GLSL for `raked`, 0 to 1, at a place on the ground in world metres.
+// gravel, raked even (A45607S), and so had the garden of the Ville de Paris. GLSL for `raked`, 0 to 1, at a place on the ground in world metres.
 export const walks = (place: string) => `
     vec2 club=mat2(.3665,.9304,-.9304,.3665)*(${place}-vec2(135.98,-211.7));
     float clubWalk=smoothstep(-24.,-23.,club.x)*(1.-smoothstep(26.,28.,club.x))*smoothstep(17.4,17.5,club.y)*(1.-smoothstep(27.4,28.2,club.y));
-    clubWalk=max(clubWalk,smoothstep(26.,26.5,club.y)*(1.-smoothstep(48.,50.,club.y))*(1.-smoothstep(8.,8.5,abs(club.x))));`
+    clubWalk=max(clubWalk,smoothstep(26.,26.5,club.y)*(1.-smoothstep(48.,50.,club.y))*(1.-smoothstep(8.,8.5,abs(club.x))));${villeCourt(place)}
+    clubWalk=max(clubWalk,villeWalk);`

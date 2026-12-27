@@ -1,4 +1,4 @@
-// Finds what flickers when a visitor moves. See critique/README.md, "Walking the site".
+// Finds what flickers when a visitor moves. See docs/critique/README.md, "Walking the site".
 //
 //   node tools/restless.mjs <folder> [--shard=0/3] [--only=-48,inside] [--gpu]
 //
@@ -75,7 +75,7 @@ const circle = (id, x, z, r, y, target, bearing) => {
   stops.push({ id, view, steps: frames.map((k) => at(bearing + (k * speed(y)) / r / rad)) })
 }
 places.forEach((p, i) => stroll(`place-${i}-${p.ref}`, { ...approach(p) }))
-const route = JSON.parse(readFileSync(new URL('../critique/walk.json', import.meta.url), 'utf8'))
+const route = JSON.parse(readFileSync(new URL('../docs/critique/walk.json', import.meta.url), 'utf8'))
 route.stations.forEach((p, i) =>
   stroll(`route-${i + 1}`, { x: p.x, z: p.z, y: eye, yaw: p.looks[0], pitch: 0 }),
 )
@@ -174,18 +174,34 @@ const browser = await chromium.launch(
         args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
       },
 )
-const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, deviceScaleFactor: 2 })
-page.setDefaultTimeout(600000)
-page.on('pageerror', (e) => console.error(e.message))
 const url = server.resolvedUrls.local[0] + 'restless.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
-await page.goto(url)
-await page.evaluate(async () => {
-  const { start } = await import('/tools/restlessPage.js')
-  window.look = await start(document.querySelector('#view'))
-})
+async function open() {
+  const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, deviceScaleFactor: 2 })
+  page.setDefaultTimeout(600000)
+  page.on('pageerror', (e) => console.error(e.message))
+  await page.route(url, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
+  )
+  await page.goto(url)
+  await page.evaluate(async () => {
+    const { start } = await import('/tools/restlessPage.js')
+    window.look = await start(document.querySelector('#view'))
+  })
+  return page
+}
+let page = await open()
+// A hosted Mac took the graphics context away after 69 stops of release 31, and every stop
+// after it was one flat colour with a perfect score. Such a picture compresses to 15 KB.
+async function look(id, steps) {
+  for (let again = 0; ; again++) {
+    const row = await page.evaluate((s) => window.look(s), steps)
+    if (row.pictures[''].length > 22000) return row
+    if (again) throw new Error(id + ' came out blank twice')
+    console.log(id, 'came out blank, starting again')
+    await page.close()
+    page = await open()
+  }
+}
 console.log(`${mine.length} of ${stops.length} stops`)
 const name = ([x, , z]) => {
   const near = places
@@ -195,7 +211,7 @@ const name = ([x, , z]) => {
 }
 const rows = []
 for (const { id, view, steps } of mine) {
-  const { pictures, ...row } = await page.evaluate((s) => window.look(s), steps)
+  const { pictures, ...row } = await look(id, steps)
   for (const [end, data] of Object.entries(pictures)) {
     // Moving and at rest, to compare by eye, only where a visitor walks or turns.
     if (/last|rest/.test(end) && !/^(turn|route)/.test(id)) continue

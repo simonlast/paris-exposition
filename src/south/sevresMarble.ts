@@ -1,6 +1,7 @@
 // The marble of the Jardin des Nymphéas: red-brown stone laced with crisp pale
 // veins that run level. A45501S shows one arch square on, so its veins are the
-// real ones, traced by tools/sevres_marble.py. The arches and the low wall are
+// real ones, traced by tools/sevres_marble.py. The same tool lays a sheet of like
+// veins for every other face: broad flat shells with a bright skin and a grey middle. The arches and the low wall are
 // two thin slabs with a dark sunk channel between them (A45492, A45583S).
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -313,7 +314,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
   const m = new T.MeshStandardMaterial({ roughness: 0.42 })
   m.name = 'Sèvres marble'
   // The mean of the red stone and its veins, for the light bake.
-  m.userData.albedo = [0.32, 0.24, 0.18]
+  m.userData.albedo = [0.3, 0.23, 0.19]
   m.customProgramCacheKey = () => 'sevres-marble'
   m.onBeforeCompile = (s) => {
     s.uniforms.marbleVeins = { value: veins }
@@ -359,18 +360,22 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               float bore=(vCut.z<${spring.toFixed(4)}?x_:length(vec2(x_,vCut.z-${spring.toFixed(4)})))-${open.toFixed(4)};
               traced-=vec2(sign(vCut.y)*(.055*exp(-max(0.,side-x_)*9.)-.055*exp(-max(0.,bore)*9.)),.05*exp(-max(0.,head-vCut.z)*9.))/vec2(${wide},${high.toFixed(1)});
             }
-            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart),dFdy(vChart)).rgb;
-            float close=1.-smoothstep(.0015,.008,px),mid=1.-smoothstep(.006,.05,px);
-            // Clouds of the plate over a scan of real red marble, which brings the
-            // flecks, threads and shell fragments that no plate can show.
-            float cloud=(t.g*255.-128.)/300.;
-            float soft=marbleNoise(q*vec2(9.,16.)+4.)-.5,grit=marbleNoise(q*vec2(46.,80.))-.5,dust=marbleNoise(q*vec2(230.,330.)+9.)-.5;
-            bool pale=vCut.x>4.5&&vCut.x<5.5,red=vCut.x<.5||(vCut.x>3.5&&vCut.x<4.5);
+            bool low=vCut.x>3.5&&vCut.x<4.5&&vCut.z<.99,red=vCut.x<.5||(vCut.x>3.5&&vCut.x<4.5);
             // Every slab is sawn from another part of the block.
             float own=0.;
             if(vCut.x<.5){ ${levels.map((y) => `own+=step(${y},vCut.z);`).join(' ')} own=2.*own+step(0.,vCut.y)+1.; }
             else if(red) own=17.+floor(vCut.y/${pitch});
             vec2 chance=vec2(marbleDice(vec2(own,3.)),marbleDice(vec2(own,8.)));
+            // The sheet fills the lower half of the picture.
+            float finer=low?1.25:1.;
+            if(low) traced=traced*finer+vec2(chance.x,chance.y*.25/${high.toFixed(1)});
+            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart)*finer,dFdy(vChart)*finer).rgb;
+            float close=1.-smoothstep(.0015,.008,px),mid=1.-smoothstep(.006,.05,px);
+            // Clouds of the plate over a scan of real red marble, which brings the
+            // flecks, threads and shell fragments that no plate can show.
+            float cloud=(t.g*255.-128.)/300.;
+            float soft=marbleNoise(q*vec2(9.,16.)+4.)-.5,grit=marbleNoise(q*vec2(46.,80.))-.5,dust=marbleNoise(q*vec2(230.,330.)+9.)-.5;
+            bool pale=vCut.x>4.5&&vCut.x<5.5;
             vec2 at=pale?q*.72:(own>0.?(q.yx*vec2(1.,-1.)*1.05+chance):q*.9);
             vec4 scan=scanStone(stoneScans,at,dFdx(q)*.9,dFdy(q)*.9)*2.;
             float fleck=smoothstep(1.05,2.6,scan.r);
@@ -378,23 +383,28 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
             // rust a hand wide, broken into fragments.
             float ash=marbleNoise(q*vec2(8.,13.)+chance*9.)*.55+marbleNoise(q*vec2(23.,34.)+3.)*.3+marbleNoise(q*vec2(71.,90.)+7.)*.15;
             float rust=marbleNoise(q*vec2(12.,17.)+31.+chance*5.)*.55+marbleNoise(q*vec2(38.,47.)+13.)*.3+marbleNoise(q*vec2(97.,120.))*.15;
-            vec3 stone=mix(vec3(.165,.094,.070),vec3(.235,.165,.140),smoothstep(.46,.66,ash+.5*cloud));
-            stone=mix(stone,vec3(.245,.130,.078),.55*smoothstep(.50,.68,rust));
-            stone*=mix(1.,.25+.75*scan.r,.9)*(1.+.8*cloud)*(.88+.24*chance.x)*(1.+.4*mid*grit);
-            stone=mix(stone,vec3(.50,.42,.35),.75*fleck);
+            vec3 stone=mix(vec3(.265,.185,.145),vec3(.315,.250,.210),smoothstep(.46,.66,ash+.5*cloud));
+            stone=mix(stone,vec3(.345,.215,.145),.55*smoothstep(.50,.68,rust));
+            stone*=mix(1.,.25+.75*scan.r,low?.35:.9)*(1.+.8*cloud)*(low?.95+.10*chance.x:.88+.24*chance.x)*(1.+.4*mid*grit);
+            stone=mix(stone,vec3(.50,.42,.35),(low?.0:.25)*fleck);
             if(red){
               // Metres to the edge of the nearest traced vein, made ragged.
-              float d=(t.r*255.-128.)/12.*.002-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
+              float d=(t.r*255.-128.)/12.*(low?.0016:.002)-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
               float edge=max(px*.7,.00025);
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
               float vein=mix(smoothstep(-edge,edge,d)*(.86+.14*t.b),t.b,smoothstep(.001,.0028,px));
-              vec3 calcite=vec3(.80,.71,.57)*(.72+.5*marbleNoise(q*vec2(7.,11.)+chance*20.))*(1.+close*.35*dust+.30*grit+.25*soft)*mix(1.,.6+.4*min(scan.r,1.6),.5);
-              // Each vein has a dark outline, a bright cream skin and a greyer
-              // heart where crystals of spar let the dark through (A45501S).
-              float heart=smoothstep(.0028,.0058,d+.007*grit);
-              calcite=mix(calcite,mix(vec3(.40,.33,.27),vec3(.23,.14,.105),marbleNoise(q*vec2(19.,31.)+70.))*(1.+.7*close*dust+.6*grit),.85*mid*heart);
-              stone*=1.-.68*mid*exp(-max(0.,-d)*260.);
+              vec3 calcite=vec3(.98,.88,.72)*(.72+.5*marbleNoise(q*vec2(7.,11.)+chance*20.))*(1.+close*.35*dust+.30*grit+.25*soft)*mix(1.,.6+.4*min(scan.r,1.6),.5);
+              // Each vein has a dark outline and a bright cream skin. About half
+              // of them are solid, the others have a greyer heart where crystals of spar let the dark through (A45501S).
+              float heart=smoothstep(.0028,.0058,d+.007*grit)*smoothstep(.42,.62,marbleNoise(q*vec2(6.,17.)+51.)+.35*grit);
+              calcite=mix(calcite,mix(vec3(.54,.47,.37),vec3(.37,.29,.22),marbleNoise(q*vec2(19.,31.)+70.))*(1.+.7*close*dust+.6*grit),(low?.45:.85)*mid*heart);
+              stone*=1.-.5*mid*exp(-max(0.,-d)*260.);
+              if(low){
+                // The low wall is greyer and quieter, and some slabs have hardly a vein (A45492).
+                stone=mix(stone,vec3(dot(stone,vec3(.3,.5,.2)))*vec3(1.03,.96,.90),.35);
+                calcite=mix(calcite*vec3(.66,.70,.78),stone,.3*smoothstep(.45,.95,chance.y+.5*soft));
+              }
               stone=mix(stone,calcite,vein);
               marbleDent=-.0004*vein+close*.00012*(scan.r-1.);
               // Polished once, dulled by a summer outdoors.
@@ -406,16 +416,18 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
                 joint=0.;
                 ${levels.map((y) => `joint=max(joint,marbleLine(vCut.z-${y},.0025,px));`).join(' ')}
               }
-              stone*=1.-.45*joint; marbleDent-=.0008*joint;
+              stone*=1.-(low?.25:.45)*joint; marbleDent-=.0008*joint;
               // Splashes and dust near the paving.
-              stone=mix(stone,vec3(.24,.19,.145),.42*(1.-smoothstep(.17,.17+.16*(.6+marbleNoise(q*vec2(14.,6.))),vCut.z)));
-              stone*=1.-.55*exp(-max(0.,vCut.z-.2)*70.)*step(.15,vCut.z);
+              stone=mix(stone,vec3(.24,.19,.145),.2*(1.-smoothstep(.17,.17+.16*(.6+marbleNoise(q*vec2(14.,6.))),vCut.z)));
+              stone*=1.-.35*exp(-max(0.,vCut.z-.2)*70.)*step(.15,vCut.z);
             }else if(vCut.x<1.5){
               // Sawn edges and the smooth lining, paler, with the saw's streaks.
               vec2 r=vCut.yz;
               vec4 sawn=scanStone(stoneScans,r*vec2(.16,.95)+.37,dFdx(r)*vec2(.16,.95),dFdy(r)*vec2(.16,.95))*2.;
-              stone=vec3(.54,.435,.335)*mix(1.,sawn.g,.55)*mix(1.,sawn.a,.5)*(1.-.12*smoothstep(1.1,2.2,sawn.r));
-              marbleDent=mid*.0005*(sawn.b-1.);
+              stone=vec3(.63,.53,.41)*mix(1.,sawn.g,.22)*mix(1.,sawn.a,.2)*mix(1.,scan.g,.4)*(1.+.35*soft+.3*mid*grit);
+              // Rust in patches a hand wide (A45501S, A45583S).
+              stone=mix(stone,vec3(.42,.255,.15),.5*smoothstep(.54,.74,rust));
+              marbleDent=mid*.0002*(sawn.b-1.);
               marbleRough=.46;
             }else if(vCut.x<2.5){
               // The channel: dark brown glaze, crazed and uneven.
@@ -554,6 +566,33 @@ export function dottedFloat() {
   g.clearGroups()
   g.name = 'Sèvres marble'
   return g
+}
+
+// The square block that ends a step, of the same stone.
+export function castBlock(w: number, h: number, d: number) {
+  const g = new RoundedBoxGeometry(w, h, d, 2, 0.008)
+  const p = g.attributes.position,
+    n = g.attributes.normal,
+    cut = new Float32Array(p.count * 3),
+    uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i++) {
+    const flat = Math.abs(n.getY(i)) > 0.7,
+      up = p.getY(i) + h / 2
+    // A radius of two metres keeps every joint off so small a piece.
+    cut.set([cast, flat ? 2 : -2, up], 3 * i)
+    uv.set(
+      flat
+        ? [(p.getX(i) + 0.4) / wide, (p.getZ(i) + 0.4) / high]
+        : [(40.48 + (Math.abs(n.getX(i)) > 0.7 ? p.getZ(i) : p.getX(i))) / wide, up / high],
+      2 * i,
+    )
+  }
+  g.setAttribute('cut', new T.BufferAttribute(cut, 3))
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2))
+  if (!g.index) g.setIndex([...Array(p.count).keys()])
+  g.clearGroups()
+  g.name = 'Sèvres marble'
+  return g.translate(0, h / 2, 0)
 }
 
 // Kerbs and steps of smooth pale cast stone, turned round a centre. Every pair

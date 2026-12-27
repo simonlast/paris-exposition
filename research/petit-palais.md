@@ -18,7 +18,7 @@ Heights come from the square-on views, scaled by the [laser survey](https://geos
 | Foliage round the great arch | Plate 18, one full repeat | Bent round the arch. The leaves are too dense for the route, so most of the depth is read from how dark the hollows are |
 | Scene over the door | The album's plates 28 and 29, joined, because each lacks a part | Same. Only its shape is used |
 
-Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. The scene over the door and the Venus rest until they pass the [all-round check](../critique/statues/README.md): a critic ranked the door scene below the approved mother and child, because it tears when seen from the side. Tried and left out on 22 December 2026, because faces melted close up: the two women beside the shield (plate 31), the nine reliefs of children over the wing windows (the album's plate 33 gives them only 115 pixels each) and the nude in the hollow corner (plate 30). Missing too: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
+Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. The scene over the door and the Venus rest until they pass the [all-round check](../docs/critique/statues/README.md): a critic ranked the door scene below the approved mother and child, because it tears when seen from the side. Tried and left out on 22 December 2026, because faces melted close up: the two women beside the shield (plate 31), the nine reliefs of children over the wing windows (the album's plate 33 gives them only 115 pixels each) and the nude in the hollow corner (plate 30). Missing too: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
 
 ## The sides and the back (23 December 2026)
 
@@ -44,7 +44,7 @@ Inferred:
 
 ## The plaza on 24 May 1925
 
-[A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns with ribbons of white bedding in clipped edging, the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
+[A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns, each with a white line inside its edge (photographs from the ground show a rose bed there, so the line is not drawn), the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
 
 ## The end of the avenue on 24 May 1925
 

@@ -53,6 +53,6 @@ def run(path, second=False, render=False):
 
 
 run(Path("public/photos/full/A47152S.jpg"))
-run(Path("public/photos/full/A47153S.jpg"), True)
+run(Path("research/photographs/full/A47153S.jpg"), True)
 for path in sys.argv[1:]:
     run(Path(path), render=True)

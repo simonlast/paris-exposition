@@ -1,6 +1,6 @@
 // How a finish reads its pictures, found in the text of its shader.
 import * as T from 'three'
-import { whole } from './blend.ts'
+import { whole } from '../marquetry/blend.ts'
 
 export const slots = [
   'map',
@@ -24,7 +24,10 @@ type Code = { vertexShader: string; fragmentShader: string }
 
 const varying = (slot: Slot) =>
   slot === 'map' ? 'vMapUv' : `v${slot[0].toUpperCase()}${slot.slice(1)}Uv`
-const plain = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '')
+const plain = (text: string) =>
+  whole(text)
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/\/\/[^\n]*/g, '')
 
 // The text up to the bracket that closes the one before it.
 function closed(text: string, from: number) {
@@ -74,9 +77,33 @@ function own(vertex: string, fragment: string, name: string) {
     new RegExp(`\\b${name}(?:\\.\\w+)?\\s*[-+*/]?=[^=]`).test(fragment)
   )
 }
-export function readsOf({ vertexShader, fragmentShader }: Code, slot: Slot): Read[] | undefined {
-  const vertex = plain(whole(vertexShader)),
-    fragment = plain(whole(fragmentShader))
+// Hundreds of finishes share a few dozen texts. Yet each writes its own copy of some 70 KB, so
+// they are let go too, and written again should anybody still ask.
+export function forgetTexts() {
+  texts.clear()
+  for (const forget of written) forget()
+  written.clear()
+}
+const written = new Set<() => void>()
+/** What two texts tell together, worked out once for every slot that is asked for. */
+type Known = { vertex: string; fragment: string; slots: Map<Slot, Read[] | undefined> }
+const texts = new Map<string, Map<string, Known>>()
+function knownOf({ vertexShader, fragmentShader }: Code) {
+  let beside = texts.get(vertexShader)
+  if (!beside) texts.set(vertexShader, (beside = new Map()))
+  let known = beside.get(fragmentShader)
+  if (!known) {
+    known = { vertex: plain(vertexShader), fragment: plain(fragmentShader), slots: new Map() }
+    beside.set(fragmentShader, known)
+  }
+  return known
+}
+export function readsOf(code: Code, slot: Slot): Read[] | undefined {
+  const { vertex, fragment, slots } = knownOf(code)
+  if (!slots.has(slot)) slots.set(slot, find(vertex, fragment, slot))
+  return slots.get(slot)
+}
+function find(vertex: string, fragment: string, slot: Slot): Read[] | undefined {
   const named = new RegExp(`\\b${slot}\\b`, 'g')
   if (named.test(vertex)) return
   const text = without(fragment, slot).replace(
@@ -106,13 +133,19 @@ export function reads(material: T.Material): Reads {
   answer = { how: () => undefined, others }
   if (material instanceof T.ShaderMaterial) take(material.uniforms)
   else if (material instanceof T.MeshStandardMaterial) {
-    const { vertexShader, fragmentShader } = T.ShaderLib.physical
-    const shader = { vertexShader, fragmentShader, uniforms: {}, defines: {} }
-    material.onBeforeCompile(shader as never, undefined as never)
-    take(shader.uniforms)
+    let kept: Code | undefined
+    const write = () => {
+      const { vertexShader, fragmentShader } = T.ShaderLib.physical
+      const shader = { vertexShader, fragmentShader, uniforms: {}, defines: {} }
+      material.onBeforeCompile(shader as never, undefined as never)
+      written.add(() => (kept = undefined))
+      kept = { vertexShader: shader.vertexShader, fragmentShader: shader.fragmentShader }
+      return shader
+    }
+    take(write().uniforms)
     const known = new Map<Slot, Read[] | undefined>()
     answer.how = (slot) => {
-      if (!known.has(slot)) known.set(slot, readsOf(shader, slot))
+      if (!known.has(slot)) known.set(slot, readsOf(kept ?? write(), slot))
       return known.get(slot)
     }
   }

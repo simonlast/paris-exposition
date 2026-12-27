@@ -116,7 +116,20 @@ export function signFinishes(boards: Board[], depth: number) {
         for(int i=0;i<20;i++)shade=max(shade,textureLod(letters,vUv+step_*(float(i)+.5),lod).r);
         return 1.-smoothstep(.12,.62,shade);
       }
+      // Lacquer brushed down the board: streaks a few millimetres wide and a hand long.
+      float brushed(vec2 p){
+        vec2 i=floor(p),f=smoothstep(0.,1.,fract(p));
+        vec4 h=fract(sin(vec4(0.,1.,57.,58.)+i.x+i.y*57.)*43758.5453);
+        return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+      }
       void main() {`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        vec2 place=vUv/metre.xy;
+        float fades=1.-smoothstep(.3,1.2,fwidth(place.x)*160.);
+        diffuseColor.rgb*=.86+.16*brushed(place*vec2(34.,2.6))+.12*mix(.5,brushed(place*vec2(160.,7.)),fades);`,
       )
       .replace(
         '#include <lights_fragment_begin>',

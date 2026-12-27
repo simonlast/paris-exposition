@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T04:24Z
 expect: 5.5
 why: The display figure is the subject of the picture and has to be made again.
 ---
@@ -12,7 +12,7 @@ The shop of the designer René Herbst, with a deep porch, posts, a lamp, a glaze
 
 ## Why it looks this way
 
-Six more photographs of this shop exist and were used for its measures.
+Six more photographs of this shop exist and were used for its measures. The board behind the name is paler than the wall above it, about half as light again.
 
 ## Inferred
 

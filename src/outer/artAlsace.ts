@@ -571,11 +571,11 @@ function stencil(f: Form, a: P, b: P, z: number, w = 0.13) {
 
 // Under the gallery: piers, the stencilled posts and the shop fronts of the two halves.
 function passage(f: Form) {
-  // The bake of the sky does not reach this far west, so the paint carries the shade.
-  const shade = 0x6d6c68
-  f.use('stone', 0x8d887b)
+  // The light under here is traced ("Art en Alsace" in src/bounceGrid.json), so all paint has
+  // its plain tone.
+  f.use('stone', 0xb5afa0)
   f.box(0, 0, back / 2, 2 * inner, 0.03, -back + 0.2)
-  f.use('plaster', 0x5f6468)
+  f.use('plaster', 0xc9ccca)
   f.box(0, slab, back / 2 - 0.05, 2 * inner, 0.06, -back - 0.1)
   for (const s of [-1, 1]) {
     f.use('plaster', stone)
@@ -601,7 +601,7 @@ function passage(f: Form) {
         const [l, r] = span(a, b)
         f.box((l + r) / 2, y0, z - d / 2, r - l, y1 - y0, d)
       }
-      f.use('plaster', shade)
+      f.use('plaster', stone)
       board(-0.1, -2.75, 0, slab)
       board(-2.75, back, 2.42, slab + 0.02)
       board(back + 0.3, back, 0, slab)
@@ -618,7 +618,7 @@ function passage(f: Form) {
           [at, at - 1.5],
           [at - 2.95, at - 4.45],
         ]) {
-          f.use('plaster', shade)
+          f.use('plaster', stone)
           board(a, b, 0, 0.58)
           const [l, r] = span(a, b)
           for (const x of [l + 0.065, r - 0.065]) stencil(f, [x, 0.12], [x, 2.42], 0.006)
@@ -641,7 +641,7 @@ function passage(f: Form) {
           f.quad([l, 2.45, -0.72], [r, 2.45, -0.72], [r, 2.45, -0.06], [l, 2.45, -0.06])
         }
         const [l, r] = span(at - 1.62, at - 2.83)
-        f.use('plaster', shade)
+        f.use('plaster', stone)
         f.box(l - 0.03, 0, -0.03, 0.14, 2.42, 0.12)
         f.box(r + 0.03, 0, -0.03, 0.14, 2.42, 0.12)
         f.use('wood', 0x3b3833)
@@ -655,7 +655,7 @@ function passage(f: Form) {
         f.use('wood', 0x26231f)
         f.quad([l, 0, -1], [r, 0, -1], [r, 2.45, -1], [l, 2.45, -1])
       }
-      f.use('plaster', shade, 0.9)
+      f.use('plaster', stone, 0.96)
       board(-7.35, -9.3, 0, 2.42)
       board(-13.75, back, 0, 2.42)
     })

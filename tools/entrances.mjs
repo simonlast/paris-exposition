@@ -12,7 +12,12 @@ import { comparisonViews } from '../src/matches.ts'
 import { extent, places, walkable } from '../src/model.ts'
 
 const step = 0.25
-const box = { west: Math.max(extent.west, -500), east: Math.min(extent.east, 340), north: -300, south: 624 }
+const box = {
+  west: Math.max(extent.west, -500),
+  east: Math.min(extent.east, 340),
+  north: -300,
+  south: 624,
+}
 const w = Math.round((box.east - box.west) / step),
   h = Math.round((box.south - box.north) / step)
 const at = (x, z) => Math.round((z - box.north) / step) * w + Math.round((x - box.west) / step)

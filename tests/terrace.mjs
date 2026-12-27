@@ -1,5 +1,6 @@
 import * as T from 'three'
 import assert from 'node:assert/strict'
+import { farBank, northEdge } from '../src/model.ts'
 
 // Reuse the assembled scene and full-district ray probe in abutmentSightlines.
 export function checkNortheast(first, { walkable, standHeight }, mesh) {
@@ -32,7 +33,8 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
     [27.018, -0.08],
     [26.8, 0.5],
     [27.2, 0.5],
-    [38, -1.2],
+    // Just behind the coping, which covers a foot of the low platform's edge.
+    [38, 0.4 - northEdge(38)],
   ]) {
     const hit = first(site(u, d, -5.5), site(u, d, -6.1))
     assert.ok(hit?.object === mesh && Math.abs(hit.point.y + 5.965) < 0.005, 'NE paving at ' + [u, d])
@@ -74,14 +76,15 @@ export function checkNortheast(first, { walkable, standHeight }, mesh) {
     assert.ok(hit?.object === mesh, 'Unsupported cheek at ' + u + ': ' + hit?.object.name)
   }
   // Nearer the river the low platform runs on under the terraces of the Japanese
-  // restaurant and Austria, and in the open to its end at 144.5 m (A-145_0002).
+  // restaurant and Austria, and in the open to its round end at `farBank.quay`
+  // (plan VI, D-117_0024).
   const across = first(site(28, 6, -3), site(143, 6, -3))
   assert.ok(!across, 'Low platform shut at ' + across?.distance + ' m: ' + across?.object.name)
   for (const [u, floor] of [
     [80, true],
     [112, true],
-    [143, true],
-    [146, false],
+    [farBank.quay - 1, true],
+    [farBank.quay + 3, false],
   ])
     assert.equal(!!first(site(u, 6, -5), site(u, 6, -6.3)), floor, 'Low platform at ' + u)
 }

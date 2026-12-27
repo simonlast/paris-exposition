@@ -4,10 +4,13 @@ export const flank = {
   // Outer face of the side walls, the back of the tall hall and its flat eave.
   face: 5.96,
   back: -7.5,
-  eave: { y: 7.47, side: 7.1, front: 1.2, back: -8.1 },
+  // `side` is half its width at the river end, `corner` at the avenue.
+  eave: { y: 7.47, side: 7.1, corner: 6.12, front: 1.2, back: -8.1 },
   // The low wing at the rear, as wide as the hall.
   wing: { face: 5.98, front: -7.5, back: -9.72, top: 3.9 },
 }
+// The opening of the roof under its three gabled lights.
+export const roofLight = { half: 5.2, near: -0.7, far: -6.2 }
 export const basin = { x0: -14, x1: -11.15, z0: 0.72, z1: 3.77, notch: 0.42 }
 export const lamp = { x: -6.44, z: 3.53 }
 export const monacoPool = { ...basin, y: 0.03 }
@@ -19,6 +22,8 @@ export function monacoHit(x: number, z: number, pad: number) {
   const { wing, back } = flank
   return (
     box(-6.3, 6.3, back, 0.1) ||
+    box(-6.1, -5.65, 0, 0.45) ||
+    box(5.65, 6.1, 0, 0.45) ||
     box(-wing.face, wing.face, wing.back, wing.front) ||
     box(-6.45, 6.45, 0, 2.05) ||
     box(-8.3, -5.9, -9.9, -1.7) ||

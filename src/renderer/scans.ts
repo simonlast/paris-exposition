@@ -1,5 +1,8 @@
 import * as T from 'three'
 import { file } from '../files.ts'
+import { arrive } from '../arrive.ts'
+import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
+import { wornGLSL } from './worn.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -7,7 +10,7 @@ import { file } from '../files.ts'
 // paint keeps the colour that a plate shows. See tools/stone_scans.py.
 const size = 1024
 export async function loadScans(url: string) {
-  const response = await fetch(file(url))
+  const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const strip = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -36,6 +39,8 @@ export async function loadScans(url: string) {
 // Read a scan so that its repeat cannot be seen: three pieces of it, each moved
 // by a chance amount, meet along the sides of triangles a bit larger than a hand.
 export const scanGLSL = `
+${wornGLSL}// Mud and grit are measured from the paving, which lies lower before Place Clichy.
+${clichyFloorGLSL}
 vec2 scanDice(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   vec2 q=p*2.7;
@@ -48,6 +53,10 @@ vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   w=pow(w,vec3(6.)); w/=w.x+w.y+w.z;
   return textureGrad(scans,p+scanDice(i),dx,dy)*w.x+textureGrad(scans,p+scanDice(b),dx,dy)*w.y+textureGrad(scans,p+scanDice(i+1.),dx,dy)*w.z;
 }
+// Grains of the scan as lighter and darker specks. New plaster is one even sheet of
+// sand (A47154, A47195). A rare black scar is seen again wherever the scan comes back,
+// so the specks have a floor.
+float specks(float g){ return clamp(g-1.,-.24,.3); }
 // Threads of rain on an upright face: thin dark lines a few centimetres apart,
 // in groups, each starting and stopping at its own height (the plinths in
 // A45501S). 'at' is metres along and up, px metres to a pixel, many how thick
@@ -69,8 +78,9 @@ float rainThreads(vec2 at,float px,float many){
   }
   return min(1.,sum);
 }
-// Plaster floated by hand and mended since. Slope of its slow waves in xy, and
-// in z the tone of patches, each a little lighter or darker, with a hard edge.
+// Plaster floated by hand. Slope of its slow waves in xy, and in z the tone of the
+// day's patches, hardly lighter or darker than the rest. The builders of 1925 left walls
+// so true that A46149 shows no wave at all in slanting light, so ours are only a hint.
 vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   vec2 p=at*.13+.4,gx=dx*.13+vec2(.006,0.),gy=dy*.13+vec2(0.,.006);
   float h=textureGrad(scans,p,gx,gy).a;
@@ -78,11 +88,37 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   float mend=textureGrad(scans,at*.043+.17,dx*.043+vec2(.002,0.),dy*.043+vec2(0.,.002)).a*2.-1.;
   float edge=max(.012,px*.6);
   float patch_=smoothstep(.10,.10+edge,mend)-smoothstep(.13,.13+edge,-mend);
-  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.085*patch_);
+  return vec3(-rise*.18*(1.-smoothstep(.05,.15,px)),.03*patch_);
+}
+// What use and one season do to a wall beyond the grain: coats that dried unevenly from
+// a hand to three metres wide, a face that was never quite flat, dust on ledges, and
+// grey smears where people and brooms reach. 'uv' is metres along and up. No runs of rain.
+void wornStone(sampler2D scans,vec3 at,vec3 out_,vec2 uv,vec2 dx,vec2 dy,float px,vec3 along,vec3 across,inout vec3 paint,inout vec3 bump){
+  // Turned, so that no patch follows the courses or comes back with the picture.
+  const mat2 t1=mat2(.8,.6,-.6,.8),t2=mat2(.342,.94,-.94,.342);
+  float a=textureGrad(scans,t1*uv*.087+.31,t1*dx*.087,t1*dy*.087).a*2.-1.;
+  float b=textureGrad(scans,t2*uv*.29+.63,t2*dx*.29,t2*dy*.29).a*2.-1.;
+  float c=textureGrad(scans,t1*uv*1.13+.17,t1*dx*1.13,t1*dy*1.13).a*2.-1.;
+  // The stains of the scan all lean one way. Crossed with themselves they are clouds, not veins.
+  vec2 vu=vec2(uv.y,-uv.x),ex=vec2(dx.y,-dx.x),ey=vec2(dy.y,-dy.x);
+  b=.7*(b+textureGrad(scans,t2*vu*.37+.21,t2*ex*.37,t2*ey*.37).a*2.-1.);
+  c=.7*(c+textureGrad(scans,t1*vu*.91+.77,t1*ex*.91,t1*ey*.91).a*2.-1.);
+  float tone=.26*a+.25*b+.16*c;
+  // Dirt gathers in some patches with a ragged rim, the rest stays as it was painted.
+  float soiled=smoothstep(.12,.75,.55*b+.45*a+.35*c);
+  paint*=max(vec3(.2),1.+WORN*(tone-.13*soiled)*vec3(.92,1.,1.13));
+  float ledge=smoothstep(.55,.9,out_.y);
+  paint=mix(paint,vec3(.36,.335,.285),clamp(WORN*ledge*(.22+.4*b+.25*c),0.,.8));
+  float up=at.y-clichyFloor(at.xz),reach=(1.-smoothstep(.15,.95+.5*b,up))*(1.-ledge)*step(-.05,up);
+  paint*=1.-clamp(WORN*reach*(.12+.4*max(0.,b)+.3*max(0.,c)),0.,.75)*vec3(.9,1.,1.12);
+  // Slow waves, a hand to a pace long, which light from the side finds.
+  vec3 hand=floated(scans,uv*1.7+3.,dx*1.7,dy*1.7,px);
+  bump+=WORN*2.2*(along*hand.x+across*hand.y);
 }
 // What a scan and the weather give to a painted face: pores and grit with their
-// relief, slow stains, waves of the float, threads of rain, mud and a dark line at
-// the foot. 'moved' shifts the scan from piece to piece, 'much' is how far the paint
+// relief, slow stains, waves of the float, mud and a dark line at
+// the foot. No rain: walls of 1925 are one season old and stained as wide as high
+// (A47154, A47195). 'moved' shifts the scan from piece to piece, 'much' is how far the paint
 // takes it. 'dull' says how much rougher or smoother the face is than its finish.
 void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float much,inout vec3 paint,out vec3 bump,out float dull){
   // Lay the scan on the nearest of three planes. A little chance in the
@@ -97,7 +133,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   vec2 dx=vec2(dot(wx,along),dot(wx,across)),dy=vec2(dot(wy,along),dot(wy,across));
   float px=max(length(wx),length(wy)),upright=1.-smoothstep(.6,.8,abs(out_.y));
   bump=vec3(0.);
-  float stain=textureGrad(scans,uv*.19,dx*.19,dy*.19).a*2.-1.,tone=.26*stain;
+  float stain=textureGrad(scans,uv*.19,dx*.19,dy*.19).a*2.-1.,tone=.12*stain;
   dull=.16*stain;
   float keep=1.-smoothstep(.008,.022,px);
   if(keep>0.){
@@ -109,24 +145,22 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     // Some patches are pitted, others trowelled smooth.
     float rough=keep*clamp(1.+1.1*stain,.3,1.8);
     bump=-(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*rough*much;
-    tone+=rough*(.42*(grit.g-1.)+.10*(h*2.-1.));
+    tone+=rough*(.42*specks(grit.g)+.10*(h*2.-1.));
     // High grains are rubbed smooth, pores stay dull.
     dull-=keep*.22*(h*2.-1.);
   }
   vec3 hand=floated(scans,uv,dx,dy,px);
-  bump+=(along*hand.x+across*hand.y)*much*upright;
-  tone+=hand.z*upright;
+  // A ceiling was floated by hand as well, and light from the side shows it.
+  float floats=max(upright,.8*smoothstep(.75,.95,-out_.y));
+  bump+=(along*hand.x+across*hand.y)*much*floats;
+  tone+=hand.z*floats;
+  if(WORN>0.) wornStone(scans,at,out_,uv,dx,dy,px,along,across,paint,bump);
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){
-    vec2 group=vec2(.55,.031);
-    float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-    float drops=many*rainThreads(uv,px,.25+.75*many)+.30*many;
-    paint*=1.-much*upright*drops*.32*vec3(.92,1.,1.1);
-    dull-=.12*drops*upright;
-    float up=at.y;
+    float up=at.y-clichyFloor(at.xz);
     // Nothing below the street takes mud: basins, boats, quays.
-    if(up<.9&&up>-.12){
+    if(up<.9&&up>-.03){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
       float base=max(0.,up);
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);

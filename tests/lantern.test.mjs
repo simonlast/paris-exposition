@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { britishLantern } from '../src/britishLantern.ts'
+import { britishLantern } from '../src/places/britain/lantern.ts'
 import { findMatch } from '../src/matches.ts'
 import { groundHeight, rad } from '../src/model.ts'
 

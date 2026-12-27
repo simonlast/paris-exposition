@@ -1,0 +1,198 @@
+name: Trace the photographs
+# The light of every photograph for its own hour, on free machines of GitHub, in two halves.
+# See "Photographs with light of their own" in docs/light.md. Start either from any branch with
+# a commit that changes a file named below.
+#   [draw photographs]    Macs draw them all and note what the trace has to know. Again only
+#                         after the shapes have changed.
+#   [scene of photographs]  Only the shapes that throw shade and light in the trace.
+#                         tools/light/plate/drawn.txt names the run with the drawings, the run
+#                         with the shapes, and the parts that are to be traced.
+#   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
+#                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
+#                         which has to be committed.
+#   [look at photographs]  Macs draw the finished pictures with that list.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/plates.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scene:
+    if: contains(github.event.head_commit.message, '[draw photographs]') || contains(github.event.head_commit.message, '[scene of photographs]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: CHROME_PATH=$(which google-chrome) node tools/bounce.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plates-scene
+          include-hidden-files: true
+          path: .test/bounce
+          compression-level: 0
+          retention-days: 3
+  # Drawn in software one photograph takes a hosted machine half an hour.
+  draw:
+    if: contains(github.event.head_commit.message, '[draw photographs]')
+    strategy:
+      fail-fast: false
+      # Five Macs come at once at most. One that never comes counts as failed: run it again.
+      max-parallel: 5
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    # Two kinds, as one may be short.
+    runs-on: ${{ contains(fromJSON('[1, 3, 5, 7, 9, 11]'), matrix.part) && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      # A browser that is lost starts again with what is missing.
+      - run: |
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/plates --gpu --part=${{ matrix.part }}/12 --missing && break
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plates-drawn-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/plates
+          retention-days: 3
+          overwrite: true
+  parts:
+    if: contains(github.event.head_commit.message, '[trace photographs]')
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.read.outputs.run }}
+      scene: ${{ steps.read.outputs.scene }}
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: read
+        run: |
+          read -r run scene parts < tools/light/plate/drawn.txt
+          echo "run=$run" >> $GITHUB_OUTPUT
+          echo "scene=$scene" >> $GITHUB_OUTPUT
+          echo "parts=[${parts// /,}]" >> $GITHUB_OUTPUT
+  trace:
+    needs: parts
+    strategy:
+      fail-fast: false
+      # Releases and the walk need machines too.
+      max-parallel: 9
+      matrix:
+        part: ${{ fromJSON(needs.parts.outputs.parts) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # Cameras and suns come from the scene's own code.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          name: plates-scene
+          path: .test/bounce
+          run-id: ${{ needs.parts.outputs.scene }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: plates-drawn-${{ matrix.part }}
+          path: .test/plates
+          run-id: ${{ needs.parts.outputs.run }}
+          github-token: ${{ github.token }}
+      # Those of the repository would replace what another part has just traced.
+      - run: rm -f public/light/plates/*.webp
+      - run: python3 tools/light/plate/trace.py .test/plates --drawn
+      # What was done counts even if one photograph failed.
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plates-part-${{ matrix.part }}
+          path: |
+            public/light/plates
+            src/lightPlates.json
+          retention-days: 3
+          overwrite: true
+  plates:
+    needs: [parts, trace]
+    if: always() && contains(github.event.head_commit.message, '[trace photographs]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: rm -f public/light/plates/*.webp
+      - run: mkdir -p .test/parts
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: plates-part-*
+          merge-multiple: true
+          path: .test/parts
+      - run: mv .test/parts/public/light/plates/*.webp public/light/plates/
+      - run: python3 tools/light/plate/known.py --home
+      # Named by what is in them, so nothing that a visitor uses is ever replaced.
+      - run: |
+          export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
+          aws s3 cp --recursive .test/plates-home "s3://paris-exhibition" --endpoint-url "$(cat tools/publish/bucket.txt)" \
+            --no-progress --only-show-errors --content-type image/webp --cache-control 'public, max-age=31536000, immutable'
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plates
+          include-hidden-files: true
+          path: |
+            .test/plates-home
+            src/lightPlates.json
+          retention-days: 7
+          overwrite: true
+  # The finished pictures of the photographs in src/lightPlates.json, to look at before they go live.
+  pictures:
+    if: contains(github.event.head_commit.message, '[look at photographs]')
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    # Two kinds, as one may be short.
+    runs-on: ${{ contains(fromJSON('[1, 3, 5, 7, 9, 11]'), matrix.part) && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - run: python3 tools/light/plate/fetch.py
+      - run: |
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/pictures --gpu --picture --part=${{ matrix.part }}/12 --missing && break
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/pictures
+          compression-level: 0
+          retention-days: 7
+          overwrite: true

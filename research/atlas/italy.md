@@ -69,7 +69,7 @@ The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT A
 3. The full-size pattern of the roof edge: antefixes were gilded.
 4. Festoons, figures and dedications in the flank panels.
 5. The commissioner's office in A47911, and the four bronzes on the columns of the entrance hall.
-6. Done: the double-armed avenue lamp, X −15.04, Z −137.08, 9.37 m to the top.
+6. Done: the double-armed avenue lamp. Sighted again on 23 December 2026 from A45523S and A45525 with the height of its foot in both: X −13.8, Z −132.9, 9.1 m to the top, good to half a metre.
 7. The setts and tram rails of the avenue in A45523S.
 
 Comparisons: [front, former and new](../reviews/italy/front.jpg), [June](../reviews/italy/june.jpg), [avenue](../reviews/italy/avenue.jpg).
@@ -77,3 +77,11 @@ Comparisons: [front, former and new](../reviews/italy/front.jpg), [June](../revi
 Run `node --test tests/italy.test.mjs` to check the outline in all three photographs, heights and depths, the steps and the tubs.
 
 Ornament read again on 22 December 2026: eggs of the upper cornice every 14 cm, the key under it every 16 cm and nearly flat, a plain pale course of 25 cm between brick and coping, and a tile strip under the antefixes. The ridge is 22.45 m high. The outline survey found it 1.5 m too high from the air, but ridge, eaves and front keep the proportions of postcard 696, so it stays.
+
+## Read again on 23 December 2026
+
+- Colour, linear red over blue, plate then ours before and after: pier in the sun 1.20, 1.42, 1.24 (A45523S); brick in the sun 1.25, 1.41, 1.30. The November plate has 1.14 and 1.27.
+- The shaft has 24 flutes. Unrolled to its angle, the light across it in A47919S is strongest at 24 to a turn.
+- Balcony and slab, metres above the pavement: cornice 9.70 to 10.05, arches 9.34 to 9.66, tongues 9.13 to 9.34, flutes from 9.13 and gone by 8.4. The slab is 1.68 m wide below, 1.34 m beside the scrolls and 2.14 m above 13.66 m.
+- Marble round the door: 1.21 to 1.47 m from the axis, ears to 6.65 m, 1.58 m wide from 5.17 to 5.98 m. Gilded points every 69 cm in height and 67 cm across the top, in discs 16 cm wide.
+- The leaves winding between the points are inferred in their form. The plate shows slanting, low strokes only.

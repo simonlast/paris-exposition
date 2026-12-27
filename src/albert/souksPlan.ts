@@ -10,11 +10,19 @@ export const souks = {
   north: 10.4,
   floor: -0.45,
   foot: -7,
+  // The walls stand on the coping of the deck, just below its floor.
+  coping: -0.5,
   stairs: { x0: 79.9, x1: 95.9, z: 8.55, inset: 0.7, tread: 0.6, count: 3 },
   hall: { x0: 74.6, x1: 102.1, z0: 19.35, z1: 26.25, middle: 19.05, top: 4.25 },
   shops: { top: 3.95, z0: 14.35, west: [70.98, 74.6, 23.15], east: [102.1, 105.66, 23.05] },
   passage: [19.45, 20.5], // through the west shop, from z to z
 } as const
+// What the deck stands on, as x0, x1 and the river side: below the two shops and the hall.
+export const footing = [
+  [souks.west, souks.hall.x0, souks.shops.west[2]],
+  [souks.hall.x0, souks.hall.x1, souks.hall.z1],
+  [souks.hall.x1, souks.east, souks.shops.east[2]],
+] as const
 // Middles of the piers along the court, the two end ones half behind the shops.
 export const piers = [74.75, 77.75, 80.85, 83.72, 86.8, 89.85, 92.95, 95.95, 98.92, 101.9]
 // A counter closes each stall but for these gaps, which the plan leaves open.

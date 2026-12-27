@@ -16,7 +16,7 @@ import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { flush } from '../src/kit.ts'
 import { seedlings } from '../src/bedding.ts'
 
-test('Pomone · planted return has soil beneath the stems and space to walk around both long edges', () => {
+test('Pomone · planted return has soil beneath the stems and space to walk along its front and round the corner', () => {
   const scene = new T.Scene()
   pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, null)
@@ -40,9 +40,11 @@ test('Pomone · planted return has soil beneath the stems and space to walk arou
     assert.ok(hit && hit.point.y > p.y && hit.point.y - p.y < 0.03)
     assert.ok(!walkable(p.x, p.z))
   }
-  for (const v of [-1.2, 1.2])
-    for (const u of [0, 0.5, 1, 1.5, 1.7])
-      assert.ok(walkable(bed.x - (u + v) / Math.SQRT2, bed.z + (u - v) / Math.SQRT2))
+  const at = (u, v) => walkable(bed.x - (u + v) / Math.SQRT2, bed.z + (u - v) / Math.SQRT2)
+  // In front, and past the outer corner. Behind it the planting reaches the wall. CNAM-II-4.
+  for (const u of [0, 0.5, 1, 1.5, 1.7, 2.5]) assert.ok(at(u, 1.2))
+  for (const v of [-9, -6, -3, 0]) assert.ok(at(3, v))
+  for (const u of [0, 1, 2]) assert.ok(!at(u, -1.2))
 })
 
 test('A47152S · visible tub corners, fold continuity and recessed planting surface', () => {

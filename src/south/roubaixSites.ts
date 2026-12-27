@@ -1,9 +1,11 @@
 // Roubaix-Tourcoing by De Feure, Coulomb and Lacourrège, in metres. A46200,
 // A46211S and plate LII of the official report were fitted together (median 3
 // to 4 px at 2000 px). The air photograph of May 1925 sets the
-// size, and with A45557S the place.
+// size, and with A45557S the place. That and A45594S, whose cameras follow the porch, show the walk
+// before the French gallery 0.55 m wider than it was, so both pavilions stand that much
+// farther west since.
 export const roubaix = {
-  x: 23.6,
+  x: 23.05,
   z: 351.8,
   half: 8.22,
   cut: 2.94,
@@ -19,8 +21,8 @@ export const roubaix = {
 
 // The Martel brothers' concrete trees, on the lawns to the north.
 export const trees: [number, number][] = [
-  [30.4, 330.2],
-  [30.4, 338.6],
-  [17.2, 330.2],
-  [17.1, 338.6],
+  [29.85, 330.2],
+  [29.85, 338.6],
+  [16.65, 330.2],
+  [16.55, 338.6],
 ]

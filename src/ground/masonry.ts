@@ -134,7 +134,11 @@ export function moulding(line: Point[], section: Section, length: number, gap = 
       [ux, uz] = ways[i]
     const run = Math.hypot(line[i + 1][0] - a[0], line[i + 1][1] - a[1])
     // How far a mitre runs on for each metre out.
-    const mitre = ([px, pz]: Point, [qx, qz]: Point) => (px * qz - pz * qx) / (1 + px * qx + pz * qz)
+    // None where the way turns straight back, as from the end of an open line to its start.
+    const mitre = ([px, pz]: Point, [qx, qz]: Point) => {
+      const back = 1 + px * qx + pz * qz
+      return back < 1e-6 ? 0 : (px * qz - pz * qx) / back
+    }
     const start = mitre(ways[(i + n - 1) % n], ways[i]),
       end = mitre(ways[i], ways[(i + 1) % n])
     const stones = Math.max(1, Math.round(run / length))

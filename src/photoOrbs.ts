@@ -1,6 +1,6 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
-import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
+import { comparisonViews, departureHeight, thumbPath, type Match } from './matches'
 import { vestibule } from './italy/plan'
 import {
   groundHeight,
@@ -12,6 +12,7 @@ import {
   rad,
   landingAt,
 } from './model'
+import { nextTry } from './pictures.ts'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -125,11 +126,15 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   image.alt = ''
   image.draggable = false
   image.decoding = 'async'
+  // Ahead of the scene's own files, which may still be arriving.
+  image.fetchPriority = 'high'
   preview.append(image)
   // The photograph opens once it has its shape.
   image.onload = () => preview.classList.add('ready')
   const load = () => {
-    if (!image.src) image.src = previewUrl
+    // src/pictures.ts asks again for one that got lost. Once it has given up, start over.
+    const lost = image.complete && !image.naturalWidth && !nextTry(image.getAttribute('src') ?? '')
+    if (!image.src || lost) image.src = previewUrl
   }
   button.onpointerenter = (e) => {
     if (e.pointerType !== 'touch') load()
@@ -175,7 +180,7 @@ export function photoOrbs(open: (m: Match) => void) {
           groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55),
           m.z,
         ),
-        photoPath(m),
+        thumbPath(m),
         () => open(m),
       ),
     )

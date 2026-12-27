@@ -1,7 +1,8 @@
 import { Matrix4 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
+import { beamCarving, beamPanel, margin, postCarving, postPanels } from './asiePorch.ts'
 import { painting, paper } from '../paintings.ts'
-import { asie, beasts, heights, pilasters, posts, steps, vases, windows, wingPanel } from './asiePlan.ts'
+import { asie, bays, beasts, heights, pilasters, post, posts, steps, vases, windows, wingPanel } from './asiePlan.ts'
 
 // Indochina (A150 on plate XI). The court front follows A45445S to A45447S,
 // A45449, A46141S, A48003S and A48004S, measured on plates laid flat with the
@@ -466,16 +467,37 @@ function porch(f: Form) {
   f.at(F, 0, 0, 270, () => {
     const { floor } = heights
     const Z = 0.07 // front of the posts
-    // The carved face is a picture; its shape follows it here in stone.
-    const line: number[][] = [[posts[0] - 0.19, 1.02]]
+    const line: number[][] = [[posts[0] - post, 1.02]]
     for (const [i, u] of posts.entries()) {
-      line.push([u - 0.19, 1.02], [u + 0.19, 1.02])
-      if (i < 3) line.push([u + 0.19, 4.49], [posts[i + 1] - 0.19, 4.49])
+      line.push([u - post, 1.02], [u + post, 1.02])
+      if (i < 3) line.push([u + post, 4.49], [posts[i + 1] - post, 4.49])
     }
-    line.push([posts[3] + 0.19, 6.18], [posts[0] - 0.19, 6.18])
-    const reliefs = [0, 1, 2].map((i) => rect((posts[i] + posts[i + 1]) / 2 - 0.99, (posts[i] + posts[i + 1]) / 2 + 0.99, 5.02, 6))
+    line.push([posts[3] + post, 6.18], [posts[0] - post, 6.18])
+    const reliefs = bays.map((u) => rect(u - 0.99, u + 0.99, 5.02, 6))
+    const sunk = posts.flatMap((u) => postPanels.map(([l, r, b, t]) => rect(u + l, u + r, b, t)))
+    for (const u of posts.slice(0, 3)) sunk.push(rect(u + beamPanel[0], u + beamPanel[1], beamPanel[2], beamPanel[3]))
     f.use('stone', ash)
-    f.slab(line.slice(1), Z - 0.36, 0.36, reliefs, true)
+    f.slab(line.slice(1), Z - 0.05, 0.05, [...reliefs, ...sunk])
+    f.slab(line.slice(1), Z - 0.36, 0.31, reliefs, true)
+    for (const [i, u] of posts.entries()) {
+      f.at(u, 0, Z, 0, () => {
+        postCarving(f, ash)
+        if (i < 3) {
+          beamCarving(f, ash)
+          margin(f, ash, beamPanel, 0.03)
+        }
+      })
+      // The sides that look into the porch carry the same work, a little narrower.
+      for (const s of both) {
+        if ((i === 0 && s < 0) || (i === 3 && s > 0)) continue
+        f.at(u + s * (post + 0.03), 0, Z - 0.18, -s * 90, () => {
+          const [l, r, , ] = postPanels[0]
+          f.use('stone', ash, 0.98)
+          f.slab(rect(-0.18, 0.18, 1.02, 4.49), -0.03, 0.03, postPanels.slice(1).map(([, , b, t]) => rect(l * 0.84, r * 0.84, b, Math.min(t, 4.46))))
+          postCarving(f, ash, 0.84, 4.46)
+        })
+      }
+    }
     for (const [i, u] of posts.entries()) {
       // Moulded foot, as broad as two hands on each side.
       f.use('stone', ash, 1.04)
@@ -486,7 +508,7 @@ function porch(f: Form) {
       for (const s of both) {
         if ((i === 0 && s < 0) || (i === 3 && s > 0)) continue
         f.use('stone', 0xb3b0a3)
-        const x = u + s * 0.19,
+        const x = u + s * (post + 0.03),
           k = (a: number, b: number) => [x + s * a, b]
         f.slab([k(0, 4.49), k(0.29, 4.49), k(0.31, 4.45), k(0.27, 4.39), k(0.2, 4.38), k(0.18, 4.31), k(0.11, 4.27), k(0.09, 4.17), k(0.04, 4.12), k(0, 4.02)], Z - 0.24, 0.14, [], true)
         for (const [a, b, r] of [[0.245, 4.435, 0.045], [0.13, 4.33, 0.05], [0.055, 4.2, 0.035]]) f.at(x + s * a, b, Z - 0.17, 0, () => f.lathe(0, 0, [[-r, 0.002], [-0.6 * r, 0.8 * r], [0, r], [0.6 * r, 0.8 * r], [r, 0.002]], 10))
@@ -502,7 +524,7 @@ function porch(f: Form) {
     }
     // Ears of scrollwork beside the outer posts.
     for (const s of both) {
-      const x = (s < 0 ? posts[0] : posts[3]) + s * 0.19
+      const x = (s < 0 ? posts[0] : posts[3]) + s * post
       f.use('stone', ash)
       // A carved plate that widens to the eave, over a small stepped foot (A45449, upper right of the porch).
       const k = (a: number, b: number) => [x + s * a, b]
@@ -713,15 +735,6 @@ export function asiePictures() {
 }
 // These face the court, in the frame of a front that looks east.
 export function asieFront() {
-  const line: [number, number][] = []
-  const [l, r, b, t] = [posts[0] - 0.19, posts[3] + 0.19, 0.95, 5]
-  // The picture fills the box l..r, b..t, so its outline touches all four sides.
-  for (const [i, u] of posts.entries()) {
-    line.push([u - 0.19, b], [u + 0.19, b])
-    if (i < 3) line.push([u + 0.19, 4.5], [posts[i + 1] - 0.19, 4.5])
-  }
-  line.push([r, t], [l, t])
-  painting('asie-porch', line, 0, 0, 0.078, { tone: 0x86847a })
   const board: [number, number][] = [[-0.18, 0], [0.18, 0], [0.18, 2.48], [-0.18, 2.48]]
   painting('asie-board-south', board, -1.34, 1.92, -2.77, { tone: 0x3a2a24, oil: true })
   painting('asie-board-north', board, 1.47, 1.92, -2.77, { tone: 0x3a2a24, oil: true })

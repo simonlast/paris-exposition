@@ -1063,6 +1063,16 @@ const lowBays = [1.5, 4.3, 7, 9.75, 12.4, 15.2, 17.9]
 // but the mansion in its garden still stand, so the lower floors that lay in
 // shadow and everything fine come from today's street photographs. Closed
 // blinds and shutters are those of 1925 where the plate shows them.
+// Brick between the stone surrounds of the windows, and beside the quoins.
+const cornerBrick = (bays: readonly number[], quoins: readonly (readonly [number, number])[]) => {
+  const stone = [...bays.map((u) => [u - 1.05, u + 1.05] as const), ...quoins].sort(
+    (a, b) => a[0] - b[0],
+  )
+  return stone.slice(1).flatMap(([b], i) => {
+    const a = stone[i][1]
+    return b - a > 0.3 ? [[a, b, 4.14, 13.8] as const] : []
+  })
+}
 const place: Front[] = [
   {
     // The corner house, with its two rows of attic windows.
@@ -1312,6 +1322,203 @@ const place: Front[] = [
     thick: 0.45,
     fence: 1.6,
   },
+  {
+    // West of the square five houses stood where four plots are today. This one had
+    // two storeys, with a coach door. Its ground floor lay in shadow.
+    from: [-469.1, -106.3],
+    to: [-457.5, -107.5],
+    eaves: 9.1,
+    tone: 0.94,
+    bays: [1.35, 3.7, 6.5, 8.85],
+    rows: [
+      row(0.16, 3.6, 2.4, 'D', { bays: [2.4], frame: 0.1 }),
+      row(1.2, 3.4, 1.15, '..', { bays: [6.5, 8.85], frame: 0.1 }),
+      row(5.3, 7.9, 1.15, '....'),
+    ],
+    bands: [[4.4, 0.25, 0.14]],
+    cornice: { high: 0.45, out: 0.35 },
+    dormers: { at: [1.35, 3.7, 6.5, 8.85], low: 0.6, high: 2.3, wide: 0.95, state: '....' },
+  },
+  {
+    // A narrow house with three tall windows over an arched door.
+    from: [-457.5, -107.5],
+    to: [-449.8, -108.3],
+    eaves: 12.6,
+    bays: [1.35, 3.55, 5.8],
+    rustic: 4.6,
+    rows: [
+      row(1.3, 3.3, 1.1, '..', { bays: [1.35, 3.55], frame: 0 }),
+      row(0.16, 4.3, 2.1, 'D', { bays: [5.8], frame: 0, top: 'arch', key: true }),
+      row(5.8, 10.6, 1.25, '...', { rail: true, top: 'arch', rise: 0.2, key: true }),
+    ],
+    bands: [
+      [5.4, 0.25, 0.2],
+      [11.4, 0.25, 0.14],
+    ],
+    cornice: { high: 0.6, out: 0.5, blocks: true },
+    attic: { high: 2.4, back: 0.9, wide: 1, sill: 0.5, head: 1.8 },
+  },
+  {
+    // The corner house of brick and stone still stands under two later storeys, so
+    // its consoles, quoins and rails come from today's street photographs. The
+    // blinds, the slate and its round windows are those of 1925.
+    from: [-449.8, -108.3],
+    to: [-430.8, -110.4],
+    eaves: 14.9,
+    tone: 1.06,
+    bays: [1.4, 4.9, 8.3, 14.6],
+    rustic: 3.68,
+    rows: [
+      row(1.3, 2.9, 1.05, '....', { frame: 0 }),
+      row(4.4, 6.9, 1.3, '...', { bays: [1.4, 4.9, 8.3], rail: true, frame: 0.3 }),
+      row(4.4, 7, 1.35, '.', { bays: [14.6], top: 'pediment', frame: 0.3 }),
+      row(7.9, 10.2, 1.3, 'HHHH', { frame: 0.3 }),
+      row(11.4, 13.6, 1.3, 'BBBB', { frame: 0.3 }),
+    ],
+    forward: [[10.1, 19, 0.35]],
+    grooves: [
+      [10.1, 11.3, 3.68, 13.8],
+      [17.8, 19, 3.68, 13.8],
+    ],
+    brick: cornerBrick(
+      [1.4, 4.9, 8.3, 14.6],
+      [
+        [10.1, 11.3],
+        [17.8, 19],
+      ],
+    ),
+    bands: [
+      [3.75, 0.3, 0.16],
+      [13.9, 0.3, 0.14],
+    ],
+    balconies: [
+      { y: 4.2, from: 13.1, to: 16.1, out: 0.95, bow: true, scrolls: [13.7, 15.5] },
+      ...[1.4, 4.9, 8.3, 14.6].map((u) => ({
+        y: 11.2,
+        from: u - 1.25,
+        to: u + 1.25,
+        out: 0.8,
+        scrolls: [u - 0.85, u + 0.85],
+      })),
+    ],
+    cornice: { high: 0.8, out: 0.75, blocks: true },
+    dormers: { at: [1.4, 4.9, 8.3], low: 0.9, high: 2.7, wide: 1.2, state: '...' },
+  },
+  {
+    // Its side on the street beside the villa, which no plate shows.
+    // The floors run on, as they do today. The places of the windows are inferred.
+    from: [-430.8, -110.4],
+    to: [-433.1, -128.6],
+    eaves: 14.9,
+    tone: 1.06,
+    bays: even(3.2, 4, 4),
+    rustic: 3.68,
+    rows: [
+      row(1.3, 2.9, 1.05, '....', { frame: 0 }),
+      row(4.4, 6.9, 1.3, '....', { rail: true, frame: 0.3 }),
+      row(7.9, 10.2, 1.3, '....', { frame: 0.3 }),
+      row(11.4, 13.6, 1.3, '....', { frame: 0.3, rail: true }),
+    ],
+    grooves: [
+      [0, 1.2, 3.68, 13.8],
+      [17.1, 18.3, 3.68, 13.8],
+    ],
+    brick: cornerBrick(even(3.2, 4, 4), [
+      [0, 1.2],
+      [17.1, 18.3],
+    ]),
+    bands: [
+      [3.75, 0.3, 0.16],
+      [13.9, 0.3, 0.14],
+    ],
+    cornice: { high: 0.8, out: 0.75, blocks: true },
+  },
+  {
+    // The villa on its terrace: five openings between pilasters, small windows in
+    // pairs under the eaves. Its terrace is 2.1 m above the pavement.
+    from: [-412.1, -116.55],
+    to: [-398.8, -118],
+    eaves: 10,
+    tone: 1.1,
+    bays: [1, 3.35, 6.3, 9.2, 12],
+    rows: [
+      row(3.6, 7.1, 1.4, '.   .', { frame: 0 }),
+      row(3.6, 7.1, 2.05, ' . . ', { frame: 0, balusters: true }),
+      row(2.35, 7.1, 2.05, '  .  ', { frame: 0 }),
+      row(8.1, 9.3, 0.65, '......', { bays: [2.85, 3.85, 5.8, 6.8, 8.7, 9.7], frame: 0.08 }),
+    ],
+    pilasters: [2.05, 4.8, 7.75, 10.65].map((u) => [u, 0.5, 2.3, 7.45] as const),
+    bands: [
+      [2.1, 0.25, 0.2],
+      [7.45, 0.4, 0.35],
+    ],
+    cornice: { high: 0.7, out: 0.65, blocks: true },
+    terrace: [[0, 15.4, 2.1, 4.2]],
+  },
+  {
+    // Its side, nearly bare in the plate.
+    from: [-413.8, -131.75],
+    to: [-412.1, -116.55],
+    eaves: 10,
+    tone: 1.1,
+    bays: [3.2, 6.4, 9.6, 12.6],
+    rows: [row(4.2, 6.2, 0.95, '....', { frame: 0.1 })],
+    bands: [
+      [2.1, 0.25, 0.2],
+      [7.45, 0.4, 0.35],
+    ],
+    cornice: { high: 0.7, out: 0.65, blocks: true },
+  },
+  {
+    // The end of the terrace on the side street.
+    from: [-412.2, -116.7],
+    to: [-411.75, -112.45],
+    eaves: 2.1,
+    tone: 1.05,
+    bays: [],
+    rows: [],
+    cornice: { high: 0.14, out: 0.1 },
+    parapet: { high: 0.95, every: 2.1, open: true },
+    thick: 0.45,
+  },
+  {
+    // The wall of that terrace on the Cours, with a small door and a balustrade.
+    from: [-411.75, -112.45],
+    to: [-396.1, -113.9],
+    eaves: 2.1,
+    tone: 1.05,
+    bays: [],
+    rows: [],
+    pilasters: [0.3, 2.9, 5.6, 8.3, 11, 13.4, 15.4].map((u) => [u, 0.5, 0.05, 2.05] as const),
+    cornice: { high: 0.14, out: 0.1 },
+    parapet: { high: 0.95, every: 2.8, open: true },
+    thick: 0.45,
+  },
+  {
+    // The house beside it, with a gable over the middle of its top floor.
+    from: [-396.1, -113.9],
+    to: [-378.9, -115.8],
+    eaves: 15.2,
+    bays: [2.9, 5.5, 8.1, 10.7, 14.4],
+    rows: [
+      row(0.16, 3.2, 1.9, 'D   .', { frame: 0.1 }),
+      row(1, 3.1, 1.3, ' ... ', { frame: 0.1, top: 'arch', rise: 0.2 }),
+      row(4.5, 6.8, 1.35, '.....'),
+      row(7.9, 11.3, 1.4, '.....', { top: 'lintel' }),
+      row(12.95, 14.55, 1.15, '.....', { bays: [2.9, 6.4, 8.65, 10.9, 14.4], frame: 0.12 }),
+    ],
+    pilasters: [6.8, 9.4].map((u) => [u, 0.45, 7.8, 11.6] as const),
+    bands: [
+      [7.4, 0.25, 0.2],
+      [11.9, 0.45, 0.5, true],
+    ],
+    balconies: [
+      { y: 4.05, from: 0.15, to: 17.1, out: 0.85 },
+      { y: 7.35, from: 4.3, to: 13, out: 0.8 },
+    ],
+    cornice: { high: 0.4, out: 0.35 },
+    crowns: [[5.1, 12.2, 1.6]],
+  },
 ]
 
 // Houses that stood lower or higher in 1925 than today's survey has them, by a
@@ -1352,6 +1559,12 @@ export const changed: readonly {
   { at: [-346.7, -129.3], eaves: 27.4, alone: true },
   { at: [-360.6, -132.7], eaves: 0 },
   { at: [-363.3, -156.4], eaves: 0 },
+  { at: [-469.1, -106.3], to: [-451.5, -126.4], eaves: 0 },
+  // A later block. The plate has small houses round yards there, the highest of four storeys.
+  { at: [-512.9, -155.7], to: [-437.3, -164.1], eaves: 13 },
+  { at: [-430.8, -110.4], eaves: 0 },
+  { at: [-413.1, -112.8], eaves: 0 },
+  { at: [-378.9, -115.8], to: [-398.3, -133.8], eaves: 0 },
 ]
 
 // Houses that stood in 1925 and are gone from the survey, anticlockwise as the
@@ -1378,6 +1591,93 @@ export const gone: readonly {
     roof: [
       [1.2, 3.7],
       [10.9, 6.4],
+    ],
+  },
+  {
+    // The row west of it, from the same plate, with the depths of today's plots.
+    corners: [
+      [-457.5, -107.5],
+      [-469.1, -106.3],
+      [-470.1, -115.5],
+      [-458.5, -116.7],
+    ],
+    sides: [0, 1, 1, 6],
+    eaves: 9.1,
+    roof: [
+      [1.3, 2.6],
+      [4.4, 3.6],
+    ],
+  },
+  {
+    corners: [
+      [-449.8, -108.3],
+      [-457.5, -107.5],
+      [-459.4, -125.7],
+      [-451.7, -126.5],
+    ],
+    sides: [0, 6, 1, 6],
+    eaves: 12.6,
+    roof: [
+      [0.95, 2.4],
+      [7.5, 4.6],
+    ],
+  },
+  {
+    corners: [
+      [-430.8, -110.4],
+      [-449.8, -108.3],
+      [-451.7, -126.5],
+      [-433.1, -128.6],
+    ],
+    sides: [0, 6, 1, 0],
+    eaves: 14.9,
+    roof: [
+      [1.4, 3.2],
+      [6, 4.2],
+    ],
+  },
+  {
+    corners: [
+      [-398.8, -118],
+      [-412.1, -116.55],
+      [-413.8, -131.75],
+      [-400.5, -133.2],
+    ],
+    // Its long side towards the side street has four small windows in the plate.
+    sides: [0, 0, 6, 6],
+    eaves: 10,
+    roof: [
+      [1, 0.4],
+      [5.6, 2.9],
+    ],
+  },
+  {
+    // The older house behind the villa, under a mansard roof.
+    corners: [
+      [-400.9, -136],
+      [-409.6, -135.1],
+      [-410.7, -146.1],
+      [-402, -147.1],
+    ],
+    sides: [1, 1, 2, 1],
+    eaves: 10.8,
+    roof: [
+      [1.3, 3.2],
+      [3.4, 3.9],
+    ],
+  },
+  {
+    corners: [
+      [-378.9, -115.8],
+      [-396.1, -113.9],
+      [-398.3, -133.8],
+      [-381.1, -135.7],
+    ],
+    sides: [0, 6, 1, 1],
+    eaves: 15.2,
+    roof: [
+      [6.5, 3],
+      [9, 3.3],
     ],
   },
   {

@@ -21,6 +21,15 @@ const strokes: Record<string, (w: number, h: number, bar?: number) => Pt[][]> = 
     [[0, 0], [0, h], ...ring(w * 0.42, h * 0.77, w * 0.42, h * 0.23, 90, -90), [0, h * 0.54]],
     [...ring(w * 0.45, h * 0.27, w * 0.55, h * 0.27, 90, -90), [0, 0]],
   ],
+  // With its tail hanging into the space between the lines. A47098.
+  Ç: (w, h) => [
+    ...strokes.C(w, h),
+    [
+      [w * 0.52, 0],
+      [w * 0.62, -0.03],
+      [w * 0.36, -0.062],
+    ],
+  ],
   C: (w, h) => [
     [
       ...ring(w * 0.5, h * 0.8, w * 0.5, h * 0.2, 10, 180),

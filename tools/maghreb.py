@@ -345,7 +345,7 @@ def glazed():
     seam = np.maximum(u, v)
     a = paint(a, seam - 0.988, (150, 150, 150), 0.8, 0.008)
     # The bands read as one grey violet from the court. Keep the drawing quiet.
-    return 0.22 * a.mean((0, 1)) + 0.78 * a
+    return 0.45 * a.mean((0, 1)) + 0.55 * a
 
 
 save('algerie-tile', glazed())
@@ -363,4 +363,59 @@ for y in range(H):
 maroc = cv2.inpaint(maroc, scratch, 5, cv2.INPAINT_TELEA).astype(np.float32)
 # Even out the light, which fell on the upper half.
 broad = cv2.GaussianBlur(maroc.mean(2), (0, 0), 160)[..., None]
-save('maroc-door', maroc * (92 / broad) ** 0.8)
+maroc *= (92 / broad) ** 0.8
+
+
+# The lattice, rivets, letters and knockers are built in src/albert/marocDoor.ts, with the
+# same measures in pixels of a sheet 1250 wide. Only the stains of the bronze stay in the picture.
+def bare(door):
+    s = W / 1250
+    gone = np.zeros((H, W), np.uint8)
+    seen = np.zeros((H, W), np.uint8)
+    at = lambda *v: tuple(int(round(q * s * 16)) for q in v)
+    hole = [(0, 0), (9, 12), (17, 34), (24, 62), (28, 97), (28, 124), (75, 124), (75, 164), (108, 164), (102, 182), (92, 212), (84, 244), (81, 277), (30, 277), (30, 314), (16, 328), (0, 334)]
+    tops = [375, 765, 1152, 1540]
+    panels = [(l, 42, r, 268, 0) for l, r in ((38, 150), (1103, 1215))]
+    panels += [(l, t, r, t + 344, 1) for l, r in ((38, 150), (250, 563), (688, 998), (1103, 1215)) for t in tops]
+    for l, t, r, b, column in panels:
+        inside = np.zeros((H, W), np.uint8)
+        for row in range(-1, 7):
+            for k in range(-3, 4):
+                cx = (l + r) / 2 + (k + (0 if row % 2 == column else 0.5)) * 318 / 3.552
+                cy = t + (80 + 201 * row) / 3.552
+                line = [(cx + u / 3.552, cy + v / 3.552) for u, v in hole] + [(cx - u / 3.552, cy + v / 3.552) for u, v in hole[::-1]]
+                cv2.fillPoly(inside, [np.int32([at(*q) for q in line])], 255, cv2.LINE_AA, 4)
+        inside = cv2.erode((inside > 128).astype(np.uint8), np.ones((9, 9), np.uint8))
+        x0, y0, x1, y1 = [int(v * s) for v in (l - 7, t - 7, r + 7, b + 7)]
+        gone[y0:y1, x0:x1] = 1
+        x0, y0, x1, y1 = [int(v * s) for v in (l + 19, t + 19, r - 19, b - 19)]
+        seen[y0:y1, x0:x1] = inside[y0:y1, x0:x1]
+    # Rivets and letters differ from the sheet round them; so do the edges of the bands.
+    grey = door.mean(2).astype(np.float32)
+    odd = np.abs(grey - cv2.GaussianBlur(grey, (0, 0), 9)) > 9
+    gone |= cv2.dilate(odd.astype(np.uint8), np.ones((9, 9), np.uint8))
+    gone[int(80 * s):int(238 * s), int(228 * s):int(1025 * s)] |= cv2.dilate((grey < cv2.GaussianBlur(grey, (0, 0), 30) + 1).astype(np.uint8), np.ones((5, 5), np.uint8))[int(80 * s):int(238 * s), int(228 * s):int(1025 * s)]
+    for x in (395, 844):
+        cv2.ellipse(gone, (int(x * s), int(1010 * s)), (int(80 * s), int(150 * s)), 0, 0, 360, 1, -1)
+        cv2.ellipse(seen, (int(x * s), int(1010 * s)), (int(80 * s), int(150 * s)), 0, 0, 360, 0, -1)
+    for x, y, r in ((1012, 334, 12), (625, 1765, 45)):
+        cv2.circle(gone, (int(x * s), int(y * s)), int(r * s), 1, -1)
+    for x in (195, 624, 1057):
+        gone[int(310 * s):, int((x - 8) * s):int((x + 8) * s)] = 1
+    keep = ((gone == 0) | (seen > 0)).astype(np.float32)[..., None]
+    # Fill from what is left nearby, near things first.
+    out, done = door * keep, keep.copy()
+    for wide in (2.5, 5, 9, 20, 45, 110):
+        w = cv2.GaussianBlur(keep, (0, 0), wide)[..., None]
+        c = cv2.GaussianBlur(door * keep, (0, 0), wide) / np.maximum(w, 1e-4)
+        take = np.clip(w / 0.2, 0, 1) * (1 - done)
+        out += c * take
+        done += take
+    out /= np.maximum(done, 1e-4)
+    out = cv2.GaussianBlur(out, (0, 0), 0.7)
+    # Brushed grain in place of the grain of the plate.
+    grain = cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.8)
+    return out * (1 + 0.035 * grain[..., None] / grain.std())
+
+
+save('maroc-door', bare(maroc) * (1.23, 1.27, 1.355))

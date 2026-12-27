@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { railTop } from '../concorde.ts'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import {
@@ -482,41 +483,49 @@ function prow(m: Mass, s: number) {
   m.beam([s * 0.9, 5.7, 0], [s * 1.02, 6.02, 0], 0.09, bronze)
 }
 // Gas lamp of cast iron, 5.2 m, one glazed lantern under a crowned hood (PH73531).
-function lamp(m: Mass, x: number, z: number) {
-  m.at(x, 0, z, 0, () => {
+// On a parapet only the upper part stands, on a small foot.
+function lamp(m: Mass, x: number, z: number, y = 0, short = false) {
+  const foot: Point[] = [
+    [0.21, 1.98],
+    [0.21, 2.06],
+    [0.15, 2.12],
+    [0.1, 2.24],
+  ]
+  m.at(x, short ? y - 1.98 : y, z, 0, () => {
+    const whole: Point[] = [
+      [0.4, 0],
+      [0.4, 0.09],
+      [0.35, 0.16],
+      [0.34, 0.24],
+      [0.26, 0.34],
+      [0.19, 0.5],
+      [0.17, 0.56],
+      [0.17, 0.62],
+      [0.125, 0.68],
+      [0.12, 1.4],
+      [0.13, 1.44],
+      [0.12, 1.5],
+      [0.115, 2.05],
+      [0.13, 2.1],
+      [0.1, 2.18],
+      [0.08, 3.66],
+      [0.1, 3.7],
+      [0.09, 3.78],
+      [0.16, 3.94],
+      [0.21, 3.98],
+      [0.21, 4.05],
+      [0.07, 4.08],
+      [0.09, 4.16],
+      [0.05, 4.24],
+      [0.05, 4.3],
+      [0.15, 4.33],
+      [0.15, 4.36],
+      [0.02, 4.37],
+    ]
     m.turned(
       0,
       0,
-      [
-        [0.4, 0],
-        [0.4, 0.09],
-        [0.35, 0.16],
-        [0.34, 0.24],
-        [0.26, 0.34],
-        [0.19, 0.5],
-        [0.17, 0.56],
-        [0.17, 0.62],
-        [0.125, 0.68],
-        [0.12, 1.4],
-        [0.13, 1.44],
-        [0.12, 1.5],
-        [0.115, 2.05],
-        [0.13, 2.1],
-        [0.1, 2.18],
-        [0.08, 3.66],
-        [0.1, 3.7],
-        [0.09, 3.78],
-        [0.16, 3.94],
-        [0.21, 3.98],
-        [0.21, 4.05],
-        [0.07, 4.08],
-        [0.09, 4.16],
-        [0.05, 4.24],
-        [0.05, 4.3],
-        [0.15, 4.33],
-        [0.15, 4.36],
-        [0.02, 4.37],
-      ],
+      short ? [...foot, ...whole.filter(([, h]) => h > 2.3)] : whole,
       close([x, z]) ? 12 : 6,
       bronze,
       Finish.iron,
@@ -694,6 +703,13 @@ export function concordeSquare(m: Mass) {
   }
   for (const [x, z] of columns) column(m, x, z, 21)
   for (let i = 0; i < lamps.length; i += 2) lamp(m, lamps[i], lamps[i + 1])
+  // Sixteen on the parapets of the bridge, before and behind each pier. A-144_0005 shows
+  // where they stood and, by the shadows on the road, that they were about 3 m tall.
+  m.at(444.8, 0, 0, -68.296, () => {
+    for (const pier of [-48, -17, 17, 48])
+      for (const along of [-5.8, 5.8])
+        for (const side of [-7.05, 7.05]) lamp(m, pier + along, side, railTop(pier + along), true)
+  })
   m.at(...lift(obelisk), 21, () => needle(m))
   for (const c of fountains) m.at(...lift(c), 21, () => basin(m))
   for (const [x, z] of poles)

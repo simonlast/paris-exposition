@@ -1,0 +1,226 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { againOn } from '../../src/marquetry/again.ts'
+
+globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
+
+// A card that only remembers what it was told.
+function stage(count) {
+  const device = {
+    createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
+    queue: {
+      writeBuffer: (to, at, from, start, many) =>
+        to.words.set(start === undefined ? from : from.subarray(start, start + many), at / 4),
+      submit() {},
+    },
+    createShaderModule: () => ({}),
+    createComputePipeline: () => ({ getBindGroupLayout() {} }),
+    // The one thing it computes: values are written to where they belong.
+    createCommandEncoder: () => ({
+      beginComputePass() {
+        let lists
+        return {
+          setPipeline() {},
+          setBindGroup: (_i, { entries }) => (lists = entries.map(({ resource }) => resource)),
+          dispatchWorkgroups() {
+            const [to, values, numbers] = lists
+            for (let i = 0; i < to.size / 4; i += 2)
+              numbers.buffer.words[to.buffer.words[i]] = values.buffer.words[to.buffer.words[i + 1]]
+          },
+          end() {},
+        }
+      },
+      finish() {},
+    }),
+    createBindGroup: ({ entries }) => ({ entries, buffer: entries[0].resource.buffer }),
+    createRenderBundleEncoder() {
+      const draws = []
+      let group, at, index
+      return {
+        setPipeline() {},
+        setVertexBuffer() {},
+        setIndexBuffer: (x) => (index = x),
+        setBindGroup(i, g, offsets) {
+          if (i === 0) [group, at] = [g, offsets]
+        },
+        drawIndexedIndirect: (_args, n) => draws.push({ n, buffer: group.buffer, at, index }),
+        finish: () => draws,
+      }
+    },
+  }
+  const kinds = [0, 1, 2].map((kind) => ({
+    data: [{ i: new Int32Array(8) }, { i: new Int32Array(4) }],
+    numbers: { kind },
+    locations: new Map([
+      ['view', { places: [{ stage: 0, offset: 0, stride: 16, count: 1, rows: 3, columns: 1 }] }],
+      ['look', { places: [{ stage: 0, offset: 16, stride: 16, count: 1, rows: 1, columns: 1 }] }],
+      ...(kind
+        ? [['time', { places: [{ stage: 1, offset: 0, stride: 16, count: 1, rows: 1, columns: 1 }] }]]
+        : []),
+    ]),
+  }))
+  const list = againOn(device)(['view'])
+  const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
+  /** One frame. Gives how many were drawn the usual way and how many were wrong. */
+  return {
+    list,
+    frame(world) {
+      list.next()
+      const shown = new Map()
+      for (let n = 0; n < count; n++) {
+        const truth = [...world.view, world.looks[n], world.time]
+        const program = kinds[n % 3]
+        if (world.away?.(n) || !list.needs(n)) continue
+        program.data[0].i.set(truth.slice(0, 3))
+        program.data[0].i[4] = truth[3]
+        program.data[1].i[0] = n % 3 ? world.time : 0
+        list.note(n, {
+          program,
+          pipeline: pipelines[n % 3],
+          pictures: {},
+          vertices: [],
+          index: world.list,
+          uses: [],
+          offset: n,
+          holds: () => true,
+        })
+        shown.set(n, 'usual')
+      }
+      const usual = shown.size
+      let wrong = 0
+      for (const { full: draws } of list.play())
+        for (const { n, buffer, at, index } of draws) {
+          assert.equal(index, world.list, `${n} draws from a list that is gone`)
+          assert.ok(!shown.has(n), `${n} is drawn twice`)
+          shown.set(n, 'again')
+          const [a, b] = at.map((x) => x / 4)
+          const is = [...buffer.words.subarray(a, a + 3), buffer.words[a + 4]]
+          const should = [...world.view, world.looks[n]]
+          if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
+          wrong += is.join() !== should.join()
+        }
+      if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
+      return { usual, wrong }
+    },
+  }
+}
+
+test('Draws are repeated with the numbers of the present frame', () => {
+  const { frame } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  frame(world)
+  frame(world)
+  for (let i = 0; i < 100; i++) {
+    world.view = [i, 2 * i, 3]
+    const { usual, wrong } = frame(world)
+    assert.equal(wrong, 0)
+    assert.ok(usual < 20, `${usual} the usual way`)
+  }
+})
+
+test('A number that nobody announced is found, and followed from then on', () => {
+  const { frame } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  for (let i = 0; i < 5; i++) frame(world)
+  const wrong = []
+  for (let i = 1; i < 60; i++) {
+    world.time = i
+    wrong.push(frame(world).wrong)
+  }
+  assert.ok(wrong[0] > 0, 'nobody could know')
+  assert.equal(
+    wrong.slice(1).reduce((a, b) => a + b),
+    0,
+  )
+})
+
+test('What moves in one draw alone is not carried over to others', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, () => 5) }
+  for (let i = 0; i < 5; i++) frame(world)
+  let wrong = 0
+  for (let i = 1; i < 200; i++) {
+    world.looks[17] = 5 + i
+    world.view = [i, 0, 0]
+    const found = frame(world).wrong
+    assert.ok(found <= 1, `${found} wrong in frame ${i}`)
+    if (i > 100) wrong += found
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 1)
+})
+
+test('Values that draws hold together split and stay right', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 3) }
+  for (let i = 0; i < 5; i++) frame(world)
+  let wrong = 0
+  for (let i = 1; i < 900; i++) {
+    world.view = [i, 1, i % 5]
+    if (i % 3) world.time = i
+    if (i < 40) world.looks[7] = i
+    const found = frame(world).wrong
+    if (i > 80) wrong += found
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 0)
+})
+
+test('Draws that stay away for a while are repeated again once they are back', () => {
+  for (const away of [() => true, (n) => n < 3, (n) => n % 2, (n) => n % 64 === 5]) {
+    const { frame, list } = stage(300)
+    const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+    let i = 0
+    const go = (frames) => {
+      for (const end = i + frames; i < end; i++) {
+        world.view = [i, 2 * i, 3]
+        world.time = i
+        frame(world)
+      }
+    }
+    go(90)
+    for (let round = 0; round < 3; round++) {
+      world.away = away
+      go(20)
+      world.away = undefined
+      go(20)
+    }
+    assert.equal(list.told.own, 0)
+  }
+})
+
+test('Whoever leaves comes back alone, in the place it had', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  let last
+  const go = (i) => {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    const { usual, wrong } = frame(world)
+    // Nobody can know that the time will move until it does.
+    if (i > 5) assert.equal(wrong, 0)
+    return usual
+  }
+  for (let i = 1; i < 90; i++) last = go(i)
+  assert.ok(last < 20)
+  const size = () => list.play().find(({ full }) => full.length).full[0].buffer.size
+  const before = size()
+  for (let i = 90; i < 900; i++) {
+    list.leave(i % 300)
+    const usual = go(i)
+    assert.ok(usual < 24, `${usual} the usual way`)
+  }
+  assert.equal(size(), before)
+})
+
+test('With another list all is written down again, and nothing drawn the usual way', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array(300).fill(1), list: { was: 1 } }
+  for (let i = 0; i < 90; i++) frame(world)
+  const now = { was: 0 }
+  list.renew(world.list, now)
+  world.list = now
+  const { usual, wrong } = frame(world)
+  assert.equal(wrong, 0)
+  assert.ok(usual < 20, `${usual} the usual way`)
+})

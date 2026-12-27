@@ -3,10 +3,10 @@
 //   npm run notes                        builds the files that the site shows
 //   npm run notes -- seen A45501S A47208 marks notes as read again and still true
 //   npm run notes -- due                 lists notes to read again, by owner
-//   npm run check:notes                  checks them
+//   node tools/notes.mjs --check                  checks them
 //
 // Write notes/<photo id>.md. The rules are in notes/README.md. Scores are never
-// written there: they come from the judges' records in critique/.
+// written there: they come from the judges' records in docs/critique/.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -151,9 +151,9 @@ function run(args) {
       writeFileSync(path, text.replace(/^seen: .*$/m, 'seen: ' + now))
     }
   }
-  const views = load('critique/views.json')
-  const releases = load('critique/releases.json')
-  const realism = existsSync(at('critique/five.json')) ? load('critique/five.json') : {}
+  const views = load('docs/critique/views.json')
+  const releases = load('docs/critique/releases.json')
+  const realism = existsSync(at('docs/critique/five.json')) ? load('docs/critique/five.json') : {}
   const sources = new Map(catalogue(load('public/data/images.json')).map((s) => [s.id, s]))
   const cameras = new Map(comparisonViews.map((m) => [m.id, m]))
   const notes = new Map(

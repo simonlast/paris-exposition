@@ -1,7 +1,7 @@
 // Compare the cost of this checkout with main and with M95, the last build
 // timed on the M5, at fixed walking views. Runs anywhere: a cloud container
 // draws in software, a GitHub Mac runner draws on a real Apple GPU.
-// See PERF.md for what the estimate can and cannot tell you.
+// See docs/performance.md for what the estimate can and cannot tell you.
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'

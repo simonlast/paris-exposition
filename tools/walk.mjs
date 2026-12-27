@@ -1,5 +1,5 @@
 // Views for the walk that checks the site away from the photographs.
-// See critique/README.md, "Walking the site".
+// See docs/critique/README.md, "Walking the site".
 //
 //   node tools/walk.mjs route                    chooses the fixed stations, once
 //   node tools/walk.mjs mend                     moves stations that a new building shut
@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { flightFloor, walkable, walkingEye } from '../src/model.ts'
 import { tilt } from '../src/flight.ts'
 
-const file = new URL('../critique/walk.json', import.meta.url)
+const file = new URL('../docs/critique/walk.json', import.meta.url)
 const live = 'https://simonlast.org/paris-exposition/'
 const [mode, folder, release, part = '0/1'] = process.argv.slice(2)
 const rad = Math.PI / 180
@@ -56,6 +56,15 @@ const spread = (count, taken) => {
   return chosen
 }
 
+// The station itself, or the nearest open ground when a new building stands on it.
+const opened = (p) => {
+  if (walkable(p.x, p.z)) return p
+  const far = (q) => Math.hypot(q.x - p.x, q.z - p.z)
+  const near = open.reduce((a, b) => (far(b) < far(a) ? b : a))
+  console.log(p.x, p.z, 'to', near.x, near.z)
+  return { ...near, looks: looks(near) }
+}
+
 if (mode === 'route') {
   const start = { x: 0, z: -160 }
   const stations = [start, ...spread(59, [start])].sort((a, b) => a.z - b.z || a.x - b.x)
@@ -72,13 +81,7 @@ if (mode === 'route') {
   console.log(`${stations.length} stations`)
 } else if (mode === 'mend') {
   const route = JSON.parse(readFileSync(file, 'utf8'))
-  route.stations = route.stations.map((p) => {
-    if (walkable(p.x, p.z)) return p
-    const far = (q) => Math.hypot(q.x - p.x, q.z - p.z)
-    const near = open.reduce((a, b) => (far(b) < far(a) ? b : a))
-    console.log(p.x, p.z, 'to', near.x, near.z)
-    return { ...near, looks: looks(near) }
-  })
+  route.stations = route.stations.map(opened)
   // Ground opened since the route was chosen. New stations go last, so the others keep their number.
   while (true) {
     const lone = (p) => Math.min(...route.stations.map((q) => Math.hypot(p.x - q.x, p.z - q.z)))
@@ -90,8 +93,8 @@ if (mode === 'route') {
   writeFileSync(file, JSON.stringify(route, null, 1) + '\n')
 } else if (mode === 'jobs' && folder && /^release-\d+$/.test(release ?? '')) {
   const route = JSON.parse(readFileSync(file, 'utf8'))
-  const shut = route.stations.flatMap((p, i) => (walkable(p.x, p.z) ? [] : [i + 1]))
-  if (shut.length) throw new Error(`No visitor can stand at station ${shut}. Move it to open ground.`)
+  // A walk never waits for `mend`. It says which stations it moved.
+  route.stations = route.stations.map(opened)
   // Mulberry32, seeded by the release number, so that a run can be repeated.
   let seed = Number(release.slice(8)) * 7919
   const random = () => {

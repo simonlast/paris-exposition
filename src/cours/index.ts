@@ -1,3 +1,4 @@
+import { cutting } from '../renderer/cutting.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
@@ -15,15 +16,22 @@ import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite, size } from './plan.ts'
-import { stillWater, poolLayer } from './pool.ts'
+import { stillSheet, stillWater } from './pool.ts'
 import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
+import {
+  monaco,
+  monacoChairs,
+  monacoCurtains,
+  monacoPavilion,
+  monacoRoofGlass,
+  sgraffiti,
+} from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
-import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
+import { hallPaintings, polandFlag, polandPavilion, walkPaintings } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
@@ -36,7 +44,7 @@ import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
 import { alpesGarden, alpesPavilion } from './alpes.ts'
 import { alpes } from './alpesPlan.ts'
-import { eleganceGarden, elegancePavilion } from './elegance.ts'
+import { eleganceGarden, eleganceLeaves, elegancePavilion } from './elegance.ts'
 import { elegance } from './elegancePlan.ts'
 import { closGarden, closNormand, ringuetGarden, ringuetPavilion } from './north.ts'
 import { clos, ringuet } from './northPlan.ts'
@@ -52,11 +60,20 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne, espagneFlag } from '../outer/espagne.ts'
-import { autriche, autricheRoof } from '../outer/autriche.ts'
+import { autriche, autricheFlag, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
+import { morance, moranceGarden } from '../outer/morance.ts'
+import { moser, moserGarden, moserWater } from '../outer/moser.ts'
+import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
+import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
+import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
+import { quayLine } from '../outer/quayLine.ts'
+import { ville, villeGarden } from '../outer/ville.ts'
+import { wineKiosks } from '../outer/vin.ts'
+import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
@@ -100,6 +117,16 @@ import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
 import { bourgeois } from '../albert/bourgeois.ts'
 import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
 import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
+import { auberge, aubergeInside } from '../albert/auberge.ts'
+import { aubergeGarden } from '../albert/aubergeGarden.ts'
+import { boulangerie } from '../albert/boulangerie.ts'
+import { boulangerieGarden } from '../albert/boulangerieGarden.ts'
+import { marbrier } from '../albert/marbrier.ts'
+import { sanitaire } from '../albert/sanitaire.ts'
+import { cimetiere } from '../albert/cimetiere.ts'
+import { cimetiereGarden } from '../albert/cimetiereGarden.ts'
+import { ecole, ecoleInside } from '../albert/ecole.ts'
+import { ecoleGarden } from '../albert/ecoleGarden.ts'
 import { riverGarden } from '../albert/riverGarden.ts'
 import { tisserand } from '../albert/tisserand.ts'
 import { tisserandInside } from '../albert/tisserandHall.ts'
@@ -139,9 +166,9 @@ import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { tourism } from '../outer/tourism.ts'
-import { britishRidge, britishBody, britishLawn } from '../britishBody.ts'
-import { britishRooms, britishTent } from '../britishRooms.ts'
-import { britishFrame } from '../britishMetal.ts'
+import { britishRidge, britishBody, britishLawn } from '../places/britain/body.ts'
+import { britishRooms, britishTent } from '../places/britain/rooms.ts'
+import { britishFrame } from '../places/britain/metal.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { porteAlbert } from '../gates/albert.ts'
 import {
@@ -160,7 +187,7 @@ import { porteVictor } from '../gates/victor.ts'
 import { greatLamp, thinPost, lampForm, lampRows } from '../gates/streetLamps.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
-import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
+import { patioMosaic, patioPools, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
 import { porteGrenelle } from '../gates/grenelle.ts'
@@ -272,10 +299,14 @@ export const coursForms = {
   'Alpes-Maritimes': () => alpesPavilion(),
   Limoges: () => limogesPavilion(),
   Élégance: () => elegancePavilion(),
+  'Élégance leaves': () => eleganceLeaves(),
   Ringuet: () => ringuetPavilion(),
   'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco curtains': () => monacoCurtains(),
+  'Monaco roof glass': () => monacoRoofGlass(),
+  'Monaco roof light': () => monacoRoofGlass(true),
   'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
@@ -352,6 +383,14 @@ export const coursForms = {
   'Bourgeois inside': () => bourgeoisInside(),
   Tisserand: () => tisserand(),
   'Tisserand inside': () => tisserandInside(),
+  Auberge: () => auberge(),
+  'Auberge inside': () => aubergeInside(),
+  Boulangerie: () => boulangerie(),
+  Cimetiere: () => cimetiere(),
+  Marbrier: () => marbrier(),
+  Sanitaire: () => sanitaire(),
+  Ecole: () => ecole(),
+  'Ecole inside': () => ecoleInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -370,6 +409,13 @@ export const coursForms = {
   'Autriche reception': () => autricheReception(),
   'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
+  Morancé: () => morance(),
+  Moser: () => moser(),
+  Ploquin: () => ploquin(),
+  'Roux-Spitz': () => rouxSpitz(),
+  'Ville de Paris': () => ville(),
+  'Ville de Paris garden': () => villeMarble(),
+  'Ville de Paris wine': () => wineKiosks(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
   Grèce: () => grece(),
@@ -385,6 +431,9 @@ export const coursForms = {
   "Wall on the quai d'Orsay": () => quaiWall(),
   Écureuil: () => ecureuil(),
   'Hall of the park': () => parkHall(),
+  'Quay line': () => quayLine(),
+  'Bernheim-Jeune': () => bernheim(),
+  'Maison des Artistes': () => maisonArtistes(),
   'Park bay': () => parkBay(),
   'Park bay far': () => parkBay(0, false),
   'Park bay 2': () => parkBay(1),
@@ -427,12 +476,17 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
+// Among the wares stand shelves and panels of up to ten metres, which everybody would see come.
+// In pieces they cost little from afar, so they stay. The rest is cups, glasses and leaves.
+const waresReach = (finish: Finish) =>
+  !cutting ? 26 : ['wood', 'plaster', 'cloth', 'stucco'].includes(finish) ? 0 : 80
 const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
-export function coursLaReine(scene: T.Scene, finishes: Finishes) {
+export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
+  yield
   const frames = coursFrames()
   // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
   // so from below the ceiling itself is the brightest thing in the room, as photographed.
@@ -443,12 +497,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     emissiveIntensity: 0.55,
     side: T.DoubleSide,
   })
-  const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
+  const dayLit = new Set<CoursForm>(['Autriche velum', 'Autriche paper sky', 'Monaco roof light'])
+  const add = (name: CoursForm, frame: T.Matrix4) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(
-        geometry,
-        name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish],
-      )
+      const mesh = new T.Mesh(geometry, dayLit.has(name) ? dayCloth : materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
@@ -461,19 +513,22 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         name === 'Britain tent' ||
         name === 'Autriche velum' ||
         name === 'Autriche paper sky' ||
+        name === 'Monaco roof light' ||
+        name === 'Monaco curtains' ||
         name === "L'Esprit Nouveau curtains"
       ) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
-      if (name === 'Britain ridge' || name === 'Autriche roof') mesh.userData.sheer = true
+      if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
+        mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
-      if (mirrored) mesh.layers.enable(poolLayer)
       const reach =
         goodsReach[name] ??
-        (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
+        (name === 'Élégance leaves' ? 24 : undefined) ??
+        (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
@@ -488,37 +543,48 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       scene.add(lod)
     }
   }
-  add('Poland', frames.poland, true)
+  add('Poland', frames.poland)
   within(frames.poland, hallPaintings)
-  add('Sweden', frames.sweden, true)
+  within(frames.poland, walkPaintings)
+  add('Sweden', frames.sweden)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
-  add('Netherlands', frames.netherlands, true)
+  yield
+  add('Netherlands', frames.netherlands)
   add('Netherlands inside', frames.netherlands)
   within(frames.netherlands, dutchWindows)
   within(frames.netherlands, dutchGarden)
   within(frames.netherlands, dutchLawn)
   add('Provence', frames.provence)
+  yield
   add('Library of Reims', frames.reims)
   add('Franche-Comté', frames.franche)
   within(frames.franche, francheGarden)
-  add('Alpes-Maritimes', frames.alpes, true)
+  add('Alpes-Maritimes', frames.alpes)
   within(frames.alpes, alpesGarden)
-  add('Limoges', frames.limoges, true)
+  add('Limoges', frames.limoges)
+  yield
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
+  add('Élégance leaves', frames.elegance)
   within(frames.elegance, eleganceGarden)
   add('Ringuet', frames.ringuet)
   within(frames.ringuet, ringuetGarden)
+  yield
   add('Clos-Normand', frames.clos)
   within(frames.clos, closGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
-  add('Monaco', frames.monaco, true)
-  add('Monaco garden', frames.monaco, true)
+  add('Monaco', frames.monaco)
+  yield
+  add('Monaco curtains', frames.monaco)
+  add('Monaco roof glass', frames.monaco)
+  add('Monaco roof light', frames.monaco)
+  add('Monaco garden', frames.monaco)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)
+  yield
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
   for (const frame of archFrames) within(frame(), archPapers)
@@ -526,6 +592,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
+  yield
   within(frames.czech, czechChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
@@ -538,6 +605,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
+  yield
   for (const { name, x, z, turn } of petitRound)
     add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of [
@@ -559,6 +627,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Horticulture', hallFrame())
   add('Afrique', africaFrame())
   add('Asie', asieFrame())
+  yield
   within(asieFrame(), asiePictures)
   within(
     asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)),
@@ -569,12 +638,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Flower court', courtFrame())
   within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
+  yield
   add('Maghreb green', maghrebFrame())
   add('Souks', maghrebFrame())
   add('Maison isotherme', maghrebFrame())
   add('Low quay by the souks', maghrebFrame())
   within(maghrebFrame(), insulatedBeds)
   within(outerFrames['Restaurant du village'](), restaurantBoxes)
+  yield
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
@@ -616,38 +687,61 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames["Maison d'Alsace"](), alsaceGarden)
   within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(outerFrames.Bretagne(), bretonGarden)
+  yield
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
   within(outerFrames.Roseraie(), roseraieGarden)
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
   within(outerFrames.Commissariat(), commissariatGarden)
+  yield
   add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
+  within(outerFrames.Autriche(), autricheFlag)
   within(outerFrames.Club(), clubGarden)
+  within(outerFrames.Morancé(), moranceGarden)
+  yield
+  within(outerFrames.Moser(), moserGarden)
+  within(outerFrames.Ploquin(), ploquinGarden)
+  within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
+  within(outerFrames['Ville de Paris'](), villeGarden)
+  within(outerFrames['Ville de Paris'](), villeMarbleGarden)
+  add('Ville de Paris garden', outerFrames['Ville de Paris']())
+  yield
+  add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
   within(outerFrames.Pharmacie(), pharmacieGarden)
   add('Poissonnerie inside', outerFrames.Poissonnerie())
+  yield
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
   add('Bourgeois inside', outerFrames.Bourgeois())
   add('Tisserand inside', outerFrames.Tisserand())
+  add('Auberge inside', outerFrames.Auberge())
+  yield
+  within(outerFrames.Auberge(), aubergeGarden)
+  within(outerFrames.Boulangerie(), boulangerieGarden)
+  within(outerFrames.Cimetiere(), cimetiereGarden)
+  add('Ecole inside', outerFrames.Ecole())
+  within(outerFrames.Ecole(), ecoleGarden)
   within(outerFrames.Bourgeois(), bourgeoisGarden)
+  yield
   within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
   within(outerFrames.Eglise(), egliseGarden)
   within(outerFrames.Grèce(), greceGarden)
+  yield
   within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.17 })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13, open: true })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -656,7 +750,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   scene.add(water)
   for (const s of [-1, 1]) {
     const { x0, x1, z0, z1, water: level } = holland.pool
-    const still = stillWater(x1 - x0, z1 - z0, { reach: 22 })
+    const still = stillWater(x1 - x0, z1 - z0)
     still.applyMatrix4(
       new T.Matrix4()
         .makeTranslation((s * (x0 + x1)) / 2, holland.lift + level, (z0 + z1) / 2)
@@ -666,17 +760,17 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   }
   // The two waters of the Alpes-Maritimes lie inside round copings, which hide their corners.
   for (const [x, y, z, r] of [
-    [alpes.pool.x, 0.13, alpes.pool.z, alpes.pool.r],
+    [alpes.pool.x, 0.07, alpes.pool.z, alpes.pool.r],
     [0, 0.33, 0, 0.92],
   ]) {
-    const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r, reach: 9 })
+    const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r })
     still.applyMatrix4(new T.Matrix4().makeTranslation(x, y, z).premultiply(frames.alpes))
     scene.add(still)
   }
   // Three basins, each lower than the last, share one mirror.
   {
     const { half, wall, steps, end } = limoges.basin
-    const still = stillWater(end, 2 * (half - wall), { reach: 12 })
+    const still = stillWater(end, 2 * (half - wall))
     const level = steps[1][2]
     const parts = steps.map(([edge, , water], i) => {
       const from = i ? steps[i - 1][0] : 0
@@ -692,15 +786,41 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     scene.add(still)
   }
   const { x0, x1, z0, z1, notch, y } = monacoPool
-  const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
+  const basin = stillWater(x1 - x0, z1 - z0, { corner: notch })
   basin.applyMatrix4(
     new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
   )
   scene.add(basin)
+  // Two mosaic pools of the patio inside the gate.
+  for (const outline of patioPools) {
+    const still = stillSheet(outline)
+    still.applyMatrix4(
+      new T.Matrix4()
+        .makeTranslation(0, 0.12, 0)
+        .premultiply(gateFrames['Porte Saint-Dominique-Constantine']()),
+    )
+    scene.add(still)
+  }
   // The round basin before the Commissariat. Its square of water ends under the stepped rim.
-  const round = stillWater(4.8, 4.8, { corner: 0.7, reach: 16 })
+  const round = stillWater(4.8, 4.8, { corner: 0.7 })
   round.applyMatrix4(
     new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
   )
   scene.add(round)
+  // The eight-sided basin of the fountain by Roux-Spitz.
+  const eight = stillWater(1, 1)
+  eight.geometry.dispose()
+  eight.geometry = new T.CircleGeometry(2.06, 8).rotateX(-Math.PI / 2)
+  eight.applyMatrix4(
+    new T.Matrix4().makeTranslation(0, poolLevel, 0).premultiply(outerFrames['Roux-Spitz']()),
+  )
+  scene.add(eight)
+  // The ring of water in Moser's garden, and its canal with the second pool.
+  for (const { level, shape, tiles } of moserWater()) {
+    const still = stillWater(1, 1, { tiles })
+    still.geometry.dispose()
+    still.geometry = shape
+    still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Moser()))
+    scene.add(still)
+  }
 }

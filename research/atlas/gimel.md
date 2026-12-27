@@ -12,4 +12,4 @@ The [pier survey](../bridge-survey/north-gallery.md) favours the pair before the
 
 ## In the simulation
 
-Read the [west row](../../src/westShops.ts) and [projection checks](../../tests/westShops.test.mjs). Compare the leading pier and the width of the visible inscription from A45530 before adjusting individual letters. See G01–G05 and H02 in the [register](../../FEEDBACK.md).
+Read the [west row](../../src/westShops.ts) and [projection checks](../../tests/westShops.test.mjs). Compare the leading pier and the width of the visible inscription from A45530 before adjusting individual letters. See G01–G05 and H02 in the [register](../../docs/feedback.md).

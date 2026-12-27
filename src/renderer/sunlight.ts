@@ -18,9 +18,10 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
   const material = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   const matrix = new T.Matrix4()
   const previous = new T.Vector3()
-  function update(renderer: T.WebGLRenderer, scene: T.Scene, sun: T.DirectionalLight) {
+  /** Draw it, if the light has changed or shapes have (`again`). */
+  function update(renderer: T.WebGLRenderer, scene: T.Scene, sun: T.DirectionalLight, again = false) {
     const direction = sun.position.clone().sub(sun.target.position).normalize()
-    if (previous.equals(direction)) return
+    if (!again && previous.equals(direction)) return
     camera.position.copy(centre).addScaledVector(direction, 23)
     camera.lookAt(centre)
     const oldTarget = renderer.getRenderTarget()

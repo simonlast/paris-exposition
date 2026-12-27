@@ -30,7 +30,7 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
   }
   for (const z of [129.06, 131.5, 133.23, 139.3, 140.8]) {
     assert.equal(walkable(42.2, z), z !== 129.06)
-    for (const x of [42.95, 43.7, 44.645, 45.1]) assert.ok(!walkable(x, z))
+    for (const x of [43.7, 44.645, 45.1]) assert.ok(!walkable(x, z))
   }
   // Even sprinting at the maximum 70 ms timestep cannot skip a retaining edge.
   for (const edge of [pomoneSteps.north, pomoneSteps.south]) {

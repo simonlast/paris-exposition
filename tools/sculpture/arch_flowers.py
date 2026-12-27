@@ -59,7 +59,7 @@ def flowers(high, wide, tile, curve):
                 cv2.fillPoly(mask, [one], 1, shift=4)
         z = np.pad(mask, p, mode='wrap')
         d = distance_transform_edt(z) - distance_transform_edt(1 - z)
-        return cv2.GaussianBlur(d.astype(np.float32), (0, 0), 2)[p:-p, p:-p] * mm
+        return cv2.GaussianBlur(d.astype(np.float32), (0, 0), 1.2)[p:-p, p:-p] * mm
 
     def ring(points):
         """A closed line through the points, smooth but not round."""
@@ -99,8 +99,9 @@ def flowers(high, wide, tile, curve):
         top, broad = raise_(top), np.clip(0.9 * d.max(), 5, 60)
         level = top * (1 - 0.36 * tilt * (1 - lean(outline)))
         swell = 1 - np.clip(1 - d / broad, 0, 1) ** 2
-        lip = np.sqrt(np.clip(1 - np.clip(1 - d / 5, 0, 1) ** 2, 0, 1))
-        face = level * (0.54 + 0.24 * lip + 0.22 * swell)
+        lip = np.sqrt(np.clip(1 - np.clip(1 - d / 2.5, 0, 1) ** 2, 0, 1))
+        # Flat faces with cut edges. Rounder ones looked like dough and doughnuts.
+        face = level * (0.7 + 0.2 * lip + 0.1 * swell)
         behind = h * (0.6 + 0.4 * np.clip(-d / 9, 0, 1))
         h = np.where(d > 0, face, behind)
 
@@ -127,13 +128,13 @@ def flowers(high, wide, tile, curve):
         away = distance_transform_edt(1 - np.pad(mask, p, mode='wrap'))[p:-p, p:-p] * mm
         return np.exp(-((away / width) ** 2)).astype(np.float32)
 
-    def cup(outline, depth, wall=4.0):
+    def cup(outline, depth, wall=2.5):
         """A hollow that is deep at the upper left and runs out at the lower right."""
         nonlocal h
         d = side(outline)
         note(d)
         deep = 3 * depth * np.clip(0.62 - 0.45 * lean(outline), 0, 1)
-        h = np.maximum(h - deep * (1 - np.exp(-np.maximum(d, 0) / wall)), 2) + 1.5 * np.exp(-(((d + 3) / 3) ** 2))
+        h = np.maximum(h - deep * (1 - np.exp(-np.maximum(d, 0) / wall)), 2) + 1.0 * np.exp(-(((d + 2) / 2) ** 2))
 
     def ribbon(points):
         line = curve(points)
@@ -152,7 +153,7 @@ def flowers(high, wide, tile, curve):
     for points in STEMS:
         lay(ribbon(points), 13, 0.2)
     # The large rose is one broad petal round a sunken heart.
-    lay(ring(ROSE), 16)
-    cup(circle(618, 668, 176, 0.04), 10, 6)
+    lay(ROSE, 16)
+    cup(circle(618, 668, 176, 0.04), 10, 3)
     # The small petals of the heart are faint. The plate gives them.
     return h, edges

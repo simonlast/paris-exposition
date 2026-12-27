@@ -150,9 +150,9 @@ test('A47154 · four figures stand where the plate shows them, and the veil swee
     const hit = ray.intersectObjects(solid, false)[0]
     return [hit?.object.geometry.name.split(' · ')[1], hit?.point.z]
   }
-  // Heads of the mauve figure and of the girl, and her legs.
+  // Heads, below the hair, of the mauve figure and of the girl, and her legs.
   for (const [x, y] of [
-    [2231, 1262],
+    [2231, 1270],
     [2343, 1292],
     [2337, 1452],
   ])

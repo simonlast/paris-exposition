@@ -1,18 +1,22 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { raised } from '../cours/form.ts'
-import { grassPlot } from '../gardens.ts'
+import { grassPlot, sow } from '../gardens.ts'
 import { card, teaCard } from '../signs/teaCard.ts'
-import { chair, ellipse } from './alsace.ts'
+import { globes } from '../albert/boulangerieRoof.ts'
+import { brickwork } from '../albert/tisserand.ts'
+import { chair } from './alsace.ts'
+import { bretagne } from './plan.ts'
 
 // The ground round Ti Breiz: kerb and turf of A45689S, the row of chairs of A47993, and
 // the tea terrace of A45610S, A45611S and A45612S, whose camera was solved on the house.
 // Same frame as the house.
 type P = [number, number]
-const white = [0xd2cec3, 0xd8d4ca, 0xccc7bb, 0xd4d0c5, 0xdad6cc]
+const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
+const foot = 0.2
 const piers = [-23.62, -25.55, -27.3, -29.05, -30.85]
 const pots: [number, number, number, number][] = [
   // Along the beam, then on the steps of the low wall.
@@ -21,58 +25,25 @@ const pots: [number, number, number, number][] = [
   [line, 2.33, -26.35, 0.18],
   [line, 2.34, -28.4, 0.2],
   [line, 2.36, -30.1, 0.2],
-  [17.25, 0.6, -21.05, 0.2],
-  [17.2, 0.6, -21.7, 0.2],
-  [17.3, 0.33, -22.05, 0.11],
-  [17.25, 0.33, -22.9, 0.12],
+  [17.22, 0.52, -20.22, 0.2],
+  [17.22, 0.52, -21.98, 0.14],
+  [17.22, 0.36, -22.85, 0.09],
 ]
+// The pot of white daisies between them, in full flower in A45440.
+const daisies = { x: 17.22, y: 0.26, z: -21.1, r: 0.12 }
 
-// Whitewashed brick: every course laid stone by stone, none quite true.
+// Brick under many coats of limewash, in the same bond as the bakery's chimney (A45440).
 function brick(f: Form, x: number, z: number, w: number, d: number, from: number, to: number) {
-  const rows = Math.round((to - from) / 0.072),
-    h = (to - from) / rows
-  // Whitewash has run into the joints, so they are shallow and hardly darker.
-  f.use('stone', 0xc3beb2)
-  f.box(x, from, z, w - 0.008, to - from, d - 0.008)
-  if (Math.abs(w - d) < 0.01) {
-    // A pier: four corners laid pinwheel fashion, turned about in the next course.
-    const t = 0.11
-    for (let j = 0; j < rows; j++)
-      for (let k = 0; k < 4; k++)
-        f.at(x, from + j * h, z, k * 90, () => {
-          const s = j % 2 ? 1 : -1
-          for (const e of [0, 1]) {
-            const l = (w - t) / 2
-            f.use('stone', white[Math.floor(f.random() * white.length)], f.vary(0.025))
-            f.box(
-              s * (-w / 2 + l * (e + 0.5)),
-              0,
-              w / 2 - t / 2 + 0.011 * (f.random() - 0.5),
-              l - 0.002 - 0.004 * f.random(),
-              h - 0.003 - 0.005 * f.random() ** 2,
-              t,
-              0.004 + 0.006 * f.random(),
-            )
-          }
-        })
-    return
-  }
-  for (let j = 0; j < rows; j++) {
-    const long = Math.max(w, d),
-      n = Math.max(1, Math.round(long / 0.23))
-    const shift = j % 2 ? 0.5 : 0
-    for (let i = 0; i < n + (shift ? 1 : 0); i++) {
-      const [a, b] = [Math.max(0, i - shift) / n, Math.min(n, i + 1 - shift) / n]
-      if (b - a < 0.02) continue
-      const [m, l] = [(-0.5 + (a + b) / 2) * long, (b - a) * long - 0.003]
-      f.use('stone', white[Math.floor(f.random() * white.length)], f.vary(0.025))
-      const out = 0.012 * (f.random() - 0.3)
-      if (w >= d) f.box(x + m, from + j * h, z, l, h - 0.004, d + out, 0.006)
-      else f.box(x, from + j * h, z + m, w + out, h - 0.004, l, 0.006)
-    }
+  f.use('stone', limewash.bricks[0], 0.9)
+  f.box(x, from, z, w - 0.016, to - from, d - 0.016)
+  for (let k = 0; k < 4; k++) {
+    const [long, out] = k % 2 ? [d / 2, w / 2] : [w / 2, d / 2]
+    f.at(x, 0, z, k * 90, () =>
+      f.at(0, 0, out, 0, () => brickwork(f, -long, long, from, to, [], 1, limewash)),
+    )
   }
 }
-function pot(f: Form, x: number, y: number, z: number, r: number) {
+export function pot(f: Form, x: number, y: number, z: number, r: number) {
   f.use('tile', clay, f.vary(0.08))
   const h = r * 1.75
   f.lathe(
@@ -219,17 +190,16 @@ function table(f: Form, x: number, z: number) {
   }
 }
 
-export function teaTerrace(f: Form) {
+function bricks(f: Form) {
   // Low stepped wall from the grass to the first pier, on a tarred foot.
   const low: [number, number, number][] = [
-    [-20.76, -21.4, 0.6],
-    [-21.4, -21.9, 0.6],
-    [-21.9, -23.38, 0.33],
+    [-19.55, -20.7, 0.52],
+    [-20.7, -21.75, 0.26],
+    [-21.75, -22.4, 0.52],
+    [-22.4, -23.38, 0.36],
   ]
   for (const [a, b, h] of low) brick(f, 17.2, (a + b) / 2, 0.3, a - b, 0.02, h)
-  brick(f, 17.2, -21.12, 0.3, 0.26, 0.6, 0.67)
-  f.use('stone', 0x3a3a3a)
-  f.box(17.2, 0, -22.07, 0.38, 0.1, 2.6, 0.01)
+  brick(f, 17.27, -21.62, 0.17, 0.17, 0.26, 0.5)
   piers.forEach((z) => {
     brick(f, line, z, 0.44, 0.44, 0.42, 2.14)
     brick(f, line, z, 0.56, 0.56, 0, 0.42)
@@ -269,21 +239,13 @@ export function teaTerrace(f: Form) {
       )
     }
   }
-  f.use('stone', 0x343434)
-  f.box(line + 0.03, 0, -28.3, 0.74, 0.08, 5.9, 0.01)
   // Beam of painted boards with a row of round tile ends.
   f.use('plaster', rust)
-  f.box(line, 2.14, -26.95, 0.34, 0.14, 8, 0.008)
-  f.box(line + 0.18, 2.12, -26.95, 0.025, 0.18, 8, 0.005)
-  for (let z = -23.08; z > -30.9; z -= 0.2)
-    f.at(line + 0.193, 2.2, z, -90, () => {
-      f.use('tile', 0x4d2620)
-      f.slab(
-        ellipse(0, 0, 0.032, 0.032, 12).map((p) => [...p]),
-        0,
-        0.016,
-      )
-    })
+  f.box(line, 2.14, -26.7, 0.34, 0.14, 8.5, 0.008)
+  f.box(line + 0.18, 2.12, -26.7, 0.025, 0.18, 8.5, 0.005)
+  // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S.
+  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
+  pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r)
   for (const [x, y, z, r] of pots) {
     pot(f, x, y - 0.03, z, r)
     pelargonium(f, x, y + r * 1.5, z, r)
@@ -333,6 +295,53 @@ export function teaTerrace(f: Form) {
         )
     })
   })
+}
+// Netting on thin posts, as A47993 shows it before the turf in September and A48000 on the
+// village street: diamonds as wide as a finger is long, a stouter wire along the top.
+function netting(f: Form, path: readonly (readonly [number, number])[]) {
+  const [low, high, mesh] = [0.03, 0.33, 0.062]
+  const spots: P[] = []
+  for (let i = 1; i < path.length; i++) {
+    const [[ax, az], [bx, bz]] = [path[i - 1], path[i]]
+    const long = Math.hypot(bx - ax, bz - az)
+    const n = Math.max(1, Math.round(long / 1.45))
+    for (let k = i > 1 ? 1 : 0; k <= n; k++)
+      spots.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n])
+    const at = (d: number, y: number): XYZ => [
+      ax + ((bx - ax) * d) / long,
+      y,
+      az + ((bz - az) * d) / long,
+    ]
+    f.use('metal', 0xa3a8aa)
+    const rise = high - low
+    // Each wire runs up at 45 degrees, cut where the side ends.
+    for (let d = -rise + mesh / 2; d < long; d += mesh)
+      for (const way of [1, -1]) {
+        const [from, to] = [Math.max(0, d), Math.min(long, d + rise)]
+        if (to - from < 0.01) continue
+        const y = (e: number) => (way > 0 ? low + e - d : high - e + d)
+        f.tube([at(from, y(from)), at(to, y(to))], 0.0014, 3)
+      }
+    f.use('metal', 0x4b4d4d)
+    for (const y of [low, high]) f.tube([at(0, y), at(long, y)], y > low ? 0.0028 : 0.0016, 4)
+  }
+  for (const [x, z] of spots) {
+    const [lean, tip] = [0.012 * (f.random() - 0.5), 0.37 + 0.03 * f.random()]
+    f.use('wood', 0x57514c, f.vary(0.06))
+    f.bar([x, -0.05, z], [x + lean, tip, z - lean], 0.026, 0.026)
+  }
+}
+
+export function teaTerrace(f: Form) {
+  netting(f, bretagne.fences.road)
+  netting(f, bretagne.fences.street)
+  // Walls and piers stand on a tarred foot. A45440 and A45610S both put the bricks this far
+  // above the walk.
+  f.use('stone', 0x363636)
+  f.box(17.2, 0, -21.6, 0.38, foot, 3.5, 0.012)
+  f.box(line, 0, piers[0], 0.64, foot, 0.64, 0.012)
+  f.box(line + 0.03, 0, -28.2, 0.74, foot, 6.1, 0.012)
+  f.at(0, foot, 0, 0, () => bricks(f))
   // Granite kerb of the little lawn, with an upright stone at its end.
   for (const [x, w] of [
     [17.62, 0.5],
@@ -348,24 +357,29 @@ export function teaTerrace(f: Form) {
     [14.6, -23.6, 20],
     [15.6, -24.1, 260],
     [14.3, -24.9, 170],
-    [12.9, -24.4, 95],
+    [12.2, -23.7, 95],
     [15.2, -26.3, 15],
     [15.9, -27, 285],
     [14.3, -27.3, 120],
-    [12.2, -26.2, 40],
-    [11.4, -27.4, 160],
-    [13, -28.7, 30],
+    [14.1, -26.2, 40],
+    [14.3, -28.6, 160],
+    [13.9, -29.7, 30],
     [15.5, -29.1, 340],
     [14.5, -30.1, 200],
-    [11.2, -24.6, 310],
+    [11.1, -23.4, 310],
+    [14, -25.4, 190],
+    [15.7, -25.2, 60],
+    [15.9, -28.2, 250],
+    [15.6, -30.3, 115],
+    [15.3, -23.3, 340],
   ]
   for (const [x, z, turn] of seats) chair(f, x, z, turn, 0x7e3a30)
   for (const [x, z] of [
     [14.8, -24.3],
     [15.1, -26.95],
-    [12, -26.9],
+    [14.4, -28.1],
     [14.2, -29.3],
-    [12.1, -24.5],
+    [12.3, -23],
   ])
     table(f, x, z)
   // The ladder against the east wall.
@@ -396,54 +410,62 @@ export function teaTerrace(f: Form) {
     [18.7, 1.5, 310],
     [-1.4, 1.95, 200],
     [-0.7, 1.75, 150],
-  ].forEach(([x, z, turn]) => chair(f, x, z, turn))
+  ].forEach(([x, z, turn]) => chair(f, x, z, turn, 0x9d8b7e))
+}
+
+// The turf inside the fences. In the report's plate the strip on the village street ends short
+// of the steps and at the corner of the front, where a chair stands on the gravel.
+const turfs: Record<'road' | 'street', P[]> = {
+  road: [
+    [8.5, 0.12],
+    [11.86, 0.12],
+    [14.2, -2.25],
+    [16.62, -4.75],
+    [16.62, -7.4],
+    [19.1, -7.4],
+    [19.15, -2],
+    [18.2, 0.9],
+    [16.4, 2.5],
+    [13.8, 2.6],
+    [10.8, 2.6],
+    [8.5, 2.4],
+  ],
+  street: [
+    [-0.12, -0.35],
+    [-0.95, 0.12],
+    [-1.5, 0.05],
+    [-1.76, -0.5],
+    [-1.74, -8],
+    [-1.68, -14.5],
+    [-0.12, -14.62],
+  ],
 }
 
 export function bretonGarden() {
   const turf = () => 0.06
-  grassPlot(
-    'breiz-south',
-    [
-      [8.5, 0.12],
-      [11.86, 0.12],
-      [14.2, -2.25],
-      [16.62, -4.75],
-      [16.62, -7.4],
-      [19.1, -7.4],
-      [19.15, -2],
-      [18.2, 0.9],
-      [16.4, 2.5],
-      [13.8, 2.6],
-      [10.8, 2.6],
-      [8.5, 2.4],
-    ],
-    turf,
+  const { x, y, z, r } = daisies
+  sow(
+    'daisy',
+    Array.from({ length: 34 }, (_, i) => {
+      const a = i * 2.4,
+        out = 0.27 * Math.sqrt((i + 0.5) / 34)
+      // A round bush: the stems at the rim are shorter.
+      return [x + out * Math.cos(a), foot + y + r * 1.5, z + out * Math.sin(a), 1.25 - 1.2 * out]
+    }),
   )
+  // Uncut on both sides: in September it stands nearly as high as the netting (A47993).
+  grassPlot('breiz-south', turfs.road, turf, { wild: true })
   grassPlot(
     'breiz-road',
     [
-      [16.62, -13.9],
-      [16.62, -17.5],
-      [14.5, -19.5],
-      [17, -20.7],
+      [16.98, -13.9],
+      [17.22, -19.9],
+      [17.45, -20.75],
       [18.6, -21.1],
       [19, -18],
       [18.8, -14.2],
     ],
     turf,
   )
-  grassPlot(
-    'breiz-north',
-    [
-      [-0.12, -0.5],
-      [-0.7, 0.9],
-      [-1.7, 1.55],
-      [-2.7, 1.2],
-      [-2.75, -9],
-      [-2.7, -16.2],
-      [-1.2, -17.4],
-      [-0.12, -17.6],
-    ],
-    turf,
-  )
+  grassPlot('breiz-north', turfs.street, turf, { wild: true })
 }

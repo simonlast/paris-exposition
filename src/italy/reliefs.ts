@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
 import { lionMask } from './lion.ts'
+import { arrive } from '../arrive.ts'
 
 // The carved pictures of the front: two medallions of children at work and the
 // flying Victories. Taken from A47919S and A45523S, see research/sculpture.md.
@@ -8,7 +9,7 @@ import { lionMask } from './lion.ts'
 // hollows of the full height field.
 // Medallions, Victories, their axes and ribbons, lion heads. The heads were
 // gilded, and read as a pale worn gold in A47919S.
-export const paints = [0xd6d0c4, 0xd6d0c4, 0xd6d0c4, 0xf4e6c4, 0xd8cfb8]
+export const paints = [0xc6c3bd, 0xc6c3bd, 0xc6c3bd, 0xcfc8b4, 0xd2c8b0]
 export type Relief = { geometry: T.BufferGeometry; matrix: T.Matrix4 }
 export function decodeReliefs(data: ArrayBuffer): Relief[] {
   const view = new DataView(data)
@@ -33,7 +34,8 @@ export function decodeReliefs(data: ArrayBuffer): Relief[] {
       uv[i * 2 + 1] = (y + site[i * 3 + 1] * unit) / uvSpan
       // Colours are stored as square roots.
       // The heads are deeply cut and small. Their hollows stay pale in the plates.
-      const floor = k === 4 ? 0.52 : 0.26
+      // The Victories lie low and hardly darken in either plate.
+      const floor = k === 4 ? 0.52 : k > 1 ? 0.6 : 0.42
       const open = floor + ((1 - floor) * access[i]) / 255
       for (let j = 0; j < 3; j++) tint[i * 3 + j] = Math.round(255 * Math.sqrt(stone[j] * open))
     }
@@ -55,7 +57,7 @@ export const keptReliefs = () => kept
 let load: Promise<void> | undefined
 // The walk waits for these with its other carvings, then builds in one go.
 export function loadReliefs() {
-  return (load ??= fetch(new URL('./reliefs.bin', import.meta.url)).then(async (response) => {
+  return (load ??= arrive(new URL('./reliefs.bin', import.meta.url)).then(async (response) => {
     if (!response.ok) throw Error('Cannot load the Italian reliefs')
     kept = decodeReliefs(await response.arrayBuffer())
   }))

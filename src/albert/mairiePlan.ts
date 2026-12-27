@@ -4,7 +4,7 @@ import type { P } from '../outer/alsace.ts'
 // middle of its front, x to the right of someone facing it from the street, z out to the
 // street. The plan has its dimensions written on it (11.30 by 12.00 m). A47996S and
 // A47106S, solved with the Maison de Tous beside it, need 0.75 m more depth outside. Heights were solved
-// from two views of the front and one of the back, good to about 0.15 m.
+// from two views of the front together and one of the back, good to about 0.15 m.
 export const half = 5.65
 export const back = -12.75
 // Floor of the entry two steps above the road, and the hall twelve steps higher.
@@ -12,7 +12,7 @@ export const entry = 0.36
 export const riser = 0.196
 export const hall = entry + 12 * riser
 export const eave = { y: 6.9, out: 0.45 }
-export const ridge = { y: 13.05, z: back / 2 }
+export const ridge = { y: 12.5, z: back / 2 }
 // The middle of the front swells out on a circle.
 const swell = { r: 3.4, z: -2.45, half: 2.357 }
 export const bow = (x: number) =>
@@ -24,7 +24,7 @@ export const windows = {
   row: { sill: 4.25, head: 5.1, at: [0.11, 0.47, 0.79, 1.17] },
   side: { from: 1.6, to: 2.02, sill: 2.1, head: 3.06 },
   niche: { from: 1.52, to: 2.2, foot: 0.14, spring: 1.52, top: 1.7 },
-  loft: { sill: 9.38, head: 10.03, at: [0.21, 0.56, 0.81, 1.2] },
+  loft: { sill: 9.16, head: 9.78, at: [0.21, 0.56, 0.81, 1.2] },
   cellar: { from: 3.75, to: 4.53, foot: 0.06, head: 0.52 },
 }
 // Half the width of the hood over the clock, and how far its lip stands out, at a height.
@@ -47,23 +47,22 @@ export const hood = {
     [2.32, 8.42],
     [1.98, 9.32],
     [1.65, 10.24],
-    [1.35, 11.2],
-    [1.12, 12.1],
-    [0.98, 12.72],
-    [0.9, 12.98],
-    [0.77, 13.15],
-    [0.55, 13.23],
-    [0, 13.27],
+    [1.36, 11.0],
+    [1.1, 11.62],
+    [0.97, 11.95],
+    [0.85, 12.18],
+    [0.7, 12.32],
+    [0.48, 12.39],
+    [0, 12.42],
   ] as P[],
   lip: table([
     [7.1, -0.1],
     [7.62, 0.12],
     [8.42, 0.62],
     [9.6, 1.08],
-    [10.7, 1.36],
-    [11.9, 1.53],
-    [13.0, 1.42],
-    [13.3, 1.36],
+    [10.6, 1.38],
+    [11.6, 1.6],
+    [12.42, 1.62],
   ]),
   back: table([
     [7.1, -1.0],
@@ -72,38 +71,55 @@ export const hood = {
     [10, -0.42],
     [11, -0.2],
     [12, 0],
-    [13.3, 0.1],
+    [12.42, 0.06],
   ]),
   thick: 0.15,
 }
-// The bell tower: half its width, its front and its back at each height.
+// The bell tower: half its width, its front and its back at each height. Front and back were read
+// off its outline in A47999 and agree with A47996S to 0.1 m.
+// Its top comes out at 19.6 m there and from the river, at 18.6 m in A47996S.
 export const tower = [
-  [7.2, 2.98, -0.36, -2.0],
-  [8, 2.76, -0.3, -1.93],
-  [9, 2.48, -0.2, -1.82],
-  [10, 2.17, -0.08, -1.68],
-  [11, 1.84, 0.06, -1.55],
-  [12, 1.53, 0.2, -1.4],
-  [13, 1.29, 0.3, -1.28],
-  [14, 1.06, 0.3, -1.15],
-  [15, 0.88, 0.26, -1.0],
-  [16, 0.73, 0.23, -0.88],
-  [17, 0.6, 0.2, -0.78],
-  [18, 0.5, 0.2, -0.68],
-  [19, 0.43, 0.22, -0.6],
-  [19.8, 0.4, 0.26, -0.54],
+  [7.2, 2.98, -0.36, -1.6],
+  [8, 2.76, -0.3, -1.5],
+  [9, 2.48, -0.2, -1.3],
+  [10, 2.17, -0.08, -1.1],
+  [11, 1.84, 0.1, -0.98],
+  [12, 1.53, 0.26, -0.81],
+  [13, 1.29, 0.38, -0.65],
+  [14, 1.06, 0.38, -0.54],
+  [15, 0.9, 0.35, -0.48],
+  [16, 0.77, 0.32, -0.44],
+  [17, 0.65, 0.31, -0.4],
+  [18, 0.54, 0.3, -0.31],
+  [18.65, 0.46, 0.28, -0.24],
 ] as const
+// A smooth curve through the rows.
 export const towerAt = (y: number) => {
-  for (let i = 1; i < tower.length; i++)
-    if (y <= tower[i][0]) {
-      const [a, b] = [tower[i - 1], tower[i]]
-      const t = (y - a[0]) / (b[0] - a[0])
-      return [1, 2, 3].map((k) => a[k] + t * (b[k] - a[k])) as [number, number, number]
-    }
-  return tower[tower.length - 1].slice(1) as [number, number, number]
+  const last = tower.length - 1
+  const at = Math.min(tower[last][0], Math.max(tower[0][0], y))
+  let i = 1
+  while (i < last && at > tower[i][0]) i++
+  const row = (k: number) => tower[Math.min(last, Math.max(0, k))]
+  const [a, b, c, d] = [row(i - 2), row(i - 1), row(i), row(i + 1)]
+  const step = c[0] - b[0],
+    t = (at - b[0]) / step
+  return [1, 2, 3].map((k) => {
+    const [m, n] = [
+      ((c[k] - a[k]) / (c[0] - a[0])) * step,
+      d === c ? c[k] - b[k] : ((d[k] - b[k]) / (d[0] - b[0])) * step,
+    ]
+    const [t2, t3] = [t * t, t * t * t]
+    return (
+      (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * n
+    )
+  }) as [number, number, number]
 }
 // Slot in the front of the tower for the carillon.
-export const slot = { half: 0.27, foot: 13.05, top: 17.35, deep: 0.42 }
+export const slot = { half: 0.27, foot: 12.42, top: 14.95, deep: 0.42 }
+
+// The roof that runs from the tower back into the main slope, with a window on both sides. Its
+// ridge and eaves come out at the same height in A47996S and in A47999, to 0.15 m.
+export const loft = { ridge: 11.45, eave: 9.8, out: 1.85, wall: 1.55, from: -0.75, head: 9.26 }
 
 // The back, seen from the river, x to the right there.
 export const rear = {

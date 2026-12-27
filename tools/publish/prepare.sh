@@ -34,7 +34,10 @@ done < <(bash "$here/artifacts.sh" "site-$key" | head -3)
 if [ -z "${found:-}" ]; then
   echo "::notice::No stored build of $key, so building $commit again"
   git worktree add --detach "$work/source" "$commit"
-  (cd "$work/source" && npm ci </dev/null && VITE_BUILD=$key npx vite build --base=./)
+  (cd "$work/source" && npm ci </dev/null && if [ -f tools/publish/build.sh ]; then
+    [ -z "$(bash tools/publish/build.sh --home)" ] || npx playwright install --with-deps chromium
+    VITE_BUILD=$key bash tools/publish/build.sh
+  else VITE_BUILD=$key npx vite build --base=./; fi)
   rm -rf dist && mv "$work/source/dist" dist
   git worktree remove --force "$work/source"
   if [ -n "$wanted" ] && [ "$(bash "$here/digest.sh" dist)" != "$wanted" ]; then

@@ -20,5 +20,9 @@ export const pair = {
   floor: 0.55,
   entry: 0.38,
   back: 5.4,
+  // The furrier's river front stands back from the balustrade. Its letters, its rail and the
+  // line where the floor ends all fall here in the plate, at the size of the avenue front.
+  // Same window and rail, raised by `lift` and turned round to face the river.
+  river: { z: -3.93, left: [-1.528, 0.592], door: [0.669, 1.49], sill: 0.71, lift: 0.083 },
   florina: { glass: -0.31, side: [0.549, 1.364], door: 0.391, sill: 1.03, top: 3.019 },
 } as const

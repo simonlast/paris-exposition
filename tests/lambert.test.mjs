@@ -1,3 +1,4 @@
+import { solidAt } from '../src/solidGround.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
@@ -142,7 +143,7 @@ test('Lambert · pots stand on their shelves, clear of the shafts', () => {
 })
 
 test('Lambert · the trellis stands on the lawns and off the shafts', () => {
-  for (const { a, b, blooms } of trellis) {
+  for (const { a, b, blooms } of [...trellis(eastern), ...trellis(western)]) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     for (const t of blooms) assert.ok(t > 0.35 && t < length - 0.3)
     for (const s of shafts) {
@@ -160,8 +161,11 @@ test('Lambert · the street between the gardens, both walks and the stations sta
   for (const g of gardens)
     for (let v = -half; v <= half; v += 0.1) {
       const [x, z] = place(g, lawnEdge(v, g.kerb)[0] - 1.6, v)
-      assert.ok(walkable(x, z) || hitsLife(x, z), `blocked at ${x} ${z}`)
-      assert.ok(!walkable(...place(g, 20, v)))
+      // A lamp post stands on the eastern walk, with room on both sides.
+      const round = solidAt(x, z) && walkable(x - 0.8, z) && walkable(x + 0.8, z)
+      assert.ok(walkable(x, z) || hitsLife(x, z) || round, `blocked at ${x} ${z}`)
+      // The flowers before the stand hold, and the lawn beside the kerb is open.
+      if (Math.abs(v) < 8) assert.ok(!walkable(...place(g, 20.9, v)), `through the flowers at ${v}`)
     }
   for (const z of [152.8, 157, 187])
     for (let x = -30; x < 30; x += 0.2)

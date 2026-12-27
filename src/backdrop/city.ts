@@ -1,12 +1,17 @@
-import { courtGround } from './invalidesCourt.ts'
+import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
+import { courtGround, courtPaving } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { upstreamStreet } from '../bridgeSurvey.ts'
+import { tramTrack } from './concordePlan.ts'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
+import { concordeDeck, deckHalf } from '../concorde.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
+import { moserFloor } from '../outer/moserPlan.ts'
 import { scans } from '../ground/masonry.ts'
 import { dustRoad } from '../ground/dust.ts'
 import { settStones } from '../ground/settStones.ts'
@@ -45,7 +50,15 @@ const streets = `
   float inner=step(-210.,vGround.x)*step(vGround.x,-138.7)*step(165.,vGround.y)*step(vGround.y,560.)
     *step(8.,abs(vGround.y-306.+.05*(vGround.x+139.)))*step(8.5,abs(vGround.y-437.+.12*(vGround.x+139.)));
   road=mix(road,-6.,inner);
+  // By the river wall above the low quay lay trodden ground, not today's lawn (D-117_0002).
+  if(vGround.x>372. && vGround.x<476.) plate.g*=smoothstep(26.,28.,-56.-vGround.y-.1*vGround.x);
   plate.g*=1.-step(0.,square);
+  #ifdef DECK
+  // Across the Pont de la Concorde, positive upstream. Road from ledge to ledge.
+  float across=dot(vGround-vec2(444.8,0.),vec2(.9291,.3698));
+  plate=vec2(.8,0.);
+  road=${deckHalf.toFixed(2)}-abs(across);
+  #endif
   // The floor of the moat before the Invalides is grass from wall to wall.
   if(vDown>1.) { plate=vec2(.78,1.); road=-6.; }
   float px=max(length(fwidth(vGround)),.001);
@@ -84,6 +97,9 @@ const streets = `
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
   // The Place de la Concorde was smooth, dry and pale (A47212S, A-144_0005).
   float place=smoothstep(300.,330.,vGround.x)*(1.-smoothstep(650.,700.,vGround.x))*smoothstep(-430.,-400.,vGround.y)*(1.-smoothstep(-40.,-10.,vGround.y));
+  #ifdef DECK
+  place=1.;
+  #endif
   // Rue de Constantine and rue Fabert: smooth and dark, with a fine nap along the
   // wheels (A48046S, A47114), and footways of slabs a little
   // under a metre square, laid in courses along the esplanade.
@@ -92,18 +108,24 @@ const streets = `
     +step(284.,vGround.y)*step(vGround.y,301.)*step(111.,vGround.x)*step(vGround.x,119.);
   // The square before the Invalides, down to the foot of the wall round the moat.
   float axis=abs(vGround.x+1.8);
-  float foot=axis<50.2?607.2:axis<111.5?616.3+.168*(axis-50.2):636.;
+  // It runs on over the bridge to the gate.
+  float foot=axis<10.?624.:axis<50.2?607.2:axis<111.5?616.3+.168*(axis-50.2):636.;
   float yard=step(vGround.y,foot)*max(step(588.,vGround.y)*step(-160.,vGround.x)*step(vGround.x,168.),
     step(574.,vGround.y)*step(-126.6,vGround.x)*step(vGround.x,121.5));
   float slabbed=flank;
   flank=max(flank,yard);
   flank*=1.-inner;
   if(flank>0.) {
-    vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
+    // The square was smooth asphalt, dry and pale from the roof of the Invalides (Rol 101069) and
+    // a third darker than its pavements in the air photograph of 24 May 1925. Rough stones lay
+    // only before the two gates, round their islands.
+    float apron=yard*(1.-smoothstep(11.,16.,abs(abs(vGround.x+1.8)-65.)+3.*(noise2(other*.5)-.5)))*(1.-smoothstep(588.,590.5,vGround.y+2.*(noise2(askew*.7)-.5)));
+    float even=yard*(1.-apron);
+    vec3 smoothed=mix(vec3(.107,.107,.11),vec3(.196,.19,.178),yard)*(.84+.2*grain)*mix(.84+.32*patches,1.,yard);
     #ifdef SCANS
     if(close>0. && road>0.) {
       Ground laid=hexGround(vGround,gx,gy,ASPHALT);
-      smoothed*=mix(1.,.66+.34*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
+      float coarse=mix(.34,.6,yard); smoothed*=mix(1.,1.-coarse+coarse*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
       groundTilt=laid.tilt*.6*close;
     }
     #endif
@@ -117,16 +139,39 @@ const streets = `
     float crack=(1.-smoothstep(.002,.007+.45*px,min(rim.x*1.6,rim.y)))*mix(.25,1.,other_);
     // The square is even from the air, with one broad dark band where the traffic runs.
     float busy=1.-.75*yard, mended=busy*smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
-    smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended));
-    smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6)*mix(1.,.8,mended);
+    smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended)*(1.-even));
+    smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6-.6*yard)*mix(1.,.8,mended);
     float bands=noise2(vec2(road*1.35+.5*noise2(vGround.yx*.09),vGround.y*.022));
     smoothed*=mix(1.03,.78+.5*smoothstep(.25,.75,bands),busy);
-    smoothed*=1.+yard*(.26-.42*smoothstep(1.,9.,road+3.*noise2(vGround*vec2(.03,.12))));
+    // Broad soft blots look damp and rings round the islands look drawn, so the dust keeps to
+    // the kerb and to thin runs along it, and what is left of the wear is small.
+    float beside=1.-smoothstep(2.,10.,road+3.*noise2(vGround*vec2(.03,.12)));
+    smoothed*=1.+yard*(.17*beside-.06);
+    smoothed*=1.+yard*.12*(1.-smoothstep(4.,8.,road))*(noise2(vec2(road*2.7+.6*noise2(other*.13),dot(vGround,vec2(.06,.05))))-.5);
+    #ifdef SCANS
+    // Clouds a few paces wide look damp too. The wear is a hand wide, and long faint lines
+    // follow the traffic, which crosses from east to west (air photograph of 24 May 1925).
+    if(yard>0.) {
+      vec2 drawn=vec2(vGround.x*.0045,vGround.y+.5*sin(vGround.x*.07)+.2*sin(vGround.x*.19+1.));
+      float lines=.6*texture2D(wearMap,vec2(drawn.x,drawn.y*.29)).b+.4*texture2D(wearMap,vec2(drawn.x*1.7+.4,drawn.y*.113)).b-.5;
+      smoothed*=1.+even*.12*lines+close*(.06*(texture2D(wearMap,askew*1.93).g-.5)+.1*(texture2D(wearMap,other*4.7+.4).g-.5));
+    }
+    #endif
+    // Between the arms of the moat the way to the gate is as pale as the footways it crosses.
+    smoothed*=1.+.38*even*step(axis,10.)*smoothstep(602.5,602.9,vGround.y);
     // Black stains of oil, pale scabs and droppings of lime.
     smoothed*=1.-.42*busy*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
     smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
-    smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
-    groundTilt+=fine_*close*.05*vec2(cast_-.5,other_-.5);
+    smoothed=mix(smoothed,mix(vec3(.23,.215,.185),vec3(.25,.24,.216),even),((.5-.12*even)*(1.-smoothstep(.05,.7+.5*even,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
+    groundTilt+=(1.-even)*fine_*close*.05*vec2(cast_-.5,other_-.5);
+    #ifdef SCANS
+    if(apron>.02 && close>0. && road>0.) {
+      float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
+      Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
+      smoothed=mix(smoothed,stones.colour*.85,close*apron);
+      groundTilt=mix(groundTilt,stones.tilt*close,apron);
+    }
+    #endif
     setts=smoothed;
     vec2 slab=vec2(vGround.x/.9,vGround.y/.86);
     float course=floor(slab.x);
@@ -150,12 +195,26 @@ const streets = `
   float tarred=max(place,avenue);
   if(tarred>0. && close>0. && road>0.) {
     Ground laid=hexGround(vGround,gx,gy,ASPHALT);
-    float speck=mix(1.,mix(.7,.35,avenue)+mix(.3,.65,avenue)*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
+    float speck=mix(1.,mix(.5,.35,avenue)+mix(.5,.65,avenue)*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
     tar*=speck;
     groundTilt=mix(groundTilt,laid.tilt*.6*close,tarred);
   }
   #endif
-  setts=mix(setts,tar,place);
+  if(place>0.) {
+    // Where the traffic ran it was dark and polished, and dust lay between. The blue of the
+    // plan holds that wear, read off A-144_0005 by tools/concordeWear.py.
+    float driven_=(texture2D(plan,spot).b*255.-128.)/95.;
+    #ifdef DECK
+    // The upstream half was the darker one, and the edges stayed pale (A-144_0005).
+    driven_=.12-.62*exp(-pow((across-2.7)/1.9,2.))-.2*exp(-pow((across+2.6)/1.4,2.))+.5*smoothstep(4.5,5.4,abs(across));
+    #endif
+    float wear=clamp(driven_+.35*(noise2(askew*.23)-.5)+.25*(noise2(other*.9)-.5),-1.,1.);
+    vec3 trodden=tar*mix(vec3(1.),wear>0.?vec3(1.42,1.39,1.33):vec3(.6,.605,.62),abs(wear));
+    // Drips where cars waited, and streaks along the way they ran.
+    trodden*=1.+.16*(noise2(vec2(dot(vGround,vec2(.93,.37))*1.7,dot(vGround,vec2(-.37,.93))*.12))-.5);
+    trodden*=1.-.3*smoothstep(.7,.88,noise2(other*.83)*.75+.25*noise2(askew*5.))*(.4+.6*smoothstep(.2,-.6,wear));
+    setts=mix(setts,trodden,place);
+  }
   float dusty=exp(-pow((drawn-8.4)/.55,2.))+.7*exp(-pow((drawn-13.6)/.8,2.))+.8*exp(-pow((drawn-18.4)/1.,2.));
   float driven=mix(.52,.8,smoothstep(6.4,8.,drawn))+.3*dusty*smoothstep(.2,.6,noise2(vec2(vGround.x*.03,lane*.12)));
   setts=mix(setts,tar*vec3(.98,.965,.95)*mix(1.,driven,elysee),avenue);
@@ -163,7 +222,7 @@ const streets = `
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
   float worn=smoothstep(.9,1.6,road)*(1.-smoothstep(4.4,5.8,road))*smoothstep(.3,.65,noise2(vGround.yx*vec2(.021,.09)));
-  setts*=1.-.22*(1.-.7*max(place,avenue))*(1.-.55*flank)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
+  setts*=1.-.22*(1.-.7*max(place,avenue))*(1.-.55*flank)*(1.-.75*yard)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
   // Trams run along the quai past the Place de la Concorde.
   if(road>0. && vGround.x>338. && vGround.x<640. && vGround.y>-132. && vGround.y<-20.)
     setts=mix(setts,vec3(.21,.205,.195),tramRails(vGround,px));
@@ -190,6 +249,7 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=max(clubWalk,.8*island);
+    plate.g*=1.-raked;
     damp*=(1.-raked)*(1.-.8*inner);
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
     gravel=mix(gravel,vec3(.4,.36,.295)*(.8+.4*patches),inner);
@@ -222,14 +282,22 @@ ${walks('vGround')}
     vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*vec3(.85,.88,.8);
     vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
-    grass=dried(grass,mown.y)*mown.x;
+    grass=dried(grass,mown)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
     lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
+  // By the Pont des Invalides the fair's own ground lies below, with its gravel and street
+  // stones. The city's asphalt met both in straight lines. Now it ends across the avenue.
+  if(vGround.x>-286.&&vGround.x<-239.&&vGround.y<-60.&&vGround.y>(road<0.?-200.:-150.+.5*(noise2(other*1.7)-.5))&&(road>=0.||vGround.x>-250.)) discard;
+  #ifdef FORECOURT
+  if(lawn<.5) courtPaving(vGround,gx,gy,px,grain,diffuseColor.rgb,groundTilt);
+  #endif
   #ifdef OVER_SITE
-  if(officeCourt(vGround)) discard;
+  if(officeCourt(vGround)||moserFloor(vGround)) discard;
+  // A lawn of today, by the river wall before the Czech pavilion. In 1925 the fair's walk ran there.
+  if(road<-.02&&vGround.x>296.&&vGround.x<346.&&vGround.y>-124.&&vGround.y<-92.) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -241,34 +309,15 @@ ${walks('vGround')}
   street=max(street,flank*step(-.02,road));
   if(max(street,max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5))))<.5) discard;
   #endif
+  // At the head of the ramp from the river the rails cross the open ground before the road.
+  if(vGround.x>368. && vGround.x<403. && vGround.y>-132.)
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.205,.195),tramRails(vGround,px));
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
-// The two tracks of the quai, read from D-117_0002: out of the ledge by the
-// river, round the lamp and between the tram stops.
-const track = [
-  [330, -112.5],
-  [352, -114],
-  [370, -118.5],
-  [385, -124.5],
-  [397, -127.3],
-  [408, -127.4],
-  [421, -123.8],
-  [470, -106.8],
-  [503, -94.5],
-  [551, -76.5],
-  [566, -69.5],
-  [600, -49],
-  [660, -24],
-]
-const tramRails = `
+const tramRails = `${stretchGLSL('toTrack')}
 float tramRails(vec2 p,float px){
-  vec2 line[${track.length}]=vec2[](${track.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join()});
-  float d=99.;
-  for(int i=1;i<${track.length};i++){
-    vec2 along=line[i]-line[i-1], q=p-line[i-1];
-    d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-  }
+  float d=min(99.,${nearLine('toTrack', 'p', tramTrack)});
   // Four rails, of two tracks 3 m apart.
   d=abs(abs(d-1.5)-.72);
   return clamp((.035+.5*px-d)/px,0.,1.)*min(1.,.07/px);
@@ -280,7 +329,9 @@ float tramRails(vec2 p,float px){
 export function city(scene: T.Scene) {
   const plan = surveyed()
   if (!plan) return
-  const material = houseMaterial(plan.outskirts)
+  // Finishes keep what they name, and only the pictures should stay.
+  const { picture, kerbs, outskirts } = plan
+  const material = houseMaterial(outskirts)
   const add = (shape: T.BufferGeometry, finish: T.Material, name: string) => {
     const mesh = new T.Mesh(shape, finish)
     mesh.name = name
@@ -315,11 +366,18 @@ export function city(scene: T.Scene) {
       mesh.layers.set(closeCity)
     }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
-  const streetFinish = (overSite = false) => {
+  const streetFinish = (overSite = false, forecourt = false, deck = false) => {
     const paving = new T.MeshStandardMaterial({
       roughness: 0.95,
     })
-    paving.customProgramCacheKey = () => (overSite ? 'palace-lawns' : 'paris-streets')
+    paving.customProgramCacheKey = () =>
+      deck
+        ? 'concorde-deck'
+        : forecourt
+          ? 'invalides-court'
+          : overSite
+            ? 'palace-lawns'
+            : 'paris-streets'
     paving.onBeforeCompile = (s) => {
       const { maps } = scans
       if (maps) {
@@ -327,11 +385,11 @@ export function city(scene: T.Scene) {
         s.uniforms.groundRelief = { value: maps.groundRelief }
         s.uniforms.wearMap = { value: maps.wearMap }
       }
-      s.uniforms.plan = { value: plan.picture }
+      s.uniforms.plan = { value: picture }
       s.uniforms.tussocks = { value: tussocks() }
       s.uniforms.turfMap = { value: turfPicture.value ?? tussocks() }
-      s.uniforms.kerbs = { value: plan.kerbs }
-      s.uniforms.outskirts = { value: plan.outskirts }
+      s.uniforms.kerbs = { value: kerbs }
+      s.uniforms.outskirts = { value: outskirts }
       s.vertexShader =
         (overSite ? 'attribute float rim; varying float vRim;\n' : '') +
         'varying vec2 vGround; varying float vDown;\n' +
@@ -343,6 +401,7 @@ export function city(scene: T.Scene) {
         // Leaving out pixels costs a hidden street its early depth test, so only
         // the strip over the site does it.
         (overSite ? '#define OVER_SITE\nvarying float vRim;\n' : '') +
+        (deck ? '#define DECK\n' : '') +
         'varying vec2 vGround; varying float vDown; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
           ? `#define SCANS\n#define PEBBLES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\nuniform sampler2D wearMap;\n${scanPars}${hexTiling}${dustRoad}${settStones}`
@@ -355,6 +414,8 @@ export function city(scene: T.Scene) {
         tramRails +
         concordeGLSL +
         officeCourtGLSL +
+        moserFloor +
+        (forecourt ? '\n#define FORECOURT\n' + courtPaving : '') +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
@@ -373,7 +434,8 @@ export function city(scene: T.Scene) {
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
-  add(courtGround(), streetFinish(), 'Court of the Invalides')
+  add(courtGround(), streetFinish(false, true), 'Court of the Invalides')
+  add(concordeDeck(), streetFinish(false, false, true), 'Road of the Pont de la Concorde')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {
@@ -439,25 +501,21 @@ export function city(scene: T.Scene) {
     strip([
       [282, -156],
       [282, -125],
-      [340, -109.5],
-      [374, -111],
+      // From here the wall above the tram, and then the head of its ramp.
+      [325.8, -113.4],
+      [371.7, -118],
+      [372.4, -110.7],
+      [374, -109.4],
       [374, -156],
     ]),
     strip(northCorner()),
+    strip(upstreamStreet),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
-      [378, 40.2],
-      [373, 31],
+      [341, 43.9],
+      [340, 34],
       [186, 49.4],
-    ]),
-    // The survey's water reaches in behind the wall that src/concorde.ts draws.
-    strip([
-      [371, 40.9],
-      [378.5, 40.2],
-      [390.5, 60.5],
-      [388, 66],
-      [371, 52],
     ]),
     worn([
       [-700, -5.8],

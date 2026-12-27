@@ -7,12 +7,16 @@ import { backedPane, both, box, drum, group, relief } from './kit.ts'
 // stepped crown. Heights and widths come from plate 85 of La Construction
 // moderne, 28 February 1926, a front view at about 50 pixels to the metre.
 // Depths and the long sides come from the full scan of A47136S.
-const face = 0xdad0bf,
-  cap = 0xe2dac9,
-  bed = 0xcdc3b1,
+const face = 0xd8d3cb,
+  cap = 0xe1ddd6,
+  bed = 0xcac5bc,
   shade = 0x6b6257,
   ink = 0x433e38
 export const upperHall = {
+  // Metres to one unit of this drawing: across, up and back (belgium.ts).
+  wide: 0.8,
+  high: 0.807,
+  deep: 0.835,
   half: 5.55,
   front: -1.37,
   back: -15.65,
@@ -206,7 +210,7 @@ function crown() {
   }
   box(0, 15.8, z, 6, 0.25, 2 * (upper - z), 0x8d877b)
   relief('belgian-garland', garland, 0, 16.02, z - 0.1, 1, 1, 1, gilt)
-  drum(0, 16.86, z - 0.1, drumRadius - 0.02, 0.24, 0xb9b1a0, 48, 0.02)
+  drum(0, 16.86, z - 0.1, drumRadius - 0.02, 0.24, 0xb7b2a9, 48, 0.02)
 }
 // Half a drum's rim, cut straight where it meets the wall.
 const bow = () => {
@@ -288,7 +292,7 @@ export function belgianCrown() {
   block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
   block(-half, half, 8.68, 9.6, front, front - 1.23, face)
   for (const s of both)
-    block(Math.min(s * 4.8, s * half), Math.max(s * 4.8, s * half), 0, 8.68, front, front - 1.23, face)
+    block(Math.min(s * 4.6, s * half), Math.max(s * 4.6, s * half), 0, 8.68, front, front - 1.23, face)
   block(-half + recess, half - recess, 9.6, 13.18, front - recess, back + recess, face)
   block(-half, half, 9.6, 13.18, back + recess, back, face)
   frontWall()

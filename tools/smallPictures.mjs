@@ -125,7 +125,7 @@ export function small() {
     name: 'small-pictures',
     configResolved(config) {
       root = config.root
-      building = config.command === 'build'
+      building = config.command === 'build' || process.env.SMALL_PICTURES === '1'
     },
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {

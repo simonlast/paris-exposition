@@ -44,7 +44,7 @@ const pearl = 0xdcdbd4,
   smooth = 0xe4e2da,
   dark = 0x4b4c4e,
   shadow = 0x2f3032,
-  white = 0xece9df,
+  white = 0xeae9e5,
   green = 0x7c9650,
   blue = 0x1f58a8,
   gilt = 0xd3a13c,
@@ -123,6 +123,28 @@ function flutes(
   return parts
 }
 
+// The roof is brushed white, worn grey in streaks. An air photograph of 9 October 1925
+// (IGN D-117_0035) shows both roofs like that.
+const whitewash = (edge: (v: number) => number, wide: number) => [
+  sheet(
+    56,
+    44,
+    (u, t) => {
+      const v = -wide + 0.05 + u * 2 * (wide - 0.05),
+        rear = back - 0.1
+      return [rear + t * (edge(v) - 0.04 - rear), roof + 0.004, v]
+    },
+    (x, _y, v) => {
+      const streak = noise(x * 0.35 + 9, v * 2.6),
+        cloud = noise(x * 0.7, v * 0.6 + 5)
+      return mix(
+        0xe6e4dc,
+        0xa9a8a2,
+        Math.max(0, Math.min(1, 1.9 * (0.55 * streak + 0.45 * cloud) - 0.62)),
+      )
+    },
+  ),
+]
 // Walls, roof and floor. The side at +v has the door to the terrace.
 function shell() {
   const parts: T.BufferGeometry[] = []
@@ -131,6 +153,7 @@ function shell() {
   const wide = half + 0.14
   parts.push(
     level(roof, rear, edge, -wide, wide, 48, 0x8f8d86),
+    ...whitewash(edge, wide),
     // The underside of the roof keeps the sun out of the room.
     level(soffit, rear, edge, -wide, wide, 48, 0x55575a, true),
     strip(edge, -wide, wide, soffit, roof - 0.045, 48, 0xb9b8b1),
@@ -323,7 +346,7 @@ const panel = (a: V3, b: V3, y0: number, y1: number) => {
     ),
   )
   g.computeVertexNormals()
-  painted(g, 0xe9e6dc)
+  painted(g, 0xe7e6e2)
   g.setAttribute(
     'uv',
     new T.Float32BufferAttribute(
@@ -649,10 +672,10 @@ function arms() {
       ),
     )
   parts.push(
-    painted(new T.SphereGeometry(0.03, 8, 6).scale(1.2, 1, 0.4).translate(0.095, 0.15, 0.04), 0xd9d5c8),
+    painted(new T.SphereGeometry(0.03, 8, 6).scale(1.2, 1, 0.4).translate(0.095, 0.15, 0.04), 0xd7d5cf),
   )
-  field(0, 0.075, 0.018, 0.33, 0xe8e4d8)
-  field(0, 0.23, 0.36, 0.018, 0xe8e4d8)
+  field(0, 0.075, 0.018, 0.33, 0xe6e4df)
+  field(0, 0.23, 0.36, 0.018, 0xe6e4df)
   // Royal crown on the shield.
   for (const i of range(7)) {
     const x = (i - 3) * 0.032
@@ -686,7 +709,7 @@ function vault() {
       const g = new T.PlaneGeometry(Math.min(l, end - x), w)
         .rotateX(Math.PI / 2)
         .translate(x + Math.min(l, end - x) / 2, ceiling, v + w / 2)
-      parts.push(painted(g, (i + k) % 2 ? 0xe3e1d8 : 0xa7a7a3))
+      parts.push(painted(g, (i + k) % 2 ? 0xe2e1dd : 0xa7a7a3))
     }
   }
   return fuse(...parts)
@@ -726,7 +749,7 @@ function room() {
         ),
       )
   // Lining: cream panels veined with gold above, dark cases behind the tables.
-  const lining = 0xe9e0c6
+  const lining = 0xe4e0d5
   const roll = dice(1925)
   // Wandering gold veins on a panel, laid as thin ribbons a hair before it.
   const veins = (at: (u: number, v: number) => V3, w: number, h: number) => {
@@ -786,7 +809,7 @@ function room() {
           y0 + t * (y1 - y0),
           e * (inner - 0.01),
         ],
-        y0 > 3 ? lining : 0xcfcdc5,
+        y0 > 3 ? lining : 0xcecdc9,
       ),
     )
   skin(-1, west, corner, floor, 3.35)
@@ -807,10 +830,10 @@ function room() {
   )
   parts.push(slab(-46.5, floor + 0.92, 0, 2.86, 0.035, 1.96, 0x8b8a86))
   for (const v of range(3))
-    parts.push(slab(-45.09, floor + 0.1, (v - 1) * 0.63, 0.015, 0.78, 0.6, 0xddd8c8))
+    parts.push(slab(-45.09, floor + 0.1, (v - 1) * 0.63, 0.015, 0.78, 0.6, 0xdad8d1))
   for (const e of both)
     for (const x of range(4))
-      parts.push(slab(-47.55 + x * 0.7, floor + 0.1, e * 0.955, 0.67, 0.78, 0.015, 0xddd8c8))
+      parts.push(slab(-47.55 + x * 0.7, floor + 0.1, e * 0.955, 0.67, 0.78, 0.015, 0xdad8d1))
   // Tall ribbed pedestal of the bust before the window, and two low ones.
   const post = (x: number, v: number, w: number, h: number, tone: number) => {
     parts.push(slab(x, floor, v, w - 0.02, h, w - 0.02, tone))
@@ -914,7 +937,7 @@ const glaze =
         Math.abs(noise(a * 6 + seed, y * 30) - 0.5),
         Math.abs(noise(a * 11 + 9, y * 52 + seed) - 0.5),
       )
-      return mix(0xe3ddcc, 0x9d907a, 0.5 * ease(0.06, 0.015, c))
+      return mix(0xe0ddd6, 0x9d907a, 0.5 * ease(0.06, 0.015, c))
     }
     if (look === 'celadon')
       return mix(0xb9cbbb, 0x8da999, 0.6 * noise(a * 2 + seed, y * 7) + 0.3 * (1 - t))
@@ -1497,7 +1520,7 @@ const robed = () => {
       z < 0.045 - 0.3 * Math.max(0, 1.3 - y) + 0.35 * Math.max(0, y - 1.335) &&
       Math.abs(x) < 0.11
         ? 0x7a6652
-        : mix(0xd9d2c1, 0xb7ad98, noise(x * 9 + z * 5, y * 3)),
+        : mix(0xd5d2cb, 0xb7ad98, noise(x * 9 + z * 5, y * 3)),
   )
 }
 const jar = () =>
@@ -1547,9 +1570,9 @@ function garden() {
   }
   seat(-0.8, -1)
   seat(0.8, 1)
-  for (const x of range(5)) parts.push(slab(0, 0.7, (x - 2) * 0.125, 1.3, 0.035, 0.118, 0xd8d3c6))
+  for (const x of range(5)) parts.push(slab(0, 0.7, (x - 2) * 0.125, 1.3, 0.035, 0.118, 0xd5d3cd))
   for (const x of both)
-    for (const z of both) parts.push(slab(x * 0.56, 0, z * 0.24, 0.055, 0.7, 0.055, 0xd8d3c6))
+    for (const z of both) parts.push(slab(x * 0.56, 0, z * 0.24, 0.055, 0.7, 0.055, 0xd5d3cd))
   return fuse(...parts)
 }
 const pedestal = () => {
@@ -1602,7 +1625,7 @@ function borders() {
             stone
               .rotateY(turn)
               .translate(a[0] + (b[0] - a[0]) * t, 0.01 + 0.006 * roll(), a[1] + (b[1] - a[1]) * t),
-            mix(0xd2cbbb, 0xbdb5a3, roll()),
+            mix(0xcecbc4, 0xbdb5a3, roll()),
           ),
         )
       }
@@ -1627,7 +1650,11 @@ function pavilion(z: number, s: number, twin: number) {
     whole('crown', crown)
     whole('arms', arms, pane(1) + 0.06, 4.12, 0, -90)
     whole('name-' + twin, () =>
-      name(twin ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE' : 'LA MANUFACTURE DE FAIENCES DE COPENHAGUE'),
+      name(
+        twin
+          ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE'
+          : 'LA MANUFACTURE DE FAIENCES DE COPENHAGUE',
+      ),
     )
     for (const x of [-49.5, -45.5]) for (const v of [-4.4, 0, 4.4]) whole('lamp', lamp, x, ceiling, v)
     whole('side', sideDoor, (side.from + side.to) / 2, 0, s * half, s > 0 ? 0 : 180)
@@ -1647,7 +1674,11 @@ function pavilion(z: number, s: number, twin: number) {
       const n = e * s < 0 ? 15 : 8
       for (const i of range(n)) {
         const v = e * (platform.half + 0.12 + 0.145 * i + 0.05 * roll())
-        pots.push({ x: pane(v) + 0.2 + (i % 2) * 0.2 + 0.05 * roll(), z: v, radius: 0.078 + 0.018 * roll() })
+        pots.push({
+          x: pane(v) + 0.2 + (i % 2) * 0.2 + 0.05 * roll(),
+          z: v,
+          radius: 0.078 + 0.018 * roll(),
+        })
       }
       for (const i of range(2)) {
         const v = e * (5.5 - 0.17 * i)
@@ -1655,7 +1686,14 @@ function pavilion(z: number, s: number, twin: number) {
       }
     }
     for (const p of pots) whole('flowerpot', flowerpot, p.x, 0.16, p.z, 0, p.radius / 0.1)
-    pottedCinerarias(pots.map(({ x, z, radius }) => ({ x, z, y: 0.16 + 1.6 * radius, size: 0.86 + 3.4 * (radius - 0.078) + 0.22 * roll() })))
+    pottedCinerarias(
+      pots.map(({ x, z, radius }) => ({
+        x,
+        z,
+        y: 0.16 + 1.6 * radius,
+        size: 0.86 + 3.4 * (radius - 0.078) + 0.22 * roll(),
+      })),
+    )
     goods(twin, s)
   })
 }
@@ -1691,11 +1729,20 @@ export function copenhague(p: Place) {
       earth(strip, 0.08)
       const [[ax, az], [bx, bz]] = i ? lawn : [lawn[1], lawn[0]]
       const far = Math.hypot(bx - ax, bz - az)
-      const clear = (x: number, z: number) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / far > 0.24
+      const clear = (x: number, z: number) =>
+        Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / far > 0.24
       cinerariaBand(edge, 1.05, { y: 0.11, keep: clear, gaps: i ? 0.2 : 0.06 })
       // More of them stand behind the kerb of the southern bed, across a strip of
       // grass. Both plates.
-      if (i) cinerariaBand([[-34.5, 193.65], [-32.4, 193.45]].reverse() as [number, number][], 0.5, { y: 0.1 })
+      if (i)
+        cinerariaBand(
+          [
+            [-34.5, 193.65],
+            [-32.4, 193.45],
+          ].reverse() as [number, number][],
+          0.5,
+          { y: 0.1 },
+        )
     }
     whole('pedestal', pedestal, stand.x, 0, stand.z)
     whole('flowerpot', flowerpot, stand.x, 1.46, stand.z, 0, 1.6)

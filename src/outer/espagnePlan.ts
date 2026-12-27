@@ -107,6 +107,8 @@ export function espagneHit(x: number, z: number, pad: number) {
     // Basin of the fountain in the front of each wing.
     if (at(s * 5.37, 0.16, 1.9, 0.5)) return true
   }
+  // The street lamps, west and east.
+  if (Math.hypot(x + 10.46, z - 1.78) < 0.42 + pad || Math.hypot(x - 11.8, z - 1.9) < 0.32 + pad) return true
   // The sunk pool.
   return Math.hypot(x, z - (patio.near + patio.far) / 2) < 0.74 + pad
 }

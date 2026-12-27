@@ -3,12 +3,13 @@ import { toSite, type Plate, type Point } from './plan.ts'
 // Kerbs of the three streets that ran in from the avenue, traced from plates
 // IX and XI. Each run has its footway on the west when it heads south, and on
 // the east when it heads north. A46205 shows the one before the Horticulture
-// hall: grey stone, a hand high, with the same pale gravel on both sides.
+// hall: grey stone, a hand high, with the same pale gravel on both sides. The east kerb of the
+// street before Ti Breiz comes with the house: on plate IX it lies 2.4 m too near, and ran
+// through its turf and its porch (A47993, src/outer/bretagneGarden.ts).
 const runs: [Plate, ...Point[]][] = [
   ['IX', [-140.6, -6.5], [-142.6, -4], [-142.4, 10], [-142.3, 19], [-142.6, 21.5]],
   ['IX', [-131.9, 22.7], [-133.8, 21.3], [-134.4, 19], [-134.5, 10], [-134.8, -4], [-137, -6.5]],
   ['IX', [-67.2, -6.9], [-68.6, -5], [-68.4, 10], [-68.2, 18.5], [-69.6, 20.7]],
-  ['IX', [-57.6, 20.9], [-59.5, 19.8], [-60.2, 18], [-60.5, 5], [-60.9, -5], [-62.6, -7]],
   ['XI', [49, -28], [49, -10], [49, 5]],
   ['XI', [57.3, 5], [57.2, -10], [57.1, -27]],
 ]

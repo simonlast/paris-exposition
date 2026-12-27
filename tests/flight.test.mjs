@@ -175,6 +175,13 @@ test('Addresses hold any height up to the map, and old links still parse', () =>
   )
   assert.equal(old.options.get('detail'), 'A45530,2.5,0.5,0.5')
   assert.equal(parseBookmark('#0,0,0,1200,0,0,1,-1,explore'), undefined)
+  // A link that stops after the camera opens the same view.
+  assert.deepEqual(
+    parseBookmark('#0,204,72,1.62,180,8,1&fov=60'),
+    parseBookmark('#0,204,72,1.62,180,8,1,-1,explore&fov=60'),
+  )
+  assert.equal(parseBookmark('#0,204,72,1.62,180,8,1').screen, 'explore')
+  assert.equal(parseBookmark('#0,204,72,1.62,180,8'), undefined)
 })
 test('Nobody is pulled back from the camera of a photograph', () => {
   for (const m of comparisonViews) {

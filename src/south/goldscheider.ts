@@ -8,7 +8,7 @@ import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
 import { hangPane } from '../shopPanes.ts'
-import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
+import { fuse, painted, slab, softSlab, turned, type V3 } from '../southKit.ts'
 import { heap } from '../flowerBeds.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { porchDoor, porchGlass, porchWall } from './goldscheiderPorch.ts'
@@ -57,13 +57,13 @@ function hull() {
       slab(i * (half - side / 2), foot, room.front - inside / 2, side, head - foot, inside, wall),
     ),
   )
-  add(slab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
+  add(softSlab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
   // Metal beam over the glass with its stepped ends.
-  add(slab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
+  add(softSlab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
   for (const i of both)
     add(
-      slab(i * 3.2, 5.45, -0.28, 0.7, 0.44, 0.56, metal),
-      slab(i * 3.44, 5.5, -0.7, 0.3, 0.48, 0.34, shade(metal, 0.85)),
+      softSlab(i * 3.2, 5.45, -0.28, 0.7, 0.44, 0.56, metal),
+      softSlab(i * 3.44, 5.5, -0.7, 0.3, 0.48, 0.34, shade(metal, 0.85)),
     )
   // Behind the beam a sheet-metal roof falls to the back, under the parapet
   // after 3 m. A45591S shows its dark end as a wedge.
@@ -99,11 +99,11 @@ function hull() {
   for (const i of both) {
     add(
       slab(i * 1.88, 0, -0.12, 1.95, 1.14, 0.5, wall),
-      slab(i * 1.86, 1.12, 0.02, 1.9, 0.18, 0.4, 0xfbf7ee),
+      softSlab(i * 1.86, 1.12, 0.02, 1.9, 0.18, 0.4, 0xfbf7ee),
     )
     // Pylon in three depths, the outer strip stopping at 3.95 m.
-    add(slab(i * 2.9, 0, -0.1, 0.25, 5.42, 0.36, wall), slab(i * 3.25, 0, 0, 0.58, 5.38, 0.76, wall))
-    add(slab(i * 3.48, 0, -0.08, 0.3, 5.38, 0.66, wall), slab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall))
+    add(softSlab(i * 2.9, 0, -0.1, 0.25, 5.42, 0.36, wall), softSlab(i * 3.25, 0, 0, 0.58, 5.38, 0.76, wall))
+    add(softSlab(i * 3.48, 0, -0.08, 0.3, 5.38, 0.66, wall), softSlab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall))
     // The name on two faces of a dark box.
     add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
@@ -145,8 +145,8 @@ function hull() {
       for (const q of [face, under]) add(facet(q, wall), facet([...q].reverse(), wall))
     }
     // Low plinth and a gutter board.
-    add(slab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
-    add(slab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
+    add(softSlab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
+    add(softSlab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
     // Two flat strips up the side wall, and the downpipe by the porch.
     for (const [z, d] of [
       [-5, 0.24],
@@ -251,7 +251,7 @@ function hull() {
       ),
     )
   }
-  add(slab(0, 0, 0.55, 2.2, step, 1.1, 0xcfc8b9))
+  add(softSlab(0, 0, 0.55, 2.2, step, 1.1, 0xcfc8b9))
   leanTo(add)
   return fuse(...parts)
 }

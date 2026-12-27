@@ -90,9 +90,9 @@ export function alexandre(put: Put, m: Finishes, cube: T.BufferGeometry, plane: 
     0.09,
     0.05,
   )
-  // Threshold in the V between the cases.
-  put(cube, stone, 0xb9ae9c, 0, 0.1, -0.24, 2 * opening, 0.2, 0.4)
-  put(cube, stone, 0x6b5a45, 0, 0.208, -0.15, 1.02, 0.016, 0.44)
+  // Threshold in the V between the cases. EALP 0 222 shows it bare, level with
+  // the foot of the iron, so that the marble and the kicking plate stand whole.
+  put(cube, stone, 0xb9ae9c, 0, at.step / 2, -0.24, 2 * opening, at.step, 0.4)
   const pane = (a: [number, number], b: [number, number], low: number, high: number, s: number) =>
     put(
       plane,

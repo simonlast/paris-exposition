@@ -1,11 +1,11 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bush, cone, globe, ledge, turfed } from '../gardens.ts'
+import { bush, globe, ledge, turfed } from '../gardens.ts'
 import { grow } from '../bedding.ts'
 import { group, groundBox } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import { salon } from './espritRoom.ts'
-import { oval, rise, side, walk } from './plan.ts'
+import { hall, rise, side, swell, walk } from './plan.ts'
 
 // The lawn that rises to L'Esprit Nouveau, its paths, wire hoops and shrubs.
 // Rays through five photographs of the Fondation Le Corbusier put the ground
@@ -14,8 +14,7 @@ import { oval, rise, side, walk } from './plan.ts'
 type P = [number, number]
 // Northern limit of the turf in front of the hall and the cell.
 const near = (x: number) => {
-  const q = 1 - ((x - oval.x) / (oval.rx + 0.1)) ** 2
-  if (x < 0 && q > 0) return oval.z + (oval.rz + 0.1) * Math.sqrt(q)
+  if (x < 0 && x > hall.west - 0.1) return hall.shoulder + swell(x, 0.1)
   return x < 0 ? -6 : -0.9
 }
 const outline: P[] = [
@@ -146,6 +145,8 @@ export function garden(f: Form) {
       f.bar(mid, [x, y - 0.03, z], 0.002)
     }
   }
+  // A tuft of sword leaves stands between the laurels and the thuja in plate II-65.
+  arching(f, -1.5, rise(-1.5, 1.9), 1.95, 1, 70)
   // Clumps of strap leaves among its shrubs.
   arching(f, 30.2, 0.1, 4.7, 0.95, 90)
   arching(f, 27.6, 0.1, 6.6, 0.7, 60)
@@ -164,22 +165,31 @@ export function espritGrounds() {
   turfed(grown(across, 26, -2), low, { tile: 0.44 })
   const plant = (x: number, z: number, r: number, h: number) => bush(x, z, r, h, rise(x, z) - 0.02)
   // Thick laurel along the oval, the ragged thuja and its neighbours in front.
-  for (let i = 0; i < 13; i++) {
-    const x = -15.4 + i * 1.02
+  for (let i = 0; i < 12; i++) {
+    const x = -10.9 + i * 0.78
     plant(
       x,
-      near(x) + 0.7 + 0.35 * Math.sin(i * 2.3),
-      0.62 + 0.15 * Math.sin(i * 1.7),
-      1.15 + 0.4 * Math.sin(i * 2.9),
+      near(x) + 0.75 + 0.2 * Math.sin(i * 2.3),
+      0.7 + 0.12 * Math.sin(i * 1.7),
+      1.3 + 0.3 * Math.sin(i * 2.9),
     )
-    if (i % 2) plant(x + 0.4, near(x) + 1.5, 0.45, 0.7 + 0.2 * Math.sin(i))
+    plant(x + 0.35, near(x) + 1.55 + 0.15 * Math.sin(i * 1.3), 0.58, 0.95 + 0.2 * Math.sin(i * 1.9))
   }
+  // The close shrubbery that plate VII draws west of the hall, up to the round building.
+  for (let i = 0; i < 5; i++)
+    for (let j = 0; j < 5; j++)
+      plant(
+        -16 + i * 1.12 + 0.3 * Math.sin(3.1 * j + i),
+        -3.4 + j * 1.1 + 0.3 * Math.sin(2.3 * i + j),
+        0.78 + 0.1 * Math.sin(i * 2.1 + j),
+        2 + 0.45 * Math.sin(i * 1.7 + 2.9 * j),
+      )
   // A narrow dark thuja with ragged leaders of unequal height, tallest behind.
   const foot = rise(0.5, 1.4) - 0.06
   grow('cypress', [
-    { x: 0.42, y: foot, z: 1.36, size: 0.8, height: 1.15, turn: 0.7, shade: 0.55 },
-    { x: 0.6, y: foot, z: 1.42, size: 0.72, height: 0.92, turn: 2.9, shade: 0.5 },
-    { x: 0.5, y: foot, z: 1.52, size: 0.66, height: 0.74, turn: 4.4, shade: 0.45 },
+    { x: 0.42, y: foot, z: 1.36, size: 1.7, height: 1.12, turn: 0.7, shade: 0.55 },
+    { x: 0.6, y: foot, z: 1.42, size: 1.5, height: 0.9, turn: 2.9, shade: 0.5 },
+    { x: 0.5, y: foot, z: 1.52, size: 1.35, height: 0.72, turn: 4.4, shade: 0.45 },
   ])
   // Full laurels crowd the steps on both sides.
   for (const [x, z, r, h] of [
@@ -190,7 +200,6 @@ export function espritGrounds() {
     [0.95, 1.9, 0.55, 0.8],
   ])
     plant(x, z, r, h)
-  cone(-1.95, 1.75, 0.36, 1.1, rise(-1.95, 1.8))
   plant(1, 0.75, 0.42, 0.9)
   plant(-2, 0.75, 0.5, 0.95)
   plant(1.7, 1.55, 0.5, 0.62)
@@ -275,37 +284,5 @@ export function espritGrounds() {
       0,
       { tone: 0x6b5a45 },
     ),
-  )
-  // Leafy shoots break from the trunk and both limbs under the round eye. They
-  // reach out and hang, thickest to the left and right of the fork, with bare
-  // wood between them (CNAM-II-65 and the view from the garden).
-  const shoot = (x: number, y: number, z: number, bearing: number, lift: number, size: number, turn: number) => ({
-    x,
-    y,
-    z,
-    size,
-    height: size * 1.25,
-    turn,
-    tilt: new Vector3(Math.cos(bearing), lift, Math.sin(bearing)).normalize(),
-    shade: 0.35,
-  })
-  grow(
-    'shoot',
-    [
-      [2.62, 4.75, -4.1, 2.9, 0.1, 0.95],
-      [2.66, 4.9, -4.08, 0.4, 0.25, 0.8],
-      [2.64, 5.25, -4.12, 3.5, -0.1, 1.25],
-      [2.64, 5.35, -4.1, 2.3, 0.2, 1.1],
-      [2.75, 5.45, -4.05, 0.1, -0.15, 1.3],
-      [2.85, 5.72, -3.98, 0.9, 0.05, 1.15],
-      [2.58, 5.9, -4.08, 3.1, 0.3, 1.35],
-      [2.5, 6.25, -4.06, 2.4, -0.2, 1.3],
-      [2.97, 6.1, -3.92, 5.9, 0.1, 1.2],
-      [3.08, 6.45, -3.84, 0.3, -0.1, 1.35],
-      [2.42, 6.6, -4.03, 3.8, 0.15, 1.2],
-      [2.7, 6.5, -4.14, 5, 0.1, 1.1],
-      [2.28, 7.15, -3.99, 3, -0.1, 1.4],
-      [3.2, 6.95, -3.78, 0.9, 0, 1.35],
-    ].map(([x, y, z, bearing, lift, size], i) => shoot(x, y, z, bearing, lift, size, i * 2.4)),
   )
 }

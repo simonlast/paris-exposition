@@ -1,23 +1,32 @@
 import { Color } from 'three'
 import { honourGate, honourWidth } from './model.ts'
 import { both, finish, group, relief } from './kit.ts'
-import { core, finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
+import { core, finial, head, plinth, pylon, reeded, shaft } from './honour/pylon.ts'
 import { fountains, frame, sidesLight } from './honour/screen.ts'
-import { board, boardFrame, booth, door, doorway, lastDoor, niche } from './honour/door.ts'
+import { booth, door, doorway, hatchFrame, lastDoor, niche, panelGround, panels } from './honour/door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour/gates.ts'
 
 // Favier and Ventre, Porte d’honneur, with ironwork by Brandt. Four staggered
 // gateways on each side of the avenue, joined by three openwork screens.
-// Everything was staff, a reinforced plaster, washed with silver. A47920 shows
-// how pale and cool it stands beside the stone of the Grand Palais.
-const staff = 0xeae7de,
-  silver = 0xe5e3da,
+// Everything was staff, a reinforced plaster. No source names its paint. On A46137S and
+// A47920 it has the colour of the sky, neutral and clean, while the palace behind is brown.
+// The sunlit ribs are hardly brighter than flat faces, so it was matt: no silver, no shine.
+const staff = 0xe2e5e7,
+  silver = 0xdee2e4,
+  // Floors of slots and grooves, which see about a third of the sky.
+  deep = 0x94989b,
+  // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
+  black = 0x56595b,
+  foot = 0xb9bab8,
+  // The folds of the door walls are shallow and show as soft lines in A46338S.
+  fold = 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
 const shaded = new Color(silver).multiplyScalar(sidesLight).getHex()
 const { inner, pitch, run } = honourGate
 
-export function honour() {
+export const honour = () => finish('coat', gate)
+function gate() {
   const put = (
     key: string,
     make: () => ReturnType<typeof shaft>,
@@ -28,16 +37,21 @@ export function honour() {
     turn = 0,
   ) => relief('honour-' + key, make, x, y, z, 1, 1, 1, c, turn)
   const reeds = (x: number, z: number, side: number, w: number, n: number) =>
-    group(x, 0, z, side, () =>
-      put('reeds-' + n, reeded(w, n), 0, 0, side % 180 ? pylon.x : pylon.z, staff),
-    )
+    group(x, 0, z, side, () => {
+      const out = side % 180 ? pylon.x : pylon.z
+      put('reeds-' + n, reeded(w, n), 0, 0, out, staff)
+      put('grooves-' + n, reeded(w, n, true), 0, 0, out, deep)
+    })
   for (const s of both)
     for (let k = 0; k < 4; k++) {
       const z = (1.5 - k) * run
       for (const end of [0, 1]) {
         const x = s * (inner + k * pitch + end * honourWidth(k))
-        put('shaft', shaft, x, 0, z, staff)
-        put('head', head, x, 0, z, silver)
+        put('shaft', () => shaft(), x, 0, z, staff)
+        put('plinth', plinth, x, 0, z, foot)
+        put('shaft-slots', () => shaft(true), x, 0, z, black)
+        put('head', () => head(), x, 0, z, silver)
+        put('head-gaps', () => head(true), x, 0, z, black)
         put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)
@@ -47,6 +61,7 @@ export function honour() {
       const x = s * (inner + k * pitch + honourWidth(k) / 2)
       const size = k === 3 ? lastDoor : door
       put(k === 3 ? 'door-last' : 'door', () => doorway(size), x, 0, z, staff)
+      put(k === 3 ? 'door-last-slots' : 'door-slots', () => doorway(size, true), x, 0, z, fold)
       for (const e of both)
         for (const f of both)
           put('finial', finial, x + e * (size.half + 0.03), 7.36, z + door.middle + f * 0.24, silver)
@@ -54,14 +69,15 @@ export function honour() {
       if (k < 2)
         for (const e of both)
           group(x + e * 1.97, 0, z + 0.62, 0, () =>
-            put(e < 0 ? 'booth' : 'booth-east', e < 0 ? booth : () => booth(true), 0, 0, 0, 0xd4d5d0),
+            put(e < 0 ? 'booth' : 'booth-east', e < 0 ? booth : () => booth(true), 0, 0, 0, 0xd0d4d6),
           )
       // CNAM-II-10 has a barrier on this side of the pier too.
       if (k === 0 && s < 0) finish('paint', () => put('barrier', barrier, x + 0.95, 0, z - 0.2, iron))
       if (k === 3) {
         put('niche', niche, x, 0, z, 0x9b9a92)
-        put('board', board, x, 0, z, 0x474743)
-        put('board-frame', boardFrame, x, 0, z, 0x6a6962)
+        put('panels', panels, x, 0, z, 0x5c554b)
+        put('panel-ground', panelGround, x, 0, z, 0x2f2b26)
+        put('hatch-frame', hatchFrame, x, 0, z, 0x8a8272)
         continue
       }
       group(x, 0, z - 0.3, 0, () => {
@@ -69,7 +85,8 @@ export function honour() {
         finish('paint', () => put('barrier', barrier, -0.78, 0, 0.1, iron))
       })
       group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
-        put('frame', frame, 0, 0, 0, staff)
+        put('frame', () => frame(), 0, 0, 0, staff)
+        put('frame-slots', () => frame(true), 0, 0, 0, deep)
         put('fountains', () => fountains(false), 0, 0, 0, silver)
         put('fountain-sides', () => fountains(true), 0, 0, 0, shaded)
         for (const e of both)

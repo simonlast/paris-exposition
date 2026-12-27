@@ -12,15 +12,15 @@ import { mix, plate, shade, sweep } from './plumet.ts'
 import { columns, faceGlass, facePlants, faceShell, pane } from './towerBay.ts'
 import { repeats, screen, shaft, slots, strip, s } from './towerShaft.ts'
 
-const wall = 0xf6efe2,
-  pale = 0xfaf5ea
+const wall = 0xf3efea,
+  pale = 0xf7f5f0
 
 // Avenue-side entrance: a trough canopy, tiled awning and a restaurant front.
 function entrance() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   const o = 12.84
-  add(slab(0, 0, 10.8, 17.4, 0.12, 4.9, 0xd9cfbc))
+  add(slab(0, 0, 10.8, 17.4, 0.12, 4.9, 0xd4cfc7))
   // Two blocks flank the opening, each a flat wall between corner piers that
   // carry a clipped tree. A46215S gives the piers, A47981S the wall and its door.
   for (const i of both) {
@@ -72,7 +72,7 @@ function entrance() {
     for (const y of [1.06, 2.95, 4.02]) add(slab(x, y, z + 0.05, 1.36, 0.08, 0.06, 0x5d4b38))
   }
   add(
-    slab(0, 5.62, 10.45, 8.9, 0.22, 4, 0xe5dcc8),
+    slab(0, 5.62, 10.45, 8.9, 0.22, 4, 0xe0dcd4),
     slab(0, 5.84, 12.15, 8.86, 0.55, 0.7, pale),
     slab(0, 6.3, 12.15, 8.86, 0.12, 0.84, pale),
   )
@@ -80,7 +80,7 @@ function entrance() {
   // Shop wall, three wide bays under a brown signboard. A46215S reads the
   // two outer names and most of RESTAURANT. The word below it starts with G and
   // seems to end in LL, so GRILL is inferred.
-  add(slab(0, 0, 8.75, 8.9, 5.7, 0.3, 0xd6c8ae), slab(0, 4.62, 8.93, 8.8, 0.62, 0.06, 0xe2d6bd))
+  add(slab(0, 0, 8.75, 8.9, 5.7, 0.3, 0xd6c8ae), slab(0, 4.62, 8.93, 8.8, 0.62, 0.06, 0xdcd7cc))
   for (const x of columns.concat([-4.24, 4.24])) add(slab(x, 0.1, 9, 0.3, 4.6, 0.26, 0xb4a184))
   for (const c of [-2.774, 0, 2.774]) {
     add(slab(c, 0.12, 8.94, 2.4, 0.7, 0.1, 0x7e6c52), slab(c, 3.3, 8.98, 2.4, 0.1, 0.08, 0x54452f))
@@ -174,7 +174,7 @@ function service() {
           [0, 3.84],
         ],
         10,
-        0xf4ead0,
+        0xefeadf,
       ).translate(x, 0, z + 0.26),
     )
   }

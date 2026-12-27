@@ -7,6 +7,9 @@ import * as T from 'three'
 export const sill = 0.448,
   head = 4.122
 export const returnSetback = 0.161
+// How far the boards of the return stand out. The step beside them is a thin line even
+// at a slant in A47154, so no more than 2 cm.
+const board = 0.022
 const rows = 180
 export function cut(t: number) {
   return -0.037 * Math.sin(((sill + (head - sill) * t - 0.504) * 2 * Math.PI) / 0.697)
@@ -78,6 +81,14 @@ export function jamb(side: number, rolls = 2, fine = false, lead = 0) {
     }
   }
   const cross = Array.from({ length: rows + 1 }, (_, i) => section(i / rows, fine))
+  // A47154, the return beside the arch: the waves are soft lines in the round, never
+  // black cuts, so they have half the depth of those in a shop's own jambs.
+  if (lead)
+    for (const row of cross)
+      for (const point of row) {
+        const round = flute(point[0], fine)
+        point[1] = round + 0.5 * (point[1] - round)
+      }
   for (let i = 0; i < rolls; i++) {
     const centre = 1.66 + 0.58 * i
     // Keep a round tangent on each flank and a hard normal on the lips.
@@ -99,14 +110,25 @@ export function jamb(side: number, rolls = 2, fine = false, lead = 0) {
     }
     // The hard break between adjoining rolls is visible between both
     // pairs of waves. Leave a small bevel across the apex.
+    // On the return in A47154 there is no ridge. A thin dark step leads up to a flat
+    // board, half the pitch wide, and a slope a fifth as wide leads down again.
+    if (lead) {
+      strip(1, 60, (u) => [centre + 0.07 + 0.006 * u, 0.026 + board * u])
+      strip(1, 60, (u) => [centre + 0.076 + 0.322 * u, 0.026 + board])
+      strip(1, 60, (u) => [centre + 0.398 + 0.112 * u, 0.026 + board * (1 - u)])
+      continue
+    }
     strip(1, 60, (u) => [centre + 0.07 + 0.216 * u, 0.026 + 0.064 * u])
     strip(1, 60, (u) => [centre + 0.286 + 0.008 * u, 0.09], 0.38)
     strip(1, 60, (u) => [centre + 0.294 + 0.216 * u, 0.09 - 0.064 * u])
   }
   // The street corner has a straight lead-in before the first channel.
   // Split the end strip so the arris retains its sharp normal.
-  strip(1, lead ? 30 : 60, (u) => [1.59 - lead, 0.026 - 0.21 * (1 - u)])
-  if (lead) strip(1, 30, (u) => [1.59 - lead * (1 - u), 0.026])
+  if (lead) {
+    strip(1, 30, (u) => [1.59 - lead, 0.026 + board - 0.21 * (1 - u)])
+    strip(1, 30, (u) => [1.59 - lead + (lead - 0.112) * u, 0.026 + board])
+    strip(1, 30, (u) => [1.59 - 0.112 * (1 - u), 0.026 + board * (1 - u)])
+  } else strip(1, 60, (u) => [1.59, 0.026 - 0.21 * (1 - u)])
   strip(1, 60, (u) => [1.59 + rolls * 0.58, 0.026 - 0.21 * u])
   const g = new T.BufferGeometry()
   g.name = 'Boutiques · carved jamb'

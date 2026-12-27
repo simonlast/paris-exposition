@@ -453,8 +453,11 @@ function porch(f: Form) {
       }
     })
   }
-  // Door wall. Three leaded lights over a pair of red doors with a fixed bay.
-  const d = z - 2
+  doorway(f, z - 2)
+}
+// Door wall. Three leaded lights over a pair of red doors with a fixed bay. All stand shut, because
+// no photograph shows the hall inside. Daylight from the other end comes through the glass, as in A73233X.
+function doorway(f: Form, d: number) {
   f.use('plaster', 0xddd7ca)
   f.slab(
     [
@@ -475,12 +478,6 @@ function porch(f: Form) {
   f.box(0, 4.62, d + 0.05, 4.2, 0.9, 0.12, 0.02)
   for (let i = 0; i < 3; i++) {
     const x = (i - 1) * 0.86
-    // The south leaf stands open.
-    if (i === 2) {
-      f.at(x + 0.43, 0, d - 0.12, 78, () => leaf(f, -0.43, 0.05, 2.75))
-      leaf(f, x, 2.9, 0.92, d - 0.12)
-      continue
-    }
     leaf(f, x, 0.05, 2.75, d - 0.12)
     leaf(f, x, 2.9, 0.92, d - 0.12)
   }
@@ -655,6 +652,8 @@ function body(f: Form) {
   f.box(0, 6.5, back, 16.2, 0.22, 0.5, 0.02)
   f.box(0, 3.8, back - 0.2, 5, 0.5, 0.5, 0.03)
   for (const s of both) f.box(s * 2.25, 0, back - 0.2, 0.6, 3.9, 0.5, 0.03)
+  // The doors of the street front again, behind the opening.
+  f.at(0, 0, back + 0.1, 180, () => doorway(f, -0.3))
   // Inside: passage walls of the plan, floor and ceiling.
   f.use('wood', 0x8b7760)
   f.box(0, 0, mid - 1, 16.2, 0.06, d - 2.4)

@@ -21,6 +21,8 @@ export function bookmark({ view, index, site, screen }: State, options: URLSearc
 export function parseBookmark(hash: string) {
   const [pose, ...options] = hash.slice(1).split('&')
   const parts = pose.split(',')
+  // Many shared links stop after the camera.
+  if (parts.length === 7) parts.push('-1', 'explore')
   const [index, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
   if (
     parts.length !== 9 ||
@@ -28,7 +30,8 @@ export function parseBookmark(hash: string) {
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
     x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < airspace.north ||
+    // The camera of October 1925 looked at the fair from further north, 664 m up.
+    z < (f && y > 600 ? -840 : airspace.north) ||
     z > (f ? airspace.south : 640) ||
     // Not under the river. A tripod may stand lower than a visitor's eye.
     y < (f ? -6.1 : 0) ||

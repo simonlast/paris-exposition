@@ -62,7 +62,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         # Skins let out in narrow strips: dark along the back, pale at the seam.
         xx = np.arange(w)[None] + 1.2 * np.sin(np.arange(w)[:, None] / 31.83)
         t = np.abs(((xx / w * skins) % 1) - 0.5) * 2
-        stripe = 0.8 + 0.4 * t * t * (3 - 2 * t)
+        stripe = 0.62 + 0.8 * t * t * (3 - 2 * t)
     for i in range(n):
         s = i / (n - 1)
         alpha = np.clip((rank - (0.0 if i == 0 else 0.12 + 0.62 * s)) * 9 + 0.5, 0, 1)
@@ -72,7 +72,7 @@ def fur(name, base, tip, x, y, long, lock, skins=0, n=5, w=200, tuft=0.55):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('mink', (47, 36, 30), (82, 65, 53), 0, 0, 13, (9, 50), skins=2, tuft=0.06)
+fur('mink', (46, 37, 32), (80, 66, 56), 0, 0, 13, (9, 50), skins=2, tuft=0.02)
 fur('sable', (38, 28, 24), (80, 60, 47), 1024, 0, 11, (5, 34), tuft=0.2)
 fur('fox', (222, 211, 190), (238, 230, 213), 0, 204, 16, (9, 40), tuft=0.35)
 fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
@@ -80,58 +80,89 @@ fur('grey', (92, 84, 76), (170, 158, 142), 1024, 204, 9, (4, 24))
 # ---- Leopard: the wall round the window, 512 pixels to the metre ----------------
 k = 3
 w = 512
-base = rgb(98, 76, 52) * (1 + 0.05 * noise(w, w, 0.8, 3) + 0.035 * noise(w, w, 40))[..., None]
-s = np.zeros((w * k, w * k), np.uint8)
+# Large and small spots as the plate shows them: round, lobed, almost closed over a
+# browner heart, with small dark dots between and light hair around every one.
+base = rgb(140, 112, 78) * (1 + 0.05 * noise(w, w, 0.8, 3) + 0.05 * noise(w, w, 40))[..., None]
 spots = []
-for _ in range(9000):
-    p = rng.uniform(0, w, 2)
-    if all(np.hypot(*(p - q)) > 27 for q in spots):
-        spots.append(p)
-heart = np.zeros_like(s)
-for x, y in spots:
-    r, a0, n = rng.uniform(9.5, 14.5), rng.uniform(0, 2 * np.pi), rng.integers(4, 6)
-    cv2.circle(heart, (round(x * k), round(y * k)), round(r * 0.8 * k), 255, -1, cv2.LINE_AA)
-    # Blots of uneven size close in on a browner heart, open at one side.
-    for i in range(n if r > 11 else 3):
-        a, q = a0 + i * 5.2 / n, r * rng.uniform(0.62, 0.78)
-        c = (round((x + q * np.cos(a)) * k), round((y + q * np.sin(a)) * k))
-        size = (round(r * rng.uniform(0.46, 0.66) * k), round(r * rng.uniform(0.32, 0.46) * k))
-        cv2.ellipse(s, c, size, np.degrees(a) + 90 + rng.uniform(-35, 35), 0, 360, 255, -1, cv2.LINE_AA)
-base = over(base, cv2.GaussianBlur(cv2.resize(heart, (w, w), interpolation=cv2.INTER_AREA), (0, 0), 2) * 0.7, (58, 40, 27))
-mask = cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA)
-leopard = over(base, mask * 0.9, (28, 20, 17))
-leopard = leopard * (1 + 0.05 * noise(w, w, 0.6, 2.5))[..., None]
-place('leopard', leopard, 0, 408)
-
-# ---- Curtain behind the perfumes: dark leaves and curls, woven tone on tone -----
-im = rgb(56, 45, 40) * (1 + 0.05 * noise(w, w, 0.7, 2) + 0.06 * noise(w, w, 40))[..., None]
-s = np.zeros((w * k, w * k), np.uint8)
-for gx in range(-1, 6):
-    for gy in range(-1, 6):
-        x0, y0 = (gx + 0.5 * (gy % 2)) * 102.4, gy * 102.4
-        d = 1 if (gx + gy) % 2 else -1
-        for sweep in (0, 2.1, 4.2):
-            for t in np.linspace(0, 1, 46):
-                a, r = sweep + d * 4.4 * t, 46 * (1 - 0.8 * t)
-                cv2.circle(s, (round((x0 + r * np.cos(a)) * k), round((y0 + r * np.sin(a)) * k)), round(k * (0.8 + 4.2 * np.sin(np.pi * t) ** 1.5)), 255, -1, cv2.LINE_AA)
-            for i in range(4):
-                a = sweep + d * (0.4 + 0.6 * i)
-                q = np.float32([x0 + 46 * np.cos(a), y0 + 46 * np.sin(a)])
-                e = q + 25 * np.float32([np.cos(a + 0.8 * d), np.sin(a + 0.8 * d)])
-                n = np.float32([-(e - q)[1], (e - q)[0]]) * 0.22
-                c = (q + e) / 2
-                cv2.fillPoly(s, [np.int32(np.float32([q, c + n, e, c - n]) * k * 16)], 255, cv2.LINE_AA, 4)
-# Small leaves fill the ground between the curls, laid along a slow swirl.
-leaf = np.zeros_like(s)
-for _ in range(1500):
-    x, y = rng.uniform(0, w, 2)
-    a = 2 * np.pi * (np.sin(2 * np.pi * x / w) + np.cos(2 * np.pi * y / w)) + rng.uniform(-0.4, 0.4)
+for r0, r1, tries in ((12, 16.5, 5000), (7, 10, 4000), (3, 5, 5000)):
+    for _ in range(tries):
+        x, y, r = *rng.uniform(0, w, 2), rng.uniform(r0, r1)
+        if all(np.hypot((x - u + w / 2) % w - w / 2, (y - v + w / 2) % w - w / 2) > r + q + 4.5 for u, v, q in spots):
+            spots.append((x, y, r))
+s, heart = np.zeros((w * k, w * k), np.uint8), np.zeros((w * k, w * k), np.uint8)
+for x, y, r in spots:
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    lobes, turn, long = rng.integers(5, 8), rng.uniform(0, 6.3), rng.uniform(1, 1.18)
+    edge = r * (1 + (0.05 if r > 6 else 0.03) * np.sin(lobes * a + turn) + 0.045 * np.sin(2 * a + 2 * turn))
+    form = np.stack([edge / long * np.cos(a), edge * long * np.sin(a)], 1)
+    lean = rng.uniform(-0.6, 0.6)
+    form = form @ np.float32([[np.cos(lean), np.sin(lean)], [-np.sin(lean), np.cos(lean)]])
+    off = rng.uniform(-0.12, 0.12, 2) * r
     for ox in (-w, 0, w):
         for oy in (-w, 0, w):
-            if -20 < x + ox < w + 20 and -20 < y + oy < w + 20:
-                cv2.ellipse(leaf, (round((x + ox) * k), round((y + oy) * k)), (round(7.5 * k), round(2.3 * k)), np.degrees(a), 0, 360, 255, -1, cv2.LINE_AA)
-im = over(im, cv2.resize(leaf, (w, w), interpolation=cv2.INTER_AREA) * 0.6, (112, 95, 80))
-place('curtain', over(im, cv2.resize(s, (w, w), interpolation=cv2.INTER_AREA) * 0.85, (132, 114, 96)), 516, 408)
+            at = np.float32([x + ox, y + oy])
+            cv2.fillPoly(s, [np.int32((at + form) * k * 16)], 255, cv2.LINE_AA, 4)
+            if r > 10:
+                cv2.fillPoly(heart, [np.int32((at + off + form * 0.5) * k * 16)], 255, cv2.LINE_AA, 4)
+soft = lambda m, q: cv2.GaussianBlur(cv2.resize(m, (w, w), interpolation=cv2.INTER_AREA), (0, 0), q)
+leopard = over(base, soft(s, 0.9) * 0.94, (30, 22, 18))
+leopard = over(leopard, soft(heart, 2) * 0.55, (84, 60, 40))
+leopard = leopard * (1 + 0.06 * noise(w, w, 0.6, 2.5))[..., None]
+place('leopard', leopard, 0, 408)
+
+# ---- Curtain behind the perfumes ------------------------------------------------
+# Read through the door, where the plate shows it best: daisies in rings of small
+# petals, about 6 cm across and 16 cm apart, in a dense ground of feathered plumes.
+im = rgb(54, 44, 39) * (1 + 0.05 * noise(w, w, 0.7, 2) + 0.06 * noise(w, w, 40))[..., None]
+ground, plumes, rings = (np.zeros((w * k, w * k), np.uint8) for _ in range(3))
+
+
+def blade(layer, x, y, a, long, wide, tone=255):
+    """One pointed leaf from (x, y) along a, drawn again across each edge of the repeat."""
+    d, n = np.float32([np.cos(a), np.sin(a)]), np.float32([-np.sin(a), np.cos(a)])
+    leaf = [(0, 0), (0.35, 1), (0.7, 0.75), (1, 0), (0.7, -0.55), (0.35, -0.8)]
+    form = np.float32([[x, y] + d * u * long + n * v * wide for u, v in leaf])
+    for ox in (-w, 0, w):
+        for oy in (-w, 0, w):
+            q = form + (ox, oy)
+            if q.max() > 0 and q.min() < w:
+                cv2.fillPoly(layer, [np.int32(q * k * 16)], tone, cv2.LINE_AA, 4)
+
+
+def plume(x, y, a, long, bend):
+    """A curling stem with leaflets on both sides, longest in the middle."""
+    for i in range(9):
+        t = i / 8
+        size = long * (0.13 + 0.26 * np.sin(np.pi * min(1, 0.2 + t)))
+        for side in (-1, 1):
+            blade(plumes, x, y, a + side * (0.95 - 0.5 * t) + rng.uniform(-0.12, 0.12), size, 2.2, int(rng.uniform(150, 255)))
+        x, y, a = x + np.cos(a) * long / 9, y + np.sin(a) * long / 9, a + bend / 9
+
+
+for _ in range(4200):
+    x, y = rng.uniform(0, w, 2)
+    a = 2 * np.pi * (np.sin(2 * np.pi * x / w) + np.cos(2 * np.pi * y / w)) + rng.uniform(-0.5, 0.5)
+    blade(ground, x, y, a, rng.uniform(13, 24), 2.6)
+for gx in range(3):
+    for gy in range(4):
+        x, y = np.float32([(gx + 0.5 * (gy % 2)) * w / 3, gy * w / 4]) + rng.uniform(-9, 9, 2)
+        turned, way = rng.uniform(0, 2 * np.pi), 1 if (gx + gy) % 2 else -1
+        for i in range(6):
+            a = turned + i * np.pi / 3
+            plume(x + 34 * np.cos(a), y + 34 * np.sin(a), a + way * 0.5, rng.uniform(62, 84), way * rng.uniform(1.4, 2.4))
+        for ox in (-w, 0, w):
+            for oy in (-w, 0, w):
+                c = (round((x + ox) * k), round((y + oy) * k))
+                for layer in (ground, plumes):
+                    cv2.circle(layer, c, round(32 * k), 0, -1, cv2.LINE_AA)
+                cv2.circle(rings, c, round(5 * k), 120, -1, cv2.LINE_AA)
+        for i in range(11):
+            a = turned + i * 2 * np.pi / 11
+            blade(rings, x + 12 * np.cos(a), y + 12 * np.sin(a), a + 0.25 * way, 18, 5, int(rng.uniform(190, 255)))
+shrink = lambda m: cv2.resize(m, (w, w), interpolation=cv2.INTER_AREA)
+im = over(im, shrink(ground) * 0.6, (100, 85, 72))
+im = over(im, shrink(plumes) * 0.8, (126, 108, 91))
+place('curtain', over(im, shrink(rings) * 0.85, (140, 121, 102)), 516, 408)
 
 # ---- The painted panel over the door --------------------------------------------
 # reine_panel.json holds its tones as traced outlines at ten depths, on the
@@ -234,7 +265,8 @@ for y, long, tall in rows:
         cv2.polylines(s, [np.int32(pts * k * 16)], False, 255, 2, cv2.LINE_AA, 4)
         x += word + 8
 im = over(im, cv2.resize(s, (400, 560), interpolation=cv2.INTER_AREA) * 0.85, (92, 76, 70))
-for cx, c in ((182, (160, 52, 44)), (212, (60, 76, 120))):
+# Only two dark shapes with something round them can be read, so they stay grey.
+for cx, c in ((182, (112, 104, 96)), (212, (112, 104, 96))):
     m = np.zeros((560 * k, 400 * k), np.uint8)
     cv2.fillPoly(m, [np.int32(np.float32([(cx - 14, 108), (cx + 14, 108), (cx + 13, 134), (cx, 150), (cx - 13, 134)]) * k)], 255, cv2.LINE_AA)
     im = over(im, cv2.resize(m, (400, 560), interpolation=cv2.INTER_AREA), c)
@@ -243,7 +275,7 @@ for d in (-1, 1):
     for i in range(9):
         a = i / 8
         cv2.ellipse(m, (round((197 + d * (34 + 44 * a)) * k), round((150 - 46 * a + 26 * a * a) * k)), (8 * k, 4 * k), d * (-50 + 50 * a), 0, 360, 255, -1, cv2.LINE_AA)
-im = over(im, cv2.resize(m, (400, 560), interpolation=cv2.INTER_AREA) * 0.7, (128, 132, 92))
+im = over(im, cv2.resize(m, (400, 560), interpolation=cv2.INTER_AREA) * 0.5, (150, 144, 130))
 place('warrant', im, 704, 924)
 im = np.full((130, 200, 3), 1, np.float32) * np.float32((244, 240, 228))
 s = np.zeros((130 * k, 200 * k), np.uint8)
@@ -296,37 +328,103 @@ for i, (name, c) in enumerate((('topaz', (176, 104, 44)), ('emerald', (44, 104, 
     im = over(im, dots * 200, (244, 236, 214))
     place(name, im, 1108 + 104 * i, 1252)
 
-# The dark coat is worked all over with leaves and rings in relief.
-h, w = 480, 380
-im = rgb(40, 32, 31) * (1 + 0.06 * noise(h, w, 0.7, 2) + 0.06 * noise(h, w, 30))[..., None]
+# The cloth of the coat: dark, with small sprays of oval leaves that hardly show. The
+# plate gives the kind and size of leaf at the hem and the hip. Their order is inferred.
+def leaf(s, x, y, a, l, w):
+    for oy in (-s.shape[0] / k, 0, s.shape[0] / k):
+        for ox in (-s.shape[1] / k, 0, s.shape[1] / k):
+            c = (round((x + ox + l * 0.5 * np.cos(a)) * k * 16), round((y + oy + l * 0.5 * np.sin(a)) * k * 16))
+            cv2.ellipse(s, c, (round(l * 0.5 * k * 16), round(w * 0.5 * k * 16)), np.degrees(a), 0, 360, 255, -1, cv2.LINE_AA, 4)
+
+
+h, w = 480, 146
+im = rgb(33, 27, 27) * (1 + 0.06 * noise(h, w, 0.7, 2) + 0.05 * noise(h, w, 30))[..., None]
 s = np.zeros((h * k, w * k), np.uint8)
-# The plate shows one large curl of leaves low on the coat and sprays round it.
-# The upper half is plain. The sprays are inferred where the glass is dark.
-def spray(cx, cy, r, turns, turn, sign):
-    for t in np.linspace(0, 1, 90):
-        a, q = turn + sign * 2 * np.pi * turns * t, r * (1 - 0.82 * t)
-        c = np.float32([cx + q * np.cos(a), cy + q * np.sin(a)])
-        cv2.circle(s, tuple(int(v) for v in c * k), round(k * (1 + 2.2 * np.sin(np.pi * t))), 255, -1, cv2.LINE_AA)
-    for i in range(round(26 * turns)):
-        t = i / (26 * turns)
-        a, q = turn + sign * 2 * np.pi * turns * t, r * (1 - 0.82 * t)
-        c = np.float32([cx + q * np.cos(a), cy + q * np.sin(a)])
-        for o in (0.55, -0.9):
-            l = (0.1 + 0.2 * (1 - t)) * r * (1 if o > 0 else 0.7)
-            e = c + l * np.float32([np.cos(a + sign * o), np.sin(a + sign * o)])
-            n = np.float32([-(e - c)[1], (e - c)[0]]) * 0.2
-            m = (c + e) / 2
-            cv2.fillPoly(s, [np.int32(np.float32([c, m + n, e, m - n]) * k * 16)], 255, cv2.LINE_AA, 4)
+for phase, x0 in ((0.4, 38), (2.9, 108)):
+    # A stem that sways up the cloth, with single leaves of uneven size on either side.
+    for i in range(17):
+        y = h * (i + 0.5) / 17 + rng.uniform(-5, 5)
+        x = x0 + 20 * np.sin(2 * np.pi * y / h * 2 + phase)
+        d = 1 if i % 2 else -1
+        turn = -np.pi / 2 + d * rng.uniform(0.7, 1.25)
+        l = rng.uniform(22, 34)
+        leaf(s, x + 3 * np.cos(turn), y + 3 * np.sin(turn), turn, l, l * rng.uniform(0.3, 0.42))
+        for oy in (-h, 0, h):
+            q = (np.float32([x, y + oy]) * k, np.float32([x + 0.8 * l * np.cos(turn), y + oy + 0.8 * l * np.sin(turn)]) * k)
+            cv2.line(s, *(tuple(int(v) for v in e) for e in q), 90, max(1, round(0.7 * k)), cv2.LINE_AA)
+place('embroidery', over(im, cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA) * (0.3 + 0.12 * noise(h, w, 9)).clip(0.05, 0.5), (92, 80, 70)), 704, 1488)
+
+# The figured cloth in the bay behind her, in the order the plate shows: a coil 52 cm high
+# with an edge of short hairs, tangles of small leaves beside it, bunches of broad leaves
+# above. Points are read on the plate, enlarged, and carried to the wall by the fitted
+# camera. What she hides is left plain.
+h, w = 480, 230
+im = rgb(38, 28, 25) * (1 + 0.06 * noise(h, w, 0.8, 3) + 0.16 * noise(h, w, 20))[..., None]
+K = 6
+s = np.zeros((h * K, w * K), np.float32)
 
 
-for x, y, r, turns, turn, sign in ((110, 330, 74, 1.9, 0.4, 1), (285, 372, 62, 1.7, 2.4, -1), (200, 432, 40, 1.4, 4, 1), (300, 262, 42, 1.4, 1, 1), (55, 232, 32, 1.2, 3, -1), (190, 215, 26, 1.1, 5, 1), (48, 430, 34, 1.3, 1.4, 1), (345, 452, 24, 1.1, 0, 1)):
-    spray(x, y, r, turns, turn, sign)
-place('embroidery', over(im, cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA) * 0.8, (88, 71, 58)), 704, 1488)
+def wall(x, y):
+    X, Y = 430 + 0.4247 * x, 440 + 0.4272 * y
+    u = 0.28 + 0.00235 * (X - 570)
+    return np.float32([u / 0.76 * w, (1.79 - (1.28 - 0.00189 * (Y - 975) * (1 + 0.0003 * (655 - X)))) / 1.3 * h])
+
+
+def mark(points, width, tone):
+    q = np.zeros_like(s)
+    cv2.polylines(q, [np.int32([wall(*p) * K for p in points])], False, tone, max(1, round(width * K)), cv2.LINE_AA)
+    np.maximum(s, q, out=s)
+
+
+def ring(cx, cy, rx, ry, a0, a1, width, tone, wave=0.0):
+    a = np.linspace(a0, a1, 40)
+    t = [1 + wave * np.sin(9 * v) for v in a]
+    pts = [(cx + rx * m * np.cos(v), cy + ry * m * np.sin(v)) for v, m in zip(a, t)]
+    # The thread catches the light unevenly along its way.
+    for i in range(0, 39):
+        mark(pts[i : i + 2], width * rng.uniform(0.7, 1.25), tone * rng.uniform(0.6, 1.0))
+
+
+pi = np.pi
+ring(545, 1545, 205, 300, 0.42 * pi, 1.62 * pi, 1.5, 0.85, 0.003)
+ring(550, 1545, 172, 262, 0.5 * pi, 1.66 * pi, 1.0, 0.5, 0.004)
+for a in np.linspace(0.5 * pi, 1.55 * pi, 52):
+    r = rng.uniform(1.0, 1.08)
+    c, d = np.cos(a), np.sin(a)
+    mark([(545 + 205 * r * c, 1545 + 300 * r * d), (545 + 205 * (r + 0.13) * c, 1545 + 300 * (r + 0.09) * d + 8)], 0.8, rng.uniform(0.2, 0.75))
+ring(510, 1555, 86, 145, 0.1 * pi, 1.75 * pi, 1.9, 1.0)
+ring(512, 1555, 66, 118, -0.35 * pi, 0.5 * pi, 0.9, 0.5)
+mark([(430, 1888), (490, 1880), (560, 1862)], 1.7, 0.9)
+# Tangles: short stalks set with small pointed leaves.
+for cx, cy, sx, sy, n in ((90, 1420, 38, 60, 30), (150, 1530, 45, 60, 14), (190, 1690, 55, 50, 30), (280, 1800, 60, 70, 46), (340, 1870, 40, 40, 14), (240, 1910, 60, 30, 14)):
+    for _ in range(n):
+        q = np.float32([cx + sx * rng.normal() * 0.7, cy + sy * rng.normal() * 0.7])
+        a, l, tone = rng.uniform(0, 2 * pi), rng.uniform(16, 40), rng.uniform(0.25, 1.0)
+        d = np.float32([np.cos(a), np.sin(a)])
+        side = np.float32([-d[1], d[0]])
+        c = np.zeros_like(s)
+        leaf_ = [q, q + 0.35 * l * d + 0.17 * l * side, q + l * d, q + 0.35 * l * d - 0.17 * l * side]
+        cv2.fillPoly(c, [np.int32([wall(*p) * K for p in leaf_])], tone, cv2.LINE_AA)
+        np.maximum(s, c, out=s)
+# Broad leaves lie over one another, each lit along one half.
+for x, y, a, l, tone in ((200, 680, 0.1, 95, 0.55), (150, 740, 0.5, 130, 0.35), (190, 790, 0.35, 100, 0.4), (330, 700, 1.3, 130, 0.75), (400, 720, 0.7, 130, 0.85), (440, 800, 0.4, 100, 0.6), (220, 890, 0.9, 150, 0.45), (260, 960, 0.2, 95, 0.5), (390, 930, 0.75, 170, 0.5), (520, 1000, -0.6, 90, 0.6), (560, 1040, 0.4, 90, 0.4), (120, 610, 2.4, 90, 0.25), (60, 760, 2.0, 80, 0.25)):
+    d = np.float32([np.cos(a), np.sin(a)])
+    side = np.float32([-d[1], d[0]])
+    t = np.linspace(0, 1, 14)
+    prof = 0.23 * l * np.sin(pi * t**0.8)
+    for half, m in ((1, 1.0), (-1, 0.55)):
+        q = [np.float32([x, y]) + l * v * d + half * o * side for v, o in zip(t, prof)] + [np.float32([x, y]) + l * v * d for v in t[::-1]]
+        c = np.zeros_like(s)
+        cv2.fillPoly(c, [np.int32([wall(*p) * K for p in q])], tone * m, cv2.LINE_AA)
+        np.maximum(s, c, out=s)
+s = cv2.GaussianBlur(cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 0.6)
+s *= (0.85 + 0.2 * noise(h, w, 1.2) + 0.15 * noise(h, w, 14)).clip(0.3, 1.15)
+place('panelcloth', over(im, (s * 215).clip(0, 235), (142, 124, 104)), 852, 1488)
 
 # Face, skin, hair and shoes of Fourrures MAX.
 old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
-for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None), ('hose', 1476, 1356, None), ('shoe', 1600, 1356, (70, 58, 54)), ('kid', 1724, 1356, (214, 206, 192)), ('hair', 1108, 1690, (96, 66, 46)), ('dark', 1352, 1690, (40, 32, 30))):
+for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None), ('hose', 1476, 1356, None), ('shoe', 1600, 1356, (70, 58, 54)), ('kid', 1724, 1356, (214, 206, 192)), ('hair', 1108, 1690, (96, 66, 46)), ('dark', 1352, 1690, (60, 43, 35))):
     a, b, c, d = (round(q * S) for q in regions[{'kid': 'shoe', 'dark': 'hair'}.get(name, name)])
     im = old[b : b + d, a : a + c].astype(np.float32)
     if colour:
@@ -362,8 +460,20 @@ def strip(p, w):
     return [np.stack([p[i] + q[i], p[i + 1] + q[i + 1], p[i + 1] - q[i + 1], p[i] - q[i]]) for i in range(n - 1)]
 
 
+def rounded(p, n=6):
+    """A bowl is traced with 7 to 10 points. Run a smooth curve through them."""
+    if not 7 <= len(p) <= 10:
+        return p
+    q = np.float64([p[0], *p, p[-1]])
+    out = []
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for t in np.arange(n) / n:
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+    return [*out, q[-1]]
+
+
 def joined(strokes, res=5000):
-    quads = [q for s in strokes for q in strip(s['p'], s['w'])]
+    quads = [q for s in strokes for q in strip(rounded(s['p']), s['w'])]
     low = np.min([q.min(0) for q in quads], 0) - 0.01
     high = np.max([q.max(0) for q in quads], 0) + 0.01
     m = np.zeros([round(v * res) for v in (high - low)[::-1]], np.uint8)

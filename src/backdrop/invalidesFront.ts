@@ -322,15 +322,12 @@ function firePot(m: Mass) {
 }
 
 // Carving taken from the plate, as a surface that swells out of the wall.
-type Patch = { x: number; y: number; step: number; wide: number; top: number; data: string }
+export type Patch = { x: number; y: number; step: number; wide: number; top: number; data: string }
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
-function carve(
-  m: Mass,
-  name: keyof typeof drawn,
-  place: (u: number, v: number, h: number) => [number, number, number],
-  color = pale,
-) {
-  const { step, wide, top, data } = drawn[name] as Patch
+type Place = (u: number, v: number, h: number) => [number, number, number]
+const carve = (m: Mass, name: keyof typeof drawn, place: Place, color = pale) =>
+  carving(m, drawn[name] as Patch, place, color)
+export function carving(m: Mass, { step, wide, top, data }: Patch, place: Place, color: number) {
   const cell = bytes(data),
     high = cell.length / wide
   const h = (i: number, j: number) =>

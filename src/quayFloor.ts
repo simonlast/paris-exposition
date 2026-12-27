@@ -53,19 +53,20 @@ const soft = [1, -1].map((side) => {
     map = map.map((v, i) => 0.5 * v + 0.25 * ((map[i - step] ?? 0) + (map[i + step] ?? 0)))
   return map
 })
+const bend = (t: number) => [0.5 * (0.5 - t) ** 2, 0.75 - t * t, 0.5 * (0.5 + t) ** 2]
 export function quayDepth(x: number, z: number) {
   const inland = z + 0.1 * x
   const u = (x - west) / grid + margin,
     v = (Math.abs(inland) - near) / grid + margin
-  const i = Math.floor(u),
-    j = Math.floor(v)
-  if (i < 0 || j < 0 || i >= wide - 1 || j >= tall - 1) return 0
+  // Curves through the grid, not straight pieces: at a corner of the slope the
+  // eye would tip in one frame.
+  const i = Math.round(u),
+    j = Math.round(v)
+  if (i < 1 || j < 1 || i >= wide - 1 || j >= tall - 1) return 0
   const map = soft[inland > 0 ? 0 : 1],
-    s = u - i,
-    t = v - j,
-    at = i * tall + j
-  return (
-    (map[at] * (1 - s) + map[at + tall] * s) * (1 - t) +
-    (map[at + 1] * (1 - s) + map[at + tall + 1] * s) * t
-  )
+    [a, b] = [bend(u - i), bend(v - j)]
+  let sum = 0
+  for (let k = 0; k < 3; k++)
+    for (let l = 0; l < 3; l++) sum += a[k] * b[l] * map[(i + k - 1) * tall + j + l - 1]
+  return sum
 }

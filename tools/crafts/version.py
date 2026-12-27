@@ -7,7 +7,7 @@
 left. Every version is laid on the same frame, so they can be compared. Use
 --photo instead of --method to set the photograph itself. Needs numpy and pillow.
 
-The new version is "waiting" until someone looks at it. See crafts/README.md.
+The new version is "waiting" until someone looks at it. See docs/crafts/README.md.
 """
 import argparse
 import datetime

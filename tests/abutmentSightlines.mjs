@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
-import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
+import { solidAt } from '../src/solidGround.ts'
+import { approach, places, standHeight, walkable, walkStep, westApron } from '../src/model.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
 import { outer } from '../src/outer/plan.ts'
@@ -150,6 +151,9 @@ function checkWestBank(meshes, ray, trees, plants) {
   function at(a, d) {
     return [(a + 0.1 * d) / Math.sqrt(1.01), 56 + (d - 0.1 * a) / Math.sqrt(1.01)]
   }
+  const rim = westApron.start
+  // A tub or a post may stand on the upper walk, but not close it.
+  let blocked = 0
   function check(a, d) {
     const [x, z] = at(a, d)
     const y = height(x, z),
@@ -164,23 +168,27 @@ function checkWestBank(meshes, ray, trees, plants) {
       const [board] = ray.intersectObjects(meshes, false)
       if (board) stands = board.point.y
     }
-    if (canWalk) assert.ok(Math.abs(stands) < 0.08, 'SW unsupported upper walk' + mark + ' board ' + stands)
+    if (canWalk)
+      assert.ok(Math.abs(stands) < 0.08, 'SW unsupported upper walk' + mark + ' board ' + stands)
     // The wall's end stands 2 cm into the cut, clear of the ground behind it.
-    if (a > -179.975 && d > 0.1 && d < 21.3) {
+    if (a > rim + 0.025 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
-    if ((a < -180.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
+    if ((a < rim - 0.6 && d > 2.2) || d > 21.9) {
+      assert.ok(canWalk || solidAt(x, z), 'SW lost upper walk' + mark)
+      if (!canWalk) assert.ok(++blocked < 12, 'SW upper walk closed' + mark)
+    }
   }
-  for (let a = -181; a <= -64; a += 0.25)
+  for (let a = rim - 1; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
-  for (const a of [-180.75, -180.01, -180, -179.97, -92.01, -91.99, -65.01, -65, -64.99])
+  for (const a of [rim - 0.75, rim - 0.01, rim, rim + 0.03, -92.01, -91.99, -65.01, -65, -64.99])
     for (let d = 0.25; d <= 22.5; d += 0.25) check(a, d)
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
   for (const [a, d, da, dd] of [
-    [-181, 12, 1, 0],
-    [-181, 20, 1, 1],
-    [-181, 22.4, 0, -1],
+    [rim - 1, 14, 1, 0],
+    [rim - 1, 20, 1, 1],
+    [rim - 1, 22.4, 0, -1],
     [-139, 22.4, -1, -1],
     [-92, 22.4, 1, -1],
     [-66, 22.4, 1, 0],
@@ -688,7 +696,8 @@ export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
       const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
       // On the river side a visitor stands on the quay, never at street level.
       const onQuay = offset < 0 && standHeight(x, z) < -5
-      assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
+      if (offset < 0 || !solidAt(x, z))
+        assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
       const y = hit?.point.y
       assert.ok(
         offset < 0 ? y < -5.5 : offset ? Math.abs(y) < 0.08 : y > 0.6,

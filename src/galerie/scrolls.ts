@@ -266,9 +266,41 @@ export function pieces() {
     return true
   })
 }
-// Half width of a leaf along its length: broad at the root, a rounded tip.
+// Half width of a leaf along its length: broad in the middle, a blunt point.
 export const blade = (t: number) =>
-  t < 0.62 ? 0.66 + 0.34 * Math.sin((t / 0.62) * Math.PI * 0.5) : Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2))
+  t < 0.55 ? 0.62 + 0.38 * Math.sin((t / 0.55) * Math.PI * 0.5) : 1 - Math.max(0, (t - 0.55) / 0.45) ** 2.3
+// Its net, as the enlarged A47099 shows it: raised pale veins with a rib and a
+// rim, and three or four rows of dark hollows between. `s` runs from edge to
+// edge, -1 to 1. Returns 1 on a vein.
+const ramp = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+export function veins(s: number, t: number, rows: number) {
+  const off = (x: number) => Math.abs(x - Math.round(x))
+  const e = Math.abs(s)
+  return Math.max(
+    ramp(0.16, 0.07, off(t * rows - e * 0.55)),
+    ramp(0.13, 0.05, off(t * rows * 0.5 + e * 1.05)),
+    ramp(0.13, 0.06, e),
+    ramp(0.8, 0.9, e),
+    ramp(0.93, 0.97, t),
+  )
+}
+export const rows = (p: Piece) => Math.max(3, Math.round(p.length / 0.026))
+// No two leaves are gilded alike: olive, copper and clean gold side by side, a
+// few of them bright. Linear light, for the hollows and for the veins.
+const tones = { gilt: [0.82, 0.71, 0.48], pale: [0.88, 0.82, 0.67], shade: [0.34, 0.26, 0.16], red: [0.36, 0.15, 0.07] }
+const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t)
+export function gilding(p: Piece) {
+  const { gilt, pale, shade, red } = tones
+  const lot = noise(p.seed + 5)
+  const cast = lot < 0.34 ? [0.68, 0.66, 0.5] : lot < 0.62 ? [0.77, 0.61, 0.48] : gilt
+  const light = p.gain * (0.54 + 0.5 * noise(p.seed + 9) ** 1.5 + (noise(p.seed + 17) > 0.9 ? 0.25 : 0))
+  const lit = (c: number[]) => c.map((v) => Math.min(0.9, v * light))
+  const hollow = blend(blend(cast, shade, 0.3 - 0.15 * Math.max(0, Math.min(1, p.gain - 1))), red, Math.min(1, p.red * 1.15))
+  return { hollow: lit(hollow), vein: lit(blend(hollow, blend(cast, pale, 0.3 + 0.4 * noise(p.seed)), 0.95 - 0.1 * p.red)) }
+}
 // The trellis behind: bars 66.5 mm apart, pegs 82 mm. A47099, measured by
 // Fourier transform over the pier and between the scrolls.
 export const trellis = { bar: 0.0665, peg: 0.0825 }

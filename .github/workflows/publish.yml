@@ -23,7 +23,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A stored build takes two minutes, one that has to be made again up to an hour.
+    timeout-minutes: 75
     permissions:
       contents: read
       actions: read
@@ -78,3 +79,7 @@ jobs:
           retention-days: 7
       - if: steps.plan.outputs.go
         run: bash tools/publish/live.sh "${{ steps.plan.outputs.key }}"
+      - if: steps.plan.outputs.go
+        continue-on-error: true
+        timeout-minutes: 4
+        run: bash tools/publish/warm.sh "$RUNNER_TEMP/live-assets"

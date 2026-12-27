@@ -55,7 +55,7 @@ export const bank: readonly Bank[] = [
       [-68.1, -65],
       [-52.1, -47.9], // the transformer tower
       [-38.12, -36.08],
-      [-7, -2.8],
+      [-9.33, 4.2], // the terrace of the school
       [10, 14],
       [25.3, 27.8],
       [43.6, 46.8],
