@@ -452,6 +452,13 @@ function ridge(f: Form) {
         [at(l, z + half, 0.05), at(r, z + half, 0.05), at(r, z - half, 0.05), at(l, z - half, 0.05)],
         up,
       )
+      // Its ribs scatter the sun. No clear pane throws a shadow, so this underside does.
+      f.use('plaster', 0xdfe2dc)
+      face(
+        f,
+        [at(l, z + half, 0.03), at(r, z + half, 0.03), at(r, z - half, 0.03), at(l, z - half, 0.03)],
+        up.clone().negate(),
+      )
     }
     f.use('zinc', 0xb4b2a8)
     sheetOf(l, r, from, last)
