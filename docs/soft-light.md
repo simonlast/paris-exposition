@@ -29,10 +29,6 @@ A block is 32 cells along each side, and five by five blocks of each level lie a
 
 That is only for a slow line. The light of a place is 1 to 2 MB in some ten requests, so it is fetched as soon as somebody sets out for it (`expectAir`), and that of the first place before the door opens. Then the first picture has it.
 
-## Rooms
-
-Rooms had an older light of their own until 27 December 2026, with an eye and a film of its own. Beside pictures with light traced for every dot it left ceilings and friezes black, and the walled garden's murals dull, because the open vestibule there counted as a room. Now everything has this one light. The boxes in `src/baked/bounceGrid.json` still say where rooms are: their cells are fine up to the ceiling and get eight times the rays, as the day comes in by a few windows only. What lies above the ceiling doesn't count for them, or the day on the roof shines through as bright spots. In a room a window or a patch of sun may burn out (`lookExposure`), as in every photograph of one.
-
 ## Making it
 
 `[trace air]` in the message of a commit writes down the fair as it stands and traces it on eight machines, and `[trace air of RUN]` takes the fair that run RUN wrote down. `[air squares 0,-64,64 …]` beside it takes only some squares of 64 m. The log of `join` says how large it came out. The cells are smoothed along the free ones around them (`smooth`), as the few rays of each leave clouds on the ground. By hand:

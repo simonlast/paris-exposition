@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { prepareCasterPrograms, streetShadows } from '../src/renderer/shadow.ts'
 import { sunAt } from '../src/renderer/sky.ts'
-import { matches } from '../src/archive/matches.ts'
 
 test('Lambert · prepare ordinary and instanced depth variants once, including off-camera casters', async () => {
   const scene = new T.Scene()
@@ -67,8 +66,8 @@ function fixture(size) {
   const focus = shader.uniforms.shadowFocus.value
   const direction = sunAt(169, 17, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
-  function draw(v, photo = false) {
-    const refresh = update(v, photo ? v : undefined)
+  function draw(v) {
+    const refresh = update(v)
     if (refresh) {
       scene.updateMatrixWorld()
       sun.shadow.updateMatrices(sun)
@@ -111,7 +110,7 @@ for (const size of [1024, 2048])
     },
   )
 
-test('A flight uses the fixed site map and archive crops retain the detailed DELZA map', () => {
+test('A flight uses the fixed site map', () => {
   const { draw, sun, focus } = fixture(2048)
   const view = { x: 70, z: 94, y: 29, yaw: -37, pitch: -11 }
   assert.ok(draw(view))
@@ -128,37 +127,4 @@ test('A flight uses the fixed site map and archive crops retain the detailed DEL
     last = radius
   }
   assert.equal(last, 48)
-  const photo = matches.find((m) => m.id === 'A45530')
-  assert.ok(draw(photo, true))
-  assert.equal(focus.z, 0)
-  assert.equal(sun.shadow.camera.right, 22)
-  assert.equal(sun.shadow.normalBias, 0.004)
-  assert.equal(draw(photo, true), false)
-  assert.ok(draw({ ...photo, y: 1.62 }, false))
-  assert.equal(focus.z, 1)
 })
-
-for (const [id, day, hour] of [
-  ['751', 111, 15.15],
-  ['A73764X', 132, 14.5],
-]) {
-  test(id + ' · both abutments receive direct shadows in the matched photograph', () => {
-    const { draw, sun } = fixture(2048)
-    const m = matches.find((m) => m.id === id)
-    const d = sunAt(day, hour, 48.863646, 2.313536, 4)
-    sun.position.copy(d).multiplyScalar(270)
-    assert.ok(draw(m, true))
-    for (const x of [-38, 20])
-      for (const y of [-8, 24])
-        for (const z of [-70, 70]) {
-          const uv = new T.Vector3(x, y, z).applyMatrix4(sun.shadow.matrix)
-          assert.ok(
-            uv.toArray().every((t) => t > 0.005 && t < 0.995),
-            JSON.stringify({ x, y, z, uv }),
-          )
-        }
-    assert.equal(draw(m, true), false)
-    assert.ok(draw(m))
-    assert.equal(sun.shadow.camera.right, 48)
-  })
-}

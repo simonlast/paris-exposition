@@ -1,4 +1,4 @@
-import { parisLight } from '../src/light/parisLight.ts'
+import { parisLight } from '../tools/light/photoHours.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { quayPipe } from '../src/places/quays/quayPipe.ts'

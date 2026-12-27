@@ -3,6 +3,7 @@
     python3 tools/light/air/air.py squares <eyes.npy>                                  the squares, one a line
     python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side>        one of them
     python3 tools/light/air/air.py join <folder of the page> <file.npz> ...             the two files of the page
+    python3 tools/light/air/air.py finest <out.npz> <file.npz>                          the finest cells of a square
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
 on its own side: walls, ground, leaves, and shapes that are newer than the trace. Cells are half a metre wide where
@@ -359,6 +360,11 @@ if __name__ == '__main__':
     given = [a for a in sys.argv[1:] if not a.startswith('--')]
     if given[0] == 'join':
         join(*given[1:])
+    elif given[0] == 'finest':
+        # The finest cells of a square alone, to lie on those of an older trace.
+        p = np.load(given[2])
+        os.makedirs(os.path.dirname(given[1]) or '.', exist_ok=True)
+        np.savez_compressed(given[1], at=p['at'], level0=p['level0'])
     elif given[0] == 'squares':
         squares(np.load(given[1]))
     else:

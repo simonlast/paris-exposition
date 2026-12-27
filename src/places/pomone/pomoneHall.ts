@@ -21,6 +21,7 @@ import {
   within,
 } from '../../kit/kit.ts'
 import { pomoneFront } from '../../world/model.ts'
+import { addJet } from '../../renderer/jets.ts'
 import { pomoneReliefs } from './pomoneReliefs.ts'
 import { pomoneRooms } from './pomoneRooms.ts'
 import {
@@ -890,18 +891,19 @@ function fountain(extra: Extras) {
   )
   relief('pomone-tiers', tiers, 0, 0.14, 0, 1, 1, 1, 0xffffff)
   // The jet falls back in a few thin arcs.
-  const roll = dice(4)
-  for (let k = 0; k < 34; k++) {
-    const a = roll() * 6.3,
-      reach = 0.025 + 0.08 * roll(),
-      top = 0.2 + 0.12 * roll()
-    let last: V3 = [0, 1.19, 0]
-    for (let i = 1; i <= 7; i++) {
-      const t = i / 7
-      const next: V3 = [reach * t * Math.sin(a), 1.19 + top * 4 * t * (1 - t), reach * t * Math.cos(a)]
-      beam(...last, ...next, 0.0017, 0.0017, 0xe9ece8)
-      last = next
-    }
+  const roll = dice(4),
+    frame = placement()
+  for (let k = 0; k < 7; k++) {
+    const a = 2.4 * k,
+      lean = 0.05 + 0.13 * roll()
+    addJet({
+      from: new T.Vector3(0, 1.19, 0).applyMatrix4(frame),
+      push: new T.Vector3(lean * Math.sin(a), 2.05 + 0.45 * roll(), lean * Math.cos(a)),
+      floor: new T.Vector3(0, 1.16, 0).applyMatrix4(frame).y,
+      bore: 0.0018,
+      // Half as bright again as the pale stones of the floor beside it.
+      room: [0.4, 0.3, 0.19],
+    })
   }
   // Fluted round planters fill the corners between the benches.
   for (let k = 0; k < 4; k++)
