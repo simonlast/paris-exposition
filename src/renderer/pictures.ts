@@ -27,14 +27,16 @@ type Start = {
   since: number
   /** Whether the scene may open before it is known how this one is read. */
   late?: boolean
+  /** What hung in its place before it came. */
+  before?: T.Texture['source']
 }
 export const starting = new Map<T.Texture['source'], Start>()
 /**
  * Let a texture that is in use show what another one brought. A full picture that comes
- * later has to know which of the two is on the card. `now` fetches it without waiting to
- * see where the texture hangs.
+ * later has to know which of the two is on the card.
  */
-export function takeOver(to: T.Texture, from: T.Texture, now = false) {
+export function takeOver(to: T.Texture, from: T.Texture) {
+  const before = to.source
   to.source = from.source
   to.onUpdate = () => {
     to.onUpdate = null
@@ -44,7 +46,7 @@ export function takeOver(to: T.Texture, from: T.Texture, now = false) {
   const start = starting.get(from.source)
   if (!start) return
   start.map = to
-  if (now) start.since = -Infinity
+  start.before = before
 }
 /** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
 export function openSmall(url: string, places: Places) {
@@ -210,13 +212,29 @@ let still = false,
 /** Tell whether the eye rests. */
 export const eyeRests = (rests: boolean) => void (still = rests)
 /** How many bytes of pictures a frame may send by now. */
-export const perFrame = () => (still ? 3 : 1) * aFrame
+const perFrame = () => (still ? 2 : 1) * aFrame
+// The browser gives all that runs for one frame the same time.
+let when: unknown
+/** Tell that a frame may have begun. All that sends pictures in it shares its room. */
+export function frameBegins() {
+  const now = globalThis.document?.timeline?.currentTime
+  if (now != null && now === when) return
+  when = now
+  spent = 0
+}
+/** Whether this frame has room for so many bytes. It takes them. One that is too large goes alone. */
+export function takeRoom(bytes: number) {
+  if (spent && spent + bytes > perFrame()) return false
+  spent += bytes
+  return true
+}
 /** Wait for a frame that has room for so many bytes. Small pictures share one. */
 export const roomInFrame = (bytes: number) =>
   (last = last.then(async () => {
-    if (spent + bytes > perFrame()) {
+    // Pictures that change their size (keep.ts) may be first in a frame, but not for ever.
+    for (let tries = 0; tries < 3 && spent && spent + bytes > perFrame(); tries++) {
       await nextFrame()
-      spent = 0
+      frameBegins()
     }
     spent += bytes
   }))

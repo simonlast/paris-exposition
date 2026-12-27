@@ -7,7 +7,8 @@
 // Late files always leave some frames rough: hold the sums before and after a change against
 // each other there. With all at hand none may be wrong. --show saves
 // frames as pictures: as drawn, as they should be and the difference. A seed gives the
-// same way and the same delays again. --all prints every frame.
+// same way and the same delays again. --all prints every frame. --switches={"noForward":true} sets
+// what the renderer has for trials (src/marquetry/switches.ts).
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -21,6 +22,7 @@ const seed = Number(option('seed') ?? 1)
 // How many frames the page may be ahead of the card.
 const behind = Number(option('behind') ?? 3)
 const all = process.argv.includes('--all')
+const switches = JSON.parse(option('switches') ?? '{}')
 // So many dots in one patch, each at least one dot away from its edge, are easy to see.
 const most = 40
 const folder = '.test/motion'
@@ -47,7 +49,10 @@ let failed = 0
 try {
   const open = async (room) => {
     const page = await browser.newPage()
-    await page.addInitScript((probe) => (window.renderProbe = probe), { ...(room && { room }) })
+    await page.addInitScript((probe) => (window.renderProbe = probe), {
+      ...(room && { room }),
+      ...switches,
+    })
     page.setDefaultTimeout(900000)
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on(

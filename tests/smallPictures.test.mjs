@@ -14,7 +14,7 @@ import {
   starting,
   takeOver,
 } from '../src/renderer/pictures.ts'
-import { halved } from '../tools/smallPictures.mjs'
+import { halved } from '../src/renderer/halved.ts'
 
 // Where a colour picture is made of its numbers.
 const targets = {
@@ -73,7 +73,7 @@ test('The scene opens with full pictures only where they show, or where that can
   const near = hang('near', 3)
   const far = hang('far', 300)
   const loose = hang('loose')
-  const numbers = hang('numbers', 90)
+  const numbers = hang('numbers', 60)
   numbers.colorSpace = T.NoColorSpace
   scene.updateMatrixWorld(true)
   const kept = keepPictures(renderer)
@@ -190,17 +190,33 @@ test('A full picture goes to the texture that took over its small one, not besid
     initTexture: (map) => sent.push(map),
     ...targets,
   }
-  const brought = new T.Texture({ width: 64, height: 64, close() {} }),
-    used = new T.Texture()
-  cameFrom(brought, 'statue', true, { width: 512, height: 512, level: 3 })
-  starting.set(brought.source, { map: brought, since: performance.now() })
-  takeOver(used, brought, true)
-  const camera = new T.PerspectiveCamera()
-  // Nothing hangs it anywhere, as with a statue that was joined with others.
-  keepPictures(renderer).step(camera, 900)
-  while (!sent.length) await new Promise((resolve) => setTimeout(resolve, 5))
-  assert.deepEqual(sent, [used])
-  assert.equal(used.image.width, 512)
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera()
+  const kept = keepPictures(renderer)
+  const statue = (away) => {
+    const used = Object.assign(new T.Texture(), { flipY: false })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ aoMap: used }))
+    wall.position.z = -away
+    scene.add(wall)
+    return used
+  }
+  const near = statue(3),
+    far = statue(300)
+  scene.updateMatrixWorld(true)
+  kept.look(scene)
+  for (const used of [near, far]) {
+    const brought = new T.Texture({ width: 64, height: 64, close() {} })
+    cameFrom(brought, 'statue', true, { width: 512, height: 512, level: 3, colour: false })
+    starting.set(brought.source, { map: brought, since: performance.now() })
+    takeOver(used, brought)
+  }
+  // It is judged by where the empty one hung, so the far one stays small.
+  kept.step(camera, 900)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.deepEqual(sent, [near])
+  assert.equal(near.image.width, 512)
+  assert.equal(far.image.width, 64)
+  assert.equal(starting.size, 0)
 })
 
 test('Of many pictures that come at once, few are unpacked at a time', async (t) => {
@@ -388,10 +404,16 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   kept.look(scene)
   await kept.open(new T.Vector3(), 900)
   assert.equal(asked[0], 'near')
-  // It is fetched once the door is open, as the line is needed until then.
+  // It stays small behind the open door, until somebody comes near.
+  kept.walked()
+  const camera = new T.PerspectiveCamera()
+  kept.step(camera, 900)
   await new Promise((resolve) => setTimeout(resolve))
   assert.deepEqual(asked, ['near'])
-  kept.walked()
+  camera.position.z = -100
+  camera.updateMatrixWorld()
+  for (let i = 0; i < 6; i++) kept.step(camera, 900)
   await new Promise((resolve) => setTimeout(resolve))
   assert.deepEqual(asked.sort(), ['far', 'near'])
+  assert.equal(starting.size, 0)
 })

@@ -60,6 +60,10 @@ type Kept = {
   times: number
   /** Known well enough to be repeated. */
   ripe: boolean
+  /** The part that it is in. */
+  part: number
+  /** The last frame in which it got other pictures. */
+  stirred: number
   /** For how many frames it is not repeated, as its numbers go their own way. */
   own: number
   /** For how many it was not, the last time. */
@@ -91,7 +95,13 @@ const still = 0,
   single = 2
 
 // A few draws are in each, so that few have their turn in a frame.
-const parts = 64
+const quiet = 64
+// What gets other pictures is written down again each time, with all that is in its part. A
+// picture that sharpens does so in every frame for a while, so whatever shows it moves to these.
+const restless = 8
+const parts = quiet + restless
+/** For how many frames nothing of it may have changed before it goes back. */
+const settled = 60
 const block = 64
 const rest = 600
 
@@ -411,7 +421,7 @@ export function againOn(device: GPUDevice) {
             watched[one.id]!.push(best.k)
           }
       }
-      for (const [n, k] of kept) if (k.watched !== before.has(k)) bundles[n % parts] = undefined
+      for (const k of kept.values()) if (k.watched !== before.has(k)) bundles[k.part] = undefined
       few = watched.some((some) => some && some.length < 2)
     }
     // Whether two values in the log are the same.
@@ -567,8 +577,17 @@ export function againOn(device: GPUDevice) {
       const places = empty.get(program)
       if (places) places.push(k.at)
       else empty.set(program, [k.at])
-      bundles[n % parts] = uses = undefined
+      bundles[k.part] = uses = undefined
       if (k.watched) watching = false
+    }
+    function move(k: Kept, to: number) {
+      bundles[k.part] = bundles[to] = undefined
+      k.part = to
+    }
+    /** It got other pictures. If that happens again soon, few others are written down with it. */
+    function stir(k: Kept) {
+      k.stirred = frame
+      bundles[k.part] = undefined
     }
     const list = {
       told,
@@ -592,6 +611,10 @@ export function againOn(device: GPUDevice) {
         whole = wholeNext
         wholeNext = false
         kept.forEach((k, n) => {
+          // Only between frames, or it would be drawn twice in one or not at all.
+          if (k.part < quiet) {
+            if (k.stirred === frame - 1) move(k, quiet + (n % restless))
+          } else if (k.part === turn && frame - k.stirred > settled) move(k, n % quiet)
           const before = repeated(k)
           // It is tried again soon, as others may have the same value by then, and later each time.
           if (k.own && !--k.own) watching = false
@@ -600,7 +623,7 @@ export function againOn(device: GPUDevice) {
           k.asked = k.asks
           k.asks = false
           k.ripe = k.times > 1
-          if (before !== repeated(k)) bundles[n % parts] = undefined
+          if (before !== repeated(k)) bundles[k.part] = undefined
         })
         if (!watching) watch()
         if (whole) joined = false
@@ -615,7 +638,7 @@ export function againOn(device: GPUDevice) {
       /** Whether this one has to be drawn the usual way in this frame. */
       needs(n: number) {
         const k = kept.get(n)
-        return !k || whole || n % parts === turn || !repeated(k)
+        return !k || whole || k.part === turn || !repeated(k)
       },
       /** This one was drawn the usual way. */
       note(n: number, drawn: Drawn) {
@@ -665,7 +688,6 @@ export function againOn(device: GPUDevice) {
             before.pipeline === drawn.pipeline &&
             before.bare === drawn.bare &&
             before.small === drawn.small &&
-            before.pictures === drawn.pictures &&
             before.index === drawn.index &&
             before.args === drawn.args &&
             before.vertices.length === drawn.vertices.length &&
@@ -673,7 +695,8 @@ export function againOn(device: GPUDevice) {
               ({ gpu, offset }, i) =>
                 gpu === drawn.vertices[i].gpu && offset === drawn.vertices[i].offset,
             )
-          if (!same) bundles[n % parts] = undefined
+          if (before.pictures !== drawn.pictures) stir(old)
+          else if (!same) bundles[old.part] = undefined
           old.drawn = drawn
           return
         }
@@ -694,6 +717,8 @@ export function againOn(device: GPUDevice) {
         program.data.forEach(({ i }, stage) => numbers.set(i, at[stage]))
         const one: Kept = {
           drawn,
+          part: n % quiet,
+          stirred: -1,
           fields: fieldsOf(program),
           at,
           times: 1,
@@ -710,7 +735,7 @@ export function againOn(device: GPUDevice) {
         kept.set(n, one)
         // Only its own numbers are new. All of them are some megabytes in a large scene.
         touched.add(one)
-        bundles[n % parts] = undefined
+        bundles[one.part] = undefined
         if (few) watching = false
       },
       /** Where the draws stand that are kept with a second one for their small triangles. */
@@ -759,10 +784,10 @@ export function againOn(device: GPUDevice) {
         const many = new Int32Array(parts)
         const anew = new Map<number, Kept[]>()
         told.repeated = told.own = told.watched = 0
-        for (const [n, k] of kept) {
+        for (const k of kept.values()) {
           if (k.own) told.own++
           if (k.watched) told.watched++
-          const part = n % parts
+          const { part } = k
           if (!repeated(k)) continue
           if (!whole && part !== turn) told.repeated++
           many[part]++
@@ -790,11 +815,10 @@ export function againOn(device: GPUDevice) {
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
       check() {
-        for (const [n, { drawn }] of kept) {
-          const { pictures } = drawn
-          const holds = drawn.holds()
-          if (!holds || pictures !== drawn.pictures) bundles[n % parts] = undefined
-          if (!holds) leave(n)
+        for (const [n, k] of kept) {
+          const { pictures } = k.drawn
+          if (!k.drawn.holds()) leave(n)
+          else if (pictures !== k.drawn.pictures) stir(k)
         }
       },
       /** Drop one, as it will be drawn in another way. The others go on. */
