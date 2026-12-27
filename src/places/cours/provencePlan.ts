@@ -43,7 +43,8 @@ export const provence = {
   },
   range: {
     back: -14.9,
-    wall: -10.9,
+    // The doors beside the fireplace, seen in A47900S and A46192S together, lie here.
+    wall: -9.95,
     eave: { z: -7.05, y: 4.42 },
     ridge: { z: -10.9, y: 5.74 },
     east: -7.1,
