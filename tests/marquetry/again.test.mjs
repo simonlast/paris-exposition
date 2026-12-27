@@ -118,18 +118,18 @@ test('Draws are repeated with the numbers of the present frame', () => {
   }
 })
 
-test('A number that nobody announced is found, and followed from then on', () => {
+test('A number that nobody announced is right from the first frame in which it changes', () => {
   const { frame } = stage(300)
   const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
-  for (let i = 0; i < 5; i++) frame(world)
+  // Long still, as the place of a shadow map while somebody rests.
+  for (let i = 0; i < 200; i++) frame(world)
   const wrong = []
   for (let i = 1; i < 60; i++) {
     world.time = i
     wrong.push(frame(world).wrong)
   }
-  assert.ok(wrong[0] > 0, 'nobody could know')
   assert.equal(
-    wrong.slice(1).reduce((a, b) => a + b),
+    wrong.reduce((a, b) => a + b),
     0,
   )
 })

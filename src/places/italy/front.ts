@@ -1064,7 +1064,7 @@ export function leaf(f: Mason, s: number) {
   {
     const c = (s * half) / 2,
       w = half - 0.02
-    f.use('walnut', 0x887056)
+    f.use('walnut', 0x675143)
     f.box(c, sill, z - 0.05, w, top - sill, 0.08, 0.008)
     f.use('olive', 0x6f4e30)
     f.box(c, sill + 0.02, z - 0.1, w - 0.03, top - sill - 0.04, 0.02, 0.006)
@@ -1088,14 +1088,15 @@ export function leaf(f: Mason, s: number) {
         const [A, B] = [P(a, z - 0.01 + d), P(b, z - 0.01 + D)]
         for (let q = 0; q < 4; q++) f.quad(A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q])
       }
+      // Walnut, dark and reddish. In A45523S and A47919S it sends back half of what the stone does.
       // Raised frame, sloping bevel, gilt fillet, then the sunk square.
-      ring(0.41, 0.4, 0, 0.06, 0x836a50)
-      ring(0.4, 0.375, 0.06, 0.06, 0x907457)
-      ring(0.375, 0.36, 0.06, 0.036, 0x6b543f)
-      ring(0.36, 0.335, 0.036, 0.052, 0x9c8060)
-      ring(0.335, 0.32, 0.052, 0.046, 0x7a624b)
-      ring(0.32, 0.24, 0.046, 0.004, 0xa88c69)
-      ring(0.24, 0.225, 0.004, 0.024, 0x705941)
+      ring(0.41, 0.4, 0, 0.06, 0x61503e)
+      ring(0.4, 0.375, 0.06, 0.06, 0x6a5844)
+      ring(0.375, 0.36, 0.06, 0.036, 0x403328)
+      ring(0.36, 0.335, 0.036, 0.052, 0x73614b)
+      ring(0.335, 0.32, 0.052, 0.046, 0x5a4b3a)
+      ring(0.32, 0.24, 0.046, 0.004, 0x7c6a52)
+      ring(0.24, 0.225, 0.004, 0.024, 0x43372a)
       f.use('bronze', 0x5c5a51)
       const e = 0.225
       f.quad(
@@ -1145,7 +1146,7 @@ function grille(f: Mason, half: number, sill: number, head: number, z: number) {
     [half, head, z - 0.08],
     [-half, head, z - 0.08],
   )
-  f.use('bronze', 0x7d8a8d)
+  f.use('bronze', 0x606a66)
   const eye = sill + 0.45,
     r0 = 0.165
   for (const s of both) {

@@ -675,11 +675,12 @@ const flat = (points: [number, number][], h: number, tone: number) => {
   return painted(g, tone)
 }
 // The hedges of the court are dark, glossy and loosely cut, with single leaves
-// standing off the outline (A46166S, A47172), so they are cherry laurel and not box.
+// standing off the outline (A46166S, A47172). The leaves are blunt and 3 to 5 cm long, so they
+// are spindle, and at its foot the hedge is bare stems with the gravel showing between them.
 // Each runs from a gate to a corner, where it is cut slantwise: seen from inside there is
 // a gap beside the jar (A47122S), from outside the hedges close (A46166S, A46172S).
 // `at` places a point by its distance along the hedge and outward from its middle.
-function laurel(at: (along: number, out: number) => [number, number], seed: number) {
+function spindle(at: (along: number, out: number) => [number, number], seed: number) {
   const roll = dice(seed),
     foot = yard.ground,
     h = 0.72,
@@ -693,38 +694,46 @@ function laurel(at: (along: number, out: number) => [number, number], seed: numb
       deep = (d - 0.16) / 4
     box(
       (x0 + x1) / 2,
-      foot,
+      foot + 0.2,
       (z0 + z1) / 2,
       Math.abs(x1 - x0) || deep,
-      h - 0.1,
+      h - 0.3,
       Math.abs(z1 - z0) || deep,
       0x10150b,
     )
+  }
+  for (let i = 0; i < (end(0) - from) * 22; i++) {
+    const out = (roll() - 0.5) * (d - 0.3),
+      [x, z] = at(from + 0.06 + roll() * (end(out) - from - 0.12), out),
+      thick = 0.007 + 0.009 * roll() ** 2
+    box(x, foot, z, thick, 0.3, thick, 0x2c241a)
   }
   const tufts: Seedling[] = []
   // (a, y, b) lies on the face whose normal is (na, ny, nb), along and outward.
   const put = (a: number, y: number, b: number, na: number, ny: number, nb: number) => {
     // The cut wanders by a few centimetres along the hedge.
     const swell = 0.035 * Math.sin(a * 2.7 + b * 1.9) + 0.03 * Math.sin(a * 6.1 - b * 4.3 + y * 5),
-      [x, z] = at(a + na * (swell - 0.05), b + nb * (swell - 0.05)),
+      [x, z] = at(a + na * (swell - 0.07), b + nb * (swell - 0.07)),
       [ox, oz] = at(0, 0),
       [nx, nz] = at(na, nb)
+    // Fewer and fewer leaves below the knee.
+    if (!ny && roll() > 0.1 + (y - 0.02) / 0.2) return
     tufts.push({
       x,
-      y: foot + y + ny * (swell - 0.05),
+      y: foot + y + ny * (swell - 0.07),
       z,
-      size: 0.85 + 0.35 * roll(),
-      height: 0.75 + 0.55 * roll() + (roll() < 0.06 ? 0.45 : 0),
+      size: 0.58 + 0.25 * roll(),
+      height: 0.42 + 0.3 * roll() + (roll() < 0.06 ? 0.4 : 0),
       turn: roll() * 6.3,
       tilt: new T.Vector3(
         nx - ox + 0.6 * (roll() - 0.5),
         ny + 0.7 + 0.2 * roll(),
         nz - oz + 0.6 * (roll() - 0.5),
       ).normalize(),
-      shade: Math.min(0.8, 0.42 + 0.3 * (1 - y / h) + 0.25 * roll() ** 2),
+      shade: Math.min(0.88, 0.55 + 0.3 * (1 - y / h) + 0.25 * roll() ** 2),
     })
   }
-  const dense = 52,
+  const dense = 175,
     slant = outer - inner,
     cut = Math.hypot(slant, d),
     along = (out: number) => from + roll() * (end(out) - from)
@@ -740,7 +749,7 @@ function laurel(at: (along: number, out: number) => [number, number], seed: numb
     const out = (roll() - 0.5) * d
     put(end(out), roll() * h, out, d / cut, 0, -slant / cut)
   }
-  grow('laurelSprig', tufts)
+  grow('darkSprig', tufts)
 }
 // One side of the pool's rim, laid in small stones: rows of blue drops in white
 // outlines on pale ochre, grey and green, then a gilt line and a white band with a thin
@@ -1135,8 +1144,8 @@ function garden() {
     }
   for (const s of both) {
     for (const t of both) {
-      laurel((along, out) => [axis + s * along, z + t * (edge + out)], 11 + 2 * s + t)
-      laurel((along, out) => [axis + s * (edge + out), z + t * along], 31 + 2 * s + t)
+      spindle((along, out) => [axis + s * along, z + t * (edge + out)], 11 + 2 * s + t)
+      spindle((along, out) => [axis + s * (edge + out), z + t * along], 31 + 2 * s + t)
       // Low planted kites between the pale stone paths.
       group(axis, level, z, s > 0 ? (t > 0 ? 180 : 90) : t > 0 ? 270 : 0, () => {
         // One kite and its mirror image across the diagonal channel. Outlines read off a

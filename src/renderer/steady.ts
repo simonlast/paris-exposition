@@ -161,19 +161,28 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     before = new T.Matrix4(),
     eye = new T.Vector3(),
     facing = new T.Quaternion()
+  // Milliseconds in which two thirds of a finer picture have come. At once, far leaves would jump.
+  const easing = 80
   let known = false,
-    crisp = 0
+    crisp = 0,
+    finer = -Infinity,
+    then = 0
   return {
     uniforms: { back: uniforms.back, rest: uniforms.rest },
     // Forget the past, after a photograph or any other cut.
     reset: () => (known = false),
     crisp: () => crisp,
-    render(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, width: number, height: number) {
-      if (now.width !== width || now.height !== height) {
-        now.setSize(width, height)
-        past.setSize(width, height)
-        known = false
-      }
+    render(
+      renderer: T.WebGLRenderer,
+      camera: T.PerspectiveCamera,
+      width: number,
+      height: number,
+      time: number,
+    ) {
+      // The picture before keeps its size, and is read as it was when that changes. So what was seen
+      // in motion goes over into the finer picture of whoever stops.
+      if (now.width !== width || now.height !== height) now.setSize(width, height)
+      if (width * height > past.width * past.height) finer = time
       view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       // A long step or a turn of 30 degrees within one frame is a cut too.
       if (
@@ -187,7 +196,16 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
         .premultiply(before)
       uniforms.past.value = past.texture
       uniforms.fresh.value = Number(!known)
-      uniforms.rest.value = before.equals(view) ? 0.5 : 0
+      const since = time - finer,
+        eases = since >= 0 && since < 4 * easing
+      uniforms.rest.value = !before.equals(view)
+        ? 0
+        : eases
+          ? 1 - Math.exp(-T.MathUtils.clamp(time - then, 8, 50) / easing)
+          : 0.5
+      then = time
+      // Pictures come slowly to an eye at rest, so ask for the next one until all is in.
+      if (known && eases) queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
