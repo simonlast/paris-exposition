@@ -405,6 +405,30 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
   )
 }
 
+// Most shops made a plain sheet of their own. Whatever holds the same numbers counts as one shape.
+function sameShapes() {
+  const found = new Map<string, T.BufferGeometry>(),
+    known = new Map<T.BufferGeometry, T.BufferGeometry>()
+  return (g: T.BufferGeometry) => {
+    let same = known.get(g)
+    if (!same) {
+      const parts = Object.entries({ ...g.attributes, index: g.index })
+      const numbers = parts
+        .map(([name, a]) =>
+          a instanceof T.BufferAttribute
+            ? `${name} ${a.itemSize} ${a.normalized} ${a.array.constructor.name} ${a.array}`
+            : `${name} ${a ? g.uuid : 'none'}`,
+        )
+        .sort()
+        .join('|')
+      same = found.get(numbers) ?? g
+      found.set(numbers, same)
+      known.set(g, same)
+    }
+    return same
+  }
+}
+
 // Draws the windows at once for which `are` holds, where `away` is how far off the nearest of a
 // plane is. With `street` each pane knows its spot, and shows what lies opposite.
 function together(
@@ -416,11 +440,13 @@ function together(
 ) {
   const chosen = new Set<Sheet>()
   const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
+  const shapeOf = sameShapes()
   for (const s of sheets)
     for (const p of s.panes) {
-      const alike = shapes.get(p.mesh.geometry)
+      const shape = shapeOf(p.mesh.geometry)
+      const alike = shapes.get(shape)
       if (alike) alike.push({ s, p })
-      else shapes.set(p.mesh.geometry, [{ s, p }])
+      else shapes.set(shape, [{ s, p }])
     }
   const [first] = sheets
   const material =
