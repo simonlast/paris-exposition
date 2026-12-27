@@ -58,6 +58,7 @@ import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
+import { archedSwords, lowBamboo, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -2025,6 +2026,9 @@ const species = {
   thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  lowBamboo: { grow: lowBamboo, near: 13, whole: 9, coarse: 2, forms: 3 },
+  spottedLaurel: { grow: spottedLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
+  archedSwords: { grow: archedSwords, near: 13, plain: 26, coarse: 1.8, forms: 4 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
   sapling: { grow: sapling, reach: 2, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
@@ -2052,6 +2056,9 @@ const singles = new Set<Species>([
   'roundleaf',
   'jointGrass',
   'waterSwords',
+  'lowBamboo',
+  'spottedLaurel',
+  'archedSwords',
   'ball',
   'olive',
   'bronze',

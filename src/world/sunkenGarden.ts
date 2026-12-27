@@ -80,6 +80,8 @@ export const stream = {
   ]),
 }
 export const waters = [upper, lower, stream]
+// Where the upper pond runs over low ledges of rock into the next one, in five steps (A45450).
+export const cascade = { west: -217.95, east: -215.25, top: -160.95, foot: -159.35, steps: 5 } as const
 // The walk through the valley, about 4 m wide.
 export const walk = moved([
   [-206.4, -172.4],
@@ -170,6 +172,11 @@ export function flight(x: number, z: number) {
 export function earth(x: number, z: number) {
   if (above(x, z)) return 0
   const base = walkLevel(z)
+  const { west, east, top, foot, steps } = cascade
+  if (x > west && x < east && z > top && z < foot) {
+    const step = Math.floor(((z - top) / (foot - top)) * steps + 1) / (steps + 1)
+    return upper.level - 0.1 + (lower.level - upper.level) * step
+  }
   for (const { line, level } of waters)
     if (inside(line, x, z)) return level - 0.2 - 0.6 * smooth(clamp(off(line, x, z) / 0.9))
   if (inside(walk, x, z)) return base

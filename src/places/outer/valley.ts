@@ -4,9 +4,11 @@ import { stillSheet } from '../cours/pool.ts'
 import { bush, conifer, dice, turfed } from '../../plants/gardens.ts'
 import { grow } from '../../plants/bedding.ts'
 import {
+  cascade,
   earth,
   flight,
   inside,
+  lower,
   off,
   onGangway,
   stairs,
@@ -94,15 +96,15 @@ function ground(f: Form) {
 }
 // A stone of the rockery: a ball cut by a dozen planes, with worn edges and a rough skin, wider than
 // it is tall.
-function rock(f: Form, x: number, y: number, z: number, size: number) {
-  const tall = size * (0.55 + 0.35 * f.random()),
+function rock(f: Form, x: number, y: number, z: number, size: number, flat = 1, hex?: number) {
+  const tall = flat * size * (0.55 + 0.35 * f.random()),
     turn = 6.3 * f.random(),
     seed = 40 * f.random()
   const cuts = Array.from({ length: 13 }, (_, i) => {
     const up = i < 2 ? 0.9 : 1.7 * f.random() - 0.75,
       a = 2.4 * i + f.random()
-    const flat = Math.sqrt(Math.max(0, 1 - up * up))
-    return [flat * Math.cos(a), up, flat * Math.sin(a), 0.68 + 0.3 * f.random()]
+    const level = Math.sqrt(Math.max(0, 1 - up * up))
+    return [level * Math.cos(a), up, level * Math.sin(a), 0.68 + 0.3 * f.random()]
   })
   const [n, m] = size > 0.32 ? [22, 11] : [14, 7]
   const reach = (p: number, q: number): XYZ => {
@@ -140,7 +142,11 @@ function rock(f: Form, x: number, y: number, z: number, size: number) {
       }),
     )
   }
-  f.use('stone', [0x8d8674, 0x9c9583, 0x7b7565, 0xa59c86][Math.floor(4 * f.random())], f.vary(0.12))
+  f.use(
+    'stone',
+    hex ?? [0x8d8674, 0x9c9583, 0x7b7565, 0xa59c86][Math.floor(4 * f.random())],
+    f.vary(0.12),
+  )
   for (let j = 0; j < m; j++)
     for (let i = 0; i < n; i++)
       for (const t of [
@@ -194,13 +200,34 @@ function rocks(f: Form) {
         rock(f, x, level - 0.16, z, 0.2 + 0.36 * f.random() ** 2)
       }
     })
-  // The upper pond runs over a low dam of stones into the next one.
-  for (let i = 0; i < 105; i++) {
+  // The upper pond runs over a low dam of stones into the next one. East of the fall they lie in
+  // the bank under the plants.
+  for (let i = 0; i < 60; i++) {
     const t = f.random(),
       down = f.random()
-    const [x, z] = [-218.6 + 7.2 * t, -160.9 - 0.5 * t + 1.2 * down]
+    const [x, z] = [-215.1 + 3.7 * t, -160.9 - 0.5 * t + 1.2 * down]
     rock(f, x, upper.level - 0.2 - 0.62 * down * down, z, 0.24 + 0.3 * f.random())
   }
+  // The ledges of the fall, dark where the water runs over them.
+  const { west, east, top, foot, steps: ledges } = cascade
+  for (let k = 0; k <= ledges; k++)
+    for (let x = west - 0.3; x < east + 0.3; x += 0.3 + 0.22 * f.random()) {
+      const z = top - 0.1 + ((foot - top + 0.15) * k) / ledges + 0.12 * (f.random() - 0.5)
+      const y = upper.level - 0.02 + ((lower.level - upper.level) * k) / ledges
+      rock(f, x, y - 0.13, z, 0.3 + 0.16 * f.random(), 0.42, [0x4b4538, 0x575040, 0x3f3b31][k % 3])
+    }
+  // Those that stand out in A45450, dry and pale: the pile under the bamboo, and a block by itself.
+  for (const [x, y, z, size, flat, hex] of [
+    [-216.15, -1.86, -160.2, 0.58, 0.5, 0x8d8674],
+    [-216.95, -1.72, -160.35, 0.27, 0.9, 0x8d8674],
+    [-215.85, -1.66, -160.5, 0.3, 0.9, 0x7b7565],
+    [-216.4, -1.72, -160.55, 0.4, 0.7, 0x7b7565],
+    [-217.1, -1.57, -161.2, 0.22, 0.5, 0xa59c86],
+    [-216.65, -2.14, -159.65, 0.36, 0.5, 0x8d8674],
+    [-215.95, -2.22, -159.2, 0.25, 1.2, 0xc4bca6],
+    [-215.35, -2.24, -159.15, 0.2, 0.7, 0xa59c86],
+  ] as const)
+    rock(f, x, y, z, size, flat, hex)
   // Larger ones up the banks, more on the west side, where the plan draws a wall of them.
   for (let i = 0; i < 230; i++) {
     const [x, z] = [
@@ -210,6 +237,8 @@ function rocks(f: Form) {
     const y = earth(x, z)
     if (y > -0.35 || !free(x, z, 0.5) || inside(walk, x, z) || off(walk, x, z) < 0.55) continue
     if (waters.some(({ line }) => inside(line, x, z)) || (x > -214 && f.random() < 0.6)) continue
+    // The fall has its own.
+    if (x > west - 0.7 && x < east + 1 && z > top - 0.5 && z < foot + 1) continue
     rock(f, x, y - 0.08, z, 0.35 + 0.45 * f.random())
   }
 }
@@ -312,55 +341,51 @@ export function valleyPlants() {
   ])
     conifer(x, z, w, h, earth(x, z))
   const low = (x: number, z: number) => earth(x, z) - 0.02
-  // A broad tuft of bamboo on the rocks between the ponds.
+  // A broad low clump of bamboo on the rocks of the fall.
+  grow('lowBamboo', [{ x: -216.2, y: -1.62, z: -160.35, size: 1.02, turn: 0.4 }])
+  // Arching tufts by the bow of the boat and at the foot of the gangway, a few irises among them.
   grow(
-    'bamboo',
+    'archedSwords',
     [
-      [-216.5, -160.3],
-      [-216.2, -160.1],
-      [-216.4, -159.9],
-    ].map(([x, z]) => ({
+      [-214.7, -160.75, 1],
+      [-214.2, -160.6, 1.05],
+      [-213.8, -160.8, 0.95],
+      [-212.4, -160.5, 1],
+      [-212.0, -160.7, 0.9],
+      [-212.7, -160.9, 0.85],
+    ].map(([x, z, size]) => ({ x, y: low(x, z), z, size, turn: 6.3 * r() })),
+  )
+  grow(
+    'waterSwords',
+    [-214.45, -214, -213.6].map((x) => ({
       x,
-      y: low(x, z),
-      z,
-      size: 0.42 + 0.1 * r(),
-      height: 0.3 + 0.05 * r(),
+      y: low(x, -160.9),
+      z: -160.9,
+      size: 0.85,
       turn: 6.3 * r(),
     })),
   )
-  // Irises in two clumps, by the bow of the boat and at the foot of the gangway.
+  // The laurel with pale spotted leaves at the water, and a dark dense shrub between it and the gangway.
   grow(
-    'waterSwords',
-    Array.from({ length: 17 }, (_, i) => {
-      const [a, b] = i < 9 ? [-214.3, -160.3] : [-212.35, -160.55]
-      const [x, z] = [a + 0.9 * (r() - 0.5), b + 0.4 * (r() - 0.5)]
-      return { x, y: low(x, z), z, size: 0.7 + 0.3 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() }
-    }),
-  )
-  // The laurel with pale spotted leaves, and a dark dense shrub between it and the gangway.
-  grow(
-    'laurel',
-    Array.from({ length: 7 }, (_, i) => {
-      const [x, z] = [
-        -214.45 + 0.5 * Math.cos(2.4 * i) * Math.sqrt(i / 6),
-        -159.4 + 0.4 * Math.sin(2.4 * i),
-      ]
-      return {
-        x,
-        y: low(x, z),
-        z,
-        size: 0.5 + 0.12 * r(),
-        height: 0.36 + 0.06 * r(),
-        turn: 6.3 * r(),
-        colour: 0xd8d8a8,
-      }
-    }),
+    'spottedLaurel',
+    [
+      [-214.75, -159.25, 0.95],
+      [-214.25, -159.2, 1.12],
+      [-213.85, -159.35, 0.95],
+    ].map(([x, z, size]) => ({
+      x,
+      y: lower.level + 0.02,
+      z,
+      size,
+      height: 1.05 * size,
+      turn: 6.3 * r(),
+    })),
   )
   for (const [x, z, w, h] of [
-    [-213.6, -160.1, 0.5, 0.85],
-    [-213.1, -160.4, 0.55, 0.95],
-    [-212.75, -160.1, 0.45, 0.7],
-    [-213.2, -159.7, 0.45, 0.6],
+    [-213.6, -160.1, 0.5, 1.05],
+    [-213.1, -160.4, 0.6, 1.15],
+    [-212.75, -160.1, 0.5, 0.9],
+    [-213.2, -159.7, 0.5, 0.8],
   ])
     bush(x, z, w, h, low(x, z), true)
   // The tall shrub that stands before the corner of the house, and the close ones behind the bed.
