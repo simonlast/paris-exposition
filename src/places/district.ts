@@ -26,6 +26,7 @@ import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
 import { paintedStone } from '../renderer/paintedStone.ts'
+import { roomFinish } from '../renderer/roomFinish.ts'
 import { facadeFinish } from '../renderer/facade.ts'
 import { pylon } from './bridge/pylon'
 import { gantPanes } from './gant/gantDisplay'
@@ -244,6 +245,11 @@ export function* pavilions(
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
     if (obj.material.userData.smooth) return
+    if (obj.material.userData.room) {
+      if (obj.material.userData.room === 'stone') obj.material.color.setScalar(1)
+      roomFinish(obj.material, finishes.facade.stone, finishes.facade.wear)
+      return
+    }
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
       return
