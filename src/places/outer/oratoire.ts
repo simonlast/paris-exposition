@@ -10,9 +10,9 @@ import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
 // first bays of the ring. The right half is the same turned over, and the back carries on, which is
 // inferred. The belfry is cut off by the plate above its sill: its walls and cap are the plainest.
 // Timber beside the white boards in the same shade: browner and duller than fresh oak (A47139).
-const honey = 0x988a69,
-  pale = 0xa99d7e,
-  dark = 0x64503a,
+const honey = 0x988368,
+  pale = 0xa8957b,
+  dark = 0x634b39,
   lime = 0xaaa89c,
   stone = 0xb4aea0
 // Weathered nearly to grey: beside the plaster they are half as bright (A47139).
@@ -93,7 +93,7 @@ function log(f: Form, x: number, z: number, r: number) {
   const k = f.random(),
     sunk = r * 0.945
   f.board([0, 1, 0], () => {
-    f.use('oak', k > 0.5 ? honey : 0x89795a, f.vary(0.16))
+    f.use('oak', k > 0.5 ? honey : 0x887258, f.vary(0.16))
     f.lathe(
       x,
       z,
@@ -381,7 +381,7 @@ function porchGable(f: Form) {
       thick,
       8,
     )
-  f.use('oak', 0x8d7a57)
+  f.use('oak', 0x8c7356)
   f.slab(
     [
       ...round(0, arch.y, arch.r + 0.035, 40, 0, Math.PI),
@@ -394,7 +394,7 @@ function porchGable(f: Form) {
   )
   hoop(arch.y, arch.r + 0.02, 0.018, 0.105, 0, Math.PI)
   hoop(arch.y, arch.r - 0.02, 0.014, 0.105, 0, Math.PI)
-  f.use('oak', 0x8d7350)
+  f.use('oak', 0x8c6d4f)
   hoop(eye.y, eye.r, 0.026, 0.055, 0, 2.03 * Math.PI)
   // A cross with a ray in every corner, before the dark.
   f.board([0, 1, 0], () => {
