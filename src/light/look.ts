@@ -25,15 +25,16 @@ export const globalLook = {
   // A photograph without sky is printed until that part reaches at least this. In the plates of
   // covered walks and rooms it always has the same pale tone, where the eye would see dusk.
   print: 0.5,
-  // Film: balance, contrast round middle grey, foot, lift of the black, and a shoulder that
-  // starts early and ends below white, so that sunlit walls keep their grain.
+  // Film: balance, contrast round middle grey, foot, lift of the black, and a shoulder from `knee` on.
+  // Each doubling of the light above it adds the same step, `soft` times .7, so that pale ground, plaster
+  // and stone in the sun stay apart and below white. Simon found the one before a touch blown out
+  // (27 December 2026): it pressed them all together near its end.
   balance: [1.032, 1, 0.95] as [number, number, number],
   gamma: 1.24,
   foot: 0.0005,
   black: 0.005,
   knee: 0.2,
-  white: 0.9,
-  far: 7,
+  soft: 0.2,
   keep: 0.35,
 }
 
@@ -54,9 +55,10 @@ export const walkWhites = [0.99, 1.01, 1.05] as const
 // `hold` for the walk. Where sunlit stone and gravel fill the view, its carving went flat and pale
 // at what suits a photograph, whose frame seldom holds so much of them.
 const walkHold = 0.76
-// The most the eye opens high above the ground: as for sunlit gravel, in units of `looked`. Sun and
-// sky together light level ground 2.1 times as much as the sky alone, and pale gravel has paint .6.
-export const aloftHold = walkHold / (0.6 * 2.1)
+// The most the eye opens high above the ground: as for white plaster in the sun, in units of `looked`. Sun and
+// sky together light level ground 2.1 times as much as the sky alone, and plaster has paint .9. Held for pale
+// gravel, .6, walls and roofs from above were half a stop brighter than on foot, and no crown needs that.
+export const aloftHold = walkHold / (0.9 * 2.1)
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
@@ -87,9 +89,8 @@ const f = (v: number) => v.toFixed(5)
 // From exposed linear light to linear light on the screen.
 export const filmGLSL = `
    vec3 lookShoulder(vec3 y){
-    const float knee=${f(globalLook.knee)},room=${f(globalLook.white - globalLook.knee)},far=${f(globalLook.far)};
-    vec3 u=min(max(y-knee,0.)/room,far);
-    return mix(y,knee+room*u*(1.+u/(far*far))/(1.+u),step(knee,y));
+    const float knee=${f(globalLook.knee)},soft=${f(globalLook.soft)};
+    return min(y,knee+soft*log(1.+max(y-knee,0.)/soft));
    }
    vec3 lookFilm(vec3 c){
     c*=vec3(${globalLook.balance.map(f)});
@@ -133,6 +134,8 @@ export const exposureGLSL = `
     // Without sky it is printed as light as a photograph is. That comes in little by little
     // while one turns, over the last six spots of sky.
     float print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
+    // No more than twice: a dark wall under a roof once came out fifty times as bright as beside a window.
+    print=min(print,2.*even);
     even=pow(pow(even,4.)+pow(print,4.),.25);
     return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
    }
