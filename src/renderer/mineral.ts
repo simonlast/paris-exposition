@@ -12,11 +12,11 @@ import type { GroundTextures } from '../ground/textures.ts'
 import { site as limoges, turn as limogesDegrees } from '../world/limogesSite.ts'
 import { basin, fit, garden } from '../places/south/sevresSites.ts'
 
-// The middle of the bird garden on the ground, and the turn that lays its walls along x.
+// The middle of the loose gravel in the bird garden, and the turn that lays its walls along x.
 const birdTurn = (origin.bearing * Math.PI) / 180
 const [birdCos, birdSin] = [Math.cos(birdTurn), Math.sin(birdTurn)]
 const birdSide = `mat2(${birdCos.toFixed(5)},-${birdSin.toFixed(5)},${birdSin.toFixed(5)},${birdCos.toFixed(5)})`
-const [birdX, birdZ] = [(parterre.left + parterre.right) / 2, parterre.z + 1]
+const [birdX, birdZ] = [(parterre.left + parterre.right) / 2, parterre.z + 4.5]
 const birdGarden = [
   origin.x + birdCos * birdX - birdSin * birdZ,
   origin.z + birdSin * birdX + birdCos * birdZ,
@@ -474,8 +474,9 @@ ${village}
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
         float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
-        // Loose brownish gravel with dark grit lay round the beds of the bird garden (A45409S).
-        vec2 birds_=abs(${birdSide}*(p-vec2(${birdGarden})))-vec2(14.,9.)+2.*(midWear.rb-.5);
+        // Loose brownish gravel with dark grit lay before the beds of the bird garden (A45409S).
+        // Behind them, along the portico of Saint-Pons, the walk was pale and even (A45606S).
+        vec2 birds_=abs(${birdSide}*(p-vec2(${birdGarden})))-vec2(14.,5.5)+2.*(midWear.rb-.5);
         float aviary_=1.-smoothstep(-1.5,1.5,max(birds_.x,birds_.y));
         // The paths of the Limoges garden: loose grit, pale and clean in June (A45563S), grey in October (A47895S).
         float nivet_=1.-smoothstep(7.3,7.7,length(p-vec2(${limogesPaths})));
