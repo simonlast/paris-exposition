@@ -27,7 +27,7 @@ side=np.abs(X_);hl=np.where(Z_>.075,hl,np.maximum(hl-(.075-Z_)*2.2,.652));jaw=.5
 DA=np.maximum(DA,((side-.081)*x[6]).reshape(n_)).astype('f4')
 W_=sm((hl-Y_)/.012+.5)*sm((Z_-.028)/.040)*sm((Y_-jaw+.016)/.022);W_=(W_*sm((.158-np.linalg.norm(g-c,axis=1))/.02)).reshape(n_)
 # her hair rises from the brow instead of standing over it like a cap, and the old chin under the new one goes back into the neck
-rim=sm((.150-np.linalg.norm(g-c,axis=1))/.035);rise=.0012+.42*np.maximum(Y_-hl,0)*x[6]+np.maximum(.062-Z_,0)*1.0+(1-rim)*.05;ab=((Y_>hl-.012)&(Z_>-.02)).reshape(n_);DO=np.where(ab,np.maximum(DO,DA-rise.reshape(n_)),DO)
+rim=sm((.150-np.linalg.norm(g-c,axis=1))/.035);rise=.0006+.20*np.maximum(Y_-hl,0)*x[6]+np.maximum(.062-Z_,0)*1.0+(1-rim)*.05;ab=((Y_>hl-.012)&(Z_>-.02)).reshape(n_);DO=np.where(ab,np.maximum(DO,DA-rise.reshape(n_)),DO)
 DO=DO+(.024*sm((Z_-.045)/.045)*sm((Y_-jaw+.060)/.045)*(Y_<jaw+.03)*rim).reshape(n_);RM=rim.reshape(n_);DO=DO*(1-RM)+nd.gaussian_filter(DO,1.2)*RM
 NK=np.clip(1-np.abs(Y_-jaw+.02)/.05,0,1).reshape(n_)*(Z_<.13).reshape(n_)*RM;DO=DO*(1-NK)+nd.gaussian_filter(DO,4)*NK
 D=DO*(1-W_)+DA*W_
@@ -37,8 +37,8 @@ from skimage.measure import marching_cubes
 import manifold3d as m3
 v2,f2,_,_=marching_cubes(np.pad(S,1,constant_values=.05),0);v2=(v2-1)*h+lo;m=trimesh.Trimesh(v2,f2,process=False);m.invert() if m.volume<0 else None
 M=lambda v,f:m3.Manifold(m3.Mesh64(v.astype(float),f.astype('u8')));new=M(m.vertices,m.faces);her=M(V,F_);ball=m3.Manifold.sphere(.164,96).translate(tuple(c));print(new.status(),her.status())
-r=(her-ball)+(new^ball);c_=r.decompose();c_.sort(key=lambda p:-p.volume());print([round(p.volume()*1e6,1) for p in c_[:4]]);o=c_[0].to_mesh64();v9,f9=np.array(o.vert_properties)[:,:3],np.array(o.tri_verts).astype('i4')
+r=((her-ball)+(new^ball)).simplify(2e-5);c_=r.decompose();c_.sort(key=lambda p:-p.volume());print([round(p.volume()*1e6,1) for p in c_[:4]]);o=c_[0].to_mesh64();v9,f9=np.array(o.vert_properties)[:,:3],np.array(o.tri_verts).astype('i4')
 import scipy.sparse as ss # the seam of the ball is evened
 e=trimesh.Trimesh(v9,f9,process=False).edges_unique;A_=ss.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v9),)*2).tocsr();A_=ss.diags(1/np.maximum(np.asarray(A_.sum(1)).ravel(),1))@A_;ww=sm((.009-np.abs(np.linalg.norm(v9-c,axis=1)-.164))/.004)
-for k in range(30):v9=v9+(A_@v9-v9)*(ww*(.5 if k%2==0 else -.505))[:,None]
+for k in range(90):v9=v9+(A_@v9-v9)*(ww*(.5 if k%2==0 else -.505))[:,None]
 np.savez(OUT,v=v9,f=f9)
