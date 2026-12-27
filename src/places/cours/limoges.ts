@@ -729,33 +729,8 @@ function borders(f: Form) {
       [0, 3, 4, 5],
     )
   edge(island, [])
-  // Gravel between them, and the smooth walk all round. A47895S.
-  const flat = (line: P[], y: number) => {
-    for (const [a, b, c] of T.ShapeUtils.triangulateShape(
-      line.map((p) => new T.Vector2(...p)),
-      [],
-    ).map((t) => t.map((i) => line[i]))) {
-      const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0
-      const p = ([u, v]: P): XYZ => [u, y, v]
-      if (up) f.tri(p(a), p(b), p(c))
-      else f.tri(p(a), p(c), p(b))
-    }
-  }
-  f.use('roughcast', 0xbdb7aa)
-  flat(
-    [
-      [4.5, 2.02],
-      [11.2, 5.52],
-      [14.25, 5.5],
-      [6.62, 1.2],
-      [6.62, -1.2],
-      [14.25, -5.5],
-      [11.2, -5.52],
-      [4.5, -2.02],
-    ],
-    0.014,
-  )
-  // Loose stones on it, a pea to a cherry in size.
+  // Between them lies the gravel of the ground (mineral.ts), and a smooth walk goes all round.
+  // A47895S. Loose stones on it, a pea to a cherry in size.
   for (let i = 0; i < 5200; i++) {
     const u = 4.62 + 7.6 * f.random()
     const outer = Math.min(5.4, 2.02 + ((u - 4.62) * 3.5) / 6.58) - 0.12,
@@ -765,17 +740,17 @@ function borders(f: Form) {
     const r = 0.005 + 0.008 * f.random() ** 2,
       turn = 6.3 * f.random(),
       long = 1 + 0.5 * f.random()
-    f.use('stone', [0xd6cfc1, 0xcac3b6, 0xddd7ca, 0xc0b8a9][i % 4], f.vary(0.08))
+    f.use('stone', [0xc4bfb0, 0xa9a596, 0xd6d1c3, 0x8f8b7d][i % 4], f.vary(0.08))
     const ring = [0, 1, 2, 3].map((k): XYZ => {
       const a = turn + (k * Math.PI) / 2,
         w = r * (k % 2 ? 1 : long) * (0.8 + 0.4 * f.random())
-      return [u + w * Math.cos(a), 0.014 + 0.35 * r, v + w * Math.sin(a)]
+      return [u + w * Math.cos(a), 0.003 + 0.35 * r, v + w * Math.sin(a)]
     })
-    const top: XYZ = [u + 0.3 * r, 0.014 + (0.9 + 0.4 * f.random()) * r, v]
+    const top: XYZ = [u + 0.3 * r, 0.003 + (0.9 + 0.4 * f.random()) * r, v]
     ring.forEach(([x, y, z], k) => {
       const [X, Y, Z] = ring[(k + 1) % 4]
       f.tri(top, [X, Y, Z], [x, y, z])
-      f.quad([x, y, z], [X, Y, Z], [X, 0.012, Z], [x, 0.012, z])
+      f.quad([x, y, z], [X, Y, Z], [X, -0.005, Z], [x, -0.005, z])
     })
   }
   f.use('stone', 0xcfc7b6)
