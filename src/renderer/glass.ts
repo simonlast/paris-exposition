@@ -98,6 +98,9 @@ const remembered = 4e6
 const vertexShader = `#ifdef OPPOSITE
 attribute float opposed;flat varying float spot;
 #endif
+#ifdef FADES
+attribute float fades;flat varying float faded;
+#endif
 attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
@@ -110,6 +113,9 @@ void main(){
   coat=silver;
   #ifdef OPPOSITE
     spot=opposed;
+  #endif
+  #ifdef FADES
+    faded=fades;
   #endif
   // No two panes hang quite alike.
   own=fract(sin(m[3].x*vec4(12.99,78.23,37.72,9.15)+m[3].z*vec4(39.35,11.14,83.16,51.71)+m[3].y*7.31)*43758.5453);
@@ -168,6 +174,9 @@ const pane = `
 // the glass and where it is lost in the distance it runs along a straight line in the picture,
 // and its depth changes evenly on the way.
 const fragmentShader = `${varyings}uniform sampler2D reflection,depths;uniform mat4 project;uniform vec4 plane;uniform vec4 part;uniform float trust;flat varying float spot;
+#ifdef FADES
+flat varying float faded;
+#endif
 ${oppositeGLSL}
 float deep(vec2 p){ return textureLod(depths,clamp(p*part.xy,part.zw,part.xy-part.zw),0.).r; }
 // What the window's own mirror shows, and in \`has\` whether that place is in it.
@@ -205,7 +214,11 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
 }
 void main(){${bend}
   vec3 mirrored=daylight;
-  if(shown>0.){
+  float shows=shown;
+  #ifdef FADES
+    shows*=faded;
+  #endif
+  if(shows>0.){
     float has=0.,known=0.;
     vec3 seen=trust>0.?mirror(sight,n,ray,has):vec3(0.);
     has=trust>1.?1.:has*trust;
@@ -213,7 +226,7 @@ void main(){${bend}
       vec3 street=oppositeLight(at,ray,int(spot+.5),known);
       seen=mix(mix(daylight*${dim.toFixed(3)},street,known),seen,has);
     }
-    mirrored=mix(daylight,seen,shown);
+    mirrored=mix(daylight,seen,shows);
   }${pane}
 }`
 
@@ -387,10 +400,13 @@ type Sheets = Sheet[] & { street: Street }
 // the air that is nearly every one, so all of one shape are drawn at once. Only where the
 // visitor stands decides which they are, so nothing changes when the eye turns.
 export const glints = (scene: T.Scene, sheets: Sheets) =>
-  together(scene, sheets, 'shop windows far away', (s, size, away) => s.widest * size < least * away)
+  together(scene, sheets, 'shop windows far away', (s, size, away) =>
+    s.widest * size < least * away ? 1 : undefined,
+  )
 
-// Windows large enough to show the street, and too small for a mirror of their own. They differ
-// only in the spot whose picture they look into, so they are drawn at once as well.
+// Windows large enough to show something of the street, and too small for a mirror of their own.
+// They differ only in the spot whose picture they look into and in how much they show of it, so
+// they are drawn at once as well.
 function streetOnly(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   return together(
@@ -399,7 +415,8 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     'shop windows with the street',
     (s, size, away) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
-      return across >= full && across <= own[s.coat ? 'coat' : 'clear'][0]
+      if (across < least || across > own[s.coat ? 'coat' : 'clear'][0]) return
+      return T.MathUtils.smoothstep(across, least, full)
     },
     street,
   )
@@ -429,16 +446,17 @@ function sameShapes() {
   }
 }
 
-// Draws the windows at once for which `are` holds, where `away` is how far off the nearest of a
-// plane is. With `street` each pane knows its spot, and shows what lies opposite.
+// Draws the windows at once for which `shows` tells how much they show of what lies opposite, where
+// `away` is how far off the nearest of a plane is. With `street` each pane knows its spot, and
+// shows as much of that. Without it they all show plain daylight.
 function together(
   scene: T.Scene,
   sheets: Sheets,
   name: string,
-  are: (s: Sheet, size: number, away: number) => boolean,
+  shows: (s: Sheet, size: number, away: number) => number | undefined,
   street?: Street,
 ) {
-  const chosen = new Set<Sheet>()
+  const chosen = new Map<Sheet, number>()
   const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
   const shapeOf = sameShapes()
   for (const s of sheets)
@@ -456,7 +474,10 @@ function together(
       first.material.uniforms.daylight.value,
       sheets.street.uniforms,
     )
-  if (street && material) material.uniforms.shown.value = 1
+  if (street && material) {
+    material.uniforms.shown.value = 1
+    material.defines.FADES = 1
+  }
   const sets = [...shapes].map(([shape, panes]) => {
     const own = street
       ? withSpots(
@@ -464,6 +485,8 @@ function together(
           panes.map(({ p }) => p),
         )
       : shape
+    const fades = new T.InstancedBufferAttribute(new Float32Array(panes.length), 1)
+    if (street) own.setAttribute('fades', fades.setUsage(T.DynamicDrawUsage))
     const mesh = new T.InstancedMesh(own, material, panes.length)
     mesh.name = name
     // Before the nearer windows, which may stand in front of these.
@@ -473,7 +496,7 @@ function together(
     mesh.frustumCulled = false
     mesh.visible = false
     scene.add(mesh)
-    return { mesh, panes }
+    return { mesh, panes, fades }
   })
   const from = new T.Vector3(Infinity, 0, 0)
   let tall = 0
@@ -482,14 +505,30 @@ function together(
     if (from.equals(eye) && tall === size) return chosen
     from.copy(eye)
     tall = size
-    let changed = false
+    let changed = false,
+      fading = false
     for (const s of sheets) {
-      const now = are(s, size, s.box.distanceToPoint(eye))
-      if (now === chosen.has(s)) continue
-      changed = true
-      if (now) chosen.add(s)
-      else chosen.delete(s)
+      const now = shows(s, size, s.box.distanceToPoint(eye)),
+        had = chosen.get(s)
+      if (now === had) continue
+      if (now === undefined || had === undefined) changed = true
+      else fading = true
+      if (now === undefined) chosen.delete(s)
+      else chosen.set(s, now)
     }
+    if (street && (changed || fading))
+      for (const { panes, fades } of sets) {
+        let n = 0,
+          other = false
+        for (const { s } of panes) {
+          const now = chosen.get(s)
+          if (now === undefined) continue
+          const fade = Math.fround(now)
+          other ||= fades.array[n] !== fade
+          fades.array[n++] = fade
+        }
+        if (other) fades.needsUpdate = true
+      }
     if (!changed) return chosen
     for (const { mesh, panes } of sets) {
       let n = 0
