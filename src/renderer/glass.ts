@@ -79,7 +79,7 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // Only what one thing hides behind another is missing then, and the grain grows coarser. This
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
-const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 2, gone: 0.06 } }
+const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 6, gone: 0.18 } }
 // Those of a large window are counted for a picture this high, as a finer one shows a gap no wider.
 const counted = 1000
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
