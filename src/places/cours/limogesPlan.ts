@@ -57,6 +57,10 @@ export const limoges = {
   // Kiosk R 42b, an octagon: half its width, half of each long side, and the eave.
   // It stands midway between two trunks, where the sight line of A45563S crosses their row.
   kiosk: { x: -2.92, z: -9.5, half: 2.09, flat: 1.23, eave: 2.6 },
+  // The café south of the garden, by its boards. Plan VI gives its size, A47895S its place.
+  cafe: { from: -7.95, to: 2.15, north: 12.15, south: 15.3, top: 3.3 },
+  // A low fence of laths before it.
+  laths: { from: -5.6, to: -3.2, v: 9.7 },
 }
 const turn = (limoges.turn * Math.PI) / 180
 export const limogesFrame = (x: number, z: number) => {
@@ -64,7 +68,7 @@ export const limogesFrame = (x: number, z: number) => {
     dz = z - limoges.site.z
   return [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)]
 }
-const { hall, rear, pier, porch, stair, basin, bays, peacock, floor, kiosk } = limoges
+const { hall, rear, pier, porch, stair, basin, bays, peacock, floor, kiosk, cafe, laths } = limoges
 export function limogesHeight(x: number, z: number) {
   const v = Math.abs(z)
   if (x > porch.x0 && x < porch.x1 && v <= porch.half) return floor
@@ -95,6 +99,8 @@ export function limogesHit(x: number, z: number, pad: number) {
     (inside(-2.75, -2.4, z, z) || inside(-0.85, -0.5, z, z))
   )
     return true
+  if (inside(cafe.from + 0.28, cafe.to - 0.28, cafe.north + 0.28, cafe.south - 0.28)) return true
+  if (inside(laths.from, laths.to, laths.v, laths.v)) return true
   if (inside(0, basin.end, -basin.half, basin.half)) return true
   if (bays.some(([u, w]) => Math.hypot(x - u, z - w) < 0.15 + pad)) return true
   return Math.hypot(x - peacock.x, z - peacock.z) < 0.85 + pad

@@ -5,6 +5,7 @@ import { paintedForm, painting } from '../../kit/paintings.ts'
 import { group } from '../../kit/kit.ts'
 import { chair } from '../../kit/furniture/index.ts'
 import { limoges } from './limogesPlan.ts'
+import { cafePot, limogesCafe } from './limogesCafe.ts'
 import { kioskTiles, tiledKiosk } from './tiledKiosk.ts'
 import { drawing, frame, railScale, railWide, reeds } from './limogesRail.ts'
 import { Form, type XYZ } from './form.ts'
@@ -790,6 +791,7 @@ export function limogesPavilion(f = new Form(74)) {
   borders(f)
   lamp(f)
   tiledKiosk(f)
+  limogesCafe(f)
   return f
 }
 
@@ -890,5 +892,17 @@ export function limogesGarden() {
     const [u, v] = [peacock.x + 0.62 * Math.cos(a), peacock.z + 0.62 * Math.sin(a)]
     thicket('foliage', [u - 0.12, v], [u + 0.12, v], 3, { size: 0.4, depth: 0.25 })
   }
+  // Leaves over the pot by the café's door.
+  grow(
+    'ivyGreen',
+    Array.from({ length: 9 }, (_, i) => ({
+      x: cafePot.u + 0.08 * Math.cos(2.4 * i),
+      y: cafePot.y,
+      z: cafePot.v + 0.08 * Math.sin(2.4 * i),
+      size: 0.7 + 0.3 * r(),
+      height: 0.8 + 0.4 * r(),
+      turn: 6.3 * r(),
+    })),
+  )
   for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0)
 }
