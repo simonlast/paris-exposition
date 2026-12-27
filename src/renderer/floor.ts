@@ -21,6 +21,11 @@ export async function loadFloor() {
   map.minFilter = T.LinearMipmapLinearFilter
   map.anisotropy = 4
   map.needsUpdate = true
+  // Unpacked it takes 134 MB.
+  map.onUpdate = () => {
+    map.onUpdate = null
+    image.close()
+  }
   floorUniforms.floorMap.value = map
 }
 // Which place a spot lies in: its corner, its size, the texels to a metre, where it lies

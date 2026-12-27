@@ -1,6 +1,6 @@
 # Trees and planting
 
-Stream C of [the realism plan](../../REALISM.md). Before is on the left.
+Stream C of [the realism plan](../../docs/history/REALISM.md). Before is on the left.
 
 ![Trees](planting/trees.jpg)
 ![Gardens](planting/gardens.jpg)

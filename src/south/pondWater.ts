@@ -73,6 +73,8 @@ export function pondWater() {
                  outgoingLight+=lit*4.*pow(max(0.,dot(ray,toSun)),350.);
                #endif
              }
+             // The colour is only a mark. A photograph's bare paint takes water as dark glass.
+             diffuseColor.rgb=vec3(.02);
            }
          }
          #endif

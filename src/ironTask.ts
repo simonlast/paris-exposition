@@ -1,3 +1,4 @@
+import { owned } from './marquetry/handed.ts'
 import * as T from 'three'
 import { pedestalLayerCount } from './bridgeCandelabrum.ts'
 import { castingLayers } from './bridgeIron.ts'
@@ -14,7 +15,7 @@ export function beginIron() {
     return new Promise<IronData>((resolve, reject) => {
       worker.onerror = (event) => reject(new Error(event.message || 'Cannot build bridge ironwork'))
       worker.onmessageerror = () => reject(new Error('Cannot transfer bridge ironwork'))
-      worker.onmessage = (event: MessageEvent<IronData>) => resolve(event.data)
+      worker.onmessage = (event: MessageEvent<IronData>) => resolve(owned(event.data))
     }).finally(() => worker.terminate())
   }
   // Nobody may be waiting yet when it fails, so the error is handed over as a value.

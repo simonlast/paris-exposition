@@ -1,3 +1,4 @@
+import { cutting } from '../renderer/cutting.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
@@ -165,9 +166,9 @@ import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { tourism } from '../outer/tourism.ts'
-import { britishRidge, britishBody, britishLawn } from '../britishBody.ts'
-import { britishRooms, britishTent } from '../britishRooms.ts'
-import { britishFrame } from '../britishMetal.ts'
+import { britishRidge, britishBody, britishLawn } from '../places/britain/body.ts'
+import { britishRooms, britishTent } from '../places/britain/rooms.ts'
+import { britishFrame } from '../places/britain/metal.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { porteAlbert } from '../gates/albert.ts'
 import {
@@ -475,12 +476,17 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
+// Among the wares stand shelves and panels of up to ten metres, which everybody would see come.
+// In pieces they cost little from afar, so they stay. The rest is cups, glasses and leaves.
+const waresReach = (finish: Finish) =>
+  !cutting ? 26 : ['wood', 'plaster', 'cloth', 'stucco'].includes(finish) ? 0 : 80
 const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
-export function coursLaReine(scene: T.Scene, finishes: Finishes) {
+export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
+  yield
   const frames = coursFrames()
   // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
   // so from below the ceiling itself is the brightest thing in the room, as photographed.
@@ -522,7 +528,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const reach =
         goodsReach[name] ??
         (name === 'Élégance leaves' ? 24 : undefined) ??
-        (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
+        (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
@@ -543,36 +549,42 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Sweden', frames.sweden)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
+  yield
   add('Netherlands', frames.netherlands)
   add('Netherlands inside', frames.netherlands)
   within(frames.netherlands, dutchWindows)
   within(frames.netherlands, dutchGarden)
   within(frames.netherlands, dutchLawn)
   add('Provence', frames.provence)
+  yield
   add('Library of Reims', frames.reims)
   add('Franche-Comté', frames.franche)
   within(frames.franche, francheGarden)
   add('Alpes-Maritimes', frames.alpes)
   within(frames.alpes, alpesGarden)
   add('Limoges', frames.limoges)
+  yield
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
   add('Élégance leaves', frames.elegance)
   within(frames.elegance, eleganceGarden)
   add('Ringuet', frames.ringuet)
   within(frames.ringuet, ringuetGarden)
+  yield
   add('Clos-Normand', frames.clos)
   within(frames.clos, closGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
+  yield
   add('Monaco curtains', frames.monaco)
   add('Monaco roof glass', frames.monaco)
   add('Monaco roof light', frames.monaco)
   add('Monaco garden', frames.monaco)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)
+  yield
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
   for (const frame of archFrames) within(frame(), archPapers)
@@ -580,6 +592,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
+  yield
   within(frames.czech, czechChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
@@ -592,6 +605,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
+  yield
   for (const { name, x, z, turn } of petitRound)
     add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of [
@@ -613,6 +627,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Horticulture', hallFrame())
   add('Afrique', africaFrame())
   add('Asie', asieFrame())
+  yield
   within(asieFrame(), asiePictures)
   within(
     asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)),
@@ -623,12 +638,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Flower court', courtFrame())
   within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
+  yield
   add('Maghreb green', maghrebFrame())
   add('Souks', maghrebFrame())
   add('Maison isotherme', maghrebFrame())
   add('Low quay by the souks', maghrebFrame())
   within(maghrebFrame(), insulatedBeds)
   within(outerFrames['Restaurant du village'](), restaurantBoxes)
+  yield
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
@@ -670,48 +687,56 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames["Maison d'Alsace"](), alsaceGarden)
   within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(outerFrames.Bretagne(), bretonGarden)
+  yield
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
   within(outerFrames.Roseraie(), roseraieGarden)
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
   within(outerFrames.Commissariat(), commissariatGarden)
+  yield
   add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
   within(outerFrames.Autriche(), autricheFlag)
   within(outerFrames.Club(), clubGarden)
   within(outerFrames.Morancé(), moranceGarden)
+  yield
   within(outerFrames.Moser(), moserGarden)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
+  yield
   add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
   within(outerFrames.Pharmacie(), pharmacieGarden)
   add('Poissonnerie inside', outerFrames.Poissonnerie())
+  yield
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
   add('Bourgeois inside', outerFrames.Bourgeois())
   add('Tisserand inside', outerFrames.Tisserand())
   add('Auberge inside', outerFrames.Auberge())
+  yield
   within(outerFrames.Auberge(), aubergeGarden)
   within(outerFrames.Boulangerie(), boulangerieGarden)
   within(outerFrames.Cimetiere(), cimetiereGarden)
   add('Ecole inside', outerFrames.Ecole())
   within(outerFrames.Ecole(), ecoleGarden)
   within(outerFrames.Bourgeois(), bourgeoisGarden)
+  yield
   within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
   within(outerFrames.Eglise(), egliseGarden)
   within(outerFrames.Grèce(), greceGarden)
+  yield
   within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)

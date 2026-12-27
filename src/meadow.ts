@@ -1,9 +1,12 @@
 import * as T from 'three'
 import { groundPicture } from './backdrop/groundPicture.ts'
+import { inMoserFloor } from './outer/moserPlan.ts'
 
 // Grass of the gardens beside the two palaces, more than two hectares of it.
-// The city's ground picture says where it grows. Blades are laid only in the
-// cells round the visitor, and every cell shares one arrangement of tiles.
+// The city's ground picture says where it grows. Blades are laid only round the
+// visitor, in cells of small tiles. The shader lets blades down one after the
+// other as they get farther away, and the blades of a tile are kept in that order.
+// So of every tile only as many are drawn as can stand, and no tile where none can.
 export const cell = 6
 // West, east, north and south edges.
 export const gardens = [
@@ -16,80 +19,222 @@ export const inGardens = (x: number, z: number, margin: number) =>
     ([x0, x1, z0, z1]) => x > x0 - margin && x < x1 + margin && z > z0 - margin && z < z1 + margin,
   )
 
-// Cells with any grass, keyed by their place in the grid. The shader reads the
-// same picture and leaves out the blades that would stand on the paths.
+// The share of the blades that stands at a distance in metres. The same for the shader and here.
+export const standingGLSL = '(away<4. ? pow(min(1.,2.4/away),3.95) : .133*pow(min(1.,9./away),1.25))'
+export const standing = (away: number) =>
+  away < 4 ? Math.min(1, 2.4 / away) ** 3.95 : 0.133 * Math.min(1, 9 / away) ** 1.25
+// Beyond this they have all sunk into the turf.
+const gone = 40
+// A tile is drawn with the blades that may stand from one of these distances on.
+const steps = [0, 2.6, 3, 3.5, 4, 10, 13, 17, 22, 28, 34]
+const stepAt = (away: number) => steps.filter((from) => from <= away).length - 1
+// Cells nearer than this are asked tile by tile.
+const close = 9
+// How far the visitor may go before that is done again.
+const slack = 0.3
+// Half of a tile, with the blades that lean over its edge.
+const half = 0.37
+// The shader wants more green than this in the ground picture, of 255.
+const bare = 102
+
+// Where grass may grow, as fine as the ground picture knows it.
 function growing() {
-  const cells = new Set<string>()
-  const picture = groundPicture.value?.image as CanvasImageSource | undefined
-  if (!picture || typeof OffscreenCanvas === 'undefined') return cells
-  for (const [x0, x1, z0, z1] of gardens) {
-    const w = (x1 - x0) / 2,
-      h = (z1 - z0) / 2
+  const picture = groundPicture.value?.image as
+    (CanvasImageSource & { width: number; height: number }) | undefined
+  if (!picture || typeof OffscreenCanvas === 'undefined') return
+  const scale = [picture.width / 3900, picture.height / 3000]
+  const parts = gardens.map(([x0, x1, z0, z1]) => {
+    const left = Math.floor((x0 + 1950) * scale[0]) - 1,
+      top = Math.floor((z0 + 1650) * scale[1]) - 1
+    const w = Math.ceil((x1 + 1950) * scale[0]) + 2 - left,
+      h = Math.ceil((z1 + 1650) * scale[1]) + 2 - top
     const page = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true })!
-    const { width, height } = picture as { width: number; height: number }
-    const [sx, sz] = [width / 3900, height / 3000]
-    page.drawImage(
-      picture,
-      (x0 + 1950) * sx,
-      (z0 + 1650) * sz,
-      (x1 - x0) * sx,
-      (z1 - z0) * sz,
-      0,
-      0,
-      w,
-      h,
-    )
-    const { data } = page.getImageData(0, 0, w, h)
-    const lawn = (x: number, z: number) => {
-      const i = Math.floor((x - x0) / 2),
-        j = Math.floor((z - z0) / 2)
-      return i >= 0 && j >= 0 && i < w && j < h && data[4 * (j * w + i) + 1] > 100
-    }
-    for (let i = Math.ceil(x0 / cell); (i + 1) * cell <= x1; i++)
-      for (let j = Math.ceil(z0 / cell); (j + 1) * cell <= z1; j++)
-        if ([1, 3, 5].some((a) => [1, 3, 5].some((b) => lawn(i * cell + a, j * cell + b))))
-          cells.add(i + ' ' + j)
+    page.drawImage(picture, left, top, w, h, 0, 0, w, h)
+    return { x0, x1, z0, z1, left, top, w, h, data: page.getImageData(0, 0, w, h).data }
+  })
+  return (x: number, z: number) => {
+    const g = parts.find((g) => x >= g.x0 && x <= g.x1 && z >= g.z0 && z <= g.z1)
+    if (!g) return false
+    // Every dot that the card may blend anywhere on the tile.
+    const from = (v: number, off: number, size: number) =>
+      Math.max(0, Math.floor((v - half) * size + off - 0.5))
+    const to = (v: number, off: number, size: number, most: number) =>
+      Math.min(most - 1, Math.floor((v + half) * size + off + 0.5))
+    const [ox, oz] = [1950 * scale[0] - g.left, 1650 * scale[1] - g.top]
+    for (let j = from(z, oz, scale[1]); j <= to(z, oz, scale[1], g.h); j++)
+      for (let i = from(x, ox, scale[0]); i <= to(x, ox, scale[0], g.w); i++)
+        if (g.data[4 * (j * g.w + i) + 1] > bare)
+          return ![-half, half].every((a) => [-half, half].every((b) => inMoserFloor(x + a, z + b)))
+    return false
   }
-  return cells
 }
 
-// `levels` are the meshes of one full cell, finest first, with its corner at
-// the origin. Returns the choice for each frame.
-export function meadow(scene: T.Scene, levels: T.InstancedMesh[], choose: (distance: number) => number) {
-  const cells = growing()
-  if (!cells.size) return () => {}
-  // Cells join the scene when a visitor comes near, so what they are made of must outlast joining.
-  ;(scene.userData.later ??= []).push(...levels.map((level) => level.geometry))
-  const pool = levels.map((): T.InstancedMesh[] => [])
-  const used = levels.map(() => 0)
-  const box = new T.Box3()
-  const span = Math.ceil(reach / cell)
+// `tiles` is one full cell with its corner at the origin and every blade of each tile.
+export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
+  const grows = growing()
+  if (!grows) return () => {}
+  const whole = tiles.geometry
+  const order = whole.index!.array
+  const places = tiles.instanceMatrix.array
+  const count = tiles.count
+  const middle = Array.from({ length: count }, (_, k) => [places[16 * k + 12], places[16 * k + 14]])
+  const shapes = steps.map((from) => {
+    // Ranks are kept in 127 steps.
+    const blades = Math.min(order.length / 3, Math.ceil((order.length / 3) * (standing(from) + 1 / 127)))
+    const g = new T.BufferGeometry()
+    g.name = whole.name
+    g.userData = whole.userData
+    g.boundingBox = whole.boundingBox
+    g.boundingSphere = whole.boundingSphere
+    for (const [name, a] of Object.entries(whole.attributes)) g.setAttribute(name, a)
+    g.setIndex(new T.BufferAttribute(order.slice(0, 3 * blades), 1))
+    return g
+  })
+  // Tiles join the scene when a visitor comes near, so what they are made of must outlast joining.
+  ;(scene.userData.later ??= []).push(...shapes)
+
+  // Meshes that are filled with other tiles again and again. All tiles are alike but for their
+  // place, so whatever else comes with each is the same for any of them.
+  const spare: T.InstancedMesh[] = []
+  const take = () => {
+    const known = spare.pop()
+    if (known) return known
+    const mesh = tiles.clone()
+    mesh.instanceMatrix = new T.InstancedBufferAttribute(new Float32Array(16 * count), 16)
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    mesh.instanceColor = tiles.instanceColor
+    mesh.boundingSphere = new T.Sphere()
+    scene.add(mesh)
+    return mesh
+  }
+  const box = new T.Box3(),
+    ball = new T.Sphere()
+  // Fill a mesh whose corner is that of cell i, j. `list` has the cell and the tile of each.
+  function fill(mesh: T.InstancedMesh, i: number, j: number, list: number[][], step: number) {
+    const to = mesh.instanceMatrix.array
+    box.makeEmpty()
+    list.forEach(([p, q, k], n) => {
+      for (let m = 0; m < 16; m++) to[16 * n + m] = places[16 * k + m]
+      const x = (to[16 * n + 12] += (p - i) * cell),
+        z = (to[16 * n + 14] += (q - j) * cell)
+      box.expandByPoint(at.set(x, 0, z))
+    })
+    mesh.count = list.length
+    mesh.geometry = shapes[step]
+    mesh.instanceMatrix.clearUpdateRanges()
+    mesh.instanceMatrix.addUpdateRange(0, 16 * list.length)
+    mesh.instanceMatrix.needsUpdate = true
+    box.getBoundingSphere(ball)
+    mesh.boundingSphere!.copy(ball)
+    mesh.boundingSphere!.radius += 0.6
+    mesh.position.set(i * cell, 0.03, j * cell)
+    mesh.updateMatrixWorld()
+    mesh.visible = true
+  }
+  const at = new T.Vector3()
+
+  const green = new Map<string, number[][]>()
+  const tilesOf = (i: number, j: number) => {
+    const key = i + ' ' + j
+    let list = green.get(key)
+    if (!list) {
+      // Only cells that lie in a garden as a whole.
+      const inside = gardens.some(
+        ([x0, x1, z0, z1]) =>
+          i * cell >= x0 && (i + 1) * cell <= x1 && j * cell >= z0 && (j + 1) * cell <= z1,
+      )
+      list = (inside ? middle : []).flatMap(([x, z], k) =>
+        grows(i * cell + x, j * cell + z) ? [[i, j, k]] : [],
+      )
+      green.set(key, list)
+    }
+    return list
+  }
+  // Cells beyond `close`, each one mesh.
+  const cells = new Map<string, { mesh: T.InstancedMesh; used: number; step: number }>()
+  // The tiles round a visitor. A pool takes its pictures from its own place, so that of the
+  // visitor stays meanwhile.
+  const rounds: { eye: T.Vector3; meshes: T.InstancedMesh[]; used: number }[] = []
+  const span = Math.ceil(gone / cell)
+  let turn = 0
+  const outside = (v: number, i: number) => Math.max(i * cell - v, 0, v - (i + 1) * cell)
+
+  function layClose(eye: T.Vector3) {
+    let round = rounds.find((r) => r.eye.distanceTo(eye) < slack)
+    if (!round) {
+      if (rounds.length < 3) rounds.push((round = { eye: new T.Vector3(), meshes: [], used: 0 }))
+      else round = rounds.reduce((a, b) => (a.used < b.used ? a : b))
+      for (const mesh of round.meshes.splice(0)) {
+        mesh.visible = false
+        spare.push(mesh)
+      }
+      round.eye.copy(eye)
+      const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]
+      const near = Math.ceil(close / cell)
+      // By step and by quarter of the compass, so that what lies behind is not drawn.
+      const groups = new Map<number, number[][]>()
+      for (let i = ci - near; i <= ci + near; i++)
+        for (let j = cj - near; j <= cj + near; j++) {
+          if (Math.hypot(outside(eye.x, i), outside(eye.z, j)) >= close) continue
+          for (const tile of tilesOf(i, j)) {
+            const [x, z] = middle[tile[2]]
+            const [a, b] = [i * cell + x - eye.x, j * cell + z - eye.z]
+            const flat = Math.hypot(Math.max(0, Math.abs(a) - half), Math.max(0, Math.abs(b) - half))
+            const step = stepAt(Math.max(0, Math.hypot(flat, Math.max(0, eye.y - 0.15)) - slack))
+            const group = 4 * step + (a > b ? 1 : 0) + (a > -b ? 2 : 0)
+            if (!groups.has(group)) groups.set(group, [])
+            groups.get(group)!.push(tile)
+          }
+        }
+      for (const [group, list] of groups)
+        for (let n = 0; n < list.length; n += count) {
+          const mesh = take()
+          fill(mesh, ci, cj, list.slice(n, n + count), group >> 2)
+          round.meshes.push(mesh)
+        }
+    }
+    round.used = turn
+    for (const r of rounds) for (const mesh of r.meshes) mesh.visible = r === round
+    return round.eye
+  }
+
   return (eye: T.Vector3) => {
-    used.fill(0)
-    const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]
-    if (eye.y < reach)
+    turn++
+    const low =
+      eye.y < gone &&
+      gardens.some(
+        ([x0, x1, z0, z1]) =>
+          eye.x > x0 - gone && eye.x < x1 + gone && eye.z > z0 - gone && eye.z < z1 + gone,
+      )
+    if (low) {
+      const from = layClose(eye)
+      const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]
       for (let i = ci - span; i <= ci + span; i++)
         for (let j = cj - span; j <= cj + span; j++) {
-          if (!cells.has(i + ' ' + j)) continue
-          box.min.set(i * cell, 0, j * cell)
-          box.max.set((i + 1) * cell, 0.1, (j + 1) * cell)
-          const level = choose(box.distanceToPoint(eye))
-          if (level >= levels.length) continue
-          let mesh = pool[level][used[level]]
-          if (!mesh) {
-            mesh = levels[level].clone()
-            // One arrangement and one set of buffers for all.
-            mesh.instanceMatrix = levels[level].instanceMatrix
-            mesh.instanceColor = levels[level].instanceColor
-            mesh.boundingSphere = levels[level].boundingSphere
-            pool[level].push(mesh)
-            scene.add(mesh)
+          const flat = Math.hypot(outside(eye.x, i), outside(eye.z, j))
+          // Laid tile by tile already.
+          if (Math.hypot(outside(from.x, i), outside(from.z, j)) < close) continue
+          const away = Math.hypot(Math.max(0, flat - 0.1), Math.max(0, eye.y - 0.15))
+          if (away >= gone) continue
+          const list = tilesOf(i, j)
+          if (!list.length) continue
+          const key = i + ' ' + j,
+            step = stepAt(away)
+          let own = cells.get(key)
+          if (!own) {
+            cells.set(key, (own = { mesh: take(), used: 0, step }))
+            fill(own.mesh, i, j, list, step)
           }
-          used[level]++
-          mesh.position.set(i * cell, 0.03, j * cell)
-          mesh.updateMatrixWorld()
+          if (own.step !== step) own.mesh.geometry = shapes[(own.step = step)]
+          own.used = turn
         }
-    for (const [level, meshes] of pool.entries())
-      for (const [k, mesh] of meshes.entries()) mesh.visible = k < used[level]
+    } else for (const r of rounds) for (const mesh of r.meshes) mesh.visible = false
+    for (const [key, own] of cells) {
+      own.mesh.visible = own.used === turn
+      // Some pools look from elsewhere in the same frame, so a cell is kept for a while.
+      if (turn - own.used < 240) continue
+      spare.push(own.mesh)
+      cells.delete(key)
+    }
   }
 }

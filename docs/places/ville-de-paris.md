@@ -34,7 +34,7 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts
 - **Evidence.** Plate LXXVIII of the report's volume XI shows it close by, A45406S from afar and in colour, plan VI its place and its eight sides. The heights of the three steps agree between plate and photograph to about 1 %: 2.8, 4.4 and 6.1 m.
 - **The relief.** The print shows leaves and stems with deep cuts between them on the upper part and the outline of a figure lower down, about 40 pixels wide. Only the cuts that can be seen are cut. The figure is left out. The other three faces repeat this one.
 - **The trellis** stands 6 m behind, with an opening and a small shelf in every bay. Its colour is that of A45406S. The dark shrubs behind it and the flowers in pots are on both, their kind is not known.
-- **Level.** A45406S has the foot of the pillar higher than a level ground gives, so the ground rose by a metre or so from the ring of water. Ours is level.
+- **Level.** A45406S has the foot of the pillar higher than a level ground gives, because [Moser's garden](club.md) in front was sunk by about 55 cm. That leaves some 35 cm that ours still lacks.
 
 ## Inferred
 

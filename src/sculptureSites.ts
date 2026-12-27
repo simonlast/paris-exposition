@@ -685,7 +685,7 @@ const placed: Site[] = [
   ...dancers,
   ...slabs,
   // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
-  // honour to the gallery (A47908). Its board is in britishRooms.ts.
+  // honour to the gallery (A47908). Its board is in places/britain/rooms.ts.
   {
     name: 'Britain · Arms of Elizabeth I',
     cast: 'elizabeth-arms',

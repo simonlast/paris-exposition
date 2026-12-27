@@ -26,3 +26,45 @@ declare module 'virtual:small-pictures' {
   export const url: string
   export const places: Record<string, [number, number, number, number, number, number]>
 }
+
+// The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
+// and down, and all six small in one. Empty where nobody made it. With `way`, how far away all is
+// in them, and the same from places further on.
+declare module 'virtual:outlook' {
+  export const faces: string[]
+  export const small: string
+  export const way: import('./outlook.worker').Way | undefined
+}
+
+// The grown trees, from tools/packedFiles.mjs.
+declare module 'virtual:trees' {
+  const url: string
+  export default url
+}
+
+// The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
+// the slices of rooms further off as a second file.
+declare module 'virtual:bounce' {
+  const parts: { url: string; runs?: [from: number, to: number][] }[]
+  export default parts
+}
+
+// All shapes in pieces (src/marquetry/library.ts), from tools/library.mjs. Empty unless
+// the site is built with MARQUETRY=1.
+declare module 'virtual:library' {
+  const urls: string[]
+  export default urls
+  // The files of finished shapes for a page that draws from those, without the numbers
+  // that only their pieces need.
+  export const shapes: { url: string; jobs: number[] }[]
+  // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
+  export const shade: string[]
+  /** The file of translated shaders, or nothing. */
+  export const shaders: string
+  /** The same for what only photographs need. It comes after the opening. */
+  export const later: string
+  /** What the view from the entrance needs, in one file (src/marquetry/first.ts), or an empty string. */
+  export const first: string
+  /** The names of pictures that it needs in full. */
+  export const pictures: string[]
+}

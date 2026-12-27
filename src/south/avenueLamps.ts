@@ -63,7 +63,7 @@ function rod(points: V3[], from: number, to: number) {
   }
   return painted(g, iron)
 }
-function post() {
+export function post() {
   const up = (y: number) => collar + y
   const parts = [
     // Eight sides, a stout foot, and two cast joints above its shoulder.

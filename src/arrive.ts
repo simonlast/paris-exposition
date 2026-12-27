@@ -35,6 +35,18 @@ export const arrive = (url: string | URL, waits?: number[]) =>
     waits,
   )
 
+/** A packed file, unpacked. */
+export async function unzip(url: string | URL) {
+  const response = await arrive(url)
+  if (!response.ok) throw Error('Cannot load ' + url)
+  const file = await response.blob()
+  // There can be too little memory for a moment, while much else comes.
+  return again(async () => {
+    const plain = file.stream().pipeThrough(new DecompressionStream('gzip'))
+    return new Uint8Array(await new Response(plain).arrayBuffer())
+  })
+}
+
 /** Lets only so many pieces of work run at a time. The others wait in the order they came. */
 export function few(most: number) {
   const line: (() => void)[] = []

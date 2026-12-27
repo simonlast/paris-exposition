@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { box, finish, flagstone, group, relief } from '../kit.ts'
 import { clamp, dice, ease, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
-import { spot } from './atlas.ts'
-import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
-import { field } from './scrolls.ts'
+import { atlas, spot } from './atlas.ts'
+import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, weathered, type P } from './carving.ts'
+import { bay as chartBay, field } from './scrolls.ts'
+import { meanSlopes } from '../renderer/slopes.ts'
 import { gallery as clichy } from '../clichySites.ts'
 import { floorAt, galerie, walk } from './layout.ts'
 import { cases, fronts, panes, threads } from './shops.ts'
@@ -498,7 +499,16 @@ function mosaic() {
   return k.build('gallery mosaic')
 }
 
-function chartFinish({ map, relief: slope }: Chart) {
+// Beads and leaves get smaller than a dot. Before that they take on the tone and the slopes
+// that the chart has at their place, or they sparkle with every step.
+const onChart = 'varying vec2 chartAt;varying vec3 chartAlong,chartOut;\n'
+const charted = `if(afar>0.){
+          vec3 there=texture2D(normalMap,chartAt).xyz*2.-1.,along=normalize(chartAlong),out_=normalize(chartOut);
+          slopes=mix(slopes,there,afar);
+          normal=normalize(mix(normal,normalize(there.x*along+there.y*cross(out_,along)+there.z*out_),afar));
+        }`
+// `front` is for the fascia alone: every place on it has its own on the chart.
+function chartFinish({ map, relief: slope }: Chart, front = false) {
   map.colorSpace = T.SRGBColorSpace
   for (const t of [map, slope]) {
     t.wrapS = T.RepeatWrapping
@@ -506,7 +516,7 @@ function chartFinish({ map, relief: slope }: Chart) {
   }
   const gold = new T.MeshStandardMaterial({ map, normalMap: slope, vertexColors: true, roughness: 0.5 })
   gold.name = 'Galerie des boutiques'
-  gold.customProgramCacheKey = () => 'galerie'
+  gold.customProgramCacheKey = () => (front ? 'galerie front' : 'galerie')
   // The chart's colour tells its three substances apart: black lacquer, gilding
   // and matt paint. Gilding is the only one whose blue falls well under its red.
   gold.onBeforeCompile = (s) => {
@@ -525,8 +535,25 @@ function chartFinish({ map, relief: slope }: Chart) {
         '#include <normal_fragment_maps>',
         `vec3 carved=normal;
         #include <normal_fragment_maps>
-        normal=normalize(mix(carved,normal,vColor.a));`,
+        normal=normalize(mix(carved,normal,vColor.a));
+        vec3 slopes=mix(vec3(0.,0.,1.),texture2D(normalMap,vNormalMapUv).xyz*2.-1.,vColor.a);
+        ${front ? charted : ''}`,
       )
+    s.fragmentShader = meanSlopes(s.fragmentShader, 'slopes')
+    if (!front) return
+    s.vertexShader = (onChart + s.vertexShader).replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      chartAt=vec2(position.x/${chartBay.toFixed(4)},1.-(${field.high.toFixed(4)}-position.y)*${(atlas.width / chartBay / atlas.height).toFixed(6)});
+      chartAlong=normalMatrix*vec3(1.,0.,0.);chartOut=normalMatrix*vec3(0.,0.,1.);`,
+    )
+    const [red, green, blue] = new T.Color(weathered).toArray()
+    s.fragmentShader = (onChart + s.fragmentShader).replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      float afar=smoothstep(14.,34.,length(vViewPosition));
+      if(afar>0.) diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,chartAt).rgb*vec3(${red.toFixed(4)},${green.toFixed(4)},${blue.toFixed(4)}),afar);`,
+    )
   }
   return gold
 }
@@ -539,19 +566,20 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   frame.name = 'Galerie des boutiques'
   frame.position.set(face, 0, first)
   frame.rotation.y = -Math.PI / 2
-  const material = chartFinish(charts)
+  const material = chartFinish(charts),
+    carved = chartFinish(charts, true)
   const rise = (i: number) => (floorAt(first + (i + 1) * pitch) - floorAt(first + i * pitch)) / pitch
   const levels = [...Array(bays + 1)].map((_, i) => floorAt(first + i * pitch))
   const floor = new T.InstancedMesh(mosaic(), material, bays)
   const bay = stretch('gallery fascia', 0, pitch),
     crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
-  // Each bead and leaf keeps its own shape until it stands out by less than half
-  // a pixel. Only beyond that is the front a drawing.
+  // Each bead and leaf keeps its own shape until it is a dot or less. Before a simpler version
+  // comes, all have the tone of the chart, so nobody sees the change.
   const add = (shapes: T.BufferGeometry[], m: T.Matrix4) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)
-    for (const [i, d] of [0, 17, 75].entries()) {
-      const mesh = new T.Mesh(shapes[i], material)
+    for (const [i, d] of [0, 30, 75].entries()) {
+      const mesh = new T.Mesh(shapes[i], carved)
       mesh.receiveShadow = true
       mesh.castShadow = false
       // A shear of one in six hundred, too fine for the LOD's own frame.

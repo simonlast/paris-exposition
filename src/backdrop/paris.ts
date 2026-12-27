@@ -1,3 +1,4 @@
+import { owned } from '../marquetry/handed.ts'
 import * as T from 'three'
 import { formerRiver, formerWater, inFormerRiver, quayTrees, upstreamLowQuay } from '../bridgeSurvey.ts'
 import { again } from '../arrive.ts'
@@ -56,19 +57,38 @@ export const surveyed = () => loaded
 export const leaveCity = () => void (loaded = undefined)
 
 // Without its city the fair still stands, so a failure here is only reported.
-export const loadCity = () => again(readSurvey).catch((e) => console.error('No city:', e))
+const reported = (e: unknown) => console.error('No city:', e)
+/**
+ * The plan is what the first finishes need: a picture of the ground. The houses take longer,
+ * and nothing asks for them before the pavilions stand.
+ */
+export function loadCity() {
+  const raised = again(raisedInWorker)
+  const pictures = again(cityPictures)
+  const houses = Promise.all([raised, pictures]).then(
+    ([built, maps]) => void (loaded = { ...built, ...maps }),
+  )
+  return {
+    plan: pictures.then(
+      () => {},
+      () => {},
+    ),
+    houses: houses.catch(reported),
+  }
+}
 
 // A worker reads the survey and raises the houses while other assets load.
-async function readSurvey() {
+function raisedInWorker() {
   const worker = new Worker(new URL('./paris.worker.ts', import.meta.url), { type: 'module' })
-  const built = new Promise<Built>((done, fail) => {
-    worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
+  return new Promise<Built>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<Built>) => done(owned(data))
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   }).finally(() => worker.terminate())
+}
+async function cityPictures() {
   const pictures = new Pictures()
-  const [city, picture, kerbs, outskirts] = await Promise.all([
-    built,
+  const [picture, kerbs, outskirts] = await Promise.all([
     pictures.loadAsync('./city/ground.webp', undefined, false, true),
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
@@ -76,7 +96,7 @@ async function readSurvey() {
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
   groundPicture.value = picture
-  loaded = { ...city, picture, kerbs, outskirts }
+  return { picture, kerbs, outskirts }
 }
 
 export function buildCity(data: ArrayBuffer): Built {

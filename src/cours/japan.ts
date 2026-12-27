@@ -1,5 +1,7 @@
 import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { japon, board } from '../signs/japon.ts'
+import { spread } from '../signs/block.ts'
+import { paling } from './plan.ts'
 import { Form, raised, type XYZ } from './form.ts'
 
 // Pavillon du Japon, Yamada and Miyamoto, framed in Japan and raised in Paris
@@ -21,14 +23,15 @@ export const japan = {
   // Heights of the garden rooms, before that.
   garden: { floor: 0.47, lintel: 2.115, eave: 2.53, wall: 3.2, brow: 3.57 },
 }
-const honey = 0xa49070,
+const honey = 0xa68e74,
   beam = 0x8a7860,
   weathered = 0xb09b78,
   bark = 0x5e4630,
   lime = 0xe9e3d3,
-  slate = 0x7f7f7e,
-  bamboo = 0xc6b68f,
-  cane = 0xab946c
+  slate = 0x888886,
+  silver = 0xaaa9a2, // shingles gone grey: A46151S
+  bamboo = 0xbdad8b,
+  cane = 0xa59479
 
 type Flat = [number, number][]
 function within(p: Flat, x: number, y: number) {
@@ -172,10 +175,92 @@ type Roof = {
   inset: number
   ends: [boolean, boolean]
   rafters?: boolean
+  // A small roof with plain rafter ends and one post in its gable.
+  porch?: boolean
 }
+// Openwork below the joint of the bargeboards: thin leafy tendrils that curl out to both
+// sides from a stem, in the colour of the boards. A46150S and A46151S.
+function pendant(f: Form) {
+  f.use('wood', honey, 0.86)
+  f.tube(
+    [
+      [0, 0.06, 0],
+      [0.012, -0.12, 0.012],
+      [-0.008, -0.27, 0],
+    ],
+    0.016,
+    6,
+  )
+  for (const s of [-1, 1])
+    for (const [from, reach, drop, curl] of [
+      [0.02, 0.37, 0.1, 0.055],
+      [-0.05, 0.29, 0.15, 0.05],
+      [-0.12, 0.17, 0.15, 0.04],
+    ]) {
+      const line: XYZ[] = []
+      for (let i = 0; i <= 5; i++) {
+        const t = i / 5
+        line.push([s * reach * t, from - drop * t * t, 0.02 * Math.sin(3 * t)])
+      }
+      // The tip rolls back up over itself.
+      for (let i = 1; i <= 6; i++) {
+        const a = i * 0.8,
+          c = curl * (1 - 0.09 * i)
+        line.push([s * (reach + c * Math.sin(a)), from - drop + curl - c * Math.cos(a), 0.004 * i])
+      }
+      f.tube(line, 0.012, 5)
+      // Short leaves off the back of every tendril.
+      for (const t of [0.4, 0.72]) {
+        const x = s * reach * t,
+          h = from - drop * t * t
+        f.tube(
+          [
+            [x, h, 0.01],
+            [x + s * 0.04, h + 0.028, 0.02],
+            [x + s * 0.085, h + 0.022, 0.016],
+          ],
+          0.01,
+          5,
+        )
+      }
+    }
+}
+
+// The pale pendant of the large gables: a point between two curled lobes (A46150S).
+function gegyo(f: Form, y: number, z: number) {
+  const half = [
+    [0.09, -0.06],
+    [0.26, -0.07],
+    [0.33, -0.15],
+    [0.23, -0.2],
+    [0.13, -0.17],
+    [0.09, -0.27],
+    [0, -0.38],
+  ]
+  f.use('wood', 0xe0d3b8)
+  const line = [
+    [0, 0],
+    ...half,
+    ...half
+      .slice(0, -1)
+      .reverse()
+      .map(([x, h]) => [-x, h]),
+  ]
+  f.slab(
+    line.map(([x, h]) => [x, y + h]),
+    z,
+    0.05,
+    [],
+    true,
+  )
+}
+
 // Hip-and-gable roof in a frame whose +z end is the visible gable. Its ridge
 // runs from z = 0 back to z = -along over a plan 2 × half wide.
-function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = true }: Roof) {
+function irimoya(
+  f: Form,
+  { along, half, eave, rise, inset: g, ends, rafters = true, porch = false }: Roof,
+) {
   const slope = rise / half,
     lip = 0.32
   const main = (left: boolean, right: boolean): Flat => {
@@ -216,7 +301,8 @@ function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = t
     f.use('wood', beam)
     f.box(0, base + 0.02, z - 0.1, 2 * w - 0.2, 0.12, 0.1)
     f.box(0, base + 0.1, z - 0.11, 0.12, top - base - 0.4, 0.09)
-    for (const s of [-1, 1]) f.box(s * w * 0.42, base + 0.1, z - 0.12, 0.08, (top - base) * 0.42, 0.07)
+    if (!porch)
+      for (const s of [-1, 1]) f.box(s * w * 0.42, base + 0.1, z - 0.12, 0.08, (top - base) * 0.42, 0.07)
     // Bargeboards swell towards their feet. A carved pendant hides the joint.
     for (const s of [-1, 1]) {
       const out: number[][] = [],
@@ -226,35 +312,13 @@ function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = t
           x = s * (w + 0.22) * t
         const y = top - 0.05 - (Math.abs(x) * (top - base)) / w - 0.05 * Math.sin(t * Math.PI)
         out.push([x, y])
-        under.push([x, y - 0.17 - 0.1 * t * t])
+        under.push([x, y - (porch ? 0.17 : 0.24) - 0.1 * t * t])
       }
-      f.use('wood', honey)
+      f.use('wood', porch ? honey : 0xc9b594)
       f.slab([...out, ...under.reverse()], z + lip - 0.1, 0.07, [], true)
     }
-    f.use('wood', 0xcdb78f)
-    const y = top - 0.24
-    f.slab(
-      [
-        [0, y],
-        [0.09, y - 0.06],
-        [0.26, y - 0.07],
-        [0.33, y - 0.15],
-        [0.23, y - 0.2],
-        [0.13, y - 0.17],
-        [0.09, y - 0.27],
-        [0, y - 0.38],
-        [-0.09, y - 0.27],
-        [-0.13, y - 0.17],
-        [-0.23, y - 0.2],
-        [-0.33, y - 0.15],
-        [-0.26, y - 0.07],
-        [-0.09, y - 0.06],
-      ],
-      z + lip - 0.03,
-      0.05,
-      [],
-      true,
-    )
+    if (porch) f.at(0, top - 0.3, z + lip - 0.05, 0, () => pendant(f), 0, 0.68)
+    else gegyo(f, top - 0.24, z + lip - 0.03)
     // Verge tiles, hips and moulded ends.
     for (const s of [-1, 1]) {
       const foot: XYZ = [s * (half - g + 0.02), base + 0.06, z + lip - 0.12]
@@ -311,6 +375,7 @@ function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = t
         f.at(0.1, 0, -0.1, 45, () => {
           f.use('wood', beam)
           f.bar([0, -0.19, 0], [0, -0.19 + 0.8 * slope, -1.1], 0.09, 0.11)
+          if (porch) return
           f.use('stone', 0xf4f0e4)
           f.box(0, -0.25, 0.012, 0.095, 0.11, 0.014)
         })
@@ -329,8 +394,9 @@ function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = t
         // Near a corner they stop short, under the hip.
         const reach = Math.min(0.84, Math.max(0.08, Math.min(x, length - x) - 0.1))
         f.bar([x, -0.17, -0.06], [x, -0.17 + 0.95 * reach * slope, -0.06 - reach], 0.06, 0.075)
-        f.use('stone', 0xf4f0e4)
-        f.box(x, -0.2, -0.045, 0.052, 0.058, 0.012)
+        if (porch) continue
+        f.use('stone', 0xdcd5c4)
+        f.box(x, -0.196, -0.045, 0.044, 0.05, 0.012)
       }
     })
   row(-half, -along, 90, along, ends[1])
@@ -577,7 +643,7 @@ function pent(
 ) {
   const [l, r] = [x0 - reach * mitre[0], x1 + reach * mitre[1]]
   const [L, R] = [x0 + start * mitre[0], x1 - inner * mitre[1]]
-  f.use('metal', 0x7d6f60)
+  f.use('metal', silver)
   f.quad([l, low, reach], [r, low, reach], [R, high, -inner], [L, high, -inner])
   f.use('wood', 0x8d7049)
   f.quad(
@@ -587,7 +653,7 @@ function pent(
     [l, low - 0.05, reach],
   )
   f.quad([l, low - 0.05, reach], [r, low - 0.05, reach], [r, low, reach], [l, low, reach])
-  f.use('metal', 0x6d6053)
+  f.use('metal', silver, 0.92)
   const n = Math.round((r - l) / 0.42)
   for (let i = 0; i <= n; i++) {
     const t = i / n
@@ -616,7 +682,7 @@ function pent(
   )
 }
 
-// Boarded balustrade pierced by split rounds, a light rail above.
+// Boarded balustrade pierced by split octagons (A46151S), a light rail above.
 function balustrade(f: Form, a: number, b: number, n: number, sill: number) {
   const p = (b - a) / n
   f.use('wood', honey)
@@ -630,22 +696,15 @@ function balustrade(f: Form, a: number, b: number, n: number, sill: number) {
     if (i === n) break
     f.use('wood', 0x2b2118)
     for (const s of [-1, 1]) {
-      const half: number[][] = [[x + p / 2 + s * 0.022, sill + 0.13]]
-      // A quarter round, a nick, a blunt point and the same again.
-      for (const [u, v] of [
-        [0.035, -0.115],
-        [0.062, -0.104],
-        [0.082, -0.083],
-        [0.09, -0.056],
-        [0.078, -0.05],
-        [0.12, 0],
-        [0.078, 0.05],
-        [0.09, 0.056],
-        [0.082, 0.083],
-        [0.062, 0.104],
-        [0.035, 0.115],
-      ])
-        half.push([x + p / 2 + s * (0.022 + u), sill + 0.235 + v])
+      // Half of an eight-sided opening, with a narrow board left in the middle.
+      const half = [
+        [0, -0.135],
+        [0.06, -0.125],
+        [0.15, -0.018],
+        [0.15, 0.018],
+        [0.06, 0.125],
+        [0, 0.135],
+      ].map(([u, v]) => [x + p / 2 + s * (0.026 + u), sill + 0.235 + v])
       f.slab(half, 0.074, 0.004, [], true)
     }
   }
@@ -655,7 +714,7 @@ function house(f: Form) {
   const { house: h, wing, sill } = japan
   const [w, l] = [h.w, h.l]
   const pentLow = 6.61,
-    pentHigh = 7.04
+    pentHigh = 7.23
   // Closed core keeps daylight from passing through the rooms.
   f.use('plaster', 0x4b443a)
   f.box(w / 2, 0, -l / 2, w - 2.3, 7.3, l - 2.3)
@@ -748,7 +807,8 @@ function house(f: Form) {
   f.at(w, 0, -l, 180, () => {
     const [a, b] = [0.76, 4.38]
     f.use('plaster', lime)
-    f.quad([0, 0, -0.02], [w, 0, -0.02], [w, 7.45, -0.02], [0, 7.45, -0.02])
+    f.quad([0, 0, -0.02], [w, 0, -0.02], [w, 6.6, -0.02], [0, 6.6, -0.02])
+    f.quad([0, 6.6, -0.02], [w - 1, 6.6, -0.02], [w - 1, 7.45, -0.02], [0, 7.45, -0.02])
     herringbone(f, 0, w, 3.42, sill)
     rail(f, 0, w, sill - 0.02, 0.02)
     for (const [l, r] of [
@@ -769,13 +829,26 @@ function house(f: Form) {
       screen(f, a + i * p, sill + 1.5, 0.03, p, 0.32, 2, 1, 0.03, { behind: i ? paper : dim })
     }
     f.use('plaster', lime)
-    f.box(w - 0.55, 6.6, -0.08, 1.1, 0.85, 0.1)
-    boards(f, 0.06, w - 0.06, 6.4, 7.06, 0.012, 0.2, 0x5f4a33)
-    frieze(f, 0, w, 7.06, 7.4, 0.012, 1.15)
+    // The end of the pent roof is a low wedge. The upper wall starts a metre in, as on the west.
+    f.slab(
+      [
+        [w - 1.02, 6.55],
+        [w, 6.55],
+        [w, 6.6 + (0.86 / 1.86) * (pentHigh - pentLow) - 0.06],
+        [w - 1.02, pentHigh - 0.04],
+      ],
+      -0.13,
+      0.1,
+      [],
+      true,
+    )
+    boards(f, 0.06, w - 0.06, 6.4, 6.84, 0.012, 0.2, 0x5f4a33)
+    boards(f, 0.06, w - 1, 6.84, 7.06, 0.012, 0.2, 0x5f4a33)
+    frieze(f, 0, w - 1, 7.06, 7.4, 0.012, 1.15)
     balustrade(f, a, b, 6, sill)
     f.use('wood', bamboo)
     f.bar([0.08, sill + 1.1, 0.045], [a - 0.04, sill + 0.4, 0.045], 0.03)
-    for (const x of [0, a, b, w]) post(f, x, x === 0 || x === w ? 0 : sill, 7.4, 0)
+    for (const x of [0, a, b, w]) post(f, x, x === 0 || x === w ? 0 : sill, x === w ? 6.78 : 7.4, 0)
     rail(f, 0, w, 6.62, 0.02, 0.1)
     // Ground floor under a low shingled lean-to, screens the whole width.
     frieze(f, 0, w - 0.1, 2.78, 3.18, 0.01, 1.7)
@@ -792,17 +865,19 @@ function house(f: Form) {
   f.at(0, 0, 0, 90, () => pent(f, -l, 0, pentLow, pentHigh, 0.86, 1, [1, 1], 0))
   pent(f, 0, w, pentLow, pentHigh, 0.86, 1, [1, 1])
   f.at(w, 0, 0, -90, () => pent(f, 0, -wing.from, pentLow, pentHigh, 0.86, 1, [1, 0]))
-  // Set-back clerestory under the tiled roof.
+  // Set-back clerestory under the tiled roof. The pent roof climbs to 7.23 m against
+  // it. Both roofs are solved on A46150S and plate LXXXII together.
+  const back = l
   frieze(f, 1, w - 1, 6.98, 7.86, -1, 1.5)
-  f.at(1, 0, 0, 90, () => frieze(f, -l, -1, 6.98, 7.86, 0, 1.5))
-  f.at(w - 1, 0, 0, -90, () => frieze(f, 1, l, 6.98, 7.86, 0, 1.5))
-  f.at(w / 2, 0, -0.12, 0, () =>
+  f.at(1, 0, 0, 90, () => frieze(f, -back, -1, 6.98, 7.86, 0, 1.66))
+  f.at(w - 1, 0, 0, -90, () => frieze(f, 1, back, 6.98, 7.86, 0, 1.66))
+  f.at(w / 2 + 0.06, 0, -0.15, 0, () =>
     irimoya(f, {
-      along: l + 0.18,
-      half: w / 2 - 0.12,
-      eave: 7.51,
-      rise: 1.46,
-      inset: 0.86,
+      along: 8.25,
+      half: 2.8,
+      eave: 7.53,
+      rise: 1.45,
+      inset: 1.2,
       ends: [true, true],
     }),
   )
@@ -904,8 +979,8 @@ function house(f: Form) {
       along: 9.92 - w / 2,
       half: 2.685,
       eave: 7.51,
-      rise: 1.46,
-      inset: 0.86,
+      rise: 1.45,
+      inset: 1.2,
       ends: [true, false],
     }),
   )
@@ -947,7 +1022,7 @@ function carving(f: Form, x: number, y: number, z: number) {
     }
     f.tube(line, (t) => w * (1 - 0.45 * t), 7)
   }
-  f.use('wood', 0xa98d64)
+  f.use('wood', honey)
   const outer: number[][] = [],
     hole: number[][] = []
   // Shouldered back plate, its edge scalloped like foam.
@@ -1010,20 +1085,29 @@ function brackets(f: Form, posts: number[], y: number, z: number) {
   }
 }
 function porch(f: Form) {
-  // Entrance under its own gabled roof, set across the west front.
-  f.at(-2.5, 0, -1.65, 90, () => {
-    irimoya(f, { along: 3.2, half: 3.02, eave: 3.05, rise: 1.45, inset: 0.8, ends: [true, false] })
-    for (const x of [-0.83, 2.42]) {
+  // Entrance under its own gabled roof, set across the west front. Size, rise and
+  // the depth of its gable solved on A46150S; every corner falls within 6 pixels of 2000.
+  f.at(-2.5, 0, -1.68, 90, () => {
+    irimoya(f, {
+      along: 3.2,
+      half: 2.87,
+      eave: 3.02,
+      rise: 1.24,
+      inset: 1.33,
+      ends: [true, false],
+      porch: true,
+    })
+    for (const x of [-1.04, 2.18]) {
       f.use('stone', 0xa39c8e)
       f.box(x, 0, -0.32, 0.36, 0.14, 0.36, 0.02)
       f.use('wood', honey)
-      f.box(x, 0.14, -0.32, 0.21, 2.9, 0.21, 0.015)
+      f.box(x, 0.14, -0.32, 0.21, 2.86, 0.21, 0.015)
     }
     f.use('wood', honey)
-    f.box(0.8, 2.6, -0.32, 4.4, 0.24, 0.17, 0.015)
-    f.box(0, 2.96, -0.34, 5.6, 0.12, 0.14, 0.01)
-    carving(f, 0.8, 2.84, -0.26)
-    brackets(f, [-0.83, 2.42], 2.6, -0.32)
+    f.box(0.57, 2.28, -0.32, 4.4, 0.24, 0.17, 0.015)
+    f.box(0, 2.93, -0.34, 5.3, 0.12, 0.14, 0.01)
+    carving(f, 0.57, 2.52, -0.26)
+    brackets(f, [-1.04, 2.18], 2.28, -0.32)
   })
   f.at(0, 0, 0, 90, () => {
     f.use('wood', 0x2f261d)
@@ -1085,7 +1169,7 @@ function leanTo(f: Form, x0: number, x1: number, top: number, low: number, reach
     const [a, b] = [i / n, (i + 1) / n]
     const y = (t: number) => top + (low - top) * t
     for (let k = 0; k < m; k++) {
-      f.use('wood', 0x48433b, f.vary(0.2))
+      f.use('wood', silver, f.vary(0.1))
       const [l, r] = [x0 + k * p, x0 + (k + 1) * p - 0.004]
       f.quad(
         [l, y(b) + 0.02, b * reach],
@@ -1129,7 +1213,7 @@ function sheds(f: Form) {
         const [p, q] = [at(i / n), at((i + 1) / n)]
         const m = Math.round((x1 - x0) / 0.4)
         for (let k = 0; k < m; k++) {
-          f.use('wood', 0x8c8272, f.vary(0.16))
+          f.use('wood', silver, f.vary(0.1))
           const [l, r] = [x0 + ((x1 - x0) * k) / m, x0 + ((x1 - x0) * (k + 1)) / m - 0.004]
           const [e, g] = [p[1] + 0.03, q[1] + 0.008]
           const d = p[1] - 0.04
@@ -2064,18 +2148,108 @@ function fence(f: Form) {
     ],
     0.98,
   )
-  picket(
-    f,
+  gardenGate(f, [[japan.fence.end, z], ...paling, [japan.rooms + 0.6, -11.5]])
+}
+// Along the garden the canes stand at even steps and to one height (A45712S).
+function gardenGate(f: Form, line: Flat) {
+  const [from, west, east, ...rest] = line
+  const bundle = ([x, z]: [number, number]) => {
+    for (let k = 0; k < 9; k++) {
+      const q = k * 0.698,
+        r = k ? 0.062 : 0
+      f.use('wood', bamboo, f.vary(0.14))
+      f.tube(
+        [
+          [x + r * Math.cos(q), 0, z + r * Math.sin(q)],
+          [x + r * Math.cos(q), 1.65 + 0.02 * f.random(), z + r * Math.sin(q)],
+        ],
+        0.023,
+        6,
+      )
+    }
+    f.use('metal', 0x231d17)
+    for (const y of [0.52, 0.8, 1.13])
+      f.lathe(
+        x,
+        z,
+        [
+          [y, 0.087],
+          [y + 0.022, 0.09],
+          [y + 0.044, 0.087],
+        ],
+        12,
+      )
+  }
+  // One run of canes between two points on dark-tied rails.
+  const run = (a: number[], b: number[], high: number, rails: number[], step: number) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      n = Math.round(l / step)
+    const at = (t: number, y: number): XYZ => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t]
+    for (let i = 1; i <= n; i++) {
+      const t = (i + 0.3 * (f.random() - 0.5)) / (n + 0.5)
+      f.use('wood', bamboo, f.vary(0.16))
+      f.tube(
+        [at(t, 0), at(t + (0.03 * (f.random() - 0.5)) / l, high * (0.96 + 0.07 * f.random()))],
+        0.013 + 0.007 * f.random(),
+        6,
+      )
+    }
+    for (const y of rails) {
+      f.use('wood', bamboo, 0.96)
+      f.tube([at(0, y), at(0.5, y - 0.012), at(1, y + 0.01)], 0.014, 6)
+    }
+    return at
+  }
+  const rails = [0.08, 0.46, 0.74]
+  run(from, west, 1.16, rails, 0.2)
+  const corners = [east, ...rest]
+  for (let i = 1; i < corners.length; i++) run(corners[i - 1], corners[i], 1.16, rails, 0.24)
+  bundle(west)
+  bundle(east)
+  // Square posts of weathered wood stand between the canes.
+  f.use('wood', 0xaaa291)
+  for (const [x, z] of [[9.9, 3.18], [16.15, 3.65], ...rest.slice(1)])
+    f.box(x, 0, z, 0.085, 1.2, 0.085, 0.008)
+  // Two low leaves swing in from the bundles and stay ajar.
+  const leaves = [
+    [west, [13.39, 2.5]],
+    [east, [13.72, 2.27]],
+  ]
+  for (const [a, b] of leaves) {
+    const at = run(a, b, 1.02, [0.69], 0.185)
+    f.use('wood', bamboo, 0.8)
+    f.tube([at(1, 0), at(1, 1.07)], 0.024, 6)
+    f.use('metal', 0x2a231c)
+    for (let i = 1; i < 8; i++) {
+      const [x, , z] = at(i / 8, 0)
+      for (const s of [-1, 1])
+        f.bar(
+          [x - 0.03, 0.69 - s * 0.028, z + 0.02],
+          [x + 0.03, 0.69 + s * 0.028, z + 0.02],
+          0.009,
+          0.009,
+        )
+    }
+  }
+  // A small dark board on the west leaf: closed.
+  f.at(13.03, 0.95, 2.61, 0, () => {
+    f.use('metal', 0x2f3a4c)
+    f.box(0, 0, 0, 0.38, 0.135, 0.01, 0.002)
+    f.use('stone', 0xd9d8d0)
+    raised(f, spread('FERMÉ', -0.035, 0.028, 0.27, 0.078, 0.013), 0.005, 0.0065)
+  })
+  // A long pole lashed slantwise across the paling and the gate.
+  f.use('wood', bamboo, 1.04)
+  f.tube(
     [
-      [japan.fence.end, z],
-      [11.4, 2.3],
-      [13.4, 1.1],
-      [16, 0.1],
-      [21, -0.5],
-      [japan.rooms + 0.6, -0.8],
-      [japan.rooms + 0.6, -11.5],
+      [9.9, 0.83, 3.26],
+      [12.2, 0.64, 2.87],
+      [14.95, 0.84, 3.37],
+      [15.75, 0.71, 3.64],
+      [17.14, 0.48, 4.09],
     ],
-    1.45,
+    0.02,
+    6,
   )
 }
 // Open bamboo paling, lashed to thin rails.

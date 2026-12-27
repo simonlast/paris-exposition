@@ -51,6 +51,7 @@ import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
 import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
+import { moserFloorAt } from './outer/moserPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
@@ -64,8 +65,8 @@ import { gatesHit } from './gates/plan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
-import { hitsBritishForecourt } from './britainGarden.ts'
-import { britishHeight, britishHit } from './britishPlan.ts'
+import { hitsBritishForecourt } from './places/britain/garden.ts'
+import { britishHeight, britishHit } from './places/britain/plan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
@@ -79,6 +80,7 @@ import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
+import { arches } from './bridgeArches.ts'
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { floorHeight, solidAt } from './solidGround.ts'
@@ -98,7 +100,7 @@ export const walkingEye = 1.62
 export const eastAxis = -2.05
 const eastPitch = 10.4
 // A45530 and Plan V agree on a narrower central passage in this row.
-export const eastCentral = { ...portals.central, half: 5.82, flat: 2.431, crown: 2.03, reach: 3.12 }
+export const { eastern: eastCentral } = arches
 const eastFirst = 9.65
 const eastRow = (sign: number) => [0, 1, 2, 3].map((i) => sign * eastAxis + eastFirst + i * eastPitch)
 // Mirror of eastSouthCenter. The passage repeats the other three openings.
@@ -632,6 +634,8 @@ export function groundHeight(x: number, z: number) {
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  const sunk = moserFloorAt(x, z)
+  if (sunk < 0) return sunk
   if (x > 108 && x < 168 && z > -240 && z < -170) {
     const { x: X, z: Z, bearing } = outer.Club
     const c = Math.cos(bearing * rad),

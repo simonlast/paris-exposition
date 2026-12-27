@@ -1,7 +1,7 @@
 // Counts the pictures that each shader reads in its fragment stage. Graphics cards
 // of a Mac allow 16 and refuse the whole material beyond that, so 15 is our limit.
 //
-//   npm run check:pictures [-- --all]
+//   node tools/pictures.mjs [-- --all]
 //
 // It draws the scene small from many places, so that every material is built.
 import { chromium } from 'playwright'

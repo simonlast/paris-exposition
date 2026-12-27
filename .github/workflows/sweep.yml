@@ -29,10 +29,10 @@ jobs:
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npm run build
         id: build
-      - run: npm run check:tour
-      - run: npm run check:archive
+      - run: npm run test:browser -- --tour
+      - run: npm run test:browser -- --archive
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-      - run: npm run check:touch
+      - run: npm run test:browser -- --touch
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - uses: actions/upload-artifact@v7
         if: failure()

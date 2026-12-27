@@ -1,0 +1,16 @@
+// What to look at in release 30. See tools/releasePictures.mjs.
+A73764X=#0,70,94,29,-37,-11,1,-1,comparisons&match=A73764X
+A47920=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47920
+A45403=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45403
+A45420S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45420S
+A45551=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45551
+A45530=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45530
+A48013=#0,70,94,29,-37,-11,1,-1,comparisons&match=A48013
+A46182S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46182S
+A45504S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45504S
+A46203S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46203S
+A45441=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45441
+air-bridge=#0,60,-60,160,20,-40,1,-1,explore
+air-esplanade=#0,0,250,320,0,-35,1,-1,explore
+ground-entrance=#0,-60,-6,1.62,200,-12,0,-1,explore
+ground-esplanade=#0,0,300,1.62,180,0,0,-1,explore

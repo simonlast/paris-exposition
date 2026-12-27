@@ -25,14 +25,18 @@ test('Lambert · prepare ordinary and instanced depth variants once, including o
   scene.add(new T.Mesh(shape, new T.MeshStandardMaterial({ side: T.DoubleSide })))
   streetShadows(scene, new T.DirectionalLight())
   const original = scene.children.slice()
+  let target = null
+  const variants = []
   const renderer = {
+    getRenderTarget: () => target,
+    setRenderTarget: (to) => (target = to),
     async compileAsync(group, eye, lights) {
       assert.equal(eye, camera)
       assert.equal(lights, scene)
-      return group.children
+      group.traverse((mesh) => variants.push(mesh))
     },
   }
-  const variants = await prepareCasterPrograms(renderer, scene, camera)
+  await prepareCasterPrograms(renderer, scene, camera)
   assert.equal(variants.length, 3)
   for (const mesh of variants) {
     assert.equal(mesh.geometry, shape)
@@ -102,7 +106,8 @@ for (const size of [1024, 2048])
           sun.position.clone().sub(sun.target.position).normalize().distanceTo(direction) < 1e-10,
         )
       }
-      assert.ok(count > 10 && count < 40, count + ' shadow refreshes')
+      // The map moves by tiles of 6 m, and each move draws only a strip of new ones.
+      assert.ok(count > 40 && count < 60, count + ' moves of the map')
     },
   )
 

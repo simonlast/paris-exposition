@@ -514,12 +514,34 @@ export class Form {
       .multiplyScalar(0.8)
       .add(new T.Vector3(0, 0.35, 0))
       .normalize()
-    const a: XYZ = [p[0], p[1], p[2]],
-      b: XYZ = [p[0] + tip.x * 0.5 + side.x, p[1] + tip.y * 0.5 + side.y, p[2] + tip.z * 0.5 + side.z],
-      c: XYZ = [p[0] + tip.x, p[1] + tip.y, p[2] + tip.z],
-      d: XYZ = [p[0] + tip.x * 0.5 - side.x, p[1] + tip.y * 0.5 - side.y, p[2] + tip.z * 0.5 - side.z]
-    this.tri(a, b, c, [n, n, n])
-    this.tri(a, c, d, [n, n, n])
+    const along = (t: number, aside: number, lift: number): XYZ => [
+      p[0] + tip.x * t + side.x * aside + n.x * lift,
+      p[1] + tip.y * t + side.y * aside + n.y * lift,
+      p[2] + tip.z * t + side.z * aside + n.z * lift,
+    ]
+    if (size < 0.045) {
+      const [a, b, c, d] = [along(0, 0, 0), along(0.5, 1, 0), along(1, 0, 0), along(0.5, -1, 0)]
+      this.tri(a, b, c, [n, n, n])
+      this.tri(a, c, d, [n, n, n])
+      return
+    }
+    // A leaf that is large enough to be told from its neighbours is a pointed oval, folded
+    // along its midrib and bent down at the tip. It covers as much as the plain one.
+    const foot = along(0, 0, 0),
+      point = along(1, 0, -0.1 * size),
+      ribs = [along(0.28, 0, -0.05 * size), along(0.62, 0, -0.04 * size)]
+    const breadth = side.clone().normalize()
+    for (const s of [1, -1]) {
+      const rims = [along(0.28, 0.83 * s, 0.03 * size), along(0.62, 0.7 * s, 0.02 * size)]
+      const m = n
+        .clone()
+        .addScaledVector(breadth, -0.28 * s)
+        .normalize()
+      this.tri(foot, ribs[0], rims[0], [n, n, m])
+      this.tri(ribs[0], ribs[1], rims[1], [n, n, m])
+      this.tri(ribs[0], rims[1], rims[0], [n, m, m])
+      this.tri(ribs[1], point, rims[1], [n, n, m])
+    }
   }
   // Packed for upload at 20 bytes a vertex. Positions are 16-bit within the
   // form's own bounds, so the mesh carries the matrix that restores metres.

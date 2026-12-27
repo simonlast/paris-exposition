@@ -1,6 +1,6 @@
 # M65 · Pomone above the cornice and at the entrance stair
 
-[Photo evidence and attribution](../atlas/pomone.md#outer-wall-decoration) · [M64 surface drawing](../pomone-walls.md) · [Open findings](../../FEEDBACK.md)
+[Photo evidence and attribution](../atlas/pomone.md#outer-wall-decoration) · [M64 surface drawing](../pomone-walls.md) · [Open findings](../../docs/feedback.md)
 
 ## Camera controls
 

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { acropoleHeights, acropoleUnit } from './acropoleCast.ts'
 import { archHeights, archUnit, pierHeights, pierUnit } from './bridgeCasts.ts'
+import { grid } from './geometry/measures.ts'
 
 // Both are the carvings themselves, solved from the plates by tools/sculpture:
 // the panel over the shops from A47195, the repeating front of the arches from
@@ -19,7 +20,7 @@ export function carving(kind: 'panel' | 'repeat' = 'panel') {
     // The profile below prints 1 at 0.385 mm once street.ts scales the panel.
     for (let i = 0; i < depth.length; i++) depth[i] = (bytes.charCodeAt(i) * acropoleUnit) / 0.3848
   }
-  const geo = new T.PlaneGeometry(1, 1, nx, ny)
+  const geo = grid(nx, ny)
   const pos = geo.attributes.position
   // Folded panels read only color.x, including through both transitions.
   // The repeating arch source still uses RGB.
@@ -110,7 +111,7 @@ export function hanging() {
       far = at(0, 1) * (1 - u + i) + at(1, 1) * (u - i)
     return (near * (1 - v + j) + far * (v - j)) * pierUnit * 0.001
   }
-  const geo = new T.PlaneGeometry(1, 1, nx, ny)
+  const geo = grid(nx, ny)
   const { position, normal } = geo.attributes
   const color = new T.BufferAttribute(new Float32Array(position.count), 1)
   for (let j = 0; j <= ny; j++)

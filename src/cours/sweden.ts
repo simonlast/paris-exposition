@@ -154,7 +154,8 @@ function exedra(f: Form, s: number) {
     )
     return
   }
-  // Broad steps up to the door, with a bronze cauldron on each side.
+  // Broad steps up to the door. An iron cauldron stands at each end of the middle one, so the
+  // last is shorter: in A46148S it begins just beside the bowl.
   for (const [i, reach] of [2.25, 1.9, 1.55].entries())
     f.box(
       half - 1.3 + (reach + 1.3) / 2,
@@ -162,10 +163,10 @@ function exedra(f: Form, s: number) {
       bite.z,
       reach + 1.3,
       g / 3 + (i === 2 ? 0.004 : 0),
-      bay.from - bay.to + 0.9 - i * 0.3,
+      bay.from - bay.to + [0.9, 0.6, -1.4][i],
       0.012,
     )
-  for (const z of [bay.from + 0.2, bay.to - 0.2]) cauldron(f, half + 0.95, 0, z)
+  for (const z of [bay.from - 0.15, bay.to + 0.15]) cauldron(f, half + 0.95, -g / 3, z)
   // Tall dark door and the niche over it, towards the avenue only. Nothing
   // shows whether the river side had one.
   f.at(half - bay.sag + 0.27, 0, bite.z - 0.3, -90, () => {
@@ -209,67 +210,70 @@ function exedra(f: Form, s: number) {
     )
   })
 }
-// Bronze cauldron planted with greenery, its rams' heads turned along the wall.
+// One of the two iron cauldrons by the avenue door: a flared pail on a bulging bowl. Its
+// outline is read off A46148S, where it stands empty and black against the wall. Its handles
+// sweep up and curl in over the rim, each ending in a head that looks into the pail. The plate
+// is too coarse to say what beast it is, so the heads are left smooth.
 function cauldron(f: Form, x: number, y: number, z: number) {
-  const dark = 0x3b372f
-  f.use('stone', 0x8b8a84)
-  f.box(x, y, z, 0.62, 0.3, 0.62, 0.012)
-  f.use('metal', dark)
-  const o = y + 0.3
+  f.use('stone', weathered)
   f.lathe(
     x,
     z,
     [
-      [o, 0.3],
-      [o + 0.05, 0.31],
-      [o + 0.1, 0.2],
-      [o + 0.16, 0.24],
-      [o + 0.28, 0.34],
-      [o + 0.36, 0.33],
-      [o + 0.4, 0.27],
-      [o + 0.62, 0.36],
-      [o + 0.92, 0.47],
-      [o + 0.96, 0.52],
-      [o + 1.02, 0.53],
-      [o + 1.04, 0.49],
-      [o + 0.96, 0.43],
-      [o + 0.95, 0],
-    ],
-    36,
-  )
-  for (const s of [-1, 1]) {
-    f.tube(
-      Array.from({ length: 15 }, (_, i): XYZ => {
-        const a = (i / 14) * 1.75 * Math.PI - 0.5
-        return [
-          x + 0.02 * Math.cos(i),
-          o + 1.02 + 0.13 * Math.sin(a),
-          z + s * (0.56 + 0.12 * Math.cos(a)),
-        ]
+      [y, 0],
+      [y, 0.31],
+      [y + 0.05, 0.32],
+      [y + 0.09, 0.27],
+      ...Array.from({ length: 17 }, (_, i) => {
+        const a = -1.15 + (i * 2.35) / 16
+        return [y + 0.305 + 0.2 * Math.sin(a), 0.225 + 0.27 * Math.cos(a) ** 0.8]
       }),
-      (t) => 0.055 - 0.03 * t,
-      7,
-    )
+      [y + 0.5, 0.35],
+      [y + 0.85, 0.425],
+      [y + 1.15, 0.49],
+      [y + 1.17, 0.505],
+      [y + 1.2, 0.527],
+      [y + 1.225, 0.532],
+      [y + 1.24, 0.524],
+      [y + 1.24, 0.478],
+      [y + 1.2, 0.465],
+      [y + 0.62, 0.34],
+      [y + 0.58, 0.3],
+      [y + 0.57, 0],
+    ],
+    56,
+  )
+  // Distance from the axis, height above the rim, and thickness.
+  const handle = [
+    [0.43, -0.37, 0.02],
+    [0.47, -0.3, 0.046],
+    [0.57, -0.24, 0.054],
+    [0.655, -0.15, 0.06],
+    [0.7, -0.04, 0.067],
+    [0.695, 0.07, 0.073],
+    [0.64, 0.155, 0.077],
+    [0.555, 0.18, 0.076],
+    [0.48, 0.155, 0.068],
+    [0.415, 0.115, 0.053],
+    [0.355, 0.09, 0.042],
+    [0.305, 0.085, 0.036],
+    [0.288, 0.085, 0.018],
+  ]
+  const path = new CatmullRomCurve3(handle.map(([r, h]) => new Vector3(0, y + 1.24 + h, r)))
+  const steps = 40
+  for (const s of [-1, 1])
     f.tube(
-      [
-        [x, o + 0.66, z + s * 0.38],
-        [x, o + 0.84, z + s * 0.5],
-        [x, o + 0.98, z + s * 0.54],
-      ],
-      0.05,
-      7,
+      Array.from({ length: steps + 1 }, (_, i): XYZ => {
+        const p = path.getPoint(i / steps)
+        return [x, p.y, z + s * p.z]
+      }),
+      (t) => {
+        const k = t * (handle.length - 1),
+          i = Math.min(handle.length - 2, Math.floor(k))
+        return handle[i][2] + (handle[i + 1][2] - handle[i][2]) * (k - i)
+      },
+      12,
     )
-  }
-  for (let i = 0; i < 90; i++) {
-    const a = f.random() * 2 * Math.PI,
-      r = 0.42 * Math.sqrt(f.random())
-    f.leaf(
-      [x + r * Math.cos(a), o + 0.98 + 0.26 * f.random() * (1.2 - r), z + r * Math.sin(a)],
-      new Vector3(Math.cos(a), 1.1, Math.sin(a)).normalize(),
-      0.12,
-      [0x3f5a2c, 0x56733a, 0x31491f],
-    )
-  }
 }
 // Tall window with a round one over it, two to a side as in A73813X. The plate shows the
 // river side; the avenue side repeats it.
@@ -1515,7 +1519,7 @@ function forecourt(f: Form) {
   f.box(4.44, top + 0.53, 6.8, 0.56, 0.045, 2.44, 0.014)
   f.box(4.44, top + 0.49, 6.8, 0.46, 0.05, 2.2, 0.006)
   // It turns its back to the lawn, beside the cauldron at the avenue door.
-  bench(f, 8.1, g, -2.95, 193)
+  bench(f, 8.85, g, -2.95, 193)
   // Bare pine mast at the edge of the paving, its rope made fast at chest height
   // (A45526). A tub hides the foot and the picture cuts off the top.
   f.use('wood', 0x876a50)

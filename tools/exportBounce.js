@@ -7,6 +7,8 @@ import { loadForms } from '../src/architectureForms'
 import { foliageTexture } from '../src/foliage'
 import { insidePomone } from '../src/pomone'
 import { parisLight } from '../src/parisLight'
+import { loadCity } from '../src/backdrop/paris'
+import { loadSculpture, sculpture } from '../src/sculpture'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
@@ -57,11 +59,43 @@ const painted = {
   horizon: [0.3, 0.28, 0.24],
 }
 
-// Flatten the assembled district to world triangles with one linear albedo
-// each. Cutout cards are thinned to their average coverage, so crowns pass
-// light in proportion. Glass is omitted.
-export async function exportScene() {
-  await loadForms()
+// Of the city around the fair the scene takes its houses and, from src/landscape.ts, the trees one can
+// walk up to. Its streets lie over the ground of the fair and leave out pixels there, its fronts
+// stand once more before the plain houses, and its far trees shade nothing here.
+const farCity = new Set([
+  'Paris streets',
+  'Palace lawns',
+  'Court of the Invalides',
+  'Road of the Pont de la Concorde',
+  'Paris quays',
+  'Upper Seine',
+  'House fronts',
+  'House balconies',
+  'Paris trees',
+])
+
+// Statues without their maps. Only a painted one needs a picture, for its colour.
+const pictures = {
+  loadAsync: (url) =>
+    url.endsWith('-colour.webp')
+      ? new T.TextureLoader().loadAsync(url)
+      : Promise.resolve(new T.Texture()),
+}
+/** Every statue once, as its near shape. The page has a lighter one, a mirrored one and one for shadows too. */
+async function statues(scene) {
+  const stock = await loadSculpture(undefined, '', pictures)
+  const before = new Set(scene.children)
+  sculpture(scene, stock)
+  for (const one of scene.children.filter((o) => !before.has(o)))
+    if (one.isLOD) one.remove(...one.levels.slice(1).map((l) => l.object))
+    else scene.remove(one)
+}
+
+// Trees further out than this give no shade on what is traced (GROUND and WEST in tools/light/fine/plan.py).
+const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
+
+async function assembled() {
+  await Promise.all([loadForms(), loadCity().houses])
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
   district(
@@ -71,7 +105,32 @@ export async function exportScene() {
     await loadGilding(),
     castIron(),
   )
+  await statues(scene)
   scene.updateMatrixWorld(true)
+  return scene
+}
+
+// Where every crown stands, for tools/light/fine/crowns.py: the middle and the half sizes of
+// each form, and the matrix of each of its trees.
+function crownsOf(scene) {
+  const forms = new Map()
+  scene.traverse(({ name, userData: { trees, crown } }) => {
+    if (!crown) return
+    const { data, height } = trees.image
+    const rows = Array.from({ length: height }, (_, i) =>
+      Array.from(data.subarray(24 * i, 24 * i + 16), (v) => +v.toFixed(4)),
+    ).filter((m) => !outside(m[12], m[14]))
+    forms.set(+name.split(' ')[1], { crown: crown.toArray(), trees: rows })
+  })
+  return [...forms].map(([form, all]) => ({ form, ...all }))
+}
+export const exportCrowns = async () => crownsOf(await assembled())
+
+// Flatten the assembled district to world triangles with one linear albedo
+// each. Cutout cards are thinned to their average coverage, so crowns pass
+// light in proportion. Glass is omitted.
+export async function exportScene() {
+  const scene = await assembled()
   const meshes = []
   scene.traverse((m) => {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
@@ -90,19 +149,21 @@ export async function exportScene() {
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
+    if (farCity.has(m.name)) return
     if (key === 'tree-leaf-pull' || (key === 'tree-leaf' && !m.castShadow)) return
     meshes.push([m, mat])
   })
   let total = 0
   for (const [m] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     total += ((g.index ?? g.attributes.position).count / 3) * (m.isInstancedMesh ? m.count : 1)
   }
   const positions = new Float32Array(total * 9)
   const colours = new Uint8Array(total * 3)
   const leaves = new Uint8Array(total)
   let k = 0
-  // The first triangle of every mesh, with its material, for tools/light/paint.py.
+  // The first triangle of every mesh, with its material, for tools/light/paint.py. The last number says
+  // whether one also sees it from behind, for tools/light/fine.
   const owners = []
   let white = 0
   const unread = new Map()
@@ -114,7 +175,7 @@ export async function exportScene() {
     heart = new T.Vector3(),
     tint = new T.Color()
   for (const [m, mat] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
@@ -128,7 +189,9 @@ export async function exportScene() {
     const shade =
       typeof left === 'function' ? left(mat.map?.isDataTexture ? drawn(mat.map) : paper) : left
     const roots = mat.userData.roots
-    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60)])
+    const tree = m.name.startsWith('Trees')
+    const both = Number(mat.side !== T.FrontSide)
+    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60), both])
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
     const verts = new Float32Array(pos.count * 3)
@@ -154,6 +217,7 @@ export async function exportScene() {
       for (let i = 0; i < n; i += 3) {
         if (keep < 1 && random() > keep) continue
         const v = index ? index.getX(i) : i
+        if (tree && outside(verts[3 * v], verts[3 * v + 2])) continue
         if (hollow) {
           heart.set(0, 0, 0)
           for (let j = 0; j < 3; j++)
@@ -174,14 +238,22 @@ export async function exportScene() {
         }
         // Two-sided greenery also passes light to its far side.
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
-        // Blinds and sheer curtains do the same.
+        // Blinds, sheer curtains and the cloth of parasols do the same.
         // Leaded glass passes it in the colours of the picture.
         // A lamp that burns shines with the colour it is drawn in.
-        leaves[k] = mat.userData.lamp
-          ? 3
-          : mat.userData.glass
-            ? 2
-            : Number(!!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2))
+        // The houses of the city give shade, and keep their own light (4).
+        leaves[k] =
+          m.name === 'Paris houses'
+            ? 4
+            : mat.userData.lamp
+              ? 3
+              : mat.userData.glass
+                ? 2
+                : Number(
+                    !!mat.userData.sheer ||
+                      /parasol/.test(m.geometry.name) ||
+                      (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+                  )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++
@@ -201,6 +273,7 @@ export async function exportScene() {
   return {
     triangles: k,
     owners,
+    crowns: crownsOf(scene),
     white,
     unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
     leaves: leaves.reduce((a, b) => a + (b > 0), 0),

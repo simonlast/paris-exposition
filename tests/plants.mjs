@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
 import { grove } from '../src/foliage.ts'
+import { atOnce } from '../src/marquetry/turns.ts'
 import { readTrees } from '../src/treeMesh.ts'
 import { crownGeometry, leafShape, speciesOf } from '../src/treeCrown.ts'
 
@@ -17,7 +18,9 @@ export function plot(trees) {
     ['trees', 'treeSlopes', 'garden', 'gardenSlopes', 'bark', 'barkSlopes', 'turf'].map((n) => [n, t()]),
   )
   const scene = new T.Scene()
-  const advance = grove(scene, { atlas: t(), bark: t(), slopes: t(), plants, trees: grown }, trees)
+  const advance = atOnce(
+    grove(scene, { atlas: t(), bark: t(), slopes: t(), plants, trees: grown }, trees),
+  )
   return { scene, advance }
 }
 

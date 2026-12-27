@@ -52,7 +52,10 @@ try {
     )
     for (const { garden, angle, form } of samples) {
       const scene = new T.Scene()
-      const advance = grove(scene, maps, [{ garden, x: 0, z: 0, width: 0.93, height: 12, angle }])
+      const { atOnce } = await import('/src/marquetry/turns.ts')
+      const advance = atOnce(
+        grove(scene, maps, [{ garden, x: 0, z: 0, width: 0.93, height: 12, angle }]),
+      )
       // Write 1 to green for each surviving sample. Looking at alpha
       // directly would square a partial alpha-to-coverage transition.
       // Red counts visible fragments over 2 cm from their modelled position.

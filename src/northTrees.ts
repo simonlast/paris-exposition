@@ -1,4 +1,4 @@
-import { britishTrees } from './britainGarden.ts'
+import { britishTrees } from './places/britain/garden.ts'
 import { franche } from './cours/franchePlan.ts'
 import { provence } from './cours/provencePlan.ts'
 import type { Planting } from './foliage.ts'
@@ -192,7 +192,7 @@ const open = (x: number, z: number) =>
     clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)),
   )
 
-// Drawn one by one in coursTrees.ts and britainGarden.ts.
+// Drawn one by one in coursTrees.ts and places/britain/garden.ts.
 const lean = (5.71 * Math.PI) / 180
 const elsewhere = [
   ...britishTrees,

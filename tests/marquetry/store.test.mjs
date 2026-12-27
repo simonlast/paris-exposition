@@ -1,0 +1,346 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import * as T from 'three'
+import { aim, inView, placedAt } from '../../src/marquetry/aim.ts'
+import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
+import { reader, readPieces } from '../../src/marquetry/file.ts'
+import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
+import { sheetOf } from '../../src/marquetry/sheet.ts'
+import { storeOf } from '../../src/marquetry/store.ts'
+import { notches, notchOf } from '../../src/marquetry/notches.ts'
+import { card } from './card.mjs'
+
+const ball = new T.SphereGeometry(1, 160, 120)
+const { layout } = sheetOf(ball)
+const { head, body } = await cutShape(jobOf(ball, 0, ball.index.count, 1, layout))
+const inMemory = (from, to) => body.subarray(from, to)
+
+async function row(room, source = inMemory) {
+  const renderer = card()
+  const store = storeOf(renderer, 31, room)
+  const slots = slotTable(renderer, 30)
+  const lists = listsOf(renderer.getContext(), slots, store)
+  const copies = []
+  for (let i = 0; i < 12; i++) {
+    const place = new T.Matrix4().setPosition(0, 0, -20 * i)
+    const box = new T.Box3().setFromCenterAndSize(new T.Vector3(0, 0, -20 * i), new T.Vector3(2, 2, 2))
+    copies.push(placedAt(place, await store.add(head.slice(), source), 4 + 4 * i, box))
+  }
+  const eye = new T.PerspectiveCamera(75, 1, 0.1, 1000)
+  return {
+    store,
+    look(z) {
+      eye.position.set(0, 0, z)
+      eye.updateMatrixWorld()
+      const frustum = new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+      )
+      const view = { frustum, eye: eye.position, focal: 850, error: 0.5 }
+      lists.begin()
+      let triangles = 0
+      for (const copy of copies)
+        if (frustum.intersectsBox(copy.box)) triangles += aim(lists, copy, view, store.strain)
+      lists.settle(inView(frustum))
+      slots.send()
+      store.load(4e6)
+      return triangles
+    },
+  }
+}
+
+test('Shapes share a fixed room, and what is near is fine wherever the eye goes', async () => {
+  const wide = await row(512 * 2 ** 20)
+  const tight = await row(2 ** 20)
+  let most = 0
+  for (let z = 3; z > -210; z -= 1) {
+    const a = wide.look(z),
+      b = tight.look(z)
+    most = Math.max(most, a)
+    if (z % 20 === 3 || z % 20 === -17) {
+      for (let i = 0; i < 12; i++) (wide.look(z), tight.look(z))
+      assert.ok(tight.look(z) > 0.6 * wide.look(z), 'coarser at ' + z)
+    }
+    assert.ok(b > 0)
+    assert.ok(tight.store.used <= 2 ** 20)
+  }
+  // It comes to rest, and is fine again once there is less to see.
+  for (let i = 0; i < 40; i++) tight.look(-130)
+  const { version } = tight.store
+  for (let i = 0; i < 40; i++) tight.look(-130)
+  assert.ok(tight.store.version - version < 4)
+  for (let i = 0; i < 400; i++) tight.look(-230 - i / 100)
+  assert.equal(tight.store.strain, 1)
+  assert.ok(wide.store.used > 1.5 * tight.store.used)
+  assert.ok(most > 5000)
+})
+
+test('Pieces that come later are asked for once, and one that is lost is asked for again', async () => {
+  let asked = 0,
+    fail = true
+  const late = await row(64 * 2 ** 20, async (from, to) => {
+    asked++
+    if (from && fail) throw Error('lost')
+    return body.subarray(from, to)
+  })
+  const simple = late.look(3)
+  late.look(3)
+  const before = asked
+  fail = false
+  await new Promise((done) => setTimeout(done, 1100))
+  assert.equal(late.look(3), simple)
+  assert.ok(asked > before)
+  assert.ok(late.store.waits())
+  // Only so many are on their way at a time.
+  for (let i = 0; i < 10 && late.store.waits(); i++) {
+    await new Promise(setImmediate)
+    late.look(3)
+  }
+  assert.ok(late.look(3) > 2 * simple)
+  assert.ok(!late.store.waits())
+})
+
+test('A piece that is not there is asked for less and less, and said once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const said = t.mock.method(console, 'warn', () => {})
+  let asked = 0
+  const store = storeOf(card(), 31, 64 * 2 ** 20)
+  const shape = await store.add(head.slice(), async (from, to) => {
+    if (!from) return body.subarray(from, to)
+    asked++
+    throw Error('lost')
+  })
+  const s = shape.under.findIndex((list, i) => !list.length && !shape.here[i])
+  assert.ok(s >= 0)
+  const seconds = async (n) => {
+    const before = asked
+    for (let i = 0; i < n; i++) {
+      t.mock.timers.tick(1000)
+      store.ask(shape, s, 2)
+      store.load(4e6)
+      for (let k = 0; k < 5; k++) await new Promise(setImmediate)
+    }
+    return asked - before
+  }
+  const first = await seconds(60),
+    later = await seconds(600)
+  assert.ok(first >= 6 && first <= 8, 'first minute: ' + first)
+  assert.ok(later >= 38 && later <= 42, 'ten more: ' + later)
+  assert.equal(said.mock.callCount(), 1)
+})
+
+test('What was asked for comes even if nobody asks for what stands beside it', async () => {
+  const store = storeOf(card(), 31, 512 * 2 ** 20)
+  const shape = await store.add(head.slice(), inMemory)
+  // A step that needs others, as when those are behind something.
+  const s = shape.under.findIndex((list) => list.some((u) => shape.under[u].length))
+  assert.ok(s >= 0)
+  store.ask(shape, s, 2)
+  for (let i = 0; i < 40 && !shape.here[s]; i++) store.load(4e6)
+  assert.ok(shape.here[s])
+  // Nor may it wait for ever if one of them was given up.
+  const late = await store.add(head.slice(), inMemory)
+  late.state[late.under[s][0]] = 1
+  store.ask(late, s, 2)
+  store.load(4e6)
+  assert.ok(!late.here[s])
+  late.state[late.under[s][0]] = 0
+  for (let i = 0; i < 40 && !late.here[s]; i++) store.load(4e6)
+  assert.ok(late.here[s])
+})
+
+// A reader as the card is one. It chooses by itself, its answers are some looks old, and only
+// now and then does it tell what it needs.
+async function chosen(room, many, late = 2) {
+  const store = storeOf(card(), 31, room, true)
+  const shapes = []
+  for (let i = 0; i < many; i++) shapes.push(await store.add(head.slice(), inMemory))
+  const never = (what) => new Map(shapes.map((s) => [s, new Float32Array(s.bytes.length).fill(what)]))
+  const since = never(-1000)
+  let needed = never(0)
+  let frame = 0,
+    heard = 0,
+    toldAt = 0,
+    asOf = 0,
+    wants = { above: new Float64Array(notches + 1), floor: 1, around: new Float64Array(notches + 1) }
+  store.reader = {
+    moved() {},
+    turned: (shape, s) => shape.here[s] && (since.get(shape)[s] = frame),
+    uses: (shape, s) => needed.get(shape)[s] > store.strain || since.get(shape)[s] >= asOf,
+    heard: () => heard,
+    wants: () => wants,
+  }
+  const answers = []
+  function tell(then, floor, at) {
+    asOf = at
+    needed = then
+    wants = { above: new Float64Array(notches + 1), floor, around: new Float64Array(notches + 1) }
+    for (const [shape, list] of then)
+      for (let s = list.length; s--;) {
+        for (const u of shape.under[s]) list[u] = Math.max(list[u], list[s])
+        if (list[s] > 1) wants.above[notchOf(list[s])] += shape.bytes[s]
+      }
+    heard++
+  }
+  return {
+    store,
+    /** How many pieces are drawn rougher than they should be. */
+    look(far) {
+      frame++
+      store.load(4e6)
+      const missed = [],
+        needs = never(0),
+        { strain } = store,
+        near = Math.min(1.25, strain)
+      let rough = 0
+      shapes.forEach((shape, n) => {
+        const over = (s) => {
+          const [x, y, z, r, error] = shape.steps.subarray(5 * s, 5 * s + 5)
+          const away = Math.hypot(x + 3 * (n - many / 2), y, z - far) - r
+          return away > 0 ? error / (5e-4 * strain * away) : 1e9
+        }
+        for (let i = 0; i < shape.count.length; i++) {
+          const taker = shape.taker[i],
+            own = shape.step[i]
+          const above = taker < 0 ? 2 : over(taker)
+          if (above * near <= 1) continue
+          if (taker >= 0) needs.get(shape)[taker] = Math.max(needs.get(shape)[taker], above * strain)
+          if (above <= 1) continue
+          const by = own < 0 ? 0 : over(own)
+          if (by <= 1) continue
+          needs.get(shape)[own] = Math.max(needs.get(shape)[own], by * strain)
+          if (shape.here[own]) continue
+          rough++
+          if (!shape.state[own]) missed.push([shape, own, by])
+        }
+      })
+      answers.push(() => missed.forEach((one) => store.ask(...one)))
+      if (frame - toldAt > 20) {
+        toldAt = frame
+        const at = frame
+        answers.push(() => tell(needs, strain / near, at))
+      }
+      while (answers.length > late) answers.shift()()
+      return rough
+    },
+  }
+}
+
+test('With too little room for a view everything gets a little coarser, and then it rests', async () => {
+  const { store, look } = await chosen(1.5 * 2 ** 20, 12)
+  for (let i = 0; i < 900; i++) look(4)
+  const { sent, strain } = store
+  for (let i = 0; i < 600; i++) assert.equal(look(4), 0)
+  assert.equal(store.sent, sent)
+  assert.equal(store.strain, strain)
+  assert.ok(strain > 1 && strain < 4, `${strain} times coarser`)
+  // What is far off needs less, so nothing has to be coarser there.
+  for (let i = 0; i < 3000; i++) look(80)
+  assert.equal(store.strain, 1)
+  assert.equal(look(80), 0)
+})
+
+test('A view that does not fit ends the same, whichever way it was come to', async () => {
+  const ends = new Set()
+  for (const [late, before] of [
+    [0, []],
+    [2, [80]],
+    [9, [1, 80, 2]],
+    [25, [30, 1]],
+  ]) {
+    const { store, look } = await chosen(1.5 * 2 ** 20, 12, late)
+    for (const far of before) for (let i = 0; i < 170; i++) look(far)
+    let most = 0
+    for (let i = 0; i < 900; i++) {
+      look(4)
+      if (i > 60) most = Math.max(most, store.strain)
+    }
+    assert.equal(look(4), 0)
+    if (!before.length) assert.equal(most, store.strain)
+    ends.add(store.strain)
+  }
+  assert.equal(ends.size, 1, [...ends].join())
+})
+
+test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
+  const before = await row(64 * 2 ** 20)
+  for (let i = 0; i < 40; i++) before.look(3)
+  const steps = before.store.present().map(({ steps }) => steps)
+  assert.ok(steps[0].length)
+  const later = (from, to) => Promise.resolve(inMemory(from, to))
+  const { store, look } = await row(64 * 2 ** 20, later)
+  const { version } = store
+  const shapes = store.present().map(({ shape }) => shape)
+  store.bring((shape) => steps[shapes.indexOf(shape)])
+  while (store.waits()) {
+    store.load(1e5)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(store.version > version)
+  assert.deepEqual(
+    store.present().map(({ steps }) => steps),
+    steps,
+  )
+  const { sent } = store
+  assert.equal(look(3), before.look(3))
+  assert.equal(store.sent, sent)
+})
+
+test('What stands around keeps enough to turn to, even where the view fills everything', async () => {
+  const limit = 2 ** 20
+  const store = storeOf(card(), 31, limit, true)
+  let heard = 0
+  const above = new Float64Array(notches + 1),
+    around = new Float64Array(notches + 1)
+  // The view would fill the store three times over, and gets smaller with every notch.
+  for (let k = 1; k <= notches; k++) above[k] = (3 * limit) / notches
+  // What is around needs a tenth of it to be a few times too coarse, and far more to be finer.
+  around.fill(limit / 10 / 31, 6).fill(limit, 0, 6)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => ++heard,
+    wants: () => ({ above, floor: 1, around }),
+  }
+  for (let i = 0; i < 40; i++) store.load(4e6)
+  assert.ok(store.wide < 8, `${store.wide} times too coarse`)
+  assert.ok(store.read + store.around <= limit)
+})
+
+test('pieces that a worker hands over leave the page once they are on the card', async () => {
+  for (const onCard of [true, false]) {
+    const store = storeOf(card(), 31, 512 * 2 ** 20)
+    if (onCard)
+      store.reader = {
+        moved() {},
+        turned() {},
+        uses: () => true,
+        heard: () => 0,
+        wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+      }
+    const given = []
+    const read = reader()(readPieces(head.slice()), inMemory)
+    const source = Object.assign((from, to) => body.subarray(from, to), {
+      async steps(s) {
+        const pieces = (await read(s)).map(({ corner, rows }) => {
+          const buffer = rows.buffer.slice(0)
+          return {
+            rows: new Uint8Array(buffer, 0, rows.length),
+            corner: new Uint16Array(buffer, rows.length, corner.length),
+          }
+        })
+        given.push(...pieces.map(({ rows }) => rows.buffer))
+        return pieces
+      },
+    })
+    const shape = await store.add(head.slice(), source)
+    store.bring((one) => one === shape && [shape.here.length - 1, 0])
+    for (let i = 0; i < 20; i++) {
+      store.load(4e6)
+      await new Promise((done) => setTimeout(done))
+    }
+    assert.ok(given.length > 0)
+    assert.ok(shape.state.some((state) => state === 2))
+    for (const { detached } of given) assert.equal(detached, onCard)
+  }
+})

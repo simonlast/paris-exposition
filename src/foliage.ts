@@ -7,11 +7,15 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import { loadTrees } from './treeMesh.ts'
+import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
-import { distantCrown, plantCrowns } from './treeCrown.ts'
+import { growLimbs } from './limbs.ts'
+import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
+
+// So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
+const around = 30
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -33,18 +37,24 @@ async function loadBark(renderer: T.WebGLRenderer) {
   }
 }
 
-export async function foliageTexture(renderer: T.WebGLRenderer) {
+/** The trees as they were grown. `limbs` ends when workers have made their wood. */
+export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href) {
+  const trees = await loadTrees(url)
+  return { trees, limbs: growLimbs(trees, limbsOf) }
+}
+
+export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {
   const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, bark, slopes, plants, trees] = await Promise.all([
+  const [atlas, bark, slopes, plants, grown] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
-    loadTrees(new URL('./trees.bin', import.meta.url).href),
+    growing,
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  return { atlas, bark, slopes, plants, trees }
+  return { atlas, bark, slopes, plants, ...grown }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
@@ -375,7 +385,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
 export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
   distantCrown(trees[form], form)
 
-export function grove(
+export function* grove(
   scene: T.Scene,
   { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
   trees: Planting[],
@@ -397,8 +407,11 @@ export function grove(
   decorate?.(scene, material, trunk, clock, bole)
 
   // The sky and geometry tools plant no grown trees.
+  yield
   if (grown.length) treeFeet(scene, trees, dug)
-  const showGardens = plantGardens(scene, plants, clock)
+  yield
+  const showGardens = yield* plantGardens(scene, plants, clock)
+  yield
   const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
@@ -423,20 +436,29 @@ export function grove(
     clock,
     matrixOf,
   )
+  yield
 
+  let zoom = 0
   const advance = (
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
     mirrored?: (bounds: T.Box3) => boolean,
+    /** Whether the view is that of the last frame. */
+    rests = false,
+    /** Whether a pool takes a picture from its own place, so that all goes back to the visitor soon. */
+    forPool = false,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
-    showGardens(eye, zoom)
+    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
+    // then every bed was looked at again.
+    if (Math.abs(now - zoom) > 1e-6) zoom = now
+    showGardens(eye, zoom, forPool)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
@@ -446,7 +468,13 @@ export function grove(
         return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
-    showTrees(distanceTo, eye, frustum, zoom)
+    // Trees around the visitor that only a turn of the head keeps out of the picture.
+    const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+    }
+    if (rests && !showTrees.late()) return
+    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
   }
   return Object.assign(advance, { material })
 }

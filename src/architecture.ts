@@ -1,3 +1,4 @@
+import { atOnce, type Turns } from './marquetry/turns.ts'
 import { fittedCours } from './cours/plan.ts'
 import { maitrise } from './maitrise.ts'
 import { maitriseTrim } from './maitriseTrim.ts'
@@ -36,7 +37,7 @@ import {
 } from './kit'
 import { maumejean } from './maumejean'
 import { vitrail } from './vitrail/gallery.ts'
-import { britain } from './britain'
+import { britain } from './places/britain/index'
 import { south } from './south/index.ts'
 import { places, type Place } from './model'
 
@@ -241,8 +242,9 @@ function pavilion(p: Place) {
       }
   }
 }
-export function architecture(chosen: (p: Place) => boolean = () => true) {
-  for (const p of places)
+export const architecture = (chosen?: (p: Place) => boolean) => atOnce(eachPavilion(chosen))
+export function* eachPavilion(chosen: (p: Place) => boolean = () => true): Turns<void> {
+  for (const p of places) {
     if (p.kind !== 'shops' && chosen(p))
       group(p.x, 0, p.z, p.rot, () => {
         // Italy is cast on its own, see src/italy. Its one draw keeps the
@@ -250,4 +252,6 @@ export function architecture(chosen: (p: Place) => boolean = () => true) {
         if (p.ref === '83') rnd()
         else pavilion(p)
       })
+    yield
+  }
 }

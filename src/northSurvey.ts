@@ -11,7 +11,7 @@ export const survey: (Match & { scope: string })[] = [
     x: 37.0321,
     y: 23.7934,
     z: -262.4386,
-    eye: 23.7934,
+    eye: 22.7463, // over the steps of the Petit Palais, 1.047 m up
     yaw: -159.9582,
     pitch: 0.4009,
     roll: 0.56757,

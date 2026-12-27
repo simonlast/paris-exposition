@@ -1,6 +1,6 @@
 # Bridge
 
-The two rows of shops on the Pont Alexandre III. Goods in the windows follow the [clothes and shop goods](../../crafts/shop-goods.md) page.
+The two rows of shops on the Pont Alexandre III. Goods in the windows follow the [clothes and shop goods](../crafts/shop-goods.md) page.
 
 ## Settled
 
@@ -8,7 +8,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 - The rows are 4.3 m out of step along the bridge. They were in 1925 too. Do not square them up.
 - A shop with no photograph of its window is closed: heavy plain curtains just behind the glass, on both sides (Simon, 23 December 2026). Do not design a front or a window from the name or trade of its owner. Simon found that “way too on the nose”. [The list](bridge-shops.md).
 - Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
-- The walls are grey cement render, darker than the road and the white awnings (A47154). `stucco` is that render; use `limestone` for the pylons and the quay. [Log](../../log/2026-12-22-bridge-render.md). They are weeks old: sand and faint clouds, no rain lines. [Log](../../log/2026-12-23-bridge-plaster.md).
+- The walls are grey cement render, darker than the road and the white awnings (A47154). `stucco` is that render; use `limestone` for the pylons and the quay. [Log](../history/log/2026-12-22-bridge-render.md). They are weeks old: sand and faint clouds, no rain lines. [Log](../history/log/2026-12-23-bridge-plaster.md).
 - The pylons have the surveyed size. Only soot was missing. If one looks too big in a comparison, check the camera first.
 - The panel over the shops is solved from A47195, and its narrow cuts are measured on Maciet 309-20-39 (link only), the sharpest view of it. After `tools/sculpture/acropole.py`, run `tools/sculpture/acropole_lines.py` once.
 - Awnings are unbleached canvas, an albedo of about 0.6, sewn from breadths of 61 cm. Pure white burnt out in the sun. In A47154 the cloth lies over the bar, so the bar does not show from the street.
@@ -22,7 +22,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 ## Open
 
-The order to take these in is in [the record](../../critique/views/bridge.md).
+The order to take these in is in [the record](../critique/views/bridge.md).
 
 - Fourrures Weil: the ragged white strips high in both windows are not explained. Colours and species are inferred.
 - Boutique Simultané: the front of the window is darker than in the photograph.

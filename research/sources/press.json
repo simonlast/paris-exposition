@@ -577,10 +577,7 @@
   "supports": [
    "*"
   ],
-  "image": "photos/archive/poster-bonfils.jpg",
-  "files": [
-   "poster.jpg"
-  ]
+  "image": "photos/archive/poster-bonfils.jpg"
  },
  "poster-bourdelle": {
   "type": "drawing",

@@ -1,4 +1,4 @@
-// Run after npm run compare. Read the exact plate pairs captured from the app,
+// Run after node tools/compare.mjs. Read the exact plate pairs captured from the app,
 // keeping the archive order and both image rectangles from the same run.
 import { chromium } from 'playwright'
 import { existsSync, readFileSync } from 'node:fs'
@@ -9,7 +9,7 @@ const dir = process.env.COMPARE_DIR || '.test/comparisons'
 const base64 = (file) => readFileSync(file, 'base64')
 const stations = matches.map(({ id, name, aspect }) => {
   const file = dir + '/' + id + '.jpg'
-  if (!existsSync(file)) throw Error('Missing ' + file + '. Run npm run compare first.')
+  if (!existsSync(file)) throw Error('Missing ' + file + '. Run node tools/compare.mjs first.')
   const { date } = photos.find((p) => p.id === id)
   return { id, name, date, aspect, src: 'data:image/jpeg;base64,' + base64(file) }
 })

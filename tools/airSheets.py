@@ -5,7 +5,7 @@
     python3 tools/airSheets.py sheets <folder>
 
 The sheets hold the photograph on the left and the scene on the right, on the same
-grid of site metres. Findings go in critique/layout.md. Needs OpenCV.
+grid of site metres. Findings go in docs/critique/layout.md. Needs OpenCV.
 """
 import json
 import re

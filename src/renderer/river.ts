@@ -251,8 +251,9 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   water.rotation.y = Math.atan(waterPlane.gradient)
   water.position.y = waterLevel
   // Up and down stream the river follows its surveyed course.
-  const course = surveyed()?.river
-  if (course) {
+  const upstream = () => {
+    const course = surveyed()?.river
+    if (!course) return
     const upper = new T.Mesh(geometry(course), water.material)
     upper.name = 'Upper Seine'
     upper.renderOrder = 1
@@ -265,5 +266,5 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     water.add(upper)
   }
   scene.add(water)
-  return { water, mirror, reflection }
+  return { water, mirror, reflection, upstream }
 }

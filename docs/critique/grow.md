@@ -1,0 +1,265 @@
+# Grow: photographs to locate
+
+<!-- Written by npm run bake -- record. Edit the JSON beside it instead. -->
+
+We hold 799 pictures that may be shown. 281 are located. 466 of the rest look outdoors at something we could place, and the best 7 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+
+The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
+
+| | Photograph | Shows | First guess at the camera | Why it helps | Owner |
+|---:|---|---|---|---|---|
+| 1 | <img src="../public/photos/thumbs/CNAM-II-26.webp" width="170" alt="Photograph CNAM-II-26"><br>[CNAM-II-26](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0137) | Pavillon de Lyon et Saint-Étienne<br>1925 | Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first | Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp | South esplanade |
+| 2 | <img src="../public/photos/thumbs/pc-primavera.webp" width="170" alt="Photograph pc-primavera"><br>[pc-primavera](https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_Printemps.jpg) | Primavera · Printemps<br>1925 | x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene | Primavera entrance head on and its other side wall. Our located view shows it only from the side | Gardens by the bridge |
+| 3 | <img src="../public/photos/thumbs/pc-theatre.webp" width="170" alt="Photograph pc-theatre"><br>[pc-theatre](https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-le_th%C3%A9%C3%A2tre.jpg) | Le théâtre<br>1925 | x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right | South-west corner from above. The long building in front looks like the library (3), not the theatre as titled | South esplanade |
+| 4 | <img src="../public/photos/thumbs/A45410S.webp" width="170" alt="Photograph A45410S"><br>[A45410S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45410S.jpg) | Jardin des Oiseaux, près du pavillon de la Ville de Paris et des Marbreries de St Pons<br>6 June 1925 | x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left | Ville de Paris pavilion and the bird garden | Italy and the outer pavilions |
+| 5 | <img src="../public/photos/thumbs/A45608S.webp" width="170" alt="Photograph A45608S"><br>[A45608S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-club-des-architectes-diplomes/617a7a42cf8b8968b337a3c2) | Pavillon du club des architectes diplômés<br>1 July 1925 | x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front | The architects' club and its terrace | Italy and the outer pavilions |
+| 6 | <img src="../public/photos/thumbs/A47997S.webp" width="170" alt="Photograph A47997S"><br>[A47997S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-mairie-du-village-francais-hector-guimard/617a7a42cf8b8968b337ae1e) | La mairie du Village français, Hector Guimard<br>September 1925 | x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right | Street of the French village with Guimard's town hall | Italy and the outer pavilions |
+| 7 | <img src="../public/photos/thumbs/A47155S.webp" width="170" alt="Photograph A47155S"><br>[A47155S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_P%C3%A9niche_Poiret%2C_Amours_-_A47155S.jpg) | Péniche Poiret, Amours<br>5 October 1925 | Located: x -64.62, z 60.83, 1.2 m above the low quay, yaw 59.05, pitch -6.58, roll -2.41, fov 33.3. In October the barge lay some 2 m off the quay. Ours lies against it as in June, so the quay hides the painted hull | The painted hull of Poiret’s blue barge in colour, close up | Sky and river |
+
+## Left out
+
+- A45509S: near-copy of A45578S
+- A73767XS: near-copy of A45578S
+- A45507S: near-copy of A45578S
+- A45508S: near-copy of A45578S
+- A45510S: near-copy of A45578S
+- A45581S: near-copy of A45578S
+- A45550S: near-copy of A45549S
+- A46731S: near-copy of A45517S
+- A46732S: near-copy of A45517S
+- A45518S: near-copy of A45517S
+- A45516S: near-copy of A45517S
+- A47056S: near-copy of A47055S
+- A45562S: near-copy of A45561S
+- A45558S: near-copy of A45557S
+- A45580S: near-copy of A45579S
+- CNAM-II-41: near-copy of A45579S
+- A46724S: near-copy of A46723S
+- A47972S: near-copy of A47971S
+- A47176S: near-copy of A47175S
+- A46162S: near-copy of A46163S
+- pc-metiers-court: near-copy of A45486
+- A45490S: near-copy of CNAM-II-48
+- A45491S: near-copy of CNAM-II-48
+- A46167S: near-copy of A46166S
+- A46168S: near-copy of A46166S
+- A46169S: near-copy of A46166S
+- A46178S: near-copy of A46166S
+- A46177S: near-copy of A46166S
+- A47121S: near-copy of A47122S
+- A46171S: near-copy of A46172S
+- A46170S: near-copy of A46172S
+- A46159S: near-copy of A46158S
+- A47966S: near-copy of A47965S
+- A46214S: near-copy of A46213S
+- A46212S: near-copy of A46211S
+- A46165S: near-copy of A47973
+- A46164S: near-copy of A47973
+- A47057S: near-copy of A47058S
+- A46721S: near-copy of A46722S
+- A45521S: near-copy of A45522S
+- A45503S: near-copy of A45504S
+- pc-lyon: near-copy of CNAM-II-26
+- A45576S: near-copy of A45575S
+- A45577S: near-copy of A45575S
+- A45512S: near-copy of A45511
+- A45513S: near-copy of A45511
+- A73768XS: near-copy of A45511
+- A46180S: near-copy of A46179S
+- A46173S: near-copy of A46174S
+- A46176S: near-copy of A46175S
+- A47173: near-copy of A47123S
+- A47124XS: near-copy of A73775XS
+- A45502S: near-copy of A45501S
+- A45548: near-copy of A45547
+- A47207S: near-copy of A47206S
+- pc-lafayette: near-copy of A47206S
+- CNAM-II-36: near-copy of A47206S
+- A45519S: near-copy of A45520S
+- A46726S: near-copy of A45520S
+- A46725S: near-copy of A45520S
+- A47086S: near-copy of A47087S
+- A47977S: near-copy of A45571X
+- A47978S: near-copy of A45571X
+- A45592S: near-copy of A45591S
+- A47982S: near-copy of A47981S
+- A47156S: near-copy of A47155S
+- A47089S: near-copy of A47088S
+- A45584S: near-copy of A45583S
+- A45585S: near-copy of A45583S
+- pc-nympheas: near-copy of A45583S
+- A47209: near-copy of A47208
+- A46727: near-copy of A45494
+- A46728S: near-copy of A45494
+- A46729S: near-copy of A45494
+- A46730S: near-copy of A45494
+- A46195S: near-copy of A46194S
+- A46336S: near-copy of A46194S
+- A46337S: near-copy of A46194S
+- A73232XS: near-copy of A45593S
+- A47097XS: near-copy of A47096S
+- A47968S: near-copy of A47967S
+- A45569S: near-copy of A45568S
+- A45570: near-copy of A45568S
+- A45498S: near-copy of A45568S
+- A45573S: near-copy of A45572S
+- A45574S: near-copy of A45572S
+- A45533S: near-copy of A45532S
+- A47094X: near-copy of A47095
+- A47153S: near-copy of A47152S
+- pc-pomone: near-copy of A47152S
+- A45588S: near-copy of A45587S
+- A47103S: near-copy of A47102S
+- CNAM-II-9: near-copy of A47102S
+- A47093S: near-copy of A47092S
+- A47961S: near-copy of A47963
+- A47962S: near-copy of A47963
+- A47105S: near-copy of A47104S
+- A45559S: near-copy of A45560S
+- A46216S: near-copy of A46215S
+- A46335S: near-copy of A46334S
+- pc-sevres-night: near-copy of A46334S
+- A47216S: near-copy of A47217S
+- A45627S: near-copy of A45625S
+- A46323: near-copy of A47063S
+- pc-japan: near-copy of A46150S
+- CNAM-II-83: near-copy of A45403
+- A46148S: near-copy of A46147S
+- A73769X: near-copy of A45691
+- CNAM-II-89: near-copy of A45526
+- pc-sweden: near-copy of A45526
+- A45412S: near-copy of A45411S
+- pc-poland: near-copy of A45411S
+- A45679S: near-copy of A45678S
+- CNAM-II-86: near-copy of A45677
+- RP-F-2012-96-157: near-copy of A45546, in black and white
+- pc-netherlands: near-copy of A47175S (the Dutch door of the foreign gallery on the Esplanade, not the pavilion)
+- A45400S: near-copy of A45401S
+- CNAM-II-93: near-copy of A45401S
+- A45646S: near-copy of A45647S
+- A45672S: near-copy of A45671S
+- A46129S: near-copy of A46128S
+- A46193S: near-copy of A46192S
+- A46146S: near-copy of A46145S
+- A47137S: near-copy of A47136S
+- CNAM-II-70: near-copy of A47136S
+- pc-belgium: near-copy of A47136S
+- A46131S: near-copy of A46130S
+- A46132S: near-copy of A46130S
+- A45535: near-copy of A45534
+- CNAM-II-77: near-copy of A45536
+- A46153S: near-copy of A46152S
+- A45566S: near-copy of A45418, from a little further south on the bridge
+- A45567S: near-copy of A45418, from a little further south on the bridge
+- A45687: near-copy of A45418, from a little further south on the bridge
+- A45688S: near-copy of A45418, from a little further south on the bridge
+- CNAM-II-79: near-copy of A45553
+- A47120S: near-copy of A47119S
+- A45524S: near-copy of A45523S
+- A47918S: near-copy of A47919S
+- pc-italy: near-copy of CNAM-II-80
+- A45541S: near-copy of A45540S
+- pc-ussr: near-copy of A45540S
+- A47916S: near-copy of A47915S
+- CNAM-II-95: near-copy of A47915S
+- A73784XS: near-copy of A47917S
+- A45633: near-copy of A47917S
+- A45543S: near-copy of A47116S
+- A45544: near-copy of A47116S
+- A47115S: near-copy of A47116S
+- A45639S: near-copy of A45638S
+- A45644S: near-copy of A45638S
+- A45635S: near-copy of A45634S
+- A46207S: near-copy of A46206S
+- A45416S: near-copy of A47212S
+- A45417S: near-copy of A47212S
+- A47213S: near-copy of A47212S
+- A47214S: near-copy of A47212S
+- A47215S: near-copy of A47212S
+- pc-concorde: near-copy of A47212S
+- A46138S: near-copy of A46137S
+- A46339S: near-copy of A46338S
+- A47243S: near-copy of A47242S
+- A46151S: near-copy of A46150S
+- A47064S: near-copy of A47063S
+- A45713S: near-copy of A45712S
+- A45421S: near-copy of A45420S
+- RP-F-2012-96-161: near-copy of A45489
+- A47958S: near-copy of A47957S
+- A47210S: near-copy of A47211S
+- CNAM-II-49: near-copy of A47211S
+- A73779XS: near-copy of A47249S
+- A47959S: near-copy of A47960S
+- A47132S: near-copy of A47133S
+- A45680XS: near-copy of A45681S
+- A45710S: near-copy of A45711S
+- A45409S: near-copy of A45410S
+- A45607S: near-copy of A45608S
+- A45617: near-copy of A47997S
+- A47225S: near-copy of A47224S
+- A47187S: near-copy of A47186S
+- A47189S: near-copy of A47188S
+- A45564S: near-copy of A45563S
+- A45529: near-copy of A45528
+- A47163S: near-copy of A47164
+- A45623S: near-copy of A45624S
+- CNAM-II-46: near-copy of A45624S
+- A45605S: near-copy of A45606S
+- A47657S: near-copy of A47658S
+- A45431S: near-copy of A45432XS
+- A45451: near-copy of A45450
+- A45709S: near-copy of A45708S
+- A45642S: near-copy of A45643S
+- A45586: near-copy of A45609
+- A45701S: near-copy of A45700S
+- A45611S: near-copy of A45612S
+- A45610S: near-copy of A45612S
+- A45705S: near-copy of A45706S
+- A45704S: near-copy of A45706S
+- A45621S: near-copy of A45622S
+- A45440: near-copy of A45622S
+- A45699S: near-copy of A45698S
+- A45651S: near-copy of A45652XS
+- A45619S: near-copy of A45620S
+- A45436X: near-copy of A45620S
+- A45441: near-copy of A45620S
+- A47991S: near-copy of A47989S
+- A45614S: near-copy of A45613S
+- A45615S: near-copy of A45616S
+- A45690S: near-copy of A45689S
+- A47993: near-copy of A45689S
+- A45703S: near-copy of A45702S
+- CNAM-II-53: near-copy of A45702S
+- A47053S: near-copy of A47054S
+- A47987S: near-copy of A45438
+- A47988S: near-copy of A45438
+- A47108S: near-copy of A47106S
+- A45445S: near-copy of A45446S
+- A45447S: near-copy of A45446S
+- CNAM-II-15: near-copy of A45446S
+- A46142S: near-copy of A46141S
+- A48004S: near-copy of A48003S
+- A46140S: near-copy of A46139S
+- A48001S: near-copy of A48002S
+- A46203S: near-copy of A46204S
+- A45442S: near-copy of A45444S
+- A45443S: near-copy of A45444S
+- A45695S: near-copy of A45694S
+- A48008S: near-copy of A48009S
+- A48007S: near-copy of A48009S
+- A48005S: near-copy of A48006S
+- A48036S: near-copy of A48037S
+- A47902S: near-copy of A47901SX
+- ign-A-144_0032: near-copy of ign-A-144_0048
+- A45676S: near-copy of A45675S
+- A47197S: near-copy of A47196S
+- A47199S: near-copy of A47198S
+- A47246S: near-copy of A47245S
+- pc-esplanade-general: near-copy of pc-esplanade-day
+- A45630S: near-copy of A45631S
+- A45413S: near-copy of A45414S
+- A45402: near-copy of A45647S, three weeks earlier
+- A47917S: same corner as RP-F-2012-96-156, which is located; used for its colours
+- A47915S: near-copy of A47916S
+- A47211S: near-copy of A45693S, in autumn; its sun shows the colours of the canvas best
+- A45625S: near-copy of A45626S, taken from the same spot

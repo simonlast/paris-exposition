@@ -2,11 +2,11 @@
 // each release that changed it, the verdicts, Simon's comments and what is next.
 //
 //   node tools/matchScore.mjs --size=1400 --out=.test/record
-//   npm run record -- release-9 --from=.test/record   adds a release
-//   npm run record                                    rewrites the pages
-//   npm run check:record                              checks them
+//   npm run bake -- record release-9 --from=.test/record   adds a release
+//   npm run bake -- record                                    rewrites the pages
+//   node tools/record.mjs --check                              checks them
 //
-// Edit critique/views.json and critique/grow.json, never the pages. See critique/README.md.
+// Edit docs/critique/views.json and docs/critique/grow.json, never the pages. See docs/critique/README.md.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,18 +20,18 @@ const args = process.argv.slice(2)
 const check = args.includes('--check')
 const release = args.find((a) => !a.startsWith('--'))
 const from = args.find((a) => a.startsWith('--from='))?.slice(7)
-const views = load('critique/views.json')
-const grow = load('critique/grow.json')
+const views = load('docs/critique/views.json')
+const grow = load('docs/critique/grow.json')
 const sources = new Map(load('public/data/sources.json').map((s) => [s.id, s]))
 const names = new Map(comparisonViews.map((m) => [m.id, m.name]))
 const faults = []
 // Where a photograph has a note, its first remaining difference is the next step.
 for (const [id, v] of Object.entries(views)) v.todo = nextStep(id) ?? v.next
-const picture = (id, r) => `critique/pictures/${id}/${r}.webp`
+const picture = (id, r) => `docs/critique/pictures/${id}/${r}.webp`
 
 if (release) {
   if (!/^release-\d+$/.test(release) || !from) {
-    console.error('npm run record -- release-9 --from=<folder of matchScore pictures>')
+    console.error('npm run bake -- record release-9 --from=<folder of matchScore pictures>')
     process.exit(1)
   }
   const scores = JSON.parse(readFileSync(join(from, 'scores.json'), 'utf8'))
@@ -41,7 +41,7 @@ if (release) {
     if (!existsSync(drawn)) continue
     views[id] ??= { owner: '', matters: 3, next: '', simon: [], verdicts: [], pictures: [] }
     const last = views[id].pictures.filter((p) => p.release !== release).at(-1)
-    mkdirSync(at(`critique/pictures/${id}`), { recursive: true })
+    mkdirSync(at(`docs/critique/pictures/${id}`), { recursive: true })
     jobs.push({ id, drawn, last: last && at(picture(id, last.release)), out: at(picture(id, release)) })
   }
   // Only the views that this release changed get a new picture.
@@ -53,17 +53,17 @@ if (release) {
     views[id].pictures = [...kept, { release, score: scores[id]?.score ?? null }]
   }
   writeFileSync(
-    at('critique/views.json'),
+    at('docs/critique/views.json'),
     JSON.stringify(views, (key, value) => (key === 'todo' ? undefined : value), 1) + '\n',
   )
   // When it was recorded, for the notes that nobody has read again since.
-  const times = load('critique/releases.json')
+  const times = load('docs/critique/releases.json')
   times[release] ??= new Date().toISOString().slice(0, 16) + 'Z'
-  writeFileSync(at('critique/releases.json'), JSON.stringify(times, null, 1) + '\n')
+  writeFileSync(at('docs/critique/releases.json'), JSON.stringify(times, null, 1) + '\n')
   console.log(`${changed.length} of ${jobs.length} views changed in ${release}`)
 }
 
-// The parts that critique/rules.md grades.
+// The parts that docs/critique/rules.md grades.
 const parts = ['layout', 'shape', 'art', 'materials', 'planting', 'light', 'beauty']
 
 // What is left to gain: how much a view matters, times how far off it still is.
@@ -104,7 +104,7 @@ for (const [id, v] of Object.entries(views)) {
 for (const g of grow.photos) {
   const need = (ok, text) => ok || faults.push(`${g.id}: ${text}`)
   need(sources.has(g.id), 'is not in the source catalogue')
-  need(!names.has(g.id), 'is located now, so take it off critique/grow.json')
+  need(!names.has(g.id), 'is located now, so take it off docs/critique/grow.json')
 }
 
 const cell = (text) =>
@@ -117,13 +117,13 @@ const photo = (id, width, up) => {
 }
 const drawn = (id, p, width, up) =>
   p ? `<img src="${up}${picture(id, p.release)}" width="${width}" alt="Scene, ${p.release}">` : ''
-const note = '<!-- Written by npm run record. Edit the JSON beside it instead. -->'
+const note = '<!-- Written by npm run bake -- record. Edit the JSON beside it instead. -->'
 const slug = (owner) => owner.toLowerCase().replaceAll(/[^a-z]+/g, '-')
 
 const pages = {}
 const owners = [...new Set(ranked.map(([, v]) => v.owner))].filter(Boolean).sort()
 const waiting = [...names.keys()].filter((id) => !views[id])
-pages['critique/climb.md'] = [
+pages['docs/critique/climb.md'] = [
   '# Climb: the located photographs',
   note,
   `${names.size} photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).`,
@@ -158,7 +158,7 @@ for (const owner of owners) {
             j.kept === undefined ? '' : j.kept ? ', new version kept' : ', new version dropped'
           const title = `**${j.release.replace('-', ' ')}, ${j.by}: ${j.off} of 4 off${kept}**`
           const graded = Object.entries(j.parts ?? {}).map(([part, n]) => `${part} ${n}`)
-          // A find that critique/rules.md no longer counts stays readable, with the reason.
+          // A find that docs/critique/rules.md no longer counts stays readable, with the reason.
           const finds = j.finds.map((f, i) => {
             const why = j.aside?.[i + 1]
             return `${i + 1}. ${f}${why ? ` *Does not count: ${why}*` : ''}`
@@ -177,10 +177,10 @@ for (const owner of owners) {
         .join('\n\n'),
       v.todo ? `**Next:** ${v.todo}` : '',
     ])
-  pages[`critique/views/${slug(owner)}.md`] = [`# ${owner}`, note, '[All views](../climb.md)', ...body]
+  pages[`docs/critique/views/${slug(owner)}.md`] = [`# ${owner}`, note, '[All views](../climb.md)', ...body]
 }
 const held = grow.held
-pages['critique/grow.md'] = [
+pages['docs/critique/grow.md'] = [
   '# Grow: photographs to locate',
   note,
   `We hold ${held.pictures} pictures that may be shown. ${names.size} are located. ${held.outdoor} of the rest look outdoors at something we could place, and the best ${grow.photos.length} are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).`,
@@ -198,12 +198,12 @@ pages['critique/grow.md'] = [
     : '',
 ]
 
-mkdirSync(at('critique/views'), { recursive: true })
+mkdirSync(at('docs/critique/views'), { recursive: true })
 for (const [path, blocks] of Object.entries(pages)) {
   const text = blocks.filter(Boolean).join('\n\n') + '\n'
   if (!check) writeFileSync(at(path), text)
   else if (!existsSync(at(path)) || readFileSync(at(path), 'utf8') !== text)
-    faults.push(`${path} is out of date. Run npm run record`)
+    faults.push(`${path} is out of date. Run npm run bake -- record`)
 }
 if (faults.length) {
   console.error(faults.join('\n'))

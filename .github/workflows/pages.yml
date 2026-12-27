@@ -44,11 +44,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: unit-1, run: 'test:half-1' }
-          - { name: unit-2, run: 'test:half-2' }
-          - { name: geometry, run: 'test:geometry' }
-          - { name: assets, run: 'check:assets' }
-          - { name: ready, run: 'check:ready' }
+          - { name: unit-1, run: 'npm test -- --all --shard=1/2' }
+          - { name: unit-2, run: 'npm test -- --all --shard=2/2' }
+          - { name: geometry, run: 'npm run test:geometry' }
+          - { name: assets, run: 'npm run check:assets' }
+          - { name: ready, run: 'npm run check:ready' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -74,7 +74,7 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.before.outputs.passed != 'true'
-      - run: npm run ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
+      - run: ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
         if: steps.before.outputs.passed != 'true'
       - uses: actions/upload-artifact@v7
         if: steps.before.outputs.passed != 'true'
@@ -89,7 +89,8 @@ jobs:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Most of it is cutting shapes, which only the first time takes over half an hour.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -97,12 +98,40 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - id: shapes
+        run: echo "home=$(bash tools/publish/build.sh --home)" >> "$GITHUB_OUTPUT"
+      # The cut shapes of the last build. Only what changed is cut again.
+      - id: cut
+        if: steps.shapes.outputs.home
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            node_modules/.cache/library
+            node_modules/.cache/pieces
+          key: cut-${{ github.sha }}
+          restore-keys: cut-
+      - if: steps.shapes.outputs.home
+        run: npx playwright install --with-deps chromium
       - run: |
           export VITE_BUILD=$(bash tools/publish/key.sh)
-          npm run build
+          bash tools/publish/build.sh
           bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-site"
           tar -cf "$RUNNER_TEMP/site.tar" -C dist .
           echo "key=$VITE_BUILD" >> "$GITHUB_ENV"
+      # Also after a build that stopped or was replaced: what was cut by then is not cut again.
+      - if: always() && steps.shapes.outputs.home
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            node_modules/.cache/library
+            node_modules/.cache/pieces
+          key: cut-${{ github.sha }}
+      # Before the page that asks for them can go live. Files that are there already stay.
+      - if: steps.shapes.outputs.home
+        run: bash tools/publish/shapes.sh
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: site-${{ env.key }}

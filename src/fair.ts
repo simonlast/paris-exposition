@@ -472,3 +472,6 @@ export function edge(x: number, z: number) {
 }
 // Metres outside the fair, and 0 within it.
 export const beyond = (x: number, z: number) => (inFair(x, z) ? 0 : edge(x, z).away)
+
+/** How low an eye may go so many metres outside. The lowest way rises with the distance. */
+export const riseBeyond = (out: number) => 5 + out * 0.8

@@ -254,7 +254,7 @@ def work(job):
     rad[h] = paint / np.pi * e
     burns = leaf[prim[h]] == LAMP
     rad[h[burns]] = paint[burns]
-    thin = np.flatnonzero((leaf[prim[h]] > 0) & ~burns)
+    thin = np.flatnonzero((leaf[prim[h]] > 0) & (leaf[prim[h]] < LAMP))
     if len(thin):
         far = gather(lofts, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
         rad[h[thin]] += paint[thin] * PASS[leaf[prim[h[thin]]]] / np.pi * far

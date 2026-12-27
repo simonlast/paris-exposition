@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { britain } from '../src/britain.ts'
+import { britain } from '../src/places/britain/index.ts'
 import { group, flush } from '../src/kit.ts'
 import { britishPlaster } from './britishScene.mjs'
 import { places, rad, groundHeight } from '../src/model.ts'

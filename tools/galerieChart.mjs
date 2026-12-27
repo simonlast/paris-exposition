@@ -327,6 +327,28 @@ for (let j = 0; j < h; j++)
     out[o + 4] = (ny / l) * 127 + 128
     out[o + 5] = (1 / l) * 127 + 128
   }
+// Seen from afar one dot covers many of these, and takes in what lies beside a tile. So the
+// ground round each tile has the tile's own mean tone, or leaves and trellis go black.
+{
+  const tiles = Object.entries(atlas).filter(([name, v]) => Array.isArray(v) && name !== 'fascia')
+  const linear = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const means = tiles.map(([, [x, y, wide, high]]) => {
+    const sum = [0, 0, 0]
+    for (let j = y; j < y + high; j++)
+      for (let i = x; i < x + wide; i++)
+        for (let n = 0; n < 3; n++) sum[n] += linear(out[(j * w + i) * 6 + n]) / (wide * high)
+    return sum.map((v) => srgb(v) + 0.5)
+  })
+  for (let j = atlas.fascia[3] + 8; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const away = tiles.map(([, [x, y, wide, high]]) => Math.hypot(Math.max(x - i, 0, i - x - wide + 1), Math.max(y - j, 0, j - y - high + 1)))
+      const least = Math.min(...away)
+      // Flat and fluted white already reach a little beyond their tiles.
+      if (least < 1) continue
+      const o = (j * w + i) * 6
+      out.set([...means[away.indexOf(least)], 128, 128, 255], o)
+    }
+}
 const run = spawnSync(
   process.env.PYTHON || 'python3',
   [

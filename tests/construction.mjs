@@ -1,6 +1,6 @@
 // Profile CPU construction independently of image decode, shader compile
 // and first draw. Each sample gets a fresh scene and module-level state.
-// npm run perf remains the end-to-end startup gate.
+// tests/performance.mjs remains the end-to-end startup gate.
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'

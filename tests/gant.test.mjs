@@ -138,7 +138,8 @@ test('Ganterie collision covers built toes and both outer walks remain clear', (
       mesh.getMatrixAt(i, m)
       for (let j = 0; j < pos.count; j++) {
         v.fromBufferAttribute(pos, j).applyMatrix4(m)
-        if (v.y < 2) assert.ok(inside(p, v.x, v.z, 0), `outside ${v.toArray()}`)
+        // The tiles reach the plan's edge to a hair.
+        if (v.y < 2) assert.ok(inside(p, v.x, v.z, 0.001), `outside ${v.toArray()}`)
       }
     }
   }

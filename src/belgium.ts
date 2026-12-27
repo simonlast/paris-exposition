@@ -382,8 +382,9 @@ function belfry() {
       ])
         box(u, 23, -0.55, w, top - 23, 0.9, face)
     })
-  // Low gabled roof, its boarded end towards the avenue.
-  box(0, 22.9, mid - 0.4, 5.8, 3.2, 5.3, 0x4d453d)
+  // Low gabled roof with a boarded end towards the avenue: straw in the sun of A46150S and
+  // A46151S, dark on the damp autumn day of A47136S. This is between the two.
+  box(0, 22.9, mid - 0.4, 5.8, 3.2, 5.3, 0x8a7b5f)
   for (const s of both) {
     const run = 3.13,
       rise = 0.95
@@ -394,19 +395,19 @@ function belfry() {
       Math.hypot(run, rise),
       0.1,
       5.8,
-      0x534b43,
+      0x918265,
       0,
       0,
       -s * Math.atan2(rise, run),
     )
   }
-  relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x4d453d)
+  relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x84765b)
   // Lapped boards over the end wall and up into the gable.
   for (let k = 0; k < 14; k++) {
     const y = 24.3 + k * 0.19
     const reach = Math.min(2.9, ((26.93 - y - 0.19) / 0.9) * 2.9)
     if (reach < 0.15) break
-    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x48413a, 0x514940, 0x433d37][(k * 5) % 3], -0.09)
+    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x84765b, 0x8f8063, 0x796c54][(k * 5) % 3], -0.09)
   }
 }
 const gable = () => {

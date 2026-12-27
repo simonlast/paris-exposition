@@ -388,6 +388,7 @@ export async function lawnRules(mod) {
   const { lawnGates } = await mod('lambertSites')
   const { passages } = await mod('outer/plan')
   const { gallery } = await mod('clichySites')
+  const { walks } = await mod('outer/moserPlan')
   return {
     clear: clearGround,
     floor: pavedHeight,
@@ -395,6 +396,8 @@ export async function lawnRules(mod) {
     // those of Place Clichy, between grass banks that stand higher than the lower steps.
     ways: [
       ...lawnGates,
+      // Moser's slabs, between the pots of the canal and the jars.
+      ...walks,
       { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] },
       {
         from: [gallery.edge - gallery.count * gallery.tread - 0.3, gallery.entry],

@@ -3,7 +3,16 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { honour } from '../src/honour.ts'
 import { group, flush } from '../src/kit.ts'
-import { clockGrove, honourGate, honourPlace, honourWidth, places, walkable, rad } from '../src/model.ts'
+import {
+  clockGrove,
+  groundHeight,
+  honourGate,
+  honourPlace,
+  honourWidth,
+  places,
+  walkable,
+  rad,
+} from '../src/model.ts'
 import { survey } from '../src/northSurvey.ts'
 
 const p = places.find((p) => p.ref === 'H')
@@ -61,7 +70,10 @@ test('Tourisme · five stems clear the through route between portal and hall', (
   }
   // On either side of the middle stem.
   for (let z = -180; z <= -158; z += 0.25)
-    assert([-23, -22.5, -22.15].some((x) => walkable(x, z)), 'route at z=' + z)
+    assert(
+      [-23, -22.5, -22.15].some((x) => walkable(x, z)),
+      'route at z=' + z,
+    )
 })
 
 test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
@@ -83,7 +95,7 @@ test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
   function check(id, pts, marks, w, h) {
     const l = survey.find((s) => s.id === id)
     const c = new T.PerspectiveCamera(l.fov, l.aspect, 0.1, 500)
-    c.position.set(l.x, l.eye, l.z)
+    c.position.set(l.x, l.eye + groundHeight(l.x, l.z), l.z)
     c.rotation.set(l.pitch * rad, -l.yaw * rad, l.roll * rad, 'YXZ')
     c.projectionMatrix.elements[9] = 2 * l.shift
     c.updateMatrixWorld()

@@ -1,0 +1,283 @@
+// The shapes in pieces as files of the site. tools/makeLibrary.mjs makes them, and they
+// stay until anything changes that went into them.
+import { fork } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import {
+  cpSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { readyShapes } from './shapes.mjs'
+
+export const root = fileURLToPath(new URL('..', import.meta.url))
+export const folder = join(root, 'node_modules/.cache/library')
+// What went into the files that are there.
+export const list = join(folder, 'made.json')
+export const digest = (data) => createHash('sha256').update(data).digest('hex')
+export const digestOf = (file) => existsSync(join(root, file)) && digest(readFileSync(join(root, file)))
+// These hand the files over, set up what draws them or say how, and make no shape. If one ever
+// did, the page would miss that shape by its mark and cut it itself.
+const others = new Set([
+  'src/marquetry/ahead.ts',
+  'src/renderer/shadow.ts',
+  'src/world.ts',
+  'src/marquetry/files.ts',
+  'src/marquetry/kept.worker.ts',
+  'src/marquetry/keptBeside.ts',
+  'src/marquetry/library.ts',
+  'src/marquetry/library.worker.ts',
+  'src/marquetry/reading.ts',
+  'src/marquetry/shelf.ts',
+  'src/marquetry/steps.ts',
+  'src/marquetry/steps.worker.ts',
+  'tools/cutBefore.mjs',
+  'tools/library.mjs',
+  'tools/makeLibrary.mjs',
+  'tools/pieces.mjs',
+])
+export const cutFrom = () =>
+  Object.entries(JSON.parse(readFileSync(list)))
+    .filter(([file]) => !others.has(file))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+// For pictures to look at, take what lies there even if something changed since. The page cuts
+// a shape that is missing itself, and a shadow map from slightly other shapes is better than half
+// an hour of drawing one without a graphics card. Never for a site.
+const near = process.env.LIBRARY === 'near' && !process.env.CI
+const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
+// How the shapes are laid out in files. It changes no shape, so whatever was drawn from them stays.
+const laidOut = () => {
+  const name = 'src/marquetry/library.ts'
+  return digestOf(name) === JSON.parse(readFileSync(list))[name]
+}
+const fits = () => existsSync(list) && (near || (laidOut() && unchanged(cutFrom())))
+/** One mark for all that went into the shapes of this machine. */
+export const shapesMark = () => digest(JSON.stringify(cutFrom()))
+
+// What makes the shaders of the card from those of the page.
+export const translators = () =>
+  digest(
+    [
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
+      'src/renderer/shadow.ts',
+      'package-lock.json',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+// What decides on the ways of drawing, besides the scene.
+export const drawers = () =>
+  digest(
+    [
+      ...['ahead', 'blend', 'gl', 'shows', 'told'].map((name) => `src/marquetry/${name}.ts`),
+      'tools/pretend.js',
+      'tools/waysPage.js',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+// What the first view needs, in one file (makeFirst.mjs). Its blocks go by their numbers in the
+// files, whose first is named by all that is in it. What decides which are needed is told apart, as
+// a list may come from another machine.
+const early = join(folder, 'first')
+export const firstMark = () =>
+  digest(
+    [
+      'src/marquetry/chooser.ts',
+      'src/marquetry/first.ts',
+      'tools/firstPage.js',
+      'tools/makeFirst.mjs',
+      'tools/visit.mjs',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+export const laidAs = () => readdirSync(folder).find((file) => file.startsWith('0000-'))
+export function firstFile() {
+  const told = join(early, 'steps.json')
+  if (!existsSync(told)) return
+  const { by, laid, file } = JSON.parse(readFileSync(told))
+  if (laid !== laidAs() || (by !== firstMark() && !near)) return
+  if (file && existsSync(join(early, file))) return join(early, file)
+}
+/** The pictures that the first view needs in full, by name. An old list does no harm. */
+const firstPictures = () => {
+  const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
+    existsSync(file),
+  )
+  return (told && JSON.parse(readFileSync(told)).pictures) || []
+}
+// The squares of the large shadow map, if they were drawn from the shapes that are there, and
+// the shaders of the whole fair.
+const shade = join(folder, 'shade')
+const shadeList = join(shade, 'made.json')
+function shadeOf() {
+  if (!existsSync(shadeList)) return
+  const made = JSON.parse(readFileSync(shadeList))
+  if (near) return made
+  if (made.from === shapesMark() && made.by === translators()) return made
+}
+/**
+ * The same from a Mac, kept in the repository (tools/keepShade.mjs). Without a graphics card the
+ * squares in the middle of the fair come out wrong, so a hosted machine takes these or none.
+ */
+export const drawnBefore = join(root, 'tools/shade')
+function takeShade() {
+  // What a hosted machine keeps from its last build may be an earlier set.
+  if (!process.env.CI && shadeOf()) return
+  const file = join(drawnBefore, 'made.json')
+  if (existsSync(file)) {
+    const { cut, ...made } = JSON.parse(readFileSync(file))
+    // Two machines may name what went into the shapes in other ways, so each file is looked at.
+    if (near || (unchanged(cut.filter(([name]) => !others.has(name))) && made.by === translators())) {
+      rmSync(shade, { recursive: true, force: true })
+      cpSync(drawnBefore, shade, { recursive: true })
+      writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
+      return
+    }
+  }
+  if (process.env.CI)
+    throw Error(
+      'tools/shade was drawn from other shapes or shaders. On a Mac: MARQUETRY=1 npm run build, ' +
+        'then node tools/keepShade.mjs, and commit tools/shade',
+    )
+}
+
+/** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
+export const apart = join(root, 'dist-shapes')
+
+/**
+ * Gives the page its files where MARQUETRY=1 asks for them, and none otherwise. They are part
+ * of the site, or stand at the address in SHAPES, such as SHAPES=https://shapes.example.org.
+ */
+export function library() {
+  const name = 'virtual:library'
+  return {
+    name: 'library',
+    resolveId: (id) => (id === name ? '\0' + name : undefined),
+    async load(id) {
+      if (id !== '\0' + name) return
+      if (process.env.MARQUETRY !== '1')
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const pictures = []'
+      // One after the other, as each takes much memory. One that was stopped for lack of it has
+      // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
+      await readyShapes(root)
+      if (!fits())
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeLibrary.mjs'), {
+            execArgv: ['--max-old-space-size=10000'],
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not cut the shapes')) : resolve(),
+          )
+        })
+      if (!process.env.WITHOUT_SHADE) takeShade()
+      if (!shadeOf() && !process.env.WITHOUT_SHADE)
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeShade.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not draw the shade')) : resolve(),
+          )
+        })
+      if (
+        !near &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        shadeOf().ways !== drawers()
+      )
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeWays.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
+          )
+        })
+      // The list goes with the shapes. Without it a page finds out by itself.
+      if (
+        !near &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        !process.env.WITHOUT_FIRST &&
+        !firstFile()
+      )
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeFirst.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1', WITHOUT_FIRST: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
+          )
+        })
+      const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
+      const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
+      // While the ways are listed, no page may wait for an old list.
+      if (process.env.WITHOUT_WAYS) delete texts.later
+      const drawn = squares.map((file) => 'shade/' + file)
+      const files = readdirSync(folder)
+        .filter((file) => file.endsWith('.bin'))
+        .sort()
+      // Shapes without their numbers fit only what they were cut from. With others the page
+      // would look for plants that are not among them.
+      const own = !near || (laidOut() && unchanged(cutFrom()))
+      const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
+      const lean = lists.map(({ file, jobs }) => ({
+        file: 'lean/' + file,
+        jobs,
+      }))
+      const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
+        JSON.stringify(join(folder, file) + '?url&no-inline'),
+      )
+      const home = process.env.SHAPES?.replace(/\/+$/, '')
+      if (home) {
+        // Named by what is in them, so old and new ones can lie side by side for ever.
+        rmSync(apart, { recursive: true, force: true })
+        mkdirSync(apart)
+      }
+      const away = files.map((file) => {
+        if (!home) return
+        const name = digest(readFileSync(join(folder, file))).slice(0, 20) + '.bin'
+        if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
+        return JSON.stringify(`${home}/${name}`)
+      })
+      // So that the next machine need not cut them again (cutBefore.mjs).
+      const cuts = join(folder, 'cuts.json')
+      if (home && existsSync(cuts)) {
+        const told = JSON.parse(readFileSync(cuts))
+        const names = new Map(files.map((file, i) => [file, JSON.parse(away[i]).split('/').at(-1)]))
+        writeFileSync(
+          apart + '.json',
+          JSON.stringify({ ...told, files: told.files.map((file) => names.get(file)) }),
+        )
+      }
+      return (
+        ['shaders', 'later']
+          .map((name) =>
+            texts[name]
+              ? `import ${name} from ${JSON.stringify(join(folder, 'shade', texts[name]) + '?url&no-inline')}\n`
+              : `const ${name} = ""\n`,
+          )
+          .join('') +
+        (first
+          ? `import first from ${JSON.stringify(first + '?url&no-inline')}\n`
+          : 'const first = ""\n') +
+        urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
+        `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
+        `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
+        'export { shaders, later, first }\n' +
+        `export const pictures = ${JSON.stringify(firstPictures())}\n` +
+        `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
+      )
+    },
+  }
+}

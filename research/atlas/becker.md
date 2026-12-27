@@ -12,7 +12,7 @@ A reflection may explain the doubled inscription. The frontage could turn away f
 
 ## In the simulation
 
-[Window study](../west-displays.md) · [Model](../../src/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback G07](../../FEEDBACK.md)
+[Window study](../west-displays.md) · [Model](../../src/westShops.ts) · [Checks](../../tests/westShops.test.mjs) · [Feedback G07](../../docs/feedback.md)
 
 Do not silently complete the visible inscription. Evaluate the full name as an identification independently of the surviving letters.
 

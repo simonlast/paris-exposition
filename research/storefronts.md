@@ -34,7 +34,7 @@ Then redraw the recovered cell as sharp shapes, at the size of the real cloth (`
 
 `node tools/storefront/simultane.mjs` writes `src/simultane.bin`: 75,000 triangles in 0.8 MB with their own occlusion. One 2048-pixel atlas serves three materials, so the whole display adds three draw calls. The glass uses a baked street probe, `node tools/probe.mjs --simultane`.
 
-Moving parts of a shop also needs `npm run shelter`.
+Moving parts of a shop also needs `npm run bake -- shelter`.
 
 ## 6. Say what is known
 
@@ -164,7 +164,7 @@ One photograph, [Maciet 309-19-15](https://dr.madparis.fr/IMG/jpg/maciet-309-19-
 
 - Documented: every measure of the two fronts, the leopard skin round the window, three stepped flutes with white tubes at each side, both signs letter by letter, the painted panel with a couple of the 1850s, the four figures, the oval warrant, the SIEGEL card, the white pelt over the step, the zigzag with horns and seven-rayed flowers, the ironwork of the perfumer's door, and the place, size and kind of each sprayer, flacon and dressed box. The curtain with rings of petals and feathered leaves behind them and behind the door.
 - Partly documented: the first figure's dark coat, whose leaves and collar hardly show; the cloth on the side wall, its left half only; the text and arms of the warrant, which are kept as unreadable lines and grey shapes; two round white heads among Florina's boxes; the river grille, which shows only in part.
-- Documented by measure: the river window stands 3.93 m behind the avenue front. Its reversed letters, rail and floor line all agree ([how](../log/2026-12-23-river-window-of-the-furrier.md)).
+- Documented by measure: the river window stands 3.93 m behind the avenue front. Its reversed letters, rail and floor line all agree ([how](../docs/history/log/2026-12-23-river-window-of-the-furrier.md)).
 - Inferred: every colour, the side walls, the right half of the river front and the porch before it, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
 
 Run `reine_prints.py` for the atlas and `reine.mjs` for the shops. `reine_trace.json` and `reine_panel.json` hold the outlines read from the plate.

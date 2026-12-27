@@ -32,7 +32,7 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 
 ### Cleaning, 22 December 2026
 
-`tools/restore.py` starts from the same four plates and writes the picture now on the wall. It is the third method. The first two, one that kept only what separate plates share and one that sharpened, are described in `crafts/paintings.md`.
+`tools/restore.py` starts from the same four plates and writes the picture now on the wall. It is the third method. The first two, one that kept only what separate plates share and one that sharpened, are described in `docs/crafts/paintings.md`.
 
 1. The plates are averaged, with most weight on A45415 for its hues. The grain is measured on flat patches in twelve strips and removed with BM3D. About a fifth of what was removed goes back.
 2. Each patch of paint takes one calm hue, averaged over 11 pixels of the wall where lightness and hue agree. Colour is then raised 1.85 times to make up for faded dyes, and the sky by 1.3 times only. The autumn plates hold almost no blue, so averaging had made the sky too grey. Against bare plaster the June plate gives it a lean to violet (Lab b near -18), a blue bodice at the far left, and a pale grey dress for the woman at the peak. Those three are set to it, and light and dark are not touched.

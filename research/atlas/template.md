@@ -12,4 +12,4 @@ Separate the inference from what remains unknown. Include contradictory records 
 
 ## In the simulation
 
-Link the geometry or material, inspection camera, test and relevant [feedback](../../FEEDBACK.md). Describe what would expose a wrong reconstruction.
+Link the geometry or material, inspection camera, test and relevant [feedback](../../docs/feedback.md). Describe what would expose a wrong reconstruction.

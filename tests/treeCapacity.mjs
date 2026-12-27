@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { britishTrees } from '../src/britainGarden.ts'
+import { britishTrees } from '../src/places/britain/garden.ts'
 import { closeCity } from '../src/kit.ts'
 import { pomoneTree } from '../src/pomoneSeats.ts'
 import { primaveraTrees } from '../src/primaveraSites.ts'

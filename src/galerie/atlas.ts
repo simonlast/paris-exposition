@@ -11,8 +11,8 @@ export const atlas = {
   // White, for parts coloured by their vertices: flat, and fluted like a petal.
   plain: [576, 656, 32, 32, 1],
   petal: [640, 656, 128, 256, 1],
-  // One leaf, laid out flat from root to tip.
-  leaf: [1200, 656, 144, 288, 1],
+  // One leaf, laid out flat from root to tip. It is drawn smallest of all, so it lies well apart.
+  leaf: [1536, 696, 144, 288, 1],
   mosaic: [800, 656, 368, 368, 368 / (bay / 4)],
 }
 const { width, height } = atlas

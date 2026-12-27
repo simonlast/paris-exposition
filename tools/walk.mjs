@@ -1,5 +1,5 @@
 // Views for the walk that checks the site away from the photographs.
-// See critique/README.md, "Walking the site".
+// See docs/critique/README.md, "Walking the site".
 //
 //   node tools/walk.mjs route                    chooses the fixed stations, once
 //   node tools/walk.mjs mend                     moves stations that a new building shut
@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { flightFloor, walkable, walkingEye } from '../src/model.ts'
 import { tilt } from '../src/flight.ts'
 
-const file = new URL('../critique/walk.json', import.meta.url)
+const file = new URL('../docs/critique/walk.json', import.meta.url)
 const live = 'https://simonlast.org/paris-exposition/'
 const [mode, folder, release, part = '0/1'] = process.argv.slice(2)
 const rad = Math.PI / 180
