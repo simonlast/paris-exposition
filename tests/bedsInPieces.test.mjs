@@ -24,3 +24,25 @@ test('Beds that are drawn in pieces are there from every distance, each once', a
     }
   }
 })
+
+test('A mirror of a pool leaves the leaves within reach of the visitor as they are', async () => {
+  globalThis.location = { search: '?core=new' }
+  const { grow, plantBedding } = await import('../src/plants/bedding.ts')
+  const { reached } = await import('../src/plants/nearLeaves.ts')
+  delete globalThis.location
+  grow('yew', [{ x: 0, y: 0, z: 0 }])
+  const scene = new T.Scene()
+  const show = plantBedding(scene, { value: 0 })
+  const visitor = new T.Vector3(1, 1.62, 0.5)
+  show(visitor)
+  const near = scene.getObjectByName('Bedding · within reach')
+  const versions = () => Object.values(near.geometry.attributes).map(({ version }) => version)
+  const before = versions()
+  // The visitor's image under water that lies 0.3 m deep, then the visitor again, as while one rests.
+  for (let i = 0; i < 3; i++) {
+    show(new T.Vector3(1, -2.22, 0.5), 1, 'mirror')
+    assert.equal(reached.value.y, visitor.y)
+    show(visitor)
+  }
+  assert.deepEqual(versions(), before)
+})
