@@ -674,7 +674,7 @@ export function contactPass() {
       uniforms.opened.value = next.texture
       eyes.reverse()
     }
-    uniforms.steady.value = steady.render(renderer, camera, width, height)
+    uniforms.steady.value = steady.render(renderer, camera, width, height, time)
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {
