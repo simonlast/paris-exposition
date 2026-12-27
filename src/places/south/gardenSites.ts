@@ -37,6 +37,10 @@ export const court = {
   fountain: 6.95,
   pool: -0.14,
 } as const
+// Threads of water fall from the bowl of each wall fountain round these places.
+export const wallBasins = [1, -1].flatMap((sx) =>
+  [1, -1].map((sz) => [court.x + sx * (court.fountain - 0.04), court.z + sz * (court.fountain - 0.04)]),
+)
 
 // Lawns climb gently from the kerb to the hedge, each as one flat sheet.
 export const lawnHeight = (x: number, z: number) => -0.53 + 0.0333 * (Math.abs(x) + Math.abs(z))

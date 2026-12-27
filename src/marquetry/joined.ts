@@ -2052,9 +2052,10 @@ export function* joining(
   // What the present picture is made of. Shadows are drawn from the backs of things.
   const toPicture = new T.Matrix4()
   const size = new T.Vector2()
-  function pictureOf(eye: T.Camera, faces: boolean, shadow: boolean) {
+  function pictureOf(eye: T.Camera, faces: boolean, shadow: boolean, part?: [number, number]) {
     const target = renderer.getRenderTarget()
-    if (shadow) {
+    if (part) size.set(...part)
+    else if (shadow) {
       // A map of the sun may be drawn in parts, each through a window of its own.
       const [, , wide, high] = gl.getParameter(gl.VIEWPORT) as Int32Array
       size.set(wide, high)
@@ -2064,7 +2065,7 @@ export function* joining(
     return {
       clip: toPicture.elements,
       size: size.toArray() as [number, number],
-      samples: target?.samples ?? 1,
+      samples: part ? 0 : (target?.samples ?? 1),
       faces,
     }
   }
@@ -2087,7 +2088,14 @@ export function* joining(
     traits = 2 * traits + (m.visible ? 1 : 0)
     return 64 * (m.id + m.version * 2 ** 32) + traits
   }
-  function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
+  function ask(
+    by: ReturnType<Chooser['view']>,
+    eye: T.Camera,
+    texel = 0,
+    camera = eye,
+    faces = false,
+    trial?: [number, number],
+  ) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
     const sun = by === views!.sun
@@ -2106,7 +2114,8 @@ export function* joining(
         by !== views!.eye && !probe?.sameRank && (unseen || unfinished() || (sun && leaps()))
           ? (texel ? 1 : 0.5) * waits()
           : 1,
-      picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
+      picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel, trial),
+      trial: !!trial,
       // Mirrors are small, and the sun sees nearly everything.
       hide:
         by === views!.eye &&
@@ -2580,6 +2589,8 @@ export function* joining(
     for (const mesh of [...out].sort((a, b) => turn(b) - turn(a))) restore(mesh)
   }
   // When the sun's view was last drawn again, and how often in a row.
+  // When a part of the sun's map was last tried without drawing it.
+  let triedAt = -Infinity
   let recastAt = 0,
     recasts = 0,
     mirroredAt = 0,
@@ -2939,7 +2950,27 @@ export function* joining(
      * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
      */
     shadeLacks: () =>
-      !!views && (store!.brings('sun') || views.sun.told.came > 0 || frames - recastAt < 10),
+      !!views &&
+      (store!.brings('sun') ||
+        views.sun.told.came > 0 ||
+        frames - recastAt < 10 ||
+        frames - triedAt < 3),
+    /**
+     * Whether all that a part of the sun's map needs fits into the list for it. A map that is
+     * drawn over a good one must not be cut short: whatever finds no room throws no shadow until
+     * the card has told so and the part is drawn once more, and on the ground that is a blink. So
+     * this only has the card choose. Ask in every frame until it is true, with the camera as it
+     * will be, then draw: the same choice is drawn as it is.
+     */
+    shadeFits(sun: T.OrthographicCamera, eye: T.Camera, dots: [number, number]) {
+      if (!views || unseen || probe?.plain) return true
+      triedAt = frames
+      const sees = sun.layers.mask & ~1 ? sun : eye
+      const { told } = views.sun
+      mark('shadow', sees, look(sun), elsewhere.get(sun))
+      ask(views.sun, sees, 2 / (sun.projectionMatrix.elements[5] * dots[1]), sun, false, dots)
+      return told.frame === told.chosen && told.fits
+    },
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told

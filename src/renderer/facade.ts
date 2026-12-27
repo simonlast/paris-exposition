@@ -563,6 +563,14 @@ if(kind!=PLAIN){
     if(skin==STAFF) cloud*=.28;
     if(skin==CAST) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
+    // The staff of the main gate was brushed and had stood in the rain. Edgar Brandt's print of it
+    // (CCA 361422) shows clouds metres high, stains with an edge, and runs down from the crowns.
+    if(skin==COAT&&upright>0.&&abs(world.x+.22)<36.&&abs(world.z+179.)<21.){
+      float slow=.55*grain3(world*vec3(.62,.34,.62))+.3*grain3(world*vec3(1.9,.9,1.9)+9.)+.15*grain3(world*vec3(6.3,2.7,6.3)+21.);
+      float stain=smoothstep(.56,.58+max(.035,px),slow);
+      float runs=smoothstep(.55,.85,grain3(world*vec3(8.,.3,8.)+33.))*(1.-smoothstep(.03,.12,px));
+      diffuseColor.rgb*=1.05+upright*(.7*(slow-.5)-(.15*stain*(1.6-stain*(slow-.5)*4.)+.12*runs)*vec3(.88,1.,1.14));
+    }
 
     // A small radius on every arris. It keeps a highlight at any distance.
     if(box){
