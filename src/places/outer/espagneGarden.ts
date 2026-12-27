@@ -515,7 +515,10 @@ export function espagneGarden() {
     ],
     flat,
   )
-  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S.
+  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S. One lawn
+  // right round the oval of gravel, as two that meet would each have a worn edge there. The line goes
+  // in to the oval and out again by the same way, and has short sides there, which nobody wore out.
+  const bed = Array.from({ length: 25 }, (_, i) => round(Math.PI / 2 + (i * Math.PI) / 12))
   grassPlot(
     'espagne-east',
     [
@@ -531,30 +534,19 @@ export function espagneGarden() {
       [11.8, -6.8],
       [11.7, -9.7],
       [11.4, -11.8],
-      [8.6, -11.8],
-      [8.6, -10.3],
-      [half + 0.1, -10.2],
-    ],
-    sealTurf,
-  )
-  // Right round the oval of gravel. The line goes in to the oval and out again by the same way.
-  const bed = Array.from({ length: 25 }, (_, i) => round(Math.PI / 2 - (i * Math.PI) / 12))
-  grassPlot(
-    'espagne-rear',
-    [
-      [6.25, -10.72],
-      ...bed,
-      [6.24, -10.72],
-      [4.0, -10.75],
-      [3.45, -11.2],
-      [3.45, -13.6],
-      [4.0, -15.6],
-      [6.2, -15.5],
-      [8.6, -14.9],
       [10.6, -13.6],
-      [11.4, -11.8],
-      [8.6, -11.8],
-      [8.6, -10.3],
+      [8.6, -14.9],
+      [6.2, -15.5],
+      [4.0, -15.6],
+      [3.45, -13.6],
+      [3.45, -11.2],
+      [4.0, -10.75],
+      [5.6, -10.73],
+      [6.24, -10.72],
+      ...bed,
+      [6.25, -10.72],
+      [6.9, -10.56],
+      [half + 0.1, -10.2],
     ],
     sealTurf,
   )
