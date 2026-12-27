@@ -20,7 +20,7 @@ const { floor, hall, rear, pier, porch, stair, basin, lawn, island, bays, balls,
 const lime = 0xf6eeda
 const foot = 0xf2e8cf
 // Painted a dull red brown, a third as bright as the wall beside it on A45563S.
-const timber = 0x7a604d
+const timber = 0x76614e
 const iron = 0x2c2a28
 const kerb = 0xd8cfbd
 type P = [number, number]
@@ -756,7 +756,7 @@ function fountain(f: Form) {
       }
     }
     // Slime darkens the walls the water runs over, most where it stood longest.
-    f.use('stone', from < 1 ? 0xb5a88b : 0x93866e)
+    f.use('stone', from < 1 ? 0x918c70 : 0x7c795f)
     f.box(
       to - (to < end ? 0.09 : wall / 2),
       0,
@@ -767,7 +767,7 @@ function fountain(f: Form) {
       0.012,
     )
     // Slime and dust darken the floor.
-    f.use('stone', 0x8d876f)
+    f.use('stone', 0x45442f)
     f.box((from + to) / 2, 0, 0, to - from, water - 0.2, 2 * (half - wall))
     from = to
   }
