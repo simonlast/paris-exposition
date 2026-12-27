@@ -13,14 +13,12 @@ export function installShades() {
     }
     return made
   }
-  // The step that writes down what shows takes eight things, the draws of all groups first.
+  // The step that writes down what shows takes the draws of all groups first, and two pictures
+  // after six buffers. Later versions have two more buffers there.
   const bind = GPUDevice.prototype.createBindGroup
   GPUDevice.prototype.createBindGroup = function (how) {
-    if (
-      [...how.entries].length === 8 &&
-      how.entries[0].resource.buffer &&
-      how.entries[4].resource.buffer
-    )
+    const things = [...how.entries].map(({ resource }) => resource)
+    if (things.length >= 8 && things.slice(0, 8).every((x, i) => !!x.buffer === i < 6))
       Object.assign(window, {
         drawsFrom: how.entries[0].resource,
         lessFrom: how.entries[3].resource.buffer,
