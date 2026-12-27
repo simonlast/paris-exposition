@@ -15,6 +15,14 @@ export const sites: [x: number, z: number, top: number, width: number, vessel: V
   [-7.34, -13.94, 2.33, 0.74, 'side'],
   [-7.34, -15.82, 2.24, 0.71, 'side'],
   [-7.34, -24.3, 2.32, 0.7, 'side'],
+  [-7.9, -11.1, 2.45, 0.8, 'side'],
+]
+
+// Laurels grown as loose pillars, in crates like the rest along the gallery. A45536 and A46152S
+// together place them.
+export const pillars: typeof sites = [
+  [-7.34, -18.87, 2.7, 0.75, 'side'],
+  [-7.34, -20.1, 2.85, 0.6, 'side'],
 ]
 
 // The trunks behind the right shoulder on A45534, at their places on plan VII. A45525 and
@@ -51,6 +59,13 @@ export const chairs = [
   [-8.83, -2.37, 102, 1],
   [-8.845, -1.19, 104, 0],
   [-8.84, -0.534, 88, 0],
+  // The close row that runs on along the gallery in A46152S.
+  ...Array.from({ length: 13 }, (_, i) => [
+    -8.62 + 0.05 * Math.sin(5 * i),
+    -12.2 - 0.52 * i - 0.05 * Math.sin(3 * i),
+    90 + 9 * Math.sin(4.3 * i),
+    1,
+  ]),
 ]
 export const lampSite = { x: -5.181, z: 12.9, shaft: 0.022 }
 export const mastSite = { x: 7.57, z: 10.4 }
@@ -67,7 +82,7 @@ function obstacle(side: number, depth: number, radius: number) {
     radius,
   }
 }
-export const britishPots = sites.map(([x, z, , , vessel]) =>
+export const britishPots = [...sites, ...pillars].map(([x, z, , , vessel]) =>
   obstacle(x, z, vessel === 'blue' ? 0.41 : 0.39),
 )
 

@@ -28,7 +28,7 @@ function shaft(mesh, i) {
 export function checkStandardSeats(scene) {
   const feet = []
   for (const [name, count] of [
-    ['Britain', 11],
+    ['Britain', 12],
     ['Pomone', 2],
   ]) {
     const stocks = scene.getObjectByName(name + ' · standard stems')

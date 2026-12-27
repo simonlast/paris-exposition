@@ -11,6 +11,7 @@ import { quayPipe } from './quayPipe.ts'
 import { pi, Masonry, stoneVisibility, floorExposure, roll, shade } from './quayStone.ts'
 import { portal, support } from './quayPortal.ts'
 import { candelabraSeats } from '../bridge/bridgeCandelabrum.ts'
+import { bridgeObelisks } from '../bridge/obelisk.ts'
 import {
   bridgePoint,
   quayPlan,
@@ -411,6 +412,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   southwestGate(scene, mat)
   eastFloats(scene)
   northeast(scene, mat)
+  bridgeObelisks(scene, mat)
   returns(scene, mouth, mat)
   quayPipe(scene)
   // The same pale board and domed shaft beside the opposite opening.

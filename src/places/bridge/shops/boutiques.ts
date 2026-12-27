@@ -651,10 +651,11 @@ export function workshop(put: Put, m: Finishes) {
       const mark = delzaMark()
       mount(mark.front, m.enamel, 0xc0c3cb, 0, 3.13, 0.205, 1, 1, 1)
       mount(mark.rim, m.gold, metal, 0, 3.13, 0.205, 1, 1, 1)
-      mount(mark.bars, m.inlay, 0x3b3840, 0, 3.13, 0.205, 1, 1, 1)
+      // Lead grey, .4 of the enamel's light. L is the darkest, Z a little brown.
+      mount(mark.bars, m.inlay, 0x827c80, 0, 3.13, 0.205, 1, 1, 1)
       for (const curve of mark.wires) mount(curve, m.gold, 0xe8cfaa, 0, 3.13, 0.205, 1, 1, 1)
       for (const [x, y] of mark.ends)
-        mount(ball, m.gold, metal, x, 3.13 + y, 0.2025, 0.0125, 0.0125, 0.0055)
+        mount(ball, m.gold, metal, x, 3.13 + y, 0.2025, 0.0165, 0.0165, 0.0055)
       delzaWindow(put, m)
     } else {
       linaWindow(put, m, plane)

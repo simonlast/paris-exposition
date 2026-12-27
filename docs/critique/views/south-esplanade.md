@@ -1857,7 +1857,7 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · be
 | Trees in the mist and the far axis | fail | fail | no mist, no pillar, an even green ceiling |
 | Firs, grass and trunks on the right | fail | fail | sparse turquoise tiers on bare stems |
 
-**Next:** The gilded child.
+**Next:** The foot of the bank is an almost closed mass of lilac flowers in the photograph. Ours shows leaves and bare stems there.
 
 ## A45711S
 
@@ -2918,7 +2918,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 6. The stains on the pedestals are soft and airbrushed, without the crisp drips of the photograph, and the collars under the urns are darker and busier than the pale fine ribs of the plate
 7. The veins on the red arches look like white worms printed on the stone, and the road is smeared and empty
 
-**Next:** The scrolls on the lids are flat.
+**Next:** An apartment block fills the end of the street, where the photograph has trees.
 
 ## A47172
 
@@ -3457,7 +3457,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 4. The road is one smooth beige sheet without setts or joints
 5. The large dark opening behind the urns is only a small window, and the kiosk under the trees is missing
 
-**Next:** The scrolls on the lids have blank sides. The photograph shows curls and ribbed faces.
+**Next:** The arches are blotched and too brown. The photograph has rough, pale arches of small stones.
 
 ## A47055S
 

@@ -553,7 +553,7 @@ function redCarpet([u0, v0]: Point, [u1, v1]: Point) {
 function geraniumBank([u0, v0]: Point, [u1, v1]: Point) {
   const leaves: Seedling[] = [],
     heads: Seedling[] = []
-  const pitch = 0.27
+  const pitch = 0.24
   const nu = Math.round((u1 - u0) / pitch),
     nv = Math.round((v1 - v0) / pitch)
   for (let i = 0; i <= nv; i++)
@@ -570,7 +570,7 @@ function geraniumBank([u0, v0]: Point, [u1, v1]: Point) {
         y: turf(u, v) - (j ? 0.03 : 0.07),
         z: v,
         // Taller plants are broader too, or their heads stretch into spikes.
-        size: Math.max(1, height / 1.15) + 0.14 * Math.sin(k * 3.1),
+        size: 0.86 * Math.max(1, height / 1.15) + 0.12 * Math.sin(k * 3.1),
         height,
         turn: k * 2.4,
         tilt: new T.Vector3(
@@ -578,7 +578,7 @@ function geraniumBank([u0, v0]: Point, [u1, v1]: Point) {
           1,
           0.22 * Math.cos(k * 1.3),
         ).normalize(),
-        shade: 0.22 + 0.2 * Math.sin(k * 5.3),
+        shade: 0.38 + 0.2 * Math.sin(k * 5.3),
       }
       if (t > 0.3 && Math.sin(k * 7.1) + 1.2 * lump > 0.72)
         heads.push({ ...plant, height: height * 1.08, shade: 0, colour: dusty[(k * 7) % dusty.length] })
@@ -851,8 +851,8 @@ export function lambertPlanting() {
         [19.1, 9.2],
         0.24,
         1.12,
-        [0x9da3c4, 0x8f97bf, 0xaeb2cd],
-        (u, v) => Math.sin(2.9 * v + 2 * u) + Math.sin(6.1 * v - 3 * u) > -0.3,
+        [0x8a8fac, 0x7d84a5, 0x9a9eb6],
+        (u, v) => Math.sin(2.9 * v + 2 * u) + Math.sin(6.1 * v - 3 * u) > 0.1,
       )
       geraniumBank([18.95, -8.4], [21.3, 8.4])
     }

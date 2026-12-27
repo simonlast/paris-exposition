@@ -1,4 +1,4 @@
-"""patina.py cast full.npz bronze|marble|stone [seed] : writes cast-tone.webp, the light and dark that years outdoors leave on a figure.
+"""patina.py cast full.npz bronze|young-bronze|marble|stone [seed] : writes cast-tone.webp, the light and dark that years outdoors leave on a figure.
 
 Rubbed ridges are lighter and hollows darker, both read from the full shape; rain draws streaks down the sides;
 stains lie in patches of several sizes. 204 is the stuff's own colour. List the cast under `toned` in sculptureSites.ts."""
@@ -20,6 +20,8 @@ SIZE = 1536
 # Depth of: patches, streaks, speckle, hollows, ridges, dirt under overhangs and near the ground
 KINDS = {
     'bronze': (0.30, 0.34, 0.16, 0.42, 0.55, 0.10),
+    # A bronze cast a few years ago: dark in the creases, bright where hands and cloths rub, hardly any streaks.
+    'young-bronze': (0.05, 0.0, 0.05, 0.75, 0.32, 0.05),
     'marble': (0.09, 0.12, 0.07, 0.20, 0.10, 0.10),
     'stone': (0.13, 0.20, 0.09, 0.24, 0.14, 0.12),
 }
@@ -69,6 +71,21 @@ def bend(v, f):
     return v, out
 
 
+def crease(v, f):
+    """The same measured in millimetres on evenly spread points, so that a change of mesh leaves no edge."""
+    t = trimesh.Trimesh(v, f, process=False)
+    q, i = trimesh.sample.sample_surface(t, 450_000, seed=1)
+    n, tree, out = t.face_normals[i], cKDTree(q), np.zeros(len(q))
+    for near, full in ((14, 0.0005), (56, 0.0016)):
+        for part in np.array_split(np.arange(len(q)), 12):
+            _, j = tree.query(q[part], k=near, workers=-1)
+            same = np.einsum('ijk,ik->ij', n[j], n[part]) > -0.2
+            off = np.einsum('ijk,ik->ij', q[part][:, None] - q[j], n[part])
+            out[part] += 0.5 * np.clip((off * same).sum(1) / same.sum(1) / full, -1, 1)
+    _, j = tree.query(q, k=8, workers=-1)
+    return q, out[j].mean(1)
+
+
 if __name__ == '__main__':
     cast, full, kind = sys.argv[1:4]
     seed = int(sys.argv[4]) if len(sys.argv) > 4 else 1
@@ -80,7 +97,7 @@ if __name__ == '__main__':
     p = (v[tri] * bary[at][..., None]).sum(1)
     n = (nn[tri] * bary[at][..., None]).sum(1)
     d = np.load(full)
-    V, b = bend(d['v'].astype(float), d['f'])
+    V, b = (crease if kind == 'young-bronze' else bend)(d['v'].astype(float), d['f'])
     gap, i = cKDTree(V).query(p, k=3, workers=-1)
     w = 1 / (gap + 1e-4)
     b = (b[i] * w).sum(1) / w.sum(1)

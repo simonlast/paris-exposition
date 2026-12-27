@@ -868,16 +868,19 @@ function behind(f: Form) {
     f.bar([bench.x - 0.055, drop + 0.52, z], [bench.x - 0.086, drop + 0.79, z], 0.045, 0.016)
   }
 }
+// The nursery's board among the marigolds. A45406S gives its place, its size and its lines, which
+// a visitor reads from the ring.
 function sign(f: Form) {
-  f.at(7.75, level(7.75, -5.47), -5.47, -72, () => {
+  const [x, z] = [7.2, -4.81]
+  f.at(x, level(x, z), z, 75, () => {
     f.use('metal', 0x8d8a80)
-    f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
-    f.use('metal', 0x20211f)
-    f.box(0, 0.44, 0, 0.42, 0.17, 0.012, 0.002)
-    f.use('stucco', 0xe9e5d8)
-    letters(f, 'MOSER ET FILS', 0, 0.561, 0.0065, 0.33, 0.032, 0.005, 0.001)
-    letters(f, 'VERSAILLES', 0, 0.517, 0.0065, 0.2, 0.02, 0.0035, 0.001)
-    letters(f, 'RUE ST SYMPHORIEN', 0, 0.473, 0.0065, 0.32, 0.02, 0.0035, 0.001)
+    f.box(0, 0, -0.012, 0.022, 0.44, 0.008)
+    f.use('metal', 0x23262a)
+    f.box(0, 0.413, 0, 0.415, 0.132, 0.012, 0.002)
+    f.use('stucco', 0xf0ece0)
+    letters(f, 'MOSER ET FILS', 0, 0.499, 0.0065, 0.36, 0.036, 0.008, 0.001)
+    letters(f, 'VERSAILLES', 0, 0.464, 0.0065, 0.24, 0.021, 0.0055, 0.001)
+    letters(f, 'RUE ST SYMPHORIEN', 0, 0.428, 0.0065, 0.36, 0.022, 0.0055, 0.001)
   })
 }
 
@@ -1225,9 +1228,11 @@ function border() {
           y,
           z: pz,
           size: 0.7 + 0.25 * r(),
-          height: 0.62 + 0.3 * r(),
+          // An even carpet over dark leaves, that leaves the board free.
+          height: 0.5 + 0.2 * r(),
           turn: 6.3 * r(),
           colour: orange[Math.floor(4 * r())],
+          shade: 0.35,
         })
         if (r() < 0.6) low.push({ x: px + 0.1, y, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
       }

@@ -83,6 +83,11 @@ const young: Record<number, { height?: number; width?: number; angle?: number }>
   [-353.7]: { height: 17.5, width: 0.5 },
   [-364.5]: { height: 18, width: 0.6 },
   [-359.5]: { height: 17.5, width: 0.56 },
+  // Beside the camera of A47996S: the bough at its upper corner hangs five metres off or more,
+  // and the round crown under it closes the right side.
+  [-368.6]: { height: 16, width: 0.6, angle: 3.53 },
+  [-373.1]: { height: 14.5, width: 0.84, angle: 3.14 },
+  [-369.4]: { height: 11.5, width: 0.6, angle: 5.11 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { branchGeometry } from '../../plants/treeGeometry.ts'
 import { stems as churchStems } from '../albert/egliseTrees.ts'
 import { stems } from './espagnePlan.ts'
+import { tall } from '../../world/reims.ts'
 import { clubStem } from './clubPlan.ts'
 import { outer, outerTrees } from './plan.ts'
 import { treeScale } from '../../plants/foliage.ts'
@@ -74,13 +75,15 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
 }
 
 // The clear stems of young trees whose crowns start higher than a grown tree's: two before the
-// Spanish pavilion, the row before the village church and one beside the architects' club. Each ends in the bole of its crown, in the same bark, and carries the
-// knots that both plates show. The stem beside the club stands in a gap no plate looks into:
+// Spanish pavilion, the row before the village church, one beside the architects' club and one before
+// the mausoleum of Champagne (A47891). Each ends in the bole of its crown, in the same bark, and carries the
+// knots that the plates show. The stem beside the club stands in a gap no plate looks into:
 // it is only carried down plainly from the crown.
 export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
   stand(scene, bark, 'Stems before the Spanish pavilion', outer.Espagne, stems)
   stand(scene, bark, 'Stems before the village church', outer.Eglise, churchStems)
   stand(scene, bark, 'Stem beside the architects’ club', outer.Club, [clubStem])
+  stand(scene, bark, 'Stem before the mausoleum of Champagne', outer.Mausolée, [tall])
 }
 // How wide the bole of a planted crown is where it leaves its stem, as `rounded` in
 // src/plants/treeMaterial.ts draws it. A stem thinner than that wears its crown like a sleeve.
@@ -134,6 +137,8 @@ function stand(
         let r =
           T.MathUtils.lerp(foot, top, t ** 0.8) *
           (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
+        // A stem wider than the bole narrows to it at the last, or it ends in a collar (A47891).
+        r *= 1 - (1 - Math.min(1, bole / top)) * T.MathUtils.smoothstep(y, high - 2.4, high - 0.3)
         r *= 1 + Math.exp(-Math.max(0, y) * 9) * (0.3 + 0.3 * Math.max(0, Math.sin(3 * a + 0.9)))
         for (const [h, side, size] of knots) {
           const d = Math.hypot((y - h) / 0.07, 1.5 * Math.sin((a - side) / 2) * 2)

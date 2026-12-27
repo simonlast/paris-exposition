@@ -23,6 +23,7 @@ export const slow = [
   'lawns',
   'acropole',
   'batik',
+  'openings',
 ]
 export const files = readdirSync('tests', { recursive: true })
   .filter((f) => f.endsWith('.test.mjs'))

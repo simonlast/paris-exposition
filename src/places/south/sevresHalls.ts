@@ -710,20 +710,31 @@ function tiledFoot() {
     )
   return fuse(...parts)
 }
-// Long tricolours, slack on white poles. The first pole is solved from A45501S,
-// A45520S and A45583S. The second lies on its line of sight in A46215S where the
+// Long tricolours, slack on their poles. The first pole is solved from A45520S,
+// A45583S and A47087S, whose lines meet within a centimetre. A47087S shows its bare
+// varnished wood, painted white to the hip. The second lies on its line of sight in A46215S where the
 // air photograph has a mast before the wine tower. That distance makes it 15 m
 // high, and its three bands 2.5, 3 and 2.9 m long. The hoists are inferred: the
 // cloth never opens in a photograph.
 export function sevresFlags() {
   for (const [x, z, height, drop, size, begin, bearing] of [
-    [10, 259.4, 10.45, 0.55, 0.57, 18.8, windBearing],
+    [9.75, 260.26, 10.45, 0.55, 0.57, 18.8, windBearing],
     // The tower turns the air: in A46215S this one hangs to the south.
     [29.2, 296.3, 15, 0.95, 1, 4, 40],
   ]) {
-    relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
+    const tiled = height > 12
+    if (tiled) relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(
-      { height, foot: 0.092, tip: 0.05, colour: 0xe7e6e2, end: 'cap', endColour: 0xd6d4cf, cleat: 3.5 },
+      {
+        height,
+        foot: 0.092,
+        tip: 0.05,
+        colour: 0xe7e6e2,
+        bands: tiled ? undefined : { first: 0.95, high: height, colour: 0xd2bd92 },
+        end: 'cap',
+        endColour: 0xd6d4cf,
+        cleat: tiled ? 3.5 : 1.5,
+      },
       x - fit.x,
       0,
       z - fit.z,

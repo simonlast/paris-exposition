@@ -870,9 +870,9 @@ function bay(f: Form, s: number, k: number) {
 // Table under the upright case: reeded legs, a panelled frieze and a striped runner
 // with a fringe (A47908). It keeps the place it has in A45534.
 function honourTable(f: Form) {
-  const [l, r, near, far] = [-0.6, 1.02, -4.25, -5.14]
+  const [l, r, near, far] = [-0.6, 0.93, -4.25, -5.14]
   const [x, z, w, d] = [(l + r) / 2, (near + far) / 2, r - l, near - far]
-  const top = 0.954,
+  const top = 0.78,
     oak = 0x8f7758
   f.use('tile', 0x80684c)
   f.box(x, F + top - 0.03, z, w, 0.03, d, 0.008)

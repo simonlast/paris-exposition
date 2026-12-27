@@ -18,7 +18,6 @@ test('Plants keep what makes them look like themselves', () => {
     wall = add('cours-stone', 'Japan · stone', 8),
     told = add('Garden', 'Bedding · box · far', 2, { later: 0.5 })
   keepLooks(scene)
-  assert.equal(near(), undefined)
   assert.equal(wall(), undefined)
   assert.equal(told().later, 0.5, 'who says so already is left alone')
   // Its coarsest step is off by 18 cm, no more than that is.
@@ -26,4 +25,8 @@ test('Plants keep what makes them look like themselves', () => {
   assert.ok(laterOf(bamboo(), { steps }) < 0.18)
   assert.ok(laterOf(bamboo(), { steps }) > 0.08)
   assert.equal(laterOf({ later: 0.3 }, { steps }), 0.3)
+  // One seen from close by is off by 4 cm only as four shards. From the next steps on it has flowers.
+  const close = [0, 0, 0, 0.5, 0.038, 0, 0, 0, 0.4, 0.032, 0, 0, 0, 0.3, 0.027, 0, 0, 0, 0.3, 0.019]
+  assert.ok(laterOf(near(), { steps: close }) <= 0.027)
+  assert.ok(laterOf(near(), { steps: close }) > 0.019)
 })

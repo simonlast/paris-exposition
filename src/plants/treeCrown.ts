@@ -406,8 +406,8 @@ const light = `
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
     // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
-    // its dark inside than anyone sees: in Moser's garden the trace gives its shaded side .025 to
-    // .085 of the sunlit path, and the cells gave .011 when doubled.
+    // its dark inside than anyone sees: beside the sunlit path A45406S gives .077, the trace .025 to
+    // .085, and the cells gave .011 when doubled, .022 at five times.
     {
       // A tree that has moved since the trace, or whose light is still on its way, has what a
       // crown in the same kind of place has, less towards its inside. With the look of leaves
@@ -417,7 +417,7 @@ const light = `
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
       around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:5.,evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:11.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
