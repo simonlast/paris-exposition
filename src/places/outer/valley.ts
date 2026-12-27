@@ -108,8 +108,7 @@ function rock(f: Form, x: number, y: number, z: number, size: number) {
   const reach = (p: number, q: number): XYZ => {
     const d = [Math.sin(q) * Math.cos(p), Math.cos(q), Math.sin(q) * Math.sin(p)]
     let near = 0
-    for (const [a, b, c, r] of cuts)
-      near += Math.max(0, (a * d[0] + b * d[1] + c * d[2]) / r) ** 14
+    for (const [a, b, c, r] of cuts) near += Math.max(0, (a * d[0] + b * d[1] + c * d[2]) / r) ** 14
     const rough =
       0.03 * Math.sin(5 * d[0] + 7 * d[1] + seed) * Math.sin(6 * d[2] - 4 * d[1] + seed) +
       0.012 * Math.sin(17 * d[0] + seed) * Math.sin(15 * d[2] + 13 * d[1])
@@ -342,7 +341,10 @@ export function valleyPlants() {
   grow(
     'laurel',
     Array.from({ length: 7 }, (_, i) => {
-      const [x, z] = [-214.45 + 0.5 * Math.cos(2.4 * i) * Math.sqrt(i / 6), -159.4 + 0.4 * Math.sin(2.4 * i)]
+      const [x, z] = [
+        -214.45 + 0.5 * Math.cos(2.4 * i) * Math.sqrt(i / 6),
+        -159.4 + 0.4 * Math.sin(2.4 * i),
+      ]
       return {
         x,
         y: low(x, z),

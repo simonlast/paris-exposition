@@ -76,14 +76,17 @@ function skin(
     return b.sub(a).cross(d.sub(c)).normalize()
   }
   const patch = (s: number, t: number, low: P, high: P) => {
-    const n = Math.max(1, Math.round((high[0] - low[0]) / 0.5))
-    for (let k = 0; k < n; k++) {
-      const y = (p: number, e: 0 | 1) => low[e] + ((high[e] - low[e]) * p) / n
+    // Rows at the same heights in every strip, so that neighbours share their corners.
+    const rows: P[] = [low]
+    for (let y = -4; y < Math.min(...high) - 0.02; y += 0.5)
+      if (y > Math.max(...low) + 0.02) rows.push([y, y])
+    rows.push(high)
+    for (let k = 1; k < rows.length; k++) {
       const spots: P[] = [
-        [s, y(k, 0)],
-        [t, y(k, 1)],
-        [t, y(k + 1, 1)],
-        [s, y(k + 1, 0)],
+        [s, rows[k - 1][0]],
+        [t, rows[k - 1][1]],
+        [t, rows[k][1]],
+        [s, rows[k][0]],
       ]
       const [a, b, c, d] = spots.map(([u, v]) => at(u, v)),
         [na, nb, nc, nd] = spots.map(([u, v]) => normal(u, v))
@@ -113,6 +116,8 @@ const range = (a: number, b: number, n: number) =>
 // The plaster was laid by hand: broad swells of a centimetre.
 const swell = (s: number, y: number) =>
   0.012 * Math.sin(1.7 * s + 0.9 * y) + 0.008 * Math.sin(3.1 * y - 2.3 * s + 1.1)
+// None at the corners, where two walls have to meet without a gap.
+const sideSwell = (s: number, y: number) => swell(s, y) * clamp(s / 0.3) * clamp((deep - 0.14 - s) / 0.3)
 
 const porch = { left: -1.21, right: 1.31, back: -1.48, high: 2.42 }
 const window = { left: 2.1, right: 2.76, low: 1.51, high: 2.2 }
@@ -131,7 +136,7 @@ function walls(f: Form) {
   const front = (s: number, y: number): XYZ => {
     // The corners are rounded.
     const e = Math.max(0, Math.abs(s) - (half - 0.16)) / 0.16
-    return [s, y, -0.16 * (1 - Math.sqrt(Math.max(0, 1 - e * e))) + swell(s, y)]
+    return [s, y, -0.14 * (1 - Math.sqrt(Math.max(0, 1 - e * e))) + swell(s, y) * clamp(1 - e)]
   }
   const back = (): XYZ => [0, 0, -0.32]
   skin(
@@ -149,7 +154,7 @@ function walls(f: Form) {
     ],
   )
   // The right side, front to back.
-  const right = (s: number, y: number): XYZ => [half + bulge(-s, y) + swell(s, y), y, -0.14 - s]
+  const right = (s: number, y: number): XYZ => [half + bulge(-s, y) + sideSwell(s, y), y, -0.14 - s]
   const eave = (s: number) => 5.72 - 0.12 * smooth(clamp(s / 2)) + 0.05 * Math.sin(s)
   const r = (arch.to - arch.from) / 2
   const over = (s: number) =>
@@ -166,7 +171,7 @@ function walls(f: Form) {
       { from: arch.from, to: arch.to, low: arch.low, high: over },
     ],
   )
-  const left = (s: number, y: number): XYZ => [-half - swell(s, y), y, -deep + s]
+  const left = (s: number, y: number): XYZ => [-half - sideSwell(s, y), y, -deep + s]
   const wayIn = { from: deep - 5.45, to: deep - 4.45, high: 2.3 }
   skin(
     f,
@@ -564,7 +569,7 @@ function deck(f: Form) {
     const t = clamp((0.79 - a) / 0.16)
     return terrace + 0.42 + 0.44 * Math.sqrt(1 - (1 - t) ** 2)
   }
-  arc(0.02, 0.79, 16, (a, b) => {
+  arc(-0.02, 0.79, 16, (a, b) => {
     const [p, q] = [high(a), high(b)]
     f.quad(
       rim(round + 0.04, b, bed),
