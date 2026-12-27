@@ -7,6 +7,8 @@ import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
 import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
+import { probe } from '../renderer/profiling.ts'
+import { inTime, waiting } from './ahead.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -382,7 +384,17 @@ let lastTime: number | undefined,
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
+// `renderProbe.queued` allows more, 0 for as many as the browser takes. It can change at any time.
+const pictures = inTime(
+  () => draw?.idle(),
+  () => (probe?.queued ?? waiting) || Infinity,
+)
 function frame(time: number) {
+  // The next one then shows where one looks by that time, and goes as far as the time in between.
+  if (draw && pictures.full(time)) {
+    requestAnimationFrame(frame)
+    return
+  }
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
@@ -421,7 +433,10 @@ function frame(time: number) {
       rings = waits && plates.there() ? rings + 1 : 0
       draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
-      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+      else {
+        draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+        pictures.handed()
+      }
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one, and some back.

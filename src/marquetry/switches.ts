@@ -60,6 +60,8 @@ export interface Switches {
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
+  /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
+  queued?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
