@@ -143,6 +143,21 @@ export function expectAir({ x, z }: { x: number; z: number }) {
   void fetchBlocks(names)
 }
 
+/**
+ * How many blocks go to the card in a frame, and in how many seconds a level comes in. `after` is how long ago he
+ * last flew. Until the fine levels stand, a room has the coarsest cells, and those hold the day outside as well:
+ * up to six times too much light in the Polish hall. So whoever lands gets them almost at once, and only what
+ * comes later than that comes slowly.
+ */
+export const paceOf = (leaps: boolean, flies: boolean, after: number) =>
+  leaps
+    ? { most: Infinity, slowly: 0 }
+    : flies
+      ? { most: 8, slowly: 0.4 }
+      : after < 2
+        ? { most: 12, slowly: 0.25 }
+        : { most: 2, slowly: 4 }
+
 /** Brings the blocks around the visitor to the card, a few in each frame. */
 export function airWalk(renderer: T.WebGLRenderer) {
   if (!start) return
@@ -179,10 +194,10 @@ export function airWalk(renderer: T.WebGLRenderer) {
   const holds = new Map<string, boolean>()
   const five = (v: number) => ((v % 5) + 5) % 5
   // How far a level reaches: as far as every block stands that belongs there. Light never changes in one step. So
-  // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen. While
-  // everything flies past nobody sees it come, so there it is quick and done before one lands.
+  // a level comes in over some time (`paceOf`), all of it at once, as a ring that grows would be seen.
   const reach = airUniforms.airReach.value as T.Vector2[]
-  let then = 0
+  let then = 0,
+    flew = -Infinity
   function spread(x: number, z: number, step: number, slowly: number) {
     let grows = false
     for (let level = 0; level < last; level++) {
@@ -220,7 +235,11 @@ export function airWalk(renderer: T.WebGLRenderer) {
     follow([x, y, z]: number[], all = false) {
       const now = performance.now() / 1000
       const step = Math.min(now - then, 0.1)
-      const flies = was.distanceTo(new T.Vector3(x, y, z)) > 12 * Math.max(now - then, 0.001)
+      const far = was.distanceTo(new T.Vector3(x, y, z))
+      const flies = far > 12 * Math.max(now - then, 0.001)
+      if (flies) flew = now
+      // Farther in one frame than anybody flies.
+      const pace = paceOf(all || !begun || far > 60, flies, now - flew)
       was.set(x, y, z)
       then = now
       airUniforms.airEye.value.set(x, z)
@@ -239,7 +258,6 @@ export function airWalk(renderer: T.WebGLRenderer) {
         )
         if (missing.length && asked.size < 40) void fetchBlocks(missing.map(({ name }) => name))
       }
-      const most = all || !begun ? Infinity : flies ? 8 : 2
       let sent = 0
       wanted = 0
       for (const { level, i, j, name } of lacks) {
@@ -249,7 +267,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
           wanted++
           continue
         }
-        if (sent >= most) {
+        if (sent >= pace.most) {
           wanted++
           continue
         }
@@ -261,7 +279,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
         sent++
       }
       if (sent && wanted) window.dispatchEvent(new Event('picture'))
-      spread(x, z, step, all || !begun ? 0 : flies ? 0.4 : 4)
+      spread(x, z, step, pace.slowly)
       begun = true
     },
     waits: () => wanted + asked.size,

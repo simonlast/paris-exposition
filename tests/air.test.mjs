@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blocksAround, runsOf } from '../src/light/air.ts'
+import { blocksAround, paceOf, runsOf } from '../src/light/air.ts'
 import { readCells } from '../src/light/cells.ts'
 
 // Cells as `bytes_of` in tools/light/air/air.py writes them: number by number, x fastest, each as its difference
@@ -64,4 +64,12 @@ test('blocks that lie together in the file come in one request, and none is lost
       [100_000, 100_400, 1],
     ],
   )
+})
+
+test('whoever lands has all the light of a place within half a second, and whoever walks never sees it step', () => {
+  const landed = paceOf(false, false, 0.1)
+  // 75 blocks at 60 frames a second, and then the time a level takes to come in.
+  assert.ok(75 / landed.most / 60 + landed.slowly < 0.5)
+  assert.ok(paceOf(false, false, 10).slowly >= 4)
+  assert.equal(paceOf(true, true, 0).slowly, 0)
 })

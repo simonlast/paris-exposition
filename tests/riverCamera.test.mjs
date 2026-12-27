@@ -488,8 +488,10 @@ test('Seine · whoever flies evenly gets the next mirror in parts, and never a w
     shares.map((s, n) => (s >= 1 ? n : -1)).filter((n) => n >= 0),
     [0],
   )
-  assert.ok(Math.max(...shares.slice(12, 110)) <= 0.25, 'far off a quarter at most')
   assert.ok(Math.max(...shares.slice(1)) <= 0.5)
+  // Far off one serves some four metres to either side, and this eye moves a metre in each picture.
+  const drawn = shares.slice(1, 111).filter(Boolean).length / 2
+  assert.ok(drawn <= 110 / 5.5, `${drawn} mirrors on 110 m`)
 })
 
 test('Seine · walking and turning evenly, too', () => {
