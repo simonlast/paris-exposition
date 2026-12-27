@@ -1,6 +1,6 @@
 # A statue computed from its photographs
 
-Used for the mother and child of the Lambert garden (Auguste Guénot). Not on the live site before Simon has seen it.
+Used for the mother and child of the Lambert garden (Auguste Guénot). Simon approved it on 27 December 2026.
 
 These are working scripts. They expect the solved cameras, the photographs, the model weights and the shapes, which are not in the repository: the photographs are link-only. The full state, the order of steps and what is left to do are in `STATE.md` beside the shapes, in the project's shared folder under `sculpture/mother-work/pixal`.
 
