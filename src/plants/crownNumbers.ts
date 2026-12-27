@@ -68,7 +68,8 @@ const spray: [number, number, number][] = [
   [0.68, -0.72, 0.21],
 ]
 // Up close: half width along the leaflet, steps along each edge, pitch at the
-// root, how far it bends down and how sharply it folds.
+// root, how far it bends down and how sharply it folds. A chestnut leaflet runs out in a short sharp
+// point. Bent down much further than this the point is out of sight and the leaflet looks cut off.
 type Outline = [number, number][]
 const finery: [Outline, number, number, number, number][] = [
   [
@@ -78,15 +79,16 @@ const finery: [Outline, number, number, number, number][] = [
       [0.3, 0.38],
       [0.45, 0.64],
       [0.58, 0.86],
-      [0.7, 1],
-      [0.8, 0.98],
-      [0.87, 0.82],
-      [0.93, 0.48],
+      [0.66, 1],
+      [0.73, 0.96],
+      [0.8, 0.76],
+      [0.86, 0.44],
+      [0.92, 0.17],
       [1, 0],
     ],
     13,
     0.13,
-    1.05,
+    0.55,
     0.34,
   ],
   [
@@ -400,7 +402,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       star: species === 4 ? [7, 1.1, 1] : species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
       fan: [
         [5, 1.5, 1.25],
-        whole ? [5, 1.45, 1] : [3, 1.64, 1],
+        whole ? [7, 1.2, 1] : [3, 1.64, 1],
         [7, 1.9, 0.9],
         [7, 2.2, 0.8],
         [7, 1.5, 1],
@@ -448,6 +450,24 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           for (let i = 1; i + 1 < rim.length; i++)
             side > 0 ? s.index.push(root, rim[i], rim[i + 1]) : s.index.push(root, rim[i + 1], rim[i])
         }
+        continue
+      }
+      if (species === 1) {
+        // Across a street one triangle has the point and the broad foot of that leaf, or each would turn
+        // its broad end outwards at the step where the shape changes, and gaps close that were open.
+        const at = (t: number, w: number) => {
+          const side = Math.sign(w)
+          return put(
+            px + x * length * t + y * half * w,
+            py + y * length * t - x * half * w,
+            0.15 * half * Math.abs(w) - drop * t * t,
+            x * hang * t - 0.4 * side * y,
+            y * hang * t + 0.4 * side * x,
+            side,
+            t,
+          )
+        }
+        s.index.push(at(0.2, 1), at(1.05, 0), at(0.2, -1))
         continue
       }
       const root = put(px, py, 0, 0, 0, 0.3)

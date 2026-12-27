@@ -58,7 +58,7 @@ What three.js draws as usual costs its full finish only where it shows, if it is
 
 Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
-What stands everywhere: a few shapes of which copies stand all over the scene, such as trees, can be there before anybody comes near. Say in `geometry.userData.everywhere` down to which error in metres their steps come early and stay: `{ outline, later }`. Those down to `outline` come first of all, so keep them few.
+What stands everywhere: a few shapes of which copies stand all over the scene, such as trees, can be there before anybody comes near. Say in `geometry.userData.everywhere` down to which error in metres their steps come early and stay: `{ outline, later }`. Those down to `outline` come first of all, so keep them few. With `share` it is at most that part of the largest error the shape has, for shapes of many small parts whose errors are small and yet all one sees.
 
 What a shader bends: say in `geometry.userData.moves` how far it carries a vertex at most, in the units of the scene. Hidden pieces of it are then found by their boxes. Without it they are found by balls that take no account of the bending. Never say too little, or what shows goes missing. If the shader bends some parts of a shape much farther than others, as with a tree, give `geometry.userData.bends` instead: a function that tells how far, at most, for any ball in the shape.
 

@@ -61,10 +61,12 @@ vec4 pebble(vec2 at,vec3 look,vec2 lean,float share,float px,out float lit){
 }
 // Lays the pebbles on a road of dust.ts, thick where it has loose stone and thin where wheels
 // ran. The dust strays from its mean half as much again as the scan, so that the road has the
-// contrast of plate 753 at every size from 1 to 25 cm: 6 % close by, 4 % a pace wide.
+// contrast of plate 753 at every size from 1 to 25 cm: 6 % close by, 4 % a pace wide. From some
+// ten metres on it strays less: there the dry roads are even, and only tyre lines run over them
+// (A45522S, A45486).
 void strew(inout Dusty d,vec2 at,vec3 look,vec2 lean,float px){
   float stray=dot(d.colour,vec3(.3,.6,.1))/.43-.93;
-  d.colour*=clamp(1.+.55*stray,.6,1.35);
+  d.colour*=clamp(1.+mix(.55,-.35,smoothstep(.004,.014,px))*stray,.6,1.35);
   float lit; vec4 stone=pebble(at,look,lean,clamp(1.2*d.loose-.04,.18,.85),px,lit);
   d.colour=mix(d.colour,dustTone*mix(vec3(.85,.84,.83),vec3(1.75,1.72,1.68),sqrt(stone.z)),stone.w);
   d.tilt=mix(d.tilt,stone.xy,stone.w);

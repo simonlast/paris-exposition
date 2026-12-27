@@ -527,8 +527,8 @@ fn consider(copy:u32,i:u32){
   var mark=0u;
   if(inBlocks(of_)){
     n=(n+${blockOf - 1}u)/${blockOf}u;
-    // One that is closed is looked at from outside. What comes out from behind another thing then is a
-    // surface, and that would come in patches. Among leaves nobody sees the few that come late.
+    // What comes out from behind another thing may be a wall or a roof, and that would come in
+    // patches. Among leaves and blades nobody sees the few that come late.
     if(look.turns>0u&&(c.item&0x40000000u)==0u){
       let known=recall(copy,i,n,at,p.ball.w*c.most+carried(c));
       n=known.x;mark=known.y;
@@ -2498,13 +2498,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       })
       for (const { many } of about) chunksOf += many
       const { at: pair, whole: list } = pairs.add(chunksOf)
-      some.forEach(({ copy: { rows, most: size, base }, item }, i) => {
+      some.forEach(({ copy: { rows, most: size, base, massed }, item }, i) => {
         const n = 16 * i
         for (let k = 0; k < 12; k++) real[n + k] = rows[k]
         real[n + 12] = size
         real[n + 13] = base
         whole[n + 14] = (group | (hows[i] << 16)) >>> 0
-        whole[n + 15] = (item | (opaque ? 0x80000000 : 0) | (still?.closed ? 0x40000000 : 0)) >>> 0
+        whole[n + 15] =
+          (item | (opaque ? 0x80000000 : 0) | (massed && !still?.closed ? 0 : 0x40000000)) >>> 0
       })
       const sizes = Float32Array.from(some, ({ copy }) => Math.log2(copy.most || 1))
       ranges.lay(

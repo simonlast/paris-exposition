@@ -14,6 +14,7 @@ import {
   mirrorScale,
   mirrorScaleMoving,
   riverFrom,
+  riverMirrorAhead,
   riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground/ground.ts'
@@ -436,4 +437,79 @@ test('Seine · a mirror drawn on the way serves a step and a small turn, and all
       }
   }
   assert.ok(most > 0.05, `lasts for a turn of ${most}`)
+})
+
+// Moves an eye and tells for each picture how much of a mirror was drawn: all of it, a part or none.
+function drawnOnTheWay(eye, pictures, move) {
+  const lasts = riverMirrorLasts(),
+    ahead = riverMirrorAhead(),
+    list = []
+  let next
+  for (let n = 0; n < pictures; n++) {
+    move(eye, n)
+    eye.updateMatrixWorld()
+    const matrix = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    const from = riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
+    let share = 0
+    ahead.follow(eye)
+    if (!next && lasts.serves(eye, from)) {
+      const of = ahead.begin(eye, from, lasts)
+      if (of > 1) next = { part: 0, of }
+    }
+    if (next) {
+      share = 1 / next.of
+      if (++next.part === next.of) {
+        next = undefined
+        lasts.drawn(ahead.eye, mirrorScaleMoving)
+      }
+    }
+    if (!lasts.serves(eye, from)) {
+      next = undefined
+      share += 1
+      lasts.drawn(eye, mirrorScaleMoving)
+      assert.ok(lasts.serves(eye, from))
+    }
+    list.push(share)
+  }
+  return list
+}
+const turned = () => {
+  const eye = new T.PerspectiveCamera(35, 1.6, 0.12, 2500)
+  eye.rotation.order = 'YXZ'
+  return eye
+}
+
+test('Seine · whoever flies evenly gets the next mirror in parts, and never a whole one', () => {
+  const shares = drawnOnTheWay(turned(), 190, (eye, n) => {
+    eye.position.set(0, 45, -300 + n)
+    eye.rotation.set(-0.24, Math.PI, 0)
+  })
+  assert.deepEqual(
+    shares.map((s, n) => (s >= 1 ? n : -1)).filter((n) => n >= 0),
+    [0],
+  )
+  assert.ok(Math.max(...shares.slice(12, 110)) <= 0.25, 'far off a quarter at most')
+  assert.ok(Math.max(...shares.slice(1)) <= 0.5)
+})
+
+test('Seine · walking and turning evenly, too', () => {
+  const shares = drawnOnTheWay(turned(), 300, (eye, n) => {
+    eye.position.set(0.03 * n, 9.7, 0)
+    eye.rotation.set(-0.1, 0.004 * n, 0)
+  })
+  assert.equal(shares.filter((s) => s >= 1).length, 1)
+})
+
+test('Seine · a stop, a jump and an uneven way still get a mirror that fits', () => {
+  let seed = 7
+  const any = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const shares = drawnOnTheWay(turned(), 600, (eye, n) => {
+    if (n % 90 === 0) eye.position.set(200 * any() - 100, 10 + 40 * any(), -250)
+    // It runs, halts for ten pictures and then goes another way.
+    const pace = n % 40 < 10 ? 0 : 0.8 * (0.5 + any())
+    eye.position.z += pace
+    eye.rotation.set(-0.24, Math.PI + 0.3 * Math.sin(n / 25), 0)
+  })
+  // A mirror that is dropped halfway costs no more than its parts.
+  assert.ok(shares.every((s) => s <= 1.5))
 })

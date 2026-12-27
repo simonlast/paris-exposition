@@ -234,7 +234,6 @@ type Program = {
   ways: Way
   bounds: number
   numbers?: GPUBindGroupLayout
-  loose?: GPUBindGroup
   failed?: string
 }
 type Shader = { type: number; text: Text }
@@ -401,14 +400,36 @@ export async function glOver(
     kept: () => [...programs].reduce((sum, { bounds }) => sum + bounds, 0),
   }
 
-  // Numbers for the programs, one after another in one buffer.
+  // Numbers for the programs, one after another in one buffer. The card can't write into a buffer
+  // while dots are still finished with what it holds, and all that comes after waits as well. With
+  // one buffer no picture could begin before the last one was through. So each goes into a buffer
+  // that the card is done with.
   const ringSize = 8 << 20,
-    ring = new Uint8Array(ringSize),
-    ringCard = device.createBuffer({
-      size: ringSize,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-    })
-  let ringAt = 0
+    ring = new Uint8Array(ringSize)
+  type Ring = { gpu: GPUBuffer; free: boolean; groups: WeakMap<Program, GPUBindGroup> }
+  const rings: Ring[] = []
+  const mostRings = 6
+  let ringAt = 0,
+    ringNow: Ring | undefined
+  /** The buffer that this work's numbers go into. */
+  function ringOf() {
+    if (ringNow) return ringNow
+    let at = probe?.waits ? rings.length - 1 : rings.findIndex(({ free }) => free)
+    if (at < 0 && rings.length < mostRings)
+      at =
+        rings.push({
+          gpu: device.createBuffer({
+            size: ringSize,
+            usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+          }),
+          free: true,
+          groups: new WeakMap(),
+        }) - 1
+    // The first in the row has waited longest.
+    const [one] = rings.splice(Math.max(0, at), 1)
+    rings.push(one)
+    return (ringNow = one)
+  }
   /** Goes up when something that was drawn with may be gone. */
   let renewed = 0
   const programs = new Set<Program>()
@@ -474,8 +495,14 @@ export async function glOver(
         }),
       )
     }
-    if (ringAt) queue.writeBuffer(ringCard, 0, ring, 0, ringAt)
+    const from = ringNow
+    if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
     queue.submit([...ahead.splice(0), encoder.finish()])
+    if (from) {
+      from.free = false
+      void queue.onSubmittedWorkDone().then(() => (from.free = true))
+    }
+    ringNow = undefined
     count.submits++
     encoder = undefined
     ringAt = 0
@@ -1174,7 +1201,7 @@ export async function glOver(
       0,
       device.createBindGroup({
         layout: pipeline.getBindGroupLayout(0),
-        entries: [{ binding: 0, resource: { buffer: ringCard, offset: at, size: 32 } }],
+        entries: [{ binding: 0, resource: { buffer: ringOf().gpu, offset: at, size: 32 } }],
       }),
     )
     p.setViewport(0, 0, size[0], size[1], 0, 1)
@@ -1254,7 +1281,7 @@ export async function glOver(
       })
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    if (mayBeSmall.test(fragment)) for (const x of reflection.pictures) x.stages = 3
+    if (mayBeSmall.test(fragment)) for (const x of reflection.pictures) x.stages |= 1
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
   }
@@ -1960,34 +1987,7 @@ export async function glOver(
       pass.setBindGroup(2, listGroup, [0])
       set.listed = true
     }
-    p.loose ??= about.blocks.length
-      ? undefined
-      : device.createBindGroup({
-          layout: p.numbers!,
-          entries: p.data.map((d, i) => ({
-            binding: i,
-            resource: { buffer: ringCard, size: d.f.byteLength },
-          })),
-        })
-    const loose =
-      p.loose ??
-      device.createBindGroup({
-        layout: p.numbers!,
-        entries: [
-          ...p.data.map((d, i) => ({
-            binding: i,
-            resource: { buffer: ringCard, size: d.f.byteLength },
-          })),
-          ...about.blocks.map((b, i) => {
-            const at = s.points[p.points[i] ?? 0]!
-            at.room.used = epoch
-            return {
-              binding: b.binding,
-              resource: { buffer: at.room.gpu!, offset: at.offset, size: at.size },
-            }
-          }),
-        ],
-      })
+    const loose = looseOf(p)
     if (moved || set.numbers !== p || about.blocks.length) {
       pass.setBindGroup(0, loose, p.at, 0, p.at.length)
       set.numbers = p
@@ -2021,6 +2021,29 @@ export async function glOver(
       pass.setStencilReference((set.stencil = s.stencilFunc[1]))
     count.draws++
     return pass
+  }
+  /** What says where a program finds its numbers in the present buffer. */
+  function looseOf(p: Program) {
+    const { gpu, groups } = ringOf()
+    const { blocks } = p.about!
+    let loose = groups.get(p)
+    if (loose) return loose
+    loose = device.createBindGroup({
+      layout: p.numbers!,
+      entries: [
+        ...p.data.map((d, i) => ({ binding: i, resource: { buffer: gpu, size: d.f.byteLength } })),
+        ...blocks.map((b, i) => {
+          const at = s.points[p.points[i] ?? 0]!
+          at.room.used = epoch
+          return {
+            binding: b.binding,
+            resource: { buffer: at.room.gpu!, offset: at.offset, size: at.size },
+          }
+        }),
+      ],
+    })
+    if (!blocks.length) groups.set(p, loose)
+    return loose
   }
   // Numbers from nought on, one for each draw of a list.
   const listMost = 65536
@@ -2114,7 +2137,7 @@ export async function glOver(
     bare: GPURenderPipeline
     whole: GPURenderPipeline
     data: Uint8Array[]
-    loose: GPUBindGroup
+    program: Program
     pictures: GPUBindGroup
     from: Feed['from']
     looked: GPUBindGroup
@@ -2252,7 +2275,7 @@ export async function glOver(
       bare,
       whole,
       data: p.data.map(({ b }) => b.slice()),
-      loose: p.loose!,
+      program: p,
       pictures: boundOf(p).group,
       from: feed.from,
       looked,
@@ -2285,7 +2308,7 @@ export async function glOver(
     return buffer
   }
   /** Draws of this frame that wait until it is known what shows of them. */
-  let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
+  let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; program: Program }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
     const p = s.program!
     const pictures = p.pictures!.map((wants) => {
@@ -2998,7 +3021,8 @@ export async function glOver(
       ) {
         const p = ready(C.TRIANGLES, true)
         if (!p) return undefined
-        const { data, loose, about } = s.program!
+        const program = s.program!
+        const { data, about } = program
         const bare = kept?.shows && bareOf()
         const small = inBlocks && bare && bareOf('small')
         // As if it had no program yet.
@@ -3011,7 +3035,7 @@ export async function glOver(
             drawn: what,
             shows: kept.shows!,
             data: data.map(({ b }) => b.slice()),
-            loose: loose!,
+            program,
           })
           kept.by.note(kept.as, what)
           return true
@@ -3072,9 +3096,9 @@ export async function glOver(
           }),
         )
         const single = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
-          mine.forEach(({ drawn, loose }, i) => {
+          mine.forEach(({ drawn, program }, i) => {
             pass.setPipeline(bare ? drawn.bare! : drawn.pipeline)
-            pass.setBindGroup(0, loose, at[i])
+            pass.setBindGroup(0, looseOf(program), at[i])
             pass.setBindGroup(1, drawn.pictures)
             pass.setBindGroup(2, listGroup, [0])
             drawn.vertices.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
@@ -3091,7 +3115,7 @@ export async function glOver(
             const looked = bare && shows!.sifts && !!one.draw.balls
             if (second && !looked) return
             pass.setPipeline(bare ? one.bare : one.whole)
-            pass.setBindGroup(0, one.loose, at[mine.length + i])
+            pass.setBindGroup(0, looseOf(one.program), at[mine.length + i])
             pass.setBindGroup(1, one.pictures)
             pass.setBindGroup(2, listGroup, [0])
             if (!bare) {

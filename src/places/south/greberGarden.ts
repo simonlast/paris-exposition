@@ -323,44 +323,55 @@ function posts() {
   return fuse(...parts)
 }
 
-// Nasturtiums round a tower. Their stems start in the bed, spread at the foot and
-// reach `top`, ragged at the upper edge.
+// Nasturtiums round a tower. Their stems start in the bed and reach `top`. With leaves that
+// stand off a hand from the stems the columns are nearly as broad as the planters over them, and
+// they bulge where they please, so the rails and posts stand deep in the leaves. The last shoots
+// at the top are thin and stray.
 function climbers(x: number, z: number, top: number, seed: number) {
   const r = dice(seed * 31 + 47),
     plants: Seedling[] = []
-  const foot = 1.12
-  for (let h = foot; h < top - 0.3; h += 0.2) {
-    const t = (h - foot) / (top - foot),
-      half =
-        0.11 + 0.23 * (1 - t) ** 3 + 0.04 * Math.sin(2.6 * h + 2.1 * seed) - 0.08 * Math.max(0, t - 0.8)
-    const n = Math.round(9 + 5 * (1 - t))
+  const foot = 0.95
+  // A shorter climber is a weaker one.
+  const strong = Math.min(1, 0.55 + 0.45 * ((top - 1.6) / 1.7))
+  // Some columns are lean and some have grown into the next.
+  const lean = 0.8 + 0.32 * r()
+  for (let h = foot; h < top - 0.25; h += 0.18) {
+    const t = (h - foot) / (top - foot)
+    const crown = Math.max(0, t - 0.72) / 0.28
+    const n = Math.round((8 + 4 * (1 - t)) * strong * (0.75 + 0.25 * lean) * (1 - 0.4 * crown))
     for (let i = 0; i < n; i++) {
-      const a = (6.283 * (i + 0.8 * r())) / n + h
-      // Upper growth is patchy, so that posts and sky show through.
-      if (t > 0.55 && Math.sin(2 * a + 1.7 * seed) + 0.8 * r() < -0.35 * (1.6 - t)) continue
+      const a = (6.283 * (i + 0.9 * r())) / n + 2.4 * h
+      const bulge =
+        0.055 * Math.sin(2.6 * h + 2.1 * seed) +
+        0.06 * Math.sin(2 * a + 1.7 * seed + 1.9 * h) +
+        0.04 * Math.sin(3 * a - 3.1 * h)
+      const half = strong * (0.16 * lean + 0.17 * (1 - t) ** 2 + 0.8 * bulge) * (1 - 0.4 * crown ** 2)
+      // Near the top it is patchy, so that posts and sky show through.
+      if (crown > 0 && Math.sin(2 * a + 1.7 * seed) + 0.8 * r() < -0.9 + 0.8 * crown) continue
       const [c, s] = [Math.sin(a), Math.cos(a)],
-        out = half * (0.82 + 0.26 * r())
+        out = half * (0.8 + 0.28 * r())
       const wide = Math.max(Math.abs(c), Math.abs(s)) ** 0.5
       plants.push({
         x: x + (c * out) / wide,
         y: h + 0.14 * (r() - 0.5),
         z: z + (s * out) / wide,
-        size: 0.62 + 0.26 * r(),
-        height: Math.min(1.2, (top - h + 0.12 * r()) / 0.6),
-        turn: a + 0.7 * (r() - 0.5),
+        size: 0.66 + 0.3 * r(),
+        height: Math.min(1.1, (top - h + 0.16 * r()) / 0.6),
+        turn: a + 0.8 * (r() - 0.5),
         tilt: new T.Vector3(
-          -c * 0.16 * (1 - t) + 0.24 * (r() - 0.5),
+          -c * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
           1,
-          -s * 0.16 * (1 - t) + 0.24 * (r() - 0.5),
+          -s * 0.12 * (1 - t) + 0.3 * (r() - 0.5),
         ).normalize(),
         colour: [0x7a2018, 0x8e2c1a, 0xb55a26, 0xcf9a3c][Math.floor(4 * r() ** 1.8)],
-        shade: 0.22 * r(),
+        // Hollows between the bulges are dark.
+        shade: Math.min(0.7, Math.max(0, 0.18 - 3.2 * bulge) + 0.25 * r()),
       })
     }
   }
   grow('capucine', plants)
 }
-function towerRows() {
+export function towerRows() {
   for (const [k, { turn, out, step, climbed }] of towers.entries())
     group(0, 0, 0, turn, () => {
       const at = (i: number) => (i - 1.5) * step
@@ -453,18 +464,50 @@ const from = <A>(list: A[], r: () => number) => list[Math.floor(list.length * r(
 const hanging = (r: () => number, size: number): Pick =>
   r() < 0.5 ? { kind: 'potTrail', size } : { kind: 'petuniaLate', size, colour: from(violets, r) }
 
-function flowers() {
+// A shrub that was never cut: boughs of all lengths rise and fan out from one foot, with broad
+// glinting leaves at their ends and the dark behind them open. A47960S.
+function raggedBush(x: number, y: number, z: number, wide: number, tall: number) {
+  const r = dice(911)
+  const sprigs: Seedling[] = []
+  for (let i = 0; i < 60; i++) {
+    const a = 2.39996 * i + 0.6 * (r() - 0.5),
+      flat = Math.sqrt((i + 0.4) / 60)
+    // The outermost boughs hang.
+    const reach = wide * flat * (0.72 + 0.55 * r()),
+      top = tall * (1 - 0.62 * flat ** 2.6) * (0.7 + 0.5 * r())
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    for (let k = 0; k < 4; k++) {
+      const t = 1 - 0.2 * k - 0.1 * r()
+      const out = reach * Math.sin(Math.min(1, 1.15 * t) * 1.5708)
+      sprigs.push({
+        x: x + c * out + 0.06 * (r() - 0.5),
+        y: y + Math.max(0.02, (top - 0.2) * t ** 1.15),
+        z: z + s * out + 0.06 * (r() - 0.5),
+        size: 0.95 + 0.35 * r(),
+        height: 1 + 0.6 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(c * (0.25 + 0.9 * flat), 1 - 0.55 * flat, s * (0.25 + 0.9 * flat))
+          .add(new T.Vector3(0.5 * (r() - 0.5), 0, 0.5 * (r() - 0.5)))
+          .normalize(),
+        shade: Math.min(0.8, 0.24 * k * (1.1 - 0.5 * flat)),
+      })
+    }
+  }
+  grow('darkSprig', sprigs)
+}
+
+export function flowers() {
   for (const [q, [sx, sz]] of quarters.entries()) {
     const turned = (line: readonly Corner[]): Corner[] => line.map(([x, z]) => [x * sx, z * sz])
     // Petunias, violet and white, heaped in the low boxes and hanging out of them.
-    fill(turned(beds.low.line), beds.low.top, 0.125, q, (r, _x, _z, edge) => {
-      if (edge < 0.18 && r() < 0.5) return hanging(r, 1)
+    fill(turned(beds.low.line), beds.low.top, 0.11, q, (r, _x, _z, edge) => {
+      if (edge < 0.2 && r() < 0.62) return hanging(r, 1.1 + 0.3 * r())
       const p = r()
       return p < 0.2
         ? { kind: 'petunia', size: 0.75, tall: 0.95, colour: from(violets, r) }
         : p < 0.42
-          ? { kind: 'petuniaLate', size: 1.1, tall: 1.3, colour: from(violets, r) }
-          : { kind: p < 0.62 ? 'foliage' : 'privetSprig', size: p < 0.62 ? 1 : 1.25, tall: 2 }
+          ? { kind: 'petuniaLate', size: 1.2, tall: 1.8, colour: from(violets, r) }
+          : { kind: p < 0.62 ? 'foliage' : 'privetSprig', size: p < 0.62 ? 1 : 1.25, tall: 2.5 }
     })
     // The planters behind the benches: a close shrubby mass with small pale and yellow
     // heads. Petunias and hanging nasturtiums at its corners and by the herms.
@@ -491,7 +534,8 @@ function flowers() {
       if (p < 0.13)
         return { kind: 'phlox', size: 1.5, tall: 1.9, colour: r() < 0.7 ? from(lilacs, r) : 0xf1eee4 }
       if (p < 0.19) return { kind: 'marigold', size: 1, tall: 1.5, colour: from(golds, r) }
-      return { kind: 'privetSprig', size: 1.15, tall: 1.35 }
+      // It leans over the backs of the benches.
+      return { kind: 'privetSprig', size: 1.25, tall: 1.75 }
     })
     // Broad low leaves with a few violet flowers on the outer step. The boards of the high
     // bed show over them. A47960S.
@@ -525,15 +569,14 @@ function flowers() {
     if (!large) planting('ball', sx * 7.05, beds.end.top - 0.04, sz * 2.24, 0.86, 0.8, 0.86)
     else {
       // It hides the end of the planter and hangs down almost to the paving.
-      planting('ball', -7.16, 0.12, 2.14, 1.3, 1.32, 1.24)
-      thicket('thicket', [-7.45, 2.0], [-6.85, 2.2], 5, { y: 0.55, size: 0.72, depth: 0.5 })
+      raggedBush(-7.2, 0.1, 2.14, 0.74, 1.32)
     }
     // Loose shrubs close the garden behind the towers, thickest between two rows.
     const shrub = (kind: Species, a: Corner, b: Corner, n: number, size: number, depth = 0.45) =>
       thicket(kind, [a[0] * sx, a[1] * sz], [b[0] * sx, b[1] * sz], n, {
         size,
         depth,
-        shade: 0.32,
+        shade: 0.5,
         uneven: 0.2,
       })
     // The house's white wall shows between them. A47177.

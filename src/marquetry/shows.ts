@@ -463,7 +463,12 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
         visibility: VERTEX | FRAGMENT,
         buffer: { hasDynamicOffset: true, minBindingSize: 16 },
       },
-      { binding: 1, visibility: VERTEX | FRAGMENT, buffer: { type: 'read-only-storage' } },
+      // Dots only read it if they count. What dots may read can't be written until they are through.
+      {
+        binding: 1,
+        visibility: counts ? VERTEX | FRAGMENT : VERTEX,
+        buffer: { type: 'read-only-storage' },
+      },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
       { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
       { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },

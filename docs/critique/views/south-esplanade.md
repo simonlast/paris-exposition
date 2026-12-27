@@ -3127,7 +3127,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 2. Centre background: the photograph shows a large white scrolled monument behind a white lattice fence, against dark trees. The scene shows a small statue, pale street buildings and gaps of light, and the tall trees above the roof are nearly all missing.
 3. Front pergola and path: the photograph has weathered, pinkish thin beams thick with small orange and yellow flowers and bushy climbers. The scene has heavy, smooth dark-red beams with sparse disc-like leaves and thin ivy strands, over a hard-edged smooth slab instead of worn gravel. An extra restaurant sign stands at the left.
 
-**Next:** The hedges in front should be dense and level, with bare stems below, and a thick bed of red flowers before them.
+**Next:** The hedges in front should be darker and level, with bare stems flaring from the ground.
 
 ## A45488
 
@@ -3279,7 +3279,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 5. The tiled wall is brown where the photograph has a pale one
 6. The branch that hangs in at the upper left is missing, and the portico's steps are hard to read
 
-**Next:** The pot at the left is redder and holds red flowers. In the photograph it is paler, with blue ones.
+**Next:** White chairs stood in the open door.
 
 ## A46160
 

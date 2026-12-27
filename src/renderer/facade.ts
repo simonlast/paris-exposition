@@ -550,7 +550,7 @@ if(kind!=PLAIN){
     }
     if(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE){
       // New white staff keeps cleaner ledges than stone.
-      usedShare=skin==PLASTER||skin==COAT?.45:1.; stainShare=skin==STONE?.5:.36;
+      usedShare=skin==PLASTER||skin==COAT?.45:1.; stainShare=skin==STONE?.5:.24;
       wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,diffuseColor.rgb);
       if(box&&px<.03){
         // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
