@@ -20,7 +20,10 @@ const rows = 2 * (spans + 1) + 1,
 // The eye the list was made for, and how far it reaches from there.
 export const reached = { value: new T.Vector4(0, -1000, 0, 0) }
 
-type Leaves = { first: Uint32Array; root: Float32Array }
+// Leaves that follow each other hang near each other, so they are passed over a bunch at a time.
+// `balls` holds the middle and the reach of each bunch.
+const bunch = 32
+type Leaves = { first: Uint32Array; root: Float32Array; balls: Float32Array }
 const found = new WeakMap<T.BufferGeometry, Leaves>()
 // Where the leaves of a mesh begin, with their roots.
 export function leavesOf(g: T.BufferGeometry, needled = false): Leaves {
@@ -41,7 +44,26 @@ export function leavesOf(g: T.BufferGeometry, needled = false): Leaves {
     for (const v of [seat.getX(i), seat.getY(i), seat.getZ(i)]) root.push(6.5534 * v)
     i += needled ? sprigged : framed
   }
-  const leaves = { first: Uint32Array.from(first), root: Float32Array.from(root) }
+  const balls: number[] = []
+  for (let from = 0; from < root.length; from += 3 * bunch) {
+    const some = root.slice(from, from + 3 * bunch)
+    const middle = [0, 1, 2].map((k) => {
+      const along = some.filter((_, i) => i % 3 === k)
+      return (Math.min(...along) + Math.max(...along)) / 2
+    })
+    let reach = 0
+    for (let i = 0; i < some.length; i += 3)
+      reach = Math.max(
+        reach,
+        Math.hypot(some[i] - middle[0], some[i + 1] - middle[1], some[i + 2] - middle[2]),
+      )
+    balls.push(...middle, reach)
+  }
+  const leaves = {
+    first: Uint32Array.from(first),
+    root: Float32Array.from(root),
+    balls: Float32Array.from(balls),
+  }
   found.set(g, leaves)
   return leaves
 }
@@ -82,6 +104,12 @@ export class NearLeaves {
   // The leaves within reach, filled anew at every step. A shrub has thousands, so none of what is
   // needed for each is made anew, or the browser stops a picture to clear it away.
   private near: { key: number; plant: Plant; first: number; d: number }[] = []
+  // Room for numbers to put in order. Without a rule of our own that takes a tenth of the time.
+  private room = new Float64Array(4096)
+  private distances(count: number) {
+    if (count > this.room.length) this.room = new Float64Array(2 * count)
+    return this.room.subarray(0, count)
+  }
   // At which step each place was last asked for.
   private asked = new Float64Array(most)
   private step = 0
@@ -128,16 +156,34 @@ export class NearLeaves {
   // there yet, the nearest first. The shrubs show all others themselves, so nothing is missing.
   // Returns whether some are left for the next picture.
   sort(eye: T.Vector3, plants: Plant[], atOnce = Infinity) {
-    let near = this.near,
-      count = 0
+    const near = this.near
+    let count = 0
     for (const plant of plants) {
-      const { first, root } = leavesOf(plant.shape, plant.needled)
+      const { first, root, balls } = leavesOf(plant.shape, plant.needled)
       const m = plant.matrix,
         o = 16 * plant.at,
         stands = `${m[o + 12]},${m[o + 14]}`
       let number = this.plants.get(stands)
       if (number === undefined) this.plants.set(stands, (number = this.plants.size))
+      // How much the plant is enlarged at most, with a little to spare for rounding.
+      let large = 0
+      for (let k = 0; k < 12; k += 4) large += m[o + k] ** 2 + m[o + k + 1] ** 2 + m[o + k + 2] ** 2
+      large = 1.001 * Math.sqrt(large)
       for (let i = 0; i < first.length; i++) {
+        if (i % bunch === 0) {
+          const b = (4 * i) / bunch,
+            x = balls[b],
+            y = balls[b + 1],
+            z = balls[b + 2]
+          const dx = m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12] - eye.x,
+            dy = m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13] - eye.y,
+            dz = m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14] - eye.z,
+            far = arm + large * balls[b + 3]
+          if (dx * dx + dy * dy + dz * dz > far * far) {
+            i += bunch - 1
+            continue
+          }
+        }
         const x = root[3 * i],
           y = root[3 * i + 1],
           z = root[3 * i + 2]
@@ -145,9 +191,12 @@ export class NearLeaves {
           wy = m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13],
           wz = m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]
         // Most leaves of a shrub are out of reach. This is far quicker than their distance.
-        if (Math.abs(wx - eye.x) >= arm || Math.abs(wy - eye.y) >= arm || Math.abs(wz - eye.z) >= arm)
-          continue
-        const d = Math.hypot(wx - eye.x, wy - eye.y, wz - eye.z)
+        const dx = wx - eye.x,
+          dy = wy - eye.y,
+          dz = wz - eye.z
+        if (dx >= arm || dx <= -arm || dy >= arm || dy <= -arm || dz >= arm || dz <= -arm) continue
+        // `Math.hypot` takes many times as long.
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz)
         if (d >= arm) continue
         const one = (near[count++] ??= { key: 0, plant, first: 0, d: 0 })
         one.key = number * 2 ** 24 + first[i]
@@ -156,23 +205,35 @@ export class NearLeaves {
         one.d = d
       }
     }
-    // Sorted apart, as what lies beyond the end is from an earlier step.
-    const sorted = () => near.slice(0, count).sort((a, b) => a.d - b.d)
-    let reach = arm
-    if (count > most) {
-      near = sorted()
-      reach = (near[most - 1].d + near[most].d) / 2
-      count = most
+    let reach = arm,
+      more = false
+    // Halfway between the first distance that stays out and the last that is in.
+    const upTo = (out: number) => {
+      let last = 0,
+        kept = 0
+      for (let i = 0; i < count; i++) {
+        const one = near[i]
+        if (one.d >= out) continue
+        if (one.d > last) last = one.d
+        // What stays out changes places, so that it is there for the next step.
+        near[i] = near[kept]
+        near[kept++] = one
+      }
+      count = kept
+      reach = (last + out) / 2
     }
-    let more = false,
-      missing = 0
+    if (count > most) {
+      const far = this.distances(count)
+      for (let i = 0; i < count; i++) far[i] = near[i].d
+      upTo(far.sort()[most])
+    }
+    let missing = 0
     for (let i = 0; i < count; i++) if (!this.held.has(near[i].key)) missing++
     if (missing > atOnce) {
-      near = sorted()
-      let made = 0
-      const end = near.findIndex(({ key }) => !this.held.has(key) && ++made > atOnce)
-      reach = (near[end - 1].d + near[end].d) / 2
-      count = end
+      const far = this.distances(missing)
+      let n = 0
+      for (let i = 0; i < count; i++) if (!this.held.has(near[i].key)) far[n++] = near[i].d
+      upTo(far.sort()[atOnce])
       more = true
     }
     reached.value.set(eye.x, eye.y, eye.z, count ? reach : 0)
