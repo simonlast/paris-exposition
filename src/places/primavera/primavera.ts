@@ -3,8 +3,10 @@ import { primaveraSign } from '../../kit/signs/names.ts'
 import { inscribe } from '../../kit/signs/relief.ts'
 import { setSmoothNormals } from '../../geometry/mold.ts'
 import * as T from 'three'
+import { grow, type Seedling } from '../../plants/bedding.ts'
+import { random } from '../../plants/weave.ts'
 import { beam, both, box, drum, group, relief } from '../../kit/kit.ts'
-import { climber, ledge, mound } from '../../plants/gardens.ts'
+import { ledge, mound } from '../../plants/gardens.ts'
 import { site, primaveraSeats, entranceBearing, stair } from './primaveraSites.ts'
 
 // Primavera, Patout plate 48 plan 7. Dimensions in metres, +z faces
@@ -631,6 +633,32 @@ export function primavera() {
   })
 }
 
+// The creeper on a corner column in A47102S: small dark leaves, a closed skirt at the foot that
+// narrows as it climbs until single shoots reach the basket.
+export function columnCreeper(x: number, z: number, seed: number) {
+  const r = random(5200 + seed)
+  const leaves: Seedling[] = []
+  for (let i = 0; i < 1450; i++) {
+    const h = r() ** 1.35,
+      a = 6.283 * r()
+    const bunch = Math.sin(3 * a + 2.2 * h + seed) + 0.6 * Math.sin(7 * a - 5 * h)
+    if (h > 0.5 && bunch < 3 * (h - 0.8) + 0.5 * (r() - 0.5)) continue
+    const off = 0.5 + (0.05 + 0.32 * (1 - h) ** 2) * (0.35 + 0.65 * r()) * (1 + 0.25 * bunch)
+    const tilt = new T.Vector3(Math.cos(a) + r() - 0.5, 0.5 * (r() - 0.3), Math.sin(a) + r() - 0.5)
+    leaves.push({
+      x: x + off * Math.cos(a),
+      y: 0.95 + 3.6 * h,
+      z: z + off * Math.sin(a),
+      size: 1.35 + 0.8 * r(),
+      height: 1.35 + 0.8 * r(),
+      turn: 6.3 * r(),
+      tilt: tilt.normalize(),
+      shade: 0.15 + 0.4 * r(),
+    })
+  }
+  grow('vineTuft', leaves)
+}
+
 // A47102S. Pale pelargoniums run along both troughs, break over the lips
 // and heap up at the corners, and creeper wraps the corner columns. In the
 // local frame of the pavilion.
@@ -653,8 +681,7 @@ function planting() {
       if (i !== 7) {
         mound(-3.83, 9.24, 1.1, { y: 4.6, rim: 4.78, rise: 1.1, drop: 0.5, flowers: pale })
         mound(-3.83, 9.24, 1.12, { y: 0.55, rim: 0.86, rise: 0.55, drop: 0.35, flowers: pale })
-        for (const turn of [-112, -67, -22, 23, 68])
-          group(-3.83, 0, 9.24, turn, () => climber(0, 1.05, 0.5, 0.62, 3.5, 1))
+        columnCreeper(-3.83, 9.24, i)
       }
       if (i === 4) return
       const extra = i === 1 ? 0.64 : i === 7 ? -0.64 : 0
