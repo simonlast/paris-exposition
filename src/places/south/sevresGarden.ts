@@ -666,13 +666,29 @@ function arm(k: number) {
     )
     // The drawing is sunk in the clay: a dark line, and light on its lower edge.
     const which = faces[k][s > 0 ? 0 : 1]
-    for (const stroke of drawings[which])
-      for (let i = 1; i < stroke.length; i++) {
-        const [a, b] = [stroke[i - 1], stroke[i]]
-        const way = b[0] - a[0] >= 0 ? -1 : 1
-        quad(a, b, 0.0055, 0, z * 1.009, 0x99958a, s)
-        quad(a, b, 0.004, way * 0.0045, z * 1.012, 0xf8f5ee, s)
-      }
+    for (const stroke of drawings[which]) {
+      // One band each, never loose pieces, or parts of a line are lost a few steps away.
+      const n = stroke.length - 1
+      const ribbon = (w: number, light: boolean, z: number, tone: number) =>
+        parts.push(
+          sheet(
+            n,
+            1,
+            (u, v) => {
+              const i = Math.round(u * n)
+              const [a, b] = [stroke[Math.max(0, i - 1)], stroke[Math.min(n, i + 1)]]
+              const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+              const way = light ? (-0.0055 * (b[0] - a[0])) / l : 0
+              const q = way + (v - 0.5) * w
+              return [stroke[i][0] - ((b[1] - a[1]) / l) * q, stroke[i][1] + ((b[0] - a[0]) / l) * q, z]
+            },
+            tone,
+            s < 0,
+          ),
+        )
+      ribbon(0.0075, false, z * 1.009, 0x87837a)
+      ribbon(0.0045, true, z * 1.006, 0xf8f5ee)
+    }
     if (which)
       parts.push(
         painted(new T.TorusGeometry(0.03, 0.009, 8, 20).translate(1.6, 0.17, z + s * 0.012), 0xe3e0da),
