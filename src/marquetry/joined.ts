@@ -1256,6 +1256,8 @@ export function* joining(
         close?: Seen
         /** What throws a shadow into the picture, for a while after a leap. It draws nothing. */
         cast?: Seen
+        /** What somebody who goes on like this sees in a second. */
+        course?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
       }
@@ -2156,6 +2158,44 @@ export function* joining(
   const nowAt = new T.Vector3()
   const leaps = () =>
     !!walker && nowAt.setFromMatrixPosition(walker.matrixWorld).distanceTo(soon.last) >= 20
+  // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
+  // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
+  const inTime = 10
+  // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
+  // or it comes after they are there. Only what has no part in the present picture counts, as that asks first.
+  const course = new T.PerspectiveCamera(),
+    courseView = new T.Frustum(),
+    courseClip = new T.Matrix4()
+  let passed = { at: new T.Vector3(), when: 0 }
+  function lookForward(eye: T.PerspectiveCamera) {
+    // Ten times a second is enough, and it takes the card a little each time.
+    if (frames % 6) return
+    const now = probe?.clock?.() ?? performance.now()
+    const at = new T.Vector3().setFromMatrixPosition(eye.matrixWorld)
+    const seconds = (now - passed.when) / 1000
+    const way = at.clone().sub(passed.at)
+    passed = { at, when: now }
+    const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
+    if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
+    // Whoever is on the way to a place goes no further.
+    const far = way.length() / seconds
+    way.setLength(Math.min(far, going ? at.distanceTo(going.to) : Infinity))
+    course.copy(eye, false)
+    course.matrixWorld.copy(eye.matrixWorld).setPosition(way.add(at))
+    course.matrixWorldInverse.copy(course.matrixWorld).invert()
+    courseView.setFromProjectionMatrix(
+      courseClip.multiplyMatrices(course.projectionMatrix, course.matrixWorldInverse),
+    )
+    sidesOf(courseView)
+    views!.course ??= chooser!.view(0.1, true, false, 'course')
+    views!.course.choose({
+      sides: planes,
+      eye: way.toArray(),
+      slope: slopeFor(eye),
+      weight: 1 / 2,
+      shown: all.showing(eye.layers).bits,
+    })
+  }
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
@@ -2682,7 +2722,10 @@ export function* joining(
             const more =
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             const part = budget.part() * (rests ? 1 : 0.5) + more
-            store?.load(3.5e6 * part, 1.75 * part)
+            // In motion it has to be done before the next picture is due. Twice as many pictures with half
+            // as much in each bring the same. The store takes twice the time for what is urgent.
+            const long = rests ? 1.75 * part : Math.min(1.75 * part, budget.left(inTime, 5) / 2)
+            store?.load(3.5e6 * part, probe?.untimed ? 1.75 * part : long)
             if (rough > leapt * seen) feedOn()
           }
         if (isEye(camera)) restedAt.copy(camera.matrixWorld)
@@ -2691,7 +2734,10 @@ export function* joining(
       pack()
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
-        if (isEye(camera)) lookAhead(camera)
+        if (isEye(camera)) {
+          lookAhead(camera)
+          if (!unseen && camera instanceof T.PerspectiveCamera) lookForward(camera)
+        }
       }
       // Only now it is known which draws can be repeated: the lists may have grown.
       list?.next()
