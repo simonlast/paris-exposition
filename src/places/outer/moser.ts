@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow } from '../../plants/bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { bush, cone, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
+import { bush, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { earth, heap } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
 import { addJet } from '../../renderer/jets.ts'
@@ -947,7 +947,27 @@ export function moserGarden() {
     const foot = level(h.x - 0.3, 0) - 0.03
     hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, hedgeTop - foot, foot)
   }
-  for (const [x, z, h] of cones) cone(x, z, 0.37, h - level(x, z), level(x, z))
+  // Yews clipped to straight, close cones, nearly black against the light (A45406S).
+  for (const [x, z, h] of cones) {
+    const [foot, r] = [level(x, z), dice(x, z)]
+    const [tall, wide] = [(h - foot) * (0.96 + 0.08 * r()), 0.38 * (0.95 + 0.1 * r())]
+    shorn(
+      x,
+      foot - 0.02,
+      z,
+      [
+        [0.86 * wide, 0],
+        [wide, 0.1 * tall],
+        [0.72 * wide, 0.42 * tall],
+        [0.4 * wide, 0.76 * tall],
+        [0.15 * wide, 0.95 * tall],
+        [0.02, tall],
+      ],
+      0.5,
+      false,
+      0.38,
+    )
+  }
   // A low line of red-violet before the hedge.
   for (const [a, b] of [
     [-5.6, -1.6],
@@ -967,7 +987,24 @@ export function moserGarden() {
     )
   }
   // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, level(x, z) + 0.03)
+  // They are as close as the clipped ones, in the shape of a drop.
+  for (const [x, z, r, h] of evergreens)
+    shorn(
+      x,
+      level(x, z),
+      z,
+      [
+        [0.62 * r, 0],
+        [0.98 * r, 0.16 * h],
+        [r, 0.36 * h],
+        [0.74 * r, 0.64 * h],
+        [0.36 * r, 0.88 * h],
+        [0.03, h],
+      ],
+      0.48,
+      false,
+      0.44,
+    )
   for (const [x, z, r, h] of [
     [13.2, 7.4, 1.2, 1.8],
     [19.6, 6.4, 1.1, 1.7],
