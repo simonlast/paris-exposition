@@ -100,10 +100,12 @@ const ways = [
   ['entrance', 0, -190, 180, 'w', 10],
   ['bridge, arriving', 0, 60, 0, 'w', 0.3],
   ['bridge, there', 0, 60, 0, 'w', 10],
-  ['Moser, arriving', 184, -176, 268, 'w', 0.3],
-  ['Moser, there', 184, -176, 268, 'w', 10],
+  ['Moser, arriving', 183.6, -190, 180, 'w', 0.3],
+  ['Moser, there', 183.6, -190, 180, 'w', 10],
   ['avenue, arriving', 218, -116, 269, 'w', 0.3],
   ['avenue, there', 218, -116, 269, 'w', 10],
+  // The first one again. If it takes less of the page's time now, what goes on behind the open door costs the rest.
+  ['entrance, later', 0, -190, 180, 'w', 10],
 ]
 await page.goto(url.replace(/\/?$/, '/') + '#0,0,400,1.62,180,0,0', { waitUntil: 'commit' })
 await page.waitForSelector('#poster.ready', { state: 'attached', timeout: 300_000 })
@@ -119,7 +121,7 @@ for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
   name.startsWith(option('only', '')),
 )) {
   // A leap from far away, so that a place which should arrive does.
-  if (name.endsWith('arriving') || name === 'entrance') {
+  if (name.endsWith('arriving') || name.startsWith('entrance')) {
     await page.evaluate(() => (location.hash = '#0,0,400,1.62,180,0,0'))
     await wait(6000)
   }
