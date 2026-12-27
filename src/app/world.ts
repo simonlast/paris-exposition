@@ -55,7 +55,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { drawnFor, mirroredAs, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -782,7 +782,7 @@ export async function world(
     else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
     before = begun
     rested = still
-    const stage = lens ? 0 : stages.stage()
+    const stage = lens ? undefined : stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
@@ -794,8 +794,7 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
-    const drawn = still || sweep ? 1 : drawnFor(w, h, devicePixelRatio, false, stage)
-    mirroredAs.value = Math.min(1, Math.sqrt(1.5 * drawn))
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h

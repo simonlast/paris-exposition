@@ -57,6 +57,9 @@ export const look = {
 // The pixel read from each block of four by four.
 const reach = 2
 // The contact shade around a pixel, smoothed over its own surface.
+/** How much more the picture is sharpened for each dot of the scene that it lacks. */
+const lacking = 4
+
 const contactShade = `
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
@@ -277,6 +280,8 @@ export function contactPass() {
      // Only as much as earlier frames have softened it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
      float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     // And as much as it lacks where the scene has fewer dots than the picture.
+     kept+=${lacking.toFixed(1)}*(pixels.x/dots.x-1.);
      source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
