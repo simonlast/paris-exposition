@@ -22,6 +22,7 @@ import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../../kit/kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
+import { addJet } from '../../renderer/jets.ts'
 import {
   ball,
   blend,
@@ -559,6 +560,12 @@ function potShape() {
     painted(new T.CircleGeometry(0.265, 24).rotateX(-Math.PI / 2).translate(0, 0.405, 0), 0x3a2d21),
   )
 }
+// Edge of the half bowl of a wall fountain, and where its three lips pour.
+const lip = (i: number): [number, number] => {
+  const a = (i / 6 - 0.5) * Math.PI
+  return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
+}
+const lips = [1.45, 3, 4.55]
 // Wall fountain, y from its water and front +z. Thick rounded cheeks hold a
 // hollow wall, with a tiled flower trough on top, a laughing mask that pours from
 // a tiled tablet, and a half bowl with three lips. All from A47055S.
@@ -731,10 +738,6 @@ function fountain() {
   )
   parts.push(model(mask, [-0.17, 0.9, 0.02], [0.17, 1.19, 0.27], 92, 0xcfccc5))
   // Half bowl in flat faces, with three pouring lips.
-  const lip = (i: number): [number, number] => {
-    const a = (i / 6 - 0.5) * Math.PI
-    return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
-  }
   for (let i = 0; i < 6; i++) {
     const a = lip(i),
       b = lip(i + 1)
@@ -765,7 +768,7 @@ function fountain() {
       m[1],
     )
   }
-  for (const i of [1.45, 3, 4.55]) {
+  for (const i of lips) {
     const p = lip(i)
     stand(slab(0, 0.39, 0, 0.075, 0.052, 0.09, 0xd2cfc8), ((i - 3) * Math.PI) / 7, p[0], p[1])
     stand(slab(0, 0.443, 0, 0.034, 0.002, 0.092, 0x5a574b), ((i - 3) * Math.PI) / 7, p[0], p[1])
@@ -1639,7 +1642,8 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
     ],
   ],
 ]
-function pergola() {
+// The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
+function pergola(clear: boolean) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
@@ -1648,7 +1652,14 @@ function pergola() {
       for (const v of [-span, span])
         rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32, v > 0 ? 2 : 0)
     // Each pier in A45514 has its own mass of leaves. The other pergolas are inferred.
-    for (const [u, v, masses] of roses(deep, span)) roseLeaves(u, v, 0.42, masses, 3 * u + v + at)
+    for (const [u, v, masses] of roses(deep, span)) {
+      const shown = clear
+        ? masses
+            .slice(0, 1)
+            .map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06, thin: -0.05 }))
+        : masses
+      roseLeaves(u, v, 0.42, shown, 3 * u + v + at)
+    }
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1772,6 +1783,12 @@ function corner() {
         ),
       wider,
     )
+    // A47055S: a thread falls from the lip on the left. The others are taken to run too.
+    for (const i of lips) {
+      const [x, z] = lip(i),
+        out = 1 + 0.05 / Math.hypot(x, z)
+      thread(x * out * wider, 0.435 * 1.12, z * out * wider, 0, 0.0026)
+    }
     // Short blades close the turf against the kerb of the pool.
     grow(
       'sward',
@@ -1860,6 +1877,27 @@ function cedars() {
     at.map(([x, z, h]) => ({ x, y: -0.03, z, size: h / 7.4, height: h / 6, turn: 5 * x + z })),
   )
 }
+// Water that falls with hardly a push, from `(x,y,z)` of the frame at hand down to `floor`.
+function thread(x: number, y: number, z: number, floor: number, bore: number) {
+  const frame = placement(),
+    from = new T.Vector3(x, y, z).applyMatrix4(frame)
+  addJet({
+    from,
+    push: new T.Vector3(x, 0, z).transformDirection(frame).multiplyScalar(0.07),
+    floor: new T.Vector3(x, floor, z).applyMatrix4(frame).y,
+    bore,
+  })
+}
+// A46722S and A46721S: water runs over the rim of the lowest disc all round and falls into the
+// basin as a curtain of fine threads, clearest where one looks along it.
+function curtain() {
+  const roll = dice(29),
+    many = 88
+  for (let k = 0; k < many; k++) {
+    const a = ((k + 0.7 * roll()) * 2 * Math.PI) / many
+    thread(0.752 * Math.sin(a), 1.1, 0.752 * Math.cos(a), -0.33, 0.0009 + 0.0011 * roll() ** 2)
+  }
+}
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
@@ -1881,10 +1919,12 @@ function garden() {
       const house = k === 2
       const gate = k < 2
       relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
-      if (!house) pergola()
+      if (!house) pergola(k === 1)
       if (k === 1)
         grow('plume', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.4, height: 0.7, turn: 2.2 },
+          // On its line in A45489, before the last pier: its boughs reach across the pergola.
+          { x: 3.43, y: -0.05, z: 7.61, size: 0.66, height: 0.72, turn: 2.2 },
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.55, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
@@ -1899,6 +1939,7 @@ function garden() {
         } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
       }
     })
+  curtain()
   group(0, -0.338, 0, 0, () =>
     water('centre', () => new T.CircleGeometry(1.06, 64).rotateX(-Math.PI / 2)),
   )

@@ -129,8 +129,17 @@ export function spindle(
     const a = k * 2.39996 + w.jit(0.4),
       r = spread * Math.sqrt((k + 0.2) / shoots)
     const long = tall * (1 + 0.55 * w.rnd())
-    const path = shoot(w, bearing(a, 0).multiplyScalar(0.6 * r), bearing(a, 0.32 / r), long, 5, 0.12, 0)
-    if (w.coarse < 9) w.stem(path, 0.0034, 0.0018, wood, 0.4, 0.25)
+    const path = shoot(
+      w,
+      bearing(a, 0).multiplyScalar(0.6 * r),
+      bearing(a, 0.32 / r),
+      long,
+      5,
+      0.16,
+      -0.03,
+    )
+    // Young shoots are nearly as green as their leaves.
+    if (w.coarse < 9) w.stem(path, 0.0028, 0.0014, mix(wood, fresh, 0.4), 0.4, 0.25)
     for (let i = 0; i < nodes; i++)
       for (const hand of [0, Math.PI]) {
         if (w.part(2, k, 2 * i + (hand ? 1 : 0)) >= 1) continue

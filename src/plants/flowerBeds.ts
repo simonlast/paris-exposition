@@ -609,7 +609,10 @@ export function leafyMound(
         size: 1.05 + 0.25 * r(),
         height: l / reach,
         turn: 6.3 * r(),
-        tilt: out.add(new T.Vector3(0.6 * (r() - 0.5), 0.3 * r(), 0.6 * (r() - 0.5))).normalize(),
+        // Shoots of the sides turn up to the light, so they never stand out like quills.
+        tilt: out
+          .add(new T.Vector3(0.8 * (r() - 0.5), 0.35 * (1 - h) + 0.4 * r(), 0.8 * (r() - 0.5)))
+          .normalize(),
         shade: shade + 0.3 * (1 - h) * r(),
       })
     }

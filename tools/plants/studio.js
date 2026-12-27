@@ -43,9 +43,11 @@ export async function draw(canvas, shot) {
   show(camera.position)
   scene.traverse((o) => {
     if (!o.isInstancedMesh) return
-    const level = ['', 'middle', 'distant', 'far'].findIndex((n) => n && o.name.endsWith('· ' + n))
+    // The sketch for the view from the air stands in the same place.
+    const names = ['fine', '', 'middle', 'distant', 'far', 'far from the air']
+    const level = names.indexOf(o.name.split(' · ')[2] ?? '')
     if (shot.level !== undefined) {
-      o.visible = Math.max(0, level) === shot.level
+      o.visible = level === shot.level || /within reach/.test(o.name)
       if (o.visible) o.layers.enable(closeCity)
     }
     o.castShadow = o.visible

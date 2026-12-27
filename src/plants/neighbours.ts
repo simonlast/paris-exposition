@@ -244,9 +244,9 @@ function grown(
         grows[n] = between(wish, pb, pc, a, b, c) - 0.9 * lot(own.x, own.z, n)
       }
   // All give way alike, until as many leaves are left as there is light for. The first leaves of a
-  // form are spread over all of its crown.
+  // form are spread over all of its crown, but the very first few hundred not evenly enough.
   for (let i = 0; i < asked.length; i++) {
-    const [a, b, c] = [0, 2, 4].map((o) => tree.leaves.getInt16(20 * i + o, true) / 2000)
+    const [a, b, c] = [0, 2, 4].map((o) => tree.leaves.getInt16(20 * 13 * i + o, true) / 2000)
     asked[i] = told(grows, 1, tree.radius, a, b, c)
   }
   asked.sort()

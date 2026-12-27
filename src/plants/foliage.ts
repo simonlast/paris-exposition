@@ -87,8 +87,9 @@ export type Planting = {
   // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
   // the right one of the front and the one by the fountain (A45403, A46149), and the one that
   // hangs in beside the Spanish pavilion (A45638S). The last is the elm of the garden of the
-  // birds (A45409S). Such a form faces true north.
-  traced?: 0 | 1 | 2 | 3 | 4
+  // birds (A45409S), and then the three before the court of Provence (A46192S) and the
+  // one before the Greek house (A45553). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
   // A narrower chestnut in a closed row, built of upright tufts with dark between them (A45409S).
@@ -144,9 +145,10 @@ export const treeForm = ({
   | 'high'
   | 'street'
 >) => {
-  if (street !== undefined) return (elm ? 19 : 21) + street
-  if (traced !== undefined) return 11 + traced
-  if (high) return 17 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  if (street !== undefined) return (elm ? 23 : 25) + street
+  // The tufted chestnut has the number after the elm.
+  if (traced !== undefined) return 11 + traced + Number(traced > 4)
+  if (high) return 21 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
   if (tufted) return 16
