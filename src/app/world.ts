@@ -69,7 +69,6 @@ import transferURL from '../light/delza-daylight.bin?url'
 import { shopLighting } from '../places/bridge/shops/shopLighting'
 import { shopField } from '../places/bridge/shops/shopField'
 import { joinInTurns } from '../renderer/joined'
-import { keepLooks } from '../renderer/looks.ts'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
@@ -467,7 +466,6 @@ export async function world(
   let refined = Promise.resolve()
   // Ends when the file of the first view is on the card.
   let filed: Promise<unknown> | undefined
-  keepLooks(scene)
   const joined = probe?.apart
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))

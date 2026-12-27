@@ -26,3 +26,7 @@ The file was made here from the live shapes: all 2,590 steps are in it, the gate
 
 - The list was made from the live page, by where each shape stands and what it is made of (the scripts are with the project's files, not here). New roofs and plants get their steps from the page, a little later.
 - Trees elsewhere change their wood in the same way as one walks up to them. While walking the steps are asked for ahead; right behind the door there is no ahead.
+
+## Afterwards: only the gate stays
+
+The Mac mini filmed the same walk and flight. Of the five finds only the low gate was better: round drops and fine bars from the start. The half-timbered house's roof was as torn as before, the palm and the ivy the same, and the tree at the gate still lost its branches as soon as one walked. A first visit took up to 0.6 s longer in two of three tries. So the list now holds only the five shapes at the gate, and nothing is kept everywhere. `src/renderer/looks.ts` is taken out until it is known why what comes along doesn't show; it is in f14405423.
