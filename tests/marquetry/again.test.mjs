@@ -5,7 +5,7 @@ import { againOn } from '../../src/marquetry/again.ts'
 globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
-function stage(count, rare = () => false) {
+function stage(count, rare = () => false, mirrored = () => false) {
   const device = {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
@@ -67,6 +67,7 @@ function stage(count, rare = () => false) {
   }))
   const list = againOn(device)(['view'])
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
+  const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
   /** One frame. Gives how many were drawn the usual way and how many were wrong. */
   return {
     list,
@@ -74,7 +75,7 @@ function stage(count, rare = () => false) {
       list.next()
       const shown = new Map()
       for (let n = 0; n < count; n++) {
-        const truth = [...world.view, world.looks[n], world.time]
+        const truth = [...viewOf(world, n), world.looks[n], world.time]
         const kind = rare(n) ? 3 : n % 3
         const program = kinds[kind]
         if (world.away?.(n) || !list.needs(n)) continue
@@ -102,7 +103,7 @@ function stage(count, rare = () => false) {
           shown.set(n, 'again')
           const [a, b] = at.map((x) => x / 4)
           const is = [...buffer.words.subarray(a, a + 3), buffer.words[a + 4]]
-          const should = [...world.view, world.looks[n]]
+          const should = [...viewOf(world, n), world.looks[n]]
           if (rare(n)) (is.push(buffer.words[b]), should.push(world.rare))
           else if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
           wrong += is.join() !== should.join()
@@ -140,6 +141,28 @@ test('A number that nobody announced is right from the first frame in which it c
     wrong.reduce((a, b) => a + b),
     0,
   )
+})
+
+test('Draws that are mirrored take the camera along as well as the others', () => {
+  const { frame, list } = stage(
+    600,
+    () => false,
+    (n) => n % 6 === 1,
+  )
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 600 }, (_, n) => n % 7) }
+  let wrong = 0,
+    most = 0
+  for (let i = 1; i < 400; i++) {
+    // At times only what is not mirrored gets another value, as when somebody walks straight on.
+    world.view = i % 9 > 4 ? [i, 2 * i, i] : [...world.view.slice(0, 2), i]
+    const found = frame(world)
+    if (i < 30) continue
+    wrong += found.wrong
+    most = Math.max(most, found.usual)
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 0)
+  assert.ok(most < 24, `${most} the usual way`)
 })
 
 test('When a number of a few draws first changes, only those are drawn the usual way', () => {
