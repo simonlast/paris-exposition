@@ -431,7 +431,105 @@ const evergreens: [x: number, z: number, tall: number, wide: number, point: bool
 ]
 export const westThuya = { x: -0.37, z: -3.1, tall: 0.74, wide: 1.02 }
 
+// The weeping rose on a tall stem beside the fountain. Stout arms leave the head of the stem at
+// all heights, arch out and nod. Thin twigs fork from them, most leaves sit on the outer twigs at
+// the top, and only a few long shoots hang, nearly bare. A47119S.
+const rose = { x: -0.42, z: -1.3, top: 3.0 }
+const arms: { line: XYZ[]; thick: number; leafy: number }[] = (() => {
+  const r = random(611)
+  const out: { line: XYZ[]; thick: number; leafy: number }[] = []
+  // It stands a hand's breadth from the wall and spreads along it.
+  const free = ([x, y, z]: XYZ): XYZ => [Math.min(-0.04, x), y, z]
+  const fork = (from: XYZ, way: number, long: number, rise: number, thick: number, depth: number) => {
+    const bend = 0.9 * (r() - 0.5)
+    const nod = depth ? 0.5 + 0.7 * r() : 0.75 + 0.5 * r()
+    const line = Array.from({ length: 7 }, (_, i): XYZ => {
+      const t = i / 6
+      const a = way + bend * t + 0.12 * Math.sin(5 * t + 9 * bend)
+      return free([
+        from[0] + long * t * (1 - 0.25 * t) * Math.cos(a),
+        from[1] + long * (rise * t - nod * t * t) + 0.012 * (r() - 0.5),
+        from[2] + long * t * (1 - 0.25 * t) * Math.sin(a) * 1.1,
+      ])
+    })
+    // Leaves thin out below the head of the stem.
+    const height = line[4][1] - rose.top
+    out.push({ line, thick, leafy: depth ? Math.max(0.12, Math.min(1, 1 + 2.2 * height)) : 0.25 })
+    if (depth > 1) return
+    const n = depth ? 2 + Math.floor(2 * r()) : 7
+    for (let k = 0; k < n; k++) {
+      const p = line[2 + Math.floor(5 * r())]
+      fork(
+        p,
+        way + bend + 2.2 * (r() - 0.5),
+        long * (0.3 + 0.35 * r()),
+        0.9 * r() + (r() < 0.65 ? 0.25 : -0.5),
+        thick * 0.45,
+        depth + 1,
+      )
+    }
+  }
+  for (let i = 0; i < 13; i++)
+    fork(
+      [rose.x, rose.top - 0.16 * r(), rose.z],
+      i * 2.39996 + 0.5 * r(),
+      0.55 + 0.4 * r(),
+      i % 4 === 3 ? 1.1 : 0.25 + 0.6 * r(),
+      0.0075,
+      0,
+    )
+  // The long shoots.
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.39996 + 1,
+      reach = 0.45 + 0.5 * r(),
+      fall = 0.7 + 0.75 * r(),
+      sway = 6.3 * r()
+    out.push({
+      line: Array.from({ length: 9 }, (_, k): XYZ => {
+        const t = k / 8
+        const q = reach * Math.sin(Math.min(1, 1.3 * t) * 1.5708) + 0.05 * Math.sin(sway + 5 * t)
+        return free([
+          rose.x + q * Math.cos(a),
+          rose.top + 0.3 * Math.sin(3.1 * Math.min(1, 1.5 * t)) * reach - fall * t * t,
+          rose.z + 1.15 * q * Math.sin(a) + 0.04 * Math.sin(sway + 8 * t),
+        ])
+      }),
+      thick: 0.0045,
+      leafy: 0.22,
+    })
+  }
+  return out
+})()
+function roseWood(f: Form) {
+  const { x, z, top } = rose
+  f.use('wood', 0x574a3a)
+  f.tube(
+    [
+      [x, 0, z],
+      [x + 0.02, 1.2, z + 0.02],
+      [x - 0.01, 2.2, z - 0.01],
+      [x, top + 0.05, z],
+    ],
+    0.02,
+    6,
+  )
+  f.use('wood', 0x8f7f5e)
+  f.tube(
+    [
+      [x + 0.06, 0, z + 0.03],
+      [x + 0.05, top - 0.6, z + 0.02],
+    ],
+    0.014,
+    5,
+  )
+  for (const { line, thick } of arms) {
+    f.use('wood', 0x65553c, f.vary(0.15))
+    f.tube(line, (t) => Math.max(0.0011, thick * (1 - 0.65 * t)), 3)
+  }
+}
+
 export function southWood(f: Form) {
+  roseWood(f)
   stood.forEach(({ line, thick }, i) => {
     f.use('wood', bark[i % 4], f.vary(0.14))
     f.tube(line, (t) => thick * (1 - 0.7 * t), 5)
@@ -681,6 +779,10 @@ export function southGarden() {
       ],
       { step: 0.03, size: 1.1 },
     )
+  for (const { line, leafy } of arms) {
+    // Those of the weeping rose are small. A47119S.
+    dress(leaves, r, line, { step: 0.085 / leafy, size: 0.45, facing: new Vector3(0, 1, 0) })
+  }
   grow('roseTwig', leaves)
   thuyaTree(westThuya)
   yewTree()

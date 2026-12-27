@@ -1471,7 +1471,6 @@ export function grece() {
   cornerCanes(f)
   southWood(f)
   mast(f)
-  weeping(f)
   creeperStems(f)
   hangingThreads(f)
   return f
@@ -1560,62 +1559,6 @@ function mast(f: Form) {
     ],
     14,
   )
-}
-
-// Weeping rose on a tall stem beside the fountain, its shoots hanging nearly bare.
-function weeping(f: Form) {
-  const [x, z, top] = [-0.42, -1.3, 3.05]
-  f.use('wood', 0x574a3a)
-  f.tube(
-    [
-      [x, 0, z],
-      [x + 0.02, 1.2, z + 0.02],
-      [x - 0.01, 2.2, z - 0.01],
-      [x, top, z],
-    ],
-    0.022,
-    6,
-  )
-  f.use('wood', 0x8f7f5e)
-  f.tube(
-    [
-      [x + 0.06, 0, z + 0.03],
-      [x + 0.05, top - 0.1, z + 0.02],
-    ],
-    0.016,
-    5,
-  )
-  const leaves = [0x5d7440, 0x748a4f, 0x8a9a5c, 0x4c6236]
-  for (let i = 0; i < 34; i++) {
-    const a = i * 2.4,
-      reach = 0.45 + 0.5 * f.random(),
-      fall = 0.35 + 1.1 * f.random(),
-      lift = 0.12 + 0.28 * f.random()
-    const point = (t: number): XYZ => {
-      const r = reach * Math.sin(Math.min(1, t * 1.25) * (Math.PI / 2))
-      return [
-        Math.min(-0.04, x + r * Math.cos(a)),
-        top + lift * Math.sin(Math.PI * Math.min(1, t * 1.4)) - fall * t * t,
-        z + r * Math.sin(a) * 1.15,
-      ]
-    }
-    f.use('wood', 0x6a5b40)
-    f.tube(
-      Array.from({ length: 8 }, (_, k) => point(k / 7)),
-      (t) => 0.006 * (1 - 0.7 * t),
-      3,
-    )
-    f.use('leaf')
-    for (let k = 0; k < 16; k++) {
-      const [px, py, pz] = point(0.15 + (0.85 * k) / 16)
-      f.leaf(
-        [px + 0.05 * (f.random() - 0.5), py + 0.04 * (f.random() - 0.5), pz + 0.05 * (f.random() - 0.5)],
-        new Vector3(f.random() - 0.5, 0.6, f.random() - 0.5).normalize(),
-        0.03 * f.vary(0.4),
-        leaves,
-      )
-    }
-  }
 }
 
 export function greceGarden() {
