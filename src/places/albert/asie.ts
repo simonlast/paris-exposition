@@ -1064,7 +1064,7 @@ function vestibule(f: Form) {
       f.box(x, floor, -(pier + deep) / 2, w, high - floor, deep - pier, 0.015)
       if (i % 3) {
         f.box(x, floor, -pier + 0.2, 0.62, 0.27, 0.55, 0.012)
-        f.use('wood', 0x33211a)
+        f.use('wood', 0x5e3a2a)
         f.box(x, 1.9, -pier + 0.012, 0.4, 2.75, 0.03, 0.005)
       }
     }
@@ -1073,8 +1073,10 @@ function vestibule(f: Form) {
 }
 // Red lacquered door: a panel over it, a round of open lattice and a fret below.
 function door(f: Form, c: number, y: number, z: number, w: number) {
-  const red = 0x3e2416,
-    dark = 0x21140f
+  // Measured against the stone of the piers beside it, where the sun reaches in (A46141S).
+  const red = 0x7a4230,
+    dark = 0x2c1912,
+    gilt = 0xb08d4f
   f.use('wood', dark)
   f.box(c, y, z - 0.06, w, 4, 0.05)
   const wood = (k = 1) => f.use('wood', red, k * f.vary(0.08))
@@ -1103,6 +1105,9 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
   f.slab(rect(c - w / 2 + 0.1, c + w / 2 - 0.1, y + 1.2, y + 2.9), z - 0.02, 0.035, [circle(R)])
   f.slab(circle(R + 0.02), z - 0.01, 0.05, [circle(R - 0.05)])
   f.slab(circle(R - 0.1), z - 0.01, 0.04, [circle(R - 0.13)])
+  // Fine gilt lines on the rims.
+  f.use('metal', gilt)
+  for (const q of [R + 0.012, R - 0.108]) f.slab(circle(q), z + 0.03, 0.013, [circle(q - 0.009)])
   const step = 0.125
   wood(1.05)
   for (let i = -6; i <= 6; i++) {
@@ -1129,7 +1134,7 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
     }
   // Narrow carved strip, then the fretted foot of each leaf.
   for (const s of both) {
-    f.use('wood', 0x7a4a29)
+    f.use('metal', gilt)
     f.slab(rect(c + s * 0.42 - 0.3, c + s * 0.42 + 0.3, y + 0.98, y + 1.09), z, 0.025)
     const [l, b, u, h] = [c + s * 0.42 - 0.31, y + 0.15, 0.62, 0.66]
     wood(1.15)
@@ -1138,6 +1143,11 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
         rect(l + k + 0.03, l + u - k - 0.03, b + k + 0.03, b + h - k - 0.03),
       ])
     f.box(c + s * 0.42, b, z + 0.005, 0.03, h, 0.03)
+    f.use('metal', gilt)
+    for (const k of [-0.035, 0.024, 0.174])
+      f.slab(rect(l + k, l + u - k, b + k, b + h - k), z + 0.024, 0.006, [
+        rect(l + k + 0.009, l + u - k - 0.009, b + k + 0.009, b + h - k - 0.009),
+      ])
   }
 }
 // Steps wrap three sides of the platform.
