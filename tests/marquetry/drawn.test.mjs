@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
 import { drawnOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
@@ -8,6 +9,7 @@ import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
+import { outlinesOf } from '../../tools/outlineFile.mjs'
 import { card } from './card.mjs'
 
 await Promise.all([ready, MeshoptEncoder.ready])
@@ -210,4 +212,31 @@ test('The file of a place is asked for once, and again only if it did not come',
       ['b.bin', 3],
     ],
   )
+})
+
+test('The file of outlines takes along what a shape needs to look like itself', async () => {
+  const errorOf = (s) => pieces.steps[5 * s + 4]
+  const errors = [...pieces.begin.slice(1).keys()].map(errorOf).sort((a, b) => b - a)
+  const metres = errors[errors.length >> 1]
+  const library = {
+    named: () => [[mark, [7]]],
+    where: whereOf,
+    at: () => ({ head: head.slice(), source: inMemory }),
+  }
+  const stepsIn = async (more) => {
+    const bytes = await outlinesOf(library, [], more)
+    const { drawn } = await readDrawn(
+      new Blob([bytes]).stream(),
+      whereOf,
+      async (packed) => new Uint8Array(gunzipSync(packed)),
+    )
+    return [...drawn.values()].flat().flatMap(({ steps }) => steps)
+  }
+  const without = await stepsIn({ marks: [], metres: [], door: [] })
+  const other = { name: 'gone', numbers: [2] }
+  const along = await stepsIn({ marks: [other, mark], metres: [0, metres], door: [1] })
+  assert.ok(along.length > without.length)
+  for (const s of pieces.begin.slice(1).keys())
+    if (errorOf(s) >= metres) assert.ok(along.includes(s), `step ${s} is off by ${errorOf(s)}`)
+  assert.ok(along.length < pieces.begin.length - 1, 'and not the finest')
 })

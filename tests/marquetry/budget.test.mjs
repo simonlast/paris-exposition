@@ -31,3 +31,14 @@ test('One picture that stood still changes little for those after it', () => {
   assert.equal(one(5000), 0.25)
   assert.ok(one(8) < 1.2)
 })
+
+test('What is left of a picture falls as it works, down to the least', () => {
+  let now = 0
+  const budget = budgetOf(() => now)
+  assert.equal(budget.left(10, 2), 10)
+  budget.begin()
+  now = 4
+  assert.equal(budget.left(10, 2), 6)
+  now = 30
+  assert.equal(budget.left(10, 2), 2)
+})

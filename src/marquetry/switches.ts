@@ -34,6 +34,8 @@ export interface Switches {
   whole?: (g: import('three').BufferGeometry) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
+  // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.
+  unranged?: boolean
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
@@ -47,6 +49,12 @@ export interface Switches {
   hardMirrors?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
+  /** Tells the milliseconds, where pictures are drawn slower than a visitor's. */
+  clock?: () => number
+  /** Asks for nothing that the eye sees only in a second. */
+  noForward?: boolean
+  /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
+  untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those

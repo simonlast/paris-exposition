@@ -1,5 +1,6 @@
 // Large pictures on their way to the card, a part a frame.
 import * as T from 'three'
+import type { Plain } from './halved.ts'
 
 /**
  * How much of a picture a frame may send, in pixels: 4 MB. A browser hands pictures over
@@ -9,7 +10,7 @@ export const portion = 1 << 20
 
 /** A picture on its way. */
 export type Load = {
-  image: ImageBitmap
+  image: ImageBitmap | Plain
   width: number
   height: number
   colour: boolean
@@ -75,8 +76,8 @@ export function carrier(renderer: T.WebGLRenderer) {
   }
 
   /** Make room for a picture. `colour` says that its numbers are colours. */
-  function start(image: ImageBitmap, colour: boolean): Load {
-    const plain = new T.Texture(image)
+  function start(image: ImageBitmap | Plain, colour: boolean): Load {
+    const plain = new T.Texture<any>(image)
     plain.flipY = false
     if (colour) {
       plain.generateMipmaps = false
@@ -97,9 +98,14 @@ export function carrier(renderer: T.WebGLRenderer) {
     state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
     state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, row)
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, gl.RGBA, gl.UNSIGNED_BYTE, image)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
+    const [kind, one] = [gl.RGBA, gl.UNSIGNED_BYTE]
+    if ('data' in image)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, kind, one, image.data, 4 * width * row)
+    else {
+      state.pixelStorei(gl.UNPACK_SKIP_ROWS, row)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, kind, one, image)
+      state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
+    }
     load.row += rows
     return load.row >= height
   }
