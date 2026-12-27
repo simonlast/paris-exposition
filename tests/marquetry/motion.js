@@ -109,6 +109,44 @@ function fair() {
 }
 
 /**
+ * Posts that stand in one of two sets, by how far off they are, as plants of a bed do. Both sets are
+ * filled anew as soon as one goes over, so most posts get another place in them. They look the same in
+ * both, so a picture is right if it shows one state of the sets, and wrong if it mixes two.
+ */
+function trading({ finishes, scene }) {
+  const posts = Array.from({ length: 160 }, (_, i) => {
+    const [x, z] = [((i * 7.31) % 26) - 13, ((i * 11.17) % 26) - 13]
+    return new T.Vector3(x, ground(x, z) + 0.4, z)
+  })
+  const sets = [0, 1].map(() => {
+    const set = new T.InstancedMesh(
+      new T.TorusKnotGeometry(0.3, 0.12, 220, 24),
+      finishes.wood,
+      posts.length,
+    )
+    set.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    set.boundingSphere = new T.Sphere(new T.Vector3(), 40)
+    scene.add(set)
+    return set
+  })
+  let before = ''
+  const m = new T.Matrix4()
+  return (eye) => {
+    const near = posts.map((p) => +(p.distanceTo(eye) > 9))
+    if (near.join() === before) return
+    before = near.join()
+    sets.forEach((set, which) => {
+      let n = 0
+      posts.forEach(
+        (p, i) => near[i] === which && set.setMatrixAt(n++, m.makeRotationY(i).setPosition(p)),
+      )
+      set.count = n
+      set.instanceMatrix.needsUpdate = true
+    })
+  }
+}
+
+/**
  * Hands out the pieces of a shape as a slow line would: late, each after another time, and
  * the later one often first. Time is counted in frames, so that a run can be repeated.
  */
@@ -318,6 +356,11 @@ export const cases = {
       }
     },
   },
+  'between sets that trade their copies': {
+    frames: 80,
+    trades: true,
+    at: (k) => [...circle(8, 0.02 * k), 0.03 * k, 1.7, -0.1],
+  },
   // Anything a visitor may do, one after another. The seed gives the same way again.
   'a random way': {
     frames: 300,
@@ -355,11 +398,13 @@ function leap(n) {
 }
 
 export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows } = cases[name]
+  const { frames, at, make, step, late = [0, 0], unrested, shows, trades } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
+    if (trades) world.trade = trading(world)
+    world.trade?.(new T.Vector3(...circle(8, 0)))
     const shown = await stage(document.createElement('canvas'), world, {
       plain,
       show: false,
@@ -427,6 +472,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
       const { k, told, picture } = pending.shift()
       const a = await picture
       look(then.world.camera, ...place(k))
+      then.world.trade?.(then.world.camera.position)
       then.draw()
       const b = await then.read()
       const one = { frame: k, ...judge(a, b, last), ...told }
@@ -442,12 +488,21 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
   for (let k = 0; k <= frames; k++) {
     await step?.(k, { joined, size: resize, files })
     look(now.world.camera, ...place(k))
+    now.world.trade?.(now.world.camera.position)
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
     shown = k
     now.draw()
-    const { rough, seen, missed, short } = joined.told()
+    const { rough, seen, missed, short, served } = joined.told()
     const store = joined.store()
-    const told = { rough, seen, missed, short, waits: store.waits(), strain: +store.strain.toFixed(2) }
+    const told = {
+      rough,
+      seen,
+      missed,
+      short,
+      served,
+      waits: store.waits(),
+      strain: +store.strain.toFixed(2),
+    }
     pending.push({ k, told, picture: now.read() })
     files.next()
     await wait()
