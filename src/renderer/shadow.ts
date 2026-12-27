@@ -650,6 +650,8 @@ export const sunEdges = [
   { beyond: 3, radius: 0.052 },
   { beyond: 7, radius: 0.1 },
 ]
+// A disc whose weights sink to the rim spreads a shadow as far as an even one if it is this much wider.
+const soften = Math.sqrt(1.5).toFixed(3)
 const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
 // The part of the sun that such a roof lets through as a beam. The rest it scatters, and
 // the traced light holds that. In A45684S a panel in the patch is about two and a half
@@ -920,9 +922,9 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     float towards=0.;
     #endif
     // Two dots more, as a sample reads its neighbours. In plain sun the disc stays small.
-    float same=sunSame(map,s.xy,size,(around+length(along.xy)+SUN_STEP*most*length(lift.xy))*size.x+2.,
-      s.z-deep-dots+min(rise,0.)-towards-lean*around,
-      s.z+deep+dots+max(rise,0.)+lean*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
+    float same=sunSame(map,s.xy,size,(${soften}*around+length(along.xy)+SUN_STEP*most*length(lift.xy))*size.x+2.,
+      s.z-deep-dots+min(rise,0.)-towards-${soften}*lean*around,
+      s.z+deep+dots+max(rise,0.)+${soften}*lean*max(least,max(sunBlur,SUN_STEP*pixel)*shadowSpan.x));
     if(same>=0.)return same;
     // Leaves ask at three points.
     #if SUN_TAPS<16
@@ -995,6 +997,27 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       }
       return light/float(SUN_TAPS);
     #else
+      // Under leaves most of what the disc meets is shade, and a gap no wider than a dot of the
+      // map throws a dim coin of sun as wide as the disc. Samples strewn over the disc hit such
+      // a gap or miss it from one pixel to the next, and the coin gets a torn rim. So the disc is
+      // laid over the dots themselves: each look lies on a corner between four of them and none
+      // is left out or counted twice. Weights that sink to nothing at the rim let looks come and
+      // go unseen. This spreads as much as an even disc of the radius above.
+      float reach=${soften}*r.x*size.x;
+      if(reach<8.&&length(along.xy)*size.x<2.){
+        vec2 at=s.xy*size;
+        float gap=reach>3.2 ? 2. : 1.,whole=0.;
+        vec2 from=ceil((at-reach)/gap)*gap,to=at+reach;
+        for(float y=from.y;y<to.y;y+=gap)for(float x=from.x;x<to.x;x+=gap){
+          vec2 off=vec2(x,y)-at;
+          float weight=1.-dot(off,off)/(reach*reach);
+          if(weight<=0.)continue;
+          off/=size;
+          light+=weight*texture(map,vec3(s.xy+off,s.z+dot(slope,off)));
+          whole+=weight;
+        }
+        return light/whole;
+      }
       // A spiral of 48, every third first. In plain shade, where the rings met no sun either,
       // these are enough. A small gap between leaves falls through between them, and the fleck
       // of dim light that it throws would end in steps. So elsewhere two in three have to
