@@ -24,7 +24,10 @@ const staff = 0xe2e5e7,
   fold = lightKept ? staff : 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
-const shaded = lightKept ? silver : new Color(silver).multiplyScalar(sidesLight).getHex()
+// The screens are a greyer coat than the towers: their ribs send back three quarters of what the
+// coping above them does in A46137S, and less in A47920.
+const screen = new Color(silver).multiplyScalar(0.72).getHex()
+const shaded = new Color(screen).multiplyScalar(lightKept ? 0.75 : sidesLight).getHex()
 const { inner, pitch, run } = honourGate
 
 export const honour = () => finish('coat', gate)
@@ -89,7 +92,7 @@ function gate() {
       group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
         put('frame', () => frame(), 0, 0, 0, staff)
         put('frame-slots', () => frame(true), 0, 0, 0, deep)
-        put('fountains', () => fountains(false), 0, 0, 0, silver)
+        put('fountains', () => fountains(false), 0, 0, 0, screen)
         put('fountain-sides', () => fountains(true), 0, 0, 0, shaded)
         for (const e of both)
           for (const f of both) put('finial', finial, e * 4.55, 7.24, f * 0.2, silver)

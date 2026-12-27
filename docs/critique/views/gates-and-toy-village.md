@@ -99,7 +99,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 round kiosk | fail | fail | Crumpled roof rim with gaps |
 | 07 path and grass | fail | fail | Smooth grey ground |
 
-**Next:** The ground is smooth, instead of coarse, bright, loose gravel.
+**Next:** The chimney behind is missing.
 
 ## A48046S
 
@@ -420,7 +420,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 | 05 loggia arches | fail | fail | faceted arches |
 | 06 bed at the foot | fail | fail | same rosettes |
 
-**Next:** The relief is made of round lumps. The photograph shows a shallow, carved figure.
+**Next:** The words beside the arms over the porch stand grey. In the photograph they are bright before a dark niche.
 
 ## A45613S
 

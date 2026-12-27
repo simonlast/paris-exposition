@@ -444,8 +444,7 @@ export function lateStatues(
     for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
       const [to, from] = [own[key], cast[key]]
       if (!to || !from) continue
-      // One that was joined with others is not hung in `kept`, so ask for the full one now.
-      takeOver(to, from, own.late === 'maps')
+      takeOver(to, from)
       await sendTurn()
       renderer.initTexture(to)
     }

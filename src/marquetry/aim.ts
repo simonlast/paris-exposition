@@ -15,6 +15,8 @@ export type Stood = Copy & {
   most: number
   moves?: number
   bends?: Bends
+  /** Whether it is made of many small loose parts, as leaves are. */
+  massed?: boolean
   /** Whether it may ever stand elsewhere (`move`). */
   travels?: boolean
 }

@@ -48,7 +48,8 @@ export function pondWater() {
              vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
              ray=normalize(vec3(ray.x+1e-5,max(ray.y,.002),ray.z));
              vec3 seen;
-             float known=poolAround(pondAt,ray,seen);
+             // Among waves nobody sees what is narrower than a hand.
+             float known=poolAround(pondAt,ray,runs?4:8,seen);
              if(known<1.){
                vec3 flat3=normalize((viewMatrix*vec4(up,0.)).xyz);
                seen=mix(waterPlain(ray,getIBLRadiance(normalize(vViewPosition),flat3,.04),runs?.04:.1),seen,known);

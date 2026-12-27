@@ -1,5 +1,6 @@
 import {
   aloftHold,
+  sunnyEye,
   dayLight,
   exposureGLSL,
   filmGLSL,
@@ -12,12 +13,14 @@ import type { LightPlate } from '../light/truth.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { housed } from './shadow.ts'
+import { stretched } from './stretched.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -54,6 +57,9 @@ export const look = {
 // The pixel read from each block of four by four.
 const reach = 2
 // The contact shade around a pixel, smoothed over its own surface.
+/** How much more the picture is sharpened for each dot of the scene that it lacks. */
+const lacking = 4
+
 const contactShade = `
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
@@ -63,7 +69,7 @@ const contactShade = `
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
    float settled(){
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
+    ivec2 last=textureSize(shade,0)-1,at=ivec2(st*vec2(last+1));
     vec2 here=texelFetch(shade,at,0).xy;
     if(here.y<1./160.)return 1.;
     float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
@@ -134,6 +140,9 @@ export function contactPass() {
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
+    // The scene laid out over all dots of the picture, and the size of one of those.
+    drawn: { value: target.texture },
+    dots: { value: new T.Vector2() },
     crisp: { value: 0 },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
@@ -156,6 +165,8 @@ export function contactPass() {
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
     eye: { value: new T.Vector3() },
+    // How far the visitor stands inside any place with a roof of its own (light/roomEyes.ts), from 0 to 1.
+    indoors: { value: 0 },
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
@@ -182,8 +193,8 @@ export function contactPass() {
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,softHere;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform float recession,crisp,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -259,8 +270,8 @@ export function contactPass() {
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
+     vec3 e=squeeze(textureLod(steady,st+vec2(dots.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(dots.x,0.),0.).rgb);
+     vec3 n=squeeze(textureLod(steady,st+vec2(0.,dots.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,dots.y),0.).rgb);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
@@ -269,6 +280,8 @@ export function contactPass() {
      // Only as much as earlier frames have softened it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
      float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     // And as much as it lacks where the scene has fewer dots than the picture.
+     kept+=${lacking.toFixed(1)}*(pixels.x/dots.x-1.);
      source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
@@ -298,7 +311,7 @@ export function contactPass() {
      // Corners finer than the cells of the soft light stay a little too light in it. Beside light
      // that was traced for every dot, only the darkest tones of the walk were off.
      float dim=dot(c,vec3(.2126,.7152,.0722));
-     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
     // Under one display level. Prevents bands across the sky.
@@ -374,7 +387,9 @@ export function contactPass() {
      vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
      vec3 delta=distant(u)-p;
      float d=length(delta);
-     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
+     // What leaves the picture takes its shade along little by little, not from one step to the next.
+     vec2 rim=min(u,1.-u);
+     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d))*smoothstep(0.,.1,min(rim.x,rim.y));
     }
     }
     #pragma unroll_loop_end
@@ -455,7 +470,8 @@ export function contactPass() {
         frame: uniforms.frame,
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
-        reach: { value: 1 },
+        // How far the eye opens in the room it stands in, and how much that counts.
+        settled: { value: new T.Vector2(1, 0) },
         meter: uniforms.meter,
         zBuffer: uniforms.zBuffer,
         looked: uniforms.looked,
@@ -468,7 +484,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked;uniform float lapse,walk,reach,aloft;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -488,8 +504,6 @@ export function contactPass() {
     // the street but can be read: the Polish hall, at 6, matches its plate A45684S.
     // A photographer could wait longer than the eye does. The ev of a plate comes on top.
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
-    // A look out of a white room's door does not ask for more.
-    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: wider towards deep shade, but never so far
     // that the sunlit stone in the same view burns out.
     float pale=sqrt(sqrt(high/sum.y));
@@ -505,16 +519,27 @@ export function contactPass() {
     if(looked.x>0.&&walk>0.){
      // From high up one sees the whole fair, and over a dark wood the eye stays as it is for the
      // sunlit paths beside it. Opened for the wood alone it bleached crowns and lawns.
-     float seen=lookExposure(looked.x);
+     vec2 rule=lookExposures(looked.x);
+     float even=rule.x;
+     // What one looks at counts most, but never so far that the rest of the view washes out.
+     float seen=mix(min(rule.y,even*1.6),even,aloft);
+     // An eye makes up for most of what a shaded view lacks, not for all of it. Shade stays shade.
+     float sunny=${sunnyEye}/looked.x;
+     seen=min(seen,sunny*pow(seen/sunny,.75));
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
      wanted=mix(seen,wanted,looked.y);
     }
+    // Indoors the place sets it, whatever is in the frame (light/roomEyes.ts).
+    wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));
     float before=texelFetch(opened,ivec2(0),0).x;
-    // Eyes take longer to open than to close. The one look only smooths out a turn: who looks away
+    // Eyes take longer to open than to close. Out of doors it is done within a second: who looks away
     // and back finds the picture as it was, and not a darker one that opens for three seconds.
     float slow=wanted>before?.9:.4;
-    if(looked.x>0.&&walk>0.)slow=mix(.15,slow,looked.y);
-    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/slow);
+    // Going in or out it takes its time, once.
+    // And what is hardly off it makes up for slowly, or leaves that pass before the sky are seen to dim the street.
+    float off=abs(log2(wanted/max(before,.4)));
+    if(looked.x>0.&&walk>0.)slow=mix(mix(mix(1.5,.3,smoothstep(.06,.35,off)),.6,smoothstep(.7,2.,off)),slow,looked.y);
+    float pace=lapse<0.||!(before>=.4&&before<=900.)?1.:1.-exp(-lapse/slow);
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
@@ -525,25 +550,6 @@ export function contactPass() {
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
-  // White rooms where the eye opens further than elsewhere, as their plates do.
-  // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
-  // Lalique's hall is cream from floor to ceiling in A46182S.
-  const white = [
-    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
-    { at: [23.16, 467.31], size: [15, 15], reach: 3 },
-    // Ruhlmann's round salon has grey silk on its walls, and its three windows were
-    // enough for the photographs of 1925 to show every chair.
-    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 11 },
-    // His bathroom of white marble, and the pale damask of his bedroom.
-    { at: [-21.48, 323.5], size: [2.8, 4.8], reach: 5 },
-    { at: [-19.33, 314.6], size: [4.3, 5], reach: 3 },
-  ]
-  function eyeRange({ x, y, z }: T.Vector3) {
-    const room = white.find(
-      ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
-    )
-    return room?.reach ?? 1
-  }
   function elapsed(camera: T.PerspectiveCamera, time: number) {
     const dt = (time - then) / 1000
     const jumped =
@@ -561,6 +567,7 @@ export function contactPass() {
   }
   const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms, contactShade)
+  const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
@@ -577,6 +584,8 @@ export function contactPass() {
     time = 0,
     part = whole,
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
+    // With how many dots the scene is drawn for one of the picture's, along each side.
+    across = 1,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -614,7 +623,10 @@ export function contactPass() {
     uniforms.part.value.copy(part)
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
-    const { width, height } = renderer.domElement
+    const { width: wide, height: high } = renderer.domElement
+    const fewer = larger.can(renderer) ? Math.min(1, across) : 1
+    const width = Math.floor(wide * fewer),
+      height = Math.floor(high * fewer)
     // Only the near-field contact pass samples the resolved depth.
     target.resolveDepthBuffer = strength > 0
     target.setSize(width, height)
@@ -624,6 +636,7 @@ export function contactPass() {
     uniforms.ray.value.set(2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5])
     uniforms.depth.value.set(2 * m[11], m[15] - m[11])
     uniforms.pixels.value.set(1 / width, 1 / height)
+    uniforms.dots.value.set(1 / wide, 1 / high)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     renderStatic(renderer, scene, camera)
@@ -660,7 +673,9 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = eyeRange(camera.position)
+    const { share, opened } = roomEye(camera.position)
+    uniforms.indoors.value = share
+    iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
@@ -680,7 +695,9 @@ export function contactPass() {
       uniforms.opened.value = next.texture
       eyes.reverse()
     }
-    uniforms.steady.value = steady.render(renderer, camera, width, height)
+    uniforms.drawn.value =
+      width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
+    uniforms.steady.value = steady.render(renderer, camera, wide, high, time)
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {

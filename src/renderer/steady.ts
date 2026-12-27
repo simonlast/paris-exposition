@@ -34,13 +34,15 @@ const farSun = `
     return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
    float farSun(vec3 light){
-    vec3 p=placeOf(st);
+    // The middle of the dot the scene was drawn with, which may be larger than one of the screen's.
+    vec2 mid=(floor(st/pixels)+.5)*pixels;
+    vec3 p=placeOf(mid);
     float far=-p.z,beyond=smoothstep(28.,38.,far),part=1.-smoothstep(110.,150.,far);
     // What shines less than dull paint in the sun has none to lose.
     part*=smoothstep(.55,1.1,dot(light,vec3(.2126,.7152,.0722))/looked.x);
     if(walk<=0.||looked.x<=0.||part<=0.||sun.w<=0.)return 1.;
-    vec3 r=placeOf(st+vec2(pixels.x,0.))-p,l=p-placeOf(st-vec2(pixels.x,0.));
-    vec3 u=placeOf(st+vec2(0.,pixels.y))-p,d=p-placeOf(st-vec2(0.,pixels.y));
+    vec3 r=placeOf(mid+vec2(pixels.x,0.))-p,l=p-placeOf(mid-vec2(pixels.x,0.));
+    vec3 u=placeOf(mid+vec2(0.,pixels.y))-p,d=p-placeOf(mid-vec2(0.,pixels.y));
     float dot_=far/focal;
     // Leaves and grass jump from dot to dot. They have their own shade.
     vec4 jumps=abs(vec4(r.z,l.z,u.z,d.z));
@@ -51,20 +53,25 @@ const farSun = `
     if(faces<.08||seen<.08)return 1.;
     // As far as those maps look past: a third of a metre off the face, and close by the depth of a
     // flute or a cut letter.
-    float least=mix(.003,.008,beyond)+.7*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
-    for(int i=1;i<=6;i++){
+    float least=mix(.003,.008,beyond)+.4*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);
+    // One hit alone may be the rim of a leaf, and drew specks. Two make it dark.
+    for(int i=1;i<=6&&hid<1.;i++){
      float way=float(i)/6.;
      vec3 q=p+sun.xyz*max(reach*way*way,.6*dot_*float(i));
-     vec2 at=(floor((q.xy/-q.z-ray.zw)/ray.xy/pixels)+.5)*pixels;
-     if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))break;
-     vec3 there=placeOf(at);
-     // It stands out of this face, and before the way to the sun.
-     float out_=dot(n,there-p),over=there.z-q.z;
-     hid+=.55*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
+     vec2 spot=(q.xy/-q.z-ray.zw)/ray.xy/pixels;
+     if(any(lessThan(spot,vec2(0.)))||any(greaterThan(spot*pixels,vec2(1.))))break;
+     // Of the four dots around each has its say, by how near it is. With the nearest alone a thin edge
+     // comes and goes along its length, and its shadow breaks up into dashes.
+     vec2 low=floor(spot-.5),along=spot-.5-low;
+     for(int k=0;k<4;k++){
+      vec2 to=vec2(k&1,k>>1),share=mix(1.-along,along,to);
+      vec3 there=placeOf((low+to+.5)*pixels);
+      // It stands out of this face, and before the way to the sun.
+      float out_=dot(n,there-p),over=there.z-q.z;
+      hid+=.8*share.x*share.y*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
+     }
     }
-    // One hit alone may be the rim of a leaf, and drew specks. Between two dots a thin edge comes and
-    // goes along its length: never quite dark, it doesn't break up into dashes.
-    hid=min(.75,hid);
+    hid=min(1.,hid);
     // What sky and walls give, against that and the sun.
     float soft=.8/(.8+5.*faces);
     return 1.-part*hid*(1.-soft);
@@ -101,7 +108,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       depthTest: false,
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D frame,past;uniform highp sampler2D zBuffer;
+      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
    uniform float fresh,focal,gain,walk;uniform vec2 looked;uniform vec4 sun;
    ${squeezing}
@@ -122,24 +129,25 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
    ${farSun}
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
-    vec3 plain=texelFetch(frame,ivec2(gl_FragCoord.xy),0).rgb;
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
+    vec3 plain=texelFetch(drawn,at,0).rgb,here=squeeze(plain);
     float dim=mix(settled(),1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*farSun(plain);
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(frame,0)-1;
-    vec3 here=squeeze(texelFetch(frame,at,0).rgb);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
     vec3 sum=vec3(0.),square=vec3(0.);
     float z=1.;
+    // The scene may be drawn with fewer dots than the screen has.
+    ivec2 deepest=textureSize(zBuffer,0)-1,under=ivec2(st*vec2(deepest+1));
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
      ivec2 p=clamp(at+ivec2(i,j),ivec2(0),last);
-     vec3 c=squeeze(texelFetch(frame,p,0).rgb);
+     vec3 c=squeeze(texelFetch(drawn,p,0).rgb);
      sum+=c;square+=c*c;
-     z=min(z,texelFetch(zBuffer,p,0).x);
+     z=min(z,texelFetch(zBuffer,clamp(under+ivec2(i,j),ivec2(0),deepest),0).x);
     }
     vec3 was=cameFrom(st,z);
     vec2 u=was.xy;
-    float part=freshly((u-st)*vec2(last+1));
+    float part=freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
@@ -161,19 +169,28 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     before = new T.Matrix4(),
     eye = new T.Vector3(),
     facing = new T.Quaternion()
+  // Milliseconds in which two thirds of a finer picture have come. At once, far leaves would jump.
+  const easing = 80
   let known = false,
-    crisp = 0
+    crisp = 0,
+    finer = -Infinity,
+    then = 0
   return {
     uniforms: { back: uniforms.back, rest: uniforms.rest },
     // Forget the past, after a photograph or any other cut.
     reset: () => (known = false),
     crisp: () => crisp,
-    render(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, width: number, height: number) {
-      if (now.width !== width || now.height !== height) {
-        now.setSize(width, height)
-        past.setSize(width, height)
-        known = false
-      }
+    render(
+      renderer: T.WebGLRenderer,
+      camera: T.PerspectiveCamera,
+      width: number,
+      height: number,
+      time: number,
+    ) {
+      // The picture before keeps its size, and is read as it was when that changes. So what was seen
+      // in motion goes over into the finer picture of whoever stops.
+      if (now.width !== width || now.height !== height) now.setSize(width, height)
+      if (width * height > past.width * past.height) finer = time
       view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       // A long step or a turn of 30 degrees within one frame is a cut too.
       if (
@@ -187,7 +204,16 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
         .premultiply(before)
       uniforms.past.value = past.texture
       uniforms.fresh.value = Number(!known)
-      uniforms.rest.value = before.equals(view) ? 0.5 : 0
+      const since = time - finer,
+        eases = since >= 0 && since < 4 * easing
+      uniforms.rest.value = !before.equals(view)
+        ? 0
+        : eases
+          ? 1 - Math.exp(-T.MathUtils.clamp(time - then, 8, 50) / easing)
+          : 0.5
+      then = time
+      // Pictures come slowly to an eye at rest, so ask for the next one until all is in.
+      if (known && eases) queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.

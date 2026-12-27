@@ -5,6 +5,7 @@ import { inCanopy } from '../../plants/canopy.ts'
 import { cityShade, closeCity, reflectedCity } from '../../kit/kit.ts'
 import { Crowd } from '../../renderer/crowd.ts'
 import { banks } from '../../world/model.ts'
+import { onAlmaRoad } from '../../world/pontAlma.ts'
 import { away, surveyed } from './paris.ts'
 import { chaillot } from './trocadero.ts'
 import avenueTrees from './avenueTrees.json' with { type: 'json' }
@@ -122,7 +123,7 @@ function cityTrees() {
     if (x > -665 && x < -278 && z > Math.min(-95, -146 - 0.1 * x) && z < -8) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
-    if (endOfAvenue(x, z)) {
+    if (endOfAvenue(x, z) || onAlmaRoad(x, z)) {
       // Keep the heights of all the others.
       ;(random(), random())
       continue

@@ -155,6 +155,14 @@ export const inTwo =
     return new Response(body, { status: 206 })
   }
 
+/** For the rest of a file in two: has its end wait once more, from `bytes` on. */
+export const thenInTwo =
+  (bytes: number, until: Promise<unknown>, bring: typeof fetch = fetch): typeof fetch =>
+  (url, init = {}) => {
+    const open = new Headers(init.headers).get('Range')?.endsWith('-')
+    return (open ? inTwo(bytes, until, bring) : bring)(url, init)
+  }
+
 /** Fetches the next part that the shelf lacks among the first `bytes`. False if there is none. */
 export async function fetchHead(
   url: string,

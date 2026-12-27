@@ -120,13 +120,17 @@ const jets = [
 export const opening = { half: 4.24, foot: 1.74, head: 6.94 }
 const pitch = 0.834,
   tier = 2.6
-// Broad pale fronts, 6 to 7 cm across at full size in A47920. Seen at 45 degrees
-// in A46137S the sides hide little of the gaps, so they are short and lean in.
+// One thick casting that tapers towards the avenue. Outwards it is flat, and ribs 8 cm
+// across run together into broad stems (A47920). Towards the avenue each rib is a narrow
+// rounded rod, and one looks far in along its sides (A46137S). The coping stands about
+// 20 cm before either face, by its shadow line in both.
+const deep = 0.1
 const rib = [
-  [-0.031, 0.05],
-  [0.031, 0.05],
-  [0.018, -0.045],
-  [-0.018, -0.045],
+  [-0.038, deep],
+  [0.038, deep],
+  [0.021, 0.025 - deep],
+  [0, -deep],
+  [-0.021, 0.025 - deep],
 ].reverse()
 // A curve through the traced points, with a new corner only where it has
 // turned by twelve degrees, so that arches are round and straight runs cheap.
@@ -208,8 +212,8 @@ export function fountains(sides: boolean) {
         for (const s of [-1, 1])
           draw(s > 0 ? path.map(([u, v]) => [x + u, y + v]) : path.map(([u, v]) => [x - u, y + v]))
       if (Math.abs(x) > half - 0.03) continue
-      // A thin ridged stem above the collar, a stouter one below it.
-      const stem = (y0: number, y1: number, r: number, d: number) => {
+      // A thin stem above the collar, a stouter one below it, ridged towards the avenue.
+      const stem = (y0: number, y1: number, r: number) => {
         const a = Math.max(foot, y0),
           b = Math.min(head, y1)
         if (b > a)
@@ -219,20 +223,20 @@ export function fountains(sides: boolean) {
               [x, b],
             ],
             [
-              [-r, 0.035],
-              [0, d - 0.02],
-              [r, 0.035],
-              [r + 0.004, -0.035],
-              [-r - 0.004, -0.035],
+              [-r - 0.01, deep],
+              [r + 0.01, deep],
+              [r, 0.04 - deep],
+              [0, -deep - 0.015],
+              [-r, 0.04 - deep],
             ].reverse(),
             !sides,
             keep,
           )
       }
-      stem(y, y + 1.32, 0.03, 0.1)
-      stem(y - 0.63, y, 0.04, 0.09)
+      stem(y, y + 1.32, 0.028)
+      stem(y - 0.63, y, 0.038)
       if (!sides && y > foot && y < head - 0.05)
-        g.at(x, y - 0.018, 0.01, 0, () => g.block(0, 0, 0, 0.17, 0.045, 0.15))
+        g.at(x, y - 0.018, -0.045, 0, () => g.block(0, 0, 0, 0.17, 0.045, 0.17))
     }
   }
   return g.geometry()

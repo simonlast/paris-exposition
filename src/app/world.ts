@@ -4,7 +4,7 @@ import { aerialDetail, eyeDetail } from '../renderer/detail.ts'
 import { keepFinest } from '../renderer/finest.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
-import { eyeOccluders, renderStatic } from '../renderer/staticBatches.ts'
+import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
 import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
@@ -35,6 +35,7 @@ import { housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
+import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
@@ -42,14 +43,19 @@ import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { riverSurface } from '../renderer/river'
 import {
+  riverFrom,
   riverInView,
   reflectCamera,
   riverBehindBank,
   riverBehindDeck,
   riverFarFromDeck,
+  riverMirrorAhead,
+  riverMirrorLasts,
+  mirrorScale,
+  mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -64,6 +70,7 @@ import transferURL from '../light/delza-daylight.bin?url'
 import { shopLighting } from '../places/bridge/shops/shopLighting'
 import { shopField } from '../places/bridge/shops/shopField'
 import { joinInTurns } from '../renderer/joined'
+import { keepLooks } from '../renderer/looks.ts'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
@@ -241,6 +248,7 @@ export async function world(
       rush: apart.rush,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
+      looks: apart.looks,
       free: apart.free,
     }
   })
@@ -314,7 +322,7 @@ export async function world(
     plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
-  const { water, mirror, reflection, upstream } = riverSurface(scene, air)
+  const { water, pictures: riverPictures, upstream } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
   for (const mesh of scene.children) if (mesh.renderOrder === 100) mesh.layers.enable(skyline)
@@ -406,6 +414,7 @@ export async function world(
   leaveCloth()
   if (cutting) keepFinest(scene)
   scene.updateMatrixWorld(true)
+  joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
@@ -460,6 +469,7 @@ export async function world(
   let refined = Promise.resolve()
   // Ends when the file of the first view is on the card.
   let filed: Promise<unknown> | undefined
+  keepLooks(scene)
   const joined = probe?.apart
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
@@ -499,7 +509,7 @@ export async function world(
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
-  renderer.setRenderTarget(mirror)
+  renderer.setRenderTarget(riverPictures[0].target)
   const restoreLight = install?.(renderer, finishes.probes)
   restoreLight?.()
   const ready = Promise.all([
@@ -548,7 +558,8 @@ export async function world(
   let sendRest =
     opening &&
     (async () => {
-      const prepare = (mesh: T.Mesh) => prepareLate(renderer, scene, camera, mirror, mesh)
+      const prepare = (mesh: T.Mesh) =>
+        prepareLate(renderer, scene, camera, riverPictures[0].target, mesh)
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
@@ -562,6 +573,10 @@ export async function world(
     })
   probe?.end()
   let mirrorTime = -Infinity
+  const riverLasts = riverMirrorLasts()
+  const riverAhead = riverMirrorAhead()
+  // How much of the river's next mirror is drawn.
+  let nextMirror: Turn | undefined
   // Whether a mirror was drawn before its shapes were there.
   let mirrorsWait = false
   let unsharp = false
@@ -647,7 +662,7 @@ export async function world(
   if (probe) {
     const plant = (eye: T.Vector3, all: T.Frustum) => {
       elsewhere = true
-      advanceTrees(0, eye, all, undefined, undefined, undefined, true)
+      advanceTrees(0, eye, all, undefined, undefined, undefined, 'side')
     }
     probe.mirrors = {
       pools: aroundPools.pools,
@@ -671,6 +686,10 @@ export async function world(
   let previousHeight = 0
   // When the view last changed.
   let movedAt = 0
+  // While the pictures of the way in still fade before it, nobody sees what the scene lacks behind them.
+  let shows: (() => void) | undefined
+  // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
+  let shapesFirst = false
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
@@ -694,6 +713,48 @@ export async function world(
     nativePixels?: boolean
   }
   // A photograph, `lens`, gives nothing but its camera. All that is seen through it is the walk.
+  /** Draws the river's mirror for an eye, or a part of the things in it. */
+  function drawRiverMirror(
+    { target, eye: reflection }: (typeof riverPictures)[number],
+    eye: T.PerspectiveCamera,
+    turn?: Turn,
+  ) {
+    probe?.begin('river', gl)
+    if (!turn?.part) {
+      target.setSize(
+        Math.min(1024, Math.ceil(canvas.width * 0.6)),
+        Math.min(640, Math.ceil(canvas.height * 0.6)),
+      )
+      if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
+      else {
+        reflection.layers.set(0)
+        reflection.layers.enable(4)
+        reflection.layers.enable(5)
+        reflection.layers.enable(reflectedGround)
+        reflection.layers.enable(reflectedCity)
+      }
+    }
+    const clears = renderer.autoClear
+    water.visible = false
+    renderer.autoClear = !turn?.part
+    renderer.setRenderTarget(target)
+    renderStatic(renderer, scene, reflection, turn)
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    water.visible = true
+    probe?.end()
+  }
+  /** The first mirror shows, now that it is drawn. */
+  function showRiverMirror(eye: T.PerspectiveCamera, scale: number) {
+    const [{ target, eye: reflection }] = riverPictures
+    const { uniforms } = water.material
+    uniforms.mirror.value = target.texture
+    uniforms.reflectedDepth.value = target.depthTexture
+    uniforms.mirrorFocal.value = target.height * 0.5 * reflection.projectionMatrix.elements[5]
+    uniforms.project.value.multiplyMatrices(reflection.projectionMatrix, reflection.matrixWorldInverse)
+    mirrorTime = seconds
+    riverLasts.drawn(eye, scale)
+  }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
     if (lens) {
       if (crop && metered !== lens.id) draw(v, time, lens)
@@ -716,12 +777,12 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
-    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun)
+    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun)
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
     before = begun
     rested = still
-    const stage = lens ? 0 : stages.stage()
+    const stage = lens ? undefined : stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
@@ -733,6 +794,7 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -765,7 +827,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
+    if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
@@ -814,7 +876,10 @@ export async function world(
     }
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
-    if (moved) movedAt = performance.now()
+    if (moved) {
+      movedAt = performance.now()
+      shows?.()
+    }
     // Shapes that were on their way when a shadow was drawn, or late statues and plants once
     // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
     // that no frame has to wait for all.
@@ -959,38 +1024,33 @@ export async function world(
     const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
     const hides = reflects && !lens && !riverGlimpse.likely(camera)
     water.material.uniforms.indirect.value = hides
-    if (
-      reflects &&
-      !hides &&
-      (moved || relit || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5) &&
-      reflectCamera(camera, reflection)
-    ) {
-      mirrorTime = seconds
-      probe?.begin('river', gl)
-      mirror.setSize(
-        Math.min(1024, Math.ceil(canvas.width * 0.6)),
-        Math.min(640, Math.ceil(canvas.height * 0.6)),
-      )
-      water.material.uniforms.mirrorFocal.value =
-        mirror.height * 0.5 * reflection.projectionMatrix.elements[5]
-      if (riverFarFromDeck(camera)) reflection.layers.set(skyline)
-      else {
-        reflection.layers.set(0)
-        reflection.layers.enable(4)
-        reflection.layers.enable(5)
-        reflection.layers.enable(reflectedGround)
-        reflection.layers.enable(reflectedCity)
+    riverAhead.follow(camera)
+    const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
+    const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
+    const mirrorStale = relit || again || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5
+    if (!reflects || hides || mirrorStale || !moved) nextMirror = undefined
+    if (reflects && !hides) {
+      if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
+        const of = riverAhead.begin(camera, waterFrom, riverLasts)
+        if (of > 1 && reflectCamera(riverAhead.eye, riverPictures[1].eye, mirrorScaleMoving))
+          nextMirror = { part: 0, of }
       }
-      water.material.uniforms.project.value.multiplyMatrices(
-        reflection.projectionMatrix,
-        reflection.matrixWorldInverse,
-      )
-      water.visible = false
-      renderer.setRenderTarget(mirror)
-      renderStatic(renderer, scene, reflection)
-      renderer.setRenderTarget(null)
-      water.visible = true
-      probe?.end()
+      if (nextMirror) {
+        drawRiverMirror(riverPictures[1], riverAhead.eye, nextMirror)
+        if (++nextMirror.part === nextMirror.of) {
+          nextMirror = undefined
+          riverPictures.reverse()
+          showRiverMirror(riverAhead.eye, mirrorScaleMoving)
+        }
+      }
+      if (mirrorStale || !mirrorServes()) {
+        nextMirror = undefined
+        const scale = still ? mirrorScale : mirrorScaleMoving
+        if (reflectCamera(camera, riverPictures[0].eye, scale)) {
+          drawRiverMirror(riverPictures[0], camera)
+          showRiverMirror(camera, scale)
+        }
+      }
     }
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
@@ -1025,6 +1085,7 @@ export async function world(
           paint()
         },
       },
+      Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined
@@ -1120,6 +1181,7 @@ export async function world(
       probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true, camera)
+    shapesFirst = true
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
@@ -1147,7 +1209,17 @@ export async function world(
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     doorShut = false
-    joined?.unseen(false)
+    // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
+    // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
+    shows = () => {
+      shows = undefined
+      shapesFirst = false
+      joined?.unseen(false)
+      library.looks()
+      window.dispatchEvent(new Event('picture'))
+    }
+    if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
+    else shows()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.

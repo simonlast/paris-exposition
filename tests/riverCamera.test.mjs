@@ -12,6 +12,10 @@ import {
   reflectCamera,
   waterLevel,
   mirrorScale,
+  mirrorScaleMoving,
+  riverFrom,
+  riverMirrorAhead,
+  riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
@@ -349,4 +353,163 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
   eye.near = 1.5
   eye.updateProjectionMatrix()
   assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
+})
+
+test('Seine · from the air a mirror serves longer, and what it shows stays where it belongs', () => {
+  const eye = new T.PerspectiveCamera(35, 1.6, 0.12, 2500),
+    drawn = new T.PerspectiveCamera(),
+    lasts = riverMirrorLasts()
+  eye.rotation.order = 'YXZ'
+  const fly = (z, y = 45) => {
+    eye.position.set(0, y, z)
+    eye.rotation.set(-0.24, Math.PI, 0)
+    eye.updateMatrixWorld()
+    const matrix = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    return riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
+  }
+  // Where the light of a thing meets the water, seen from a place.
+  const water = (thing, { x, y, z }) => {
+    const t = (y - waterLevel) / (y + thing.y - 2 * waterLevel)
+    return new T.Vector3(x + (thing.x - x) * t, waterLevel, z + (thing.z - z) * t)
+  }
+  assert.ok(fly(-300) > 200 && fly(-300) <= 243)
+  assert.ok(fly(-100) < 70)
+  let served = 0
+  for (let from = -300; from < -90; from += 10) {
+    fly(from)
+    reflectCamera(eye, drawn, mirrorScaleMoving)
+    lasts.drawn(eye, mirrorScaleMoving)
+    const was = eye.position.clone()
+    for (let on = 0; ; on += 0.1) {
+      const near = fly(from + on)
+      if (!lasts.serves(eye, near)) break
+      served = Math.max(served, on)
+      // A house on the far quay, a tower behind it, and the dome of the Invalides.
+      for (const thing of [
+        new T.Vector3(20, 15, 75),
+        new T.Vector3(-30, 40, 160),
+        new T.Vector3(0, 107, 1000),
+      ]) {
+        const now = water(thing, eye.position)
+        if (Math.abs(now.z) > 57) continue
+        // The old mirror shows there what its own eye saw by way of that place.
+        const ray = now.clone().sub(was)
+        const reach = (thing.z - now.z) / ray.z
+        const seen = now.clone().add(new T.Vector3(ray.x, -ray.y, ray.z).multiplyScalar(reach))
+        const off = Math.abs(seen.y - thing.y) / eye.position.distanceTo(thing)
+        assert.ok(off < 0.0025, `${from} and ${on}: ${off}`)
+      }
+    }
+  }
+  assert.ok(served > 4 && served < 5, `${served} m`)
+})
+
+test('Seine · a mirror drawn on the way serves a step and a small turn, and all the water it is asked for', () => {
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500),
+    drawn = new T.PerspectiveCamera(),
+    lasts = riverMirrorLasts()
+  eye.rotation.order = 'YXZ'
+  eye.position.set(0, 4, -20)
+  eye.rotation.set(-0.1, 0.4, 0)
+  eye.updateMatrixWorld()
+  reflectCamera(eye, drawn, mirrorScaleMoving)
+  lasts.drawn(eye, mirrorScaleMoving)
+  const seen = new T.Matrix4().multiplyMatrices(drawn.projectionMatrix, drawn.matrixWorldInverse)
+  const looks = (turn, step = 0) => {
+    eye.position.x = step
+    eye.rotation.y = 0.4 + turn
+    eye.updateMatrixWorld()
+    return lasts.serves(eye)
+  }
+  assert.ok(looks(0))
+  assert.ok(!looks(0, 0.2))
+  assert.ok(!looks(0.3))
+  let most = 0
+  for (let turn = 0; looks(turn); turn += 0.005) {
+    most = turn
+    // Every dot of water in the view lies in the mirror.
+    for (const x of [-1, 0, 1])
+      for (const y of [-1, -0.5]) {
+        const way = new T.Vector3(x, y, 0.5).unproject(eye).sub(eye.position)
+        const water = eye.position.clone().addScaledVector(way, (waterLevel - eye.position.y) / way.y)
+        const { x: u, y: v } = water.applyMatrix4(seen)
+        assert.ok(Math.abs(u) < 0.98 && Math.abs(v) < 0.98, `${turn}: ${u}, ${v}`)
+      }
+  }
+  assert.ok(most > 0.05, `lasts for a turn of ${most}`)
+})
+
+// Moves an eye and tells for each picture how much of a mirror was drawn: all of it, a part or none.
+function drawnOnTheWay(eye, pictures, move) {
+  const lasts = riverMirrorLasts(),
+    ahead = riverMirrorAhead(),
+    list = []
+  let next
+  for (let n = 0; n < pictures; n++) {
+    move(eye, n)
+    eye.updateMatrixWorld()
+    const matrix = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    const from = riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
+    let share = 0
+    ahead.follow(eye)
+    if (!next && lasts.serves(eye, from)) {
+      const of = ahead.begin(eye, from, lasts)
+      if (of > 1) next = { part: 0, of }
+    }
+    if (next) {
+      share = 1 / next.of
+      if (++next.part === next.of) {
+        next = undefined
+        lasts.drawn(ahead.eye, mirrorScaleMoving)
+      }
+    }
+    if (!lasts.serves(eye, from)) {
+      next = undefined
+      share += 1
+      lasts.drawn(eye, mirrorScaleMoving)
+      assert.ok(lasts.serves(eye, from))
+    }
+    list.push(share)
+  }
+  return list
+}
+const turned = () => {
+  const eye = new T.PerspectiveCamera(35, 1.6, 0.12, 2500)
+  eye.rotation.order = 'YXZ'
+  return eye
+}
+
+test('Seine · whoever flies evenly gets the next mirror in parts, and never a whole one', () => {
+  const shares = drawnOnTheWay(turned(), 190, (eye, n) => {
+    eye.position.set(0, 45, -300 + n)
+    eye.rotation.set(-0.24, Math.PI, 0)
+  })
+  assert.deepEqual(
+    shares.map((s, n) => (s >= 1 ? n : -1)).filter((n) => n >= 0),
+    [0],
+  )
+  assert.ok(Math.max(...shares.slice(12, 110)) <= 0.25, 'far off a quarter at most')
+  assert.ok(Math.max(...shares.slice(1)) <= 0.5)
+})
+
+test('Seine · walking and turning evenly, too', () => {
+  const shares = drawnOnTheWay(turned(), 300, (eye, n) => {
+    eye.position.set(0.03 * n, 9.7, 0)
+    eye.rotation.set(-0.1, 0.004 * n, 0)
+  })
+  assert.equal(shares.filter((s) => s >= 1).length, 1)
+})
+
+test('Seine · a stop, a jump and an uneven way still get a mirror that fits', () => {
+  let seed = 7
+  const any = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const shares = drawnOnTheWay(turned(), 600, (eye, n) => {
+    if (n % 90 === 0) eye.position.set(200 * any() - 100, 10 + 40 * any(), -250)
+    // It runs, halts for ten pictures and then goes another way.
+    const pace = n % 40 < 10 ? 0 : 0.8 * (0.5 + any())
+    eye.position.z += pace
+    eye.rotation.set(-0.24, Math.PI + 0.3 * Math.sin(n / 25), 0)
+  })
+  // A mirror that is dropped halfway costs no more than its parts.
+  assert.ok(shares.every((s) => s <= 1.5))
 })

@@ -14,6 +14,8 @@ const petals = {
   // Brick, rose and dark red side by side.
   scarlet: [0xbc4630, 0x9c3429, 0xc9604a, 0xb9402c, 0xc25a52, 0xa83a2c],
   orange: [0xd28a64, 0xc4784f, 0xdc9a74, 0xcc8058],
+  // The avenue beds in A45517S, A45578S and A47222 are plain red with a little orange in it.
+  brick: [0xb84a2f, 0xa83f2a, 0xc65f40, 0xb24530],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -252,7 +254,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
       })
       if (clump && r() < 0.15) continue
       const flowering = r() < (full ? 0.56 - 0.42 * front : 0.98 - 0.78 * front + 0.14 * here)
-      const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.orange
+      const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.brick
       ;(flowering ? heads : leafy).push({
         x,
         y: 0.04,
@@ -609,7 +611,10 @@ export function leafyMound(
         size: 1.05 + 0.25 * r(),
         height: l / reach,
         turn: 6.3 * r(),
-        tilt: out.add(new T.Vector3(0.6 * (r() - 0.5), 0.3 * r(), 0.6 * (r() - 0.5))).normalize(),
+        // Shoots of the sides turn up to the light, so they never stand out like quills.
+        tilt: out
+          .add(new T.Vector3(0.8 * (r() - 0.5), 0.35 * (1 - h) + 0.4 * r(), 0.8 * (r() - 0.5)))
+          .normalize(),
         shade: shade + 0.3 * (1 - h) * r(),
       })
     }
@@ -1266,41 +1271,6 @@ export type RoseMass = {
   to: number
   thick: number
   thin?: number
-}
-// The leaves of such roses round a square pier. They bulge most in the middle of a
-// mass, and thin out to single shoots at its edges.
-export function roseLeaves(x: number, z: number, side: number, masses: RoseMass[], seed: number) {
-  const r = dice(seed, x + 2 * z)
-  const plants: Seedling[] = []
-  for (const { toward, half, from, to, thick, thin = 0 } of masses) {
-    const n = Math.round(((half / 57.3) * 2 * side * 1.25 * (to - from)) / 0.024)
-    for (let i = 0; i < n; i++) {
-      const s = 2 * r() - 1,
-        t = r()
-      const a = (toward + half * s) / 57.3
-      const y = from + (to - from) * t
-      const core = (1 - s * s) * Math.min(1, 5 * t, 3.2 * (1 - t))
-      // Bunches, with the pier between them.
-      const bunch = drift(3.1 * y + 4 * s + seed, 2.3 * a + 1.7 * seed)
-      if (core < 0.75 * r() ** 2 || bunch < -0.2 + thin + 0.45 * r()) continue
-      const [c, d] = [Math.cos(a), Math.sin(a)]
-      const wall = side / 2 / Math.max(Math.abs(c), Math.abs(d))
-      const out = wall + thick * core * (0.35 + 0.65 * r()) * (1 + 0.4 * bunch)
-      const lift = 0.5 * (r() - 0.35)
-      const tilt = new T.Vector3(c + 0.9 * (r() - 0.5), lift, d + 0.9 * (r() - 0.5)).normalize()
-      plants.push({
-        x: x + c * out - 0.13 * tilt.x,
-        y,
-        z: z + d * out - 0.13 * tilt.z,
-        size: 0.95 + 0.3 * r(),
-        height: 0.85 + 0.4 * r(),
-        turn: 6.3 * r(),
-        tilt,
-        shade: 0.35 * (1 - core) * r(),
-      })
-    }
-  }
-  grow('roseSprig', plants)
 }
 
 const apricot = [0xd98a52, 0xe0a374, 0xcf7348, 0xe7bd92, 0xdc9a86, 0xeddcc0, 0xd6845f]

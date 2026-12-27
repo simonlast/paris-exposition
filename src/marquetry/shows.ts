@@ -10,6 +10,7 @@ import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
+import { placeOf, rowsFor, rowWords } from './recalled.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
@@ -21,36 +22,56 @@ const block = 512
  * itself. To write down each of them took the card longer than many a finish, and 4 bytes a
  * corner that nearly nobody reads: of all these triangles only one in forty shows.
  */
-export const blockOf = 48,
-  blockBits = 6
+export const blockOf = 6,
+  blockBits = 9
 /** So many blocks are drawn with one list of numbers, so that corners are shared, see pairs.ts. */
-export const inOneGo = 64
+export const inOneGo = 512
 /** So many blocks can be named in a picture. That is 67 million triangles. */
-export const mostBlocks = 2 ** 22
+export const mostBlocks = 2 ** 25
 
 const shared = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> draws:array<u32>;
 @group(0) @binding(1) var<storage,read_write> sums:array<u32>;
 @group(0) @binding(2) var<storage,read_write> args:array<u32>;`
+// Puts in place of each number the sum of those before it, and tells the sum of all. The numbers are
+// kept near by, as a loop that waits for the card's far memory at every step takes it half a
+// millisecond.
+const lanes = 256
+const adding = /* wgsl */ `
+var<workgroup> own_:array<u32,${2 * most}>;
+var<workgroup> all_:u32;
+fn addUp(k:u32)->u32{
+  workgroupBarrier();
+  if(k==0u){
+    var at=0u;
+    for(var g=0u;g<${2 * most}u;g++){let n=own_[g];own_[g]=at;at+=n;}
+    all_=at;
+  }
+  return workgroupUniformLoad(&all_);
+}`
 // How many stretches of triangles there are in each group that is listed in blocks.
 const planning = /* wgsl */ `${shared}
 @group(0) @binding(3) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${2 * most}u;g++){
-    sums[g]=at;
-    if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
+${adding}
+@compute @workgroup_size(${lanes}) fn main(@builtin(local_invocation_index) k:u32){
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){
+    own_[g]=select(0u,(draws[5u*g]/3u+${block - 1}u)/${block}u,draws[5u*g+4u]>0u);
     less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;
   }
+  let at=addUp(k);
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){sums[g]=own_[g];}
+  if(k>0u){return;}
   sums[${2 * most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
 }`
 // Once it is known how many of each group show, one after the other gets its place.
 const placing = /* wgsl */ `
 @group(0) @binding(0) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${2 * most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
+${adding}
+@compute @workgroup_size(${lanes}) fn main(@builtin(local_invocation_index) k:u32){
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){own_[g]=less[5u*g];}
+  addUp(k);
+  for(var g=k;g<${2 * most}u;g+=${lanes}u){less[5u*g]=0u;less[5u*g+2u]=own_[g];}
 }`
 // A triangle that fills four dots side by side is wide. Any other touches more blocks of dots
 // than it is worth, and may be finished at its corners (corners.ts). Which are wide stands in the
@@ -89,6 +110,9 @@ const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums')
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
 @group(0) @binding(6) var slots:texture_2d<f32>;
 @group(0) @binding(7) var held:texture_2d<u32>;
+// The pieces that are drawn, and what of each showed lately (recalled.ts).
+@group(0) @binding(8) var<storage,read> seen:array<vec4u>;
+@group(0) @binding(9) var<storage,read_write> rows:array<atomic<u32>>;
 var<workgroup> kept:array<atomic<u32>,${block / 16}>;
 // The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
@@ -129,8 +153,30 @@ fn count(k:u32,at:vec3u)->vec2u{
   let n=count(k,at);
   for(var h=0u;h<2u;h++){if(n[h]>0u){atomicAdd(&less[5u*(given.z+h*${most}u)],n[h]);}}
 }
+fn recallAll(k:u32,task:vec4u){
+  for(var t=k;t<task.y;t+=64u){
+    let i=task.x+t;
+    if(((bits[i>>5u]>>(i&31u))&1u)==0u){continue;}
+    // Two triangles are one block, and count once.
+    if((i&1u)>0u&&((bits[i>>5u]>>(i&30u))&1u)>0u){continue;}
+    let entry=list[i/${blockOf / 3}u];
+    let its=seen[entry>>${blockBits}u].w;
+    let nth=(its&${placeOf.mask}u)>>${placeOf.from}u;
+    if(nth==0u){continue;}
+    let row=${rowWords}u*(nth-1u);
+    let b=entry&${2 ** blockBits - 1}u;
+    let word=row+${rowsFor.head}u+(b>>5u);let bit=1u<<(b&31u);
+    var had=atomicLoad(&rows[word]);
+    if((had&bit)==0u){atomicOr(&rows[word],bit);}
+    if((its&${placeOf.some}u)>0u){continue;}
+    // Drawn whole: how many showed, and how many of those nobody knew of.
+    let older=((had|atomicLoad(&rows[word+${rowsFor.words}u]))&bit)>0u;
+    atomicAdd(&rows[row+4u],select(65537u,1u,older));
+  }
+}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
   let n=count(k,at);
+  recallAll(k,workgroupUniformLoad(&given));
   if(k==0u){
     for(var h=0u;h<2u;h++){
       begin[h]=0xffffffffu;
@@ -194,6 +240,11 @@ const farther = /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
+// So many corners the draws made one by one get room for. A large scene has places that need many times
+// what the first one does, and room made there would hold up the first picture of whoever arrives.
+const large = 1 << 20,
+  roomy = 1 << 25
+const roomFor = (corners: number) => Math.max(Math.ceil(1.25 * corners), corners > large ? roomy : 0)
 /** So many draws that are made one by one in one picture, and so many of their triangles. */
 export const mostAlone = 512,
   mostTheirs = 16e6
@@ -349,6 +400,9 @@ export type List = {
   goes: GPUBuffer
   slots: GPUTexture
   held: GPUTexture
+  /** Its pieces, and what of each showed lately, see recalled.ts. */
+  seen: GPUBuffer
+  rows: GPUBuffer
 }
 const once = <T>(make: () => T) => {
   let made: T | undefined
@@ -409,7 +463,12 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
         visibility: VERTEX | FRAGMENT,
         buffer: { hasDynamicOffset: true, minBindingSize: 16 },
       },
-      { binding: 1, visibility: VERTEX | FRAGMENT, buffer: { type: 'read-only-storage' } },
+      // Dots only read it if they count. What dots may read can't be written until they are through.
+      {
+        binding: 1,
+        visibility: counts ? VERTEX | FRAGMENT : VERTEX,
+        buffer: { type: 'read-only-storage' },
+      },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
       { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
       { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },
@@ -672,7 +731,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         from.draws === list.draws &&
         from.goes === list.goes &&
         from.slots === list.slots &&
-        from.held === list.held
+        from.held === list.held &&
+        from.seen === list.seen &&
+        from.rows === list.rows
       )
         return false
       from = list
@@ -720,7 +781,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         theirs = {
           its,
           draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
-          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
+          out: make(4 * roomFor(corners), STORAGE | INDEX),
           group: device.createBindGroup({
             layout,
             entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
@@ -832,7 +893,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       const { width, height, sampleCount } = picture!
       const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
       if (!binds.length) {
-        const { slots, held } = from!
+        const { slots, held, seen, rows } = from!
         // What only counts has no use for the lists of corners.
         const all = [from!.draws, sums, bits!, draws]
         binds = [
@@ -840,7 +901,15 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           bind(jobs[1], [picture!.createView(), bits!]),
           bind(jobs[2], all),
           bind(jobs[3], [draws]),
-          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView()]),
+          bind(jobs[4], [
+            ...all,
+            from!.index,
+            index!,
+            slots.createView(),
+            held.createView(),
+            seen,
+            rows,
+          ]),
         ]
       }
       encoder.clearBuffer(bits!)

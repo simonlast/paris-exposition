@@ -237,8 +237,9 @@ function roof(
           else course(f, a, b, s, i % 2 === 1, fine, place)
         }
     }
-    // Battens and boards close the gaps between the tiles.
-    f.use('wood', 0x4a4338)
+    // What closes the gaps between the tiles is as pale as they are: in A48012 their joints hardly show.
+    // From afar, and before all tiles have come, it is what one sees of the roof.
+    f.use('wood', 0x8f8b80)
     for (let i = 1; i < section.length; i++) {
       const [a, b] = [section[i - 1], section[i]]
       const [za, zb] = [limit(a[1]) - 0.02, limit(b[1]) - 0.02]

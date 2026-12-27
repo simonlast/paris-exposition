@@ -1,7 +1,9 @@
 import { heap } from './flowerBeds.ts'
 import { ball } from './gardens.ts'
 import { box, relief } from '../kit/kit.ts'
-import type * as T from 'three'
+import * as T from 'three'
+import { grow, type Seedling } from './bedding.ts'
+import { random } from './weave.ts'
 
 // The boxes along the rails of the barges. A73765X shows dark, fine, upright
 // plants with a few small yellow and rust heads, and a clipped ball of box over
@@ -69,4 +71,64 @@ export function sprayBoxes(
       j * 137.5 + start * 38,
     )
   }
+}
+
+// Pelargoniums along the quay side of the Amours, from A47104S: leggy plants of every height that
+// lean over the lip of the trough, thick in one place and thin in the next, with small red heads
+// on some of them only. `out` is the side they lean to.
+export function quayGeraniums(start: number, end: number, y: number, z: number, out: 1 | -1) {
+  const r = random(Math.round(97 * (start + 40)))
+  const plants: Seedling[] = [],
+    falling: Seedling[] = []
+  for (let x = start + 0.1; x < end - 0.1; x += 0.1) {
+    const full = Math.sin(1.9 * x + 1) + 0.7 * Math.sin(4.3 * x) + 0.4 * Math.sin(9.1 * x + 2)
+    if (r() > 0.75 + 0.35 * full) continue
+    const flowering = r() < 0.36 + 0.2 * Math.sin(0.9 * x)
+    plants.push({
+      x: x + 0.08 * (r() - 0.5),
+      y: y + 0.17,
+      z: z + 0.16 * (r() - 0.5),
+      size: 0.72 + 0.3 * r(),
+      height: (0.66 + 0.4 * r()) * (1 + 0.16 * full),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.6 * (r() - 0.5), 1, out * (0.05 + 0.6 * r())).normalize(),
+      // The heads of the others are over and look like leaves.
+      colour: flowering ? [0xb23a22, 0x9c2c1c, 0xc24a2c][Math.floor(3 * r())] : 0x6f7a48,
+    })
+    if (r() < 0.2 + 0.12 * full)
+      falling.push({
+        x,
+        y: y + 0.24,
+        z: z + out * 0.13,
+        size: 0.45 + 0.35 * r(),
+        height: 0.35 + 0.4 * r(),
+        turn: (out > 0 ? 0 : Math.PI) + 0.8 * (r() - 0.5),
+        colour: 0x6f7a48,
+      })
+  }
+  grow('leggy', plants)
+  grow('ivyGreen', falling)
+}
+// And below the windows ivy that has grown out of its boxes and hangs towards the water.
+export function quayIvy(start: number, end: number, y: number, z: number) {
+  const r = random(431)
+  box((start + end) / 2, y, z, end - start, 0.25, 0.32, 0xb8ae98)
+  const ivy: Seedling[] = []
+  for (let x = start + 0.1; x < end - 0.1; x += 0.13) {
+    const full = Math.sin(1.3 * x + 2) + 0.8 * Math.sin(3.7 * x)
+    if (r() > 0.98 + 0.25 * full) continue
+    const over = r() < 0.6
+    ivy.push({
+      x,
+      y: y + (over ? 0.27 : 0.22),
+      z: z + (over ? 0.12 : 0.1 * (r() - 0.5)),
+      size: (0.6 + 0.4 * r()) * (1 + 0.12 * full),
+      height: (over ? 0.55 + 0.45 * r() : 0.35 + 0.3 * r()) * (1 + 0.15 * full),
+      turn: over ? 1.1 * (r() - 0.5) : 6.3 * r(),
+      tilt: new T.Vector3(0.5 * (r() - 0.5), 1, over ? 0.5 : 0.2).normalize(),
+      shade: 0.15 * r(),
+      colour: 0x6f7a48,
+    })
+  }
+  grow('ivyGreen', ivy)
 }

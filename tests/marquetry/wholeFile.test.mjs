@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { shelf } from '../../src/marquetry/shelf.ts'
-import { fetchHead, inTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
+import { fetchHead, inTwo, thenInTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
 
 function disk() {
   let bytes = new Uint8Array(0)
@@ -138,6 +138,24 @@ test('of a file in two the rest comes only once it may, and on the next visit no
   assert.deepEqual(asked, ['bytes=0-1099999', 'bytes=1100000-'])
   assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, line)), file)
   assert.equal(asked.length, 2)
+})
+test('the end of a file in two can wait once more', async () => {
+  const far = partly()
+  const asked = []
+  const bring = (url, init) => (asked.push(init.headers?.Range), far.bring(url, init))
+  let first, second
+  const [one, two] = [new Promise((done) => (first = done)), new Promise((done) => (second = done))]
+  const line = inTwo(1_100_000, one, thenInTwo(1_900_000, two, bring))
+  const reading = all(await wholeFile('a', shelf(disk(), disk()), {}, line))
+  const pause = () => new Promise((done) => setTimeout(done, 50))
+  await pause()
+  assert.deepEqual(asked, ['bytes=0-1099999'])
+  first()
+  await pause()
+  assert.deepEqual(asked, ['bytes=0-1099999', 'bytes=1100000-1899999'])
+  second()
+  assert.deepEqual(await reading, file)
+  assert.equal(asked.length, 3)
 })
 test('a file in two goes on where it broke off, in its first half and in the rest', async () => {
   for (const until of [1_200_000, 2_300_000]) {

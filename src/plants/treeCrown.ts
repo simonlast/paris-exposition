@@ -216,6 +216,9 @@ const begin = `
   vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Trees differ in vigour.
   vLeaf.w+=.5*fract(habit*17.3)-.25*step(.0001,habit);
+  // Even steps, which the finish finds again exactly: chance taken from a number that is a hair
+  // off at every dot strews black dots over the leaf.
+  vLeaf.w=floor(512.*vLeaf.w)/512.;
   vec3 fromCentre=transformed-vec3(0.,crown.x-.35*crown.y,0.);
   vCrown=normalize(normalMatrix*(place*(fromCentre/stretch)));
   // The crown was lit from four sides when it was baked. Blend the two
@@ -253,19 +256,21 @@ const begin = `
   }
 `
 const paint = `
+  float leafNo=floor(512.*vLeaf.w+.5)/512.;
   // Veins are never evenly spaced, and the two sides of a midrib do not meet.
   float order=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
-  order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*vLeaf.w+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*vLeaf.w);
+  order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*leafNo+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*leafNo);
   // Leaves too small to see blend into the round of the crown.
   roundness=fixedRoundness>0.?fixedRoundness:clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
   near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
   // A dusty, slightly olive upper face. Young leaves at the tips are lighter and
   // the rib is pale. Leaves of chestnut, lime and plane in August send back 1.1
   // to 1.5 times as much green as red, 1.0 to 1.3 under city dust (PROSPECT-D).
-  // Against white stone ten plates give 0.8 to 1.1, but they mute green.
+  // Fourteen plates give 1.0, and blue at 0.8 of green, where ours had 0.9 and 0.5. Their pale paths
+  // and walls keep their colour, so it is not the plates' veil, but they do mute green. We go half way.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.078,.088,.034), young=vec3(.131,.149,.054);
+  vec3 old=vec3(.082,.088,.048), young=vec3(.138,.149,.079);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
@@ -286,26 +291,33 @@ const paint = `
       float f=fract(vein), line=max(.8*smoothstep(.035,.0,abs(f-.5)),1.5*smoothstep(.034,.016,rib));
       diffuseColor.rgb*=1.+sharp*(.42*line+.1*(f-.5)*sign(f-.5)-.03);
       // No two leaves are of one green, and some are blotched with brown.
-      float self=fract(sin(vLeaf.w*911.7)*437.5);
+      float self=fract(sin(leafNo*911.7)*437.5);
       diffuseColor.rgb*=1.+near*(self-.5)*vec3(.34,.16,.3);
       float blot=sin(5.1*vLeaf.z+3.*vLeaf.y+60.*self)+sin(9.7*vLeaf.z-7.*vLeaf.y+90.*self)+.5*sin(23.*vLeaf.z+17.*vLeaf.y);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
-    } else diffuseColor.rgb=vec3(.103,.118,.042);
+    } else diffuseColor.rgb=vec3(.108,.118,.06);
   }
-  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.094,.112,.066),.55);
+  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.112,.075),.55);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
   if(veins>0. && vLeaf.y<1.5){
-    // Between side veins the lamina swells like a pleat.
-    float pleat=order;
-    float height=.0007*sin(6.283*pleat)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(pleat)));
+    // Between side veins the lamina swells a little. Any steeper and a leaf in the sun shows
+    // stripes of black and white.
     vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
-    vec3 r1=cross(py,normal), r2=cross(normal,px);
-    float det=dot(px,r1);
-    if(abs(det)>1e-12) normal=normalize(abs(det)*normal-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));
+    vec3 over=(dFdx(order)*cross(py,normal)+dFdy(order)*cross(normal,px))*sign(dot(px,cross(py,normal)));
+    float steep=length(over);
+    if(steep>1e-12) normal=normalize(normal-over/steep*.13*cos(6.283*order)*smoothstep(.02,.3,abs(vLeaf.y))*(1.-smoothstep(.15,.5,fwidth(order))));
+  }
+  if(near>0. && evergreen<.5 && vLeaf.y<1.5){
+    // The blade is folded in its corners. A real one rises from its sunken midrib, levels out
+    // and droops at the rim, so it has no crease and no half of one tone (A48013).
+    vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
+    vec3 over=(dFdx(vLeaf.y)*cross(py,normal)+dFdy(vLeaf.y)*cross(normal,px))*sign(dot(px,cross(py,normal)));
+    float steep=length(over);
+    if(steep>1e-12) normal=normalize(normal+over/steep*vLeaf.y*.95*near);
   }
   normal=normalize(mix(normal,normalize(vCrown),roundness));
 `
@@ -321,19 +333,19 @@ const light = `
   // much as it sends back, and greener (bedding.ts).
   float kept=0.;
   #ifdef CROWN_LIT
-    kept=step(0.,vOuter);
+    kept=1.;
   #endif
   #if NUM_DIR_LIGHTS > 0
     // The baked depth is the chance that the sun reaches a leaf. Up close each
     // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
     // the few that are drawn stand for many.
     // Half of what was asked for would do before the light was traced. The trace takes it at its word.
-    float chance=.04+mix(.46,.92,kept)*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
+    float chance=.04+mix(.46,.92,kept)*fract(sin(leafNo*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*leafNo);
     // What the crowns around take of the sun they take in whole leaves too. As a share of the light it
     // left a faint glow on every leaf of a grove and none of them bright.
     float past=1.;
     #ifdef CROWN_LIT
-      past=mix(1.,clamp(vOuter,.02,1.),kept);
+      past=vOuter<0.?1.:clamp(vOuter,.02,1.);
     #endif
     float fleck=mix(.03*(1.-kept),1.,smoothstep(chance-.17,chance+.17,vBeam*past))/past;
     float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),smoothstep(35.,110.,vFar.x));
@@ -353,9 +365,9 @@ const light = `
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=(1.-kept)*sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
+    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
     // The trace lets the sun through without this second look at how deep the leaf hangs.
-    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.1,1.3,.6)*behind,kept);
+    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.12,1.26,.72)*behind,kept);
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight;
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
@@ -371,7 +383,7 @@ const light = `
   // In traced light it is as bright from below as from above, for what falls on one side comes through
   // on the other. Without that a grove is black over one's head. Its leaves differ less, too: where some
   // were left darker than any in the trace, a crown against the light was black between its bright rims.
-  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*fract(sin(vLeaf.w*431.3)*613.1),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
+  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*fract(sin(leafNo*431.3)*613.1),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
@@ -394,14 +406,18 @@ const light = `
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
     // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
-    // its dark inside than anyone sees.
-    if(vOuter>=0.){
-      vec3 around=exp2(vAround);
+    // its dark inside than anyone sees: in Moser's garden the trace gives its shaded side .025 to
+    // .085 of the sunlit path, and the cells gave .011 when doubled.
+    {
+      // A tree that has moved since the trace, or whose light is still on its way, has what a
+      // crown in the same kind of place has, less towards its inside. With the look of leaves
+      // without traced light it shone pale beside its neighbours (A46192S).
+      vec3 around=vOuter<0.?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
-      // through many leaves is greener too.
-      around*=min(2.2,pow(.5/max(.01,around.g),.45))*vec3(.92,1.1,.62);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),2.2,evergreen);
+      // through many leaves is greener too, but needles let nothing through.
+      around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:5.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
@@ -518,9 +534,16 @@ const shares = [
   [600, 0.0095],
 ]
 export const crownShare = (distance: number) => {
-  const i = shares.findIndex(([d]) => d > distance)
-  if (i < 1) return i ? 0.0095 : 1
-  const [[a, p], [b, q]] = [shares[i - 1], shares[i]]
+  // Asked for every tree of the fair in every picture, so nothing is made anew here.
+  let i = 0
+  while (i < shares.length && shares[i][0] <= distance) i++
+  if (i < 1 || i === shares.length) return i ? 0.0095 : 1
+  const from = shares[i - 1],
+    to = shares[i]
+  const a = from[0],
+    p = from[1],
+    b = to[0],
+    q = to[1]
   return p * (q / p) ** (Math.log(distance / a) / Math.log(b / a))
 }
 
@@ -541,17 +564,18 @@ export const limbsOf = (form: number) => [
 ]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
-const clippedCone = 6,
-  tuftedChestnut = 16
+const clippedCone = 6
+// Below nought: how much flatter than usual the leaves of a form spread. The level tiers of the
+// tufted chestnut (A45409S), and the open hands of the young ones before Provence (A46192S).
+const flatter: Record<number, number> = { 16: -0.45, 17: -0.45, 18: -0.45, 19: -0.45 }
 const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
     0.5 * (tree.top + tree.base),
     tree.radius,
     0.5 * (tree.top - tree.base),
-    // The clipped cones are evergreens with broad leaves. Below nought: how much flatter than
-    // usual the leaves spread, as the level tiers of the tufted chestnuts do (A45409S).
-    form === clippedCone ? 1 : form === tuftedChestnut ? -0.45 : darkness[speciesOf(form)],
+    // The clipped cones are evergreens with broad leaves.
+    form === clippedCone ? 1 : (flatter[form] ?? darkness[speciesOf(form)]),
   )
 
 // The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
@@ -728,6 +752,29 @@ type Near = Sorted & {
   /** The message that asked to sort it anew, until that is done. */
   waits?: Wish
 }
+/** Bunches of a tree, `from` one `to` another: of those shown far off, or of `bunches` close by. */
+type Part = {
+  row: number
+  from: number
+  to: number
+  /** For those far off, how many balls fit already and in which room. */
+  ready?: number
+  held?: number
+  bunches?: Float32Array
+  /** The sides of the picture that cut through it. They leave out other bunches in every picture. */
+  cut?: T.Plane[]
+  /** Where its bunches begin in the list. */
+  at?: number
+}
+const alike = (a: Part, b: Part) =>
+  a.row === b.row &&
+  a.from === b.from &&
+  a.to === b.to &&
+  a.ready === b.ready &&
+  a.held === b.held &&
+  a.bunches === b.bunches &&
+  !a.cut?.length &&
+  !b.cut?.length
 /** What a picture asks of the worker, and what the answers are for. */
 type Wish = { ask: CrownAsk; nears: Near[]; held: number[] }
 // Lists are made for one place of the eye and hold a little way around it. While somebody walks, a
@@ -905,6 +952,8 @@ export function plantCrowns(
         stems,
         stands,
         sent: 0,
+        parts: [] as Part[],
+        drawn: [] as Part[],
         slots: new Array<T.Matrix4 | undefined>(sites.length),
       }
     })
@@ -1249,9 +1298,17 @@ export function plantCrowns(
     seen.mirrored = mirrored
     seen.eye.copy(eye)
     frustum.planes.forEach(({ normal, constant }, k) => {
-      const plane = [normal.x, normal.y, normal.z, constant]
-      if (plane.every((v, c) => seen.planes[4 * k + c] === v)) return
-      seen.planes.set(plane, 4 * k)
+      const at = 4 * k,
+        had = seen.planes
+      if (
+        had[at] === normal.x &&
+        had[at + 1] === normal.y &&
+        had[at + 2] === normal.z &&
+        had[at + 3] === constant
+      )
+        return
+      normal.toArray(had, at)
+      had[at + 3] = constant
       still = false
     })
     let placing = placedAtOnce,
@@ -1283,11 +1340,11 @@ export function plantCrowns(
       const turn = ++form.turn
       const counts = batches.map(() => 0),
         moved = batches.map(() => false)
-      for (const batch of batches) batch.sent = 0
+      for (const batch of batches) batch.parts = []
       const room = (batch: (typeof batches)[number], some: number) => {
         const list = batch.leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
-        if (batch.sent + some <= list.count) return list.array as Float32Array
-        const longer = new Float32Array(2 * (batch.sent + some))
+        if (some <= list.count) return list.array as Float32Array
+        const longer = new Float32Array(2 * some)
         longer.set(list.array)
         const next = new T.InstancedBufferAttribute(longer, 1)
         next.setUsage(T.DynamicDrawUsage)
@@ -1357,7 +1414,6 @@ export function plantCrowns(
           const { layers } = form
           const need = (share * tree.count) / bunch
           const some = layers.find((end) => end >= need) ?? layers[layers.length - 1]
-          const list = room(batches[i], some)
           site.far.used = turn
           roomFar(site, n, form, some)
           const begin = site.far.ready
@@ -1367,10 +1423,8 @@ export function plantCrowns(
             placing -= end - begin
             if (site.far.ready < some) form.rough = true
           }
-          // A ball of no size has no leaves in it.
-          const { at: stay } = pages.own,
-            start = 4 * pages.begins(2 * n) + 3
-          for (let b = 0; b < some; b++) if (stay[start + 4 * b]) list[batches[i].sent++] = 4096 * n + b
+          const { ready, held } = site.far
+          batches[i].parts.push({ row: n, from: 0, to: some, ready, held })
           continue
         }
         site.clusters.used = turn
@@ -1401,43 +1455,69 @@ export function plantCrowns(
                 return normal.x * x + normal.y * y + normal.z * z + constant < 0
               })
         const { bunches, from: starts } = kept!
-        const { at: stay } = pages.own,
-          start = pages.begins(2 * n + 1)
         for (let i = 0; i < batches.length; i++) {
           const [a, z] = [starts[i], starts[i + 1]]
-          if (a === z) continue
-          const batch = batches[i]
-          const list = room(batch, z - a)
-          let { sent } = batch
-          if (!cut.length) {
-            list.set(bunches.subarray(a, z), sent)
-            batch.sent += z - a
-            continue
-          }
-          for (let k = a; k < z; k++) {
-            const b = 4 * (start + (bunches[k] & 2047))
-            let seen = true
-            for (let c = 0; seen && c < cut.length; c++) {
-              const { normal, constant } = cut[c]
-              seen =
-                normal.x * stay[b] + normal.y * stay[b + 1] + normal.z * stay[b + 2] + constant >
-                -stay[b + 3]
-            }
-            if (!seen) continue
-            list[sent++] = bunches[k]
-          }
-          batch.sent = sent
+          if (a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
         }
       }
+      // From one step to the next most trees need the same leaves as before. A list is written and
+      // sent only from where it differs, so trees that the edge of the picture cuts come last.
+      const stay = pages.own.at
+      const since = batches.map((batch) => {
+        const { drawn } = batch
+        const parts = [
+          ...batch.parts.filter(({ cut }) => !cut?.length),
+          ...batch.parts.filter(({ cut }) => cut?.length),
+        ]
+        batch.drawn = parts
+        let same = 0
+        while (same < parts.length && same < drawn.length && alike(parts[same], drawn[same]))
+          parts[same].at = drawn[same++].at
+        if (same === parts.length && same === drawn.length) return batch.sent
+        const list = room(
+          batch,
+          parts.reduce((n, { from, to }) => n + to - from, 0),
+        )
+        const begin = same < drawn.length ? drawn[same].at! : batch.sent
+        let sent = begin
+        for (const part of parts.slice(same)) {
+          const { row, from, to, bunches, cut } = part
+          part.at = sent
+          const start = pages.begins(bunches ? 2 * row + 1 : 2 * row)
+          if (!bunches) {
+            // A ball of no size has no leaves in it.
+            for (let b = 0; b < to; b++) if (stay[4 * (start + b) + 3]) list[sent++] = 4096 * row + b
+            continue
+          }
+          if (!cut?.length) {
+            list.set(bunches.subarray(from, to), sent)
+            sent += to - from
+            continue
+          }
+          for (let k = from; k < to; k++) {
+            const b = 4 * (start + (bunches[k] & 2047))
+            const seen = cut.every(
+              ({ normal, constant }) =>
+                normal.x * stay[b] + normal.y * stay[b + 1] + normal.z * stay[b + 2] + constant >
+                -stay[b + 3],
+            )
+            if (seen) list[sent++] = bunches[k]
+          }
+        }
+        batch.sent = sent
+        return begin
+      })
       for (const [i, { leaves, stems, stands, sent }] of batches.entries()) {
         stems.count = counts[i]
         stems.visible = counts[i] > 0
         leaves.count = sent
         leaves.visible = sent > 0
-        if (sent) {
+        if (sent > since[i]) {
           const list = leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
+          // What an earlier call wrote may still wait for the card, as when a pool takes its picture.
+          const begin = Math.min(since[i], ...list.updateRanges.map(({ start }) => start))
           list.clearUpdateRanges()
-          list.addUpdateRange(0, sent)
+          list.addUpdateRange(begin, sent - begin)
           list.needsUpdate = true
         }
         if (moved[i]) for (const a of [stems.instanceMatrix, stands]) a.needsUpdate = true

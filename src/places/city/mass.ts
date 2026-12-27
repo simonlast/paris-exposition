@@ -345,6 +345,8 @@ const paint = `
     // the stone has a fine grain that is lost a few steps away.
     float side=vSpot.x+vSpot.z;
     float streak=noise2(vec2(side*2.6,vSpot.y*.16))*.6+noise2(vec2(side*7.,vSpot.y*.5))*.4;
+    // Rain runs down walls. On a footway it would draw planks.
+    streak=mix(streak,.5,abs(vUp));
     float near=1.-smoothstep(.004,.03,max(du,dy));
     float grain=noise2(vec2(side*31.,vSpot.y*37.)+vSpot.xz*11.)*.6+noise2(vec2(side*83.,vSpot.y*91.))*.4;
     tint*=.76+.24*grime+.18*streak+near*.16*(grain-.5);
