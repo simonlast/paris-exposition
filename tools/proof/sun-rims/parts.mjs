@@ -83,9 +83,24 @@ async function time(place, at, without) {
   page.on('console', (m) => m.type() === 'error' && faults.add(m.text().slice(0, 200)))
   try {
     await page.addInitScript(installPasses)
+    // The page's own text with the change of src/renderer/shadow.ts, as a build would have it.
+    if (without === 'new text') {
+      await page.route('**/assets/world-*.js', async (r) => {
+        const answer = await r.fetch()
+        let text = await answer.text()
+        const holds = text.match(/float sunSame[^]*?within>\$\{(.+?)\[1\]/)[1]
+        const edges = text.match(/vec3 far=1\.-vec3\([^]*?\$\{(.+?)\[0\]/)[1]
+        for (const pair of JSON.parse(readFileSync(new URL('newText.json', import.meta.url), 'utf8'))) {
+          const [old, now] = pair.map((t) => t.replaceAll('@W', edges).replaceAll('@E', holds))
+          if (text.split(old).length !== 2) say('fault: no place for', old.slice(0, 200))
+          text = text.replace(old, () => now)
+        }
+        await r.fulfill({ response: answer, body: text })
+      })
+    }
     if (finishes) await page.addInitScript(installFinishes)
     if (garden) await page.addInitScript(installPlantTrial, without)
-    else if (sun) await page.addInitScript(installTrial, [without, plants.source])
+    else if (sun) await page.addInitScript(installTrial, [without === 'new text' ? undefined : without, plants.source])
     else if (without) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
