@@ -1267,41 +1267,6 @@ export type RoseMass = {
   thick: number
   thin?: number
 }
-// The leaves of such roses round a square pier. They bulge most in the middle of a
-// mass, and thin out to single shoots at its edges.
-export function roseLeaves(x: number, z: number, side: number, masses: RoseMass[], seed: number) {
-  const r = dice(seed, x + 2 * z)
-  const plants: Seedling[] = []
-  for (const { toward, half, from, to, thick, thin = 0 } of masses) {
-    const n = Math.round(((half / 57.3) * 2 * side * 1.25 * (to - from)) / 0.024)
-    for (let i = 0; i < n; i++) {
-      const s = 2 * r() - 1,
-        t = r()
-      const a = (toward + half * s) / 57.3
-      const y = from + (to - from) * t
-      const core = (1 - s * s) * Math.min(1, 5 * t, 3.2 * (1 - t))
-      // Bunches, with the pier between them.
-      const bunch = drift(3.1 * y + 4 * s + seed, 2.3 * a + 1.7 * seed)
-      if (core < 0.75 * r() ** 2 || bunch < -0.2 + thin + 0.45 * r()) continue
-      const [c, d] = [Math.cos(a), Math.sin(a)]
-      const wall = side / 2 / Math.max(Math.abs(c), Math.abs(d))
-      const out = wall + thick * core * (0.35 + 0.65 * r()) * (1 + 0.4 * bunch)
-      const lift = 0.5 * (r() - 0.35)
-      const tilt = new T.Vector3(c + 0.9 * (r() - 0.5), lift, d + 0.9 * (r() - 0.5)).normalize()
-      plants.push({
-        x: x + c * out - 0.13 * tilt.x,
-        y,
-        z: z + d * out - 0.13 * tilt.z,
-        size: 0.95 + 0.3 * r(),
-        height: 0.85 + 0.4 * r(),
-        turn: 6.3 * r(),
-        tilt,
-        shade: 0.35 * (1 - core) * r(),
-      })
-    }
-  }
-  grow('roseSprig', plants)
-}
 
 const apricot = [0xd98a52, 0xe0a374, 0xcf7348, 0xe7bd92, 0xdc9a86, 0xeddcc0, 0xd6845f]
 // A bed before La Maîtrise: a chest-high bank of orange, apricot and cream

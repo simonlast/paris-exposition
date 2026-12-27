@@ -1439,7 +1439,8 @@ export function alpesGarden() {
           colours: [0xc98f9f, 0xb8788c, 0xd9b3b4],
         })
       }
-    if (i % 2 === 0) ball(x, z, terrace + 0.05, 0.62)
+    // A round bush stands between the pillars of the front pair and, inferred, of the others.
+    ball(x, z, terrace + 0.05, 0.56 + 0.1 * r())
   }
   alpesClimbers()
   // Grass has grown in the joints of the paving.
@@ -1464,8 +1465,8 @@ export function alpesGarden() {
       x: d * Math.sin(a),
       y: terrace + urn.high - 0.03,
       z: d * Math.cos(a),
-      size: 0.6 + 0.34 * r(),
-      height: (0.85 + 0.45 * r()) * (1 - 0.3 * (d / urn.r) ** 2),
+      size: 0.68 + 0.36 * r(),
+      height: (1.1 + 0.5 * r()) * (1 - 0.3 * (d / urn.r) ** 2),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.7 * d * Math.sin(a), 0.5, 0.7 * d * Math.cos(a)).normalize(),
       colour: [0xe0a4ac, 0xcf8c9b, 0xebc3c0][i % 3],
@@ -1500,8 +1501,8 @@ export function alpesGarden() {
         'pelargonium',
         [(d - 0.05) * Math.sin(a * rad), (d - 0.05) * Math.cos(a * rad)],
         [(d + 0.05) * Math.sin(a * rad), (d + 0.05) * Math.cos(a * rad)],
-        4,
-        { y: terrace + h - 0.03, size: 0.62, depth: 0.14, colours: [0xd9a9c4, 0xe6cfd6, 0xc48fb4] },
+        7,
+        { y: terrace + h - 0.03, size: 0.88, depth: 0.2, colours: [0xd9a9c4, 0xe6cfd6, 0xc48fb4] },
       )
     }
   thicket('pelargonium', [-14.9, -5.6], [-13.95, -5.6], 8, {

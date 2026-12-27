@@ -500,14 +500,14 @@ export function flowers() {
   for (const [q, [sx, sz]] of quarters.entries()) {
     const turned = (line: readonly Corner[]): Corner[] => line.map(([x, z]) => [x * sx, z * sz])
     // Petunias, violet and white, heaped in the low boxes and hanging out of them.
-    fill(turned(beds.low.line), beds.low.top, 0.125, q, (r, _x, _z, edge) => {
-      if (edge < 0.18 && r() < 0.5) return hanging(r, 1)
+    fill(turned(beds.low.line), beds.low.top, 0.11, q, (r, _x, _z, edge) => {
+      if (edge < 0.2 && r() < 0.62) return hanging(r, 1.1 + 0.3 * r())
       const p = r()
       return p < 0.2
         ? { kind: 'petunia', size: 0.75, tall: 0.95, colour: from(violets, r) }
         : p < 0.42
-          ? { kind: 'petuniaLate', size: 1.1, tall: 1.3, colour: from(violets, r) }
-          : { kind: p < 0.62 ? 'foliage' : 'privetSprig', size: p < 0.62 ? 1 : 1.25, tall: 2 }
+          ? { kind: 'petuniaLate', size: 1.2, tall: 1.8, colour: from(violets, r) }
+          : { kind: p < 0.62 ? 'foliage' : 'privetSprig', size: p < 0.62 ? 1 : 1.25, tall: 2.5 }
     })
     // The planters behind the benches: a close shrubby mass with small pale and yellow
     // heads. Petunias and hanging nasturtiums at its corners and by the herms.
@@ -534,7 +534,8 @@ export function flowers() {
       if (p < 0.13)
         return { kind: 'phlox', size: 1.5, tall: 1.9, colour: r() < 0.7 ? from(lilacs, r) : 0xf1eee4 }
       if (p < 0.19) return { kind: 'marigold', size: 1, tall: 1.5, colour: from(golds, r) }
-      return { kind: 'privetSprig', size: 1.15, tall: 1.35 }
+      // It leans over the backs of the benches.
+      return { kind: 'privetSprig', size: 1.25, tall: 1.75 }
     })
     // Broad low leaves with a few violet flowers on the outer step. The boards of the high
     // bed show over them. A47960S.
@@ -575,7 +576,7 @@ export function flowers() {
       thicket(kind, [a[0] * sx, a[1] * sz], [b[0] * sx, b[1] * sz], n, {
         size,
         depth,
-        shade: 0.32,
+        shade: 0.5,
         uneven: 0.2,
       })
     // The house's white wall shows between them. A47177.

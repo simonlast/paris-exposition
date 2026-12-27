@@ -14,20 +14,20 @@ const rad = Math.PI / 180
 const shaft = 0.152
 type Cane = { line: XYZ[]; about: readonly [x: number, z: number]; loose: boolean; thick: number }
 
-// Five or six canes to a pillar, each to its own height, and shoots that have let go.
+// Seven canes to a pillar, each to its own height, and shoots that have let go.
 const climbing: Cane[] = pillarPairs.slice(0, ring.length).flatMap(([x, z, way], i) =>
   [-1, 1].flatMap((s) => {
     const r = random(4100 + 17 * i + s)
     const [u, v] = [x + s * apart * Math.cos(way * rad), z + s * apart * Math.sin(way * rad)]
     const side = 6.283 * r()
     // Some plants have come far and some have hardly started.
-    const strong = 0.72 + 0.42 * r()
+    const strong = 0.9 + 0.25 * r()
     const canes: Cane[] = []
-    const n = 5 + Math.round(1.4 * r())
+    const n = 7
     for (let k = 0; k < n; k++) {
-      const top = Math.min(2.25, [2.05, 1.8, 1.45, 1.1, 0.8, 0.6, 0.5][k] * strong * (0.9 + 0.25 * r()))
+      const top = Math.min(2.25, [2.05, 1.85, 1.6, 1.4, 1.1, 0.85, 0.7][k] * strong * (0.9 + 0.25 * r()))
       const wind = (r() - 0.45) * 2.2,
-        start = side + 2.3 * (r() - 0.5) + (k > 2 ? 1.6 : 0),
+        start = side + 0.9 * k + 0.8 * (r() - 0.5),
         sway = 6.3 * r()
       const line = Array.from({ length: 12 }, (_, j): XYZ => {
         const h = j / 11
@@ -93,7 +93,7 @@ export function alpesClimbers() {
   const leaves: Seedling[] = [],
     roses: Seedling[] = []
   for (const { line, about, loose } of climbing) {
-    dress(leaves, r, line, { round: about, step: loose ? 0.04 : 0.046, size: loose ? 0.8 : 0.95 })
+    dress(leaves, r, line, { round: about, step: loose ? 0.036 : 0.042, size: loose ? 0.95 : 1.12 })
     // A few late roses.
     if (!loose && r() < 0.3) {
       const [x, y, z] = line[5 + Math.floor(5 * r())]
@@ -118,7 +118,7 @@ export function alpesClimbers() {
     green: Seedling[] = []
   for (const [x, z, way] of pillarPairs.slice(0, ring.length)) {
     const [c, q] = [Math.cos(way * rad), Math.sin(way * rad)]
-    const n = 46 + Math.round(12 * r())
+    const n = 74 + Math.round(16 * r())
     for (let i = 0; i < n; i++) {
       const a = 6.283 * r(),
         d = Math.sqrt(r())
@@ -128,14 +128,14 @@ export function alpesClimbers() {
         y: terrace - 0.01,
         z: z + e * q + g * c,
         size: 0.62 + 0.4 * r(),
-        height: (0.72 + 0.5 * r()) * (1.1 - 0.45 * d ** 2),
+        height: (1 + 0.7 * r()) * (1.1 - 0.4 * d ** 2),
         turn: 6.3 * r(),
         tilt: new T.Vector3(
           0.5 * d * (Math.cos(a) * c - Math.sin(a) * q) + 0.4 * (r() - 0.5),
           1,
           0.5 * d * (Math.cos(a) * q + Math.sin(a) * c) + 0.4 * (r() - 0.5),
         ).normalize(),
-        colour: [0xb5868a, 0xa67274, 0xc9a5a2, 0x9c6a64][Math.floor(4 * r())],
+        colour: [0xa8686e, 0x9a5a5e, 0xc08d8c, 0x8c5450][Math.floor(4 * r())],
       }
       if (r() < 0.3) green.push({ ...seed, size: 0.4 + 0.2 * r(), height: 0.42 + 0.3 * r() })
       else low.push(seed)

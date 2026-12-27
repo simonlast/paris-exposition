@@ -114,7 +114,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
       const tip: XYZ = [p[0] + reach * Math.cos(b), p[1] + 0.015, p[2] + reach * Math.sin(b)]
       green(f)
       f.tube([p, tip], 0.0016, 3)
-      blade(f, tip, 0.024 + 0.02 * f.random(), new Vector3(0.6 * Math.cos(b), 1, 0.6 * Math.sin(b)), b)
+      blade(f, tip, 0.03 + 0.024 * f.random(), new Vector3(0.6 * Math.cos(b), 1, 0.6 * Math.sin(b)), b)
     }
     if (i % 3 === 0) {
       const [p, head] = [at(0.85), at(1.18)]
@@ -145,9 +145,8 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
   )
   const n = Math.round((top - y) * 34)
   for (let i = 0; i < n; i++) {
-    // Thick low down, thin in the middle, with a tuft under the beam.
-    const t = f.random()
-    if (f.random() < 0.55 * Math.sin(Math.PI * t)) continue
+    // Thick low down, and thinner towards the tip.
+    const t = f.random() ** 1.25
     const p = at(t),
       b = 6.3 * f.random(),
       reach = 0.03 + 0.08 * f.random()
@@ -158,7 +157,14 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
     ]
     green(f)
     f.tube([p, tip], 0.0014, 3)
-    blade(f, tip, 0.02 + 0.018 * f.random(), new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b)), b)
+    blade(f, tip, 0.017 + 0.019 * f.random(), new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b)), b)
+    // Small yellow and orange flowers all over it (A45440).
+    if (f.random() < 0.13) {
+      f.use('leaf', [0xe0b13a, 0xd98a34, 0xc9642e, 0xe6c65a][Math.floor(4 * f.random())], f.vary(0.1))
+      const q: XYZ = [tip[0] + 0.02 * Math.cos(b), tip[1] + 0.03, tip[2] + 0.02 * Math.sin(b)]
+      for (let k = 0; k < 3; k++)
+        blade(f, q, 0.013 + 0.007 * f.random(), new Vector3(1, 0.7 * (k - 1), 0.8 * Math.cos(2 * k)), k)
+    }
   }
 }
 // Round tea table on three thin legs, painted like the chairs.
@@ -216,15 +222,20 @@ function bricks(f: Form) {
     f.box(line - 0.16, 0.3, (a + b) / 2, 0.03, 0.25, a - b - 0.02, 0.006)
     f.use('stone', 0x3d3024)
     f.box(line - 0.02, 0.3, (a + b) / 2, 0.25, 0.2, a - b - 0.02)
-    for (let k = 0; k < 9; k++)
+    // Both bays stand full in A45440, open enough to see the terrace through them. In the second
+    // the plants have reached the beam, in the first only a few have.
+    for (let k = 0; k < 24; k++) {
+      const share = (k + 0.2 + 0.6 * f.random()) / 24
+      const high = f.random() < (i === 2 ? 0.55 : 0.2)
       runner(
         f,
-        line - 0.02 + 0.05 * f.random(),
+        line - 0.08 + 0.14 * f.random(),
         0.5,
-        a + (b - a) * (0.1 + 0.1 * k),
-        k % 3 ? 0.85 + 0.6 * f.random() : 2.1,
-        0.12 * (f.random() - 0.5),
+        a + (b - a) * share,
+        high ? 1.85 + 0.28 * f.random() : 0.95 + 0.75 * f.random(),
+        0.3 * (f.random() - 0.5),
       )
+    }
     // Wires for the climbers.
     f.use('metal', 0x8d8c86)
     for (let k = 1; k < 4; k++) {

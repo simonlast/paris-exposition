@@ -2,7 +2,7 @@ import { mast } from '../../kit/flags/mast.ts'
 import { bowSeat } from './bowSeat.ts'
 import { canopy, deckThickness, meshGuard, milk, panel } from './boatParts.ts'
 import { caneChair, flowerBoat, redDeck } from './flowerBoat.ts'
-import { flowerBoxes, sprayBoxes } from '../../plants/planter.ts'
+import { quayGeraniums, quayIvy, sprayBoxes } from '../../plants/planter.ts'
 import { launch } from '../river/launch.ts'
 import { sternGallery } from './sternGallery.ts'
 import { carnationDrop, carnationSides } from '../../plants/carnations.ts'
@@ -421,7 +421,7 @@ function archedCabin(y: number) {
         relief('boat-trellis', trellis, x, sill, 2.48, bayScale, bayScale, 1, 0x8f8776)
         if (quay && j % 2) box(x, sill, 2.23, 1.58 * bayScale, 0.8 * bayScale, 0.052, 0xf2ecde)
       }
-      if (quay) flowerBoxes(-width / 2, width / 2, 0.366, 2.59)
+      if (quay) quayIvy(-width / 2, width / 2, 0.366, 2.59)
     })
     // The plain end panels have one small recessed window apiece.
     const end = side * porthole
@@ -1314,7 +1314,8 @@ export function quayBoat(p: Place) {
       relief('amours-trough' + side, () => trough(runs, side), 0, 0, side * 2.583, 1, 1, 1, milk)
       for (const [start, end] of runs) {
         guard(start, end, z, deck)
-        flowerBoxes(start, end, 2.107, side * 2.583, { trough: false })
+        // A47104S shows the quay side. The river side is inferred from it.
+        quayGeraniums(start, end, 2.107, side * 2.583, side > 0 ? 1 : -1)
       }
     }
     // A45420S shows an open landing at the head of the blue stair.
