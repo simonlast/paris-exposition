@@ -418,7 +418,7 @@ function pot() {
     ],
     64,
     (x, y, z) =>
-      y > 0.24 && y < 0.26 ? 0x4a3b2c : mix(0xbaa48c, 0x8d7763, 0.6 * noise(x * 11 + 5, y * 9 + z * 11)),
+      y > 0.24 && y < 0.26 ? 0x7a6756 : mix(0xc6b19c, 0xa58e79, 0.6 * noise(x * 11 + 5, y * 9 + z * 11)),
   )
   // Zigzags cut in the wet clay between two lines.
   const cut: T.BufferGeometry[] = []
