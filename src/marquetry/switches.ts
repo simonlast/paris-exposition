@@ -55,6 +55,8 @@ export interface Switches {
   clock?: () => number
   /** Asks for nothing that the eye sees only in a second. */
   noForward?: boolean
+  /** Whether room in the store is only made when something needs it, and not with a choice before. */
+  noRoomAhead?: boolean
   /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
   untimed?: boolean
   // Bytes on the card for shapes in pieces.

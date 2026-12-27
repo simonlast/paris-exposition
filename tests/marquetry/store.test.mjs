@@ -594,6 +594,45 @@ test('What was needed a moment ago, is near behind one or kept for later goes af
   }
 })
 
+test('Room that is made ahead lets shapes come without anything having to go for them', async () => {
+  const bytes = 12 * 2 ** 20
+  const used = []
+  for (const ahead of [false, true]) {
+    const store = storeOf(card(), 31, bytes, true)
+    const shapes = []
+    for (let i = 0; i < 24; i++) shapes.push(await store.add(head.slice(), inMemory))
+    let heard = 0,
+      gone = 0
+    store.reader = {
+      moved: (shape, i) => void (gone += +(shape.place[i] < 0)),
+      turned() {},
+      uses: () => false,
+      heard: () => heard,
+      wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+    }
+    let forced = 0,
+      came = 0
+    for (let round = 0; round < 48; round++) {
+      store.bring((one) => (one === shapes[round % 24] ? [...one.here.keys()].slice(0, 24) : undefined))
+      for (let i = 0; i < 30; i++, heard++) {
+        if (ahead) store.makeRoom()
+        const [before, sent] = [gone, store.sent]
+        // A little at a time, as a picture does.
+        store.load(1e4)
+        if (round < 24) continue
+        came += +(store.sent > sent)
+        forced += +(gone > before)
+      }
+    }
+    assert.ok(came > 20)
+    if (ahead) assert.ok(forced <= came / 100, `${forced} of ${came}`)
+    else assert.ok(forced > 5, 'only ' + forced)
+    used.push(store.used)
+  }
+  // Only a little is given up for it.
+  assert.ok(used[1] > 0.85 * used[0], used.join())
+})
+
 test('pieces that a worker hands over leave the page once they are on the card', async () => {
   for (const onCard of [true, false]) {
     const store = storeOf(card(), 31, 512 * 2 ** 20)
