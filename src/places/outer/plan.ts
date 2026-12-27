@@ -315,6 +315,25 @@ export const bretagne = {
     post: { l: -19.27, r: -18.77, z0: 0.98, z1: 1.7, top: 1.87 },
     parapet: { end: -21.26, deep: 0.4, top: 1.77, cross: 1.7 },
   },
+  // The tea terrace between the house and the bakery's oven, a step above the walk.
+  terrace: {
+    floor: [
+      [17.05, -19.4],
+      [17.05, -23.87],
+      [16.8, -23.87],
+      [16.8, -25.3],
+      [17.05, -25.3],
+      [17.05, -31.05],
+      [12.6, -31.05],
+      [12.6, -24.85],
+      [8.45, -24.85],
+      [8.45, -21.9],
+      [12, -22.2],
+    ] as [number, number][],
+    high: 0.4,
+    edge: 16.8,
+    step: { l: -25.3, r: -23.87, out: 17.16 },
+  },
   sign: { x: -17.55, arm: 4.63 },
   // Low netting round the turf, on the road and on the village street (A47993, A48000). Neither
   // plate shows the far end on the road.
@@ -1163,6 +1182,16 @@ function breizHeight(u: number, v: number) {
   const { nosing, tread: deep, rise: up, count: steps, out, inner, parapet, post } = bretagne.stoop
   if (u > -out && u < 0.9 && v < nosing && v > (u < -inner ? post.l - 0.13 : parapet.end))
     return up * Math.min(u < -inner ? 2 : steps, 1 + Math.floor((nosing - v) / deep))
+  const { floor, high, edge, step } = bretagne.terrace
+  if (u > 8.4 && v < -19.4 && v > -31.1) {
+    if (u >= edge && u < step.out && v > step.l && v < step.r) return high / 2
+    let inside = false
+    floor.forEach(([a, b], i) => {
+      const [c, d] = floor[(i + 1) % floor.length]
+      if (b > v !== d > v && u < ((c - a) * (v - b)) / (d - b) + a) inside = !inside
+    })
+    return inside ? high : 0
+  }
   const { first, tread, rise, count } = bretagne.steps
   if (u < first || u > 8.4 || v < -0.1 || v > 1.74) return 0
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))

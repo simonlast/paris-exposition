@@ -332,7 +332,9 @@ function annex(f: Form) {
         [x, y - 0.3, z],
         [x, 0.03, z],
       ],
-      0.035,
-      14,
+      0.024,
+      12,
     )
+  // The western one starts in a square box under the eave (A45440).
+  f.box(west.x + 0.07, roofAt(west.z) - 0.33, west.z + 0.09, 0.2, 0.2, 0.16, 0.008)
 }

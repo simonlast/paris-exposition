@@ -1129,9 +1129,16 @@ function lamp(f: Form, x: number, z: number) {
   )
 }
 // Folding garden chair of slats on flat iron.
-export function chair(f: Form, x: number, z: number, bearing: number, slats = 0xcdbf97) {
+export function chair(
+  f: Form,
+  x: number,
+  z: number,
+  bearing: number,
+  slats = 0xcdbf97,
+  frame = 0x5c5a4c,
+) {
   f.at(x, 0, z, bearing, () => {
-    f.use('metal', 0x5c5a4c)
+    f.use('metal', frame)
     for (const s of [-0.19, 0.19]) {
       f.bar([s, 0, 0.24], [s, 0.84, -0.2], 0.022, 0.009)
       f.bar([s * 0.92, 0, -0.24], [s * 0.92, 0.45, 0.2], 0.022, 0.009)
