@@ -466,7 +466,7 @@ layout 2.5 · shape 2 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.
 6. The sky has a hard vertical break.
 
-**Next:** The medallion has no readable figures.
+**Next:** The square is paler than in the photograph.
 
 ## A45536
 
@@ -1353,7 +1353,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 04 roof verge and loft window | fail | fail | fish scales |
 | 05 climbers, bushes and beds | fail | fail | separate balls |
 
-**Next:** The left tree crosses the great window with a thick, dark trunk.
+**Next:** The left tree has the dense hanging crown of the photograph since 26 December, but its stem is still about twice as thick, and its boughs do not part from each other as clearly.
 
 ## A47910
 
