@@ -29,14 +29,14 @@ export function inTime(idle: () => Promise<unknown> | undefined, most: () => num
     },
     /** Call it after each picture. */
     handed() {
-      const done = idle()
-      if (!done) return
       under++
       const over = () => {
         under--
         if (under <= most()) next?.()
       }
-      done.then(over, over)
+      // The renderer hands over the last part of a picture once the page's own work is done
+      // (`present` in marquetry/gl.ts). Asked before that, the card would count it as finished too early.
+      Promise.resolve().then(idle).then(over, over)
     },
   }
 }
