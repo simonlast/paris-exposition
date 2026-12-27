@@ -87,6 +87,9 @@ const wider: Record<string, number> = {
   'Bedroom of the Collectionneur': 0.05,
   'Bathroom of the Collectionneur': 0.05,
 }
+// Every other box may end on the very face of a wall too. Rounding then gave each dot the light of the
+// room or of the street by chance, in stripes that came and went with every step (post office).
+const least = 0.02
 // Boxes that reach through the wall and also hold its outer face, which the light of the room
 // left black or brown in full day (Austria and the materials gallery, live in 36 and 37). How
 // deep that face lies in the box, in metres, on its sides west, east, north and south as the
@@ -271,7 +274,7 @@ ${list(
   'roomBox',
   found.map((r) => {
     const a = (r.turn * Math.PI) / 180
-    return [Math.cos(a), Math.sin(a), wider[r.name] ?? 0, r.slices]
+    return [Math.cos(a), Math.sin(a), wider[r.name] ?? least, r.slices]
   }),
   6,
 )}
