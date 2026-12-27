@@ -815,7 +815,8 @@ export const outerTrees: {
     z,
     height: 14 + ((i * 7) % 5),
     angle: i * 2.4,
-    width: 0.72,
+    // The fourth hangs over the right edge of A45450 only, clear of the front.
+    width: i === 3 ? 0.52 : 0.72,
     lift: earth(x, z),
   })),
   ...[

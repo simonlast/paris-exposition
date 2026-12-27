@@ -92,34 +92,76 @@ function ground(f: Form) {
         )
     }
 }
-// A stone of the rockery: a block with its corners knocked off, wider than it is tall.
+// A stone of the rockery: a ball cut by a dozen planes, with worn edges and a rough skin, wider than
+// it is tall.
 function rock(f: Form, x: number, y: number, z: number, size: number) {
-  const n = 9,
-    turn = 6.3 * f.random()
-  const tall = size * (0.5 + 0.35 * f.random()),
-    lean = 0.25 * (f.random() - 0.5)
-  const edge = Array.from({ length: n }, () => 0.72 + 0.45 * f.random())
-  const rows = [
-    [-0.5, 0.95],
-    [0.25, 1.04],
-    [0.72, 0.86],
-    [1, 0.52],
-  ]
-  const spot = (k: number, j: number): XYZ => {
-    const [h, r] = rows[j]
-    const a = (2 * Math.PI * (k % n)) / n + 0.25 * j
-    const out = size * r * edge[(k + (j > 2 ? 1 : 0)) % n]
+  const tall = size * (0.55 + 0.35 * f.random()),
+    turn = 6.3 * f.random(),
+    seed = 40 * f.random()
+  const cuts = Array.from({ length: 13 }, (_, i) => {
+    const up = i < 2 ? 0.9 : 1.7 * f.random() - 0.75,
+      a = 2.4 * i + f.random()
+    const flat = Math.sqrt(Math.max(0, 1 - up * up))
+    return [flat * Math.cos(a), up, flat * Math.sin(a), 0.68 + 0.3 * f.random()]
+  })
+  const [n, m] = size > 0.32 ? [22, 11] : [14, 7]
+  const reach = (p: number, q: number): XYZ => {
+    const d = [Math.sin(q) * Math.cos(p), Math.cos(q), Math.sin(q) * Math.sin(p)]
+    let near = 0
+    for (const [a, b, c, r] of cuts)
+      near += Math.max(0, (a * d[0] + b * d[1] + c * d[2]) / r) ** 14
+    const rough =
+      0.03 * Math.sin(5 * d[0] + 7 * d[1] + seed) * Math.sin(6 * d[2] - 4 * d[1] + seed) +
+      0.012 * Math.sin(17 * d[0] + seed) * Math.sin(15 * d[2] + 13 * d[1])
+    const r = near ** (-1 / 14) + rough
+    const [u, w] = [size * r * d[0], 0.72 * size * r * d[2]]
     return [
-      x + Math.cos(turn) * out * Math.cos(a) - Math.sin(turn) * 0.7 * out * Math.sin(a),
-      y + tall * (h + (h > 0 ? lean * Math.cos(a) : 0)),
-      z + Math.sin(turn) * out * Math.cos(a) + Math.cos(turn) * 0.7 * out * Math.sin(a),
+      x + Math.cos(turn) * u - Math.sin(turn) * w,
+      y + tall * (0.3 + 0.75 * r * d[1]),
+      z + Math.sin(turn) * u + Math.cos(turn) * w,
     ]
   }
+  // The lower quarter stays in the ground.
+  const at = (i: number, j: number): [number, number] => [
+    (2 * Math.PI * (i % n)) / n,
+    0.02 + (2.15 * j) / m,
+  ]
+  const spots: XYZ[][] = [],
+    out: Vector3[][] = []
+  for (let j = 0; j <= m; j++) {
+    spots.push(Array.from({ length: n + 1 }, (_, i) => reach(...at(i, j))))
+    out.push(
+      Array.from({ length: n + 1 }, (_, i) => {
+        const [p, q] = at(i, j)
+        const e = 0.05
+        const [a, b, c, d] = [reach(p + e, q), reach(p - e, q), reach(p, q + e), reach(p, q - e)]
+        const side = new Vector3(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        const down = new Vector3(c[0] - d[0], c[1] - d[1], c[2] - d[2])
+        return side.cross(down).normalize()
+      }),
+    )
+  }
   f.use('stone', [0x8d8674, 0x9c9583, 0x7b7565, 0xa59c86][Math.floor(4 * f.random())], f.vary(0.12))
-  for (let j = 1; j < rows.length; j++)
-    for (let k = 0; k < n; k++) f.quad(spot(k + 1, j - 1), spot(k, j - 1), spot(k, j), spot(k + 1, j))
-  const top: XYZ = [x, y + tall * 1.03, z]
-  for (let k = 0; k < n; k++) f.tri(top, spot(k + 1, 3), spot(k, 3))
+  for (let j = 0; j < m; j++)
+    for (let i = 0; i < n; i++)
+      for (const t of [
+        [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+        ],
+        [
+          [i, j],
+          [i + 1, j + 1],
+          [i, j + 1],
+        ],
+      ])
+        f.tri(
+          spots[t[0][1]][t[0][0]],
+          spots[t[1][1]][t[1][0]],
+          spots[t[2][1]][t[2][0]],
+          t.map(([a, b]) => out[b][a]),
+        )
 }
 const free = (x: number, z: number, room = 0) => {
   const [u, v] = toHome(x, z)
@@ -154,10 +196,10 @@ function rocks(f: Form) {
       }
     })
   // The upper pond runs over a low dam of stones into the next one.
-  for (let i = 0; i < 62; i++) {
+  for (let i = 0; i < 105; i++) {
     const t = f.random(),
       down = f.random()
-    const [x, z] = [-219.2 + 7.6 * t, -160.9 - 0.5 * t + 1.1 * down]
+    const [x, z] = [-218.6 + 7.2 * t, -160.9 - 0.5 * t + 1.2 * down]
     rock(f, x, upper.level - 0.2 - 0.62 * down * down, z, 0.24 + 0.3 * f.random())
   }
   // Larger ones up the banks, more on the west side, where the plan draws a wall of them.
@@ -259,47 +301,77 @@ export function valleyPlants() {
       const up = clamp((y + 1.9) / 1.9)
       shrub(a, b, 0.55 + 0.35 * r(), 0.75 + 0.9 * up * (0.5 + r()) + 0.3 * r())
     }
-  // Conifers on the left of the pond, whose boughs hang over the terrace in A45450.
+  // Conifers on the left of the pond, whose boughs hang over the terrace and hide the left third of
+  // the front in A45450, and dark ones behind the bed on its right.
   for (const [x, z, w, h] of [
-    [-218.3, -160.2, 1.5, 5.6],
-    [-220.6, -161.6, 1.6, 7.2],
+    [-217.8, -158.9, 2.3, 9.5],
+    [-220.6, -161.6, 1.9, 8.6],
     [-222.4, -164.4, 1.6, 6.4],
-    [-219.2, -157.6, 1.3, 3.6],
+    [-219.6, -157, 1.5, 4.6],
+    [-208.9, -176.2, 1.5, 6.6],
+    [-206.9, -176.6, 1.6, 7.4],
   ])
     conifer(x, z, w, h, earth(x, z))
   const low = (x: number, z: number) => earth(x, z) - 0.02
-  // Bamboo on the rocks between the ponds, irises along the edge, and the spotted laurel.
+  // A broad tuft of bamboo on the rocks between the ponds.
   grow(
     'bamboo',
     [
-      [-216.3, -160.3],
-      [-215.7, -160.1],
-      [-216.0, -159.9],
-      [-216.7, -160.1],
+      [-216.5, -160.3],
+      [-216.2, -160.1],
+      [-216.4, -159.9],
     ].map(([x, z]) => ({
       x,
       y: low(x, z),
       z,
-      size: 0.55 + 0.15 * r(),
-      height: 0.5 + 0.15 * r(),
+      size: 0.42 + 0.1 * r(),
+      height: 0.3 + 0.05 * r(),
       turn: 6.3 * r(),
     })),
   )
+  // Irises in two clumps, by the bow of the boat and at the foot of the gangway.
   grow(
     'waterSwords',
-    Array.from({ length: 22 }, (_, i) => {
-      const t = i / 21
-      const [x, z] = [-214.6 + 3.7 * t + 0.4 * (r() - 0.5), -160.5 - 0.9 * t + 0.5 * (r() - 0.5)]
-      return { x, y: low(x, z), z, size: 0.75 + 0.35 * r(), height: 0.8 + 0.4 * r(), turn: 6.3 * r() }
+    Array.from({ length: 17 }, (_, i) => {
+      const [a, b] = i < 9 ? [-214.3, -160.3] : [-212.35, -160.55]
+      const [x, z] = [a + 0.9 * (r() - 0.5), b + 0.4 * (r() - 0.5)]
+      return { x, y: low(x, z), z, size: 0.7 + 0.3 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() }
+    }),
+  )
+  // The laurel with pale spotted leaves, and a dark dense shrub between it and the gangway.
+  grow(
+    'laurel',
+    Array.from({ length: 7 }, (_, i) => {
+      const [x, z] = [-214.45 + 0.5 * Math.cos(2.4 * i) * Math.sqrt(i / 6), -159.4 + 0.4 * Math.sin(2.4 * i)]
+      return {
+        x,
+        y: low(x, z),
+        z,
+        size: 0.5 + 0.12 * r(),
+        height: 0.36 + 0.06 * r(),
+        turn: 6.3 * r(),
+        colour: 0xd8d8a8,
+      }
     }),
   )
   for (const [x, z, w, h] of [
-    [-213.7, -158.5, 0.55, 0.75],
-    [-212.6, -160.4, 0.6, 0.7],
-    [-211.9, -161, 0.55, 0.65],
-    [-213.4, -159.9, 0.5, 0.6],
+    [-213.6, -160.1, 0.5, 0.85],
+    [-213.1, -160.4, 0.55, 0.95],
+    [-212.75, -160.1, 0.45, 0.7],
+    [-213.2, -159.7, 0.45, 0.6],
   ])
-    shrub(x, z, w, h)
+    bush(x, z, w, h, low(x, z), true)
+  // The tall shrub that stands before the corner of the house, and the close ones behind the bed.
+  for (const [x, z, w, h] of [
+    [-210.35, -163.7, 0.75, 2.1],
+    [-210.0, -164.6, 0.7, 1.9],
+    [-209.9, -174.8, 0.9, 3],
+    [-208.8, -175, 1, 3.4],
+    [-207.7, -174.9, 1, 3.6],
+    [-206.7, -174.7, 0.9, 3.3],
+    [-205.9, -174.3, 0.8, 2.8],
+  ])
+    bush(x, z, w, h, low(x, z))
   // Pink heads in the bed on the right of the gangway.
   grow(
     'rhododendron',

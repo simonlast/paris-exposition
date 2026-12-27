@@ -173,14 +173,18 @@ export function earth(x: number, z: number) {
   for (const { line, level } of waters)
     if (inside(line, x, z)) return level - 0.2 - 0.6 * smooth(clamp(off(line, x, z) / 0.9))
   if (inside(walk, x, z)) return base
-  let far = off(walk, x, z),
-    low = base
+  const path = off(walk, x, z)
+  let far = path,
+    low = base,
+    pond = Infinity
   for (const { line, level } of waters) {
     const d = off(line, x, z)
+    pond = Math.min(pond, d)
     if (d < far) [far, low] = [d, level + 0.03]
   }
-  // A bank of stones, then a slope that eases off towards the street.
-  const rise = Math.min(1, far / 4.6)
+  // A bank of stones, then a slope that eases off towards the street. The strip between the walk
+  // and a pond stays as low as the walk: in A45450 it hides neither boat nor gangway.
+  const rise = Math.min(1, far / 4.6) * clamp((path + pond - 2.6) / 1.6)
   const bank = low * (1 - smooth(rise) * 0.55 - 0.45 * rise)
   // Along the edges of the hole it meets the street.
   const rim = Math.min(x - valley.west, valley.east - x, z - valley.north)

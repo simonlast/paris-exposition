@@ -127,7 +127,7 @@ const arch = { from: 3.72, to: 5.18, low: 2.66, spring: 3.2 }
 const doors = { from: 3.62, to: 5.28, low: floor, high: 2.36 }
 
 function walls(f: Form) {
-  f.use('roughcast', ochre)
+  f.use('limewash', ochre)
   const front = (s: number, y: number): XYZ => {
     // The corners are rounded.
     const e = Math.max(0, Math.abs(s) - (half - 0.16)) / 0.16
@@ -192,7 +192,7 @@ function walls(f: Form) {
     f.quad([c, d - 0.5, -0.34], [a, b - 0.5, -0.34], [a, b - 0.02, -0.34], [c, d - 0.02, -0.34])
     f.use('zinc', 0xa9a294)
     f.quad([a, b - 0.3, -0.34], [c, d - 0.3, -0.34], [c, d - 0.3, -deep], [a, b - 0.3, -deep])
-    f.use('roughcast', ochre)
+    f.use('limewash', ochre)
   }
   // From the eave of the bay in to the roof.
   for (const [s, t] of range(0.2, deep - 0.14, 20).flatMap((s, i, all) =>
@@ -202,7 +202,7 @@ function walls(f: Form) {
     f.quad(a, b, [half - 0.2, 5.6, b[2]], [half - 0.2, 5.6, a[2]])
   }
   // Two pale caps on the shoulders.
-  f.use('roughcast', white)
+  f.use('limewash', white)
   for (const [x, top] of [
     [-1.93, 6.55],
     [2.68, 6.9],
@@ -271,7 +271,7 @@ function walls(f: Form) {
       )
     f.bar([x(a, 3) + 0.03, arch.spring, -0.14 - a], [x(b, 3) + 0.03, arch.spring, -0.14 - b], 0.05)
     // The balcony before them, a low wall on a slab.
-    f.use('roughcast', ochre)
+    f.use('limewash', ochre)
     const edge = (k: number, out: number, y: number): XYZ => {
       const t = Math.PI * k
       return [half + 1.0 + out * Math.sin(t), y, -4.6 + 1.75 * Math.cos(t)]
@@ -290,7 +290,7 @@ function walls(f: Form) {
     for (const z of [-5.2, -4.7]) f.box(-half + 0.2, floor + 0.2, z, 0.04, 1.7, 0.36)
   }
   // The spout at the corner of the roof and the iron scroll that held a lamp.
-  f.use('roughcast', ochre)
+  f.use('limewash', ochre)
   f.tube(
     [
       [3.36, 5.4, -0.1],
@@ -324,7 +324,7 @@ function walls(f: Form) {
 // The porch goes a metre and a half into the house, to three glazed doors.
 function porchRoom(f: Form) {
   const { left, right, back, high } = porch
-  f.use('roughcast', ochre)
+  f.use('limewash', ochre)
   f.quad([left, floor, 0], [left, floor, back], [left, high, back], [left, high, 0])
   f.quad([right, floor, back], [right, floor, 0], [right, high, 0], [right, high, back])
   f.quad([left, high, back], [right, high, back], [right, high, 0], [left, high, 0])
@@ -353,7 +353,7 @@ const shell = (a: number, b: number, more = 0): XYZ => [
 ]
 function cover(f: Form) {
   const n = 40
-  f.use('roughcast', light, 0.96)
+  f.use('limewash', light, 0.96)
   for (let i = 0; i < n; i++) {
     const [a, b] = [(Math.PI * i) / n, (Math.PI * (i + 1)) / n]
     const [out, ins] = [2.12, 1.8]
@@ -443,7 +443,7 @@ function deck(f: Form) {
     range(from, to, count).forEach((b, i, all) => i && fn(all[i - 1], b))
   // The round terrace stands in the pond, ochre with a pale edge.
   arc(0, Math.PI, n, (a, b) => {
-    f.use('roughcast', ochre)
+    f.use('limewash', ochre)
     f.quad(
       rim(round, b, bed),
       rim(round, a, bed),
@@ -461,7 +461,7 @@ function deck(f: Form) {
   })
   // The seat before the porch, a step up, in a white wall with a planter at its foot.
   const [from, to] = [0.96, Math.PI - 0.96]
-  f.use('roughcast', white)
+  f.use('limewash', white)
   const face = (r: number, low: number, high: number, a: number, b: number, inner = false) =>
     inner
       ? f.quad(rim(r, a, low), rim(r, b, low), rim(r, b, high), rim(r, a, high))
@@ -490,7 +490,7 @@ function deck(f: Form) {
       rim(seat.r, a, -0.25),
       rim(seat.r, b, -0.25),
     )
-    f.use('roughcast', white)
+    f.use('limewash', white)
   })
   // Its two ends, and the floor.
   for (const e of [1, -1]) {
@@ -513,7 +513,7 @@ function deck(f: Form) {
     f.box(x((1.1 + 3.4) / 2), terrace, 0.44, 2.3, 0.82, 0.09, 0.015)
     f.use('mud', 0x3a2f25)
     f.box(x((1.1 + 3.4) / 2), terrace, 0.2, 2.26, 0.74, 0.42)
-    f.use('roughcast', white)
+    f.use('limewash', white)
   }
   f.use('stone', 0xb9a98a)
   arc(from - 0.35, to + 0.35, 20, (a, b) =>
@@ -529,7 +529,7 @@ function deck(f: Form) {
   const posts = [0.46, 0.83, 1.21, 1.65].map((k) => k * (Math.PI / 2) * 1 + 0.35)
   for (const a of posts) {
     const [x, , z] = rim(seat.r - seat.wall / 2, a, 0)
-    f.use('roughcast', white)
+    f.use('limewash', white)
     f.lathe(
       x,
       z,
@@ -559,7 +559,7 @@ function deck(f: Form) {
       f.tube([rim(seat.r - 0.08, t, 0.42), rim(seat.r - 0.08, t, 0.98)], 0.007, 4)
   })
   // The high wall that closes the terrace on the right, round at its end.
-  f.use('roughcast', ochre)
+  f.use('limewash', ochre)
   const high = (a: number) => {
     const t = clamp((0.79 - a) / 0.16)
     return terrace + 0.42 + 0.44 * Math.sqrt(1 - (1 - t) ** 2)
@@ -665,7 +665,7 @@ function bridge(f: Form) {
   ]
   for (let k = 0; k * 0.113 < long; k++) {
     const t = k * 0.113 + 0.055
-    f.bar(spot(t, -wide / 2, -0.015), spot(t, wide / 2, -0.015), 0.105, 0.03)
+    f.bar(spot(t - 0.052, 0, -0.015), spot(t + 0.052, 0, -0.015), wide, 0.03)
   }
   for (const s of [-0.4, 0.4]) f.bar(spot(0, s, -0.09), spot(long, s, -0.09), 0.07, 0.12)
   f.use('wood', 0xe3ddcf)
