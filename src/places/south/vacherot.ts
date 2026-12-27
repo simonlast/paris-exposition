@@ -412,9 +412,10 @@ function paving() {
     if (a * Math.cos(Math.PI / 8) + b * Math.sin(Math.PI / 8) < 2.1) return false
     return b < 1.45 || a + b < 5.75
   }
+  // The joints show as fine dark lines in A45500 and A46722S.
   const l = 0.22,
     w = 0.11,
-    gap = 0.005,
+    gap = 0.0055,
     y = court.floor + 0.004
   const brick = (x: number, z: number, W: number, D: number) => {
     if (!inside(x + W / 2, z + D / 2)) return
@@ -436,7 +437,7 @@ function paving() {
       z + gap,
     )
     tone
-      .setHex([0xaaa394, 0x9f9889, 0xb3ac9c, 0x979082, 0xa59d8d][Math.floor(roll() * 5)])
+      .setHex([0xb4afa4, 0xa9a499, 0xbdb8ac, 0xa19c92, 0xafa99d][Math.floor(roll() * 5)])
       .multiplyScalar(0.9 + 0.16 * roll())
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
@@ -1956,7 +1957,7 @@ function curtain() {
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
-  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
+  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0x79726a)
   const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
