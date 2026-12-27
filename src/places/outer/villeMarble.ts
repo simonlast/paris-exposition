@@ -14,7 +14,7 @@ import { brick, kerb, parterre, pot, strip } from './villePlan.ts'
 const white = 0xdbd5c8
 const gold = 0x8f8260
 const clay = [0xe0d4b8, 0xd8caac, 0xe7dcc4, 0xd3c5a6]
-const dusk = [0x9aa0a8, 0xa4a8ac, 0x9198a2]
+const dusk = [0x8b94a6, 0x969ead, 0x8089a0]
 
 export function villeMarble() {
   const f = new Form(36)
@@ -304,41 +304,52 @@ function edges(f: Form) {
       f.box(kerb.x, 0, z, 0.11, 0.155 + 0.006 * f.random(), 0.062, 0.006)
     }
 }
-// Wide pot of red clay on a block of pale brick.
+// Deep bowl of brown clay on a block of pale brick, whose top course lies on edge.
 function tub(f: Form) {
-  for (let j = 0; j < 9; j++)
-    for (let k = 0; k < 4; k++)
-      f.at(0, 0, 0, 90 * k, () => {
+  const { foot, rim } = pot
+  const course = 0.062
+  const rows = Math.round((foot - 0.13) / course)
+  for (let k = 0; k < 4; k++)
+    f.at(0, 0, 0, 90 * k, () => {
+      for (let j = 0; j < rows; j++)
         for (let i = 0; i < 4; i++) {
           f.use('stucco', clay[Math.floor(f.random() * 4)], f.vary(0.08))
-          f.box(-0.33 + 0.215 * i + (j % 2 ? 0.0 : 0.02), j * 0.062, 0.38, 0.207, 0.056, 0.1, 0.004)
+          f.box(-0.33 + 0.215 * i + (j % 2 ? 0 : 0.02), j * course, 0.38, 0.207, 0.056, 0.1, 0.004)
         }
-      })
+      for (let i = 0; i < 12; i++) {
+        f.use('stucco', clay[Math.floor(f.random() * 4)], f.vary(0.1))
+        f.box(-0.363 + 0.066 * i, rows * course, 0.335, 0.059, 0.125, 0.19, 0.004)
+      }
+    })
   f.use('stucco', clay[2])
-  f.box(0, 0, 0, 0.8, 0.565, 0.8)
-  f.use('stone', 0x8b5b41)
+  f.box(0, 0, 0, 0.8, rows * course + 0.115, 0.8)
+  f.use('stone', 0x94755c)
+  const high = rim - foot
   f.lathe(
     0,
     0,
     [
-      [0.565, 0.24],
-      [0.62, 0.32],
-      [0.8, 0.44],
-      [0.98, 0.485],
-      [1.03, 0.51],
-      [1.1, 0.51],
-      [1.11, 0.49],
-      [1.05, 0.45],
-    ],
-    36,
+      [0, 0],
+      [0, 0.21],
+      [0.06, 0.25],
+      [0.3, 0.35],
+      [0.6, 0.402],
+      [0.86, 0.415],
+      [0.9, 0.43],
+      [0.98, 0.432],
+      [1, 0.42],
+      [0.98, 0.385],
+      [0.9, 0.37],
+    ].map(([t, r]) => [foot + t * high, r]),
+    40,
   )
   f.use('mud', 0x3b3027)
   f.lathe(
     0,
     0,
     [
-      [1.06, 0.46],
-      [1.09, 0],
+      [rim - 0.07, 0.38],
+      [rim - 0.04, 0],
     ],
     24,
   )
@@ -473,22 +484,24 @@ export function villeMarbleGarden() {
     [69.2, 1.6],
   ])
     cone(x, brick.z + 1.0, 0.3, h, 0.05)
-  // The pot: leggy pelargoniums that hang over the rim.
+  // The pot: a loose heap of leaves with small blue flowers, and nasturtiums that hang over the rim.
   const r = dice(8, 8)
-  grow(
-    'leggy',
-    Array.from({ length: 13 }, (_, i) => {
-      const a = i * 2.39996
-      const q = 0.36 * Math.sqrt((i + 0.4) / 13)
+  const heaped = (n: number, wide: number, up: number, size: number, colours: number[]) =>
+    Array.from({ length: n }, (_, i): Seedling => {
+      const a = i * 2.39996 + r()
+      const q = wide * Math.sqrt((i + 0.4) / n)
       return {
         x: pot.x + q * Math.cos(a),
-        y: 1.06,
+        y: pot.rim + up,
         z: pot.z + q * Math.sin(a),
-        size: 0.8 + 0.25 * r(),
+        size: size * (0.85 + 0.3 * r()),
+        height: 0.9 + 0.5 * r(),
         turn: 6.3 * r(),
-        tilt: new Vector3(1.2 * q * Math.cos(a), 1, 1.2 * q * Math.sin(a)).normalize(),
-        colour: [0xb5534a, 0xc66a55, 0x6f78b8][i % 3],
+        tilt: new Vector3(1.3 * q * Math.cos(a), 1, 1.3 * q * Math.sin(a)).normalize(),
+        colour: colours[i % colours.length],
       }
-    }),
-  )
+    })
+  grow('petuniaLate', heaped(18, 0.36, -0.05, 1, [0x8d92c8, 0xd8d6e6]))
+  grow('ageratum', heaped(7, 0.32, -0.02, 1, [0x7d86c4, 0x8f97d2]))
+  grow('capucine', heaped(9, 0.4, -0.03, 1, [0xd9762c, 0xc9601f, 0xe08a35]))
 }

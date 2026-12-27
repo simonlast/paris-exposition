@@ -11,6 +11,7 @@ import { chair } from './alsace.ts'
 import { grille, portalDoor } from './villeIron.ts'
 import {
   attic,
+  low,
   beds,
   door,
   eave,
@@ -246,11 +247,14 @@ function side(f: Form, w: Wall) {
       }
   cornice(f, 0, long, ends, eave)
   for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w.steps, long < 20))
-  if (!w.plain)
+  // The narrow walls beside the cut corners have none.
+  if (!w.plain && long > 3)
     for (const [a, b] of marble(w))
       for (const x of [a + 0.42, b - 0.42])
         if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
-  // A low wall on the roof, set back a little.
+  // A low wall on the roof, set back a little. It is lower over the cut corners of the ends.
+  const cut = long > 3 && long < 6
+  const crest = cut ? low.wall : attic
   f.use('limewash', white, 1.02)
   run(
     f,
@@ -259,16 +263,17 @@ function side(f: Form, w: Wall) {
     ends,
     [
       [-0.12, eave + 0.2],
-      [-0.12, attic - 0.06],
-      [-0.08, attic - 0.05],
-      [-0.08, attic],
-      [-0.42, attic],
+      [-0.12, crest - 0.06],
+      [-0.08, crest - 0.05],
+      [-0.08, crest],
+      [-0.42, crest],
       [-0.42, eave + 0.2],
     ],
     false,
   )
-  if (long > 3 && long < 6)
-    for (const x of [0.35, long - 0.35]) f.box(x, attic - 0.05, -0.26, 0.95, 0.42, 0.42, 0.015)
+  if (cut)
+    for (const x of [0.35, long - 0.35])
+      f.box(x, crest - 0.05, -0.26, 0.95, low.block - crest + 0.05, 0.42, 0.015)
 }
 // The marble shows between the openings, clear of the bays. Pairs of its ends at the wall.
 function marble({ long, windows, bays }: Wall) {
@@ -411,11 +416,11 @@ function flower(f: Form, x: number, y: number, z: number, r: number) {
 }
 // Square tile with gilt scrolls: a disc between four corners (A45409S).
 function tile(f: Form) {
-  f.use('glaze', 0xa8864b)
+  f.use('glaze', 0xbf9d62)
   f.slab(rect(-0.21, 0.21, -0.21, 0.21), 0, 0.03, [rect(-0.18, 0.18, -0.18, 0.18)])
-  f.use('glaze', 0x6d4a26)
+  f.use('glaze', 0x8a6a40)
   f.slab(rect(-0.185, 0.185, -0.185, 0.185), 0, 0.01)
-  f.use('glaze', 0xb8965a)
+  f.use('glaze', 0xcaa96c)
   f.box(0, -0.05, 0.02, 0.1, 0.1, 0.03, 0.006)
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -1119,7 +1124,7 @@ export function villeGarden() {
             long / many + 0.06,
             0.4,
             0.3 + 0.16 * r(),
-            attic - 0.3,
+            low.wall - 0.3,
           )
       })
   }

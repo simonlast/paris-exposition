@@ -8,6 +8,8 @@ export const origin = { x: 208.9, z: -214.55, bearing: 22.1 }
 
 export const eave = 7.2
 export const attic = 8.55
+// The low wall over the cut corners at the ends, and the blocks on it (A45409S).
+export const low = { wall: 7.97, block: 8.2 }
 export const level = { sill: 0.5, plinth: 1.35, belt: 4.85, marble: 5.45 }
 // Half the outline from the portal to the back. The other half mirrors it.
 export const east: Point[] = [
@@ -86,9 +88,10 @@ export const portico = {
 } as const
 export const brick = {
   z: -14.6,
-  high: 2.3,
+  // Its top is 1.1 m over the eye of A45409S.
+  high: 3.17,
   runs: [
-    [33.7, 43.3],
+    [32.4, 43.3],
     [62.9, 69.8],
   ] as readonly Point[],
 }
@@ -100,7 +103,8 @@ export const parterre = {
   z: -6.0,
   cages: [0, 1, 2, 3, 4].map((k) => 46.1 + 3.65 * k),
 }
-export const pot = { x: 39.5, z: 0.6 }
+// At the head of the hedge: its block, and the rim over the ground.
+export const pot = { x: 40.5, z: 1.12, foot: 1.15, rim: 1.8 }
 // Trunks on plan VI, then height, turn and breadth of the crown.
 export const trees: readonly (readonly [number, number, number, number, number])[] = [
   [-22.3, 9.2, 14.2, 0.4, 0.8],
