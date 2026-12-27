@@ -16,6 +16,7 @@ test('No more pictures are handed over than the card gets through', async () => 
   assert.ok(!pictures.full(16), 'one may wait behind the one at work')
   pictures.handed()
   assert.ok(pictures.full(32))
+  await settled()
   card.shift().done()
   await settled()
   assert.ok(!pictures.full(48))
@@ -29,7 +30,7 @@ test('No more pictures are handed over than the card gets through', async () => 
   assert.ok(!pictures.full(96), 'a lost card holds nothing up')
 })
 
-test('A card that never answers does not stop the scene, and without one nothing waits', () => {
+test('A card that never answers does not stop the scene, and without one nothing waits', async () => {
   const pictures = inTime(
     () => new Promise(() => {}),
     () => 1,
@@ -44,6 +45,7 @@ test('A card that never answers does not stop the scene, and without one nothing
     () => 1,
   )
   for (let i = 0; i < 9; i++) without.handed()
+  await settled()
   assert.ok(!without.full(0))
 })
 
@@ -59,13 +61,29 @@ test('What waits goes on at the very moment when there is room, once', async () 
     went++
     pictures.then(undefined)
   })
+  await settled()
   card.shift()()
   await settled()
   assert.equal(went, 0, 'two are still under way behind it')
+  await settled()
   card.shift()()
   await settled()
   assert.equal(went, 1)
+  await settled()
   card.shift()()
   await settled()
   assert.equal(went, 1)
+})
+
+test('The card is asked only once the last part of the picture is on its way', async () => {
+  const order = []
+  const pictures = inTime(
+    async () => void order.push('asked'),
+    () => 1,
+  )
+  // As the renderer does while it draws.
+  Promise.resolve().then(() => order.push('presented'))
+  pictures.handed()
+  await settled()
+  assert.deepEqual(order, ['presented', 'asked'])
 })
