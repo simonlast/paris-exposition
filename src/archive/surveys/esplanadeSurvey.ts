@@ -247,6 +247,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 42.779,
     shift: 0.036,
     aspect: 960 / 712,
+    preview: true,
     scope: 'Fountain, kerbs, wall fountain and the house of Mulhouse · June flowers',
   },
   {

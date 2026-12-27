@@ -191,23 +191,6 @@ export const matches: Match[] = [
     stop: 0,
     ref: '76',
   },
-  {
-    // Solved on the windows, the masts and the arch of the niche: 20 points within 1 %.
-    id: 'A46152S',
-    name: 'Britain · Fountain niche',
-    x: -23.33,
-    z: -71.2,
-    y: 2.05,
-    yaw: -55.22,
-    pitch: -1.6,
-    roll: -0.11,
-    fov: 45.14,
-    shift: 0.243,
-    eye: 1.6,
-    aspect: 593 / 800,
-    stop: 0,
-    ref: '76',
-  },
 ]
 // One navigation order for the contact sheet, comparison dialog and next photo.
 export const comparisonViews: Match[] = [
