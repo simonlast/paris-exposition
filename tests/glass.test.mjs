@@ -466,3 +466,27 @@ test('What glass mirrors may be coarser straight on, and not at a glancing view'
   // The nearest is the largest, so it says how fine all must be.
   assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })
+
+test('Whoever walks past small windows never sees one lose its own mirror between two turns', () => {
+  // Six panes, each turned a little, so that each needs a mirror of its own.
+  const { scene, sheets } = street(
+    ...[0, 1, 2, 3, 4, 5].map((i) => [2.6 * i - 6, 1.6, -9, 1.6, 2, (i - 3) * 0.011]),
+  )
+  const mirrors = windowMirrors(scene, sheets),
+    renderer = recorder(),
+    eye = new T.PerspectiveCamera(50, 1.54, 0.12, 2500)
+  renderer.domElement = { width: 3024, height: 1964 }
+  const step = (x) => {
+    eye.position.set(x, 1.62, 0)
+    const frustum = look(eye, [x, 1.62, -9])
+    drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
+  }
+  for (let i = 0; i < 60; i++) step(-1)
+  const own = sheets.filter((s) => s.trust === 1)
+  assert.ok(own.length >= 3, `${own.length} windows have a mirror`)
+  // Two metres a second.
+  for (let i = 1; i <= 60; i++) {
+    step(-1 + i / 30)
+    for (const s of own) if (s.material.visible) assert.equal(s.trust, 1, `frame ${i}`)
+  }
+})

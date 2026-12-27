@@ -57,8 +57,10 @@ const full = 2.4 * least
 const own = { clear: [240, 360], coat: [36, 72] }
 // From here on it gets its first one as soon as a large window does.
 const plain = { clear: 360, coat: 160 }
-// A picture this many pixels behind beside an edge is worse than that of the street.
-const outlived = 40
+// How far the eye may have gone since a small window's picture was taken, for each metre to
+// the glass, before the picture of the street comes nearer the truth. A limit of a few pixels
+// let each mirror fade away between its turns, and all of them came back when one stopped.
+const outlived = 0.5
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
@@ -850,7 +852,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
-      const holds = fresh && parted < outlived
+      const holds = fresh && moved < outlived * near
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
       if (!fresh) s.trust = 0
       // Above 1 it never asks for the street, not even where its picture ends.
