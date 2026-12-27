@@ -10,6 +10,7 @@ import { moserFloor } from '../places/outer/moserPlan.ts'
 import { lawns as lawnPlots } from './lawns.ts'
 import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
+import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { nearShape } from './nearShapes.ts'
 import { needles } from './sprigs.ts'
@@ -3482,11 +3483,18 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
   }
   // Whether the lawns are laid out for a pool just now, and not for the visitor.
   let elsewhere = false
-  const show = (eye: T.Vector3, zoom = 1, forPool = false) => {
+  const show = (eye: T.Vector3, zoom = 1, forPool?: ForPool) => {
     // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
     if (forPool && pieces) {
+      // The visitor's image under the water is as far from every blade as the visitor is. Laying out
+      // plants for it, and again for the visitor, made all leaves within reach anew in each picture.
+      if (forPool === 'mirror' && Math.hypot(eye.x - shownFor.x, eye.z - shownFor.z) < 0.01) {
+        if (elsewhere) lawns(shownFor)
+        elsewhere = false
+        return
+      }
       elsewhere = true
-      return lawns(eye, true)
+      return lawns(eye, forPool === 'side')
     }
     // All of it only depends on where the visitor stands.
     if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {

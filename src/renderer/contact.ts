@@ -378,7 +378,9 @@ export function contactPass() {
      vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
      vec3 delta=distant(u)-p;
      float d=length(delta);
-     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
+     // What leaves the picture takes its shade along little by little, not from one step to the next.
+     vec2 rim=min(u,1.-u);
+     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d))*smoothstep(0.,.1,min(rim.x,rim.y));
     }
     }
     #pragma unroll_loop_end
