@@ -20,6 +20,7 @@ import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { housed } from './shadow.ts'
+import { stretched } from './stretched.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -56,6 +57,9 @@ export const look = {
 // The pixel read from each block of four by four.
 const reach = 2
 // The contact shade around a pixel, smoothed over its own surface.
+/** How much more the picture is sharpened for each dot of the scene that it lacks. */
+const lacking = 4
+
 const contactShade = `
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
@@ -65,7 +69,7 @@ const contactShade = `
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
    float settled(){
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
+    ivec2 last=textureSize(shade,0)-1,at=ivec2(st*vec2(last+1));
     vec2 here=texelFetch(shade,at,0).xy;
     if(here.y<1./160.)return 1.;
     float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
@@ -136,6 +140,9 @@ export function contactPass() {
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
+    // The scene laid out over all dots of the picture, and the size of one of those.
+    drawn: { value: target.texture },
+    dots: { value: new T.Vector2() },
     crisp: { value: 0 },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
@@ -186,7 +193,7 @@ export function contactPass() {
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
@@ -263,8 +270,8 @@ export function contactPass() {
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
+     vec3 e=squeeze(textureLod(steady,st+vec2(dots.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(dots.x,0.),0.).rgb);
+     vec3 n=squeeze(textureLod(steady,st+vec2(0.,dots.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,dots.y),0.).rgb);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
@@ -273,6 +280,8 @@ export function contactPass() {
      // Only as much as earlier frames have softened it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
      float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     // And as much as it lacks where the scene has fewer dots than the picture.
+     kept+=${lacking.toFixed(1)}*(pixels.x/dots.x-1.);
      source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
@@ -558,6 +567,7 @@ export function contactPass() {
   }
   const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms, contactShade)
+  const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
@@ -574,6 +584,8 @@ export function contactPass() {
     time = 0,
     part = whole,
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
+    // With how many dots the scene is drawn for one of the picture's, along each side.
+    across = 1,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -611,7 +623,10 @@ export function contactPass() {
     uniforms.part.value.copy(part)
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
-    const { width, height } = renderer.domElement
+    const { width: wide, height: high } = renderer.domElement
+    const fewer = larger.can(renderer) ? Math.min(1, across) : 1
+    const width = Math.floor(wide * fewer),
+      height = Math.floor(high * fewer)
     // Only the near-field contact pass samples the resolved depth.
     target.resolveDepthBuffer = strength > 0
     target.setSize(width, height)
@@ -621,6 +636,7 @@ export function contactPass() {
     uniforms.ray.value.set(2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5])
     uniforms.depth.value.set(2 * m[11], m[15] - m[11])
     uniforms.pixels.value.set(1 / width, 1 / height)
+    uniforms.dots.value.set(1 / wide, 1 / high)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     renderStatic(renderer, scene, camera)
@@ -679,7 +695,9 @@ export function contactPass() {
       uniforms.opened.value = next.texture
       eyes.reverse()
     }
-    uniforms.steady.value = steady.render(renderer, camera, width, height, time)
+    uniforms.drawn.value =
+      width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
+    uniforms.steady.value = steady.render(renderer, camera, wide, high, time)
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)
     if (probe?.tells) {
