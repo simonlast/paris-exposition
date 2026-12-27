@@ -29,6 +29,8 @@ export type Ask =
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number; later?: boolean }
+  /** Somebody goes to one that has none. */
+  | { leave: true }
   /**
    * A file like those has the outlines of the whole scene, and goes by the number 0. What is furthest
    * off without comes at once, the rest with `true`.
@@ -96,6 +98,11 @@ async function serve(port: MessagePort, need: Need) {
 
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
+// Pieces of a file that is fetched as a whole. They need no line, so they wait behind nobody who does.
+const given = wishes(64)
+// While the file of a place comes nothing else may slow it down: until its first complete picture is
+// there only what all else waits for, and then what is this many times too rough in view as well.
+const plain = 4
 let around: ReturnType<typeof nearby> | undefined
 // How many parts that somebody waits for are on the line.
 let onLine = 0
@@ -267,6 +274,16 @@ async function outline(file: string) {
 async function goTo(place: string, of: number, later = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
+  let least = foremost,
+    free = later
+  const alone = () => goal === mine && wanted.only(free ? -Infinity : least)
+  alone()
+  // Nobody sees anything before, and the door waits for what the file lacks as well.
+  if (later)
+    void released.then(() => {
+      free = false
+      alone()
+    })
   onLine++
   try {
     const { signal } = mine.stop
@@ -282,6 +299,8 @@ async function goTo(place: string, of: number, later = false) {
     if (last >= 0 && all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
+    least = plain
+    alone()
     post({ complete: of })
     await all.whole
   } catch (error) {
@@ -290,6 +309,8 @@ async function goTo(place: string, of: number, later = false) {
     post({ steps: new Map(), of })
   } finally {
     onLine--
+    least = -Infinity
+    alone()
     post({ there: of })
   }
 }
@@ -329,6 +350,11 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
   if ('looks' in data) return looks()
+  if ('leave' in data) {
+    goal?.stop.abort()
+    goal = undefined
+    return wanted.only(-Infinity)
+  }
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
@@ -353,13 +379,16 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     const { shape, where } = data
     if (where) places.set(shape, where)
     if ('step' in data) asked.set(id, [shape, data.step])
-    const add = () =>
-      wanted.add(id, by, () =>
-        bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
-      )
-    // There are more outlines than may be under way, so they take their turn once they are here.
-    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
-    else add()
+    if ('step' in data) wanted.add(id, by, () => bring(id, shape, data.step).finally(() => gone(id)))
+    else {
+      const { cut } = data
+      const add = () => given.add(id, by, () => bring(id, shape, cut))
+      // There are more than may be under way, so they take their turn once they are here.
+      const file = cut.of ? (cut.of === goal?.of ? goal.coming : undefined) : outlines
+      const here = file?.part(cut.part)
+      if (here) void here.then(add)
+      else add()
+    }
   } else if (wanted.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
