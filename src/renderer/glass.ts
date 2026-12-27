@@ -47,16 +47,20 @@ type Sheet = {
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
+// How large a window looks is counted for a picture this high, whatever the screen has. Fewer
+// dots are drawn while one moves than at rest. Counted in those, a whole row of windows went
+// over to a mirror of its own at the moment one stopped, and from bright to dark.
+const counted = 1000
 // Pixels across, below which a window is a glint of plain daylight.
-const least = 5
+const least = 2.5
 // From here on it shows what stands opposite and nothing of the plain daylight.
 const full = 2.4 * least
 // Pixels across, from which a window begins to show a mirror of its own, and from which it
 // shows nothing else. Below that it takes the picture of the street that its neighbours share.
 // Clear glass sends back so little that this can hardly be told from a mirror until it is large.
-const own = { clear: [240, 360], coat: [36, 72] }
+const own = { clear: [120, 180], coat: [18, 36] }
 // From here on it gets its first one as soon as a large window does.
-const plain = { clear: 360, coat: 160 }
+const plain = { clear: 180, coat: 80 }
 // How far the eye may have gone since a small window's picture was taken, for each metre to
 // the glass, before the picture of the street comes nearer the truth. A limit of a few pixels
 // let each mirror fade away between its turns, and all of them came back when one stopped.
@@ -80,8 +84,6 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
 const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 6, gone: 0.18 } }
-// Those of a large window are counted for a picture this high, as a finer one shows a gap no wider.
-const counted = 1000
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
 // what is wrong in it is as faint. So there a large window may lag by up to these times as much.
 const faint = { missing: 4, gone: 2 }
@@ -786,7 +788,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       for (const p of panes) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
     // A still picture shows even these with what they mirror.
-    const size = eye.projectionMatrix.elements[5] * height * 0.5
+    const size = eye.projectionMatrix.elements[5] * counted * 0.5
     const glint = farOnes(from, still ? Infinity : size)
     const shared = middling(from, still ? Infinity : size)
     for (const s of sheets) {
@@ -816,7 +818,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const looked = turns ? s.panes.filter((p) => !hidden?.(p.box)) : panes
       const { drawn, part, parts } = find(s, eye, looked, fold)
       if (!parts.length) continue
-      const across = span(panes, from) * lens[5] * height * 0.5
+      const across = span(panes, from) * size
       s.material.visible = true
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
