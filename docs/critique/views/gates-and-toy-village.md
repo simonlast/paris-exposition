@@ -420,7 +420,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 | 05 loggia arches | fail | fail | faceted arches |
 | 06 bed at the foot | fail | fail | same rosettes |
 
-**Next:** The relief is made of round lumps. The photograph shows a shallow, carved figure.
+**Next:** The words beside the arms over the porch stand grey. In the photograph they are bright before a dark niche.
 
 ## A45613S
 
