@@ -2,9 +2,10 @@ import * as T from 'three'
 import { arrivePart, unzip } from '../loading/arrive.ts'
 import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { airName, airStart } from './name.ts'
-import { litFrom } from './hues.ts'
+import { brightStops, litFrom } from './hues.ts'
 import { readCells, type Cells } from './cells.ts'
 import { cellsBeside } from './cellsBeside.ts'
+import { tooBright } from './covered.ts'
 
 // The soft light of the walk, traced ahead and kept in cells of the air (docs/soft-light.md): how much comes from
 // all sides, and where most of it comes from. Each surface takes what falls on its own side, whatever it is: a
@@ -70,6 +71,7 @@ const came = new Map<string, Cells>()
 const asked = new Set<string>()
 // Those of the place somebody is about to be.
 let goal = new Set<string>()
+let heading: { x: number; z: number } | undefined
 const nameOf = (level: number, x: number, z: number) => [level, x, z].join()
 
 /** The names of all blocks that belong around a place, each with how far off it is in blocks. */
@@ -140,6 +142,7 @@ export function expectAir({ x, z }: { x: number; z: number }) {
   if (!start) return
   const names = blocksAround(start.cells, x, z).map(({ name }) => name)
   goal = new Set(names)
+  heading = { x, z }
   void fetchBlocks(names)
 }
 
@@ -184,6 +187,33 @@ export function airWalk(renderer: T.WebGLRenderer) {
   const whole = readCells(first, [wide, block, wide])
   send(last, 0, 0, wide, [whole.light, whole.way])
   first = new Uint8Array(0)
+  // Until the finer cells stand in a room, the coarsest around it are darkened by as much as they are too bright
+  // there. Once the finer ones cover them nobody sees them, and they get their own light back.
+  const coarse = whole.light
+  let dimmed: { i: number; k: number; stops: number } | undefined
+  function dim(to?: { x: number; z: number; stops: number }) {
+    const around = to && {
+      i: Math.floor(to.x / cells[last] - 0.5) - 1,
+      k: Math.floor(to.z / cells[last] - 0.5) - 1,
+      stops: to.stops,
+    }
+    if (around?.i === dimmed?.i && around?.k === dimmed?.k && around?.stops === dimmed?.stops) return
+    const column = new Uint8Array(4 * block)
+    for (const [patch, stops] of [
+      [dimmed, 0],
+      [around, around?.stops ?? 0],
+    ] as const)
+      for (let n = 0; patch && n < 16; n++) {
+        const [x, z] = [patch.i + (n % 4), patch.k + (n >> 2)].map((v) => ((v % wide) + wide) % wide)
+        for (let y = 0; y < block; y++) {
+          const at = 4 * (x + wide * (y + block * z))
+          column.set(coarse.subarray(at, at + 4), 4 * y)
+          column[4 * y] = Math.max(0, column[4 * y] - (stops * 255) / brightStops)
+        }
+        send(last, x, z, 1, [column])
+      }
+    dimmed = around
+  }
   const none = new Uint8Array(4 * block ** 3)
   for (let level = 0; level < last; level++)
     for (let place = 0; place < 25; place++)
@@ -280,6 +310,11 @@ export function airWalk(renderer: T.WebGLRenderer) {
       }
       if (sent && wanted) window.dispatchEvent(new Event('picture'))
       spread(x, z, step, pace.slowly)
+      const at = !flies || far > 60 ? { x, z } : heading
+      const lit = reach.slice(0, last).every(({ y }) => y >= 1)
+      const stops =
+        !at || lit || y > 6 || Math.hypot(at.x - x, at.z - z) > 40 ? 0 : tooBright(at.x, at.z)
+      dim(at && stops ? { ...at, stops } : undefined)
       begun = true
     },
     waits: () => wanted + asked.size,
