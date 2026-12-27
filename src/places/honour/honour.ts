@@ -89,7 +89,8 @@ function gate() {
         ironPier()
         finish('paint', () => put('barrier', barrier, -0.78, 0, 0.1, iron))
       })
-      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
+      // The broad flat face of the casting looks away from the avenue.
+      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * -90, () => {
         put('frame', () => frame(), 0, 0, 0, staff)
         put('frame-slots', () => frame(true), 0, 0, 0, deep)
         put('fountains', () => fountains(false), 0, 0, 0, screen)
