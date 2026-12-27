@@ -438,3 +438,50 @@ test('What glass mirrors may be coarser straight on, and not at a glancing view'
   // The nearest is the largest, so it says how fine all must be.
   assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })
+
+test('Whoever walks past small windows never sees one lose its own mirror between two turns', () => {
+  // Six panes, each turned a little, so that each needs a mirror of its own.
+  const { scene, sheets } = street(
+    ...[0, 1, 2, 3, 4, 5].map((i) => [2.6 * i - 6, 1.6, -9, 1.6, 2, (i - 3) * 0.011]),
+  )
+  const mirrors = windowMirrors(scene, sheets),
+    renderer = recorder(),
+    eye = new T.PerspectiveCamera(50, 1.54, 0.12, 2500)
+  renderer.domElement = { width: 3024, height: 1964 }
+  const step = (x) => {
+    eye.position.set(x, 1.62, 0)
+    const frustum = look(eye, [x, 1.62, -9])
+    drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
+  }
+  for (let i = 0; i < 60; i++) step(-1)
+  const own = sheets.filter((s) => s.trust === 1)
+  assert.ok(own.length >= 3, `${own.length} windows have a mirror`)
+  // Two metres a second.
+  for (let i = 1; i <= 60; i++) {
+    step(-1 + i / 30)
+    for (const s of own) if (s.material.visible) assert.equal(s.trust, 1, `frame ${i}`)
+  }
+})
+
+test('A window mirrors the same with few dots in motion and with all of them at rest', () => {
+  // A row in one plane, looked at from ever further away.
+  const { scene, sheets } = street(...[0, 1, 2, 3, 4].map((i) => [3 * i, 1.6, -9, 1.6, 2, 0]))
+  const mirrors = windowMirrors(scene, sheets),
+    renderer = recorder(),
+    eye = new T.PerspectiveCamera(55, 1.54, 0.12, 2500)
+  const kinds = new Set()
+  for (let away = 6; away < 40; away += 1.5) {
+    eye.position.set(-away, 1.62, -6)
+    const frustum = look(eye, [6, 1.62, -9])
+    // How much of its own mirror each shows, once it has settled.
+    const [moving, resting] = [1248, 1964].map((height) => {
+      renderer.domElement = { width: Math.round(1.54 * height), height }
+      for (let i = 0; i < 30; i++)
+        drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
+      return sheets.map((s) => (s.material.visible ? s.material.uniforms.trust.value : 0))
+    })
+    assert.deepEqual(moving, resting, `${away} m away`)
+    kinds.add(moving[0])
+  }
+  assert.ok(kinds.has(0) && kinds.has(2), 'both kinds are met')
+})

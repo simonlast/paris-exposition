@@ -47,16 +47,24 @@ type Sheet = {
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
+// How large a window looks is counted for a picture this high, whatever the screen has. Fewer
+// dots are drawn while one moves than at rest. Counted in those, a whole row of windows went
+// over to a mirror of its own at the moment one stopped, and from bright to dark.
+const counted = 1000
 // Pixels across, below which a window is a glint of plain daylight.
-const least = 5
+const least = 2.5
+// From here on it shows what stands opposite and nothing of the plain daylight.
+const full = 2.4 * least
 // Pixels across, from which a window begins to show a mirror of its own, and from which it
 // shows nothing else. Below that it takes the picture of the street that its neighbours share.
 // Clear glass sends back so little that this can hardly be told from a mirror until it is large.
-const own = { clear: [240, 360], coat: [36, 72] }
+const own = { clear: [120, 180], coat: [18, 36] }
 // From here on it gets its first one as soon as a large window does.
-const plain = { clear: 360, coat: 160 }
-// A picture this many pixels behind beside an edge is worse than that of the street.
-const outlived = 40
+const plain = { clear: 180, coat: 80 }
+// How far the eye may have gone since a small window's picture was taken, for each metre to
+// the glass, before the picture of the street comes nearer the truth. A limit of a few pixels
+// let each mirror fade away between its turns, and all of them came back when one stopped.
+const outlived = 0.5
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
@@ -75,10 +83,10 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // Only what one thing hides behind another is missing then, and the grain grows coarser. This
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
-const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 1, gone: 0.03 } }
+const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 6, gone: 0.18 } }
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
 // what is wrong in it is as faint. So there a large window may lag by up to these times as much.
-const faint = { missing: 8, gone: 4 }
+const faint = { missing: 4, gone: 2 }
 // What stands opposite is taken to be between this far from the glass and that.
 const opposite = [3, 60]
 // Pixels that a picture reaches past its panes, for what comes into them on the way.
@@ -378,8 +386,35 @@ type Sheets = Sheet[] & { street: Street }
 // Windows so far away that they are a glint of plain daylight, whatever stands opposite. From
 // the air that is nearly every one, so all of one shape are drawn at once. Only where the
 // visitor stands decides which they are, so nothing changes when the eye turns.
-export function glints(scene: T.Scene, sheets: Sheets) {
-  const dull = new Set<Sheet>()
+export const glints = (scene: T.Scene, sheets: Sheets) =>
+  together(scene, sheets, 'shop windows far away', (s, size, away) => s.widest * size < least * away)
+
+// Windows large enough to show the street, and too small for a mirror of their own. They differ
+// only in the spot whose picture they look into, so they are drawn at once as well.
+function streetOnly(scene: T.Scene, sheets: Sheets) {
+  const { street } = sheets
+  return together(
+    scene,
+    sheets,
+    'shop windows with the street',
+    (s, size, away) => {
+      const across = (s.widest * size) / Math.max(away, 1e-3)
+      return across >= full && across <= own[s.coat ? 'coat' : 'clear'][0]
+    },
+    street,
+  )
+}
+
+// Draws the windows at once for which `are` holds, where `away` is how far off the nearest of a
+// plane is. With `street` each pane knows its spot, and shows what lies opposite.
+function together(
+  scene: T.Scene,
+  sheets: Sheets,
+  name: string,
+  are: (s: Sheet, size: number, away: number) => boolean,
+  street?: Street,
+) {
+  const chosen = new Set<Sheet>()
   const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
   for (const s of sheets)
     for (const p of s.panes) {
@@ -395,9 +430,18 @@ export function glints(scene: T.Scene, sheets: Sheets) {
       first.material.uniforms.daylight.value,
       sheets.street.uniforms,
     )
+  if (street && material) material.uniforms.shown.value = 1
   const sets = [...shapes].map(([shape, panes]) => {
-    const mesh = new T.InstancedMesh(shape, material, panes.length)
-    mesh.name = 'shop windows far away'
+    const own = street
+      ? withSpots(
+          shape,
+          panes.map(({ p }) => p),
+        )
+      : shape
+    const mesh = new T.InstancedMesh(own, material, panes.length)
+    mesh.name = name
+    // Before the nearer windows, which may stand in front of these.
+    if (street) mesh.renderOrder = -1
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.layers.set(3)
     mesh.frustumCulled = false
@@ -409,30 +453,32 @@ export function glints(scene: T.Scene, sheets: Sheets) {
   let tall = 0
   /** `size` is how many pixels a metre fills at a distance of one. */
   return (eye: T.Vector3, size: number) => {
-    if (from.equals(eye) && tall === size) return dull
+    if (from.equals(eye) && tall === size) return chosen
     from.copy(eye)
     tall = size
     let changed = false
     for (const s of sheets) {
-      const far = s.widest * size < least * s.box.distanceToPoint(eye)
-      if (far === dull.has(s)) continue
+      const now = are(s, size, s.box.distanceToPoint(eye))
+      if (now === chosen.has(s)) continue
       changed = true
-      if (far) dull.add(s)
-      else dull.delete(s)
+      if (now) chosen.add(s)
+      else chosen.delete(s)
     }
-    if (!changed) return dull
+    if (!changed) return chosen
     for (const { mesh, panes } of sets) {
       let n = 0
       for (const { s, p } of panes) {
-        if (!dull.has(s)) continue
+        if (!chosen.has(s)) continue
         p.mesh.getMatrixAt(p.index, m)
+        if (street) mesh.geometry.attributes.opposed.setX(n, p.spot)
         mesh.setMatrixAt(n++, m)
       }
+      if (street) mesh.geometry.attributes.opposed.needsUpdate = true
       mesh.count = n
       mesh.visible = n > 0
       mesh.instanceMatrix.needsUpdate = true
     }
-    return dull
+    return chosen
   }
 }
 
@@ -602,7 +648,8 @@ export type WindowUpdate = {
 }
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
-  const farOnes = glints(scene, sheets)
+  const farOnes = glints(scene, sheets),
+    middling = streetOnly(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   mirror.layers.set(0)
@@ -679,18 +726,28 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // How large the largest pane looks, as metres across by metres away.
   const span = (panes: Pane[], from: T.Vector3) =>
     Math.max(...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)))
-  // How far a large window may lag, by the share of the light that its glass sends back to the
-  // eye. The slanted look into the farthest pane gets the most.
-  function bearing(s: Sheet, panes: Pane[], from: T.Vector3) {
-    if (s.coat) return lag.large
-    let strong = 0
+  // What the nearest of what stands opposite may have shifted against the farthest, in pixels, which
+  // the depth of the picture can't make good. `tall` is what the eye's way takes up a metre off.
+  const apart = (tall: number, near: number) =>
+    tall * (1 / (near + opposite[0]) - 1 / (near + opposite[1]))
+  // How far a window lags behind the eye, against what it may. In a large one each pane counts by
+  // the share of the light that its glass sends back: the slanted look into a far pane gets the
+  // most of it, but a step also shifts less there.
+  function lags(s: Sheet, panes: Pane[], from: T.Vector3, moved: number, lens: number) {
+    let most = 0
     for (const { box } of panes) {
+      const near = box.distanceToPoint(from)
       const straight = Math.abs(box.getCenter(middle).sub(from).normalize().dot(s.normal))
       const face = 0.03 + 0.97 * (1 - Math.min(1, straight)) ** 5
-      strong = Math.max(strong, (2 * face) / (1 + face))
+      const strong = s.coat ? 1 : (2 * face) / (1 + face)
+      const more = (limit: number) => T.MathUtils.clamp(0.5 / strong, 1, limit)
+      most = Math.max(
+        most,
+        apart((moved * lens * counted) / 2, near) / (lag.large.missing * more(faint.missing)),
+        moved / (lag.large.gone * more(faint.gone) * near),
+      )
     }
-    const more = (most: number) => T.MathUtils.clamp(0.5 / strong, 1, most)
-    return { missing: lag.large.missing * more(faint.missing), gone: lag.large.gone * more(faint.gone) }
+    return most
   }
   const foldOver = (s: Sheet) => (p: T.Vector3) =>
     corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
@@ -731,13 +788,20 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       for (const p of panes) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
     // A still picture shows even these with what they mirror.
-    const glint = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
+    const size = eye.projectionMatrix.elements[5] * counted * 0.5
+    const glint = farOnes(from, still ? Infinity : size)
+    const shared = middling(from, still ? Infinity : size)
     for (const s of sheets) {
       s.material.visible = false
       if (glint.has(s)) continue
       if (from.dot(s.normal) - s.offset < 0.01) continue
       const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
       if (!panes.length) continue
+      if (shared.has(s)) {
+        s.material.uniforms.trust.value = s.trust = 0
+        ask(panes)
+        continue
+      }
       const fold = foldOver(s)
       pastScreen(eye)
       // While the eye turns, a little of what comes into view next, or a pane at the edge
@@ -754,14 +818,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const looked = turns ? s.panes.filter((p) => !hidden?.(p.box)) : panes
       const { drawn, part, parts } = find(s, eye, looked, fold)
       if (!parts.length) continue
-      const across = span(panes, from) * lens[5] * height * 0.5
+      const across = span(panes, from) * size
       s.material.visible = true
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const { shown, trust } = s.material.uniforms
       const glassy = s.coat ? 'coat' : 'clear',
         [begins, alone] = own[glassy]
-      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
+      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, full)
       if (across < least && !still) continue
       const most = still ? 1 : T.MathUtils.smoothstep(across, begins, alone)
       if (most < 1) ask(panes)
@@ -783,13 +847,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const tall = (moved * lens[5] * height) / 2
       const shift = tall / Math.max(near, 1e-3)
       // And how far the nearest of it against the farthest, which its depth can't make good.
-      const [close, away] = opposite,
-        bears = small ? lag.small : bearing(s, panes, from)
-      const parted = tall * (1 / (near + close) - 1 / (near + away))
+      const parted = apart(tall, near)
+      const lagging = small
+        ? Math.max(parted / lag.small.missing, moved / (lag.small.gone * near))
+        : lags(s, panes, from, moved, lens[5])
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
-      const holds = fresh && parted < outlived
+      const holds = fresh && moved < outlived * near
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
       if (!fresh) s.trust = 0
       // Above 1 it never asks for the street, not even where its picture ends.
@@ -801,12 +866,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (kept && (small || panes.every((p) => s.shows.has(p)))) {
         if (!turned && !moved) continue
         if (small && shift < 0.25 && turned < 0.12) continue
-        if (
-          !rests &&
-          parted < bears.missing &&
-          moved < bears.gone * near &&
-          turned < (small ? 0.4 : 0.12)
-        ) {
+        if (!rests && lagging < 1 && turned < (small ? 0.4 : 0.12)) {
           dull = true
           continue
         }

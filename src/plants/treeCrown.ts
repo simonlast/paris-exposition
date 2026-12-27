@@ -744,6 +744,29 @@ type Near = Sorted & {
   /** The message that asked to sort it anew, until that is done. */
   waits?: Wish
 }
+/** Bunches of a tree, `from` one `to` another: of those shown far off, or of `bunches` close by. */
+type Part = {
+  row: number
+  from: number
+  to: number
+  /** For those far off, how many balls fit already and in which room. */
+  ready?: number
+  held?: number
+  bunches?: Float32Array
+  /** The sides of the picture that cut through it. They leave out other bunches in every picture. */
+  cut?: T.Plane[]
+  /** Where its bunches begin in the list. */
+  at?: number
+}
+const alike = (a: Part, b: Part) =>
+  a.row === b.row &&
+  a.from === b.from &&
+  a.to === b.to &&
+  a.ready === b.ready &&
+  a.held === b.held &&
+  a.bunches === b.bunches &&
+  !a.cut?.length &&
+  !b.cut?.length
 /** What a picture asks of the worker, and what the answers are for. */
 type Wish = { ask: CrownAsk; nears: Near[]; held: number[] }
 // Lists are made for one place of the eye and hold a little way around it. While somebody walks, a
@@ -921,6 +944,8 @@ export function plantCrowns(
         stems,
         stands,
         sent: 0,
+        parts: [] as Part[],
+        drawn: [] as Part[],
         slots: new Array<T.Matrix4 | undefined>(sites.length),
       }
     })
@@ -1299,11 +1324,11 @@ export function plantCrowns(
       const turn = ++form.turn
       const counts = batches.map(() => 0),
         moved = batches.map(() => false)
-      for (const batch of batches) batch.sent = 0
+      for (const batch of batches) batch.parts = []
       const room = (batch: (typeof batches)[number], some: number) => {
         const list = batch.leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
-        if (batch.sent + some <= list.count) return list.array as Float32Array
-        const longer = new Float32Array(2 * (batch.sent + some))
+        if (some <= list.count) return list.array as Float32Array
+        const longer = new Float32Array(2 * some)
         longer.set(list.array)
         const next = new T.InstancedBufferAttribute(longer, 1)
         next.setUsage(T.DynamicDrawUsage)
@@ -1373,7 +1398,6 @@ export function plantCrowns(
           const { layers } = form
           const need = (share * tree.count) / bunch
           const some = layers.find((end) => end >= need) ?? layers[layers.length - 1]
-          const list = room(batches[i], some)
           site.far.used = turn
           roomFar(site, n, form, some)
           const begin = site.far.ready
@@ -1383,10 +1407,8 @@ export function plantCrowns(
             placing -= end - begin
             if (site.far.ready < some) form.rough = true
           }
-          // A ball of no size has no leaves in it.
-          const { at: stay } = pages.own,
-            start = 4 * pages.begins(2 * n) + 3
-          for (let b = 0; b < some; b++) if (stay[start + 4 * b]) list[batches[i].sent++] = 4096 * n + b
+          const { ready, held } = site.far
+          batches[i].parts.push({ row: n, from: 0, to: some, ready, held })
           continue
         }
         site.clusters.used = turn
@@ -1417,43 +1439,69 @@ export function plantCrowns(
                 return normal.x * x + normal.y * y + normal.z * z + constant < 0
               })
         const { bunches, from: starts } = kept!
-        const { at: stay } = pages.own,
-          start = pages.begins(2 * n + 1)
         for (let i = 0; i < batches.length; i++) {
           const [a, z] = [starts[i], starts[i + 1]]
-          if (a === z) continue
-          const batch = batches[i]
-          const list = room(batch, z - a)
-          let { sent } = batch
-          if (!cut.length) {
-            list.set(bunches.subarray(a, z), sent)
-            batch.sent += z - a
-            continue
-          }
-          for (let k = a; k < z; k++) {
-            const b = 4 * (start + (bunches[k] & 2047))
-            let seen = true
-            for (let c = 0; seen && c < cut.length; c++) {
-              const { normal, constant } = cut[c]
-              seen =
-                normal.x * stay[b] + normal.y * stay[b + 1] + normal.z * stay[b + 2] + constant >
-                -stay[b + 3]
-            }
-            if (!seen) continue
-            list[sent++] = bunches[k]
-          }
-          batch.sent = sent
+          if (a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
         }
       }
+      // From one step to the next most trees need the same leaves as before. A list is written and
+      // sent only from where it differs, so trees that the edge of the picture cuts come last.
+      const stay = pages.own.at
+      const since = batches.map((batch) => {
+        const { drawn } = batch
+        const parts = [
+          ...batch.parts.filter(({ cut }) => !cut?.length),
+          ...batch.parts.filter(({ cut }) => cut?.length),
+        ]
+        batch.drawn = parts
+        let same = 0
+        while (same < parts.length && same < drawn.length && alike(parts[same], drawn[same]))
+          parts[same].at = drawn[same++].at
+        if (same === parts.length && same === drawn.length) return batch.sent
+        const list = room(
+          batch,
+          parts.reduce((n, { from, to }) => n + to - from, 0),
+        )
+        const begin = same < drawn.length ? drawn[same].at! : batch.sent
+        let sent = begin
+        for (const part of parts.slice(same)) {
+          const { row, from, to, bunches, cut } = part
+          part.at = sent
+          const start = pages.begins(bunches ? 2 * row + 1 : 2 * row)
+          if (!bunches) {
+            // A ball of no size has no leaves in it.
+            for (let b = 0; b < to; b++) if (stay[4 * (start + b) + 3]) list[sent++] = 4096 * row + b
+            continue
+          }
+          if (!cut?.length) {
+            list.set(bunches.subarray(from, to), sent)
+            sent += to - from
+            continue
+          }
+          for (let k = from; k < to; k++) {
+            const b = 4 * (start + (bunches[k] & 2047))
+            const seen = cut.every(
+              ({ normal, constant }) =>
+                normal.x * stay[b] + normal.y * stay[b + 1] + normal.z * stay[b + 2] + constant >
+                -stay[b + 3],
+            )
+            if (seen) list[sent++] = bunches[k]
+          }
+        }
+        batch.sent = sent
+        return begin
+      })
       for (const [i, { leaves, stems, stands, sent }] of batches.entries()) {
         stems.count = counts[i]
         stems.visible = counts[i] > 0
         leaves.count = sent
         leaves.visible = sent > 0
-        if (sent) {
+        if (sent > since[i]) {
           const list = leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
+          // What an earlier call wrote may still wait for the card, as when a pool takes its picture.
+          const begin = Math.min(since[i], ...list.updateRanges.map(({ start }) => start))
           list.clearUpdateRanges()
-          list.addUpdateRange(0, sent)
+          list.addUpdateRange(begin, sent - begin)
           list.needsUpdate = true
         }
         if (moved[i]) for (const a of [stems.instanceMatrix, stands]) a.needsUpdate = true
