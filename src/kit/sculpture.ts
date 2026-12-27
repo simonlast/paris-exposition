@@ -185,7 +185,7 @@ const untouched = new T.DataTexture(new Uint8Array([204, 204, 204, 255]), 1, 1)
 untouched.needsUpdate = true
 
 // Pieces made for the fair stood a season at most. Rain had not yet drawn threads
-// down them (A47154, A47195). Old stone, marble and bronze keep theirs.
+// down them (A47154, A47195), nor down a new bronze (A45593S). Old stone and marble keep theirs.
 const unrained = new Set<Stuff>([
   'limestone',
   'coated',
@@ -209,6 +209,7 @@ const unrained = new Set<Stuff>([
   'frieze',
   'limePlate',
   'mud',
+  'patina',
 ])
 
 // Weather collects in the hollows and runs down from the upper faces. The
@@ -227,7 +228,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     m.aoMap = maps.shade
     if (maps.colour) {
       m.map = maps.colour
-      m.color.set(0xffffff)
+      m.color.set('dye' in s ? s.dye : 0xffffff)
     }
   }
   const hollow = new T.Color(s.hollow),

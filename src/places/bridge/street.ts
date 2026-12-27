@@ -1296,7 +1296,7 @@ function* block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x695e5d : soffitRed,
+          paint ? 0xffffff : central ? 0x977e7f : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )

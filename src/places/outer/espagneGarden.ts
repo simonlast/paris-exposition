@@ -1,11 +1,12 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { grow, type Seedling } from '../../plants/bedding.ts'
-import { bush, climber, grassPlot, hedge, ledge, shorn, soil } from '../../plants/gardens.ts'
+import { bush, climber, grassPlot, hedge, ledge, looseHedge, shorn, soil } from '../../plants/gardens.ts'
+import { seal } from '../../world/seal.ts'
 import { group } from '../../kit/kit.ts'
+import { paper } from '../../kit/paintings.ts'
 import { chair, type P } from './alsace.ts'
-import { bench, half, young } from './espagnePlan.ts'
-import { curl, joints } from './espagneTile.ts'
+import { bench, half, sealTurf, young } from './espagnePlan.ts'
 import { shrub } from './shrub.ts'
 import { hydrangea as bloom } from './clubPorch.ts'
 import { leafyMound } from '../../plants/flowerBeds.ts'
@@ -13,8 +14,8 @@ import { cityLamp } from './cityLamp.ts'
 
 // Round the Spanish pavilion: lawns with low clipped scrolls, hydrangeas by the walls, bay
 // trees on tall stems to the east and a bench of painted tiles behind. Read from
-// RP-F-2012-96-156, A45542S, A45544, A45634S, A45637, A45638S and A45645S. The animals of
-// polished stone that lay on the grass wait for a statue maker.
+// RP-F-2012-96-156, A45542S, A45544, A45634S, A45637, A45638S and A45645S. The seal of
+// polished stone lies on its block behind. The great bird beside the walk waits for a statue maker.
 const box = [0x2b3f24, 0x365030, 0x45613a, 0x587447]
 const whites = [0xf4f2ea, 0xecefdf, 0xe2e8d0, 0xf8f6f0]
 // Places, half widths and heights.
@@ -28,11 +29,12 @@ const hydrangeas = [
   [8.2, 0.6, 0.6, 0.5],
   [9.75, -0.9, 0.62, 0.42],
   [10.2, -1.5, 0.45, 0.36],
-  [1.2, -12.0, 0.5, 0.42],
+  [1.2, -11.9, 0.45, 0.42],
 ] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
   seat(f)
+  plinth(f)
   hedges(f)
   guard(f, ...young[0])
   cityLamp(f, -10.46, 1.78)
@@ -83,12 +85,10 @@ function hedges(f: Form) {
     [-2.9, 0.35, 0.7, 0.42, 0.5],
     [3.0, 0.35, 0.75, 0.42, 0.5],
     [6.9, 0.85, 0.9, 0.42, 0.5],
-    [7.0, -10.75, 0.9, 0.45, 0.9],
+    [7.0, -10.95, 0.8, 0.3, 0.55],
     [-6.6, -10.75, 1.3, 0.5, 0.6],
-    [2.0, -11.2, 1.0, 0.42, 0.7],
-    [2.95, -13.7, 0.4, 0.8, 1.0],
-    [4.4, -14.5, 1.35, 0.35, 1.15],
-    [5.95, -13.7, 0.4, 0.8, 0.95],
+    // Low and level behind the scrolls of box (A45637).
+    [8.14, -11.75, 0.26, 1.3, 0.42],
   ])
     shrub(f, {
       x,
@@ -154,22 +154,64 @@ function hedges(f: Form) {
   for (const [x, z] of [
     [-10.4, -2.2],
     [-6.2, 2.2],
-    [1.6, -13.4],
   ])
     for (const s of [-1, 1]) {
       twig(x + s * 0.62, z, 0.5, s > 0 ? Math.PI : 0, s * 1.25)
       twig(x + s * 0.55, z + 0.55, 0.3, s > 0 ? Math.PI : 0, -s * 1.1)
     }
+  // Two and two, back to back, with a smaller curl at each end: close little hedges a hand high.
+  const curl = (cx: number, cz: number, r: number, from: number, turns: number) => {
+    const at = (t: number): P => {
+      const a = from + turns * 2 * Math.PI * t,
+        q = r * (1 - 0.7 * t)
+      return [cx + q * Math.cos(a), cz + q * Math.sin(a)]
+    }
+    f.use('wood', 0x222e1b)
+    f.tube(
+      Array.from({ length: 21 }, (_, i): XYZ => {
+        const [x, z] = at(i / 20)
+        return [x, 0.05, z]
+      }),
+      0.03,
+      6,
+    )
+    const n = Math.round(r * 4200 * Math.abs(turns))
+    for (let i = 0; i < n; i++) {
+      const [x, z] = at(i / n),
+        a = 2 * Math.PI * f.random(),
+        up = f.random(),
+        w = 0.06 * Math.sqrt(1 - 0.6 * up * up)
+      const way = new Vector3(Math.cos(a) * (1 - up), 0.3 + up, Math.sin(a) * (1 - up)).normalize()
+      f.leaf(
+        [x + w * Math.cos(a) * (1.1 - up), 0.02 + 0.1 * up, z + w * Math.sin(a) * (1.1 - up)],
+        way,
+        0.022,
+        box,
+      )
+    }
+  }
+  for (const s of [-1, 1])
+    for (const e of [-1, 1]) {
+      const from = s > 0 ? Math.PI : 0
+      curl(oval.x + s * 0.42, oval.z + e * 0.42, 0.36, from, s * e * 1.2)
+      curl(oval.x + s * 0.9, oval.z + e * 0.2, 0.2, from + Math.PI / 2, -s * e * 1.1)
+    }
 }
 const up = new Vector3(0, 1, 0)
+// A bed of gravel in the lawn behind, for the scrolls of box (A45637): middle and half lengths.
+const oval = { x: 6.25, z: -12.3, long: 1.3, wide: 0.98 }
+const round = (a: number, k = 1): P => [
+  oval.x + k * oval.long * Math.cos(a),
+  oval.z + k * oval.wide * Math.sin(a),
+]
 
 // Bay trees with round heads, loosely clipped, each on one thin dark stem: place, radius,
-// height of the middle and bow of the stem, all four measured on A45638S.
+// height of the middle and bow of the stem, measured on A45638S, the last one on A45637 as well.
 const bays: [x: number, z: number, r: number, y: number, lean: number][] = [
   [8.65, -2.5, 0.39, 1.42, 0.02],
   [8.4, -4.3, 0.38, 1.38, -0.01],
   [8.2, -6.05, 0.46, 1.48, -0.03],
-  [8.38, -9.05, 0.45, 1.5, 0.01],
+  [8.65, -9.9, 0.43, 1.53, 0.01],
 ]
 function bay(f: Form, [x, z, , y, lean]: (typeof bays)[number]) {
   f.use('wood', 0x2e2a24)
@@ -223,111 +265,135 @@ function guard(f: Form, x: number, z: number) {
 }
 
 // The bench: blue scrolls on straw yellow tiles, within bands of deep blue (A45637).
-const blue = 0x3a4a86,
-  straw = 0xc2b984
-const strokes = [0x34457f, 0x5a6c9e, 0x8f9bb4]
+const blue = 0x34416a
 function seat(f: Form) {
   const { w, d } = bench
-  f.at(bench.x, 0, bench.z, 180, () => {
-    const [back_, arm, wide] = [1.42, 0.86, 0.2]
-    f.use('tile', blue)
-    f.box(0, 0, -d / 2 + 0.12, w - 0.36, back_, 0.24, 0.012)
-    for (const s of [-1, 1]) f.box(s * (w / 2 - wide / 2), 0, 0, wide, arm, d, 0.012)
-    f.box(0, 0, 0.06, w - 2 * wide, 0.42, d - 0.16, 0.012)
-    const inner = w - 2 * wide
-    // Back, seat and front of the seat.
-    field(f, inner / 2 - 0.03, 0.46, 1.36, 0.002 - d / 2 + 0.24, 1)
-    f.at(0, 0.42, d / 2 - 0.02, 0, () => field(f, inner / 2 - 0.02, 0.03, 0.66, 0.002, 2), -Math.PI / 2)
-    field(f, inner / 2 - 0.02, 0.04, 0.39, 0.06 + (d - 0.16) / 2 + 0.002, 2)
-    f.at(0, 0, -d / 2, 180, () => field(f, (w - 0.36) / 2 - 0.06, 0.06, 1.36, 0.002, 1))
-    for (const s of [-1, 1]) {
-      const x = s * (w / 2 - wide)
-      f.at(x, 0, 0.12, s < 0 ? 90 : -90, () =>
-        f.at(0, 0, 0, 180, () => field(f, 0.3, 0.46, 0.82, 0.002, 3)),
-      )
-      f.at(s * (w / 2), 0, 0, s < 0 ? 90 : -90, () => field(f, d / 2 - 0.05, 0.05, 0.82, 0.002, 1))
-      f.at(s * (w / 2 - wide / 2), 0, d / 2, 0, () => strip(f, 0.066, 0.05, 0.82))
+  f.at(bench.x, 0, bench.z, bench.bearing, () => {
+    const [back_, arm, wide] = [1.32, 0.83, 0.2]
+    // Built of glazed tiles a hand's length wide, each its own dip of blue, with fine joints.
+    const laid = (x: number, z: number, wide: number, high: number, deep: number) => {
+      f.use('tile', 0x4b5061)
+      f.box(x, 0, z, wide - 0.006, high - 0.003, deep - 0.006)
+      const [n, m, k] = [wide, high, deep].map((long) => Math.max(1, Math.round(long / 0.2)))
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < m; j++)
+          for (let l = 0; l < k; l++) {
+            if (i > 0 && i < n - 1 && l > 0 && l < k - 1 && j < m - 1) continue
+            f.use('tile', blue, f.vary(0.16))
+            f.box(
+              x + ((i + 0.5) / n - 0.5) * wide,
+              (j * high) / m,
+              z + ((l + 0.5) / k - 0.5) * deep,
+              wide / n - 0.003,
+              high / m - 0.003,
+              deep / k - 0.003,
+              0.004,
+            )
+          }
     }
+    laid(0, -d / 2 + 0.12, w - 0.36, back_, 0.24)
+    for (const s of [-1, 1]) laid(s * (w / 2 - wide / 2), 0, wide, arm, d)
+    laid(0, 0.06, w - 2 * wide, 0.42, d - 0.16)
   })
 }
-// Scrolls that mirror each other about the middle, with a lily between them.
-function field(f: Form, w: number, b: number, t: number, z: number, kind: number) {
-  f.use('tile', straw)
-  f.quad([-w, b, z], [w, b, z], [w, t, z], [-w, t, z])
-  const h = t - b
-  const rows = Math.max(1, Math.round(h / 0.45))
-  const r = Math.min(w / 3.4, h / rows / 2.7)
-  const cols = Math.max(1, Math.round(w / (r * 3)))
-  let lift = z + 0.0015
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++)
+// Bricks on edge under the seal, their long sides upright, in open joints (A45638S).
+function plinth(f: Form) {
+  const { long, w, brick, top } = seal
+  f.at(seal.x, top - brick, seal.z, seal.bearing, () => {
+    f.use('stone', 0x6d5a4b)
+    f.box(0, -0.1, 0, w - 0.02, brick + 0.09, long - 0.02)
+    const n = 9
+    for (let i = 0; i < n; i++)
       for (const s of [-1, 1]) {
-        const x = s * ((i + 0.5) / cols) * w,
-          y = b + ((j + 0.5) / rows) * h
-        const turn = (i + j + kind) % 2 ? 1 : -1
-        curl(f, x, y + r * 0.35, lift, r, s > 0 ? 0 : Math.PI, s * turn * 1.35, r * 0.42, strokes)
-        lift += 0.0006
-        curl(
-          f,
-          x - s * r * 0.5,
-          y - r * 0.95,
-          lift,
-          r * 0.55,
-          s > 0 ? Math.PI : 0,
-          -s * turn * 1.2,
-          r * 0.3,
-          strokes,
+        f.use('stone', 0x9a7460, f.vary(0.13))
+        f.box(
+          (s * w) / 4,
+          -0.1,
+          ((i + 0.5) / n - 0.5) * long,
+          w / 2 - 0.006,
+          brick + 0.1,
+          long / n - 0.007,
+          0.004,
         )
-        curl(
-          f,
-          x + s * r * 0.9,
-          y - r * 0.9,
-          lift,
-          r * 0.4,
-          Math.PI / 2,
-          s * turn * 1.1,
-          r * 0.22,
-          strokes,
-        )
-        lift += 0.0006
       }
-  // The lily up the middle.
-  for (const s of [-1, 1])
-    for (let k = 0; k < rows + 1; k++) {
-      f.use('tile', strokes[k % 2])
-      const y = b + (h * (k + 0.2)) / (rows + 1.2)
-      const p: XYZ[] = [
-        [0, y, lift],
-        [s * r * 0.28, y + r * 0.7, lift],
-        [s * r * 0.12, y + r * 1.25, lift],
-        [0, y + r * 0.9, lift],
-      ]
-      if (s > 0) f.quad(p[0], p[1], p[2], p[3])
-      else f.quad(p[3], p[2], p[1], p[0])
-    }
-  f.use('tile', blue)
-  for (const s of [-1, 1]) f.box(s * (w - 0.008), b, z, 0.016, h, 0.006)
-  joints(f, -w + 0.012, b + 0.004, w - 0.012, t - 0.004, z + 0.0006, 0.15, 0xa79f78)
+  })
 }
-function strip(f: Form, w: number, b: number, t: number) {
-  f.use('tile', straw)
-  f.quad([-w, b, 0.002], [w, b, 0.002], [w, t, 0.002], [-w, t, 0.002])
-  const n = Math.round((t - b) / 0.12)
-  for (let i = 0; i < n; i++)
-    curl(
-      f,
-      0,
-      b + ((i + 0.5) * (t - b)) / n,
-      0.004,
-      w * 0.72,
-      i % 2 ? 0 : Math.PI,
-      i % 2 ? 1.3 : -1.3,
-      w * 0.36,
-      strokes,
-    )
+// The painted tiles, each piece laid flat out of the photograph by tools/spain_bench.py: the back,
+// the inner side of an arm and a length of the strip, as [left, top, width, height] in pixels.
+const art = { back: [0, 0, 768, 437], arm: [776, 0, 240, 230], strip: [776, 240, 78, 120] } as const
+function tiles() {
+  const { w, d } = bench
+  const p: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  // `from` is the lower left corner as seen, `along` and `up` the two sides. `turns` lays the
+  // picture that many times along and up.
+  const lay = (piece: keyof typeof art, from: XYZ, along: XYZ, up: XYZ, turns: P = [1, 1], part = 1) => {
+    const [x, y, wide, high] = art[piece]
+    const [nx, ny] = turns
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++) {
+        const n = p.length / 3
+        for (const [u, v] of [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ]) {
+          for (let k = 0; k < 3; k++)
+            p.push(from[k] + (along[k] * (i + u)) / nx + (up[k] * (j + v)) / ny)
+          // Half a pixel inside, so that no neighbour shows at the edge.
+          uv.push((x + 0.5 + u * (wide - 1)) / 1024, 1 - (y + 0.5 + (1 - v) * (high * part - 1)) / 448)
+        }
+        index.push(n, n + 1, n + 2, n, n + 2, n + 3)
+      }
+  }
+  const wide = 0.2,
+    skin = 0.002
+  const a = w / 2 - wide - 0.03
+  lay('back', [-a, 0.44, -d / 2 + 0.24 + skin], [2 * a, 0, 0], [0, 0.82, 0])
+  // Inner sides of the arms. The seat runs up to them.
+  const z = [-d / 2 + 0.28, d / 2 - 0.04]
+  const s = w / 2 - wide - skin
+  lay('arm', [s, 0.44, z[0]], [0, 0, z[1] - z[0]], [0, 0.34, 0])
+  lay('arm', [-s, 0.44, z[1]], [0, 0, z[0] - z[1]], [0, 0.34, 0])
+  // Seat and front show the same scrolls, too flat to the eye to copy. Outsides and back are inferred.
+  lay('arm', [-a, 0.42 + skin, d / 2 - 0.05], [2 * a, 0, 0], [0, 0, 0.32 - d], [3, 1])
+  lay('arm', [-a, 0.04, d / 2 - 0.02 + skin], [2 * a, 0, 0], [0, 0.34, 0], [4, 1])
+  lay('back', [w / 2 - 0.24, 0.44, -d / 2 - skin], [0.48 - w, 0, 0], [0, 0.82, 0])
+  for (const e of [-1, 1]) {
+    const x = e * (w / 2 + skin)
+    lay('arm', [x, 0.05, (-e * -d) / 2 - e * 0.05], [0, 0, -e * (d - 0.1)], [0, 0.73, 0], [2, 2])
+    const m = e * (w / 2 - wide / 2) - 0.066
+    lay('strip', [m, 0.05, d / 2 + skin], [0.132, 0, 0], [0, 0.72, 0], [1, 4])
+    // Up the narrow end of the back, over the arm.
+    const end = e * (w / 2 - 0.18 + skin)
+    lay('strip', [end, 0.86, -d / 2 + 0.12 + e * 0.06], [0, 0, -e * 0.12], [0, 0.4, 0], [1, 2])
+  }
+  paper('spain-bench', p, uv, index, { tone: 0x8f917f, glaze: true })
+}
+
+// Bushes of privet with many upright shoots from the ground: place, half width and height.
+function privet(bushes: readonly (readonly [number, number, number, number])[]) {
+  const shoots: Seedling[] = []
+  for (const [x, z, r, h] of bushes)
+    for (let i = 0; i < 9; i++) {
+      const q = 0.8 * r * Math.sqrt(i / 9)
+      const k = (0.37 * i + x + z) % 1
+      shoots.push({
+        x: x + q * Math.cos(2.39996 * i),
+        y: 0,
+        z: z + q * Math.sin(2.39996 * i),
+        size: 0.5 + 0.2 * Math.abs(k),
+        height: (h / 1.2) * (1 - 0.3 * (q / r) - 0.12 * Math.abs(k)),
+        turn: 2.1 * i + x,
+      })
+    }
+  grow('quickset', shoots)
 }
 
 export function espagneGarden() {
+  group(bench.x, 0, bench.z, bench.bearing, tiles)
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
   for (const [x, z, r, h] of hydrangeas)
     leafyMound('bigleaf', [x, 0.04, z], [1.8 * r, 0.72 * h, 1.8 * r], 3 * x + z, {
@@ -341,6 +407,17 @@ export function espagneGarden() {
     [9.0, 0.4, 0.5, 0.6],
   ])
     bush(x, z, r, h)
+  // A close privet hedge along the wall behind the bench, a little over its back, its shoots
+  // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
+  group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.29))
+  privet([
+    [3.66, -12.35, 0.2, 1.12],
+    [3.68, -12.9, 0.22, 1.16],
+    [3.62, -13.42, 0.22, 1.05],
+    [3.35, -13.82, 0.2, 0.92],
+    [2.95, -13.8, 0.2, 0.86],
+    [2.58, -13.78, 0.18, 0.8],
+  ])
   // A bed in the grass to the east, between the two animals: low plants with pale leaves close
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
   const leafy: Seedling[] = [],
@@ -379,7 +456,7 @@ export function espagneGarden() {
       Array.from({ length: 10 }, (_, i): [number, number] => {
         const a = (i / 9) * Math.PI
         // The heads are a little flat below, where the shears hardly reach.
-        return [0.9 * r * Math.sin(a) ** 0.75, y - 0.86 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
+        return [0.8 * r * Math.sin(a) ** 0.75, y - 0.78 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
       }),
       0.05,
       'baySprig',
@@ -387,6 +464,8 @@ export function espagneGarden() {
   // Before the east wall, cut level by hand, with a gap for the window between.
   hedge(7.9, -4.05, 0.56, 2.5, 0.95)
   hedge(7.9, -8.6, 0.56, 3.1, 1.05)
+  // It turns the corner behind the last bay (A45637, A45638S).
+  hedge(7.74, -10.32, 0.88, 0.5, 1.05)
   hedge(7.86, -6.4, 0.4, 1.1, 0.4)
   const flat = () => 0.05
   grassPlot(
@@ -436,7 +515,10 @@ export function espagneGarden() {
     ],
     flat,
   )
-  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S.
+  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S. One lawn
+  // right round the oval of gravel, as two that meet would each have a worn edge there. The line goes
+  // in to the oval and out again by the same way, and has short sides there, which nobody wore out.
+  const bed = Array.from({ length: 25 }, (_, i) => round(Math.PI / 2 + (i * Math.PI) / 12))
   grassPlot(
     'espagne-east',
     [
@@ -452,13 +534,21 @@ export function espagneGarden() {
       [11.8, -6.8],
       [11.7, -9.7],
       [11.4, -11.8],
-      [10.5, -13],
-      [7, -13.2],
-      [6.4, -12.8],
-      [6.4, -10.3],
+      [10.6, -13.6],
+      [8.6, -14.9],
+      [6.2, -15.5],
+      [4.0, -15.6],
+      [3.45, -13.6],
+      [3.45, -11.2],
+      [4.0, -10.75],
+      [5.6, -10.73],
+      [6.24, -10.72],
+      ...bed,
+      [6.25, -10.72],
+      [6.9, -10.56],
       [half + 0.1, -10.2],
     ],
-    flat,
+    sealTurf,
   )
   grassPlot(
     'espagne-north',

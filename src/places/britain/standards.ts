@@ -4,11 +4,14 @@ import { layer, type Mold } from '../../geometry/mold.ts'
 // A45534, right standard x1398–1465, y1165–1490. A45535 repeats the
 // five bays. A45536 shows the rounded projecting edges and the narrowing
 // profile. The exact sections, depth and metal colours are inferred.
-// The pale bands are modelled as unlit reflectors. No bulbs are resolved.
+// On the 2,000 px scan the outer pair of bands is orange and wide, the inner pair buff.
+// They are modelled as unlit reflectors. No bulbs are resolved.
 export function sconces(m: Map<number, Mold>) {
   const dark = layer(m, 0x372e29),
     edge = layer(m, 0x735844),
-    bright = layer(m, 0xc6ae7a)
+    bright = layer(m, 0xc6ae7a),
+    buff = layer(m, 0xb29a7c),
+    amber = layer(m, 0xcd8449)
   const trim = layer(m, 0x938f82),
     enamel = layer(m, 0xeee6d9)
   for (const centre of [-2.92, 2.92]) {
@@ -42,12 +45,13 @@ export function sconces(m: Map<number, Mold>) {
       for (const sign of [-1, 1])
         for (const angle of [0.435, 1.22]) {
           const a = sign * angle,
-            width = 0.032 / r
+            outside = angle > 1,
+            width = (outside ? 0.045 : 0.032) / r
           const pt = (u: number, h: number, outer: boolean) => {
             const d = r + (outer ? 0.008 : -0.003)
             return v(d * Math.sin(u), h, 0.088 + d * Math.cos(u))
           }
-          bright.span(4, (j) => {
+          ;(outside ? amber : buff).span(4, (j) => {
             const u = a + Math.max(-1, Math.min(1, j - 2)) * width
             const outer = j !== 0 && j !== 4
             return [pt(u, y - 0.004, outer), pt(u, top - 0.039, outer)]
@@ -74,7 +78,7 @@ export function sconces(m: Map<number, Mold>) {
             if (j) mat.indices.push(c, k, k - 1)
           }
         }
-        line(trim, 0.998, 2.726, 0.019, 0.033)
+        line(enamel, 0.998, 2.726, 0.026, 0.033)
         line(edge, 2.66, 2.701, 0.039, 0.042, true)
         const z = 0.088 + Math.sqrt(0.277 ** 2 - x * x)
         line(enamel, 2.695, 2.86, 0.036, z)

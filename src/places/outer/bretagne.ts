@@ -877,7 +877,8 @@ function lowRooms(f: Form) {
   // The low roof round it all, a flat behind its crest.
   const { eave, crest: y } = low
   const p = ([x, z]: number[], h: number): XYZ => [x, h, z]
-  const soffit = { ...roofing, under: 0x8b97ab }
+  // Dark brown boards close it from below (A45440).
+  const soffit = { ...roofing, under: 0x55443a }
   slates(f, [p(low.a, eave), p(low.b, eave), p(low.B, y), p(low.A, y)], soffit)
   slates(f, [p(low.b, eave), p(low.c, eave), p(low.C, y), p(low.B, y)], soffit)
   slates(f, [p(low.c, eave), p(low.d, eave), p(low.D, y), p(low.C, y)], soffit)
@@ -929,10 +930,18 @@ function lowRooms(f: Form) {
       const near = over(q, r, crest, x, z)
       const long = near / (near - over(q, r, crest, vx, vz))
       const high = Math.min(...slopes.map(([, q, r, crest]) => over(q, r, crest, x, z)))
-      f.use('wood', 0x6b5b4e, f.vary(0.08))
+      f.use('wood', 0x6b5040, f.vary(0.08))
       f.bar(at(-0.06, low.eave + high - 0.13), at(long - 0.04, low.eave - 0.1), 0.075, 0.11)
     }
   }
+  // A board behind the gutters closes the gap between them and the slates.
+  f.use('wood', 0x55443a)
+  for (const [q, r] of [
+    [low.a, low.b],
+    [low.b, low.c],
+    [low.c, low.d],
+  ])
+    f.bar([q[0], eave - 0.04, q[1]], [r[0], eave - 0.04, r[1]], 0.05, 0.13)
   const out = 0.07
   gutter(f, [low.a[0] + out, eave, low.a[1] + out], [low.b[0] + out, eave, low.b[1] + out], 0.065)
   gutter(f, [low.b[0] + out, eave, low.b[1]], [low.c[0] + out, eave, low.c[1]], 0.065)

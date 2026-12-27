@@ -267,6 +267,20 @@ What was filled or guessed:
 - Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
 - Morocco's bronze door: as photographed, without the scratch and with even light.
 
+## Tiles of the bench and the blind doors behind Spain
+
+- Plate: A45637, Roger Dumas, 1 July 1925. The museum's 2000 pixel copy.
+- Method: `tools/spain_bench.py` lays the back, one arm and a length of the narrow strip flat from their corners, takes out the grain and the veil of the shade. No line was drawn and nothing was sharpened.
+- Seen: two thirds of the back and the whole arm. The near arm hides the lower left of the back, which is mirrored from the right.
+- Inferred: 14 cm in the middle of the foot, where neither side is seen. The bud there is the one from above. Seat, front and outsides repeat the arm.
+- Blind door: the mosaic from the gable of shells up, 1.2 m wide, seen in deep shade. Its plain border is drawn out by 7 cm at the right, where the jamb hides it, and turned over for the left. The second door, which no plate shows, has the same.
+
+## Marbles of the portico of Saint-Pons
+
+- Plates: A45606S and A45605S, Roger Dumas, 1 July 1925. The museum's 2000 pixel copies.
+- Method: `tools/saint_pons.py` reads tone, size of the clouds and run of the veins of six stones from the plates, each against the white wall beside it.
+- Inferred: the course of single veins. The plates are too coarse to show it, so it is drawn at random within what was read.
+
 ## Glazes and boards of Indochina, Colonial Art and the flower court
 
 - Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.
@@ -277,3 +291,14 @@ What was filled or guessed:
 ## The choir of the village church · Denis, Desvallières, Marret, De Maistre
 
 `tools/egliseMurals.py`, hung by `src/places/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.
+
+## Painted glass of the dome of the Home du Jour
+
+- File: `public/paintings/home-dome.webp`. Source: [A45450](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-home-du-jour-societe-pour-toutes-constructions-d-art-moderne-et-pratique/617a7a42cf8b8968b337ae3b), Roger Dumas, 16 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. The painter is not known.
+- Method: `tools/home_glass.py` lays the bay right of the middle rib flat through the solved camera and takes out the grain. No line was drawn and nothing was sharpened. The leads are shapes in the scene.
+- Inferred: the lower left column of the bay, hidden by the mast, is the right one mirrored, as the bay on the other side of the rib shows it. All four bays have this picture.
+
+## Leaded windows of the pavilion of the Serbs, Croats and Slovenes
+
+- File: `public/paintings/yougoslavie-glass.webp`. Source: [A45637](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-espagne-patio-andalous/617a7a42cf8b8968b337a3df), Roger Dumas, 1 July 1925, CC BY-SA 4.0.
+- `tools/yugoslavia_glass.py` lays each of the five lights flat from its own frame and holds its paint against the wall beside it. Leaves hide the foot of the fourth and corners of the third and fifth. The leads of a neighbour close them, which is inferred.

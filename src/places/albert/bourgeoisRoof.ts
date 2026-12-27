@@ -3,9 +3,10 @@ import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { box, roof, wall } from './bourgeoisPlan.ts'
 
-// Roofs of the bourgeois house: small flat tiles, grey brown with a little rose, laid 8 cm to the
-// course as counted on the bay in A45441, and dark boards under every edge.
-export const slates = [0x958a81, 0x9b8f85, 0x8e837b, 0xa1948a, 0x94867d, 0x8a817b, 0x988b82, 0x9d8e85]
+// Roofs of the bourgeois house: small flat tiles laid 8 cm to the course, as counted on
+// the bay in A45441, and dark boards under every edge. The tiles are a neutral grey beside the white
+// walls of A45620S, and bluer still in the shade of A45622S.
+export const slates = [0x8a857b, 0x908a80, 0x837e75, 0x958f85, 0x898278, 0x7f7b74, 0x8d867c, 0x918a7f]
 export const timber = 0x2d2826
 const board = 0x3b2f29
 const { ridge, eave, raised, bay } = roof

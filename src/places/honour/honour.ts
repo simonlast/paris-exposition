@@ -24,9 +24,9 @@ const staff = 0xe2e5e7,
   fold = lightKept ? staff : 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
-// The screens are a greyer coat than the towers: their ribs send back three quarters of what the
-// coping above them does in A46137S, and less in A47920.
-const screen = new Color(silver).multiplyScalar(0.72).getHex()
+// The screens are a greyer coat than the towers: the bright ribs send back about
+// six tenths of what the frame round them does in A47920, half in A46137S.
+const screen = new Color(silver).multiplyScalar(0.53).getHex()
 const shaded = new Color(screen).multiplyScalar(lightKept ? 0.75 : sidesLight).getHex()
 const { inner, pitch, run } = honourGate
 
@@ -89,7 +89,8 @@ function gate() {
         ironPier()
         finish('paint', () => put('barrier', barrier, -0.78, 0, 0.1, iron))
       })
-      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
+      // The broad flat face of the casting looks away from the avenue.
+      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * -90, () => {
         put('frame', () => frame(), 0, 0, 0, staff)
         put('frame-slots', () => frame(true), 0, 0, 0, deep)
         put('fountains', () => fountains(false), 0, 0, 0, screen)

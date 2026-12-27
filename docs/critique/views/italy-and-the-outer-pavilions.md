@@ -1661,7 +1661,7 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 5. An orange tiled roof shows through the middle door
 6. The plaster's bumps are coarse and uniform, the steps ruler-straight
 
-**Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
+**Next:** The draped, gilded statue is missing.
 
 ## A45629
 
@@ -1736,7 +1736,7 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · 
 8. The leading of the windows is thick and sparse
 9. The lawn is a speckled carpet
 
-**Next:** The seal and the bird on their brick plinths are missing. They are the subjects of the foreground.
+**Next:** The great bird on its brick plinth is missing. It is one of the two subjects of the foreground.
 
 ## A45645S
 

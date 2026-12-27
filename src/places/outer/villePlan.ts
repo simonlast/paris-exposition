@@ -8,6 +8,8 @@ export const origin = { x: 208.9, z: -214.55, bearing: 22.1 }
 
 export const eave = 7.2
 export const attic = 8.55
+// The low wall over the cut corners at the ends, and the blocks on it (A45409S).
+export const low = { wall: 7.97, block: 8.2 }
 export const level = { sill: 0.5, plinth: 1.35, belt: 4.85, marble: 5.45 }
 // Half the outline from the portal to the back. The other half mirrors it.
 export const east: Point[] = [
@@ -59,26 +61,37 @@ export const near: readonly (readonly [number, number, number, number])[] = [
 ]
 
 // The garden at the east end and the portico of Saint-Pons marble behind it (R36 and R36bis),
-// from the plan and the cameras of A45409S and A45410S.
+// from the plan and the cameras of A45409S, A45410S and A45606S.
 export const portico = {
   left: 43.3,
   right: 62.9,
   front: -12.0,
   back: -14.75,
-  edge: -11.5,
-  floor: 0.92,
-  ledge: 1.42,
-  head: 2.76,
+  // From A45606S, which looks along the front.
+  floor: 0.95,
+  ledge: 1.43,
+  head: 3.13,
   top: 5.1,
-  piers: [43.65, 45.55, 60.65, 62.55],
-  columns: [0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k),
-  eave: 1.5,
-}
+  doors: [
+    [43.92, 44.9],
+    [61.3, 62.28],
+  ],
+  stands: [45.51, ...[0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k), 60.69],
+  steps: { from: 43.72, tread: 0.345 },
+  planters: [
+    [42.4, 43.72],
+    [45.3, 51.98],
+    [54.0, 60.9],
+    [62.48, 63.6],
+  ],
+  block: [51.98, 53.07],
+} as const
 export const brick = {
   z: -14.6,
-  high: 2.3,
+  // Its top is 1.1 m over the eye of A45409S.
+  high: 3.17,
   runs: [
-    [33.7, 43.3],
+    [32.4, 43.3],
     [62.9, 69.8],
   ] as readonly Point[],
 }
@@ -90,7 +103,8 @@ export const parterre = {
   z: -6.0,
   cages: [0, 1, 2, 3, 4].map((k) => 46.1 + 3.65 * k),
 }
-export const pot = { x: 39.5, z: 0.6 }
+// At the head of the hedge: its block, and the rim over the ground.
+export const pot = { x: 40.5, z: 1.12, foot: 1.15, rim: 1.8 }
 // Trunks on plan VI, then height, turn and breadth of the crown.
 export const trees: readonly (readonly [number, number, number, number, number])[] = [
   [-22.3, 9.2, 14.2, 0.4, 0.8],
@@ -183,6 +197,8 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   // Behind the garden of the birds they close up into a wall of upright tufts, dark between them.
   // Its skyline in A45409S begins at the roof, two trees in, and climbs to the right.
   const closed = x > 230 && x < 264
+  // Right behind the marble portico their leaves begin over its roof, as in A45606S.
+  const over = i < kerbside.length && x > 255 && x < 275
   const skyline = z > -224 ? { 231.6: 17.4, 236.4: 16.8, 241: 16.8, 246: 15, 250.6: 13 }[x] : undefined
   return {
     x,
@@ -190,7 +206,8 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
     height: skyline ?? 14.4 + 2.8 * r,
     angle: (i * 2.4) % 6.283,
     width: 0.72 + 0.16 * ((i * 0.37) % 1) + (x === 231.6 ? -0.25 : closed ? 0.05 : 0),
-    ...(closed ? { tufted: true } : { within: true }),
+    ...(closed && !over ? { tufted: true } : { within: !closed }),
+    ...(over && { high: true }),
   }
 })
 // Three old trees on the landings of the flight into the garden of the birds, solid round trunks
@@ -269,9 +286,9 @@ export function villeHit(x: number, z: number, pad: number) {
     return true
   if (urns.some(([a, b]) => Math.abs(x - a) < 1.1 + pad && Math.abs(z - b) < 0.75 + pad)) return true
   if (
-    x > portico.left - 1.7 - pad &&
-    x < portico.right + 1.7 + pad &&
-    z < portico.front + 1.5 + pad &&
+    x > portico.planters[0][0] - pad &&
+    x < portico.planters[3][1] + pad &&
+    z < portico.front + 1.32 + pad &&
     z > portico.back - 0.3 - pad
   )
     return true
