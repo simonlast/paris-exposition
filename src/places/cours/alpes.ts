@@ -1505,17 +1505,18 @@ export function alpesGarden() {
         { y: terrace + h - 0.03, size: 0.88, depth: 0.2, colours: [0xd9a9c4, 0xe6cfd6, 0xc48fb4] },
       )
     }
-  thicket('pelargonium', [-14.9, -5.6], [-13.95, -5.6], 8, {
-    y: terrace + 0.2,
-    size: 0.62,
-    depth: 0.12,
-    colours: [0xb79ac8, 0xe8dcd2],
+  // Under the relief dense mounds of leaves with few heads (A46198).
+  thicket('pelargonium', [-14.9, -5.6], [-13.95, -5.6], 13, {
+    y: terrace + 0.18,
+    size: 0.95,
+    depth: 0.2,
+    colours: [0xb79ac8, 0xe8dcd2, 0x6f7a48, 0x6f7a48],
   })
-  thicket('pelargonium', [-12, -5.6], [-11.05, -5.6], 8, {
-    y: terrace + 0.2,
-    size: 0.62,
-    depth: 0.12,
-    colours: [0xb79ac8, 0xe8dcd2],
+  thicket('pelargonium', [-12, -5.6], [-11.05, -5.6], 13, {
+    y: terrace + 0.18,
+    size: 0.95,
+    depth: 0.2,
+    colours: [0xb79ac8, 0xe8dcd2, 0x6f7a48, 0x6f7a48],
   })
   for (const [x, z, foot] of alpes.jars) {
     thicket('foliage', [x - 0.06, z], [x + 0.06, z], 9, { y: foot + 0.84, size: 0.8, depth: 0.2 })
