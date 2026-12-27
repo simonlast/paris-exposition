@@ -67,7 +67,10 @@ q=(lambda q:q[:,:2]/q[:,2:])(np.c_[g,np.ones(len(g))]@P.T)
 hu=hup;hs=np.cross(hu,fc);k=np.where(np.abs(head)<.012)[0];gg=g[k]-HC;la=np.arcsin(np.clip(gg@hu/np.linalg.norm(gg,axis=1),-1,1));lo_=np.arctan2(gg@hs,-(gg@fc)) # 0 at the back of his head
 nz=lambda s_,a_:(lambda A_:A_/A_.std())(nd.gaussian_filter(np.random.default_rng(s_).normal(size=n_).astype('f4'),a_)).ravel()[k]
 wv=nz(21,9);ph=15*lo_+2.6*np.sin(5.5*la+1.2*wv)+1.5*wv;lk=np.sin(ph)*.6+.4*np.sin(2.3*ph+2*nz(22,6))
-band=sm((.05-la)/.55)*sm((la+.80)/.2);rel=(lk*.0030*band+lk*.0012)*sm((.012-np.abs(head[k]))/.004)*HR[k];D[k]-=rel
+band=sm((.05-la)/.55)*sm((la+.80)/.2);hp=q[k];side=np.minimum(np.linalg.norm(hp-[787,905],axis=1),np.linalg.norm(hp-[800,922],axis=1));tuft=(1-sm((side-9)/20))*sm((HC-g[k])@vd/.03+.6);w2_=nz(33,2.2);cr=np.sin(34*lo_+16*la+2.2*w2_)
+lc=np.sin(26*lo_+9*la+3.0*nz(41,5))*np.sin(15*la+2.4*nz(42,5)+1.2*np.sin(26*lo_)) # short flat locks
+rel=((cr*.0022*tuft)*np.maximum(HR[k],tuft)+(lc*.0007+lk*.0005)*sm((la+.8)/.3)*HR[k])*sm((.012-np.abs(head[k]))/.004) # the print shows a close cap with a few short curls at its lower right edge and by her fingertips; the low locks between are inferred
+D[k]-=rel
 hem=np.zeros(len(g));D=D
 # his upright hand
 Z=np.load(HD);v0=Z['v'].astype(float)*[-1,1,1];h0=Z['h']*[-1,1,1];t0=Z['t']*[-1,1,1];w0=Z['w'];f0=Z['f'][:,::-1];h1,t1,v1=h0-h0[0],t0-h0[0],v0-h0[0];fw=nn(h1[[4,7,10,13]].mean(0));ac=nn(h1[4]-h1[13]);pn=nn(np.cross(fw,ac));pn*=np.sign(((t1[[6,9,12,15]]-h1[[4,7,10,13]])@pn).mean())

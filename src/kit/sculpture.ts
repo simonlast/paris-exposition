@@ -304,7 +304,9 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
           if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
+          // New bronze is one even skin: clouds would make it look like painted plaster.
+          float clouds=mix(.15,1.,castRain);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*clouds*(broad-.5)+.8*(runs-.5)+clouds*(.12*(mottle-.5)+.2*(fine-.5))-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
