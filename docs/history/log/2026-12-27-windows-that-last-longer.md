@@ -21,6 +21,20 @@ Walking 1.3 m past a made-up row of clear windows, in 40 steps, 945 pixels high,
 | aslant        | 40           | 13        | 0.41                         | 0.24 %                      |
 | at the panes  | 13           | 13        | 0.50                         | 0.38 %, as before           |
 
+## Three times as long
+
+Later the same day. On the live page, walked at a Mac's pace over the bridge, the two rows of shop windows were drawn 195 times in 129 pictures. That was 20 of the 54 ms of the page's own work in a picture there (in a container, about four times a Mac's), more than anything else. So a large window may now lag three times as far: six pixels and 18 cm for each metre to the glass, and more in clear glass seen head-on.
+
+A made-up row of 16 windows, one metre of walking in 32 pictures, 756 pixels high, against true mirrors:
+
+| Look          | allowed     | drawn | root mean square, mean and worst | dots off by over 6 at worst | dots that jump by over 6 |
+| ------------- | ----------- | ----- | -------------------------------- | --------------------------- | ------------------------ |
+| along the row | as above    | 8     | 0.67, 1.07                       | 0.79 %                      | 0.37 %                   |
+| along the row | three times | 3     | 0.82, 1.07                       | 0.79 %                      | 0.31 %                   |
+| aslant        | as above    | 10    | 0.21, 0.37                       | 0.11 %                      | 0.07 %                   |
+| aslant        | three times | 3     | 0.39, 0.60                       | 0.22 %                      | 0.15 %                   |
+| aslant        | eight times | 1     | 0.55, 0.86                       | 0.37 %                      | 0.31 %                   |
+
 ## Open
 
 - Card time on the Mac mini, and a look at the bridge's windows on film.
