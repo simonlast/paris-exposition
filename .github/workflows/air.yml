@@ -113,7 +113,16 @@ jobs:
       - run: pip install --break-system-packages numpy scipy
       - run: |
           gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
-          python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz
+          # `[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` takes the finest cells of those squares from another run.
+          other=$(grep -oP '\[send air of \d+ with \S+ of \K\d+' <<< "$TOLD" || true)
+          if [ -n "$other" ]; then
+            gh run download "$other" -p 'air-part-*' -D .test/other
+            for one in $(grep -oP '\[send air of \d+ with \K\S+' <<< "$TOLD" | tr ',' ' '); do
+              python3 tools/light/air/air.py finest ".test/finer/$one.npz" .test/other/*/"$one.npz"
+            done
+          fi
+          # What comes later lies on top.
+          python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz $(ls .test/finer/*.npz 2>/dev/null)
           # A trial of a few squares may have no leaves.
           ls -d .test/parts/*/*/ && python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
           for one in $(cd .test/light && ls *.gz | cut -d. -f1); do
