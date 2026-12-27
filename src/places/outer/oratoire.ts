@@ -7,9 +7,10 @@ import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
 // woodwork, all from A47139. The photograph shows the porch, the left half of the front and the
 // first bays of the ring. The right half is the same turned over, and the back carries on, which is
 // inferred. The belfry is cut off by the plate above its sill: its walls and cap are the plainest.
-const honey = 0xb08e5b,
-  pale = 0xc2a675,
-  dark = 0x6d4f2e,
+// Timber beside the white boards in the same shade: browner and duller than fresh oak (A47139).
+const honey = 0xa28d6c,
+  pale = 0xb29f80,
+  dark = 0x64503a,
   lime = 0xb9b7aa,
   stone = 0xb4aea0
 const shingles = [0x6f6555, 0x7a6f5c, 0x665d4f, 0x84785f, 0x72695b, 0x5e564a]
@@ -64,7 +65,7 @@ function ground(f: Form) {
 function log(f: Form, x: number, z: number, r: number) {
   const k = f.random()
   f.board([0, 1, 0], () => {
-    f.use('oak', k > 0.5 ? honey : 0xb99862, f.vary(0.08))
+    f.use('oak', k > 0.5 ? honey : 0x937c5c, f.vary(0.16))
     f.lathe(
       x,
       z,
@@ -91,8 +92,16 @@ function log(f: Form, x: number, z: number, r: number) {
       3,
     )
   })
-  // Leaves and tendrils cut round the head.
-  f.use('oak', dark, 1.15)
+  // Knots, a few to a log.
+  f.use('oak', dark, 0.8)
+  for (let i = 0; i < 5; i++) {
+    const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.05 + 0.05 * f.random()]
+    const at = (da: number): XYZ => [x + Math.sin(a + da) * r * 0.99, y, z + Math.cos(a + da) * r * 0.99]
+    f.tube([at(-wide), at(0), at(wide)], (t) => 0.003 + 0.011 * Math.sin(Math.PI * t), 6)
+  }
+  // Leaves and tendrils cut round the head, hardly darker than the log: the plate shows a band of
+  // carving there and not its lines.
+  f.use('oak', 0x826b4e)
   const n = 7
   for (let i = 0; i < n; i++) {
     const a = ((i + k) / n) * 2 * Math.PI
