@@ -275,7 +275,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=mix(walk>0.?held.a:settled(),1.,lit*.7);
+     rgb*=walk>0.?held.a:mix(settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);

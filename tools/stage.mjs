@@ -156,6 +156,19 @@ export const tidy = (page) =>
     }
   })
 
+// The table with the places of all copies is 1,024 wide and, since release 55, over 8,192 high. A
+// graphics card takes that. Software takes no more, and left out buildings and ground without a word.
+const widerTable = {
+  name: 'wider-table',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.split('?')[0].endsWith('/src/marquetry/joined.ts')) return
+    const wider = code.replace('const width = 1024', 'const width = 2048').replaceAll('>>10', '>>11')
+    if (wider === code) throw new Error('The table of copies in joined.ts is made in another way now')
+    return wider
+  },
+}
+
 /**
  * `plugins` go before those of the site, `first` runs in the page before all else, and
  * `gpu` draws with a Mac's graphics card. With `asSite` the page then draws as the site does,
@@ -182,7 +195,7 @@ export async function openStage({
   const server = await createServer({
     root,
     logLevel: 'silent',
-    plugins: [...plugins, keptShapes(join(folder, 'shapes'))],
+    plugins: [...(gpu || marquetry ? [] : [widerTable]), ...plugins, keptShapes(join(folder, 'shapes'))],
     server: { port, strictPort: true, host: '127.0.0.1', hmr: false, ws: false, watch: null },
     cacheDir: join(tmpdir(), 'stage-vite-' + port),
   })

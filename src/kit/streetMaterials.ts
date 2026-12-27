@@ -395,7 +395,9 @@ export async function streetMaterials(
        float patchy=cloud(run*.29+.37);
        // The dust left the wall yellower than either plate: red over blue 1.35 beside the
        // road, against 1.22 in A45530 and 1.11 in A47154.
-       diffuseColor.rgb*=vec3(.721,.738,.80)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       // The walk's sun has since grown less warm by a sixth, and grey is not what stood there:
+       // Simon asked for a lighter sandstone. In A45530 it is 1.37 in shade and 1.71 in sun.
+       diffuseColor.rgb*=vec3(.742,.738,.745)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
        // Handfuls of the float, a few to the metre, still show from across the street.
        float float_=cloud(run*1.63+.61);
        diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);

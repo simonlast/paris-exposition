@@ -10,7 +10,7 @@ Every critic, judge and improver gets this page whole. It says what to ignore, w
 
 ## The scene we are making
 
-The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
+The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet. The sun is that of 9:30 on 21 June in every view, whatever the hour and weather of the photograph.
 
 ## Made-up things
 
@@ -28,7 +28,7 @@ Never call these a difference, in either direction, and never add them to the sc
 - People.
 - Rain, wet or damp ground, puddles, and reflections in wet paving.
 - Mess: litter, trash, and loose hoses, cables or wires on the ground. Simon called the gardeners' hose of A47096S ugly, and it is gone. Mooring lines on the boats still count.
-- The time of day: where the sun stands, which side is lit, how long the shadows are, how warm the light is, and what the clouds do.
+- The time of day and the weather: where the sun stands, which side is lit, where shadows fall and how long they are, how warm the light is, and what the clouds do.
 - A detail settled the other way in the [list of choices](#when-photographs-disagree).
 - _Proposed:_ building works and seasons. Scaffolding, crates, rubble, demolition, bare trees, autumn leaves.
 - _Proposed:_ passing things. Cars, carts, boats under way.
