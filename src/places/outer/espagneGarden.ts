@@ -136,14 +136,14 @@ function hedges(f: Form) {
     colours: box,
   })
   // Little borders in curls, no higher than a hand.
-  const twig = (cx: number, cz: number, r: number, from: number, turns: number, thick = 7) => {
+  const twig = (cx: number, cz: number, r: number, from: number, turns: number) => {
     const n = Math.round(r * 60 * Math.abs(turns))
     for (let i = 0; i <= n; i++) {
       const t = i / n,
         a = from + turns * 2 * Math.PI * t,
         q = r * (1 - 0.72 * t)
       const [x, z] = [cx + q * Math.cos(a), cz + q * Math.sin(a)]
-      for (let k = 0; k < thick; k++) {
+      for (let k = 0; k < 7; k++) {
         const [dx, dz] = [(f.random() - 0.5) * 0.13, (f.random() - 0.5) * 0.13]
         f.leaf([x + dx, 0.05 + 0.1 * f.random(), z + dz], up, 0.035, box)
       }
@@ -157,12 +157,42 @@ function hedges(f: Form) {
       twig(x + s * 0.62, z, 0.5, s > 0 ? Math.PI : 0, s * 1.25)
       twig(x + s * 0.55, z + 0.55, 0.3, s > 0 ? Math.PI : 0, -s * 1.1)
     }
-  // Two and two, back to back, with a smaller curl at each end.
+  // Two and two, back to back, with a smaller curl at each end: close little hedges a hand high.
+  const curl = (cx: number, cz: number, r: number, from: number, turns: number) => {
+    const at = (t: number): P => {
+      const a = from + turns * 2 * Math.PI * t,
+        q = r * (1 - 0.7 * t)
+      return [cx + q * Math.cos(a), cz + q * Math.sin(a)]
+    }
+    f.use('wood', 0x222e1b)
+    f.tube(
+      Array.from({ length: 21 }, (_, i): XYZ => {
+        const [x, z] = at(i / 20)
+        return [x, 0.05, z]
+      }),
+      0.03,
+      6,
+    )
+    const n = Math.round(r * 4200 * Math.abs(turns))
+    for (let i = 0; i < n; i++) {
+      const [x, z] = at(i / n),
+        a = 2 * Math.PI * f.random(),
+        up = f.random(),
+        w = 0.06 * Math.sqrt(1 - 0.6 * up * up)
+      const way = new Vector3(Math.cos(a) * (1 - up), 0.3 + up, Math.sin(a) * (1 - up)).normalize()
+      f.leaf(
+        [x + w * Math.cos(a) * (1.1 - up), 0.02 + 0.1 * up, z + w * Math.sin(a) * (1.1 - up)],
+        way,
+        0.022,
+        box,
+      )
+    }
+  }
   for (const s of [-1, 1])
     for (const e of [-1, 1]) {
       const from = s > 0 ? Math.PI : 0
-      twig(oval.x + s * 0.4, oval.z + e * 0.4, 0.36, from, s * e * 1.2, 16)
-      twig(oval.x + s * 0.88, oval.z + e * 0.2, 0.22, from + Math.PI / 2, -s * e * 1.1, 16)
+      curl(oval.x + s * 0.42, oval.z + e * 0.42, 0.36, from, s * e * 1.2)
+      curl(oval.x + s * 0.9, oval.z + e * 0.2, 0.2, from + Math.PI / 2, -s * e * 1.1)
     }
 }
 const up = new Vector3(0, 1, 0)
