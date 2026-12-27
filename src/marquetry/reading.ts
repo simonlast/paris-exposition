@@ -141,6 +141,11 @@ export function readingApart(
       void known.then(({ drawn }) => void (!drawn && last === mine && (last = undefined)))
       return known
     },
+    /** Somebody goes far away, where no file is. The one that still comes would only be in the way. */
+    leave() {
+      last = undefined
+      post({ leave: true })
+    },
     /** Fetches what gives all shapes their outline, beside the file of any place. */
     outlines: (file: string) =>
       new Promise<Known>((done) => {

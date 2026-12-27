@@ -256,6 +256,8 @@ export function storeOf(
     who: string
     /** Whether it is being read. */
     reads?: boolean
+    /** Whether a file brings it as well, so that nobody waits for this one. */
+    given?: boolean
   }
   let asked: Asked[] = []
   // These and the ones that are being read, by name.
@@ -788,7 +790,7 @@ export function storeOf(
           if (of && !shape.state[s]) {
             shape.state[s] = 1
             store.reader?.turned(shape, s)
-          }
+          } else if (of) comesAnyway(shape, s)
         if (lot.steps.every((s) => shape.here[s])) {
           one.pieces[n] = []
           continue
@@ -808,6 +810,16 @@ export function storeOf(
         )
       }
     }
+  }
+  /** A step need not come by itself any more, as a file brings it, unless all else waits for it. */
+  function comesAnyway(shape: Inner, step: number) {
+    const name = nameOf(shape, step),
+      one = pending.get(name)
+    if (!one || one.by >= foremost) return
+    pending.delete(name)
+    if (!one.reads) return void (asked = asked.filter((other) => other !== one))
+    one.given = true
+    void Promise.resolve(shape.read(step, 0)).catch(() => {})
   }
   /** What has not come of it can be asked for by whoever misses it. */
   function giveUp(one: Lots) {
@@ -1261,7 +1273,9 @@ export function storeOf(
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
     const goes = () => {
       if (!asked.length) return false
-      return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
+      return (
+        asked.at(-1)!.by >= foremost || (!urges && away < (asked.at(-1)!.by > urgent ? 2 : 1) * atOnce)
+      )
     }
     while ((came.length || goes()) && store.sent - before < bytes && !full) {
       if (performance.now() > until) break
@@ -1286,10 +1300,13 @@ export function storeOf(
           .then(
             (pieces) => {
               lost.delete(name)
+              // It had set out before the file told that it has it. Whichever comes first is taken.
+              if (one.given && (shape.state[step] !== 1 || pending.has(name))) return
               if (pending.get(name) === one) pending.delete(name)
               came.push({ shape, step, by: one.by, pieces, who })
             },
             (error) => {
+              if (one.given) return
               // A line that drops is back soon. A file that is not there is asked for less and less.
               const times = lost.get(name) ?? 0
               if (pending.get(name) === one) pending.delete(name)
