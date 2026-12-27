@@ -133,6 +133,8 @@ export const exposureGLSL = `
     // Without sky it is printed as light as a photograph is. That comes in little by little
     // while one turns, over the last six spots of sky.
     float print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
+    // No more than twice: a dark wall under a roof once came out fifty times as bright as beside a window.
+    print=min(print,2.*even);
     even=pow(pow(even,4.)+pow(print,4.),.25);
     return pow(pow(even,-4.)+pow(${f(walkHold)}/max(bright,1e-4),-4.),-.25)/unit;
    }
