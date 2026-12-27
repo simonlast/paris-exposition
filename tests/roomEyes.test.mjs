@@ -36,3 +36,9 @@ test('a room with an eye of its own is one of the traced rooms', () => {
   const names = read('bounceGrid').rooms.map((r) => r.name)
   for (const name of Object.keys(read('roomEyes').rooms)) assert.ok(names.includes(name), name)
 })
+
+test('every traced room that is no porch or covered walk has an eye of its own', () => {
+  const own = read('roomEyes').rooms
+  for (const { name } of read('bounceGrid').rooms)
+    if (!/^(Porch|Passage|Eastern|Western shops)/.test(name)) assert.ok(own[name] >= 1, name)
+})
