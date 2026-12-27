@@ -15,6 +15,8 @@ const zinc = 0x747476,
   worn = 0x6a6a6a,
   // Solder in the seams catches the light, paler than the sheets.
   joint = 0x97968c,
+  // Between two sheets it is darker than they are, a thin grey line (A47889).
+  gap = 0x5d5e5c,
   gold = 0x897645,
   gilt = 0x8a713c,
   ochre = 0x66604e,
@@ -49,7 +51,7 @@ const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.07))
 // Sheets of zinc over a wall that runs from 0 to `long` along x and looks along z, laid in courses.
 const courses = [0.15, 0.9, 1.66, 2.42, 3.17, 3.93, 4.68] as const
 function clad(f: Form, long: number, top: number, wide = 1.32) {
-  f.use('zinc', joint)
+  f.use('zinc', gap)
   f.box(long / 2, 0, -0.1, long, top, 0.2)
   const n = Math.max(1, Math.round(long / wide))
   const rows = [...courses.filter((y) => y < top - 0.2), top]
@@ -76,7 +78,7 @@ const wall = (f: Form, a: P, b: P, top: number) =>
 function walls(f: Form) {
   const xs = Array.from({ length: 41 }, (_, i) => -front + (i * front) / 20)
   // Behind the label and up to the soffit in one piece with the opening of the door.
-  f.use('zinc', joint)
+  f.use('zinc', gap)
   f.slab(
     [
       [-front, 0],

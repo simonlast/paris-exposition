@@ -46,7 +46,7 @@ export function furniture(f: Form) {
   for (const tree of bays) bay(f, tree)
   // White heads no wider than a hand sit among the leaves at the top of each bush (A45638S).
   for (const [x, z, r, h] of hydrangeas) {
-    const n = Math.round(26 * r)
+    const n = Math.round(44 * r)
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
         q = 0.7 * r * Math.sqrt((i + 0.3) / n)
@@ -54,10 +54,10 @@ export function furniture(f: Form) {
         f,
         [
           x + q * Math.cos(a),
-          0.06 + h * (1 - 0.45 * (q / r) ** 2) + 0.07 * f.random(),
+          0.09 + h * (1 - 0.42 * (q / r) ** 2) + 0.07 * f.random(),
           z + q * Math.sin(a),
         ],
-        0.042 + 0.024 * f.random(),
+        0.05 + 0.03 * f.random(),
         whites,
       )
     }

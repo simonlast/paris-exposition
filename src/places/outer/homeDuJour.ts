@@ -813,7 +813,7 @@ export function homeDuJour() {
   boat(f)
   return f
 }
-// Violets and pansies in the planters, and roses up the posts.
+// Violets and pansies in the planters, more leaf than flower, and roses up the posts.
 export function homePlants() {
   const r = dice(78, 7)
   const violet = [0x5b4a86, 0x6d5a9c, 0x4a3d74, 0x8b7bb0]
@@ -826,26 +826,28 @@ export function homePlants() {
       spots.push([middle + e * (1.15 + 2.2 * ((i + 0.5) / 24)), 0.23, 0.1 + 0.28 * r()])
   grow(
     'petunia',
-    spots.map(([x, y, z], i) => ({
-      x,
-      y,
-      z,
-      size: 0.55 + 0.25 * r(),
-      height: 0.8 + 0.55 * r(),
-      turn: 6.3 * r(),
-      colour: violet[i % 4],
-    })),
+    spots
+      .filter((_, i) => i % 5 < 2)
+      .map(([x, y, z], i) => ({
+        x,
+        y,
+        z,
+        size: 0.55 + 0.25 * r(),
+        height: 0.8 + 0.55 * r(),
+        turn: 6.3 * r(),
+        colour: violet[i % 4],
+      })),
   )
   grow(
     'foliage',
     spots
-      .filter((_, i) => i % 2 === 0)
+      .filter((_, i) => i % 5 > 0)
       .map(([x, y, z]) => ({
         x,
         y,
         z,
-        size: 0.42 + 0.2 * r(),
-        height: 0.7 + 0.3 * r(),
+        size: 0.46 + 0.22 * r(),
+        height: 0.75 + 0.4 * r(),
         turn: 6.3 * r(),
       })),
   )

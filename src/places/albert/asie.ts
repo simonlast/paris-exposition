@@ -150,7 +150,7 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-const glaze = [0x4e5341, 0x5a5c46, 0x434a39, 0x64634b, 0x4a5545]
+const glaze = [0x3e4534, 0x494d38, 0x363e2e, 0x52533c, 0x3a4637]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]

@@ -470,7 +470,8 @@ function tearoom(f: Form, open: Wall['open']) {
   }
   if (!open)
     for (const x of [-0.5, 0, 0.5]) {
-      f.use('cloth', 0xc9c3b6)
+      // Thin and dim: only their edges catch some light. 'cloth' carries a printed pattern of its own.
+      f.use('plaster', 0x8f8b80)
       const folds = 7
       const at = (k: number, t: number): XYZ => {
         const w = 0.055 + 0.075 * t ** 3 + 0.02 * (1 - t) ** 2

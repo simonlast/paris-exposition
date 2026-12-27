@@ -1750,8 +1750,9 @@ function pierRoses(arm: number) {
       round: about,
       foot: !loose,
       from: 0.4,
-      step: loose ? 0.04 : 0.055,
-      size: loose ? 0.95 : 1.1,
+      // A45500 has the front piers clothed to their heads, stone showing only in gaps.
+      step: loose ? 0.034 : 0.044,
+      size: loose ? 1.1 : 1.3,
     })
   grow('roseTwig', leaves)
 }
