@@ -186,7 +186,8 @@ export const fountainSill = { centre: -6.8, plane: 7.5, half: 1.343, inset: 0.35
 
 function niche(m: Colours) {
   const at = frame(fountainSill.centre, fountainSill.plane)
-  const gold = layer(m, 0xc9a465),
+  // Pale as straw beside the sunlit wall in A46152S.
+  const gold = layer(m, 0xdfc08c),
     inside = layer(m, 0x604420)
   const rx = 1.259,
     spring = 5.85,

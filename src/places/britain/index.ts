@@ -2,10 +2,11 @@ import { chair } from '../../kit/furniture/index.ts'
 import { fountainSill } from './side.ts'
 import { lobby, portal } from './portal.ts'
 import type { StandardPlanting } from '../../plants/clippedCrown.ts'
+import { grow } from '../../plants/bedding.ts'
 import { britishArms } from './arms.ts'
 import { beam, both, box, drum, group, groundForm, oval, trim, relief } from '../../kit/kit.ts'
 import type { Place } from '../../world/model.ts'
-import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
+import { britishPots, pillars, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
 export { britishTrees } from './garden.ts'
 import * as T from 'three'
 
@@ -110,7 +111,7 @@ function verge() {
 }
 const rose = 0xe2cbb4
 function standards() {
-  for (const [x, z, , , vessel] of sites) {
+  for (const [x, z, , , vessel] of [...sites, ...pillars]) {
     const floor = vessel === 'sill' ? 1 : 0
     const turn = vessel === 'crate' ? 35 : vessel === 'sill' && x < 0 ? 40 : 0
     group(x, floor, z, turn, () => {
@@ -172,6 +173,22 @@ export function britishPlanting(plant: StandardPlanting) {
       return { x, z, top, width, height: height(width, vessel), angle: 2.72 * i + 1.67045, soil }
     }),
   )
+  // Two leaders to each, one shorter, so the pillar thins out to a loose tip.
+  pillars.forEach(([, , top, width], i) => {
+    const { x, z } = britishPots[sites.length + i]
+    const [y, wide] = [0.476, width / 1.9]
+    grow(
+      'laurel',
+      [1, 0.7].map((share, k) => ({
+        x: x + 0.05 * k,
+        y,
+        z: z - 0.04 * k,
+        size: wide * (0.8 + 0.35 * k),
+        height: ((top - y) / 2.4) * share,
+        turn: 2 * i + 3 * k,
+      })),
+    )
+  })
 }
 
 function entrance() {
