@@ -1685,6 +1685,21 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
     ],
   ],
 ]
+// The two piers towards Mulhouse that look on the court, read in the large scan of A45500: the left
+// one is clothed from the ground to below its checks, the right one along both edges, with only a
+// few canes over its face.
+const facing = (v: number): RoseMass[] =>
+  v < 0
+    ? [
+        { toward: 180, half: 46, from: 0.3, to: 2.45, thick: 0.1, thin: 1.4 },
+        { toward: -128, half: 22, from: 0.3, to: 2.2, thick: 0.13, thin: 0.6 },
+        { toward: 128, half: 22, from: 0.3, to: 2.5, thick: 0.13, thin: 0.6 },
+      ]
+    : [
+        { toward: -122, half: 16, from: 0.4, to: 2.75, thick: 0.08, thin: 1.4 },
+        { toward: 122, half: 20, from: 0.4, to: 2.9, thick: 0.11, thin: 1.4 },
+        { toward: 180, half: 30, from: 0.6, to: 1.7, thick: 0.04, thin: -0.3 },
+      ]
 // Climbing roses on the piers. A45514 and A45517S show single canes that cross the faces, with
 // loose bunches of leaves and bare stone between them. Each pier in A45514 has its own share of
 // them, as listed above. The other pergolas are inferred.
@@ -1701,7 +1716,9 @@ function pierRoses(arm: number) {
       ? masses.slice(0, 1).map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06 }))
       : masses
   for (const [u, v, masses] of roses(deep, span))
-    for (const { toward, half, from, to, thick, thin = 0 } of share(masses)) {
+    for (const { toward, half, from, to, thick, thin = 0 } of !arm && u < 0
+      ? facing(v)
+      : share(masses)) {
       const n = Math.max(2, Math.round((half * (1 + thin)) / 13))
       for (let k = 0; k < n; k++) {
         const start = toward + half * (1.6 * r() - 0.8),
@@ -1756,9 +1773,9 @@ function pierRoses(arm: number) {
     })
   grow('roseTwig', leaves)
 }
-// Nasturtiums heap on the beams between the rafters and hang over the side that looks on the
-// court, orange above and yellow lower down. A45500 shows a bunch in each of the eight gaps.
-// The far beam is out of its sight and is inferred to have fewer.
+// Nasturtiums heap on the beams between the rafters and hang over the sides, orange above and
+// yellow lower down. A45500 shows a bunch in each of the eight gaps on the side of the court, and
+// A45517S as many on the side that looks out.
 function garlands() {
   const r = dice(45500)
   const warm = [0xe58f2c, 0xeba23a, 0xf0b84a, 0xe07f26, 0xecc45c]
@@ -1767,9 +1784,8 @@ function garlands() {
   const lot: Seedling[] = []
   for (const s of both)
     full.forEach((k, i) => {
-      if (s < 0 && i % 3 === 1) return
       const mid = (rafter(i) + rafter(i + 1)) / 2,
-        many = Math.round((s > 0 ? 14 : 7) * k)
+        many = Math.round(17 * k)
       for (let j = 0; j < many; j++) {
         const top = j % 2 === 1
         const out = (s * Math.PI) / 2 + 0.9 * (r() - 0.5)
