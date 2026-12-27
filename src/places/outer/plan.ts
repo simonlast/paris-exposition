@@ -1057,8 +1057,9 @@ export const outerTrees: {
     }
   }),
   // Round the architects' club: the forked chestnut on the terrace, grown to its own form and
-  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. Two beyond the court and the last
-  // three stand by eye, for the leaves that close both sides of A45607S.
+  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. The last
+  // three stand by eye, for the leaves that close both sides of A45607S. Those by the zinc pavilion are
+  // in northTrees.ts: A47889 shows the ground before its door free.
   {
     ...spot(outer.Club, forked.x, forked.z),
     height: (14.5 * 10.5) / 12.9,
@@ -1075,9 +1076,6 @@ export const outerTrees: {
       [-12.05, -12, 24.4, 4.6, 0.75],
       [-15.4, -11.3, 24, 1.3, 0.75],
       [-16.9, -16.1, 25, 5.4, 0.78],
-      [-21.3, -11.4, 23.5, 3.3, 0.78],
-      [-25.8, -8.6, 25, 0.9, 0.85],
-      [-30.6, -5.2, 24, 4.2, 0.85],
       [16.2, 1.2, 21, 4.1, 0.8],
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
