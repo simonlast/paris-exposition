@@ -7,4 +7,5 @@ $P hand.py o/f9-h.npz o/f9-him2.npz $A/hand.npz o/f9-0.npz | tail -1; $P wrist.p
 $P lhand.py o/f9-w.npz $A/hand.npz o/f10-her.npz | tail -1
 $P shins.py o/f10-her.npz o/f11-her.npz | tail -1; $P frontfoot.py o/f11-her.npz $A/legA.npz o/f11b-her.npz | tail -1
 $P pits.py o/f9-him2.npz o/f9-him4.npz | tail -1; $P pits.py o/f11b-her.npz o/f12-her.npz | tail -1; $P even.py o/f12-her.npz o/f12b-her.npz | tail -1
-$P ground.py o/f12b-her.npz o/f9-him4.npz ${OUT:-o/g13.npz} | tail -2
+$P fair.py o/f12b-her.npz o/f13-her.npz her | tail -1; $P fair.py o/f9-him4.npz o/f13-him.npz him | tail -1
+$P ground.py o/f13-her.npz o/f13-him.npz ${OUT:-o/g13.npz} | tail -2
