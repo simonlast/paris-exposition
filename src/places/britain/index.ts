@@ -169,7 +169,8 @@ export function britishPlanting(plant: StandardPlanting) {
     'Britain',
     sites.map(([, , top, width, vessel], i) => {
       const { x, z } = britishPots[i]
-      const soil = vessel === 'blue' ? 0.835 : vessel === 'sill' ? 1.432 : 0.476
+      // Each just inside its cap of earth.
+      const soil = vessel === 'blue' ? 0.835 : vessel === 'sill' ? 1.436 : 0.476
       return { x, z, top, width, height: height(width, vessel), angle: 2.72 * i + 1.67045, soil }
     }),
   )
