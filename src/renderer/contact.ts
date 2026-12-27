@@ -759,9 +759,9 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    const { share: housed, opened } = roomEye(camera.position)
-    uniforms.indoors.value = housed
-    iris.material.uniforms.settled.value.set(opened, housed)
+    const { share: inRoom, opened } = roomEye(camera.position)
+    uniforms.indoors.value = inRoom
+    iris.material.uniforms.settled.value.set(opened, inRoom)
     if (opens !== 'stays') {
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
