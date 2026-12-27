@@ -135,6 +135,8 @@ export function lampRows(
       if (finish === 'pane') {
         const mesh = new InstancedMesh(geometry, materials[finish], places.length)
         mesh.name = name + ' · ' + finish
+        // Or district.ts gives the glass, which all pavilions share, a coat of paint.
+        mesh.userData.customFinish = true
         places.forEach((at, i) => mesh.setMatrixAt(i, at))
         scene.add(mesh)
         continue
