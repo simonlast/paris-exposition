@@ -33,6 +33,9 @@ export const globalLook = {
   gamma: 1.24,
   foot: 0.0005,
   black: 0.005,
+  // So much darker lies shade in the open air, for more contrast (Simon, 27 December 2026: "slightly darker in the
+  // shade"). Neither what the sun lights nor the deepest dark changes, so nothing pales and nothing drowns.
+  shade: 0.28,
   knee: 0.2,
   soft: 0.2,
   keep: 0.35,
@@ -86,17 +89,18 @@ export function exposureOf(middle: number, bright: number) {
 }
 
 const f = (v: number) => v.toFixed(5)
-// From exposed linear light to linear light on the screen.
+// From exposed linear light to linear light on the screen. `open` is 1 in the open air and 0 indoors.
 export const filmGLSL = `
    vec3 lookShoulder(vec3 y){
     const float knee=${f(globalLook.knee)},soft=${f(globalLook.soft)};
     return min(y,knee+soft*log(1.+max(y-knee,0.)/soft));
    }
-   vec3 lookFilm(vec3 c){
+   vec3 lookFilm(vec3 c,float open){
     c*=vec3(${globalLook.balance.map(f)});
     float light=max(dot(c,vec3(.2126,.7152,.0722)),1e-6);
     float y=.18*pow(light/.18,${f(globalLook.gamma)});
     y*=y/(y+${f(globalLook.foot)});
+    y*=1.-${f(globalLook.shade)}*open*smoothstep(0.,.06,light)*(1.-smoothstep(.05,.4,light));
     c*=y/light;
     c=clamp(mix(lookShoulder(c),min(c*(lookShoulder(vec3(y)).x/max(y,1e-6)),1.),${f(globalLook.keep)}),0.,1.);
     return c*${f(1 - globalLook.black)}+${f(globalLook.black)};
