@@ -137,6 +137,8 @@ function stand(
         let r =
           T.MathUtils.lerp(foot, top, t ** 0.8) *
           (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
+        // A stem wider than the bole narrows to it at the last, or it ends in a collar (A47891).
+        r *= 1 - (1 - Math.min(1, bole / top)) * T.MathUtils.smoothstep(y, high - 2.4, high - 0.3)
         r *= 1 + Math.exp(-Math.max(0, y) * 9) * (0.3 + 0.3 * Math.max(0, Math.sin(3 * a + 0.9)))
         for (const [h, side, size] of knots) {
           const d = Math.hypot((y - h) / 0.07, 1.5 * Math.sin((a - side) / 2) * 2)

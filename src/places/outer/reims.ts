@@ -145,9 +145,19 @@ function ground(f: Form) {
     f.use('limewash', 0xd9d4c6)
     kerb(
       f,
-      [w(0, s) + s * 0.05, top + 0.02, flight.z - 0.1],
-      [w(1, s) + s * 0.05, 0.02, flight.foot + 0.03],
+      [w(0, s) + s * 0.09, top + 0.06, flight.z - 0.08],
+      [w(1, s) + s * 0.09, 0.06, flight.foot + 0.03],
     )
+    // The side of the flight, which the treads run against.
+    f.use('stone', 0x857d6f)
+    const cheek: XYZ[] = [
+      [w(0, s) + s * 0.012, 0, flight.z],
+      [w(1, s) + s * 0.012, 0, flight.foot],
+      [w(1, s) + s * 0.012, 0.05, flight.foot],
+      [w(0, s) + s * 0.012, top + 0.05, flight.z],
+    ]
+    const [p, q, r, o] = s < 0 ? [...cheek].reverse() : cheek
+    f.quad(p, q, r, o)
   }
   // The flight on the south side, by the plan.
   f.at(south.x, 0, south.z, -atan2(south.way[0], south.way[1]) * deg, () => {
@@ -162,8 +172,8 @@ function ground(f: Form) {
       f.use('limewash', 0xd9d4c6)
       kerb(
         f,
-        [s * (south.half + 0.05), top + 0.02, -0.15],
-        [s * (south.half + 0.05), 0.02, south.long + 0.03],
+        [s * (south.half + 0.09), top + 0.06, -0.13],
+        [s * (south.half + 0.09), 0.06, south.long + 0.03],
       )
     }
   })
@@ -180,7 +190,7 @@ function kerb(f: Form, a: XYZ, b: XYZ) {
         a[2] + (b[2] - a[2]) * t,
       ]
     }),
-    (t) => 0.11 * Math.sqrt(1 - cos(PI * t) ** 40) + 0.004,
+    (t) => 0.082 * Math.sqrt(1 - cos(PI * t) ** 40) + 0.004,
     14,
   )
 }
@@ -994,17 +1004,20 @@ function room(f: Form) {
   ]
   for (let i = 1; i < wall.length; i++) {
     const [a, b] = [wall[i - 1], wall[i]]
-    f.use('plaster', 0x5d564a)
+    f.use('plaster', 0x2f2b25)
     f.quad([b[0], sole, b[1]], [a[0], sole, a[1]], [a[0], 3.46, a[1]], [b[0], 3.46, b[1]])
   }
   for (let i = 1; i < wall.length - 1; i++) {
     const [a, b, c] = [wall[0], wall[i], wall[i + 1]]
-    f.use('plaster', 0x4a443b)
+    f.use('plaster', 0x221f1a)
     f.tri([a[0], 3.45, a[1]], [c[0], 3.45, c[1]], [b[0], 3.45, b[1]])
-    f.use('stone', 0x7d7567)
+    f.use('stone', 0x4b453b)
     f.tri([a[0], sole + 0.002, a[1]], [b[0], sole + 0.002, b[1]], [c[0], sole + 0.002, c[1]])
   }
-  f.use('plaster', 0x7b7367)
+  // The foot of the lantern would shine pale in the corners over the door, so a dark board hides it.
+  f.use('plaster', 0x221f1a)
+  f.quad([-1.4, 3.3, 1.27], [1.4, 3.3, 1.27], [1.4, 3.62, 1.27], [-1.4, 3.62, 1.27])
+  f.use('plaster', 0x4a443b)
   f.lathe(
     0,
     axis,
