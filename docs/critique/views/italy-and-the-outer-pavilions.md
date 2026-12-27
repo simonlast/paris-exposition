@@ -466,7 +466,7 @@ layout 2.5 · shape 2 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.
 6. The sky has a hard vertical break.
 
-**Next:** The medallion has no readable figures.
+**Next:** The square is paler than in the photograph.
 
 ## A45536
 
