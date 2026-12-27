@@ -57,7 +57,9 @@ export function tiledFace(
     n: number[] = [],
     c: number[] = [],
     index: number[] = []
-  const color = new T.Color()
+  const color = new T.Color(),
+    all = new T.Color(0)
+  let tiles = 0
   const u = new T.Vector3(),
     v = new T.Vector3(),
     normal = new T.Vector3()
@@ -83,6 +85,8 @@ export function tiledFace(
       const r = roll()
       if (hidden?.(m0)) continue
       color.setHex(tone(m0, j, i, r))
+      all.add(color)
+      tiles++
       const tilt = (roll() - 0.5) * 0.09,
         sway = (roll() - 0.5) * 0.07,
         drop = (roll() - 0.5) * 0.1,
@@ -117,7 +121,9 @@ export function tiledFace(
   g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
   g.setIndex(index)
   painted(g)
-  // Battens under the tiles close the joints and the soffit.
+  // Battens under the tiles close the joints and the soffit. They have the colour of the tiles in the shade
+  // of a joint. From the air, and until all tiles have come, they are what one sees of the roof.
+  const bed = all.multiplyScalar(0.65 / Math.max(1, tiles)).getHex()
   const deck = sheet(
     1,
     left.length - 1,
@@ -125,7 +131,7 @@ export function tiledFace(
       const q = mix(along(left, t), along(right, t), s)
       return q
     },
-    0x3c4144,
+    bed,
   )
   const under = sheet(
     1,
