@@ -651,7 +651,7 @@ export async function world(
   if (probe) {
     const plant = (eye: T.Vector3, all: T.Frustum) => {
       elsewhere = true
-      advanceTrees(0, eye, all, undefined, undefined, undefined, true)
+      advanceTrees(0, eye, all, undefined, undefined, undefined, 'side')
     }
     probe.mirrors = {
       pools: aroundPools.pools,
