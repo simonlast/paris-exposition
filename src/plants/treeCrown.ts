@@ -266,10 +266,11 @@ const paint = `
   // A dusty, slightly olive upper face. Young leaves at the tips are lighter and
   // the rib is pale. Leaves of chestnut, lime and plane in August send back 1.1
   // to 1.5 times as much green as red, 1.0 to 1.3 under city dust (PROSPECT-D).
-  // Against white stone ten plates give 0.8 to 1.1, but they mute green.
+  // Fourteen plates give 1.0, and blue at 0.8 of green, where ours had 0.9 and 0.5. Their pale paths
+  // and walls keep their colour, so it is not the plates' veil, but they do mute green. We go half way.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.078,.088,.034), young=vec3(.131,.149,.054);
+  vec3 old=vec3(.082,.088,.048), young=vec3(.138,.149,.079);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
@@ -296,9 +297,9 @@ const paint = `
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
-    } else diffuseColor.rgb=vec3(.103,.118,.042);
+    } else diffuseColor.rgb=vec3(.108,.118,.06);
   }
-  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.094,.112,.066),.55);
+  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.112,.075),.55);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
@@ -332,7 +333,7 @@ const light = `
   // much as it sends back, and greener (bedding.ts).
   float kept=0.;
   #ifdef CROWN_LIT
-    kept=step(0.,vOuter);
+    kept=1.;
   #endif
   #if NUM_DIR_LIGHTS > 0
     // The baked depth is the chance that the sun reaches a leaf. Up close each
@@ -344,7 +345,7 @@ const light = `
     // left a faint glow on every leaf of a grove and none of them bright.
     float past=1.;
     #ifdef CROWN_LIT
-      past=mix(1.,clamp(vOuter,.02,1.),kept);
+      past=vOuter<0.?1.:clamp(vOuter,.02,1.);
     #endif
     float fleck=mix(.03*(1.-kept),1.,smoothstep(chance-.17,chance+.17,vBeam*past))/past;
     float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),smoothstep(35.,110.,vFar.x));
@@ -366,7 +367,7 @@ const light = `
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
     // The trace lets the sun through without this second look at how deep the leaf hangs.
-    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.1,1.3,.6)*behind,kept);
+    passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.12,1.26,.72)*behind,kept);
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight;
   #endif
   vec3 green=mix(vec3(.95,1.,.78),vec3(1.),smoothstep(0.,.7,open));
@@ -407,13 +408,16 @@ const light = `
     // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
     // its dark inside than anyone sees: in Moser's garden the trace gives its shaded side .025 to
     // .085 of the sunlit path, and the cells gave .011 when doubled.
-    if(vOuter>=0.){
-      vec3 around=exp2(vAround);
+    {
+      // A tree that has moved since the trace, or whose light is still on its way, has what a
+      // crown in the same kind of place has, less towards its inside. With the look of leaves
+      // without traced light it shone pale beside its neighbours (A46192S).
+      vec3 around=vOuter<0.?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
       around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),5.,evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:5.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif

@@ -2771,8 +2771,9 @@ function beddingMaterial(clock: { value: number }) {
           float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
           tissue=mix(tissue,vec3(grey),.2*leafy);
           // In the sun of A47096S leaves come out olive: as much red as green, and
-          // half the blue, once the haze of the plate is taken off.
-          tissue*=mix(vec3(1.),mix(vec3(.92,.86,.7),vec3(.96,.94,.92),sage),leafy);
+          // half the blue, once the haze of the plate is taken off. Fourteen plates together have
+          // blue at 0.8 of green beside neutral paths (treeCrown.ts), so we stand between the two.
+          tissue*=mix(vec3(1.),mix(vec3(.95,.86,.9),vec3(.96,.94,.94),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
