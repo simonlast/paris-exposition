@@ -248,7 +248,8 @@ export function provenceGarden() {
       leaves.push({
         x,
         y: y - 0.05,
-        z,
+        // Clear of the court's front wall, or the leaves come out on its other side (A46192S).
+        z: Math.min(z, -0.88),
         size: 0.5 + 0.35 * r(),
         height: 0.45 + 0.35 * r(),
         turn: 6.28 * r(),

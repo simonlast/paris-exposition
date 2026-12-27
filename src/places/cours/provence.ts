@@ -170,7 +170,9 @@ function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, 
   }
 }
 
-const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = green) => {
+// The pergolas were a greyer green than the doors, by the sunlit one in A46192S.
+const weathered = 0x666e65
+const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = weathered) => {
   f.use('wood', colour, f.vary(0.06))
   f.bar(a, b, w, d)
 }
@@ -182,7 +184,8 @@ function pergola(f: Form, x0: number, x1: number, near: number, far: number, y: 
   const over = near > far ? 0.42 : -0.42
   for (let i = 0; i <= n; i++) {
     const x = x0 + 0.12 + ((x1 - x0 - 0.24) * i) / n
-    beam(f, [x, y + 0.3, near + over], [x, y + 0.3, far - over], 0.06, 0.1)
+    // Thin laths: from the avenue the sky shows between them.
+    beam(f, [x, y + 0.28, near + over], [x, y + 0.28, far - over], 0.06, 0.055)
   }
 }
 const column = (f: Form, x: number, z: number, y0: number, y1: number, r: number, colour: number) => {
