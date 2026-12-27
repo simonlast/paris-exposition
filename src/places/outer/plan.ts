@@ -801,7 +801,7 @@ export const outerTrees: {
   seen?: boolean
   within?: boolean
   exact?: boolean
-  traced?: 4
+  traced?: 2 | 4
   elm?: boolean
   round?: boolean
 }[] = [
@@ -846,6 +846,9 @@ export const outerTrees: {
   { x: -168.2, z: -164.7, height: 22, angle: 2.6, width: 0.62 },
   { x: -180.5, z: -150, height: 24, angle: 5.7, width: 0.55 },
   { x: -171.2, z: -148.7, height: 25, angle: 1.9, width: 0.5 },
+  // The dark forked chestnut on the lawn behind Spain, by its foot and fork in A45637. Its form is
+  // that of the one by Monaco's fountain, turned so that the low bough goes to the right as seen.
+  { x: -164.65, z: -113.73, height: 16.41, angle: 4.785, width: 1, exact: true, traced: 2 },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.

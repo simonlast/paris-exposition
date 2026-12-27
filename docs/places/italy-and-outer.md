@@ -246,7 +246,20 @@ By Stjepan Hribar. Code in `src/places/outer/yougoslavie.ts`, measures in `src/p
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
+- The west side is in A45637, through the garden of Spain: five leaded pictures in wooden frames without a sill, about 0.2 m lower than drawn, two of them ajar. `tools/yugoslavia_glass.py` copies them. The east side has the same frames before dark rooms, which is inferred.
+- In that plate the cornice looks 0.8 m lower than on the drawings, or the wall 2 m farther away. The front stands as A47916S has it.
 - Open: the inside, which is on plan VII.
+
+## The Home du Jour and its sunken garden (plots 78g and G80)
+
+By an unnamed architect for the Société pour toutes constructions d'art moderne et pratique. Code in `src/places/outer/homeDuJour.ts`, garden in `valley.ts`, measures of both in `valleyPlan.ts`. [Why it looks so](../../notes/A45450.md).
+
+- The garden still exists as the Jardin de la Nouvelle France. Today's ground levels (IGN, RGE Alti) put its lowest water 2.4 m below the street and agree with the banks of plan VII, so walk, stairs and three waters stand on measured levels.
+- `valleyHeight()` is the ground there. The street mesh is cut open round it in `landscape.ts`, and grass and gravel follow. Whoever moves an outline moves all four.
+- The camera of A45450 fits the house, the terrace, the gangway and two columns of the Grand Palais to 0.5 percent. For that the house stands 1 m east of plan VII, and the garden with it.
+- The glass of the dome is copied from the plate by `tools/home_glass.py`.
+- Inferred: the kinds of shrubs away from the plate, the back of the house and the rocks of the far bank.
+- Open: the crypt G84 and the stairs at the south-east.
 
 ## The Greek house (plot 80)
 

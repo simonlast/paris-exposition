@@ -29,7 +29,7 @@ def quiet(a):
     return cv2.fastNlMeansDenoisingColored(a, None, 4, 14, 5, 15)
 
 
-def glaze(a, dark=(0.115, 0.05, 0.036), straw=(0.27, 0.49, 0.55)):
+def glaze(a, dark=(0.21, 0.08, 0.05), straw=(0.4, 0.57, 0.6)):
     """Take off the veil of the shade: the deepest blue and the clean straw ground of every
     piece come out alike. Slow changes of light across a piece go with it. Blue first."""
     v = np.where(a / 255 < 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4)
@@ -79,7 +79,7 @@ hides = np.clip((y - line) / 5 + 0.5, 0, 1)[..., None]
 back = back * (1 - hides) + back[:, ::-1] * hides
 arm = quiet(flat([(1209, 601), (1664, 640), (1662, 1134), (1209, 1058)], 240, 230)).astype(np.float32)
 strip = quiet(flat([(76, 384), (180, 382), (179, 583), (74, 581)], 78, 120)).astype(np.float32)
-sheet = np.zeros((448, 1024, 3), np.float32) + (134, 74, 58)
+sheet = np.zeros((448, 1024, 3), np.float32) + (128, 80, 70)
 sheet[:H, :W] = glaze(back)
 sheet[:230, 776:1016] = glaze(arm)
 sheet[240:360, 776:854] = glaze(strip)

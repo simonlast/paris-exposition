@@ -1095,6 +1095,7 @@ export const survey: (Match & { scope: string })[] = [
     id: 'A45450',
     name: 'Home du Jour · House in the pond',
     scope: 'Front, dome of painted glass, terrace, boat, gangway and rock garden',
+    preview: true,
     stop: 0,
     ref: '78g',
     x: -212.543,

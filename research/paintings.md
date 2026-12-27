@@ -291,3 +291,8 @@ What was filled or guessed:
 - File: `public/paintings/home-dome.webp`. Source: [A45450](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-home-du-jour-societe-pour-toutes-constructions-d-art-moderne-et-pratique/617a7a42cf8b8968b337ae3b), Roger Dumas, 16 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. The painter is not known.
 - Method: `tools/home_glass.py` lays the bay right of the middle rib flat through the solved camera and takes out the grain. No line was drawn and nothing was sharpened. The leads are shapes in the scene.
 - Inferred: the lower left column of the bay, hidden by the mast, is the right one mirrored, as the bay on the other side of the rib shows it. All four bays have this picture.
+
+## Leaded windows of the pavilion of the Serbs, Croats and Slovenes
+
+- File: `public/paintings/yougoslavie-glass.webp`. Source: [A45637](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-espagne-patio-andalous/617a7a42cf8b8968b337a3df), Roger Dumas, 1 July 1925, CC BY-SA 4.0.
+- `tools/yugoslavia_glass.py` lays each of the five lights flat from its own frame and holds its paint against the wall beside it. Leaves hide the foot of the fourth and corners of the third and fifth. The leads of a neighbour close them, which is inferred.

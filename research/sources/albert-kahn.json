@@ -2263,11 +2263,13 @@
   "colour": true,
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Patio_andalous_-_A45637.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Patio_andalous_-_A45637.jpg",
   "supports": [
+   "86",
    "87"
   ],
   "files": [
    "paintings/spain-bench.webp",
-   "paintings/spain-door.webp"
+   "paintings/spain-door.webp",
+   "paintings/yougoslavie-glass.webp"
   ]
  },
  "A45638S": {

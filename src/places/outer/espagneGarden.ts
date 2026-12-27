@@ -263,7 +263,7 @@ function guard(f: Form, x: number, z: number) {
 }
 
 // The bench: blue scrolls on straw yellow tiles, within bands of deep blue (A45637).
-const blue = 0x3a4a86
+const blue = 0x465080
 function seat(f: Form) {
   const { w, d } = bench
   f.at(bench.x, 0, bench.z, bench.bearing, () => {
