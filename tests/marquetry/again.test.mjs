@@ -5,7 +5,7 @@ import { againOn } from '../../src/marquetry/again.ts'
 globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
-function stage(count) {
+function stage(count, rare = () => false) {
   const device = {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
@@ -48,14 +48,20 @@ function stage(count) {
       }
     },
   }
-  const kinds = [0, 1, 2].map((kind) => ({
+  // The last kind has a number that no other has, in the place where others have the time.
+  const kinds = [0, 1, 2, 3].map((kind) => ({
     data: [{ i: new Int32Array(8) }, { i: new Int32Array(4) }],
     numbers: { kind },
     locations: new Map([
       ['view', { places: [{ stage: 0, offset: 0, stride: 16, count: 1, rows: 3, columns: 1 }] }],
       ['look', { places: [{ stage: 0, offset: 16, stride: 16, count: 1, rows: 1, columns: 1 }] }],
       ...(kind
-        ? [['time', { places: [{ stage: 1, offset: 0, stride: 16, count: 1, rows: 1, columns: 1 }] }]]
+        ? [
+            [
+              kind > 2 ? 'rare' : 'time',
+              { places: [{ stage: 1, offset: 0, stride: 16, count: 1, rows: 1, columns: 1 }] },
+            ],
+          ]
         : []),
     ]),
   }))
@@ -69,14 +75,15 @@ function stage(count) {
       const shown = new Map()
       for (let n = 0; n < count; n++) {
         const truth = [...world.view, world.looks[n], world.time]
-        const program = kinds[n % 3]
+        const kind = rare(n) ? 3 : n % 3
+        const program = kinds[kind]
         if (world.away?.(n) || !list.needs(n)) continue
         program.data[0].i.set(truth.slice(0, 3))
         program.data[0].i[4] = truth[3]
-        program.data[1].i[0] = n % 3 ? world.time : 0
+        program.data[1].i[0] = kind > 2 ? world.rare : kind ? world.time : 0
         list.note(n, {
           program,
-          pipeline: pipelines[n % 3],
+          pipeline: pipelines[kind],
           pictures: {},
           vertices: [],
           index: world.list,
@@ -96,7 +103,8 @@ function stage(count) {
           const [a, b] = at.map((x) => x / 4)
           const is = [...buffer.words.subarray(a, a + 3), buffer.words[a + 4]]
           const should = [...world.view, world.looks[n]]
-          if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
+          if (rare(n)) (is.push(buffer.words[b]), should.push(world.rare))
+          else if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
           wrong += is.join() !== should.join()
         }
       if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
@@ -118,20 +126,43 @@ test('Draws are repeated with the numbers of the present frame', () => {
   }
 })
 
-test('A number that nobody announced is found, and followed from then on', () => {
+test('A number that nobody announced is right from the first frame in which it changes', () => {
   const { frame } = stage(300)
   const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
-  for (let i = 0; i < 5; i++) frame(world)
+  // Long still, as the place of a shadow map while somebody rests.
+  for (let i = 0; i < 200; i++) frame(world)
   const wrong = []
   for (let i = 1; i < 60; i++) {
     world.time = i
     wrong.push(frame(world).wrong)
   }
-  assert.ok(wrong[0] > 0, 'nobody could know')
   assert.equal(
-    wrong.slice(1).reduce((a, b) => a + b),
+    wrong.reduce((a, b) => a + b),
     0,
   )
+})
+
+test('When a number of a few draws first changes, only those are drawn the usual way', () => {
+  const { frame, list } = stage(600, (n) => n % 50 === 7)
+  const looks = Array.from({ length: 600 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, rare: 0, looks }
+  for (let i = 0; i < 200; i++) {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    frame(world)
+  }
+  let wrong = 0
+  for (let i = 200; i < 500; i++) {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    world.rare = i
+    const found = frame(world)
+    assert.ok(found.usual < 40, `${found.usual} the usual way in frame ${i}`)
+    // Each has its turn within 64 frames, so somebody notices by then.
+    if (i > 266) wrong += found.wrong
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 0)
 })
 
 test('What moves in one draw alone is not carried over to others', () => {

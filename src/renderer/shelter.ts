@@ -76,7 +76,19 @@ export const skyExposure = `
       #endif
       if(asks){
         vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
-        traced=indirectLight(skyPoint,probeN,nonPerturbedNormal*mat3(viewMatrix),gaze,material.roughness,covered,mirrored);
+        vec3 met;
+        traced=indirectLight(skyPoint,probeN,nonPerturbedNormal*mat3(viewMatrix),gaze,material.roughness,covered,met);
+        #ifdef SOFT_READ
+          // Three adds to the roughness how fast the face turns, another amount for each triangle and
+          // each place of the eye. So the change to the volume is a slow one, and beyond the volume
+          // the traced light stays: flower pots flashed from one to the other in triangles.
+          float asked=mix(1.,covered*(1.-smoothstep(.4,.55,material.roughness)),softKnown);
+          mirrored=mix(mirrored,met,asked);
+          traced.a=mix(1.,traced.a,asked);
+          covered=max(covered,softKnown);
+        #else
+          mirrored=met;
+        #endif
       }
       // The half-metre field sharpens the coarser traced visibility.
       float tracedDetail=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);

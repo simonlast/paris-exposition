@@ -5,7 +5,9 @@
 //
 // Nobody has to say which numbers change. For each name two draws are watched: they are made
 // the usual way in every frame. Where both changed alike, all that held the same before get
-// the new value. Where they differ, the number belongs to each draw alone, and a draw in
+// the new value. A name that most draws have with one and the same value is watched too, though it
+// never changed yet: the place of a shadow map may move for the first time after minutes, and then
+// all of its numbers have to come in one picture. Where they differ, the number belongs to each draw alone, and a draw in
 // which such a number moves is not repeated for a while. Each draw also has its turn every so
 // often, so whatever nobody noticed is put right by itself.
 //
@@ -63,6 +65,9 @@ type Kept = {
   /** It begins to with the next frame. In this one it is still counted on. */
   leaves: boolean
   watched: boolean
+  /** It is drawn the usual way in this frame, or in the next, to find out what a name of it holds. */
+  asked: boolean
+  asks: boolean
   /** In which frame it was last drawn the usual way. */
   noted: number
   /**
@@ -214,7 +219,7 @@ export function againOn(device: GPUDevice) {
     /** Places among the numbers that nobody has any more. */
     const empty = new Map<Drawn['program'], number[][]>()
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
-    const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
+    const repeated = (k: Kept) => k.ripe && !k.own && !k.watched && !k.asked
     function join(k: Kept) {
       k.holds = k.fields.map(({ id, stage, words }) => {
         if (ways[id] !== shared) return
@@ -319,6 +324,26 @@ export function againOn(device: GPUDevice) {
       device.queue.submit([encoder.finish()])
     }
 
+    /** The names that never changed and that a quarter of all draws have, with the same value. */
+    function common() {
+      const all: ({ in: Kept; field: Field; many: number } | undefined)[] = []
+      for (const k of kept.values())
+        for (const field of k.fields) {
+          if (ways[field.id]) continue
+          const one = all[field.id]
+          if (!one) all[field.id] = { in: k, field, many: 1 }
+          else if (one.many && holdsAlike(k, field, one.in, one.field)) one.many++
+          else one.many = 0
+        }
+      return all.flatMap((one, id) => (one && one.many > 2 && 4 * one.many >= kept.size ? [id] : []))
+    }
+    function holdsAlike(k: Kept, a: Field, l: Kept, b: Field) {
+      if (a.words.length !== b.words.length) return false
+      const [at, to] = [k.at[a.stage], l.at[b.stage]]
+      for (let i = 0; i < a.words.length; i++)
+        if (numbers[at + a.words[i]] !== numbers[to + b.words[i]]) return false
+      return true
+    }
     // Two for each name, and few in all.
     function watch() {
       watching = true
@@ -328,6 +353,7 @@ export function againOn(device: GPUDevice) {
       ways.forEach((way, id) => {
         if (way === shared) watched[id] = []
       })
+      for (const id of common()) watched[id] = []
       const lacks = ({ id }: Field) => !!watched[id] && watched[id].length < 2
       for (;;) {
         let best: Kept | undefined,
@@ -357,6 +383,25 @@ export function againOn(device: GPUDevice) {
         if (one === id) return { at: k.changed[c + 1], length: words.length }
       }
     }
+    /**
+     * Has every draw with one of these names drawn the usual way in the next frame. Most names
+     * belong to a few draws, such as those of one plant or one pool. To draw all for them would
+     * hold up a picture whenever something of a kind first moves.
+     */
+    function ask(names: boolean[]) {
+      const programs = new Map<Drawn['program'], boolean>()
+      let many = 0
+      for (const k of kept.values()) {
+        const { program } = k.drawn
+        let has = programs.get(program)
+        if (has === undefined) programs.set(program, (has = k.fields.some(({ id }) => names[id])))
+        k.asks = has
+        if (has) many++
+      }
+      if (2 * many < kept.size) return
+      wholeNext = true
+      for (const k of kept.values()) k.asks = false
+    }
     // Carry over what changed.
     function carry() {
       const news: ReturnType<typeof changeOf>[] = []
@@ -365,7 +410,11 @@ export function againOn(device: GPUDevice) {
       watched.forEach((some, id) => {
         if (!some) return
         const here = some.filter((k) => k.noted === frame)
-        if (here.length < some.length) wholeNext = unsaid[id] = true
+        // One that never changed is only carried over if two say so.
+        if (here.length < some.length) {
+          if (!ways[id]) return
+          unsaid[id] = true
+        }
         const [a, b] = here.map((k) => changeOf(k, id))
         if (!a && !b) return
         // As it was and as it is, in one go.
@@ -382,21 +431,47 @@ export function againOn(device: GPUDevice) {
           const change = news[id]
           if (change && change.length === length && agree(change.at, k.changed[c + 1], 2 * length))
             continue
+          // Whoever found out has the new value a frame before those that were asked.
+          const now = k.changed[c + 1] + length
+          if (k.asked && change?.length === length && agree(change.at + length, now, length)) continue
           // Those that are watched did not come, so this may be a change for all.
           if (unsaid[id] && !change) continue
           if (ways[id]) k.leaves = true
           else {
             ways[id] = shared
             watching = joined = false
-            wholeNext = unsaid[id] = true
+            unsaid[id] = true
           }
         }
         k.changed.length = 0
       }
       found.length = 0
+      if (unsaid.length) ask(unsaid)
       news.forEach((change, id) => {
         if (!change) return
         const { at, length } = change
+        // Changed for the first time, so nothing is held together yet: each takes it by itself.
+        if (!ways[id]) {
+          ways[id] = shared
+          watching = joined = false
+          for (const k of kept.values()) {
+            if (k.noted === frame) continue
+            const field = k.fields.find((one) => one.id === id)
+            if (!field) continue
+            const { stage, words, places } = field
+            const from = k.at[stage]
+            let same = words.length === length
+            for (let i = 0; same && i < length; i++) same = numbers[from + words[i]] === log[at + i]
+            if (!same) {
+              k.leaves = true
+              continue
+            }
+            for (const { stage, words } of places)
+              for (let i = 0; i < length; i++) numbers[k.at[stage] + words[i]] = log[at + length + i]
+            touched.add(k)
+          }
+          return
+        }
         const has = ({ value }: Held, at: number) => {
           if (value.length !== length) return false
           for (let i = 0; i < length; i++) if (value[i] !== log[at + i]) return false
@@ -450,6 +525,8 @@ export function againOn(device: GPUDevice) {
           if (k.own) k.own--
           if (k.leaves) k.own = rest
           k.leaves = false
+          k.asked = k.asks
+          k.asks = false
           k.ripe = k.times > 1
           if (before !== repeated(k)) bundles[n % parts] = undefined
         })
@@ -550,6 +627,8 @@ export function againOn(device: GPUDevice) {
           times: 1,
           ripe: false,
           leaves: false,
+          asked: false,
+          asks: false,
           own: 0,
           watched: false,
           noted: frame,
