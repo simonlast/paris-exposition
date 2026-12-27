@@ -246,6 +246,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
       looks: apart.looks,
@@ -1370,6 +1371,7 @@ export async function world(
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]
+    if (!file && camera.position.distanceTo(new T.Vector3(v.x, eyeLevel(v), v.z)) >= 20) library.leave()
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
       .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))

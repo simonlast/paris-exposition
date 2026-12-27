@@ -163,6 +163,53 @@ test('The outlines of all come beside the file of a place, and nobody has to wai
   assert.ok(rough.every((s) => other.shape.here[s]))
 })
 
+test('What was asked for before the file told that it has it does not come twice', async () => {
+  const { drawn, part } = await open()
+  const { store, shape } = await shop(async ({ part: n, from, which }) =>
+    readAlone(pieces, which, await part(n), from),
+  )
+  // Those that have set out are given up, and what comes of them all the same does no harm.
+  const ends = new Map(),
+    ranks = []
+  shape.read = (s, by) => {
+    ranks.push([s, by])
+    if (!ends.has(s)) ends.set(s, Promise.withResolvers())
+    return ends.get(s).promise
+  }
+  store.bring(() => all)
+  store.load(1)
+  assert.equal(ends.size, all.length)
+  store.bring(() => [])
+  store.bringDrawn(1, () => drawn.get(7))
+  assert.deepEqual(
+    ranks.filter(([, by]) => !by).map(([s]) => s),
+    all,
+  )
+  ends.get(all[0]).resolve(await stepOf(all[0]))
+  ends.get(all[1]).reject(new DOMException('Nobody wants it any more', 'AbortError'))
+  // Gaps are filled later, and that is another question.
+  ends.set(all[1], { promise: stepOf(all[1]) })
+  await settled(store)
+  assert.ok(all.every((s) => shape.here[s]))
+  for (const s of all.slice(2)) ends.get(s).resolve(await stepOf(s))
+  await settled(store)
+  assert.equal(store.waits(), false)
+  assert.ok(all.every((s) => shape.here[s] && shape.state[s] === 2))
+
+  // Those that wait for their turn never set out.
+  const other = await shop(async ({ part: n, from, which }) =>
+    readAlone(pieces, which, await part(n), from),
+  )
+  const read = other.shape.read
+  let alone = 0
+  other.shape.read = (...a) => (alone++, read(...a))
+  other.store.bring(() => all)
+  other.store.bringDrawn(1, () => drawn.get(7))
+  await settled(other.store)
+  assert.equal(alone, 0)
+  assert.ok(all.every((s) => other.shape.here[s]))
+})
+
 test('Whoever asks again for the same file loses nothing of what is on its way', async () => {
   const { drawn, part } = await open()
   let cuts = 0
