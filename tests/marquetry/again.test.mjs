@@ -7,11 +7,8 @@ globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 // A card that only remembers what it was told.
 function stage(count, rare = () => false, mirrored = () => false) {
   let written = 0
-<<<<<<< HEAD
-=======
   /** All that the card was told to write into. */
   const filled = new Set()
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
   const device = {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
@@ -332,8 +329,6 @@ test('What gets another picture only now and then stays where it is', () => {
   }
   assert.ok(all / 200 < 100, `${all / 200} written down in a frame`)
 })
-<<<<<<< HEAD
-=======
 
 test('Numbers that the last frame was drawn with are left alone', () => {
   const { frame, list, filled } = stage(300)
@@ -357,4 +352,3 @@ test('Numbers that the last frame was drawn with are left alone', () => {
   for (let i = 0; i < 70; i++) frame(world)
   assert.equal(filled.size, 0)
 })
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770

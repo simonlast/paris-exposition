@@ -23,53 +23,6 @@ test('the eye rests a moment after its last change', () => {
   assert.equal(rests([1, 3], 500).rests, false)
   assert.equal(rests([1, 3], 550).rests, true)
 })
-<<<<<<< HEAD
-/** A page of a MacBook: how many dots a stage has. */
-const page = (stage) => ratioFor(1512, 982, 2, false, stage) ** 2
-/** Walks `pictures` pictures long before a card that takes `fixed` ms and `each` for a million dots. */
-function walk(stages, fixed, each, pictures, from = 0) {
-  let now = from
-  const seen = []
-  for (let i = 0; i < pictures; i++) {
-    const ms = fixed + (each * page(stages.stage()) * 1512 * 982) / 1e6
-    stages.worked(ms, true)
-    const came = ms > 16.7 ? 33.3 : 16.7
-    stages.came(came, (now += came), page)
-    seen.push(stages.stage())
-  }
-  return { seen, now, dots: Math.round((page(stages.stage()) * 1512 * 982) / 1e5) / 10 }
-}
-test('a card with time to spare gets more dots in motion, and stays in time', () => {
-  assert.equal(walk(stagesOf(), 3, 1, 600).dots, 5.9)
-  assert.equal(walk(stagesOf(), 6, 3, 600).dots, 2.4)
-})
-test('a card that is too slow gets fewer within a moment, and is not tried again and again', () => {
-  const { seen, dots } = walk(stagesOf(), 8, 4, 1200)
-  assert.equal(dots, 1.9, 'as many as come in time')
-  assert.ok(seen.findIndex((stage) => stage < seen[0]) < 25)
-  let changes = 0
-  for (let i = 1; i < seen.length; i++) changes += seen[i] !== seen[i - 1]
-  assert.ok(changes <= 2, `${changes} changes`)
-})
-test('no dots are taken where the page is late and not the card, and none change where it tells nothing', () => {
-  const stages = stagesOf(),
-    first = stages.stage()
-  for (let i = 0; i < 200; i++) {
-    stages.worked(13, true)
-    stages.came(i % 3 ? 16.7 : 33.3, 17 * i, page)
-  }
-  assert.equal(stages.stage(), first)
-  // A window that shows thirty a second at most.
-  const slow = stagesOf()
-  for (let i = 0; i < 200; i++) {
-    slow.worked(6, true)
-    slow.came(33.3, 33 * i, page)
-  }
-  assert.ok(slow.stage() > first)
-  const silent = stagesOf()
-  for (let i = 0; i < 200; i++) silent.came(33.3, 33 * i, page)
-  assert.equal(silent.stage(), first)
-=======
 test('more dots in motion where there is time, from the next time one sets off, and fewer at once', () => {
   const walk = (stages, ms, from, many = 60) => {
     for (let i = 0; i < many; i++) stages.took(ms, from + 16 * i)
@@ -136,5 +89,4 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
   walk(() => 17, 55_000)
   assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
   assert.equal(setsOff(60_000, 47), 1)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
 })

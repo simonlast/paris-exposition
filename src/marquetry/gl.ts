@@ -1,16 +1,15 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
-import { clockOf, type Clock } from './clock.ts'
 import { stockOf, type Stock } from './stock.ts'
-import { cornered, dull, less, probe } from './switches.ts'
+import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
 import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { idle, mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -119,8 +118,6 @@ export type Card = {
     never(picture: WebGLTexture): void
     shrink(picture: WebGLTexture, sizes: number): boolean
   }
-  /** Has the card tell how many milliseconds it worked on each picture, if it can. */
-  clock?: Clock
   drawIndirect(
     index: GPUBuffer,
     args: GPUBuffer,
@@ -281,7 +278,6 @@ const formats: Record<string, GPUTextureFormat> = {
   RG32UI: 'rg32uint',
   RGBA32UI: 'rgba32uint',
   R32I: 'r32sint',
-  RG32I: 'rg32sint',
   RGBA32I: 'rgba32sint',
   DEPTH_COMPONENT: 'depth32float',
   DEPTH_COMPONENT16: 'depth16unorm',
@@ -342,7 +338,6 @@ export async function glOver(
       'rg11b10ufloat-renderable',
       'texture-compression-bc',
       'primitive-index',
-      'timestamp-query',
     ] as GPUFeatureName[]
   ).filter((f) => adapter.features.has(f))
   const limits: Record<string, number> = {}
@@ -465,11 +460,9 @@ export async function glOver(
     if (q.ended && !q.parts) q.ready = true
   }
 
-  const clock = has('timestamp-query') ? clockOf(device) : undefined
   const begin = () => {
     if (!encoder) {
       encoder = device.createCommandEncoder()
-      clock?.begins(encoder)
       void Promise.resolve().then(present)
     }
     return encoder
@@ -734,17 +727,10 @@ export async function glOver(
     return found
   }
 
-<<<<<<< HEAD
-  // The square of how far a sample reaches when a picture is laid out larger, in dots of the smaller.
-  // Held against the same view drawn twice as fine: with less it is grainy and level edges are dotted,
-  // with more it is soft.
-  const samplesReach = 0.78
-=======
   // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
   // how much more along a clean edge. With less, level edges are dotted, with more it is soft.
   const samplesReach = 0.5,
     alongEdges = 1.5
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -810,15 +796,6 @@ export async function glOver(
   /**
    * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
    * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
-<<<<<<< HEAD
-   * is as fine as in a picture that was drawn that large.
-   */
-  function stretch(from: Side, to: Side, size: number[]) {
-    const format = to.picture.format
-    const pipeline = helper(
-      `stretch ${format}`,
-      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;
-=======
    * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
    * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
    * told by the mean of each dot, which has to be there already.
@@ -828,25 +805,10 @@ export async function glOver(
     const pipeline = helper(
       `stretch ${format}`,
       `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;@group(0) @binding(2) var means:texture_2d<f32>;
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
       // Where the four samples of a dot lie, as WebGPU has it.
       const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
       @fragment fn f(i:V)->@location(0) vec4f{
         let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
-<<<<<<< HEAD
-        let first=floor(p-.5);
-        var sum=vec4f(0.);
-        for(var y=0.;y<2.;y+=1.){for(var x=0.;x<2.;x+=1.){
-          let dot_=first+vec2f(x,y);let at=vec2i(clamp(dot_,vec2f(0.),size-1.));
-          for(var k=0;k<4;k++){
-            // Some sample always lies within reach.
-            let off=dot_+places[k]-p;let near=1.-dot(off,off)/${samplesReach};
-            if(near<=0.){continue;}
-            sum+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;
-          }
-        }}
-        return vec4f(sum.rgb/max(sum.a,1e-6),1.);
-=======
         // The slope of the light over nine dots, and how much they differ.
         let last=vec2i(size)-1;let own=vec2i(p);
         var lean=vec2f(0.);var sum=0.;var square=0.;
@@ -875,7 +837,6 @@ export async function glOver(
           }
         }}
         return vec4f(all.rgb/max(all.a,1e-6),1.);
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
       }`,
       { fragment: { targets: [{ format }] } as Any },
     )
@@ -897,10 +858,7 @@ export async function glOver(
         entries: [
           { binding: 0, resource: sideView(from) },
           { binding: 1, resource: { buffer: uniform } },
-<<<<<<< HEAD
-=======
           { binding: 2, resource: sideView(mean) },
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
         ],
       }),
     )
@@ -2718,7 +2676,6 @@ export async function glOver(
         colorAttachments: [
           { view: shows.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
         ],
-        timestampWrites: clock?.ends(),
       })
       p.setPipeline(presenter)
       p.setBindGroup(
@@ -2730,9 +2687,7 @@ export async function glOver(
       )
       p.draw(3)
       p.end()
-      const read = clock?.ended(encoder)
-      if (read) later.push(read)
-    } else clock?.idles()
+    }
     submit()
     weigh()
   }
@@ -3061,7 +3016,6 @@ export async function glOver(
     // Not of WebGL: a way to the card itself, for what it can do alone (card.ts).
     MARQUETRY_card: {
       device,
-      clock,
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
@@ -3373,8 +3327,7 @@ export async function glOver(
     }
   const none = () => {}
   // For timing: finishes that are laid on in one colour, by the names of their materials.
-  const dulled = (whole: string) => {
-    const text = whole.includes('out highp vec4 pc_fragColor') ? less.reduce(idle, whole) : whole
+  const dulled = (text: string) => {
     if (!(dull.length || cornered.length) || !text.includes('out highp vec4 pc_fragColor')) return text
     const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
     if (cornered.includes(name)) {
@@ -3784,12 +3737,8 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-<<<<<<< HEAD
-            if (from.picture.samples > 1 && !same) stretch(from, to, [a1 - a0, b1 - b0])
-=======
             const { mean } = from.picture
             if (from.picture.samples > 1 && !same) mean && stretch(from, mean, to, [a1 - a0, b1 - b0])
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
             else if (from.picture.samples > 1) {
               const p = begin().beginRenderPass({
                 colorAttachments: [

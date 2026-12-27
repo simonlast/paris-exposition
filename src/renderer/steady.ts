@@ -23,8 +23,6 @@ export const freshness = `
    }
 `
 
-<<<<<<< HEAD
-=======
 // The crisp map of the sun ends some 30 m away, and the one beyond it tells nothing smaller than a
 // hand: dentils, letters and mouldings of a far front threw no shadow. So from there on a sunlit dot
 // goes a short way towards the sun through the depth of the picture itself, and has the sun only
@@ -80,12 +78,11 @@ const farSun = `
    }
 `
 
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
 // Leaves, blades of grass and window bars thinner than a pixel light up and go
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
 // The alpha channel holds the contact shade, which is steadied the same way.
-export function steadyPass(shared: Record<string, T.IUniform>) {
+export function steadyPass(shared: Record<string, T.IUniform>, contactShade: string) {
   const make = () =>
     new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,
@@ -111,14 +108,9 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       depthTest: false,
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-<<<<<<< HEAD
-      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
-   uniform vec2 depth,pixels;uniform float fresh,gain;
-=======
       fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;
    uniform float fresh,focal,gain,walk;uniform vec2 looked;uniform vec4 sun;
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
    ${squeezing}
    ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
@@ -133,18 +125,12 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      +vec4(textureLod(past,vec2(m.x,r.y),0.).rgb,1.)*w.x*e.y;
     return max(vec3(0.),sum.rgb/sum.a);
    }
+   ${contactShade}
+   ${farSun}
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
     ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
     vec3 plain=texelFetch(drawn,at,0).rgb,here=squeeze(plain);
-<<<<<<< HEAD
-    vec4 told=textureLod(calm,st,0.);
-    float dim=mix(told.x,1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*told.y;
-    if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
-    // The nearest surface around the pixel, so that an edge moves with what
-    // stands in front.
-    vec3 was=cameFrom(st,min(1.,(told.z-depth.y)/depth.x));
-=======
     float dim=mix(settled(),1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*farSun(plain);
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
@@ -160,17 +146,10 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      z=min(z,texelFetch(zBuffer,clamp(under+ivec2(i,j),ivec2(0),deepest),0).x);
     }
     vec3 was=cameFrom(st,z);
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     vec2 u=was.xy;
     float part=freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
-    }
-    vec3 sum=here,square=here*here;
-    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-     if(i==0&&j==0)continue;
-     vec3 c=squeeze(texelFetch(drawn,clamp(at+ivec2(i,j),ivec2(0),last),0).rgb);
-     sum+=c;square+=c*c;
     }
     vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*1.25;
     vec3 old=squeeze(seen(u,vec2(last+1)));
@@ -195,7 +174,6 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
   let known = false,
     crisp = 0,
     finer = -Infinity,
-    drawn = 0,
     then = 0
   return {
     uniforms: { back: uniforms.back, rest: uniforms.rest },
@@ -208,14 +186,11 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       width: number,
       height: number,
       time: number,
-      // With how many dots the scene itself was drawn.
-      dots = width * height,
     ) {
       // The picture before keeps its size, and is read as it was when that changes. So what was seen
       // in motion goes over into the finer picture of whoever stops.
       if (now.width !== width || now.height !== height) now.setSize(width, height)
-      if (dots > drawn) finer = time
-      drawn = dots
+      if (width * height > past.width * past.height) finer = time
       view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       // A long step or a turn of 30 degrees within one frame is a cut too.
       if (

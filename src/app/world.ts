@@ -31,7 +31,7 @@ import { foliageTexture, grownTrees } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
-import { housed, prepareCasterPrograms, streetShadows, type ShadeFits } from '../renderer/shadow'
+import { housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
@@ -292,8 +292,7 @@ export async function world(
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   sendBy(over?.idle)
-  const card = over?.gl.getExtension('MARQUETRY_card') as Card | null | undefined
-  if (card?.blocks) keepBlocks()
+  if ((over?.gl.getExtension('MARQUETRY_card') as Card | null)?.blocks) keepBlocks()
   const renderer = new T.WebGLRenderer({
     canvas,
     context: over?.gl,
@@ -421,8 +420,6 @@ export async function world(
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
-  // Asked of the joined parts, once there are any.
-  let shadeFits: ShadeFits | undefined
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -435,7 +432,6 @@ export async function world(
     scene,
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
-    (...part) => shadeFits?.(...part) ?? true,
   )
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
@@ -478,7 +474,6 @@ export async function world(
     ? undefined
     : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
   if (probe) probe.joined = joined
-  shadeFits = joined?.shadeFits
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
   if (joined) {
@@ -698,7 +693,6 @@ export async function world(
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
-  card?.clock?.tells((ms) => stages.worked(ms, !rested))
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     before = 0
@@ -783,21 +777,12 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
-<<<<<<< HEAD
-    // Not while a place is still coming, as that takes time of its own.
-    if (!still && !rested && !joined?.landing())
-      stages.came(begun - before, begun, (stage) => ratioFor(w, h, devicePixelRatio, false, stage) ** 2)
-    before = begun
-    rested = still
-    const stage = stages.stage()
-=======
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
     else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
     before = begun
     rested = still
     const stage = lens ? undefined : stages.stage()
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))
       queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     const sweep = lens ? undefined : probe?.walkPixels
@@ -809,16 +794,9 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, still, stage)
-<<<<<<< HEAD
-    // The picture itself keeps its size, so that nothing changes but the scene when one stops.
-    const full = sweep || (lens && crop?.nativePixels) ? ratio : ratioFor(w, h, devicePixelRatio, true)
-    if (canvas.width !== Math.floor(w * full) || canvas.height !== Math.floor(h * full))
-      renderer.setDrawingBufferSize(w, h, full)
-=======
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
@@ -1107,11 +1085,7 @@ export async function world(
           paint()
         },
       },
-<<<<<<< HEAD
-      ratio / full,
-=======
       Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined

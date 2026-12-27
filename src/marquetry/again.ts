@@ -492,11 +492,7 @@ export function againOn(device: GPUDevice) {
             watched[one.id]!.push(best.k)
           }
       }
-<<<<<<< HEAD
-      for (const k of kept.values()) if (k.watched !== before.has(k)) bundles[k.part] = undefined
-=======
       for (const k of kept.values()) if (k.watched !== before.has(k)) anewWith(k.part)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
       few = watched.some((some) => some && some.length < 2)
     }
     // Whether two values in the log are the same.
@@ -635,11 +631,7 @@ export function againOn(device: GPUDevice) {
           if (change) {
             const { at, length } = change
             one.value.set(log.subarray(at + length, at + 2 * length))
-<<<<<<< HEAD
-            turned = true
-=======
             turnAll()
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
           } else if (!some.some((k) => stands(k, id, 0, one.value)))
             for (const k of kept.values()) if (k.holds?.includes(one)) k.leaves = true
         }
@@ -656,13 +648,6 @@ export function againOn(device: GPUDevice) {
       const places = empty.get(program)
       if (places) places.push(k.at)
       else empty.set(program, [k.at])
-<<<<<<< HEAD
-      bundles[k.part] = uses = undefined
-      if (k.watched) watching = false
-    }
-    function move(k: Kept, to: number) {
-      bundles[k.part] = bundles[to] = undefined
-=======
       anewWith(k.part)
       uses = undefined
       if (k.watched) watching = false
@@ -670,18 +655,13 @@ export function againOn(device: GPUDevice) {
     function move(k: Kept, to: number) {
       anewWith(k.part)
       anewWith(to)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
       k.part = to
     }
     /** It got other pictures. If that happens again soon, few others are written down with it. */
     function stir(k: Kept) {
       if (k.stirred !== frame) k.before = k.stirred
       k.stirred = frame
-<<<<<<< HEAD
-      bundles[k.part] = undefined
-=======
       anewWith(k.part)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
     }
     const list = {
       told,
@@ -708,11 +688,7 @@ export function againOn(device: GPUDevice) {
           // Only between frames, or it would be drawn twice in one or not at all.
           if (k.part < quiet) {
             if (k.stirred === frame - 1 && k.stirred - k.before <= often) move(k, quiet + (n % restless))
-<<<<<<< HEAD
-          } else if ((k.part === turn || !bundles[k.part]) && frame - k.stirred > settled)
-=======
           } else if ((k.part === turn || !side.bundles[k.part]) && frame - k.stirred > settled)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
             // Its part is written down again anyway.
             move(k, n % quiet)
           const before = repeated(k)
@@ -723,11 +699,7 @@ export function againOn(device: GPUDevice) {
           k.asked = k.asks
           k.asks = false
           k.ripe = k.times > 1
-<<<<<<< HEAD
-          if (before !== repeated(k)) bundles[k.part] = undefined
-=======
           if (before !== repeated(k)) anewWith(k.part)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
         })
         if (!watching) watch()
         if (whole) joined = false
@@ -800,11 +772,7 @@ export function againOn(device: GPUDevice) {
                 gpu === drawn.vertices[i].gpu && offset === drawn.vertices[i].offset,
             )
           if (before.pictures !== drawn.pictures) stir(old)
-<<<<<<< HEAD
-          else if (!same) bundles[old.part] = undefined
-=======
           else if (!same) anewWith(old.part)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
           old.drawn = drawn
           return
         }
@@ -843,13 +811,8 @@ export function againOn(device: GPUDevice) {
         }
         kept.set(n, one)
         // Only its own numbers are new. All of them are some megabytes in a large scene.
-<<<<<<< HEAD
-        touched.add(one)
-        bundles[one.part] = undefined
-=======
         touch(one)
         anewWith(one.part)
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
         if (few) watching = false
       },
       /** Where the draws stand that are kept with a second one for their small triangles. */

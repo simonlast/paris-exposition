@@ -27,10 +27,7 @@ import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
 import { paintedStone } from '../renderer/paintedStone.ts'
-<<<<<<< HEAD
-=======
 import { roomFinish } from '../renderer/roomFinish.ts'
->>>>>>> 7c9150fff0f98e30992c74f72c0c1669015c7770
 import { drawTogether } from '../renderer/seeThrough.ts'
 import { facadeFinish } from '../renderer/facade.ts'
 import { pylon } from './bridge/pylon'
