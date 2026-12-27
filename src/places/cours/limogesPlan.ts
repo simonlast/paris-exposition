@@ -12,7 +12,7 @@ export const limoges = {
   // Faces of the hall, and of the lower room of show windows behind it.
   hall: { x0: -11.2, x1: -2.9, half: 5.6 },
   rear: { x0: -21.4, half: 5.35, cut: 2.3 },
-  pier: { z0: -1.62, z1: 1.8, deep: 0.45 },
+  pier: { z0: -1.85, z1: 1.8, deep: 0.45 },
   porch: { x0: -2.9, x1: 0, half: 5.55, post: 0.6 },
   // Steps at both ends of the porch: from, to, and how far they come out.
   stair: { x0: -2.4, x1: -0.85, tread: 0.25 },
@@ -90,7 +90,7 @@ export function limogesHit(x: number, z: number, pad: number) {
   const [ku, kv] = [Math.abs(x - kiosk.x), Math.abs(z - kiosk.z)]
   if (Math.max(ku, kv) < kiosk.half + pad && ku + kv < kiosk.half + kiosk.flat + 1.41 * pad) return true
   // The pier with the relief, its two shoulders, and the pillars at the ends.
-  if (inside(-0.78, 0, -2.1, 2.2)) return true
+  if (inside(-0.78, 0, -2.25, 2.2)) return true
   if (x > -porch.post - pad && x < pad && v > porch.half - porch.post - pad && v < porch.half + pad)
     return true
   // The iron rails, the hedges before them, and the cheeks of the steps.
