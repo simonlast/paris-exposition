@@ -83,7 +83,15 @@ function workOf({ nodes, samples, timeDeltas, startTime }) {
     for (let n = of.get(id); n?.parent; n = n.parent) line.unshift(name(n))
     return { at: at / 1000, line }
   })
-  return (from, to) => {
+  /** Milliseconds in each function together with all that it calls, the longest first. */
+  const calls = (from, to) => {
+    const sums = {}
+    for (const { at, line } of did)
+      if (at >= from && at < to && !/^\((idle|program)/.test(line[0]))
+        for (const one of new Set(line)) sums[one] = (sums[one] ?? 0) + 1
+    return Object.entries(sums).sort((a, b) => b[1] - a[1])
+  }
+  const between = (from, to) => {
     const sums = {}
     for (const { at, line } of did)
       if (at >= from && at < to && !/^\((idle|program)/.test(line[0])) {
@@ -92,6 +100,15 @@ function workOf({ nodes, samples, timeDeltas, startTime }) {
       }
     return Object.entries(sums).sort((a, b) => b[1] - a[1])
   }
+  return { between, calls }
+}
+/** Seconds that each kind of process has worked since it began. The page's own holds its workers too. */
+const whole = await browser.newBrowserCDPSession()
+async function worked() {
+  const { processInfo } = await whole.send('SystemInfo.getProcessInfo')
+  const sums = {}
+  for (const { type, cpuTime } of processInfo) sums[type] = (sums[type] ?? 0) + cpuTime
+  return sums
 }
 const wait = (ms) => new Promise((done) => setTimeout(done, ms))
 
@@ -116,7 +133,8 @@ await wait(10_000)
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0
 const rows = [],
   kept = {},
-  causes = {}
+  causes = {},
+  usually = {}
 for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
   name.startsWith(option('only', '')),
 )) {
@@ -129,13 +147,15 @@ for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
   await wait(before * 1000)
   await page.evaluate(() => void (window.notes.length = 0))
   await cdp.send('Profiler.start')
+  const sofar = await worked()
   await page.keyboard.down(key)
   await wait(6000)
   await page.keyboard.up(key)
+  const then = await worked()
   const notes = (kept[name] = await page.evaluate(() => window.notes.splice(0)))
   if (new Set(notes.map(([due]) => due)).size < 30) throw Error('Hardly a picture was drawn')
   const { profile } = await cdp.send('Profiler.stop')
-  const work = workOf(profile)
+  const { between, calls } = workOf(profile)
   // The profile counts from when the machine started, the page from when it was opened.
   const zero = await zeroOf()
   const usual = middle(notes.map(([, began, ended]) => ended - began))
@@ -152,7 +172,7 @@ for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
     // The profile itself holds the page as it begins.
     if (gap <= 20 || due - notes[0][0] < 500) continue
     row.late++
-    for (const [who, ms] of work(zero + was, zero + due)) blame[who] = (blame[who] ?? 0) + ms
+    for (const [who, ms] of between(zero + was, zero + due)) blame[who] = (blame[who] ?? 0) + ms
     // The picture before took the page past this one's turn, or something else did, or neither.
     const took = done - start
     // A long picture also makes the next one begin late, so its own length is looked at first.
@@ -161,6 +181,13 @@ for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
     else if (start - was > 4 || began - due > 4) row['page held by other work']++
     else row.card++
   }
+  // Every function in an ordinary picture, to hold a place that arrives against one that is there.
+  const [first, last] = [zero + notes[0][0], zero + notes.at(-1)[2]]
+  usually[name] = calls(first, last)
+    .slice(0, 160)
+    .map(([who, ms]) => [who, +(ms / notes.length).toFixed(3)])
+  for (const type in then)
+    row[`${type}, of one core`] = +((then[type] - (sofar[type] ?? 0)) / 6).toFixed(2)
   rows.push(row)
   const worst = Object.entries(blame)
     .sort((a, b) => b[1] - a[1])
@@ -170,5 +197,5 @@ for (const [name, x, z, yaw, key, before] of ways.filter(([name]) =>
   for (const [who, ms] of worst) console.log(String(ms).padStart(6) + ' ms  ' + who)
 }
 console.table(rows)
-writeFileSync(join(out, 'late.json'), JSON.stringify({ rows, causes, kept }))
+writeFileSync(join(out, 'late.json'), JSON.stringify({ rows, causes, usually, kept }))
 await browser.close()
