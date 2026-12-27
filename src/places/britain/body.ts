@@ -1031,7 +1031,7 @@ function niche(f: Form) {
   const outside = (p: T.Vector3) => new T.Vector3(-0.2, p.y > spring ? p.y - spring : 0, p.z - centre)
   f.finish = 'tile'
   for (const s of both) {
-    f.use('plaster', 0x7a4c3f)
+    f.use('plaster', 0x6f5547)
     sheet(f, 60, 3, (u, v) => splay(s, u * end, v), inwards)
     // Cobalt ground that shows between the feet of the shells.
     f.paint(0x5f6488)
@@ -1045,7 +1045,7 @@ function niche(f: Form) {
         [x, y] = outer(l)
       return at(s * x, y, lip(l))
     })
-    f.use('plaster', 0xa2705c)
+    f.use('plaster', 0x977560)
     f.tube(row, 0.03, 8)
     f.use('plaster', plaster)
     sheet(
