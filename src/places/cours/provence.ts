@@ -503,10 +503,10 @@ function backRange(f: Form) {
     [rooms[1][0] + 0.1, beamed + 0.14, front - 0.15],
     0.24,
     0.24,
-    timber,
+    sooty,
   )
   // Boards close the ceiling behind the beam.
-  f.use('wood', timber, 0.8)
+  f.use('wood', sooty, 0.8)
   f.box(
     (rooms[0][1] + rooms[1][0]) / 2,
     beamed + 0.3,
@@ -574,7 +574,7 @@ function backRange(f: Form) {
   // Rafters show under the eave.
   for (let x = west + 0.3; x < end; x += 0.62)
     beam(f, [x, eave.y - 0.17, eave.z - 0.03], [x, ridge.y - 0.17, ridge.z], 0.09, 0.12, sooty)
-  f.use('metal', 0x6d5b4b)
+  f.use('metal', 0x4a4037)
   f.tube(
     [
       [west - 0.2, eave.y - 0.02, eave.z + 0.07],
@@ -584,7 +584,7 @@ function backRange(f: Form) {
     8,
   )
   // The copper pipe turns in under the eave and runs down the outer corner of the pier.
-  f.use('metal', 0x98775b)
+  f.use('metal', 0x6e5a48)
   const x = rooms[1][1] + 0.235
   f.tube(
     [
