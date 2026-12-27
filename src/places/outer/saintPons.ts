@@ -14,7 +14,7 @@ import { portico } from './villePlan.ts'
 const { left, right, front, back, floor, ledge, head, top, doors, steps, planters, block, stands } =
   portico
 const white = 0xe3dccb
-const buff = 0xb8a48c
+const buff = 0xc7b196
 const middle = (left + right) / 2
 const deep = 0.46
 type P = number[]
@@ -325,7 +325,7 @@ function order(f: Form, r: number, square: boolean) {
   if (square) {
     f.box(0, 0.085, 0, 2.5 * r, 0.05, 2.5 * r, 0.02)
     f.box(0, 0.135, 0, 2.25 * r, 0.045, 2.25 * r, 0.015)
-    f.use('stone', 0x66676c)
+    f.use('stone', 0x7f8086)
     f.box(0, 0.18, 0, 2 * r - 0.004, high(ledge), 2 * r - 0.004)
   } else {
     f.lathe(
@@ -342,7 +342,7 @@ function order(f: Form, r: number, square: boolean) {
       ],
       32,
     )
-    f.use('stone', 0x66676c)
+    f.use('stone', 0x7f8086)
     f.lathe(
       0,
       0,

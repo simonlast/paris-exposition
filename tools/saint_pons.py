@@ -77,6 +77,13 @@ brown = mix(brown, (178, 172, 155), 0.6 * np.clip(bend(heap(18), 12, 30) - 0.45,
 black = mix((34, 34, 35), (58, 57, 56), 0.5 + 0.5 * bend(heap(60), 30, 60))
 black = mix(black, (190, 186, 176), 0.9 * veins(bend(heap(52), 34, 26), 2.3) * np.clip(0.45 + 1.2 * cloud(50), 0, 1))
 
-rows = [[turquin, dark, rose], [cream, brown, black]]
+
+def lift(c, by):
+    """Drawn in the walk's shade the dark stones came out half as bright beside the wall as on A45606S."""
+    light = np.clip(c / 255, 0, 1) ** 2.2 * by
+    return 255 * np.clip(light, 0, 1) ** (1 / 2.2)
+
+
+rows = [[lift(turquin, 1.6), lift(dark, 2.2), lift(rose, 1.5)], [cream, brown, lift(black, 2.2)]]
 sheet = np.vstack([np.hstack([c + grain(2.2) for c in row]) for row in rows])
 Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8)).save('public/paintings/saint-pons.webp', quality=86, method=6)
