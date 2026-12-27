@@ -2005,18 +2005,19 @@ function garden() {
       }
     }),
   )
-  // Eight low bushes with dark red leaves.
+  // Eight low round bushes with dark red leaves.
   grow(
     'claret',
-    Array.from({ length: 24 }, (_, i) => {
-      const a = (Math.floor(i / 3) * Math.PI) / 4 + 0.09 * ((i % 3) - 1),
-        r = 1.62 + (i % 3 === 1 ? 0.1 : -0.06)
+    Array.from({ length: 32 }, (_, i) => {
+      // Four plants close together, no wider than two hands (A45500, A46722S).
+      const a = (Math.floor(i / 4) * Math.PI) / 4 + 0.05 * [-1, 1, 0, 0][i % 4],
+        r = 1.64 + 0.075 * [0, 0, 1, -1][i % 4]
       return {
         x: r * Math.sin(a),
         y: floor + 0.05,
         z: r * Math.cos(a),
-        size: 0.86 + 0.08 * (i % 4),
-        height: 0.95 + 0.1 * (i % 5),
+        size: 0.64 + 0.06 * (i % 4),
+        height: 0.68 + 0.07 * (i % 5),
         turn: i * 2.4,
       }
     }),
