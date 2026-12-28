@@ -17,11 +17,13 @@ for _ in range(12):C=torch.linalg.lstsq(S*w[:,None],y*w).solution;r=(S@C-y).abs(
 base=(sh(N0)@C).clamp_min(.02);cf=c.float();SL=float(__import__('os').environ.get('SLOW','7'))*up;q=(ker((torch.log(tt.clamp_min(.01))-torch.log(base))*cf,SL)/(ker(cf,SL)+1e-3)).clamp(-1.2,1.2);print('light',C.numpy().round(2),'left',float(r.mean()))
 g=torch.zeros(H,W,requires_grad=True);o=torch.optim.Adam([g],lr=2e-4);mm=float(T[on].mean()/P[0,0]) if 0 else None;px=float(np.median(np.linalg.norm(((D*T0[...,None])[:,1:]-(D*T0[...,None])[:,:-1]).numpy()[on[:,1:]],axis=1)));print('one step mm',px*1000)
 lt=torch.log(tt.clamp_min(.01))
-for k in range(700):
+for k in range(int(__import__('os').environ.get('STEPS','700'))):
     o.zero_grad();t=T0+g;s=(sh(normals(t))@C).clamp_min(.02);e=(torch.log(s)+q-lt)*cf;L=(g[1:-1,2:]+g[1:-1,:-2]+g[2:,1:-1]+g[:-2,1:-1]-4*g[1:-1,1:-1])/px;loss=(torch.sqrt(e*e+.01)).sum()+SM*(L*L*1).sum()+KEEP*((g/.01)**2).sum();loss.backward();o.step()
     if k%175==0:print(k,float(loss),float(e.abs().sum()/cf.sum()))
 G=(g.detach()*on_.float()).numpy();print('moved mm',(np.percentile(np.abs(G[on]),[50,95,99.5])*1000).round(1))
 fd=cv2.GaussianBlur(cv2.erode(on.astype('f4'),np.ones((int(3*up),)*2)),(0,0),1.2*up);G*=fd
 q2=np.c_[v,np.ones(len(v))]@P.T;q2=q2[:,:2]/q2[:,2:];U=((q2[:,0]-x0)*up-.5).astype('f4'),((q2[:,1]-y0)*up-.5).astype('f4');dv=v-O;tv=np.linalg.norm(dv,axis=1);dv/=tv[:,None];from_=lambda a,r:ndi.map_coordinates(a,[U[1],U[0]],order=r,mode='nearest');t0=from_(T.astype('f4'),1);mv=from_(G.astype('f4'),1);see=np.clip(1-(np.abs(tv-t0)-.004)/.006,0,1)*(U[0]>0)*(U[0]<W-1)*(U[1]>0)*(U[1]<H-1)*np.clip((-(m.vertex_normals*dv).sum(1)-.12)/.2,0,1)
+for s in __import__('os').environ.get('SKIP','').split(): # boxes in the plate that stay as they are: x0,y0,x1,y1
+    b=list(map(float,s.split(',')));see=see*np.clip(np.maximum(np.maximum(b[0]-q2[:,0],q2[:,0]-b[2]),np.maximum(b[1]-q2[:,1],q2[:,1]-b[3]))/6,0,1)
 np.savez(OUT,**{k:z[k] for k in z.files if k!='v'},v=v+dv*(mv*see)[:,None]);print('vertices moved',int((see>0).sum()))
 n1=(sh(normals(T0+g.detach()))@C*torch.exp(q)).numpy();n0=(base*torch.exp(q)).numpy();cv2.imwrite('/tmp/relief.jpg',np.hstack([(np.clip(a*b,0,1)**(1/2.2)*255).astype('u1') for a,b in((I[1:-1,1:-1],1),(n0,c.numpy()),(n1,c.numpy()))]))
