@@ -79,6 +79,8 @@ export const alpes = {
     [-3.6, -27.1, 7.7, -20.3, 4.2],
     [4.8, -21.4, 7.65, -16.5, 3.3],
     [2.6, -29.5, 7.9, -26.9, 4.2],
+    // The arcade before the hall.
+    [-10.05, -17.9, -7.3, -9.2, 4.6],
   ] as [number, number, number, number, number][],
 }
 const turn = (alpes.turn * Math.PI) / 180
@@ -106,7 +108,7 @@ export function alpesHeight(x: number, z: number) {
   if (onTerrace(x, z)) return alpes.terrace
   return onTerrace(x, z, 0.25) ? alpes.terrace / 2 : 0
 }
-// Tall shrubs that shut the view behind the ring (A45538).
+// Shrubs behind the ring (A45538).
 export const shrubs: [number, number][] = [
   [2.6, -8.1],
   [5.9, -6.9],
@@ -117,15 +119,13 @@ export function alpesHit(x: number, z: number, pad: number) {
   for (const [x0, z0, x1, z1] of alpes.rooms)
     if (x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad) return true
   // The cut corner of the entrance.
-  if (x > -10.4 && z < -16.7 + pad && z > -20 && x + z * 1.08 < -25.4 + 1.47 * pad) return true
-  for (const v of [-16.2, -13.45, -9.95, -5.95])
-    if (Math.abs(x + 7.3) < 0.2 + pad && Math.abs(z - v) < 0.42 + pad) return true
+  if (x > -10.4 && z > -20.3 && z < -17.9 + pad && 0.635 * x + z < -22.54 + 1.19 * pad) return true
   if (Math.hypot(x - pool.x, z - pool.z) < pool.r + pool.lip + pad) return true
   if (Math.abs(x) < 1.2 + pad && Math.abs(z) < 1.2 + pad) return true
   if (pillarPairs.some(([u, v]) => Math.hypot(x - u, z - v) < 0.5 + pad)) return true
   if (jars.some(([u, v]) => Math.hypot(x - u, z - v) < 0.35 + pad)) return true
   if (trees.some(([u, v]) => Math.hypot(x - u, z - v) < 0.2 + pad)) return true
-  // The tall shrubs behind the ring.
+  // The shrubs behind the ring.
   for (let i = 1; i < shrubs.length; i++) {
     const [[ax, az], [bx, bz]] = [shrubs[i - 1], shrubs[i]]
     const [u, v] = [bx - ax, bz - az]

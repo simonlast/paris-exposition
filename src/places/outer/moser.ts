@@ -27,6 +27,7 @@ import {
   origin,
   passage as wayOut,
   paved,
+  pit,
   pool,
   poolTubs,
   ring,
@@ -924,13 +925,20 @@ function fountain() {
 export function moserGarden() {
   fountain()
   grassPlot('moser-lawn', lawn, () => drop + 0.05)
-  // Only grass that shows is grown: none under the beds.
+  // Only grass that shows is grown: none under the beds. At the east and the south the slopes reach a
+  // hand under the lawns next to them, whose worn edges bared the hole that the garden lies in.
+  const under = (at: number, edge: number) => (at === edge ? edge + 0.12 : at)
   slopes.forEach((line, i) =>
-    grassPlot('moser-slope' + i, line, (x, z) => level(x, z) + 0.045, {
-      wild: true,
-      fine: 0.6,
-      bare: [bank, ...marigolds],
-    }),
+    grassPlot(
+      'moser-slope' + i,
+      line.map(([x, z]) => [under(x, pit.east), under(z, pit.south)]),
+      (x, z) => level(x, z) + 0.045,
+      {
+        wild: true,
+        fine: 0.6,
+        bare: [bank, ...marigolds],
+      },
+    ),
   )
   banks()
   border()
