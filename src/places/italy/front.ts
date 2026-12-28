@@ -1,7 +1,7 @@
 import { raised, type Form, type XYZ } from '../cours/form.ts'
 import { column, hall, ledge, level, nicheStatue, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
-import { bead, egg, meander, stone, tones } from './parts.ts'
+import { bead, egg, meander, shaded, stone, tones } from './parts.ts'
 import { romanLine } from '../../kit/signs/roman.ts'
 
 const both = [-1, 1]
@@ -38,10 +38,17 @@ function approach(f: Mason) {
     ]
     run(f, path, [
       [-0.03, y],
-      [-0.03, y + rise - 0.055],
-      ...curve([-0.012, y + rise - 0.055], [-0.012, y + rise], -0.5, 4),
-      [-0.03, y + rise],
+      [-0.03, y + rise - 0.095],
     ])
+    // Dirt sits under the nosing where no broom reaches: a dark line along every step of A47919S.
+    f.use('marble', tones.soot)
+    run(f, path, [
+      [-0.03, y + rise - 0.095],
+      [-0.03, y + rise - 0.055],
+      [-0.012, y + rise - 0.055],
+    ])
+    f.use('marble', tones.step)
+    run(f, path, [...curve([-0.012, y + rise - 0.055], [-0.012, y + rise], -0.5, 4), [-0.03, y + rise]])
     f.quad([-w, y + rise, d - 0.03], [w, y + rise, d - 0.03], [w, y + rise, 0], [-w, y + rise, 0])
   }
   const p = platform
@@ -248,8 +255,10 @@ function pedestal(f: Mason) {
 // Attic base, fluted shaft with entasis, and Brasini's composite capital.
 function shaft(f: Mason, word: string) {
   const { foot, neck } = column
-  f.use('marble', tones.column)
+  // Soot has made this block darker than the pale stone above and below it (A47919S).
+  f.use('marble', tones.sooty)
   f.box(0, 3.67, 0, 1.52, 0.17, 1.52, 0.012)
+  f.use('marble', tones.column)
   const torus = (y: number, r: number, h: number) =>
     Array.from({ length: 9 }, (_, i) => {
       const a = -Math.PI / 2 + (i * Math.PI) / 8
@@ -302,8 +311,11 @@ function shaft(f: Mason, word: string) {
     0.988,
     1,
   ]
-  for (let j = 0; j < levels.length - 1; j++)
-    for (let i = 0; i < around.length; i++) {
+  // Rain washes the fillets and leaves the hollows between them greyer (A47919S).
+  for (let i = 0; i < around.length; i++) {
+    const hollow = (around[i].k + around[(i + 1) % around.length].k) / 2
+    f.use('marble', shaded(tones.column, 1 - 0.1 * hollow))
+    for (let j = 0; j < levels.length - 1; j++) {
       const [t, T] = [levels[j], levels[j + 1]]
       f.quad(at(i, t), at(i + 1, t), at(i + 1, T), at(i, T), [
         i * 0.03,
@@ -316,6 +328,8 @@ function shaft(f: Mason, word: string) {
         lo + 8.7 * T,
       ])
     }
+  }
+  f.use('marble', tones.column)
   capital(f, word)
 }
 // Read from a crop of A47919S at 428 pixels per metre: a fluted collar, a crown
