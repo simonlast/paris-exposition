@@ -186,7 +186,13 @@ const shades = `
     spangle=texture2D(map,vMapUv*1.9).g-.245;
     bloom=texture2D(weather,vMapUv*vec2(.31,.37)+.13).r-.35;
     float runs=texture2D(weather,vMapUv*vec2(.09,1.7)).r-.35;
-    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs;
+    // Water runs only where uv.x leads down. Sheets on a wall lie the other way, and are clouded
+    // in soft patches instead (A47889).
+    vec3 zincX=dFdx(vViewPosition),zincY=dFdy(vViewPosition);
+    vec3 along=zincX*dFdy(vMapUv.y)-zincY*dFdx(vMapUv.y);
+    float down=smoothstep(.1,.3,abs(dot(along,viewMatrix[1].xyz))/(length(along)+1e-9));
+    float cloud=texture2D(map,vMapUv.yx*.47+.31).g-.245;
+    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs*down+.7*cloud*(1.-down);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));
   }
   float timberRough=0.;

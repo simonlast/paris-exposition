@@ -47,7 +47,7 @@ export function asturienne() {
   return f
 }
 
-const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.07))
+const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.1))
 // Sheets of zinc over a wall that runs from 0 to `long` along x and looks along z, laid in courses.
 const courses = [0.15, 0.9, 1.66, 2.42, 3.17, 3.93, 4.68] as const
 function clad(f: Form, long: number, top: number, wide = 1.32) {
