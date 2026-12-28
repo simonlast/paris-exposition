@@ -54,8 +54,13 @@ const kerb = 0.1
 const foot = 0.03
 // Frames for which the eye must rest before it gets true mirrors.
 const patience = 10
-// Frames that then draw the mirror of one pool.
-const calmParts = 16
+// Frames that then draw the mirror of one pool: so many for the first, half as many for each further
+// one while frames come in time, and twice as many after one that took longer than `slack` ms. Nothing
+// moves then, so a frame may take longer than on the way, and a mirror that comes late is easy to see.
+const calmParts = { first: 8, least: 4, most: 16 },
+  slack = 70
+// How much of it fades in with a frame.
+const appears = 0.2
 const near = 0.04,
   far = 3000,
   sideDots = 1536
@@ -876,16 +881,37 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   // For somebody who stands still they are put together a part at a time, so that no frame
   // takes much longer than the next. Then they are copied beside the other pictures, so that
   // the water needs no second one.
-  let slow: { jobs: Mirror[]; target: T.WebGLRenderTarget; done: number } | undefined
+  // `done` counts the parts of the job at hand, `of` which it has.
+  let slow:
+    | {
+        jobs: Mirror[]
+        target: T.WebGLRenderTarget
+        job: number
+        done: number
+        of: number
+        begun?: number
+        late: boolean
+      }
+    | undefined
   function dropSlow() {
     slow?.target.dispose()
     slow = undefined
   }
   function drawSlowly(update: AroundUpdate) {
-    const { jobs, target, done } = slow!,
-      i = Math.floor(done / calmParts)
-    drawMirror(update, target, jobs[i], i, { part: done % calmParts, of: calmParts })
-    if (++slow!.done < jobs.length * calmParts) return
+    const now = performance.now(),
+      own = slow!,
+      { jobs, target, job, of } = own
+    own.late ||= own.begun !== undefined && now - own.begun > slack
+    own.begun = now
+    drawMirror(update, target, jobs[job], job, { part: own.done, of })
+    if (++own.done < of) return
+    Object.assign(own, {
+      job: job + 1,
+      done: 0,
+      of: own.late ? Math.min(calmParts.most, 2 * of) : Math.max(calmParts.least, of / 2),
+      late: false,
+    })
+    if (own.job < jobs.length) return
     const kept = drawnFrom(update.eye) && mine.length ? rowNow() : undefined
     if (kept) row = 1 - row
     copyMirrors(update.renderer, jobs, target)
@@ -994,14 +1020,22 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       dropSlow()
       if (!shown.value) dropMirrors()
       const jobs = layMirrors(update, pools)
-      if (jobs.length) slow = { jobs, target: mirrorTarget(jobs, true), done: 0 }
+      if (jobs.length)
+        slow = {
+          jobs,
+          target: mirrorTarget(jobs, true),
+          job: 0,
+          done: 0,
+          of: calmParts.first,
+          late: false,
+        }
     }
     if (slow) {
       drawSlowly(update)
       return true
     }
     if (!aroundUniforms.mirrorPart.value[0].z) return false
-    shown.value = Math.min(1, shown.value + 0.1)
+    shown.value = Math.min(1, shown.value + appears)
     return shown.value < 1
   }
 
