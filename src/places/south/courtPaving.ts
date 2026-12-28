@@ -34,6 +34,8 @@ class Laid {
   private out: number[] = []
   private ink: number[] = []
   private roll = dice(471)
+  // How pale the bloom of lime makes a stone, by its place.
+  bloom = (_x: number, _z: number) => 1
   // One stone: its top a trifle uneven, its sides down into the joint.
   lay(poly: P2[], tones: number[]) {
     if (poly.length < 3) return
@@ -47,7 +49,7 @@ class Laid {
     const p = area < 0 ? [...poly].reverse() : poly
     const y = high - 0.0025 * this.roll(),
       ink = new T.Color(tones[Math.floor(this.roll() * tones.length)]).multiplyScalar(
-        0.93 + 0.14 * this.roll(),
+        (0.93 + 0.14 * this.roll()) * this.bloom(p[0][0], p[0][1]),
       )
     const put = (q: number[], n: number[], k = 1) => {
       this.at.push(...q)
@@ -86,7 +88,11 @@ class Laid {
 const stone = [0xa79d95, 0xa2988f, 0x9d938a, 0xa99e93, 0x9f968c],
   brick = [0x9d9188, 0x958b83, 0xa1938f, 0x92857b, 0x9b928a],
   mortar = 0xc0bab1,
-  pale = 0xe2ded7
+  pale = 0xe2ded7,
+  // Brown brick in the sun beside the pale pavement (A46166S): under half of its light, and warmer.
+  tan = [0x857567, 0x7d6f60, 0x8b7a6d, 0x776a5e, 0x847362],
+  slabs = [0xc3bfb5, 0xbfbab1, 0xc7c2ba],
+  lime = 0x85796c
 export function courtPaving() {
   const roll = dice(83)
   const laid = new Laid()
@@ -242,6 +248,107 @@ export function courtPaving() {
     )
     for (let i = -2; i <= 2; i++)
       parts.push(slab(i * 0.03, 0.02, z, 0.011, 0.006, 2 * Math.sqrt(0.0064 - (i * 0.03) ** 2), iron))
+  }
+  return fuse(...parts)
+}
+// One side of the strip between the hedges and the steps. Laid flat, A46166S shows a hedge standing
+// in dark earth, a pale band of long slabs, and brown brick up to the steps: a course on end along
+// the outer edge, a flat one inside it, and herringbone between. The brick runs on through the gate.
+// Four of these, each turned by a quarter, close round the garden.
+export function courtBorder() {
+  const laid = new Laid(),
+    roll = dice(1925)
+  // The bricks are pale with lime in patches half a metre wide.
+  laid.bloom = (x, z) =>
+    1 +
+    0.2 * Math.sin(x * 3.1 + 2 * Math.sin(z * 2.7)) * Math.sin(z * 5.3 + 1.7 * Math.sin(x * 1.9)) +
+    0.09 * Math.sin(x * 11 + z * 7) * Math.sin(z * 13 - x * 5)
+  const [earth, band, field, end] = [7.98, 9.22, 9.5, yard.steps[0]],
+    gate = 0.95,
+    // Each side runs past one corner and stops at the other, where the next one passes.
+    from = -field,
+    long = 0.225,
+    wide = long / 2,
+    onEnd = 0.072
+  const lay = (p: P2[]) => laid.lay(p, tan)
+  for (let x = from; x + onEnd <= end; x += onEnd)
+    lay(oblong(x + onEnd / 2, end - long / 2, onEnd - joint, long - joint))
+  const flat = 0.065,
+    edge = end - long
+  for (let x = from; x + long <= end; x += long)
+    lay(oblong(x + long / 2, edge - flat / 2, long - joint, flat - joint))
+  const herringbone = (x0: number, x1: number, z0: number, z1: number) => {
+    const cuts: Line[] = [
+      [1, 0, x1],
+      [-1, 0, -x0],
+      [0, 1, z1],
+      [0, -1, -z0],
+    ]
+    const r = Math.SQRT1_2,
+      [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2],
+      reach = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / wide / 2) + 4
+    for (let j = -reach; j < reach; j++)
+      for (let k = -Math.ceil(reach / 2); k < reach / 2; k++)
+        for (const [u, v, w, d] of [
+          [j + 4 * k + 1, j + 0.5, 2, 1],
+          [j + 4 * k + 3.5, j + 1, 1, 2],
+        ]) {
+          const [x, z] = [cx + r * wide * (u - v), cz + r * wide * (u + v)]
+          if (x < x0 - 0.2 || x > x1 + 0.2 || z < z0 - 0.2 || z > z1 + 0.2) continue
+          const p = oblong(u * wide, v * wide, w * wide - joint, d * wide - joint)
+          lay(
+            inside(
+              p.map(([a, b]) => [cx + r * (a - b), cz + r * (a + b)] as P2),
+              cuts,
+            ),
+          )
+        }
+  }
+  herringbone(from, end, field, edge - flat)
+  herringbone(-gate, gate, yard.hedge + yard.sill, field)
+  // The band: slabs two metres long with fine joints.
+  for (const [x0, x1] of [
+    [-band, -gate],
+    [gate, field],
+  ]) {
+    const n = Math.round((x1 - x0) / 2.1),
+      l = (x1 - x0) / n
+    for (let i = 0; i < n; i++)
+      laid.lay(oblong(x0 + (i + 0.5) * l, (band + field) / 2, l - 0.006, field - band - 0.004), slabs)
+  }
+  const bed = high - 0.005
+  const parts = [
+    laid.done(),
+    slab((from + end) / 2, 0, (field + end) / 2, end - from, bed, end - field, lime),
+    slab(
+      0,
+      0,
+      (yard.hedge + yard.sill + field) / 2,
+      2 * gate,
+      bed,
+      field - yard.hedge - yard.sill,
+      lime,
+    ),
+  ]
+  for (const [x0, x1] of [
+    [-earth, -gate],
+    [gate, band],
+  ]) {
+    parts.push(slab((x0 + x1) / 2, 0, (band + field) / 2, x1 - x0, bed, field - band, lime))
+    // Raked earth, a little lower than the band that holds it.
+    const g = new T.PlaneGeometry(x1 - x0, band - earth, Math.round((x1 - x0) / 0.09), 14)
+    g.rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (earth + band) / 2)
+    const at = g.attributes.position
+    for (let i = 0; i < at.count; i++) at.setY(i, 0.004 + 0.012 * roll())
+    g.computeVertexNormals()
+    const soil = painted(g, 0xffffff),
+      ink = soil.getAttribute('color'),
+      c = new T.Color()
+    for (let i = 0; i < ink.count; i++) {
+      c.set(0x5d5040).multiplyScalar(0.8 + 0.4 * roll())
+      ink.setXYZ(i, c.r, c.g, c.b)
+    }
+    parts.push(soil)
   }
   return fuse(...parts)
 }

@@ -17,7 +17,21 @@ import {
   platform,
   stalls,
 } from './plan.ts'
-import { both, cut, deck, doll, hoops, paint, pickets, rounded, smooth } from './parts.ts'
+import {
+  between,
+  both,
+  cut,
+  deck,
+  doll,
+  finer,
+  hoops,
+  paint,
+  pickets,
+  rounded,
+  skin,
+  smooth,
+  uneven,
+} from './parts.ts'
 import { gaps } from './stalls.ts'
 
 const ink = 0x3c4660
@@ -172,11 +186,73 @@ const showcase = () => {
   ] as const
   return { long, x0, end, front }
 }
+// A step of rough cement: worn paler along its edge, a fine joint a hand behind it, a stained riser,
+// and on the lower tread the earth that shoes leave (A47224S, A47186S). Where each stain lies is ours.
+function cement(
+  f: Form,
+  [l, r, far, near]: readonly [number, number, number, number],
+  c: number,
+  y0: number,
+  y1: number,
+  tread = 0,
+) {
+  // The same points for every distance in from the edge.
+  const outer = finer(rounded(l, r, far, near, c, 3), 0.16).reverse()
+  const hold = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+  const at = (d: number) =>
+    outer.map(([x, z]) => {
+      const [u, v] = [hold(x, l + c, r - c), hold(z, far + c, near - c)]
+      if (d >= c) return [hold(u, l + d, r - d), hold(v, far + d, near - d)]
+      return [u + ((x - u) * (c - d)) / c, v + ((z - v) * (c - d)) / c]
+    })
+  const [clean, grey, earth] = [0xd0c8b7, 0xa89f8f, 0x7b6f5e]
+  const cloud = (x: number, z: number) =>
+    0.5 +
+    0.5 * uneven(x * 1.9 + z * 0.8, 2) * Math.sign(uneven(z * 0.9 - x * 0.3, 7)) +
+    0.28 * uneven(z * 6.3 - x * 4.1, 5)
+  const dust = (x: number, z: number, d: number) => {
+    const t = Math.min(1, Math.max(0, cloud(x, z)))
+    if (!tread) return between(clean, grey, 0.12 + 0.42 * t)
+    // Earth gathers in the corner under the next riser.
+    const deep = Math.min(1, Math.max(0, (d - 0.05) / 0.22))
+    return between(clean, earth, Math.min(1, 0.2 + deep * (0.35 + 0.65 * t)))
+  }
+  f.use('stone', clean)
+  const rise = [y0, y0 + 0.35 * (y1 - y0), y1 - 0.012].map((y) =>
+    at(0).map(([x, z]) => [x, y, z] as const),
+  )
+  skin(f, rise, true, (row, i) => {
+    const [x, , z] = rise[0][i],
+      t = Math.min(1, Math.max(0, cloud(x * 1.7, z * 1.7 + 4)))
+    return between(row > 1 ? clean : grey, row ? grey : earth, 0.3 + 0.5 * t)
+  })
+  const ins = [0, 0.012, 0.04, 0.07, 0.0755, 0.0795, 0.085, 0.15, 0.25, 0.37, 0.5].filter(
+      (d) => !tread || d <= tread,
+    ),
+    flat = ins.map((d) => at(d).map(([x, z]) => [x, d ? y1 : y1 - 0.012, z] as const))
+  skin(f, flat, true, (row, i) => {
+    const [x, , z] = flat[row][i],
+      d = ins[row],
+      seam = d > 0.072 && d < 0.082
+    const c = dust(x, z, d)
+    return seam ? (c.map((v) => v * 0.45) as unknown as typeof c) : c
+  })
+  if (tread) return
+  // The seam to the middle can't gape: the slab goes on just beneath.
+  f.use('stone', clean, 0.8)
+  deck(f, rounded(l + 0.4, r - 0.4, far + 0.4, near - 0.4, 0.02, 1), y1 - 0.02, y1 - 0.006)
+  const [a, b, e, g] = [l + 0.5, r - 0.5, far + 0.5, near - 0.5],
+    n = Math.round((b - a) / 0.2),
+    m = Math.round((g - e) / 0.2)
+  const field = Array.from({ length: m + 1 }, (_, j) =>
+    Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, y1, g - ((g - e) * j) / m] as const),
+  )
+  skin(f, field, false, (j, i) => dust(field[j][i][0], field[j][i][2], 1))
+}
 function pavilion(f: Form) {
   const { left, right, far, near, y } = platform
-  f.use('stone', 0xe0d8c4)
-  deck(f, rounded(left, right, far, near, 0.25, 3), 0, y)
-  deck(f, rounded(left - 0.32, right + 0.18, far - 0.32, near + 0.32, 0.3, 3), 0, y / 2)
+  cement(f, [left - 0.32, right + 0.18, far - 0.32, near + 0.32], 0.3, 0, y / 2, 0.5)
+  cement(f, [left, right, far, near], 0.25, y / 2, y)
   const under = 3.44
   const bands = [
     [0.67, 0.71, 0x7d8f74],
@@ -186,7 +262,7 @@ function pavilion(f: Form) {
     [2.94, 3, 0x75828f],
     [3.03, 3.21, 0xb7a154],
   ]
-  for (const [x, z] of columns) column(f, x, z, 0.53, y, under, bands)
+  for (const [x, z] of columns) column(f, x, z, 0.53, y, under, bands, 'gypsum')
   toadstool(
     f,
     rounded(left - 0.25, right + 1.35, far - 0.75, near + 0.75, 2.1, 8),
@@ -233,18 +309,18 @@ function pavilion(f: Form) {
       [2.985, 3.1, 0xb56a50],
       [3.13, 3.31, 0x5f6e7f],
     ]) {
-      f.use('plaster', paint.cream, 1.05)
+      f.use('gypsum', paint.cream, 1.05)
       if (a > q) f.box(x, q, z, 0.4, a - q, 0.4)
-      f.use('plaster', colour)
+      f.use('gypsum', colour)
       f.box(x, a, z, 0.4, b - a, 0.4)
       q = b
     }
-    f.use('plaster', paint.cream, 1.05)
+    f.use('gypsum', paint.cream, 1.05)
     f.box(x, q, z, 0.4, under - q, 0.4)
   }
   // Walls of upright boards, whose joints show close to.
   const boards = (w: number, low: number, high: number) => {
-    f.use('plaster', 0xc4bba6)
+    f.use('gypsum', 0xc4bba6)
     for (let u = -w / 2 + 0.11; u < w / 2 - 0.03; u += 0.11)
       f.quad([u, low, 0.0008], [u + 0.003, low, 0.0008], [u + 0.003, high, 0.0008], [u, high, 0.0008])
   }
@@ -257,7 +333,7 @@ function pavilion(f: Form) {
     lights: readonly (readonly [number, number])[],
   ) =>
     f.at(x, 0, z, turn, () => {
-      f.use('plaster', paint.cream)
+      f.use('gypsum', paint.cream)
       f.box(0, y, -0.08, w, sill - y, 0.16)
       f.box(0, head, -0.08, w, under - head, 0.16)
       // Posts between the panes, flush with the wall.

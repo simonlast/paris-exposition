@@ -177,7 +177,6 @@ export function turfed(
   const inside = (x: number, z: number) => lawn(x, z) && !beds.some((bed) => bed(x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
-  const r = 0.2 * tile
   const at: [number, number][] = []
   // Trimmed: whole tiles in the middle and quarter tiles along the edge, so that
   // the blades end where the outline does.
@@ -199,9 +198,28 @@ export function turfed(
     blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown, tint)
     return blades(at, height, wild, 0.96, mown, tint)
   }
+  // A tile is 58 cm wide however close the next one lies, and no blade may stand on the path. So one that
+  // would cross the edge moves in by a hand or two. Left out, it bared a dark line where two lawns
+  // meet, in Moser's garden. Strips too narrow for that take what they can.
+  const fits = (x: number, z: number, r: number) =>
+    [-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))
+  const moves = [0, 0.07, 0.14].flatMap((far) =>
+    far
+      ? Array.from({ length: 8 }, (_, i) => [
+          far * Math.cos((i * Math.PI) / 4),
+          far * Math.sin((i * Math.PI) / 4),
+        ])
+      : [[0, 0]],
+  )
+  const narrow: [number, number][] = []
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
-    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
-      if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
+    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile) {
+      if (!fits(x, z, 0.2 * tile)) continue
+      narrow.push([x, z])
+      const move = moves.find(([a, b]) => fits(x + a, z + b, 0.24))
+      if (move) at.push([x + move[0], z + move[1]])
+    }
+  if (!at.length) at.push(...narrow)
   blades(at, height, wild, 0.96, 1, tint)
   fringe(line, height, 0.02, wild, undefined, tint)
 }
@@ -246,7 +264,7 @@ export function sheet(line: Ring, height: (x: number, z: number) => number, size
   return g
 }
 
-// The edge of a lawn as feet and the spade left it: up to 8 cm in from the line,
+// The edge of a lawn as feet and the spade left it: up to 3 cm in from the line,
 // and round at the corners (A45582, A45551). Only straight sides of a metre or
 // more change, so drawn curves stay.
 export function trodden(line: Ring): Ring {
@@ -266,7 +284,7 @@ export function trodden(line: Ring): Ring {
       const t = Math.min(length - 0.13, Math.max(0.13, (j / n) * length))
       const [x, z] = [ax + ux * t, az + uz * t]
       const bite = 0.5 + 0.28 * Math.sin(2.1 * x - 3.7 * z) + 0.22 * Math.sin(7.3 * x + 5.9 * z + 1)
-      const deep = 0.08 * bite * bite
+      const deep = 0.03 * bite * bite
       return [x - turned * uz * deep, z + turned * ux * deep] as const
     })
   })
@@ -464,12 +482,16 @@ export function hedge(
   y = 0,
   old = 0,
   kind: 'box' | 'dwarfBox' = 'box',
+  /** How much darker than box in full growth, from 0 to 1. */
+  dark = 0,
 ) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  finish('leaves', () => box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2c331f))
+  finish('leaves', () =>
+    box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, dark ? 0x1d2219 : 0x2c331f),
+  )
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -509,7 +531,10 @@ export function hedge(
               ),
             )
             .normalize(),
-          shade: old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
+          shade: Math.min(
+            0.9,
+            dark + old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
+          ),
         })
       }
   }
@@ -600,7 +625,7 @@ export function parapet(x: number, y: number, z: number, w: number, d: number, h
 export function globe(x: number, z: number, w: number, h: number, y: number, shade = 0) {
   const r = dice(x, z)
   const skirt = 0.365
-  finish('leaves', () => oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a))
+  finish('leaves', () => oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x232919))
   // Small heads are clipped closer and carry smaller tufts.
   const fine = Math.min(1, 0.35 + 0.72 * w)
   const n = Math.round((w * h * 74) / (fine * fine))
@@ -645,7 +670,7 @@ export function shorn(
   y: number,
   z: number,
   profile: [number, number][],
-  shade = 0.3,
+  shade = 0.12,
   laurel: boolean | 'baySprig' = false,
   close = 0.5,
 ) {
@@ -678,7 +703,8 @@ export function shorn(
       1,
       1,
       1,
-      0x11160b,
+      // Shaded box is half as bright as the lawn beside it, not black (A47891).
+      0x232919,
     ),
   )
   const top = profile.at(-1)![1],
@@ -739,7 +765,10 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
         ['privet', 0.98, 0.56],
         ['olive', 3.7, 1.35],
       ] as const)
-  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
+  // A knee-high species drawn out to three metres would have leaves four times their size.
+  const grown = mix.filter(([, tall]) => h < 1.5 * tall)
+  const fit = grown.length ? grown : mix.filter(([, tall]) => tall > 2)
+  const [kind, tall, wide] = fit[Math.floor(fit.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
@@ -1107,10 +1136,10 @@ function turfMaterial(map: T.Texture) {
         .replace(
           '#include <map_fragment>',
           `
-        // Up to 8 cm worn off the sides, and the corners round, as in trodden().
+        // Up to 3 cm worn off the sides, and the corners round, as in trodden().
         vec2 left=vRim.zw-abs(vRim.xy);
         float bite=.5+.28*sin(2.1*vTurf.x-3.7*vTurf.y)+.22*sin(7.3*vTurf.x+5.9*vTurf.y+1.);
-        float worn=.08*bite*bite*min(1.,2.*min(vRim.z,vRim.w))+.012*sin(41.*vTurf.x+3.*bite)*sin(37.*vTurf.y);
+        float worn=.03*bite*bite*min(1.,2.*min(vRim.z,vRim.w))+.012*sin(41.*vTurf.x+3.*bite)*sin(37.*vTurf.y);
         if(min(left.x,left.y)<worn||left.x+left.y<worn+.12) discard;
         float away=length(vViewPosition);
         // From above the gaps are too fine to see much sooner.
@@ -1131,7 +1160,7 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.95;
+        reflectedLight.directDiffuse*=.95*mix(.75,1.,turfAway);
         // Cut blades glint one by one and never as a sheet, not even towards the sun.
         reflectedLight.directSpecular*=.25;
         #ifdef SOFT_READ
@@ -1149,7 +1178,9 @@ function turfMaterial(map: T.Texture) {
           // which hand on light to each other, and that light is green.
           turfSky=mix(turfSky,vec3(1.35,1.45,1.1),softKnown);
         #endif
-        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);
+        // On the plates bright blades stand over dark gaps, in the shade too (A45638S). With the two
+        // alike a lawn looked like felt.
+        reflectedLight.indirectDiffuse*=turfSky*mix(.51,.93,turfAway);
         #ifdef SOFT_READ
           vec3 above=mix(vec3(1.),fromAbove(abs(dot(normalize(vNormal),vViewPosition))),softKnown);
           reflectedLight.directDiffuse*=above;

@@ -312,6 +312,8 @@ export function storeOf(
     mends: true,
     /** Whether far more is drawn than shows, as it is where many shapes have gaps. */
     burdened: false,
+    /** Whether nobody is heard, as in a picture that is only drawn to have everything on the card. */
+    quiet: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -320,6 +322,7 @@ export function storeOf(
     used: 0,
     sent: 0,
     add,
+    expect,
     ask,
     remove,
     use,
@@ -418,6 +421,8 @@ export function storeOf(
     over = 0
   // Bytes of all steps of all shapes.
   let whole = 0
+  // The same of shapes that are still to come (`expect`).
+  let expected = 0
   let away = 0,
     starved = false,
     // What the reader had told when there was no room.
@@ -975,9 +980,11 @@ export function storeOf(
     needed += sizeOf(0, many)
     // As large at once as all of it may need. To grow later would mean to copy it in the
     // middle of a walk.
-    whole += needed - before + bytes.reduce((a, b) => a + b, 0)
+    const mine = needed - before + bytes.reduce((a, b) => a + b, 0)
+    whole += mine
+    expected = Math.max(0, expected - mine)
     let high = rows
-    while (high < limit && high * line < whole) high *= 2
+    while (high < limit && high * line < whole + expected) high *= 2
     lay()
     if (high > rows) resize(Math.min(limit, high))
     await ready
@@ -985,6 +992,10 @@ export function storeOf(
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
+  }
+  /** Shapes with so many bytes come later, and may find the room for them then. */
+  function expect(bytes: number) {
+    expected += bytes
   }
   /** Give back all that a shape has. It must not be drawn any more. */
   function remove(shape: Shape) {
@@ -1025,7 +1036,7 @@ export function storeOf(
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone || store.deaf.has(who)) return
+    if (gone || store.quiet || store.deaf.has(who)) return
     if (state[step]) {
       // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
       // it can't be drawn before it is there, so it comes no later than that. What a place is known

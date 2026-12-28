@@ -12,9 +12,9 @@ const wide = 480,
 const wait = () => new Promise((next) => setTimeout(next))
 
 export { open as openForTest }
-async function open(plain, size = {}, canvas = document.createElement('canvas'), again) {
+async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
-  const shown = await stage(canvas, world, { plain, show: false, cut: (job) => cutShape(job) })
+  const shown = await stage(canvas, world, { plain, show: false, cut: cut ?? ((job) => cutShape(job)) })
   shown.size(wide, high)
   const { joined, renderer } = shown
   // The card has drawn it and told what it lacks, or the next frame knows nothing new.
@@ -253,6 +253,37 @@ export const cases = {
       pictures[name] = await it.picture()
     }
     return pictures
+  },
+  // Half of all shapes are gaps at first. Those who have them already must not notice, and once
+  // the rest has come, all is as if it had been there from the first: what stands, what moves, what
+  // was taken out meanwhile, and every shadow.
+  async 'half of the shapes come later'(plain, told) {
+    let n = 0
+    const cut = async (job) => {
+      const made = await cutShape(job)
+      if (!made || n++ % 2) return made
+      return { ...made, head: new Uint32Array(0), later: () => made.head }
+    }
+    const it = await open(plain, {}, undefined, undefined, cut)
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    if (!plain) {
+      await it.rest()
+      told.before = it.joined.told().seen
+    }
+    const gone = it.world.scene.children.find((one) => one.isGroup)
+    it.remove(gone)
+    if (!plain) {
+      await it.joined.fillIn()
+      it.renderer.shadowMap.needsUpdate = true
+      told.rest = await it.rest()
+      told.after = it.joined.told().seen
+      if (!(told.after > 1.2 * told.before)) throw Error('Nothing came later: ' + JSON.stringify(told))
+    }
+    const near = await it.picture()
+    look(it.world.camera, 0, 60, 0, 30, -0.45)
+    await it.rest()
+    return { near, 'from above': await it.picture() }
   },
   async 'things added while others load'(plain, told) {
     const it = await open(plain)

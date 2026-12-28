@@ -4,6 +4,7 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { stillSheet } from '../cours/pool.ts'
 import { bush, conifer, dice, turfed } from '../../plants/gardens.ts'
 import { grow } from '../../plants/bedding.ts'
+import { leafyMound } from '../../plants/flowerBeds.ts'
 import {
   cascade,
   earth,
@@ -92,7 +93,14 @@ function ground(f: Form) {
       valley.west + ((valley.east - valley.west) * i) / nx,
       valley.north + ((valley.south - valley.north) * j) / nz,
     ]
-    return [x, bump(x, z), z]
+    // Where a cell would cross the end wall, its corners move into the wall. Else the ground beyond
+    // slants down through it and stands before it in spikes.
+    const [[p, q], [s, t]] = wall
+    const long = Math.hypot(s - p, t - q),
+      over = ((z - q) * (s - p) - (t - q) * (x - p)) / long
+    const y = bump(x, z)
+    if (Math.abs(over) > 1.42 * size || x < p - size || x > s + size) return [x, y, z]
+    return [x + (over * (t - q)) / long, y, z - (over * (s - p)) / long]
   }
   const normal = ([x, , z]: XYZ) =>
     new Vector3(
@@ -336,7 +344,8 @@ export function valleyPlants() {
   ] as Spot[][])
     turfed(lawn, valleyHeight, { tile: 0.3 })
   const shrub = (x: number, z: number, w: number, h: number) =>
-    bush(x, z, w, h, earth(x, z) - 0.05, r() < 0.3)
+    // Small leaves only on the east bank, which A45450 sees dark and close.
+    bush(x, z, w, h, earth(x, z) - 0.05, r() < 0.3 || (x > -211.5 && z < -161))
   // The banks: close shrubs, higher towards the street.
   for (let x = valley.west + 1; x < valley.east - 0.6; x += 1.15)
     for (let z = valley.north + 0.8; z < valley.south - 0.6; z += 1.15) {
@@ -414,30 +423,89 @@ export function valleyPlants() {
     [-213.2, -159.7, 0.5, 0.8],
   ])
     bush(x, z, w, h, low(x, z), true)
-  // The tall shrub that stands before the corner of the house, and the close ones behind the bed.
+  // Behind the bed at the corner of the house an airy dark shrub of small leaves, 2.4 m high, whose
+  // twigs spread before the wall. Farther along the walk the thicket closes down to the ground.
+  grow(
+    'screen',
+    [
+      [-210.45, -164.75, 1],
+      [-210.05, -165.0, 0.86],
+      [-210.75, -164.45, 0.72],
+      [-209.7, -165.4, 0.74],
+      [-210.2, -164.45, 0.6],
+      [-211.2, -164.0, 0.66],
+      [-211.0, -163.75, 0.5],
+    ].map(([x, z, size], i) => ({
+      x,
+      y: low(x, z),
+      z,
+      size: 0.95 * size,
+      height: size,
+      turn: 1.9 * i,
+      shade: 0.6,
+    })),
+  )
+  for (const [x, z, wide, tall] of [
+    [-209.0, -167.6, 1.3, 1.0],
+    [-208.6, -170.6, 1.6, 1.5],
+    [-207.6, -171.4, 1.7, 1.8],
+    [-206.5, -172.1, 1.7, 2.1],
+    [-205.4, -172.3, 1.6, 1.9],
+  ])
+    if (!inside(walk, x, z))
+      leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 5 * x + z, {
+        step: 0.17,
+        long: 0.42,
+        shade: 0.3,
+        ground: low,
+      })
   for (const [x, z, w, h] of [
-    [-210.35, -163.7, 0.75, 2.1],
-    [-210.0, -164.6, 0.7, 1.9],
     [-209.9, -174.8, 0.9, 3],
     [-208.8, -175, 1, 3.4],
     [-207.7, -174.9, 1, 3.6],
     [-206.7, -174.7, 0.9, 3.3],
     [-205.9, -174.3, 0.8, 2.8],
   ])
-    bush(x, z, w, h, low(x, z))
-  // Pink heads in the bed on the right of the gangway.
+    bush(x, z, w, h, low(x, z), true)
+  // It is close at its foot, so that the low yellow block behind it stands in leaves.
+  for (const [x, z, wide, tall] of [
+    [-211.05, -164.05, 0.9, 1.6],
+    [-210.4, -164.6, 1.1, 2.05],
+    [-209.8, -165.15, 1.0, 1.6],
+  ])
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 3 * x + z, {
+      step: 0.16,
+      long: 0.36,
+      shade: 0.75,
+      ground: low,
+    })
+  // A low bed along the walk: pink heads close by the gangway, then leaves with few flowers, knee
+  // high and loose, out over the strip of grass.
+  const bed = (t: number, back: number): Spot => {
+    const [from, to] = [
+      [-211.05, -162.3],
+      [-207.35, -168.9],
+    ]
+    return [from[0] + (to[0] - from[0]) * t - 0.87 * back, from[1] + (to[1] - from[1]) * t - 0.49 * back]
+  }
+  const along = (n: number, from: number, to: number, deep: number) =>
+    Array.from({ length: n }, (_, i) => bed(from + ((to - from) * (i + r())) / n, deep * r()))
   grow(
     'rhododendron',
-    Array.from({ length: 12 }, (_, i) => {
-      const [x, z] = [-209.2 + 2.6 * (i / 11) + 0.3 * r(), -166.8 - 3.3 * (i / 11) + 0.3 * r()]
-      return {
-        x,
-        y: low(x, z),
-        z,
-        size: 0.6 + 0.2 * r(),
-        turn: 6.3 * r(),
-        colour: [0xc793a6, 0xd3a9b6, 0xb57d94][i % 3],
-      }
-    }),
+    [...along(15, 0, 0.36, 0.6), ...along(6, 0.4, 1, 0.8)].map(([x, z], i) => ({
+      x,
+      y: low(x, z),
+      z,
+      size: 0.52 + 0.2 * r(),
+      turn: 6.3 * r(),
+      colour: [0xc793a6, 0xd3a9b6, 0xb57d94][i % 3],
+    })),
   )
+  for (const [x, z] of along(17, 0.2, 1, 0.8))
+    leafyMound('darkSprig', [x, low(x, z), z], [0.62, 0.26 + 0.2 * r(), 0.62], 9 * x + z, {
+      step: 0.14,
+      long: 0.24,
+      shade: 0.5,
+      ground: low,
+    })
 }

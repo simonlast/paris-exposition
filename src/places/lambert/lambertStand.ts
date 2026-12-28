@@ -604,32 +604,6 @@ const folded =
     )
   }
 
-// A46336S. A woman wrapped to the feet, her arms crossed under the cloth, her
-// weight on one leg. Placeholder until the statues thread carves the pair.
-function draped() {
-  const form = body(
-    0.09,
-    [
-      [[-0.1, 0.08, 0], [-0.07, 0.95, 0.01], 0.13, 0.19],
-      [[0.12, 0.08, 0.06], [0.08, 0.95, 0.04], 0.12, 0.18],
-      [[0, 0.98, 0], [-0.02, 1.3, 0.01], 0.2, 0.15],
-      [[-0.02, 1.3, 0.01], [-0.02, 1.62, 0], 0.16, 0.17],
-      [[-0.19, 1.72, 0], [0.17, 1.7, 0], 0.085, 0.085],
-      [[-0.2, 1.7, 0], [-0.25, 1.36, 0.06], 0.08, 0.07],
-      [[-0.25, 1.36, 0.06], [0.06, 1.42, 0.19], 0.065, 0.05],
-      [[0.18, 1.68, 0], [0.24, 1.36, 0.07], 0.08, 0.07],
-      [[0.24, 1.36, 0.07], [-0.02, 1.52, 0.2], 0.065, 0.05],
-      [[-0.01, 1.75, 0.01], [0, 1.86, 0.03], 0.062, 0.06],
-    ],
-    ball([0.01, 1.98, 0.05], 0.105, [0.86, 1.18, 1]),
-    ball([0.01, 2.02, -0.02], 0.115),
-  )
-  return fuse(
-    model(folded(form, 0.022, 0.1, 1.35), [-0.4, 0, -0.32], [0.4, 2.17, 0.36], 96, chalk),
-    slab(0, -0.05, 0.03, 0.62, 0.09, 0.6, 0xd9d5ca),
-  )
-}
-
 // A45591S. The other holds a shallow bowl before her in both hands.
 function bowl() {
   const form = body(
@@ -668,9 +642,7 @@ function bowl() {
 }
 
 // Pale stone with a weathered top, bevelled on every edge.
-function plinth(w: number, h: number, d: number) {
-  const bevel = 0.1,
-    lip = 0.045
+function plinth(w: number, h: number, d: number, bevel = 0.1, lip = 0.045) {
   const g = new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1, true).rotateY(Math.PI / 4)
   const cap = new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4)
   const p = cap.attributes.position
@@ -751,13 +723,37 @@ export function lambertStand(garden: Garden) {
     const foot = turf(u, v) - 0.05
     if (garden.name === 'east')
       relief('lambert-plinth-' + name, () => plinth(w, top - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
-    else {
+    else if (name === 'draped') {
+      // Measured from the corners of both blocks in A45591S, A46194S, A46195S and A46336S.
+      const slab = 0.147
+      relief(
+        'lambert-draped-block',
+        () => plinth(w, top - slab - foot, d, 0.145, 0.063),
+        u,
+        foot,
+        v,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
+      relief(
+        'lambert-draped-slab',
+        () => plinth(0.91, slab, 0.91, 0.012, 0.012),
+        u,
+        top - slab,
+        v,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
+    } else {
       // A low block and a slab. Heights from A45591S, widths from A46194S too.
       relief('lambert-block', () => plinth(w, top - 0.16 - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
       relief('lambert-slab', () => plinth(0.98, 0.16, 0.98), u, top - 0.16, v, 1, 1, 1, 0xffffff)
     }
     if (name === 'dancer') relief('lambert-dancer', dancer, u, top + 0.13, v, 1, 1, 1, 0xffffff)
-    if (name === 'draped') relief('lambert-draped', draped, u, top + 0.02, v, 1, 1, 1, 0xffffff, 20)
     if (name === 'bowl') relief('lambert-bowl', bowl, u, top + 0.02, v, 1, 1, 1, 0xffffff, 90)
   }
 }

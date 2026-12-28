@@ -21,10 +21,12 @@ declare module 'virtual:statues' {
 
 // Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
 // For each: where it starts, its length, how often it was halved, the full width and
-// height, and whether it was averaged as colour. Empty while developing.
+// height, and whether it was averaged as colour. Those of which the gate needs
+// less are tiny there, and what follows tells the same three of the small one in the file `more`. Empty while developing.
 declare module 'virtual:small-pictures' {
   export const url: string
-  export const places: Record<string, [number, number, number, number, number, number]>
+  export const more: string
+  export const places: Record<string, number[]>
 }
 
 // The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
@@ -84,4 +86,8 @@ declare module 'virtual:library' {
   export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
+  /** Those that hang only on what nobody sees from there. */
+  export const covered: string[]
+  /** The other half of the first file, if that is only the early one (src/marquetry/halves.ts), or an empty string. */
+  export const half: string
 }

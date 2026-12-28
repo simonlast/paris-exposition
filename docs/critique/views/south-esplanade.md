@@ -3395,7 +3395,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 7. The plaster of the roof is over-clean, and the ends of its beams stick out
 8. The near jar stands too far to the right
 
-**Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
+**Next:** The rims of the basins and the fountain post are still nearly white in the sun. Terrace and steps are a little darker than before.
 
 ## A46334S
 
@@ -3474,7 +3474,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
-**Next:** The nasturtiums carry smaller leaves than in the photograph, where the largest are as wide as a hand.
+**Next:** The nasturtium leaves before the hedge are lighter than in the photograph, where they are darker than the lawn.
 
 ## A47125S
 

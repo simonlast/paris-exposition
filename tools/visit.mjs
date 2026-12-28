@@ -14,6 +14,8 @@ export async function visit({
   say,
   width = 1280,
   height = 800,
+  // The card draws. With `core=0` nothing has to, and every shape stays with the page.
+  search = 'gpu&core=new',
   fine = 1,
   keep,
   // After so many milliseconds without an answer it gives up.
@@ -61,7 +63,7 @@ export async function visit({
         body: `<!doctype html><title>${word}</title><canvas id="view" style="width:${width}px;height:${height}px"></canvas>`,
       }),
     )
-    await page.goto(server.resolvedUrls.local[0] + 'visit.html?gpu&core=new')
+    await page.goto(server.resolvedUrls.local[0] + `visit.html?${search}`)
     const late = new Promise((_, reject) => {
       if (limit)
         setTimeout(() => reject(Error(`No answer from the page after ${limit / 1000} s`)), limit).unref()
@@ -72,6 +74,20 @@ export async function visit({
       late,
     ])
   } finally {
-    await browser.close()
+    await closed(browser, say)
   }
+}
+
+/** Closes a browser, but doesn't wait for ever: one with a whole fair on its card once never answered. */
+async function closed(browser, say, patience = 20_000) {
+  let timer
+  const late = new Promise((done) => {
+    timer = setTimeout(
+      () => done(say('The browser did not close, and is left to end with the build.')),
+      patience,
+    )
+  })
+  // It ends with this process at the latest.
+  await Promise.race([browser.close().catch(() => {}), late])
+  clearTimeout(timer)
 }

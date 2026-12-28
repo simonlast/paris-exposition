@@ -6,6 +6,7 @@ import {
   cameFrom,
   expectPictures,
   full,
+  halvedFirst,
   nameOf,
   opened,
   openSmall,
@@ -416,4 +417,129 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   await new Promise((resolve) => setTimeout(resolve))
   assert.deepEqual(asked.sort(), ['far', 'near'])
   assert.equal(starting.size, 0)
+})
+
+// Last, as the frames that it draws take what the tests above count.
+test('The door does not wait for full pictures that are covered or behind the visitor, who gets them on turning round', async (t) => {
+  const fetched = []
+  // Behind the open door a picture goes to the card with the frames, of which there are none here.
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(url)
+    if (['behind', 'covered'].includes(url)) return new Promise(() => {})
+    return { ok: true, blob: async () => url }
+  })
+  globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture() {},
+    ...targets,
+  }
+  const scene = new T.Scene()
+  for (const [name, z] of [
+    ['before', -5],
+    // It stands behind the first, and a list tells so.
+    ['covered', -6],
+    ['behind', 5],
+    // Its middle lies behind as well, but it reaches round to the front.
+    ['beside', 0.5],
+  ]) {
+    const map = new T.Texture({ width: 256, height: 256, close() {} })
+    map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3, colour: true })
+    starting.set(map.source, { map, since: performance.now() })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map }))
+    wall.position.z = z
+    scene.add(wall)
+  }
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  await kept.open(new T.Vector3(), 900, new T.Vector3(0, 0, -1), new Set(['covered']))
+  assert.deepEqual(fetched.sort(), ['before', 'beside'])
+  const camera = new T.PerspectiveCamera()
+  const look = async () => {
+    camera.updateMatrixWorld(true)
+    for (let i = 0; i < 6; i++) kept.step(camera, 900)
+    await new Promise((done) => setTimeout(done, 20))
+  }
+  await look()
+  assert.ok(!fetched.includes('behind') && !fetched.includes('covered'))
+  camera.rotation.y = Math.PI
+  await look()
+  assert.ok(fetched.includes('behind') && fetched.includes('covered'))
+})
+
+test('Who walks up to a picture that was tiny from the gate sees its small version, and then the full one', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url))
+    return new Response(new Blob([url === 'more.bin' ? '..small' : 'full']))
+  })
+  globalThis.createImageBitmap = async (blob) => {
+    const side = (await blob.text()) === 'small' ? 256 : 2048
+    return { width: side, height: side, close() {} }
+  }
+  globalThis.dispatchEvent = () => {}
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.dispatchEvent
+  })
+  const own = { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) }
+  const gl = new Proxy(own, {
+    get: (own, name) => own[name] ?? (/^[A-Z]/.test(name) ? name : () => {}),
+  })
+  const cards = new Map()
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: {
+      get: (map) => (cards.has(map) ? cards : cards.set(map, { __webglTexture: {} })).get(map),
+    },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin')
+  const map = new T.Texture({ width: 64, height: 64, close() {} })
+  map.colorSpace = T.SRGBColorSpace
+  cameFrom(map, 'relief.webp', true, { width: 2048, height: 2048, level: 5, colour: true })
+  starting.set(map.source, { map, since: performance.now() })
+  const scene = new T.Scene()
+  scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map })))
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  const from = (away) => new T.Vector3(0, 0, away)
+  await kept.open(from(60), 600)
+  assert.equal(halvedFirst.get('relief.webp'), 5)
+  const camera = new T.PerspectiveCamera(50)
+  const look = async (away) => {
+    camera.position.z = away
+    camera.updateMatrixWorld(true)
+    for (let i = 0; i < 60; i++) {
+      kept.step(camera, 600)
+      await new Promise((done) => setTimeout(done, 1))
+    }
+    return [...kept.found.values()].find(({ maps }) => maps.has(map)).level
+  }
+  assert.equal(await look(60), 5)
+  assert.deepEqual(fetched, ['first.bin'])
+  assert.equal(await look(20), 4)
+  assert.deepEqual(fetched, ['first.bin', 'more.bin'])
+  assert.equal(await look(3), 0)
+  assert.deepEqual(fetched, ['first.bin', 'more.bin', 'relief.webp'])
+  // Whoever begins elsewhere has the small ones from the start.
+  openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin', false)
+  assert.equal((await smallOf('./relief.webp', true)).level, 3)
+})
+
+test('A picture that may come behind the door never holds it', async () => {
+  const { firstNeeds, soft } = await import('../tools/library.mjs')
+  const [pictures, covered] = [firstNeeds('pictures'), firstNeeds('covered')]
+  assert.ok(soft.every((name) => covered.includes(name) && !pictures.includes(name)))
+  assert.equal(new Set(covered).size, covered.length)
+  // The grain of the roads shows.
+  assert.ok(!soft.includes('ground/wear.jpg'))
 })

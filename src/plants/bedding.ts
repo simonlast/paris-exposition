@@ -69,7 +69,7 @@ import {
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
-import { archedSwords, lowBamboo, spottedLaurel } from './rockPlants.ts'
+import { archedSwords, lowBamboo, overhangingLaurel, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -478,8 +478,8 @@ function deodar(w: Weave) {
 // up in feathery sprays, whole ones missing, and a thin nodding top. A45489,
 // A45514 and the porch of A47096S.
 function spruce(w: Weave, free = false) {
-  const deep: Rgb = free ? [0.022, 0.036, 0.024] : [0.05, 0.072, 0.046],
-    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.15, 0.185, 0.112]
+  const deep: Rgb = free ? [0.02, 0.029, 0.026] : [0.05, 0.072, 0.046],
+    fresh: Rgb = free ? [0.068, 0.083, 0.066] : [0.15, 0.185, 0.112]
   const bark: Rgb = [0.1, 0.075, 0.052]
   const H = 6
   const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
@@ -968,8 +968,9 @@ function ball(w: Weave) {
 }
 // A tile of yew or thuja, 40 cm across: short feathery sprays, all rising.
 function yew(w: Weave) {
-  const deep: Rgb = [0.024, 0.048, 0.022],
-    fresh: Rgb = [0.11, 0.155, 0.055]
+  // Nearly black, with as much blue as green (A45500, A47055S).
+  const deep: Rgb = [0.024, 0.036, 0.03],
+    fresh: Rgb = [0.074, 0.1, 0.08]
   const sprays = 17
   for (let i = 0; i < sprays; i++) {
     const a = i * 2.39996,
@@ -1418,9 +1419,9 @@ const species = {
         length: 0.06,
         width: 0.023,
         upright: 1.05,
-        dark: [0.042, 0.07, 0.024],
-        fresh: [0.125, 0.16, 0.05],
-        tip: [0.14, 0.107, 0.05],
+        dark: [0.036, 0.042, 0.025],
+        fresh: [0.088, 0.09, 0.05],
+        tip: [0.125, 0.085, 0.052],
       }),
     reach: 4.6,
     near: 13,
@@ -1440,8 +1441,8 @@ const species = {
         leaves: 13,
         length: 0.1,
         width: 0.036,
-        dark: [0.03, 0.055, 0.024],
-        fresh: [0.085, 0.135, 0.04],
+        dark: [0.028, 0.037, 0.021],
+        fresh: [0.07, 0.083, 0.044],
         bare: 0.08,
         upright: 0.85,
       }),
@@ -1487,8 +1488,8 @@ const species = {
         leaves: 10,
         length: 0.044,
         width: 0.021,
-        dark: [0.036, 0.054, 0.024],
-        fresh: [0.105, 0.14, 0.052],
+        dark: [0.056, 0.076, 0.038],
+        fresh: [0.15, 0.182, 0.08],
         bare: 0.27,
         upright: 0.75,
         bark: [0.06, 0.05, 0.04],
@@ -1532,12 +1533,12 @@ const species = {
         spread: 0.24,
         leaders: 2,
         shoots: 4,
-        leaves: 8,
-        length: 0.08,
-        width: 0.027,
-        dark: [0.05, 0.072, 0.033],
-        fresh: [0.13, 0.165, 0.068],
-        tip: [0.21, 0.25, 0.1],
+        leaves: 11,
+        length: 0.062,
+        width: 0.023,
+        dark: [0.072, 0.096, 0.047],
+        fresh: [0.17, 0.203, 0.09],
+        tip: [0.25, 0.285, 0.125],
         bare: 0,
         upright: 1,
         depth: 0.4,
@@ -1560,9 +1561,9 @@ const species = {
         leaves: 19,
         length: 0.042,
         width: 0.018,
-        dark: [0.05, 0.075, 0.034],
-        fresh: [0.12, 0.17, 0.055],
-        tip: [0.21, 0.19, 0.1],
+        dark: [0.046, 0.058, 0.034],
+        fresh: [0.09, 0.098, 0.056],
+        tip: [0.15, 0.13, 0.08],
         bare: 0.06,
         upright: 0.85,
       }),
@@ -1641,7 +1642,8 @@ const species = {
     forms: 2,
   },
   // The close bushy row on Pomone's terraces: blunt leaves to the foot, upright,
-  // and here and there a dull pink flower. A45587S and A47152S.
+  // and here and there a dull pink flower. A45587S and A47152S. Dark olive, a third as
+  // bright as the sunlit wall under it (A47096S).
   garland: {
     grow: (w: Weave) =>
       shrub(w, {
@@ -1652,9 +1654,9 @@ const species = {
         leaves: 13,
         length: 0.056,
         width: 0.034,
-        dark: [0.05, 0.07, 0.032],
-        fresh: [0.15, 0.185, 0.08],
-        tip: [0.2, 0.225, 0.1],
+        dark: [0.024, 0.03, 0.017],
+        fresh: [0.058, 0.063, 0.037],
+        tip: [0.095, 0.1, 0.06],
         bare: 0.04,
         upright: 0.85,
         sag: 0.02,
@@ -1918,7 +1920,7 @@ const species = {
   },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
-  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.55), fine: 2, near: 6, coarse: 2.2, forms: 5 },
   // The same between flushes.
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
   woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
@@ -2102,6 +2104,7 @@ const species = {
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   lowBamboo: { grow: lowBamboo, near: 13, whole: 9, coarse: 2, forms: 3 },
   spottedLaurel: { grow: spottedLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
+  overhangingLaurel: { grow: overhangingLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
   archedSwords: { grow: archedSwords, near: 13, plain: 26, coarse: 1.8, forms: 4 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
   sapling: { grow: sapling, reach: 2, near: 13, whole: 9, coarse: 3, forms: 3 },
@@ -2141,6 +2144,7 @@ const singles = new Set<Species>([
   'waterSwords',
   'lowBamboo',
   'spottedLaurel',
+  'overhangingLaurel',
   'archedSwords',
   'ball',
   'olive',
@@ -2376,7 +2380,7 @@ export function pelargoniumTub(
     green: Seedling[] = []
   // Heads come in patches, with green between them.
   const patch = (a: number, out: number) =>
-    0.5 + 0.32 * Math.sin(3 * a + crest + 2.3 * out) + 0.26 * Math.sin(5 * a - 2 * crest + 4 * out)
+    0.36 + 0.42 * Math.sin(3 * a + crest + 2.3 * out) + 0.3 * Math.sin(5 * a - 2 * crest + 4 * out)
   const add = (
     a: number,
     out: number,
@@ -2386,7 +2390,7 @@ export function pelargoniumTub(
     shade: number,
     bloom = patch(a, out),
   ) =>
-    (r() < 0.24 + 1.05 * bloom ? flowers : green).push({
+    (r() < 0.12 + 1.05 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
       z: z + Math.sin(a) * radius * out,
@@ -2402,28 +2406,42 @@ export function pelargoniumTub(
       shade,
     })
   // A deep mass with a billowing, nearly level top and steep sides. A47096S.
-  const n = Math.round(78 * radius * radius)
+  const n = Math.round(68 * radius * radius)
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * (r() - 0.5)
     const lump = 1 + 0.12 * Math.sin(2 * a + crest) + 0.09 * Math.sin(5 * a - 2 * crest) * t
-    add(a, 0.95 * t, y + 0.16, 1.12 * lump * (0.9 + 0.2 * r()), 0.22 * t ** 4, 0.05 * r())
+    add(
+      a,
+      0.95 * t,
+      y + 0.16,
+      1.12 * lump * (0.9 + 0.2 * r()),
+      0.22 * t ** 4,
+      0.05 * r(),
+      0.2 + 0.9 * patch(a, t),
+    )
   }
   // Its sides, leafy down to the rim and dark at the foot.
   const m = Math.round(34 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    add(a, 0.93, rim - 0.01, 0.8 + 0.2 * r(), 0.45 + 0.3 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
+    add(a, 0.9, rim, 0.66 + 0.2 * r(), 0.42 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
-  // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
-  // rim is clear.
-  const fall = Math.round(10 * radius)
+  // A short fringe of leaves over the rim, thin in places: the painted zigzag below it is in
+  // full sight on both tubs.
+  const hem = Math.round(20 * radius)
+  for (let i = 0; i < hem; i++) {
+    const a = ((i + 0.8 * r()) / hem) * 2 * Math.PI
+    add(a, 0.91, rim, 0.36 + 0.16 * r(), 0.9 + 0.6 * r(), 0.15, 0.6 * patch(a, 1) - 0.25)
+  }
+  // One heavy cascade, in flower, and a longer sprig or two elsewhere.
+  const fall = Math.round(7 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
-    add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
+    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.3 + 1.6 * r(), 0.12 * r(), 0.55)
   }
   for (const a of [crest + 1.5, crest + 3.7, crest + 3.85])
-    add(a, 0.97, rim - 0.01, 0.85, 2.2 + r(), 0.1, 0.3)
+    add(a, 0.95, rim - 0.01, 0.6, 1.8 + r(), 0.1, 0.3)
   grow('ivyGeranium', flowers)
   grow('ivyGreen', green)
 }
@@ -2954,7 +2972,7 @@ function beddingMaterial(clock: { value: number }) {
           reflectedLight.directSpecular*=1.-.7*turf;
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
+          reflectedLight.directDiffuse*=mix(vec3(1.),1.15*mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
@@ -2972,7 +2990,7 @@ function beddingMaterial(clock: { value: number }) {
           // The cells of the traced light know the shade inside a bush already, so less of its own is laid over
           // them. Leaves as traced (docs/soft-light.md), flowers darker than that, or their heads turn flat and milky.
           float leafTraced=petal>.5 ? 1.15*leafHollow : blade>.35 ? mix(.65,1.35,open) : .8*leafHollow;
-          reflectedLight.indirectDiffuse*=mix(mix(leafOwn,leafTraced,kept)*mix(vec3(.89,1.02,.77),vec3(1.),open)*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(leafOwn,leafTraced,kept)*mix(vec3(.89,1.02,.77),vec3(1.),open)*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*vec3(1.5,1.6,1.5)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

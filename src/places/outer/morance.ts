@@ -51,7 +51,7 @@ import {
 // thrown plaster like the end of a bell stands before a round hall under a second, larger one.
 // After A45711S and A45710S in colour, A48038, which shows it half pulled down, the ministry's
 // photographs 00159137 and 00159537, and plan VI. See docs/places/club.md.
-const plaster = 0xbfbbb3
+const plaster = 0xb4aea2
 const trowelled = 0xd2cabc
 const blue = 0x66788c
 const dark = 0x25241f
@@ -160,7 +160,7 @@ function edging(f: Form, right: readonly Point[], from: number, deep: number, { 
     return { x: p[0] + (q[0] - p[0]) * k, y: p[1] + (q[1] - p[1]) * k, d }
   }
   // A band along the very edge, with the short straight moulding at each foot.
-  f.use('stucco', plaster, 1.03)
+  f.use('patchy', plaster, 1.03)
   const cut = line.length
   for (let i = 1; i < cut; i++) {
     const [p, q] = [line[i - 1], line[i]]
@@ -183,7 +183,7 @@ function edging(f: Form, right: readonly Point[], from: number, deep: number, { 
     const inward = [-d[1], d[0]]
     const r = w * (0.54 + 0.03 * f.random())
     const lift = 0.046 + 0.01 * f.random()
-    f.use('stucco', plaster, f.vary(0.05))
+    f.use('patchy', plaster, f.vary(0.05))
     // The face of one tile: a half round that leans out at its foot.
     const rim = Array.from({ length: 10 }, (_, k) => {
       const a = (k / 9) * Math.PI
@@ -299,7 +299,7 @@ function front(f: Form) {
     ...shops.map(({ l, r }) => rect(l, r, shop.low, shop.high)),
     ...Object.values(boxes),
   ]
-  f.use('stucco', plaster)
+  f.use('patchy', plaster)
   f.slab(full(frontGable), -thick, thick, holes, true)
   // The frescoes lie two fingers deep in trowelled plaster.
   f.use('limewash', trowelled)
@@ -338,7 +338,7 @@ function front(f: Form) {
     for (let i = 8; i >= 0; i--) row.push([-r, (arch.spring * i) / 8, -z])
     return row
   })
-  f.use('stucco', plaster, 0.98)
+  f.use('patchy', plaster, 0.98)
   skin(f, rows, ([x, y]) => [-x, Math.min(0, arch.spring - y), 1])
   f.slab(
     ring(arch.r - 0.9, arch.spring, -0.2),
@@ -491,7 +491,7 @@ function block_(f: Form) {
       const flat = (p: number, q: number) => [Math.min(X(p), X(q)), Math.max(X(p), X(q))]
       const [l, r] = flat(-b, -a)
       const [wl, wr] = flat(long.from, long.to)
-      f.use('stucco', plaster, 0.99)
+      f.use('patchy', plaster, 0.99)
       f.slab(rect(l, r, 0, 3.26), -0.24, 0.24, [rect(wl, wr, long.low, long.high)], true)
       f.use('wood', blue)
       for (const y of [long.low, long.high - 0.07])
@@ -521,7 +521,7 @@ function block_(f: Form) {
       f.box((wl + wr) / 2, long.low - 0.06, -0.36, wr - wl + 0.4, 0.04, 0.26)
     })
     // End wall of the shop towards the hall, and the plain wall of the passage.
-    f.use('stucco', plaster, 0.98)
+    f.use('patchy', plaster, 0.98)
     f.box((e * (half + passage)) / 2, 0, a + 0.12, half - passage, 3.26, 0.24)
     f.use('limewash', trowelled)
     const deep = hall.r + hall.z + hall.wall
@@ -651,7 +651,7 @@ function roundHall(f: Form) {
     }
     f.use('limewash', trowelled)
     wall(hall.r, 1, hall.spring)
-    f.use('stucco', plaster, 0.98)
+    f.use('patchy', plaster, 0.98)
     wall(outer, -1, 3.2)
     for (const [a, s] of [
       [p, 1],
@@ -761,7 +761,7 @@ function roundHall(f: Form) {
 
 function rearFront(f: Form) {
   f.at(rear.x, 0, rear.z, rear.bearing, () => {
-    f.use('stucco', plaster)
+    f.use('patchy', plaster)
     const hole = ring(rear.arch, hall.spring).map(([x, y]) => [x + rear.off, y])
     f.slab(full(rearGable), -rear.thick, rear.thick, [hole], true)
     edging(f, rearGable, shoulder.rear, rear.thick, { behind: true })
@@ -836,14 +836,14 @@ function shut(f: Form, a: Point, b: Point, at: number, y: number, h: number, w =
 
 function court(f: Form) {
   const y = terrace
-  f.use('stucco', plaster)
+  f.use('patchy', plaster)
   wall(f, west, 0, wallTop)
   wall(f, westEnd, 0, wallTop)
   // The way in between them.
   wall(f, [west[1], westEnd[0]], 2.95, wallTop)
   prism(f, shed, 0, wallTop - 0.05)
   prism(f, north, 0, wallTop)
-  f.use('stucco', plaster, 0.99)
+  f.use('patchy', plaster, 0.99)
   prism(f, kitchen, 0, 3.4)
   prism(f, annexe, 0, 3.12)
   shut(f, shed[1], shed[0], 0.95, 0.05, 2.2, 0.62)

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { arrive } from '../loading/arrive.ts'
 import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
-import { lowCourt } from './lowCourt.ts'
+import { lowCourt, moserFoot } from './lowCourt.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -42,10 +42,12 @@ export const scanGLSL = `
 // Mud and grit are measured from the paving, which lies lower before Place Clichy.
 ${clichyFloorGLSL}
 // The ground a wall stands on, for the mud that rain throws up. Measured from the street, the
-// fountain in the low court had a brown band in the middle of its shafts.
+// fountain in the low court had a brown band in the middle of its shafts, and so had Moser's jars.
 float footing(vec2 p){
   vec2 q=abs(p-vec2(${lowCourt.x},${lowCourt.z}));
-  return max(q.x,q.y)<${lowCourt.half}?${lowCourt.floor}:clichyFloor(p);
+  if(max(q.x,q.y)<${lowCourt.half}) return ${lowCourt.floor};
+  q=abs(p-vec2(${moserFoot.x},${moserFoot.z}));
+  return q.x<${moserFoot.long}.&&q.y<${moserFoot.wide}?${moserFoot.floor}:clichyFloor(p);
 }
 vec2 scanDice(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
