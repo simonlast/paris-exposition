@@ -4,6 +4,7 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { stillSheet } from '../cours/pool.ts'
 import { bush, conifer, dice, turfed } from '../../plants/gardens.ts'
 import { grow } from '../../plants/bedding.ts'
+import { leafyMound } from '../../plants/flowerBeds.ts'
 import {
   cascade,
   earth,
@@ -336,7 +337,8 @@ export function valleyPlants() {
   ] as Spot[][])
     turfed(lawn, valleyHeight, { tile: 0.3 })
   const shrub = (x: number, z: number, w: number, h: number) =>
-    bush(x, z, w, h, earth(x, z) - 0.05, r() < 0.3)
+    // Small leaves only on the east bank, which A45450 sees dark and close.
+    bush(x, z, w, h, earth(x, z) - 0.05, r() < 0.3 || (x > -211.5 && z < -161))
   // The banks: close shrubs, higher towards the street.
   for (let x = valley.west + 1; x < valley.east - 0.6; x += 1.15)
     for (let z = valley.north + 0.8; z < valley.south - 0.6; z += 1.15) {
@@ -414,17 +416,25 @@ export function valleyPlants() {
     [-213.2, -159.7, 0.5, 0.8],
   ])
     bush(x, z, w, h, low(x, z), true)
-  // The tall shrub that stands before the corner of the house, and the close ones behind the bed.
+  // The tall shrub that stands before the corner of the house: one dark close mass of small leaves
+  // down to the ground, and the close ones behind the bed.
+  for (const [x, z, wide, tall] of [
+    [-210.3, -163.75, 1.6, 2.15],
+    [-209.85, -164.9, 1.5, 1.75],
+  ])
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 5 * x + z, {
+      step: 0.16,
+      long: 0.3,
+      ground: low,
+    })
   for (const [x, z, w, h] of [
-    [-210.35, -163.7, 0.75, 2.1],
-    [-210.0, -164.6, 0.7, 1.9],
     [-209.9, -174.8, 0.9, 3],
     [-208.8, -175, 1, 3.4],
     [-207.7, -174.9, 1, 3.6],
     [-206.7, -174.7, 0.9, 3.3],
     [-205.9, -174.3, 0.8, 2.8],
   ])
-    bush(x, z, w, h, low(x, z))
+    bush(x, z, w, h, low(x, z), true)
   // Pink heads in the bed on the right of the gangway.
   grow(
     'rhododendron',
