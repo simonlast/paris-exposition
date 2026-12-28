@@ -76,15 +76,19 @@ const westEdge = profile([
   [3.95, -29.92],
   [westEave, -30.52],
 ])
+// The eave of the wing towards the garden. The scan of A45500 shows its ends 3.25 m from the
+// middle and lower than on the first drawing by a tile.
+const wingEave = 2.7
 const wing = profile([
   [8.1, 0],
   [6.9, 0.55],
   [5.77, 1.1],
   [4.7, 1.68],
   [4, 2.15],
-  [3.5, 2.5],
-  [3.1, 2.85],
-  [2.9, 3.2],
+  [3.5, 2.47],
+  [3.1, 2.73],
+  [2.85, 2.99],
+  [wingEave, 3.25],
 ])
 const reach = profile([
   [8.1, 0],
@@ -92,8 +96,9 @@ const reach = profile([
   [4.7, 1.36],
   [4, 1.75],
   [3.5, 2.15],
-  [3.1, 2.65],
-  [2.9, 2.95],
+  [3.1, 2.53],
+  [2.85, 2.77],
+  [wingEave, 3.02],
 ])
 const knots = (lo: number, hi: number, at: (y: number) => V3, n = 14): Edge =>
   Array.from({ length: n + 1 }, (_, i) => at(lo + ((hi - lo) * i) / n))
@@ -191,6 +196,17 @@ const cap = (e: Edge, w = 0.13) => {
 }
 const lifted = (e: Edge) => e.map(([x, y, z]) => [x, y + 0.045, z] as V3)
 
+// Over the bay the last courses swell out and hang 16 cm lower, in one long wave (A45500).
+const sag =
+  (s: number) =>
+  ([x, y, z]: V3): V3 => {
+    const u = (x + 23.2) / 1.2
+    const t = clamp((3.35 - y) / (3.35 - wingEave))
+    if (Math.abs(u) >= 1 || !t) return [x, y, z]
+    const swell = Math.cos((u * Math.PI) / 2) ** 2 * t ** 1.6
+    return [x, y - 0.16 * swell, z + s * 0.32 * swell]
+  }
+
 function roof() {
   const faces: T.BufferGeometry[] = []
   const wx = -23.2
@@ -243,12 +259,14 @@ function roof() {
   oval(faces)
   for (const s of [-1, 1]) {
     const hz = (y: number) => cz + s * (4.22 + reach(y))
-    const e = knots(2.9, 8.1, (y) => [wx + wing(y), y, hz(y)]),
-      w = knots(2.9, 8.1, (y) => [wx - wing(y), y, hz(y)])
-    const eb = knots(2.9, 8.1, (y) => [wx + wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)]),
-      wb = knots(2.9, 8.1, (y) => [wx - wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)])
+    const e = knots(wingEave, 8.1, (y) => [wx + wing(y), y, hz(y)], 40),
+      w = knots(wingEave, 8.1, (y) => [wx - wing(y), y, hz(y)], 40)
+    const eb = knots(wingEave, 8.1, (y) => [wx + wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)], 40),
+      wb = knots(wingEave, 8.1, (y) => [wx - wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)], 40)
     faces.push(
-      s < 0 ? tiledFace(e, w, wingTone, 15, course, tile) : tiledFace(w, e, wingTone, 16, course, tile),
+      s < 0
+        ? tiledFace(e, w, wingTone, 15, course, tile, undefined, sag(s), 40)
+        : tiledFace(w, e, wingTone, 16, course, tile, undefined, sag(s), 40),
       s < 0
         ? tiledFace(eb, e, wingTone, 17, course, tile)
         : tiledFace(e, eb, wingTone, 18, course, tile),
@@ -256,8 +274,8 @@ function roof() {
         ? tiledFace(w, wb, wingTone, 19, course, tile)
         : tiledFace(wb, w, wingTone, 20, course, tile),
     )
-    cap(lifted(e))
-    cap(lifted(w))
+    cap(lifted(e), 0.1)
+    cap(lifted(w), 0.1)
     caps.push([[wx, 8.17, hz(8.1)], [wx, 8.17, cz + s * 0.9], 0.16])
   }
   // Ridge tiles alternate with raised white knobs.
@@ -317,35 +335,18 @@ function roof() {
       faces.push(
         slab(wx + (i / 4 - 1) * (half - 0.1), low - 0.07, front - s * 0.04, 0.05, 0.05, 0.1, white),
       )
-    // The last courses swell out over the bay and dip a little.
-    const strips = 10
-    for (let i = 0; i < strips; i++) {
-      const at = (k: number): Edge => {
-        const u = (2 * k) / strips - 1,
-          swell = Math.cos((u * Math.PI) / 2) ** 1.3
-        return [0, 1, 2, 3].map((j) => {
-          const t = j / 3,
-            y = 2.9 + 0.42 * t
-          return [
-            wx - 1.55 * u,
-            y - 0.13 * swell * (1 - t) + 0.02,
-            z(y) + s * (0.34 * swell * (1 - t) ** 0.8 + 0.02),
-          ]
-        })
-      }
-      const a = at(i),
-        b = at(i + 1)
-      faces.push(s < 0 ? tiledFace(a, b, wingTone, 34 + i) : tiledFace(b, a, wingTone, 34 + i))
-      faces.push(
-        stick(
-          [a[0][0], a[0][1] - 0.06, a[0][2] - s * 0.05],
-          [b[0][0], b[0][1] - 0.06, b[0][2] - s * 0.05],
-          0.05,
-          0.08,
-          timber,
-        ),
-      )
-    }
+    // A board under the edge of the tiles follows the eave.
+    faces.push(
+      sheet(
+        48,
+        1,
+        (u, v) => {
+          const [x, y, at] = sag(s)([wx + s * wing(wingEave) * (1 - 2 * u), wingEave, z(wingEave)])
+          return [x, y - 0.11 + 0.08 * v, at - s * 0.03]
+        },
+        timber,
+      ),
+    )
   }
   for (const [a, b, w] of caps) {
     const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
@@ -494,7 +495,7 @@ function hood(
   out.push(slab(x, y - 0.05, front - s * 0.06, half * 1.9, 0.045, 0.06, timber))
   // Slate shield with a white heart below the sill, following the slope.
   const from = y - h - 0.02,
-    shield = Math.min(0.95, from - (x < -26.5 ? westEave : 2.9) - 0.03)
+    shield = Math.min(0.95, from - (x < -26.5 ? westEave : wingEave) - 0.03)
   const scale = (u: number, v: number): V3 => {
     const w = half * 0.85 * Math.sqrt(Math.max(0, 1 - Math.pow(v, 2.2)))
     const yy = from - v * shield
@@ -555,10 +556,12 @@ function drape(x: number, jamb: number, to: number, wide: number, out: number) {
 
 const ends = { wall: -30.2 }
 // Half the wing, a hand inside its eaves.
-const wingHalf = 2.75
+const wingHalf = 3.0
+// Its frame is a pale blue: in the shade it stands a third brighter than the plaster beside it.
+const sash = 0xd3dde4
 // Window in three parts towards the garden, with looped curtains and a ribbed sill (A45500).
 // The lights beside the middle one are turned away a little.
-const bay = { half: 0.95, mid: 0.4, out: 0.3, foot: 0.96, top: 2.42 }
+const bay = { half: 0.95, mid: 0.36, out: 0.3, foot: 0.96, top: 2.42 }
 function gardenBay(parts: T.BufferGeometry[], panes: T.BufferGeometry[], front: number, s: number) {
   const wx = -23.2,
     { half, mid, out, foot, top } = bay
@@ -574,7 +577,7 @@ function gardenBay(parts: T.BufferGeometry[], panes: T.BufferGeometry[], front: 
       put(slab(u, y, s * rise, w, tall, 0.06, c))
     put(slab(0, 0, -s * 0.03, long, h, 0.02, 0x1b2224), panes)
     for (const e of [-1, 1]) {
-      bar(e * (long / 2 - 0.02), 0, 0.08, h, 0.01, timber)
+      bar(e * (long / 2 - 0.02), 0, 0.08, h, 0.01, sash)
       bar(e * (long / 2 - 0.075), 0.05, 0.035, h - 0.1, 0.005, white)
     }
     for (const [y, tall] of [
@@ -582,7 +585,7 @@ function gardenBay(parts: T.BufferGeometry[], panes: T.BufferGeometry[], front: 
       [h * 0.68, 0.07],
       [h - 0.07, 0.07],
     ])
-      bar(0, y, long, tall, 0.01, timber)
+      bar(0, y, long, tall, 0.01, sash)
     for (const y of [0.07, h * 0.68 - 0.03, h * 0.68 + 0.07, h - 0.1])
       bar(0, y, long - 0.12, 0.03, 0.004, white)
     if (full) bar(0, h * 0.31, long - 0.12, 0.02, 0, white)
@@ -685,7 +688,7 @@ function walls(glazed = false) {
   parts.push(slab((room.back - 26.93) / 2, 0, cz, room.back + 26.93, 3.4, 7.1, plaster))
   for (const s of [-1, 1]) {
     parts.push(slab((room.back - 18.97) / 2, 0, cz + s * 3.485, -18.97 - room.back, 3.4, 0.13, plaster))
-    parts.push(slab(wx, 0, cz + s * 5.095, 2 * wingHalf, 3.0, 3.1, plaster))
+    parts.push(slab(wx, 0, cz + s * 5.095, 2 * wingHalf, 2.84, 3.1, plaster))
   }
   for (const s of [-1, 1]) {
     const front = cz + s * 6.65,
@@ -696,11 +699,13 @@ function walls(glazed = false) {
       const z = inWing ? front : back
       if (inWing && Math.abs(x - wx) < bay.half + 0.06) continue
       parts.push(slab(x, 0.1, z + s * 0.018, 0.07, 1.78, 0.07, 0xf7f4ee))
+      // The hollow between two ribs. The plate shows it at half of the ribs' light even in the shade.
+      parts.push(slab(x + 0.0685, 0.1, z + s * 0.004, 0.067, 1.77, 0.02, 0xb9b7b1))
     }
     for (let x = -30.06; x < -19; x += 0.48) {
       const inWing = Math.abs(x - wx) < wingHalf
       const z = inWing ? front : back
-      const under = inWing ? 2.86 : x < wx ? westEave - 0.14 : 2.72
+      const under = inWing ? 2.66 : x < wx ? westEave - 0.14 : 2.72
       parts.push(
         slab(
           x,

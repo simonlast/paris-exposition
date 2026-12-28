@@ -173,6 +173,15 @@ def colour(name, light, bright, bold=1.15, rich=1.0, house='asie'):
     cv2.imwrite(str(shapes / f'{house}-{name}-colour.webp'), image.astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
 
 
+def contrast(name, more=0.9, house='asie'):
+    """Gives the hollows back the depth that the plate's film took from them."""
+    file = str(shapes / f'{house}-{name}-colour.webp')
+    image = np.float32(cv2.imread(file))
+    grey = image.mean(2, keepdims=True)
+    image *= np.clip((grey / np.median(grey)) ** more, 0.3, 1.12)
+    cv2.imwrite(file, np.uint8(np.clip(image, 0, 255)), [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
 def seen(a, reach, tone=122):
     """The plates' own colours without their grain and without the broad shade of the eave."""
     q = a / np.maximum(blur(a.mean(2), reach), 8)[..., None] * tone
@@ -293,6 +302,7 @@ def beast():
     drawn = np.clip(ink[y0:y1, x0:x1], 0.4, 1.3)[..., None] ** 2.4
     for side in ('beast', 'beast-south'):
         colour(side, (drawn if side == 'beast' else drawn[:, ::-1]) * cream, 0.78 * float(cream.mean()), 1)
+        contrast(side)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
     save('beast', h, (x1 - x0) / 400, tone)
     # Every plate shows the southern beast as the mirror of this one.

@@ -24,7 +24,7 @@ import {
 // Measured beside its own plinth and gravel, in three plates.
 const cream = 0xcdbf9f
 const grey = 0x85847c // cement plinth and steps
-const ash = 0x989588 // carved stone of the porch
+const ash = 0x89877b // carved stone of the porch
 const both = [-1, 1]
 type P2 = readonly [number, number]
 const rect = (x0: number, x1: number, y0: number, y1: number) => [
@@ -56,7 +56,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
   const n = Math.max(1, Math.round((x1 - x0) / 0.4)),
     p = (x1 - x0) / n,
     tall = 0.3475,
-    g = 0.016 // half a groove
+    g = 0.019 // half a groove
   // Each T stands on one edge and reaches almost to the other, its arms bent back.
   // At the ends of the band the arms run into the frame (A48003S, A48004S).
   const holes: number[][][] = [
@@ -87,11 +87,11 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
   f.use('plaster', cream, 0.2)
   f.quad([x0, y, z], [x1, y, z], [x1, y + tall, z], [x0, y + tall, z])
   f.use('plaster', cream)
-  f.slab(rect(x0, x1, y, y + tall + 0.01), z, 0.022, holes)
+  f.slab(rect(x0, x1, y, y + tall + 0.01), z, 0.03, holes)
 }
 
 // Window of three lights, dark red, with rounded heads.
-function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x502d22) {
+function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x3c2219) {
   f.use('pane', 0x767d79)
   f.quad(
     [x - w / 2, y, z - 0.02],
@@ -103,7 +103,7 @@ function lights(f: Form, x: number, y: number, w: number, h: number, z: number, 
   f.use('cloth', 0x191613)
   f.box(x, y - 0.05, z - 0.15, w + 0.4, h + 0.1, 0.04)
   if (n === 3) {
-    f.use('cloth', 0x8f8877)
+    f.use('cloth', 0x5f5a4e)
     for (const [a, b] of [
       [0.02, 0.27],
       [0.8, 0.98],
@@ -192,7 +192,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
         // Its lip is worn to the pale body of the tile.
-        f.use('tile', 0x64654f, f.vary(0.28))
+        f.use('tile', 0x4c4d3c, f.vary(0.3))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -1241,6 +1241,7 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
   }
 }
 // Steps wrap three sides of the platform.
+const worn = [0x9a978b, 0x8a8678, 0x7c7a70, 0x928b7b, 0x858379]
 function stairs(f: Form) {
   const rise = heights.floor / (steps.count + 1)
   for (let i = 0; i <= steps.count; i++) {
@@ -1250,12 +1251,25 @@ function stairs(f: Form) {
     f.use('stone', 0xa19e93, f.vary(0.03))
     const back = i ? F + 0.02 : F - 3.3
     f.box((edge + back) / 2, y - rise - 0.08, 0, edge - back, rise + 0.08, 2 * half, 0.014)
-    // Joints between the blocks.
-    f.use('stone', 0x6f6c64)
-    for (let k = 1; k < 9; k++) {
-      const v = -half + ((2 * half) / 9) * (k + (i % 2 ? 0.25 : -0.2))
-      f.box(edge - 0.16, y - rise * 0.9, v, 0.325, rise * 0.9 + 0.001, 0.005)
+    // Blocks along the edge, each worn and stained in its own way (A45446S, A46141S).
+    const stained = (long: number, n: number, put: (from: number, to: number) => void) => {
+      const cuts = Array.from({ length: n + 1 }, (_, k) =>
+        k % n ? (long * (k + (i % 2 ? 0.2 : -0.2) + 0.16 * (f.random() - 0.5))) / n : (long * k) / n,
+      )
+      for (let k = 0; k < n; k++) {
+        f.use('stone', worn[Math.floor(f.random() * worn.length)], f.vary(0.14))
+        put(cuts[k] + 0.003, cuts[k + 1] - 0.003)
+      }
     }
+    const [low, high] = [y - rise, rise + 0.002 + 0.004 * f.random()]
+    const deep = steps.tread + 0.04
+    stained(2 * half, 9, (from, to) =>
+      f.box(edge + 0.006 - deep / 2, low, (from + to) / 2 - half, deep, high, to - from, 0.012),
+    )
+    for (const s of i ? both : [])
+      stained(edge - deep - F, 3, (from, to) =>
+        f.box(F + (from + to) / 2, low, s * (half + 0.006 - 0.19), to - from, high, 0.38, 0.012),
+      )
   }
 }
 // The painted vases of A46202.
@@ -1347,7 +1361,7 @@ export function asiePictures() {
         index.push(a, a + 1, b + 1, a, b + 1, b)
       }
   }
-  paper('asie-vase', p, uv, index, { tone: 0x767a68, glaze: true, dye: 0xdde1ea })
+  paper('asie-vase', p, uv, index, { tone: 0x767a68, glaze: true, dye: 0xbcc0c7 })
 }
 // These face the court, in the frame of a front that looks east.
 export function asieFront() {
@@ -1371,6 +1385,6 @@ export function asieFront() {
       s * wingPanel,
       4.785,
       asie.wing - asie.front - 0.1,
-      { tone: 0x6a6f66, glaze: true, dye: 0x888f94 },
+      { tone: 0x6a6f66, glaze: true, dye: 0x676c70 },
     )
 }
