@@ -13,7 +13,7 @@ import { expectShapes } from '../loading/workshop/arrivals.ts'
 import { openWorkshop } from '../loading/workshop/index.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from '../plants/bedding.ts'
 import { loadForms } from '../places/architectureForms'
-import { pavilions, promenade } from '../places/district'
+import { pavilions, planted, promenade } from '../places/district'
 import { passageLight } from '../places/quays/quay'
 import { masonryLayer } from '../renderer/sunlight'
 import { loadGilding } from '../kit/gilding'
@@ -30,7 +30,7 @@ import crownParts from 'virtual:crowns'
 import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
-import { foliageTexture, grownTrees } from '../plants/foliage'
+import { foliageTexture, grownTrees, leafAtlas } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
@@ -357,8 +357,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = building.then(() => foliageTexture(renderer, growing))
-  green.catch(() => {})
+  const painted = building.then(leafAtlas)
+  const green = building.then(() => foliageTexture(renderer, growing, painted))
+  for (const one of [painted, green]) one.catch(() => {})
   // The two shops with a light of their own stand far from the gate.
   const later = fromTheGate && loadLighting === loadWalkLighting
   const lighting = reverse
@@ -432,11 +433,16 @@ export async function world(
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  const leaves = await green
-  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs, houses])
+  const [casts, atlas] = await Promise.all([carved, painted, workshop.done, iron.arrived(), houses])
   probe?.end()
   upstream()
-  const advanceTrees = await inTurns(pavilions(scene, finishes, leaves, built))
+  // The trees are a large file. What needs none is built until they are there.
+  const { shops } = await inTurns(pavilions(scene, finishes, atlas, built))
+  probe?.begin('trees wait')
+  const leaves = await green
+  await leaves.limbs
+  probe?.end()
+  const advanceTrees = await inTurns(planted(scene, finishes, leaves, shops))
   const statues = sculpture(scene, casts)
   await turn()
   probe?.begin('iron wait')
