@@ -8,7 +8,7 @@ import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
 import { placed } from './placed.ts'
-import { blockBits, blockOf, inOneGo } from './shows.ts'
+import { blockBits, blockOf, inOneGo, inRows } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
 const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
@@ -747,7 +747,8 @@ ${s.replace(read, `depth_${name}(`)}`
         // What a last block has too much falls together in one point.
         before.unshift(
           `all_=uint(gl_VertexIndex)+uint(gl_InstanceIndex)*${blockOf * inOneGo}u;` +
-            `uint of_=5u*group_.x,end_=draws_[of_]+draws_[of_+2u],nth_=min(all_,end_-1u),block_=theirs[nth_/${blockOf}u],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
+            `uint of_=5u*group_.x,end_=draws_[of_]+draws_[of_+2u],nth_=min(all_,end_-1u),from_=draws_[of_+2u]/${blockOf}u,past_=nth_/${blockOf}u-from_;` +
+            `uint block_=draws_[of_+4u]>1u?theirs[from_+past_/${inRows}u]+past_%${inRows}u:theirs[from_+past_],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
             `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w)||all_>=end_)c_=0u;` +
             `uint at_=4u*uint(where_.y)+uint(where_.z)+(c_>>3),wide_=uint(textureSize(held_,0).x);` +
             `corner_=int((slot_<<${own})|((texelFetch(held_,ivec2(at_%wide_,at_/wide_),0)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,

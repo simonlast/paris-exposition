@@ -5,7 +5,7 @@ import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
-import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
+import { blockBits, blockOf, inOneGo, inRows, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
@@ -33,7 +33,7 @@ const mostParts = 64
 const most = 1024
 /** So many at once go through the groups. */
 const lanes = 256
-const lookSize = 624
+const lookSize = 752
 /** So many pieces get their boxes in one frame. */
 const boxesAtOnce = 32768
 const boxesWide = 1024
@@ -288,9 +288,11 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,rougher:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,rougher:f32,rows:array<vec4u,8>,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
+// Whether one number stands for a row of blocks there, see inRows in shows.ts.
+fn inRows(g:u32)->bool{return ((look.rows[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -540,6 +542,7 @@ fn consider(copy:u32,i:u32){
   var mark=0u;
   if(inBlocks(of_)){
     n=(n+${blockOf - 1}u)/${blockOf}u;
+    if(inRows(of_)){n=(n+${inRows - 1}u)/${inRows}u*${inRows}u;}
     // What comes out from behind another thing may be a wall or a roof, and that would come in
     // patches. Among leaves and blades nobody sees the few that come late.
     if(look.turns>0u&&(c.item&0x40000000u)==0u){
@@ -670,7 +673,7 @@ fn block(g:u32,from_:u32,as_:u32,free:u32){
   if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}return;}
   let begin=min(from_+before_[g],room_);
   let many=min(own_[g],room_-begin);
-  draws[a]=${blockOf}u*many;draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
+  draws[a]=${blockOf}u*many;draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=select(1u,2u,inRows(g));
   goes[a]=${blockOf}u*min(many,${inOneGo}u);goes[a+1u]=(many+${inOneGo - 1}u)/${inOneGo}u;goes[a+3u]=${blockOf}u*begin;
 }
 // The second go: chunks and pieces that were left for it are looked at again, 64 at a time.
@@ -714,7 +717,11 @@ ${shared}
   }
   let n=p.size&65535u;
   if(inBlocks(group)){
-    let first=draws[5u*group+2u]/${blockOf}u+s.z;
+    let begin=draws[5u*group+2u]/${blockOf}u;let first=begin+s.z;
+    if(inRows(group%${most}u)){
+      for(var b=(k&15u)*${inRows}u;b*${blockOf}u<n&&first+b<tally[10];b+=${16 * inRows}u){out[begin+(s.z+b)/${inRows}u]=(slot<<${blockBits}u)|b;}
+      return;
+    }
     if((s.w&${placeOf.some}u)==0u){
       for(var b=k&15u;b*${blockOf}u<n&&first+b<tally[10];b+=16u){out[first+b]=(slot<<${blockBits}u)|b;}
       return;
@@ -982,6 +989,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const mostSeen = 1 << (32 - own - 1),
     // Software gives no more than a gigabyte in one piece, whatever its limits say.
     mostCorners = Math.floor(Math.min(limits.maxStorageBufferBindingSize, 2 ** 30 - 2 ** 20) / 4)
+  // Which groups are listed in rows of blocks.
+  const rowed = new Uint32Array(most / 32)
   const known = new Map<Shape, Known>()
   const byStep: Known[] = []
   const counting = countingApart()
@@ -1600,6 +1609,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           whole[111] = 1
         }
         whole.set(blocks, 116)
+        whole.set(rowed, 156)
         if (how.twice) {
           if (!left || half < pairs.count) {
             const old = left
@@ -2542,6 +2552,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           (still.closed ? 4 : 0) +
           (still.mirrored ? 8 : 0)
         : 0
+      // Of what is closed or no mass of leaves every piece is drawn whole.
+      if (still?.closed || !some.some(({ copy }) => copy.massed)) rowed[group >> 5] |= 1 << (group & 31)
       const { at, real, whole } = copies.add(
         some.length,
         some.some(({ copy }) => copy.travels),
