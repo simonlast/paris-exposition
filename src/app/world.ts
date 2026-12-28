@@ -67,6 +67,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
+import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
 import shelterURL from '../baked/shelter.bin?url'
@@ -951,7 +952,7 @@ export async function world(
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
     // plane, so move it forward or distant surfaces flicker through each other.
-    camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
+    camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
@@ -1296,8 +1297,10 @@ export async function world(
   // The gate's file has first what would be off by more than three dots (`shown` in tools/makeFirst.mjs).
   // With that there a few pieces are off by two to three, and the last touch, a quarter of the file,
   // held the door for 2.7 s more. It comes while the pictures of the way in fade and just after.
+  // At the gate they were 15 of 100 triangles, and at that very limit the door waited up to 0.7 s for a few
+  // small ones. Before the card has told anything all count as rough, so it doesn't open unasked.
   const touched = () => fromTheGate && !!firstView && stands && filled
-  const doorWaits = () => plain(touched() ? 0.15 : 0.01)
+  const doorWaits = () => plain(touched() ? 0.4 : 0.01)
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is
