@@ -1161,11 +1161,11 @@ export async function world(
   const doorWaits = () => plain(0.01)
   // The card answers a few pictures later.
   const answers = 5
-  // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
-  // there, no photograph is shown, so one that is opened asks for it.
+  // The light of rooms far from the gate comes last, with the open air far off as fine as it is
+  // stored, and the door doesn't wait for it. Until it is there, no photograph is shown, so one that is opened asks for it.
   let roomsLit = !fromTheGate || !lightFar
   const lightRooms = async () => {
-    await again(() => moreBounce(renderer, bounce, lightFar))
+    await again(() => moreBounce(renderer, bounce, lightFar, () => !shown))
     roomsLit = true
     window.dispatchEvent(new Event('picture'))
   }
