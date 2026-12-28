@@ -336,14 +336,16 @@ function porchRoom(f: Form) {
   f.quad([left, 2.2, back], [right, 2.2, back], [right, high, back], [left, high, back])
   f.use('stone', 0xb9a98a)
   f.quad([left, floor, 0], [right, floor, 0], [right, floor, back], [left, floor, back])
-  f.use('pane', dark)
-  f.quad(
-    [left, floor, back - 0.05],
-    [right, floor, back - 0.05],
-    [right, 2.2, back - 0.05],
-    [left, 2.2, back - 0.05],
-  )
-  f.use('wood', oak, 0.75)
+  // The room behind is nearly black in A45450. Under the panes the doors are closed with boards.
+  for (const [finish, tone, y0, y1, z] of [
+    ['plaster', 0x12100d, floor, 2.2, back - 0.12],
+    ['pane', dark, 0.9, 2.2, back - 0.05],
+    ['wood', 0x9a6a30, floor, 0.9, back - 0.03],
+  ] as const) {
+    f.use(finish, tone)
+    f.quad([left, y0, z], [right, y0, z], [right, y1, z], [left, y1, z])
+  }
+  f.use('wood', 0x9a6a30, 0.9)
   for (const x of [left + 0.05, -0.41, 0.07, 0.85, right - 0.05]) f.box(x, floor, back, 0.1, 2.02, 0.09)
   for (const y of [floor, 0.86, 2.12]) f.box((left + right) / 2, y, back, right - left, 0.09, 0.08)
 }
@@ -850,7 +852,7 @@ export function homePlants() {
   grow(
     'petunia',
     spots
-      .filter((_, i) => i % 5 < 2)
+      .filter((_, i) => i % 5 < 1)
       .map(([x, y, z], i) => ({
         x,
         y,
@@ -870,7 +872,8 @@ export function homePlants() {
         y,
         z,
         size: 0.46 + 0.22 * r(),
-        height: 0.75 + 0.4 * r(),
+        height: 0.6 + 0.4 * r(),
+        shade: 0.3,
         turn: 6.3 * r(),
       })),
   )
