@@ -193,14 +193,14 @@ export async function world(
     openSmall(smallPictures.url, smallPictures.places)
   }
   // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
-  // long to prepare. The trees are large, so they come while the bridge is built, and what is
-  // needed later comes behind them.
+  // long to prepare. The trees are large, and what is needed later comes behind them. They wait for
+  // all but the finishes, whose many small files leave most of the line free for seconds.
   let begun = () => {}
   const building = new Promise<void>((done) => (begun = done))
   const { plan, houses } = loadCity()
   void there('houses', houses)
-  const begins = Promise.all([
-    there('finishes', streetMaterials()),
+  const surfaces = there('finishes', streetMaterials())
+  const few = Promise.all([
     there('gilding', loadGilding()),
     there('forms', loadForms()),
     there('floor', loadFloor()),
@@ -208,8 +208,9 @@ export async function world(
     // Without it the walk has live light.
     loadAir(opening).catch((error) => console.warn('No soft light', error)),
   ])
+  const begins = Promise.all([surfaces, few])
   begins.then(begun, begun)
-  const growing = building.then(() => there('trees', grownTrees(treesURL)))
+  const growing = few.then(() => there('trees', grownTrees(treesURL)))
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
     loadReliefs(),
@@ -321,7 +322,7 @@ export async function world(
   green.catch(() => {})
   const lighting = reverse ? undefined : there('lighting', behind(loadLighting))
   lighting?.catch(() => {})
-  const [finishes, gilding] = await begins
+  const [finishes, [gilding]] = await begins
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
