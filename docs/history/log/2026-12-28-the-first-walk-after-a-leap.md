@@ -22,4 +22,4 @@ On the Mac mini the first walk at Moser goes down at picture 21 and has 68 late 
 
 A place that had to do with half the dots is remembered while the page is open (`known` in `dots.ts`). Whoever leaps back to within 15 m of it begins there with them, in place of 20 slow pictures each time. It is forgotten once all dots, tried again as before, hold there.
 
-The first walk need not wait for 20 pictures where it is plain: if of 8 in a row all but one took over 19 ms, and without the longest 20.5 in the middle, the scene goes down then. At Moser the pictures before took 21.6 ms, on the avenue, which keeps its dots, 17.3. Not yet timed on the Mac mini.
+On the Mac mini the avenue then began with half its dots on every later landing, though it holds all of them once loaded. Now a place has to be slow twice, and one round that holds is enough to forget it. Deciding after 8 pictures where it is plain (`soon-down-5`) is taken back: Moser's garden went down no sooner, as nothing counts while a place is still coming, and the avenue went down for no reason.
