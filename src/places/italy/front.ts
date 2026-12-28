@@ -674,7 +674,7 @@ const cut = (f: Mason, text: string, x: number, y: number, z: number, w: number,
   raised(f as unknown as Form, romanLine(text, x, y - h / 2, w, h), z + 0.001, z + 0.001)
 function tablet(f: Mason) {
   const base = 10.12,
-    head = 14.25
+    head = 14.8
   f.use('travertine', tones.wall)
   // Central bay wall, set back behind the statues. A47919S shows a narrow strip
   // of brick between the slab and the smooth stone behind each of them.
@@ -715,8 +715,8 @@ function tablet(f: Mason) {
       [0.09, 13.16],
       [0, 13.19],
     ]
-    const c = s * 1.02,
-      w = 0.42
+    const c = s * 1.05,
+      w = 0.38
     const edge: Point[] = [
       [c - w, 0],
       [c - w, 0.4],
@@ -725,12 +725,18 @@ function tablet(f: Mason) {
     ]
     run(f, edge, lip)
     f.box(c, 12.96, 0.2, 2 * w - 0.04, 0.05, 0.4)
-    for (let i = 0; i < 3; i++) f.box(s * 1.13 + (i - 1) * 0.085, 13.0, 0.41, 0.042, 0.06, 0.055, 0.006)
+    // The drops hang before a dark notch.
+    f.use('travertine', 0x4a4238)
+    f.box(s * 1.13, 12.985, 0.394, 0.3, 0.085, 0.02)
+    f.use('marble', tones.trim)
+    for (let i = 0; i < 3; i++) f.box(s * 1.13 + (i - 1) * 0.095, 13.0, 0.42, 0.055, 0.055, 0.05, 0.006)
     // The wall above stands forward, with a scroll cut beside the slab.
     f.use('marble', tones.tablet)
-    f.slab(rect(Math.min(s * 0.6, s * far), 13.17, Math.max(s * 0.6, s * far), 15), 0, wall)
+    // It ends just past the little cornice. From there to the column the smooth recess goes on up,
+    // in shade (A47919S at 2000 pixels).
+    f.slab(rect(Math.min(s * 0.6, s * 1.37), 13.17, Math.max(s * 0.6, s * 1.37), 15), -0.4, wall + 0.4)
     f.use('marble', tones.trim)
-    f.at(s * 0.84, 13.36, wall, 0, () => scroll(f, 0.115, 0.05, -s))
+    f.at(s * 0.84, 13.36, wall, 0, () => scroll(f, 0.14, 0.085, -s))
     const band: XYZ[] = [
       [s * 0.86, 13.475, wall + 0.025],
       [s * 1.02, 13.47, wall + 0.02],
@@ -763,7 +769,7 @@ function tablet(f: Mason) {
   f.slab(outline, 0, panel + 0.02)
   f.slab(rect(-0.84, base, 0.84, base + 0.2), 0, panel + 0.004)
   // Cut in the stone, with dirt in the strokes: they read from the avenue on A47919S.
-  f.use('marble', 0x857c6f)
+  f.use('marble', 0x6f675c)
   for (const [text, y, h, w] of inscription) cut(f, text, -0.05, y, panel + 0.02, w, h)
   // Titles of the medallions, on the flat field below the children.
   cut(f, 'IVVENTVS', -7.23, 5.2, 0.071, 0.62, 0.075)
