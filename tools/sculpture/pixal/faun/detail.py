@@ -78,11 +78,14 @@ for p in((181,97),(241,97)):g*=1-np.exp(-(((q-p)/[7.5,12])**2).sum(1)**2)*(see>0
 i=np.where(g>.02)[0];a=np.arctan2(u[i,0],u[i,2]-.04);y=u[i,1];wav=.35*(noise(np.c_[a*4+20,y*26,a*0])-.5)
 def ridge(t):return 1-np.abs(2*(t-np.floor(t))-1)**1.3*2
 s1=ridge((a+wav*.35)*88/(2*np.pi)+1.2*noise(np.c_[a*9+30,y*9,a*0+3]));s2=ridge((a+wav*.35)*171/(2*np.pi)+noise(np.c_[a*17+60,y*12,a*0+9]));amp=.35+.75*noise(np.c_[a*14+40,y*14,a*0+5]);front=sm((u[i,2]-.08)/.05);pole=sm((R[i]-.03)/.05);out[i]+=(.30+.22*front)*(.65*s1+.35*s2)*amp*g[i]*pole
+for bx,by,sg in((193,103,-1),(241,103,1)):
+    for rr,dp in((10.5,.75),):
+        a=np.radians(np.linspace(-35,215,14));cut(np.c_[bx+sg*rr*.82*np.cos(a),by-6-rr*1.15*np.sin(a)],dp,1.7,8.);cut(np.c_[bx+sg*(rr+2.1)*.82*np.cos(a),by-6-(rr+2.1)*1.15*np.sin(a)],-dp*.8,1.2,8.)
 # fur
 low=(u[:,1]<.56)&(see>0)
 # two knees with a cleft between them, on every side of them
 i=np.where((u[:,1]>.30)&(u[:,1]<.57)&(u[:,2]>.10)&(np.abs(u[:,0])<.075))[0];c=np.where(see>0)[0];c=c[np.abs(q[c]-[219.5,350]).max(1)<1.5];xc=np.median(u[c,0]);print('cleft at',xc.round(4),'depth of the knees',np.median(u[c,2]).round(3))
-b=sm((u[i,1]-.31)/.10)*sm((u[i,2]-np.median(u[c,2])+.10)/.05);out[i]-=2.6*np.exp(-((u[i,0]-xc)/.0125)**2)*b
+b=sm((u[i,1]-.31)/.10)*sm((u[i,2]-np.median(u[c,2])+.10)/.05);out[i]-=(3.0+1.4*sm((u[i,1]-.36)/.06))*np.exp(-((u[i,0]-xc)/.0165)**2)*b
 i=np.where(low)[0]
 for x in(194.5,246):out[i]+=3.*np.exp(-(((q[i]-(x,352))/(19,24))**2).sum(1)**1.5)*see[i]
 # the upper hand: four fingers, thumb
@@ -94,7 +97,7 @@ def fur(c,r,ang,gap,deep,lo=low,bend=0.,to=None):
     i=np.where(lo)[0];p=q[i]-c;e=((p/r)**2).sum(1);mk=sm((1.25-e)/.6)*np.clip(shins[np.clip((q[i,1]*4).astype(int),0,2439),np.clip((q[i,0]*4).astype(int),0,1719)]*2-1,0,1);t=np.radians(ang)+bend*p[:,0]/r[0];s=-p[:,0]*np.sin(t)+p[:,1]*np.cos(t);l=p[:,0]*np.cos(t)+p[:,1]*np.sin(t)
     if to is not None:p2=q[i]-to;l=np.hypot(p2[:,0],p2[:,1]);s=np.arctan2(p2[:,0],-p2[:,1])*34
     s=s+2.4*(noise(np.c_[p/12+20,p[:,0]*0])-.5)*2;a=ridge(s/gap+.8*noise(np.c_[p/6+40,p[:,0]*0+2]));b=.45+.9*noise(np.c_[s/gap*.9+50,l/(6.5 if to is not None else 13)+20,l*0]);a=.7*a+.3*ridge(s/gap*2.3+noise(np.c_[p/5+30,p[:,0]*0+7]));out[i]+=deep*a*b*mk*see[i]
-rk=np.random.default_rng(21);fell=low&(np.abs(u[:,0]-xc)<.085)&(shins[np.clip((q[:,1]*4).astype(int),0,2439),np.clip((q[:,0]*4).astype(int),0,1719)]>.45)
+rk=np.random.default_rng(21);fell=low&(np.abs(u[:,0]-xc)<.085)&(np.abs(u[:,0]-xc)>.017)&(shins[np.clip((q[:,1]*4).astype(int),0,2439),np.clip((q[:,0]*4).astype(int),0,1719)]>.45)
 def tuft(p,ang,ln,deep,wide,where,bend=.35):
     t=np.radians(ang);d=np.array([np.cos(t),np.sin(t)]);o=np.array([-d[1],d[0]]);p=np.array(p,float);c=p+d*ln*.5+o*ln*bend*.35;e=p+d*ln;m=where&(np.abs(q-c).max(1)<ln*.7+8);cut([p,c,e],-deep,wide,2.2,m);cut(np.array([p,c,e])+o*wide*1.9,deep*.65,wide*1.25,2.2,m)
 for cx,sg in((195.5,1),(245.5,-1)):
@@ -132,7 +135,7 @@ def horn(base,mid,tip,r):
     root=u[w[np.argmin(((q[w]-base)**2).sum(1))]];far=(P[:,:3]@root+P[:,3])[2];back=(root-o)/np.linalg.norm(root-o)
     for p,lift in((base,-.016),(mid,.008),(tip,.010)):c.append(iM@(np.array([*p,1.])*far)+o-back*lift)
     c=np.array(c);t=np.linspace(0,1,56)[:,None];C=(1-t)**2*c[0]+2*t*(1-t)*c[1]+t*t*c[2];T=np.gradient(C,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];X=np.cross(T,back);X/=np.linalg.norm(X,axis=1)[:,None];Y=np.cross(T,X)
-    a=np.linspace(0,2*np.pi,40,endpoint=False);R=r*(1-.6*t)*np.sqrt(np.clip(1-((t-.86)/.14).clip(0)**2,.0,1))*(1+.028*np.sin(t*17+np.cos(a)[None]*.0)*(t>.1));V=(C[:,None]+R[:,:,None]*(np.cos(a)[None,:,None]*X[:,None]+np.sin(a)[None,:,None]*Y[:,None])).reshape(-1,3)
+    a=np.linspace(0,2*np.pi,40,endpoint=False);R=r*(1-.55*t)*np.sqrt(np.clip(1-((t-.86)/.14).clip(0)**2,.0,1))*(1+.028*np.sin(t*17+np.cos(a)[None]*.0)*(t>.1));V=(C[:,None]+R[:,:,None]*(np.cos(a)[None,:,None]*X[:,None]+np.sin(a)[None,:,None]*Y[:,None])).reshape(-1,3)
     F=[]
     for i in range(55):
         for j in range(40):a0,a1,b0,b1=i*40+j,i*40+(j+1)%40,(i+1)*40+j,(i+1)*40+(j+1)%40;F+=[(a0,b0,a1),(a1,b0,b1)]
@@ -140,7 +143,7 @@ def horn(base,mid,tip,r):
     return V*k+sh,F
 px=1/np.linalg.norm(P[0,:3])*np.abs((P[:,:3]@np.array([0,.8,.1])+P[:,3])[2])
 for h in(((194.5,108),(188.5,96),(182,86)),((239.5,108),(243.5,96),(248,86))):
-    V,F=horn(*h,7.4*px);import manifold3d as M;mk=lambda v,f:M.Manifold(M.Mesh64(np.asarray(v,'f8'),np.asarray(f,'u8')))
+    V,F=horn(*h,8.6*px);import manifold3d as M;mk=lambda v,f:M.Manifold(M.Mesh64(np.asarray(v,'f8'),np.asarray(f,'u8')))
     if h[0][0]<200:whole=mk(v2,f);print('body',whole.status(),whole.num_tri())
     g=mk(V,F);print('horn',g.status(),g.num_tri());whole=whole+g
 q3=whole.to_mesh64();v2,f=np.array(q3.vert_properties)[:,:3],np.array(q3.tri_verts).astype('i4');print('joined',len(f))
