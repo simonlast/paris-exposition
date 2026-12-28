@@ -460,7 +460,7 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
     // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0x8993a4,
+    dye: 0x69737e,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).

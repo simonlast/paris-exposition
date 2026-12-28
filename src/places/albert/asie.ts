@@ -705,6 +705,15 @@ function walls(f: Form) {
         lights(g, x, 1, 0.84, 2.86, -0.3, 2, 0x55301f)
         g.use('plaster', cream)
         g.box(x, 4.05, 0.012, 1.24, 0.04, 0.05, 0.006)
+        // Only faces turned from the sun stop it, and this one touches the wall it shades: a bright
+        // line stood in the corner. A second face inside runs on into that wall and closes it.
+        const [l, r] = s > 0 ? [0.4, deep + 0.3] : [-0.3, deep - 0.4]
+        for (const [u, v, low, high] of [
+          [l, x - 0.46, 0.5, heights.roof],
+          [x + 0.46, r, 0.5, heights.roof],
+          [x - 0.46, x + 0.46, 3.9, heights.roof],
+        ])
+          g.quad([u, low, -0.4], [v, low, -0.4], [v, high, -0.4], [u, high, -0.4])
       },
     })
   }

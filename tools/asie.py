@@ -420,6 +420,10 @@ def pictures(to):
         if not (out / f'{name}.png').exists():
             continue
         image = cv2.imread(str(out / f'{name}.png'))
+        if name == 'asie-band':
+            # The mean of three plates is half as contrasted as any one of them (A46141S).
+            grey = np.float32(blur(np.float32(image).mean(2), 1.2))[..., None]
+            image = np.clip(image * np.clip((grey / np.median(grey)) ** 1.8, 0.2, 1.6), 0, 255)
         if 'board' in name:
             # Gilt letters on dark lacquer.
             light = np.float32(image / 255) ** 2.2

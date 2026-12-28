@@ -2536,8 +2536,10 @@ export const tussockGLSL = `
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
   vec3 grassTone(vec4 t,float amount){
-    float fresh=smoothstep(.3,.68,t.w+.22*(t.x-.5));
-    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.9,1.07,t.x),amount);
+    // Ten metres off the plates' lawns still stray by a quarter of their light (A45591S, A47891), where
+    // the walk's strayed by a twelfth and looked like felt.
+    float fresh=smoothstep(.36,.62,t.w+.3*(t.x-.5));
+    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.72,1.2,t.x),amount);
   }
 `
 const tuftPixels = 256

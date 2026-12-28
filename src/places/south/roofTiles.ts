@@ -75,6 +75,10 @@ export function tiledFace(
       A = along(left, hi),
       B = along(right, hi)
     const span = gap(a, b)
+    // Under the next course. Where a slope is bent it curves away from the straight line of a tile,
+    // whose hidden top would stand out through the tiles above.
+    const top = strips > 1 ? at(Math.min(1, (j + 1.5) / rows) * length) : 0,
+      [aa, bb] = [along(left, top), along(right, top)]
     if (span < 0.03) continue
     const count = Math.max(1, Math.round(span / wide)),
       shift = j % 2 ? 0.5 : 0
@@ -103,7 +107,12 @@ export function tiledFace(
           f = bend(mix(A, B, s)),
           h = y + (y < 1 ? drop : 0),
           lift = 0.03 - 0.02 * y
-        for (let k = 0; k < 3; k++) p.push(e[k] + (f[k] - e[k]) * h + normal.getComponent(k) * lift)
+        const high = top && y > 1 ? bend(mix(aa, bb, s)) : undefined
+        for (let k = 0; k < 3; k++)
+          p.push(
+            (high ? high[k] : e[k] + (f[k] - e[k]) * h) +
+              normal.getComponent(k) * (high ? -0.012 : lift),
+          )
         for (let k = 0; k < 3; k++)
           n.push(normal.getComponent(k) + u.getComponent(k) * tilt + (v.getComponent(k) / row) * sway)
         for (const q of [color.r, color.g, color.b])

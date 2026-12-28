@@ -430,10 +430,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: slowField('daub', daub), relief: 1.9 })
-  const limewash = render(0.385, 0.45, 0, 0.94, {
+  // Even in tone, in the sun and in the shade: at .45 the floated patches looked like soot on the
+  // arcade of Saint-Pons, where the scan of A45606S shows none.
+  const limewash = render(0.385, 0.2, 0, 0.94, {
     map: texture(beforehand('floated')),
     relief: 2.4,
-    tone: [0.45, 0.9],
+    tone: [0.2, 0.9],
   })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
