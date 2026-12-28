@@ -188,7 +188,7 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
   // A turned instance can measure a hair off its size.
   if (known && known.size.distanceTo(size) < 1e-4) {
-    recordTiers(shape, size, known.shapes)
+    recordTiers(shape, size, known.shapes, true)
     return known.shapes
   }
   const name = ready.size ? formName(shape, size) : undefined

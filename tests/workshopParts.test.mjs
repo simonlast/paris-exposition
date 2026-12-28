@@ -70,6 +70,13 @@ test('large forms from a file of their own bring their tiers with the build', as
     assert.deepEqual([...g.index.array], [...made[i].index.array])
     assert.deepEqual([...g.attributes.position.array], [...made[i].attributes.position.array])
   }
+  // What had its tiers already is not shipped twice.
+  const { keepTiers } = await load(bench, 'renderer/tiers')
+  const again = recordShapes(),
+    other = form()
+  keepTiers(other, size, made)
+  simplified(other, size)
+  assert.deepEqual(collect(again).result.tiers, [])
   // They are those that came, and not made again.
   assert.equal(tierShapes(form(), size).at(-1), brought.at(-1))
 })

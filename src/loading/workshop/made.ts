@@ -12,7 +12,13 @@ import * as T from 'three'
 // 80 ms, so leave out what is large and quickly made, unless its numbers can stay behind
 // (arrivals.ts), as those of the limbs of trees do.
 export type Made<R = unknown> = { shapes: T.BufferGeometry[]; rest?: R }
-type Tiers = { shape: T.BufferGeometry; size: T.Vector3; shapes: T.BufferGeometry[] }
+type Tiers = {
+  shape: T.BufferGeometry
+  size: T.Vector3
+  shapes: T.BufferGeometry[]
+  // They came with their shape, so nobody made them here.
+  came: boolean
+}
 export type Recorded = {
   // With the shapes as they stand in the scene.
   made: Map<string, Made & { stand: T.BufferGeometry[] }>
@@ -57,5 +63,9 @@ export function made<R = undefined>(key: string, build: () => Made<R>) {
 }
 export const recordRelief = (key: string, shape: T.BufferGeometry) =>
   record?.reliefs.set(key, { shape, copy: shape.clone() })
-export const recordTiers = (shape: T.BufferGeometry, size: T.Vector3, shapes: T.BufferGeometry[]) =>
-  record?.tiers.push({ shape, size: size.clone(), shapes })
+export const recordTiers = (
+  shape: T.BufferGeometry,
+  size: T.Vector3,
+  shapes: T.BufferGeometry[],
+  came = false,
+) => record?.tiers.push({ shape, size: size.clone(), shapes, came })

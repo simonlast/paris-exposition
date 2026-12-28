@@ -146,8 +146,8 @@ export function collect({ made, reliefs, tiers }: Recorded) {
   // The large shapes among all others come from files of their own, so only what was made of them.
   const known = new Set([...reliefs.values()].map(({ shape }) => shape))
   const simpler = new Map<string, number[]>()
-  for (const { shape, size, shapes } of tiers) {
-    const name = known.has(shape) ? undefined : formName(shape, size)
+  for (const { shape, size, shapes, came } of tiers) {
+    const name = came || known.has(shape) ? undefined : formName(shape, size)
     if (!name || simpler.has(name) || !shapes.every((g) => g === shape || portable(g))) continue
     simpler.set(
       name,
