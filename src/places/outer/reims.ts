@@ -2,6 +2,7 @@ import { CatmullRomCurve3, Color, Vector3 } from 'three'
 import { spread } from '../../kit/signs/block.ts'
 import { Form, letters, raised, type XYZ } from '../cours/form.ts'
 import { bush, sheet, shorn, sward, turfed } from '../../plants/gardens.ts'
+import { leafyMound } from '../../plants/flowerBeds.ts'
 import {
   edge,
   flight,
@@ -1301,11 +1302,26 @@ export function reimsPlants() {
     [2.35, 14.71],
   ])
     dome(u, v, 0.42, 0.4)
+  // At the right a dark evergreen stands taller than all shrubs and narrows upwards, with low growth
+  // at its foot that hides the crest of the bank (A47891).
+  for (const [u, v, wide, tall] of [
+    [3.75, 6.1, 1.5, 1.75],
+    [3.85, 5.95, 1.28, 2.35],
+    [3.8, 5.9, 0.98, 2.95],
+    [3.9, 5.85, 0.6, 3.5],
+    [3.45, 6.7, 0.8, 0.7],
+    [4.25, 7.0, 1.1, 1.1],
+    [4.2, 8.1, 0.8, 0.6],
+  ])
+    leafyMound('darkSprig', [u, lawnAt(u, v) - 0.05, v], [wide, 0.9 * tall, wide], 7 * u + v, {
+      step: 0.17,
+      long: 0.4,
+      shade: 0.15,
+    })
   // Darker shrubs at both sides and behind, where the plan crowds them.
   for (const [u, v, r, h] of [
     [-3.9, 7.4, 0.75, 1.5],
     [-3.3, 8.6, 0.5, 0.9],
-    [4.0, 7.2, 0.8, 1.7],
     [4.9, 4.9, 0.85, 1.9],
     [5.2, 3.0, 0.85, 1.8],
     [5.5, 1.0, 0.85, 1.7],

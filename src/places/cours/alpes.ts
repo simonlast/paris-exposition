@@ -1524,14 +1524,16 @@ export function alpesGarden() {
   const [tx, tz] = alpes.trees[1]
   thicket('foliage', [tx - 0.3, tz], [tx + 0.3, tz], 6, { y: terrace, size: 0.3, depth: 0.6 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
-  thicket('laurel', [-16.85, -22], [-16.95, -9], 19, { size: 1.5, depth: 0.5, uneven: 0.4 })
+  // Tall ones have small leaves: a laurel drawn out to 3.5 m has leaves the size of a hand, and four
+  // times that from afar.
+  thicket('screen', [-16.85, -22], [-16.95, -9], 19, { size: 1.4, depth: 0.5, uneven: 0.4 })
   thicket('oleander', [-16.9, -8.4], [-17.15, -3], 5, { size: 0.86, depth: 0.5, uneven: 0.12 })
   thicket('foliage', [-17.1, 0.5], [-17.2, 4.5], 9, { size: 0.9, depth: 0.5 })
   thicket('laurel', [-1.9, -8.6], [2.3, -8.5], 9, { size: 0.8, depth: 1.1, uneven: 0.4 })
   // Tall shrubs shut the view behind the ring (A45538).
   for (let i = 1; i < shrubs.length; i++)
-    thicket('laurel', shrubs[i - 1], shrubs[i], [0, 14, 15, 21][i], {
-      size: 1.3,
+    thicket('screen', shrubs[i - 1], shrubs[i], [0, 14, 15, 21][i], {
+      size: 1.25,
       depth: 0.7,
       uneven: 0.4,
     })

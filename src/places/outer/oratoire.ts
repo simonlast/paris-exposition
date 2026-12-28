@@ -55,9 +55,9 @@ function aged(f: Form) {
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
-    const k = 1.24 - 0.22 * broad - 0.36 * run - 0.42 * bark
+    const k = 1.26 - 0.22 * broad - 0.42 * run - 0.5 * bark
     oak.c[3 * i] *= k * (1.08 - 0.06 * grey)
-    oak.c[3 * i + 1] *= k * (0.96 + 0.03 * grey)
+    oak.c[3 * i + 1] *= k * (0.915 + 0.05 * grey)
     oak.c[3 * i + 2] *= k * (0.8 + 0.22 * grey)
   }
 }
@@ -1190,33 +1190,8 @@ function pots(f: Form) {
     }
   }
 }
-// Shrubs whose leaves the plate shows one by one. At the left a low broad dome of aucuba spreads
-// over its bare foot, and box grows behind the tree. At the right of the porch a taller one stands
-// before a close dark thicket.
+// Box behind the tree, small-leaved and close. The laurels beside it are in oratoirePlants().
 function shrubs(f: Form) {
-  const broad = [0x435438, 0x506345, 0x5f7253, 0x495b40]
-  for (const [x, z, r, y, h] of [
-    [-3.6, 1.35, 0.8, 0.2, 0.72],
-    [-2.85, 1.85, 0.62, 0.2, 0.62],
-    [-3.9, 0.65, 0.75, 0.16, 0.8],
-    [2.95, 2.2, 0.7, 0.35, 1.35],
-    [3.85, 2.55, 0.65, 0.25, 1.1],
-  ])
-    shrub(f, {
-      x,
-      z,
-      y,
-      rx: r,
-      rz: r,
-      h,
-      square: 2.2,
-      crown: 0.85,
-      foot: 0.75,
-      leaf: 0.12,
-      density: 210,
-      colours: broad,
-      hang: 0.7,
-    })
   shrub(f, {
     x: -2.2,
     z: 2.2,
@@ -1289,6 +1264,31 @@ export function oratoirePlants() {
       turn: 1.7 * i,
     })),
   )
+  // Laurels whose leaves the plate shows one by one, pale where they catch the sky over dark gaps.
+  // At the left a low broad dome, at the right of the porch a taller one before the thicket. They
+  // stand with their feet in the ground: pressed flat, their leaves would lie like a mat.
+  const laurels = [
+    [-3.6, 1.35, 0.85, 0.88],
+    [-2.85, 1.85, 0.68, 0.78],
+    [-3.95, 0.65, 0.8, 0.95],
+    [2.95, 2.2, 0.66, 1.62],
+    [3.85, 2.55, 0.66, 1.3],
+  ].flatMap(([x, z, r, top], k) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const a = 2.39996 * i + k,
+        out = Math.sqrt(i / 7),
+        size = (k < 3 ? 0.95 : 0.8) + 0.08 * Math.sin(5 * i + k)
+      return {
+        x: x + Math.cos(a) * r * out,
+        y: top * (1 - 0.35 * out * out) - 2.3 * size,
+        z: z + Math.sin(a) * r * out,
+        size,
+        height: size,
+        turn: 1.7 * i + k,
+      }
+    }),
+  )
+  grow('laurel', laurels)
   const roll = dice(80, 3)
   for (let i = 1; i < 9; i++) {
     const a = Math.PI + (i * Math.PI) / 9,

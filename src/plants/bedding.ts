@@ -2403,7 +2403,7 @@ export function pelargoniumTub(
       shade,
     })
   // A deep mass with a billowing, nearly level top and steep sides. A47096S.
-  const n = Math.round(78 * radius * radius)
+  const n = Math.round(68 * radius * radius)
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * (r() - 0.5)
@@ -2416,8 +2416,13 @@ export function pelargoniumTub(
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
     add(a, 0.93, rim - 0.01, 0.8 + 0.2 * r(), 0.45 + 0.3 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
-  // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
-  // rim is clear.
+  // A short fringe of leaves over the rim all round, thin in places.
+  const hem = Math.round(26 * radius)
+  for (let i = 0; i < hem; i++) {
+    const a = ((i + 0.8 * r()) / hem) * 2 * Math.PI
+    add(a, 0.95, rim, 0.6 + 0.25 * r(), 1.1 + 0.8 * r(), 0.15, 0.6 * patch(a, 1) - 0.25)
+  }
+  // One heavy cascade, in flower, and a longer sprig or two elsewhere.
   const fall = Math.round(10 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
