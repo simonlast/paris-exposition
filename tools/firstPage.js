@@ -34,6 +34,9 @@ export async function handOver() {
   const door = async (draw) => {
     clearInterval(watch)
     unwatch()
+    // What the page drew before the door is known by now: shade and mirrors are drawn only once.
+    const ever = (await window.shown?.told())?.showed
+    await window.shown?.anew()
     if (window.again) console.info(`first: ${count(most)} steps wanted on the way to the door`)
     const canvas = document.querySelector('#view'),
       page = () => [canvas.clientWidth, canvas.clientHeight]
@@ -54,6 +57,16 @@ export async function handOver() {
       console.info(`first: ${w} x ${h}, ${count(most)} steps`)
     }
     list = await listOf(probe, begun, most)
+    if (!ever) return
+    for (const [w, h] of windows) {
+      Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` })
+      for (let i = 0; i < 60; i++) {
+        draw()
+        await new Promise((done) => setTimeout(done, 16))
+      }
+    }
+    const { drawn, showed } = await window.shown.told()
+    list.shows = { drawn, ever, standing: showed }
   }
   const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
   window.renderProbe = probe
