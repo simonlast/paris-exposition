@@ -15,7 +15,7 @@ import { portico } from './villePlan.ts'
 const { left, right, front, back, floor, ledge, head, top, doors, steps, planters, block, stands } =
   portico
 const white = 0xe3dccb
-const buff = 0xd0c0a7
+const buff = 0xdccfb8
 const middle = (left + right) / 2
 const deep = 0.46
 type P = number[]
@@ -95,7 +95,8 @@ export function saintPonsMarble() {
     end('brown', b + e, front + 0.14, front + 1, 0, 0.92, 1)
   }
   for (const [a, b] of doors) {
-    facing('brown', a, b, 3.92, 4.9, front - 0.03 + e)
+    // Two sawn slabs with a joint between them.
+    facing('brown', a, b, 3.92, 4.9, front - 0.08 + e, 0.5)
     // Skirting and a hanging slab in the lobby behind each door.
     facing('black', a - 0.5, b + 0.9, floor, floor + 0.27, back + 0.27)
   }
@@ -131,7 +132,7 @@ const high = (foot: number) => head - 0.24 - foot - 0.18
 
 export function saintPons() {
   const f = new Form(36)
-  f.use('limewash', white, 0.96)
+  f.use('gypsum', white, 0.96)
   f.box(middle, 0, (back + front) / 2 + 0.06, right - left, floor, front - back + 0.12, 0.015)
   f.use('stone', 0xb3aa9b)
   f.box(middle, floor, (front + back) / 2, right - left - 0.5, 0.008, front - back - 0.5)
@@ -139,7 +140,7 @@ export function saintPons() {
   for (const [k, x] of stands.entries())
     f.at(x, ledge, axis, 0, () => order(f, k % 7 ? 0.148 : 0.145, !(k % 7)))
   for (const x of corners) {
-    f.use('limewash', white)
+    f.use('gypsum', white)
     f.box(x, 0, axis + 0.02, 0.44, ledge, 0.44, 0.01)
     f.at(x, ledge, axis + 0.02, 0, () => order(f, 0.13, false))
   }
@@ -162,7 +163,7 @@ export function saintPons() {
     f.box((a + b) / 2, 0, front + 0.55, b - a - 0.1, 0.84, 0.8)
   }
   // A block of two courses beside the gap in the middle.
-  f.use('limewash', white)
+  f.use('gypsum', white)
   f.box((block[0] + block[1]) / 2, 0, front + 0.57, block[1] - block[0], 0.49, 0.86, 0.006)
   f.box((block[0] + block[1]) / 2, 0.494, front + 0.57, block[1] - block[0], 0.49, 0.86, 0.006)
   flights(f)
@@ -177,7 +178,7 @@ function flights(f: Form) {
     [steps.from, planters[1][0]],
     [planters[2][1], 2 * middle - steps.from],
   ]) {
-    f.use('limewash', white)
+    f.use('gypsum', white)
     for (let k = 0; k < 6; k++) {
       const y = floor - (floor * k) / 6
       const z = front + 0.13 + steps.tread * k
@@ -188,12 +189,15 @@ function flights(f: Form) {
 }
 
 function wall(f: Form) {
-  // Seven arches stand on the capitals over a narrow block with a ledge, a step wider above.
+  // Seven arches stand on the capitals over a n block with a ledge, a step wider above.
   const low = 0.205,
     wide = 0.25,
     lip = 3.62,
     spring = 4.0,
-    rise = 0.93
+    rise = 0.93,
+    pier = deep - 0.05,
+    face = deep + 0.03,
+    eave = top - 0.105
   const arch = (l: number, r: number, more = 0): P[] => {
     const [c, half] = [(l + r) / 2, (r - l) / 2 - wide + more]
     const up = (rise * (r - l)) / 2.16 + more
@@ -232,56 +236,88 @@ function wall(f: Form) {
     [b, head],
   ]
   f.at(0, 0, front - deep, 0, () => {
-    f.use('limewash', white)
+    f.use('gypsum', white)
+    // The arcade stands a little before the piers with the doors.
+    const [bay, bayEnd] = [stands[0] - 0.21, stands[7] + 0.21]
     f.slab(
       [
-        [left, head],
-        ...doorway(doors[0]),
+        [bay, head],
         ...holes.flatMap((o) => [...o].reverse()),
-        ...doorway(doors[1]),
-        [right, head],
-        [right, top],
-        [left, top],
+        [bayEnd, head],
+        [bayEnd, top],
+        [bay, top],
       ],
       0,
-      deep,
-      doors.map(([a, b]) => rect(a, b, 3.92, 4.9)),
+      face,
+      [],
       true,
     )
+    for (const [k, [a, b]] of [
+      [left, bay],
+      [bayEnd, right],
+    ].entries())
+      f.slab(
+        [[a, head], ...doorway(doors[k]), [b, head], [b, top], [a, top]],
+        0,
+        pier,
+        [rect(doors[k][0], doors[k][1], 3.92, 4.9)],
+        true,
+      )
     for (const [a, b] of [
       [left, doors[0][0]],
       [doors[0][1], stands[0] - 0.21],
       [stands[7] + 0.21, doors[1][0]],
       [doors[1][1], right],
     ])
-      f.slab(rect(a, b, floor, head), 0, deep, [], true)
+      f.slab(rect(a, b, floor, head), 0, pier, [], true)
     // Behind the sunk square.
-    for (const [a, b] of doors) f.box((a + b) / 2, 3.9, deep - 0.06, b - a + 0.04, 1.02, 0.06)
-    // Thin raised lines: two over every capital and one round every arch.
-    f.use('limewash', white, 0.93)
+    for (const [a, b] of doors) f.box((a + b) / 2, 3.9, pier - 0.06, b - a + 0.04, 1.02, 0.06)
+    // Three low steps of plaster under the roof, over the doors too. They reach 20, 36 and 53 cm
+    // out, read on the soffit of A45606S laid flat.
+    for (const [k, out] of [0.53, 0.36, 0.2].entries())
+      f.box(
+        middle,
+        eave + 0.052 + 0.014 * (2 - k),
+        face + out / 2 - 0.05,
+        right - left,
+        0.075,
+        out + 0.1,
+        0.006,
+      )
+    // Thin lines: two over every capital, and round every arch a bow in three parts. From the
+    // ends of the outer ones a line runs up to the eave.
+    f.use('gypsum', white, 0.88)
     for (const x of stands)
       for (const e of [-1, 1])
-        f.box(x + 0.035 * e, head + 0.9, deep, 0.012, top - head - 0.9, 0.012, 0.003)
-    for (let i = 0; i < 7; i++)
-      f.tube(
-        arch(...ends(i), 0.12)
-          .slice(4, -4)
-          .map(([x, y]): XYZ => [x, y, deep]),
-        0.006,
-        5,
-      )
+        f.box(x + 0.042 * e, head + 0.9, face, 0.01, eave - head - 0.9, 0.01, 0.002)
+    for (let i = 0; i < 7; i++) {
+      const bow = arch(...ends(i), 0.12)
+      const crown = arch(...ends(i), 0.15)
+      const line = (list: P[]) =>
+        f.tube(
+          list.map(([x, y]): XYZ => [x, y, face]),
+          0.006,
+          5,
+        )
+      line(crown.slice(12, 21))
+      for (const part of [bow.slice(4, 11), bow.slice(22, 29).reverse()]) {
+        line(part)
+        const [x, y] = part[6]
+        f.box(x, y, face, 0.01, eave - y, 0.01, 0.002)
+      }
+    }
     // Painted letters over the doors.
     for (const [a, b] of doors) {
       const x = (a + b) / 2
       f.use('stucco', 0x8c8262)
-      f.at(x, 0, 0, 0, () => relief(f, marbres(), deep, 0.004))
-      letters(f, 'HERAULT', x + 0.01, 3.362, deep, 0.34, 0.055, 0.0072, 0.004)
+      f.at(x, 0, 0, 0, () => relief(f, marbres(), pier, 0.004))
+      letters(f, 'HERAULT', x + 0.01, 3.362, pier, 0.34, 0.055, 0.0072, 0.004)
       for (const e of [-1, 1])
         f.tube(
           [-1, -0.5, 0, 0.5, 1].map((t): XYZ => [
             x + 0.01 + e * (0.2 - 0.018 * t * t),
             3.388 + 0.036 * t,
-            deep,
+            pier,
           ]),
           0.0035,
           4,
@@ -289,16 +325,16 @@ function wall(f: Form) {
     }
   })
   // Ends, back and the buff wall inside.
-  f.use('limewash', white)
+  f.use('gypsum', white)
   for (const x of [left + 0.14, right - 0.14])
     f.box(x, floor, (front - deep + back) / 2, 0.28, top - floor, front - deep - back, 0.004)
   f.box(middle, 0, back + 0.1, right - left, top, 0.2, 0.004)
-  f.use('limewash', buff)
+  f.use('gypsum', buff)
   f.box(middle, floor, back + 0.23, right - left - 0.56, top - floor, 0.06)
   for (const x of [left + 0.3, right - 0.3])
     f.box(x, floor, (front - deep + back) / 2, 0.04, top - floor, front - deep - back)
   // The white frame of the tallest slab.
-  f.use('limewash', white)
+  f.use('gypsum', white)
   const x = slabs + 2.1 * 3
   f.at(0, 0, back + 0.25, 0, () =>
     f.slab(rect(x - 1.1, x + 1.1, floor, 4.63), 0, 0.09, [rect(x - 0.8, x + 0.8, floor + 0.001, 4.31)]),
@@ -308,7 +344,7 @@ function wall(f: Form) {
 // Moulded base and carved capital of white stone: a square lid on four hanging lobes, with swags of
 // three cords between them.
 function order(f: Form, r: number, square: boolean) {
-  f.use('limewash', white)
+  f.use('gypsum', white)
   f.box(0, 0, 0, 0.44, 0.085, 0.44, 0.008)
   if (square) {
     f.box(0, 0.085, 0, 2.5 * r, 0.05, 2.5 * r, 0.02)
@@ -341,7 +377,7 @@ function order(f: Form, r: number, square: boolean) {
       28,
     )
   }
-  f.use('limewash', white, 1.02)
+  f.use('gypsum', white, 1.02)
   const y = 0.18 + high(ledge)
   const w = 0.195
   f.box(0, y + 0.205, 0, 2 * w + 0.02, 0.035, 2 * w + 0.02, 0.008)
@@ -359,7 +395,7 @@ function order(f: Form, r: number, square: boolean) {
   for (let k = 0; k < 4; k++)
     f.at(0, 0, 0, 90 * k, () => {
       const c = w - 0.03
-      // A narrow stalk that swells into a heavy bunch below the bell, ribbed on the slant.
+      // A n stalk that swells into a heavy bunch below the bell, ribbed on the slant.
       const drop = [
         [0.006, 0.2, 0.022],
         [0.012, 0.165, 0.026],
@@ -434,7 +470,7 @@ export const pots = () =>
         ]
   })
 function jar(f: Form) {
-  f.use('stucco', 0xa38b76, f.vary(0.05))
+  f.use('stucco', 0x9f9080, f.vary(0.05))
   f.lathe(
     0,
     0,
@@ -505,10 +541,10 @@ function bucket(f: Form) {
   )
 }
 
-// A thin roof far out over the garden, its underside rising a little to a narrow lip.
+// A thin roof far out over the garden, its underside rising a little to a n lip.
 function roof(f: Form) {
   const [z0, z1, y1] = [front, front + 2.05, top + 0.18]
-  f.use('limewash', white)
+  f.use('gypsum', white)
   const l = left - 0.06,
     r = right + 0.06
   f.quad([l, y1, z1], [l, top, z0], [r, top, z0], [r, y1, z1])
@@ -534,11 +570,13 @@ function roof(f: Form) {
   f.box(middle, crest, (z1 + back - 0.1) / 2, r - l + 0.03, 0.025, z1 - back + 0.13, 0.005)
 }
 
-type Bedded = 'pelargonium' | 'ivyGeranium' | 'ivyGreen' | 'petunia' | 'petuniaLate' | 'trailer'
+type Bedded =
+  'pelargonium' | 'foliage' | 'ivyGeranium' | 'ivyGreen' | 'petunia' | 'petuniaLate' | 'trailer'
 export function saintPonsPlants() {
   const r = dice(36, 7)
   const spots: Record<Bedded, Seedling[]> = {
     pelargonium: [],
+    foliage: [],
     ivyGeranium: [],
     ivyGreen: [],
     petunia: [],
@@ -551,11 +589,12 @@ export function saintPonsPlants() {
   for (const { x, big } of pots()) {
     const y = ledge + (big ? 0.62 : 0.28)
     const wide = big ? 0.32 : 0.1
-    const n = big ? 15 : 4
+    const n = big ? 19 : 5
     for (let i = 0; i < n; i++) {
       const a = 2.39996 * i + r(),
         q = wide * Math.sqrt((i + 0.4) / n)
-      spots.pelargonium.push({
+      // Leaves outnumber the heads, most of all round the rim.
+      spots[i % 5 < 2 || (big && i > 11) ? 'foliage' : 'pelargonium'].push({
         x: x + q * Math.cos(a),
         y,
         z: axis + q * Math.sin(a),
@@ -566,14 +605,14 @@ export function saintPonsPlants() {
       })
     }
     // What hangs over the rims.
-    for (let i = 0; i < (big ? 9 : 3); i++) {
-      const a = (big ? 0.7 : 2.1) * i + r()
+    for (let i = 0; i < (big ? 15 : 4); i++) {
+      const a = (big ? 0.42 : 1.6) * i + r()
       const q = big ? 0.37 : 0.12
       spots.ivyGeranium.push({
         x: x + q * Math.cos(a),
         y: y + 0.02,
         z: axis + q * Math.sin(a),
-        size: big ? 0.8 + 0.3 * r() : 0.55 + 0.2 * r(),
+        size: big ? 0.85 + 0.45 * r() : 0.55 + 0.25 * r(),
         turn: 6.3 * r(),
         colour: any(pink),
       })
@@ -589,11 +628,11 @@ export function saintPonsPlants() {
         const x = a + 0.1 + ((b - a - 0.2) * (i + 0.2 + 0.6 * r())) / n
         const z = front + 0.22 + 0.2 * (j + 0.2 + 0.6 * r())
         const flower = r()
-        spots[flower < 0.07 ? 'petunia' : flower < 0.72 ? 'petuniaLate' : 'ivyGreen'].push({
+        spots[flower < 0.05 ? 'petunia' : flower < 0.72 ? 'petuniaLate' : 'ivyGreen'].push({
           x,
           y: 0.83,
           z,
-          size: (flower < 0.07 ? 0.6 : 0.8) + 0.3 * r(),
+          size: (flower < 0.05 ? 0.45 : 0.8) + 0.3 * r(),
           height: 0.9 + 0.6 * r(),
           turn: 6.3 * r(),
           colour: any(violet),

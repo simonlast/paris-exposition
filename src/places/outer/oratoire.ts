@@ -1,8 +1,9 @@
-import { Color } from 'three'
+import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { cloud } from './greceStain.ts'
+import { grow } from '../../plants/bedding.ts'
 import { bush, dice } from '../../plants/gardens.ts'
-import { shrub } from './shrub.ts'
+import { blade, shrub } from './shrub.ts'
 import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
 
 // The Alsatian oratory: logs in pairs under steep shingled gables, a pebbled arch and doors of open
@@ -12,7 +13,7 @@ import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
 // Timber beside the white boards in the same shade: browner and duller than fresh oak (A47139).
 // Weighed against the plaster it is hardly redder than that, and the roof's underside nearly black.
 const honey = 0x8b8268,
-  pale = 0x80786a,
+  pale = 0x877d66,
   dark = 0x453a2f,
   lime = 0xaaa89c,
   stone = 0xb4aea0
@@ -35,13 +36,14 @@ export function oratoire() {
   belfry(f)
   doors(f)
   pots(f)
+  shrubs(f)
   fence(f)
   aged(f)
   return f
 }
 
 // The plate shows the timber blotched all over: warm where the bark came off, grey and greenish
-// where rain ran, dark in streaks. Large faces are divided so that the blotches find corners.
+// where rain ran, dark in streaks and in spots of bast. Large faces are divided so that the blotches find corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
   f.divide('oak', 0.45)
@@ -51,11 +53,12 @@ function aged(f: Form) {
     const u = x * 1.31 + z * 1.13 + 60
     const broad = step(0.36, 0.64, cloud(u * 0.9, y * 0.7 + 4)),
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
-      grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9))
-    const k = 1.3 - 0.2 * broad - 0.36 * run
+      grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
+      bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
+    const k = 1.24 - 0.22 * broad - 0.36 * run - 0.42 * bark
     oak.c[3 * i] *= k * (1.03 - 0.05 * grey)
     oak.c[3 * i + 1] *= k * (0.96 + 0.03 * grey)
-    oak.c[3 * i + 2] *= k * (0.8 + 0.23 * grey)
+    oak.c[3 * i + 2] *= k * (0.84 + 0.22 * grey)
   }
 }
 
@@ -104,7 +107,15 @@ function log(f: Form, x: number, z: number, r: number) {
         [0.875, r * 0.985],
         [0.895, r * 0.985],
         [0.9, r * 1.015],
-        [2, r * (0.995 + 0.02 * k)],
+        // Not quite round or straight, with corners enough for the blotches of the wood.
+        ...Array.from({ length: 21 }, (_, i): [number, number] => {
+          const y = 1.01 + 0.0995 * i
+          return [
+            y,
+            r *
+              (1.005 - 0.006 * i * 0.1 + 0.012 * Math.sin(2.7 * y + 6 * k) * Math.min(1, (20 - i) / 4)),
+          ]
+        }),
         [strip, r * 0.985],
         [strip + 0.005, r * 0.955],
         [strip + 0.012, r * 0.955],
@@ -125,12 +136,16 @@ function log(f: Form, x: number, z: number, r: number) {
       3,
     )
   })
-  // Knots, a few to a log.
-  f.use('oak', dark, 0.8)
+  // Knots, a few to a log: soft brown spots two or three fingers wide.
+  f.use('oak', 0x5f523c, f.vary(0.15))
   for (let i = 0; i < 5; i++) {
     const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.05 + 0.05 * f.random()]
-    const at = (da: number): XYZ => [x + Math.sin(a + da) * r * 0.99, y, z + Math.cos(a + da) * r * 0.99]
-    f.tube([at(-wide), at(0), at(wide)], (t) => 0.003 + 0.011 * Math.sin(Math.PI * t), 6)
+    const at = (da: number): XYZ => [
+      x + Math.sin(a + da) * r * 0.985,
+      y,
+      z + Math.cos(a + da) * r * 0.985,
+    ]
+    f.tube([at(-1.6 * wide), at(0), at(1.6 * wide)], (t) => 0.004 + 0.019 * Math.sin(Math.PI * t), 8)
   }
   // Three leaves go round, each of seven leaflets that fill the height of the band. A leaflet is
   // hollow between its raised edges and the rib.
@@ -343,12 +358,10 @@ function porchGable(f: Form) {
       f.use('oak', pale, f.vary(0.06))
       f.slab(
         [
-          [a + 0.05, head],
-          [b - 0.05, head],
-          [b, head + 0.05],
+          ...round(a + 0.11, head + 0.11, 0.11, 7, Math.PI, 1.5 * Math.PI),
+          ...round(b - 0.11, head + 0.11, 0.11, 7, 1.5 * Math.PI, 2 * Math.PI),
           [b, beam],
           [a, beam],
-          [a, head + 0.05],
         ],
         z - 0.19,
         0.38,
@@ -517,7 +530,7 @@ function barge(f: Form, r: typeof small, wide: number) {
 // One round stone that stands out of plaster whose face is at `o`.
 function cobble(f: Form, u: number, v: number, o: number, size: number, tone?: number) {
   const r = size * (0.88 + 0.24 * f.random())
-  f.use('stone', tone ?? [0x8a8b88, 0x9b9a93, 0x7c7f7f][Math.floor(f.random() * 3)])
+  f.use('stone', tone ?? [0x989790, 0xa4a298, 0x8d8c86][Math.floor(f.random() * 3)])
   const ringOf = (k: number, out: number) =>
     Array.from({ length: 9 }, (_, i): XYZ => {
       const a = (i / 9) * 2 * Math.PI + v * 9
@@ -1123,8 +1136,8 @@ function doors(f: Form) {
 }
 
 const potted = [
-  [-0.98, 1.75],
-  [1.02, 1.45],
+  [-1.08, 1.61],
+  [1.2, 1.69],
 ] as const
 function pots(f: Form) {
   for (const [x, z] of potted) {
@@ -1143,31 +1156,89 @@ function pots(f: Form) {
       ],
       16,
     )
+    // A young plant of a few thin stems, its leaves only at their ends.
+    for (let i = 0; i < 6; i++) {
+      const a = i * 2.4 + f.random(),
+        out = 0.05 + 0.13 * f.random(),
+        high = 0.24 + 0.2 * f.random()
+      const at = (t: number): XYZ => [
+        x + Math.sin(a) * out * t * t,
+        floor + 0.14 + high * t,
+        z + Math.cos(a) * out * t * t,
+      ]
+      f.use('wood', 0x4d4334)
+      f.tube([at(0), at(0.5), at(1)], 0.004, 5)
+      for (let j = 0; j < 17; j++) {
+        const b = 6.28 * f.random()
+        blade(
+          f,
+          at(0.45 + 0.55 * f.random()),
+          new Vector3(Math.sin(b), 0.5, Math.cos(b)),
+          0.048,
+          [0x33452a, 0x44583a, 0x576b45],
+        )
+      }
+    }
+  }
+}
+// Shrubs whose leaves the plate shows one by one. At the left a low broad dome of aucuba spreads
+// over its bare foot, and box grows behind the tree. At the right of the porch a taller one stands
+// before a close dark thicket.
+function shrubs(f: Form) {
+  const broad = [0x435438, 0x506345, 0x5f7253, 0x495b40]
+  for (const [x, z, r, y, h] of [
+    [-3.6, 1.35, 0.8, 0.2, 0.72],
+    [-2.85, 1.85, 0.62, 0.2, 0.62],
+    [-3.9, 0.65, 0.75, 0.16, 0.8],
+    [2.95, 2.2, 0.7, 0.35, 1.35],
+    [3.85, 2.55, 0.65, 0.25, 1.1],
+  ])
     shrub(f, {
       x,
       z,
-      y: floor + 0.13,
-      rx: 0.17,
-      rz: 0.17,
-      h: 0.42,
-      leaf: 0.045,
-      density: 900,
-      colours: [0x33452a, 0x44583a, 0x576b45],
-      crown: 0.8,
-      foot: 0.5,
+      y,
+      rx: r,
+      rz: r,
+      h,
+      square: 2.2,
+      crown: 0.85,
+      foot: 0.75,
+      leaf: 0.12,
+      density: 210,
+      colours: broad,
+      hang: 0.7,
     })
-  }
+  shrub(f, {
+    x: -2.2,
+    z: 2.2,
+    rx: 0.24,
+    rz: 0.24,
+    h: 0.75,
+    square: 2.4,
+    crown: 0.5,
+    leaf: 0.034,
+    density: 1500,
+    colours: [0x26341f, 0x2f3f27, 0x384a2e],
+  })
 }
-// Low wire netting before the bed at the left.
+// Low wire netting before the beds on both sides. At the left it passes behind the chestnut.
 function fence(f: Form) {
-  const line: P[] = [
+  const left: P[] = [
     [-4.5, 0.2],
-    [-4.35, 1.4],
-    [-3.9, 2.5],
-    [-3.2, 3.1],
-    [-2.25, 3.3],
+    [-4.5, 1.6],
+    [-4.0, 2.3],
+    [-3.2, 2.45],
+    [-2.25, 2.75],
   ]
-  f.use('metal', 0x5a605c)
+  const right: P[] = [
+    [2.2, 3.05],
+    [3.3, 3.3],
+    [4.7, 3.1],
+  ]
+  f.use('metal', 0x7d7f77)
+  for (const line of [left, right]) netting(f, line)
+}
+function netting(f: Form, line: P[]) {
   line.slice(1).forEach((b, i) => {
     const a = line[i],
       long = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -1186,22 +1257,29 @@ function fence(f: Form) {
   })
 }
 
-// Broad-leaved shrubs at the left of the porch and before the ring, darker ones at its right.
+// The thicket at the right of the porch, and loose shrubs round the back, where no source looks.
 export function oratoirePlants() {
-  for (const [x, z, r, h] of [
-    [-3.5, 1.75, 0.75, 0.95],
-    [-2.75, 2.35, 0.7, 0.8],
-    [-3.85, 0.7, 0.7, 0.9],
-    [-2.15, 2.65, 0.4, 0.55],
-  ])
-    bush(x, z, r, h, 0, false, 1.5)
-  for (const [x, z, r, h] of [
-    [2.75, 2.0, 0.8, 1.7],
-    [3.6, 1.3, 1.0, 2.3],
-    [3.3, 2.75, 0.75, 1.2],
-    [4.1, 0.2, 1.0, 2.6],
-  ])
-    bush(x, z, r, h, 0, false, 1.15)
+  // Upright and close, small dark leaves only: broad shrubs hung out over the steps.
+  grow(
+    'screen',
+    [
+      [4.2, 1.35, 2.5],
+      [3.95, 0.45, 2.6],
+      [4.75, 0.6, 2.7],
+      [4.9, 1.9, 2.2],
+      [4.2, -0.5, 2.5],
+      [3.75, 1.75, 1.9],
+      [4.55, 2.35, 1.8],
+      [5.4, 1.3, 2.4],
+    ].map(([x, z, h], i) => ({
+      x,
+      y: 0,
+      z,
+      size: 0.95 + 0.1 * Math.sin(3 * i),
+      height: h / 2.4,
+      turn: 1.7 * i,
+    })),
+  )
   const roll = dice(80, 3)
   for (let i = 1; i < 9; i++) {
     const a = Math.PI + (i * Math.PI) / 9,

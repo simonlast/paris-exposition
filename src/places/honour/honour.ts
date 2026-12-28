@@ -19,6 +19,7 @@ const staff = 0xe2e5e7,
   deep = lightKept ? staff : 0x94989b,
   // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
   black = 0x56595b,
+  hollow = 0x37362f,
   foot = 0xb9bab8,
   // The folds of the door walls are shallow and show as soft lines in A46338S.
   fold = lightKept ? staff : 0xa6aaac,
@@ -26,8 +27,14 @@ const staff = 0xe2e5e7,
   glassy = 0xe6d9b8
 // The screens are a greyer coat than the towers: the bright ribs send back about
 // six tenths of what the frame round them does in A47920, half in A46137S.
-const screen = new Color(silver).multiplyScalar(0.53).getHex()
-const shaded = new Color(screen).multiplyScalar(lightKept ? 0.75 : sidesLight).getHex()
+const screen = new Color(silver).multiply(new Color(0.46, 0.45, 0.425)).getHex()
+// Inside the openings A47920 is a warm dusty brown, a quarter as bright as the ribs, never black.
+// Light that is kept by the surfaces comes out far too low between such narrow ribs.
+const dusty = new Color(1, 0.93, 0.82)
+const shaded = new Color(screen)
+  .multiply(dusty)
+  .multiplyScalar(lightKept ? 1.45 : sidesLight)
+  .getHex()
 const { inner, pitch, run } = honourGate
 
 export const honour = () => finish('coat', gate)
@@ -56,7 +63,7 @@ function gate() {
         put('plinth', plinth, x, 0, z, foot)
         put('shaft-slots', () => shaft(true), x, 0, z, black)
         put('head', () => head(), x, 0, z, silver)
-        put('head-gaps', () => head(true), x, 0, z, black)
+        put('head-gaps', () => head(true), x, 0, z, hollow)
         put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)

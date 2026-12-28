@@ -534,7 +534,7 @@ const box = ([l, r, b, t]: readonly [number, number, number, number]) => [
 // The grounds of the panels and the work on them, for a face at z 0 about x 0.
 export function postCarving(f: Form, stone: number, wide = 1, limit = 9) {
   f.at(0, 0, -sunk, 0, () => {
-    f.use('stone', stone, 0.86)
+    f.use('stone', stone, 0.66)
     for (const p of postPanels)
       if (p[2] < limit)
         f.slab(
@@ -542,7 +542,7 @@ export function postCarving(f: Form, stone: number, wide = 1, limit = 9) {
           0,
           0,
         )
-    f.use('stone', stone, 1.06)
+    f.use('stone', stone, 1.12)
     for (const piece of chain) {
       if (Math.max(...piece.line.map((p) => p[1])) > limit) continue
       const narrow = (l: P[]) => l.map(([x, y]): P => [x * wide, y])
@@ -554,9 +554,9 @@ export function postCarving(f: Form, stone: number, wide = 1, limit = 9) {
 export function beamCarving(f: Form, stone: number) {
   f.at(0, 0, -sunk, 0, () => {
     const [l, r, b, t] = beamPanel
-    f.use('stone', stone, 0.86)
+    f.use('stone', stone, 0.66)
     f.slab(box([l - 0.004, r + 0.004, b - 0.004, t + 0.004]), 0, 0)
-    f.use('stone', stone, 1.06)
+    f.use('stone', stone, 1.12)
     // The laid out plate has 780 points to a metre and starts 0.169 m from the post.
     const at = (x: number, y: number): P => [0.198 + x / 780, 5 - y / 780]
     for (let k = -1; k < 7; k++) {

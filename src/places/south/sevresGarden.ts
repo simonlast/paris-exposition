@@ -686,7 +686,7 @@ function arm(k: number) {
             s < 0,
           ),
         )
-      ribbon(0.0075, false, z * 1.009, 0x87837a)
+      ribbon(0.0068, false, z * 1.009, 0xa5a197)
       ribbon(0.0045, true, z * 1.006, 0xf8f5ee)
     }
     if (which)
@@ -826,17 +826,16 @@ function water() {
         const [x, z] = [sin(2.4 * i), cos(2.4 * i)]
         return {
           x: r * x,
-          y: 1.375,
+          y: 1.36,
           z: r * z,
           size: 1 + 0.16 * sin(5.1 * i),
           height: height * (1 + 0.14 * sin(3.7 * i)),
           turn: 1.9 * i,
           tilt: new T.Vector3(lean * x, 1, lean * z).normalize(),
-          colour: [0x9a4334, 0x8c3a2e, 0xa7543e][i % 3],
+          colour: [0x8f3d2f, 0x7f342a, 0x9c4c39][i % 3],
         }
       })
-    grow('edged', bunch(17, 0, 0.44, 1.22, 0.12))
-    grow('edgedLeaf', bunch(11, 0.42, 0.5, 0.85, 0.4))
+    grow('slimEdged', bunch(20, 0, 0.44, 1.15, 0.16))
     const bed = full,
       shore = 1.93
     // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.

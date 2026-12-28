@@ -10,6 +10,7 @@ export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
   | 'limewash'
+  | 'gypsum'
   | 'roughcast'
   | 'tyrol'
   | 'mud'
