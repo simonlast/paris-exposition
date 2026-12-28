@@ -3950,7 +3950,17 @@ export async function glOver(
     wrong: told as ReadonlySet<string>,
     read,
     /** Packs pictures at rest in blocks, see `packSome`. */
-    pack: Object.assign(packSome, { told: packs, ready: pack?.ready ?? Promise.resolve() }),
+    pack: Object.assign(packSome, {
+      told: packs,
+      ready: pack?.ready ?? Promise.resolve(),
+      /** How many bytes on the card wait to be packed. */
+      owed() {
+        let bytes = 0
+        for (const p of loose)
+          if (p.format.startsWith('rgba8unorm') && mayPack(p, 30)) bytes += weight(p)
+        return bytes
+      },
+    }),
     idle: () => queue.onSubmittedWorkDone(),
   }
 }
