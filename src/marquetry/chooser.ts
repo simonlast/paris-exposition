@@ -12,7 +12,7 @@ import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ran
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
 import { notches } from './notches.ts'
-import type { Shape, Store, Wants } from './store.ts'
+import { gaping, sooned, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
 // what changed takes the processor longer the more detail there is, while a card looks
@@ -539,7 +539,7 @@ fn consider(copy:u32,i:u32){
         let asks=look.flat<=0.||by>5.;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
-        if(asks&&s.state==0u&&by*s.sooner>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
+        if(asks&&s.state==0u&&max(by,min(${gaping}.,by*s.sooner))>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
           let n=atomicAdd(&tally[2],1u);
           if(n<${asks}u){
             atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -2279,7 +2279,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const real = new Float32Array(got.buffer, got.byteOffset, got.length)
         const by = Float32Array.from({ length: asks }, (_, i) => {
           const at = header + most + 2 * i
-          return (real[at + 1] / rank) * steps.real()[8 * got[at] + 6]
+          return sooned(real[at + 1] / rank, steps.real()[8 * got[at] + 6])
         })
         by.sort()
         one.least = by[Math.floor(asks * (1 - (0.8 * asks) / many))]

@@ -182,6 +182,14 @@ export function soonerOf(
   })
 }
 
+/**
+ * From so many times rougher than it should be a step is a hole that anybody sees, such as a wall that
+ * stands open at its corner. Nothing that is missed less may come before that, however wrong its shape.
+ */
+export const gaping = 32
+/** What a step counts for that is `by` times rougher than it should be: never for less than that. */
+export const sooned = (by: number, sooner: number) => Math.max(by, Math.min(gaping, by * sooner))
+
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
   const { count, begin, step } = pieces
@@ -1096,8 +1104,7 @@ export function storeOf(
     askUnder(shape as Inner, step, by, who, rank)
   }
   // An outline that all else waits for stays before all else.
-  const rankOf = ({ sooner }: Shape, step: number, by: number) =>
-    by >= gapsGo ? by : Math.min(0.99 * gapsGo, by * sooner[step])
+  const rankOf = ({ sooner }: Shape, step: number, by: number) => sooned(by, sooner[step])
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
    * They wait for as long as it takes. With `keep` they also stay while anything else can go,
@@ -1115,7 +1122,10 @@ export function storeOf(
       const some = (!shape.gone && steps(shape)) || []
       const roughness = roughnessIn(some)
       const ranks = new Map(
-        some.map((step) => [step, rankOf(shape, step, soonest * roughness(shape, step))]),
+        some.map((step) => [
+          step,
+          first * soonest * rankOf(shape, step, roughness(shape, step) / first),
+        ]),
       )
       // What others stand on comes before them. Simpler steps have lower numbers.
       for (const step of [...ranks.keys()].sort((a, b) => b - a))
