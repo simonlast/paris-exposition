@@ -154,15 +154,16 @@ export const exposureGLSL = `
      heap[cell]+=worth*(1.-fract(place));heap[cell+1]+=worth*fract(place);
     }
     if(land<.02)return vec2(${f(walkHold)}/(2.*unit));
-    // An empty step may not run off to infinity: nought times that is no number. The software browser then lost both
-    // limits below, and views with little sky came out up to a stop too bright in our own pictures.
+    // An empty step runs off to infinity here, and nought times that is no number, so views with little sky lose both
+    // limits below, on a Mac as in the software browser. The brightness of the walk was chosen that way. With the step
+    // clamped the limits hold, and Moser's garden comes out at 69 % of it: the rule has to be set anew together with that.
     vec2 bright=vec2(8.),top=vec2(8.),below=vec2(0.);
     for(int k=0;k<${cells};k++){
      vec2 upTo=below+heap[k],wide=max(heap[k],vec2(1e-6));
      vec2 one=vec2(lessThan(below,.88*count))*vec2(greaterThanEqual(upTo,.88*count));
      vec2 two=vec2(lessThan(below,.97*count))*vec2(greaterThanEqual(upTo,.97*count));
-     bright=mix(bright,exp2((float(k)-.5+clamp((.88*count-below)/wide,0.,1.))*${f(12 / (cells - 1))}-9.),one);
-     top=mix(top,exp2((float(k)-.5+clamp((.97*count-below)/wide,0.,1.))*${f(12 / (cells - 1))}-9.),two);
+     bright=mix(bright,exp2((float(k)-.5+(.88*count-below)/wide)*${f(12 / (cells - 1))}-9.),one);
+     top=mix(top,exp2((float(k)-.5+(.97*count-below)/wide)*${f(12 / (cells - 1))}-9.),two);
      below=upTo;
     }
     vec2 middle=exp(sum/count);
