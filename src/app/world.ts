@@ -99,7 +99,7 @@ import pools from '../baked/pools.json' with { type: 'json' }
 import streets from '../baked/streets.json' with { type: 'json' }
 import { clearUp, owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
-import { lateShapes } from '../renderer/late'
+import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
@@ -494,6 +494,10 @@ export async function world(
   let siteWaits = false
   // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
   let shown = true
+  /** Ends at once if nobody waits for a photograph, and otherwise when it shows, after 12 s at the most. */
+  const photographShown = async () => {
+    for (let n = 0; n < 120 && !shown; n++) await new Promise((done) => setTimeout(done, 100))
+  }
   // Set once the large shadow map has all that a photograph shows of it.
   let shaded = false
   // From here on the parts are drawn together. They keep their own switches.
@@ -515,9 +519,7 @@ export async function world(
   // that is in view and that the door waits for has come.
   // Nor does it come beside a photograph that somebody waits for.
   const mayOutline = fromTheGate
-    ? Promise.all([library?.whole, leavesLit]).then(async () => {
-        for (let n = 0; n < 100 && !shown; n++) await new Promise((done) => setTimeout(done, 100))
-      })
+    ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
     : undefined
   const outlining =
     library && opening && outlineFile && !thrifty
@@ -625,6 +627,20 @@ export async function world(
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera, 4, library?.free)
+  // While somebody waits for a photograph only what is close enough to show in it is fetched.
+  const inTurn = (list: Late[]) => {
+    for (const ready of new Set(list.map(({ ready }) => ready))) {
+      const all = list.filter((late) => late.ready === ready)
+      const shows = ({ balls, reach }: Late) =>
+        balls.some((ball) => ball.distanceToPoint(camera.position) / camera.zoom <= reach)
+      const mine = async () => {
+        if (!all.some(shows)) await photographShown()
+        return ready()
+      }
+      for (const late of all) late.ready = mine
+    }
+    return list
+  }
   // Whether shadows still lack what came late.
   let complete = false
   let sendRest =
@@ -635,10 +651,10 @@ export async function world(
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
-        late.add(...lateBeds(prepare))
+        late.add(...inTurn(lateBeds(prepare)))
         await late.start()
       }
-      late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      late.add(...inTurn(lateStatues(statues, renderer, prepare, kept || undefined)))
       await Promise.all([late.start(), plants()])
       complete = true
       window.dispatchEvent(new Event('picture'))
