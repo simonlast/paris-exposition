@@ -131,6 +131,18 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
     garden.walk(() => 16.7, 60, 300, 5000),
     1,
   )
+  // Whoever comes back to the garden needs no slow pictures again to find out.
+  garden.setsOff(8000, 110)
+  assert.equal(garden.stages.stage(), 0)
+  // After a while all dots are tried there once more. Where they do after all, that is forgotten.
+  garden.walk(() => 16.7, 60, 110, 8000, 0)
+  garden.setsOff(80_000, 110)
+  assert.equal(garden.stages.stage(), 1)
+  garden.walk(() => 16.7, 60, 110, 80_000, 0)
+  garden.setsOff(90_000, 300)
+  garden.setsOff(91_000, 300)
+  garden.setsOff(92_000, 108)
+  assert.notEqual(garden.stages.stage(), 0)
   // A burst while something loads has quick pictures too, and one without a leap is no reason either.
   const bridge = make()
   bridge.walk(() => 16.7, 10, 0)
