@@ -113,6 +113,9 @@ const patience = 30
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
+// But what they have drawn in full from however far away may take the card longer than all the rest. Whoever
+// flies on asks for something in every picture, so there such gaps are filled as well, so many bytes at a time.
+const aLittle = 2.5e5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -877,8 +880,9 @@ export function storeOf(
     }
   }
   /** Asks for what is missing in steps that came with gaps, for when nobody waits for anything else. */
-  function mend(bytes: number) {
-    for (const shape of gappy) {
+  function mend(bytes: number, which: Iterable<Inner> = gappy, by = 1e-3) {
+    for (const shape of which) {
+      if (!gappy.has(shape)) continue
       const { begin, here, place } = shape
       for (let s = 0; s < here.length && bytes > 0; s++) {
         if (!here[s] || mending.has(nameOf(shape, s))) continue
@@ -887,11 +891,35 @@ export function storeOf(
         if (!gap) continue
         mending.add(nameOf(shape, s))
         bytes -= shape.bytes[s]
-        want({ shape, step: s, by: 1e-3, call: Infinity, who: 'gaps' })
+        want({ shape, step: s, by, call: Infinity, who: 'gaps' })
       }
     }
   }
   const mending = new Set<number>()
+  let heavy: Inner[] = [],
+    weighed = -1
+  /** Shapes that are drawn finer than anyone needs because of their gaps, those first that waste most. */
+  function wasteful(reader: Reader) {
+    if (reader.heard() !== weighed) {
+      weighed = reader.heard()
+      const waste = new Map<Inner, number>()
+      for (const shape of gappy) {
+        let sum = 0
+        shape.lean?.forEach((on, s) => on && !reader.uses(shape, s) && (sum += shape.bytes[s]))
+        if (sum) waste.set(shape, sum)
+      }
+      heavy = [...waste].sort((a, b) => b[1] - a[1]).map(([shape]) => shape)
+    }
+    return heavy
+  }
+  function fillGaps() {
+    if (!gappy.size || !store.mends || probe?.gaps) return
+    if (calls - wished > settled && !store.waits()) {
+      if (!store.crowded()) mend(1e6)
+    } else if (store.reader && !mending.size && !coming.length && !urges && store.spare() > 0)
+      // Behind what is plainly missed, and before what is only fetched ahead.
+      if (![...asked, ...came].some(({ by }) => by > plainly)) mend(aLittle, wasteful(store.reader), 1)
+  }
 
   function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
     if (!store.counts) return
@@ -1253,8 +1281,7 @@ export function storeOf(
     }
     const until = performance.now() + long
     calls++
-    if (gappy.size && store.mends && !probe?.gaps && calls - wished > settled && !store.waits())
-      if (!store.crowded()) mend(1e6)
+    fillGaps()
     if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
