@@ -7,7 +7,7 @@ function hash(x: number, y: number, z: number) {
   const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453
   return n - Math.floor(n)
 }
-function noise(x: number, y: number, z: number) {
+export function noise(x: number, y: number, z: number) {
   const [i, j, k] = [x, y, z].map(Math.floor)
   const ease = (t: number) => t * t * (3 - 2 * t)
   const [u, v, w] = [ease(x - i), ease(y - j), ease(z - k)]
