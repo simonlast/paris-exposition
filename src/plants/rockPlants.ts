@@ -100,7 +100,7 @@ export function spottedLaurel(w: Weave) {
 export function overhangingLaurel(w: Weave) {
   const deep: Rgb = [0.05, 0.068, 0.04],
     pale: Rgb = [0.2, 0.235, 0.15]
-  const heads = 88
+  const heads = 124
   for (let k = 0; k < heads; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.3),
@@ -136,10 +136,10 @@ export function overhangingLaurel(w: Weave) {
           .clone()
           .add(V(w.jit(0.35), 0, w.jit(0.35)))
           .normalize(),
-        0.082 + 0.04 * w.rnd(),
-        0.034 + 0.011 * w.rnd(),
+        0.074 + 0.038 * w.rnd(),
+        0.032 + 0.011 * w.rnd(),
         mix(deep, pale, Math.min(1, 0.15 + 0.85 * w.rnd() * (1.2 - 0.6 * open))),
-        (0.3 + 0.7 * smooth(1.1 - 0.7 * open)) * (1 - 0.45 * s * s * s),
+        (0.3 + 0.7 * smooth(1.1 - 0.7 * open)) * (1 - 0.6 * s * s * s),
         0.1,
       )
     }

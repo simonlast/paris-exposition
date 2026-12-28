@@ -1224,16 +1224,18 @@ function bed(f: Form) {
     const t = i / along,
       k = Math.min(left.length - 2, Math.floor(t * (left.length - 1))),
       part = t * (left.length - 1) - k,
-      a = from + (to - from) * t
+      a = from + (to - from) * t,
+      // It thins out short of the netting, now more, now less, and draws no line.
+      short = i % along ? 0.88 + 0.09 * f.random() : 0.9
     const [p, q] = [left[k], left[k + 1]]
     const rim = [p[0] + (q[0] - p[0]) * part, p[1] + (q[1] - p[1]) * part],
       wall = [Math.cos(a) * 3.05, ring.z + Math.sin(a) * 3.05]
     return Array.from({ length: across + 1 }, (_, j): XYZ => {
       const s = j / across
       return [
-        wall[0] + (rim[0] - wall[0]) * s,
-        j === across ? 0 : 0.14 - 0.08 * s + 0.03 * (f.random() - 0.5),
-        wall[1] + (rim[1] - wall[1]) * s,
+        wall[0] + (rim[0] - wall[0]) * s * short,
+        j === across ? -0.01 : 0.14 - 0.08 * s + 0.03 * (f.random() - 0.5),
+        wall[1] + (rim[1] - wall[1]) * s * short,
       ]
     })
   })
@@ -1294,40 +1296,39 @@ export function oratoirePlants() {
       turn: 1.7 * i,
     })),
   )
-  // Laurels whose leaves the plate shows one by one, pale where they catch the sky over dark gaps.
-  // They stand at the right of the porch before the thicket, with their feet in the ground: pressed
-  // flat, their leaves would lie like a mat.
-  const laurels = [
-    [2.95, 2.2, 0.66, 1.62],
-    [3.85, 2.55, 0.66, 1.3],
-  ].flatMap(([x, z, r, top], k) =>
-    Array.from({ length: 7 }, (_, i) => {
-      const a = 2.39996 * i + k,
-        out = Math.sqrt(i / 7),
-        size = 0.8 + 0.08 * Math.sin(5 * i + k)
-      return {
-        x: x + Math.cos(a) * r * out,
-        y: top * (1 - 0.35 * out * out) - 2.3 * size,
-        z: z + Math.sin(a) * r * out,
-        size,
-        height: size,
-        turn: 1.7 * i + k,
-      }
-    }),
-  )
-  grow('laurel', laurels)
-  // At the left one broad close bush, which hangs over the netting with the dark beneath it.
+  // Broad-leaved bushes whose leaves the plate shows one by one. At the left one close low mound, which
+  // hangs over the netting with the dark beneath it. At the right of the porch a looser and darker one,
+  // as high as a man, before the thicket.
+  const mound = [
+    [-3.75, 1.75, 0.27, 1.25],
+    [-3.0, 1.95, 0.2, 1.1],
+    [-3.4, 1.95, 0.26, 1.05],
+    [-4.1, 1.05, 0.27, 1.3],
+    [-3.3, 1.35, 0.36, 1.25],
+    [-3.95, 0.4, 0.3, 1.3],
+    [-2.75, 1.45, 0.2, 1.05],
+    [-3.6, 0.7, 0.38, 1.25],
+  ]
+  const tall = [
+    [2.95, 2.25, 0.05, 1.05],
+    [3.1, 1.9, 0.5, 1.15],
+    [3.5, 2.5, 0.1, 1.15],
+    [3.55, 2.1, 0.65, 1.2],
+    [4.05, 2.6, 0.15, 1.1],
+    [4.1, 2.2, 0.55, 1.15],
+    [3.3, 1.75, 0.95, 1.0],
+  ]
   grow(
     'overhangingLaurel',
-    [
-      [-3.75, 1.75, 0.3, 1.35],
-      [-3.0, 1.95, 0.22, 1.2],
-      [-4.1, 1.05, 0.3, 1.4],
-      [-3.3, 1.3, 0.42, 1.4],
-      [-3.95, 0.4, 0.34, 1.4],
-      [-2.75, 1.45, 0.24, 1.1],
-      [-3.6, 0.7, 0.45, 1.3],
-    ].map(([x, z, y, size], i) => ({ x, y, z, size, height: size * 0.85, turn: 1.9 * i })),
+    [...mound, ...tall].map(([x, z, y, size], i) => ({
+      x,
+      y,
+      z,
+      size,
+      height: size * 0.85,
+      turn: 1.9 * i,
+      shade: i < mound.length ? 0 : 0.4,
+    })),
   )
   const roll = dice(80, 3)
   for (let i = 1; i < 9; i++) {
