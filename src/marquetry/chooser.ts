@@ -2022,7 +2022,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
         // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
-        if (twice && !same && !blocked && last!.shown.length === to.shown.length && holds(sight!)) {
+        // The last choice is forgotten where a list gets a new size, though what shows is still known.
+        const alike = last?.shown.length === to.shown.length
+        if (twice && !same && !blocked && alike && holds(sight!)) {
           served++
           told.served++
           serves.goes(sight!)
