@@ -4,6 +4,6 @@
 
 `fromAbove` in `src/plants/bedding.ts` took more than half of the light between 8 and 34 m up. It was made against lawns as pale as gravel seen from the air. Without it the lawn sends 0.237 from 45 m and is the same grass, but from 110 m lawns are hard to tell from the paths.
 
-The photograph from straight above of 24 May 1925 (A-144, `plan-1925.jpg`) shows every lawn of the esplanade much darker than the paths, nearly as dark as the trees. That film makes green darker than the eye does. So something of the cut stays: about a third in place of more than half, spread from 6 to 60 m so that nobody sees it happen.
+The photograph from straight above of 24 May 1925 (A-144, `plan-1925.jpg`) shows every lawn of the esplanade much darker than the paths, nearly as dark as the trees. That film makes green darker than the eye does. So something of the cut stays.
 
-Open: the same photograph speaks for darker lawns close by too. That changes many comparisons and needs photographs taken on foot.
+On foot the lawns were too pale. In photographs a sunlit lawn gives .46 of the light of the path beside it on average (A45591S .64, A45500 .28, A45409S .17, A47891 .50, A47096S .73 against stone slabs), and the walk's gave .67 to .83. Round 7 of the comparisons darkens them by about a quarter (`muted`), and livens their patches. Both changes go together here: darker close by, and from the air only a sixth less in place of more than half, spread from 6 to 60 m so that nobody sees it happen.
