@@ -1299,10 +1299,7 @@ export async function world(
     if (gone < 12_000) {
       if (told && told.rough > 0.02 * told.seen) return 'shapes'
       if (soft?.lacks()) return 'its light'
-      if (!roomsLit) {
-        askForLight()
-        return 'light of the rooms'
-      }
+      if (!roomsLit) return 'light of the rooms'
     }
     if (gone < 1500 && plain()) return 'finer shapes'
     smooth ??= now
@@ -1354,6 +1351,8 @@ export async function world(
       since = performance.now()
       smooth = undefined
       shown = !lens
+      // Its light comes beside its shapes, and not only once these stand.
+      if (lens) askForLight()
     }
     last = here
     // Another part of a photograph lacks other shapes, but it has been shown already.
@@ -1442,7 +1441,7 @@ export async function world(
       for (let n = 0; n < 180 && on() && joined?.store()?.waits(); n++)
         await new Promise((done) => setTimeout(done, 16))
       if (!on()) return
-    }
+    } else askForLight()
     const { x, y, z, yaw, pitch } = next
     expect({ x, y, z, yaw, pitch })
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
