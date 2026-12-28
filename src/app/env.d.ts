@@ -50,10 +50,13 @@ declare module 'virtual:crowns' {
 }
 
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
-// the slices of rooms further off as a second file, with those that the first has softened (`soft`).
+// the slices of rooms further off in more files, with those that the first has softened (`soft`). Each
+// of these tells the ground that it lights, `around`: from x and z to x and z.
 declare module 'virtual:bounce' {
   type Run = [from: number, to: number]
-  const parts: { url: string; runs?: Run[]; soft?: Run[] }[]
+  type Around = [x: number, z: number, toX: number, toZ: number]
+  type Far = { url: string; runs: Run[]; around: Around }
+  const parts: [{ url: string; runs?: Run[]; soft?: Run[] }, ...Far[]]
   export default parts
 }
 
