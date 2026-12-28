@@ -10,8 +10,10 @@ Proved there: pages opened in the air had 7,150 steps that were drawn for others
 
 ## Changed
 
-- Shapes that are drawn finer than anyone needs because of their gaps are filled in motion as well, those first that waste most: 250 KB a picture and 64 steps on their way at the most, behind what is plainly missed and before what is only fetched ahead (`fillGaps` in `src/marquetry/store.ts`).
-- Not while the file of a place is coming, nor without room to spare. Gaps in what is needed so finely anyway do no harm, and wait for a quiet moment as before.
+- As long as more than 12 million triangles are chosen for the eye, which happens nowhere once all shapes are whole, gaps get a quarter of what each picture takes in, 250 KB at least, whatever else is missing (`burdened`, `fillGaps` in `src/marquetry/store.ts`). Up to 192 steps are on their way at once.
+- Only in shapes that are drawn finer than anyone needs, those first that waste most. All other gaps wait for a quiet moment as before.
+
+The first try (gaps-1) put them behind what is plainly missed, and not while a file is coming. On the Mac mini nothing was filled in the first 16 to 20 s from the air: something always came first.
 
 `renderProbe.gaps = true` keeps all gaps.
 

@@ -241,30 +241,38 @@ test('The file of outlines takes along what a shape needs to look like itself', 
   assert.ok(along.length < pieces.begin.length - 1, 'and not the finest')
 })
 
-test('What has gaps and is drawn too fine for them is filled in motion too, and what is needed so waits', async () => {
+test('Gaps that have too much drawn are filled whatever else is missing, but only where they cost', async () => {
   const { drawn, part } = await open()
-  for (const near of [false, true]) {
+  for (const [burdened, near] of [
+    [true, false],
+    [true, true],
+    [false, false],
+  ]) {
     const { store, shape } = await shop(async ({ part: n, from, which }) =>
       readAlone(pieces, which, await part(n), from),
     )
     let heard = 0
+    // With `near` all of it is needed as fine as it is drawn.
     Object.assign(store.reader, { uses: () => near, heard: () => heard })
-    const other = await store.add(head.slice(), inMemory)
+    store.burdened = burdened
+    store.mends = false
+    // Another shape is missed all the time and never comes.
+    let comes = true
+    const other = await store.add(head.slice(), (...at) =>
+      comes ? inMemory(...at) : new Promise(() => {}),
+    )
+    comes = false
     store.bringDrawn(1, () => drawn.get(7))
-    // The other shape has no such file.
-    let next = 0
-    const lean = () => shape.lean?.some((on) => on)
+    const lean = () => !!shape.lean?.some((on) => on)
     let had = false
     for (let i = 0; i < 50; i++, heard++) {
-      // Somebody asks for something in every picture, as in flight.
-      while (next < all.length && other.state[all[next]]) next++
-      if (next < all.length) store.ask(other, all[next], 1.5)
+      store.ask(other, all[i % all.length], 50)
       store.load(4e6)
-      had ||= !!lean()
+      had ||= lean()
       await new Promise((done) => setTimeout(done))
     }
     assert.ok(had)
-    assert.equal(!!lean(), near)
-    assert.equal(store.gaps(), near)
+    assert.equal(lean(), !burdened || near)
+    assert.equal(store.gaps(), !burdened || near)
   }
 })
