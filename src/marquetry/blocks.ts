@@ -417,7 +417,7 @@ export function blockPacker(device: GPUDevice, tries = 4) {
         // The rows of a copy begin at every 256th byte, which are 16 blocks or 64 dots.
         const wide = Math.ceil(blocks(lw) / 16) * 16
         // Small enough to pass beside a frame.
-        const rows = Math.max(4, Math.floor((1 << 16) / lw) & ~3)
+        const rows = Math.max(4, Math.floor((1 << 14) / lw) & ~3)
         for (let y = 0; y < lh; y += rows)
           regions.push({
             level,
