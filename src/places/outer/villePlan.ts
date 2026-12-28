@@ -230,9 +230,10 @@ export const elms = [
 ]
 // Edging, grass and hedge between the garden and the gravel square by the river, across the feet
 // of A45409S.
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
+export const strip = { left: 40.25, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
+// It ends against the cheeks of the middle door.
 export const kerb = {
-  x: 41.2,
+  x: 40.05,
   runs: [
     [-11.7, -7.25],
     [-4.55, -0.3],
@@ -270,6 +271,39 @@ export const vin = {
     [68.8, 1.9, 215],
     [69.6, 0.4, 20],
   ] as readonly (readonly [number, number, number])[],
+}
+// The garden rises to the pavilion: with the camera of A45409S its brick kerb stands .25 m over the beds,
+// and the gravel behind the kerb lies level with the doors. The beds stay level here, so that the
+// path climbs between their end and the kerb, in 3.5 m where the slope was longer.
+export const slope = {
+  // Between the cheeks of the middle door the path runs up to the steps.
+  gap: [-7.2, -4.6],
+  kerb: 0.25,
+  court: 0.42,
+  foot: 43.55,
+  west: 33.2,
+  south: 1.3,
+  north: -14.5,
+}
+const ease = (t: number) => {
+  const c = Math.min(1, Math.max(0, t))
+  return c * c * (3 - 2 * c)
+}
+export function villeRise(u: number, v: number) {
+  const { kerb: low, court, foot, west, south, north } = slope
+  if (u > foot || u < west || v < north - 0.1 || v > south + 2.6) return 0
+  const climb = u > kerb.x ? low * ease((foot - u) / (foot - kerb.x)) : low
+  // Behind the bricks it is a step, on the lawn beside them it runs through.
+  const step = v < -0.3 ? 0.05 : 1.3
+  const way = v > slope.gap[0] && v < slope.gap[1]
+  if (way) return climb * ease((u - west) / 2)
+  const flat = climb + (court - low) * ease((kerb.x - u) / step)
+  return flat * ease((u - west) / 2) * (1 - ease((v - south) / 2.6))
+}
+export function villeHeight(x: number, z: number) {
+  const a = (origin.bearing * Math.PI) / 180
+  const [dx, dz] = [x - origin.x, z - origin.z]
+  return villeRise(dx * Math.cos(a) + dz * Math.sin(a), dz * Math.cos(a) - dx * Math.sin(a))
 }
 export function villeHit(x: number, z: number, pad: number) {
   const [u, v] = [Math.abs(x), z]

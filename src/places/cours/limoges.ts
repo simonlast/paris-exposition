@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { grow, thicket, type Seedling } from '../../plants/bedding.ts'
+import { grow, type Seedling } from '../../plants/bedding.ts'
 import { grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { paintedForm, painting } from '../../kit/paintings.ts'
 import { group } from '../../kit/kit.ts'
@@ -1000,28 +1000,45 @@ export function limogesGarden() {
   grow('feather', row)
   // Low round shrubs of small leaves with cream edges, dark inside and under the brim. A45563S.
   const [twigs, rosettes]: Seedling[][] = [[], []]
-  for (const [u, v] of balls)
+  for (const [u, v] of balls) {
+    // Close dark twigs make the body, the pale leaves only stand on it.
+    shorn(
+      u,
+      0.04,
+      v,
+      [
+        [0.09, 0],
+        [0.15, 0.05],
+        [0.165, 0.11],
+        [0.12, 0.18],
+        [0, 0.21],
+      ],
+      0.45,
+      false,
+      0.3,
+    )
     for (let i = 0; i < 84; i++) {
-      const outer = i >= 26,
-        n = outer ? 58 : 26,
-        k = outer ? i - 26 : i
+      const outer = i >= 34,
+        n = outer ? 50 : 34,
+        k = outer ? i - 34 : i
       const turn = 2.39996 * i,
         up = 1 - (k + 0.5) / n,
         out = Math.sqrt(1 - up * up)
-      const reach = outer ? 0.15 + 0.03 * r() : 0.07
+      const reach = outer ? 0.165 + 0.025 * r() : 0.15
       const tilt = new T.Vector3(out * Math.cos(turn), up + 0.15, out * Math.sin(turn)).normalize()
-      const size = outer ? 0.55 + 0.25 * r() : 0.6 + 0.2 * r()
+      const size = outer ? 0.34 + 0.18 * r() : 0.4 + 0.15 * r()
       ;(outer ? rosettes : twigs).push({
         x: u + reach * out * Math.cos(turn),
-        y: 0.05 + reach * 1.1 * up,
+        y: 0.05 + reach * 1.05 * up,
         z: v + reach * out * Math.sin(turn),
         size,
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.45 * (1 - up) ** 2 : 0.4,
+        shade: outer ? 0.12 + 0.5 * (1 - up) ** 2 : 0.4,
       })
     }
+  }
   grow('privetSprig', twigs)
   grow('creamleaf', rosettes)
   for (const [u, v] of bays) {
@@ -1032,12 +1049,6 @@ export function limogesGarden() {
       profile.push([0.265 * Math.sin(a) ** 0.8, 1.37 - 0.155 * Math.cos(a)])
     }
     shorn(u, 0.04, v, profile, 0.05, 'baySprig')
-  }
-  // Low leaves round the foot of the peacock, and four chairs left in a row. A47895S.
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 2 * Math.PI + 0.4 * r()
-    const [u, v] = [peacock.x + 0.62 * Math.cos(a), peacock.z + 0.62 * Math.sin(a)]
-    thicket('foliage', [u - 0.12, v], [u + 0.12, v], 3, { size: 0.4, depth: 0.25 })
   }
   // Leaves over the pot by the café's door.
   grow(
@@ -1051,7 +1062,8 @@ export function limogesGarden() {
       turn: 6.3 * r(),
     })),
   )
-  // Chairs under the parasols, and the stacks beside the trunk. A47895S.
+  // Chairs under the parasols, the stacks beside the trunk and four left in a row. A47895S. The leaves
+  // round the peacock's fountain wait for the fountain: alone they were loose twigs on the lawn.
   for (const [u, v, way] of [
     [-3.95, 10.35, 70],
     [-2.9, 10.55, -60],
@@ -1064,5 +1076,5 @@ export function limogesGarden() {
     [1.35, 9.75, 14],
   ])
     chair('stacked', u, v, way, 0)
-  for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0)
+  for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0, 0x94897a)
 }

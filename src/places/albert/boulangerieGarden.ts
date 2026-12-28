@@ -1,7 +1,7 @@
 import { grow } from '../../plants/bedding.ts'
 import type { Form } from '../cours/form.ts'
 import { chair } from '../../kit/furniture/index.ts'
-import { folding } from './aubergeGarden.ts'
+import { folding } from './folding.ts'
 import { hall, pillar, pillars, tables } from './boulangeriePlan.ts'
 
 // Tables, chairs, price cards and pots before the bakery, from A47999.

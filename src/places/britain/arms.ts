@@ -110,12 +110,24 @@ function blue({ boss, band }: Surface) {
   boss(132, 104, 26, 33, 1.63, 1.74, Math.PI, Math.PI * 1.5)
   band(ellipse(132, 104, 29.75, 36.9), 3.6, 0.52, 2.35)
   const scroll = (x: number) => 151.2 + 0.00257 * (x - 132) ** 2
-  band(
-    Array.from({ length: 31 }, (_, i) => [36 + 6.4 * i, scroll(36 + 6.4 * i)]),
-    5.41,
-    -0.18,
-    2.51,
-  )
+  // The ribbon lies in folds: a long middle piece, a shorter one tucked behind it on either side,
+  // and then one in front again.
+  for (const [from, to, low, z] of [
+    [-38, 38, 0, 0.5],
+    [-59, -37, 2.5, -0.9],
+    [37, 59, 2.5, -0.9],
+    [-97, -61, 0, 0.4],
+    [61, 97, 0, 0.4],
+  ])
+    band(
+      Array.from({ length: 11 }, (_, i): Point => {
+        const x = 132 + from + ((to - from) * i) / 10
+        return [x, scroll(x) + low]
+      }),
+      5.6,
+      z,
+      2.51,
+    )
   for (const s of [-1, 1]) {
     band(
       [
@@ -131,7 +143,7 @@ function blue({ boss, band }: Surface) {
       -0.08,
       2.54,
     )
-    for (const k of [29, 48, 84]) {
+    for (const k of [37.6, 61.4, 84]) {
       const x = 132 + k * s
       band(
         [
@@ -871,10 +883,10 @@ function shadow({ boss, band, form }: Surface) {
 }
 export function britishArms() {
   for (const [name, colour, draw] of [
-    ['blue', 0x858198, blue],
+    ['blue', 0x6f7d92, blue],
     ['red', 0xa37468, red],
     ['gold', 0xcbb084, gold],
-    ['pale', 0xd7d4ce, pale],
+    ['pale', 0xe6e2d4, pale],
     ['shadow', 0x544435, shadow],
   ] as const)
     relief(

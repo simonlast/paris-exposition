@@ -442,6 +442,8 @@ export function homeGlass() {
 }
 
 const seat = { r: 1.78, wall: 0.16, planter: 2.34 }
+// Where the four posts stand on the round of the seat.
+const posts = [1.094, 1.6, 2.067, 2.508]
 function deck(f: Form) {
   const n = 36
   const arc = (from: number, to: number, count: number, fn: (a: number, b: number) => void) =>
@@ -530,8 +532,7 @@ function deck(f: Form) {
     [middle + 1.1, floor, 0.95],
     [middle - 1.1, floor, 0.95],
   )
-  // Four round-headed posts with two rails between them.
-  const posts = [0.46, 0.83, 1.21, 1.65].map((k) => k * (Math.PI / 2) * 1 + 0.35)
+  // Four round-headed posts with two rails between them, not evenly set.
   for (const a of posts) {
     const [x, , z] = rim(seat.r - seat.wall / 2, a, 0)
     f.use('limewash', white)
@@ -566,10 +567,10 @@ function deck(f: Form) {
   // The high wall that closes the terrace on the right, round at its end.
   f.use('limewash', ochre)
   const high = (a: number) => {
-    const t = clamp((0.79 - a) / 0.16)
+    const t = clamp((0.84 - a) / 0.16)
     return terrace + 0.42 + 0.44 * Math.sqrt(1 - (1 - t) ** 2)
   }
-  arc(-0.02, 0.79, 16, (a, b) => {
+  arc(-0.02, 0.84, 17, (a, b) => {
     const [p, q] = [high(a), high(b)]
     f.quad(
       rim(round + 0.04, b, bed),
@@ -591,10 +592,10 @@ function deck(f: Form) {
     )
   })
   f.quad(
-    rim(round - 0.14, 0.79, terrace),
-    rim(round + 0.04, 0.79, terrace),
-    rim(round + 0.04, 0.79, high(0.79)),
-    rim(round - 0.14, 0.79, high(0.79)),
+    rim(round - 0.14, 0.84, terrace),
+    rim(round + 0.04, 0.84, terrace),
+    rim(round + 0.04, 0.84, high(0.84)),
+    rim(round - 0.14, 0.84, high(0.84)),
   )
   for (const x of [-0.42, 0.42]) chair(f, x + 0.03, 0.85, x * 30)
 }
@@ -652,14 +653,13 @@ const rope = (f: Form, a: XYZ, b: XYZ, sag: number, r = 0.008) =>
   )
 function bridge(f: Form) {
   const [l, r, near, far] = gangway.landing
-  const { top, foot, wide } = gangway
+  const { top, start, foot, wide } = gangway
   const [, end] = fromHome(...foot)
   const low = walkLevel(end) + 0.05
   f.use('wood', 0xcfc7b4)
   for (const z of range(near + 0.06, far - 0.06, 11))
     f.box((l + r + 0.55) / 2, top - 0.03, z, r - l + 0.55, 0.03, 0.105, 0.004)
   f.box((l + r) / 2, top - 0.17, far - 0.05, r - l, 0.14, 0.07)
-  const start: P = [r + 0.1, 3.75]
   const [dx, dz] = [foot[0] - start[0], foot[1] - start[1]]
   const long = Math.hypot(dx, dz)
   const [ux, uz] = [dx / long, dz / long]
@@ -702,18 +702,19 @@ function bridge(f: Form) {
 }
 // The small sailing boat along the terrace, of varnished planks, with its mast raked.
 function boat(f: Form) {
-  const [stern, bow] = [-1.0, 1.95]
+  const [stern, bow] = [-1.0, 1.8]
   const water = upper.level
   const z0 = 4.95
   const beam = (t: number) =>
     0.56 * (0.72 + 0.28 * Math.sin(Math.min(1, t * 1.7) * Math.PI * 0.5)) * Math.sqrt(1 - t ** 3.2)
-  const sheer = (t: number) => -0.8 + 0.1 * (2 * t - 0.9) ** 2
+  // The end to the left stands a hand higher, read at three places along the gunwale.
+  const sheer = (t: number) => -0.74 - 0.33 * t + 0.06 * (2 * t - 1) ** 2
   const planks = 7
   const hull = (t: number, k: number, e: number): XYZ => {
     const s = k / planks
     const y = sheer(t) - (sheer(t) - (water - 0.14)) * (1 - Math.cos((s * Math.PI) / 2)) * 1
     return [
-      stern + (bow - stern) * t + 0.1 * s * (t > 0.9 ? -1 : 0),
+      stern + (bow - stern) * t + 0.12 * s * (t > 0.9 ? -1 : (1 - t) ** 3),
       sheer(t) - (sheer(t) - (water - 0.14)) * s,
       z0 + e * beam(t) * Math.sqrt(1 - s ** 2.6) * (y ? 1 : 1),
     ]
@@ -812,32 +813,60 @@ export function homeDuJour() {
   boat(f)
   return f
 }
-// Violets and pansies in the planters, and roses up the posts.
+// Violets and pansies in the planters, more leaf than flower, and roses up the posts.
 export function homePlants() {
   const r = dice(78, 7)
   const violet = [0x5b4a86, 0x6d5a9c, 0x4a3d74, 0x8b7bb0]
+  // Both stand a foot high and lean over the edge (A45450).
   const spots: XYZ[] = []
-  for (let i = 0; i < 30; i++)
-    spots.push(rim(seat.r + 0.14 + 0.24 * r(), 1.0 + (Math.PI - 2) * ((i + 0.5) / 30), -0.26))
+  for (let i = 0; i < 38; i++)
+    spots.push(rim(seat.r + 0.14 + 0.3 * r(), 0.95 + (Math.PI - 1.9) * ((i + 0.5) / 38), -0.27))
   for (const e of [1, -1])
-    for (let i = 0; i < 16; i++)
-      spots.push([middle + e * (1.2 + 2.1 * ((i + 0.5) / 16)), 0.23, 0.12 + 0.24 * r()])
+    for (let i = 0; i < 24; i++)
+      spots.push([middle + e * (1.15 + 2.2 * ((i + 0.5) / 24)), 0.23, 0.1 + 0.28 * r()])
   grow(
     'petunia',
-    spots.map(([x, y, z], i) => ({
-      x,
-      y,
-      z,
-      size: 0.3 + 0.12 * r(),
-      height: 0.34 + 0.2 * r(),
-      turn: 6.3 * r(),
-      colour: violet[i % 4],
-    })),
+    spots
+      .filter((_, i) => i % 5 < 2)
+      .map(([x, y, z], i) => ({
+        x,
+        y,
+        z,
+        size: 0.55 + 0.25 * r(),
+        height: 0.8 + 0.55 * r(),
+        turn: 6.3 * r(),
+        colour: violet[i % 4],
+      })),
+  )
+  grow(
+    'foliage',
+    spots
+      .filter((_, i) => i % 5 > 0)
+      .map(([x, y, z]) => ({
+        x,
+        y,
+        z,
+        size: 0.46 + 0.22 * r(),
+        height: 0.75 + 0.4 * r(),
+        turn: 6.3 * r(),
+      })),
   )
   grow(
     'ivy',
     spots
       .filter((_, i) => i % 3 === 0)
-      .map(([x, y, z]) => ({ x, y: y + 0.02, z: z + 0.04, size: 0.4 + 0.2 * r(), turn: 6.3 * r() })),
+      .map(([x, y, z]) => ({ x, y: y + 0.02, z: z + 0.04, size: 0.5 + 0.3 * r(), turn: 6.3 * r() })),
   )
+  // Sprigs climb the two outer posts to their heads, and a few start on the inner ones.
+  posts.forEach((a, i) => {
+    const high = i % 3 ? 0.35 : 1.15
+    for (let k = 0; k < high * 12; k++) {
+      const [x, y, z] = rim(
+        seat.r - seat.wall / 2 + 0.15,
+        a + 0.17 * (r() - 0.5),
+        -0.2 + (high + 0.2) * r(),
+      )
+      grow('ivy', [{ x, y, z, size: 0.28 + 0.16 * r(), turn: 0.7 * (r() - 0.5) }])
+    }
+  })
 }
