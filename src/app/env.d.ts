@@ -42,6 +42,12 @@ declare module 'virtual:trees' {
   export default url
 }
 
+// The light on the leaves in two files, from tools/packedFiles.mjs, or nothing while developing.
+declare module 'virtual:crowns' {
+  const parts: import('../light/crowns').CrownPart[]
+  export default parts
+}
+
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
 // the slices of rooms further off as a second file, with those that the first has softened (`soft`).
 declare module 'virtual:bounce' {

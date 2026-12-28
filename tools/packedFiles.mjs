@@ -179,3 +179,79 @@ export default [${parts.map((runs, i) => `{ url: url${i}, runs: ${JSON.stringify
     },
   }
 }
+
+// Trees this near to the gate have their light when the door opens, in metres, and so has everything that
+// can be in view through it: so many degrees to either side.
+const beside = 250
+const aside = 60
+const fromTheGate = ([x, z]) => {
+  const [across, along] = [x - gate[0], z - gate[1]]
+  return (
+    Math.hypot(across, along) < beside || Math.abs(Math.atan2(across, along)) * (180 / Math.PI) < aside
+  )
+}
+/** The light on the leaves (src/light/crowns.ts) of some trees only. The first and the third number of each cell
+ * are told as what they are more than the second, which packs a fifth tighter. */
+export function crownsOf(file, wanted) {
+  const whole = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)
+  const [trees, forms, x, y, z] = new Int32Array(whole, 0, 5)
+  const boxes = 20 + 28 * forms
+  const places = new Int32Array(whole, boxes, 2 * trees)
+  const cells = new Uint8Array(whole, boxes + 8 * trees)
+  const some = Array.from({ length: trees }, (_, i) => i).filter((i) =>
+    wanted([places[2 * i] / 100, places[2 * i + 1] / 100]),
+  )
+  const each = x * y * z
+  const out = new Uint8Array(boxes + some.length * (8 + 4 * each))
+  out.set(new Uint8Array(whole, 0, boxes))
+  new DataView(out.buffer).setUint32(0, (some.length | 0x80000000) >>> 0, true)
+  new Int32Array(out.buffer, boxes, 2 * some.length).set(
+    some.flatMap((i) => [...places.subarray(2 * i, 2 * i + 2)]),
+  )
+  let to = boxes + 8 * some.length
+  for (let k = 0; k < 4; k++)
+    for (const i of some)
+      for (let n = i * each; n < (i + 1) * each; n++)
+        out[to++] = cells[k * trees * each + n] - (k % 2 ? 0 : cells[trees * each + n])
+  return { trees: some.length, file: out }
+}
+
+export function crownParts() {
+  const name = 'virtual:crowns'
+  let root, building
+  return {
+    name: 'crown-parts',
+    configResolved(config) {
+      root = config.root
+      building = config.command === 'build'
+    },
+    resolveId: (id) => (id === name ? '\0' + name : undefined),
+    async load(id) {
+      if (id !== '\0' + name) return
+      const { home, crowns } = JSON.parse(readFileSync(join(root, 'src/baked/softLight.json'), 'utf8'))
+      if (!building || !crowns) return 'export default []'
+      const store = join(root, 'node_modules/.cache/light')
+      mkdirSync(store, { recursive: true })
+      const kept = join(store, crowns)
+      if (!existsSync(kept)) {
+        const answer = await fetch(home + crowns).catch(() => undefined)
+        // Then a visitor gets the file at its home, with all trees at once.
+        if (!answer?.ok)
+          return (this.warn('The light on the leaves stays in one file'), 'export default []')
+        writeFileSync(kept, new Uint8Array(await answer.arrayBuffer()))
+      }
+      const whole = gunzipSync(readFileSync(kept))
+      const mark = createHash('sha256')
+        .update(crowns)
+        .update(`${crownsOf}${fromTheGate}${beside},${aside}`)
+      const stem = join(store, 'crowns-' + mark.digest('hex').slice(0, 16))
+      const parts = [fromTheGate, (at) => !fromTheGate(at)].map((wanted, i) => {
+        const { trees, file } = crownsOf(whole, wanted)
+        writeFileSync(`${stem}-${i}.bin`, gzipSync(file, { level: 9 }))
+        return { trees, path: `${stem}-${i}.bin` }
+      })
+      return `${parts.map(({ path }, i) => `import url${i} from ${JSON.stringify(path + '?url&no-inline')}`).join('\n')}
+export default [${parts.map(({ trees }, i) => `{ url: url${i}, trees: ${trees} }`)}]`
+    },
+  }
+}

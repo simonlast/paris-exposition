@@ -25,6 +25,7 @@ import { airWalk, expectAir, loadAir } from '../light/air.ts'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
+import crownParts from 'virtual:crowns'
 import treesURL from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
@@ -296,11 +297,15 @@ export async function world(
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   // It comes after the shapes of the first picture, and until it is there the leaves have live light. The
-  // door waits for it, so at the gate it goes before the last touch of the shapes.
+  // door waits for that of all trees in view, so at the gate it goes before the last touch of the shapes.
+  // Trees behind the visitor and far to the sides get theirs once the door is open, while the pictures of
+  // the way in fade.
   let leavesDark = true
+  let entered = () => {}
+  const inside = new Promise<void>((done) => (entered = done))
   const leavesLit = opened
     .then((all) => all?.came)
-    .then(loadCrownLight)
+    .then(() => loadCrownLight(crownParts, fromTheGate ? inside : undefined))
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))
   // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
@@ -1289,6 +1294,7 @@ export async function world(
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     doorShut = false
+    entered()
     // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
     // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
     shows = () => {
@@ -1319,6 +1325,7 @@ export async function world(
     .finally(setFree)
   // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
   void outlined.then(() => {
+    entered()
     kept?.walked()
     behindDoor = false
     site.only()
