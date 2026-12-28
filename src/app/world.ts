@@ -530,13 +530,10 @@ export async function world(
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
-  // that is in view and that the door waits for has come and stands. It goes before all single steps, so
-  // beside the first view it would hold up the door.
+  // that is in view and that the door waits for has come.
   // Nor does it come beside a photograph that somebody waits for.
-  let viewStands = () => {}
-  const firstSeen = new Promise<void>((done) => (viewStands = done))
   const mayOutline = fromTheGate
-    ? Promise.all([library?.whole, leavesLit, firstSeen]).then(() => photographShown())
+    ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
     : undefined
   // Who walks on from the gate gets near what only had to be tiny from there.
   void mayOutline?.then(bringMore)
@@ -775,7 +772,6 @@ export async function world(
   // Nothing that can wait may slow the first view down.
   let rise = () => {}
   const risen = new Promise<void>((done) => (rise = done))
-  void risen.then(viewStands)
   // Where somebody is about to be, since when, and when they came there.
   let awaited: { view: View; since: number; there?: number } | undefined
   /**
@@ -1406,7 +1402,6 @@ export async function world(
     void outlining?.then((known) => filledIn.then(() => joined?.outline(known)))
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
-    viewStands()
     // Outlines that the file didn't bring come next, one by one.
     void Promise.resolve(mayOutline).then(library.allOutlines)
     const filed = async () => {
