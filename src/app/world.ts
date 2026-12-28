@@ -634,11 +634,13 @@ export async function world(
     unplaced = new Set<Late>()
   const closeBy = ({ balls, reach }: Late) =>
     balls.some((ball) => ball.distanceToPoint(camera.position) / camera.zoom <= reach)
+  // Whether the first view has all that it waits for, so that the others may come too.
+  let allLate = false
   const late = lateShapes(camera, 4, async () => {
     await library?.free()
-    // Until its first picture is drawn the camera still stands where it was.
-    for (let n = 0; n < 120 && !shown && (!stills || ![...unfetched].some(closeBy)); n++)
-      await new Promise((done) => setTimeout(done, 100))
+    // Until a photograph's first picture is drawn the camera still stands where it was.
+    const wanted = () => (shown ? allLate : !!stills && [...unfetched].some(closeBy))
+    while (!wanted()) await new Promise((done) => setTimeout(done, 100))
   })
   const inTurn = (list: Late[]) => {
     for (const ready of new Set(list.map(({ ready }) => ready))) {
@@ -679,19 +681,25 @@ export async function world(
   }
   // Whether shadows still lack what came late.
   let complete = false
+  const prepare = (mesh: T.Mesh) => prepareLate(renderer, scene, camera, riverPictures[0].target, mesh)
+  let statuesSet: Promise<void> | undefined
+  // A photograph opened right behind the door asks for its own before the others may come.
+  const setStatues = () =>
+    (statuesSet ??= (async () => {
+      late.add(...inTurn(lateStatues(statues, renderer, prepare, kept || undefined)))
+      await late.start()
+    })())
   let sendRest =
     opening &&
     (async () => {
-      const prepare = (mesh: T.Mesh) =>
-        prepareLate(renderer, scene, camera, riverPictures[0].target, mesh)
+      allLate = true
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
         late.add(...inTurn(lateBeds(prepare)))
         await late.start()
       }
-      late.add(...inTurn(lateStatues(statues, renderer, prepare, kept || undefined)))
-      await Promise.all([late.start(), plants()])
+      await Promise.all([setStatues(), plants()])
       complete = true
       window.dispatchEvent(new Event('picture'))
     })
@@ -1494,6 +1502,7 @@ export async function world(
       if (lens) {
         askForLight(v)
         letGo(v)
+        if (opening) void risen.then(setStatues)
       }
     }
     last = here
