@@ -117,9 +117,13 @@ export const filmGLSL = `
 // and with the middle of the frame counting most, where one looks (y). It reads `spots`, which `spotGLSL` has
 // filled. `unit` is the brightness of ground of paint 1 under the open sky alone.
 // A step of ten centimetres under trees moves the sky between the leaves from spot to spot. So a spot counts by
-// how little sky it holds, and the brightest parts are read from a histogram with soft steps. When a spot was left
-// out for any sky at all, and one single spot was taken for the brightest part, the whole picture wavered by a tenth.
-const cells = 32
+// how little sky it holds. When a spot was left out for any sky at all the whole picture wavered by a tenth.
+// Until 28 December 2026 the brightest parts were read as well, to hold them down and to print a view without sky as
+// light as a photograph. That sum met infinity times nought: on a Mac as in the software browser both limits were
+// lost, and every view with less than a sixteenth of sky opened twice as far, all at once. The walk has
+// looked like that since, and with the limits mended Moser's garden came out at 69 %. So it is said outright here.
+/** So many doublings further the eye opens where hardly any sky is in view. */
+const closedView = 1.02
 /** How many spots lie side by side and one above the other. */
 export const spotGrid = [24, 16] as const
 const [aside, above] = spotGrid
@@ -136,42 +140,23 @@ export const spotGLSL = `
 export const exposureGLSL = `
    vec2 lookExposures(float unit){
     float sky=0.,land=0.;
-    vec2 sum=vec2(0.),count=vec2(0.),heap[${cells + 1}];
-    for(int k=0;k<${cells + 1};k++)heap[k]=vec2(0.);
+    vec2 sum=vec2(0.),count=vec2(0.);
     for(int i=0;i<${aside * above};i++){
      ivec2 at=ivec2(i%${aside},i/${aside});
      vec2 u=(vec2(at)+.5)/vec2(${f(aside)},${f(above)}),seen=texelFetch(spots,at,0).xy;
      float open=seen.y;
-     sky+=open/4.;
+     sky+=open/${f(aside * above)};
      if(open==1.)continue;
-     float l=seen.x/unit,own=(1.-open)*(1.-open)*(1.-open);
+     float own=(1.-open)*(1.-open)*(1.-open);
      vec2 aside=(u-vec2(.5,.45))/vec2(.28,.3),worth=own*vec2(1.,.12+exp(-dot(aside,aside)));
      land+=own/${f(aside * above)};
-     sum+=log(l+.01)*worth;count+=worth;
-     // Twelve doublings of the light, from 2^-9 on.
-     float place=clamp((log2(max(l,1e-6))+9.)*${f((cells - 1) / 12)},0.,${f(cells - 1.001)});
-     int cell=int(place);
-     heap[cell]+=worth*(1.-fract(place));heap[cell+1]+=worth*fract(place);
+     sum+=log(seen.x/unit+.01)*worth;count+=worth;
     }
     if(land<.02)return vec2(${f(walkHold)}/(2.*unit));
-    vec2 bright=vec2(8.),top=vec2(8.),below=vec2(0.);
-    for(int k=0;k<${cells};k++){
-     vec2 upTo=below+heap[k],wide=max(heap[k],vec2(1e-6));
-     vec2 one=vec2(lessThan(below,.88*count))*vec2(greaterThanEqual(upTo,.88*count));
-     vec2 two=vec2(lessThan(below,.97*count))*vec2(greaterThanEqual(upTo,.97*count));
-     bright=mix(bright,exp2((float(k)-.5+(.88*count-below)/wide)*${f(12 / (cells - 1))}-9.),one);
-     top=mix(top,exp2((float(k)-.5+(.97*count-below)/wide)*${f(12 / (cells - 1))}-9.),two);
-     below=upTo;
-    }
     vec2 middle=exp(sum/count);
     vec2 even=${f(globalLook.key)}/middle*pow(middle/.2,vec2(${f(1 - globalLook.adapt)}));
-    // Without sky it is printed as light as a photograph is. That comes in little by little
-    // while one turns, over the last sixteenth of sky.
-    vec2 print=min(1./max(bright,1e-4),2./max(top,1e-4))*${f(globalLook.print)}*clamp(1.-sky/6.,0.,1.);
-    // No more than twice: a dark wall under a roof once came out fifty times as bright as beside a window.
-    print=min(print,2.*even);
-    even=pow(pow(even,vec2(4.))+pow(print,vec2(4.)),vec2(.25));
-    even=pow(pow(even,vec2(-4.))+pow(${f(walkHold)}/max(bright,1e-4),vec2(-4.)),vec2(-.25))/unit;
+    // It comes in little by little while one turns or walks under trees.
+    even*=exp2(${f(closedView)}*(1.-smoothstep(.04,.085,sky)))/unit;
     // Hardly any land under a wide sky says little.
     return mix(vec2(${f(walkHold)}/(2.*unit)),even,smoothstep(.02,.06,land));
    }

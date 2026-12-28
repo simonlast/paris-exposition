@@ -187,7 +187,7 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
 }
 // Round tea table on three thin legs, painted like the chairs.
 function table(f: Form, x: number, z: number) {
-  f.use('metal', 0x7d3b31)
+  f.use('metal', 0x763f36)
   f.lathe(
     x,
     z,
@@ -490,7 +490,7 @@ export function teaTerrace(f: Form) {
       terrace.high,
       z,
       0,
-      () => chair(f, 0, 0, turn, f.random() < 0.5 ? 0x74382c : 0x633228, 0x4d3027),
+      () => chair(f, 0, 0, turn, f.random() < 0.5 ? 0x6f3c31 : 0x5f362d, 0x4b332b),
       0,
       life,
     )
@@ -508,7 +508,7 @@ export function teaTerrace(f: Form) {
     [15.3, -26.9, 12],
     [14.7, -28.7, 100],
   ])
-    f.at(x, terrace.high, z, turn, () => folding(f, 0x74402f), 0, life)
+    f.at(x, terrace.high, z, turn, () => folding(f, 0x6f4435), 0, life)
   // The ladder against the east wall.
   f.use('wood', 0x5b4a39)
   const rail = (s: number, t: number): XYZ => [10.1 + s, terrace.high + 4 * t, -22.75 + 0.98 * t]

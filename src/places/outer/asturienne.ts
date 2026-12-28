@@ -241,13 +241,16 @@ function corner(f: Form, s: number) {
     [4.1, 3.52],
     [4.1, 2.98],
   ]
-  prism(f, s > 0 ? plan : plan.map(([a, b]): P => [-a, b]).reverse(), 0, 1.62)
+  // Its face there is left out here: the shell is hollowed into it, see fountain().
+  if (s > 0) prism(f, plan, 0, 1.62, 2)
+  else prism(f, plan.map(([a, b]): P => [-a, b]).reverse(), 0, 1.62, 1)
   f.use('zinc', worn)
   f.box(s * 2.8, 0, 3.55, 0.44, 1.12, 0.6, 0.006)
 }
 // A block over an outline that runs anticlockwise as drawn with x to the right and z up.
-function prism(f: Form, plan: readonly P[], low: number, high: number) {
+function prism(f: Form, plan: readonly P[], low: number, high: number, open = -1) {
   plan.forEach(([x, z], i) => {
+    if (i === open) return
     const [X, Z] = plan[(i + 1) % plan.length]
     sheet(f)
     f.quad([x, low, z], [X, low, Z], [X, high, Z], [x, high, z])
@@ -261,18 +264,39 @@ function prism(f: Form, plan: readonly P[], low: number, high: number) {
 // A shell of beaten zinc on the cut corner, a scalloped bowl under it and the great basin below.
 function fountain(f: Form, s: number) {
   f.at(0, 0, 0, -45 * s, () => {
-    const back = 5.39
-    shell(f, back + 0.02, 0.45, 0.96, 0.245, 0.13, 9)
+    const back = 5.388
+    const niche = {
+      x: 0,
+      base: 0.42,
+      spring: 1.08,
+      apex: 1.42,
+      half: 0.3,
+      out: 0.055,
+      lip: 0.1,
+      deep: 0.13,
+    }
+    hollow(f, back, niche)
+    pierced(f, back, niche)
+    // Two small ones stand side by side in it, their heads bent forward like hooks.
     for (const e of [-1, 1])
-      f.at(e * 0.095, 0, 0, 0, () => shell(f, back + 0.09, 0.45, 0.5, 0.1, 0.08, 5))
+      hollow(f, back, {
+        x: 0.112 * e,
+        base: 0.42,
+        spring: 0.74,
+        apex: 0.865,
+        half: 0.106,
+        out: 0.035,
+        lip: 0.1,
+        deep: 0.08,
+      })
     // Scrolls where the shell meets the bowl.
     for (const e of [-1, 1]) {
       f.use('zinc', 0x67665d)
       f.tube(
         Array.from({ length: 22 }, (_, i): XYZ => {
           const a = (i / 21) * 3.4 * PI,
-            r = 0.075 * (1 - 0.8 * (i / 21))
-          return [e * (0.29 + r * cos(a)), 0.56 + r * sin(a), back + 0.06]
+            r = 0.066 * (1 - 0.8 * (i / 21))
+          return [e * (0.335 + r * cos(a)), 0.56 + r * sin(a), back + 0.03]
         }),
         0.016,
         7,
@@ -360,7 +384,7 @@ function fountain(f: Form, s: number) {
       [inner[i][0], low, inner[i][1]],
       [inner[i + 1][0], low, inner[i + 1][1]],
     )
-  // Low hoops of wire that keep feet off.
+  // Low netting of wire that keeps feet off: loops along the top, lozenges under them, thin posts.
   f.use('metal', 0x5e5c52)
   const far = rim.map(([x, z]): P => [mid[0] + 1.32 * (x - mid[0]), mid[1] + 1.32 * (z - mid[1])])
   for (let i = 1; i < far.length - 1; i++) {
@@ -371,43 +395,106 @@ function fountain(f: Form, s: number) {
       f.tube(
         Array.from({ length: 9 }, (_, j): XYZ => {
           const t = (k + (2 * j) / 8) / n
-          return [a[0] + (b[0] - a[0]) * t, 0.3 * sin((PI * j) / 8) ** 0.7, a[1] + (b[1] - a[1]) * t]
+          return [
+            a[0] + (b[0] - a[0]) * t,
+            0.2 + 0.1 * sin((PI * j) / 8) ** 0.7,
+            a[1] + (b[1] - a[1]) * t,
+          ]
         }),
         0.0028,
         4,
       )
+    const on = (t: number, y: number): XYZ => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t]
+    for (let k = -2; k <= n; k++)
+      for (const [from, to] of [
+        [0.02, 0.2],
+        [0.2, 0.02],
+      ]) {
+        const [u, v] = [Math.max(0, k / n), Math.min(1, (k + 2) / n)]
+        const y = (t: number) => from + ((to - from) * (t * n - k)) / 2
+        if (v > u) f.tube([on(u, y(u)), on(v, y(v))], 0.0022, 3)
+      }
+    for (let k = 0; k <= Math.round(long); k++)
+      f.tube(
+        [on(k / Math.max(1, Math.round(long)), 0), on(k / Math.max(1, Math.round(long)), 0.34)],
+        0.007,
+        5,
+      )
   }
 }
-// An upright scallop, `high` over `y`, hollow to the front, its lip bent forward by `out`.
-function shell(f: Form, z: number, y: number, high: number, half: number, out: number, ribs: number) {
-  const [nx, ny] = [ribs * 6, 16]
-  const at = (i: number, j: number, thick = 0): XYZ => {
-    const s = -1 + (2 * i) / nx,
-      t = j / ny
-    const wide = half * (0.5 + 0.5 * sin((PI / 2) * Math.min(1, 1.35 * t)))
-    return [
-      wide * s,
-      y + high * t * (1 - 0.2 * s * s * t),
-      z +
-        thick +
-        out * t ** 2.6 +
-        0.35 * half * s * s * (1 - 0.5 * t) +
-        0.045 * half * cos(PI * ribs * (s + 1)) * (0.3 + t),
-    ]
+// A hollow with a round head in the plane `back`, its rim `out` before it and `lip` at the top, and
+// `deep` behind it in the middle. The sheet is beaten in faint upright furrows (A47889).
+type Hollow = Record<'x' | 'base' | 'spring' | 'apex' | 'half' | 'out' | 'lip' | 'deep', number>
+const [straight, round] = [5, 10]
+// Height, half the width, how far the rim stands out and the depth, row by row from the foot.
+const rowOf = (h: Hollow, j: number) => {
+  const a = (Math.max(0, j - straight) / round) * (PI / 2)
+  const up = sin(a)
+  return {
+    y:
+      j < straight ? h.base + ((h.spring - h.base) * j) / straight : h.spring + (h.apex - h.spring) * up,
+    wide: h.half * Math.max(0.001, cos(a)),
+    rim: h.out + (h.lip - h.out) * up * up,
+    deep: h.deep * cos(a),
   }
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < ny; j++) {
-      f.use('zinc', worn, 1 - 0.2 * (1 - j / ny))
+}
+function hollow(f: Form, back: number, h: Hollow) {
+  const rows = straight + round,
+    n = 20
+  const at = (i: number, j: number, thick = 0): XYZ => {
+    const { y, wide, rim, deep } = rowOf(h, j),
+      a = (PI * i) / n
+    const furrow = 0.004 * cos(9 * a) * sin(a)
+    return [h.x - wide * cos(a), y, back + rim - (rim + deep + furrow) * sin(a) + thick]
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < rows; j++) {
+      f.use('zinc', worn, 1 - 0.12 * (j / rows))
       f.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
-      f.quad(at(i + 1, j, -0.012), at(i, j, -0.012), at(i, j + 1, -0.012), at(i + 1, j + 1, -0.012))
+      f.quad(at(i + 1, j, -0.01), at(i, j, -0.01), at(i, j + 1, -0.01), at(i + 1, j + 1, -0.01))
     }
+  // The rim is rolled over a wire and rubbed bright.
   f.use('metal', 0x817250)
-  const edge = [
-    ...Array.from({ length: ny }, (_, j) => at(0, j)),
-    ...Array.from({ length: nx + 1 }, (_, i) => at(i, ny)),
-    ...Array.from({ length: ny }, (_, j) => at(nx, ny - 1 - j)),
-  ]
-  f.tube(edge, 0.011, 6)
+  f.tube(
+    [
+      ...Array.from({ length: rows }, (_, j) => at(0, j)),
+      ...Array.from({ length: rows + 1 }, (_, j) => at(n, rows - j)),
+    ],
+    0.04 * h.half ** 0.6,
+    6,
+  )
+}
+// The cut face of the block round such a hollow, and the sheet from there out to its rim.
+function pierced(f: Form, back: number, h: Hollow) {
+  const wide = 0.41,
+    high = 1.62,
+    rows = straight + round
+  sheet(f)
+  f.quad([-wide, 0, back], [wide, 0, back], [wide, h.base, back], [-wide, h.base, back])
+  for (let j = 0; j < rows; j++) {
+    const [a, b] = [rowOf(h, j), rowOf(h, j + 1)]
+    // Points of the outline go up the side and in along the top.
+    const edge = (k: number): P => {
+      const t = Math.max(0, k - straight) / round
+      if (k <= straight) return [wide, rowOf(h, k).y]
+      return t < 0.5 ? [wide, h.spring + (high - h.spring) * 2 * t] : [wide * (2 - 2 * t), high]
+    }
+    const [p, q] = [edge(j), edge(j + 1)]
+    f.quad([-p[0], p[1], back], [-a.wide, a.y, back], [-b.wide, b.y, back], [-q[0], q[1], back])
+    f.quad([a.wide, a.y, back], [p[0], p[1], back], [q[0], q[1], back], [b.wide, b.y, back])
+    f.quad(
+      [-a.wide, a.y, back],
+      [-a.wide, a.y, back + a.rim],
+      [-b.wide, b.y, back + b.rim],
+      [-b.wide, b.y, back],
+    )
+    f.quad(
+      [a.wide, a.y, back + a.rim],
+      [a.wide, a.y, back],
+      [b.wide, b.y, back],
+      [b.wide, b.y, back + b.rim],
+    )
+  }
 }
 
 // A moulding that follows a wave: its section as [below the wave, z], from the back over the front.
@@ -828,21 +915,22 @@ const stalk: Spot[] = [
 ]
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', 0x696860)
+  // Dark in its hollows, which part the stems and leaves (A47889).
+  f.use('zinc', 0x504d40)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
     // Small leaves cover the ground between.
-    for (let i = 0; i < 110; i++) {
-      const [u, v] = [(i * 0.618034) % 1, i / 110]
-      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z - 0.007, f.random() * 2 * PI)
+    for (let i = 0; i < 230; i++) {
+      const [u, v] = [(i * 0.618034) % 1, i / 230]
+      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z - 0.003, f.random() * 2 * PI)
     }
-    for (let i = 0; i < 50; i++)
+    for (let i = 0; i < 90; i++)
       leaflet(
         f,
-        s * (0.03 + 0.9 * (i / 50)),
+        s * (0.03 + 0.9 * (i / 90)),
         3.59 + 0.25 * ((i * 0.618034) % 1),
-        z - 0.007,
+        z - 0.003,
         f.random() * 2 * PI,
       )
     const at =
@@ -1005,7 +1093,7 @@ function ribbed(f: Form, line: Spot[], put: Put, r: number) {
     }
     run += long
   }
-  f.use('metal', 0x8a7c53, f.vary(0.08))
+  f.use('metal', 0x82775a, f.vary(0.08))
   const size = (t: number) => {
     const at = girth[Math.round(t * (girth.length - 1))]
     const ends = Math.min(1, 0.45 + at / 130, 0.3 + (run - at) / 150)
@@ -1115,8 +1203,8 @@ function curl(f: Form, put: Put, u: number, v: number, r: number) {
 // One small leaf with a rib, a few of them touched with gold.
 function leaflet(f: Form, x: number, y: number, z: number, a: number) {
   const long = 0.095 * f.vary(0.3),
-    gold = f.random() < 0.25
-  f.use(gold ? 'metal' : 'zinc', gold ? 0x6d633f : 0x676660, f.vary(0.14))
+    gold = f.random() < 0.3
+  f.use(gold ? 'metal' : 'zinc', gold ? 0x786c48 : 0x74736a, f.vary(0.14))
   f.tube(
     [0, 0.35, 0.7, 1].map((t): XYZ => [
       x + long * (t - 0.5) * cos(a) - 0.012 * sin(PI * t) * sin(a),
@@ -1253,7 +1341,16 @@ function roof(f: Form) {
   for (let i = -5; i < 5; i++) {
     const x = (i + 0.5) * 0.51
     sheet(f)
-    f.box(x, wave(eave, x) - 0.182, 4.12, 0.32, 0.034, 0.2, 0.006)
+    // They lie on the wave, not level.
+    const at = (t: number, drop: number, z: number): XYZ => {
+      const [px, py] = along(eave, x, t, 0, drop, z)
+      return [px, py, z]
+    }
+    const [l, r] = [-0.16, 0.16]
+    f.quad(at(l, 0.182, 4.02), at(r, 0.182, 4.02), at(r, 0.182, 4.2), at(l, 0.182, 4.2))
+    f.quad(at(l, 0.182, 4.2), at(r, 0.182, 4.2), at(r, 0.15, 4.2), at(l, 0.15, 4.2))
+    f.quad(at(l, 0.182, 4.02), at(l, 0.182, 4.2), at(l, 0.15, 4.2), at(l, 0.15, 4.02))
+    f.quad(at(r, 0.182, 4.2), at(r, 0.182, 4.02), at(r, 0.15, 4.02), at(r, 0.15, 4.2))
   }
   const n = 25
   for (let i = 0; i < n; i++) {
@@ -1519,7 +1616,8 @@ function stairs(f: Form) {
 
 export function asturiennePlants() {
   for (const s of [-1, 1]) globe(s * 2.33, 5, 1.26, 1.18, 0.03)
-  // Shrubs drawn on the plan beside and behind it, dark on the right of the plate.
+  // Shrubs drawn on the plan beside and behind it, dark on the right of the plate, with small
+  // leaves and hardly higher than the block of the fountain.
   for (const [x, z, r, h] of [
     [5.5, -1.8, 0.8, 2.3],
     [6.6, -0.4, 0.9, 2.2],
@@ -1529,7 +1627,7 @@ export function asturiennePlants() {
     [6.3, -2.9, 0.9, 2.4],
     [7.9, 0.5, 0.8, 1.9],
   ])
-    bush(x, z, r, h)
+    bush(x, z, r, 0.8 * h, 0, true)
 }
 
 // The water in the two basins, as flat fans that end under the rim.

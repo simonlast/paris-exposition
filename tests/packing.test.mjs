@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Mesh, Scene, SphereGeometry, Vector3 } from 'three'
-import { packNormals, packScene } from '../src/geometry/packing.ts'
+import { BufferAttribute, Mesh, Scene, SphereGeometry, Vector3 } from 'three'
+import { packNormals } from '../src/geometry/packing.ts'
+import { packScene } from '../src/renderer/packScene.ts'
+import { emptied, isEmptied } from '../src/marquetry/apart.ts'
 
 test('Static normals halve transfer size with less than 0.002° directional error', () => {
   const shape = new SphereGeometry(1, 131, 77)
@@ -42,4 +44,21 @@ test('A scene keeps shared lists shared and leaves lists that are no directions'
   assert.equal(normal.array[0], 32767)
   assert.equal(twin.attributes.normal, normal)
   assert.deepEqual([long.attributes.normal, moving.attributes.normal], before)
+})
+test('A list whose numbers stayed behind is packed without them', () => {
+  const [unit, long] = [true, false].map((fits) => {
+    const shape = new SphereGeometry()
+    const { count } = shape.attributes.normal
+    shape.setAttribute('normal', emptied(new BufferAttribute(new Float32Array(0), 3), count, fits))
+    return shape
+  })
+  const kept = long.attributes.normal
+  const { count } = unit.attributes.normal
+  const scene = new Scene()
+  scene.add(new Mesh(unit), new Mesh(long))
+  packScene(scene)
+  const { normal } = unit.attributes
+  assert.ok(isEmptied(normal) && normal.array instanceof Int16Array && normal.normalized)
+  assert.equal(normal.count, count)
+  assert.equal(long.attributes.normal, kept)
 })

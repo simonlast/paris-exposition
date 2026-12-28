@@ -161,3 +161,83 @@ test('Fewer files come at a time while something else needs the line, and then a
   }
   assert.equal((await all).length, 12)
 })
+
+test('Parts that wait and follow each other travel in one request', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Uint8Array.from({ length: 1_000_000 }, (_, i) => (i * 7) >> 3)
+  const asked = []
+  let broken = false
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([url, from, to + 1])
+    await new Promise((done) => setTimeout(done, 2))
+    if (broken) throw TypeError('Failed to fetch')
+    return new Response(file.subarray(from, to + 1), { status: 206 })
+  })
+  const fetched = fetcher(1, async () => {})
+  const spans = [
+    [0, 10],
+    [100, 200],
+    [300, 400],
+    [200, 300],
+    [90, 100],
+    [500, 600],
+  ]
+  const came = await Promise.all(spans.map((span) => fetched('a', span, true)))
+  assert.deepEqual(
+    came,
+    spans.map((span) => file.slice(...span)),
+  )
+  assert.deepEqual(asked.splice(0), [
+    ['a', 0, 10],
+    ['a', 90, 400],
+    ['a', 500, 600],
+  ])
+  // Neither parts of other files, nor so many that others wait long for them.
+  await Promise.all([
+    fetched('a', [0, 1]),
+    fetched('a', [1, 300_000]),
+    fetched('b', [300_000, 300_001]),
+    fetched('a', [300_000, 600_000]),
+  ])
+  assert.equal(asked.splice(0).length, 4)
+  // All of them hear of it if it fails, and the next one goes.
+  broken = true
+  const lost = Promise.allSettled([1, 2, 3].map((n) => fetched('a', [n, n + 1])))
+  assert.ok((await lost).every(({ status }) => status === 'rejected'))
+  broken = false
+  assert.deepEqual(await fetched('a', [5, 9]), file.slice(5, 9))
+})
+
+test('A rush breaks off a joined request, and whoever needs one part of it gets it', async (t) => {
+  const file = Uint8Array.from({ length: 100 }, (_, i) => i)
+  const asked = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([from, to + 1])
+    const many = asked.length
+    return new Promise((done, failed) => {
+      signal.addEventListener('abort', () => failed(signal.reason))
+      if (many !== 2)
+        setTimeout(() => done(new Response(file.subarray(from, to + 1), { status: 206 })), 2)
+    })
+  })
+  const fetched = fetcher(1, async () => {})
+  const all = [
+    [0, 10],
+    [10, 20],
+    [20, 30],
+  ].map((span) => fetched('a', span))
+  await all[0]
+  await new Promise((done) => setTimeout(done, 5))
+  fetched.rush(true)
+  fetched.wake('a', 20)
+  assert.deepEqual(await all[2], file.slice(20, 30))
+  assert.deepEqual(await all[1], file.slice(10, 20))
+  fetched.rush(false)
+  assert.deepEqual(asked, [
+    [0, 10],
+    [10, 30],
+    [10, 30],
+  ])
+})

@@ -388,6 +388,28 @@ function privet(bushes: readonly (readonly [number, number, number, number])[]) 
   grow('canes', shoots)
 }
 
+// A close hedge of privet along z, in leaf to the ground. The shoots keep the size they have on a bush
+// of 1.2 m and stand with their feet below the ground: pressed to a lower height their leaves lay
+// flat, and their bare stems showed.
+function privetHedge(x: number, from: number, to: number, w: number, h: number) {
+  hedge(x, (from + to) / 2, w, to - from, h - 0.06)
+  const n = Math.round((to - from) * 25)
+  grow(
+    'canes',
+    Array.from({ length: n }, (_, i): Seedling => {
+      const k = (i * 0.618034) % 1
+      return {
+        x: x + 0.35 * w * ((i % 3) - 1),
+        y: h - 1.08 + 0.09 * k,
+        z: from + ((i + 0.5) / n) * (to - from),
+        size: 0.62 + 0.14 * k,
+        height: 0.92,
+        turn: 2.4 * i,
+      }
+    }),
+  )
+}
+
 // Open bows of close little hedges a hand high in the lawn behind the bench, each read on the
 // ground of A45637. What the bench and the hedge hide there is left out.
 // Those in curls on the front lawns are in RP-F-2012-96-156.
@@ -456,23 +478,8 @@ export function espagneGarden() {
   // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
   group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.29))
   // Knee-high behind the bows and before the hydrangeas, of the same privet, its near face read on
-  // the ground of A45638S. The shoots stand at their full size with their feet below the ground:
-  // pressed to this height their leaves lay flat.
-  hedge(7.52, -12.05, 0.4, 2.9, 0.38)
-  grow(
-    'canes',
-    Array.from({ length: 72 }, (_, i): Seedling => {
-      const k = (i * 0.618034) % 1
-      return {
-        x: 7.52 + 0.14 * ((i % 3) - 1) + 0.05 * (k - 0.5),
-        y: -0.66 + 0.08 * k,
-        z: -10.62 - 2.9 * ((i + 0.5) / 72),
-        size: 0.62 + 0.14 * k,
-        height: 0.92,
-        turn: 2.4 * i,
-      }
-    }),
-  )
+  // the ground of A45638S.
+  privetHedge(7.52, -13.5, -10.6, 0.4, 0.44)
   privet([
     [3.66, -12.35, 0.2, 1.12],
     [3.68, -12.9, 0.22, 1.16],
@@ -488,7 +495,7 @@ export function espagneGarden() {
     pink: Seedling[] = []
   for (let i = 0; i < 130; i++) {
     const [u, v, k] = [(i * 0.618034) % 1, (i * 0.7548777) % 1, (i * 0.37) % 1]
-    const z = -6 - 3 * u,
+    const z = -6.5 - 3 * u,
       wide = 0.78 * Math.sin(Math.PI * (0.12 + 0.76 * u)) ** 0.6
     // Plants stand lower towards the grass.
     const edge = 1 - 0.35 * Math.abs(2 * v - 1) ** 3
@@ -533,13 +540,14 @@ export function espagneGarden() {
       0.05,
       'baySprig',
     )
-  // Before the east wall, cut level by hand long ago, with a gap for the window between.
+  // Before the east wall, cut level by hand long ago, with a gap between where the foot of the wall
+  // shows over low growth. Their ends are read on the ground of A45638S.
   // Shoots of a summer stand over the cut (A45638S).
-  looseHedge(7.86, -5.3, -2.8, 0.54, 0.82)
-  looseHedge(7.86, -10.1, -7.05, 0.54, 1.02)
+  privetHedge(7.78, -4.85, -2.2, 0.4, 0.86)
+  privetHedge(7.78, -10.1, -6.85, 0.46, 1.04)
   // It turns the corner behind the last bay (A45637, A45638S).
   hedge(7.74, -10.32, 0.88, 0.5, 1.05)
-  hedge(7.86, -6.4, 0.4, 1.1, 0.4)
+  privetHedge(7.8, -6.75, -4.95, 0.3, 0.36)
   const flat = () => 0.05
   grassPlot(
     'espagne-west',

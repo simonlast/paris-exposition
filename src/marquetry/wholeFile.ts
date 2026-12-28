@@ -73,6 +73,28 @@ export async function wholeFile(
   })
 }
 
+/**
+ * The same, but it goes on coming while nobody reads yet. A browser takes only so much of an answer that
+ * waits to be read, and then the line stands still.
+ */
+export function atOnce(stream: ReadableStream<Bytes>): ReadableStream<Bytes> {
+  const reader = stream.getReader()
+  return new ReadableStream<Bytes>({
+    start(out) {
+      const go = async () => {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) return out.close()
+          out.enqueue(value)
+        }
+      }
+      // What has come but was not read by then is lost with it, and comes step by step.
+      go().catch((error) => out.error(error))
+    },
+    cancel: (why) => reader.cancel(why),
+  })
+}
+
 /** Puts a file down from this part on as it passes. */
 function putting(url: string, shelf: Keeps, i: number) {
   const held = new Uint8Array(part)

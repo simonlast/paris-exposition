@@ -191,7 +191,8 @@ try {
     const share = (400 * off) / a.length
     // A dot of the shadow map in doubt falls to one side or the other, and an edge that follows
     // it by a hair elsewhere: 0.14 % here.
-    const most = name === 'the sun on a wall' ? 0.25 : 0.05
+    // In the scene of pieces that is 0.04 to 0.05 %, and one shape without its shadow 0.5 or more.
+    const most = name === 'the sun on a wall' ? 0.25 : name.startsWith('pieces') ? 0.1 : 0.05
     if (share > most) {
       failed++
       mkdirSync('.test/marquetry', { recursive: true })

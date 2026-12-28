@@ -63,6 +63,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 | `node tools/loadTime.mjs`, `node tools/opening.mjs` | Stages of the opening                                                                                 |
 | `node tests/marquetry/calls.mjs`                    | What our own code costs in a frame of many draws                                                      |
 | `node tests/marquetry/redrawn.mjs`                  | No shadow goes missing while the sun's map is drawn anew (1 min)                                      |
+| `node tests/marquetry/shown.mjs`                    | The count of what shows at the gate finds what a wall hides, and changes no dot (1 min)               |
 | `node tests/marquetry/keptBlocks.mjs`               | Pictures packed on one visit come packed on the next (1 min)                                          |
 | `python3 tools/light/leaks.py --check`              | Stored light that leaks through walls                                                                 |
 
