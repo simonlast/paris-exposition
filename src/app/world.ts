@@ -164,8 +164,9 @@ export async function world(
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
   // Where the visitor starts. Without it, every shader is ready before the first view.
   opening?: View,
-  // Someone who looks about in pictures meanwhile: which way, and whether they want to go.
-  meanwhile?: { view: () => View; goes: () => boolean },
+  // Someone who looks about in pictures meanwhile: which way, whether they want to go, and whether the
+  // pictures have held them back before.
+  meanwhile?: { view: () => View; goes: () => boolean; held?: () => boolean },
 ) {
   // On a slow line it can take minutes until all is as fine as the eye can tell. Whoever stays looks
   // about in pictures of it meanwhile. Whoever wants to go further than they reach waits a moment for
@@ -280,9 +281,11 @@ export async function world(
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   // It comes after the shapes, and until it is there the leaves have live light. At the gate the door waits
   // for it too, but longer for the shapes, and their file takes the whole line.
-  let leavesDark = true
+  let leavesDark = true,
+    goneIn = () => {}
+  const early = new Promise<void>((done) => (goneIn = done))
   void opened
-    .then((all) => (fromTheGate ? all?.whole : all?.came))
+    .then((all) => (fromTheGate ? Promise.race([all?.whole, early]) : all?.came))
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))
@@ -547,7 +550,19 @@ export async function world(
   if (sharp) void sharp.then(() => probe?.mark?.('sharp pictures there'))
   // Without its file the first picture would ask for all that it lacks, piece by piece, and take the
   // line from that very file.
-  await unlessGone(Promise.all([sharp, filed]))
+  // Its first part has a complete picture, a few times rougher. For whoever is held back that is enough, as
+  // it is after a leap: the rest comes as they walk.
+  let stands = false,
+    filled = false
+  if (fromTheGate && firstView)
+    void library?.known.then(async ({ drawn }) => {
+      await library.came
+      stands = !!drawn
+    })
+  const goesIn = () => !!meanwhile?.held?.() && stands && !joined?.store()?.begins()
+  const full = unlessGone(Promise.all([sharp, filed])).then(() => void (filled = true))
+  while (!filled && !goesIn()) await Promise.race([full, new Promise((done) => setTimeout(done, 50))])
+  goneIn()
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
@@ -631,6 +646,8 @@ export async function world(
    */
   const seesAll = async () => {
     const begun = performance.now()
+    // Whoever went in before the file of the place was whole sees that sharpen first.
+    await Promise.race([library?.whole, new Promise((done) => setTimeout(done, 10_000))])
     while ((awaited || joined?.landing()) && performance.now() - begun < 10_000)
       await new Promise((done) => setTimeout(done, 100))
   }
@@ -1208,7 +1225,7 @@ export async function world(
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => joined?.outline(known))
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', () => doorWaits() && (broken() || !meanwhile?.goes()))
+    await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
     void Promise.resolve(mayOutline).then(library.allOutlines)
     const filed = async () => {
@@ -1217,7 +1234,7 @@ export async function world(
     }
     if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
-    const all = () => !meanwhile?.goes() && (doorWaits() || !joined?.surrounded())
+    const all = () => !meanwhile?.goes() && !goesIn() && (doorWaits() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
     // green. A few pictures more, so that nothing of the change is left to see.
@@ -1238,7 +1255,7 @@ export async function world(
       shows = undefined
       shapesFirst = false
       joined?.unseen(false)
-      void Promise.resolve(mayOutline).then(library.looks)
+      void library.whole.then(library.looks)
       window.dispatchEvent(new Event('picture'))
     }
     if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
