@@ -130,14 +130,14 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
     bridge.walk(() => 22, 25, 101, 1400),
     1,
   )
-  // The pictures of a flight don't count, only those after it.
-  const flight = make()
-  assert.equal(
-    flight.walk(() => 30, 60, 0, 0, 20),
-    1,
-  )
-  assert.equal(
-    flight.walk(() => 16.7, 60, 1200, 2000),
-    1,
-  )
+  // Who flies on from there is told as soon, however fast.
+  for (const pace of [2, 20]) {
+    const flight = make()
+    flight.walk(() => 16.7, 10, 0)
+    flight.setsOff(1000, 100)
+    assert.equal(
+      flight.walk(() => 30, 21, 100, 1000, pace),
+      0,
+    )
+  }
 })

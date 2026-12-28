@@ -9,9 +9,9 @@ What fits is the number of dots. The scene goes down to half of them only after 
 ## Changed
 
 - After a leap of more than 15 m the first 20 pictures of a walk decide, if 14 of them took over 19 ms (`src/renderer/dots.ts`). The same where all dots are tried again, 15 m on or after a minute.
-- Pictures drawn in flight don't count for that, and none counts while a place is still coming, as before.
+- The same in flight. No picture counts while a place is still coming, as before. (At first pictures in flight were left out, and one that began with a leap kept all its dots: 40 ms a picture in place of 23.)
 - Everywhere else the rule stays two rounds of 40. In a burst while something loads some pictures are quick: with 16 late ones of 40 the bridge, the entrance and the avenue once went down, which is less than half.
 
 ## Open
 
-On the Mac mini: the first walk at Moser, and that the bridge, the avenue and the entrance keep all their dots after a landing.
+On the Mac mini the first walk at Moser goes down at picture 21 and has 68 late pictures in place of 99. The bridge, the entrance and the avenue keep their dots, the avenue with 12 slow ones of 20 closely. The flight is to be timed again.
