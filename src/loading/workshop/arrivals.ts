@@ -37,15 +37,16 @@ export function handShapes({ shapes, rest }: Made, key: string) {
   )
 }
 
+/** Tells the build that cuts the library of shapes that were made here, under the name they will come by. */
+export function handed<R>(own: Made<R>, key: string) {
+  if (!probe?.unpacked) return own
+  // Lists that lie between others can't be told apart in a file.
+  own.shapes = own.shapes.map((g: T.BufferGeometry) => unlaced(g))
+  handShapes(own, key)
+  return own
+}
+
 /** Shapes from the workshop, or else from their own file. */
 export async function shapesOf<R = undefined>(key: string, load: () => Promise<Made<R>>) {
-  const brought = await broughtShapes<R>(key)
-  if (brought) return brought
-  const own = await load()
-  // Lists that lie between others can't be told apart in a file.
-  if (probe?.unpacked) {
-    own.shapes = own.shapes.map((g: T.BufferGeometry) => unlaced(g))
-    handShapes(own, key)
-  }
-  return own
+  return (await broughtShapes<R>(key)) ?? handed(await load(), key)
 }

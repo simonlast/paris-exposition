@@ -11,7 +11,8 @@ import { ajar, italianMaterials, painted } from './materials.ts'
 import { file } from '../../loading/files.ts'
 import type { ItalianFinish, Mason } from './mould.ts'
 import { keptReliefs, type Relief, standing } from './reliefs.ts'
-import { made, takeMade } from '../../loading/workshop/made.ts'
+import { handed } from '../../loading/workshop/arrivals.ts'
+import { takeMade } from '../../loading/workshop/made.ts'
 import { panel } from './front.ts'
 
 // The painted frieze and the bowl, fetched when somebody comes near.
@@ -158,7 +159,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
     return { shapes }
   }
   const reliefs = keptReliefs()
-  const carvings = reliefs ? made(standing, () => stand(reliefs)) : takeMade(standing)
+  const carvings = reliefs ? handed(stand(reliefs), standing) : takeMade(standing)
   carvings?.shapes.forEach((shape, k) => {
     const mesh = new T.Mesh(shape, materials.marble)
     mesh.name = 'Italy · relief ' + k
