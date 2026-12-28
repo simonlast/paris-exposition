@@ -7,7 +7,8 @@ import type { Mark } from './library.ts'
 // replace at once: more than half of what has to be unpacked. This file has only the pieces that are
 // drawn there, each written alone, without the coarser ones that they are otherwise read from
 // (file.ts). First come those of a picture that is a little rougher, for all shapes, then the finer
-// ones, so that nothing in view stays far too rough while the rest comes.
+// ones, so that nothing in view stays far too rough while the rest comes. Where a visit begins the
+// finer ones come in two goes, as nobody need wait for what is off by a dot or two.
 
 /** A row of pieces that lie one behind the other: in which part of the file, from which byte on, how many. */
 export type Chunk = [part: number, from: number, many: number]
@@ -15,7 +16,12 @@ export type Chunk = [part: number, from: number, many: number]
  * Steps of a shape that come together, and where the pieces lie that are drawn once these and
  * those of the lots before them are there, as `drawnOf` counts them.
  */
-export type Lot = { steps: number[]; chunks: Chunk[] }
+export type Lot = {
+  steps: number[]
+  chunks: Chunk[]
+  /** 0 for the first picture, 1 for one that is good enough to be shown, 2 for the last touch, if there are three. */
+  round?: number
+}
 /** A chunk as whoever reads it is told: the file of which place, and which pieces those are. */
 export type Cut = { of: number; part: number; from: number; which: number[] }
 /** The lots of each shape, by where its head lies in the library. */
@@ -57,6 +63,7 @@ export async function writeDrawn(
   lots: {
     mark: Mark
     steps: number[]
+    round?: number
     pieces: Pieces
     /** The pieces that are drawn, step by step. */
     drawn: () => Promise<Piece[]>
@@ -73,8 +80,8 @@ export async function writeDrawn(
     open = []
     long = 0
   }
-  for (const { mark, steps, pieces, drawn } of lots) {
-    const lot: Lot = { steps, chunks: [] }
+  for (const { mark, steps, round, pieces, drawn } of lots) {
+    const lot: Lot = { steps, chunks: [], round }
     let last: Chunk | undefined
     for (const piece of await drawn()) {
       const bytes = alone(piece, pieces, encoder)
@@ -109,12 +116,17 @@ function joined(some: Uint8Array[], long: number) {
   return all
 }
 
-/** With which part the first picture is complete, a little rougher than the full one. */
-export function firstRound(drawn: Drawn) {
+/** Whether the first picture needs this one of a shape's lots, or with `round` 1 the one that may be shown. */
+export const needs = (lots: Lot[], n: number, round = 0) =>
+  // Without rounds, a shape with one lot may have nothing that is missed so much.
+  lots[n].round === undefined ? round > 0 || (!n && lots.length > 1) : lots[n].round <= round
+
+/** With which part the first picture is complete, a little rougher than the full one, or that of `round`. */
+export function firstRound(drawn: Drawn, round = 0) {
   let last = -1
-  // A shape with one lot may have nothing that is missed so much.
-  for (const [{ chunks }, ...finer] of drawn.values())
-    if (finer.length) for (const [part] of chunks) last = Math.max(last, part)
+  for (const lots of drawn.values())
+    for (const [n, { chunks }] of lots.entries())
+      if (needs(lots, n, round)) for (const [part] of chunks) last = Math.max(last, part)
   return last
 }
 

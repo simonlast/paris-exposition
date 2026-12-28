@@ -252,6 +252,7 @@ export async function world(
       ...library,
       known: expected ?? apart.known,
       came: Promise.resolve(expected).then(apart.complete),
+      enough: Promise.resolve(expected).then(apart.enough),
       whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
       near: apart.near,
@@ -285,7 +286,7 @@ export async function world(
     goneIn = () => {}
   const early = new Promise<void>((done) => (goneIn = done))
   void opened
-    .then((all) => (fromTheGate ? Promise.race([all?.whole, early]) : all?.came))
+    .then((all) => (fromTheGate ? Promise.race([all?.enough, early]) : all?.came))
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))

@@ -48,7 +48,9 @@ export function readingApart(
   let way = Promise.resolve(),
     arrived = () => {},
     seen = way,
-    complete = arrived
+    complete = arrived,
+    shown = way,
+    suffices = arrived
   const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
   const take = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) {
@@ -56,7 +58,8 @@ export function readingApart(
       return void goals.delete(data.of!)
     }
     if ('complete' in data) return void (data.complete === places && complete())
-    if ('there' in data) return void (data.there === places && (complete(), arrived()))
+    if ('enough' in data) return void (data.enough === places && suffices())
+    if ('there' in data) return void (data.there === places && (complete(), suffices(), arrived()))
     if ('opened' in data) return hand(data.opened)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
@@ -68,6 +71,7 @@ export function readingApart(
   // It asks again after a while, which is all that can be done here.
   const stopped = () => {
     complete()
+    suffices()
     arrived()
     hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
@@ -131,8 +135,10 @@ export function readingApart(
       const known = new Promise<Known>((done) => {
         goals.set(++places, done)
         complete()
+        suffices()
         arrived()
         seen = new Promise((done) => (complete = done))
+        shown = new Promise((done) => (suffices = done))
         way = new Promise((done) => (arrived = done))
         post({ place: whole(file), of: places, later })
       })
@@ -156,6 +162,8 @@ export function readingApart(
     rush: () => post({ rush: true }),
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
+    /** Ends once all of it is there but for a last touch, if it has one (drawn.ts). */
+    enough: () => shown,
     /** Ends once all of the file is there. */
     free: () => way,
     /** Puts the first pictures of these places on the shelf while nothing else is asked for. */

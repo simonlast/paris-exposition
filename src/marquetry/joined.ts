@@ -2902,9 +2902,10 @@ export function* joining(
       else store.bring((shape) => steps.get(of(shape)), keep)
       // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
       if (keep) return
-      // So it does for whoever goes in before all of it has come.
+      // So it does for whoever goes in before all of it has come, and for the last touch, that
+      // nobody need wait for.
       const before = doors
-      while (store.waits() && doors === before) {
+      while (store.lacks() && doors === before) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
         if (!card || card.behind() < 48e6) store.load(32e6, 20)
