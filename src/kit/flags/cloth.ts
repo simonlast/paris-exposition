@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { onlyOnCard } from '../../renderer/pictures.ts'
+import { arrive } from '../../loading/arrive.ts'
 import { unsqueeze } from './squeeze.ts'
 
 // How each kind of flag moves, as recorded by tools/flags/bake.mjs: where every
@@ -31,8 +32,23 @@ const known = new Map<string, Kind>()
 export const clothKind = (name: string) => known.get(name)
 
 const half = T.DataUtils.toHalfFloat
-// Unzipped bytes in, kinds out. Takes about a second, so the page does it aside.
-export function unpackCloth(bytes: ArrayBuffer) {
+/** How many share the unpacking. */
+export const hands = 3
+// Whose kind is whose: the largest first, each to whoever has least so far.
+function share(kinds: Record<string, Entry>, hand: number) {
+  const has = Array.from({ length: hands }, () => 0)
+  const work = ([, { places }]: [string, Entry]) => places[0].sizes.reduce((a, b) => a * b)
+  return Object.entries(kinds)
+    .sort((a, b) => work(b) - work(a))
+    .filter((one) => {
+      const least = has.indexOf(Math.min(...has))
+      has[least] += work(one)
+      return least === hand
+    })
+}
+// Unzipped bytes in, kinds out. Takes about a second, so the page does it aside, each of
+// its `hands` a part.
+export function unpackCloth(bytes: ArrayBuffer, hand?: number) {
   const [size] = new Uint32Array(bytes, 0, 1)
   const { step, shadeStep, kinds } = JSON.parse(
     new TextDecoder().decode(new Uint8Array(bytes, 4, size)),
@@ -51,7 +67,8 @@ export function unpackCloth(bytes: ArrayBuffer) {
     }
     return unsqueeze(whole, sizes, by)
   }
-  return Object.entries(kinds).map(([name, { mean, places, light, ...rest }]) => {
+  const mine = hand === undefined ? Object.entries(kinds) : share(kinds, hand)
+  return mine.map(([name, { mean, places, light, ...rest }]) => {
     const moved = new Uint16Array(places[0].sizes[0] * places[0].sizes[1] * places[0].sizes[2] * 4)
     places.forEach((list, e) => read(list, step).forEach((v, i) => (moved[4 * i + e] = half(v))))
     const lightSize = light[0].sizes
@@ -75,20 +92,29 @@ export function leaveCloth() {
 export const keepCloth = (kinds: ReturnType<typeof unpackCloth>) =>
   kinds.forEach(([name, kind]) => known.set(name, kind))
 
-export async function loadCloth() {
-  if (known.size) return
+async function unpackAside(file: Promise<Blob>, hand: number) {
   const worker = new Worker(new URL('./cloth.worker.ts', import.meta.url), { type: 'module' })
   try {
-    keepCloth(
-      await new Promise<ReturnType<typeof unpackCloth>>((done, fail) => {
-        worker.onmessage = ({ data }) => (data ? done(data) : fail(Error('Cannot load the flags')))
-        worker.onerror = () => fail(Error('Cannot load the flags'))
-        worker.postMessage(new URL('./cloth.bin', import.meta.url).href)
-      }),
-    )
+    const kinds = new Promise<ReturnType<typeof unpackCloth>>((done, fail) => {
+      worker.onmessage = ({ data }) => (data ? done(data) : fail(Error('Cannot unpack the flags')))
+      worker.onerror = () => fail(Error('Cannot unpack the flags'))
+    })
+    // Whoever is told of a failure waits for the file first.
+    kinds.catch(() => {})
+    worker.postMessage([await file, hand])
+    return await kinds
   } finally {
     worker.terminate()
   }
+}
+export async function loadCloth() {
+  if (known.size) return
+  const file = arrive(new URL('./cloth.bin', import.meta.url)).then((response) => {
+    if (!response.ok) throw Error('Cannot load the flags')
+    return response.blob()
+  })
+  const parts = await Promise.all(Array.from({ length: hands }, (_, hand) => unpackAside(file, hand)))
+  keepCloth(parts.flat())
 }
 
 // The net of points with three lists of faces, each half as fine as the last.
