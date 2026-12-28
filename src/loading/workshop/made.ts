@@ -38,6 +38,7 @@ export function keepMade(key: string, found: Made) {
 /** Settles once a shape has come under this name, which may be never. */
 export const cameMade = (key: string) =>
   new Promise<void>((resolve) => (kept.has(key) ? resolve() : void waiting.set(key, resolve)))
+export const hasMade = (key: string) => kept.has(key)
 export const recordShapes = (): Recorded => (record = { made: new Map(), reliefs: new Map(), tiers: [] })
 
 /** The same for shapes that no builder makes: nothing if they did not come. */

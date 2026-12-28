@@ -25,15 +25,7 @@ const helpers = [
 ]
 
 /** Lists of numbers that the scene is built from, and pictures for its finishes: in the build, and in public/. */
-const built = [
-  'gantDisplay',
-  'reliefs',
-  'cloth',
-  'laliqueCeiling',
-  'curtains',
-  'delza-daylight',
-  'architecture',
-]
+const built = ['cloth', 'laliqueCeiling', 'delza-daylight', 'architecture']
 const beside = [
   'city/houses.bin',
   'city/ground.webp',
