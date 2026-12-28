@@ -1224,7 +1224,11 @@ export async function world(
   }
   // Behind the first view's file only pieces of far things are missing. In a film of
   // everything behind the poster the picture looked the same without them, and they take seconds.
-  const doorWaits = () => plain(0.01)
+  // The gate's file has first what would be off by more than four dots (`shown` in tools/makeFirst.mjs).
+  // With that there one piece in fourteen is off by two to four, and the last touch, a third of the file,
+  // held the door for 2.7 s more. It comes while the pictures of the way in fade and just after.
+  const touched = () => fromTheGate && !!firstView && stands && filled
+  const doorWaits = () => plain(touched() ? 0.15 : 0.01)
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is
@@ -1281,7 +1285,8 @@ export async function world(
     }
     if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
-    const all = () => !meanwhile?.goes() && !goesIn() && (doorWaits() || !joined?.surrounded())
+    const all = () =>
+      !meanwhile?.goes() && !goesIn() && (doorWaits() || !(touched() || joined?.surrounded()))
     await wait('surroundings', all, meanwhile?.view)
     // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
     // green. A few pictures more, so that nothing of the change is left to see.
