@@ -15,7 +15,7 @@ import { portico } from './villePlan.ts'
 const { left, right, front, back, floor, ledge, head, top, doors, steps, planters, block, stands } =
   portico
 const white = 0xe3dccb
-const buff = 0xd0c0a7
+const buff = 0xdccfb8
 const middle = (left + right) / 2
 const deep = 0.46
 type P = number[]
@@ -272,9 +272,17 @@ function wall(f: Form) {
       f.slab(rect(a, b, floor, head), 0, pier, [], true)
     // Behind the sunk square.
     for (const [a, b] of doors) f.box((a + b) / 2, 3.9, pier - 0.06, b - a + 0.04, 1.02, 0.06)
-    // Three steps of plaster lead from the wall to the roof.
+    // Three steps of plaster lead from the arcade to the roof. Over the doors the wall is plain.
     for (const [k, out] of [0.14, 0.09, 0.04].entries())
-      f.box(middle, eave + 0.035 * (2 - k), face + out / 2 - 0.05, right - left, 0.07, out + 0.1, 0.006)
+      f.box(
+        (bay + bayEnd) / 2,
+        eave + 0.035 * (2 - k),
+        face + out / 2 - 0.05,
+        bayEnd - bay,
+        0.07,
+        out + 0.1,
+        0.006,
+      )
     // Thin lines: two over every capital, and round every arch a bow in three parts. From the
     // ends of the outer ones a line runs up to the eave.
     f.use('gypsum', white, 0.88)

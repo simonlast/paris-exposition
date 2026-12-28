@@ -139,10 +139,14 @@ const shades = `
     float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
     float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
-    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
+    float hollow=smoothstep(.5,.2,here);
+    // A brush drew the fine coat out in close ripples, their crests as light as their hollows are
+    // dark (A45637). Steps like those of thrown mortar left single black pits in it.
+    if(tone.y<.3){ under=clamp(1.5*(above-here),-.45,.45); hollow=0.; }
+    diffuseColor.rgb*=1.-(.55*under+.16*hollow)*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     // Fine roughcast keeps an even tone, in the sun and in the shade (A45638S).
-    float cloudy=tone.y<.3?.45:1.;
+    float cloudy=tone.y<.3?.28:1.;
     diffuseColor.rgb*=1.-cloudy*(.22*(damp-.35)+.14*(blotch-.56));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
   }
@@ -163,7 +167,7 @@ const shades = `
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
     vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
     // Mud dries in patches a pace wide, dark and pale (A45405).
-    stainShare=finish==1&&tone.x>.8?1.5:finish==1?(tone.x<.1?.1:.36):tone.y<.3?.16:.4;
+    stainShare=finish==1&&tone.x>.8?1.5:finish==1?(tone.x<.1?.1:.36):tone.y<.3?.08:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
       max(length(wx),length(wy)),diffuseColor.rgb);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);

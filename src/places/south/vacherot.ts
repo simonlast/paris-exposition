@@ -984,7 +984,8 @@ function centrepiece() {
   const tone = speck(71, 0xdddad4),
     wet = 0x3a3d38
   // Four shafts, nearly round, stand close together, dark in the joints between
-  // them. A46722S and, much closer, the large scan of A45500.
+  // them. A46722S and, much closer, the large scan of A45500, which shows two of them in front
+  // with a hand of dark between, not one before the other.
   const side = 0.0655,
     soft = 0.05
   const plan = new T.Shape()
@@ -1014,7 +1015,7 @@ function centrepiece() {
   shaft.deleteAttribute('uv')
   const stone = speck(74, 0xdfdcd6)
   for (let k = 0; k < 4; k++) {
-    const a = 0.05 + (k * Math.PI) / 2
+    const a = -0.47 + (k * Math.PI) / 2
     parts.push(
       painted(
         shaft

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { arrive } from '../loading/arrive.ts'
 import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
+import { lowCourt } from './lowCourt.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -40,6 +41,12 @@ export async function loadScans(url: string) {
 export const scanGLSL = `
 // Mud and grit are measured from the paving, which lies lower before Place Clichy.
 ${clichyFloorGLSL}
+// The ground a wall stands on, for the mud that rain throws up. Measured from the street, the
+// fountain in the low court had a brown band in the middle of its shafts.
+float footing(vec2 p){
+  vec2 q=abs(p-vec2(${lowCourt.x},${lowCourt.z}));
+  return max(q.x,q.y)<${lowCourt.half}?${lowCourt.floor}:clichyFloor(p);
+}
 vec2 scanDice(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   vec2 q=p*2.7;
@@ -115,7 +122,7 @@ void wornStone(sampler2D scans,vec3 at,vec3 out_,vec2 uv,vec2 dx,vec2 dy,float p
   paint*=max(vec3(.2),1.+stainShare*(tone-.13*soiled)*vec3(.92,1.,1.13));
   float ledge=smoothstep(.55,.9,out_.y);
   paint=mix(paint,vec3(.36,.335,.285),clamp(usedShare*ledge*(.22+.4*b+.25*c),0.,.8));
-  float up=at.y-clichyFloor(at.xz),reach=(1.-smoothstep(.15,.95+.5*b,up))*(1.-ledge)*step(-.05,up);
+  float up=at.y-footing(at.xz),reach=(1.-smoothstep(.15,.95+.5*b,up))*(1.-ledge)*step(-.05,up);
   paint*=1.-clamp(usedShare*reach*(.12+.4*max(0.,b)+.3*max(0.,c)),0.,.75)*vec3(.9,1.,1.12);
 }
 // Plaster as a float leaves it: arcs a forearm long, and between them sand that was torn
@@ -184,7 +191,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){
-    float up=at.y-clichyFloor(at.xz);
+    float up=at.y-footing(at.xz);
     // Nothing below the street takes mud: basins, boats, quays.
     if(up<.9&&up>-.03){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
