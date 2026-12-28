@@ -118,6 +118,29 @@ try {
         if (!(first < all && second > 0)) console.error('No copy was left out')
       }
       if (gpu) {
+        // With four samples a dot most finishes are laid once on each dot, and not for every triangle.
+        const [often, once] = [[], []]
+        for (const [kept, is] of [
+          [often, true],
+          [once, false],
+        ]) {
+          window.renderProbe.often = is
+          kept.push(await draw((...given) => drawPieces(...given, 4)))
+        }
+        for (const name in often[0]) {
+          const [a, b] = [often[0][name], once[0][name]]
+          const off = [0, 0]
+          for (let i = 0; i < a.length; i += 4) {
+            const by = Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k])))
+            if (by) off[0]++
+            if (by > 24) off[1]++
+          }
+          console.info(`${name}, each dot finished once: ${off[0]} dots differ, ${off[1]} clearly`)
+          if (!off[0]) console.error('No dot was finished once')
+          if (off[1] > a.length / 4 / 400) console.error('Finished once it is another picture')
+        }
+      }
+      if (gpu) {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)

@@ -6,6 +6,7 @@
 import type { Cut } from './drawn.ts'
 import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
+import { byFacing } from './facing.ts'
 import { packUp, type Parcel } from './packed.ts'
 
 type Bytes = Uint8Array<ArrayBuffer>
@@ -194,6 +195,8 @@ export function steps({
     return handed(readAlone(told, which, await partOf(of, part), from), told)
   }
   function handed(list: Piece[], told: Pieces): Read {
+    // What was read is kept, so one that comes by here again is in order already.
+    for (const piece of list) byFacing(piece, told)
     if (packs) {
       const parcel = packUp(list, told)
       return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
