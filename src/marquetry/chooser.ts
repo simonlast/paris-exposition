@@ -6,7 +6,7 @@ import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
-import { servesOf } from './serves.ts'
+import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
@@ -74,6 +74,9 @@ const aside = 8
  */
 export const soft = 2
 export const coarse = 4
+
+// A copy that goes further than this between two pictures, in metres, is chosen for anew at once.
+const leap = 0.1
 
 // A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
 const carries = 1000
@@ -1106,6 +1109,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
+  // Goes up when what was chosen before can't be drawn any more, as pieces of it may be gone or
+  // copies came, went or leapt. All else that changes can wait for the next choice.
+  let stale = 0
   // Views that want to know when something they missed has come.
   const waiting = new Set<(step: number) => void>()
   store.reader = {
@@ -1114,6 +1120,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (!one) return
       places.whole()[one.piece + i] = Math.max(0, shape.place[i])
       places.change(one.piece + i)
+      // Its room may be another's before the next picture.
+      if (shape.place[i] < 0) stale++
       if (one.how && shape.place[i] >= 0 && !boxed[one.piece + i]) toBox.push([one, i])
     },
     turned(shape, s) {
@@ -1729,6 +1737,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   function tell(items: Uint32Array<ArrayBuffer>) {
     // What was asked of the card before must not see what is written now.
     card.submit()
+    if (all.some((list) => list.waits())) version++
     for (const list of all) list.send()
     const named = (buffer: GPUBuffer, name: string) =>
       Object.assign(buffer, { label: name + ' ' + buffer.size })
@@ -1835,6 +1844,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // While the eye moves one choice may serve for the next picture too (serves.ts).
     const serves = servesOf()
     let served = 0
+    // What `stale` was and where the pieces lay when it chose last.
+    let staleThen = -1,
+      heldThen: WebGLTexture | undefined
+    /** Whether what was chosen last will do for this eye as well, and can still be drawn. */
+    const holds = (sight: Sight) =>
+      served < (probe?.serves ?? 1) &&
+      blind === 1 &&
+      stale === staleThen &&
+      store.texture() === heldThen &&
+      serves.holds(sight)
     const told = {
       triangles: 0,
       /** In how many pictures the choice of the one before was good enough. */
@@ -1995,23 +2014,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.numbers.every((n, i) => n === numbers[i]) &&
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
-        const news = lists.block(to.way) || all.some((list) => list.waits())
+        const blocked = lists.block(to.way)
+        const news = blocked || all.some((list) => list.waits())
         resting = same ? resting + 1 : 0
-        if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version && blind === 1
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
-        if (twice && !same && !news && lastVersion === version && blind === 1) {
-          const alike =
-            last!.shown.length === to.shown.length && last!.shown.every((n, i) => n === to.shown[i])
-          if (served < (probe?.serves ?? 1) && alike && serves.holds(sight!)) {
-            served++
-            told.served++
-            serves.goes(sight!)
-            // How far one sees is found out for where the eye is now.
-            return void lists.shows!.by(sight)
-          }
+        // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
+        if (twice && !same && !blocked && last!.shown.length === to.shown.length && holds(sight!)) {
+          served++
+          told.served++
+          serves.goes(sight!)
+          // How far one sees is found out for where the eye is now.
+          return void lists.shows!.by(sight)
         }
         served = 0
         if (!still) settles = to.hide && lists.shows ? 3 : 0
@@ -2020,9 +2036,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const from = last?.numbers.slice(24, 27)
         const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
         last = { numbers, shown: to.shown.slice() }
-        lastVersion = version
         lastFrame = frame
         tell(to.shown)
+        lastVersion = version
+        staleThen = stale
+        heldThen = store.texture()
         // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
         const hide = !!to.hide && !twice && solid.some((s) => s)
         const { picture } = to
@@ -2091,9 +2109,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         told.strain = store.strain
         // At rest it is chosen for this very view, as one choice stays for many pictures.
         const sides =
-          twice && !same && !news && by === 1
-            ? serves.widened(sight!, to.sides, probe?.serves ?? 1)
-            : undefined
+          twice && !same && by === 1 ? serves.widened(sight!, to.sides, probe?.serves ?? 1) : undefined
         if (!sides) serves.forget()
         if (sight) serves.goes(sight)
         lists.choose(encoder, sides ? { ...to, sides } : to, to.slope * by, {
@@ -2140,6 +2156,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         // What shows is found out ahead of the picture, but after this.
         if (shows) card.submit()
       },
+      /**
+       * Whether this eye will be served by the last choice. Then nothing that stands for something
+       * else, as a finer plant does for a simple one, should change before the next.
+       */
+      serves: (sight: Sight) => !!last && !!lists.shows?.last && holds(sight),
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
       draw: (group: number, keep = false) => lists.draw(group, keep),
@@ -2497,6 +2518,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     add(some: { copy: Stood; item: number }[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
+      stale++
       solid[group] = opaque
       facing[group] = !still?.closed || still.moves ? 'both' : still.mirrored ? 'mirrored' : 'front'
       const all = still
@@ -2556,15 +2578,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const { real } = block,
         start = first - block.at
       // Most of what may move stands still.
+      let moved = false,
+        far = 0
       const set = (at: number, value: number) => {
         if (real[at] === Math.fround(value)) return
+        far = Math.max(far, Math.abs(real[at] - value))
         real[at] = value
         moved = true
       }
-      let moved = false
       for (let i = 0; i < room; i++) {
         const from = 16 * i,
           to = 16 * (start + i)
+        const was = real[to + 12]
         let most = 0
         if (i < many) {
           for (let r = 0; r < 3; r++)
@@ -2577,11 +2602,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (moved) {
           copies.change(block, first + i, 1)
           ranges.moved(first + i)
+          if (!was !== !most || far > leap) stale++
         }
         moved = false
+        far = 0
       }
     },
     view,
+    /** Something was taken out, so nothing that was chosen before may be drawn. */
+    lost: () => void stale++,
     /**
      * From now on only what is chosen in passing keeps its shapes, each part for itself. Without
      * that they never get room that anyone else has asked for, and wait for it for ever.
