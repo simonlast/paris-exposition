@@ -13,6 +13,7 @@ Four photographs (A45591S, A46194S, A46195S, A46336S), three of them from nearly
 9. `arm.py`: the arm behind her back, which the shape model ended in a stump, gets a forearm and an open hand (Anny) at rest on the small of her back, and the left wrist runs into its forearm without a step.
 10. `back.py`: the skin carried across the flat panel and shelf the shape model left on her back (`back.txt` its outline, `spine.txt` the furrow, both in metres seen from 222 degrees).
 11. `chest.py`: the outline of her chest on the edge read in A45591S.
-12. `../../pack.py out.npz lambert-woman --height 2.1147 --faces 48000 --far 9000 --map 2048 --clean out.npz`. Without `--clean` the shape is taken as z up and she comes out lying down.
+12. `cloth.py c2.npz d3.npz .15 90 520000`, then with `ACROSS=.02` `cloth.py d3.npz d6.npz .3 120 300000`: takes the lumps out of the dress and keeps the folds. The first run averages neighbours that face the same way, the second mostly along each fold. A coarser copy tears the edges. `sides.py` shows it in a low side light.
+13. `../../pack.py out.npz lambert-woman --height 2.1147 --faces 48000 --far 9000 --map 2048 --clean out.npz`. Without `--clean` the shape is taken as z up and she comes out lying down.
 
 Inferred: her back, the right forearm and hand (every photograph shows the arm go behind her, none where it ends), the knot of hair, the exact features of the face, the toes, how the fingers close. `look.py` shows photograph and clay through the same camera, `round.py` and `see.py` show all sides.
