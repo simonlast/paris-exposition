@@ -503,8 +503,12 @@ export class Weave {
       for (let i = 0; i < 8; i++) this.index.push(heart, ring[i], ring[(i + 1) % 8])
       return
     }
-    if (this.coarse > 1 && swing && !this.needled)
-      return this.spray(at, along, side, n, l, 1.3 * w, c, access, swing, [-0.42, 0.55])
+    if (this.coarse > 1 && swing && !this.needled) {
+      // As much as the outline that it takes over from: up close a slim leaf, as an oleander's, is fuller
+      // than the others (tests/steady).
+      const wide = (!this.steady || broad || round ? 1.36 : width < 0.18 * length ? 1.75 : 1.57) * w
+      return this.spray(at, along, side, n, l, wide, c, access, swing, [-0.42, 0.55])
+    }
     const mid = at.clone().addScaledVector(along, 0.46 * l)
     const a = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
     const b = this.vertex(
