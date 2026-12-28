@@ -33,7 +33,7 @@ const lime = 0xeee8db
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
-const red = 0xb27f69
+const red = 0x9d6a50
 const shutter = 0x7d9a90
 type P = [number, number]
 const rad = Math.PI / 180
@@ -294,7 +294,7 @@ function flags(f: Form) {
           if ((!di && !dj) || !o) continue
           const [mx, mz] = [(x + o[0]) / 2, (z + o[1]) / 2]
           const [px, pz] = [o[0] - x, o[1] - z]
-          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.009 + 0.034 * f.random() ** 1.5)
+          cell = cut(cell, [mx, mz], [mx - pz, mz + px], 0.012 + 0.042 * f.random() ** 1.4)
           if (cell.length < 3) return
         }
       for (const [a, b] of edges(x, z)) if (cell.length > 2) cell = cut(cell, a, b, inset)
@@ -346,7 +346,7 @@ function flags(f: Form) {
         n = Math.max(1, Math.round(l / 0.95))
       f.at(a[0], 0, a[1], Math.atan2(b[1] - a[1], b[0] - a[0]) / rad, () => {
         for (let k = 0; k < n; k++) {
-          f.use('stone', stone, f.vary(0.07))
+          f.use('stone', 0xc3b7a1, f.vary(0.16))
           f.box(((k + 0.5) * l) / n, 0, kerb / 2, l / n - 0.008, terrace + 0.012, kerb, 0.012)
         }
       })
@@ -551,24 +551,25 @@ function pergola(f: Form) {
         }
     for (const i of stops) {
       const m = line[i]
-      f.at(m.x, y1, m.z, Math.atan2(m.nx, m.nz) / rad + 2 * (f.random() - 0.5), () => rafter(f))
+      f.at(m.x, y1, m.z, Math.atan2(-m.nx, m.nz) / rad + 2 * (f.random() - 0.5), () => rafter(f))
     }
   }
 }
-// A rafter with its ends cut back from a short upright nose, as in A45538.
+// A rafter with its ends cut back from a short upright nose. It stands a hand's length out over the
+// boards on either side (A45538, against the pillars, which are 30 cm thick).
 function rafter(f: Form) {
   f.use('wood', blue, 1.1 * f.vary(0.09))
-  const [e, w, h, nose] = [0.56 + 0.03 * f.random(), 0.043, 0.125, 0.05]
+  const [e, w, h, nose] = [0.39 + 0.03 * f.random(), 0.043, 0.115, 0.05]
   for (const s of [-1, 1]) {
     const p = (x: number, y: number, z: number): XYZ => [s * x, y, s * z]
     f.quad(p(-w, h, 0), p(-w, h, e), p(w, h, e), p(w, h, 0))
     f.quad(p(-w, h, e), p(-w, h - nose, e), p(w, h - nose, e), p(w, h, e))
-    f.quad(p(-w, h - nose, e), p(-w, 0, e - 0.24), p(w, 0, e - 0.24), p(w, h - nose, e))
-    f.quad(p(-w, 0, e - 0.24), p(-w, 0, 0), p(w, 0, 0), p(w, 0, e - 0.24))
+    f.quad(p(-w, h - nose, e), p(-w, 0, e - 0.15), p(w, 0, e - 0.15), p(w, h - nose, e))
+    f.quad(p(-w, 0, e - 0.15), p(-w, 0, 0), p(w, 0, 0), p(w, 0, e - 0.15))
     for (const t of [-1, 1]) {
       const edge = [
         p(t * w, 0, 0),
-        p(t * w, 0, e - 0.24),
+        p(t * w, 0, e - 0.15),
         p(t * w, h - nose, e),
         p(t * w, h, e),
         p(t * w, h, 0),
@@ -579,30 +580,44 @@ function rafter(f: Form) {
   }
 }
 
-// Low carving on the boxes of the fountain, from A45539: strands that hang side by side
-// and end in a small curl, crossed by a stem with an opening bud. It stands 1 to 2 cm
+// Low carving on the boxes of the fountain, from A45539: broad strands, 3 to 6 cm each, that hang side
+// by side, end round like tongues, and are crossed by a stem with an opening bud. It stands 1 to 2 cm
 // proud of a face w wide and h high, whose middle is at 0 and whose foot is at 0.
 function strands(f: Form, w: number, h: number, bud = true) {
-  const gap = 0.027,
-    count = Math.floor((w - 0.02) / gap)
-  for (let i = 0; i < count; i++) {
-    const x = (i - (count - 1) / 2) * gap + 0.006 * (f.random() - 0.5)
-    const top = h - 0.012 - 0.05 * h * f.random(),
-      foot = 0.03 + 0.55 * h * f.random() ** 1.6,
-      s = f.random() < 0.5 ? -1 : 1
-    const sway = 0.004 * (f.random() - 0.5)
-    f.tube(
-      [
-        [x, top, -0.004],
-        [x + sway, top - 0.02, 0.004],
-        [x - sway, (top + foot) / 2, 0.003],
-        [x, foot + 0.012, 0.005],
-        [x + 0.004 * s, foot, 0.007],
-        [x + 0.012 * s, foot + 0.002, 0.007],
-      ],
-      (t) => 0.0068 + 0.0035 * t * t,
-      6,
-    )
+  // Broad and narrow ones by turns, side by side from edge to edge.
+  const wides: number[] = []
+  while (wides.reduce((a, b) => a + b, 0) < w - 0.03) wides.push(0.028 + 0.03 * f.random())
+  const fit = (w - 0.008) / wides.reduce((a, b) => a + b, 0)
+  let edge = 0.004 - w / 2
+  for (const wide of wides) {
+    const x = edge + (wide * fit) / 2
+    edge += wide * fit
+    // It ends at a height of its own. Under it the bare ground shows, and then the next begins.
+    let top = h - 0.012 - 0.06 * f.random() ** 2
+    while (top > 0.07) {
+      const long = Math.min(top - 0.012, 0.09 + 0.5 * f.random() ** 1.5)
+      const R = wide * fit * (0.42 + 0.06 * f.random())
+      const proud = 0.011 + 0.009 * f.random()
+      const [sway, phase] = [0.006 * f.random(), 6.3 * f.random()]
+      const hook = 0.6 * R * (f.random() < 0.5 ? -1 : 1) * f.random()
+      const down = [0, 0.3, 0.6, 0.86]
+        .map((t) => t * (long - R))
+        .concat([0.25, 0.5, 0.72, 0.88, 0.97, 1].map((t) => long - R + R * t))
+      const last = down.length - 1
+      f.tube(
+        down.map((d, k): XYZ => [
+          x + sway * Math.sin(14 * d + phase) + (k > 2 ? hook * ((d - long + 2 * R) / (2 * R)) ** 2 : 0),
+          top - d,
+          proud - R + (k > 3 ? 0.004 : 0),
+        ]),
+        (t) => {
+          const d = down[Math.min(last, Math.round(t * last))]
+          return R * Math.sqrt(Math.max(0.004, 1 - Math.max(0, (d - long + R) / R) ** 2))
+        },
+        8,
+      )
+      top -= long + 0.015 + 0.05 * f.random()
+    }
   }
   if (!bud) return
   const lean = f.random() < 0.5 ? -1 : 1
@@ -613,13 +628,13 @@ function strands(f: Form, w: number, h: number, bud = true) {
       [lean * 0.2 * w, 0.3 * h, 0.014],
       [end[0], end[1], 0.014],
     ],
-    0.007,
+    0.01,
     6,
   )
   for (const [turn, long] of [
-    [-34, 0.055],
-    [34, 0.055],
-    [0, 0.07],
+    [-34, 0.08],
+    [34, 0.08],
+    [0, 0.1],
   ]) {
     const a = (turn + lean * 38) * rad
     f.tube(
@@ -628,7 +643,7 @@ function strands(f: Form, w: number, h: number, bud = true) {
         end[1] + Math.cos(a) * long * t,
         0.012 + 0.008 * Math.sin(Math.PI * t),
       ]),
-      (t) => 0.004 + 0.016 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12)),
+      (t) => 0.005 + 0.022 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12)),
       8,
     )
   }
@@ -1067,18 +1082,27 @@ function folding(f: Form) {
             y + up,
             z - 0.045 + d - 0.2 * up + t,
           ]
-          f.quad(
-            p(x0, d0, 0, 0.006),
-            p(x1, d1, 0, 0.006),
-            p(x1, d1, high, 0.006),
-            p(x0, d0, high, 0.006),
-          )
-          f.quad(
-            p(x1, d1, 0, -0.006),
-            p(x0, d0, 0, -0.006),
-            p(x0, d0, high, -0.006),
-            p(x1, d1, high, -0.006),
-          )
+          // Bent in one sweep, so the light turns along it without corners.
+          const [n0, n1] = [x0, x1].map((u) => new T.Vector3(-0.44 * (u / 0.205), 0.2, 1).normalize())
+          for (const [t, turned] of [
+            [0.006, 1],
+            [-0.006, -1],
+          ]) {
+            const [a, b, c, d] = [
+              p(x0, d0, 0, t),
+              p(x1, d1, 0, t),
+              p(x1, d1, high, t),
+              p(x0, d0, high, t),
+            ]
+            const [m, o] = [n0.clone().multiplyScalar(turned), n1.clone().multiplyScalar(turned)]
+            if (turned > 0) {
+              f.tri(a, b, c, [m, o, o])
+              f.tri(a, c, d, [m, o, m])
+            } else {
+              f.tri(b, a, d, [o, m, m])
+              f.tri(b, d, c, [o, m, o])
+            }
+          }
           f.quad(
             p(x0, d0, high, 0.006),
             p(x1, d1, high, 0.006),
@@ -1093,46 +1117,66 @@ function folding(f: Form) {
     })
 }
 
-// An agave with cream borders. Its older leaves fold over at the tip. A45538.
+// An agave with yellow borders, read leaf by leaf from A45538. The leaves are long, hollow straps. The
+// inner ones stand up, and most rise first and then fold over, so that their tips hang down.
 function striped(f: Form, x: number, y: number, z: number, size: number) {
-  const count = 14,
-    n = 12
+  const count = 15,
+    n = 16
+  // Across a leaf: a yellow border, the grey green hollow, a yellow border.
+  const across = [-1, -0.7, -0.35, 0, 0.35, 0.7, 1]
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1)
     const turn = i * 2.399963 + 0.3 * f.random()
-    const rise = 0.45 + 0.95 * t
-    const long = size * (0.9 + 0.25 * f.random())
-    const fold = (1 - 0.8 * t) * (0.9 + 1.1 * f.random())
+    const rise = 1.02 + 0.47 * t
+    const long = size * (1.15 + 0.35 * f.random())
+    const from = 0.3 + 0.3 * f.random()
+    const fold = i > count - 4 ? 0.35 : 2.1 + 1.1 * f.random()
+    const wide = 0.064 * size * (0.9 + 0.2 * f.random())
     const [c, s] = [Math.cos(turn), Math.sin(turn)]
-    const spine: P[] = [[0.03, 0]]
+    const spine: number[][] = [[0.025, 0, rise]]
     for (let k = 1; k <= n; k++) {
-      const a = rise - fold * Math.max(0, k / n - 0.35) ** 1.5 * 3.2
-      spine.push([
-        spine[k - 1][0] + (long / n) * Math.cos(a),
-        Math.max(0.01, spine[k - 1][1] + (long / n) * Math.sin(a)),
-      ])
+      const u = Math.min(1, Math.max(0, (k / n - from) / 0.45))
+      const a = Math.max(-1.35, rise - fold * u * u * (3 - 2 * u))
+      const [r, h] = spine[k - 1]
+      spine.push([r + (long / n) * Math.cos(a), Math.max(0.012, h + (long / n) * Math.sin(a)), a])
     }
     const at = (k: number, u: number): XYZ => {
       const e = k / n
-      const w = 0.088 * size * (0.7 + 1.1 * e - 0.6 * e * e) * (1 - e ** 3) * u
+      const w = wide * (0.75 + 1.1 * e - 0.75 * e * e) * (1 - e ** 5) * u
+      const [r, h, a] = spine[k]
+      // The hollow side looks to the heart of the plant.
+      const lift = 0.5 * wide * u * u * (1 - 0.6 * e)
       return [
-        x + c * spine[k][0] - s * w,
-        y + spine[k][1] + 0.35 * Math.abs(w),
-        z + s * spine[k][0] + c * w,
+        x + c * (r - Math.sin(a) * lift) - s * w,
+        y + h + Math.cos(a) * lift,
+        z + s * (r - Math.sin(a) * lift) + c * w,
       ]
+    }
+    const normal = (k: number, j: number) => {
+      // The tip has no width, so it looks where the last row before it does.
+      const m = Math.min(k, n - 1)
+      const [p, q] = [at(Math.max(0, m - 1), across[j]), at(Math.min(n - 1, m + 1), across[j])]
+      const [g, h] = [at(m, across[Math.max(0, j - 1)]), at(m, across[Math.min(6, j + 1)])]
+      return new T.Vector3(h[0] - g[0], h[1] - g[1], h[2] - g[2])
+        .cross(new T.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]))
+        .normalize()
     }
     const tone = f.vary(0.12)
     for (let k = 0; k < n; k++)
-      for (const [u, v, paint] of [
-        [-1, -0.58, 0xd8cf9e],
-        [-0.58, 0, 0x66765a],
-        [0, 0.58, 0x6c7c5f],
-        [0.58, 1, 0xd8cf9e],
-      ]) {
-        f.use('leaf', paint, tone)
-        const [p, q, g, h] = [at(k, u), at(k, v), at(k + 1, v), at(k + 1, u)]
-        f.quad(p, q, g, h)
-        f.quad(h, g, q, p)
+      for (let j = 0; j < 6; j++) {
+        f.use('leaf', j % 5 ? (j % 2 ? 0x5b6b58 : 0x63735c) : 0xcfc384, tone)
+        const [p, q, g, h] = [
+          at(k, across[j]),
+          at(k, across[j + 1]),
+          at(k + 1, across[j + 1]),
+          at(k + 1, across[j]),
+        ]
+        const [P, Q, G, H] = [normal(k, j), normal(k, j + 1), normal(k + 1, j + 1), normal(k + 1, j)]
+        const under = (v: T.Vector3) => v.clone().negate()
+        f.tri(p, q, g, [P, Q, G])
+        f.tri(p, g, h, [P, G, H])
+        f.tri(q, p, g, [under(Q), under(P), under(G)])
+        f.tri(g, p, h, [under(G), under(P), under(H)])
       }
   }
 }
@@ -1270,13 +1314,14 @@ export function alpesPavilion(f = new Form(101)) {
       x,
       z,
       [
-        [foot - 0.011, 0.117],
-        [foot + 0.053, 0.135],
-        [foot + 0.191, 0.184],
-        [foot + 0.36, 0.225],
-        [foot + 0.53, 0.245],
-        [foot + 0.657, 0.236],
-        [foot + 0.784, 0.194],
+        [foot - 0.011, 0.128],
+        [foot + 0.053, 0.158],
+        [foot + 0.191, 0.224],
+        [foot + 0.33, 0.262],
+        [foot + 0.46, 0.27],
+        [foot + 0.6, 0.255],
+        [foot + 0.72, 0.219],
+        [foot + 0.81, 0.18],
         [foot + 0.88, 0.142],
         [foot + 0.906, 0.137],
         [foot + 0.927, 0.149],
@@ -1289,16 +1334,16 @@ export function alpesPavilion(f = new Form(101)) {
     )
   // A rope from trunk to trunk.
   const [[ax, az], [bx, bz]] = alpes.trees
-  f.use('cloth', 0xb7a27c)
+  f.use('plaster', 0xa8946e)
   f.tube(
     Array.from({ length: 13 }, (_, i): XYZ => {
       const t = i / 12
-      return [ax + (bx - ax) * t, 0.98 - 0.85 * t * (1 - t), az + (bz - az) * t]
+      return [ax + (bx - ax) * t, 0.87 - 0.55 * t * (1 - t), az + (bz - az) * t]
     }),
     0.011,
     6,
   )
-  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.6 + 0.05 * i)
+  for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.52 + 0.04 * i)
   return f
 }
 
@@ -1405,7 +1450,8 @@ function pictures() {
       })
     }),
   )
-  // Painted panels round the head of each pillar.
+  // Painted panels round the head of each pillar, unrolled from two pillars of A45539. Three broad ones
+  // are known; the fourth, and the narrow ones between, repeat those.
   const n = 24
   pieces(
     'alpes-head',
@@ -1417,11 +1463,9 @@ function pictures() {
           return [x + 0.147 * Math.sin(a), y, z + 0.147 * Math.cos(a)]
         }
         const [y0, y1] = [post - 0.317, post - 0.03]
-        const half = n / 2,
-          u = (i % half) / half
         return {
           at: [p(i, y0), p(i + 1, y0), p(i + 1, y1), p(i, y1)],
-          uv: corners(u, u + 1 / half),
+          uv: corners(i / n, (i + 1) / n),
         }
       }),
     ),
@@ -1448,7 +1492,7 @@ export function alpesGarden() {
         })
       }
     // A round bush stands between the pillars of the front pair and, inferred, of the others.
-    ball(x, z, terrace + 0.05, 0.56 + 0.1 * r())
+    ball(x, z, terrace + 0.02, 1.12 + 0.14 * r())
   }
   alpesClimbers()
   // Grass has grown in the joints of the paving.
@@ -1463,6 +1507,16 @@ export function alpesGarden() {
       if (r() < 0.72 && within && !alpesHit(a, b, 0.02)) turf.push([a, b])
     }
   blades(turf, () => terrace - 0.055, true, 0.72)
+  // In patches it has closed over the joints and stands a finger high between the stones, more to the
+  // west than to the east (A45538).
+  const tufts: P[] = []
+  for (const [a, b] of turf)
+    for (let k = 0; k < 2; k++) {
+      const [u, v] = [a + 0.13 * (r() - 0.5), b + 0.13 * (r() - 0.5)]
+      const patch = Math.sin(1.7 * u + 2.1 * Math.sin(1.3 * v)) + Math.sin(2.3 * v - 0.9 * u + 1)
+      if (patch + 1.6 * (r() - 0.5) > 0.35) tufts.push([u, v])
+    }
+  blades(tufts, () => terrace - 0.03, true, 0.42)
   // The urn overflows. A loose green heap with a few dull pink heads stands above the rim.
   const up: Seedling[] = [],
     over: Seedling[] = []

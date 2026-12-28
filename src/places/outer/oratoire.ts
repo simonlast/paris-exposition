@@ -69,10 +69,23 @@ function aged(f: Form) {
 
 function ground(f: Form) {
   steps.forEach(({ y, z, half }, i) => {
-    f.use('stone', stone, f.vary(0.04))
+    f.use('stone', 0xa09e94, f.vary(0.04))
     f.box(0, 0, z / 2 + 0.4, 2 * half, y, z - 0.8, 0.012)
     if (!i) return
   })
+  // Grey cement, uneven like cloth that has been wet and dried, and darker where a riser meets the tread
+  // below, for dust and rain stay there (A47139).
+  f.divide('stone', 0.12)
+  const cement = f.parts.get('stone')!
+  for (let i = 0; i < cement.count; i++) {
+    const [x, y, z] = cement.p.subarray(3 * i, 3 * i + 3)
+    const foot = [0, ...steps.map((s) => s.y)].reduce((a, b) => (b < y - 0.004 && b > a ? b : a), 0)
+    const grime = Math.max(0, 1 - (y - foot) / 0.05)
+    const wide = cloud(1.3 * x + 40, 1.7 * z + 3 * y + 11),
+      fine = cloud(5.1 * x + 9, 6.3 * z + 9 * y + 27)
+    const k = 0.68 + 0.5 * wide + 0.2 * fine - 0.12 * grime
+    for (let c = 0; c < 3; c++) cement.c[3 * i + c] *= k
+  }
   f.use('stone', 0x8f8674)
   const around = Array.from({ length: 25 }, (_, i): [number, number] => {
     const a = Math.PI + (i * Math.PI) / 24
@@ -162,7 +175,8 @@ function log(f: Form, x: number, z: number, r: number) {
     }
   }
   // Three leaves go round, each of seven leaflets that fill the height of the band. A leaflet is
-  // hollow between its raised edges and the rib.
+  // hollow between its raised edges and the rib, bends to one side, and has side veins cut aslant.
+  // On the museum's large scan a leaflet is a good quarter of the log wide and touches the next.
   const middle = (band.low + band.high) / 2
   const ribs = [
     [-1, 0],
@@ -173,34 +187,36 @@ function log(f: Form, x: number, z: number, r: number) {
     [0.86, 0.011],
     [1, 0],
   ]
+  const veins = 16
   for (let i = 0; i < 3; i++) {
     const a = ((i + 2 * k) / 3) * 2 * Math.PI,
       y = middle + 0.05 * (f.random() - 0.5),
       lean = (f.random() - 0.5) * 1.6
     for (let j = 0; j < 7; j++) {
-      const way = lean + (j - 3) * 0.83 + 0.12 * (f.random() - 0.5)
+      const way = lean + (j - 3) * 0.83 + 0.12 * (f.random() - 0.5),
+        bend = (0.12 + 0.2 * f.random()) * (j < 3 ? -1 : 1)
       const [c, s] = [Math.cos(way), Math.sin(way)]
       const free = (c > 0 ? band.high - y : y - band.low) - 0.004
-      const long = Math.min(0.2 - 0.012 * Math.abs(j - 3), free / Math.max(0.05, Math.abs(c)))
-      const wide = 0.047 * Math.min(1, 0.45 + long / 0.3)
-      const on = (t: number, [side, out]: number[]): XYZ => {
-        // Broadest beyond the middle, pointed at the tip.
-        const half = wide * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.35)), 0.8) + 0.003 * (1 - t)
-        const [u, v] = [s * long * t + c * half * side, c * long * t - s * half * side]
-        const R = sunk + 0.0005 + out * Math.min(1, 6 * t + 0.6) * Math.min(1, 5 * (1 - t))
+      const long = Math.min(0.2 - 0.01 * Math.abs(j - 3), (1.14 * free) / Math.max(0.05, Math.abs(c)))
+      const wide = 0.056 * Math.min(1, 0.5 + long / 0.3)
+      const on = (q: number, [side, out]: number[]): XYZ => {
+        // Broadest beyond the middle, pointed at the tip. The veins run outward from the rib.
+        const inner = Math.sin((Math.PI * q) / veins),
+          t = q / veins + 0.07 * Math.abs(side) * inner,
+          cut = q % 2 && Math.abs(side) === 0.45 ? -0.0022 : 0
+        const half =
+            wide * Math.pow(Math.sin(Math.PI * Math.pow(q / veins, 1.4)), 0.7) + 0.003 * (1 - t),
+          over = half * side + bend * long * t * t
+        const [u, v] = [s * long * t + c * over, c * long * t - s * over]
+        const R = sunk + 0.0012 + (out + cut) * Math.min(1, 6 * t + 0.6) * Math.min(1, 5 * (1 - t))
         const b = a + u / r
         const h = Math.min(band.high - 0.002, Math.max(band.low + 0.002, y + v))
         return [x + Math.sin(b) * R, h, z + Math.cos(b) * R]
       }
       f.use('oak', honey, 1.02 + 0.08 * f.random())
-      for (let q = 0; q < 6; q++)
+      for (let q = 0; q < veins; q++)
         for (let e = 0; e < 6; e++)
-          f.quad(
-            on(q / 6, ribs[e]),
-            on(q / 6, ribs[e + 1]),
-            on((q + 1) / 6, ribs[e + 1]),
-            on((q + 1) / 6, ribs[e]),
-          )
+          f.quad(on(q, ribs[e]), on(q, ribs[e + 1]), on(q + 1, ribs[e + 1]), on(q + 1, ribs[e]))
     }
   }
 }

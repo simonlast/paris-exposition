@@ -669,12 +669,12 @@ function gable(f: Form) {
       0.055,
     )
   }
-  f.use('stone', 0xc5bfb4)
-  const say = (word: string, i: number, a: number, b: number, h = 0.182, up = 0) => {
+  f.use('stone', 0xbfb9ae)
+  const say = (word: string, i: number, a: number, b: number, h = 0.196, up = 0) => {
     const [l, r] = [text(a), text(b)]
     // The letters of the plate are broad and stand close, so the drawing is made narrow and stretched.
     const broad = Math.max(1, (r - l) / (0.7 * h * word.length))
-    const drawn = spread(word, 0, row(i) + up, (r - l) / broad, h, 0.17 * h)
+    const drawn = spread(word, 0, row(i) + up, (r - l) / broad, h, 0.19 * h)
     const placed = drawn.map((o) =>
       o.map((k) => k.map(([x, y]): [number, number] => [(l + r) / 2 + x * broad, y])),
     )
@@ -762,14 +762,15 @@ function gable(f: Form) {
   }
   laurel(f)
 }
-// A leaf of laurel from stalk to tip: nearly flat, cut steeply at its edge, with a thin rib along it.
+// A leaf of laurel from stalk to tip: flat, cut steeply at its edge, with a thin rib along it. The
+// leaves lie so close that the ground shows only as dark lines between them (A47891).
 function blade(f: Form, a: P, b: P, w: number, z: number, high: number, bend = 0.08) {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
     long = hypot(dx, dy)
   const [ex, ey] = [dx / long, dy / long]
   const n = 10,
-    across = [-1, -0.86, -0.12, 0, 0.12, 0.86, 1]
-  const rise = [0, 0.84, 0.88, 1, 0.88, 0.84, 0]
+    across = [-1, -0.95, -0.08, 0, 0.08, 0.95, 1]
+  const rise = [0, 0.9, 0.86, 1, 0.86, 0.9, 0]
   const at = (i: number, j: number): XYZ => {
     const t = i / n
     const half = (w / 2) * sin(PI * t ** 0.86) ** 0.78
@@ -777,7 +778,7 @@ function blade(f: Form, a: P, b: P, w: number, z: number, high: number, bend = 0
     return [
       a[0] + ex * long * t - ey * off,
       a[1] + ey * long * t + ex * off,
-      z + high * rise[j] * sin(PI * (0.08 + 0.86 * t)) ** 0.6,
+      z + high * rise[j] * sin(PI * (0.08 + 0.86 * t)) ** 0.3,
     ]
   }
   for (let i = 0; i < n; i++)
@@ -839,8 +840,8 @@ function laurel(f: Form) {
       f,
       wreath(x, y),
       wreath(X, Y),
-      1.08 * w * scale,
-      back - sunk + 0.026 + 0.011 * (i % 3),
+      1.24 * w * scale,
+      back - sunk + 0.022 + 0.012 * (i % 3),
       0.034,
       bend,
     )
@@ -875,7 +876,7 @@ function laurel(f: Form) {
   const z = back - 0.012
   const feather = (a: P, b: P, w: number, up: number, bend: number) => {
     f.use('stone', 0xc5beaf, f.vary(0.025))
-    blade(f, wreath(...a), wreath(...b), w * scale, z + up, 0.02, bend)
+    blade(f, wreath(...a), wreath(...b), 1.12 * w * scale, z + up, 0.02, bend)
   }
   // The far wing, then the tail and the near wing before it.
   feather([890, 1290], [1245, 1075], 120, 0, 0.02)
@@ -890,7 +891,7 @@ function laurel(f: Form) {
     f.use('stone', 0xc7c0b0)
     f.tube(
       soft(
-        p.map(([x, y]): XYZ => [...wreath(x, y), z - 0.024]),
+        p.map(([x, y]): XYZ => [...wreath(x, y), z - 0.034]),
         9,
       ),
       r,
@@ -898,8 +899,8 @@ function laurel(f: Form) {
     )
   }
   const s = (t: number) => sin(PI * Math.min(0.999, 0.06 + 0.88 * t)) ** 0.7
-  flesh((t) => 0.074 * s(t), [690, 1405], [745, 1445], [840, 1450], [940, 1420], [1010, 1385])
-  flesh((t) => 0.062 - 0.036 * t ** 0.7, [735, 1440], [682, 1385], [660, 1300], [664, 1225], [705, 1180])
+  flesh((t) => 0.066 * s(t), [690, 1405], [745, 1445], [840, 1450], [940, 1420], [1010, 1385])
+  flesh((t) => 0.055 - 0.032 * t ** 0.7, [735, 1440], [682, 1385], [660, 1300], [664, 1225], [705, 1180])
   flesh((t) => 0.033 * s(t), [680, 1195], [715, 1170], [765, 1165])
   flesh((t) => 0.012 * (1 - 0.85 * t), [760, 1166], [810, 1163], [862, 1168])
 }
