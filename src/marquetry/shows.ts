@@ -8,6 +8,7 @@
 
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
+import { onceOf, onceOn, samples as onceSamples, sloping } from './once.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
 import { placeOf, rowsFor, rowWords } from './recalled.ts'
@@ -15,6 +16,8 @@ import { probe } from './switches.ts'
 
 const most = 1024
 const block = 512
+// Which groups are finished once stands behind which have small triangles.
+const oncesAt = 2 * most + 1 + most / 32
 
 /**
  * What the eye may see is listed in blocks of so many corners. One number stands for a block: the
@@ -107,6 +110,20 @@ fn nameAt(at:vec2u,s:u32)->u32{
     atomicOr(&bits[word],bit);
   }
 }`
+const cornerOf = /* wgsl */ `
+fn cornerOf(i:u32,from_:u32)->u32{
+  var entry=list[i/${blockOf}u];
+  if((from_&1u)>0u){
+    let b=i/${blockOf}u-(from_>>1u);
+    entry=list[(from_>>1u)+b/${inRows}u]+b%${inRows}u;
+  }
+  let slot=entry>>${blockBits}u;
+  let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
+  let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
+  let at=4u*u32(where_.y)+u32(where_.z)+(c>>3u);
+  let wide=textureDimensions(held).x;
+  return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
+}`
 // The kept ones of each group lie one after the other in a list that is only as long as it
 // has to be. So they are counted first, and `placing` gives each group its room. A group that can
 // be finished at its corners has a second list, for all that is not wide.
@@ -123,19 +140,7 @@ var<workgroup> kept:array<atomic<u32>,${block / 16}>;
 // The first triangle, how many, the group, and twice the block it begins with, one more in rows.
 var<workgroup> given:vec4u;
 var<workgroup> begin:vec2u;
-fn cornerOf(i:u32,from_:u32)->u32{
-  var entry=list[i/${blockOf}u];
-  if((from_&1u)>0u){
-    let b=i/${blockOf}u-(from_>>1u);
-    entry=list[(from_>>1u)+b/${inRows}u]+b%${inRows}u;
-  }
-  let slot=entry>>${blockBits}u;
-  let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
-  let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
-  let at=4u*u32(where_.y)+u32(where_.z)+(c>>3u);
-  let wide=textureDimensions(held).x;
-  return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
-}
+${cornerOf}
 fn count(k:u32,at:vec3u)->vec2u{
   if(k==0u){
     let b=at.x+at.y*1024u;
@@ -147,6 +152,8 @@ fn count(k:u32,at:vec3u)->vec2u{
     }
   }
   let task=workgroupUniformLoad(&given);
+  // What is finished once has no need of corners.
+  if(((sums[${oncesAt}u+(task.z>>5u)]>>(task.z&31u))&1u)>0u){return vec2u(0u);}
   let two=((sums[${2 * most + 1}u+(task.z>>5u)]>>(task.z&31u))&1u)>0u;
   for(var t=k;t<task.y;t+=64u){
     let i=task.x+t;
@@ -212,13 +219,15 @@ fn recallAll(k:u32,task:vec4u){
 }`
 
 // What the bare draws write: the number of the triangle among all in the list, from 1 on, in
-// two halves, since a picture with several points a dot can't hold it whole.
-const naming = (counts: boolean) => /* wgsl */ `${counts ? 'enable primitive_index;' : ''}
+// two halves, since a picture with several points a dot can't hold it whole. For what is finished once
+// also the draw and how it slopes.
+const naming = (counts: boolean, once: boolean) => /* wgsl */ `${counts ? 'enable primitive_index;' : ''}
+${once ? sloping : ''}
 @group(3) @binding(0) var<uniform> group:vec4u;
 @group(3) @binding(1) var<storage,read> draws:array<u32>;
-@fragment fn main(${counts ? '@builtin(primitive_index)' : '@location(0) @interpolate(flat)'} i:${counts ? 'u32' : 'i32'})->@location(0) vec4u{
+@fragment fn main(${counts ? '@builtin(primitive_index)' : '@location(0) @interpolate(flat)'} i:${counts ? 'u32' : 'i32'}${once ? ',@builtin(position) at:vec4f' : ''})->@location(0) vec4u{
   let name=${counts ? 'draws[5u*group.x+2u]/3u+i+1u' : 'u32(i)+1u'};
-  return vec4u(name&65535u,name>>16u,0u,0u);
+  return vec4u(name&65535u,name>>16u,${once ? 'group.x+1u,slopeOf(at.z)' : '0u,0u'});
 }`
 
 // How far away the farthest thing is that shows in four dots, in all their samples, and then
@@ -517,6 +526,7 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   pairs.unmap()
   const shelf = programsOn(device)
   const mine = programs()
+  const dotsOnce = !probe?.often
   // Which program that is need not be worked out in every picture.
   const kept = <A extends unknown[]>(program: (...how: A) => Program) => {
     const jobs = new Map<string, GPUComputePipeline>()
@@ -532,8 +542,9 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     layout,
     numbers,
     pairs,
-    fragment: shader(naming(counts)),
-    format: 'rg16uint' as const,
+    fragment: shader(naming(counts, dotsOnce)),
+    format: dotsOnce ? ('rgba16uint' as const) : ('rg16uint' as const),
+    once: dotsOnce ? onceOn(device, group, { cornerOf, blockOf, mine: oncesAt }) : undefined,
     depth: 'depth32float' as const,
     /** For draws that are made one by one. */
     alone: once(() => {
@@ -566,7 +577,7 @@ export type Names = ReturnType<typeof namesOn>
 export function showsOf(device: GPUDevice, names: Names, after: (then: () => void) => void) {
   const { STORAGE, INDEX, INDIRECT, COPY_DST, COPY_SRC } = GPUBufferUsage
   const make = (size: number, usage: number) => device.createBuffer({ size, usage })
-  const sums = make(4 * (2 * most + 1 + most / 32), STORAGE | COPY_DST),
+  const sums = make(4 * (oncesAt + most / 32), STORAGE | COPY_DST),
     args = make(16, STORAGE | INDIRECT),
     draws = make(40 * most, STORAGE | INDIRECT | COPY_SRC)
   let from: List | undefined,
@@ -605,7 +616,11 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       }
     | undefined
   let several: Alone[] = []
-  const parted = new Uint32Array(most / 32)
+  const parted = new Uint32Array(most / 32),
+    onces = new Uint32Array(most / 32)
+  let onceSide = 0
+  const once = names.once && onceOf(device, names.once, after)
+  let onceStale = true
   // Those come twice, once for each go.
   const its = new Uint32Array(2 * 64 * mostAlone),
     begins = new Uint32Array(5 * mostAlone),
@@ -733,6 +748,20 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       device.queue.writeBuffer(sums, 4 * (2 * most + 1), parted)
     },
     small: (offset: number) => offset + 20 * most,
+    /** What finishes each dot once, where the card can and the picture has four samples a dot. */
+    once,
+    onceInto: (into: GPURenderBundleEncoderDescriptor) => names.once!.into(into),
+    /** Which draws are finished so in this picture, with which of its two sets of lists. */
+    finishOnce(offsets: Iterable<number>, side: number) {
+      onceSide = side
+      onces.fill(0)
+      for (const offset of offsets) onces[(offset / 20) >> 5] |= 1 << ((offset / 20) & 31)
+      device.queue.writeBuffer(sums, 4 * oncesAt, onces)
+    },
+    /** How far off is what shows. */
+    get depth() {
+      return depth!
+    },
     /** Told what to do before the second go, if anything of the list is left for it. */
     follow(then: typeof follows) {
       follows = then
@@ -890,7 +919,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           view: depth!.createView(),
           depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
-          depthStoreOp: look ? 'store' : 'discard',
+          depthStoreOp: look || once ? 'store' : 'discard',
         },
       })
     },
@@ -923,6 +952,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
       if (!binds.length) {
         const { slots, held, seen, rows } = from!
+        onceStale = true
         // What only counts has no use for the lists of corners.
         const all = [from!.draws, sums, bits!, draws]
         binds = [
@@ -971,6 +1001,16 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       run(2, 'count', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       run(3, 'place', (pass) => pass.dispatchWorkgroups(1))
       run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      if (once && sampleCount === onceSamples && onces.some((x) => x)) {
+        const { index: list, slots, held, draws } = from!
+        once.sort(
+          encoder,
+          { names: picture!, depth: depth!, list, slots, held, draws, sums },
+          onceStale,
+          onceSide,
+        )
+        onceStale = false
+      }
       if (several.length) {
         const { pick, picks } = names.alone()
         const { its, out, draws: into, picks: known } = theirs!
@@ -1003,6 +1043,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       measure(encoder)
     },
     close() {
+      once?.close()
       drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture, ...eyes)
       drop(theirs?.its, theirs?.out, theirs?.draws, theirs?.args, theirs?.kept)
     },

@@ -57,6 +57,14 @@ export interface Switches {
   noForward?: boolean
   /** Whether room in the store is only made when something needs it, and not with a choice before. */
   noRoomAhead?: boolean
+  /** Gaps that cost time are filled right after a leap too, beside what the new place lacks. */
+  gapsAtOnce?: boolean
+  /** How many workers read shapes. */
+  readers?: number
+  /** A new place takes no more in while one stands still than while one walks. */
+  shy?: boolean
+  /** The first picture after a leap draws its mirrors too. */
+  mirrorsAtOnce?: boolean
   /** Whether mirrors and the sun take sets over at once that were filled again, even if the eye waits. */
   mirrorsFill?: boolean
   /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
@@ -80,6 +88,8 @@ export interface Switches {
   // For timing: `less=<name of a function>` set to true has it give 1 at once in every finish.
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
+  /** For timing: finish a dot for every triangle in it, and not once (once.ts). Set before the page opens. */
+  often?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean

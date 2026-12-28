@@ -3,11 +3,12 @@
 // every picture apart from its sampler, loose numbers in one block, a place for
 // everything that goes between the stages. Then glslang and naga do the rest.
 
-import { atCorners } from './corners.ts'
+import { atCorners, atOnce } from './corners.ts'
 import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
 import { placed } from './placed.ts'
+import { blockWords, entryWords } from './once.ts'
 import { blockBits, blockOf, inOneGo, inRows } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
@@ -468,6 +469,26 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
+/**
+ * How a dot finds the corners of its triangle, and where it lies itself (`once.ts` lists them). The
+ * three corners of a triangle differ only in the last bits.
+ */
+const findsCorners = `
+layout(std430,set=3,binding=0) readonly buffer Blocks_{uint blocks_[];};
+layout(std430,set=3,binding=1) readonly buffer Entries_{uint entries_[];};
+layout(std140,set=3,binding=3) uniform Size_{uvec4 size_;};
+layout(location=0) flat in uint code_;
+vec2 find_(){
+  uvec2 dot_at=uvec2(gl_FragCoord.xy);
+  uint its=blocks_[${blockWords}u*((dot_at.y>>1)*size_.z+(dot_at.x>>1))],from=its&${2 ** 27 - 1}u,to=from+(its>>27)+1u,one=from;
+  for(uint i=from;i<to;i++)if(entries_[${entryWords}u*i]==code_){one=i;break;}
+  one=${entryWords}u*one+1u+2u*((dot_at.x&1u)|((dot_at.y&1u)<<1));
+  uint first=entries_[one],others=entries_[one+1u],piece=first&~${2 ** own - 1}u;
+  corners_=uvec3(first,piece|(others&${2 ** own - 1}u),piece|((others>>${own})&${2 ** own - 1}u));
+  return gl_FragCoord.xy*2./vec2(size_.xy)-1.;
+}
+vec2 next_(){return 2./vec2(size_.xy);}`
+
 /** Said by a finish whose small triangles may be finished at their corners. */
 export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 export function toVulkan(
@@ -475,11 +496,11 @@ export function toVulkan(
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
-  way?: 'counted' | 'pulled' | 'numbered' | 'small',
+  way?: 'counted' | 'pulled' | 'numbered' | 'small' | 'once',
   lean = true,
   taken?: Taken,
 ) {
-  const alone = way === 'small' ? undefined : way
+  const alone = way === 'small' || way === 'once' ? undefined : way
   const reflection: Reflection = {
     attributes: [],
     loose: [],
@@ -854,7 +875,7 @@ ${s.replace(read, `depth_${name}(`)}`
       for (const [, n] of rest) has.add(bare(n))
       for (const [, n] of loose)
         if (!has.has(bare(n))) throw Error('A corner needs a number that no stage has: ' + n)
-      block = stage ? '' : numbersOf(both[0], 0) + numbersOf(rest, 1)
+      block = stage && way !== 'once' ? '' : numbersOf(both[0], 0) + numbersOf(rest, 1)
     } else {
       declared.push(loose)
       reflection.loose.push(layOut(loose, structs))
@@ -889,6 +910,17 @@ ${s.replace(read, `depth_${name}(`)}`
     convert(only?.text ?? first, 0, only?.needs),
     convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1),
   ]
+  if (way === 'once') {
+    const once = atOnce(...texts, findsCorners)
+    if (!once) throw Error('A finish that leaves dots out cannot find its own triangles')
+    both = declared
+    between.clear()
+    const pictures = reflection.pictures.length
+    const text = convert(once, 1)
+    if (reflection.pictures.length > pictures)
+      throw Error('A finish that finds its triangles reads what the usual one does not')
+    return { stages: [text, text], reflection }
+  }
   if (way !== 'small') return { stages, reflection }
   // The same finish at the corners, with all its numbers and pictures where the usual one has them.
   const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))

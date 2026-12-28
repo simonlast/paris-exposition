@@ -2204,9 +2204,14 @@ export function* joining(
   // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
-  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
+  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture * eager)
+  // How many times as much goes in while a new place comes and the eye rests: as much as pictures in time
+  // allow. With the usual share the places with most to them took over a second, and the card stood idle.
+  let eager = 1
   // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
   const tooMany = 12e6
+  // So many pictures after a leap a new place has first claim to the line and the card.
+  const settles = 60
   // The last picture of which much was too rough.
   let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
@@ -2275,7 +2280,8 @@ export function* joining(
       if (!store?.waits() || performance.now() > until) return
       // Where the next picture is about to begin, that one takes the rest in.
       if (!probe?.untimed && !budget.left(inTime, 0)) return
-      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture, 2]
+      if (store.pressed()) eager = 1
+      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture * eager, 2]
       if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
     }
@@ -2764,6 +2770,9 @@ export function* joining(
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
         // While nobody sees the pictures, none of them has to be on time.
+        const comes =
+          !!views && !probe?.shy && restedAt.equals(camera.matrixWorld) && isEye(camera) && unfinished()
+        eager = comes && !store?.pressed() ? budget.gives() : 1
         if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
@@ -2772,7 +2781,11 @@ export function* joining(
             // while the eye rests, since an uneven picture shows only when it moves. A walk always
             // has some that are too rough, and gets half a share to stay even.
             const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
-            if (store) store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany
+            // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
+            if (store)
+              store.burdened =
+                triangles > (store.burdened ? 0.85 : 1) * tooMany &&
+                (!!probe?.gapsAtOnce || frames - landed > settles || !unfinished())
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
             const more =
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
@@ -2782,9 +2795,10 @@ export function* joining(
             if (rough > leapt * seen) roughAt = frames
             // Whoever has just come down looks about, so there it is the same as in motion.
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
-            const long = even ? Math.min(1.75 * part, budget.left(inTime, 4) / 2) : 1.75 * part
-            store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
-            if (rough > leapt * seen) feedOn()
+            const least = 2 + 2 * eager
+            const long = even ? Math.min(1.75 * part, budget.left(inTime, least) / 2) : 1.75 * part
+            store?.load(even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part, long)
+            if (rough > leapt * seen || comes) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
         if (isEye(camera)) {
@@ -3002,9 +3016,10 @@ export function* joining(
     },
     /**
      * Whether the eye has just leapt and its picture is still rough. A mirror drawn meanwhile
-     * only takes time and shapes away from it, and would have to be drawn again.
+     * only takes time and shapes away from it, and would have to be drawn again. Told already before
+     * the first picture from there, which else would draw all mirrors as well and take longest of all.
      */
-    landing: () => !!views && unfinished(),
+    landing: () => !!views && (unfinished() || (!probe?.mirrorsAtOnce && leaps())),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**

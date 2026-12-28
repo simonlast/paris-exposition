@@ -60,6 +60,14 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     look(true, i > 5 ? 0.01 : 0)
     assert.equal(shown(), 1, `${i} pictures after something new came`)
   }
+  // Whoever stops sees the true mirror soon, and it fades at the first step.
+  const { mirrorShown } = aroundUniforms
+  assert.equal(mirrorShown.value, 0)
+  let still = 0
+  while (mirrorShown.value < 1 && still < 100) look(false, still++ ? 0 : 0.01)
+  assert.ok(still <= 25, `${still} pictures until the true mirror`)
+  look(false, 0.01)
+  assert.ok(mirrorShown.value < 1)
 })
 
 test('Sheets that touch share a picture, unless one asks for its own', () => {
