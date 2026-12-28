@@ -16,6 +16,7 @@ import {
   riverFrom,
   riverMirrorAhead,
   riverMirrorLasts,
+  waterPart,
 } from '../src/renderer/riverCamera.ts'
 import { nearFrom } from '../src/app/near.ts'
 import { softer } from '../src/renderer/joined.ts'
@@ -494,6 +495,57 @@ test('Seine · whoever flies evenly gets the next mirror in parts, and never a w
     [111, 190],
   ].map(([from, to]) => shares.slice(from, to).filter(Boolean).length / 2)
   assert.ok(drawn[0] <= 6 && drawn[1] <= 9, `${drawn} mirrors on 110 and 79 m`)
+})
+
+test('Seine · from the air a mirror holds the water of the view and little more', () => {
+  const mirror = new T.PerspectiveCamera(),
+    full = new T.PerspectiveCamera()
+  const p = new T.Vector3(),
+    q = new T.Vector3()
+  const taken = []
+  for (const [x, z, yaw] of [
+    [0, -190, 180],
+    [184, -176, 268],
+    [0, 60, 0],
+    [-250, 90, 35],
+  ])
+    for (const pitch of [3, -25, -60])
+      for (const y of [1.62, 15, 40, 80, 117])
+        for (const scale of [mirrorScale, mirrorScaleMoving]) {
+          const eye = new T.PerspectiveCamera(55, 1.54, nearFrom(y), 2500)
+          eye.position.set(x, y, z)
+          eye.rotation.set(pitch * rad, -yaw * rad, 0, 'YXZ')
+          eye.updateMatrixWorld()
+          const part = waterPart(eye, scale)
+          assert.ok(reflectCamera(eye, mirror, scale, part) && reflectCamera(eye, full, scale))
+          let seen = 0
+          for (let u = -900; u < 1600; u += 9)
+            for (let v = -56; v < 57; v += 4) {
+              p.set(u, waterLevel, v - 0.1 * u)
+              if (u > 400 || q.copy(p).applyMatrix4(eye.matrixWorldInverse).z > -eye.near) continue
+              q.copy(p).project(eye)
+              if (Math.max(Math.abs(q.x), Math.abs(q.y)) > 1) continue
+              seen++
+              q.copy(p).project(full)
+              p.project(mirror)
+              assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y)) < 1, `${[x, z, y, pitch]}`)
+              // The same picture, only cut out.
+              assert.ok(Math.abs(p.x * part.w + part.x - q.x) < 1e-6)
+              assert.ok(Math.abs(p.y * part.h + part.y - q.y) < 1e-6)
+              // Beside it there is as much as waves turn aside, but where the whole ends.
+              const [beside, over] = [0.2, 0.3].map((more) => more * scale - 1e-6)
+              for (const [at, middle, share, more] of [
+                [q.x, part.x, part.w, beside],
+                [q.y, part.y, part.h, over],
+              ]) {
+                assert.ok(at + more <= middle + share || middle + share > 0.999)
+                assert.ok(at - more >= middle - share || middle - share < -0.999)
+              }
+            }
+          if (seen && y > 10) taken.push(part.w * part.h)
+        }
+  const mean = taken.reduce((a, b) => a + b, 0) / taken.length
+  assert.ok(taken.length > 20 && mean < 0.65, `${mean} of the whole mirror`)
 })
 
 // From the ground to 117 m in three seconds, as fast as a hand turns the wheel.
