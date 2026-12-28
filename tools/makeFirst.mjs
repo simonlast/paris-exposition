@@ -16,9 +16,10 @@ import { watcher } from './shown.mjs'
 import { visit } from './visit.mjs'
 
 // The door opens on a picture that is nowhere rougher than so many times what a scene may be shown with
-// (`soft` in src/marquetry/chooser.ts): three dots of the screen. The rest comes while the pictures of the
-// way in fade. With four the scrolls of the low iron gates lacked their rings, which are three dots off.
-const shown = 1.5
+// (`soft` in src/marquetry/chooser.ts): four dots of the screen. The rest comes while the pictures of the
+// way in fade: first what is off by more than three, such as the rings in the scrolls of the low iron
+// gates, 0.4 s after the door at 100 Mbit/s, and then the last touch.
+const shown = [2, 1.5]
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
