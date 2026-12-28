@@ -959,11 +959,11 @@
     }
   },
   "lambert-woman": {
-    "shape": "ec38f3d5ced70ec6",
-    "excepted": "ec38f3d5ced70ec6",
+    "shape": "b5d2f14ba652d5a6",
+    "excepted": "b5d2f14ba652d5a6",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "fifth critic, 28 December: a torn patch at her left eye, a square fist, a bared breast flatter than the plate's, and a shelf across the upper back. Pose, folds and outline follow the plate, the hair and the arm behind her back are mended",
+    "worst": "fifth critic, 28 December, on the version before: a square fist, a bared breast flatter than the plate's, a shelf across the upper back, a foot with a slit. The breast and the back are mended since and not judged again",
     "date": "2026-12-28",
     "human": true,
     "ratios": {
