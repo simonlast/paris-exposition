@@ -13,16 +13,22 @@ export const tones = {
   tablet: 0xd3d0ca,
   column: 0xcecbc5,
   step: 0xc6c2ba,
+  soot: 0x77726a,
+  sooty: 0x99958d,
   course: 0xcdcac3,
   boss: 0xaca79f,
   // Against the marble beside them in A47919S: the foot a fifth darker than the mouldings on it,
-  // the brick a tenth quieter than its picture. Under the roof rain has greyed band and cornice:
+  // the brick between that plate, where it is well below the marble, and A45523S, where the sun of
+  // June made it as pale. Under the roof rain has greyed band and cornice:
   // half and two thirds of the marble's light.
   foot: 0xbab7b1,
-  brick: 0xf3f3f4,
-  attic: 0xbebec0,
+  brick: 0xe0dfdd,
+  attic: 0xc4c2c0,
   cornice: 0xb0ada8,
 }
+/** The same paint with a share of its light, channel by channel. */
+export const shaded = (paint: number, share: number) =>
+  [16, 8, 0].reduce((sum, bit) => sum | (Math.round(((paint >> bit) & 255) * share) << bit), 0)
 const half = (y: number, r: number, o: number): Point[] =>
   Array.from({ length: 8 }, (_, i): Point => {
     const a = -Math.PI / 2 + (i * Math.PI) / 7
