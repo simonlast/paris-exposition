@@ -8,12 +8,12 @@ def out(x):_,j=kt.query(x,k=6);return ((x[:,None]-ks[j])*kn[j]).sum(2).mean(1)
 px=lambda x:(lambda q:q[:,:2]/q[:,2:])(np.c_[x,np.ones(len(x))]@P.T)
 #            little     ring       middle     index   (joints 5,4,3,2)
 MC=np.array([[682,738],[697,735],[709,734],[717,730.]])[::-1];PI=np.array([[691,766],[706,767],[721,765],[735,764.]])[::-1];TI=np.array([[694,797],[711,798],[726,795],[741,793.]])[::-1]
-h=h0-h0[0];t=t0-h0[0];v=v0-h0[0];A0=nn(h[4]-h[13]);sq=lambda y:y-A0*(y@A0)[:,None]*.14;h,t,v=sq(h),sq(t),sq(v);
+h=h0-h0[0];t=t0-h0[0];v=v0-h0[0];A0=nn(h[4]-h[13]);sq=lambda y:y-A0*(y@A0)[:,None]*.20;h,t,v=sq(h),sq(t),sq(v);
 for i_ in(4,7,10,13): # long slim fingers, as the print shows them: a sixth to a fifth thinner than the model's
     ch=np.array([h[i_],h[i_+1],h[i_+2],t[i_+2]]);bd_=np.full(len(v),9.);bp=v.copy();bt=np.zeros(len(v))
     for q_ in range(3):
         ab=ch[q_+1]-ch[q_];tt_=((v-ch[q_])@ab/(ab@ab)).clip(0,1);pp=ch[q_]+tt_[:,None]*ab;dd_=np.linalg.norm(v-pp,axis=1);k_=dd_<bd_;bd_[k_]=dd_[k_];bp[k_]=pp[k_];bt[k_]=q_+tt_[k_]
-    wf=w0[:,i_:i_+3].sum(1)*np.clip((bt-.25)/.5,0,1);v=v+(bp-v)*(wf*.20)[:,None]
+    wf=w0[:,i_:i_+3].sum(1)*np.clip((bt-.25)/.5,0,1);v=v+(bp-v)*(wf*.06)[:,None]
 ml=h[[4,7,10,13]];fw=nn(ml.mean(0));ac=nn(ml[0]-ml[3]);pn=nn(np.cross(fw,ac)) # palm normal, sign set below
 fl=((t[[6,9,12,15]]-h[[4,7,10,13]])@pn).mean();print('fingers at rest lean along the normal',fl.round(4));pn=pn*np.sign(fl) # towards the palm
 def pose(x):
@@ -35,8 +35,8 @@ AR=nn(J['rel']-J['rwr'])
 def wo(x):q=x[3:6]-J['rwr'];l=q@AR;return np.r_[(q-l*AR)/.003,(l-.012)/.008]
 def res(x):
     W,Rn,On,tip=pose(x);p=W(np.array([On[i] for i in (5,8,11,14)]));e=W(tip[1:]);e0=W(tip[:1])[0];k0=W(np.array([On[i] for i in (4,7,10,13)]));m=k0+.4*(p-k0);b=x[7:23].reshape(4,4)
-    r=[(px(m)-MC).ravel()/3,(px(p)-PI).ravel()/3,(px(e)-TI).ravel()/3,wo(x),(out(e)-.0005)/.0018,(np.minimum(out(p)-.012,0))/.004,[(x[6]-sc)/.05],[np.maximum(np.arccos(np.clip(W0(x)@nn(J['rel']-J['rwr']),-1,1))-.35,0)/.12]]
-    r+=[(b[:,0]-.35)/.4,(b[:,1]-.14)/.07,(b[:,2]-.08)/.05,b[:,3]/.07,np.minimum(b[:,:3],0).ravel()/.03,np.diff(b[:,0])/.2,np.diff(b[:,1])/.15,np.diff(b[:,2])/.1,[(x[23]-.35)/.25,x[24]/.35],np.minimum(np.linalg.norm(np.diff(p,axis=0),axis=1)-.0185,0)/.0025,np.minimum(np.linalg.norm(np.diff(W(np.array([On[i] for i in (6,9,12,15)])),axis=0),axis=1)-.0180,0)/.0025,np.minimum(np.linalg.norm(np.diff(e,axis=0),axis=1)-.0175,0)/.0025,(px(e0[None])-[738,737]).ravel()/12,(out(e0[None])-.004)/.004,np.maximum(out(p)-.018,0)/.004,np.maximum(.045-np.linalg.norm(e0-p[0]),0)/.004,np.maximum(.045-np.linalg.norm(e0-k0[0]),0)/.004,np.maximum(.03+(e0-k0[0])@nn(k0[0]-C)*-1,0)/.004];return np.concatenate([np.ravel(a) for a in r])
+    r=[(px(m)-MC).ravel()/2,(px(p)-PI).ravel()/3,(px(e)-TI).ravel()/3,wo(x),(out(e)+.0005)/.0012,(np.minimum(out(p)-.012,0))/.004,[(x[6]-sc)/.03],[np.maximum(np.arccos(np.clip(W0(x)@nn(J['rel']-J['rwr']),-1,1))-.30,0)/.06]]
+    r+=[(b[:,0]-.45)/.18,(b[:,1]-.42)/.12,(b[:,2]-.22)/.08,b[:,3]/.035,np.minimum(b[:,:3],0).ravel()/.03,np.diff(b[:,0])/.2,np.diff(b[:,1])/.15,np.diff(b[:,2])/.1,[(x[23]-.35)/.25,x[24]/.35],np.minimum(np.linalg.norm(np.diff(p,axis=0),axis=1)-.0158,0)/.0025,np.minimum(np.linalg.norm(np.diff(W(np.array([On[i] for i in (6,9,12,15)])),axis=0),axis=1)-.0155,0)/.0025,np.minimum(np.linalg.norm(np.diff(e,axis=0),axis=1)-.0152,0)/.0025,(px(e0[None])-[738,737]).ravel()/12,(out(e0[None])-.004)/.004,np.maximum(out(p)-.018,0)/.004,np.maximum(.045-np.linalg.norm(e0-p[0]),0)/.004,np.maximum(.045-np.linalg.norm(e0-k0[0]),0)/.004,np.maximum(.03+(e0-k0[0])@nn(k0[0]-C)*-1,0)/.004];return np.concatenate([np.ravel(a) for a in r])
 best=None
 for tilt in (-.3,.4):
     for ro in (-.4,.4):

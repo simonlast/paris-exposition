@@ -320,6 +320,16 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
+  // Gold leaf on bronze, a few weeks old: Silvestre's faun in Moser's garden (A45406S). Pale where it
+  // meets the sky, olive in its own shade.
+  leafGold: {
+    colour: 0xdcc590,
+    bloom: 0xe6d29a,
+    hollow: 0x5a451e,
+    roughness: 0.32,
+    metalness: 0.92,
+    weather: 0.03,
+  },
   // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
   // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
   courtGilt: {
@@ -857,6 +867,17 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
+    // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S;
+    // his slab lies there too (`faun` in places/outer/moserPlan.ts).
+    name: 'Jardin Moser · Gilded faun',
+    cast: 'moser-faun',
+    stuff: 'leafGold',
+    x: 154.48,
+    y: 0.215,
+    z: -183.424,
+    facing: 90,
+  },
+  {
     // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
@@ -1072,6 +1093,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Pose and outline hold, chest, elbows, knees and hooves do not yet. His slab comes with him.
+  'moser-faun',
   // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
   'greber-herm',
   'sweden-triton',
