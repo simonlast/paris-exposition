@@ -13,7 +13,7 @@ const opening = [
 ]
 /** What the scene's scripts ask for by themselves on every visit. A build that lacks one stops. */
 const helpers = [
-  ...['build', 'cast', 'make', 'cloth', 'paris', 'trees', 'crowns', 'depth'].map(
+  ...['build', 'cast', 'make', 'cloth', 'paris', 'trees', 'crowns', 'crowding', 'depth'].map(
     (name) => name + '.worker',
   ),
   ...['library', 'steps', 'beside', 'keptBlocks'].map((name) => name + '.worker'),

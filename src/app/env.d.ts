@@ -43,9 +43,10 @@ declare module 'virtual:trees' {
 }
 
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
-// the slices of rooms further off as a second file.
+// the slices of rooms further off as a second file, with those that the first has softened (`soft`).
 declare module 'virtual:bounce' {
-  const parts: { url: string; runs?: [from: number, to: number][] }[]
+  type Run = [from: number, to: number]
+  const parts: { url: string; runs?: Run[]; soft?: Run[] }[]
   export default parts
 }
 

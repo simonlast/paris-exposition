@@ -5,6 +5,8 @@ import * as T from 'three'
 import { crownWork, siteLong } from '../src/plants/crownWork.ts'
 import { bunch, clusters, leafArea } from '../src/plants/crownNumbers.ts'
 import { coverOf, growth, leafGrowth, woodGrowth } from '../src/plants/neighbours.ts'
+import { crowded } from '../src/plants/crowding.ts'
+import { crowdingBeside } from '../src/plants/crowdingBeside.ts'
 import { atOnce } from '../src/marquetry/turns.ts'
 import { grown } from './plants.mjs'
 
@@ -47,6 +49,33 @@ test('A wood hangs about five square metres of leaf over each of the ground', ()
   assert.ok(kept(left, 0) > 1.3 * kept(left, 24))
   // The same trees give the same leaves.
   assert.deepEqual(atOnce(growth(wood)).blocks, left.blocks)
+})
+
+test('Workers find the same, each for some of the trees', async () => {
+  const stands = [...wood, stand(200, 0)]
+  const { Worker } = globalThis
+  let ended = 0
+  globalThis.Worker = class {
+    async postMessage(ask) {
+      this.onmessage({ data: crowded(await structuredClone(ask)) })
+    }
+    terminate() {
+      ended++
+    }
+  }
+  try {
+    const beside = crowdingBeside(stands)
+    assert.ok(beside.waits())
+    assert.equal(beside.told(), undefined)
+    await new Promise((done) => setTimeout(done))
+    assert.equal(beside.waits(), false)
+    assert.deepEqual(beside.told(), atOnce(growth(stands)))
+    assert.equal(ended, 3)
+  } finally {
+    globalThis.Worker = Worker
+  }
+  assert.equal(Worker, undefined)
+  assert.equal(crowdingBeside(stands), undefined)
 })
 
 test('Of two trees each gives way on the side of the other', () => {

@@ -14,9 +14,9 @@ const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 
-type Part = { url: string; runs?: Run[] }
-export async function loadBounce({ url, runs }: Part) {
-  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs, room: true })
+type Part = { url: string; runs?: Run[]; soft?: Run[] }
+export async function loadBounce({ url, runs, soft }: Part) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs, soft, room: true })
   const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
