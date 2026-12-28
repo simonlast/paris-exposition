@@ -14,7 +14,7 @@ Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphic
 
 The page itself names the scripts, helpers and shaders that every visit needs, so that they come side by side ([startsWith.mjs](../tools/startsWith.mjs)). A new worker or a new file that the opening always asks for goes into its list. Otherwise a first visitor waits for it alone.
 
-The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). `tools/behind.json` names the others. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until a Mac has counted anew. `node tools/makeBehind.mjs shows.json` writes the list from such a count.
+The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
 
 ## Adding pictures and shapes
 
@@ -34,7 +34,7 @@ Large shapes that the build makes ahead also do this by themselves. The build lo
 
 With `?gpu&core=new` nearly all shapes are drawn from pieces that were cut at build time. In a build with `MARQUETRY=1` such a shape comes without its numbers: it knows its size, its bounds, how many corners it has and where its pieces lie, and its lists are empty (`src/marquetry/apart.ts`). The build finds out by itself which shapes can do this. It opens the fair once, watches who reads the numbers of each finished shape, and keeps those that anybody read, wrote or drew in another way (`tools/libraryPage.js`). So a builder needs nothing here either, but these make a shape come in full:
 
-1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too. If the answer hangs on the shape alone, let the build find it and send it along, as `walls` does for the large faces that hide things (`src/loading/workshop/pack.ts`). One reader of all shapes once cost every visitor 56 MB.
+1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too. If the answer hangs on the shape alone, let the build find it and send it along, as `walls` does for the large faces that hide things (`src/loading/workshop/pack.ts`). One reader of all shapes once cost every visitor 56 MB. A step that only rewrites lists in other numbers must do it inside `probe.aside`, say so with `turned`, and pass over lists that came without numbers: see `packScene` in `src/renderer/packScene.ts`.
 2. `clone()`, or writing into its lists. Giving it one more list, such as a colour, is fine.
 
 If a shape without numbers doesn't find its pieces, opening stops with "The numbers of a shape are needed that stayed behind". Then the fair was put together in another way than while it was built. To compare with all numbers, set `full` in `window.renderProbe` before opening.

@@ -274,8 +274,8 @@ for (const { jobs, parts } of bundles) {
   small += data.length
 }
 // Every visitor waits for these. They once grew from 20 to 63 MB unnoticed, as one search read the
-// numbers of all shapes.
-if (small > 30e6)
+// numbers of all shapes, and once from 9 to 19 MB, as one step rounded the directions of a few hundred.
+if (small > 15e6)
   throw Error(
     `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers: see docs/loading.md`,
   )

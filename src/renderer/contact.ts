@@ -4,6 +4,8 @@ import {
   sunnyEye,
   dayLight,
   exposureGLSL,
+  spotGLSL,
+  spotGrid,
   filmGLSL,
   globalLook,
   walkAir,
@@ -126,6 +128,13 @@ export function contactPass() {
   )
   // The share of the sun in sight, and where the middle of that share lies.
   const disc = new T.WebGLRenderTarget(1, 1, {
+    type: T.HalfFloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  // Small spots of the frame, from which the eye judges how far to open.
+  const spots = new T.WebGLRenderTarget(...spotGrid, {
     type: T.HalfFloatType,
     minFilter: T.NearestFilter,
     magFilter: T.NearestFilter,
@@ -471,6 +480,19 @@ export function contactPass() {
     }),
   )
   watch.frustumCulled = false
+  const spotted = new T.Mesh(
+    quad.geometry,
+    new T.ShaderMaterial({
+      uniforms: { frame: uniforms.frame, zBuffer: uniforms.zBuffer },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D zBuffer;
+   ${spotGLSL}
+   void main(){gl_FragColor=vec4(spotSeen(st),0.,1.);}`,
+    }),
+  )
+  spotted.frustumCulled = false
   const iris = new T.Mesh(
     quad.geometry,
     new T.ShaderMaterial({
@@ -481,7 +503,7 @@ export function contactPass() {
         // How far the eye opens in the room it stands in, and how much that counts.
         settled: { value: new T.Vector2(1, 0) },
         meter: uniforms.meter,
-        zBuffer: uniforms.zBuffer,
+        spots: { value: spots.texture },
         looked: uniforms.looked,
         aloft: uniforms.aloft,
         walk: uniforms.walk,
@@ -492,7 +514,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,zBuffer;uniform vec2 looked,settled;uniform float lapse,walk,aloft;uniform vec4 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter,spots;uniform vec2 looked,settled;uniform float lapse,walk,aloft;uniform vec4 outside;
    ${exposureGLSL}
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
@@ -685,6 +707,10 @@ export function contactPass() {
     uniforms.indoors.value = share
     iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
+      if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
+        renderer.setRenderTarget(spots)
+        renderer.render(spotted, screen)
+      }
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
     }
