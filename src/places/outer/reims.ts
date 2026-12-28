@@ -25,7 +25,7 @@ const pale = 0xbdb7ac,
   stone = 0xada698,
   // The head of the lantern has an eighth of the light of its shaft in A47891.
   smoked = 0x615a50,
-  bronze = 0x756d5b,
+  bronze = 0x574d3d,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
 const deg = 180 / PI
@@ -588,7 +588,7 @@ function gable(f: Form) {
   for (const s of [-1, 1])
     for (let i = 0; i < n; i++) {
       const [y, Y] = [foot + ((apex - foot) * i) / n, foot + ((apex - foot) * (i + 1)) / n]
-      cast(f, 0xa59e90)
+      cast(f, 0x928976)
       const q: XYZ[] = [
         [s * slope(y), y, face],
         [s * slope(y), y, axis],
@@ -599,7 +599,7 @@ function gable(f: Form) {
       else f.quad(q[1], q[0], q[3], q[2])
     }
   // Sunk field, frame and the arched beam below. Grime in the field sets off the letters.
-  f.use('stone', 0xaca69a)
+  f.use('stone', 0x918a7e)
   f.slab(
     [
       [-slope(3.7), 3.7],
@@ -926,9 +926,8 @@ function porch(f: Form) {
       f.use('stone', 0xb5aea3)
       f.box(0, from, 0, 0.07, foot + 0.05 - from, hypot(a[0] - b[0], a[1] - b[1]), 0.006)
     })
-    // The carving fills its panel and rises little more than a finger from its ground, which is
-    // hardly darker than the leaves (A47891).
-    f.use('stone', 0x8f887c)
+    // The carving fills its panel. The ground shows only in narrow gaps, dark with grime (A47891).
+    f.use('stone', 0x575146)
     f.box(s * 1.485, from, face - 0.1, 0.32, foot - from, 0.196)
     // Column on the second step, with a mast of bronze on it.
     const [x, z] = [s * 1.715, face + 0.02]
@@ -1051,13 +1050,13 @@ const limb = (f: Form, at: Site, r: number, ...p: P[]) => {
   f.use('stone', 0xb9b3a8, f.vary(0.03))
   f.tube(
     soft(p.map(([x, y]): XYZ => [...at(x, y), panel + 0.022])),
-    (t) => 1.4 * r * (0.72 + 0.28 * sin(PI * t)),
+    (t) => 1.6 * r * (0.72 + 0.28 * sin(PI * t)),
     9,
   )
 }
 const frond = (f: Form, at: Site, a: P, b: P, w: number, bend = 0.1, up = 0) => {
   f.use('stone', 0xbdb7ad, f.vary(0.04))
-  blade(f, at(...a), at(...b), 1.35 * w, panel + up, 0.056, bend)
+  blade(f, at(...a), at(...b), 1.75 * w, panel + up, 0.06, bend)
 }
 const volute = (
   f: Form,
