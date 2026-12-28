@@ -1435,12 +1435,22 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
     }),
   )
 }
-// The border before the wall: white snapdragons in the southern quarter, a pink cushion in the
-// northern one, and golden leaves along the lawn in both.
+// The border before the wall. The southern quarter has the planting of June (A45500): spires of white,
+// pink and lilac snapdragons at the back, orange and yellow heads among them on dark leaves. By September
+// they were all white (plate LXXI). The northern one is that of September, a cushion of small pink heads
+// (A47055S). Golden leaves run along the lawn in both.
 function lateBorder(n: number) {
   const r = dice(760 + n)
-  const lots: Record<'snapdragon' | 'ageratum' | 'goldleaf' | 'lowLeaves', Parameters<typeof grow>[1]> =
-    { snapdragon: [], ageratum: [], goldleaf: [], lowLeaves: [] }
+  const lots: Record<
+    'snapdragon' | 'marigold' | 'dahlia' | 'ageratum' | 'goldleaf' | 'lowLeaves',
+    Parameters<typeof grow>[1]
+  > = { snapdragon: [], marigold: [], dahlia: [], ageratum: [], goldleaf: [], lowLeaves: [] }
+  const from = (set: number[]) => set[Math.floor(set.length * r())]
+  const spires = [
+    [0xf1ece2, 0xf4f0e8, 0xe9e0d8],
+    [0xdba9b4, 0xe4bcc2, 0xd195a6],
+    [0xc3abcd, 0xb79cc6, 0xd2bfd8],
+  ]
   for (const line of [borderLine, swap(borderLine)]) {
     const turned = line !== borderLine
     earth(line, turf(6.5, 3.4) + 0.01)
@@ -1467,18 +1477,35 @@ function lateBorder(n: number) {
       }
       lots.goldleaf.push({ ...at(0.05, 0.75, 0.62, 0.3), shade: 0 }, at(0.14, 0.8, 0.75))
       for (let off = 0.26; edge + off < 6.88; off += 0.15) {
-        lots.lowLeaves.push({ ...at(off, 1, 1) })
-        if (n === 1)
-          lots.snapdragon.push({ ...at(off, 0.95, 0.95), colour: r() < 0.85 ? 0xf3efe4 : 0xead9cf })
-        // Small pink heads scattered over dark leaves.
-        else {
-          lots.lowLeaves.push(at(off, 1.25, 1.9))
+        if (n !== 1) {
+          // Small pink heads scattered over dark leaves.
+          lots.lowLeaves.push(at(off, 1, 1), at(off, 1.25, 1.9))
           if (r() < 0.55)
             lots.ageratum.push({
               ...at(off, 0.95, 1.25),
-              colour: [0xdcb3a8, 0xe0bfb2, 0xd2a095][Math.floor(3 * r())],
+              colour: from([0xdcb3a8, 0xe0bfb2, 0xd2a095]),
             })
+          continue
         }
+        const back = (off - 0.26) / 0.4
+        lots.lowLeaves.push(at(off, 1.1, 1 + 0.9 * back))
+        // Each colour of the spires stands in a drift some four plants long.
+        const drift = Math.sin(3.7 * t + 1.9 * n + (turned ? 2 : 0)) + 0.7 * (r() - 0.5)
+        if (r() < 0.3 + 0.5 * back)
+          lots.snapdragon.push({
+            ...at(off, 0.95, 1.05 + 0.75 * back),
+            colour: from(spires[drift > 0.35 ? 0 : drift > -0.4 ? 1 : 2]),
+          })
+        else if (r() < 0.5)
+          lots.marigold.push({
+            ...at(off, 1, 1.15 + 0.6 * back),
+            colour: from([0xd9832a, 0xe6ad3c, 0xd0702c, 0xe9bd58]),
+          })
+        else if (r() < 0.6)
+          lots.dahlia.push({
+            ...at(off, 0.8, 0.8 + 0.35 * back),
+            colour: from([0xc95a34, 0xd98a4c, 0xe3b04a, 0xb8483c]),
+          })
       }
     }
   }
