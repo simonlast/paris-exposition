@@ -93,8 +93,10 @@ export const firstMark = () =>
       'src/marquetry/chooser.ts',
       'src/marquetry/drawn.ts',
       'tools/drawnFile.mjs',
+      'tools/door.mjs',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
+      'tools/shown.mjs',
       'tools/visit.mjs',
     ]
       .map(digestOf)
@@ -108,12 +110,15 @@ export function firstFile() {
   if (laid !== laidAs() || (by !== firstMark() && !near)) return
   if (file && existsSync(join(early, file))) return join(early, file)
 }
-/** The pictures that the first view needs in full, by name. An old list does no harm. */
-const firstPictures = () => {
+/**
+ * What else was found out for the first view: `pictures` that it needs in full, by name, and which
+ * ways of drawing come `behind` the door. An old list does no harm.
+ */
+const firstNeeds = (what) => {
   const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
     existsSync(file),
   )
-  return (told && JSON.parse(readFileSync(told)).pictures) || []
+  return (told && JSON.parse(readFileSync(told))[what]) || []
 }
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
@@ -220,7 +225,7 @@ export function library() {
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
-      else texts.shaders = withDoor(texts.shaders)
+      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'))
       const drawn = squares.map((file) => 'shade/' + file)
       const rough = drawn.length
         ? roughShade(
@@ -291,7 +296,7 @@ export function library() {
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first, outlines }\n' +
-        `export const pictures = ${JSON.stringify(firstPictures())}\n` +
+        `export const pictures = ${JSON.stringify(firstNeeds('pictures'))}\n` +
         (rough
           ? `import roughShade from ${JSON.stringify(rough + '?url&no-inline')}\n`
           : 'const roughShade = ""\n') +
