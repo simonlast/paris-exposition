@@ -40,6 +40,13 @@ export const skyExposure = `
     }
     float exposureSky=mix(1.,min(1.,.235-.17*basin+openness*1.24),skyMix);
     float diffuseSky=exposureSky;
+    // Metal has no matte coat, it only mirrors. Three keeps its whole colour in diffuseColor, and lit
+    // with that in the shade, gold looked like yellow paint and bronze like pewter.
+    #ifdef OWN_METAL
+      vec3 shadePaint=material.diffuseColor;
+    #else
+      vec3 shadePaint=material.diffuseContribution;
+    #endif
     #ifdef DIFFUSE_RETURN
       // Estimate one diffuse bounce from adjacent walls. Use only
       // the blocked share, strongest at vertical faces. Leave direct
@@ -102,9 +109,9 @@ export const skyExposure = `
       traced.rgb*=mix(1.,ground.y,ground.z);
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
-      vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
+      vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(shadePaint);
       #ifdef SOFT_READ
-        indirect=mix(indirect,softGot.rgb*softRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),softKnown);
+        indirect=mix(indirect,softGot.rgb*softRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(shadePaint),softKnown);
       #endif
       #ifdef USE_AOMAP
         indirect*=min(1.,ambientOcclusion*pitted);
@@ -155,7 +162,7 @@ export const skyExposure = `
       // Paint, iron and oiled wood that stand outdoors carry dust, and none of them sends
       // back less than some four percent. On 56 plates dark things are two to three times
       // as light as they were here with a paint of one or two percent.
-      vec3 duskyPaint=max(material.diffuseColor,vec3(.002));
+      vec3 duskyPaint=max(shadePaint,vec3(.002));
       vec3 dustedPaint=1.+vec3(.036,.034,.031)*exp(-dot(duskyPaint,vec3(8.,12.,5.)))/duskyPaint;
       #if defined(BOUNCE)
         dustedPaint=mix(dustedPaint,vec3(1.),roomAir);

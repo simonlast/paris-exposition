@@ -264,7 +264,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow, castRise;
+      `#define OWN_METAL
+      varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
       uniform float castWeather, castRain, castGrain, castMirror, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
@@ -348,14 +349,13 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         .replace(
           '#include <lights_physical_fragment>',
           `#include <lights_physical_fragment>
-          // The scene's shade falls on diffuseColor, which three no longer dims for metal: bronze and
-          // gold wore a coat of matte paint over their mirror. Metal sends back what it faces instead,
-          // bright sky from above, dark trees all round, lit paving from below.
+          // Bronze and leaf gold send back what they face: bright sky from above, dark trees all round,
+          // lit paving from below. The shade falls on diffuseColor here (OWN_METAL in shelter.ts).
           if(castMirror>.5){
             float gaze=(reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix)).y;
             vec3 faced=mix(vec3(.68,.6,.42),mix(vec3(.38,.37,.33),vec3(2.1,2.04,1.96),smoothstep(-.25,.78,gaze)),smoothstep(-.85,-.2,gaze));
             material.diffuseColor=mix(material.diffuseContribution,material.diffuseColor,faced);
-          }`,
+          } else material.diffuseColor=material.diffuseContribution;`,
         )
   }
   m.customProgramCacheKey = () => 'sculpture'
