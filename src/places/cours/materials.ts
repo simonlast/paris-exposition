@@ -160,7 +160,8 @@ const shades = `
     diffuseColor.rgb*=1.-(.55*under+.16*hollow)*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     // Fine roughcast keeps an even tone, in the sun and in the shade (A45638S).
-    float cloudy=tone.y<.3?.28:1.;
+    // A coat thrown by several hands dries pale and dark by the half metre (A45711S).
+    float cloudy=tone.y<.3?.28:tone.y>.305&&tone.y<.33?2.4:1.;
     diffuseColor.rgb*=1.-cloudy*(.22*(damp-.35)+.14*(blotch-.56));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
   }
@@ -484,6 +485,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbled, scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
     { roughness: 0.96 },
   )
+  // The same throw a little finer and in pale and dark patches, as on the front of Morancé (A45711S).
+  const patchy = finish(
+    { kind: 'thrown', map: pebbled, scale: [1.9, 1.9], tone: [0.82, 0.32], relief: 1.65 },
+    { roughness: 0.96 },
+  )
   const stone = render(1.7, 0, 1, 0.86)
   const wood = finish(
     {
@@ -591,6 +597,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     mud,
     stucco,
     spatter,
+    patchy,
     stone,
     wood,
     oak,

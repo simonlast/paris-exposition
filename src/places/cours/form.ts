@@ -34,6 +34,7 @@ export type Finish =
   | 'cloth'
   | 'brick'
   | 'raked'
+  | 'patchy'
   | 'cladding'
 type Part = {
   count: number
