@@ -209,7 +209,7 @@ function urn() {
         0.0045 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
         joint(a, tiles),
       // Dust lies in the hollows, which is what the plate records.
-      (a, y) => 0.04 * (1 - Math.min(1, flowers(a * 1.4, y))),
+      (a, y) => 0.16 * (1 - Math.min(1, flowers(a * 1.4, y))),
       756,
     ),
   )
@@ -398,7 +398,7 @@ function urn() {
   return whole
 }
 // Local +z faces the avenue.
-function plinth() {
+function plinth(luck: number) {
   const parts: T.BufferGeometry[] = []
   const block = (w: number, d: number, y: number, h: number, seed: number) => {
     for (const [i, a] of [0, 1, 2, 3].entries()) {
@@ -407,11 +407,11 @@ function plinth() {
       parts.push(
         jointed(
           sheet(
-            34,
-            14,
+            72,
+            16,
             (u, v) => [(u - 0.5) * 2 * half, y + h * v ** 0.7, out],
             (x, q) => {
-              return mix(white, streaked(x + seed + i * 7, y + h - q), 0.4)
+              return mix(white, streaked(x + seed + luck + i * 7, y + h - q), 0.85)
             },
           ),
           ([x]) => [x / 0.94 + 0.55 + 0.13 * i, 0.94, 0.5, 9],
@@ -423,18 +423,20 @@ function plinth() {
   block(2 * garden.plinth, 2 * garden.foot, 0, 1.68, 3)
   block(2.0, 1.95, 1.68, 0.45, 12)
   const whole = fuse(...parts)
-  whole.name = 'jointed plinth'
+  whole.name = 'jointed plinth ' + luck
   return whole
 }
 
 function court() {
   const { pitch, floor } = garden
   const pave = 0xe3e0da
-  for (const { x, z, s } of urns)
+  for (const [i, { x, z, s }] of urns.entries())
     group(x, 0, z, s > 0 ? 0 : 180, () => {
       // The great fronds stand on the diagonals in all three crowns that were measured.
       relief('sevres-urn', urn, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
-      relief('sevres-plinth', plinth, 0, 0, 0, 1, 1, 1, 0xffffff)
+      // The rain ran down each in its own way: two plinths, each also turned about.
+      const luck = (i >> 1) % 2 ? 23 : 0
+      relief(`sevres-plinth-${luck}`, () => plinth(luck), 0, 0, 0, 1, 1, 1, 0xffffff, i > 3 ? 180 : 0)
       // Low return beside the outer plinths, cut by the left edge of A46215S.
       if (Math.abs(x) > pitch) {
         const out = Math.sign(x) * s
