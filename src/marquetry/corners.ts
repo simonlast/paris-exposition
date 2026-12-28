@@ -47,14 +47,18 @@ const plain = (name: string) => name.replace(/\W.*/s, '')
 const passes = (way: string) =>
   RegExp(`(?<=^|[;}\\n])\\s*(?:(?:flat|smooth|centroid)\\s+)?${way}\\s+(\\w+)\\s+([^;(){}]+);`, 'g')
 
-/** Both stages after `preprocess`. Gives nothing for a finish that leaves dots out. */
-export function atCorners(vertex: string, fragment: string): [string, string] | undefined {
+/**
+ * Both stages after `preprocess` as parts of one program, with the names of what the first handed on
+ * and what the second lays down. Gives nothing for a finish that leaves dots out.
+ */
+function together(vertex: string, fragment: string) {
   if (/\bdiscard\b|\bgl_FragDepth\b/.test(fragment)) return
   // What the first stage hands on, it now keeps.
-  const handed = new Set<string>()
-  let first = outside(vertex, (part) =>
-    part.replace(passes('out'), (_, type, list) => {
-      for (const n of parted(list)) handed.add(plain(n))
+  const handed = new Map<string, { type: string; whole: string; flat: boolean }>()
+  const first = outside(vertex, (part) =>
+    part.replace(passes('out'), (all, type, list) => {
+      for (const whole of parted(list))
+        handed.set(plain(whole), { type, whole, flat: /\bflat\b/.test(all) })
       return `\n${type} ${list};`
     }),
   )
@@ -94,17 +98,18 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
       body.replace(/\s+/g, ''),
     ]),
   )
-  let differs = false
+  const differ = new Set<string>()
   second = second.replace(/\bstruct\s+(\w+)\s*\{([^}]*)\}\s*;/g, (all, n, body) => {
     if (!kinds.has(n)) return all
-    differs ||= kinds.get(n) !== body.replace(/\s+/g, '')
-    return ''
+    if (kinds.get(n) === body.replace(/\s+/g, '')) return ''
+    differ.add(n)
+    return all
   })
   const blocks = new Set([...first.matchAll(/\)\s*uniform\s+(\w+)\s*\{/g)].map(([, n]) => n))
   second = second.replace(/\blayout\s*\([^)]*\)\s*uniform\s+(\w+)\s*\{[^}]*\}[^;]*;/g, (all, n) =>
     blocks.has(n) ? '' : all,
   )
-  if (differs) return
+  for (const n of differ) second = second.replace(RegExp(`\\b${n}\\b`, 'g'), n + '_dot')
   // All else that has the same name in both gets another one.
   const own = new Set(functionsOf(second).map(({ name }) => name))
   outside(second, (part) => {
@@ -121,8 +126,26 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
     }),
   )
   for (const name of own)
-    if (taken.has(name) && !numbers.has(name))
-      second = second.replace(RegExp(`(?<!\\.\\s*)\\b${name}\\b`, 'g'), name + '_dot')
+    if (taken.has(name) && !numbers.has(name)) {
+      const all = RegExp(`(?<!\\.\\s*)\\b${name}\\b`, 'g')
+      // The parts of a kind keep their names, as whoever reads them says those.
+      second = second
+        .split(/(\bstruct\s+\w+\s*\{[^}]*\})/)
+        .map((part, i) => (i % 2 ? part : part.replace(all, name + '_dot')))
+        .join('')
+    }
+  return { first, second, outs, handed, numbers }
+}
+/** Has a text call its main by another name. */
+const called = (text: string, name: string) =>
+  text.replace(/\bvoid\s+main(?:_dot)?\s*\(\s*(?:void)?\s*\)/, `void ${name}()`)
+
+/** The finish as two stages, of which the first does all the work. */
+export function atCorners(vertex: string, fragment: string): [string, string] | undefined {
+  const parts = together(vertex, fragment)
+  if (!parts) return
+  const { first, outs, handed, numbers } = parts
+  let { second } = parts
   second = second
     .replace(/\bgl_FragCoord\b/g, 'dotAt_')
     .replace(/\bgl_FrontFacing\b/g, 'front_')
@@ -145,10 +168,9 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
     /\bdotAt_\b|\bdotView\b/.test(second) &&
     !numbers.has('dotView') &&
     !/\buniform\s+vec4\s+dotView\b/.test(second)
-  first = first.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void corner_main()')
-  second = second.replace(/\bvoid\s+main(?:_dot)?\s*\(\s*(?:void)?\s*\)/, 'void dot_main()')
+  second = called(second, 'dot_main')
   return [
-    `${first}
+    `${called(first, 'corner_main')}
 ${view ? 'uniform vec4 dotView;' : ''}
 ${helpers}
 ${second}
@@ -164,6 +186,97 @@ void main(){
     `${outs.map(({ name, at }) => `in vec4 ${name}_laid;\nlayout(location=${at}) out vec4 ${name};`).join('\n')}
 void main(){${outs.map(({ name }) => `${name}=${name}_laid;`).join('')}}`,
   ]
+}
+/**
+ * The finish as a single stage for dots, which works out by itself what the three corners of its
+ * triangle hand on, and what lies between them at the dot (once.ts). `find` says where the dot lies (`find_`),
+ * puts its corners in `corners_`, and tells how far the next dot is (`next_`).
+ */
+export function atOnce(vertex: string, fragment: string, find: string): string | undefined {
+  const parts = together(vertex, fragment)
+  if (!parts) return
+  const { handed, outs } = parts
+  // The first stage knows no neighbours, so it reads its pictures at their finest step.
+  const first = called(steady(parts.first.replace(/\btexture\s*\(/g, 'whole_(')), 'corner_main')
+    .replace(/\bgl_Position\b/g, 'place_')
+    .replace(/\bgl_VertexID\b/g, 'corner_')
+    .replace(/\bgl_(?:InstanceID|DrawID)\b/g, '0')
+    .replace(/\bgl_PointSize\b/g, 'wide_')
+  // How something changes from dot to dot is asked of the triangle itself where that can be, as the
+  // neighbour may lie on another one. A flat facet would take a wrong turn there.
+  const slopes = new Set<string>()
+  const second = called(parts.second, 'dot_main')
+    .replace(/\bgl_FragCoord\b/g, 'dotAt_')
+    .replace(/\bgl_FrontFacing\b/g, 'front_')
+    .replace(/\bdFd([xy])\s*\(\s*(-?)\s*(\w+)\s*\)/g, (all, way: string, sign: string, name: string) => {
+      const one = handed.get(name)
+      if (!one || one.flat || one.whole.includes('[')) return all
+      slopes.add(name)
+      return `(${sign}${name}_d${way})`
+    })
+  // Lists go one by one.
+  const all = [...handed]
+    .filter(([name]) => slopes.has(name) || RegExp(`\\b${name}\\b`).test(second))
+    .flatMap(([name, { type, whole, flat }]) =>
+      Array.from({ length: +(whole.match(/\[\s*(\d+)\s*\]/)?.[1] ?? 0) || 1 }, (_, i) => ({
+        type,
+        flat,
+        from: whole.includes('[') ? `${name}[${i}]` : name,
+        to: `${name}_${i}_at`,
+      })),
+    )
+  const kept = [0, 1, 2].map((k) =>
+    all.map(({ type, flat, from, to }) => (flat && k ? '' : `${type} ${to}${k}=${from};`)).join(''),
+  )
+  const sloped = all.filter(({ from }) => slopes.has(from))
+  // Where a dot is only touched, its middle may lie outside of the triangle.
+  const within = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment)
+  return `layout(constant_id=9) const bool backs_=false;
+vec4 place_,dotAt_;bool front_;int corner_;float wide_;uvec3 corners_;
+${sloped.map(({ type, from }) => `${type} ${from}_dx,${from}_dy;`).join('')}
+${first}
+${second}
+${find}
+${outs.map(({ name, at }) => `layout(location=${at}) out vec4 ${name}_laid;`).join('\n')}
+float across_(vec2 a,vec2 b){return a.x*b.y-a.y*b.x;}
+// Seen from the dot, as numbers that are large everywhere would leave little of a small triangle.
+vec3 share_(vec2 at,vec4 a,vec4 b,vec4 c){
+  vec2 p=a.xy-at*a.w,q=b.xy-at*b.w,r=c.xy-at*c.w;
+  return vec3(across_(q,r),across_(r,p),across_(p,q));
+}
+vec3 sharing_(vec3 part){
+  float sum=part.x+part.y+part.z;
+  return sum==0.?vec3(1.,0.,0.):part/sum;
+}
+void main(){
+  vec2 at_=find_();
+  corner_=int(corners_.x);corner_main();vec4 a_=place_;${kept[0]}
+  corner_=int(corners_.y);corner_main();vec4 b_=place_;${kept[1]}
+  corner_=int(corners_.z);corner_main();vec4 c_=place_;${kept[2]}
+  vec3 part_=share_(at_,a_,b_,c_);
+  front_=dot(part_,vec3(a_.w,b_.w,c_.w))>=0.;if(backs_)front_=!front_;
+  vec3 its_=sharing_(part_);
+  ${within ? 'its_=max(its_,vec3(0.));its_/=its_.x+its_.y+its_.z;' : ''}
+  vec4 mean_=a_*its_.x+b_*its_.y+c_*its_.z;
+  dotAt_=vec4(gl_FragCoord.xy,.5*mean_.z/mean_.w+.5,1./mean_.w);
+  ${all.map(({ flat, from, to }) => (flat ? `${from}=${to}0;` : `${from}=${to}0*its_.x+${to}1*its_.y+${to}2*its_.z;`)).join('\n  ')}
+  ${
+    sloped.length
+      ? `vec2 step_=next_();
+  vec3 right_=sharing_(share_(at_+vec2(step_.x,0.),a_,b_,c_))-its_,up_=sharing_(share_(at_+vec2(0.,step_.y),a_,b_,c_))-its_;`
+      : ''
+  }
+  ${sloped
+    .flatMap(({ from, to }) =>
+      [
+        ['x', 'right_'],
+        ['y', 'up_'],
+      ].map(([way, by]) => `${from}_d${way}=${to}0*${by}.x+${to}1*${by}.y+${to}2*${by}.z;`),
+    )
+    .join('')}
+  dot_main();
+  ${outs.map(({ name }) => `${name}_laid=${name};`).join('')}
+}`
 }
 /** Pictures are read at their finest step, as no corner knows how far the next dot lies. */
 function steady(text: string) {
