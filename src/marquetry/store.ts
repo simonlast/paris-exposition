@@ -88,6 +88,8 @@ const atOnce = 512
 // Who asks for more than the eye sees: what throws shadows, what stands around and is seen in mirrors, and
 // where one may go next.
 const others = new Set(['sun', 'map in parts', 'mirror', 'around', 'course', 'ahead', 'gaps'])
+// More than anybody can miss a step, so that nobody asks for it again.
+const never = 1e30
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
@@ -247,7 +249,7 @@ export type Reader = {
   /** Where a piece is, or that it left. */
   moved(shape: Shape, piece: number): void
   /** Whether what a step replaces may be drawn, is on its way or is away. */
-  turned(shape: Shape, step: number): void
+  turned(shape: Shape, step: number, by?: number): void
   /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
   /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
@@ -1096,11 +1098,15 @@ export function storeOf(
       // it can't be drawn before it is there, so it comes no later than that. What a place is known
       // to need waits in the measure of its list until somebody is there.
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
+      // What has come and waits to be sent needs nobody to ask again.
+      if (!one && state[step] === 1) store.reader?.turned(shape, step, never)
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) one.call = calls
+      if (others.has(one.who) && !others.has(who)) one.who = who
       if (by <= 1.001 * one.by && rank <= 1.001 * one.rank) return
       one.by = Math.max(one.by, by)
       one.rank = Math.max(one.rank, rank)
+      store.reader?.turned(shape, step, one.by)
       if (one.reads) void Promise.resolve(shape.read(step, one[orderBy()])).catch(() => {})
       askUnder(shape as Inner, step, one.by, who, one.rank)
       return
@@ -1112,7 +1118,7 @@ export function storeOf(
     }
     state[step] = 1
     wished = calls
-    store.reader?.turned(shape, step)
+    store.reader?.turned(shape, step, by)
     want({ shape: shape as Inner, step, by, rank, call: who === 'outline' ? Infinity : calls, who })
     askUnder(shape as Inner, step, by, who, rank)
   }
@@ -1148,7 +1154,7 @@ export function storeOf(
         if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
-        store.reader?.turned(shape, step)
+        store.reader?.turned(shape, step, never)
         const by = roughness(shape, step)
         want({ shape, step, by, rank: ranks.get(step)!, call: Infinity, who: 'first' })
       }

@@ -2371,7 +2371,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && eyeFirst()
-    store!.patient = landing && !probe?.impatient
+    store!.patient = (landing || unseen) && !probe?.impatient
     const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })

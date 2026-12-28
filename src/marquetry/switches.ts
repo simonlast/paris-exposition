@@ -16,6 +16,8 @@ export interface Switches {
   sameRank?: boolean
   /** What waits long is given up after a leap as well, and the eye goes first for 600 pictures at the most. */
   impatient?: boolean
+  /** What the sun asked for first waits at its rank, also if the eye misses it more. Before the scene opens. */
+  unraised?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

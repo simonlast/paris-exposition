@@ -378,6 +378,37 @@ test('While a new place comes what is still needed waits on, and nothing else', 
   assert.deepEqual(left(false), [0, 0])
 })
 
+test('What the sun asked for first comes as early as the eye misses it', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const read = []
+  for (const { shape } of store.present()) {
+    const own = shape.read
+    shape.read = (step, by) => (read.push(shape), own(step, by))
+  }
+  const told = []
+  store.reader = {
+    moved() {},
+    turned: (shape, step, by = 0) => shape.state[step] === 1 && told.push([shape, by]),
+    uses: () => true,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const [one, other] = store.present().map(({ shape }) => shape)
+  one.sooner[0] = other.sooner[0] = 1
+  store.ask(one, 0, 2, 'sun')
+  store.ask(other, 0, 3, 'sun')
+  store.ask(one, 0, 40, 'eye')
+  assert.deepEqual(store.waiting().waits, { sun: 1, eye: 1 })
+  store.load(1e9)
+  assert.deepEqual(read, [one, other])
+  // The card hears how much each is missed by whoever asked.
+  assert.deepEqual(told, [
+    [one, 2],
+    [other, 3],
+    [one, 40],
+  ])
+})
+
 test('What gapes keeps its place before all that is missed less', () => {
   // A leaf that is most wrong for its size, and a wall that only lacks a corner.
   assert.ok(sooned(gaping - 1, 16) <= sooned(gaping, 0.1))

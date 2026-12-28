@@ -299,7 +299,8 @@ struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
 // state: 0 away, 1 on its way, 2 here, 3 here and to be drawn however far away, as some of what it
 // replaces never came.
 // sooner: how much sooner it comes than others that are missed as much, see soonerOf in store.ts.
-struct Step{ball:vec4f,error:f32,state:u32,sooner:f32,b:u32,};
+// asked: how much it is missed by whoever asked for it, while it is on its way.
+struct Step{ball:vec4f,error:f32,state:u32,sooner:f32,asked:f32,};
 ${standing}
 fn outside(at:vec3f,r:f32)->bool{
   for(var i=0;i<6;i++){if(dot(look.sides[i],vec4f(at,1.))< -r){return true;}}
@@ -539,7 +540,9 @@ fn consider(copy:u32,i:u32){
         let asks=look.flat<=0.||by>5.;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
-        if(asks&&s.state==0u&&max(by,min(${gaping}.,by*s.sooner))>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
+        // Somebody may have asked for it who misses it far less, such as the sun, whose map comes first.
+        let sooner=look.flat<=0.&&look.around==0u&&s.state==1u&&by*look.rank>1.5*s.asked;
+        if(asks&&(s.state==0u||sooner)&&max(by,min(${gaping}.,by*s.sooner))>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
           let n=atomicAdd(&tally[2],1u);
           if(n<${asks}u){
             atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -1153,7 +1156,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (shape.place[i] < 0) stale++
       if (one.how && shape.place[i] >= 0 && !boxed[one.piece + i]) toBox.push([one, i])
     },
-    turned(shape, s) {
+    turned(shape, s, by = 0) {
       const one = known.get(shape)
       if (!one) return
       const state = shape.here[s] ? (shape.lean?.[s] ? 3 : 2) : shape.state[s] ? 1 : 0
@@ -1161,6 +1164,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if ((was === 3) !== (state === 3)) binds(one, s)
       if (state >= 2) for (const tell of waiting) tell(one.step + s)
       steps.whole()[8 * (one.step + s) + 5] = state
+      steps.real()[8 * (one.step + s) + 7] = probe?.unraised ? 1e30 : by
       steps.change(one.step + s)
       // What has just come is not the first to go.
       if (state < 2 || was >= 2) return
