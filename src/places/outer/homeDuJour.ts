@@ -453,7 +453,7 @@ export function homeGlass() {
         }
     }
   }
-  paper('home-dome', p, uv, index, { tone: 0x4d4a43, glaze: true })
+  paper('home-dome', p, uv, index, { tone: 0x4d4a43 })
 }
 
 const seat = { r: 1.78, wall: 0.16, planter: 2.34 }
@@ -671,9 +671,13 @@ function bridge(f: Form) {
   const { top, start, foot, wide } = gangway
   const [, end] = fromHome(...foot)
   const low = walkLevel(end) + 0.05
+  // Worn planks with a finger's gap between them, no two alike.
+  const plank = () => f.use('wood', 0xcfc7b4, 0.86 + 0.24 * f.random())
+  for (const z of range(near + 0.06, far - 0.06, 11)) {
+    plank()
+    f.box((l + r + 0.55) / 2, top - 0.03, z, r - l + 0.55, 0.03, 0.094, 0.004)
+  }
   f.use('wood', 0xcfc7b4)
-  for (const z of range(near + 0.06, far - 0.06, 11))
-    f.box((l + r + 0.55) / 2, top - 0.03, z, r - l + 0.55, 0.03, 0.105, 0.004)
   f.box((l + r) / 2, top - 0.17, far - 0.05, r - l, 0.14, 0.07)
   const [dx, dz] = [foot[0] - start[0], foot[1] - start[1]]
   const long = Math.hypot(dx, dz)
@@ -685,8 +689,10 @@ function bridge(f: Form) {
   ]
   for (let k = 0; k * 0.113 < long; k++) {
     const t = k * 0.113 + 0.055
-    f.bar(spot(t - 0.052, 0, -0.015), spot(t + 0.052, 0, -0.015), wide, 0.03)
+    plank()
+    f.bar(spot(t - 0.046, 0, -0.015), spot(t + 0.046, 0, -0.015), wide + 0.03 * f.random(), 0.03)
   }
+  f.use('wood', 0x9c937f)
   for (const s of [-0.4, 0.4]) f.bar(spot(0, s, -0.09), spot(long, s, -0.09), 0.07, 0.12)
   f.use('wood', 0xe3ddcf)
   const posts: XYZ[] = [
@@ -697,21 +703,23 @@ function bridge(f: Form) {
   ]
   const heads = posts.map(([x, y, z], i): XYZ => [x + (i > 1 ? 0.05 : 0), y + 0.97, z])
   posts.forEach(([x, y, z], i) => f.bar([x, y - 0.05, z], heads[i], 0.085))
-  f.use('cloth', 0xd8d0bd)
+  // White ropes. As cloth they came out black.
+  f.use('plaster', 0xe6e0d2)
   const tie = (i: number): XYZ => [heads[i][0], heads[i][1] - 0.06, heads[i][2]]
-  rope(f, tie(0), tie(2), 0.09)
-  rope(f, tie(1), tie(3), 0.1)
-  rope(f, tie(2), spot(long - 0.1, wide / 2 - 0.05), 0.02)
-  rope(f, tie(3), spot(long - 0.1, -wide / 2 + 0.05), 0.02)
+  rope(f, tie(0), tie(2), 0.09, 0.012)
+  rope(f, tie(1), tie(3), 0.1, 0.012)
+  rope(f, tie(2), spot(long - 0.1, wide / 2 - 0.05), 0.02, 0.01)
+  rope(f, tie(3), spot(long - 0.1, -wide / 2 + 0.05), 0.02, 0.01)
   // Two blue mooring posts with dented iron caps.
   for (const [x, z] of [
     [1.51, 4.75],
     [2.64, 3.3],
   ]) {
-    f.use('wood', blue)
-    f.box(x, bed, z, 0.13, 1.02 - bed, 0.13, 0.01)
+    // Painted thickly, without grain on the plate.
+    f.use('plaster', blue)
+    f.box(x, bed, z, 0.12, 1.02 - bed, 0.12, 0.012)
     f.use('metal', 0x2a2422)
-    f.box(x, 1.0, z, 0.138, 0.2, 0.138, 0.005)
+    f.box(x, 1.0, z, 0.128, 0.2, 0.128, 0.005)
     f.box(x, 1.2, z, 0.2, 0.03, 0.2, 0.006)
   }
 }
