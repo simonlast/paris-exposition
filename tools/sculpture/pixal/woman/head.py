@@ -24,18 +24,18 @@ for k in('A45591S','A46336S','A46195S'):
     hull=np.maximum(hull,(nd.map_coordinates(S,[(w+.5)*2-.5,(u+.5)*2-.5],order=1,mode='nearest')*mm).reshape(n).astype('f4'));print(k,'one pixel mm',mm*1000)
 # hair
 # hairline read in A45591S: a peak at the brow, waves down over the temples to the height of the eyes
-hf=.746-15*np.minimum(side,.062)**2;hz=1.8*np.maximum(.120-Z_,0);hl=np.maximum(hf-hz,.628);fl=hf-hz>.628
+hf=.746-(15+9*sm(X_/.03))*np.minimum(side,.062)**2;hz=1.8*np.maximum(.120-Z_,0);hl=np.maximum(hf-hz,.628);fl=hf-hz>.628
 over=(Y_-hl)*s_/np.sqrt(1+np.where(fl,(30*np.minimum(side,.062))**2+3.2*(Z_<.120),0))
 thick=.030+.016*sm((.10-Z_)/.06)*sm((side-.03)/.04)+.012*sm((.05-Z_)/.06)
 OUT=np.maximum(Dh-thick*sm((Y_-.600)/.05),hull+.001);OUT=nd.gaussian_filter(OUT,.012/h) # the mass of the hair, calm between the outlines
 
-EL=((np.abs((X_-.003)/.091)**2.2+np.abs((Y_-.69)/np.where(Y_>.69,.119,.17))**2.2+np.abs((Z_-.040)/.116)**2.2)**(1/2.2)-1)*.10*s_;t_=np.clip(.5+.5*(EL-OUT)/.02,0,1);OUT=OUT*(1-t_)+EL*t_+.02*t_*(1-t_) # a rounded crown (inferred where no outline sees it)
-u_=np.clip(over/.030,0,1);roll=.0008+.0150*(1+.55*sm((X_-.012)/.035)*sm((Z_-.04)/.04))*np.sqrt(1-(1-u_)**2)*sm(over/.010)+np.maximum(over-.020,0)*.8
+EL=((np.abs((X_-.006)/.097)**2.2+np.abs((Y_-.69)/np.where(Y_>.69,.119,.17))**2.2+np.abs((Z_-.040)/.118)**2.2)**(1/2.2)-1)*.10*s_;t_=np.clip(.5+.5*(EL-OUT)/.02,0,1);OUT=OUT*(1-t_)+EL*t_+.02*t_*(1-t_) # a rounded crown (inferred where no outline sees it)
+u_=np.clip(over/.030,0,1);roll=.0008+.0185*(1+.75*sm((X_-.012)/.035)*sm((Z_-.04)/.04))*np.sqrt(1-(1-u_)**2)*sm(over/.010)+np.maximum(over-.020,0)*.8
 H=np.maximum(OUT,Dh-roll);H=np.maximum(H,-(over+.001))
 # combed back from the brow to the nape: strands run front to back, wavy, closer together at the knot
-ph_=np.arctan2(X_,Y_-.665)+.045*np.sin(Z_*62+2.2*np.sin(X_*30))+.03*np.sin(Z_*27+1.3);rg=np.random.default_rng(3);st=np.zeros(n,'f4')
-for N_,a_ in((11,1.),(19,.8),(33,.55),(58,.35)):st+=(a_*(1-2*np.abs(np.sin(ph_*N_/2+rg.uniform(0,6)+.35*np.sin(Z_*18+N_)))**.8)).astype('f4')
-H=H-.0010*nd.gaussian_filter(st,1.2)*sm((over-.002)/.01)*(Y_>.60)
+ph_=np.arctan2(X_,Y_-.665)+.085*np.sin(Z_*62+2.2*np.sin(X_*30))+.03*np.sin(Z_*27+1.3);rg=np.random.default_rng(3);st=np.zeros(n,'f4')
+for N_,a_ in((5,1.),(9,.9),(17,.6),(31,.35),(57,.2)):st+=(a_*(1-2*np.abs(np.sin(ph_*N_/2+rg.uniform(0,6)+.35*np.sin(Z_*18+N_)))**.8)).astype('f4')
+H=H-.0017*nd.gaussian_filter(st,1.)*sm((over-.002)/.01)*(Y_>.60)
 zb=float(Z_[(OUT<0)&(np.abs(X_)<.01)&(np.abs(Y_-.668)<.01)].min());kx,ky,kz=X_/.043,(Y_-.668)/.037,(Z_-zb-.004)/.030;kr=np.sqrt(kx**2+ky**2);kn=(np.sqrt(kx**2+ky**2+kz**2)-1)*.034*s_-.0022*(1-2*np.abs(np.sin(1.5*np.arctan2(ky,kx)+kr*5.2)))*sm(kr/.3)*sm((zb+.012-Z_)/.02) # a coiled knot at the nape (inferred)
 print('knot at',zb)
 t_=np.clip(.5+.5*(kn-H)/.004,0,1);H=kn*(1-t_)+H*t_-.004*t_*(1-t_);H=nd.gaussian_filter(H,.8)

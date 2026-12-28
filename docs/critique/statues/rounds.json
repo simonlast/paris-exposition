@@ -951,10 +951,10 @@
     }
   },
   "lambert-woman": {
-    "shape": "c193243784801af7",
+    "shape": "e19865060b9fa3e5",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "third critic, 28 December: hair a tight cap and the face mask-like, hand small with no wrist, surface soft away from the photographed side. Pose, lean and main folds follow the plate",
+    "worst": "fourth critic, 28 December: a crisp fist on a soft arm with a step at the wrist, the rim of the hair, and the bent arm behind her back ends in a stump. Pose, proportions and main folds follow the plate",
     "date": "2026-12-28",
     "human": true,
     "ratios": {
@@ -965,7 +965,7 @@
       ],
       "headWidth": [
         11.0,
-        10.7
+        10.9
       ]
     },
     "parts": {
