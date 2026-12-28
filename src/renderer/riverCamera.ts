@@ -39,12 +39,76 @@ function strengthOf(eye: T.PerspectiveCamera) {
   return 0.02 + 0.98 * (1 - down) ** 5
 }
 
+/** A part of a mirror's picture: its middle, and how much of the width and the height it takes. */
+export type Part = { x: number; y: number; w: number; h: number }
+const whole: Part = { x: 0, y: 0, w: 1, h: 1 }
+// So much of the width or the height a mirror may take. A target of another size is made anew, so
+// there are only a few.
+const shares = [0.25, 0.35, 0.5, 0.6, 0.7, 0.85, 1]
+// Waves turn what a dot of water gives back aside, by so much of half the view, and mostly up and down.
+const aside = 0.2,
+  upright = 0.3
+const spot = new T.Vector4()
+/**
+ * The part of the mirror's picture that any water in the view gives back. From up in the air the river
+ * is a narrow band in the view, and all the rest of its mirror would be drawn for nobody.
+ */
+export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
+  const matrix = clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+  const wide = 1 / scale
+  const low = [wide, wide],
+    high = [-wide, -wide]
+  for (const { min, max } of waters) {
+    let shape = [
+      [min.x, min.z],
+      [max.x, min.z],
+      [max.x, max.z],
+      [min.x, max.z],
+    ].map(([x, z]) => {
+      spot.set(x, waterLevel, z, 1).applyMatrix4(matrix)
+      return [spot.x, spot.y, spot.w]
+    })
+    // Cut off, one after the other, what lies behind the eye and what is out of its wider view.
+    const sides = [
+      ([, , w]: number[]) => w - eye.near,
+      ([x, , w]: number[]) => wide * w - x,
+      ([x, , w]: number[]) => wide * w + x,
+      ([, y, w]: number[]) => wide * w - y,
+      ([, y, w]: number[]) => wide * w + y,
+    ]
+    for (const side of sides)
+      shape = shape.flatMap((a, i) => {
+        const b = shape[(i + 1) % shape.length]
+        const [p, q] = [side(a), side(b)]
+        const cut = p < 0 !== q < 0 ? [a.map((v, k) => v + ((b[k] - v) * p) / (p - q))] : []
+        return p < 0 ? cut : [a, ...cut]
+      })
+    for (const [x, y, w] of shape)
+      [x / w, y / w].forEach((v, k) => {
+        low[k] = Math.min(low[k], v)
+        high[k] = Math.max(high[k], v)
+      })
+  }
+  // Water behind a rounded corner of its boxes, or none at all.
+  if (low[0] > high[0] || low[1] > high[1]) return whole
+  const [across, along] = [aside, upright].map((more, k) => {
+    const from = Math.max(-1, (low[k] - more) * scale),
+      to = Math.min(1, (high[k] + more) * scale)
+    const share = shares.find((share) => 2 * share >= to - from) ?? 1
+    const middle = Math.max(share - 1, Math.min(1 - share, (from + to) / 2))
+    return { middle, share }
+  })
+  // What is above the middle of the view is below it in the mirror.
+  return { x: across.middle, y: 0 - along.middle, w: across.share, h: along.share }
+}
+
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
 export function reflectCamera(
   eye: T.PerspectiveCamera,
   mirror: T.PerspectiveCamera,
   scale = mirrorScale,
+  part = whole,
 ) {
   riverMirrors.add(mirror)
   softer.set(mirror, Math.min(8, 1 / strengthOf(eye)))
@@ -55,10 +119,10 @@ export function reflectCamera(
   mirror.updateMatrixWorld()
   const proj = mirror.projectionMatrix
   const m = proj.elements
-  m[0] *= scale
-  m[5] *= scale
-  m[8] *= scale
-  m[9] *= -scale
+  m[0] *= scale / part.w
+  m[5] *= scale / part.h
+  m[8] = (m[8] * scale + part.x) / part.w
+  m[9] = (part.y - m[9] * scale) / part.h
   const inv = mirror.projectionMatrixInverse.copy(proj).invert()
   // Put the near plane on the Seine, retaining the opposite frustum
   // corner. Otherwise underwater foundations obscure their own reflections.
