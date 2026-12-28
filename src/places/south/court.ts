@@ -3,7 +3,7 @@ import { grow, type Seedling } from '../../plants/bedding.ts'
 import { heartBed } from '../../plants/flowerBeds.ts'
 import { shorn, turfed } from '../../plants/gardens.ts'
 import * as T from 'three'
-import { ExtrudeGeometry, Path, Shape } from 'three'
+import { ExtrudeGeometry, Path, Shape, ShapeUtils, Vector2 } from 'three'
 import type { Place } from '../../world/model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief, sized } from '../../kit/kit.ts'
 import {
@@ -25,7 +25,7 @@ import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../../kit/paintings.ts'
 import { axis as middle, frames, front, landing, range, yard } from './courtSites.ts'
 import { gateLeaf } from './courtGate.ts'
-import { courtPaving } from './courtPaving.ts'
+import { courtBorder, courtPaving } from './courtPaving.ts'
 import { courtSides } from './courtSides.ts'
 import { lalique } from './lalique.ts'
 
@@ -934,12 +934,16 @@ function tray() {
   return fuse(...parts)
 }
 // The basin at its foot, in the frame where the hedge corner lies at -x, -z.
-function pool() {
+export function pool() {
   const rim = 0.2,
     parts: T.BufferGeometry[] = []
   const plate = (outline: [number, number][], holes: [number, number][][]) => {
-    const p = new Shape()
-    outline.forEach(([x, z], i) => (i ? p.lineTo(x, -z) : p.moveTo(x, -z)))
+    const p = new Shape(),
+      points = outline.map(([x, z]) => new Vector2(x, -z))
+    // Three only turns the holes the right way round when the outline runs counter-clockwise.
+    // Otherwise the inner walls of two of them face away and one looks through at the ground.
+    if (ShapeUtils.isClockWise(points)) points.reverse()
+    points.forEach(({ x, y }, i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)))
     p.closePath()
     for (const h of holes) {
       const q = new Path()
@@ -1080,7 +1084,9 @@ function garden() {
   )
   // Four low steps go down from the walk to a strip round the hedges. A46172S and
   // A46173S give their edges and show the pillars standing on that strip.
-  const cream = [0xe4dfd7, 0xded9cf, 0xeae5de, 0xd7d2c8, 0xe1dcd3]
+  // A little darker than plaster. As pale as that, the steps and the walk burnt to one white sheet
+  // in the sun, where A46172S and A46179S keep their joints and dust.
+  const cream = [0xd2cdc6, 0xccc8be, 0xd7d3cc, 0xc6c2b8, 0xd0cac3]
   const ring = (
     inner: number,
     outer: number,
@@ -1120,9 +1126,24 @@ function garden() {
   const { steps, strip, floor } = yard,
     rise = (floor - strip) / steps.length
   // The walk itself is one smooth cement floor in A46173S, with hardly a joint.
-  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xdfdad2, 0xddd8d0, 0xe1dcd5], 0)
+  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xcdc9c2, 0xcbc7bf, 0xd0cac4], 0)
   for (const i of [2, 1, 0]) ring(steps[i], steps[i + 1] + 0.02, strip + (i + 1) * rise, 0.55, 1.9)
-  ring(yard.hedge - 0.32, steps[0] + 0.02, strip, 0.7, 1.1)
+  // Round the hedges earth, a pale band and brown brick. On the north side, where the steps lie
+  // further back, pale slabs fill the rest.
+  for (const turn of [0, 90, 180, 270])
+    relief('court-border', courtBorder, axis, strip - 0.02, z, 1, 1, 1, 0xffffff, turn)
+  for (let i = 0; i < 19; i++) {
+    const wide = (2 * steps[0]) / 19
+    box(
+      axis - steps[0] - (yard.back + 0.02) / 2,
+      0,
+      z - steps[0] + (i + 0.5) * wide,
+      yard.back + 0.02 - 0.003,
+      strip,
+      wide - 0.003,
+      cream[(i * 7) % cream.length],
+    )
+  }
   const edge = yard.hedge
   relief('court-paving', courtPaving, axis, level, z, 1, 1, 1, 0xffffff)
   // The garden's floor runs on under the gates to a pale sill. A47172.
