@@ -68,7 +68,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Far off the scan's own small copies are nearly plain, while on the plates such gravel stays
   // grainy to the back of a court (A48001S, A46141S). So what is left of the grain is raised there.
   float grit=smoothstep(.008,.05,px);
-  ks=mix(ks,clamp(1.+mix(1.6,5.2,grit)*(ks-1.),vec3(.3),vec3(1.8)),crisp);
+  ks=mix(ks,clamp(1.+mix(1.6,8.5,grit)*(ks-1.),vec3(.16),vec3(1.9)),crisp);
   float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp);
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
   d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
