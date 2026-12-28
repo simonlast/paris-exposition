@@ -468,12 +468,16 @@ export function hedge(
   y = 0,
   old = 0,
   kind: 'box' | 'dwarfBox' = 'box',
+  /** How much darker than box in full growth, from 0 to 1. */
+  dark = 0,
 ) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  finish('leaves', () => box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2c331f))
+  finish('leaves', () =>
+    box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, dark ? 0x1d2219 : 0x2c331f),
+  )
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -513,7 +517,10 @@ export function hedge(
               ),
             )
             .normalize(),
-          shade: old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
+          shade: Math.min(
+            0.9,
+            dark + old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
+          ),
         })
       }
   }
