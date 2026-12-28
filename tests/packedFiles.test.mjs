@@ -2,7 +2,16 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
-import { cut, leavesOfTrees, planesOfTrees, runsOf, softOf, thinned } from '../tools/packedFiles.mjs'
+import {
+  cut,
+  farRunsOf,
+  leavesOfTrees,
+  planesOfTrees,
+  runsOf,
+  softOf,
+  thinned,
+} from '../tools/packedFiles.mjs'
+import { farFrom } from '../src/light/around.ts'
 import { bounceTexels, slicesOf, softened } from '../src/renderer/bounceTexels.ts'
 import { readTrees } from '../src/plants/treeMesh.ts'
 import grid from '../src/baked/bounceGrid.json' with { type: 'json' }
@@ -97,6 +106,29 @@ test('every slice of the fair lies in one of the two', () => {
     slicesOf(runs),
     grid.counts[2] + 2 * grid.wings + grid.rooms.reduce((n, r) => n + r.slices, 0),
   )
+})
+
+test('what comes later is in many files, each with the ground that it lights', () => {
+  const parts = farRunsOf(grid)
+  const runs = parts.flatMap(({ runs }) => runs).sort(([a], [b]) => a - b)
+  runs.slice(1).forEach(([from], i) => assert.ok(from >= runs[i][1]))
+  const later = runsOf(grid)[1]
+  assert.equal(slicesOf(runs), slicesOf(later))
+  for (const [from, to] of runs) assert.ok(later.some(([a, b]) => a <= from && to <= b))
+  let from = grid.counts[2] + 2 * grid.wings
+  for (const { at, slices } of grid.rooms) {
+    const its = parts.find(({ runs }) => runs.some(([a, b]) => a <= from && from + slices <= b))
+    if (its) assert.equal(farFrom(its.around, { x: at[0], z: at[2] }), 0)
+    from += slices
+  }
+  // Nobody waits for much more than their own place.
+  for (const { runs } of parts) assert.ok(slicesOf(runs) <= 250)
+  // The right bank to the east and to the west has the light of its own side.
+  const [east, west] = [grid.counts[2], grid.counts[2] + grid.wings].map((first) =>
+    parts.find(({ runs }) => runs[0][0] === first),
+  )
+  assert.equal(farFrom(east.around, { x: 300, z: -100 }), 0)
+  assert.equal(farFrom(west.around, { x: -300, z: -100 }), 0)
 })
 
 test('the trees packed tighter are the same trees', () => {

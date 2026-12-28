@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
-import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
+import { sceneIn, startOf, startsWith, viewsIn } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -113,6 +113,19 @@ test('the page asks for what the scene is built from where the scene will', asyn
   assert.match(away, /"https:\/\/shapes\.example\.org\/public\/city\/houses-0123456789\.bin"/)
   delete process.env.SHAPES
   opening.trees = undefined
+})
+
+test('the page asks for the pictures of the entrance before its scripts do', () => {
+  const pictures = ['small', 'ahead', 'right', 'left', 'behind', 'ahead-far'].map((name) => ({
+    type: 'asset',
+    fileName: `assets/${name}-1_-45678.webp`,
+  }))
+  assert.deepEqual(
+    viewsIn({ ...bundle, ...pictures }),
+    ['small', 'ahead', 'right', 'left'].map((name) => `./assets/${name}-1_-45678.webp`),
+  )
+  // Not every site has them.
+  assert.deepEqual(viewsIn(bundle), [])
 })
 
 test('what the page asked for early is read from memory, and once', async () => {
