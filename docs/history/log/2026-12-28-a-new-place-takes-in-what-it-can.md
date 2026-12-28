@@ -15,3 +15,9 @@ While a new place comes and the eye rests, the share grows by half of the usual 
 ## Open
 
 First jumps gained little even without a share. There the line and the workers count.
+
+## On the Mac mini
+
+Beside 55.43, with the other mends of that morning: 20 returns are rid of all that is rough after 1.04 s in the mean for 1.29 (median 0.65 for 0.94), and the longest picture on them is 36 ms for 51. The way with the usual share took 1.17 s in the same build, six readers in place of four 1.11, so neither differs clearly.
+
+On one return to Moser's garden the white pots at the basin were missing for 0.2 s. Not proved, but likely: with a full store and more coming in, even outlines go once nothing else is left to go, and a pot without its outline is as good as gone. So the share is the usual one while the store is that hard pressed (`pressed` in `store.ts`).

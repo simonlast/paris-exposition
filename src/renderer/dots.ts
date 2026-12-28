@@ -59,13 +59,8 @@ const behind = 19,
 const leap = 15,
   first = 20,
   nearlyAll = 0.7
-/**
- * Sooner still where it is plain: of so many in a row all but one took more than `behind`, and without the
- * longest they took so long in the middle. A place that just about holds has some that are quick, or its
- * late ones are hardly so.
- */
-const plainly = 8,
-  plain = 20.5
+/** So often a place has to be slow until one begins there with fewer. */
+const sure = 2
 /** All dots are tried again so many metres on, or after `caution`. Each time it fails, twice as far. */
 const further = 15
 
@@ -87,20 +82,13 @@ export function stagesOf() {
     last: { x: number; z: number } | undefined,
     leapt = false,
     down: { x: number; z: number; now: number } | undefined,
-    // Where it had to be fewer, as whoever comes back there needs no slow pictures to find out again.
-    known: { x: number; z: number }[] = []
+    // Where it had to be fewer, and how often. Once may be from what was still loading. Whoever comes back
+    // after a second time needs no slow pictures to find out again.
+    known: { x: number; z: number; times: number }[] = []
   const near = (x: number, z: number) => (at: { x: number; z: number }) =>
     Math.hypot(x - at.x, z - at.z) < further
   const middle = () => [...after].sort((a, b) => a - b)[after.length >> 1]
   const share = () => after.filter((ms) => ms > late).length / after.length
-  const plainlySlow = () => {
-    const [, ...rest] = after.slice(-plainly).sort((a, b) => b - a)
-    return (
-      rest.length === plainly - 1 &&
-      rest.at(-1)! > behind &&
-      rest.reduce((sum, ms) => sum + ms, 0) > plain * rest.length
-    )
-  }
   const to = (next: number) => {
     stage = next
     after = []
@@ -110,7 +98,9 @@ export function stagesOf() {
     fell = Math.min(3, fell + 1)
     to(0)
     down = { x, z, now }
-    if (!known.some(near(x, z))) known.push({ x, z })
+    const here = known.find(near(x, z))
+    if (here) here.times++
+    else known.push({ x, z, times: 1 })
   }
   /** Begins to count anew after a leap. One after the other is a fast flight, and that counts on. */
   const goes = (x: number, z: number, now: number) => {
@@ -121,7 +111,7 @@ export function stagesOf() {
     if (!leapt || again) return
     seen = slow = 0
     fresh = true
-    if (known.some(near(x, z))) {
+    if (known.find(near(x, z))?.times! >= sure) {
       fell = -1
       return fall(x, z, now)
     }
@@ -162,10 +152,6 @@ export function stagesOf() {
         return
       }
       seen++
-      if (fresh && seen >= plainly && seen < first && plainlySlow()) {
-        fresh = false
-        return fall(x, z, now)
-      }
       if (fresh && seen === first) {
         fresh = false
         if (after.slice(-first).filter((ms) => ms > behind).length >= nearlyAll * first)
