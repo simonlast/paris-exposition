@@ -692,7 +692,7 @@ function gable(f: Form) {
   say('PRIVES', 4, 642, 895)
   say('DE', 5, 240, 295, 0.115)
   say('SEPVLTVRE', 5, 318, 705)
-  // Accents, a hooked flourish before the first line and rays after the last ones.
+  // Accents, a hooked flourish before the first line and rays after the third.
   for (const [x, i] of [
     [735, 0],
     [310, 3],
@@ -716,28 +716,36 @@ function gable(f: Form) {
     0.018,
     6,
   )
-  for (const [i, a, b] of [
-    [2, 812, 832],
-    [2, 838, 850],
-    [5, 720, 790],
-    [5, 760, 826],
-    [5, 815, 880],
-    [5, 840, 905],
-    [5, 885, 930],
+  for (const [a, b] of [
+    [812, 832],
+    [838, 850],
   ])
     f.bar(
-      [text(a), row(i) + (a % 20 ? 0.01 : 0.0), back + 0.02],
-      [text(b), row(i) + 0.165, back + 0.02],
+      [text(a), row(2) + (a % 20 ? 0.01 : 0.0), back + 0.02],
+      [text(b), row(2) + 0.165, back + 0.02],
       0.034,
       0.03,
     )
+  // The last line ends in one broad zigzag, up and down twice (the large scan of A47891).
+  const zigzag = [
+    [715, 0.15],
+    [721, 0.022],
+    [809, 0.162],
+    [826, 0.016],
+    [902, 0.162],
+    [926, 0.016],
+  ]
+  for (let i = 1; i < zigzag.length; i++) {
+    const [[a, y], [b, h]] = [zigzag[i - 1], zigzag[i]]
+    f.bar([text(a), row(5) + y, back + 0.029], [text(b), row(5) + h, back + 0.029], 0.036, 0.058)
+  }
   // Two rows of small triangles over the letters.
   for (let k = 0; k < 2; k++) {
     const y = 5.29 + 0.095 * k,
       half = slope(y) - 0.13
     const m = Math.floor(half / 0.094)
     for (let i = -m; i <= m; i++) {
-      f.use('stone', 0xb7b1a6)
+      f.use('stone', 0xbdb7ac)
       const x = i * 0.094
       const u = (i + k) % 2 ? -1 : 1
       f.slab(
@@ -747,7 +755,7 @@ function gable(f: Form) {
           [x, y + 0.032 * u],
         ],
         back,
-        0.007,
+        0.013,
       )
     }
   }
