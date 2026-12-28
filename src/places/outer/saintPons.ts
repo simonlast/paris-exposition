@@ -461,7 +461,7 @@ export const pots = () =>
         ]
   })
 function jar(f: Form) {
-  f.use('stucco', 0xa38b76, f.vary(0.05))
+  f.use('stucco', 0x9f9080, f.vary(0.05))
   f.lathe(
     0,
     0,
@@ -561,11 +561,13 @@ function roof(f: Form) {
   f.box(middle, crest, (z1 + back - 0.1) / 2, r - l + 0.03, 0.025, z1 - back + 0.13, 0.005)
 }
 
-type Bedded = 'pelargonium' | 'ivyGeranium' | 'ivyGreen' | 'petunia' | 'petuniaLate' | 'trailer'
+type Bedded =
+  'pelargonium' | 'foliage' | 'ivyGeranium' | 'ivyGreen' | 'petunia' | 'petuniaLate' | 'trailer'
 export function saintPonsPlants() {
   const r = dice(36, 7)
   const spots: Record<Bedded, Seedling[]> = {
     pelargonium: [],
+    foliage: [],
     ivyGeranium: [],
     ivyGreen: [],
     petunia: [],
@@ -578,11 +580,12 @@ export function saintPonsPlants() {
   for (const { x, big } of pots()) {
     const y = ledge + (big ? 0.62 : 0.28)
     const wide = big ? 0.32 : 0.1
-    const n = big ? 15 : 4
+    const n = big ? 19 : 5
     for (let i = 0; i < n; i++) {
       const a = 2.39996 * i + r(),
         q = wide * Math.sqrt((i + 0.4) / n)
-      spots.pelargonium.push({
+      // Leaves outnumber the heads, most of all round the rim.
+      spots[i % 5 < 2 || (big && i > 11) ? 'foliage' : 'pelargonium'].push({
         x: x + q * Math.cos(a),
         y,
         z: axis + q * Math.sin(a),
@@ -593,14 +596,14 @@ export function saintPonsPlants() {
       })
     }
     // What hangs over the rims.
-    for (let i = 0; i < (big ? 9 : 3); i++) {
-      const a = (big ? 0.7 : 2.1) * i + r()
+    for (let i = 0; i < (big ? 15 : 4); i++) {
+      const a = (big ? 0.42 : 1.6) * i + r()
       const q = big ? 0.37 : 0.12
       spots.ivyGeranium.push({
         x: x + q * Math.cos(a),
         y: y + 0.02,
         z: axis + q * Math.sin(a),
-        size: big ? 0.8 + 0.3 * r() : 0.55 + 0.2 * r(),
+        size: big ? 0.85 + 0.45 * r() : 0.55 + 0.25 * r(),
         turn: 6.3 * r(),
         colour: any(pink),
       })
@@ -616,11 +619,11 @@ export function saintPonsPlants() {
         const x = a + 0.1 + ((b - a - 0.2) * (i + 0.2 + 0.6 * r())) / n
         const z = front + 0.22 + 0.2 * (j + 0.2 + 0.6 * r())
         const flower = r()
-        spots[flower < 0.07 ? 'petunia' : flower < 0.72 ? 'petuniaLate' : 'ivyGreen'].push({
+        spots[flower < 0.05 ? 'petunia' : flower < 0.72 ? 'petuniaLate' : 'ivyGreen'].push({
           x,
           y: 0.83,
           z,
-          size: (flower < 0.07 ? 0.6 : 0.8) + 0.3 * r(),
+          size: (flower < 0.05 ? 0.45 : 0.8) + 0.3 * r(),
           height: 0.9 + 0.6 * r(),
           turn: 6.3 * r(),
           colour: any(violet),
