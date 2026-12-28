@@ -2194,6 +2194,8 @@ export function* joining(
   const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
   // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
   const tooMany = 12e6
+  // So many pictures after a leap a new place has first claim to the line and the card.
+  const settles = 60
   // The last picture of which much was too rough.
   let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
@@ -2757,7 +2759,11 @@ export function* joining(
             // while the eye rests, since an uneven picture shows only when it moves. A walk always
             // has some that are too rough, and gets half a share to stay even.
             const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
-            if (store) store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany
+            // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
+            if (store)
+              store.burdened =
+                triangles > (store.burdened ? 0.85 : 1) * tooMany &&
+                (!!probe?.gapsAtOnce || frames - landed > settles || !unfinished())
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
             const more =
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
@@ -2980,9 +2986,10 @@ export function* joining(
     told: () => views?.eye.told,
     /**
      * Whether the eye has just leapt and its picture is still rough. A mirror drawn meanwhile
-     * only takes time and shapes away from it, and would have to be drawn again.
+     * only takes time and shapes away from it, and would have to be drawn again. Told already before
+     * the first picture from there, which else would draw all mirrors as well and take longest of all.
      */
-    landing: () => !!views && unfinished(),
+    landing: () => !!views && (unfinished() || (!probe?.mirrorsAtOnce && leaps())),
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**
