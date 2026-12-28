@@ -17,6 +17,7 @@ import {
   riverMirrorAhead,
   riverMirrorLasts,
 } from '../src/renderer/riverCamera.ts'
+import { nearFrom } from '../src/app/near.ts'
 import { softer } from '../src/renderer/joined.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
@@ -493,6 +494,24 @@ test('Seine · whoever flies evenly gets the next mirror in parts, and never a w
     [111, 190],
   ].map(([from, to]) => shares.slice(from, to).filter(Boolean).length / 2)
   assert.ok(drawn[0] <= 6 && drawn[1] <= 9, `${drawn} mirrors on 110 and 79 m`)
+})
+
+// From the ground to 117 m in three seconds, as fast as a hand turns the wheel.
+const rising = (pictures, near) =>
+  drawnOnTheWay(turned(), pictures, (eye, n) => {
+    eye.position.set(0, 1.62 * (117 / 1.62) ** (n / (pictures - 1)), -190)
+    eye.rotation.set(-0.3, Math.PI, 0)
+    eye.near = near(eye.position.y)
+    eye.updateProjectionMatrix()
+  })
+test('Seine · whoever rises does not have a new mirror drawn in every picture', () => {
+  const whole = (y) => Math.max(0.12, y * 0.01, (y - 50) * 0.1)
+  for (const pictures of [180, 90])
+    for (const near of [nearFrom, whole]) {
+      const shares = rising(pictures, near),
+        sum = shares.reduce((a, b) => a + b, 0)
+      assert.ok(sum <= 20, `${sum} mirrors in ${pictures} pictures`)
+    }
 })
 
 test('Seine · walking and turning evenly, too', () => {
