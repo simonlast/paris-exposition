@@ -2,6 +2,7 @@
 // the scene, and only the scene its helpers, shaders and translators. Each step cost a first visitor
 // 0.2 to 0.4 s before the first byte. So the finished page names them all, and they come side by side.
 
+import softLight from '../src/baked/softLight.json' with { type: 'json' }
 import { addressIn, addressOfBuilt, addressOfPublic } from './home.mjs'
 import { opening as packed } from './packedFiles.mjs'
 
@@ -72,6 +73,8 @@ export function startOf(bundle) {
   }
 }
 
+const near = (names) => JSON.stringify(names.map((name) => './' + name))
+
 // The page asks which release is live as in src/app/release.ts, which takes this answer. It reads each file
 // to the end, so that the browser keeps it for whoever asks next. The scene's own script is the largest, and on a
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
@@ -80,13 +83,16 @@ export function startOf(bundle) {
 // built from comes beside them, and the browser keeps it until the scene asks. Behind that come the trees, which
 // the scene needs later. A browser keeps no file of their size for a private window, so the page itself
 // holds them in `early` (src/loading/early.ts), under the address that the scene would ask for.
-const near = (names) => JSON.stringify(names.map((name) => './' + name))
+// This tells where the soft light around the visitor lies, which can only be asked for then. Its home answers to
+// the site alone (src/light/name.ts).
+const light = softLight.air?.endsWith('.light') ? [softLight.home + softLight.air] : []
 /** For the head of the page. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
 const script = (first, next, scene, trees) => `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
       const ask = (names) => names.map((name) => fetch(name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
       ask(${near(first)})
-      const scene = Promise.all(ask(${JSON.stringify(scene)}))
+      const near = /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)
+      const scene = Promise.all(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})]))
       early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
       Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${near(next)}))
