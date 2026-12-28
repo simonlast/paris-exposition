@@ -5,6 +5,7 @@
 //     [--less=sunShadow,throughAir] [--each=20] [--out=folder]
 // `--at` takes places as x, z, height, yaw and pitch. Every place is timed as
 // it is, and the first also without each part. `all` leaves out all finishes.
+// `often` leaves nothing out, but finishes a dot for every triangle in it, as before once.ts.
 // `--sun` times what the sun's shadow is made of instead (sunTrials.js), at every place, and
 // counts the dots whose answer needs all looks. `--trials=nothing,rims lit` takes only those.
 // `--plants` does the same for the garden plants where it is found out what shows (plantTrials.js).
@@ -141,14 +142,18 @@ async function time(place, at, without) {
   page.on('console', (m) => m.type() === 'error' && faults.add(m.text().slice(0, 200)))
   try {
     await page.addInitScript(installPasses)
-    if (dots)
-      await page.addInitScript((walkPixels) => {
-        window.renderProbe = { begin() {}, end() {}, walkPixels }
-      }, dots)
+    const often = without === 'often'
+    if (dots || often)
+      await page.addInitScript(
+        ([walkPixels, often]) => {
+          window.renderProbe = { begin() {}, end() {}, ...(walkPixels && { walkPixels }), often }
+        },
+        [dots, often],
+      )
     if (finishes || price) await page.addInitScript(installFinishes)
     if (garden) await page.addInitScript(installPlantTrial, without)
     else if (sun) await page.addInitScript(installTrial, [without, plants.source])
-    else if (without) await page.addInitScript(leaveOut, without)
+    else if (without && !often) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready, #poster.gone')
