@@ -1165,7 +1165,7 @@ export async function world(
   // stored, and the door doesn't wait for it. Until it is there, no photograph is shown, so one that is opened asks for it.
   let roomsLit = !fromTheGate || !lightFar
   const lightRooms = async () => {
-    await again(() => moreBounce(renderer, bounce, lightFar))
+    await again(() => moreBounce(renderer, bounce, lightFar, () => !shown))
     roomsLit = true
     window.dispatchEvent(new Event('picture'))
   }
