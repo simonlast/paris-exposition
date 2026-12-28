@@ -124,7 +124,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beau
 6. The flower border is thin and stalky at its near end instead of a dense low mound
 7. Both pylons lack the seated figure at the base
 
-**Next:** The tall plants stand too high and hide the chairs and the zigzag tub.
+**Next:** The hollyhocks are still a little lighter against the lawn than in the photograph.
 
 ## A45572S
 
