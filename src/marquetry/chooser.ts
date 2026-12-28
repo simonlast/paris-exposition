@@ -98,6 +98,11 @@ export type Look = {
   eye: ArrayLike<number>
   /** An error is hidden below this share of its distance. */
   slope: number
+  /**
+   * How many times rougher it may be drawn just now, as while the picture has fewer dots (1). What it
+   * needs is told as without that, so that all is there once it has more.
+   */
+  rougher?: number
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
   /**
@@ -283,7 +288,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,rougher:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -499,31 +504,35 @@ fn consider(copy:u32,i:u32){
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
-  if(by<=1.&&!bound){return;}
+  let drawn=by>1.||bound;
+  if(!drawn&&by*look.rougher<=1.){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
-    let by=over(c,s.ball,s.error);
-    if(by<=1.&&s.state==3u){return;}
+    let rough=over(c,s.ball,s.error);
+    if(rough<=1.&&s.state==3u){return;}
+    // What is there and what is still asked for go by what a picture with all its dots would show.
+    let by=rough*look.rougher;
     if(by>1.){
       // Told whether it is there or not, or what is needed would depend on what came.
-      need(p.own-1u,by);
-      if(s.state>=2u){return;}
-      // Rougher than was asked for, so it may cover what is in plain sight.
-      if(look.solid>0u){return;}
-      // Light takes what is there, and only asks for what its picture could show.
-      let asks=look.flat<=0.||by>5.;
-      if(asks){atomicAdd(&tally[4],1u);}
-      if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
-      if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
-        let n=atomicAdd(&tally[2],1u);
-        if(n<${asks}u){
-          atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
-          atomicStore(&tally[${header + most + 1}u+2u*n],bitcast<u32>(by*look.rank));
+      need(p.own-1u,rough);
+      if(s.state<2u){
+        // Rougher than was asked for, so it may cover what is in plain sight.
+        if(look.solid>0u){return;}
+        // Light takes what is there, and only asks for what its picture could show.
+        let asks=look.flat<=0.||by>5.;
+        if(asks){atomicAdd(&tally[4],1u);}
+        if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
+        if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
+          let n=atomicAdd(&tally[2],1u);
+          if(n<${asks}u){
+            atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
+            atomicStore(&tally[${header + most + 1}u+2u*n],bitcast<u32>(by*look.rank));
+          }
         }
-      }
+      } else if(rough>1.){return;}
     }
   }
-  if(!ready){return;}
+  if(!ready||!drawn){return;}
   if(look.around>0u){return;}
   if(box.w>0u&&turnedAway(c,p.ball,box.w)){return;}
   let of_=c.group&65535u;
@@ -1547,10 +1556,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       ) {
         const words = new Float32Array(lookSize / 4)
         const whole = new Uint32Array(words.buffer)
+        const rougher = (how.solid || how.around ? 1 : to.rougher) ?? 1
+        words[153] = rougher
         words.set(to.sides)
         words.set(to.eye, 24)
         words[27] =
-          slope * (how.solid ? hidesBy() : how.around && how.near ? aside * store.wide : store.strain)
+          slope *
+          rougher *
+          (how.solid ? hidesBy() : how.around && how.near ? aside * store.wide : store.strain)
         whole.set([pairs.count, how.solid ? 0 : frame, groups, lists.seen, lists.corners], 28)
         words[33] = (to.flat ?? 0) * lightly(store.strain)
         whole[34] = how.solid ? 1 : 0
@@ -1560,8 +1573,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         whole[64] = begin
         whole[65] = how.around ? 1 : 0
         const gives = to.flat && !how.around ? lightly : Number
-        words[86] = how.near ? gives(how.around ? store.wide : store.strain) : 0
-        words[87] = how.near ? gives(how.near) : 1
+        words[86] = how.near ? rougher * gives(how.around ? store.wide : store.strain) : 0
+        words[87] = rougher * (how.near ? gives(how.near) : 1)
         words[112] = how.least ?? 0
         words[113] = how.rank ?? 1
         // Where it is found out what shows, looking at each triangle before that saves nothing.
@@ -1997,6 +2010,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           ...Array.from(to.sides),
           ...Array.from(to.eye).slice(0, 3),
           to.slope,
+          to.rougher ?? 1,
           to.flat ?? 0,
           ...(to.picture
             ? [
