@@ -24,6 +24,12 @@ const block = 512
  */
 export const blockOf = 6,
   blockBits = 9
+/**
+ * Of a piece that is always drawn whole its blocks follow each other. So one number stands for so
+ * many of them, and the list is that much shorter to write and to read. The names of the triangles
+ * still count every block. Which groups are listed so the fifth number of their draw says.
+ */
+export const inRows = 8
 /** So many blocks are drawn with one list of numbers, so that corners are shared, see pairs.ts. */
 export const inOneGo = 512
 /** So many blocks can be named in a picture. That is 67 million triangles. */
@@ -114,11 +120,15 @@ const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums')
 @group(0) @binding(8) var<storage,read> seen:array<vec4u>;
 @group(0) @binding(9) var<storage,read_write> rows:array<atomic<u32>>;
 var<workgroup> kept:array<atomic<u32>,${block / 16}>;
-// The first triangle, how many, and the group.
+// The first triangle, how many, the group, and twice the block it begins with, one more in rows.
 var<workgroup> given:vec4u;
 var<workgroup> begin:vec2u;
-fn cornerOf(i:u32)->u32{
-  let entry=list[i/${blockOf}u];
+fn cornerOf(i:u32,from_:u32)->u32{
+  var entry=list[i/${blockOf}u];
+  if((from_&1u)>0u){
+    let b=i/${blockOf}u-(from_>>1u);
+    entry=list[(from_>>1u)+b/${inRows}u]+b%${inRows}u;
+  }
   let slot=entry>>${blockBits}u;
   let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
   let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
@@ -133,7 +143,7 @@ fn count(k:u32,at:vec3u)->vec2u{
       var lo=0u;var hi=${2 * most - 1}u;
       while(lo<hi){let mid=(lo+hi+1u)>>1u;if(sums[mid]<=b){lo=mid;}else{hi=mid-1u;}}
       let from_=(b-sums[lo])*${block}u;
-      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo%${most}u,0u);
+      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo%${most}u,draws[5u*lo+2u]/${blockOf}u*2u+(draws[5u*lo+4u]>>1u));
     }
   }
   let task=workgroupUniformLoad(&given);
@@ -154,6 +164,8 @@ fn count(k:u32,at:vec3u)->vec2u{
   for(var h=0u;h<2u;h++){if(n[h]>0u){atomicAdd(&less[5u*(given.z+h*${most}u)],n[h]);}}
 }
 fn recallAll(k:u32,task:vec4u){
+  // Those in rows are always drawn whole.
+  if((task.w&1u)>0u){return;}
   for(var t=k;t<task.y;t+=64u){
     let i=task.x+t;
     if(((bits[i>>5u]>>(i&31u))&1u)==0u){continue;}
@@ -195,7 +207,7 @@ fn recallAll(k:u32,task:vec4u){
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
     for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[from_+i]));}
-    for(var i=0u;i<3u;i++){out[first[h]+3u*n+i]=cornerOf(3u*(task.x+t)+i);}
+    for(var i=0u;i<3u;i++){out[first[h]+3u*n+i]=cornerOf(3u*(task.x+t)+i,task.w);}
   }}
 }`
 
