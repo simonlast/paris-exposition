@@ -54,6 +54,8 @@ Rooms keep the few points of their own bake, except those named in `traced` in `
 
 A leaf turns in the wind and is thinner than any cell, so each tree has a small block of its own, 8 by 6 by 8 cells in the space of the tree itself (`tools/light/air/crowns.py`, `src/light/crowns.ts`): what a leaf there takes on both its sides, and how much of the sun gets past everything but its own crown.
 
+Plants of beds and hedges read the cells of the air. Each also has a shade of its own, worked out when it grew (`hollow` in `src/plants/weave.ts`), and the cells hold most of that already. On 28 December 2026 the light on some 16,000 leaves and petals in sight was traced for thirteen plants in Moser's garden (A45406S), on both sides of each, and set against the cell it reads: leaves take .7 of it deep in a plant and 1.2 at the rim, petals about twice as much throughout. Leaves now follow that. Petals keep more shade of their own: as traced, four judges found the heads flat and milky.
+
 ## Holding it against the truth
 
 `hold.py <folder> <NAME-light.npz>` mixes the finished files over their levels as the page does and tells how far each dot of a view is from light traced for that dot alone. Mind that the truth keeps the sky and what is thrown back apart, before the colours of the day are on them: a sum without `coloured` looks as if every wall were half a stop too bright.
