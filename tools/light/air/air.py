@@ -19,7 +19,7 @@ import sys
 from multiprocessing import Pool
 
 import numpy as np
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, label
 from scipy.spatial import cKDTree
 
 # How wide the cells of each level are, in metres. A block has so many along each side, and the lowest begin here.
@@ -293,7 +293,7 @@ def through(a, most=32, reach=3):
     """A cell on a wall that stands aslant can by chance be asked only behind it, in a hollow or a dark room. It is
     then many times darker than the cells of the same wall over and under it, and shows as a round spot (four on
     Pomone, A45587S). `alone` leaves it, as the room behind is dark too. It takes the light from over and under it.
-    True shade stays: it is dark on to the ground, or it has no dark room beside it. `most` is a stop and a half."""
+    True shade stays: it is dark on to the ground, has no dark room beside it, or fills a whole row. `most` is a stop and a half."""
     a, known = a.astype('f4'), a[..., 3] > 0
     light = np.where(known, a[..., 0], np.nan)
     out, n = a.copy(), light.shape[1]
@@ -317,7 +317,10 @@ def through(a, most=32, reach=3):
                 before += one > level - 21
                 behind += abs(one - light) < 13
     # The air before the wall is as bright as over and under the cell, and something behind it as dark as it is.
-    spots = np.argwhere(np.isfinite(level) & (far.sum(0) <= reach + 1) & (before > 1) & (behind > 0))
+    found = np.isfinite(level) & (far.sum(0) <= reach + 1) & (before > 1) & (behind > 0)
+    # A cornice, a sill or an awning darkens a whole row at one height. Chance strikes one or two.
+    rows, _ = label(found, [[[0] * 3, [1] * 3, [0] * 3]] * 3)
+    spots = np.argwhere(found & (np.bincount(rows.ravel())[rows] <= 2))
     for i, j, k in spots:
         over, under = far[:, i, j, k]
         out[i, j, k] = (a[i, j + over, k] * under + a[i, j - under, k] * over) / (over + under)
