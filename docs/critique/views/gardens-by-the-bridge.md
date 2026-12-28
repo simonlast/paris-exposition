@@ -67,7 +67,7 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 7. Light on the lawn and lean-to is flatter and greyer than in 19.1
 8. Missing: clipped dark hedge behind the border, dark climber beside the shafts
 
-**Next:** The figure in front is computed from this photograph and three others. Her face, fingers, toes, back and the arm behind her are inferred, and close up her wrist and hair still look joined on.
+**Next:** The figure in front is computed from this photograph and three others. Her face, fingers, toes, back and the arm behind her are inferred, and close up her fist, her foot and the cloth behind her are still rough.
 
 ## A45593S
 
