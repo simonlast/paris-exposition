@@ -8,6 +8,7 @@ folder with the Python described in `tools/sculpture/README.md`:
     python -P glory.py       # Victories: outlines read off both plates, depth inferred
     python -P lion.py        # lion head: features placed from the plates, mane inferred
     python -P pack.py        # reduces all five panels and writes the file
+    python -P shade.py       # once: the dark ground between the children of the medallions
 
 `ortho.py` straightens any box of the front from the solved cameras. `solve.py`
 needs `relief.py` from `tools/sculpture`. The Victories in the scene are
