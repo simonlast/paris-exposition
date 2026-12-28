@@ -1616,7 +1616,8 @@ function stairs(f: Form) {
 
 export function asturiennePlants() {
   for (const s of [-1, 1]) globe(s * 2.33, 5, 1.26, 1.18, 0.03)
-  // Shrubs drawn on the plan beside and behind it, dark on the right of the plate.
+  // Shrubs drawn on the plan beside and behind it, dark on the right of the plate, with small
+  // leaves and hardly higher than the block of the fountain.
   for (const [x, z, r, h] of [
     [5.5, -1.8, 0.8, 2.3],
     [6.6, -0.4, 0.9, 2.2],
@@ -1626,7 +1627,7 @@ export function asturiennePlants() {
     [6.3, -2.9, 0.9, 2.4],
     [7.9, 0.5, 0.8, 1.9],
   ])
-    bush(x, z, r, h)
+    bush(x, z, r, 0.8 * h, 0, true)
 }
 
 // The water in the two basins, as flat fans that end under the rim.
