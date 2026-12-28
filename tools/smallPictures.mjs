@@ -43,7 +43,11 @@ function* pictures(root) {
  */
 export async function smallPictures(
   root,
-  needs = { full: firstNeeds('pictures'), halved: firstNeeds('halved') },
+  // What nobody sees from the gate can be as small as what comes in full before the door opens.
+  needs = {
+    full: [...firstNeeds('pictures'), ...firstNeeds('covered')],
+    halved: firstNeeds('halved'),
+  },
 ) {
   const full = new Set(needs.full)
   const { default: sharp } = await import('sharp')
