@@ -1468,10 +1468,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       block(way?: Look['way']) {
         if (!shows) return false
         let changed = false
+        const { again } = lists
         for (let g = 0; g < groups; g++) {
-          const now = way?.(g) ?? 0
-          if (way && ways[g] !== now) bares[g] = 0
-          if (way) ways[g] = now
+          // Hundreds of finishes, each in its own corner of memory: to look at them all took as long
+          // as twenty draws. What is only repeated is drawn as it was, whatever its finish says now.
+          if (
+            way &&
+            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 1)
+          ) {
+            const now = way(g)
+            if (ways[g] !== now) bares[g] = 0
+            ways[g] = now
+          }
           const bit = 1 << (g & 31)
           const is = (blocks[g >> 5] & bit) !== 0
           if (is === (!!way && bares[g] > 1)) continue
