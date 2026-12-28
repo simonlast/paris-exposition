@@ -307,6 +307,16 @@ def beast():
     save('beast', h, (x1 - x0) / 400, tone)
     # Every plate shows the southern beast as the mirror of this one.
     save('beast-south', h[:, ::-1], (x1 - x0) / 400, tone[:, ::-1])
+    image = np.float32(cv2.imread(str(shapes / 'asie-beast-colour.webp')))
+    clear = blur(np.float32(body), 6) < 0.02
+    clear[:8] = clear[-8:] = False  # the shade of the panel's own edge
+    ys, xs = np.nonzero(clear)
+    wave = lambda ys, xs: (((ys + 166) % down).astype(int), (xs % across / across * 132).astype(int))
+    total, count = np.zeros((233, 132, 3)), np.zeros((233, 132, 1))
+    np.add.at(total, wave(ys, xs + 14), image[ys, xs])
+    np.add.at(count, wave(ys, xs + 14), 1)
+    mean = total / np.maximum(count, 1)
+    repeat = lambda shape, start: np.uint8(mean[wave(*(q + d for q, d in zip(np.mgrid[: shape[0], : shape[1]], (0, start))))])
     # Lengths of fret alone, for the wings, and for both sides of the beast on the returns, where the
     # fret runs on from the beast's own panel: two repeats before it, the rest of the 3.6 m behind.
     for name, wide, start in (
@@ -315,7 +325,10 @@ def beast():
         ('fret-left', 0.662, 14),
         ('fret-right', 0.278, 14 + x1 - x0),
     ):
-        q = 0.014 * step(fret((y1 - y0, round(wide * 400)), start, 166))
+        shape = (y1 - y0, round(wide * 400))
+        # Painted like the fret round the beast: the mean of all its repeats there.
+        cv2.imwrite(str(shapes / f'asie-{name}-colour.webp'), repeat(shape, start), [cv2.IMWRITE_WEBP_QUALITY, 92])
+        q = 0.014 * step(fret(shape, start, 166))
         save(name, blur(q, 0.8), wide, np.ones_like(q))
 
 
