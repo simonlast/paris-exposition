@@ -2,6 +2,7 @@ name: Trace the soft light in the air
 # The soft light of the walk in cells of the air (docs/soft-light.md), and that of the leaves. In the message of a
 # commit that changes a file named below:
 # [trace air] writes down the fair as it stands and traces all of it, square by square on eight machines.
+# [write fair] only writes it down, for a trace to come.
 # [trace air of 123] takes the fair that run 123 wrote down. [air squares 0,-64,64 64,-64,64] takes only those.
 # [send air of 456] joins what run 456 traced and sends it to the bucket. Its log tells the names for
 # src/baked/softLight.json, which ?air=NAME also takes.
@@ -19,7 +20,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   scene:
-    if: contains(github.event.head_commit.message, '[trace air]')
+    if: contains(github.event.head_commit.message, '[trace air]') || contains(github.event.head_commit.message, '[write fair]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
