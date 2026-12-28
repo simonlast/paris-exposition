@@ -48,7 +48,7 @@ for (const name of [
   'basis_transcoder-12345678.js',
 ])
   bundle['assets/' + name] = { type: 'asset', fileName: 'assets/' + name }
-const built = 'gantDisplay reliefs cloth laliqueCeiling curtains delza-daylight architecture'.split(' ')
+const built = 'cloth laliqueCeiling delza-daylight architecture'.split(' ')
 for (const name of built) bundle[name] = { type: 'asset', fileName: `assets/${name}-1_-45678.bin` }
 // Every file of public/ with a mark.
 const contents = () => new Proxy({}, { get: () => '0123456789' })

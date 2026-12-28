@@ -60,6 +60,36 @@ try {
     if (!good) bad++
     await page.close()
   }
+  // Whoever stands still needs only what is ahead, and the fair needs the line.
+  const page = await browser.newPage({ viewport: { width: 64, height: 64 } })
+  const asked = []
+  page.on('request', (one) => asked.push(new URL(one.url()).pathname))
+  const behind = () => asked.filter((path) => path === '/never').length
+  await page.goto(server.resolvedUrls.local[0] + 'first-look')
+  await page.evaluate(async () => {
+    const plain = document.createElement('canvas').toDataURL()
+    const canvas = document.querySelector('canvas').transferControlToOffscreen()
+    const worker = (window.worker = new Worker('/src/loading/outlook.worker.ts', { type: 'module' }))
+    const ready = new Promise((done) => (worker.onmessage = done))
+    const faces = [plain, plain, '/never', plain, plain, plain]
+    worker.postMessage({ canvas, faces, small: plain, yaw: 0 }, [canvas])
+    worker.postMessage({ yaw: 10, pitch: 0, fov: 60, width: 64, height: 64, go: [0, 0] })
+    await ready
+  })
+  const look = async (yaw) => {
+    await page.evaluate(
+      (yaw) => window.worker.postMessage({ yaw, pitch: 0, fov: 60, width: 64, height: 64, go: [0, 0] }),
+      yaw,
+    )
+    await page.waitForTimeout(500)
+    return behind()
+  }
+  const [still, turned] = [await look(10), await look(12)]
+  const good = still === 0 && turned === 1
+  console.log(
+    `${good ? 'ok ' : 'BAD'} the picture behind comes with the first turn: ${still}, ${turned}`,
+  )
+  if (!good) bad++
 } finally {
   await browser.close()
   await server.close()

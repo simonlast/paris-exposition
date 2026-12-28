@@ -148,11 +148,25 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
   return list
 }
 
-// As plain numbers, for shapes that come without their own.
+// As plain numbers, for shapes that come without their own. All visitors wait for these, a million of
+// them, so they have few digits: the box up to a hundredth of its length larger, the picture up to a
+// hundredth wider apart. Both ways a picture may come a little finer than it has to, and never coarser.
 export const toNumbers = (list: Place[]) =>
-  list.flatMap(({ box: { min, max }, across, up, more }) =>
-    [...min.toArray(), ...max.toArray(), across, up, more].map((n) => +n.toPrecision(7)),
-  )
+  list.flatMap(({ box: { min, max }, across, up, more }) => {
+    const long = Math.max(max.x - min.x, max.y - min.y, max.z - min.z)
+    return [
+      ...min.toArray().map((n) => inSteps(n, long, Math.floor)),
+      ...max.toArray().map((n) => inSteps(n, long, Math.ceil)),
+      ...[across, up, more].map((n) => inSteps(n, n, Math.floor)),
+    ]
+  })
+/** Rounded one way, to a power of ten that is at most a hundredth of `size`. */
+function inSteps(n: number, size: number, round: (n: number) => number) {
+  if (!(size > 0 && size < Infinity)) return +n.toPrecision(7)
+  const digits = 2 - Math.floor(Math.log10(size))
+  // What a product is off by in its last digits doesn't count as a step, and as text a tenth stays short.
+  return +`${round(+(n * 10 ** digits).toPrecision(12))}e${-digits}`
+}
 function fromNumbers(told: number[]) {
   const list: Place[] = []
   for (let i = 0; i < told.length; i += 9) {
