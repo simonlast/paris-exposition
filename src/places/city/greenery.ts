@@ -84,6 +84,8 @@ function crown(seed: number, detail: number, sprays = 0, leaves = 1) {
   const out = new T.BufferGeometry()
   out.setAttribute('position', new T.BufferAttribute(position, 3))
   out.setAttribute('normal', new T.BufferAttribute(normals, 3))
+  // The renderer may then join leaves far off, and leave out those that don't show while one moves.
+  if (sprays) out.userData.massed = true
   return out
 }
 
