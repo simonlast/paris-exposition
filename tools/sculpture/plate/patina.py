@@ -21,7 +21,7 @@ SIZE = 1536
 KINDS = {
     'bronze': (0.30, 0.34, 0.16, 0.42, 0.55, 0.10),
     # A bronze cast a few years ago: dark in the creases, bright where hands and cloths rub, hardly any streaks.
-    'young-bronze': (0.05, 0.0, 0.05, 0.75, 0.32, 0.05),
+    'young-bronze': (0.0, 0.0, 0.02, 0.85, 0.30, 0.05),
     'marble': (0.09, 0.12, 0.07, 0.20, 0.10, 0.10),
     'stone': (0.13, 0.20, 0.09, 0.24, 0.14, 0.12),
 }
@@ -76,7 +76,7 @@ def crease(v, f):
     t = trimesh.Trimesh(v, f, process=False)
     q, i = trimesh.sample.sample_surface(t, 450_000, seed=1)
     n, tree, out = t.face_normals[i], cKDTree(q), np.zeros(len(q))
-    for near, full in ((14, 0.0005), (56, 0.0016)):
+    for near, full in ((14, 0.0012), (56, 0.0036)):
         for part in np.array_split(np.arange(len(q)), 12):
             _, j = tree.query(q[part], k=near, workers=-1)
             same = np.einsum('ijk,ik->ij', n[j], n[part]) > -0.2

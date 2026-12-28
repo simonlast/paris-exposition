@@ -5,6 +5,8 @@ import { britishSite } from './metal.ts'
 import { bays, fountainSill } from './side.ts'
 import { grassPlot } from '../../plants/gardens.ts'
 import { lights, steps } from './plan.ts'
+import { sites } from './garden.ts'
+import { glazedTub } from './vessel.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
 // the entrance: +z out of the door, the river to the left (-x). Measured from
@@ -169,8 +171,9 @@ function shell(f: Form) {
 
   // Coping: a thin projecting shelf with a soft nose.
   f.use('plaster', white)
+  // It starts behind the wall, which lies 5 cm deeper along the middle of each side.
   const nose = [
-    [0, coping],
+    [-0.1, coping],
     [0.11, coping],
     [0.135, coping + 0.03],
     [0.135, coping + 0.1],
@@ -449,11 +452,33 @@ function ridge(f: Form) {
         [at(l, z + half, 0.05), at(r, z + half, 0.05), at(r, z - half, 0.05), at(l, z - half, 0.05)],
         up,
       )
+      // Its ribs scatter the sun. No clear pane throws a shadow, so this underside does.
+      f.use('plaster', 0xdfe2dc)
+      face(
+        f,
+        [at(l, z + half, 0.03), at(r, z + half, 0.03), at(r, z - half, 0.03), at(l, z - half, 0.03)],
+        up.clone().negate(),
+      )
     }
     f.use('zinc', 0xb4b2a8)
     sheetOf(l, r, from, last)
   }
   f.box(0, top - 0.02, (near + last) / 2, 0.22, 0.05, near - last, 0.01)
+  // The glass over the front hall, dark from the air. Ribbed like that of the gallery, it lets the
+  // day in and no beam of the sun: A45534 shows the hall behind the open door without a fleck. From
+  // the hall it is an even pale sheet behind the bars. Only a face turned from the sun throws a
+  // shadow, so the underside is what stops the beam.
+  const h = lights.hall
+  const pane = (y: number): [number, number, number][] => [
+    [-h.half, y, h.near],
+    [h.half, y, h.near],
+    [h.half, y, h.far],
+    [-h.half, y, h.far],
+  ]
+  f.use('glaze', 0x5f6866)
+  face(f, pane(11.39), up)
+  f.use('plaster', 0xbfc6c0)
+  face(f, pane(11.37), up.clone().negate())
 }
 
 // Hanging borders under the coping of the shoulders and sides.
@@ -586,32 +611,38 @@ function border(f: Form) {
     waves(f, chart, 0.02, run - 0.05, Math.round(run / 0.6))
   }
 }
-// Running wave over the plinth, blue-grey water under a dark crest.
+// Running wave over the plinth, sage grey under a dark line, traced from the large scan of A45534.
+// Each wave rises slowly towards the door, rolls over in a curl with a bead at its end, and the
+// next one starts under the curl.
 function waves(f: Form, chart: Chart, from: number, to: number, n: number) {
   const step = (to - from) / n
-  const crest = (t: number) => 1.045 + 0.125 * (1 - t) ** 2.2 - 0.02 * Math.sin(Math.PI * t)
+  // Height over the plinth, from the curl of the next wave at 0 to the crest at 1.
+  const height = (q: number) =>
+    1 + (q < 0.35 ? 0.12 + 0.085 * (1 - q / 0.35) ** 2.4 : 0.12 + 0.125 * ((q - 0.35) / 0.65) ** 1.7)
   for (let j = 0; j < n; j++) {
     const a = from + j * step
     const { centre, half } = fountainSill
     const z = shoulder.z - (a + step / 2 - lengths[0] - lengths[1])
     if (chart(a, 1, 0)[0] < -7.4 && Math.abs(z - centre) < half + 0.4) continue
-    f.paint(0xa3b6bb)
+    f.paint(0x8fa198)
     between(
       f,
       chart,
       a,
       a + step,
-      10,
+      14,
       () => 1.002,
-      (t) => crest(t),
+      (t) => height(1 - t),
     )
-    f.paint(0x4c4f4e)
-    const curl = curve(14, (t) => {
-      const q = Math.PI * (1.05 - 1.75 * t),
-        r = 0.082 * (1 - 0.62 * t)
-      return [a + step - 0.012 + r * Math.cos(q) * 0.9 + 0.05, 1.112 + r * Math.sin(q)]
+    f.paint(0x3f4346)
+    const curl = curve(18, (t) => {
+      const w = Math.PI * (0.3 + 1.75 * t),
+        r = 0.056 * (1 - 0.66 * t)
+      return [a - 0.036 + r * Math.cos(w), 1.206 + r * Math.sin(w)]
     })
-    stroke(f, chart, [...curve(10, (t) => [a + step * t * 0.94, crest(t * 0.94)]), ...curl], 0.02)
+    stroke(f, chart, [...curve(16, (t) => [a + step * (1 - t), height(t)]), ...curl.slice(1)], 0.017)
+    const [x, y] = curl.at(-1)!
+    fill(f, chart, oval(x - 0.012, y + 0.004, 0.02, 0.019, 10), 0.004)
   }
 }
 
@@ -1028,7 +1059,7 @@ function niche(f: Form) {
   const outside = (p: T.Vector3) => new T.Vector3(-0.2, p.y > spring ? p.y - spring : 0, p.z - centre)
   f.finish = 'tile'
   for (const s of both) {
-    f.use('plaster', 0x7a4c3f)
+    f.use('plaster', 0x6f5547)
     sheet(f, 60, 3, (u, v) => splay(s, u * end, v), inwards)
     // Cobalt ground that shows between the feet of the shells.
     f.paint(0x5f6488)
@@ -1042,7 +1073,7 @@ function niche(f: Form) {
         [x, y] = outer(l)
       return at(s * x, y, lip(l))
     })
-    f.use('plaster', 0xa2705c)
+    f.use('plaster', 0x977560)
     f.tube(row, 0.03, 8)
     f.use('plaster', plaster)
     sheet(
@@ -1362,13 +1393,69 @@ export function britishRidge() {
   return f
 }
 
+// White irons that hold each mast to the wall, a metre and a half under the coping: a collar with
+// a broad disc in front, and two rods that end in forks (A46152S, A45536).
+function clasps(f: Form) {
+  const y = 0.87 * coping
+  for (const s of both)
+    for (const z of [-4.3, -9.7]) {
+      const mast = s * 7.83
+      f.use('metal', 0xe8e5dc)
+      f.lathe(
+        mast,
+        z,
+        [
+          [y - 0.05, 0.08],
+          [y - 0.045, 0.1],
+          [y + 0.045, 0.1],
+          [y + 0.05, 0.08],
+        ],
+        14,
+      )
+      f.tube(
+        [
+          [mast + s * 0.09, y, z],
+          [mast + s * 0.095, y, z],
+          [mast + s * 0.125, y, z],
+          [mast + s * 0.13, y, z],
+        ],
+        (t) => (t > 0.02 && t < 0.98 ? 0.165 : 0.001),
+        18,
+      )
+      // One rod above the other. Both run along the wall towards the street and end in a fork.
+      const along = 0.75
+      const wall = s * (shoulder.x + shoulder.r - 0.01)
+      for (const e of [-1, 1]) {
+        f.tube(
+          [
+            [mast, y + e * 0.09, z],
+            [wall, y + e * 0.09, z + along],
+          ],
+          0.022,
+          6,
+        )
+        for (const d of [-1, 1])
+          f.tube(
+            [
+              [wall + s * 0.035, y + e * 0.09, z + 0.88 * along],
+              [wall, y + e * 0.09 + d * 0.07, z + along + 0.03],
+            ],
+            0.015,
+            5,
+          )
+      }
+    }
+}
+
 export function britishBody() {
   const f = new Form(76)
   shell(f)
   gallery(f)
   border(f)
+  clasps(f)
   drawing(f)
   portal(f)
   niche(f)
+  for (const [x, z, , , vessel] of sites) if (vessel === 'blue') glazedTub(f, x, z, -90)
   return f
 }

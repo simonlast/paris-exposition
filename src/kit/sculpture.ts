@@ -210,6 +210,7 @@ const unrained = new Set<Stuff>([
   'limePlate',
   'mud',
   'patina',
+  'leafGold',
 ])
 
 // Weather collects in the hollows and runs down from the upper faces. The
@@ -238,6 +239,9 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
     shader.uniforms.castRain = { value: unrained.has(kind) ? 0 : 1 }
+    // Leaf lies smooth: no grain breaks up its gleam.
+    shader.uniforms.castGrain = { value: kind === 'leafGold' ? 0 : 1 }
+    shader.uniforms.castMirror = { value: kind === 'leafGold' || kind === 'patina' ? 1 : 0 }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.castTooth = { value: 'tooth' in s ? s.tooth : 0 }
     shader.uniforms.hollowTone = { value: hollow }
@@ -260,9 +264,10 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow, castRise;
+      `#define OWN_METAL
+      varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
-      uniform float castWeather, castRain, glazeRuns, castTooth;
+      uniform float castWeather, castRain, castGrain, castMirror, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -285,14 +290,14 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           float broad=castNoise(castSite*2.7), runs=mix(.5,castNoise(castSite*vec3(17.,2.3,17.)),castRain);
           // Turned off the axes, and in two sizes, so that flat faces show stains and not squares.
           vec3 askew=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*castSite;
-          float fine=mix(.5,castNoise(askew*61.),1.-smoothstep(.004,.016,castWidth));
+          float fine=mix(.5,castNoise(askew*61.),castGrain*(1.-smoothstep(.004,.016,castWidth)));
           float mottle=mix(.5,.62*castNoise(askew*21.)+.38*castNoise(askew.zxy*47.+7.),1.-smoothstep(.01,.04,castWidth));
           // Pits and grain of a weathered casting, seen only from close to.
-          float grit=mix(.5,castNoise(askew.zxy*330.),1.-smoothstep(.0008,.0026,castWidth));
+          float grit=mix(.5,castNoise(askew.zxy*330.),castGrain*(1.-smoothstep(.0008,.0026,castWidth)));
           // Glazed pieces keep their smooth coat.
           // Bronze is cast smooth: no pits and little grain.
           float stone=glazeRuns>0.?0.:1.-smoothstep(.2,.5,metalness);
-          float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
+          float dust=mix(.5,castNoise(askew*870.),castGrain*(1.-smoothstep(.0004,.0013,castWidth)));
           // Round pits, one at most in each small cell, of every size and in clusters.
           vec3 pitAt=askew.yzx*210., pitCell=floor(pitAt);
           vec3 pitMid=vec3(castHash(pitCell),castHash(pitCell+7.),castHash(pitCell+13.))*.5+.25;
@@ -304,7 +309,9 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
           if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
+          // New bronze is one even skin: clouds would make it look like painted plaster.
+          float clouds=mix(.15,1.,castRain);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*clouds*(broad-.5)+.8*(runs-.5)+clouds*(.12*(mottle-.5)+.2*(fine-.5))-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
@@ -338,6 +345,17 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           '#include <metalnessmap_fragment>',
           `#include <metalnessmap_fragment>
           metalnessFactor*=1.-.8*castBloom;`,
+        )
+        .replace(
+          '#include <lights_physical_fragment>',
+          `#include <lights_physical_fragment>
+          // Bronze and leaf gold send back what they face: bright sky from above, dark trees all round,
+          // lit paving from below. The shade falls on diffuseColor here (OWN_METAL in shelter.ts).
+          if(castMirror>.5){
+            float gaze=(reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix)).y;
+            vec3 faced=mix(vec3(.68,.6,.42),mix(vec3(.38,.37,.33),vec3(2.1,2.04,1.96),smoothstep(-.25,.78,gaze)),smoothstep(-.85,-.2,gaze));
+            material.diffuseColor=mix(material.diffuseContribution,material.diffuseColor,faced);
+          } else material.diffuseColor=material.diffuseContribution;`,
         )
   }
   m.customProgramCacheKey = () => 'sculpture'

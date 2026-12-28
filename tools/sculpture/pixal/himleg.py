@@ -33,13 +33,13 @@ RL=np.array([[876,1190,46],[875.5,1212,45],[876,1235,41],[873.5,1256,36.5],[866,
 FLOOR,BLOCK=-1.0445,-1.0005
 def gr(p,y):r=iv@np.r_[p,1.];return C+r*(y-C[1])/r[1]
 Z=np.load(LEG);fv,ff=trimesh.remesh.subdivide_loop(Z['v'].astype(float),Z['f'],2);an=Z['ankle'];zb=fv[fv[:,1]<-.06][:,2].min();yh=fv[fv[:,2]<zb+.03][:,1].max();L_=yh-fv[:,1].min()
-def foot(heel,ang,length,side,wide=1.06,down=0.): # heel on the ground, ang: turn of the toes from +x to +z
-    s=length/L_;q=np.c_[-(fv[:,1]-yh),fv[:,2]-zb,fv[:,0]-an[0]]*[s,s,s*wide];a=np.array([yh-an[1],an[2]-zb,0])*s
+def foot(heel,ang,length,side,wide=1.28,down=0.,high=1.2): # heel on the ground, ang: turn of the toes from +x to +z
+    s=length/L_;q=np.c_[-(fv[:,1]-yh),fv[:,2]-zb,fv[:,0]-an[0]]*[s,s*high,s*wide];a=np.array([yh-an[1],(an[2]-zb)*high,0])*s
     f0_=np.array([np.cos(ang),0,np.sin(ang)]);u0=np.array([0,1.,0]);f=f0_*np.cos(down)-u0*np.sin(down);u=u0*np.cos(down)+f0_*np.sin(down);c=np.cross(f,u)*(1 if side=='r' else -1);B_=np.stack([f,u,c]);X=heel+q@B_;m=trimesh.Trimesh(X,ff,process=True);k=X[:,1]<heel[1]+a[1]+.055
     e_=m.edges[trimesh.grouping.group_rows(m.edges_sorted,require_count=1)];ci=len(m.vertices);m=trimesh.Trimesh(np.r_[m.vertices,[m.vertices[np.unique(e_)].mean(0)]],np.r_[m.faces,np.c_[e_[:,1],e_[:,0],np.full(len(e_),ci)]],process=False);m.invert() if m.volume<0 else None
     an_=heel+a@B_;top=q[(q[:,1]>a[1]+.045)&(q[:,1]<a[1]+.055)].mean(0);t_=heel+top@B_;D=field(m.vertices,m.faces);D=np.maximum(D,g[:,1]-(an_[1]+.022));print('foot',side,'ankle',an_.round(3),'toe',(heel+f*length).round(3),m.is_watertight);return D,an_
 HR=gr((824,1386),FLOOR);TR=gr((912,1397.5),FLOOR);wR=TR-HR;HL=gr((776,1346),BLOCK);print('right foot',np.linalg.norm(wR),HR,'left heel',HL)
-LEN=.128;FR,aR=foot(HR,np.arctan2(wR[2],wR[0]),LEN,'r');FL_,aL=foot(HL,np.radians(YL),LEN,'l',down=np.radians(12)) # his left heel is on the slab, his toes come down over its front edge
+LEN=.140;FR,aR=foot(HR,np.arctan2(wR[2],wR[0]),LEN,'r');FL_,aL=foot(HL,np.radians(YL),LEN,'l',down=np.radians(12)) # his left heel is on the slab, his toes come down over its front edge
 def line(L,ank,bend): # depth: his own skin at the thigh, the foot at the ankle, an even curve between
     q=np.array([mid(l[:2],l[2]*px) for l in L[:3]]);d=((q-C)@vd).mean();e=(ank-C)@vd;y=(L[:,1]-L[1,1])/(L[-1,1]-L[1,1]);dd=d+(e-d)*sm(y)+bend*np.sin(np.pi*y.clip(0,1));print('depth thigh',round(d,3),'ankle',round(e,3));return np.array([at(l[:2],C+vd*z_) for l,z_ in zip(L,dd)])
 A,B=line(RL,aR,-.012),line(LL,aL,.034);print('ankle by the print',A[-1].round(3),'by the foot',aR.round(3),'|',B[-1].round(3),aL.round(3));rA,rB=RL[:,2]*px,LL[:,2]*px

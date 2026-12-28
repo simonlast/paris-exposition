@@ -595,7 +595,7 @@ const siteLight = `
     if(slant>0.){
       for(int i=0;i<8;i++){
         vec3 t=s+along*((float(i)+.5)/4.-1.);
-        mean+=texture(siteMap,vec3(t.x,clamp(t.y,from+2./size,from+height-2./size),t.z));
+        mean+=textureLod(siteMap,vec3(t.x,clamp(t.y,from+2./size,from+height-2./size),t.z),0.);
       }
       mean/=8.;
       if(slant==1.)return mean;
@@ -605,8 +605,8 @@ const siteLight = `
     vec2 a=g*g*g/6.,d=f*f*f/6.,b=2./3.-.5*f*f*(2.-f);
     vec2 low=a+b,high=1.-low;
     vec2 p=(floor(at)-.5+b/low)/size,q=(floor(at)+1.5+d/high)/size;
-    float light=low.y*(low.x*texture(siteMap,vec3(p,s.z))+high.x*texture(siteMap,vec3(q.x,p.y,s.z)))
-      +high.y*(low.x*texture(siteMap,vec3(p.x,q.y,s.z))+high.x*texture(siteMap,vec3(q,s.z)));
+    float light=low.y*(low.x*textureLod(siteMap,vec3(p,s.z),0.)+high.x*textureLod(siteMap,vec3(q.x,p.y,s.z),0.))
+      +high.y*(low.x*textureLod(siteMap,vec3(p.x,q.y,s.z),0.)+high.x*textureLod(siteMap,vec3(q,s.z),0.));
     return mix(light,mean,slant);
   }
   // Half the stretch of a flat face under one pixel, in metres, a little more than its
@@ -779,10 +779,22 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   vec3 offSun(vec3 n,vec3 sun){return vec3(alongMap(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   // The most sun that any of the rings met.
   float ringSun=0.;
+  // How deep a spot may lie before anything around it can stand in its sun, told as at the spot
+  // itself with the tilt of level ground taken out. Less than nought where nobody knows.
+  float sunFree=-1.;
+  // Whether nothing stands so far off or further, within so many dots around.
+  bool nothingFar(float deep,float dots){
+    return sunFree>=0.&&max(deep,0.)+length(sunSteps.yz)*(dots+3.)<sunFree;
+  }
   float sunRing(sampler2DShadow map,vec3 s,float r,float beyond,vec2 k,vec2 j){
     s.z-=beyond;
-    vec4 a=vec4(texture(map,vec3(s.xy+r*k,s.z)),texture(map,vec3(s.xy-r*k,s.z)),
-      texture(map,vec3(s.xy+r*j,s.z)),texture(map,vec3(s.xy-r*j,s.z)));
+    // Mostly what throws the shade stands close by, and nothing at all this far off.
+    if(nothingFar(s.z,r*float(textureSize(map,0).x))){
+      ringSun=1.;
+      return 0.;
+    }
+    vec4 a=vec4(textureLod(map,vec3(s.xy+r*k,s.z),0.),textureLod(map,vec3(s.xy-r*k,s.z),0.),
+      textureLod(map,vec3(s.xy+r*j,s.z),0.),textureLod(map,vec3(s.xy-r*j,s.z),0.));
     ringSun=max(ringSun,max(max(a.x,a.y),max(a.z,a.w)));
     return min(1.,2.*(1.-min(min(a.x,a.y),min(a.z,a.w))));
   }
@@ -798,7 +810,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     vec4 row;
     for(int i=0;i<4;i++){
       vec2 to=own*along+(first-.5+float(i))*up;
-      row[i]=step(.5,texture(map,vec3(to/size,s.z+dot(level,to-at))));
+      row[i]=step(.5,textureLod(map,vec3(to/size,s.z+dot(level,to-at)),0.));
     }
     float border=0.,above=0.,best=9.;
     for(int i=0;i<3;i++){
@@ -813,10 +825,10 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       for(int i=0;i<8;i++){
         float far=1.5+2.*float(i);
         vec2 to=from_+way*far*along;
-        float two=texture(map,vec3(to/size,s.z+dot(level,to-at)));
+        float two=textureLod(map,vec3(to/size,s.z+dot(level,to-at)),0.);
         if(abs(two-.5)<.1)continue;
         to=from_+way*(far-.5)*along;
-        float one=texture(map,vec3(to/size,s.z+dot(level,to-at)));
+        float one=textureLod(map,vec3(to/size,s.z+dot(level,to-at)),0.);
         bool goes=abs(one-.5)<.1;
         if(goes)one=2.*two-.5;
         ends[side]=far-(goes ? 0. : 1.);
@@ -837,18 +849,18 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     vec2 lit=own*along+(border+.5*out_)*up;
     float touch=.06*shadowSpan.y;
     bool meets=false;
-    if(texture(map,vec3(lit/size,s.z+dot(level,lit-at)+touch))<.5){
+    if(textureLod(map,vec3(lit/size,s.z+dot(level,lit-at)+touch),0.)<.5){
       float inside=0.;
       for(int i=0;i<2;i++){
         vec2 off_=lit+(2.+2.*float(i))*out_*up,in_=lit-(3.+2.*float(i))*out_*up;
-        if(texture(map,vec3(off_/size,s.z+dot(level,off_-at)+touch))>.5)meets=true;
-        inside+=texture(map,vec3(in_/size,s.z+dot(level,in_-at)));
+        if(textureLod(map,vec3(off_/size,s.z+dot(level,off_-at)+touch),0.)>.5)meets=true;
+        inside+=textureLod(map,vec3(in_/size,s.z+dot(level,in_-at)),0.);
       }
       if(meets)return inside>.5 ? vec3(-1.) : vec3(0.,99.,sure);
     }
     // What shades it so closely may be the back of the same thin bar.
     vec2 dark=lit-out_*up;
-    if(texture(map,vec3(dark/size,s.z+dot(level,dark-at)-touch))>.5)return vec3(-1.);
+    if(textureLod(map,vec3(dark/size,s.z+dot(level,dark-at)-touch),0.)>.5)return vec3(-1.);
     float x=dot(at-own,along),t=clamp((x+ends.x)/(ends.x+ends.y),0.,1.);
     float line=turn.x*turn.y>0. ? turn.x*abs(2.*t-1.) : mix(turn.x,turn.y,t);
     float lean=(turn.y-turn.x)/(ends.x+ends.y);
@@ -861,6 +873,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   float sunSame(sampler2DShadow map,vec2 at,vec2 size,float within,float nearest,float farthest){
     // WebGL reads no single depth of a map that compares.
     #ifdef MARQUETRY
+    sunFree=-1.;
     if(sunSteps.x<.5||within>${holds[1].toFixed(1)})return -1.;
     vec2 spot=fract(at)*size;
     ivec2 own=ivec2(spot);
@@ -868,7 +881,9 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // From the spot to the middle of its block, which is twice as wide in the second.
     float block=wide>0 ? 32. : 8.;
     float near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
-    if(max(farthest+near,0.)<texelFetch(map,own>>(3+wide),3+wide).r)return 1.;
+    float first=texelFetch(map,own>>(3+wide),3+wide).r;
+    if(max(farthest+near,0.)<first)return 1.;
+    sunFree=first-near;
     block*=2.;
     near=dot(sunSteps.yz,(floor(spot/block)+.5)*block-spot);
     return min(nearest+near,1.)>texelFetch(map,own>>(4+wide),4+wide).r ? 0. : -1.;
@@ -876,6 +891,8 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     return -1.;
     #endif
   }
+  // Every look names the full map (textureLod), or the card works out from the slope between dots
+  // which of the map's steps would do.
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
     s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
@@ -928,10 +945,12 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     if(same>=0.)return same;
     // Leaves ask at three points.
     #if SUN_TAPS<16
-    vec3 far=1.-vec3(
-      texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
-      texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
-      texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
+    vec3 far=vec3(0.);
+    // The blocks reach at least ${holds[0]} dots around.
+    if(r.x*size.x>${(holds[0] - 2).toFixed(1)}||!nothingFar(s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y,r.x*size.x))far=1.-vec3(
+      textureLod(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y),0.),
+      textureLod(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y),0.),
+      textureLod(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y),0.));
     #else
     // All else in rings as wide as the blur they would give, or the rim of a thin post's shadow
     // is soft from within and hard from without.
@@ -953,8 +972,8 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       vec2 at=s.xy*size-.5,f=fract(at),g=1.-f;
       vec2 low=g*g*g/6.+2./3.-.5*f*f*(2.-f),high=1.-low;
       vec2 p=(floor(at)-.5+(2./3.-.5*f*f*(2.-f))/low)/size,q=(floor(at)+1.5+f*f*f/6./high)/size;
-      float soft=low.y*(low.x*texture(map,vec3(p,s.z))+high.x*texture(map,vec3(q.x,p.y,s.z)))
-        +high.y*(low.x*texture(map,vec3(p.x,q.y,s.z))+high.x*texture(map,vec3(q,s.z)));
+      float soft=low.y*(low.x*textureLod(map,vec3(p,s.z),0.)+high.x*textureLod(map,vec3(q.x,p.y,s.z),0.))
+        +high.y*(low.x*textureLod(map,vec3(p.x,q.y,s.z),0.)+high.x*textureLod(map,vec3(q,s.z),0.));
       #if SUN_TAPS>=16
       // A face that the sun only grazes stretches each dot to a hand's width, and stays soft.
       if(soft>.002&&soft<.998&&dot(n,sun)>.25){
@@ -992,7 +1011,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       for(int i=0;i<SUN_TAPS;i++){
         vec2 off=sqrt((float(i)+shift)/float(SUN_TAPS))*r*k;
         vec3 run=along*(2.*fract(float(i)*.618+shift)-1.);
-        light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
+        light+=textureLod(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z),0.);
         k=k*-.73737+vec2(-k.y,k.x)*.67549;
       }
       return light/float(SUN_TAPS);
@@ -1006,6 +1025,30 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       float reach=${soften}*r.x*size.x;
       if(reach<8.&&length(along.xy)*size.x<2.){
         vec2 at=s.xy*size;
+        #ifdef MARQUETRY
+        // So small a disc would meet each dot four times over. The card can hand over four dots
+        // apart at one look, each with a weight of its own.
+        if(reach<=3.2){
+          float whole=0.;
+          vec2 first=2.*ceil((at-reach-1.)/2.),last=at+reach+1.;
+          for(float y=first.y;y<last.y;y+=2.)for(float x=first.x;x<last.x;x+=2.){
+            vec2 off=vec2(x,y)-at;
+            // Each dot counts for the four corners it touches, as a look at each would have it.
+            vec3 dx=off.x+vec3(-1.,0.,1.),dy=off.y+vec3(-1.,0.,1.);
+            dx=1.-dx*dx/(reach*reach);
+            dy*=dy/(reach*reach);
+            vec3 low=max(dx-dy.x,0.),own=max(dx-dy.y,0.),high=max(dx-dy.z,0.);
+            vec2 a=low.xy+low.yz,b=own.xy+own.yz,c=high.xy+high.yz;
+            vec4 weight=vec4(b.x+c.x,b.y+c.y,a.y+b.y,a.x+b.x);
+            float all=dot(weight,vec4(1.));
+            if(all<=0.)continue;
+            off/=size;
+            light+=dot(weight,textureGather(map,s.xy+off,s.z+dot(slope,off)));
+            whole+=all;
+          }
+          return light/whole;
+        }
+        #endif
         float gap=reach>3.2 ? 2. : 1.,whole=0.;
         vec2 from=ceil((at-reach)/gap)*gap,to=at+reach;
         for(float y=from.y;y<to.y;y+=gap)for(float x=from.x;x<to.x;x+=gap){
@@ -1013,7 +1056,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
           float weight=1.-dot(off,off)/(reach*reach);
           if(weight<=0.)continue;
           off/=size;
-          light+=weight*texture(map,vec3(s.xy+off,s.z+dot(slope,off)));
+          light+=weight*textureLod(map,vec3(s.xy+off,s.z+dot(slope,off)),0.);
           whole+=weight;
         }
         return light/whole;
@@ -1030,7 +1073,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
           float at=float(3*i+turn);
           vec2 off=sqrt((at+.5)/48.)*r*k;
           vec3 run=along*(2.*fract(at*.618)-1.);
-          light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
+          light+=textureLod(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z),0.);
           k=k*.60847+vec2(-k.y,k.x)*.79358;
         }
         float met=float(16*turn+16);

@@ -141,7 +141,9 @@ const shades = `
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
     diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
-    diffuseColor.rgb*=1.-.22*(damp-.35)-.14*(blotch-.56);
+    // Fine roughcast keeps an even tone, in the sun and in the shade (A45638S).
+    float cloudy=tone.y<.3?.45:1.;
+    diffuseColor.rgb*=1.-cloudy*(.22*(damp-.35)+.14*(blotch-.56));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
   }
   if(skin>0.){
@@ -161,7 +163,7 @@ const shades = `
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
     vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
     // Mud dries in patches a pace wide, dark and pale (A45405).
-    stainShare=finish==1&&tone.x>.8?1.5:finish==1?.36:.4;
+    stainShare=finish==1&&tone.x>.8?1.5:finish==1?.36:tone.y<.3?.16:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
       max(length(wx),length(wy)),diffuseColor.rgb);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);
@@ -437,7 +439,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
   // Its grain also shows in the shade, in lumps of 2 cm (A45637).
   const stucco = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.71, 0.34], relief: 1.05 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.8, 0.23], relief: 1.2 },
     { roughness: 0.95 },
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.

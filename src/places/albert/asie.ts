@@ -1,4 +1,4 @@
-import { Matrix4 } from 'three'
+import { CatmullRomCurve3, Matrix4, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { beamCarving, beamPanel, margin, postCarving, postPanels } from './asiePorch.ts'
 import { painting, paper } from '../../kit/paintings.ts'
@@ -21,7 +21,8 @@ import {
 // A45449, A46141S, A48003S and A48004S, measured on plates laid flat with the
 // solved cameras. The other three sides are in no photograph we have: they keep
 // the plan's outline, the cornice and the eave, and stay plain.
-const cream = 0xcbc1a7
+// Measured beside its own plinth and gravel, in three plates.
+const cream = 0xcdbf9f
 const grey = 0x85847c // cement plinth and steps
 const ash = 0x989588 // carved stone of the porch
 const both = [-1, 1]
@@ -55,7 +56,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
   const n = Math.max(1, Math.round((x1 - x0) / 0.4)),
     p = (x1 - x0) / n,
     tall = 0.3475,
-    g = 0.013 // half a groove
+    g = 0.016 // half a groove
   // Each T stands on one edge and reaches almost to the other, its arms bent back.
   // At the ends of the band the arms run into the frame (A48003S, A48004S).
   const holes: number[][][] = [
@@ -83,10 +84,10 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
     tee(x0 + p * (i + 0.36), false)
     tee(x0 + p * (i + 0.86), true)
   }
-  f.use('plaster', cream, 0.3)
+  f.use('plaster', cream, 0.2)
   f.quad([x0, y, z], [x1, y, z], [x1, y + tall, z], [x0, y + tall, z])
   f.use('plaster', cream)
-  f.slab(rect(x0, x1, y, y + tall + 0.01), z, 0.014, holes)
+  f.slab(rect(x0, x1, y, y + tall + 0.01), z, 0.022, holes)
 }
 
 // Window of three lights, dark red, with rounded heads.
@@ -98,8 +99,26 @@ function lights(f: Form, x: number, y: number, w: number, h: number, z: number, 
     [x + w / 2, y + h, z - 0.02],
     [x - w / 2, y + h, z - 0.02],
   )
-  f.use('plaster', 0x35383c)
-  f.box(x, y - 0.05, z - 0.09, w + 0.1, h + 0.1, 0.04)
+  // A dark room, with a drawn curtain behind the first light and half of the last (A46141S).
+  f.use('cloth', 0x191613)
+  f.box(x, y - 0.05, z - 0.15, w + 0.4, h + 0.1, 0.04)
+  if (n === 3) {
+    f.use('cloth', 0x8f8877)
+    for (const [a, b] of [
+      [0.02, 0.27],
+      [0.8, 0.98],
+    ])
+      for (let i = 0; i < 8; i++) {
+        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 8)
+        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.02 : 0)
+        f.quad(
+          [at(i), y, deep(i)],
+          [at(i + 1), y, deep(i + 1)],
+          [at(i + 1), y + h, deep(i + 1)],
+          [at(i), y + h, deep(i)],
+        )
+      }
+  }
   const holes = Array.from({ length: n }, (_, i) => {
     const a = x - w / 2 + (w * i) / n + 0.05,
       b = a + w / n - 0.1,
@@ -131,7 +150,7 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-const glaze = [0x495146, 0x50594d, 0x424a3f, 0x575e52, 0x4c5549]
+const glaze = [0x3e4534, 0x494d38, 0x363e2e, 0x52533c, 0x3a4637]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -172,7 +191,8 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         )
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
-        f.use('tile', 0x475144, f.vary(0.2))
+        // Its lip is worn to the pale body of the tile.
+        f.use('tile', 0x64654f, f.vary(0.28))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -561,6 +581,32 @@ const strip = (f: Form, u: number, w = 0.38) => {
     return [[l, y0], [r, y0], ...bend(r - c, 0), ...bend(l + c, Math.PI / 2)]
   }
   f.slab(shape(0), 0.05, 0.002, [shape(0.014)])
+  // A small knot of clouds at its head and foot (A46141S, A48004S): two curls about a bud.
+  f.use('plaster', cream)
+  for (const [y, up] of [
+    [9.8, 1],
+    [7.79, -1],
+  ]) {
+    for (const s of both)
+      f.tube(
+        Array.from({ length: 13 }, (_, i): XYZ => {
+          const a = -0.4 + (i * 4.6) / 12
+          const r = 0.08 * (1 - (0.6 * i) / 12)
+          return [u + s * (0.09 - r * Math.cos(a)), y + up * r * Math.sin(a), 0.056]
+        }),
+        (t) => 0.024 - 0.009 * t,
+        6,
+      )
+    f.tube(
+      [
+        [u, y - up * 0.12, 0.052],
+        [u, y, 0.07],
+        [u, y + up * 0.1, 0.052],
+      ],
+      (t) => 0.016 + 0.022 * Math.sin(Math.PI * t),
+      7,
+    )
+  }
 }
 function walls(f: Form) {
   // The middle, with three windows between two beasts.
@@ -863,7 +909,10 @@ function porch(f: Form) {
           true,
         )
         for (const [a, b, r, w] of [
-          [0.11, 5.25, 0.075, 0.22],
+          // Three rolls, one on the other, end it.
+          [0.105, 5.195, 0.036, 0.21],
+          [0.115, 5.262, 0.04, 0.23],
+          [0.105, 5.332, 0.036, 0.21],
           [0.68, 6.18, 0.07, 0.22],
           [0.27, 5.86, 0.05, 0.2],
         ])
@@ -875,10 +924,30 @@ function porch(f: Form) {
             r,
             14,
           )
+        // The front of the bracket is carved in close waves.
+        const wave = new CatmullRomCurve3(
+          [
+            [0.12, 5.42],
+            [0.19, 5.66],
+            [0.28, 5.84],
+            [0.46, 5.98],
+            [0.62, 6.08],
+          ].map(([a, b]) => new Vector3(a, b, 0)),
+        ).getSpacedPoints(15)
+        for (const [i, { x: a, y: b }] of wave.entries())
+          f.tube(
+            [
+              [a - 0.006, b + 0.02, -0.088],
+              [a + 0.012, b - 0.012, 0],
+              [a - 0.006, b + 0.02, 0.088],
+            ],
+            i % 2 ? 0.021 : 0.027,
+            7,
+          )
         for (const e of both)
           for (const [a, b, r] of [
-            [0.11, 5.25, 0.05],
             [0.68, 6.18, 0.045],
+            [0.27, 5.86, 0.035],
           ])
             f.tube(
               [
@@ -1077,9 +1146,9 @@ function vestibule(f: Form) {
 // Red lacquered door: a panel over it, a round of open lattice and a fret below.
 function door(f: Form, c: number, y: number, z: number, w: number) {
   // Measured against the stone of the piers beside it, where the sun reaches in (A46141S).
-  const red = 0x7a4230,
+  const red = 0x84472f,
     dark = 0x2c1912,
-    gilt = 0xb08d4f
+    gilt = 0xc09a55
   f.use('wood', dark)
   f.box(c, y, z - 0.06, w, 4, 0.05)
   const wood = (k = 1) => f.use('wood', red, k * f.vary(0.08))
@@ -1110,7 +1179,7 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
   f.slab(circle(R - 0.1), z - 0.01, 0.04, [circle(R - 0.13)])
   // Fine gilt lines on the rims.
   f.use('metal', gilt)
-  for (const q of [R + 0.012, R - 0.108]) f.slab(circle(q), z + 0.03, 0.013, [circle(q - 0.009)])
+  for (const q of [R + 0.012, R - 0.108]) f.slab(circle(q), z + 0.03, 0.013, [circle(q - 0.016)])
   const step = 0.125
   wood(1.05)
   for (let i = -6; i <= 6; i++) {
@@ -1128,13 +1197,31 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
       )
     }
   }
-  f.use('metal', 0xa58646)
+  f.use('metal', 0xc4a261)
   for (let i = -4; i <= 4; i++)
     for (let j = -4; j <= 4; j++) {
       const [x, h] = [(i - j) * step * Math.SQRT1_2, (i + j) * step * Math.SQRT1_2]
       if ((i + j) % 2 || Math.hypot(x, h) > R - 0.16) continue
-      f.box(c + x, m + h - 0.016, z + 0.018, 0.032, 0.032, 0.02, 0.01)
+      f.box(c + x, m + h - 0.022, z + 0.018, 0.044, 0.044, 0.022, 0.012)
     }
+  // A gilt spray in each corner outside the round (A45449, A48004S).
+  for (const s of both)
+    for (const t of both)
+      for (let k = 0; k < 5; k++) {
+        const a = ((k - 2) * Math.PI) / 9
+        const [u, v] = [Math.cos(a + Math.PI / 4), Math.sin(a + Math.PI / 4)]
+        const [x, h] = [c + s * (w / 2 - 0.14), m + t * 0.8]
+        const long = k === 2 ? 0.17 : 0.13
+        f.tube(
+          [
+            [x, h, z + 0.018],
+            [x - s * 0.55 * long * u, h - t * 0.55 * long * v, z + 0.034],
+            [x - s * long * u, h - t * long * v, z + 0.02],
+          ],
+          (q) => 0.013 * (1 - 0.6 * q),
+          6,
+        )
+      }
   // Narrow carved strip, then the fretted foot of each leaf.
   for (const s of both) {
     f.use('metal', gilt)

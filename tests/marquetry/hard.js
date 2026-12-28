@@ -288,7 +288,7 @@ export const cases = {
           shape.source.where = [i]
           steps.set(i, [...shape.here.keys()])
         })
-      await joined.bring(steps)
+      await joined.bring({ steps })
       joined.unseen(true)
       const drawn = []
       let whole

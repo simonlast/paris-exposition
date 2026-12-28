@@ -202,7 +202,8 @@ export function earth(x: number, z: number) {
 export const gangway = {
   landing: [0.95, 1.95, 2.9, 4.25],
   top: -0.78,
-  foot: [2.8, 5.5],
+  start: [2.42, 3.75],
+  foot: [3, 5.55],
   wide: 1.02,
 } as const
 // Underfoot. The house stays shut, its terrace can be stood on.
@@ -220,7 +221,7 @@ export function valleyHeight(x: number, z: number) {
 export function onGangway(u: number, v: number) {
   const [l, r, near, far] = gangway.landing
   if (u > l && u < r + 0.6 && v > near && v < far) return gangway.top
-  const [a, b] = [r + 0.1, 3.75]
+  const [a, b] = gangway.start
   const [dx, dz] = [gangway.foot[0] - a, gangway.foot[1] - b]
   const long = Math.hypot(dx, dz)
   const t = ((u - a) * dx + (v - b) * dz) / long

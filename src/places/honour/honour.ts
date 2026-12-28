@@ -96,7 +96,7 @@ function gate() {
         put('fountains', () => fountains(false), 0, 0, 0, screen)
         put('fountain-sides', () => fountains(true), 0, 0, 0, shaded)
         for (const e of both)
-          for (const f of both) put('finial', finial, e * 4.55, 7.24, f * 0.2, silver)
+          for (const f of both) put('finial', finial, e * 4.55, 7.25, f * 0.2, silver)
       })
     }
 }

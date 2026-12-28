@@ -2,7 +2,8 @@ import { paper } from '../../kit/paintings.ts'
 import { dice, hedge } from '../../plants/gardens.ts'
 import { grow, type Seedling } from '../../plants/bedding.ts'
 import { heap } from '../../plants/flowerBeds.ts'
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { marbres } from '../../kit/signs/saintPons.ts'
+import { Form, letters, relief, type XYZ } from '../cours/form.ts'
 import { portico } from './villePlan.ts'
 
 // The portico where the quarries of Saint-Pons, Hérault, showed their marble (R36 on plan VI), at
@@ -273,20 +274,8 @@ function wall(f: Form) {
     for (const [a, b] of doors) {
       const x = (a + b) / 2
       f.use('stucco', 0x8c8262)
-      letters(f, 'MARBRES', x, 3.635, deep, 0.92, 0.15, 0.02, 0.004)
-      // DE, a dot, S with a small raised T over a dot, PONS.
-      const line = (t: string, a: number, b: number, y: number, h: number) =>
-        letters(f, t, x + (a + b) / 2, y, deep, b - a, h, h * 0.13, 0.004)
-      line('DE', -0.46, -0.27, 3.455, 0.14)
-      line('S', -0.2, -0.115, 3.455, 0.14)
-      line('T', -0.1, -0.045, 3.53, 0.065)
-      line('PONS', -0.02, 0.46, 3.455, 0.14)
-      for (const [u, y] of [
-        [-0.235, 3.525],
-        [-0.072, 3.475],
-      ])
-        f.box(x + u, y, deep, 0.018, 0.018, 0.004)
-      line('HÉRAULT', -0.16, 0.18, 3.362, 0.055)
+      f.at(x, 0, 0, 0, () => relief(f, marbres(), deep, 0.004))
+      letters(f, 'HERAULT', x + 0.01, 3.362, deep, 0.34, 0.055, 0.0072, 0.004)
       for (const e of [-1, 1])
         f.tube(
           [-1, -0.5, 0, 0.5, 1].map((t): XYZ => [
@@ -370,37 +359,65 @@ function order(f: Form, r: number, square: boolean) {
   for (let k = 0; k < 4; k++)
     f.at(0, 0, 0, 90 * k, () => {
       const c = w - 0.03
+      // A narrow stalk that swells into a heavy bunch below the bell, ribbed on the slant.
+      const drop = [
+        [0.006, 0.2, 0.022],
+        [0.012, 0.165, 0.026],
+        [0.01, 0.12, 0.034],
+        [0.006, 0.075, 0.05],
+        [0.002, 0.03, 0.06],
+        [-0.004, -0.01, 0.05],
+        [-0.01, -0.035, 0.02],
+      ]
+      const limb = (t: number) => {
+        const i = Math.min(5, Math.floor(6 * t)),
+          k = 6 * t - i
+        return drop[i].map((v, j) => v + k * (drop[i + 1][j] - v))
+      }
       f.tube(
-        [
-          [c - 0.012, y + 0.2, c - 0.012],
-          [c, y + 0.15, c],
-          [c - 0.004, y + 0.09, c - 0.004],
-          [c - 0.018, y + 0.045, c - 0.018],
-          [c - 0.035, y + 0.018, c - 0.035],
-        ],
-        (t) => 0.03 + 0.024 * Math.sin(Math.PI * Math.min(1, 0.25 + 0.75 * t)),
-        10,
+        drop.map(([out, up]): XYZ => [c + out, y + up, c + out]),
+        (t) => limb(t)[2],
+        16,
       )
-      for (const [i, sag] of [0.055, 0.095, 0.135].entries())
+      for (let n = 0; n < 7; n++)
         f.tube(
-          Array.from({ length: 13 }, (_, j): XYZ => {
-            const t = j / 6 - 1
-            const wideness = 0.125 - 0.012 * (2 - i)
-            return [wideness * t, y + 0.195 - sag * (1 - t * t), w - 0.012 - 0.02 * t * t - 0.006 * i]
+          Array.from({ length: 9 }, (_, i): XYZ => {
+            const [out, up, r] = limb(0.3 + 0.65 * (i / 8))
+            const a = Math.PI * (0.25 + (n - 3) * 0.2 + 0.16 * (i / 8 - 0.5))
+            return [c + out + r * Math.cos(a), y + up, c + out + r * Math.sin(a)]
           }),
-          0.0105,
+          (t) => 0.0075 * (0.5 + 0.5 * Math.sin(Math.PI * t)),
           6,
         )
-      // A bud in the middle of each face.
-      f.tube(
-        [
-          [0, y + 0.2, w - 0.004],
-          [0, y + 0.17, w + 0.004],
-          [0, y + 0.145, w - 0.006],
-        ],
-        (t) => 0.012 + 0.012 * Math.sin(Math.PI * t),
-        8,
-      )
+      // Two small curls where the stalk leaves the lid.
+      for (const e of [0, 1])
+        f.tube(
+          Array.from({ length: 9 }, (_, i): XYZ => {
+            const a = (i / 8) * 1.6 * Math.PI,
+              r = 0.024 * (1 - 0.07 * i)
+            const u = c - 0.028 - r * Math.sin(a),
+              v = w + 0.004
+            return [e ? u : v, y + 0.176 + r * Math.cos(a), e ? v : u]
+          }),
+          0.008,
+          6,
+        )
+      // Six fine cords hang from corner to corner, close upon the bell.
+      for (const sag of [0.045, 0.067, 0.089, 0.111, 0.133, 0.155])
+        f.tube(
+          Array.from({ length: 13 }, (_, j): XYZ => {
+            const t = j / 6 - 1,
+              u = 0.128 * t,
+              v = 0.2 - sag * (1 - t * t)
+            const bell =
+              v > 0.12
+                ? w * (1 + (0.08 * (v - 0.12)) / 0.09)
+                : r * 1.12 + ((w - r * 1.12) * (v - 0.03)) / 0.09
+            return [u, y + v, Math.sqrt(bell * bell - u * u) + 0.002]
+          }),
+          0.0095,
+          6,
+        )
     })
 }
 

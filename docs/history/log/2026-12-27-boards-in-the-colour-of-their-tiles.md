@@ -9,3 +9,4 @@ On a first flight over the esplanade the Mac mini saw the roof of the house of M
 - **Changed:** the board of each face has the mean colour of the tiles that lie on it, at 65 % of their light. It needs no colour of its own for each roof. The kiosk's roof has the same board.
 - **Inferred:** the board itself, as before.
 - **Left:** bands and squares of slate come with their tiles.
+- **28 December:** 42 % and not 65 %. Two blind judges missed the crisp courses of the small dormers in A45500.

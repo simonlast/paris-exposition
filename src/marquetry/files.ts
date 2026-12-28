@@ -30,7 +30,8 @@ export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayB
  */
 export function fetcher(most: number, pause = wait, patience = longest) {
   let line: (() => void)[] = []
-  let busy = 0
+  let busy = 0,
+    room = most
   // While all else waits: whoever does, and how many parts are on the line.
   let rush: { over: Promise<void>; end: () => void } | undefined
   let rushing = 0
@@ -89,7 +90,7 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       rushing++
       return again(url, span, past).finally(() => rushing--)
     }
-    if (busy < most) busy++
+    if (busy < room) busy++
     else if (await queued(url, span)) {
       rushing++
       return again(url, span, past).finally(() => rushing--)
@@ -98,9 +99,14 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       if (rush && span) await turn(url, span)
       return await again(url, span, past)
     } finally {
-      const next = line.shift()
-      if (next) next()
-      else busy--
+      busy--
+      fill()
+    }
+  }
+  function fill() {
+    while (busy < room && line.length) {
+      busy++
+      line.shift()!()
     }
   }
   /** Waits for its turn, or until somebody in a hurry needs this part, and tells which. */
@@ -145,6 +151,11 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       const some = stops
       stops = new Set()
       for (const stop of some) stop.abort()
+    },
+    /** How many files may come at a time from now on, never more than at first. */
+    atATime(files: number) {
+      room = Math.min(most, files)
+      fill()
     },
     /** Lets a part go on that waits, by where it or anything in it begins. */
     wake(url: string, at: number) {

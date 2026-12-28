@@ -240,3 +240,39 @@ test('The file of outlines takes along what a shape needs to look like itself', 
     if (errorOf(s) >= metres) assert.ok(along.includes(s), `step ${s} is off by ${errorOf(s)}`)
   assert.ok(along.length < pieces.begin.length - 1, 'and not the finest')
 })
+
+test('Gaps that have too much drawn are filled whatever else is missing, but only where they cost', async () => {
+  const { drawn, part } = await open()
+  for (const [burdened, near] of [
+    [true, false],
+    [true, true],
+    [false, false],
+  ]) {
+    const { store, shape } = await shop(async ({ part: n, from, which }) =>
+      readAlone(pieces, which, await part(n), from),
+    )
+    let heard = 0
+    // With `near` all of it is needed as fine as it is drawn.
+    Object.assign(store.reader, { uses: () => near, heard: () => heard })
+    store.burdened = burdened
+    store.mends = false
+    // Another shape is missed all the time and never comes.
+    let comes = true
+    const other = await store.add(head.slice(), (...at) =>
+      comes ? inMemory(...at) : new Promise(() => {}),
+    )
+    comes = false
+    store.bringDrawn(1, () => drawn.get(7))
+    const lean = () => !!shape.lean?.some((on) => on)
+    let had = false
+    for (let i = 0; i < 50; i++, heard++) {
+      store.ask(other, all[i % all.length], 50)
+      store.load(4e6)
+      had ||= lean()
+      await new Promise((done) => setTimeout(done))
+    }
+    assert.ok(had)
+    assert.equal(lean(), !burdened || near)
+    assert.equal(store.gaps(), !burdened || near)
+  }
+})
