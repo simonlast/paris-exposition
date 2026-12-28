@@ -32,7 +32,7 @@ const screen = new Color(silver).multiply(new Color(0.46, 0.45, 0.425)).getHex()
 const dusty = new Color(1, 0.93, 0.82)
 const shaded = new Color(screen)
   .multiply(dusty)
-  .multiplyScalar(lightKept ? 1.9 : sidesLight)
+  .multiplyScalar(lightKept ? 1.45 : sidesLight)
   .getHex()
 const { inner, pitch, run } = honourGate
 
