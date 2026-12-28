@@ -3,6 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import { grow, plantBedding } from '../src/plants/bedding.ts'
 import { gone, standing } from '../src/plants/meadow.ts'
+import { mostAt } from '../src/plants/lawns.ts'
 
 // A lawn on a slope of tiles that differ in size, turn, height and colour, and uncut grass beside it.
 const tile = (i, j) => ({
@@ -77,4 +78,28 @@ test('Near a lawn every blade that stands is drawn, once, and few that do not', 
       }
     if (at[1] === 1.6 && at[0] === 6) assert.ok(all < 3 * standingNow, `${all} for ${standingNow}`)
   }
+})
+
+test('Every set of tiles has room for as many as are ever that near', () => {
+  const plots = [0, 40].map((at) => {
+    const plot = new T.InstancedMesh(new T.BufferGeometry(), new T.MeshBasicMaterial(), 400)
+    for (let i = 0; i < 400; i++)
+      plot.setMatrixAt(
+        i,
+        new T.Matrix4().setPosition(at + 0.55 * (i % 20), 0, 0.55 * Math.floor(i / 20)),
+      )
+    plot.boundingSphere = new T.Sphere(new T.Vector3(at + 5, 0, 5), 8)
+    return plot
+  })
+  const most = mostAt(plots)
+  assert.deepEqual(
+    most,
+    [...most].sort((a, b) => a - b),
+  )
+  // Tiles nearer than 2.6 m to somebody in the middle of a plot, and all of one plot from there.
+  let there = 0
+  for (let i = 0; i < 400; i++)
+    there += Number(Math.hypot(0.55 * (i % 20) - 5, 0.55 * Math.floor(i / 20) - 5) < 2.6)
+  assert.ok(most[0] >= there && most[0] < 6 * there, `${most[0]} for ${there}`)
+  assert.ok(most.at(-1) >= 400 && most.at(-1) <= 800)
 })

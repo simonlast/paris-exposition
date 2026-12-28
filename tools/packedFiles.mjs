@@ -5,14 +5,18 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-// Rooms closer to the gate than this, in metres, come at once.
+// Rooms closer to the gate than this, in metres, come at once, and so does the open air as fine as it is.
+// Of all beyond, the first file has every second point each way, a seventh of the bytes.
 const near = 100
 const gate = [0, -220]
 
 /** Which slices of the volume lie in which of the two files, as runs from one to another. */
 export function runsOf(grid) {
-  const site = grid.counts[2] + 2 * grid.wings
-  const parts = [[[0, site]], []]
+  const main = grid.counts[2],
+    site = main + 2 * grid.wings
+  const wide = grid.extent[2] / main
+  const fine = Math.min(main, Math.max(1, Math.ceil((gate[1] + near - grid.lower[2]) / wide)))
+  const parts = [[[0, fine]], fine < site ? [[fine, site]] : []]
   let from = site
   for (const { at, slices } of grid.rooms) {
     const part = parts[Math.hypot(at[0] - gate[0], at[2] - gate[1]) < near ? 0 : 1]
@@ -22,6 +26,35 @@ export function runsOf(grid) {
     from += slices
   }
   return parts
+}
+
+/** Slices that the first file has softened: what is beyond in the main block, and both wings. */
+export function softOf(grid) {
+  const main = grid.counts[2]
+  const [[, fine]] = runsOf(grid)[0]
+  return [
+    [fine, main],
+    [main, main + grid.wings],
+    [main + grid.wings, main + 2 * grid.wings],
+  ].filter(([from, to]) => to > from)
+}
+/** Every second point of such runs, as steps from one number to the next, plane by plane. */
+export function thinned(planes, grid, runs) {
+  const [nx, ny] = grid.counts
+  const all = planes.length / 10
+  const out = []
+  for (const [from, to] of runs)
+    for (let plane = 0; plane < 10; plane++) {
+      let last = 0
+      for (let z = from; z < to; z += 2)
+        for (let y = 0; y < ny; y += 2)
+          for (let x = 0; x < nx; x += 2) {
+            const v = planes[plane * all + (z * ny + y) * nx + x]
+            out.push((v - last) & 255)
+            last = v
+          }
+    }
+  return Uint8Array.from(out)
 }
 
 /** The runs of a volume, with each number as its step from the one before, which packs tighter. */
@@ -121,22 +154,27 @@ export function lightParts() {
 export default [{ url }]`
       const packed = readFileSync(whole)
       const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
-      const parts = runsOf(grid)
+      const parts = runsOf(grid),
+        soft = softOf(grid)
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
-      const mark = createHash('sha256').update(packed).update(JSON.stringify(parts)).update(`${cut}`)
+      const mark = createHash('sha256')
+        .update(packed)
+        .update(JSON.stringify([parts, soft]))
+        .update(`${cut}${thinned}`)
       const stem = join(store, mark.digest('hex').slice(0, 16))
       let planes
       const files = parts.map((runs, i) => {
         const path = `${stem}-${i}.bin`
         if (!existsSync(path)) {
           planes ??= gunzipSync(packed)
-          writeFileSync(path, gzipSync(cut(planes, grid, runs), { level: 9 }))
+          const some = [cut(planes, grid, runs), i ? new Uint8Array(0) : thinned(planes, grid, soft)]
+          writeFileSync(path, gzipSync(Buffer.concat(some), { level: 9 }))
         }
         return path
       })
       return `${files.map((path, i) => `import url${i} from ${JSON.stringify(path + '?url&no-inline')}`).join('\n')}
-export default [${parts.map((runs, i) => `{ url: url${i}, runs: ${JSON.stringify(runs)} }`)}]`
+export default [${parts.map((runs, i) => `{ url: url${i}, runs: ${JSON.stringify(runs)}${i ? '' : `, soft: ${JSON.stringify(soft)}`} }`)}]`
     },
   }
 }

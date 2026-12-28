@@ -17,7 +17,9 @@ import { aisleChart } from '../places/pomone/pomoneSeats.ts'
 import { floorSky, pavementReturn } from '../renderer/roomLight.ts'
 import aisleSkyURL from '../baked/aisle-sky.png?url'
 import landingSkyURL from '../baked/landing-sky.png?url'
-import silkURL from '../places/bridge/shops/poiretSilk.svg?url'
+// Inside the page's own code. The browser puts pictures that a page asks for by themselves last, and
+// the whole fair waited for these few lines.
+import silkURL from '../places/bridge/shops/poiretSilk.svg?inline'
 import deckSkyURL from '../baked/deck-sky.png?url'
 import fanSkyURL from '../baked/amours-sky.png?url'
 import { signFinishes } from '../places/bridge/shops/signShadow.ts'
