@@ -198,11 +198,25 @@ export function head(floors = false) {
     const below = level ? tiers[level - 1].h * (1 - lip) - 0.01 : 0
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        // From the edge of one sheet to the edge of the next.
-        const p = [sx * (t.north + 0.01), sz * (t.r - 0.1)],
+        // From behind the narrow sheet to the edge of the broad one. A hand's breadth stays open
+        // under the curl of the narrow sheet, black beside it (A47920).
+        const p = [sx * (t.north + 0.01), sz * t.r * 0.85],
           q = [sx * (t.side - 0.055), sz * (t.east + 0.01)]
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+        const shade = (z0: number, z1: number, y0: number, y1: number) => {
+          const x = sx * (t.north - 0.02)
+          const f = [
+            [x, t.y + y0, sz * z0],
+            [x, t.y + y0, sz * z1],
+            [x, t.y + y1, sz * z1],
+            [x, t.y + y1, sz * z0],
+          ]
+          if (sx * sz > 0) g.deep(f[0], f[1], f[2], f[3])
+          else g.deep(f[1], f[0], f[3], f[2])
+        }
+        shade(t.r - 0.055, t.r * 0.85 - 0.03, 0.03, t.h - roll)
+        shade(t.r - 0.07, t.r - 0.6 * roll, t.h - roll, t.h - 0.55 * roll)
         const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
         // Reeds that run up in a hollow curve, fan out and fall over at the lip. They fill the corner
         // from sheet to sheet, pale between fine dark lines (RP-F-2012-96-155).

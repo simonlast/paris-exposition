@@ -129,7 +129,7 @@ async function checkBuild(site) {
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
   assert.equal(workers.length, 2)
   assert.equal(cities.length, 2, 'One city worker per load')
-  assert.equal(flags.length, 2, 'One worker for the flags per load')
+  assert.equal(flags.length, 6, 'Three workers for the flags per load')
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
   assert.ok(builders.length >= 4, 'The workshop did not open')

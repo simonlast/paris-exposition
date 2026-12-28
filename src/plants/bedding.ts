@@ -855,24 +855,27 @@ function sapling(w: Weave) {
 // the shears passed.
 function box(w: Weave, tiny = false) {
   // Dark and small-leaved. Only the ends that grew since the shears are pale.
-  const dark: Rgb = [0.04, 0.062, 0.024],
-    fresh: Rgb = [0.2, 0.245, 0.09]
-  // Old leaves inside the hedge close the gaps between the shoots.
+  // Greyer than one expects: beside pale stone the plates have blue at .9 of green, and sunlit box
+  // is a fifth as bright as the stone (A45607S, A45409S).
+  const dark: Rgb = [0.043, 0.056, 0.032],
+    fresh: Rgb = [0.175, 0.2, 0.114]
+  // Old leaves inside the hedge close the gaps between the shoots. Where a tile is turned over an
+  // arris they may not look out past its shoots, or black sheets stand on the hedge (A45607S).
   for (let i = 0; i < 12; i++) {
     w.keep()
     const a = i * 2.39996,
-      r = 0.17 * Math.sqrt((i + 0.5) / 12)
+      r = 0.13 * Math.sqrt((i + 0.5) / 12)
     const turn = w.jit(3.1)
-    const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
+    const along = V(Math.cos(turn), w.jit(0.2), Math.sin(turn)).normalize()
     w.oval(
       V(Math.cos(a) * r, (tiny ? -0.07 : -0.048) + w.jit(0.012), Math.sin(a) * r).addScaledVector(
         along,
-        -0.05,
+        tiny ? -0.03 : -0.035,
       ),
       along,
-      V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-      tiny ? 0.075 : 0.1,
-      tiny ? 0.054 : 0.072,
+      V(w.jit(0.25), 1, w.jit(0.25)).normalize(),
+      tiny ? 0.06 : 0.07,
+      tiny ? 0.045 : 0.052,
       mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
       0.14,
       0,
@@ -1321,6 +1324,26 @@ const species = {
     coarse: 2.6,
     forms: 4,
   },
+  // The same with narrow dull edges, few leaves on bare upright stems, so that light falls
+  // through between them (A47087S).
+  slimEdged: {
+    grow: (w: Weave) =>
+      pelargonium(w, {
+        ...silver,
+        shoots: 5,
+        leaves: 15,
+        leaf: 0.052,
+        height: 0.29,
+        heads: 2,
+        lean: 0.85,
+        margin: [0.2, 0.22, 0.135],
+        loose: true,
+      }),
+    fine: 2.8,
+    near: 8,
+    coarse: 2.6,
+    forms: 5,
+  },
   lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
@@ -1452,6 +1475,29 @@ const species = {
     whole: 9,
     coarse: 3.4,
     forms: 2,
+  },
+  // Privet let go: thin dark canes, bare below, with small dark leaves that leave gaps. A45637.
+  canes: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.15,
+        spread: 0.42,
+        leaders: 6,
+        shoots: 15,
+        leaves: 10,
+        length: 0.044,
+        width: 0.021,
+        dark: [0.036, 0.054, 0.024],
+        fresh: [0.105, 0.14, 0.052],
+        bare: 0.27,
+        upright: 0.75,
+        bark: [0.06, 0.05, 0.04],
+      }),
+    reach: 4.6,
+    near: 13,
+    whole: 9,
+    coarse: 3,
+    forms: 4,
   },
   // One bunch of cherry laurel, for a clipped shape seen from close by. The long
   // leaves stand up and outward from the cut. A45582.
@@ -2072,7 +2118,7 @@ export type Seedling = {
   height?: number
   turn?: number
   tilt?: T.Vector3
-  // Petals only.
+  // Petals, and the blades of a lawn.
   colour?: number
   // Light lost to neighbours, from 0 in the open to 1.
   shade?: number
@@ -2181,6 +2227,7 @@ const mixed = new Set<Species>([
   'trailer',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'canna',
   'wallRose',
   'troughRose',
@@ -2236,6 +2283,7 @@ const small = new Set<Species>([
   'foliage',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'carpet',
   'boxShoot',
   'claret',
@@ -2715,7 +2763,7 @@ function beddingMaterial(clock: { value: number }) {
           vTone=mix(vTone,mean,.8*smoothstep(2.5,13.,away));
           vTone*=mix(.34,1.12,grove.r);
           // Uncut grass stays deep green in the shade of the trees (A45691).
-          vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
+          vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown))*instanceColor;
         }
         // A twig thinner than a pixel would break up into dots. Pieces find by themselves
         // how wide it must be, and their round twigs would come out twice too thick.
@@ -2898,7 +2946,7 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.75*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
-            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
+            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.04:.02)*vec3(1.,1.,.94)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
             passing=mix(passing,diffuseColor.rgb*mix(vec3(1.1,1.3,.6),vec3(.9),petal),kept);
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*mix(max(0.,-facing)*.66+.12+glow,max(0.,-facing)+.3*glow,kept);
           #endif

@@ -7,8 +7,10 @@ import type { Repeats } from './again.ts'
 import {
   aim,
   boxMoved,
+  boxOfCopies,
   inView,
   placedAt,
+  stretchOf,
   type Bends,
   type Placed,
   type Stood,
@@ -501,6 +503,8 @@ function numbers(a: T.BufferAttribute, count: number) {
   const { itemSize: n, array } = a
   if (!a.isBufferAttribute)
     return Float32Array.from({ length: count * n }, (_, i) => a.getComponent(Math.floor(i / n), i % n))
+  // Nobody writes in what is read here.
+  if (array instanceof Float32Array && !a.normalized && array.length === count * n) return array
   const out = new Float32Array(count * n)
   if (a instanceof T.Float16BufferAttribute)
     for (let i = 0; i < out.length; i++) out[i] = T.DataUtils.fromHalfFloat(array[i])
@@ -596,6 +600,12 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     return [{ copies: Array.from({ length: count }, (_, i) => i), box }]
   }
   const own = boxOf(g)
+  // What comes in pieces is taken copy by copy later (`exchange`), so until then all of them are one.
+  if (triangles === Infinity && !cells) {
+    const copies: number[] = []
+    for (let i = 0; i < count; i++) if (matrix[i * 16 + 15]) copies.push(i)
+    return copies.length ? [{ copies, box: boxOfCopies(own, matrix, copies) }] : []
+  }
   // Things in their thousands, such as the trees of the city, go in wider runs.
   const most = triangles >= 200 ? 1 : Math.min(64, Math.max(16, count >> 7))
   // There are hundreds of thousands of copies, so none gets an object of its own.
@@ -634,6 +644,9 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
   }
   return list
 }
+
+const inCuts = ({ cells, refills }: Part, copies: number[], cuts: Cut[]) =>
+  copies.length === 1 && cuts.length > 1 && !cells && !refills
 
 // The rows of one copy: its place, its colour and what it carries.
 function writeCopy(
@@ -860,9 +873,25 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
   const form = find && sheetOf(formOf(first, names, short)).layout
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
+  // Pieces thin themselves out with the distance, so the simpler versions of what comes in pieces
+  // are never drawn. They stand for the first one, once it is known.
+  const firsts = new Set(members.map((m) => m.shapes[0]))
+  const heads = new Map<T.BufferGeometry, T.BufferGeometry[]>()
+  if (find)
+    for (const [head, ...others] of new Set(members.map((m) => m.shapes)))
+      for (const g of others) if (!firsts.has(g)) heads.set(g, [...(heads.get(g) ?? []), head])
+  const spare = new Set<T.BufferGeometry>()
+  if (heads.size) order.sort((a, b) => +heads.has(a) - +heads.has(b))
   for (const g of order) {
     yield
     if (shapes.has(g)) continue
+    const over = heads.get(g)
+    if (over?.every((head) => shapes.get(head)?.ready)) {
+      shapes.set(g, shapes.get(over[0])!)
+      spare.add(g)
+      probe?.spare?.(g, over)
+      continue
+    }
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
     const twin = alike.find(([other, { ready }]) => same(g, other) && !(ready && restless.has(g)))
@@ -908,7 +937,9 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     vertices += size
   }
   const told = new Set<Place>()
-  for (const [{ userData }, place] of shapes) {
+  for (const [g, place] of shapes) {
+    if (spare.has(g)) continue
+    const { userData } = g
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
@@ -980,7 +1011,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
   // Three binds everything for a draw of nothing. The pieces follow.
   geometry.setDrawRange(0, 0)
   geometry.boundingSphere = new T.Sphere(new T.Vector3(), 1e5)
-  return { geometry, shapes, layout, sheet }
+  return { geometry, shapes, spare, layout, sheet }
 }
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
@@ -1018,7 +1049,10 @@ function* joinAll(sets: Part[][], least?: number, find?: Find, travels = false) 
   for (const { members, shapes, key } of all.sort((a, b) => b.size - a.size)) {
     const others = like.get(key) ?? []
     like.set(key, others)
-    const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
+    const found = others.find(
+      (other) =>
+        shapes.every((g) => other.shapes.has(g)) && members.every((m) => !other.spare.has(m.shapes[0])),
+    )
     if (!found) {
       const own = yield* join(members, least, find, standsAt, travels)
       others.push(own)
@@ -1666,9 +1700,6 @@ export function* joining(
           else mesh.geometry = geometry
         }
       }
-    // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
-    let rows = new Float32Array(2 ** 20),
-      filled = 0
     const pieces: { base: number; wide: boolean }[] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
@@ -1691,6 +1722,37 @@ export function* joining(
       renderer,
     )
     const leaving = new Set<T.Object3D>()
+    // More than a million copies are written straight into the table. So it is found out first how
+    // much room they and the pieces take.
+    const divided = new Map<Part, ReturnType<typeof runs>>()
+    let filled = 0,
+      head = 0
+    for (const members of sets.values()) {
+      const { shapes } = made.get(members)!
+      for (const part of members) {
+        yield
+        const { count, ready, cuts } = shapes.get(part.shapes[0])!
+        const all = runs(part, ready ? Infinity : count / 3)
+        divided.set(part, all)
+        for (const { copies } of all) {
+          filled += 4 * rowsFor(part.own) * copies.length
+          head += inCuts(part, copies, cuts) ? cuts.length : 1
+        }
+      }
+    }
+    // The pieces come first, then the copies.
+    head = 4 * Math.ceil(head / 4)
+    const used = !!table.value
+    const origin = sets.size ? reserve(head + filled) : 0,
+      first = origin + head
+    const whole = table.value as T.DataTexture | null
+    const rows = ((whole?.image.data as Float32Array) ?? new Float32Array(0)).subarray(
+      first,
+      first + filled,
+    )
+    // A copy doesn't write all of its room, and what stood there before may be left in it.
+    if (used) rows.fill(0)
+    filled = 0
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!
       const boxes: T.Box3[] = [],
@@ -1708,16 +1770,11 @@ export function* joining(
         const box = new T.Box3()
         const spheres: number[] = []
         const row = filled
-        for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
+        for (const run of divided.get(part)!) {
           pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
             const at = filled
             filled += 4 * rowsFor(own)
-            if (filled > rows.length) {
-              const wider = new Float32Array(2 * rows.length)
-              wider.set(rows)
-              rows = wider
-            }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
           }
@@ -1731,7 +1788,7 @@ export function* joining(
           // The cuts of one shape stand in the same place. A set that is filled again
           // has no place yet, even with room for a single plant.
           const { cuts } = whole[0]
-          const single = run.copies.length === 1 && cuts.length > 1 && !cells && !part.refills
+          const single = inCuts(part, run.copies, cuts)
           for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
             if (k) pieces.push(pieces[pieces.length - 1])
             const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
@@ -1830,17 +1887,12 @@ export function* joining(
     for (const parent of leaving) parent.children = parent.children.filter((o) => o.parent === parent)
 
     if (added.length) {
-      // The pieces come first, then the copies.
-      const head = Math.ceil(pieces.length / 4) * 4
       const count = head + filled
-      const origin = reserve(count)
       parts.push({ at: origin, count: Math.ceil(count / 4) * 4, left: new Set(added) })
       for (const group of added) group.first += origin
       const texture = table.value as T.DataTexture
       const data = texture.image.data as Float32Array
-      const first = origin + head
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
-      data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
       for (const { items } of added)
         for (const { refill, carried } of items) {
@@ -2253,6 +2305,8 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false,
+    // How often what is drawn began to be seen.
+    doors = 0,
     doorway: T.PerspectiveCamera | undefined
   // From this share of what is seen that is far too rough on, it is a leap and no walk.
   const leapt = 0.15
@@ -2267,6 +2321,7 @@ export function* joining(
       if (!store?.waits() || performance.now() > until) return
       // Where the next picture is about to begin, that one takes the rest in.
       if (!probe?.untimed && !budget.left(inTime, 0)) return
+      if (store.pressed()) eager = 1
       const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture * eager, 2]
       if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
@@ -2479,7 +2534,7 @@ export function* joining(
   }
   // Where the copies of shapes stand that need steps for their outline: the middle of each, and how
   // far it reaches from there.
-  function stand(shape: Shape, rows: Float32Array, larger: number) {
+  function stand({ shape, data, from, step, many }: Stood) {
     let one = spots.get(shape)
     if (!one) {
       const { top, here } = shape
@@ -2496,9 +2551,11 @@ export function* joining(
     const { at, reach } = one
     const { x, y, z } = one.middle
     if (!at) return
-    for (let r = 0; r < 12; r += 4)
-      at.push(rows[r] * x + rows[r + 1] * y + rows[r + 2] * z + rows[r + 3])
-    at.push(larger * reach)
+    for (let i = 0, k = from; i < many; i++, k += step) {
+      for (let r = k; r < k + 12; r += 4)
+        at.push(data[r] * x + data[r + 1] * y + data[r + 2] * z + data[r + 3])
+      at.push(stretchOf(data, k) * reach)
+    }
   }
   // Take the parts whose shapes are cut out of a group, into one that draws pieces.
   // How the card may find where the vertices of a group stand, to leave out triangles.
@@ -2512,14 +2569,15 @@ export function* joining(
     const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
     if (!mine.length) return
     const data = (table.value as T.DataTexture).image.data as Float32Array
-    // The card chooses among hundreds of thousands of copies, and needs little to know of each.
-    const copies: { copy: Stood; item: number }[] = [],
+    // The card chooses among more than a million copies, so none gets an object of its own.
+    const copies: Stood[] = [],
       begins: number[] = []
+    let before = 0
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
       const { moves, bends, massed, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
-      begins.push(copies.length)
+      begins.push(before)
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
       for (let i = item.from; i < item.to; i += each) {
@@ -2527,20 +2585,18 @@ export function* joining(
         // Small shapes stand together in runs. In pieces each copy is by itself. A set that is
         // filled again has room for all that may come.
         const many = item.refill ? item.refill.set.instanceMatrix.count : group.copies[i]
+        const wide = base < 0 ? 5 : 4
+        if (chooser) {
+          const from = 4 * Math.abs(base)
+          const step = 4 * wide
+          const some = { shape, data, from, step, many, base, moves, bends, massed, travels, item: n }
+          if (!travels) stand(some)
+          copies.push(some)
+          before += many
+          continue
+        }
         for (let copy = 0; copy < many; copy++) {
-          const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
-          if (chooser) {
-            const rows = data.subarray(4 * row, 4 * row + 12)
-            let most = 0
-            for (let c = 0; c < 3; c++)
-              most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
-            if (!travels) stand(shape, rows, most)
-            copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, massed, travels },
-              item: n,
-            })
-            continue
-          }
+          const row = Math.abs(base) + copy * wide
           const place = new T.Matrix4()
           for (let r = 0; r < 3; r++)
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
@@ -2756,7 +2812,7 @@ export function* joining(
         // While nobody sees the pictures, none of them has to be on time.
         const comes =
           !!views && !probe?.shy && restedAt.equals(camera.matrixWorld) && isEye(camera) && unfinished()
-        eager = comes ? budget.gives() : 1
+        eager = comes && !store?.pressed() ? budget.gives() : 1
         if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
@@ -2771,8 +2827,9 @@ export function* joining(
                 triangles > (store.burdened ? 0.85 : 1) * tooMany &&
                 (!!probe?.gapsAtOnce || frames - landed > settles || !unfinished())
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
-            const more =
-              !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            const lacks = Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            // Whoever went in before the file of the place was whole sees that much sharpen, too.
+            const more = store?.arrives() ? 3 : !seen || !rough ? 0 : rests ? 3 : 3 * lacks
             const part = budget.part() * (rests ? 1 : 0.5) + more
             // In motion it has to be done before the next picture is due. Twice as many pictures with half
             // as much in each bring the same. The store takes twice the time for what is urgent.
@@ -2922,7 +2979,10 @@ export function* joining(
       else store.bring((shape) => steps.get(of(shape)), keep)
       // Whoever only sets out goes on drawing, and what comes goes to the card on the way.
       if (keep) return
-      while (store.waits()) {
+      // So it does for whoever goes in before all of it has come, and for the last touch, that
+      // nobody need wait for.
+      const before = doors
+      while (store.lacks() && doors === before) {
         // What the card has not worked through yet, browser and driver hold a second time, and they
         // keep that room for good. So no more goes there than it can take.
         if (!card || card.behind() < 48e6) store.load(32e6, 20)
@@ -2959,6 +3019,7 @@ export function* joining(
     unseen(so: boolean, through?: T.PerspectiveCamera) {
       doorway = so ? through : undefined
       const opens = unseen && !so
+      if (opens) doors++
       store?.deaf.clear()
       if (so) store?.deaf.add('mirror')
       unseen = so

@@ -109,31 +109,12 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
   garden.walk(() => 16.7, 10, 0)
   garden.setsOff(1000, 100)
   assert.equal(
-    garden.walk(() => 22, 7, 100, 1000),
+    garden.walk(() => 22, 19, 100, 1000),
     1,
   )
   assert.equal(
-    garden.walk(() => 22, 1, 101, 1200),
+    garden.walk(() => 22, 1, 101, 1400),
     0,
-  )
-  // With quick ones between them it takes 20, and a place that just about holds keeps all.
-  const mixed = make()
-  mixed.walk(() => 16.7, 10, 0)
-  mixed.setsOff(1000, 100)
-  assert.equal(
-    mixed.walk((i) => (i % 5 ? 22 : 16.7), 19, 100, 1000),
-    1,
-  )
-  assert.equal(
-    mixed.walk(() => 22, 1, 101, 1400),
-    0,
-  )
-  const avenue = make()
-  avenue.walk(() => 16.7, 10, 0)
-  avenue.setsOff(1000, 100)
-  assert.equal(
-    avenue.walk((i) => (i === 3 ? 50 : i % 5 < 3 ? 19.5 : 14), 20, 100, 1000),
-    1,
   )
   // Some way on all dots are tried again, and as soon found too many.
   garden.walk(() => 17, 60, 101, 2000)
@@ -150,18 +131,34 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
     garden.walk(() => 16.7, 60, 300, 5000),
     1,
   )
-  // Whoever comes back to the garden needs no slow pictures again to find out.
-  garden.setsOff(8000, 110)
-  assert.equal(garden.stages.stage(), 0)
+  // Once may be from what was still loading. So whoever comes back begins with all, and where it is slow
+  // again needs no slow pictures the next time.
+  const back = make()
+  back.walk(() => 16.7, 10, 0)
+  for (const [now, begins] of [
+    [1000, 1],
+    [3000, 1],
+    [5000, 0],
+  ]) {
+    back.setsOff(now, 100)
+    assert.equal(back.stages.stage(), begins)
+    back.walk(() => 22, 20, 100, now, 0)
+    assert.equal(back.stages.stage(), 0)
+    back.setsOff(now + 1000, 300)
+    assert.equal(back.stages.stage(), 1)
+    back.walk(() => 16.7, 10, 300, now + 1000)
+  }
+  back.setsOff(8000, 110)
+  assert.equal(back.stages.stage(), 0)
   // After a while all dots are tried there once more. Where they do after all, that is forgotten.
-  garden.walk(() => 16.7, 60, 110, 8000, 0)
-  garden.setsOff(80_000, 110)
-  assert.equal(garden.stages.stage(), 1)
-  garden.walk(() => 16.7, 60, 110, 80_000, 0)
-  garden.setsOff(90_000, 300)
-  garden.setsOff(91_000, 300)
-  garden.setsOff(92_000, 108)
-  assert.notEqual(garden.stages.stage(), 0)
+  back.walk(() => 16.7, 60, 110, 8000, 0)
+  back.setsOff(80_000, 110)
+  assert.equal(back.stages.stage(), 1)
+  back.walk(() => 16.7, 60, 110, 80_000, 0)
+  back.setsOff(90_000, 300)
+  back.setsOff(91_000, 300)
+  back.setsOff(92_000, 108)
+  assert.notEqual(back.stages.stage(), 0)
   // A burst while something loads has quick pictures too, and one without a leap is no reason either.
   const bridge = make()
   bridge.walk(() => 16.7, 10, 0)

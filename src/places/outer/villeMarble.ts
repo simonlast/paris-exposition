@@ -16,6 +16,9 @@ const white = 0xdbd5c8
 const gold = 0x8f8260
 const clay = [0xe0d4b8, 0xd8caac, 0xe7dcc4, 0xd3c5a6]
 const dusk = [0x8b94a6, 0x969ead, 0x8089a0]
+// The lawns of this garden are a deep olive green, a quarter as bright as the path
+// beside them (A45409S), as if watered. Elsewhere the summer has dried them.
+const watered = 0xa6ad92
 
 export function villeMarble() {
   const f = new Form(36)
@@ -511,6 +514,7 @@ export function villeMarbleGarden() {
     'ville-strip',
     ground(s.left, s.right, s.lawn, s.hedge + 0.1),
     (x, z) => 0.045 + villeRise(x, z),
+    { tint: watered },
   )
   // Gravel on the slope and before the doors.
   groundForm('ville', court, 0xcdc8c1)
@@ -530,6 +534,7 @@ export function villeMarbleGarden() {
       [35.9, 0.1],
     ],
     (x, z) => 0.03 + villeRise(x, z),
+    { tint: watered },
   )
   group(37, slope.court - 0.02, -2.2, -45, () => hedge(-2.08, 0.38, 1.04, 0.5, 0.56))
   hedge(38.25, 0.86, 3.6, 0.5, 0.56, slope.court - 0.02)
@@ -546,6 +551,7 @@ export function villeMarbleGarden() {
       [34.8, -11.6],
     ],
     () => slope.court + 0.02,
+    { tint: watered },
   )
   grassPlot(
     'ville-corner',
@@ -556,6 +562,7 @@ export function villeMarbleGarden() {
       [39.0, -3.7],
     ],
     () => slope.court + 0.02,
+    { tint: watered },
   )
   for (const [a, b] of [[35.4, 41.0]]) hedge((a + b) / 2, brick.z + 0.62, b - a, 0.55, 0.72, slope.court)
   hedge(66.4, brick.z + 0.62, 6.4, 0.55, 0.72, 0.02)

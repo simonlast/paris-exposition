@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { cone, dice, shorn } from './gardens.ts'
-import { box, group, within } from '../kit/kit.ts'
+import { box, finish, group, within } from '../kit/kit.ts'
 
 // A ball of box or bay as rings of radius and height, from its seat to its crown.
 const round = (r: number, tall: number) =>
@@ -15,7 +15,7 @@ function low(long: number, h: number) {
   const r = dice(long, h),
     half = 0.55 * h
   // Low and narrow enough to stay under the round of leaves.
-  box(0, 0, 0, long - 0.14, 0.62 * h, 1.05 * half, 0x141a0d)
+  finish('leaves', () => box(0, 0, 0, long - 0.14, 0.62 * h, 1.05 * half, 0x141a0d))
   const n = Math.round((long * Math.PI * h) / 0.0085)
   const tufts = Array.from({ length: n }, (_, i): Seedling => {
     const a = Math.PI * (0.04 + (0.92 * ((i * 0.618) % 1) + 0.05 * r())),

@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { drawnOf, type Cut, type Lot } from './drawn.ts'
+import { drawnOf, needs, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
@@ -359,10 +359,24 @@ export function storeOf(
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
     crowded: () => needed + store.read > 0.6 * line * limit,
+    /**
+     * Whether nothing is left to go but outlines and what is plainly missed, until the card tells anew
+     * what it uses. Whoever takes in more than usual then has things vanish that are in view.
+     */
+    pressed: () => pressed > 1,
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** The same, but for the last touch of a place's file (drawn.ts). */
+    lacks: () =>
+      asked.length + came.length + away > 0 ||
+      coming.some(({ lots, next }) => lots.some((_, n) => n >= next && needs(lots, n, 1))),
+    /** Whether some of a place's file has not come yet. */
+    arrives: () => coming.some(({ of }) => !!of),
+    /** Whether a shape of a place's file still lacks what the first complete picture of it has. */
+    begins: () =>
+      coming.some(({ of, lots, next }) => !!of && lots.some((_, n) => n >= next && needs(lots, n))),
     /** Whether anything is on its way that this one asked for. */
     brings: (who: string) =>
       came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),

@@ -1,6 +1,7 @@
 // Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
 // and WebGPU do differently. None of them is of the fair.
 import * as T from 'three'
+import { smoothDepth } from '/src/marquetry/depth.ts'
 import { depthPainter, depthReader, onlyDepth } from '/src/marquetry/depthPictures.ts'
 
 const wide = 320,
@@ -214,6 +215,19 @@ export async function drawAll(canvas, context, read, pack = async () => {}) {
   if (wrong) throw Error(`${wrong} depths came back as others`)
   const beside = await readDepths(two, { x: 0, y: 8 })
   if (beside.some((v) => v !== 65535)) throw Error('It wrote beside its square')
+  // A rough picture is enlarged on the card, to the very numbers that the page makes of it. In front of a
+  // slope there stand a wall and leaves.
+  const rough = Uint16Array.from({ length: 64 }, (_, i) => {
+    const x = i % 8,
+      y = i >> 3
+    if (x > 5) return 65535 - (y % 2)
+    return y > 5 ? (x * 7919 + y * 9973) % 65536 : 30000 + 7 * x + 13 * y
+  })
+  depthPainter(true)(renderer, two, { x: 32, y: 8, size: 32 }, rough)
+  const enlarged = await readDepths(two, { x: 32, y: 8 }),
+    meant = smoothDepth(rough, 8)
+  const off = enlarged.filter((v, i) => v !== meant[i]).length
+  if (off) throw Error(`${off} depths of a rough picture came out as others`)
 
   // Three layers, below one another in one picture.
   const paper = document.createElement('canvas')
@@ -534,5 +548,26 @@ export async function drawAll(canvas, context, read, pack = async () => {}) {
   await show('depth of four samples', flat, above)
   Object.assign(camera, { near, far })
   camera.updateProjectionMatrix()
+  // Four samples picture after picture: from the second on their mean is made as the pass ends. In
+  // the second scene a wall shows the picture before, which is that very mean.
+  for (const name of ['four samples in motion', 'four samples that show the last ones']) {
+    const target = new T.WebGLRenderTarget(wide, high, { samples: 4 })
+    const wall = new T.Mesh(
+      new T.PlaneGeometry(3, 2),
+      new T.MeshBasicMaterial({ map: target.texture, side: T.DoubleSide }),
+    )
+    wall.position.set(0, 2.5, 0.5)
+    for (let i = 0; i < 5; i++) {
+      if (i === 2 && name.endsWith('ones')) scene.add(wall)
+      eye.position.x += 0.15
+      eye.updateMatrixWorld()
+      renderer.setRenderTarget(target)
+      renderer.render(scene, eye)
+      renderer.setRenderTarget(null)
+    }
+    scene.remove(wall)
+    sheet.material = new T.MeshBasicMaterial({ map: target.texture })
+    await show(name, flat, above)
+  }
   return pictures
 }

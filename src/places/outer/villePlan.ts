@@ -204,7 +204,8 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
     x,
     z,
     height: skyline ?? 14.4 + 2.8 * r,
-    angle: (i * 2.4) % 6.283,
+    // This one is turned until no leaf of its lowest bough comes through the ceiling of the portico.
+    angle: x === 260.5 ? 3.42 : (i * 2.4) % 6.283,
     width: 0.72 + 0.16 * ((i * 0.37) % 1) + (x === 231.6 ? -0.25 : closed ? 0.05 : 0),
     ...(closed && !over ? { tufted: true } : { within: !closed }),
     ...(over && { high: true }),

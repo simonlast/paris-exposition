@@ -1,3 +1,4 @@
+import { closeBy } from '../../plants/closeBy.ts'
 import * as T from 'three'
 import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../../plants/foliage.ts'
@@ -83,6 +84,8 @@ function crown(seed: number, detail: number, sprays = 0, leaves = 1) {
   const out = new T.BufferGeometry()
   out.setAttribute('position', new T.BufferAttribute(position, 3))
   out.setAttribute('normal', new T.BufferAttribute(normals, 3))
+  // The renderer may then join leaves far off, and leave out those that don't show while one moves.
+  if (sprays) out.userData.massed = true
   return out
 }
 
@@ -172,9 +175,9 @@ const clearedAvenue = ([x, z]: number[]) => z < -205 && z > -343 && Math.abs(x) 
 const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 8.6
 
 // Whether other trees stand on every side of this one, close enough to hide it.
-const enclosed = (t: number[], all: number[][]) => {
+const enclosed = (t: number[], around: number[][]) => {
   const sides = new Set<number>()
-  for (const o of all) {
+  for (const o of around) {
     if (
       o === t ||
       o[2] < t[2] - 0.3 ||
@@ -192,10 +195,18 @@ const enclosed = (t: number[], all: number[][]) => {
 // where few and huge leaves would show.
 export const parkTrees = (): Planting[] => {
   const park = cityTrees().filter((t) => nearby(t) && !clearedAvenue(t) && !clearedQuay(t))
+  const around = closeBy(park, 13, ([x, z]) => [x, z])
   // Postcard 696 shows the crowns of a row meeting.
   return park.map((t) => {
     const [x, z, height, r] = t
-    return { x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: enclosed(t, park) || 1.3 }
+    return {
+      x,
+      z,
+      height,
+      angle: r * 40,
+      width: 1.05 + 0.3 * r,
+      within: enclosed(t, around(x, z)) || 1.3,
+    }
   })
 }
 

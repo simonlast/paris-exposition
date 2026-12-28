@@ -36,7 +36,7 @@ vec3 aged(vec3 c,float porous){
   float under=smoothstep(15.2,16.3,vSite.y)*(1.-smoothstep(16.6,17.,vSite.y));
   // The whole band under the gutter is greyer than the stone below it (A45523S, A47919S).
   float band=smoothstep(18.35,18.6,vSite.y)*step(vSite.y,19.85);
-  c*=1.-wall*(band*(.27+.5*(cloud-.33))+drip*(.13*porous+.42*coping+.16*under));
+  c*=1.-wall*(band*(.27+.5*(cloud-.33))+drip*(.06+.1*porous+.42*coping+.16*under));
   // Soot lies under the lip of the gutter and in thin runs below it, a few of
   // them long (A45523S, A47919S).
   float lip=smoothstep(19.56,19.7,vSite.y)*(1.-smoothstep(19.72,19.78,vSite.y));
@@ -48,6 +48,19 @@ vec3 aged(vec3 c,float porous){
   c*=1.-.35*porous*(cloud-.33);
   float splash=wall*(1.-smoothstep(.05,.5+.35*cloud,vSite.y));
   c*=mix(vec3(1.),vec3(.78,.73,.66),splash*.8);
+  // The foot of the front is anything but white (A47919S at 2000 pixels). Soot lies on the ledge that
+  // carries the columns and just above it. The dies between the pale bands are grey and faintly
+  // streaked, and the lowest blocks are darkest under the moulding that covers them. Heights are
+  // those of plan.ts. No more pictures are read.
+  if(wall>0.&&vSite.y<3.86){
+    float y=vSite.y;
+    float ledge=smoothstep(3.52,3.6,y)*(1.-smoothstep(3.68+.1*reach,3.8+.12*reach,y));
+    float die=smoothstep(2.83,2.86,y)*(1.-smoothstep(3.5,3.53,y));
+    float panel=smoothstep(1.67,1.7,y)*(1.-smoothstep(2.43,2.46,y));
+    float block=smoothstep(.93,.96,y)*(1.-smoothstep(1.4,1.43,y));
+    float soiled=smoothstep(.2,.5,run*.6+cloud*.5);
+    c*=1.-wall*(.4*ledge+die*(.24+.12*thin+.1*soiled)+panel*(.18+.07*thin+.08*smoothstep(2.2,2.45,y))+block*(.15+.1*soiled+.16*smoothstep(1.12,1.42,y)))*vec3(1.03,1.,.96);
+  }
   // Dust and lichen settle on ledges.
   c*=mix(vec3(1.),vec3(.82,.8,.74),smoothstep(.6,.95,vUp)*(.35+.6*cloud));
   return c;
@@ -77,7 +90,7 @@ const street: Record<StreetFinish, Patch> = {
     vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.55*cloud-.5*swept)*vec3(.6,.607,.605);
     c*=mix(vec3(1.),vec3(1.03,1.,.95),clamp(3.*swept,-1.,1.));
     c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
-    c*=1.-.16*pit;c*=1.-.02*joint;
+    c*=1.-.16*pit;c*=1.-.07*joint;
     c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
   },
   // Fine white stone of the mouldings, joined every metre and a half.
@@ -90,8 +103,9 @@ const street: Record<StreetFinish, Patch> = {
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
     float stain=texture2D(weather,vSite.xy*.31+vSite.z*.31).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+1.4*fine+.5*broad-.3*vein-.3*stain)*vec3(.79,.79,.79);
-    c*=1.-.13*joint;
+    // In full sun the trim of A47919S is a tone below white and mottled like the piers.
+    vec3 c=diffuseColor.rgb*(1.+1.5*fine+.8*broad-.42*vein-.42*stain)*vec3(.715,.71,.7);
+    c*=1.-.28*joint;
     c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },
   // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
@@ -119,7 +133,7 @@ vec2 brickEdge(vec2 part,float id){
 float proud(vec2 p,vec2 soft){
   vec2 part;vec3 cell=laid(p,part);
   vec2 near=brickEdge(part,cell.x);
-  vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
+  vec2 cut=smoothstep(vec2(.0055,.0045)-soft*.5,vec2(.0055,.0045)+soft*.5,near);
   return cut.x*cut.y*(1.-cell.z);
 }`,
     map: `
@@ -128,21 +142,24 @@ float proud(vec2 p,vec2 soft){
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     // Courses two pixels high already beat against the pixels in slanting bands.
     float far=smoothstep(.31,.82,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.49,.43,.352),cream=vec3(.55,.495,.42),rose=vec3(.43,.36,.302),umber=vec3(.31,.26,.222);
-    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.91+.18*tone);
+    // At 2000 pixels the attic of A47919S shows single bricks of straw, rose and slate grey, parted
+    // by upright joints a centimetre wide and paler than they are.
+    vec3 straw=vec3(.5,.425,.32),cream=vec3(.56,.505,.43),rose=vec3(.46,.352,.29),umber=vec3(.31,.27,.245);
+    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.76+.5*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.43,.377,.315),.36);
+    // In June every brick stands out from its neighbours (A45523S).
+    fired=mix(fired,vec3(.43,.377,.315),.06);
     // Far off, courses finer than a pixel leave a mottled grey-rose.
     // Laid flat along the courses, it is filtered with distance and cannot crawl.
     float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
     fired=mix(fired,vec3(.42,.37,.325)*(1.+.6*mottle),far);
     vec2 edge=brickEdge(part,cell.x);
-    vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
+    vec2 cut=smoothstep(vec2(.0055,.0045)-fw*.5,vec2(.0055,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.39,.348,.3)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.55,.515,.455)*(1.+.8*fine),fired*(1.+.9*fine),body);
     sunk=mix(.56*cell.z+.5*(1.-cut.x*cut.y)*(1.-cell.z)-.14*step(.82,tone)*(1.-cell.z),.2,far);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);

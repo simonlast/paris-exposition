@@ -550,7 +550,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | Flags and ship | fail | fail | A banner that twists into a rope. |
 | Lamp, trees and ground | fail | fail | The stone lion and obelisk are missing. |
 
-**Next:** The walls are smooth yellow sheets. The photograph has warm, grainy plaster with patches.
+**Next:** The tall tree at the right corner is thinner than in the photograph, since the hall behind the corner leaves it little room.
 
 ## A47996S
 
@@ -580,7 +580,7 @@ layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 02 brick front windows and names | fail | fail | grey plaster |
 | 03 door steps and chairs | fail | fail | hidden door |
 
-**Next:** The door shows as a black sliver. In the photograph the tall, arched door faces us.
+**Next:** The leaves of the bough are finer than in the plate, and its edge is less ragged.
 
 ## A45523S
 

@@ -51,6 +51,11 @@ import { photoOrbs } from '../archive/photoOrbs'
 import { shell } from './shell'
 import { createStride } from './stride'
 
+declare global {
+  /** Tells the head of the page (tools/startsWith.mjs) that the entrance hangs in pictures, or that none are to come. */
+  var hung: (() => void) | undefined
+}
+
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
@@ -633,6 +638,8 @@ const round = called
       Object.assign(view, { x, z })
       dirty = true
     })
+// The head of the page holds back what the scene is built from until these pictures hang.
+void Promise.resolve(round?.near).then(() => globalThis.hung?.())
 const looking = () => screen === 'explore' && !matched
 const goes = () =>
   !looking() ||
@@ -641,8 +648,12 @@ const goes = () =>
   keys.has('e') ||
   keys.has('q') ||
   (!!keys.size && !round?.walks())
+// Whether the pictures have held somebody back. From then on they wait for the scene, also in a moment
+// without a key.
+let held = false
 function lookRound() {
   if (draw || !round) return
+  held ||= goes()
   const [f, r] = heading()
   const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
   round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
@@ -659,7 +670,7 @@ again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const [from, meanwhile] = round
-      ? [{ ...entrance }, { view: () => view, goes }]
+      ? [{ ...entrance }, { view: () => view, goes, held: () => held }]
       : matched
         ? [view, { view: () => view, goes: () => !!matched }]
         : [view]
@@ -673,11 +684,13 @@ again(() => import('./world'))
       // nothing, as the scene was made ready for that. Its last fine steps come as they look.
       const until = performance.now() + 800
       const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
-      const most = turned ? 8 : 1
+      // Some metres on another view is in front, whose fine shapes take seconds and come on the way.
+      const walked = Math.hypot(view.x - entrance.x, view.z - entrance.z) > 3
+      const most = walked ? 2 : turned ? 8 : 1
       for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
-        whole = !turned || scene.clear() ? whole + 1 : 0
+        whole = walked || !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.

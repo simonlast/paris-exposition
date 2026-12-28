@@ -155,6 +155,16 @@ export function readingApart(
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),
+    /**
+     * Lets go of the file of a place that is still on its way, for whoever goes where it has nothing
+     * to show. What it would have brought is asked for step by step again.
+     */
+    leave() {
+      last = undefined
+      complete()
+      arrived()
+      post({ leave: true })
+    },
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */
