@@ -132,6 +132,52 @@ const without = (first: number) =>
   })
 
 /**
+ * An answer that breaks off goes on from where it stopped, up to so many times. Otherwise all that was
+ * still to come of a large file is asked for step by step, and those who wait for it notice.
+ */
+export const lasting =
+  (bring: typeof fetch = fetch, pauses = [200, 1000, 3000]): typeof fetch =>
+  async (url, init = {}) => {
+    const [, first = 0, last = ''] =
+      /(\d+)-(\d*)/.exec(new Headers(init.headers).get('Range') ?? '') ?? []
+    const answer = await bring(url, init)
+    if (!answer.ok || !answer.body) return answer
+    const { status, headers } = answer
+    let at = status === 206 ? Number(first) : 0,
+      reader = answer.body.getReader() as ReadableStreamDefaultReader<Bytes>
+    const left = [...pauses]
+    const body = new ReadableStream<Bytes>({
+      async pull(out) {
+        for (;;)
+          try {
+            const { done, value } = await reader.read()
+            if (done) return out.close()
+            at += value.length
+            return out.enqueue(value)
+          } catch (error) {
+            const pause = left.shift()
+            // Whoever stops it wants no more.
+            if (init.signal?.aborted || pause === undefined) throw error
+            console.warn(`Going on at ${at} of ${url}: ${error}`)
+            await new Promise((done) => setTimeout(done, pause))
+            const from = at
+            // Where the line is still gone, the next try comes after the next pause.
+            const more = await bring(url, {
+              ...init,
+              headers: { Range: `bytes=${from}-${last}` },
+            }).catch(() => undefined)
+            // It broke off right at its end.
+            if (more?.status === 416) return out.close()
+            if (!more?.ok || !more.body) continue
+            reader = (more.status === 206 ? more.body : more.body.pipeThrough(without(from))).getReader()
+          }
+      },
+      cancel: (why) => reader.cancel(why),
+    })
+    return new Response(body, { status, headers })
+  }
+
+/**
  * Asks for the first `bytes` of a file at once, and for the rest only `until` something has come that
  * is needed sooner. To whoever reads it that is one answer.
  */

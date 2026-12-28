@@ -4,7 +4,8 @@ import { gunzip } from './inflate.ts'
 
 const pauses = [400, 1200, 3000]
 // An answer that never ends would hold up for ever whatever waits for it, and nobody would ask
-// again. After so many milliseconds it is given up like one that failed.
+// again. After so many milliseconds without a byte it is given up like one that failed. One that only waits
+// behind others looks the same from here, so as long as anything else comes it has three times as long.
 const longest = 20000
 // Parts that follow each other in a file and wait for their turn travel as one, up to so many bytes.
 // More would hold up what is asked for next on a slow line.
@@ -29,7 +30,7 @@ export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayB
  * Fetches and unpacks files, at most `most` at a time, in the order they are asked for. With
  * `span` it brings only the bytes from the first up to the second, still packed. With `past`
  * those go past the browser's own store, as whoever asks keeps them. While `rush` is on, parts that
- * were on their way wait and begin anew after it, and what is asked for now has the line for itself.
+ * were on their way wait and go on after it, and what is asked for now has the line for itself.
  *
  * An answer takes a third of a second to set out however little it brings, so many small ones leave
  * most of the line empty. So whoever's turn it is takes along those who wait for what lies next to it.
@@ -42,6 +43,7 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     done: (bytes: Uint8Array<ArrayBuffer>) => void
     failed: (error: unknown) => void
   }
+  type Come = { bytes: Uint8Array<ArrayBuffer>; count: number }
   let line: { turn: () => void; part?: Part }[] = []
   let busy = 0,
     room = most
@@ -52,29 +54,40 @@ export function fetcher(most: number, pause = wait, patience = longest) {
   let called: [url: string, at: number][] = []
   const paused = new Set<{ url: string; span: [from: number, to: number]; go: () => void }>()
   let stops = new Set<AbortController>()
+  // When the last byte of any file came.
+  let heard = 0
   async function once(
     url: string,
     span?: [from: number, to: number],
     past = false,
+    come?: Come,
   ): Promise<Uint8Array<ArrayBuffer>> {
-    const headers = span && { Range: `bytes=${span[0]}-${span[1] - 1}` }
-    const stop = new AbortController()
-    const signal = AbortSignal.any([
-      AbortSignal.timeout(span ? patience : 3 * patience),
-      ...(span ? [stop.signal] : []),
-    ])
+    const headers = span && { Range: `bytes=${span[0] + come!.count}-${span[1] - 1}` }
+    const stop = new AbortController(),
+      given = new AbortController()
+    const signal = AbortSignal.any([given.signal, stop.signal])
+    let own = performance.now()
+    const hear = () => (own = heard = performance.now())
+    const watch = setInterval(() => {
+      const now = performance.now()
+      if (now - Math.max(own, heard) > patience || now - own > 3 * patience)
+        given.abort(new DOMException('Nothing came any more', 'TimeoutError'))
+    }, patience / 4)
     const priority = rush && span ? 'high' : 'auto'
     if (span && !rush) stops.add(stop)
     // The browser's own store hands out parts of a file one after the other (shelf.ts).
     const cache = span && past ? 'no-store' : 'default'
     try {
-      return await read(await fetch(url, { headers, signal, cache, priority }), url, span)
+      const answer = await fetch(url, { headers, signal, cache, priority })
+      hear()
+      return await read(answer, hear, url, span, come)
     } catch (error) {
       if (!stop.signal.aborted || !span) throw error
       const early = !!rush && (await turn(url, span))
       if (early) rushing++
-      return await once(url, span, past).finally(() => early && rushing--)
+      return await once(url, span, past, come).finally(() => early && rushing--)
     } finally {
+      clearInterval(watch)
       stops.delete(stop)
     }
   }
@@ -89,14 +102,39 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     paused.delete(one)
     return early
   }
-  async function read(answer: Response, url: string, span?: [from: number, to: number]) {
+  async function read(
+    answer: Response,
+    hear: () => void,
+    url: string,
+    span?: [from: number, to: number],
+    come?: Come,
+  ) {
     if (!answer.ok || !answer.body) throw Error(`${answer.status} for ${url}`)
-    if (!span) return unpack(answer.body as ReadableStream<Uint8Array<ArrayBuffer>>)
-    const bytes = new Uint8Array(await answer.arrayBuffer())
+    const body = answer.body as ReadableStream<Uint8Array<ArrayBuffer>>
+    if (!span) {
+      const heeded = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+        transform(bytes, on) {
+          hear()
+          on.enqueue(bytes)
+        },
+      })
+      return unpack(body.pipeThrough(heeded))
+    }
     // A server that knows nothing of parts sends the whole file.
-    const part = answer.status === 206 ? bytes : bytes.slice(...span)
-    if (part.length !== span[1] - span[0]) throw Error(`${part.length} bytes of ${url}`)
-    return part
+    let skip = answer.status === 206 ? 0 : span[0] + come!.count
+    const { bytes } = come!
+    const reader = body.getReader()
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      hear()
+      const some = value.subarray(skip, skip + bytes.length - come!.count)
+      skip = Math.max(0, skip - value.length)
+      bytes.set(some, come!.count)
+      come!.count += some.length
+    }
+    if (come!.count !== bytes.length) throw Error(`${come!.count} of ${bytes.length} bytes of ${url}`)
+    return bytes
   }
   async function fetched(url: string, span?: [from: number, to: number], past = false) {
     if (rush && span) {
@@ -190,14 +228,16 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     })
   }
   async function again(url: string, span?: [from: number, to: number], past = false) {
+    // What came of a part before it broke off stays, and only the rest is asked for.
+    const come = span && { bytes: new Uint8Array(span[1] - span[0]), count: 0 }
     for (const ms of pauses)
       try {
-        return await once(url, span, past)
+        return await once(url, span, past, come)
       } catch (error) {
         console.warn(`Asking again for ${url}: ${error}`)
         await pause(ms)
       }
-    return once(url, span, past)
+    return once(url, span, past, come)
   }
   return Object.assign(fetched, {
     rush(on: boolean) {
