@@ -812,16 +812,16 @@ export function lambertPlanting() {
       const cream = [0xf3efdc, 0xefe6b8, 0xf0dccb]
       drift(
         'hollyhock',
-        [12.7, 2.2],
-        [16.6, 13.4],
-        0.29,
-        0.57,
+        [12.7, 5.4],
+        [17.1, 13.4],
+        0.3,
+        0.44,
         cream,
         (u, v) =>
           u > lawnEdge(v, garden.kerb)[0] + 0.4 &&
-          u < 14.4 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2) &&
+          u < 15.4 + 0.3 * (v - 6.3) + 0.35 * Math.sin(v * 2) &&
           // Clumps, with dark gaps between them.
-          Math.sin(3.1 * u + 1.7 * v) + Math.sin(2.3 * v - 1.9 * u + 1) > -1.05,
+          Math.sin(3.1 * u + 1.7 * v) + Math.sin(2.3 * v - 1.9 * u + 1) > -0.75,
       )
       // One plant among them has very large dark leaves. Its kind is inferred.
       grow(
@@ -833,8 +833,8 @@ export function lambertPlanting() {
             x: u,
             y: turf(u, v) - 0.01,
             z: v,
-            size: 1.3,
-            height: 1.05 + 0.25 * Math.sin(i * 1.7),
+            size: 1.15,
+            height: 0.72 + 0.16 * Math.sin(i * 1.7),
             turn: 2.4 * i,
             shade: 0.55,
           }
