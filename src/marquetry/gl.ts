@@ -7,11 +7,20 @@ import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
 import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
-import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
+import {
+  mostAlone,
+  mostTheirs,
+  namesOn,
+  partsOf,
+  showsOf,
+  type Alone,
+  type Names,
+  type Shows,
+} from './shows.ts'
 import { noWebGPU } from './support.ts'
 import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
-import { sharedCorners } from './shared.ts'
+import { partIn, sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -2234,7 +2243,7 @@ export async function glOver(
       if (counted)
         entries.push(
           { binding: 13, visibility, buffer },
-          { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
+          { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 64 } },
           { binding: 15, visibility, buffer },
         )
       else entries.push({ binding: 12, visibility, buffer: {} })
@@ -2319,7 +2328,11 @@ export async function glOver(
       }
       shared.set(
         key,
-        found && { order: sent(found.order, card.INDEX), told: sent(found.told, card.STORAGE) },
+        found && {
+          order: sent(found.order, card.INDEX),
+          told: sent(found.told, card.STORAGE),
+          part: partIn(list, first, corners, partsOf),
+        },
       )
     }
     return shared.get(key)
@@ -3245,7 +3258,7 @@ export async function glOver(
               const { its, kept, args } = shows!.theirs()
               const more = [
                 { buffer: kept },
-                { buffer: its, size: 48 },
+                { buffer: its, size: 64 },
                 { buffer: shared?.told ?? index ?? one.from[0].gpu },
               ]
               const go = i + (second ? mostAlone : 0)

@@ -55,6 +55,7 @@ import {
   riverFarFromDeck,
   riverMirrorAhead,
   riverMirrorLasts,
+  waterPart,
   mirrorScale,
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
@@ -886,15 +887,15 @@ export async function world(
   // A photograph, `lens`, gives nothing but its camera. All that is seen through it is the walk.
   /** Draws the river's mirror for an eye, or a part of the things in it. */
   function drawRiverMirror(
-    { target, eye: reflection }: (typeof riverPictures)[number],
+    { target, eye: reflection, part }: (typeof riverPictures)[number],
     eye: T.PerspectiveCamera,
     turn?: Turn,
   ) {
     probe?.begin('river', gl)
     if (!turn?.part) {
       target.setSize(
-        Math.min(1024, Math.ceil(canvas.width * 0.6)),
-        Math.min(640, Math.ceil(canvas.height * 0.6)),
+        Math.ceil(Math.min(1024, canvas.width * 0.6) * part.w),
+        Math.ceil(Math.min(640, canvas.height * 0.6) * part.h),
       )
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
@@ -914,6 +915,15 @@ export async function world(
     renderer.autoClear = clears
     water.visible = true
     probe?.end()
+  }
+  /** Sets a mirror up for an eye, with no more of its picture than the water gives back. */
+  function aimRiverMirror(
+    picture: (typeof riverPictures)[number],
+    eye: T.PerspectiveCamera,
+    scale: number,
+  ) {
+    picture.part = waterPart(eye, scale)
+    return reflectCamera(eye, picture.eye, scale, picture.part)
   }
   /** The first mirror shows, now that it is drawn. */
   function showRiverMirror(eye: T.PerspectiveCamera, scale: number) {
@@ -1213,7 +1223,7 @@ export async function world(
     if (reflects && !hides) {
       if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
         const of = riverAhead.begin(camera, waterFrom, riverLasts)
-        if (of > 1 && reflectCamera(riverAhead.eye, riverPictures[1].eye, mirrorScaleMoving))
+        if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye, mirrorScaleMoving))
           nextMirror = { part: 0, of }
       }
       if (nextMirror) {
@@ -1227,7 +1237,7 @@ export async function world(
       if (mirrorStale || !mirrorServes()) {
         nextMirror = undefined
         const scale = still ? mirrorScale : mirrorScaleMoving
-        if (reflectCamera(camera, riverPictures[0].eye, scale)) {
+        if (aimRiverMirror(riverPictures[0], camera, scale)) {
           drawRiverMirror(riverPictures[0], camera)
           showRiverMirror(camera, scale)
         }
