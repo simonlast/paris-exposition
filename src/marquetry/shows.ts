@@ -10,7 +10,7 @@ import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
-import { placeOf, rowsFor, rowWords } from './recalled.ts'
+import { inTurn, past, placeOf, rowsFor, rowWords } from './recalled.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
@@ -280,18 +280,38 @@ fn seesIn(a:vec2f,b:vec2f,near:f32,size:vec2f,far_:texture_2d<f32>,looks:f32)->b
   }}
   return false;
 }`
+/** Where an eye stands, from its view. */
+const whereOf = (m: ArrayLike<number>) =>
+  [0, 1, 2].map((k) => -(m[4 * k] * m[12] + m[4 * k + 1] * m[13] + m[4 * k + 2] * m[14]))
 /** The numbers of an eye that `seesPast` takes: its view, lens, size and nearest distance. */
 export const pastOf = ({ view, projection: p }: Eye, size: number[]) => [
   ...Array.from(view),
   ...[p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)],
 ]
 
+// Some copies are many equal things in one: a bunch of leaves, its triangles leaf by leaf. Of a crown
+// in full leaf three leaves in ten show, and the others can't be proven hidden before they are
+// drawn. So while the eye moves such a copy is drawn in parts, only those that showed lately.
+/** Into so many parts a copy is taken apart, and where the number of the part begins. */
+export const partsOf = 16
+// A part shows or doesn't, and what showed longer ago seldom does again.
+const partSpan = 6
+const copyBits = 28,
+  allParts = 2 ** partsOf - 1
+// Which ball a copy has.
+const ballAt = /* wgsl */ `
+fn ballAt(copy:u32)->u32{
+  if(its[3].z==0u){return copy;}
+  let v=u32(which[its[3].x+copy*its[3].y]);
+  let page=v>>its[3].z;
+  return u32(balls[page>>2u][page&3u])+(v&((1u<<its[3].z)-1u));
+}`
 // Copies that tell the ball they stay in are looked at before their triangles are drawn, twice.
 // First those are drawn that would have shown in the last picture. Then the others are held
 // against what this picture has by now, and drawn if anything of their ball could be seen. So
 // what is left out is hidden in this very picture, however the eye or the scene moved.
 const sifting = /* wgsl */ `
-struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,};
+struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,moved:f32,nth:u32,turns:u32,turned:f32,};
 @group(0) @binding(0) var<uniform> its:array<vec4u,4>;
 @group(0) @binding(1) var<storage,read> balls:array<vec4f>;
 // For each draw the copies of the first go, those left for the second, and those of the second.
@@ -303,11 +323,37 @@ struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,};
 // next one lies, and how many of its bits say the place in the page. None for a ball each.
 @group(0) @binding(6) var<storage,read> which:array<f32>;
 ${seesPast}
-fn ballOf(copy:u32)->vec4f{
-  if(its[3].z==0u){return balls[copy];}
-  let v=u32(which[its[3].x+copy*its[3].y]);
-  let page=v>>its[3].z;
-  return balls[u32(balls[page>>2u][page&3u])+(v&((1u<<its[3].z)-1u))];
+// Of what a ball holds: a bit for each part that showed in these pictures, and above them those of
+// the pictures before; then the last picture in which it was looked at.
+@group(0) @binding(7) var<storage,read_write> lately:array<u32>;
+${ballAt}
+fn stoodInside(v:vec3f,r:f32)->bool{
+  let near=-v.z-r;let far=-v.z+r;
+  if(near<=eye.near){return false;}
+  let lo=min((v.xy-r)/near,(v.xy-r)/far)*eye.lens.xy-eye.lens.zw;
+  let hi=max((v.xy+r)/near,(v.xy+r)/far)*eye.lens.xy-eye.lens.zw;
+  return all(lo>=vec2f(-1.))&&all(hi<=vec2f(1.));
+}
+// Which parts of a copy are drawn while the eye moves: those that showed lately, and now and then
+// all. The same rules as for pieces (recalled.ts).
+fn partsOf(which_:u32,ball:vec4f)->u32{
+  let row=2u*which_;
+  let before=lately[row+1u];
+  let known=before+1u==eye.nth;
+  lately[row+1u]=eye.nth;
+  var some=select(0u,lately[row],known);
+  if(eye.nth/${partSpan}u!=before/${partSpan}u){some=some<<16u;}
+  lately[row]=some;
+  let v=(eye.view*vec4f(ball.xyz,1.)).xyz;
+  let away=max(length(v),1e-9);
+  // What stands near comes out from behind others by many dots in a picture, and would lack for all of
+  // them, so its turn comes sooner. So does that of what comes in at the edge, also as the eye
+  // turns. The size told is half as many dots, and the lens counts from the middle.
+  let inside=stoodInside(v,ball.w);
+  let passes=(eye.moved/away+select(eye.turned,0.,inside))*eye.lens.y*eye.size.y;
+  let every=clamp(u32(select(4.,8.,inside)/max(passes,1e-9)),1u,eye.turns);
+  if(!known||(which_*0x9e3779b1u+eye.nth)%every==0u||eye.moved>${past}*away){return ${allParts}u;}
+  return (some|(some>>16u))&${allParts}u;
 }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) at:vec3u){
   let i=its[1].w;let copies=its[0].z;
@@ -318,9 +364,17 @@ fn ballOf(copy:u32)->vec4f{
     if(copy>=atomicLoad(&args[rest])){return;}
     copy=kept[its[2].z+copy];
   } else if(copy>=copies){return;}
-  let ball=ballOf(copy);
+  let which_=ballAt(copy);
+  let ball=balls[which_];
   if(seesPast(ball.xyz,ball.w,eye.view,eye.lens,eye.size,eye.near,far_)){
-    kept[its[2].x+atomicAdd(&args[5u*i+select(1u,${5 * mostAlone + 1}u,second)],1u)]=copy;
+    let count=5u*i+select(1u,${5 * mostAlone + 1}u,second);
+    if(its[3].w>0u){
+      var some=partsOf(which_,ball);
+      var to=its[2].x+atomicAdd(&args[count],countOneBits(some));
+      for(;some>0u;some&=some-1u){kept[to]=copy|(firstTrailingBit(some)<<${copyBits}u);to++;}
+      return;
+    }
+    kept[its[2].x+atomicAdd(&args[count],1u)]=copy;
   } else if(!second){kept[its[2].z+atomicAdd(&args[rest],1u)]=copy;}
 }`
 // The same for a draw that three.js makes by itself: which copy it is, and which triangle of it.
@@ -337,14 +391,21 @@ const numbering = (counts: boolean) =>
   return vec4u(name&65535u,name>>16u,0u,0u);
 }`
 // The corners of those of its triangles that show. Each says which copy and which vertex.
-const picking = /* wgsl */ `
+const picking = (tells: boolean) => /* wgsl */ `
 // The number of its first triangle, triangles in a copy, copies, bits for the vertex; bytes for
 // a corner in its own list or 0, where that list begins, where to write, and which draw it is.
-@group(0) @binding(0) var<uniform> its:array<vec4u,2>;
+@group(0) @binding(0) var<uniform> its:array<vec4u,4>;
 @group(0) @binding(1) var<storage,read> bits:array<u32>;
 @group(0) @binding(2) var<storage,read> list:array<u32>;
 @group(0) @binding(3) var<storage,read_write> out:array<u32>;
 @group(0) @binding(4) var<storage,read_write> draws:array<atomic<u32>>;
+${
+  tells
+    ? `@group(0) @binding(5) var<storage,read> balls:array<vec4f>;
+@group(0) @binding(6) var<storage,read> which:array<f32>;
+@group(0) @binding(7) var<storage,read_write> lately:array<atomic<u32>>;${ballAt}`
+    : ''
+}
 var<workgroup> kept:array<u32,${block / 32}>;
 var<workgroup> begin:vec2u;
 fn corner(i:u32)->u32{
@@ -373,7 +434,13 @@ fn corner(i:u32)->u32{
     var n=countOneBits(word&(bit-1u));
     for(var i=0u;i<(t>>5u);i++){n+=countOneBits(kept[i]);}
     let i=first+t;let one=i/its[0].y;let t3=3u*(i%its[0].y);
-    for(var c=0u;c<3u;c++){out[to.y+3u*n+c]=(one<<its[0].w)|corner(t3+c);}
+    for(var c=0u;c<3u;c++){out[to.y+3u*n+c]=(one<<its[0].w)|corner(t3+c);}${
+      tells
+        ? `
+    let row=2u*ballAt(one);let part=1u<<((i%its[0].y)/(its[3].w&65535u));
+    if((atomicLoad(&lately[row])&part)==0u){atomicOr(&lately[row],part);}`
+        : ''
+    }
   }
 }`
 
@@ -390,7 +457,7 @@ export type Alone = {
   /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
   balls?: { gpu: GPUBuffer; by?: { gpu: GPUBuffer; first: number; step: number; bits: number } }
   /** The same corners in an order that lets triangles share them, see shared.ts. */
-  shared?: { order: GPUBuffer; told: GPUBuffer }
+  shared?: { order: GPUBuffer; told: GPUBuffer; part?: number }
 }
 /** What is chosen: its blocks, the draws of its groups, its slots, and the pieces they hold. */
 export type List = {
@@ -416,6 +483,13 @@ export function programs() {
     buffer: { type, hasDynamicOffset: !binding },
   })
   const texture: GPUTextureBindingLayout = { sampleType: 'unfilterable-float' }
+  const picks = [
+    { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 64 } },
+    kind('read-only-storage', 1),
+    kind('read-only-storage', 2),
+    kind('storage', 3),
+    kind('storage', 4),
+  ]
   return {
     plan: { code: planning },
     mark: (samples: number) => ({ code: marking(samples) }),
@@ -434,17 +508,14 @@ export function programs() {
         kind('uniform', 4),
         { binding: 5, visibility: GPUShaderStage.COMPUTE, texture },
         kind('read-only-storage', 6),
+        kind('storage', 7),
       ],
     },
-    pick: {
-      code: picking,
-      takes: [
-        kind('uniform', 0),
-        kind('read-only-storage', 1),
-        kind('read-only-storage', 2),
-        kind('storage', 3),
-        kind('storage', 4),
-      ],
+    pick: { code: picking(false), takes: picks },
+    /** The same, and writes down which parts of a copy showed. */
+    pickParts: {
+      code: picking(true),
+      takes: [...picks, kind('read-only-storage', 5), kind('read-only-storage', 6), kind('storage', 7)],
     },
   }
 }
@@ -525,6 +596,8 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
         sift: shelf.of(mine.sift),
         picks: shelf.layoutOf(mine.pick.takes),
         pick: shelf.of(mine.pick),
+        pickParts: shelf.of(mine.pickParts),
+        partPicks: shelf.layoutOf(mine.pickParts.takes),
       }
     }),
     plan: kept(() => mine.plan),
@@ -585,10 +658,24 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   const its = new Uint32Array(2 * 64 * mostAlone),
     begins = new Uint32Array(5 * mostAlone),
     goes = new Uint32Array(11 * mostAlone)
-  const eyes = [0, 1].map(() => make(96, GPUBufferUsage.UNIFORM | COPY_DST))
+  const eyes = [0, 1].map(() => make(112, GPUBufferUsage.UNIFORM | COPY_DST))
   // Whether copies are looked at in this picture, and whether it is known how far one sees in it.
   let sifts = false,
     measured = false
+  // While the eye moves some copies are drawn in parts: how far it went and turned, the number of the picture,
+  // and what showed lately of what is in each list of balls.
+  let moves = 0,
+    turns = 0,
+    parts = false,
+    nth = 1
+  const lately = new WeakMap<GPUBuffer, GPUBuffer>()
+  function latelyOf(balls: GPUBuffer) {
+    const had = lately.get(balls)
+    if (had) return had
+    const one = make(balls.size / 2, STORAGE)
+    lately.set(balls, one)
+    return one
+  }
   // Names of the list come first.
   const listed = (blockOf / 3) * mostBlocks
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
@@ -652,7 +739,13 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   function sift(encoder: GPUCommandEncoder, go: 0 | 1) {
     const { its, args, kept } = theirs!
     const { view, projection, size } = last!
-    device.queue.writeBuffer(eyes[go], 0, new Float32Array(pastOf({ view, projection }, size)))
+    device.queue.writeBuffer(
+      eyes[go],
+      0,
+      new Float32Array([...pastOf({ view, projection }, size), moves]),
+    )
+    device.queue.writeBuffer(eyes[go], 96, new Uint32Array([nth, probe?.turns ?? inTurn]))
+    device.queue.writeBuffer(eyes[go], 104, new Float32Array([turns]))
     const job = names.alone().sift
     const pass = encoder.beginComputePass({ label: 'shows: sift' })
     pass.setPipeline(job)
@@ -663,6 +756,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         ...[balls.gpu, kept, args, eyes[go]].map((buffer) => ({ buffer })),
         far!.all,
         { buffer: balls.by?.gpu ?? balls.gpu },
+        { buffer: latelyOf(balls.gpu) },
       ]
       pass.setBindGroup(
         0,
@@ -760,16 +854,34 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         room = 0
       // Only for the eye, once there is a picture to go by.
       sifts = !!look && !!last && !probe?.unsifted && list.some(({ balls }) => balls)
+      const from = last && whereOf(last.view),
+        to = look && whereOf(look.view)
+      moves = from && to ? Math.hypot(...from.map((n, i) => n - to[i])) : 0
+      // The largest step of its three directions, about the angle it turned by.
+      turns = to
+        ? Math.max(
+            ...[0, 1, 2].map((k) =>
+              Math.hypot(...[0, 4, 8].map((i) => look!.view[i + k] - (last?.view[i + k] ?? 0))),
+            ),
+          )
+        : 0
+      parts =
+        !!last && !!look && Array.from(look.view).some((n, i) => Math.abs(n - last!.view[i]) > 1e-6)
+      nth++
       goes.fill(0)
       list.forEach(({ wide, first, triangles, copies, shift, balls, shared }, i) => {
         const one = [name, triangles, copies, shift, wide, first, corners, i]
         const looked = sifts && balls
         const { first: from = 0, step = 0, bits = 0 } = balls?.by ?? {}
-        const which = [from, step, bits, 0]
-        its.set([...one, room, +!!looked, room + copies, +!!shared, ...which], 64 * i)
-        its.set([...one, room + 2 * copies, 2, room + copies, +!!shared, ...which], 64 * (i + mostAlone))
-        for (const go of [i, i + mostAlone]) goes[5 * go] = 3 * triangles
-        if (looked) room += 3 * copies
+        // How many triangles a part has, and above that how many vertices.
+        const part = (looked && parts && copies < 2 ** copyBits && shared?.part) || 0
+        const which = [from, step, bits, part],
+          drawn = part ? partsOf * copies : copies,
+          left = room + drawn
+        its.set([...one, room, +!!looked, left, +!!shared, ...which], 64 * i)
+        its.set([...one, left + copies, 2, left, +!!shared, ...which], 64 * (i + mostAlone))
+        for (const go of [i, i + mostAlone]) goes[5 * go] = 3 * (part ? part & 65535 : triangles)
+        if (looked) room += 2 * drawn + copies
         begins.set([0, 1, corners, 0, 0], 5 * i)
         name += 32 * Math.ceil((triangles * copies) / 32)
         corners += 3 * triangles * copies
@@ -943,11 +1055,26 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       run(3, 'place', (pass) => pass.dispatchWorkgroups(1))
       run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       if (several.length) {
-        const { pick, picks } = names.alone()
+        const { pick, picks, pickParts, partPicks } = names.alone()
         const { its, out, draws: into, picks: known } = theirs!
         const pass = encoder.beginComputePass({ label: 'shows: pick' })
-        pass.setPipeline(pick)
-        several.forEach(({ index, triangles, copies }, i) => {
+        several.forEach(({ index, triangles, copies, balls, shared }, i) => {
+          const tells = sifts && parts && balls && shared?.part
+          pass.setPipeline(tells ? pickParts : pick)
+          if (tells) {
+            const { gpu, by } = balls
+            const all = [bits!, index!, out, into, gpu, by?.gpu ?? gpu, latelyOf(gpu)]
+            const group = device.createBindGroup({
+              layout: partPicks,
+              entries: [
+                { binding: 0, resource: { buffer: its, size: 64 } },
+                ...all.map((buffer, n) => ({ binding: n + 1, resource: { buffer } })),
+              ],
+            })
+            pass.setBindGroup(0, group, [256 * i])
+            pass.dispatchWorkgroups(Math.ceil((triangles * copies) / block))
+            return
+          }
           let group = known.get(index)
           if (!group) {
             // Lists of what is long gone must not be held for ever.
@@ -957,7 +1084,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
               layout: picks,
               entries: buffers.map((buffer, binding) => ({
                 binding,
-                resource: binding ? { buffer } : { buffer, size: 32 },
+                resource: binding ? { buffer } : { buffer, size: 64 },
               })),
             })
             known.set(index, group)

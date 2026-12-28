@@ -33,7 +33,7 @@ const much = 0.06,
  * What the eye passes by more than this share of its distance is drawn whole, as after a leap: from
  * there one sees other leaves.
  */
-const past = 0.1
+export const past = 0.1
 /**
  * With more dots of the picture to a block than this a piece is always drawn whole. It costs little
  * for what one sees of it, and a wall that comes out from behind a trunk would come in patches.
