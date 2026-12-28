@@ -46,7 +46,9 @@ export function furniture(f: Form) {
   for (const tree of bays) bay(f, tree)
   // White heads no wider than a hand sit among the leaves at the top of each bush (A45638S).
   for (const [x, z, r, h] of hydrangeas) {
-    const n = Math.round(44 * r)
+    // The one behind the last bay had few and small heads (A45638S).
+    const small = z < -10 && x > 0
+    const n = Math.round((small ? 26 : 44) * r)
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
         q = 0.7 * r * Math.sqrt((i + 0.3) / n)
@@ -57,7 +59,7 @@ export function furniture(f: Form) {
           0.09 + h * (1 - 0.42 * (q / r) ** 2) + 0.07 * f.random(),
           z + q * Math.sin(a),
         ],
-        0.05 + 0.03 * f.random(),
+        (small ? 0.65 : 1) * (0.05 + 0.03 * f.random()),
         whites,
       )
     }
@@ -465,26 +467,35 @@ export function espagneGarden() {
     [2.95, -13.8, 0.2, 0.86],
     [2.58, -13.78, 0.18, 0.8],
   ])
-  // A bed in the grass to the east, between the two animals: low plants with pale leaves close
-  // together, and rounded dull pink heads, most of them towards the far end (A45638S).
+  // A patch in the grass to the east, between the two animals: low plants with pale leaves, and
+  // rounded dull pink heads at the far end and along the walk. Its outline and the strip of bare
+  // earth past the far animal are read on the ground of A45638S.
   const leafy: Seedling[] = [],
     pink: Seedling[] = []
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 130; i++) {
     const [u, v, k] = [(i * 0.618034) % 1, (i * 0.7548777) % 1, (i * 0.37) % 1]
+    const z = -6 - 3 * u,
+      wide = 0.78 * Math.sin(Math.PI * (0.12 + 0.76 * u)) ** 0.6
+    // Plants stand lower towards the grass.
+    const edge = 1 - 0.35 * Math.abs(2 * v - 1) ** 3
     const plant = {
-      x: 9.65 - 1.2 * u + 1.05 * (v - 0.5),
-      y: 0.04,
-      z: -5.7 - 2.9 * u,
-      size: 0.9 + 0.3 * k,
-      height: 0.95 + 0.35 * k,
+      x: 9.25 + 0.12 * u + wide * (2 * v - 1),
+      y: 0.02,
+      z,
+      size: (0.58 + 0.22 * k) * edge,
+      height: (0.5 + 0.26 * k) * edge,
       turn: 2.4 * i,
       colour: [0xe0b9c2, 0xe8cbd0, 0xd6a6b2][i % 3],
     }
-    ;(k < 0.2 + 0.45 * u ? pink : leafy).push(plant)
+    ;(k < 0.55 - 0.5 * u + 0.25 * v ? pink : leafy).push(plant)
   }
   grow('foliage', leafy)
   grow('pelargonium', pink)
   soil([...leafy, ...pink], 0.12)
+  soil(
+    Array.from({ length: 12 }, (_, i) => ({ x: 10.45 - 0.035 * i, z: -4.3 - 0.24 * i })),
+    0.2,
+  )
   // Geraniums that hang from the terraces, and thin climbers by the balconies.
   for (const s of [-1, 1]) {
     group(s * 7.05, 0, -0.93, s * 90, () =>
@@ -508,9 +519,10 @@ export function espagneGarden() {
       0.05,
       'baySprig',
     )
-  // Before the east wall, cut level by hand, with a gap for the window between.
-  hedge(7.9, -4.05, 0.56, 2.5, 0.95)
-  hedge(7.9, -8.6, 0.56, 3.1, 1.05)
+  // Before the east wall, cut level by hand long ago, with a gap for the window between.
+  // Shoots of a summer stand over the cut (A45638S).
+  looseHedge(7.86, -5.3, -2.8, 0.54, 0.82)
+  looseHedge(7.86, -10.1, -7.05, 0.54, 1.02)
   // It turns the corner behind the last bay (A45637, A45638S).
   hedge(7.74, -10.32, 0.88, 0.5, 1.05)
   hedge(7.86, -6.4, 0.4, 1.1, 0.4)
