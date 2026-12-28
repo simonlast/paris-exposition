@@ -14,21 +14,26 @@ def split(v,f,need,long): # every long edge of the needed faces cut in half, nei
         k=(c==1)&(M[:,t]>=0);a,y=np.roll(f[k],-t,1).T,M[k,t];o+=[np.c_[a[0],y,a[2]],np.c_[y,a[1],a[2]]]
         k=(c==2)&(M[:,t]<0);a,y=np.roll(f[k],-t,1).T,np.roll(M[k],-t,1).T;o+=[np.c_[a[0],a[1],y[1]],np.c_[a[0],y[1],y[2]],np.c_[y[2],y[1],a[2]]]
     return v,np.concatenate(o),int(b.sum())
-def near(v,f):c=U(v)[f].mean(1);return ((v[f][:,:,1].min(1)>.009)|((c[:,2]>.12)&(v[f][:,:,1].min(1)>.0012)))&((c[:,1]>.66)|((c[:,2]>.12)&(c[:,1]<.56)&(np.abs(c[:,0])<.16)))
+def near(v,f):c=U(v)[f].mean(1);return ((v[f][:,:,1].min(1)>.009)|((c[:,2]>.12)&(v[f][:,:,1].min(1)>.0012)))&((c[:,1]>.66)|((c[:,2]>.12)&(c[:,1]<.56)&(np.abs(c[:,0])<.16))|((c[:,1]<.30)&(c[:,2]>-.03)))
 for _ in range(3):
     v,f,cutn=split(v,f,near(v,f),.0010);print('edges cut',cutn)
 m=trimesh.Trimesh(v,f,process=False);import scipy.sparse as ss
 E=m.edges_unique;A=ss.coo_matrix((np.ones(len(E)*2),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(len(v),)*2).tocsr();A=ss.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
 free=sm((v[:,1]-.006)/.006)[:,None]
+soft=(sm((.20-U(v)[:,1])/.05)*sm((U(v)[:,2]-.02)/.06)*sm((.235-U(v)[:,2])/.03))[:,None]*free*.5 # cloth-like folds along the feet go, locks are cut below
+for _ in range(160):v=v+soft*(A@v-v)
 for _ in range(8):v=v+.5*free*(A@v-v);v=v-.52*free*(A@v-v) # the steps of the grid and of the cuts go
 u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];o0=-np.linalg.inv(P[:,:3])@P[:,3]
 for p in((182.5,93),(241,92)):
     e=((q-p)/[15,18]);e=np.sqrt((e**2).sum(1));ok=(u[:,1]>.72)&(u[:,2]>.02);ring=ok&(e>1)&(e<1.75);B=lambda q:np.c_[np.ones(len(q)),(q-p)/15,((q-p)/15)**2,np.prod((q-p)/15,1)]
     dist=np.linalg.norm(u-o0,axis=1);co=np.linalg.lstsq(B(q[ring]),dist[ring],rcond=None)[0];j=np.where(ok&(e<1.2))[0];to=B(q[j])@co;w=1-sm((e[j]-.8)/.4);v[j]+=((u[j]-o0)/dist[j][:,None]*((to-dist[j])*w)[:,None])*k
 u=U(v);e=np.min([np.sqrt((((q-p)/[15,18])**2).sum(1)) for p in((182.5,93),(241,92))],0);j=((u[:,1]>.72)&(u[:,2]>.02)&(e<1.5))[:,None]*.5
-for _ in range(60):v=v+j*(A@v-v)
+for _ in range(260):v=v+j*(A@v-v)
+u=U(v);bk=(u[:,1]>.05)&(u[:,1]<.32)&(np.abs(u[:,0])<.1)&(u[:,2]<np.quantile(u[:,2],.12)) # a small spur low on the back that no photograph shows
+w=(bk*sm((.32-u[:,1])/.06)*sm((u[:,1]-.05)/.05)*sm((.1-np.abs(u[:,0]))/.04))[:,None]*.5
+for _ in range(700):v=v+w*(A@v-v)
 # the jaw is broader than the photo model made it
-u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];w=np.exp(-((q[:,1]-203)/11)**2)*sm((u[:,2]-.03)/.06)*(u[:,1]>.6);v[:,0]+=.0052*np.tanh((q[:,0]-216)/14)*w
+u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];w=np.exp(-((q[:,1]-203)/11)**2)*sm((u[:,2]-.03)/.06)*(u[:,1]>.6);v[:,0]+=.0026*np.tanh((q[:,0]-216)/14)*w
 u=U(v)
 kn=(u[:,1]>.30)&(u[:,1]<.60)&(u[:,2]>.06)&(np.abs(u[:,0])<.105);i=np.where(kn)[0]
 near2=np.where((q[i,0]>195.5)&(q[i,0]<245.5),.86,1.)*np.minimum(np.abs(q[i,0]-195.5),np.abs(q[i,0]-245.5));v[i,1]-=.0115*np.clip(near2/25,0,1.1)**2.4*sm((374-q[i,1])/34)*sm((u[i,2]-.06)/.05)*sm((.105-np.abs(u[i,0]))/.018)
@@ -51,7 +56,7 @@ spot((215.5,175),-.5,1.4,3.)
 for x in(206,224):spot((x,166.8),-1.3,2.1,1.5)
 fr=[(163,124),(172,118),(186,112.5),(196,111),(215,110.6),(232,111),(244,112),(258,117),(268,124)];fl=line(fr);rf=np.random.default_rng(8);t=np.r_[0,np.cumsum(rf.uniform(18,32,40))];t=t[t<len(fl)-6].astype(int);zz=[]
 for a,b in zip(t[:-1],t[1:]):
-    h=rf.uniform(.2,.9);zz+=[fl[a]-[0,h],fl[(a+b)//2]+[0,h*.8]];cut([fl[a]+[0,.6],fl[a]-[rf.uniform(-.8,.8),7],fl[a]-[rf.uniform(-1,1),rf.uniform(12,20)]],-1.25,1.0,14.)
+    h=rf.uniform(0,.35);zz+=[fl[a]-[0,h],fl[(a+b)//2]+[0,h*.8]];cut([fl[a]+[0,.6],fl[a]-[rf.uniform(-.8,.8),7],fl[a]-[rf.uniform(-1,1),rf.uniform(12,20)]],-1.2,1.2,14.)
 zz=np.array(zz);cut(zz+[0,1.2],-1.0,1.35);cut(zz-[0,1.8],.6,1.5);cut([(163.5,125),(160.5,140),(161,152),(163,164)],-1.0,1.3);cut([(267,125),(269.5,140),(269,152),(267,164)],-1.0,1.3)
 # collarbones, the hollows above them, the two cords of the neck and the pit between
 nk=(u[:,1]>.5)&(u[:,1]<.72)&(see>0)
@@ -81,7 +86,7 @@ b=sm((u[i,1]-.31)/.10)*sm((u[i,2]-np.median(u[c,2])+.10)/.05);out[i]-=2.6*np.exp
 i=np.where(low)[0]
 for x in(194.5,246):out[i]+=3.*np.exp(-(((q[i]-(x,352))/(19,24))**2).sum(1)**1.5)*see[i]
 # the upper hand: four fingers, thumb
-for p in([(216.5,497),(230,512),(243.5,527)],[(206.5,504.5),(220,519),(234,534)],[(196.5,509),(208,522),(221,537)]):cut(p,-3.4,1.5,7.,low)
+for p in([(216.5,497),(230,512),(243.5,527)],[(206.5,504.5),(220,519),(234,534)],[(196.5,509),(208,522),(221,537)]):cut(p,-4.6,1.35,5.,low)
 for p in([(221,494),(234,508.5),(246,522)],[(212,502),(226,516.5),(239,531)],[(202.5,508),(215,521.5),(228,536)],[(192.5,512),(202,525),(213,538)]):cut(p,1.5,2.9,6.,low);spot(p[0],.8,3.5,3.5,low)
 cut([(212,468),(224,473),(237,479),(247.5,486)],1.7,3.2,6.,low);cut([(219,480),(229,487.5),(239,493),(246,493)],-2.6,1.9,5.,low);cut([(222,484),(230,493),(240,504.5),(249,515.5)],-2.8,1.6,6.,low)
 shins=np.zeros((2440,1720),'u1');cv2.fillPoly(shins,[(np.array([(172,322),(270,322),(267,350),(259,385),(243,430),(229,452),(203,452),(194,430),(181,385),(171,350)])*4).astype('i4')],255);shins=cv2.GaussianBlur(shins.astype('f4')/255,(0,0),9)
@@ -89,28 +94,53 @@ def fur(c,r,ang,gap,deep,lo=low,bend=0.,to=None):
     i=np.where(lo)[0];p=q[i]-c;e=((p/r)**2).sum(1);mk=sm((1.25-e)/.6)*np.clip(shins[np.clip((q[i,1]*4).astype(int),0,2439),np.clip((q[i,0]*4).astype(int),0,1719)]*2-1,0,1);t=np.radians(ang)+bend*p[:,0]/r[0];s=-p[:,0]*np.sin(t)+p[:,1]*np.cos(t);l=p[:,0]*np.cos(t)+p[:,1]*np.sin(t)
     if to is not None:p2=q[i]-to;l=np.hypot(p2[:,0],p2[:,1]);s=np.arctan2(p2[:,0],-p2[:,1])*34
     s=s+2.4*(noise(np.c_[p/12+20,p[:,0]*0])-.5)*2;a=ridge(s/gap+.8*noise(np.c_[p/6+40,p[:,0]*0+2]));b=.45+.9*noise(np.c_[s/gap*.9+50,l/(6.5 if to is not None else 13)+20,l*0]);a=.7*a+.3*ridge(s/gap*2.3+noise(np.c_[p/5+30,p[:,0]*0+7]));out[i]+=deep*a*b*mk*see[i]
-fur((194,352),(24,29),62,4.6,.75,to=(197,391));fur((247,352),(24,29),118,4.6,.75,to=(242,391));fur((219,420),(34,42),90,4.4,.42)
+rk=np.random.default_rng(21);fell=low&(np.abs(u[:,0]-xc)<.085)&(shins[np.clip((q[:,1]*4).astype(int),0,2439),np.clip((q[:,0]*4).astype(int),0,1719)]>.45)
+def tuft(p,ang,ln,deep,wide,where,bend=.35):
+    t=np.radians(ang);d=np.array([np.cos(t),np.sin(t)]);o=np.array([-d[1],d[0]]);p=np.array(p,float);c=p+d*ln*.5+o*ln*bend*.35;e=p+d*ln;m=where&(np.abs(q-c).max(1)<ln*.7+8);cut([p,c,e],-deep,wide,2.2,m);cut(np.array([p,c,e])+o*wide*1.9,deep*.65,wide*1.25,2.2,m)
+for cx,sg in((195.5,1),(245.5,-1)):
+    for gy in np.arange(328,374,5.6):
+        for gx in np.arange(-23,24,4.3):
+            if (gx/25)**2+((gy-349)/28)**2>1:continue
+            side=gx/25;tuft((cx+gx+rk.uniform(-1.6,1.6),gy+rk.uniform(-2,2)),90-side*38+rk.uniform(-16,16),rk.uniform(10,17),rk.uniform(.35,.8),.95,fell,rk.choice([-1,1])*rk.uniform(.1,.5))
+fur((219,420),(34,42),90,4.4,.42)
 hoof=low&(u[:,1]<.15);flute=out.copy()
 for x in(184.5,196,206,214.5,223.5,232.5,241):cut([(x+.5,541),(x,555),(x-.6,572)],-2.9,1.7,3.,hoof)
 for x in(190,201,210.5,219,228,237,248):cut([(x+.3,543),(x,556),(x-.3,572)],1.1,3.0,3.,hoof)
 for p in([(178,514),(182,527),(188,540)],[(185,519),(190,530),(196,541)],[(192,524),(198,534),(204,542)],[(256,505),(251,520),(247,538)],[(263,510),(258,526),(254,541)]):cut(p,-2.0,1.5,5.,hoof);cut(np.array(p)+[3.6,-1.],1.2,2.0,5.,hoof)
 cut([(180,541),(192,543.5),(206,544),(220,544),(236,543.5),(252,541)],-1.5,1.5,6.,hoof)
 flute=out-flute
+# the two sides, each through its own photograph
+C2=np.load('o/cams2.npz')
+def look(name):
+    global q,see
+    p=C2[name];q=u@p[:,:3].T+p[:,3];q=q[:,:2]/q[:,2:];o=(-np.linalg.inv(p[:,:3])@p[:,3])*k+sh;d=o-v;d/=np.linalg.norm(d,axis=1)[:,None];c=(n*d).sum(1);w=np.where((c>.1)&(u[:,1]<.5))[0];h=rt.intersects_any(v[w]+n[w]*.0012+d[w]*.0008,d[w]);see=np.zeros(len(v));see[w]=np.where(h,0,sm((c[w]-.1)/.25))
+side=out*0;keep=out;out=side;front0=(q,see)
+look('s03');leg=(see>0)&(u[:,1]<.45)
+cut([(338,440),(302,467),(264,503),(230,537),(186,553)],-6.5,8.5,40.,leg);cut([(345,466),(303,500),(262,540),(232,562)],3.6,11.,40.,leg);cut([(352,498),(336,532),(324,568),(318,606)],-2.6,4.5,20.,leg);cut([(318,500),(306,535),(286,566),(250,586)],-2.0,8.,40.,leg)
+for i,(a,b,c) in enumerate([((374,520),(358,548),(340,570)),((366,518),(350,542),(334,560)),((380,528),(366,556),(350,577)),((356,512),(343,530),(331,545))]):cut([a,b,c],-1.1,1.5,6.,leg);cut(np.array([a,b,c])+[3.6,1.5],1.1,2.,6.,leg)
+for x in np.arange(338,520,6.4):
+    for y,ln in((568,17),(589,18)):tuft((x+rk.uniform(-2.5,2.5),y+rk.uniform(-4,4)),92+rk.uniform(-20,26),ln*rk.uniform(.75,1.2),rk.uniform(.5,1.15),1.35,leg,rk.uniform(-.2,.6))
+look('s04');leg=(see>0)&(u[:,1]<.45)
+cut([(742,410),(766,440),(797,480),(823,512),(862,540)],-6.5,8.,40.,leg);cut([(728,432),(760,468),(795,508),(826,548)],3.6,10.5,40.,leg);cut([(700,470),(716,502),(742,545),(752,575)],-2.6,4.5,20.,leg)
+for a,b,c in[((702,498),(716,503),(733,500)),((705,508),(720,514),(738,513)),((707,518),(722,526),(740,526)),((709,528),(723,537),(741,540)),((710,538),(720,546),(734,550))]:cut([a,b,c],-1.1,1.5,6.,leg);cut(np.array([a,b,c])+[0,3.8],1.1,2.,6.,leg)
+for x in np.arange(562,705,6.2):
+    for y,ln in((541,15),(560,16)):tuft((x+rk.uniform(-2.5,2.5),y+rk.uniform(-4,4)),88+rk.uniform(-26,20),ln*rk.uniform(.75,1.2),rk.uniform(.5,1.15),1.35,leg,rk.uniform(-.6,.2))
+q,see=front0;out=keep+side
 out=.4*out+.6*(A@(A@out));front=hoof&(u[:,2]>.12);out*=np.where(front,sm((v[:,1]-.0005)/.003),sm((v[:,1]-.004)/.010));v2=v+n*out[:,None]*1e-3;print('deepest, highest mm',out.min().round(2),out.max().round(2))
 def horn(base,mid,tip,r):
     c=[];iM=np.linalg.inv(P[:,:3]);o=-iM@P[:,3];w=np.where((u[:,1]>.7)&(see>.0))[0]
     root=u[w[np.argmin(((q[w]-base)**2).sum(1))]];far=(P[:,:3]@root+P[:,3])[2];back=(root-o)/np.linalg.norm(root-o)
-    for p,lift in((base,-.016),(mid,.012),(tip,.020)):c.append(iM@(np.array([*p,1.])*far)+o-back*lift)
+    for p,lift in((base,-.016),(mid,.008),(tip,.010)):c.append(iM@(np.array([*p,1.])*far)+o-back*lift)
     c=np.array(c);t=np.linspace(0,1,56)[:,None];C=(1-t)**2*c[0]+2*t*(1-t)*c[1]+t*t*c[2];T=np.gradient(C,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];X=np.cross(T,back);X/=np.linalg.norm(X,axis=1)[:,None];Y=np.cross(T,X)
-    a=np.linspace(0,2*np.pi,40,endpoint=False);R=r*(1-.62*t)*np.sqrt(np.clip(1-((t-.86)/.14).clip(0)**2,.0,1))*(1+.014*np.sin(t*30));V=(C[:,None]+R[:,:,None]*(np.cos(a)[None,:,None]*X[:,None]+np.sin(a)[None,:,None]*Y[:,None])).reshape(-1,3)
+    a=np.linspace(0,2*np.pi,40,endpoint=False);R=r*(1-.6*t)*np.sqrt(np.clip(1-((t-.86)/.14).clip(0)**2,.0,1))*(1+.028*np.sin(t*17+np.cos(a)[None]*.0)*(t>.1));V=(C[:,None]+R[:,:,None]*(np.cos(a)[None,:,None]*X[:,None]+np.sin(a)[None,:,None]*Y[:,None])).reshape(-1,3)
     F=[]
     for i in range(55):
         for j in range(40):a0,a1,b0,b1=i*40+j,i*40+(j+1)%40,(i+1)*40+j,(i+1)*40+(j+1)%40;F+=[(a0,b0,a1),(a1,b0,b1)]
     F=np.array(F+[(j,(j+1)%40,len(V)) for j in range(40)]+[(55*40+(j+1)%40,55*40+j,len(V)+1) for j in range(40)]);V=np.r_[V,C[:1],C[-1:]];g=trimesh.Trimesh(V,F,process=False);F=F if g.volume>0 else F[:,::-1]
     return V*k+sh,F
 px=1/np.linalg.norm(P[0,:3])*np.abs((P[:,:3]@np.array([0,.8,.1])+P[:,3])[2])
-for h in(((194.5,108),(189,94),(180.5,83)),((239.5,108),(243.5,94),(249.5,83))):
-    V,F=horn(*h,7.6*px);import manifold3d as M;mk=lambda v,f:M.Manifold(M.Mesh64(np.asarray(v,'f8'),np.asarray(f,'u8')))
+for h in(((194.5,108),(188.5,96),(182,86)),((239.5,108),(243.5,96),(248,86))):
+    V,F=horn(*h,7.4*px);import manifold3d as M;mk=lambda v,f:M.Manifold(M.Mesh64(np.asarray(v,'f8'),np.asarray(f,'u8')))
     if h[0][0]<200:whole=mk(v2,f);print('body',whole.status(),whole.num_tri())
     g=mk(V,F);print('horn',g.status(),g.num_tri());whole=whole+g
 q3=whole.to_mesh64();v2,f=np.array(q3.vert_properties)[:,:3],np.array(q3.tri_verts).astype('i4');print('joined',len(f))
