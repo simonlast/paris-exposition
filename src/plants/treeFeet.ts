@@ -38,7 +38,7 @@ function heap() {
 
 export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z: number; r: number }[]) {
   const sites = trees
-    .filter((t) => !t.lift && !t.garden && t.height > 7)
+    .filter((t) => !t.lift && !t.garden && !t.bare && t.height > 7)
     .map(({ x, z, height, angle }) => ({
       x,
       z,

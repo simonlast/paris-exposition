@@ -11,7 +11,7 @@ import { fromHome, gangway, house, upper, walkLevel } from '../../world/sunkenGa
 // right one shows, edge on. Its openings are those of the plan. The left side, the back and the
 // roof behind the gable are inferred, and the doors are shut.
 const ochre = 0xc79340,
-  light = 0xd9b26a,
+  cap = 0xe7d6aa,
   white = 0xe6dfcf,
   oak = 0x8a5a2c,
   dark = 0x1c1a17,
@@ -132,7 +132,7 @@ const arch = { from: 3.72, to: 5.18, low: 2.66, spring: 3.2 }
 const doors = { from: 3.62, to: 5.28, low: floor, high: 2.36 }
 
 function walls(f: Form) {
-  f.use('limewash', ochre)
+  f.use('plaster', ochre)
   const front = (s: number, y: number): XYZ => {
     // The corners are rounded.
     const e = Math.max(0, Math.abs(s) - (half - 0.16)) / 0.16
@@ -197,7 +197,7 @@ function walls(f: Form) {
     f.quad([c, d - 0.5, -0.34], [a, b - 0.5, -0.34], [a, b - 0.02, -0.34], [c, d - 0.02, -0.34])
     f.use('zinc', 0xa9a294)
     f.quad([a, b - 0.3, -0.34], [c, d - 0.3, -0.34], [c, d - 0.3, -deep], [a, b - 0.3, -deep])
-    f.use('limewash', ochre)
+    f.use('plaster', ochre)
   }
   // From the eave of the bay in to the roof.
   for (const [s, t] of range(0.2, deep - 0.14, 20).flatMap((s, i, all) =>
@@ -206,8 +206,8 @@ function walls(f: Form) {
     const [a, b] = [right(s, eave(s)), right(t, eave(t))]
     f.quad(a, b, [half - 0.2, 5.6, b[2]], [half - 0.2, 5.6, a[2]])
   }
-  // Two pale caps on the shoulders.
-  f.use('limewash', white)
+  // Two pale caps on the shoulders, cream beside the white of the seat.
+  f.use('plaster', cap)
   for (const [x, top] of [
     [-1.93, 6.55],
     [2.68, 6.9],
@@ -276,14 +276,25 @@ function walls(f: Form) {
       )
     f.bar([x(a, 3) + 0.03, arch.spring, -0.14 - a], [x(b, 3) + 0.03, arch.spring, -0.14 - b], 0.05)
     // The balcony before them, a low wall on a slab.
-    f.use('limewash', ochre)
+    f.use('plaster', ochre)
     const edge = (k: number, out: number, y: number): XYZ => {
       const t = Math.PI * k
       return [half + 1.0 + out * Math.sin(t), y, -4.6 + 1.75 * Math.cos(t)]
     }
-    for (let i = 0; i < 14; i++) {
-      const [k, l] = [i / 14, (i + 1) / 14]
-      f.quad(edge(k, 1.02, -0.35), edge(l, 1.02, -0.35), edge(l, 1.02, 1.33), edge(k, 1.02, 1.33))
+    const out = (k: number) => {
+      const [a, b] = [1.75 * Math.sin(Math.PI * k), 1.02 * Math.cos(Math.PI * k)]
+      return new Vector3(a, 0, b).normalize()
+    }
+    for (let i = 0; i < 28; i++) {
+      const [k, l] = [i / 28, (i + 1) / 28]
+      const [a, b, c, d] = [
+        edge(k, 1.02, -0.35),
+        edge(l, 1.02, -0.35),
+        edge(l, 1.02, 1.33),
+        edge(k, 1.02, 1.33),
+      ]
+      f.tri(a, b, c, [out(k), out(l), out(l)], [3 * k, -0.35, 3 * l, -0.35, 3 * l, 1.33])
+      f.tri(a, c, d, [out(k), out(l), out(k)], [3 * k, -0.35, 3 * l, 1.33, 3 * k, 1.33])
       f.quad(edge(l, 0.88, 0.1), edge(k, 0.88, 0.1), edge(k, 0.88, 1.33), edge(l, 0.88, 1.33))
       f.quad(edge(k, 1.02, 1.33), edge(l, 1.02, 1.33), edge(l, 0.88, 1.33), edge(k, 0.88, 1.33))
       f.tri([half + 0.9, 0.1, -4.6], edge(k, 1, 0.1), edge(l, 1, 0.1))
@@ -295,7 +306,7 @@ function walls(f: Form) {
     for (const z of [-5.2, -4.7]) f.box(-half + 0.2, floor + 0.2, z, 0.04, 1.7, 0.36)
   }
   // The spout at the corner of the roof and the iron scroll that held a lamp.
-  f.use('limewash', ochre)
+  f.use('plaster', ochre)
   f.tube(
     [
       [3.36, 5.4, -0.1],
@@ -329,28 +340,30 @@ function walls(f: Form) {
 // The porch goes a metre and a half into the house, to three glazed doors.
 function porchRoom(f: Form) {
   const { left, right, back, high } = porch
-  f.use('limewash', ochre)
+  f.use('plaster', ochre)
   f.quad([left, floor, 0], [left, floor, back], [left, high, back], [left, high, 0])
   f.quad([right, floor, back], [right, floor, 0], [right, high, 0], [right, high, back])
   f.quad([left, high, back], [right, high, back], [right, high, 0], [left, high, 0])
   f.quad([left, 2.2, back], [right, 2.2, back], [right, high, back], [left, high, back])
   f.use('stone', 0xb9a98a)
   f.quad([left, floor, 0], [right, floor, 0], [right, floor, back], [left, floor, back])
-  f.use('pane', dark)
-  f.quad(
-    [left, floor, back - 0.05],
-    [right, floor, back - 0.05],
-    [right, 2.2, back - 0.05],
-    [left, 2.2, back - 0.05],
-  )
-  f.use('wood', oak, 0.75)
+  // The room behind is nearly black in A45450. Under the panes the doors are closed with boards.
+  for (const [finish, tone, y0, y1, z] of [
+    ['plaster', 0x12100d, floor, 2.2, back - 0.12],
+    ['pane', dark, 0.9, 2.2, back - 0.05],
+    ['wood', 0x9a6a30, floor, 0.9, back - 0.03],
+  ] as const) {
+    f.use(finish, tone)
+    f.quad([left, y0, z], [right, y0, z], [right, y1, z], [left, y1, z])
+  }
+  f.use('wood', 0x9a6a30, 0.9)
   for (const x of [left + 0.05, -0.41, 0.07, 0.85, right - 0.05]) f.box(x, floor, back, 0.1, 2.02, 0.09)
   for (const y of [floor, 0.86, 2.12]) f.box((left + right) / 2, y, back, right - left, 0.09, 0.08)
 }
 const rim = (r: number, a: number, y: number): XYZ => [middle + r * Math.cos(a), y, r * Math.sin(a)]
 // The quarter dome over the porch: a ring, five ribs, and glass painted with birds between leaves.
 const dome = { foot: 2.7, rise: 1.77, r: 1.96, under: 2.43 }
-const ribs = [0.06, 0.93, Math.PI / 2, Math.PI - 0.93, Math.PI - 0.06]
+const ribs = [0.06, 0.968, Math.PI / 2, Math.PI - 0.968, Math.PI - 0.06]
 const shell = (a: number, b: number, more = 0): XYZ => [
   middle + (dome.r + more) * Math.cos(b) * Math.cos(a),
   dome.foot + (dome.rise + more) * Math.sin(b),
@@ -358,11 +371,21 @@ const shell = (a: number, b: number, more = 0): XYZ => [
 ]
 function cover(f: Form) {
   const n = 40
-  f.use('limewash', light, 0.96)
+  // Ring and ribs have the ochre of the wall (A45450), and are round, without a corner.
+  f.use('plaster', ochre)
+  const round = (q: XYZ[], n: XYZ[]) => {
+    const m = n.map((v) => new Vector3(...v).normalize())
+    f.tri(q[0], q[1], q[2], [m[0], m[1], m[2]])
+    f.tri(q[0], q[2], q[3], [m[0], m[2], m[3]])
+  }
   for (let i = 0; i < n; i++) {
     const [a, b] = [(Math.PI * i) / n, (Math.PI * (i + 1)) / n]
     const [out, ins] = [2.12, 1.8]
-    f.quad(rim(out, b, dome.under), rim(out, a, dome.under), rim(out, a, 2.68), rim(out, b, 2.68))
+    const [na, nb]: XYZ[] = [a, b].map((t): XYZ => [Math.cos(t), 0, Math.sin(t)])
+    round(
+      [rim(out, b, dome.under), rim(out, a, dome.under), rim(out, a, 2.68), rim(out, b, 2.68)],
+      [nb, na, na, nb],
+    )
     f.quad(rim(out, b, 2.68), rim(out, a, 2.68), rim(ins, a, 2.72), rim(ins, b, 2.72))
     f.quad(
       rim(out, a, dome.under),
@@ -383,7 +406,12 @@ function cover(f: Form) {
     const steps = range(0, 1.5, 18)
     for (let k = 1; k < steps.length; k++) {
       const [s, t] = [steps[k - 1], steps[k]]
-      f.quad(spot(s, 1, 0.07), spot(s, -1, 0.07), spot(t, -1, 0.07), spot(t, 1, 0.07))
+      const [ns, nt]: XYZ[] = [s, t].map((v): XYZ => [
+        Math.cos(v) * Math.cos(a),
+        (Math.sin(v) * dome.r) / dome.rise,
+        Math.cos(v) * Math.sin(a),
+      ])
+      round([spot(s, 1, 0.07), spot(s, -1, 0.07), spot(t, -1, 0.07), spot(t, 1, 0.07)], [ns, ns, nt, nt])
       for (const e of [1, -1]) {
         const q: XYZ[] = [spot(s, e, 0.07), spot(t, e, 0.07), spot(t, e, -0.06), spot(s, e, -0.06)]
         if (e > 0) q.reverse()
@@ -398,13 +426,13 @@ function cover(f: Form) {
   for (let i = 1; i < ribs.length; i++) {
     const [a, b] = [ribs[i - 1], ribs[i]]
     const slim = 0.011
-    for (const t of [0.27, 0.51, 0.74])
+    for (const t of [0.303, 0.5, 0.697])
       f.tube(
         range(0, 1.12, 9).map((s) => shell(a + (b - a) * t, s, 0.004)),
         slim,
         4,
       )
-    for (const s of [0.115, 0.335, 0.47, 0.7, 0.83])
+    for (const s of [0.143, 0.395, 0.528, 0.777, 0.912])
       f.tube(
         range(a, b, 7).map((t) => shell(t, s, 0.004)),
         slim,
@@ -438,41 +466,45 @@ export function homeGlass() {
         }
     }
   }
-  paper('home-dome', p, uv, index, { tone: 0x8f8a80, glaze: true })
+  paper('home-dome', p, uv, index, { tone: 0x4d4a43 })
 }
 
 const seat = { r: 1.78, wall: 0.16, planter: 2.34 }
 // Where the four posts stand on the round of the seat.
 const posts = [1.094, 1.6, 2.067, 2.508]
+// A strip of a round wall about the middle, from one bearing to the next, lit as a true round.
+function curved(f: Form, r: number, a: number, b: number, low: P, high: P, inner = false) {
+  const n = (t: number) => {
+    const [p, q] = [rim(1, t, 0), rim(2, t, 0)]
+    const s = inner ? -1 : 1
+    return new Vector3(s * (q[0] - p[0]), 0, s * (q[2] - p[2]))
+  }
+  const [s, t] = inner ? [a, b] : [b, a]
+  const [ls, lt, hs, ht] = inner
+    ? [low[0], low[1], high[0], high[1]]
+    : [low[1], low[0], high[1], high[0]]
+  const [u, v] = [-r * a, -r * b].sort((p, q) => p - q)
+  const [p, q, w, o] = [rim(r, s, ls), rim(r, t, lt), rim(r, t, ht), rim(r, s, hs)]
+  f.tri(p, q, w, [n(s), n(t), n(t)], [u, ls, v, lt, v, ht])
+  f.tri(p, w, o, [n(s), n(t), n(s)], [u, ls, v, ht, u, hs])
+}
 function deck(f: Form) {
   const n = 36
   const arc = (from: number, to: number, count: number, fn: (a: number, b: number) => void) =>
     range(from, to, count).forEach((b, i, all) => i && fn(all[i - 1], b))
   // The round terrace stands in the pond, ochre with a pale edge.
   arc(0, Math.PI, n, (a, b) => {
-    f.use('limewash', ochre)
-    f.quad(
-      rim(round, b, bed),
-      rim(round, a, bed),
-      rim(round, a, terrace - 0.05),
-      rim(round, b, terrace - 0.05),
-    )
+    f.use('plaster', ochre)
+    curved(f, round, a, b, [bed, bed], [terrace - 0.05, terrace - 0.05])
     f.use('stone', white, 0.95)
-    f.quad(
-      rim(round + 0.03, b, terrace - 0.05),
-      rim(round + 0.03, a, terrace - 0.05),
-      rim(round + 0.03, a, terrace),
-      rim(round + 0.03, b, terrace),
-    )
+    curved(f, round + 0.03, a, b, [terrace - 0.05, terrace - 0.05], [terrace, terrace])
     f.tri([middle, terrace, 0], rim(round + 0.03, b, terrace), rim(round + 0.03, a, terrace))
   })
   // The seat before the porch, a step up, in a white wall with a planter at its foot.
   const [from, to] = [0.96, Math.PI - 0.96]
   f.use('limewash', white)
   const face = (r: number, low: number, high: number, a: number, b: number, inner = false) =>
-    inner
-      ? f.quad(rim(r, a, low), rim(r, b, low), rim(r, b, high), rim(r, a, high))
-      : f.quad(rim(r, b, low), rim(r, a, low), rim(r, a, high), rim(r, b, high))
+    curved(f, r, a, b, [low, low], [high, high], inner)
   arc(from, to, 20, (a, b) => {
     face(seat.r, terrace, 0.33, a, b)
     face(seat.r - seat.wall, floor, 0.33, a, b, true)
@@ -540,12 +572,15 @@ function deck(f: Form) {
       x,
       z,
       [
-        [0.3, 0.2],
-        [0.4, 0.165],
-        [0.55, 0.155],
-        [1.1, 0.15],
-        [1.18, 0.13],
-        [1.23, 0.08],
+        [0.3, 0.21],
+        [0.36, 0.195],
+        [0.42, 0.183],
+        [0.5, 0.175],
+        [0.7, 0.168],
+        [1.08, 0.165],
+        [1.15, 0.153],
+        [1.2, 0.125],
+        [1.232, 0.08],
         [1.245, 0],
       ],
       16,
@@ -565,25 +600,15 @@ function deck(f: Form) {
       f.tube([rim(seat.r - 0.08, t, 0.42), rim(seat.r - 0.08, t, 0.98)], 0.007, 4)
   })
   // The high wall that closes the terrace on the right, round at its end.
-  f.use('limewash', ochre)
+  f.use('plaster', ochre)
   const high = (a: number) => {
     const t = clamp((0.84 - a) / 0.16)
     return terrace + 0.42 + 0.44 * Math.sqrt(1 - (1 - t) ** 2)
   }
   arc(-0.02, 0.84, 17, (a, b) => {
     const [p, q] = [high(a), high(b)]
-    f.quad(
-      rim(round + 0.04, b, bed),
-      rim(round + 0.04, a, bed),
-      rim(round + 0.04, a, p),
-      rim(round + 0.04, b, q),
-    )
-    f.quad(
-      rim(round - 0.14, a, terrace),
-      rim(round - 0.14, b, terrace),
-      rim(round - 0.14, b, q),
-      rim(round - 0.14, a, p),
-    )
+    curved(f, round + 0.04, a, b, [bed, bed], [p, q])
+    curved(f, round - 0.14, a, b, [terrace, terrace], [p, q], true)
     f.quad(
       rim(round + 0.04, b, q),
       rim(round + 0.04, a, p),
@@ -656,9 +681,13 @@ function bridge(f: Form) {
   const { top, start, foot, wide } = gangway
   const [, end] = fromHome(...foot)
   const low = walkLevel(end) + 0.05
+  // Worn planks with a finger's gap between them, no two alike.
+  const plank = () => f.use('wood', 0xcfc7b4, 0.86 + 0.24 * f.random())
+  for (const z of range(near + 0.06, far - 0.06, 11)) {
+    plank()
+    f.box((l + r + 0.55) / 2, top - 0.03, z, r - l + 0.55, 0.03, 0.094, 0.004)
+  }
   f.use('wood', 0xcfc7b4)
-  for (const z of range(near + 0.06, far - 0.06, 11))
-    f.box((l + r + 0.55) / 2, top - 0.03, z, r - l + 0.55, 0.03, 0.105, 0.004)
   f.box((l + r) / 2, top - 0.17, far - 0.05, r - l, 0.14, 0.07)
   const [dx, dz] = [foot[0] - start[0], foot[1] - start[1]]
   const long = Math.hypot(dx, dz)
@@ -670,8 +699,10 @@ function bridge(f: Form) {
   ]
   for (let k = 0; k * 0.113 < long; k++) {
     const t = k * 0.113 + 0.055
-    f.bar(spot(t - 0.052, 0, -0.015), spot(t + 0.052, 0, -0.015), wide, 0.03)
+    plank()
+    f.bar(spot(t - 0.046, 0, -0.015), spot(t + 0.046, 0, -0.015), wide + 0.03 * f.random(), 0.03)
   }
+  f.use('wood', 0x9c937f)
   for (const s of [-0.4, 0.4]) f.bar(spot(0, s, -0.09), spot(long, s, -0.09), 0.07, 0.12)
   f.use('wood', 0xe3ddcf)
   const posts: XYZ[] = [
@@ -682,21 +713,23 @@ function bridge(f: Form) {
   ]
   const heads = posts.map(([x, y, z], i): XYZ => [x + (i > 1 ? 0.05 : 0), y + 0.97, z])
   posts.forEach(([x, y, z], i) => f.bar([x, y - 0.05, z], heads[i], 0.085))
-  f.use('cloth', 0xd8d0bd)
+  // White ropes. As cloth they came out black.
+  f.use('plaster', 0xe6e0d2)
   const tie = (i: number): XYZ => [heads[i][0], heads[i][1] - 0.06, heads[i][2]]
-  rope(f, tie(0), tie(2), 0.09)
-  rope(f, tie(1), tie(3), 0.1)
-  rope(f, tie(2), spot(long - 0.1, wide / 2 - 0.05), 0.02)
-  rope(f, tie(3), spot(long - 0.1, -wide / 2 + 0.05), 0.02)
+  rope(f, tie(0), tie(2), 0.09, 0.012)
+  rope(f, tie(1), tie(3), 0.1, 0.012)
+  rope(f, tie(2), spot(long - 0.1, wide / 2 - 0.05), 0.02, 0.01)
+  rope(f, tie(3), spot(long - 0.1, -wide / 2 + 0.05), 0.02, 0.01)
   // Two blue mooring posts with dented iron caps.
   for (const [x, z] of [
     [1.51, 4.75],
     [2.64, 3.3],
   ]) {
-    f.use('wood', blue)
-    f.box(x, bed, z, 0.13, 1.02 - bed, 0.13, 0.01)
+    // Painted thickly, without grain on the plate.
+    f.use('plaster', blue)
+    f.box(x, bed, z, 0.12, 1.02 - bed, 0.12, 0.012)
     f.use('metal', 0x2a2422)
-    f.box(x, 1.0, z, 0.138, 0.2, 0.138, 0.005)
+    f.box(x, 1.0, z, 0.128, 0.2, 0.128, 0.005)
     f.box(x, 1.2, z, 0.2, 0.03, 0.2, 0.006)
   }
 }
@@ -733,7 +766,22 @@ function boat(f: Form) {
           hull(s, k, e),
         ]
         if (e < 0) q.reverse()
-        f.quad(q[0], q[1], q[2], q[3])
+        // Bent planks: lit by the run of the hull, not face by face.
+        const lit = (u: number) => {
+          const [a, b] = [
+            hull(Math.max(0, u - 0.03), k + 0.5, e),
+            hull(Math.min(1, u + 0.03), k + 0.5, e),
+          ]
+          const [c, d] = [hull(u, k + 1, e), hull(u, k, e)]
+          const n = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+          n.cross(new Vector3(d[0] - c[0], d[1] - c[1], d[2] - c[2])).normalize()
+          return n.z * e < 0 ? n.negate() : n
+        }
+        const [ns, nt] = [lit(s), lit(t)]
+        const nq = e > 0 ? [ns, nt, nt, ns] : [ns, nt, nt, ns].reverse()
+        const along = (i: number) => [q[i][0], q[i][1]]
+        f.tri(q[0], q[1], q[2], [nq[0], nq[1], nq[2]], [...along(0), ...along(1), ...along(2)])
+        f.tri(q[0], q[2], q[3], [nq[0], nq[2], nq[3]], [...along(0), ...along(2), ...along(3)])
         q.reverse()
         const inn = q.map((p): XYZ => lap(p, -0.02))
         f.quad(inn[0], inn[1], inn[2], inn[3])
@@ -780,9 +828,9 @@ function boat(f: Form) {
     foot[1] + (head[1] - foot[1]) * t,
     z0,
   ]
-  rope(f, at(0.86), [-1.55, -0.62, z0 + 0.14], 0.02, 0.006)
-  rope(f, at(0.8), [0.35, -0.8, z0 + 0.42], 0.01, 0.005)
-  rope(f, at(0.8), [-0.4, -0.8, z0 - 0.42], 0.01, 0.005)
+  rope(f, at(0.86), [-1.55, -0.62, z0 + 0.14], 0.02, 0.009)
+  rope(f, at(0.8), [0.35, -0.8, z0 + 0.42], 0.01, 0.008)
+  rope(f, at(0.8), [-0.4, -0.8, z0 - 0.42], 0.01, 0.008)
   // A small flag that hangs down along the mast. Its colours don't show.
   f.use('cloth', 0xa9a196)
   for (let i = 0; i < 9; i++) {
@@ -819,15 +867,15 @@ export function homePlants() {
   const violet = [0x5b4a86, 0x6d5a9c, 0x4a3d74, 0x8b7bb0]
   // Both stand a foot high and lean over the edge (A45450).
   const spots: XYZ[] = []
-  for (let i = 0; i < 38; i++)
-    spots.push(rim(seat.r + 0.14 + 0.3 * r(), 0.95 + (Math.PI - 1.9) * ((i + 0.5) / 38), -0.27))
+  for (let i = 0; i < 66; i++)
+    spots.push(rim(seat.r + 0.12 + 0.34 * r(), 0.95 + (Math.PI - 1.9) * ((i + 0.5) / 66), -0.27))
   for (const e of [1, -1])
-    for (let i = 0; i < 24; i++)
-      spots.push([middle + e * (1.15 + 2.2 * ((i + 0.5) / 24)), 0.23, 0.1 + 0.28 * r()])
+    for (let i = 0; i < 40; i++)
+      spots.push([middle + e * (1.15 + 2.2 * ((i + 0.5) / 40)), 0.23, 0.1 + 0.28 * r()])
   grow(
     'petunia',
     spots
-      .filter((_, i) => i % 5 < 2)
+      .filter((_, i) => i % 7 < 1)
       .map(([x, y, z], i) => ({
         x,
         y,
@@ -841,13 +889,14 @@ export function homePlants() {
   grow(
     'foliage',
     spots
-      .filter((_, i) => i % 5 > 0)
+      .filter((_, i) => i % 7 > 0)
       .map(([x, y, z]) => ({
         x,
         y,
         z,
         size: 0.46 + 0.22 * r(),
-        height: 0.75 + 0.4 * r(),
+        height: 0.6 + 0.4 * r(),
+        shade: 0.6,
         turn: 6.3 * r(),
       })),
   )
@@ -855,18 +904,32 @@ export function homePlants() {
     'ivy',
     spots
       .filter((_, i) => i % 3 === 0)
-      .map(([x, y, z]) => ({ x, y: y + 0.02, z: z + 0.04, size: 0.5 + 0.3 * r(), turn: 6.3 * r() })),
+      .map(([x, y, z]) => ({
+        x,
+        y: y + 0.02,
+        z: z + 0.04,
+        size: 0.5 + 0.3 * r(),
+        shade: 0.5,
+        turn: 6.3 * r(),
+      })),
   )
-  // Sprigs climb the two outer posts to their heads, and a few start on the inner ones.
+  // Thin strands climb the post on the right to its head and its outer side is in leaves, the left one is barer, and a few
+  // sprigs start on the inner ones (A45450).
   posts.forEach((a, i) => {
-    const high = i % 3 ? 0.35 : 1.15
-    for (let k = 0; k < high * 12; k++) {
-      const [x, y, z] = rim(
-        seat.r - seat.wall / 2 + 0.15,
-        a + 0.17 * (r() - 0.5),
-        -0.2 + (high + 0.2) * r(),
-      )
-      grow('ivy', [{ x, y, z, size: 0.28 + 0.16 * r(), turn: 0.7 * (r() - 0.5) }])
+    const [high, count] = [
+      [1.05, 40],
+      [0.4, 9],
+      [0.45, 9],
+      [1.05, 26],
+    ][i]
+    for (let k = 0; k < count; k++) {
+      const t = r()
+      // Wide at its foot, and round the post at its outer side.
+      const across = (i ? 0.2 : 0.26) * (1.25 - 0.7 * t) * (r() - 0.5) - (i ? 0 : 0.055)
+      const [x, y, z] = rim(seat.r + 0.13 - 1.2 * Math.abs(across), a + across, -0.2 + (high + 0.2) * t)
+      grow('ivy', [
+        { x, y, z, size: 0.3 + 0.2 * r(), shade: 0.6 * r(), turn: 0.9 * (r() - 0.5) - across },
+      ])
     }
   })
 }

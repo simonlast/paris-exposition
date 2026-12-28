@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { stage } from '/examples/marquetry/stage.ts'
+import { staysIn } from '/src/marquetry/joined.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
 // How large the picture is. A case may change it.
@@ -144,6 +145,61 @@ function trading({ finishes, scene }) {
       set.instanceMatrix.needsUpdate = true
     })
   }
+}
+
+/**
+ * Round crowns of leaves that three.js draws, sixteen to a copy, each copy in a ball it tells of. While
+ * the eye moves only those leaves are drawn that showed lately (`partsOf` in shows.ts).
+ */
+function crowns({ scene }) {
+  const roll = dice(5)
+  // A leaf is four triangles round its middle.
+  const position = [],
+    index = []
+  const at = new T.Vector3(),
+    way = new T.Quaternion(),
+    corner = new T.Vector3()
+  for (let leaf = 0; leaf < 16; leaf++) {
+    at.set(roll() - 0.5, roll() - 0.5, roll() - 0.5).multiplyScalar(0.7)
+    way.setFromEuler(new T.Euler(6 * roll(), 6 * roll(), 6 * roll()))
+    for (const [x, y] of [
+      [0, 0],
+      [0.12, 0],
+      [0, 0.2],
+      [-0.12, 0],
+      [0, -0.2],
+    ])
+      position.push(
+        ...corner
+          .set(x, y, x || y ? 0 : 0.04)
+          .applyQuaternion(way)
+          .add(at),
+      )
+    for (let k = 1; k < 5; k++) index.push(5 * leaf, 5 * leaf + k, 5 * leaf + (k % 4) + 1)
+  }
+  const bunch = new T.BufferGeometry()
+  bunch.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  bunch.setIndex(index)
+  bunch.computeVertexNormals()
+  const paint = new T.MeshLambertMaterial({ color: 0x5a7a3a, side: T.DoubleSide })
+  // With a shader of its own it is left to three.js.
+  paint.onBeforeCompile = () => {}
+  paint.customProgramCacheKey = () => 'leaves'
+  const many = 1800,
+    leaves = new T.InstancedMesh(bunch, paint, many),
+    balls = new Float32Array(4 * many),
+    m = new T.Matrix4()
+  for (let i = 0; i < many; i++) {
+    const [x, z] = circle(5, (6.283 * (i % 6)) / 6)
+    at.set(roll() - 0.5, roll() - 0.5, roll() - 0.5).setLength(1.6 * Math.cbrt(roll()))
+    at.add(corner.set(x, ground(x, z) + 2.4, z))
+    leaves.setMatrixAt(i, m.makeRotationY(6 * roll()).setPosition(at))
+    balls.set([...at, 0.9], 4 * i)
+  }
+  staysIn(leaves, { at: balls, version: 0 })
+  leaves.userData.customFinish = true
+  leaves.frustumCulled = false
+  scene.add(leaves)
 }
 
 /**
@@ -362,6 +418,12 @@ export const cases = {
     mirrored: true,
     at: (k) => [...circle(8, 0.02 * k), 0.03 * k, 1.7, -0.1],
   },
+  // Slowly by, then a quick look round.
+  'past crowns of leaves': {
+    frames: 70,
+    leafy: true,
+    at: (k) => [...circle(9.5, 0.004 * k), 0.4 + 0.004 * k + 1.5 * smooth((k - 40) / 20), 1.7, 0.05],
+  },
   // Anything a visitor may do, one after another. The seed gives the same way again.
   'a random way': {
     frames: 300,
@@ -420,11 +482,12 @@ function mirror({ joined, renderer, world: { scene, camera } }) {
 }
 
 export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored } = cases[name]
+  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored, leafy } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
+    if (leafy) crowns(world)
     if (trades) world.trade = trading(world)
     world.trade?.(new T.Vector3(...circle(8, 0)))
     const shown = await stage(document.createElement('canvas'), world, {

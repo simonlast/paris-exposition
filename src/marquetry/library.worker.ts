@@ -2,7 +2,8 @@ import { firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
 import { readPieces, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
-import { openLibrary, opened } from './library.ts'
+import { begun } from './halves.ts'
+import { openLibrary } from './library.ts'
 import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
@@ -20,6 +21,8 @@ import { foremost, wishes } from './wishes.ts'
 export type Ask =
   | { files: string[]; readers: MessagePort[] }
   | { first: Uint8Array<ArrayBuffer> }
+  /** The other half of it, if it was only one (halves.ts). */
+  | { half: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   /** The same for pieces from the file of a place. */
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
@@ -51,8 +54,10 @@ export type Answer =
   | { complete: number }
   /** All of it is there, or won't come. */
   | { there: number }
-  /** The first file as the page can read it at once. */
-  | { opened: Uint8Array<ArrayBuffer> }
+  /** The first file as the page can read it at once, and which shapes are gaps in it. */
+  | { opened: Uint8Array<ArrayBuffer>; late: number[]; room: number }
+  /** The same without gaps. */
+  | { filled: Uint8Array<ArrayBuffer> }
 
 const fetched = fetcher(96)
 const store = openShelf('marquetry')
@@ -186,6 +191,7 @@ async function bringLikely() {
   fetching = false
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
+let halves: ReturnType<typeof begun> | undefined
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
 let goal: { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController } | undefined
@@ -355,10 +361,18 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('first' in data) {
-    const all = opened(data.first)
+    halves = begun(data.first)
+    const { all, late, room } = halves
     begin(all)
     const copy = all.slice()
-    return post({ opened: copy }, [copy.buffer])
+    return post({ opened: copy, late, room }, [copy.buffer])
+  }
+  if ('half' in data) {
+    // The library reads the same bytes, so nobody else has to be told.
+    halves!.fill(data.half)
+    const copy = halves!.all.slice()
+    halves = undefined
+    return post({ filled: copy }, [copy.buffer])
   }
   if ('near' in data) {
     likely = data.near

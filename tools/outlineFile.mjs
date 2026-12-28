@@ -19,9 +19,10 @@ import { drawnOf, standing, writeDrawn } from '../src/marquetry/drawn.ts'
 import { reader, readPieces, ready } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
+import { alike } from './alike.mjs'
 
 /** Count this up when the same library gives another file. */
-const form = 4
+const form = 5
 // The lists of what the view needs at many places (tools/places.mjs).
 const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
@@ -46,12 +47,13 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
   await Promise.all([ready, MeshoptEncoder.ready])
   const read = reader()
   const lots = []
-  const near = new Set(marks.flatMap((mark) => library.where(mark)?.[0] ?? []))
+  const where = alike(library)
+  const near = new Set(marks.flatMap((mark) => where(mark)?.[0] ?? []))
   // Two marks may tell of one shape.
   const downTo = new Map(),
     first = new Set()
   more.marks.forEach((mark, i) => {
-    const at = library.where(mark)?.[0]
+    const at = where(mark)?.[0]
     if (at === undefined) return
     downTo.set(at, Math.min(downTo.get(at) ?? Infinity, metres[i]))
     if (door.includes(i)) first.add(at)

@@ -708,7 +708,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
   // that hang nowhere yet. Those that come later get some time to be hung.
-  function settle(eyes: T.Vector3[], focal: number, all: boolean, gaze?: T.Vector3) {
+  function settle(
+    eyes: T.Vector3[],
+    focal: number,
+    all: boolean,
+    gaze?: T.Vector3,
+    covered?: Set<string>,
+  ) {
     const now = performance.now()
     remote = 0
     const lacking: { map: T.Texture; lack: number; wait: boolean }[] = []
@@ -744,8 +750,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         if (needed > 0 && !all) continue
       }
       // The door doesn't wait for what nobody sees through it.
-      const hidden = all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
-      if (hidden) outside.add(kept)
+      const beside = all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
+      if (beside) outside.add(kept)
+      const hidden = beside || !!covered?.has(nameOf(originOf(map)!.url))
       lacking.push({ map, lack, wait: !hidden && (judged || !late) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
@@ -775,10 +782,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   /**
    * Before the first picture: fetch in full what the opening view can show, and all
    * that cannot be judged. `focal` is that of `step`, in pixels. With a `gaze`, what is far
-   * to the side of it or behind comes once the door is open.
+   * to the side of it or behind comes once the door is open, and so do those that are `covered`.
    */
-  async function open(eye: T.Vector3, focal: number, gaze?: T.Vector3) {
-    const waited = settle([eye], focal, true, gaze)
+  async function open(eye: T.Vector3, focal: number, gaze?: T.Vector3, covered?: Set<string>) {
+    const waited = settle([eye], focal, true, gaze, covered)
     // Those that stay small for now have been measured. The rest is there.
     for (const { on } of found.values()) on.clear()
     parts.prepare()

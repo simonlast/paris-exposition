@@ -833,6 +833,7 @@ export const outerTrees: {
   lift?: number
   forked?: boolean
   seen?: boolean
+  bare?: boolean
   within?: boolean
   exact?: boolean
   traced?: 2 | 4 | 9 | 10
@@ -898,7 +899,17 @@ export const outerTrees: {
   { x: -164.65, z: -113.73, height: 16.41, angle: 4.785, width: 1, exact: true, traced: 2 },
   // The old chestnut before the Alsatian oratory, limb by limb from A47139. Plan VII has its ring 1.7 m
   // farther back, but in the plate the low fence passes behind the trunk.
-  { x: -230.63, z: -142.62, height: 16.41, angle: 0, width: 1, exact: true, seen: true, traced: 10 },
+  {
+    x: -230.63,
+    z: -142.62,
+    height: 16.41,
+    angle: 0,
+    width: 1,
+    exact: true,
+    seen: true,
+    bare: true,
+    traced: 10,
+  },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.
