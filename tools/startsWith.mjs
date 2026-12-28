@@ -79,8 +79,9 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // to the end, so that the browser keeps it for whoever asks next. The scene's own script is the largest, and on a
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
 // that time they arrive.
-// While all these come, a line of 100 Mbit/s would be half empty for more than a second. So what the scene is
-// built from comes beside them, and the browser keeps it until the scene asks. Behind that come the trees, which
+// The first thing a visitor sees is the entrance in pictures (src/loading/outlook.ts). On a line that they had to
+// share they came a second later, so all that is large waits for them, at most 1.5 s. Then what the scene is
+// built from comes at once, and the browser keeps it until the scene asks. Behind that come the trees, which
 // the scene needs later. A browser keeps no file of their size for a private window, so the page itself
 // holds them in `early` (src/loading/early.ts), under the address that the scene would ask for.
 // This tells where the soft light around the visitor lies, which can only be asked for then. Its home answers to
@@ -92,7 +93,8 @@ const script = (first, next, scene, trees) => `{
       const ask = (names) => names.map((name) => fetch(name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
       ask(${near(first)})
       const near = /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)
-      const scene = Promise.all(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})]))
+      const opened = new Promise((done) => { hung = done; setTimeout(done, 1500) })
+      const scene = opened.then(() => Promise.all(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})])))
       early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
       Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${near(next)}))

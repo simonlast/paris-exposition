@@ -51,6 +51,11 @@ import { photoOrbs } from '../archive/photoOrbs'
 import { shell } from './shell'
 import { createStride } from './stride'
 
+declare global {
+  /** Tells the head of the page (tools/startsWith.mjs) that the entrance hangs in pictures, or that none are to come. */
+  var hung: (() => void) | undefined
+}
+
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
@@ -633,6 +638,8 @@ const round = called
       Object.assign(view, { x, z })
       dirty = true
     })
+// The head of the page holds back what the scene is built from until these pictures hang.
+void Promise.resolve(round?.near).then(() => globalThis.hung?.())
 const looking = () => screen === 'explore' && !matched
 const goes = () =>
   !looking() ||
