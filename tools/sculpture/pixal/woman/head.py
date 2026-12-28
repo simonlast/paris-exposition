@@ -24,13 +24,13 @@ for k in('A45591S','A46336S','A46195S'):
     hull=np.maximum(hull,(nd.map_coordinates(S,[(w+.5)*2-.5,(u+.5)*2-.5],order=1,mode='nearest')*mm).reshape(n).astype('f4'));print(k,'one pixel mm',mm*1000)
 # hair
 # hairline read in A45591S: a peak at the brow, waves down over the temples to the height of the eyes
-hf=.746-(15+9*sm(X_/.03))*np.minimum(side,.062)**2;hz=1.8*np.maximum(.120-Z_,0);hl=np.maximum(hf-hz,.628);fl=hf-hz>.628
+hf=.746-(15+9*sm(X_/.03))*np.minimum(side,.062)**2;hz=1.8*np.maximum(.120-Z_,0);hf=hf+.0035*np.sin(X_*95+1.)+.002*np.sin(X_*210);bt=.624+.006*np.sin(Z_*70+.5);hl=bt+.012*np.logaddexp(0,(hf-hz-bt)/.012);fl=hf-hz>.628
 over=(Y_-hl)*s_/np.sqrt(1+np.where(fl,(30*np.minimum(side,.062))**2+3.2*(Z_<.120),0))
 thick=.030+.016*sm((.10-Z_)/.06)*sm((side-.03)/.04)+.012*sm((.05-Z_)/.06)
 OUT=np.maximum(Dh-thick*sm((Y_-.600)/.05),hull+.001);OUT=nd.gaussian_filter(OUT,.012/h) # the mass of the hair, calm between the outlines
 
 EL=((np.abs((X_-.006)/.097)**2.2+np.abs((Y_-.69)/np.where(Y_>.69,.119,.17))**2.2+np.abs((Z_-.040)/.118)**2.2)**(1/2.2)-1)*.10*s_;t_=np.clip(.5+.5*(EL-OUT)/.02,0,1);OUT=OUT*(1-t_)+EL*t_+.02*t_*(1-t_) # a rounded crown (inferred where no outline sees it)
-u_=np.clip(over/.030,0,1);roll=.0008+.0185*(1+.75*sm((X_-.012)/.035)*sm((Z_-.04)/.04))*np.sqrt(1-(1-u_)**2)*sm(over/.010)+np.maximum(over-.020,0)*.8
+over=nd.gaussian_filter(over,3.5);u_=np.clip(over/.040,0,1);roll=.0008+.0185*(1+.75*sm((X_-.012)/.035)*sm((Z_-.04)/.04))*np.sqrt(1-(1-u_)**2)*sm(over/.018)+np.maximum(over-.020,0)*.8
 H=np.maximum(OUT,Dh-roll);H=np.maximum(H,-(over+.001))
 # combed back from the brow to the nape: strands run front to back, wavy, closer together at the knot
 ph_=np.arctan2(X_,Y_-.665)+.085*np.sin(Z_*62+2.2*np.sin(X_*30))+.03*np.sin(Z_*27+1.3);rg=np.random.default_rng(3);st=np.zeros(n,'f4')
@@ -43,7 +43,7 @@ def su(a,b,k):t=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-t)+a*t-k*t*(1-t)
 jaw=.568+(.150-Z_)*.42
 back=jaw+(.700-jaw)*sm((.045-Z_)/.045)*sm((.060-side)/.02)+(.640-jaw)*sm((.045-Z_)/.045)*(1-sm((.060-side)/.02));DO=np.maximum(DO,(Y_-back+.004)*s_)
 DO=DO+.026*sm((Y_-.596)/.05)*sm((.07-Z_)/.05);DO=nd.gaussian_filter(DO,3)
-D=su(DO,Dh,.030);nk=sm((.600+.25*(.10-Z_).clip(0,.2)-Y_)/.02)*sm((.15-np.sqrt(X_**2+(Z_-.03)**2))/.04);nk=nk*sm((g[:,1].reshape(n)-1.814)/.02);D=D*(1-nk)+nd.gaussian_filter(D,.009/h)*nk;D=su(D,H,.0025)
+D=su(DO,Dh,.030);nk=sm((.600+.25*(.10-Z_).clip(0,.2)-Y_)/.02)*sm((.15-np.sqrt(X_**2+(Z_-.03)**2))/.04);nk=nk*sm((g[:,1].reshape(n)-1.814)/.02);D=D*(1-nk)+nd.gaussian_filter(D,.009/h)*nk;D=su(D,H,.007)
 rim=sm((.195-np.linalg.norm(g-c,axis=1).reshape(n))/.02)
 S=nd.gaussian_filter(D,.7)
 v2,f2,_,_=marching_cubes(np.pad(S,1,constant_values=.05),0);v2=(v2-1)*h+lo;m=trimesh.Trimesh(v2,f2,process=False);m.invert() if m.volume<0 else None
