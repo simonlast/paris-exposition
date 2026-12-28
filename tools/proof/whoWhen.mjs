@@ -38,7 +38,7 @@ const log = page.evaluate(
       const sent = Object.entries(store.counts).map(([who, { sent }]) => `${who} ${Math.round(sent / 1e6)}`)
       const q = store.queue()
       log.push(
-        `${(n / 1000).toFixed(1)} s | rough ${((100 * e.rough) / e.seen).toFixed(1)} % | plain ${((100 * e.plain) / e.seen).toFixed(1)} % | MB ${sent.join(', ')} | asked ${q.asked}, on the line ${q.away}`,
+        `${(n / 1000).toFixed(1)} s | rough ${((100 * e.rough) / e.seen).toFixed(1)} % | plain ${((100 * e.plain) / e.seen).toFixed(1)} % | MB ${sent.join(', ')} | asked ${q.asked}, on the line ${q.away} | picture ${e.frame} missed ${e.missed} | given up ${store.forgotten} | strain ${store.strain.toFixed(2)} wide ${store.wide?.toFixed(1)} around ${Math.round((store.around ?? 0) / 1e6)} | ${store.waiting ? JSON.stringify(store.waiting()) : ''}`,
       )
     }
     return log
