@@ -59,6 +59,13 @@ const behind = 19,
 const leap = 15,
   first = 20,
   nearlyAll = 0.7
+/**
+ * Sooner still where it is plain: of so many in a row all but one took more than `behind`, and without the
+ * longest they took so long in the middle. A place that just about holds has some that are quick, or its
+ * late ones are hardly so.
+ */
+const plainly = 8,
+  plain = 20.5
 /** All dots are tried again so many metres on, or after `caution`. Each time it fails, twice as far. */
 const further = 15
 
@@ -79,9 +86,21 @@ export function stagesOf() {
     fresh = false,
     last: { x: number; z: number } | undefined,
     leapt = false,
-    down: { x: number; z: number; now: number } | undefined
+    down: { x: number; z: number; now: number } | undefined,
+    // Where it had to be fewer, as whoever comes back there needs no slow pictures to find out again.
+    known: { x: number; z: number }[] = []
+  const near = (x: number, z: number) => (at: { x: number; z: number }) =>
+    Math.hypot(x - at.x, z - at.z) < further
   const middle = () => [...after].sort((a, b) => a - b)[after.length >> 1]
   const share = () => after.filter((ms) => ms > late).length / after.length
+  const plainlySlow = () => {
+    const [, ...rest] = after.slice(-plainly).sort((a, b) => b - a)
+    return (
+      rest.length === plainly - 1 &&
+      rest.at(-1)! > behind &&
+      rest.reduce((sum, ms) => sum + ms, 0) > plain * rest.length
+    )
+  }
   const to = (next: number) => {
     stage = next
     after = []
@@ -91,9 +110,10 @@ export function stagesOf() {
     fell = Math.min(3, fell + 1)
     to(0)
     down = { x, z, now }
+    if (!known.some(near(x, z))) known.push({ x, z })
   }
   /** Begins to count anew after a leap. One after the other is a fast flight, and that counts on. */
-  const goes = (x: number, z: number) => {
+  const goes = (x: number, z: number, now: number) => {
     const far = last ? Math.hypot(x - last.x, z - last.z) : 0
     last = { x, z }
     const again = leapt
@@ -101,6 +121,10 @@ export function stagesOf() {
     if (!leapt || again) return
     seen = slow = 0
     fresh = true
+    if (known.some(near(x, z))) {
+      fell = -1
+      return fall(x, z, now)
+    }
     // That the last place was slow says nothing of this one.
     if (stage) return
     to(usual)
@@ -110,7 +134,7 @@ export function stagesOf() {
     stage: () => stage,
     /** One sets off from a place, on a page of so many dots of its own and with a screen that has more. */
     setsOff(w: number, h: number, screen: number, now: number, { x, z } = { x: 0, z: 0 }) {
-      goes(x, z)
+      goes(x, z, now)
       if (after.length < lately || stage === more.length) return
       if (!stage) {
         const { now: since, x: a, z: b } = down!
@@ -127,7 +151,7 @@ export function stagesOf() {
     },
     /** A picture drawn in motion from there came so long after the one before. */
     took(ms: number, now: number, { x, z } = { x: 0, z: 0 }) {
-      goes(x, z)
+      goes(x, z, now)
       after.push(ms)
       if (after.length > lately) after.shift()
       if (!stage) return
@@ -138,6 +162,10 @@ export function stagesOf() {
         return
       }
       seen++
+      if (fresh && seen >= plainly && seen < first && plainlySlow()) {
+        fresh = false
+        return fall(x, z, now)
+      }
       if (fresh && seen === first) {
         fresh = false
         if (after.slice(-first).filter((ms) => ms > behind).length >= nearlyAll * first)
@@ -149,6 +177,7 @@ export function stagesOf() {
           // It held, so the next slow place is the first again.
           slow = 0
           fell = -1
+          if (known.length) known = known.filter((at) => !near(x, z)(at))
           return
         }
         if (++slow < rounds) return
