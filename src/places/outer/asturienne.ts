@@ -15,7 +15,7 @@ type P = readonly [number, number]
 const zinc = 0x757571,
   worn = 0x6a6a6a,
   // Solder in the seams catches the light, paler than the sheets.
-  joint = 0x97968c,
+  joint = 0xb3b2a7,
   // Between two sheets it is darker than they are, a thin grey line (A47889).
   gap = 0x5d5e5c,
   gold = 0x897645,

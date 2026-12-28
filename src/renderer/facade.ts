@@ -714,7 +714,7 @@ if(kind==LEAVES){
       }
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving. Boats and the low quay lie below it.
-      float over=world.y-clichyFloor(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
+      float over=world.y-footing(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
       // Boats, quays and the sides of basins, below the street, take none. Nor does a block
       // that goes on down into a basin.
@@ -729,7 +729,7 @@ if(kind==LEAVES){
       float wet=exp(-drop*1.1)*(1.-drop/3.5)*step(.35,2.*reach.y);
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
-    float high=world.y-clichyFloor(world.xz),foot=max(0.,high)+.5*step(high,-.4);
+    float high=world.y-footing(world.xz),foot=max(0.,high)+.5*step(high,-.4);
     float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);

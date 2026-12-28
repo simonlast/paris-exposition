@@ -1324,6 +1324,26 @@ const species = {
     coarse: 2.6,
     forms: 4,
   },
+  // The same with narrow dull edges, few leaves on bare upright stems, so that light falls
+  // through between them (A47087S).
+  slimEdged: {
+    grow: (w: Weave) =>
+      pelargonium(w, {
+        ...silver,
+        shoots: 5,
+        leaves: 15,
+        leaf: 0.052,
+        height: 0.29,
+        heads: 2,
+        lean: 0.85,
+        margin: [0.2, 0.22, 0.135],
+        loose: true,
+      }),
+    fine: 2.8,
+    near: 8,
+    coarse: 2.6,
+    forms: 5,
+  },
   lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
@@ -1455,6 +1475,29 @@ const species = {
     whole: 9,
     coarse: 3.4,
     forms: 2,
+  },
+  // Privet let go: thin dark canes, bare below, with small dark leaves that leave gaps. A45637.
+  canes: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.15,
+        spread: 0.42,
+        leaders: 6,
+        shoots: 15,
+        leaves: 10,
+        length: 0.044,
+        width: 0.021,
+        dark: [0.036, 0.054, 0.024],
+        fresh: [0.105, 0.14, 0.052],
+        bare: 0.27,
+        upright: 0.75,
+        bark: [0.06, 0.05, 0.04],
+      }),
+    reach: 4.6,
+    near: 13,
+    whole: 9,
+    coarse: 3,
+    forms: 4,
   },
   // One bunch of cherry laurel, for a clipped shape seen from close by. The long
   // leaves stand up and outward from the cut. A45582.
@@ -2184,6 +2227,7 @@ const mixed = new Set<Species>([
   'trailer',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'canna',
   'wallRose',
   'troughRose',
@@ -2239,6 +2283,7 @@ const small = new Set<Species>([
   'foliage',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'carpet',
   'boxShoot',
   'claret',
