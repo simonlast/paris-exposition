@@ -82,6 +82,7 @@ import pieces, {
   first as firstView,
   outlines as outlineFile,
   pictures as firstPictures,
+  covered,
   places as knownPlaces,
   later as laterShaders,
   shaders,
@@ -577,6 +578,7 @@ export async function world(
       new T.Vector3(opening.x, eyeLevel(opening), opening.z),
       sharpest,
       new T.Vector3(0, 0, -1).applyEuler(new T.Euler(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')),
+      new Set(fromTheGate ? covered : []),
     )
   probe?.end()
   // A turn can expose a shop or tree material that was outside the initial

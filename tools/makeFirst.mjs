@@ -89,7 +89,7 @@ function pretending() {
     }`
 }
 const card = process.platform === 'darwin'
-const open = (before) =>
+const open = (before, other = {}) =>
   visit({
     module: '/tools/firstPage.js',
     call: 'handOver',
@@ -102,6 +102,7 @@ const open = (before) =>
     fine: 2,
     // It takes less than a minute on a Mac. Once it waited for itself, for ever.
     limit: card ? 180_000 : 0,
+    ...other,
   })
 async function look() {
   if (!card && !process.env.HERE) {
@@ -110,14 +111,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, halved, behind } = told
+    const { pictures, halved, behind, covered } = told
     if (told.of === of)
       return {
         steps: told.steps.map(([head, some, , much]) => [head, some, much]),
-        ...{ pictures, halved, behind },
+        ...{ pictures, halved, behind, covered },
       }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, halved, behind }
+    if (steps) return { steps, pictures, halved, behind, covered }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -140,6 +141,37 @@ async function countWays() {
   const list = join(folder, 'first/steps.json')
   writeFileSync(list, JSON.stringify({ ...JSON.parse(readFileSync(list)), behind }))
 }
+/**
+ * Finds the pictures that hang only on what nobody sees from the entrance, for the door not to wait
+ * for them (coveredPage.js). Where things stand decides, so this needs no card, only a few minutes
+ * without one: `node tools/makeFirst.mjs --covered`.
+ */
+async function countCovered() {
+  const lists = [
+    join(folder, 'first/steps.json'),
+    ...(card ? [] : [join(drawnBefore, 'first.json')]),
+  ].filter((file) => existsSync(file))
+  const needed = lists.flatMap((file) => {
+    const { pictures = [], covered = [] } = JSON.parse(readFileSync(file))
+    return [...pictures, ...covered]
+  })
+  // The page keeps its own shapes for this, so it needs none of the library's.
+  process.env.MARQUETRY = ''
+  const covered = await open(`window.needed = ${JSON.stringify(needed)}`, {
+    ...{ module: '/tools/coveredPage.js', word: 'covered', search: 'core=0' },
+  }).catch((error) => say(`The door waits for covered pictures too. ${error.message}`))
+  process.env.MARQUETRY = '1'
+  if (!covered) return
+  for (const list of lists) {
+    const told = JSON.parse(readFileSync(list))
+    // One that has come into view since the last count is needed again.
+    const pictures = [...new Set([...told.pictures, ...(told.covered ?? [])])]
+      .filter((name) => !covered.includes(name))
+      .sort()
+    writeFileSync(list, JSON.stringify({ ...told, pictures, covered }))
+  }
+  say(`${covered.length} pictures hang only on what nobody sees from the gate`)
+}
 /** Both lists in one. */
 function joined(one, other) {
   const all = new Map()
@@ -159,7 +191,7 @@ function joined(one, other) {
     halved[name] = Math.min(times, halved[name] ?? Infinity)
   return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
 }
-async function write({ steps, pictures = [], halved = {}, behind = [] }) {
+async function write({ steps, pictures = [], halved = {}, behind = [], covered = [] }) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -182,6 +214,7 @@ async function write({ steps, pictures = [], halved = {}, behind = [] }) {
       pictures,
       halved,
       behind,
+      covered,
       steps: steps.map(([head, some, much]) => [head, some, marks.get(head), much]),
     }),
   )
@@ -194,6 +227,10 @@ if (process.argv.includes('--ways')) {
   await countWays()
   process.exit()
 }
+if (process.argv.includes('--covered')) {
+  await countCovered()
+  process.exit()
+}
 const found = (await look()) ?? {}
 await write(found)
 if (card && found.steps) {
@@ -203,6 +240,7 @@ if (card && found.steps) {
     say(`The second round failed, and the list is that of the first. ${error.message}`),
   )
   if (missed?.steps) await write(joined(found, missed))
+  await countCovered()
   await countWays()
 }
 process.exit()
