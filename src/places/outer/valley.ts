@@ -1,3 +1,4 @@
+import { oratory } from '../../world/oratory.ts'
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { stillSheet } from '../cours/pool.ts'
@@ -350,7 +351,9 @@ export function valleyPlants() {
       if ((s - p) * (b - q) - (t - q) * (a - p) < 0 && b < t + 1.5) continue
       if (y > -0.02 && (a < -226.5 || a > -203)) continue
       const up = clamp((y + 1.9) / 1.9)
-      shrub(a, b, 0.55 + 0.35 * r(), 0.75 + 0.9 * up * (0.5 + r()) + 0.3 * r())
+      const size = [0.55 + 0.35 * r(), 0.75 + 0.9 * up * (0.5 + r()) + 0.3 * r()] as const
+      // The oratory has the shrubs of its own photograph.
+      if (Math.hypot(a - oratory.x, b - oratory.z) > 7.6) shrub(a, b, ...size)
     }
   // Conifers on the left of the pond, whose boughs hang over the terrace and hide the left third of
   // the front in A45450, and dark ones behind the bed on its right.

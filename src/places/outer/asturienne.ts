@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, letters, raised, type XYZ } from '../cours/form.ts'
+import { line, smooth } from '../../kit/signs/pen.ts'
 import { bush, globe } from '../../plants/gardens.ts'
 import { annexe, basin, body, face, front, steps, tower } from '../../world/asturienne.ts'
 
@@ -11,10 +12,10 @@ import { annexe, basin, body, face, front, steps, tower } from '../../world/astu
 type P = readonly [number, number]
 // The large scan of A47889 shows the sheets in a neutral grey, no yellow in them.
 // Weathered: beside the gilt frame of the door they are nearly as light as the gold, which is dull.
-const zinc = 0x747476,
+const zinc = 0x757571,
   worn = 0x6a6a6a,
   // Solder in the seams catches the light, paler than the sheets.
-  joint = 0x97968c,
+  joint = 0xb3b2a7,
   // Between two sheets it is darker than they are, a thin grey line (A47889).
   gap = 0x5d5e5c,
   gold = 0x897645,
@@ -47,7 +48,7 @@ export function asturienne() {
   return f
 }
 
-const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.07))
+const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.2))
 // Sheets of zinc over a wall that runs from 0 to `long` along x and looks along z, laid in courses.
 const courses = [0.15, 0.9, 1.66, 2.42, 3.17, 3.93, 4.68] as const
 function clad(f: Form, long: number, top: number, wide = 1.32) {
@@ -458,10 +459,11 @@ function label(f: Form) {
     face,
     0.17,
   )
-  // Seams, and the mitred border of the ends.
-  f.use('zinc', joint)
-  for (const x of [-0.66, 0.66, -1.24, 1.24])
-    f.box(x, 3.9, face + 0.17, 0.006, wave(crown, x) - 4.14, 0.002)
+  // Seams, and the mitred border of the ends. Paler than the sheets, no white lines.
+  f.use('zinc', 0x9c9b93)
+  // The solder is rubbed flat, 2 cm wide on the broad sheets.
+  for (const x of [-0.48, 0.48, -1.26, 1.26])
+    f.box(x, 3.9, face + 0.17, 0.014, wave(crown, x) - 4.14, 0.001)
   for (const s of [-1, 1])
     f.bar([s * 1.76, 4.06, face + 0.171], [s * 1.89, 3.88, face + 0.171], 0.005, 0.002)
   moulding(f, crown, [
@@ -484,17 +486,38 @@ function label(f: Form) {
         along(crown, x, 0, 0.002, 0.12, 4.252),
         along(crown, x, 0.036, 0.028, 0.12, 4.236),
       ],
-      (t) => 0.007 + 0.014 * sin(PI * t),
+      (t) => 0.006 + 0.011 * sin(PI * t),
       6,
     )
   }
   const z = face + 0.175
-  f.use('metal', 0xa39669)
+  // Raised and washed with a dull ochre, hardly lighter than the zinc. Both lines were set by
+  // hand: the S reaches over and under its neighbours in one long sweep (the scan of A47889).
+  f.use('zinc', 0x908870)
   letters(f, 'COMPAGNIE', -0.41, 4.61, z, 1.06, 0.2, 0.021, 0.014)
   letters(f, 'ROYALE', 0.56, 4.61, z, 0.74, 0.2, 0.021, 0.014)
-  letters(f, 'ASTURIENNE', -0.51, 4.19, z, 1.34, 0.235, 0.024, 0.014)
+  letters(f, 'A', -1.115, 4.19, z, 0.13, 0.235, 0.024, 0.014)
+  letters(f, 'TURIENNE', -0.375, 4.19, z, 1.07, 0.235, 0.024, 0.014)
   letters(f, 'DES', 0.34, 4.19, z, 0.25, 0.11, 0.015, 0.014)
-  letters(f, 'MINES', 0.83, 4.19, z, 0.66, 0.235, 0.024, 0.014)
+  letters(f, 'MINE', 0.79, 4.19, z, 0.53, 0.235, 0.024, 0.014)
+  for (const x of [-0.98, 1.115]) {
+    const sweep = [
+      [0.062, 0.243],
+      [0.02, 0.252],
+      [-0.036, 0.222],
+      [-0.04, 0.168],
+      [0.006, 0.112],
+      [0.038, 0.052],
+      [0.026, -0.018],
+      [-0.022, -0.052],
+      [-0.062, -0.046],
+    ] as const
+    const path = smooth(
+      sweep.map(([u, v]) => [x + u, 4.19 + v]),
+      5,
+    )
+    raised(f, [line(path, 0.022)], z - 0.007, z + 0.007)
+  }
   for (const s of [-1, 1]) star(f, s * 1.51, 4.31, face + 0.17)
 }
 // The star of the company in a square of beaded tendrils.
@@ -831,7 +854,7 @@ function flowers(f: Form) {
       if (b - k * beat > 1.05) rose(f, at(b - k * beat))
     }
     const head: Put = (u, v, h) => [-s * (u / 1000), v / 1000, z + h]
-    for (const line of [hook, rise, stalk]) ribbed(f, line, head, 0.019)
+    for (const line of [hook, rise, stalk]) ribbed(f, line, head, 0.023)
     pleats(
       f,
       head,
@@ -865,7 +888,7 @@ function flowers(f: Form) {
 }
 // The half with the two pleated leaves.
 function shells(f: Form, put: Put) {
-  ribbed(f, stemA, put, 0.021)
+  ribbed(f, stemA, put, 0.025)
   pleats(
     f,
     put,
@@ -913,7 +936,7 @@ function shells(f: Form, put: Put) {
 }
 // The half with the rose.
 function rose(f: Form, put: Put) {
-  ribbed(f, stemB, put, 0.021)
+  ribbed(f, stemB, put, 0.025)
   blade(
     f,
     put,
@@ -986,7 +1009,7 @@ function ribbed(f: Form, line: Spot[], put: Put, r: number) {
   const size = (t: number) => {
     const at = girth[Math.round(t * (girth.length - 1))]
     const ends = Math.min(1, 0.45 + at / 130, 0.3 + (run - at) / 150)
-    return r * ends * (0.84 + 0.2 * abs(sin((PI * at) / 24)))
+    return r * ends * (0.72 + 0.42 * abs(sin((PI * at) / 24)))
   }
   f.tube(path, size, 7)
 }
@@ -1217,8 +1240,8 @@ function roof(f: Form) {
     [0, 4.31, worn],
     [-0.012, 4.35],
     [0.012, 4.37],
-    [0.024, 4.35, 0x5a5950],
-    [0.142, 4.335],
+    [0.024, 4.35],
+    [0.142, 4.335, 0x77725c],
     [0.155, 4.36],
     [0.175, 4.35, worn],
     [0.19, 4.3, worn],
@@ -1226,46 +1249,55 @@ function roof(f: Form) {
     [0.17, 3.97, 0x606059],
     [0.17, 3.93],
   ])
-  // Small blocks under it, and waves of leaves with a string of beads on each along its edge.
-  for (let i = -9; i <= 9; i++) {
-    const x = i * 0.29
-    sheet(f, worn)
-    f.box(x, wave(eave, x) - 0.178, 4.12, 0.12, 0.03, 0.2, 0.006)
+  // Flat blocks under it, half a metre apart, and waves of leaves with a string of beads on each along its edge.
+  for (let i = -5; i < 5; i++) {
+    const x = (i + 0.5) * 0.51
+    sheet(f)
+    f.box(x, wave(eave, x) - 0.182, 4.12, 0.32, 0.034, 0.2, 0.006)
   }
   const n = 25
   for (let i = 0; i < n; i++) {
     const x = -2.9 + (5.8 * (i + 0.5)) / n
-    for (let k = 0; k < 4; k++) {
-      f.use('zinc', 0x777667, f.vary(0.08))
+    // A running wave: each leaf hangs from the last bead of the one before it to its own last bead,
+    // with two folds along its edge.
+    const hang = (t: number, up: number, out: number): XYZ =>
+      along(
+        eave,
+        x,
+        -0.116 + 0.232 * t,
+        0.02 - 0.05 * t + up - (0.052 - 0.5 * up) * sin(PI * t),
+        0.076,
+        out,
+      )
+    sheet(f)
+    for (let j = 0; j < 12; j++)
+      for (let k = 0; k < 2; k++) {
+        const at = (t: number, c: number) => hang(t, 0.05 * c, 4.366 - 0.012 * c)
+        f.quad(
+          at(j / 12, k / 2),
+          at((j + 1) / 12, k / 2),
+          at((j + 1) / 12, (k + 1) / 2),
+          at(j / 12, (k + 1) / 2),
+        )
+      }
+    for (let k = 0; k < 3; k++) {
+      f.use('zinc', k ? 0x5d5c55 : 0x47463f, f.vary(0.08))
       f.tube(
-        [0, 0.25, 0.5, 0.75, 1].map((t) =>
-          along(
-            eave,
-            x,
-            -0.11 + 0.2 * t,
-            0.045 - 0.022 * k - (0.055 - 0.012 * k) * sin(PI * t),
-            0.076,
-            4.35,
-          ),
-        ),
-        0.0095,
+        Array.from({ length: 9 }, (_, j) => hang(j / 8, 0.018 * k, 4.362)),
+        k ? 0.0045 : 0.007,
         5,
       )
     }
+    // Beads that grow towards its end fall over it from the upper edge.
     f.use('metal', gold, f.vary(0.12))
     for (let k = 0; k < 8; k++) {
       const t = k / 7
-      bead(f, along(eave, x, -0.02 + 0.13 * t, 0.05 - 0.1 * t ** 1.5, 0.083, 4.366), 0.0165)
+      bead(
+        f,
+        along(eave, x, -0.035 + 0.145 * t, 0.056 - 0.02 * t - 0.07 * t ** 2.4, 0.08, 4.374),
+        0.0115 + 0.0075 * t,
+      )
     }
-    f.tube(
-      Array.from({ length: 9 }, (_, k) => {
-        const a = (k / 8) * 1.5 * PI,
-          r = 0.024 * (1 - 0.5 * (k / 8))
-        return along(eave, x, -0.035 - r * cos(a), 0.035 + r * sin(a), 0.076, 4.36)
-      }),
-      0.0065,
-      5,
-    )
   }
   // A plain cornice round the rest, and the flat roof within.
   const { half, cut, high } = body
@@ -1326,8 +1358,8 @@ const reach = (y: number) => {
 function dome(f: Form) {
   // Three tiers of sheets, lapped, then a collar of tongues and three rings.
   const tiers = [
-    [5.3, 6.45],
-    [6.45, 7.22],
+    [5.3, 6.62],
+    [6.62, 7.22],
     [7.22, 8.0],
     [8.0, 8.51],
   ]
@@ -1347,13 +1379,26 @@ function dome(f: Form) {
       108,
     )
   }
+  // The laps show as dark lines from below (A47889).
+  for (const y of [6.62, 7.22]) {
+    f.use('zinc', 0x4c4d49)
+    f.tube(
+      Array.from({ length: 65 }, (_, j): XYZ => {
+        const a = (j * PI) / 32
+        return [(reach(y) + 0.013) * sin(a), y, (reach(y) + 0.013) * cos(a)]
+      }),
+      0.0075,
+      4,
+    )
+  }
   for (let i = 0; i < 16; i++) {
     const a = ((11.25 + 22.5 * i) * PI) / 180
     const at = (y: number, out: number): XYZ => [(reach(y) + out) * sin(a), y, (reach(y) + out) * cos(a)]
-    sheet(f)
+    // Round and darker than the sheets, so that they stand out from below (A47889).
+    f.use('zinc', 0x5c5d59, f.vary(0.1))
     f.tube(
-      Array.from({ length: 15 }, (_, j) => at(5.4 + (2.42 * j) / 14, 0.018)),
-      0.03,
+      Array.from({ length: 15 }, (_, j) => at(5.4 + (2.42 * j) / 14, 0.024)),
+      0.036,
       7,
     )
     f.use('metal', 0x6b6343)
@@ -1369,11 +1414,11 @@ function dome(f: Form) {
     for (const y of Math.min(i, 15 - i) % 2 ? [6.9] : [7.37, 6.65]) {
       const r = reach(y)
       f.at(0, 0, 0, -(11.25 + 22.5 * i), () => {
-        sheet(f, worn)
-        f.box(0, y - 0.1, r + 0.04, 0.1, 0.12, 0.12, 0.006)
+        f.use('zinc', 0x4c4d49)
+        f.box(0, y - 0.1, r + 0.05, 0.115, 0.12, 0.15, 0.01)
         sheet(f)
-        f.box(0, y, r + 0.05, 0.15, 0.03, 0.19, 0.006)
-        f.box(0, y + 0.03, r + 0.04, 0.12, 0.025, 0.15, 0.006)
+        f.box(0, y + 0.005, r + 0.055, 0.155, 0.032, 0.2, 0.01)
+        f.box(0, y + 0.037, r + 0.045, 0.12, 0.024, 0.16, 0.01)
       })
     }
   }
@@ -1400,6 +1445,21 @@ function dome(f: Form) {
       f.quad(p(-W, Y, 0), p(-W, Y, O), p(-w, y, o), p(-w, y, 0))
     }
     f.quad(p(-0.55, 7.765, 0), p(0.55, 7.765, 0), p(0.55, 7.765, 0.062), p(-0.55, 7.765, 0.062))
+    // Each has a raised border that runs round its tip.
+    f.tube(
+      [
+        p(-0.72, 8.44, 0.04),
+        p(-0.72, 8.1, 0.05),
+        p(-0.68, 7.85, 0.064),
+        p(-0.4, 7.805, 0.066),
+        p(0.4, 7.805, 0.066),
+        p(0.68, 7.85, 0.064),
+        p(0.72, 8.1, 0.05),
+        p(0.72, 8.44, 0.04),
+      ],
+      0.011,
+      4,
+    )
   }
   sheet(f)
   f.lathe(

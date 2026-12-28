@@ -173,6 +173,15 @@ def colour(name, light, bright, bold=1.15, rich=1.0, house='asie'):
     cv2.imwrite(str(shapes / f'{house}-{name}-colour.webp'), image.astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
 
 
+def contrast(name, more=0.9, house='asie'):
+    """Gives the hollows back the depth that the plate's film took from them."""
+    file = str(shapes / f'{house}-{name}-colour.webp')
+    image = np.float32(cv2.imread(file))
+    grey = image.mean(2, keepdims=True)
+    image *= np.clip((grey / np.median(grey)) ** more, 0.3, 1.12)
+    cv2.imwrite(file, np.uint8(np.clip(image, 0, 255)), [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
 def seen(a, reach, tone=122):
     """The plates' own colours without their grain and without the broad shade of the eave."""
     q = a / np.maximum(blur(a.mean(2), reach), 8)[..., None] * tone
@@ -293,13 +302,33 @@ def beast():
     drawn = np.clip(ink[y0:y1, x0:x1], 0.4, 1.3)[..., None] ** 2.4
     for side in ('beast', 'beast-south'):
         colour(side, (drawn if side == 'beast' else drawn[:, ::-1]) * cream, 0.78 * float(cream.mean()), 1)
+        contrast(side)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
     save('beast', h, (x1 - x0) / 400, tone)
     # Every plate shows the southern beast as the mirror of this one.
     save('beast-south', h[:, ::-1], (x1 - x0) / 400, tone[:, ::-1])
-    # Lengths of fret alone, for the wings.
-    for name, wide in (('fret', 0.88), ('fret-mid', 1.15), ('fret-wide', 3.6)):
-        q = 0.014 * step(fret((y1 - y0, round(wide * 400)), 14, 166))
+    image = np.float32(cv2.imread(str(shapes / 'asie-beast-colour.webp')))
+    clear = blur(np.float32(body), 6) < 0.02
+    clear[:8] = clear[-8:] = False  # the shade of the panel's own edge
+    ys, xs = np.nonzero(clear)
+    wave = lambda ys, xs: (((ys + 166) % down).astype(int), (xs % across / across * 132).astype(int))
+    total, count = np.zeros((233, 132, 3)), np.zeros((233, 132, 1))
+    np.add.at(total, wave(ys, xs + 14), image[ys, xs])
+    np.add.at(count, wave(ys, xs + 14), 1)
+    mean = total / np.maximum(count, 1)
+    repeat = lambda shape, start: np.uint8(mean[wave(*(q + d for q, d in zip(np.mgrid[: shape[0], : shape[1]], (0, start))))])
+    # Lengths of fret alone, for the wings, and for both sides of the beast on the returns, where the
+    # fret runs on from the beast's own panel: two repeats before it, the rest of the 3.6 m behind.
+    for name, wide, start in (
+        ('fret', 0.88, 14),
+        ('fret-mid', 1.15, 14),
+        ('fret-left', 0.662, 14),
+        ('fret-right', 0.278, 14 + x1 - x0),
+    ):
+        shape = (y1 - y0, round(wide * 400))
+        # Painted like the fret round the beast: the mean of all its repeats there.
+        cv2.imwrite(str(shapes / f'asie-{name}-colour.webp'), repeat(shape, start), [cv2.IMWRITE_WEBP_QUALITY, 92])
+        q = 0.014 * step(fret(shape, start, 166))
         save(name, blur(q, 0.8), wide, np.ones_like(q))
 
 
@@ -410,6 +439,10 @@ def pictures(to):
         if not (out / f'{name}.png').exists():
             continue
         image = cv2.imread(str(out / f'{name}.png'))
+        if name == 'asie-band':
+            # The mean of three plates is half as contrasted as any one of them (A46141S).
+            grey = np.float32(blur(np.float32(image).mean(2), 1.2))[..., None]
+            image = np.clip(image * np.clip((grey / np.median(grey)) ** 1.8, 0.2, 1.6), 0, 255)
         if 'board' in name:
             # Gilt letters on dark lacquer.
             light = np.float32(image / 255) ** 2.2

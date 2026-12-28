@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { atCorners } from '../../src/marquetry/corners.ts'
+import { atCorners, atOnce } from '../../src/marquetry/corners.ts'
 import { preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 const vertex = `struct Lamp{vec3 colour;};
@@ -78,4 +78,15 @@ test('Large triangles keep their dots, and small ones find all numbers where tho
 test('A finish that leaves dots out cannot ask for corners for its small triangles', () => {
   const dots = '#define SMALL_AT_CORNERS\n' + fragment.replace('kept=', 'if(k>1.)discard;kept=')
   assert.throws(() => toVulkan(vertex, dots, new Set(), false, 'small'), /cannot be laid on/)
+})
+
+test('a number for chance reaches a finish drawn once as it left its corner', () => {
+  const vertex = `in float seed; flat out float vSeed; out vec2 vAt;
+void main(){vSeed=seed/255.;vAt=vec2(seed);gl_Position=vec4(0.);}`
+  const fragment = `precision highp float; flat in float vSeed; in vec2 vAt; out vec4 colour;
+void main(){colour=vec4(fract(sin(vSeed*63.)*43758.5),vAt,1.);}`
+  const once = atOnce(vertex, fragment, '')
+  assert.match(once, /vSeed=sealed_\(vSeed_0_at0\)/)
+  // What is the same at every corner is exactly that between them.
+  assert.match(once, /vAt=uintBitsToFloat\(floatBitsToUint\(vAt_0_at0\+\(vAt_0_at1-vAt_0_at0\)/)
 })

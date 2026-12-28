@@ -244,6 +244,7 @@ vec3 share_(vec2 at,vec4 a,vec4 b,vec4 c){
   vec2 p=a.xy-at*a.w,q=b.xy-at*b.w,r=c.xy-at*c.w;
   return vec3(across_(q,r),across_(r,p),across_(p,q));
 }
+float sealed_(float v){return uintBitsToFloat(floatBitsToUint(v)^nought_());}
 vec3 sharing_(vec3 part){
   float sum=part.x+part.y+part.z;
   return sum==0.?vec3(1.,0.,0.):part/sum;
@@ -259,7 +260,7 @@ void main(){
   ${within ? 'its_=max(its_,vec3(0.));its_/=its_.x+its_.y+its_.z;' : ''}
   vec4 mean_=a_*its_.x+b_*its_.y+c_*its_.z;
   dotAt_=vec4(gl_FragCoord.xy,.5*mean_.z/mean_.w+.5,1./mean_.w);
-  ${all.map(({ flat, from, to }) => (flat ? `${from}=${to}0;` : `${from}=${to}0*its_.x+${to}1*its_.y+${to}2*its_.z;`)).join('\n  ')}
+  ${all.map(({ type, flat, from, to }) => `${from}=${sealed(type, flat ? `${to}0` : `${to}0+(${to}1-${to}0)*its_.y+(${to}2-${to}0)*its_.z`)};`).join('\n  ')}
   ${
     sloped.length
       ? `vec2 step_=next_();
@@ -277,6 +278,18 @@ void main(){
   dot_main();
   ${outs.map(({ name }) => `${name}_laid=${name};`).join('')}
 }`
+}
+/**
+ * Something handed on, as bits that nobody can see through. Between two stages a value is rounded
+ * once. Within one, a card may draw what made it and what is made of it together, and round
+ * elsewhere: `n/255.` and then `*63.` becomes one product. A finish that takes its chances from such
+ * a number, as each house does for its roof and its curtains, would then take others.
+ */
+function sealed(type: string, value: string) {
+  const size = type.match(/^(?:highp |mediump |lowp )?(?:float|vec([234]))$/)
+  if (!size) return value
+  if (!size[1]) return `sealed_(${value})`
+  return `uintBitsToFloat(floatBitsToUint(${value})^uvec${size[1]}(nought_()))`
 }
 /** Pictures are read at their finest step, as no corner knows how far the next dot lies. */
 function steady(text: string) {

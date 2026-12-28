@@ -22,3 +22,5 @@ On the Mac mini 5.5 of the 8.7 thousandths of a second that finishing takes in f
 ## Open
 
 - There is room for two surfaces a block on average. If a picture ever had more, the last ones would stay empty.
+
+**The roof that changed its kind.** On the Mac mini one long city roof turned from pale zinc to dark slate and the panes of a yellow house lost their curtains, the same in every opening. Each house takes such chances from its own number, `fract(sin(n/255.*63.*127.1)*43758.5)`. That number used to be rounded where one stage of the card handed it to the next. In one program the card may take `/255.*63.` as one product, and of 256 numbers 78 then get another roof and 51 other curtains (counted beside the card, with the four orders it may take). So a corner's numbers now arrive as bits that the card can't see through (`sealed` in `corners.ts`), and what is the same at all three corners is exactly that between them.

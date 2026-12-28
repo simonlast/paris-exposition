@@ -90,7 +90,8 @@ const street: Record<StreetFinish, Patch> = {
     float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
     float stain=texture2D(weather,vSite.xy*.31+vSite.z*.31).r-.35;
-    vec3 c=diffuseColor.rgb*(1.+1.4*fine+.5*broad-.3*vein-.3*stain)*vec3(.79,.79,.79);
+    // In full sun the trim of A47919S is a tone below white and mottled like the piers.
+    vec3 c=diffuseColor.rgb*(1.+1.5*fine+.8*broad-.42*vein-.42*stain)*vec3(.715,.71,.7);
     c*=1.-.13*joint;
     c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },
@@ -119,7 +120,7 @@ vec2 brickEdge(vec2 part,float id){
 float proud(vec2 p,vec2 soft){
   vec2 part;vec3 cell=laid(p,part);
   vec2 near=brickEdge(part,cell.x);
-  vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
+  vec2 cut=smoothstep(vec2(.0055,.0045)-soft*.5,vec2(.0055,.0045)+soft*.5,near);
   return cut.x*cut.y*(1.-cell.z);
 }`,
     map: `
@@ -128,21 +129,23 @@ float proud(vec2 p,vec2 soft){
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     // Courses two pixels high already beat against the pixels in slanting bands.
     float far=smoothstep(.31,.82,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.49,.43,.352),cream=vec3(.55,.495,.42),rose=vec3(.43,.36,.302),umber=vec3(.31,.26,.222);
+    // At 2000 pixels the attic of A47919S shows single bricks of straw, rose and slate grey, parted
+    // by upright joints a centimetre wide and paler than they are.
+    vec3 straw=vec3(.5,.425,.32),cream=vec3(.56,.505,.43),rose=vec3(.46,.352,.29),umber=vec3(.31,.27,.245);
     vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.91+.18*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.43,.377,.315),.36);
+    fired=mix(fired,vec3(.43,.377,.315),.12);
     // Far off, courses finer than a pixel leave a mottled grey-rose.
     // Laid flat along the courses, it is filtered with distance and cannot crawl.
     float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
     fired=mix(fired,vec3(.42,.37,.325)*(1.+.6*mottle),far);
     vec2 edge=brickEdge(part,cell.x);
-    vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
+    vec2 cut=smoothstep(vec2(.0055,.0045)-fw*.5,vec2(.0055,.0045)+fw*.5,edge);
     body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.39,.348,.3)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.55,.515,.455)*(1.+.8*fine),fired*(1.+.9*fine),body);
     sunk=mix(.56*cell.z+.5*(1.-cut.x*cut.y)*(1.-cell.z)-.14*step(.82,tone)*(1.-cell.z),.2,far);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);

@@ -684,11 +684,13 @@ again(() => import('./world'))
       // nothing, as the scene was made ready for that. Its last fine steps come as they look.
       const until = performance.now() + 800
       const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
-      const most = turned ? 8 : 1
+      // Some metres on another view is in front, whose fine shapes take seconds and come on the way.
+      const walked = Math.hypot(view.x - entrance.x, view.z - entrance.z) > 3
+      const most = walked ? 2 : turned ? 8 : 1
       for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
-        whole = !turned || scene.clear() ? whole + 1 : 0
+        whole = walked || !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.

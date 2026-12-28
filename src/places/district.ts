@@ -23,6 +23,7 @@ import { bridgeLights } from './bridge/bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flushing } from '../kit/kit'
+import { packScene } from '../geometry/packing.ts'
 import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
@@ -331,6 +332,8 @@ export function* pavilions(
   yield
   groundLitter(scene, finishes)
   probe?.mark?.('materials')
+  yield
+  packScene(scene)
   yield
   probe?.end()
   return advanceTrees

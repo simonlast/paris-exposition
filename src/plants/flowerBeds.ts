@@ -3,7 +3,7 @@ import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet, shorn } from './gardens.ts'
 import { post } from '../places/maitrise/maitriseGoods.ts'
 import { noise } from '../places/south/plumet.ts'
-import { beam, box, group, relief } from '../kit/kit.ts'
+import { beam, box, finish, group, relief } from '../kit/kit.ts'
 import { inside, type Corner } from '../ground/bank.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -1328,16 +1328,18 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
   const r = dice(x, z)
   const n = Math.round(radius * high * 270)
   const wide = (t: number) => radius * (1 - 0.72 * t)
-  relief(
-    'clipped-heart',
-    () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0),
-    x,
-    0,
-    z,
-    0.74 * radius,
-    0.95 * high,
-    0.74 * radius,
-    0x10150a,
+  finish('leaves', () =>
+    relief(
+      'clipped-heart',
+      () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0),
+      x,
+      0,
+      z,
+      0.74 * radius,
+      0.95 * high,
+      0.74 * radius,
+      0x20271a,
+    ),
   )
   grow(
     'edging',

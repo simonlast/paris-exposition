@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { hangingElm } from './hangingElm.mjs'
 import { alsaceChestnut } from './alsaceChestnut.mjs'
+import { oratoryChestnut } from './oratoryChestnut.mjs'
 import { greekChestnut } from './greekChestnut.mjs'
 import { provenceTrees } from './provenceTrees.mjs'
 import { tracedTrees } from './tracedTrees.mjs'
@@ -59,6 +60,8 @@ const forms = [
   // Their shelves lie closer, or a slim crown falls into plates (A48012, A45534).
   { seed: 31, radius: 2.8, lobes: 0.2, lean: 0.03, hang: true, tiers: 0.8, thick: 0.45 },
   { seed: 44, radius: 2.9, lobes: 0.3, lean: 0.04, hang: true, tiers: 0.7, thick: 0.5 },
+  // The old one before the Alsatian oratory, whose limb crosses the gable (A47139).
+  { seed: 81, habit: 'traced', tall: 14.6, fine: 0.8, level: 0.45, traced: oratoryChestnut },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from

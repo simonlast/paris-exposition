@@ -83,6 +83,9 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             float much=mix(.14,1.,stony)*(1.-.55*fresh);
             // Pale staff keeps cleaner ledges than stone.
             usedShare=mix(1.,.45,smoothstep(.35,.6,lo)); stainShare=mix(.5,.24,smoothstep(.35,.6,lo));
+            // The dust that dims a pale ledge is far lighter than slate, and turned the flat last courses
+            // of the roof of Mulhouse white (A45500). Glazed and dark things keep little of it.
+            usedShare*=mix(.2,1.,smoothstep(.10,.32,hi));
             stoneSkin(stoneScans,wear,vWorld,out_,moved,much,diffuseColor.rgb,grainBump,grainDull);
             grainBump+=carved; grainDull*=much;
             diffuseColor.rgb*=(1.+.15*(own-.5)*vec3(1.,1.05,1.2))*(1.-.62*gap)*(1.-.42*hollow);
