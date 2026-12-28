@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { soonerOf, storeOf } from '../../src/marquetry/store.ts'
+import { gaping, sooned, soonerOf, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -354,6 +354,15 @@ test('What others stand on comes before them, also if somebody else asked for it
     assert.deepEqual(new Set(order.slice(0, stands.size)), stands)
     assert.equal(order[stands.size - 1], last)
   }
+})
+
+test('What gapes keeps its place before all that is missed less', () => {
+  // A leaf that is most wrong for its size, and a wall that only lacks a corner.
+  assert.ok(sooned(gaping - 1, 16) <= sooned(gaping, 0.1))
+  assert.equal(sooned(5 * gaping, 0.1), 5 * gaping)
+  assert.ok(sooned(6, 16) > sooned(20, 1))
+  // Nothing counts for less than it is off by.
+  assert.equal(sooned(3, 0.1), 3)
 })
 
 test('What is most wrong for its size comes first, and of that what is small', async () => {
