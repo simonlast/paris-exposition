@@ -41,6 +41,7 @@ import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
+import { allPainted } from '../renderer/painted.ts'
 import { riverSurface } from '../renderer/river'
 import {
   riverFrom,
@@ -538,7 +539,7 @@ export async function world(
   }
   // What each part of the wait was for.
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
-  await ground
+  await Promise.all([ground, allPainted()])
   if (sharp) void sharp.then(() => probe?.mark?.('sharp pictures there'))
   // Without its file the first picture would ask for all that it lacks, piece by piece, and take the
   // line from that very file.
