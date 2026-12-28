@@ -949,7 +949,7 @@ export async function world(
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.only([...shadeClose(), ...first.map(({ i }) => i)])
+      site.only([...shadeClose(), ...first.map(({ i }) => i)], doorShut ? Infinity : 1)
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
