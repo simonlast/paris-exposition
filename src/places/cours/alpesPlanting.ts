@@ -113,12 +113,13 @@ export function alpesClimbers() {
   grow('roseTwig', leaves)
   grow('caneRose', roses)
 
-  // Round the feet of each pair a low mound of small reddish plants, broken at the edge.
+  // Round the feet of each pair a low, close mound: dark round leaves, and among them small reddish
+  // plants no higher than a hand (A45538, A45539).
   const low: Seedling[] = [],
     green: Seedling[] = []
   for (const [x, z, way] of pillarPairs.slice(0, ring.length)) {
     const [c, q] = [Math.cos(way * rad), Math.sin(way * rad)]
-    const n = 74 + Math.round(16 * r())
+    const n = 104 + Math.round(16 * r())
     for (let i = 0; i < n; i++) {
       const a = 6.283 * r(),
         d = Math.sqrt(r())
@@ -127,17 +128,17 @@ export function alpesClimbers() {
         x: x + e * c - g * q,
         y: terrace - 0.01,
         z: z + e * q + g * c,
-        size: 0.62 + 0.4 * r(),
-        height: (1 + 0.7 * r()) * (1.1 - 0.4 * d ** 2),
+        size: 0.6 + 0.35 * r(),
+        height: (0.5 + 0.35 * r()) * (1.1 - 0.4 * d ** 2),
         turn: 6.3 * r(),
         tilt: new T.Vector3(
           0.5 * d * (Math.cos(a) * c - Math.sin(a) * q) + 0.4 * (r() - 0.5),
           1,
           0.5 * d * (Math.cos(a) * q + Math.sin(a) * c) + 0.4 * (r() - 0.5),
         ).normalize(),
-        colour: [0xa8686e, 0x9a5a5e, 0xc08d8c, 0x8c5450][Math.floor(4 * r())],
+        colour: [0x8a5048, 0x7a4640, 0x9c6a5e, 0x6e4038][Math.floor(4 * r())],
       }
-      if (r() < 0.3) green.push({ ...seed, size: 0.4 + 0.2 * r(), height: 0.42 + 0.3 * r() })
+      if (r() < 0.55) green.push({ ...seed, size: 0.5 + 0.25 * r(), height: 0.5 + 0.3 * r() })
       else low.push(seed)
     }
   }
