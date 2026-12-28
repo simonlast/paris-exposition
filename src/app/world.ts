@@ -278,10 +278,11 @@ export async function world(
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
-  // It comes after the shapes, and until it is there the leaves have live light.
+  // It comes after the shapes, and until it is there the leaves have live light. At the gate the door waits
+  // for it too, but longer for the shapes, and their file takes the whole line.
   let leavesDark = true
   void opened
-    .then((all) => all?.came)
+    .then((all) => (fromTheGate ? all?.whole : all?.came))
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))
@@ -470,9 +471,13 @@ export async function world(
   if (fromTheGate) library?.rest()
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
-  // line gives a share to whatever is on it.
+  // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
+  // that is in view has come. A second and more goes by from there to the open door.
+  const mayOutline = fromTheGate ? library?.whole : undefined
   const outlining =
-    library && opening && outlineFile && !thrifty ? library.outlines(outlineFile) : undefined
+    library && opening && outlineFile && !thrifty
+      ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))
+      : undefined
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
@@ -1205,7 +1210,7 @@ export async function world(
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => doorWaits() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
-    library.allOutlines()
+    void Promise.resolve(mayOutline).then(library.allOutlines)
     const filed = async () => {
       await outlining
       return joined?.outlines()
@@ -1233,7 +1238,7 @@ export async function world(
       shows = undefined
       shapesFirst = false
       joined?.unseen(false)
-      library.looks()
+      void Promise.resolve(mayOutline).then(library.looks)
       window.dispatchEvent(new Event('picture'))
     }
     if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
