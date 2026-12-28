@@ -375,14 +375,10 @@ def unpacked(data, wide, high, deep):
     return (out[:, 1:, 1:, 1:].transpose(3, 2, 1, 0) / STEPS).astype('f4')
 
 
-def both(old, new, most=21):
-    """Two traces of the same cells. A cell on a wall that stands aslant can by chance be asked only behind it, in a
-    dark room. It is then up to thirty times too dark and shows as a round spot (four on Pomone, A45587S). Chance
-    strikes one trace and true shade shows in both. So the second counts, but where the first is over a stop
-    brighter that one does."""
-    known = new[..., 3] > 0
-    first = ~known | (old[..., 3] > 0) & (old[..., 0].astype('i4') > new[..., 0].astype('i4') + most)
-    return np.where(first[..., None], old, new)
+def both(old, new):
+    """Two traces of the same cells: the second counts. Where the first was over a stop brighter it was light let through
+    a wall 19 times of 20 (traced at 14,000 points in Pomone and Britain, 28 December)."""
+    return np.where(new[..., 3:4] > 0, new, old)
 
 
 def lay(folder, start, store, *files):
