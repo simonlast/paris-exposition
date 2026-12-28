@@ -826,7 +826,7 @@ function water() {
         const [x, z] = [sin(2.4 * i), cos(2.4 * i)]
         return {
           x: r * x,
-          y: 1.4,
+          y: 1.36,
           z: r * z,
           size: 1 + 0.16 * sin(5.1 * i),
           height: height * (1 + 0.14 * sin(3.7 * i)),
@@ -835,7 +835,7 @@ function water() {
           colour: [0x8f3d2f, 0x7f342a, 0x9c4c39][i % 3],
         }
       })
-    grow('slimEdged', bunch(19, 0, 0.42, 1.12, 0.1))
+    grow('slimEdged', bunch(20, 0, 0.44, 1.15, 0.16))
     const bed = full,
       shore = 1.93
     // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.

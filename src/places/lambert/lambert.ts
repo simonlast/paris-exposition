@@ -628,9 +628,10 @@ function darkThicket(s: number) {
       }
     }),
   )
-  shrubs('laurel', [24.1, s * 6.8], [27.6, s * 7.4], 18, {
+  // Tall as in A46194S. No farther forward, or a bough hangs before the scalloped wall (A45591S).
+  shrubs('laurel', [25.2, s * 6.8], [27.2, s * 7], 18, {
     size: 1.5,
-    depth: 1.2,
+    depth: 0.8,
     uneven: 0.3,
     shade: 0.35,
   })

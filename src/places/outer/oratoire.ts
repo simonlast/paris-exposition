@@ -1178,8 +1178,8 @@ function pots(f: Form) {
 function shrubs(f: Form) {
   const broad = [0x435438, 0x506345, 0x5f7253, 0x495b40]
   for (const [x, z, r, y, h] of [
-    [-3.55, 1.7, 0.85, 0.2, 0.72],
-    [-2.85, 2.3, 0.72, 0.2, 0.62],
+    [-3.6, 1.35, 0.8, 0.2, 0.72],
+    [-2.85, 1.85, 0.62, 0.2, 0.62],
     [-3.9, 0.65, 0.75, 0.16, 0.8],
     [2.95, 2.2, 0.7, 0.35, 1.35],
     [3.85, 2.55, 0.65, 0.25, 1.1],
@@ -1201,7 +1201,7 @@ function shrubs(f: Form) {
     })
   shrub(f, {
     x: -2.2,
-    z: 2.35,
+    z: 2.2,
     rx: 0.24,
     rz: 0.24,
     h: 0.75,
@@ -1212,14 +1212,14 @@ function shrubs(f: Form) {
     colours: [0x26341f, 0x2f3f27, 0x384a2e],
   })
 }
-// Low wire netting before the beds on both sides.
+// Low wire netting before the beds on both sides. At the left it passes behind the chestnut.
 function fence(f: Form) {
   const left: P[] = [
     [-4.5, 0.2],
-    [-4.35, 1.4],
-    [-3.9, 2.5],
-    [-3.2, 3.1],
-    [-2.25, 3.3],
+    [-4.5, 1.6],
+    [-4.0, 2.3],
+    [-3.2, 2.45],
+    [-2.25, 2.75],
   ]
   const right: P[] = [
     [2.2, 3.05],

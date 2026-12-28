@@ -90,6 +90,8 @@ Simon has not seen version 2 of the chestnuts yet.
 Made for the Maison d'Alsace (A48013), after Simon wrote that "the real photo foliage looks way more lively and lush".
 
 - `woodbineWall` in `src/plants/flowerBeds.ts` grows Virginia creeper in strands that taper upward and spread at the foot. Its leaves hang tip down in five leaflets close to the wall. That overlap, like slates, is what makes it read as real.
+- The core of anything clipped wears `finish('leaves', …)`, so that leaves show in every gap. Never leave a plain dark core behind loose tiles.
+- A lawn that the plate shows deeper than others gets a `tint` in `grassPlot`. Leave the shared lawn colour alone.
 - `clippedBlock` is a hedge plant cut square. `heap('bigleaf', …)`, two or three domes run together, is a loose shrub. `heap('bankleaf', …)` is a bank of large hanging leaves. `shaggyRim` is uncut grass along a lawn's edge.
 - Check the sun of the photograph first. The same planting looked dull at the wrong hour and alive at the right one.
 - Drooping, broad leaves read as lush. Stiff, upright, narrow ones read as cuttings stuck in soil.
