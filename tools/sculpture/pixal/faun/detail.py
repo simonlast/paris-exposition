@@ -33,7 +33,8 @@ u=U(v);bk=(u[:,1]>.05)&(u[:,1]<.32)&(np.abs(u[:,0])<.1)&(u[:,2]<np.quantile(u[:,
 w=(bk*sm((.32-u[:,1])/.06)*sm((u[:,1]-.05)/.05)*sm((.1-np.abs(u[:,0]))/.04))[:,None]*.5
 for _ in range(700):v=v+w*(A@v-v)
 # the jaw is broader than the photo model made it
-u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];w=np.exp(-((q[:,1]-203)/11)**2)*sm((u[:,2]-.03)/.06)*(u[:,1]>.6);v[:,0]+=.0026*np.tanh((q[:,0]-216)/14)*w
+u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];cw=np.exp(-((q[:,1]-206)/13)**2-((q[:,0]-216)/24)**2)*sm((u[:,2]-.07)/.05)*(u[:,1]>.6);v[:,2]+=.0055*cw;v[:,1]-=.002*cw
+w=np.exp(-((q[:,1]-203)/11)**2)*sm((u[:,2]-.03)/.06)*(u[:,1]>.6);v[:,0]+=.0026*np.tanh((q[:,0]-216)/14)*w
 u=U(v)
 kn=(u[:,1]>.30)&(u[:,1]<.60)&(u[:,2]>.06)&(np.abs(u[:,0])<.105);i=np.where(kn)[0]
 near2=np.where((q[i,0]>195.5)&(q[i,0]<245.5),.86,1.)*np.minimum(np.abs(q[i,0]-195.5),np.abs(q[i,0]-245.5));v[i,1]-=.0115*np.clip(near2/25,0,1.1)**2.4*sm((374-q[i,1])/34)*sm((u[i,2]-.06)/.05)*sm((.105-np.abs(u[i,0]))/.018)
@@ -114,9 +115,9 @@ cut([(180,541),(192,543.5),(206,544),(220,544),(236,543.5),(252,541)],-1.5,1.5,6
 flute=out-flute
 # the two sides, each through its own photograph
 C2=np.load('o/cams2.npz')
-def look(name):
+def look(name,hi=.5):
     global q,see
-    p=C2[name];q=u@p[:,:3].T+p[:,3];q=q[:,:2]/q[:,2:];o=(-np.linalg.inv(p[:,:3])@p[:,3])*k+sh;d=o-v;d/=np.linalg.norm(d,axis=1)[:,None];c=(n*d).sum(1);w=np.where((c>.1)&(u[:,1]<.5))[0];h=rt.intersects_any(v[w]+n[w]*.0012+d[w]*.0008,d[w]);see=np.zeros(len(v));see[w]=np.where(h,0,sm((c[w]-.1)/.25))
+    p=C2[name];q=u@p[:,:3].T+p[:,3];q=q[:,:2]/q[:,2:];o=(-np.linalg.inv(p[:,:3])@p[:,3])*k+sh;d=o-v;d/=np.linalg.norm(d,axis=1)[:,None];c=(n*d).sum(1);w=np.where((c>.1)&(u[:,1]<hi))[0];h=rt.intersects_any(v[w]+n[w]*.0012+d[w]*.0008,d[w]);see=np.zeros(len(v));see[w]=np.where(h,0,sm((c[w]-.1)/.25))
 side=out*0;keep=out;out=side;front0=(q,see)
 look('s03');leg=(see>0)&(u[:,1]<.45)
 cut([(338,440),(302,467),(264,503),(230,537),(186,553)],-6.5,8.5,40.,leg);cut([(345,466),(303,500),(262,540),(232,562)],3.6,11.,40.,leg);cut([(352,498),(336,532),(324,568),(318,606)],-2.6,4.5,20.,leg);cut([(318,500),(306,535),(286,566),(250,586)],-2.0,8.,40.,leg)
@@ -128,6 +129,17 @@ cut([(742,410),(766,440),(797,480),(823,512),(862,540)],-6.5,8.,40.,leg);cut([(7
 for a,b,c in[((702,498),(716,503),(733,500)),((705,508),(720,514),(738,513)),((707,518),(722,526),(740,526)),((709,528),(723,537),(741,540)),((710,538),(720,546),(734,550))]:cut([a,b,c],-1.1,1.5,6.,leg);cut(np.array([a,b,c])+[0,3.8],1.1,2.,6.,leg)
 for x in np.arange(562,705,6.2):
     for y,ln in((541,15),(560,16)):tuft((x+rk.uniform(-2.5,2.5),y+rk.uniform(-4,4)),88+rk.uniform(-26,20),ln*rk.uniform(.75,1.2),rk.uniform(.5,1.15),1.35,leg,rk.uniform(-.6,.2))
+# hair is a thick cap: a deep shadow under its hem and before its front edge; the jaw has a crisp edge. Read in the side photograph, laid on both sides
+look('s03',2.);hs=np.where((see>.02)&(u[:,1]>.55))[0];ht=cKDTree(q[hs]);T3=cKDTree(u)
+def both(p,deep,wide,taper=10.,under=None):
+    d,i=ht.query(line(p,1.));a=u[hs[i[d<2.5]]];print('laid',len(a),'of',len(d))
+    for B in(a,a*[-1,1,1]):
+        B=u[T3.query(B)[1]];L=np.linalg.norm(np.diff(B,axis=0),axis=1);B=B[np.r_[True,L<.02]];K=np.array([np.interp(np.arange(0,len(B)-1,.25),np.arange(len(B)),B[:,c]) for c in range(3)]).T
+        for _ in range(12):K[1:-1]=(K[:-2]+2*K[1:-1]+K[2:])/4
+        i=np.where((u[:,1]>.55)&(u[:,1]<.95))[0];d,j=cKDTree(K).query(u[i],distance_upper_bound=.05);g=np.isfinite(d);i,d,j=i[g],d[g],j[g];e=np.minimum(j,len(K)-1-j)*.25;W=np.full(len(i),wide) if under is None else wide+(under-wide)*sm((K[j,1]-u[i,1])/.010+.3);out[i]+=deep*np.exp(-(d/W)**2)*sm(.2+e/taper)
+both([(357,184),(353,200),(350,220),(353,240),(347,254)],-4.2,.0052);both([(349,184),(345,200),(342,220),(344,238)],1.8,.0075)
+both([(344,265),(318,273),(292,277),(258,281)],-4.4,.0055,26.,.0135);both([(336,256),(314,262),(290,266),(262,269)],2.0,.0080)
+both([(350,263),(364,275),(379,285)],.7,.0070,14.);both([(346,276),(360,288),(372,296)],-1.6,.0120,14.)
 q,see=front0;out=keep+side
 out=.4*out+.6*(A@(A@out));front=hoof&(u[:,2]>.12);out*=np.where(front,sm((v[:,1]-.0005)/.003),sm((v[:,1]-.004)/.010));v2=v+n*out[:,None]*1e-3;print('deepest, highest mm',out.min().round(2),out.max().round(2))
 def horn(base,mid,tip,r):
