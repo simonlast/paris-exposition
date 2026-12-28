@@ -38,6 +38,7 @@ export function oratoire() {
   pots(f)
   shrubs(f)
   fence(f)
+  bed(f)
   aged(f)
   return f
 }
@@ -1206,14 +1207,43 @@ function shrubs(f: Form) {
   })
 }
 // Low wire netting before the beds on both sides. At the left it passes behind the chestnut.
+const left: P[] = [
+  [-4.5, 0.2],
+  [-4.5, 1.6],
+  [-4.0, 2.3],
+  [-3.2, 2.45],
+  [-2.25, 2.75],
+]
+// Dark earth under the bush at the left, from the plinth to the netting: the plate has it nearly
+// black there.
+function bed(f: Form) {
+  const across = 6,
+    along = 20,
+    [from, to] = [Math.PI, Math.atan2(2.4, -2.0)]
+  const rows = Array.from({ length: along + 1 }, (_, i) => {
+    const t = i / along,
+      k = Math.min(left.length - 2, Math.floor(t * (left.length - 1))),
+      part = t * (left.length - 1) - k,
+      a = from + (to - from) * t
+    const [p, q] = [left[k], left[k + 1]]
+    const rim = [p[0] + (q[0] - p[0]) * part, p[1] + (q[1] - p[1]) * part],
+      wall = [Math.cos(a) * 3.05, ring.z + Math.sin(a) * 3.05]
+    return Array.from({ length: across + 1 }, (_, j): XYZ => {
+      const s = j / across
+      return [
+        wall[0] + (rim[0] - wall[0]) * s,
+        j === across ? 0 : 0.14 - 0.08 * s + 0.03 * (f.random() - 0.5),
+        wall[1] + (rim[1] - wall[1]) * s,
+      ]
+    })
+  })
+  for (let i = 0; i < along; i++)
+    for (let j = 0; j < across; j++) {
+      f.use('stucco', 0x443a2e, f.vary(0.14))
+      f.quad(rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])
+    }
+}
 function fence(f: Form) {
-  const left: P[] = [
-    [-4.5, 0.2],
-    [-4.5, 1.6],
-    [-4.0, 2.3],
-    [-3.2, 2.45],
-    [-2.25, 2.75],
-  ]
   const right: P[] = [
     [2.2, 3.05],
     [3.3, 3.3],

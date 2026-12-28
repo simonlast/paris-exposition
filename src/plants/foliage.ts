@@ -108,6 +108,8 @@ export type Planting = {
   street?: 0 | 1
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
   seen?: boolean
+  // Stands in trodden gravel, without a ring of earth round its foot.
+  bare?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
