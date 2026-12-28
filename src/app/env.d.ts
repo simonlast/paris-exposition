@@ -36,9 +36,10 @@ declare module 'virtual:outlook' {
   export const way: import('../loading/outlook.worker').Way | undefined
 }
 
-// The grown trees, from tools/packedFiles.mjs.
+// The grown trees, from tools/packedFiles.mjs. In a build without their wood, which is in `whole`.
 declare module 'virtual:trees' {
   const url: string
+  export const whole: string | undefined
   export default url
 }
 

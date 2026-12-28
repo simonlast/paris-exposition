@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
 // Rooms closer to the gate than this, in metres, come at once, and so does the open air as fine as it is.
@@ -78,6 +79,13 @@ export function cut(planes, grid, runs) {
 // The grown trees, with the same byte of every node and of every leaf behind each other. That
 // packs a sixth tighter, and nothing is lost (`inRows` in src/plants/treeMesh.ts puts it back).
 export function planesOfTrees(plain) {
+  const { words, heads, nodes, leaves } = partsOfTrees(plain)
+  const first = Buffer.alloc(4)
+  // The highest bit says that it is written this way.
+  first.writeUInt32LE((words[0] | 0x80000000) >>> 0)
+  return Buffer.concat([first, bytes(heads), planes(bytes(nodes), 24), planes(bytes(leaves), 20)])
+}
+function partsOfTrees(plain) {
   const words = new Uint32Array(plain.buffer, plain.byteOffset, plain.length >> 2)
   const heads = [],
     nodes = [],
@@ -88,18 +96,48 @@ export function planesOfTrees(plain) {
     nodes.push(words.subarray(i, (i += 6 * n)))
     leaves.push(words.subarray(i, (i += 5 * count)))
   }
-  const bytes = (list) =>
-    Buffer.concat(list.map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)))
-  const planes = (all, wide) => {
-    const many = all.length / wide
-    const out = new Uint8Array(all.length)
-    for (let i = 0; i < all.length; i++) out[(i % wide) * many + Math.floor(i / wide)] = all[i]
-    return out
-  }
-  const first = Buffer.alloc(4)
-  // The highest bit says that it is written this way.
-  first.writeUInt32LE((words[0] | 0x80000000) >>> 0)
-  return Buffer.concat([first, bytes(heads), planes(bytes(nodes), 24), planes(bytes(leaves), 20)])
+  return { words, heads, nodes, leaves }
+}
+const bytes = (list) => Buffer.concat(list.map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)))
+function planes(all, wide) {
+  const many = all.length / wide
+  const out = new Uint8Array(all.length)
+  for (let i = 0; i < all.length; i++) out[(i % wide) * many + Math.floor(i / wide)] = all[i]
+  return out
+}
+
+/**
+ * The trees without their wood, a third of the file. It arrives cut into shapes, and nothing else on a
+ * visitor's page asks for it but the pruning, so this says which leaves the pruners left (`readLeaves` in
+ * src/plants/treeMesh.ts). `grown` are all forms as that file reads them.
+ */
+export function leavesOfTrees(plain, grown) {
+  const { words, heads, leaves } = partsOfTrees(plain)
+  const [cuts, bits] = [[], []]
+  const own = grown.map(({ leaves: l }) => Buffer.from(l.buffer, l.byteOffset, l.byteLength))
+  const of = leaves.map((l) => Buffer.from(l.buffer, l.byteOffset, l.byteLength))
+  const whole = new Set(of.map((all) => own.findIndex((b) => b.equals(all))))
+  grown.forEach(({ count }, form) => {
+    if (whole.has(form)) return
+    // They stand in the same order as on the tree they were cut from.
+    const from = of.findIndex((all, t) => {
+      const kept = new Uint32Array(Math.ceil(heads[t][1] / 32))
+      let next = 0
+      for (let i = 0; i < heads[t][1] && next < count; i++)
+        if (!all.compare(own[form], 20 * next, 20 * next + 20, 20 * i, 20 * i + 20)) {
+          kept[i >> 5] |= 1 << (i & 31)
+          next++
+        }
+      return next === count && bits.push(kept)
+    })
+    if (from < 0) throw new Error(`No grown tree has all leaves of form ${form}`)
+    cuts.push(Uint32Array.of(from, count))
+  })
+  const first = Uint32Array.of((words[0] | 0xc0000000) >>> 0)
+  return Buffer.concat([
+    bytes([first, ...heads, Uint32Array.of(cuts.length), ...cuts, ...bits]),
+    planes(bytes(leaves), 20),
+  ])
 }
 
 /** Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). */
@@ -115,19 +153,33 @@ export function treeFile() {
       building = config.command === 'build'
     },
     resolveId: (id) => (id === name ? '\0' + name : undefined),
-    load(id) {
+    async load(id) {
       if (id !== '\0' + name) return
       const whole = join(root, 'src/plants/trees.bin')
-      if (!building) return `export { default } from ${JSON.stringify(whole + '?url')}`
+      if (!building)
+        return `export { default } from ${JSON.stringify(whole + '?url')}
+export const whole = undefined`
       const packed = readFileSync(whole)
-      const mark = createHash('sha256').update(packed).update(`${planesOfTrees}`)
+      const reader = join(root, 'src/plants/treeMesh.ts')
+      const mark = createHash('sha256')
+        .update(packed)
+        .update(`${planesOfTrees}${leavesOfTrees}${partsOfTrees}${planes}`)
+        .update(readFileSync(reader))
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
-      const path = join(store, `trees-${mark.digest('hex').slice(0, 16)}.bin`)
-      if (!existsSync(path))
-        writeFileSync(path, gzipSync(planesOfTrees(gunzipSync(packed)), { level: 9 }))
-      opening.trees = path
-      return `export { default } from ${JSON.stringify(path + '?url&no-inline')}`
+      const sum = mark.digest('hex').slice(0, 16)
+      const [leaves, all] = [`trees-${sum}.bin`, `trees-whole-${sum}.bin`].map((file) =>
+        join(store, file),
+      )
+      if (![leaves, all].every((path) => existsSync(path))) {
+        const plain = new Uint8Array(gunzipSync(packed))
+        const { readTrees } = await import(pathToFileURL(reader).href)
+        writeFileSync(leaves, gzipSync(leavesOfTrees(plain, readTrees(plain.buffer)), { level: 9 }))
+        writeFileSync(all, gzipSync(planesOfTrees(plain), { level: 9 }))
+      }
+      opening.trees = leaves
+      return `export { default } from ${JSON.stringify(leaves + '?url&no-inline')}
+export { default as whole } from ${JSON.stringify(all + '?url&no-inline')}`
     },
     // Tests plant the trees from the file itself. Nobody who visits asks for that one.
     generateBundle(_, bundle) {

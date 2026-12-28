@@ -26,7 +26,7 @@ import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
 import crownParts from 'virtual:crowns'
-import treesURL from 'virtual:trees'
+import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees } from '../plants/foliage'
@@ -222,7 +222,7 @@ export async function world(
       'trees',
       withEarly(treesURL, (url) => {
         if (url !== treesURL) brought()
-        return grownTrees(url)
+        return grownTrees(url, wholeTrees)
       }),
     ),
   )

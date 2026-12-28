@@ -4,7 +4,7 @@ import * as T from 'three'
 // nodes. Every leaf is stored, twenty bytes each, in an order whose every
 // prefix covers the whole crown. One unit is a metre on a 12.9 m tree.
 export type Tree = {
-  // x, y, z, radius, light, parent
+  // x, y, z, radius, light, parent. Empty where a build brings the wood ready-made (limbs.ts).
   nodes: Float32Array
   // Place, span, midrib, sky access, face, tone and sun from four sides.
   leaves: DataView
@@ -44,7 +44,54 @@ function inRows(buffer: ArrayBuffer): ArrayBuffer {
   }
   return out.buffer
 }
+// Or it leaves the nodes out, and says of the pruned forms which leaves of the grown one they keep: how
+// many trees, their heads, how many are pruned, of each its tree and how many leaves it has, then a bit
+// for every leaf of that tree, and all leaves byte by byte (`leavesOfTrees`).
+const bare = 2 ** 31 + 2 ** 30
+function readLeaves(buffer: ArrayBuffer): Tree[] {
+  const counts = new Uint32Array(buffer)
+  const words = new Float32Array(buffer, 0, 1 + 5 * (counts[0] - bare))
+  const many = counts[0] - bare
+  let i = 1 + 5 * many
+  const cuts = Array.from({ length: counts[i++] }, () => ({ from: counts[i++], count: counts[i++] }))
+  const kept = cuts.map(({ from }) => {
+    const bits = counts.subarray(i, (i += Math.ceil(counts[2 + 5 * from] / 32)))
+    return (k: number) => (bits[k >> 5] >>> (k & 31)) & 1
+  })
+  const planes = new Uint8Array(buffer, 4 * i)
+  const all = planes.length / 20
+  let before = 0
+  const trees = Array.from({ length: many }, (_, t): Tree => {
+    const count = counts[2 + 5 * t]
+    const [radius, base, top] = words.subarray(3 + 5 * t, 6 + 5 * t)
+    const bytes = new Uint8Array(20 * count)
+    for (let k = 0; k < 20; k++)
+      for (let j = 0, from = k * all + before; j < count; j++) bytes[20 * j + k] = planes[from + j]
+    before += count
+    return { nodes: new Float32Array(0), leaves: new DataView(bytes.buffer), count, radius, base, top }
+  })
+  if (before !== all) throw Error('Invalid tree file')
+  const less = cuts.map(({ from, count }, c): Tree => {
+    const tree = trees[from],
+      whole = new Uint8Array(tree.leaves.buffer as ArrayBuffer),
+      bytes = new Uint8Array(20 * count)
+    let to = 0,
+      base = Infinity
+    for (let j = 0; j < tree.count; j++) {
+      if (!kept[c](j)) continue
+      bytes.set(whole.subarray(20 * j, 20 * j + 20), 20 * to++)
+      base = Math.min(base, tree.leaves.getInt16(20 * j + 2, true) / 2000)
+    }
+    return { ...tree, leaves: new DataView(bytes.buffer), count, base: Math.max(base, tree.base) }
+  })
+  return inOrder(trees, less)
+}
+// The pruned ones came first and those behind them later. The traced light knows a tree by its form, so
+// no number may change.
+const inOrder = (trees: Tree[], less: Tree[]) => [...trees.slice(0, 21), ...less, ...trees.slice(21)]
+
 export function readTrees(file: ArrayBuffer): Tree[] {
+  if (new Uint32Array(file, 0, 1)[0] >= bare) return readLeaves(file)
   const buffer = inRows(file)
   const counts = new Uint32Array(buffer)
   const words = new Float32Array(buffer)
@@ -63,8 +110,7 @@ export function readTrees(file: ArrayBuffer): Tree[] {
   // nothing to the file. Two chestnuts limbed up, then an elm and a chestnut on either hand
   // cut back over a street that lies above their feet.
   const ragged = (a: number, b: number) => Math.sin(1.9 * a + 0.7) + Math.sin(3.1 * b + 1.3 * a)
-  return [
-    ...trees.slice(0, 21),
+  return inOrder(trees, [
     ...trees.slice(0, 2).map((tree) => pruned(tree, (x, y, z) => y < limbedTo + 0.45 * ragged(x, z))),
     ...[trees[2], trees[2], trees[0], trees[1]].map((tree, i) => {
       const hand = i % 2 ? -1 : 1
@@ -74,9 +120,7 @@ export function readTrees(file: ArrayBuffer): Tree[] {
         true,
       )
     }),
-    // Grown later. The traced light knows a tree by its form, so no number may change.
-    ...trees.slice(21),
-  ]
+  ])
 }
 export const limbedTo = 5.6
 

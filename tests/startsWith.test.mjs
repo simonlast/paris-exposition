@@ -88,7 +88,7 @@ test('the page asks for its first script only once', () => {
   assert.equal(handler(html, {}), undefined)
 })
 
-test('the page asks for what the scene is built from where the scene will', () => {
+test('the page asks for what the scene is built from where the scene will', async () => {
   const { handler } = startsWith(contents).transformIndexHtml
   const said = (bundle) => handler('', { bundle }).at(-1).children
   assert.match(said(bundle), /"\.\/assets\/cloth-1_-45678\.bin"/)
@@ -102,7 +102,7 @@ test('the page asks for what the scene is built from where the scene will', () =
 
   const file = treeFile()
   file.configResolved({ root: process.cwd(), command: 'build' })
-  file.load(file.resolveId('virtual:trees'))
+  await file.load(file.resolveId('virtual:trees'))
   assert.throws(() => said(bundle), /trees-\w+\.bin is not in the build/)
   const fileName = `assets/${/(trees-\w+)\.bin$/.exec(opening.trees)[1]}-1_-45678.bin`
   assert.ok(said({ ...bundle, trees: { type: 'asset', fileName } }).includes(`["./${fileName}"]`))
