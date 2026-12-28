@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { atOnce, fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
+import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -265,7 +265,7 @@ async function outline(file: string) {
       file,
       await store,
       { priority: 'low' },
-      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, inFront)),
+      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, lasting(inFront))),
     )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
@@ -285,7 +285,7 @@ async function goTo(place: string, of: number, later = false) {
   try {
     const { signal } = mine.stop
     await rush
-    const line = later ? inTwo(picture, released) : fetch
+    const line = later ? inTwo(picture, released, lasting()) : lasting()
     const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
