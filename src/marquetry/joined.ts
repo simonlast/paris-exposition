@@ -2168,6 +2168,8 @@ export function* joining(
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
     const sun = by === views!.sun
+    const lands = !unseen && !probe?.sameRank && (unfinished() || leaps())
+    store!.beside = lands && !probe?.together ? few : Infinity
     if (doorway && sun) onlyShadeOf(doorway, camera)
     const look: Parameters<typeof by.choose>[0] = {
       sides: planes,
@@ -2229,6 +2231,9 @@ export function* joining(
   // How much less than the eye's own picture all else counts until that is there: next to nothing. With
   // a quarter, a new place had three times as many bytes sent before its picture was whole.
   const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
+  // And so many steps of all else may be on their way at a time. With no such limit they took most of the
+  // line at one place: 553 of 767 MB, as the eye asks picture by picture and leaves places free.
+  const few = 24
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
   let shadeHeld = false
@@ -2362,6 +2367,8 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
+    // The eye may be served by an earlier choice and not ask, so this is told here as well.
+    store!.beside = landing && !probe?.together ? few : Infinity
     const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })

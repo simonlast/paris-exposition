@@ -398,6 +398,32 @@ test('What is most wrong for its size comes first, and of that what is small', a
   assert.deepEqual(read, [third, fourth])
 })
 
+test('While the picture of the eye is unfinished only a few steps for others are on their way', async () => {
+  const later = (from, to) => (from ? new Promise(() => {}) : inMemory(from, to))
+  const { store } = await row(64 * 2 ** 20, later)
+  const shapes = store.present().map(({ shape }) => shape)
+  const read = []
+  for (const [i, shape] of shapes.entries()) {
+    const own = shape.read
+    shape.read = (step, by) => (read.push(i), own(step, by))
+  }
+  store.beside = 2
+  // However much more the sun misses them.
+  for (const i of [0, 1, 2, 3, 4]) store.ask(shapes[i], 0, 90 - i, 'sun')
+  store.ask(shapes[5], 0, 2, 'eye')
+  store.load(1e9)
+  assert.deepEqual(read, [0, 1, 5])
+  store.load(1e9)
+  assert.deepEqual(read, [0, 1, 5], 'none more while those are on their way')
+  // The eye sees one of those that wait, and that one waits no longer.
+  store.ask(shapes[3], 0, 95, 'eye')
+  store.load(1e9)
+  assert.deepEqual(read, [0, 1, 5, 3])
+  store.beside = Infinity
+  store.load(1e9)
+  assert.deepEqual(read, [0, 1, 5, 3, 2, 4])
+})
+
 test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {
   const { store, look } = await row(64 * 2 ** 20)
   const shapes = store.present().map(({ shape }) => shape)

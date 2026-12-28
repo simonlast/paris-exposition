@@ -85,6 +85,10 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
+// Who asks for more than the eye sees: what throws shadows, what stands around and is seen in mirrors, and
+// where one may go next. All that is on the line shares it alike, whatever its rank. So while the eye's
+// picture is unfinished only a few of these are there at a time (`beside`).
+const others = new Set(['sun', 'map in parts', 'mirror', 'around', 'course', 'ahead'])
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
@@ -421,6 +425,8 @@ export function storeOf(
      * wants to know puts an empty object here.
      */
     counts: undefined as Record<string, { sent: number; again: number }> | undefined,
+    /** How many steps may be on their way at a time that the eye doesn't ask for. */
+    beside: Infinity,
     /** How many steps were given up as they waited too long. Who still wants them asks again. */
     forgotten: 0,
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
@@ -1070,6 +1076,7 @@ export function storeOf(
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) one.call = calls
+      if (others.has(one.who) && !others.has(who)) one.who = who
       if (by <= 1.001 * one.by && rank <= 1.001 * one.rank) return
       one.by = Math.max(one.by, by)
       one.rank = Math.max(one.rank, rank)
@@ -1439,6 +1446,18 @@ export function storeOf(
     }
     return true
   }
+  /** Takes out what has to wait for the eye's picture, but for a few of those that come first. */
+  function heldBack() {
+    const later: Asked[] = []
+    if (store.beside === Infinity) return later
+    let free = store.beside
+    for (const one of pending.values()) if (one.reads && others.has(one.who)) free--
+    for (let i = asked.length - 1; i >= 0; i--)
+      if (others.has(asked[i].who) && free-- <= 0) later.push(asked[i])
+    const waits = new Set(later)
+    if (later.length) asked = asked.filter((one) => !waits.has(one))
+    return later
+  }
   function send(bytes: number, until: number) {
     const before = store.sent
     let full = false
@@ -1447,6 +1466,7 @@ export function storeOf(
     asked.sort((a, b) => a[key] - b[key])
     came.sort((a, b) => a[key] - b[key])
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
+    const later = heldBack()
     const goes = () => {
       if (!asked.length) return false
       return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
@@ -1461,6 +1481,7 @@ export function storeOf(
       }
       full = !fetch(asked.pop()!)
     }
+    asked.push(...later)
     lay()
     // What is still wanted will be asked for again.
     if (full) {
