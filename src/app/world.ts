@@ -468,28 +468,13 @@ export async function world(
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
   )
-  // The squares that the first pictures want in full come meanwhile too. For that the map has to know how
-  // it lies, and the eye where it stands. The first picture sets both anew.
+  // The squares close by, which the door waits for in full, come meanwhile too. For that the map has to know
+  // how it lies. The first picture lays it out anew.
   if (madeShade && opening) {
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     drawSite(renderer, true)
-    camera.position.set(opening.x, eyeLevel(opening), opening.z)
-    camera.rotation.set(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')
-    camera.aspect = canvas.clientWidth / canvas.clientHeight || 1
-    camera.updateProjectionMatrix()
-    camera.updateMatrixWorld()
-    const seen = shadeInView(
-      site.uniforms,
-      walkLight.sun.clone().normalize(),
-      new T.Frustum().setFromProjectionMatrix(
-        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-      ),
-      camera.position,
-    )
-    const near = seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
-    madeShade.expect([
-      ...new Set([...shadeAround(site.uniforms, camera.position, 48), ...near.map(({ i }) => i)]),
-    ])
+    const eye = new T.Vector3(opening.x, eyeLevel(opening), opening.z)
+    madeShade.expect(shadeAround(site.uniforms, eye, 48))
   }
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
