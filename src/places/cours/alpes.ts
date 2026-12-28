@@ -1082,18 +1082,27 @@ function folding(f: Form) {
             y + up,
             z - 0.045 + d - 0.2 * up + t,
           ]
-          f.quad(
-            p(x0, d0, 0, 0.006),
-            p(x1, d1, 0, 0.006),
-            p(x1, d1, high, 0.006),
-            p(x0, d0, high, 0.006),
-          )
-          f.quad(
-            p(x1, d1, 0, -0.006),
-            p(x0, d0, 0, -0.006),
-            p(x0, d0, high, -0.006),
-            p(x1, d1, high, -0.006),
-          )
+          // Bent in one sweep, so the light turns along it without corners.
+          const [n0, n1] = [x0, x1].map((u) => new T.Vector3(-0.44 * (u / 0.205), 0.2, 1).normalize())
+          for (const [t, turned] of [
+            [0.006, 1],
+            [-0.006, -1],
+          ]) {
+            const [a, b, c, d] = [
+              p(x0, d0, 0, t),
+              p(x1, d1, 0, t),
+              p(x1, d1, high, t),
+              p(x0, d0, high, t),
+            ]
+            const [m, o] = [n0.clone().multiplyScalar(turned), n1.clone().multiplyScalar(turned)]
+            if (turned > 0) {
+              f.tri(a, b, c, [m, o, o])
+              f.tri(a, c, d, [m, o, m])
+            } else {
+              f.tri(b, a, d, [o, m, m])
+              f.tri(b, d, c, [o, m, o])
+            }
+          }
           f.quad(
             p(x0, d0, high, 0.006),
             p(x1, d1, high, 0.006),
