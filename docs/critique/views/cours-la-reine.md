@@ -446,7 +446,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · be
 7. The lamp has a flat hood, where the plate has a tapered lantern
 8. The kerb corners end in round stubs that overlap
 
-**Next:** The peacock on its shell fountain is missing.
+**Next:** The peacock's feathers read as loose flakes, and its rock and basin are softer than carved stone.
 
 ## A73770X
 
