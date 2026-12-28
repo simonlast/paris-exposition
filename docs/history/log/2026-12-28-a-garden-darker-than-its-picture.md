@@ -13,3 +13,7 @@ Judges saw the rhododendrons in Moser's garden (A45406S) sink to black on 55.43.
   version before the one with the flowers as traced, and that one before the old, hardly each time.
 - **Tried and left out:** a steeper edge for the shadows beyond 38 m on Italy's portal (A47919S). The smear goes, but the edge comes
   out in waves, as a dot of that map is more than a hand wide. Four judges were split or saw nothing.
+- **Taken back the same day:** the two clamps. On the Mac mini the live walk had lost both limits too: with the clamps in, Moser's
+  garden came out at 69 % of its brightness, L'Illustration at 72, the entrance at 97, a flight at 100. Changing only that
+  text in either build gave the other's brightness to the dot. The look people know is the one without the limits, so the
+  clamps come back only together with a rule set anew for them, judged with pictures from a real card.
