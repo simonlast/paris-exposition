@@ -552,7 +552,8 @@ const folded =
   }
 
 // A46336S. A woman wrapped to the feet, her arms crossed under the cloth, her
-// weight on one leg. Placeholder until the statues thread carves the pair.
+// weight on one leg. Placeholder: the real one is
+// `lambert-woman` in src/kit/sculptureSites.ts, resting until she passes the statue check.
 function draped() {
   const form = body(
     0.09,
@@ -615,9 +616,7 @@ function bowl() {
 }
 
 // Pale stone with a weathered top, bevelled on every edge.
-function plinth(w: number, h: number, d: number) {
-  const bevel = 0.1,
-    lip = 0.045
+function plinth(w: number, h: number, d: number, bevel = 0.1, lip = 0.045) {
   const g = new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1, true).rotateY(Math.PI / 4)
   const cap = new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4)
   const p = cap.attributes.position
@@ -698,7 +697,12 @@ export function lambertStand(garden: Garden) {
     const foot = turf(u, v) - 0.05
     if (garden.name === 'east')
       relief('lambert-plinth-' + name, () => plinth(w, top - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
-    else {
+    else if (name === 'draped') {
+      // Measured from the corners of both blocks in A45591S, A46194S, A46195S and A46336S.
+      const slab = 0.147
+      relief('lambert-draped-block', () => plinth(w, top - slab - foot, d, 0.145, 0.063), u, foot, v, 1, 1, 1, 0xffffff)
+      relief('lambert-draped-slab', () => plinth(0.91, slab, 0.91, 0.012, 0.012), u, top - slab, v, 1, 1, 1, 0xffffff)
+    } else {
       // A low block and a slab, as broad as they are high.
       relief('lambert-block', () => plinth(w, 0.2, d), u, foot, v, 1, 1, 1, 0xffffff)
       relief('lambert-slab', () => plinth(1.12, 0.22, 1.12), u, top - 0.22, v, 1, 1, 1, 0xffffff)

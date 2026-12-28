@@ -84,6 +84,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // The peacock of Limoges: grey tan, darker than the walls round it, and dark in every fold
+  // (A47895S, A47896S). What it was made of is not known.
+  peacockStone: {
+    colour: 0xa99b7d,
+    bloom: 0xbdb196,
+    hollow: 0x574d3a,
+    roughness: 0.8,
+    metalness: 0,
+    weather: 0.8,
+  },
   // Fine pale limestone, still white from the workshop in A46723S.
   limestone: {
     colour: 0xf0ebdf,
@@ -832,6 +842,17 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
+    // The draped woman of the western garden, sculptor not known. Shape, size and place from
+    // A45591S, A46195S and A46194S together. Her back and the knot of her hair are inferred.
+    name: 'Jardin Lambert · Draped woman',
+    cast: 'lambert-woman',
+    stuff: 'stone',
+    x: -20.439,
+    y: 0.87,
+    z: 163.576,
+    facing: 0,
+  },
+  {
     // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S.
     name: 'Jardin Moser · Gilded faun',
     cast: 'moser-faun',
@@ -1050,10 +1071,13 @@ const resting = new Set([
   'clichy-marble',
   'club-centre',
   'court-garland',
+  // Pose and outline hold, critics still find its stone and feathers soft.
+  ...(limoges.peacock.waits ? ['limoges-peacock'] : []),
+  // Not yet passed: her face, foot and hand.
+  'lambert-woman',
   'petit-venus',
   'concorde-bordeaux',
   'concorde-nantes',
-  'limoges-peacock',
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
@@ -1078,10 +1102,11 @@ function porcelain(): Site[] {
   })
   return [
     { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
-    // Turned as in A47896S, which looks at it from the north-east.
+    // Solved through the camera of A47896S, which looks at it from the north-east. The middle
+    // of its foot lies half a metre behind the bird. Its rock stands in a low bank of leaves.
     {
-      ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
-      stuff: 'stone',
+      ...site('peacock', 'peacock fountain', limoges.peacock.x + 0.187, 0.08, limoges.peacock.z - 0.408, 141.3),
+      stuff: 'peacockStone',
     },
   ]
 }

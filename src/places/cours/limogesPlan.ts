@@ -53,7 +53,9 @@ export const limoges = {
     [7.05, -0.65],
     [3.75, -2.75],
   ] as P[],
-  peacock: { x: 11.4, z: -0.1 },
+  // `waits` keeps the fountain and its bank of leaves out until it may stand there
+  // (docs/critique/statues/README.md).
+  peacock: { x: 11.4, z: -0.1, waits: true },
   // Kiosk R 42b, an octagon: half its width, half of each long side, and the eave.
   // It stands midway between two trunks, where the sight line of A45563S crosses their row.
   kiosk: { x: -2.92, z: -9.5, half: 2.09, flat: 1.23, eave: 2.6 },

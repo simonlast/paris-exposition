@@ -950,6 +950,34 @@
       "whole": "no"
     }
   },
+  "lambert-woman": {
+    "shape": "fda94cb20b6c16f9",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "face too broad and mask-like, foot a toeless club, hand a block. Folds, hip and pose follow the plate",
+    "date": "2026-12-28",
+    "human": true,
+    "ratios": {
+      "plate": "A45591S",
+      "head": [
+        13.9,
+        13.8
+      ],
+      "headWidth": [
+        11.0,
+        11.1
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
     "verdict": "fail",
@@ -959,12 +987,12 @@
     "before": "9e530365a0455d6f"
   },
   "limoges-peacock": {
-    "shape": "1be19bad36b75901",
+    "shape": "065a6828b9653944",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "7: holes at the foot of the support, a leg like a stick, head without an eye",
-    "animal": true,
-    "date": "2026-12-23"
+    "bad": 2.5,
+    "worst": "6: the back, which no photograph shows, is a blank slab; feathers read as flakes, not ordered rows; rock and rim too soft. Pose, neck and outline match the plate, no joint fault",
+    "date": "2026-12-28",
+    "animal": true
   },
   "limoges-women": {
     "shape": "9e84df7e773ea1c1",

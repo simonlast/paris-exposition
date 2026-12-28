@@ -884,11 +884,20 @@ export function limogesGarden() {
     }
     shorn(u, 0.04, v, profile, 0.05, 'baySprig')
   }
-  // Low leaves round the foot of the peacock, and four chairs left in a row. A47895S.
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 2 * Math.PI + 0.4 * r()
-    const [u, v] = [peacock.x + 0.62 * Math.cos(a), peacock.z + 0.62 * Math.sin(a)]
-    thicket('foliage', [u - 0.12, v], [u + 0.12, v], 3, { size: 0.4, depth: 0.25 })
-  }
+  // A low bank of dark leaves hides the rock under the peacock, thickest under the basin, and
+  // four chairs left in a row. A47895S, A47896S.
+  const [footU, footV] = [peacock.x + 0.19, peacock.z - 0.41]
+  for (let ring = 0; ring < (peacock.waits ? 0 : 2); ring++)
+    for (let i = 0; i < 9; i++) {
+      const a = ((i + 0.5 * ring) / 9) * 2 * Math.PI + 0.3 * r()
+      const far = ring ? 0.9 : 0.74
+      const [u, v] = [footU + far * Math.cos(a), footV + far * Math.sin(a)]
+      const [du, dv] = [-0.16 * Math.sin(a), 0.16 * Math.cos(a)]
+      thicket('foliage', [u - du, v - dv], [u + du, v + dv], 4, {
+        size: ring ? 0.5 : 1.05,
+        depth: 0.2,
+        colours: [0xc4cdb4, 0xa9b598, 0x8f9c80],
+      })
+    }
   for (let i = 0; i < 4; i++) chair('slat', 12.87 - 0.56 * i, -8.03 - 0.02 * i, -34, 0)
 }
