@@ -93,6 +93,7 @@ import type { Ready } from '../marquetry/ready'
 import { cutters, type Cutter, type Job } from '../marquetry/shape'
 import { again, unzip } from '../loading/arrive.ts'
 import { unzipBeside } from '../loading/beside.ts'
+import { farFrom, litAround } from '../light/around.ts'
 import lightGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import pools from '../baked/pools.json' with { type: 'json' }
 import streets from '../baked/streets.json' with { type: 'json' }
@@ -276,6 +277,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
       looks: apart.looks,
@@ -283,17 +285,19 @@ export async function world(
     }
   })
   // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
-  const [lightNear, lightFar] = bounceParts
+  const [lightNear, ...lightFar] = bounceParts
   const loadLight = async () => {
     const near = loadBounce(lightNear)
-    if (fromTheGate || !lightFar) return near
-    const { url, runs = [] } = lightFar
+    if (fromTheGate) return near
     const [nx, ny, slices] = lightGrid.counts
-    const [map, far] = await Promise.all([near, unzipBeside(url, { nx, ny, slices, runs })])
     const layer = 3 * nx * ny * 4
-    let at = 0
-    for (const [from, to] of runs)
-      map.image.data!.set(far.subarray(at, (at += (to - from) * layer)), from * layer)
+    const far = lightFar.map(({ url, runs }) => unzipBeside(url, { nx, ny, slices, runs }))
+    const [map, ...texels] = await Promise.all([near, ...far])
+    for (const [i, { runs }] of lightFar.entries()) {
+      let at = 0
+      for (const [from, to] of runs)
+        map.image.data!.set(texels[i].subarray(at, (at += (to - from) * layer)), from * layer)
+    }
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
@@ -509,7 +513,12 @@ export async function world(
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
   // that is in view and that the door waits for has come.
-  const mayOutline = fromTheGate ? Promise.all([library?.whole, leavesLit]) : undefined
+  // Nor does it come beside a photograph that somebody waits for.
+  const mayOutline = fromTheGate
+    ? Promise.all([library?.whole, leavesLit]).then(async () => {
+        for (let n = 0; n < 100 && !shown; n++) await new Promise((done) => setTimeout(done, 100))
+      })
+    : undefined
   const outlining =
     library && opening && outlineFile && !thrifty
       ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))
@@ -673,14 +682,15 @@ export async function world(
   // Where somebody is about to be, since when, and when they came there.
   let awaited: { view: View; since: number; there?: number } | undefined
   /**
-   * Whoever has just jumped has the line for themselves until they see all of it, for 10 s at most.
+   * Whoever has just jumped or opened a photograph has the line for themselves until they see all
+   * of it, for 10 s at most.
    * Ends at once for everybody else.
    */
   const seesAll = async () => {
     const begun = performance.now()
     // Whoever went in before the file of the place was whole sees that sharpen first.
     await Promise.race([library?.whole, new Promise((done) => setTimeout(done, 10_000))])
-    while ((awaited || joined?.landing()) && performance.now() - begun < 10_000)
+    while ((awaited || joined?.landing() || !shown) && performance.now() - begun < 10_000)
       await new Promise((done) => setTimeout(done, 100))
   }
   // Ends soon after the door has opened, and later for whoever jumps in that moment.
@@ -1222,20 +1232,40 @@ export async function world(
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is
-  // stored, and the door doesn't wait for it. Until it is there, no photograph is shown, so one that is opened asks for it.
-  let roomsLit = !fromTheGate || !lightFar
+  // stored, and the door doesn't wait for it. Until that around a photograph is there it isn't shown,
+  // so one that is opened asks for its own, and nothing else comes before it shows.
+  const unlit = new Set(fromTheGate ? lightFar : [])
+  let litFor: { x: number; z: number } | undefined
+  const unlitAt = () =>
+    litFor ? [...unlit].filter((part) => farFrom(part.around, litFor!) < litAround) : []
   const lightRooms = async () => {
-    await again(() => moreBounce(renderer, bounce, lightFar, () => !shown))
-    roomsLit = true
-    window.dispatchEvent(new Event('picture'))
+    while (unlit.size) {
+      const now = unlitAt()
+      if (!now.length && !shown) await new Promise((done) => setTimeout(done, 50))
+      else {
+        const here = camera.position
+        const next = [...unlit].sort((a, b) => farFrom(a.around, here) - farFrom(b.around, here))
+        const some = now.length ? now : next.slice(0, 2)
+        await Promise.all(
+          some.map((part) =>
+            again(() => moreBounce(renderer, bounce, part, () => !shown))
+              .catch((error) => console.warn('Some rooms stay without their light', error))
+              .then(() => unlit.delete(part)),
+          ),
+        )
+        window.dispatchEvent(new Event('picture'))
+      }
+    }
   }
-  let askForLight = () => {}
-  const lightAsked = new Promise<void>((done) => (askForLight = done))
-  if (!roomsLit)
-    risen
-      .then(() => Promise.race([lightAsked, lineFree]))
-      .then(lightRooms)
-      .catch((error) => console.warn('Some rooms stay without their light', error))
+  let askForLight = (_: { x: number; z: number }) => {}
+  const lightAsked = new Promise<void>(
+    (done) =>
+      (askForLight = (v) => {
+        litFor = v
+        done()
+      }),
+  )
+  if (unlit.size) void risen.then(() => Promise.race([lightAsked, lineFree])).then(lightRooms)
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1343,7 +1373,7 @@ export async function world(
     if (gone < 12_000) {
       if (told && told.rough > 0.02 * told.seen) return 'shapes'
       if (soft?.lacks()) return 'its light'
-      if (!roomsLit) return 'light of the rooms'
+      if (unlitAt().length) return 'light of the rooms'
     }
     if (gone < 1500 && plain()) return 'finer shapes'
     smooth ??= now
@@ -1396,7 +1426,10 @@ export async function world(
       smooth = undefined
       shown = !lens
       // Its light comes beside its shapes, and not only once these stand.
-      if (lens) askForLight()
+      if (lens) {
+        askForLight(v)
+        letGo(v)
+      }
     }
     last = here
     // Another part of a photograph lacks other shapes, but it has been shown already.
@@ -1439,6 +1472,15 @@ export async function world(
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
   let going: typeof awaited
+  // Where the file of a place was last fetched for, and from how many metres on it is of no more use.
+  let broughtFor: View | undefined = opening
+  const farOff = 60
+  /** The rest of that file would only hold up what is seen elsewhere, so whoever is there lets it go. */
+  function letGo(v: View) {
+    if (!broughtFor || Math.hypot(v.x - broughtFor.x, v.z - broughtFor.z) < farOff) return
+    broughtFor = undefined
+    library?.leave()
+  }
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
@@ -1449,6 +1491,7 @@ export async function world(
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]
+    if (file) broughtFor = v
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
       .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))
@@ -1490,7 +1533,7 @@ export async function world(
       for (let n = 0; n < 180 && on() && joined?.store()?.waits(); n++)
         await new Promise((done) => setTimeout(done, 16))
       if (!on()) return
-    } else askForLight()
+    } else askForLight(next)
     const { x, y, z, yaw, pitch } = next
     expect({ x, y, z, yaw, pitch })
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
@@ -1568,7 +1611,10 @@ export async function world(
   return Object.assign(drawn, {
     settled: () => refined,
     kept,
-    expect,
+    expect(v: View) {
+      letGo(v)
+      expect(v)
+    },
     foresee,
     /** Whether somebody holds a key to go on. */
     push: (on: boolean) => void (pushes = on),

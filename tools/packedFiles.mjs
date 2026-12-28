@@ -11,7 +11,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 const near = 100
 const gate = [0, -220]
 
-/** Which slices of the volume lie in which of the two files, as runs from one to another. */
+/** Which slices of the volume come first and which later, as runs from one to another. */
 export function runsOf(grid) {
   const main = grid.counts[2],
     site = main + 2 * grid.wings
@@ -27,6 +27,53 @@ export function runsOf(grid) {
     from += slices
   }
   return parts
+}
+
+// The open air beyond comes in lengths of so many slices, and rooms that stand closer together than this,
+// in metres, come in one file.
+const length = 90
+const together = 60
+/**
+ * The second of these in smaller files, each with the ground that it lights, `around`: from x and z to x and
+ * z. So whoever wants to see one place waits only for its own.
+ */
+export function farRunsOf(grid) {
+  const main = grid.counts[2],
+    site = main + 2 * grid.wings
+  const wide = grid.extent[2] / main
+  const [x, , z] = grid.lower
+  const parts = []
+  let from = site
+  const starts = grid.rooms.map(({ slices }) => (from += slices) - slices)
+  for (const [first, end] of runsOf(grid)[1]) {
+    for (let at = first; at < Math.min(end, main); at += length) {
+      const to = Math.min(end, main, at + length)
+      parts.push({ runs: [[at, to]], around: [x, z + at * wide, x + grid.extent[0], z + to * wide] })
+    }
+    // Both wings go on to the sides of the main block, the eastern one first.
+    for (const [at, away] of [
+      [main, grid.extent[0]],
+      [main + grid.wings, -grid.extent[0]],
+    ])
+      if (grid.wings && first <= at && end >= at + grid.wings)
+        parts.push({
+          runs: [[at, at + grid.wings]],
+          around: [x + away, z, x + away + grid.extent[0], z + grid.wings * wide],
+        })
+    grid.rooms.forEach(({ at, size = [0, 0, 0], slices }, i) => {
+      if (starts[i] < first || starts[i] >= end) return
+      const run = [starts[i], starts[i] + slices]
+      const reach = Math.hypot(size[0], size[2]) / 2
+      const box = [at[0] - reach, at[2] - reach, at[0] + reach, at[2] + reach]
+      const group = parts.find((p) => p.at && Math.hypot(p.at[0] - at[0], p.at[2] - at[2]) < together)
+      if (!group) return parts.push({ at, runs: [run], around: box })
+      const last = group.runs.at(-1)
+      if (last[1] === run[0]) last[1] = run[1]
+      else group.runs.push(run)
+      group.around = box.map((v, k) => Math[k < 2 ? 'min' : 'max'](v, group.around[k]))
+    })
+  }
+  return parts.map(({ runs, around }) => ({ runs, around: around.map((v) => Math.round(v)) }))
 }
 
 /** Slices that the first file has softened: what is beyond in the main block, and both wings. */
@@ -207,17 +254,17 @@ export function lightParts() {
 export default [{ url }]`
       const packed = readFileSync(whole)
       const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
-      const parts = runsOf(grid),
-        soft = softOf(grid)
+      const soft = softOf(grid)
+      const parts = [{ runs: runsOf(grid)[0], soft }, ...farRunsOf(grid)]
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
       const mark = createHash('sha256')
         .update(packed)
-        .update(JSON.stringify([parts, soft]))
+        .update(JSON.stringify(parts))
         .update(`${cut}${thinned}`)
       const stem = join(store, mark.digest('hex').slice(0, 16))
       let planes
-      const files = parts.map((runs, i) => {
+      const files = parts.map(({ runs }, i) => {
         const path = `${stem}-${i}.bin`
         if (!existsSync(path)) {
           planes ??= gunzipSync(packed)
@@ -227,7 +274,7 @@ export default [{ url }]`
         return path
       })
       return `${files.map((path, i) => `import url${i} from ${JSON.stringify(path + '?url&no-inline')}`).join('\n')}
-export default [${parts.map((runs, i) => `{ url: url${i}, runs: ${JSON.stringify(runs)}${i ? '' : `, soft: ${JSON.stringify(soft)}`} }`)}]`
+export default [${parts.map((part, i) => `{ url: url${i}, ...${JSON.stringify(part)} }`)}]`
     },
   }
 }
