@@ -13,9 +13,9 @@ import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.
 import { visit } from './visit.mjs'
 
 // The door opens on a picture that is nowhere rougher than so many times what a scene may be shown with
-// (`soft` in src/marquetry/chooser.ts): four dots of the screen. The rest comes while the pictures of the
-// way in fade: a third of the bytes and more.
-const shown = 2
+// (`soft` in src/marquetry/chooser.ts): three dots of the screen. The rest comes while the pictures of the
+// way in fade. With four the scrolls of the low iron gates lacked their rings, which are three dots off.
+const shown = 1.5
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
