@@ -26,9 +26,12 @@ const known = new WeakMap<object, Known[]>()
 
 type Listed = T.BufferAttribute | T.InterleavedBufferAttribute
 const sources = new WeakMap<object, Listed>()
-/** `to` says what `from` says, written in other numbers. So it needs none if `from` has none. */
-export const turned = (to: T.BufferAttribute, from: Listed) => void sources.set(to, from)
-const sourceOf = (a: object): object => sources.get(a) ?? a
+const sourceOf = <A extends object>(a: A) => (sources.get(a) as A | undefined) ?? a
+/**
+ * `to` says what `from` says, written in other numbers. So it needs none if `from` has none. A list
+ * may be written anew more than once, and it is the first one that the pieces were cut from.
+ */
+export const turned = (to: T.BufferAttribute, from: Listed) => void sources.set(to, sourceOf(from))
 /** The kind of numbers of a list. */
 export const mannerOf = ({ array, size }: { array: object; size: number }) =>
   array.constructor.name + size
