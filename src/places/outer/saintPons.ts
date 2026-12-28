@@ -189,7 +189,7 @@ function flights(f: Form) {
 }
 
 function wall(f: Form) {
-  // Seven arches stand on the capitals over a narrow block with a ledge, a step wider above.
+  // Seven arches stand on the capitals over a n block with a ledge, a step wider above.
   const low = 0.205,
     wide = 0.25,
     lip = 3.62,
@@ -273,7 +273,7 @@ function wall(f: Form) {
     // Behind the sunk square.
     for (const [a, b] of doors) f.box((a + b) / 2, 3.9, pier - 0.06, b - a + 0.04, 1.02, 0.06)
     // Three steps of plaster lead from the wall to the roof.
-    for (const [k, out] of [0.26, 0.17, 0.08].entries())
+    for (const [k, out] of [0.14, 0.09, 0.04].entries())
       f.box(middle, eave + 0.035 * (2 - k), face + out / 2 - 0.05, right - left, 0.07, out + 0.1, 0.006)
     // Thin lines: two over every capital, and round every arch a bow in three parts. From the
     // ends of the outer ones a line runs up to the eave.
@@ -386,7 +386,7 @@ function order(f: Form, r: number, square: boolean) {
   for (let k = 0; k < 4; k++)
     f.at(0, 0, 0, 90 * k, () => {
       const c = w - 0.03
-      // A narrow stalk that swells into a heavy bunch below the bell, ribbed on the slant.
+      // A n stalk that swells into a heavy bunch below the bell, ribbed on the slant.
       const drop = [
         [0.006, 0.2, 0.022],
         [0.012, 0.165, 0.026],
@@ -532,7 +532,7 @@ function bucket(f: Form) {
   )
 }
 
-// A thin roof far out over the garden, its underside rising a little to a narrow lip.
+// A thin roof far out over the garden, its underside rising a little to a n lip.
 function roof(f: Form) {
   const [z0, z1, y1] = [front, front + 2.05, top + 0.18]
   f.use('gypsum', white)

@@ -493,7 +493,7 @@ function label(f: Form) {
   const z = face + 0.175
   // Raised and washed with a dull ochre, hardly lighter than the zinc. Both lines were set by
   // hand: the S reaches over and under its neighbours in one long sweep (the scan of A47889).
-  f.use('zinc', 0x9c9272)
+  f.use('zinc', 0x908870)
   letters(f, 'COMPAGNIE', -0.41, 4.61, z, 1.06, 0.2, 0.021, 0.014)
   letters(f, 'ROYALE', 0.56, 4.61, z, 0.74, 0.2, 0.021, 0.014)
   letters(f, 'A', -1.115, 4.19, z, 0.13, 0.235, 0.024, 0.014)

@@ -308,8 +308,13 @@ def beast():
     # Every plate shows the southern beast as the mirror of this one.
     save('beast-south', h[:, ::-1], (x1 - x0) / 400, tone[:, ::-1])
     # Lengths of fret alone, for the wings.
-    for name, wide in (('fret', 0.88), ('fret-mid', 1.15), ('fret-wide', 3.6)):
+    for name, wide in (('fret', 0.88), ('fret-mid', 1.15), ('beast-wide', 3.6)):
         q = 0.014 * step(fret((y1 - y0, round(wide * 400)), 14, 166))
+        # Round the northern corner A46141S shows, faint in the shade, the same beast: the pale ground,
+        # the body and the dark line under the belly. Two repeats of the fret bring ours to its place.
+        if name == 'beast-wide':
+            shift = round(2 * across)
+            np.copyto(q[:, shift : shift + x1 - x0], np.maximum(figure, lines), where=body)
         save(name, blur(q, 0.8), wide, np.ones_like(q))
 
 

@@ -2533,7 +2533,7 @@ export const tussockGLSL = `
   // of red, which looked like mint, and a third too pale. The tone curve halves every change here.
   // Measured against pale stone in the same sun, lawns give .2 to .5 of its light (A47891, A46141S,
   // A45500), where ours gave .6 to .8. So they went down by another third in round 7.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.43,.37,.375); }
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.48,.415,.42); }
   // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
@@ -2541,7 +2541,7 @@ export const tussockGLSL = `
     // Ten metres off the plates' lawns still stray by a quarter of their light (A45591S, A47891), where
     // the walk's strayed by a twelfth and looked like felt.
     float fresh=smoothstep(.36,.62,t.w+.3*(t.x-.5));
-    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.72,1.2,t.x),amount);
+    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.84,1.13,t.x),amount);
   }
 `
 const tuftPixels = 256

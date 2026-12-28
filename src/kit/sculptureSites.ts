@@ -988,7 +988,7 @@ const placed: Site[] = [
         ? 'celadon'
         : cast.startsWith('porch')
           ? 'olive'
-          : cast.startsWith('beast')
+          : cast.startsWith('beast') && cast !== 'beast-wide'
             ? 'frieze'
             : 'limewash'
     return {

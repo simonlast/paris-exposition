@@ -109,6 +109,7 @@ export const casts: Cast[] = [
     east('fret', asie.wing, s * 7.86),
     east('fret-mid', asie.wing, s * 12.27),
   ]),
-  { cast: 'fret-wide', u: -10.3, v: asie.north, y: f, bearing: 180 },
-  { cast: 'fret-wide', u: -10.3, v: asie.south, y: f, bearing: 0 },
+  // The beast on the northern return is on A46141S. The southern one is its mirror, as on the front.
+  { cast: 'beast-wide', u: -10.3, v: asie.north, y: f, bearing: 180 },
+  { cast: 'beast-wide', u: -10.3, v: asie.south, y: f, bearing: 0, mirrored: true },
 ]
