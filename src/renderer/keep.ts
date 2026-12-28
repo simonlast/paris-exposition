@@ -52,6 +52,8 @@ type Kept = {
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
+  /** What was last found out about how sharp it has to be. */
+  judged?: Judged
   /** What reads it: `slope` for the light alone, or something else too. */
   read?: 'slope' | 'more'
   /** What it hangs on, until its spots are known or the first view is there. */
@@ -162,6 +164,16 @@ function fromNumbers(told: number[]) {
 }
 
 type Size = Pick<Kept, 'places' | 'width' | 'height' | 'most' | 'slant'>
+/** How often it may be halved, for which eyes, and how far each of them may go until that changes. */
+type Judged = Omit<Size, 'places'> & {
+  many: number
+  eyes: T.Vector3[]
+  focal: number
+  level: number
+  free: number
+}
+/** How far the eyes of the last answer of `levelFor` may go, in metres, with the same answer. */
+let free = 0
 /** How often a picture may be halved before a pixel of the screen misses something. */
 export function levelFor(
   { places, width, height, most, slant }: Size,
@@ -169,10 +181,14 @@ export function levelFor(
   focal: number,
   ahead = 0,
 ) {
+  free = Infinity
   if (most <= 0) return most
   // This runs for thousands of places in every picture, so it goes by plain numbers, and works
   // out the level once, for the place where the dots lie widest apart.
-  let least = Infinity
+  let least = Infinity,
+    // Of the place that decides, and of the one where a step of the eye changes most.
+    its = 1,
+    finest = 0
   for (let i = 0; i < places.length; i++) {
     const {
       box: { min, max },
@@ -185,6 +201,7 @@ export function levelFor(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
     )
+    if (fine > finest) finest = fine
     for (let k = 0; k < eyes.length; k++) {
       const { x, y, z } = eyes[k]
       const a = x < min.x ? min.x - x : x > max.x ? x - max.x : 0,
@@ -192,11 +209,51 @@ export function levelFor(
         c = z < min.z ? min.z - z : z > max.z ? z - max.z : 0
       const away = Math.max(0.3, Math.sqrt(a * a + b * b + c * c) - ahead)
       const one = (fine * away) / focal
-      if (one < least) least = one
+      if (one < least) [least, its] = [one, fine]
     }
-    if (least < 2) return 0
+    if (least < 2) {
+      free = ((2 - least) * focal) / its
+      return 0
+    }
   }
-  return Math.min(most, Math.floor(Math.log2(least)))
+  const level = Math.min(most, Math.floor(Math.log2(least)))
+  if (finest)
+    free = Math.min(
+      ((least - 2 ** level) * focal) / finest,
+      level < most ? ((2 ** (level + 1) - least) * focal) / its : Infinity,
+    )
+  return level
+}
+/**
+ * The same for a picture that was asked about before. Most of them hang so far away that a few
+ * metres change nothing, and asking all of them anew held up one picture in six.
+ */
+export function levelAgain(
+  kept: Size & { judged?: Judged },
+  eyes: T.Vector3[],
+  focal: number,
+  ahead: number,
+) {
+  const { places, width, height, most, slant, judged: was } = kept
+  if (
+    was &&
+    was.focal === focal &&
+    was.many === places.length &&
+    was.width === width &&
+    was.height === height &&
+    was.most === most &&
+    was.slant === slant &&
+    was.eyes.length === eyes.length &&
+    // A hair less, as the numbers are rounded.
+    eyes.every((eye, i) => eye.distanceTo(was.eyes[i]) < 0.999 * was.free - 0.001)
+  )
+    return was.level
+  const level = levelFor(kept, eyes, focal, ahead)
+  kept.judged = {
+    ...{ many: places.length, width, height, most, slant, focal, level, free },
+    eyes: eyes.map((eye) => eye.clone()),
+  }
+  return level
 }
 
 const one = new T.Matrix4()
@@ -850,7 +907,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     lacks = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
-  const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
+  const told = {
+    pictures: 0,
+    whole: 0,
+    bytes: 0,
+    waiting: 0,
+    /** How many are not as sharp as the last look needed them. */
+    get late() {
+      return [...ready].filter((kept) => kept.level > levelFor(kept, [last], near)).length
+    },
+  }
   /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
   function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
@@ -910,15 +976,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     settle(eyes, focal, false)
     line.judged()
     arrivals()
-    let bytes = 0,
-      late = 0
+    let bytes = 0
     const wanted: { kept: Kept; level: number; lack: number }[] = []
     const spare: { kept: Kept; level: number; saves: number }[] = []
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      const level = Math.min(levelFor(kept, eyes, focal * Math.SQRT2, 5), kept.most)
+      const level = levelAgain(kept, eyes, focal * Math.SQRT2, 5)
       bytes += sizeOf(kept, kept.level)
-      if (kept.level > levelFor(kept, [eye], focal)) late++
       if (jobs.has(kept)) continue
       if (level < kept.level) wanted.push({ kept, level, lack: kept.level - level })
       else if (level > kept.level)
@@ -949,7 +1013,6 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       pictures: ready.size,
       whole: [...found.values()].filter(({ whole }) => whole).length,
       bytes,
-      late,
       waiting: jobs.size,
     })
   }
