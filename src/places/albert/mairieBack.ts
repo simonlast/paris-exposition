@@ -5,13 +5,15 @@ import { worn } from '../outer/espagneTile.ts'
 import { leads } from './egliseGlass.ts'
 import { back, eave, half, rear as r } from './mairiePlan.ts'
 import { archedGap, border, gap, skin, type Gap, type Skin } from './mairieSkin.ts'
-import { brick, glazed, ink, knob, render, run, white } from './mairieShell.ts'
+import { glazed, ink, knob, run, white } from './mairieShell.ts'
 import { lift } from './mairieRoof.ts'
 
 // The front to the river: five tall leaded lights between white uprights, a small grated
 // light under each, and a wing with a balcony over a door on either side (A47117S, and the
 // square plate of the back). x runs to the right as seen from the river.
 const both = [-1, 1]
+// The grey of the foot, a little paler on this side.
+const render = 0xb0ada4
 const proud = 0.13
 const flat = () => 0
 const bays = Array.from({ length: r.bays }, (_, i) => (i - (r.bays - 1) / 2) * r.pitch)
@@ -61,13 +63,14 @@ function middle(f: Form) {
     })),
     ...both.flatMap((s) => [gap(s * 2.52, s * 2.88, 2.1, 5.62), gap(s * 2.52, s * 2.88, 5.72, 7.2)]),
   ]
-  skin(wall, 'plaster', white, area, [...holes, ...panels])
+  skin(wall, 'gypsum', white, area, [...holes, ...panels])
   for (const p of panels) {
-    skin(wall, 'cladding', brick, p, [], -0.012)
-    f.use('plaster', white, 0.9)
+    // On this side they are nearly as pale as the render (A47117S).
+    skin(wall, 'cladding', 0xc4c0b6, p, [], -0.012)
+    f.use('gypsum', white, 0.9)
     border(wall, p, -0.012, 0)
   }
-  f.use('plaster', white, 0.96)
+  f.use('gypsum', white, 0.96)
   for (const g of holes) border(wall, g, teeth.includes(g) ? -0.12 : -0.3, 0)
   f.use('plaster', 0x4a4640)
   for (const g of teeth) {
@@ -79,63 +82,34 @@ function middle(f: Form) {
       [g.from, g.head(m), proud - 0.12],
     )
   }
-  // The white uprights stand out between the lights and lean back into the cove.
-  f.use('plaster', white, 1.04)
+  // Between the lights the uprights lie flush with the wall, and at the top each sweeps out
+  // into the cove (A47117S).
   for (let i = 0; i <= r.bays; i++) {
     const x = (i - r.bays / 2) * r.pitch
-    f.box(x, 2.42, proud + 0.03, 0.17, 5.02, 0.09, 0.022)
-    f.at(x, 7.44, proud + 0.03, 0, () => f.box(0, 0, 0.05, 0.16, 0.42, 0.1, 0.03), 0.38)
+    f.use('gypsum', white, 1.02)
+    f.box(x, 2.42, proud - 0.033, 0.17, 4.62, 0.09, 0.012)
+    bracket(f, x)
   }
-  // Ledges: over the small lights a low gable, under each light a sill with a tongue.
+  // Ledges: over the small lights a shallow hood, a small tongue in the wall under each, and under the great lights a thin sill.
   for (const x of bays) {
-    f.use('plaster', white, 1.02)
-    const l = small.wide / 2 + 0.09
-    f.slab(
-      [
-        [x - l, small.head + 0.05],
-        [x - l, small.head - 0.06],
-        [x - l + 0.09, small.head - 0.04],
-        [x, small.head + 0.035],
-        [x + l - 0.09, small.head - 0.04],
-        [x + l, small.head - 0.06],
-        [x + l, small.head + 0.05],
-        [x, small.head + 0.25],
-      ],
-      proud,
-      0.045,
-    )
-    run(
-      wall,
-      x - l,
-      x + l,
-      small.sill,
-      [
-        [0, -0.12],
-        [0.012, -0.1],
-        [0.03, -0.03],
-        [0.034, -0.01],
-        [0.028, 0],
-        [-0.28, 0.07],
-      ],
-      0.07,
-    )
-    tongue(f, x, small.sill - 0.09)
+    hood(f, x)
+    tongue(f, x, small.sill - 0.13)
     run(
       wall,
       x - 0.36,
       x + 0.36,
       large.sill,
       [
-        [0, -0.2],
-        [0.02, -0.18],
-        [0.085, -0.06],
-        [0.095, -0.02],
-        [0.08, 0],
+        [0, -0.13],
+        [0.012, -0.11],
+        [0.05, -0.05],
+        [0.06, -0.02],
+        [0.045, 0],
         [-0.28, 0.04],
       ],
       0.18,
     )
-    f.use('plaster', white, 1.0)
+    f.use('gypsum', white, 1.0)
     f.box(x, large.head + 0.06, proud, large.wide - 0.05, 0.4, 0.03, 0.01)
   }
   for (const g of lights) stained(f, g, proud - 0.26, true)
@@ -152,7 +126,7 @@ function middle(f: Form) {
     )
   }
   // Edges of the middle, rounded where it stands proud of the wings.
-  f.use('plaster', white)
+  f.use('gypsum', white)
   for (const s of both) {
     const edge: P[] = [
       [s * r.middle, proud],
@@ -168,16 +142,56 @@ function middle(f: Form) {
     }
   }
 }
+// The end of an upright: it leaves the wall in one long curve and meets the cove.
+function bracket(f: Form, x: number) {
+  const n = 10
+  const at = (i: number) => {
+    const t = i / n
+    // It ends blunt, where the cove has come as far out as the curve.
+    return { y: 6.86 + 0.95 * t, z: proud + 0.012 + 0.27 * Math.pow(t, 1.45), w: 0.085 - 0.012 * t }
+  }
+  const inside = proud - 0.05
+  for (let i = 0; i < n; i++) {
+    const [a, b] = [at(i), at(i + 1)]
+    f.quad([x - a.w, a.y, a.z], [x + a.w, a.y, a.z], [x + b.w, b.y, b.z], [x - b.w, b.y, b.z])
+    f.quad([x + a.w, a.y, a.z], [x + a.w, a.y, inside], [x + b.w, b.y, inside], [x + b.w, b.y, b.z])
+    f.quad([x - a.w, a.y, inside], [x - a.w, a.y, a.z], [x - b.w, b.y, b.z], [x - b.w, b.y, inside])
+  }
+}
+// Over a small light: a shallow hood like half a pyramid. Its foot stands out from the wall and
+// its peak lies back in it.
+function hood(f: Form, x: number) {
+  const { wide, head } = r.small
+  const l = wide / 2 + 0.05
+  const out = proud + 0.06
+  const [y, lip, peak] = [head - 0.02, head + 0.005, head + 0.12]
+  f.use('gypsum', white, 1.02)
+  f.quad([x - l, y, out], [x + l, y, out], [x + l, lip, out], [x - l, lip, out])
+  f.quad([x - l, y, proud - 0.01], [x + l, y, proud - 0.01], [x + l, y, out], [x - l, y, out])
+  f.tri([x - l, lip, out], [x + l, lip, out], [x, peak, proud])
+  for (const s of both) {
+    const [e, w]: [XYZ, XYZ] = [
+      [x + s * l, lip, out],
+      [x + s * l, lip, proud - 0.01],
+    ]
+    const top: XYZ = [x, peak, proud]
+    if (s > 0) f.tri(e, w, top)
+    else f.tri(w, e, top)
+    const side: [XYZ, XYZ, XYZ, XYZ] = [[x + s * l, y, out], [x + s * l, y, proud - 0.01], w, e]
+    if (s < 0) side.reverse()
+    f.quad(...side)
+  }
+}
 function tongue(f: Form, x: number, y: number) {
-  f.use('plaster', white, 0.98)
+  f.use('gypsum', white, 0.98)
   const n = 8
   for (let i = 0; i < n; i++) {
     const at = (k: number, v: number): XYZ => {
       const a = (2 * k) / n - 1
       return [
-        x + a * (v ? 0.03 : 0.2),
-        y - v * 0.13,
-        proud + (v ? 0.012 : 0.085 * Math.sqrt(1 - a * a * 0.95) + 0.01),
+        x + a * (v ? 0.03 : 0.13),
+        y - v * 0.06,
+        proud + (v ? 0.004 : 0.045 * Math.sqrt(1 - a * a * 0.95) + 0.004),
       ]
     }
     f.quad(at(i, 1), at(i + 1, 1), at(i + 1, 0), at(i, 0))
@@ -324,10 +338,10 @@ function wing(f: Form, s: number) {
   // A tall shallow niche with a round head holds door, balcony and window.
   const niche = archedGap(X, 0.86, 0, 6.05, 6.55)
   const area = gap(s * r.middle, s * half, 0, eave.y - 0.2)
-  skin(wall, 'plaster', white, area, [niche])
-  skin(wall, 'plaster', white, niche, [entry, ...light], -0.11)
+  skin(wall, 'gypsum', white, area, [niche])
+  skin(wall, 'gypsum', white, niche, [entry, ...light], -0.11)
   // Its edge is a soft hollow, not a sharp corner.
-  f.use('plaster', white, 0.97)
+  f.use('gypsum', white, 0.97)
   border(wall, niche, -0.11, 0)
   border(wall, entry, -0.42, -0.11)
   for (const g of light) {
@@ -339,7 +353,7 @@ function wing(f: Form, s: number) {
     for (const o of [0.98, 1.12]) {
       const x = X + t * o
       if (Math.abs(x) > half - 0.12 || Math.abs(x) < r.middle + 0.12) continue
-      f.use('plaster', white, 1.03)
+      f.use('gypsum', white, 1.03)
       f.tube(
         [
           [x, 0.8, 0.0],
@@ -354,7 +368,7 @@ function wing(f: Form, s: number) {
   feet(f, s)
   joints(f, s)
   // A cove under the eave.
-  f.use('plaster', white, 0.98)
+  f.use('gypsum', white, 0.98)
   run(
     wall,
     ...((s > 0 ? [r.middle + 0.3, half] : [-half, -r.middle - 0.3]) as [number, number]),
@@ -439,7 +453,7 @@ function feet(f: Form, s: number) {
       for (let k = 0; k < rows; k++) {
         const face = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]
         if (s < 0) face.reverse()
-        f.use('plaster', render, 0.94 + 0.06 * (k / rows))
+        f.use('gypsum', render, 0.94 + 0.06 * (k / rows))
         f.quad(face[0], face[1], face[2], face[3])
       }
   }
@@ -447,7 +461,7 @@ function feet(f: Form, s: number) {
 // The walls were set up from cast blocks, and their joints show as fine lines.
 function joints(f: Form, s: number) {
   const X = r.door.x
-  f.use('plaster', white, 0.62)
+  f.use('gypsum', white, 0.62)
   const line = (a: number, b: number, y: number, z: number) => {
     const [l, e] = s > 0 ? [a, b] : [-b, -a]
     f.quad([l, y, z], [e, y, z], [e, y + 0.006, z], [l, y + 0.006, z])
@@ -490,14 +504,14 @@ function cup(f: Form, X: number) {
   }
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < rows; k++) {
-      f.use('plaster', white, 0.93 + 0.07 * (k / rows))
+      f.use('gypsum', white, 0.93 + 0.07 * (k / rows))
       f.quad(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1))
     }
     const lip = (j: number, up: number, out: number): XYZ => {
       const t = (2 * j) / n - 1
       return [X + t * (h + out), floor - 0.1 + up, -0.1 + reach(t) + 0.02 + out]
     }
-    f.use('plaster', white, 1.04)
+    f.use('gypsum', white, 1.04)
     f.quad(at(i, rows), at(i + 1, rows), lip(i + 1, 0.0, 0.03), lip(i, 0.0, 0.03))
     f.quad(lip(i, 0, 0.03), lip(i + 1, 0, 0.03), lip(i + 1, 0.075, 0.03), lip(i, 0.075, 0.03))
     f.quad(lip(i, 0.075, 0.03), lip(i + 1, 0.075, 0.03), lip(i + 1, 0.09, 0.01), lip(i, 0.09, 0.01))
@@ -692,8 +706,8 @@ function lobby(f: Form, X: number, z: number) {
 const plinth = 2.62
 function foot(f: Form) {
   const wall: Skin = { f, curve: () => proud, tone: worn(5, 0) }
-  skin(wall, 'plaster', render, gap(-plinth, plinth, 0, 0.78), [], 0.02)
-  f.use('plaster', render, 1.06)
+  skin(wall, 'gypsum', render, gap(-plinth, plinth, 0, 0.78), [], 0.02)
+  f.use('gypsum', render, 1.06)
   run(
     wall,
     -plinth,
