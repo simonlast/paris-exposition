@@ -246,7 +246,7 @@ export function sheet(line: Ring, height: (x: number, z: number) => number, size
   return g
 }
 
-// The edge of a lawn as feet and the spade left it: up to 8 cm in from the line,
+// The edge of a lawn as feet and the spade left it: up to 3 cm in from the line,
 // and round at the corners (A45582, A45551). Only straight sides of a metre or
 // more change, so drawn curves stay.
 export function trodden(line: Ring): Ring {
@@ -266,7 +266,7 @@ export function trodden(line: Ring): Ring {
       const t = Math.min(length - 0.13, Math.max(0.13, (j / n) * length))
       const [x, z] = [ax + ux * t, az + uz * t]
       const bite = 0.5 + 0.28 * Math.sin(2.1 * x - 3.7 * z) + 0.22 * Math.sin(7.3 * x + 5.9 * z + 1)
-      const deep = 0.08 * bite * bite
+      const deep = 0.03 * bite * bite
       return [x - turned * uz * deep, z + turned * ux * deep] as const
     })
   })
@@ -1107,10 +1107,10 @@ function turfMaterial(map: T.Texture) {
         .replace(
           '#include <map_fragment>',
           `
-        // Up to 8 cm worn off the sides, and the corners round, as in trodden().
+        // Up to 3 cm worn off the sides, and the corners round, as in trodden().
         vec2 left=vRim.zw-abs(vRim.xy);
         float bite=.5+.28*sin(2.1*vTurf.x-3.7*vTurf.y)+.22*sin(7.3*vTurf.x+5.9*vTurf.y+1.);
-        float worn=.08*bite*bite*min(1.,2.*min(vRim.z,vRim.w))+.012*sin(41.*vTurf.x+3.*bite)*sin(37.*vTurf.y);
+        float worn=.03*bite*bite*min(1.,2.*min(vRim.z,vRim.w))+.012*sin(41.*vTurf.x+3.*bite)*sin(37.*vTurf.y);
         if(min(left.x,left.y)<worn||left.x+left.y<worn+.12) discard;
         float away=length(vViewPosition);
         // From above the gaps are too fine to see much sooner.
