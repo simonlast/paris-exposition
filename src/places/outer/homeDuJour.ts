@@ -132,7 +132,7 @@ const arch = { from: 3.72, to: 5.18, low: 2.66, spring: 3.2 }
 const doors = { from: 3.62, to: 5.28, low: floor, high: 2.36 }
 
 function walls(f: Form) {
-  f.use('stucco', ochre)
+  f.use('plaster', ochre)
   const front = (s: number, y: number): XYZ => {
     // The corners are rounded.
     const e = Math.max(0, Math.abs(s) - (half - 0.16)) / 0.16
@@ -197,7 +197,7 @@ function walls(f: Form) {
     f.quad([c, d - 0.5, -0.34], [a, b - 0.5, -0.34], [a, b - 0.02, -0.34], [c, d - 0.02, -0.34])
     f.use('zinc', 0xa9a294)
     f.quad([a, b - 0.3, -0.34], [c, d - 0.3, -0.34], [c, d - 0.3, -deep], [a, b - 0.3, -deep])
-    f.use('stucco', ochre)
+    f.use('plaster', ochre)
   }
   // From the eave of the bay in to the roof.
   for (const [s, t] of range(0.2, deep - 0.14, 20).flatMap((s, i, all) =>
@@ -207,7 +207,7 @@ function walls(f: Form) {
     f.quad(a, b, [half - 0.2, 5.6, b[2]], [half - 0.2, 5.6, a[2]])
   }
   // Two pale caps on the shoulders, cream beside the white of the seat.
-  f.use('stucco', cap)
+  f.use('plaster', cap)
   for (const [x, top] of [
     [-1.93, 6.55],
     [2.68, 6.9],
@@ -276,7 +276,7 @@ function walls(f: Form) {
       )
     f.bar([x(a, 3) + 0.03, arch.spring, -0.14 - a], [x(b, 3) + 0.03, arch.spring, -0.14 - b], 0.05)
     // The balcony before them, a low wall on a slab.
-    f.use('stucco', ochre)
+    f.use('plaster', ochre)
     const edge = (k: number, out: number, y: number): XYZ => {
       const t = Math.PI * k
       return [half + 1.0 + out * Math.sin(t), y, -4.6 + 1.75 * Math.cos(t)]
@@ -295,7 +295,7 @@ function walls(f: Form) {
     for (const z of [-5.2, -4.7]) f.box(-half + 0.2, floor + 0.2, z, 0.04, 1.7, 0.36)
   }
   // The spout at the corner of the roof and the iron scroll that held a lamp.
-  f.use('stucco', ochre)
+  f.use('plaster', ochre)
   f.tube(
     [
       [3.36, 5.4, -0.1],
@@ -329,7 +329,7 @@ function walls(f: Form) {
 // The porch goes a metre and a half into the house, to three glazed doors.
 function porchRoom(f: Form) {
   const { left, right, back, high } = porch
-  f.use('stucco', ochre)
+  f.use('plaster', ochre)
   f.quad([left, floor, 0], [left, floor, back], [left, high, back], [left, high, 0])
   f.quad([right, floor, back], [right, floor, 0], [right, high, 0], [right, high, back])
   f.quad([left, high, back], [right, high, back], [right, high, 0], [left, high, 0])
@@ -359,7 +359,7 @@ const shell = (a: number, b: number, more = 0): XYZ => [
 function cover(f: Form) {
   const n = 40
   // Ring and ribs have the ochre of the wall (A45450), and are round, without a corner.
-  f.use('stucco', ochre)
+  f.use('plaster', ochre)
   const round = (q: XYZ[], n: XYZ[]) => {
     const m = n.map((v) => new Vector3(...v).normalize())
     f.tri(q[0], q[1], q[2], [m[0], m[1], m[2]])
@@ -453,7 +453,7 @@ export function homeGlass() {
         }
     }
   }
-  paper('home-dome', p, uv, index, { tone: 0x676359, glaze: true })
+  paper('home-dome', p, uv, index, { tone: 0x4d4a43, glaze: true })
 }
 
 const seat = { r: 1.78, wall: 0.16, planter: 2.34 }
@@ -465,7 +465,7 @@ function deck(f: Form) {
     range(from, to, count).forEach((b, i, all) => i && fn(all[i - 1], b))
   // The round terrace stands in the pond, ochre with a pale edge.
   arc(0, Math.PI, n, (a, b) => {
-    f.use('stucco', ochre)
+    f.use('plaster', ochre)
     f.quad(
       rim(round, b, bed),
       rim(round, a, bed),
@@ -580,7 +580,7 @@ function deck(f: Form) {
       f.tube([rim(seat.r - 0.08, t, 0.42), rim(seat.r - 0.08, t, 0.98)], 0.007, 4)
   })
   // The high wall that closes the terrace on the right, round at its end.
-  f.use('stucco', ochre)
+  f.use('plaster', ochre)
   const high = (a: number) => {
     const t = clamp((0.84 - a) / 0.16)
     return terrace + 0.42 + 0.44 * Math.sqrt(1 - (1 - t) ** 2)
