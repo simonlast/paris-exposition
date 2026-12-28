@@ -1,0 +1,55 @@
+// What each step of one picture truly costs the card. Flies, walks or zooms as a visitor does, keeps one picture with all that
+// it hands to the card, stops the page and draws that picture again and again, whole, step by step and with parts left out.
+// Nothing is timed inside a picture, and the card is never idle in between, so it runs at its full speed throughout.
+//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4]
+import { chromium } from 'playwright'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
+const url = option('url', 'https://simonlast.org/paris-exposition/'), out = option('out', '.test/replay'), only = option('only')?.split(',')
+const errors = option('errors', '').split(','), [wide, high] = option('size', '1512x982').split('x').map(Number)
+const local = '/opt/pw-browsers/chromium', software = existsSync(local), wait = (t) => new Promise((done) => setTimeout(done, t)), slow = software ? 20 : 1
+mkdirSync(out, { recursive: true })
+// Name, place, how one moves there, and whether the river's mirror has to be drawn in that very picture.
+const places = [
+  ['air', '0.4,-250,45,180,-14,1,-1', 'w'],
+  ['air-river', '0.4,-120,45,180,-14,1,-1', 'w', true],
+  ['zoom-moser', '184,-176,1.62,268,-6,0,-1', 'wheel'],
+  ['zoom-entrance', '0,-190,1.62,180,0,0,-1', 'wheel'],
+  ['moser', '183.6,-190,1.62,180,-6,0,-1', 'w'],
+  ['birds', option('birds', '-164.8,-65.5,1.62,57.9,0,0,-1'), 'w'],
+  ['bridge', '0,60,1.62,0,0,0,-1', 'w'],
+]
+const browser = await chromium.launch({
+  headless: software, ...(software ? { executablePath: local, proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost' } } : { channel: 'chromium' }),
+  args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', ...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--disable-gpu-watchdog'] : ['--use-angle=metal'])],
+})
+const page = await browser.newPage({ viewport: { width: wide, height: high }, deviceScaleFactor: +option('ratio', 2) })
+page.setDefaultTimeout(9e5)
+page.on('pageerror', (e) => console.log('ERROR', e.message.slice(0, 300)))
+page.on('console', (m) => m.type() !== 'log' && /error|valid|lost/i.test(m.text()) && console.log(m.type(), m.text().slice(0, 300)))
+await page.addInitScript(() => { window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {} } })
+await page.addInitScript({ content: readFileSync(new URL('./replayPage.js', import.meta.url), 'utf8') })
+await page.goto(`${url}#0,0,400,1.62,180,0,0`, { waitUntil: 'commit' })
+await page.waitForSelector('#poster.ready', { state: 'attached' }); await page.click('#poster', { force: true }).catch(() => {})
+await page.waitForSelector('#outlook', { state: 'detached' }); console.log('open'); await wait(slow * 5000)
+for (const [name, at, how, mirror] of places) {
+  if (only && !only.includes(name)) continue
+  for (const error of errors) {
+    await page.evaluate((e) => { if (e) renderProbe.error = e; else delete renderProbe.error }, +error)
+    await page.evaluate((h) => (location.hash = h), `#0,${at},explore`); await wait(slow * 12000)
+    if (how === 'w') await page.keyboard.down('w')
+    else { await page.mouse.move(wide / 2, high / 2); for (let i = 0; i < 40 && !(+(await page.evaluate(() => location.hash.split(',')[3])) > 30); i++) { await page.mouse.wheel(0, -160); await wait(120) } }
+    if (how === 'w') await wait(2500)
+    const got = await page.evaluate((m) => record(m), mirror)
+    if (how === 'w') await page.keyboard.up('w')
+    if (!got) { console.log(name, 'no fitting picture'); continue }
+    console.log(name, error, await page.evaluate(() => location.hash), 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
+    const told = await page.evaluate((short) => measure(undefined, short), process.argv.includes('--short'))
+    writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
+    for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
+    console.log('page, ms to hand it over', told.page)
+    await page.evaluate(() => goOn()); await wait(slow * 1500)
+  }
+}
+await browser.close()
