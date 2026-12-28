@@ -50,6 +50,8 @@ export const ring = {
   level: 0.55,
   paved: 0.55,
   tip: 3.33,
+  // Middle of the slab under the gilded faun. It reaches out over the head of the canal.
+  faun: { x: 4.71, z: -0.024, long: 0.78, wide: 0.413, thick: 0.045 },
 }
 // A round floor of pebbles stands before it, with a channel through the low wall.
 export const round = { x: 1.47, r: 0.745, border: 0.22, half: 0.16 }

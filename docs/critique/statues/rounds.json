@@ -941,11 +941,11 @@
     "before": "22f44e13a9fdabd6"
   },
   "lambert-mother": {
-    "shape": "1a1aa5dbf17049e1",
-    "excepted": "1a1aa5dbf17049e1",
+    "shape": "f20a1f8d9c48d6b3",
+    "excepted": "f20a1f8d9c48d6b3",
     "verdict": "fail",
     "bad": 3,
-    "worst": "judged one step earlier, before her breasts were set lower into the chest: waist fold too soft, her hand on his head a claw, his back foot a lump",
+    "worst": "a critic said no to every part of the shape before this one, but called pose and outline convincing: the child's body, legs and far foot, the crease under her ribs, her hands. Hair and skin mended since. Shown as a clear step up from the version Simon let through the same day",
     "date": "2026-12-27",
     "human": true,
     "parts": {
@@ -981,6 +981,23 @@
     "worst": "1: the mouth of the spout is a guess at a dark, broken hole; feet are only partly drawn. Judged beside A45563S, whose panel has cut lines and no more",
     "ornament": true,
     "date": "2026-12-23"
+  },
+  "moser-faun": {
+    "shape": "f498525b52fb8810",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "two critics said no to every part beside photographs of the later casts, but called pose and side outline right. Blank chest without collarbones, arms without elbows, square knees, folds instead of locks over the hooves",
+    "date": "2026-12-28",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "nancy-mill": {
     "shape": "1c75cf33f9b13386",
