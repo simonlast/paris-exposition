@@ -100,9 +100,12 @@ export function riverMirrorLasts() {
     serves: (eye: T.PerspectiveCamera, from = 0) =>
       way.angleTo(eye.quaternion) + leans(place.distanceTo(eye.position), from) < turn &&
       place.distanceTo(eye.position) < stepLeft(from) &&
-      lens.equals(eye.projectionMatrix),
+      sameLens(lens.elements, eye.projectionMatrix.elements),
   }
 }
+// The near side of the view changes with the height, and has no part in a mirror, which begins at the
+// water. What it does not change still differs by its rounding.
+const sameLens = (a: number[], b: number[]) => [0, 5, 8, 9].every((i) => Math.abs(a[i] - b[i]) < 1e-9)
 // How far a mirror may be from the eye it serves.
 const nearly = 0.12
 const stepLeft = (from: number) => Math.max(nearly, 0.08 * from - 0.8)

@@ -111,14 +111,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, halved, behind, covered } = told
+    const { pictures, halved, behind, covered, late } = told
     if (told.of === of)
       return {
         steps: told.steps.map(([head, some, , much]) => [head, some, much]),
-        ...{ pictures, halved, behind, covered },
+        ...{ pictures, halved, behind, covered, late },
       }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, halved, behind, covered }
+    if (steps) return { steps, pictures, halved, behind, covered, late }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -155,7 +155,8 @@ const add = (change) => {
 /**
  * Finds what nobody sees from the entrance, for the door not to wait for it (coveredPage.js): the pictures
  * that hang only there, and the shapes that stand only there, further off than one walks in a moment, and
- * throw no shadow on anything one sees. Those come once they show, as all that is not at the gate. Where
+ * throw no shadow on anything one sees. Those come once they show, as all that is not at the gate, and
+ * what the page has to know of them comes in a second half of the library's first file. Where
  * things stand decides, so this needs no card, only a quarter of an hour without one:
  * `node tools/makeFirst.mjs --covered`.
  */
@@ -187,6 +188,8 @@ async function countCovered() {
   const unseen = new Set(found.unseen)
   add(({ steps }) => ({
     steps: steps.filter(([, , mark]) => !unseen.has(mark && library.where(mark)?.[0])),
+    // The library sends these behind the door (halfFiles.mjs).
+    late: [...unseen].map((start) => marks.get(start)),
   }))
   say(`${unseen.size} of ${found.of} shapes neither show from the gate nor stand near it`)
   const list = join(folder, 'first/steps.json')
@@ -213,7 +216,7 @@ function joined(one, other) {
     halved[name] = Math.min(times, halved[name] ?? Infinity)
   return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
 }
-async function write({ steps, pictures = [], halved = {}, behind = [], covered = [] }) {
+async function write({ steps, pictures = [], halved = {}, behind = [], covered = [], late = [] }) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -237,6 +240,7 @@ async function write({ steps, pictures = [], halved = {}, behind = [], covered =
       halved,
       behind,
       covered,
+      late,
       steps: steps.map(([head, some, much]) => [head, some, marks.get(head), much]),
     }),
   )

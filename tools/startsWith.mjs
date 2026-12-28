@@ -74,8 +74,8 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // The first thing a visitor sees is the entrance in pictures (src/loading/outlook.ts). On a line that they had to
 // share they came a second later, so all that is large waits until they are there, at most 1.5 s. They are
 // asked for here too, as the script that hangs them runs half a second later. Then what the scene is
-// built from comes at once, and the browser keeps it until the scene asks. Behind that come the trees, which
-// the scene needs later. A browser keeps no file of their size for a private window, so the page itself
+// built from comes at once, and the browser keeps it until the scene asks. The trees, which the scene needs
+// later, are asked for once half of those files are here: the last few alone fill only half of the line. A browser keeps no file of their size for a private window, so the page itself
 // holds them in `early` (src/loading/early.ts), under the address that the scene would ask for.
 // This tells where the soft light around the visitor lies, which can only be asked for then. Its home answers to
 // the site alone (src/light/name.ts).
@@ -84,11 +84,15 @@ const light = softLight.air?.endsWith('.light') ? [softLight.home + softLight.ai
 const script = (first, next, scene, trees, views) => `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
       const ask = (names) => names.map((name) => fetch(name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
+      const half = (files) => new Promise((done) => {
+        let left = files.length / 2
+        for (const file of files) file.then(() => --left <= 0 && done())
+      })
       ask(${near(first)})
       const near = /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)
       const views = location.hash ? [] : ${JSON.stringify(views)}.map((name) => fetch(name).then((file) => file.arrayBuffer()))
       const opened = new Promise((done) => { hung = done; setTimeout(done, 1500); if (views.length) Promise.all(views).then(done, () => {}) })
-      const scene = opened.then(() => Promise.all(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})])))
+      const scene = opened.then(() => half(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})])))
       early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
       Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${near(next)}))
