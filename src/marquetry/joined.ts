@@ -1913,7 +1913,8 @@ export function* joining(
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
   const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
-  function travel() {
+  /** Without `sets`, those that are filled again wait: what leaves one is in another then. */
+  function travel(sets = true) {
     for (const [item, { group, copy, thing }] of travellers) {
       if (item.gone) {
         travellers.delete(item)
@@ -1921,6 +1922,7 @@ export function* joining(
       }
       const { mesh, chain, box, carried, refill: set } = item
       if (set) {
+        if (!sets) continue
         const { instanceMatrix, count } = set.set
         if (set.held === instanceMatrix.version && set.count === count) continue
         set.held = -1
@@ -1949,6 +1951,16 @@ export function* joining(
       all.moved(thing)
       chooser!.move(group, copy, world.elements)
     }
+  }
+  /**
+   * Whether sets that were filled again are taken over now. All of them change together, with a
+   * choice for the eye. One that serves two pictures would draw what stood in their places before.
+   * Whoever else looks, and the sun, gets them as they are now, and then the eye chooses anew.
+   */
+  function fills(camera: T.Camera) {
+    if (!isEye(camera)) return true
+    const { matrixWorldInverse: view, projectionMatrix: projection } = camera
+    return !views?.eye.serves({ view: view.elements, projection: projection.elements })
   }
   // Send a part of the table up again. Each line goes by itself.
   function renew(texture: T.DataTexture, start: number, length: number) {
@@ -2613,6 +2625,7 @@ export function* joining(
       for (const item of items)
         if (root === scene || item.chain.includes(root)) {
           item.gone = true
+          chooser?.lost()
           out.add(item.mesh)
         }
     if (!out.size) return
@@ -2688,7 +2701,7 @@ export function* joining(
       start.finish()
       frames++
       if (frames % 50 === 0) forgetOld()
-      if (travellers.size) travel()
+      if (travellers.size) travel(casting || fills(camera))
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
       chosen = camera
@@ -2743,7 +2756,12 @@ export function* joining(
             store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
             if (rough > leapt * seen) feedOn()
           }
-        if (isEye(camera)) restedAt.copy(camera.matrixWorld)
+        // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
+        if (isEye(camera)) {
+          if (!restedAt.equals(camera.matrixWorld) && !probe?.noRoomAhead && fills(camera))
+            store?.makeRoom()
+          restedAt.copy(camera.matrixWorld)
+        }
         others = 0
       } else others++
       pack()

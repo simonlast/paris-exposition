@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import * as T from 'three'
 import { answer, crownWork } from '../src/plants/crownWork.ts'
 import { everything, plot } from './plants.mjs'
@@ -198,4 +198,66 @@ test('Balls from the worker are those that the page would make', async () => {
   const [a, b] = [both.here, both.there].map(placed)
   assert.ok(a.size > 1000)
   for (const [key, ball] of b) assert.deepEqual(ball, a.get(key), key)
+})
+
+test('In flight half of the trees are listed anew in each picture, and none in view is missing', () => {
+  const grove = Array.from({ length: 160 }, (_, i) => ({
+    x: 12 * (i % 16) - 90,
+    z: 14 * Math.floor(i / 16),
+    height: 9 + (i % 3) * 2,
+    width: 1,
+    angle: 1.18 * i,
+  }))
+  const [flown, true_] = [plot(grove), plot(grove)]
+  const lens = new T.PerspectiveCamera(55, 1.5, 0.45, 2500),
+    view = new T.Frustum()
+  const go = (z, yaw = 0) => {
+    lens.position.set(0, 45, z)
+    lens.rotation.set(-0.35, Math.PI + yaw, 0, 'YXZ')
+    lens.updateMatrixWorld()
+    view.setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse),
+    )
+  }
+  const listed = ({ scene }) => {
+    const trees = new Map()
+    for (const [bunch, level] of lists({ scene }).levels) {
+      const [form, at] = bunch.split(' '),
+        tree = `${form} ${Number(at) >> 12}`
+      trees.set(tree, Math.min(level, trees.get(tree) ?? Infinity))
+    }
+    return trees
+  }
+  // How many trees are looked at, by the question that each is asked first.
+  const { intersectsBox } = T.Frustum.prototype
+  let asked = 0
+  T.Frustum.prototype.intersectsBox = function (box) {
+    asked++
+    return intersectsBox.call(this, box)
+  }
+  after(() => (T.Frustum.prototype.intersectsBox = intersectsBox))
+  const right = () => {
+    // The second time nothing moves, so all of them get their turn.
+    for (let i = 0; i < 2; i++) true_.advance(0, lens.position, view)
+    return listed(true_)
+  }
+  const work = []
+  for (let i = 0; i < 60; i++) {
+    go(-90 + 0.9 * i)
+    asked = 0
+    flown.advance(0, lens.position, view)
+    work.push(asked)
+    const now = listed(flown)
+    for (const tree of right().keys()) assert.ok(now.has(tree), `${tree} is missing in picture ${i}`)
+  }
+  const [first, ...rest] = work
+  assert.ok(Math.max(...rest) < 0.7 * first, `${rest} of ${first} trees`)
+  // Whoever turns or stops sees what belongs there at once.
+  go(-36, 0.2)
+  flown.advance(0, lens.position, view)
+  assert.deepEqual(listed(flown), right())
+  go(-35, 0.2)
+  flown.advance(0, lens.position, view)
+  flown.advance(0, lens.position, view)
+  assert.deepEqual(listed(flown), right())
 })

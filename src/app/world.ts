@@ -147,6 +147,17 @@ const thrifty =
   typeof navigator !== 'undefined' &&
   !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 
+/**
+ * The bytes that pictures of statues, walls and paintings may take on the card. The views at the
+ * entrance and on the avenue need 750 MB each, and with less than both together whoever comes back
+ * has them unpacked and sent anew. A computer with 8 GB of memory or less, or one that doesn't say,
+ * keeps only what it needs where it is.
+ */
+function roomForPictures() {
+  const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
+  return deviceMemory > 8 ? 1.5e9 : undefined
+}
+
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
@@ -447,7 +458,7 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
-  const kept = opening && keepPictures(renderer)
+  const kept = opening && keepPictures(renderer, roomForPictures())
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))

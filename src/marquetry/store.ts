@@ -125,6 +125,10 @@ const gives = 2
 const lasts = 4
 // After so many answers without room, though all should fit, it is taken for smaller.
 const settle = 8
+// So much room is made ahead, in bytes and as a share of all there is. In motion a picture takes in
+// 2 MB at the most. With more of it, more would lie idle in small gaps.
+const ahead = 3e6
+const aheadOf = 1 / 32
 
 /** How far off a shape is without a step, as a share of its width, if it has no outline then. */
 export function offWithout({ steps }: Shape, step: number) {
@@ -318,6 +322,7 @@ export function storeOf(
     bringDrawn,
     outline,
     outlinesNow,
+    makeRoom,
     /** Whether an outline is on its way that all else waits for. */
     urges: () => urges,
     /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
@@ -458,14 +463,16 @@ export function storeOf(
     left = 0,
     // How much may go, as nothing else is left: what was in use a moment ago and what is hardly missed
     // when one turns round, then also outlines and what is plainly missed, and in the end all.
-    pressed = 0
+    pressed = 0,
+    // The same while it knew what it did before, but for the last resort.
+    hard = 0
   const stays = (reader: Reader, shape: Inner, s: number) => {
     if (pressed > 1) return false
     const name = nameOf(shape, s)
     if (outlines.has(name) || (reader.round?.(shape, s) ?? 0) > (pressed ? plainly : 1)) return true
     return !pressed && (kept.has(name) || !!reader.lately?.(shape, s))
   }
-  function oldest() {
+  function oldest(may = 2) {
     const { reader } = store
     if (!reader) {
       for (const name of idle) if (!shapes[Math.floor(name / most)].above[name % most]) return name
@@ -476,8 +483,10 @@ export function storeOf(
       going = []
       queue = idle.values()
       left = idle.size
+      hard = Math.min(1, pressed)
       pressed = probe?.forgets ? 2 : 0
     }
+    if (pressed > may) return
     const stands = (name: number) => {
       const { above, lean } = shapes[Math.floor(name / most)]
       return !!above[name % most] || !!lean?.[name % most]
@@ -498,10 +507,25 @@ export function storeOf(
           idle.add(name)
         } else if (!stands(name)) return name
       }
-      if (pressed > 1) return
+      if (pressed >= may) return
       pressed++
       queue = idle.values()
       left = idle.size
+    }
+  }
+  /**
+   * Has the steps go that would be next, until there is some room for what comes. A step that goes
+   * makes every view choose anew, so whoever does that anyway calls this. Then the picture after it
+   * takes in what has come without anything having to go. No more goes than would for that.
+   */
+  function makeRoom() {
+    if (!store.reader) return
+    const enough = Math.min(ahead, aheadOf * line * limit)
+    const until = performance.now() + 1
+    while (16 * room.open() < enough && performance.now() < until) {
+      const name = oldest(hard)
+      if (name === undefined) return
+      drop(name)
     }
   }
   /** Finds out which steps of a shape have to be drawn as others have gaps. */

@@ -3279,7 +3279,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 5. The tiled wall is brown where the photograph has a pale one
 6. The branch that hangs in at the upper left is missing, and the portico's steps are hard to read
 
-**Next:** White chairs stood in the open door.
+**Next:** Small white plates with two dark marks stand behind the glass of the middle door. What they are is not known, so they are left out.
 
 ## A46160
 

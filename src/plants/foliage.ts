@@ -15,7 +15,7 @@ import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
 import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
-import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
+import { distantCrown, limbsOf, plantCrowns, served } from './treeCrown.ts'
 
 // So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
 const around = 30
@@ -474,6 +474,7 @@ export function* grove(
   yield
 
   let zoom = 0
+  const view = new T.Frustum()
   const advance = (
     seconds: number,
     eye: T.Vector3,
@@ -494,19 +495,21 @@ export function* grove(
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
     showGardens(eye, zoom, forPool)
+    view.copy(frustum)
+    if (eye.y >= served.up) for (const side of view.planes) side.constant += served.wider * eye.y
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       // A window shows a tree behind the visitor small and dim. Nearer than this it would
       // also lose the leaves outside the picture.
-      if (!frustum.intersectsBox(box) || hidden?.(box))
+      if (!view.intersectsBox(box) || hidden?.(box))
         return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     // Trees around the visitor that only a turn of the head keeps out of the picture.
     const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+      return away < around && !view.intersectsBox(box) ? Math.max(0, away) * zoom : -1
     }
     if (rests && !showTrees.late()) return
     showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, !!forPool)
