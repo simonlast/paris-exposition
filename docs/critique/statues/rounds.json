@@ -951,27 +951,27 @@
     }
   },
   "lambert-woman": {
-    "shape": "fda94cb20b6c16f9",
+    "shape": "c193243784801af7",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "face too broad and mask-like, foot a toeless club, hand a block. Folds, hip and pose follow the plate",
+    "worst": "third critic, 28 December: hair a tight cap and the face mask-like, hand small with no wrist, surface soft away from the photographed side. Pose, lean and main folds follow the plate",
     "date": "2026-12-28",
     "human": true,
     "ratios": {
       "plate": "A45591S",
       "head": [
         13.9,
-        13.8
+        13.6
       ],
       "headWidth": [
         11.0,
-        11.1
+        10.7
       ]
     },
     "parts": {
       "face-neck": "no",
       "chest": "no",
-      "waist-hips": "yes",
+      "waist-hips": "no",
       "knees": "no",
       "ankles-feet": "no",
       "hands": "no",

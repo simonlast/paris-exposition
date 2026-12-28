@@ -7,6 +7,8 @@ Four photographs (A45591S, A46194S, A46195S, A46336S), three of them from nearly
 3. `solid.py`: one closed skin. Which side is inside comes from the winding number field, since the raw shape has slits that every simple filling leaks through.
 4. `relief.py`: the folds. The light of the photograph is fitted on the shape as nine numbers, then each point moves until it is as light or dark as in A45591S. It works on white stone in the sun. On her face, 80 pixels high and half in shade, it smeared the mouth, so it stops at the neck.
 5. `headmask.py`, `headdata.py`, `headfit.py`: the shape model gave no usable face. A measured head (Anny, Apache 2.0) is laid on points read in three prints, within 3 pixels.
-6. `head.py`: joins head and body, combs the hair.
+6. `head.py`: joins head and body, combs the hair back from the hairline read in A45591S.
+7. `footdata.py`, `foot.py`: a bare foot (Anny) on the place, length and slope read in A45591S, the hem and the train closed to the ground.
+8. `hand.py`: a closed hand from `../../body/hand.py`, wrist and knuckles on their pixels. It also drops the hollow of the mouth, which darkened her lips.
 
-Inferred: her back, the knot of hair, the exact features of the face. `look.py` shows photograph and clay through the same camera, `round.py` and `see.py` show all sides.
+Inferred: her back, the knot of hair, the exact features of the face, the toes, how the fingers close. `look.py` shows photograph and clay through the same camera, `round.py` and `see.py` show all sides.
