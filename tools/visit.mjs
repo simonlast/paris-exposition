@@ -74,6 +74,20 @@ export async function visit({
       late,
     ])
   } finally {
-    await browser.close()
+    await closed(browser, say)
   }
+}
+
+/** Closes a browser, but doesn't wait for ever: one with a whole fair on its card once never answered. */
+async function closed(browser, say, patience = 20_000) {
+  let timer
+  const late = new Promise((done) => {
+    timer = setTimeout(
+      () => done(say('The browser did not close, and is left to end with the build.')),
+      patience,
+    )
+  })
+  // It ends with this process at the latest.
+  await Promise.race([browser.close().catch(() => {}), late])
+  clearTimeout(timer)
 }
