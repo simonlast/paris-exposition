@@ -13,6 +13,8 @@
 // `--price` asks what a finish costs however few dots it lays (`proofPrice` in finishes.js), as it is
 // and with each of `--less`. Of these `skips` keeps every finish whole but goes past it at each dot,
 // and `lists` reads fixed numbers by a choice and not from a list.
+// Two leave the programs as they are and change what they read: with `faint` every picture gives only
+// its smallest copy, so nothing is fetched from afar, and with `plain` none is read along its slope.
 // `--dots=1359x882` has the page draw so many while it stands still, as it does in motion.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -134,6 +136,24 @@ const middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1] ?? 0
 const began = Date.now()
 const say = (...text) => console.log(((Date.now() - began) / 60000).toFixed(1).padStart(5), ...text)
 
+/** Runs in the page before its own scripts. */
+function readLess(how) {
+  if (how === 'plain') {
+    const make = GPUDevice.prototype.createSampler
+    GPUDevice.prototype.createSampler = function (d) {
+      return make.call(this, { ...d, maxAnisotropy: 1 })
+    }
+    return
+  }
+  const look = GPUTexture.prototype.createView
+  GPUTexture.prototype.createView = function (d = {}) {
+    const all = this.mipLevelCount
+    // Views of one level are drawn into, or are lists of numbers.
+    if (all < 5 || d.baseMipLevel || (d.mipLevelCount ?? all) < all) return look.call(this, d)
+    return look.call(this, { ...d, baseMipLevel: all - 1, mipLevelCount: 1 })
+  }
+}
+
 async function time(place, at, without) {
   const page = await context.newPage()
   page.setDefaultTimeout(300000)
@@ -142,7 +162,9 @@ async function time(place, at, without) {
   page.on('console', (m) => m.type() === 'error' && faults.add(m.text().slice(0, 200)))
   try {
     await page.addInitScript(installPasses)
-    const often = without === 'often'
+    const often = without === 'often',
+      reads = without === 'faint' || without === 'plain'
+    if (reads) await page.addInitScript(readLess, without)
     if (dots || often)
       await page.addInitScript(
         ([walkPixels, often]) => {
@@ -153,7 +175,7 @@ async function time(place, at, without) {
     if (finishes || price) await page.addInitScript(installFinishes)
     if (garden) await page.addInitScript(installPlantTrial, without)
     else if (sun) await page.addInitScript(installTrial, [without, plants.source])
-    else if (without && !often) await page.addInitScript(leaveOut, without)
+    else if (without && !often && !reads) await page.addInitScript(leaveOut, without)
     // An address that the page can't read opens the entrance without a word.
     await page.goto(`${site}#0,${at},0`, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready, #poster.gone')
