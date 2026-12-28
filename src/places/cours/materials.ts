@@ -199,7 +199,7 @@ const shades = `
     // Close to, a sheet is marbled a hand wide, with paler smears where hands and rain wiped it.
     float marbled=texture2D(weather,vMapUv*vec2(1.7,1.3)+.61).r-.35;
     float wiped=smoothstep(.56,.8,texture2D(weather,vMapUv*vec2(.55,2.6)+.27).r);
-    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs*down+(1.2*cloud+.5*marbled+.22*wiped)*(1.-down);
+    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs*down+(1.2*cloud+1.15*marbled+.42*wiped)*(1.-down);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));
   }
   float timberRough=0.;
