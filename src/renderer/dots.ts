@@ -52,15 +52,6 @@ const caution = 60_000
  */
 const behind = 19,
   rounds = 2
-/**
- * Whoever has leapt so many metres, or tries all dots again, knows nothing of the place. There the first
- * pictures of a walk decide, if so large a share of them took more than that. In a burst some are quick.
- */
-const leap = 15,
-  first = 20,
-  nearlyAll = 0.7
-/** Who goes further than this from one picture to the next is still flying. */
-const afoot = 1
 /** All dots are tried again so many metres on, or after `caution`. Each time it fails, twice as far. */
 const further = 15
 
@@ -77,9 +68,6 @@ export function stagesOf() {
     seen = 0,
     slow = 0,
     fell = -1,
-    // Whether the first pictures at a place are still to come, and where the last one was.
-    fresh = false,
-    last: { x: number; z: number } | undefined,
     down: { x: number; z: number; now: number } | undefined
   const middle = () => [...after].sort((a, b) => a - b)[after.length >> 1]
   const share = () => after.filter((ms) => ms > late).length / after.length
@@ -88,34 +76,15 @@ export function stagesOf() {
     after = []
     seen = slow = 0
   }
-  const fall = (x: number, z: number, now: number) => {
-    fell = Math.min(3, fell + 1)
-    to(0)
-    down = { x, z, now }
-  }
-  /** Begins to count anew after a leap. Tells how far it is from the last picture. */
-  const goes = (x: number, z: number) => {
-    const far = last ? Math.hypot(x - last.x, z - last.z) : 0
-    last = { x, z }
-    if (far > leap && stage) {
-      seen = slow = 0
-      fresh = true
-    }
-    return far
-  }
   return {
     stage: () => stage,
     /** One sets off from a place, on a page of so many dots of its own and with a screen that has more. */
     setsOff(w: number, h: number, screen: number, now: number, { x, z } = { x: 0, z: 0 }) {
-      goes(x, z)
       if (after.length < lately || stage === more.length) return
       if (!stage) {
         const { now: since, x: a, z: b } = down!
         const far = Math.hypot(x - a, z - b) > further * 2 ** fell
-        if ((far || now - since > caution) && share() <= 0.1) {
-          to(usual)
-          fresh = true
-        }
+        if ((far || now - since > caution) && share() <= 0.1) to(usual)
         return
       }
       if (now < careful || share() > 0.05) return
@@ -124,28 +93,14 @@ export function stagesOf() {
     },
     /** A picture drawn in motion from there came so long after the one before. */
     took(ms: number, now: number, { x, z } = { x: 0, z: 0 }) {
-      const far = goes(x, z)
-      // What was drawn in flight says nothing of the place it ends at.
-      if (fresh && far > afoot) {
-        seen = slow = 0
-        return
-      }
       after.push(ms)
       if (after.length > lately) after.shift()
-      if (!stage) return
+      if (!stage || after.length < soonest) return
       if (stage > usual) {
-        if (after.length < soonest || share() <= 0.15) return
+        if (share() <= 0.15) return
         to(stage - 1)
         careful = now + caution * 2 ** bad++
-        return
-      }
-      seen++
-      if (fresh && seen === first) {
-        fresh = false
-        if (after.slice(-first).filter((ms) => ms > behind).length >= nearlyAll * first)
-          return fall(x, z, now)
-      }
-      if (seen >= lately) {
+      } else if (++seen >= lately) {
         seen = 0
         if (middle() <= behind) {
           // It held, so the next slow place is the first again.
@@ -154,7 +109,9 @@ export function stagesOf() {
           return
         }
         if (++slow < rounds) return
-        fall(x, z, now)
+        fell = Math.min(3, fell + 1)
+        to(0)
+        down = { x, z, now }
       }
     },
   }
