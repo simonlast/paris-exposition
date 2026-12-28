@@ -69,7 +69,7 @@ import {
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
-import { archedSwords, lowBamboo, spottedLaurel } from './rockPlants.ts'
+import { archedSwords, lowBamboo, overhangingLaurel, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -1919,7 +1919,7 @@ const species = {
   },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
-  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.46), fine: 2, near: 6, coarse: 2.2, forms: 5 },
   // The same between flushes.
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
   woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
@@ -2103,6 +2103,7 @@ const species = {
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   lowBamboo: { grow: lowBamboo, near: 13, whole: 9, coarse: 2, forms: 3 },
   spottedLaurel: { grow: spottedLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
+  overhangingLaurel: { grow: overhangingLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
   archedSwords: { grow: archedSwords, near: 13, plain: 26, coarse: 1.8, forms: 4 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
   sapling: { grow: sapling, reach: 2, near: 13, whole: 9, coarse: 3, forms: 3 },
@@ -2142,6 +2143,7 @@ const singles = new Set<Species>([
   'waterSwords',
   'lowBamboo',
   'spottedLaurel',
+  'overhangingLaurel',
   'archedSwords',
   'ball',
   'olive',
@@ -2377,7 +2379,7 @@ export function pelargoniumTub(
     green: Seedling[] = []
   // Heads come in patches, with green between them.
   const patch = (a: number, out: number) =>
-    0.5 + 0.32 * Math.sin(3 * a + crest + 2.3 * out) + 0.26 * Math.sin(5 * a - 2 * crest + 4 * out)
+    0.36 + 0.42 * Math.sin(3 * a + crest + 2.3 * out) + 0.3 * Math.sin(5 * a - 2 * crest + 4 * out)
   const add = (
     a: number,
     out: number,
@@ -2387,7 +2389,7 @@ export function pelargoniumTub(
     shade: number,
     bloom = patch(a, out),
   ) =>
-    (r() < 0.24 + 1.05 * bloom ? flowers : green).push({
+    (r() < 0.12 + 1.05 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
       z: z + Math.sin(a) * radius * out,
@@ -2420,7 +2422,7 @@ export function pelargoniumTub(
   const hem = Math.round(26 * radius)
   for (let i = 0; i < hem; i++) {
     const a = ((i + 0.8 * r()) / hem) * 2 * Math.PI
-    add(a, 0.95, rim, 0.6 + 0.25 * r(), 1.1 + 0.8 * r(), 0.15, 0.6 * patch(a, 1) - 0.25)
+    add(a, 0.93, rim, 0.48 + 0.2 * r(), 0.9 + 0.7 * r(), 0.15, 0.6 * patch(a, 1) - 0.25)
   }
   // One heavy cascade, in flower, and a longer sprig or two elsewhere.
   const fall = Math.round(10 * radius)

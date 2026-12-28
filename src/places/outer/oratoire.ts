@@ -1265,19 +1265,16 @@ export function oratoirePlants() {
     })),
   )
   // Laurels whose leaves the plate shows one by one, pale where they catch the sky over dark gaps.
-  // At the left a low broad dome, at the right of the porch a taller one before the thicket. They
-  // stand with their feet in the ground: pressed flat, their leaves would lie like a mat.
+  // They stand at the right of the porch before the thicket, with their feet in the ground: pressed
+  // flat, their leaves would lie like a mat.
   const laurels = [
-    [-3.6, 1.35, 0.85, 0.88],
-    [-2.85, 1.85, 0.68, 0.78],
-    [-3.95, 0.65, 0.8, 0.95],
     [2.95, 2.2, 0.66, 1.62],
     [3.85, 2.55, 0.66, 1.3],
   ].flatMap(([x, z, r, top], k) =>
     Array.from({ length: 7 }, (_, i) => {
       const a = 2.39996 * i + k,
         out = Math.sqrt(i / 7),
-        size = (k < 3 ? 0.95 : 0.8) + 0.08 * Math.sin(5 * i + k)
+        size = 0.8 + 0.08 * Math.sin(5 * i + k)
       return {
         x: x + Math.cos(a) * r * out,
         y: top * (1 - 0.35 * out * out) - 2.3 * size,
@@ -1289,6 +1286,19 @@ export function oratoirePlants() {
     }),
   )
   grow('laurel', laurels)
+  // At the left one broad close bush, which hangs over the netting with the dark beneath it.
+  grow(
+    'overhangingLaurel',
+    [
+      [-3.75, 1.75, 0.3, 1.35],
+      [-3.0, 1.95, 0.22, 1.2],
+      [-4.1, 1.05, 0.3, 1.4],
+      [-3.3, 1.3, 0.42, 1.4],
+      [-3.95, 0.4, 0.34, 1.4],
+      [-2.75, 1.45, 0.24, 1.1],
+      [-3.6, 0.7, 0.45, 1.3],
+    ].map(([x, z, y, size], i) => ({ x, y, z, size, height: size * 0.85, turn: 1.9 * i })),
+  )
   const roll = dice(80, 3)
   for (let i = 1; i < 9; i++) {
     const a = Math.PI + (i * Math.PI) / 9,

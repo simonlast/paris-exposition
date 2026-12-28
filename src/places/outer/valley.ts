@@ -433,6 +433,8 @@ export function valleyPlants() {
       [-210.75, -164.45, 0.72],
       [-209.7, -165.4, 0.74],
       [-210.2, -164.45, 0.6],
+      [-211.2, -164.0, 0.66],
+      [-211.0, -163.75, 0.5],
     ].map(([x, z, size], i) => ({
       x,
       y: low(x, z),
@@ -465,6 +467,18 @@ export function valleyPlants() {
     [-205.9, -174.3, 0.8, 2.8],
   ])
     bush(x, z, w, h, low(x, z), true)
+  // It is close at its foot, so that the low yellow block behind it stands in leaves.
+  for (const [x, z, wide, tall] of [
+    [-211.05, -164.05, 0.85, 1.35],
+    [-210.4, -164.6, 1.0, 1.6],
+    [-209.8, -165.15, 0.9, 1.2],
+  ])
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 3 * x + z, {
+      step: 0.16,
+      long: 0.36,
+      shade: 0.45,
+      ground: low,
+    })
   // A low bed along the walk: pink heads close by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {

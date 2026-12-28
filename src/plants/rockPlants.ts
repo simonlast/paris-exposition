@@ -94,6 +94,58 @@ export function spottedLaurel(w: Weave) {
   }
 }
 
+// A broad-leaved evergreen as a close, overhanging mound, 0.75 m high and 1.1 m wide, bare and
+// dark beneath: the bush over the wire netting at the left of A47139. Its leaves are drooping
+// pointed ovals, a finger long, grey-green where they face the sky.
+export function overhangingLaurel(w: Weave) {
+  const deep: Rgb = [0.05, 0.068, 0.04],
+    pale: Rgb = [0.2, 0.235, 0.15]
+  const heads = 88
+  for (let k = 0; k < heads; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.3),
+      s = Math.sqrt((k + 0.5) / heads)
+    // Round over the top, then steeply down, with the lowest shoots hanging free.
+    const reach = Math.sin(1.75 * s) * (0.9 + 0.2 * w.rnd()),
+      tall = 0.16 + 0.54 * Math.cos(1.75 * s) + w.jit(0.05)
+    const [x, z] = [Math.cos(a), Math.sin(a)]
+    const top = V(0.46 * reach * x, tall, 0.46 * reach * z)
+    const up = V(1.1 * s * x + w.jit(0.2), 1 - 0.55 * s * s, 1.1 * s * z + w.jit(0.2)).normalize()
+    if (w.coarse < 3)
+      w.stem(
+        [V(0.05 * x, 0, 0.05 * z), V(0.25 * reach * x, 0.6 * tall + 0.1, 0.25 * reach * z), top],
+        0.005,
+        0.003,
+        [0.1, 0.1, 0.06],
+        0.4,
+        0.1,
+      )
+    const leaves = 9
+    for (let i = 0; i < leaves; i++) {
+      if (!w.keep()) continue
+      const open = (i + 0.5) / leaves,
+        b = i * 2.39996 + a
+      const point = V(Math.cos(b), -0.35 * open, Math.sin(b))
+        .multiplyScalar(0.35 + open)
+        .addScaledVector(up, 0.8 - 0.9 * open)
+        .normalize()
+      w.oval(
+        top.clone().addScaledVector(up, -0.09 * open),
+        point,
+        up
+          .clone()
+          .add(V(w.jit(0.35), 0, w.jit(0.35)))
+          .normalize(),
+        0.082 + 0.04 * w.rnd(),
+        0.034 + 0.011 * w.rnd(),
+        mix(deep, pale, Math.min(1, 0.15 + 0.85 * w.rnd() * (1.2 - 0.6 * open))),
+        (0.3 + 0.7 * smooth(1.1 - 0.7 * open)) * (1 - 0.45 * s * s * s),
+        0.1,
+      )
+    }
+  }
+}
+
 // Day lilies or their like at the water: a full tuft of narrow leaves, 0.6 m long, that arch over
 // and hang down at their ends.
 export function archedSwords(w: Weave) {
