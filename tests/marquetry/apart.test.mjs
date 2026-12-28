@@ -96,3 +96,18 @@ test('A list that is written in other numbers on the way still leads to the piec
   )
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
 })
+
+test('A list that was written anew twice is still known by the first', () => {
+  const { pack, count } = lean()
+  pack.pieces[0].turned = { normal: 'Int16Array4' }
+  const [ball] = unpack(pack)
+  const { normal } = ball.attributes
+  const three = new T.BufferAttribute(new Int16Array(3 * normal.count), 3, true)
+  const four = new T.BufferAttribute(new Int16Array(4 * normal.count), 4, true)
+  turned(three, normal)
+  turned(four, three)
+  ball.setAttribute('normal', three)
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+  ball.setAttribute('normal', four)
+  assert.deepEqual(whereOf(ball, 0, count, 1, layout), [3, 4])
+})

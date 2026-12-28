@@ -56,9 +56,9 @@ function aged(f: Form) {
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
     const k = 1.24 - 0.22 * broad - 0.36 * run - 0.42 * bark
-    oak.c[3 * i] *= k * (1.03 - 0.05 * grey)
+    oak.c[3 * i] *= k * (1.08 - 0.06 * grey)
     oak.c[3 * i + 1] *= k * (0.96 + 0.03 * grey)
-    oak.c[3 * i + 2] *= k * (0.84 + 0.22 * grey)
+    oak.c[3 * i + 2] *= k * (0.8 + 0.22 * grey)
   }
 }
 
@@ -136,16 +136,25 @@ function log(f: Form, x: number, z: number, r: number) {
       3,
     )
   })
-  // Knots, a few to a log: soft brown spots two or three fingers wide.
-  f.use('oak', 0x5f523c, f.vary(0.15))
+  // Knots, a few to a log: faint brown ovals two or three fingers wide, flush with the wood and a
+  // little darker at the heart.
   for (let i = 0; i < 5; i++) {
-    const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.05 + 0.05 * f.random()]
-    const at = (da: number): XYZ => [
-      x + Math.sin(a + da) * r * 0.985,
-      y,
-      z + Math.cos(a + da) * r * 0.985,
-    ]
-    f.tube([at(-1.6 * wide), at(0), at(1.6 * wide)], (t) => 0.004 + 0.019 * Math.sin(Math.PI * t), 8)
+    const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.09 + 0.07 * f.random()]
+    const on = (w: number, t: number): XYZ => {
+      const b = a + wide * w * Math.sin(t)
+      return [
+        x + Math.sin(b) * r * 1.022,
+        y + 0.7 * r * wide * w * Math.cos(t),
+        z + Math.cos(b) * r * 1.022,
+      ]
+    }
+    for (let j = 0; j < 12; j++) {
+      const [t, u] = [(j * Math.PI) / 6, ((j + 1) * Math.PI) / 6]
+      f.use('oak', 0x7e745a)
+      f.quad(on(1, t), on(0.5, t), on(0.5, u), on(1, u))
+      f.use('oak', 0x685d47)
+      f.tri(on(0.5, t), on(0, 0), on(0.5, u))
+    }
   }
   // Three leaves go round, each of seven leaflets that fill the height of the band. A leaflet is
   // hollow between its raised edges and the rib.

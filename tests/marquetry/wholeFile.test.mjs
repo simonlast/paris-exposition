@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { shelf } from '../../src/marquetry/shelf.ts'
-import { fetchHead, inTwo, thenInTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
+import { atOnce, fetchHead, inTwo, thenInTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
 
 function disk() {
   let bytes = new Uint8Array(0)
@@ -178,4 +178,26 @@ test('a file shorter than its first part, and a server without parts, give all o
       await all(await wholeFile('a', undefined, {}, inTwo(bytes, Promise.resolve(), far.bring))),
       file,
     )
+})
+
+test('a file goes on coming while nobody reads yet', async () => {
+  let sent = 0,
+    ended
+  const slow = () =>
+    new ReadableStream({
+      pull: (out) =>
+        sent < file.length ? out.enqueue(file.slice(sent, (sent += 100_000))) : out.close(),
+      cancel: (why) => void (ended = why),
+    })
+  const whole = atOnce(slow())
+  await new Promise((done) => setTimeout(done, 50))
+  assert.equal(sent, file.length)
+  assert.deepEqual(await all(whole), file)
+
+  // Whoever has enough says so, and a line that breaks is heard of.
+  sent = 0
+  await atOnce(slow()).cancel('enough')
+  assert.equal(ended, 'enough')
+  const broken = atOnce(new ReadableStream({ pull: () => Promise.reject(Error('gone')) }))
+  await assert.rejects(all(broken), /gone/)
 })

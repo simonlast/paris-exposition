@@ -548,5 +548,26 @@ export async function drawAll(canvas, context, read, pack = async () => {}) {
   await show('depth of four samples', flat, above)
   Object.assign(camera, { near, far })
   camera.updateProjectionMatrix()
+  // Four samples picture after picture: from the second on their mean is made as the pass ends. In
+  // the second scene a wall shows the picture before, which is that very mean.
+  for (const name of ['four samples in motion', 'four samples that show the last ones']) {
+    const target = new T.WebGLRenderTarget(wide, high, { samples: 4 })
+    const wall = new T.Mesh(
+      new T.PlaneGeometry(3, 2),
+      new T.MeshBasicMaterial({ map: target.texture, side: T.DoubleSide }),
+    )
+    wall.position.set(0, 2.5, 0.5)
+    for (let i = 0; i < 5; i++) {
+      if (i === 2 && name.endsWith('ones')) scene.add(wall)
+      eye.position.x += 0.15
+      eye.updateMatrixWorld()
+      renderer.setRenderTarget(target)
+      renderer.render(scene, eye)
+      renderer.setRenderTarget(null)
+    }
+    scene.remove(wall)
+    sheet.material = new T.MeshBasicMaterial({ map: target.texture })
+    await show(name, flat, above)
+  }
   return pictures
 }

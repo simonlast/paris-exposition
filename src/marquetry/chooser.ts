@@ -129,6 +129,8 @@ export type Look = {
   passing?: boolean
   /** How much what it lacks counts beside what others lack (1). */
   weight?: number
+  /** Nobody draws what is chosen. It is only to be known what it needs. */
+  asks?: boolean
   /** Changes for a group when the way it is drawn may have. */
   way?: (group: number) => number
 }
@@ -1479,6 +1481,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       run('all', secondJobs.rest, 'all')
       run('whole', jobs.whole, 'whole', 16)
     }
+    /** Pieces and corners that there should be room for by now. */
+    const wanted = () => [
+      Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
+      Math.min(mostCorners, Math.ceil(lists.need[1])),
+    ]
     const lists = {
       tally,
       draws,
@@ -1540,12 +1547,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         return needs
       },
+      /** Whether the next choice gets more room than the last one had. */
+      grows() {
+        const [a, b] = wanted()
+        return a > lists.seen || b > lists.corners
+      },
       /** `points` is how many the picture has, counting all samples, if there is one. */
       ready(points = Infinity) {
-        const [a, b] = [
-          Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
-          Math.min(mostCorners, Math.ceil(lists.need[1])),
-        ]
+        const [a, b] = wanted()
         if (a > lists.seen) {
           const old = [seen, slots]
           card.after(() => old.forEach((x) => x?.destroy()))
@@ -1788,7 +1797,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           pass.setPipeline(jobs.single.run)
           pass.dispatchWorkgroupsIndirect(args, 32)
         })
-        if (how.around) return
+        if (how.around || to.asks) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
         run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
@@ -2084,7 +2093,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const news = blocked || all.some((list) => list.waits())
         resting = same ? resting + 1 : 0
         // Now and then it looks again, so that what is in use stays known.
-        const still = same && !news && lastVersion === version && blind === 1
+        // A choice that found too little room is made again, or what it had no room for never comes: it
+        // told so only once.
+        const still =
+          same && !news && lastVersion === version && blind === 1 && !(lists.seen && lists.grows())
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
         // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.

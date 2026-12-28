@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { roundTheEye } from './roundTheEye.ts'
 import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
@@ -2204,7 +2205,7 @@ export function* joining(
       // more, though less than the picture itself.
       onlyShadeOf(walker, camera)
       views!.cast ??= chooser!.view(0.1, true, false, 'cast')
-      views!.cast.choose({ ...look, weight: shades })
+      views!.cast.choose({ ...look, weight: shades, asks: true })
     } else if (sun && views!.cast) {
       views!.cast.end()
       views!.cast = undefined
@@ -2213,7 +2214,7 @@ export function* joining(
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
-  const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
+  const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
   let going: { to: T.Vector3; until: number } | undefined
   // Whose outlines come first when somebody goes there, in metres.
   const near = 150
@@ -2258,15 +2259,15 @@ export function* joining(
   const course = new T.PerspectiveCamera(),
     courseView = new T.Frustum(),
     courseClip = new T.Matrix4()
-  let passed = { at: new T.Vector3(), when: 0 }
+  let passed = { at: new T.Vector3(), when: 0, frame: 0 }
   function lookForward(eye: T.PerspectiveCamera) {
     // Ten times a second is enough, and it takes the card a little each time.
-    if (frames % 6) return
+    if (frames - passed.frame < (busy ? 7 : 6)) return
     const now = probe?.clock?.() ?? performance.now()
     const at = new T.Vector3().setFromMatrixPosition(eye.matrixWorld)
     const seconds = (now - passed.when) / 1000
     const way = at.clone().sub(passed.at)
-    passed = { at, when: now }
+    passed = { at, when: now, frame: frames }
     const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
     if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
     // Whoever is on the way to a place goes no further.
@@ -2286,6 +2287,7 @@ export function* joining(
       slope: slopeFor(eye),
       weight: 1 / 2,
       shown: all.showing(eye.layers).bits,
+      asks: true,
     })
   }
   function whereTo(eye: T.Camera) {
@@ -2294,6 +2296,7 @@ export function* joining(
     const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
     // One leap is no movement.
     if (moved >= 20) landed = frames
+    soon.moves = moved > 0.001 && moved < 20
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
@@ -2339,8 +2342,15 @@ export function* joining(
   }
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
-  function lookAhead(eye: T.Camera) {
+  const turnOf = roundTheEye()
+  // Whether the eye's picture was chosen anew just now, and how often it had been served before that.
+  let busy = false,
+    servedBefore = 0
+  function lookAhead(eye: T.Camera, drawn = false) {
     if (!(eye instanceof T.PerspectiveCamera)) return
+    const { served } = views!.eye.told
+    busy = drawn && served === servedBefore
+    servedBefore = served
     if (unseen) lookAround(eye)
     walker = eye
     const to = whereTo(eye)
@@ -2352,7 +2362,10 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
-    chooser!.about(look, { later: landing ? waits() / 4 : undefined })
+    const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
+    if (turn === 'about' || turn === 'both')
+      chooser!.about(look, { later: landing ? waits() / 4 : undefined })
+    if (!turn || turn === 'about') return
     if (unseen || store!.crowded() || probe?.noAhead || (landing && !probe?.mixed)) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
@@ -2377,6 +2390,7 @@ export function* joining(
       slope: less * slopeFor(eye),
       weight: 4 * waits(),
       shown: all.showing(eye.layers).bits,
+      asks: true,
     })
   }
   function sidesOf(view: T.Frustum) {
@@ -2853,7 +2867,7 @@ export function* joining(
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
         if (isEye(camera)) {
-          lookAhead(camera)
+          lookAhead(camera, true)
           if (!unseen && camera instanceof T.PerspectiveCamera) lookForward(camera)
         }
       }
