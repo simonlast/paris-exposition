@@ -59,7 +59,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesAloft } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -836,10 +836,12 @@ export async function world(
   let shapesFirst = false
   let pushes = false
   const eyeRests = restOf(),
-    stages = stagesOf()
+    stages = stagesAloft()
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
-    before = 0
+    before = 0,
+    // How long the page itself was at work for it.
+    own = 0
   // Whether the one light of the fair is set, which happens with the first picture.
   let lit = false,
     // The clouds and the water. They stand still beside a photograph and go on from there.
@@ -928,10 +930,11 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
-    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
+    if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v, v.y)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v, v.y, own)
     before = begun
+    queueMicrotask(() => (own = performance.now() - begun))
     rested = still
     const stage = lens ? undefined : stages.stage()
     if (soon && ratioFor(w, h, devicePixelRatio, true) > ratioFor(w, h, devicePixelRatio, false, stage))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
+import { drawnAt, ratioFor, restOf, stagesAloft, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
 test('a MacBook gets all of its dots at rest, and as many as before in motion', () => {
@@ -181,4 +181,22 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
       0,
     )
   }
+})
+
+test('in the air few pictures tell that the card is far behind, and the ground knows nothing of it', () => {
+  const stages = stagesAloft()
+  let now = 0
+  const go = (ms, many, y, own = 5) => {
+    for (let i = 0; i < many; i++) stages.took(ms, (now += ms), { x: 0, z: 0 }, y, own)
+    return stages.stage()
+  }
+  assert.equal(go(16.7, 60, 1.6), 1)
+  assert.equal(go(35, 7, 40), 1)
+  assert.equal(go(35, 1, 60), 0)
+  assert.equal(go(16.7, 30, 12), 0, 'still in the air')
+  assert.equal(go(16.7, 30, 1.6), 1, 'on the ground all dots are there again')
+  assert.equal(go(18, 1, 40), 0, 'the air is known')
+  const busy = stagesAloft()
+  for (let i = 0; i < 30; i++) busy.took(35, 35 * i, { x: 0, z: 0 }, 60, 30)
+  assert.equal(busy.stage(), 1, 'fewer dots help nobody who waits for the page')
 })

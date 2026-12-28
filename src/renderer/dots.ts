@@ -65,11 +65,54 @@ const sure = 2
 const further = 15
 
 /**
+ * From up in the air one sees half the fair, so what the card had time for on the ground says nothing
+ * there, nor the other way round. Whoever is higher than this over the ground, in metres, is counted
+ * apart from whoever is lower than that.
+ */
+const up = 15,
+  down = 10
+/**
+ * A rise with the wheel lasts for three seconds, which is too short to count a hundred pictures. In the air
+ * so few tell whether the card is far behind, by this many milliseconds a picture.
+ */
+const soon = 8,
+  farBehind = 24
+/** Pictures that wait for the page's own work, by this share of their time, wouldn't come sooner with fewer dots. */
+const ownWork = 0.7
+
+/** The same as `stagesOf`, for whoever may also rise. `y` is how high over the ground one is. */
+export function stagesAloft() {
+  const ground = stagesOf(),
+    air = stagesOf(true)
+  let now = ground
+  const at = (y: number) => {
+    const before = now
+    if (y > up) now = air
+    else if (y < down) now = ground
+    if (now !== before) now.anew()
+    return now
+  }
+  return {
+    stage: () => now.stage(),
+    setsOff: (
+      w: number,
+      h: number,
+      screen: number,
+      time: number,
+      eye: { x: number; z: number },
+      y: number,
+    ) => at(y).setsOff(w, h, screen, time, eye),
+    took: (ms: number, time: number, eye: { x: number; z: number }, y: number, own = 0) =>
+      at(y).took(ms, time, eye, own),
+  }
+}
+
+/**
  * Finds out how many dots there is time for while one moves. How long the card takes for a picture
  * can't be told while the page works on the next one. So where nearly all pictures come in time it is
  * tried, but only when one sets off, as the pictures of another size cost a moment. Fewer come at once.
  */
-export function stagesOf() {
+export function stagesOf(aloft = false) {
   let stage = usual,
     after: number[] = [],
     bad = 0,
@@ -122,6 +165,12 @@ export function stagesOf() {
   }
   return {
     stage: () => stage,
+    /** One comes back to where these count. */
+    anew() {
+      after = []
+      seen = slow = 0
+      fresh = true
+    },
     /** One sets off from a place, on a page of so many dots of its own and with a screen that has more. */
     setsOff(w: number, h: number, screen: number, now: number, { x, z } = { x: 0, z: 0 }) {
       goes(x, z, now)
@@ -139,9 +188,13 @@ export function stagesOf() {
       const dots = (stage: number) => ratioFor(w, h, screen, false, stage) ** 2
       if (dots(stage + 1) > 1.01 * dots(stage)) to(stage + 1)
     },
-    /** A picture drawn in motion from there came so long after the one before. */
-    took(ms: number, now: number, { x, z } = { x: 0, z: 0 }) {
+    /**
+     * A picture drawn in motion from there came so long after the one before, and the page was at work for
+     * so much of that.
+     */
+    took(ms: number, now: number, { x, z } = { x: 0, z: 0 }, own = 0) {
       goes(x, z, now)
+      if (aloft && ms > late && own >= ownWork * ms) return
       after.push(ms)
       if (after.length > lately) after.shift()
       if (!stage) return
@@ -152,6 +205,10 @@ export function stagesOf() {
         return
       }
       seen++
+      if (aloft) {
+        const far = after.slice(-soon).filter((ms) => ms > farBehind).length
+        if (after.length >= soon && far >= nearlyAll * soon) return fall(x, z, now)
+      }
       if (fresh && seen === first) {
         fresh = false
         if (after.slice(-first).filter((ms) => ms > behind).length >= nearlyAll * first)
