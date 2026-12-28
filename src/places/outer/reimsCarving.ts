@@ -1,5 +1,4 @@
 import { CatmullRomCurve3, Color, Vector3 } from 'three'
-import laurel from './reimsLaurel.json' with { type: 'json' }
 import type { Form, XYZ } from '../cours/form.ts'
 
 // The two narrow panels beside the door of the mausoleum. The stone is nearly flush and one grey
@@ -136,11 +135,11 @@ function carver(grooves: Grooves) {
       const [dx, dy] = [bx - ax, by - ay]
       const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
       const half = v + (w - v) * t
-      const away = Math.max(0, Math.hypot(x - ax - dx * t, y - ay - dy * t) - half * 0.6) * scale
+      const away = Math.max(0, Math.hypot(x - ax - dx * t, y - ay - dy * t) - half * 0.75) * scale
       const cut = Math.min(1, 0.45 + half * 0.09)
       depth = Math.max(
         depth,
-        cut * (0.6 * Math.exp(-((away / 0.007) ** 2)) + 0.4 * Math.exp(-away / 0.034)),
+        cut * (0.52 * Math.exp(-((away / 0.0085) ** 2)) + 0.48 * Math.exp(-away / 0.03)),
       )
     }
     return depth
@@ -197,11 +196,143 @@ function surface(
         )
     }
 }
+// What stands up round between the grooves: stems, hoops and beads as rows of places with their half
+// width, leaves and shells as a stalk, a tip and a width.
+type Round = { rolls: number[][][]; domes: number[][] }
+const leftRound: Round = {
+  rolls: [
+    [
+      [228, 70, 22],
+      [300, 74, 24],
+      [350, 108, 23],
+      [376, 180, 21],
+      [372, 250, 18],
+      [340, 330, 16],
+      [270, 420, 13],
+      [224, 480, 9],
+    ],
+    [
+      [367, 372, 22],
+      [368, 373, 22],
+    ],
+    [
+      [225, 560, 18],
+      [300, 552, 21],
+      [354, 585, 21],
+      [374, 660, 15],
+      [378, 790, 13],
+    ],
+    [
+      [225, 896, 18],
+      [300, 892, 22],
+      [350, 945, 25],
+      [368, 1060, 24],
+      [352, 1180, 22],
+      [336, 1290, 22],
+      [350, 1420, 24],
+      [362, 1580, 24],
+    ],
+    [
+      [230, 1205, 12],
+      [285, 1168, 15],
+      [316, 1110, 14],
+      [322, 1060, 9],
+    ],
+    ...[1272, 1294, 1316, 1338].map((y) => [
+      [212, y + 4, 9],
+      [246, y - 5, 9],
+      [276, y, 9],
+    ]),
+    [
+      [250, 1432, 13],
+      [264, 1500, 18],
+      [286, 1560, 20],
+      [288, 1612, 19],
+      [268, 1670, 16],
+      [238, 1706, 12],
+    ],
+  ],
+  domes: [
+    [240, 440, 262, 235, 78],
+    [226, 474, 338, 236, 58],
+    [222, 492, 394, 430, 72],
+    [284, 910, 290, 606, 122],
+    [238, 1206, 240, 946, 98],
+    [224, 1694, 232, 1476, 56],
+  ],
+}
+const rightRound: Round = {
+  rolls: [
+    [
+      [838, 140, 14],
+      [800, 205, 14],
+      [812, 290, 15],
+      [850, 365, 16],
+      [884, 460, 15],
+      [890, 550, 14],
+      [852, 650, 14],
+      [806, 750, 14],
+      [788, 835, 12],
+    ],
+    [
+      [928, 340, 12],
+      [904, 430, 14],
+      [900, 540, 15],
+      [912, 640, 15],
+      [900, 760, 16],
+      [842, 850, 18],
+      [762, 925, 20],
+      [730, 1010, 22],
+      [736, 1110, 22],
+      [776, 1230, 22],
+      [786, 1390, 24],
+      [800, 1500, 24],
+    ],
+  ],
+  domes: [
+    [886, 560, 718, 400, 74],
+    [872, 620, 712, 474, 64],
+    [852, 680, 710, 552, 62],
+    [838, 730, 712, 640, 54],
+  ],
+}
+function swell({ rolls, domes }: Round) {
+  return (x: number, y: number) => {
+    let high = 0
+    const place = (ax: number, ay: number, bx: number, by: number) => {
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      return [t, Math.hypot(x - ax - dx * t, y - ay - dy * t)]
+    }
+    for (const roll of rolls)
+      for (let i = 1; i < roll.length; i++) {
+        const [[ax, ay, r], [bx, by, q]] = [roll[i - 1], roll[i]]
+        const [t, away] = place(ax, ay, bx, by)
+        const s = away / (r + (q - r) * t)
+        if (s < 1) high = Math.max(high, Math.sqrt(1 - s * s))
+      }
+    for (const [ax, ay, bx, by, wide] of domes) {
+      const [t, away] = place(ax, ay, bx, by)
+      const s = away / ((wide / 2) * Math.sin(Math.PI * Math.min(0.99, Math.max(0.01, t))) ** 0.6)
+      if (s < 1) high = Math.max(high, 0.8 * Math.sqrt(1 - s * s))
+    }
+    return high
+  }
+}
 // One panel between two corners of the plate, `front` metres out where nothing is cut away.
-function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, front: number) {
+function panel(
+  f: Form,
+  at: Site,
+  grooves: Grooves,
+  round: Round,
+  [x0, x1]: P,
+  [y0, y1]: P,
+  front: number,
+) {
   const step = 0.006 / scale
   const [m, n] = [Math.ceil((x1 - x0) / step), Math.ceil((y1 - y0) / step)]
-  const cut = carver(grooves)
+  const [groove, raised] = [carver(grooves), swell(round)]
+  const cut = (x: number, y: number) => Math.min(1, groove(x, y) + 0.42 * (1 - raised(x, y)))
   const [x, y] = [(i: number) => x0 + ((x1 - x0) * i) / m, (j: number) => y0 + ((y1 - y0) * j) / n]
   const depth = Array.from({ length: n + 1 }, (_, j) =>
     Array.from({ length: m + 1 }, (_, i) => (i % m && j % n ? cut(x(i), y(j)) : 1)),
@@ -211,32 +342,183 @@ function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, fr
     m,
     n,
     0xbbb5aa,
-    0.05,
-    0.62,
+    0.055,
+    0.42,
     (i, j) => depth[j][i],
     (i, j) => [...at(x(i), y(j)), front],
   )
 }
 export function carvedPanels(f: Form, west: Site, east: Site, front: number) {
-  panel(f, west, left, [166, 399], [44, 1690], front)
-  panel(f, east, right, [696, 930], [74, 1690], front)
+  panel(f, west, left, leftRound, [166, 399], [44, 1690], front)
+  panel(f, east, right, rightRound, [696, 930], [74, 1690], front)
 }
 
-// Laurel round a dove in the head of the gable. Its heights come from the large scan of A47891
-// (tools/reims_laurel.py): the gaps between the leaves are black there, the leaves one pale grey.
+// Laurel round a dove in the head of the gable, traced on the large scan of A47891 at a pixel to a
+// millimetre. A leaf: stalk, tip, width, and how far its middle bends to the right of the way it grows.
+const leaves: readonly (readonly [number, number, number, number, number, number?])[] = [
+  [640, 742, 772, 290, 128, -0.08],
+  [652, 748, 838, 468, 126, 0.05],
+  [884, 832, 858, 500, 96, 0.04],
+  [628, 874, 578, 662, 76, -0.03],
+  [640, 1002, 512, 806, 98, -0.04],
+  [660, 972, 786, 712, 94, 0.02],
+  [872, 1052, 788, 716, 94, 0.05],
+  [682, 1092, 792, 884, 70],
+  [890, 1012, 986, 730, 98, 0.1],
+  [888, 1084, 1090, 918, 100, 0.08],
+  [832, 1124, 758, 984, 54],
+  [640, 1112, 436, 1004, 112, 0.04],
+  [560, 1236, 416, 1056, 92, -0.03],
+  [528, 1372, 382, 1180, 100, -0.04],
+  [462, 1562, 350, 1286, 104, 0.05],
+  [342, 1612, 304, 1364, 86, 0.05],
+  [272, 1652, 224, 1474, 70],
+  [212, 1692, 178, 1590, 44],
+  [950, 1190, 1112, 996, 100, 0.06],
+  [1062, 1404, 1152, 1126, 104, 0.1],
+  [1102, 1484, 1206, 1226, 90, 0.08],
+  [1202, 1592, 1252, 1344, 86, 0.08],
+  [1252, 1664, 1320, 1484, 76, 0.1],
+  [342, 1652, 560, 1752, 72, 0.05],
+  [380, 1620, 744, 1748, 104, -0.06],
+  [1142, 1652, 958, 1752, 70, -0.05],
+  [1132, 1620, 756, 1756, 108, 0.04],
+  [1172, 1682, 1078, 1762, 58],
+  [1222, 1682, 1230, 1766, 54],
+  [1272, 1700, 1368, 1752, 50],
+  [490, 1602, 704, 1488, 90, 0.04],
+  [650, 1644, 792, 1528, 78, 0.03],
+  [742, 1736, 852, 1536, 84, 0.04],
+  [830, 1684, 926, 1536, 62, 0.04],
+  [910, 1654, 986, 1556, 46],
+  [1082, 1562, 960, 1500, 46],
+  [1092, 1482, 978, 1438, 54],
+  [1082, 1412, 958, 1348, 46],
+]
+// The dove: far wing, near wing, tail, as leaves without a rib.
+const feathers: typeof leaves = [
+  [676, 1352, 1128, 1104, 122, -0.05],
+  [672, 1404, 1150, 1172, 100, 0.05],
+  [690, 1410, 956, 1336, 88, 0.08],
+]
+// Round forms, each a row of places with the half width there: neck and head, then the stems.
+const rolls: readonly (readonly (readonly [number, number, number])[])[] = [
+  [
+    [800, 1388, 40],
+    [706, 1384, 58],
+    [640, 1316, 50],
+    [630, 1226, 38],
+    [660, 1156, 29],
+    [722, 1132, 27],
+    [780, 1140, 26],
+    [826, 1150, 5],
+  ],
+  [
+    [176, 1716, 15],
+    [340, 1632, 15],
+    [452, 1568, 14],
+    [524, 1488, 12],
+    [610, 1440, 9],
+  ],
+  [
+    [500, 1550, 10],
+    [532, 1400, 11],
+    [544, 1250, 10],
+    [636, 1106, 10],
+    [652, 900, 9],
+    [640, 770, 7],
+  ],
+  [
+    [1310, 1700, 14],
+    [1172, 1602, 16],
+    [1082, 1504, 13],
+    [962, 1404, 10],
+    [880, 1424, 9],
+    [742, 1492, 8],
+  ],
+  [
+    [880, 1120, 9],
+    [890, 950, 9],
+    [884, 830, 7],
+  ],
+  [
+    [838, 1502, 13],
+    [839, 1503, 13],
+  ],
+  [
+    [882, 1486, 14],
+    [883, 1487, 14],
+  ],
+  [
+    [922, 1458, 12],
+    [923, 1459, 12],
+  ],
+  [
+    [872, 1532, 12],
+    [873, 1533, 12],
+  ],
+  [
+    [1100, 1526, 13],
+    [1101, 1527, 13],
+  ],
+  [
+    [1160, 1596, 15],
+    [1161, 1597, 15],
+  ],
+]
+// How high the carving stands at a point of the scan, from 0 for the ground to 1.
+function laurelRise(x: number, y: number) {
+  let high = 0
+  // Edges are cut steeply, over the width of a pencil.
+  const edge = (away: number) => {
+    const t = Math.min(1, Math.max(0, away / 17))
+    return t * (2 - t)
+  }
+  const lay = (list: typeof leaves, rib: number, base: number, round: number) =>
+    list.forEach(([ax, ay, bx, by, wide, bend = 0], i) => {
+      const [dx, dy] = [bx - ax, by - ay]
+      const long = Math.hypot(dx, dy)
+      const t = ((x - ax) * dx + (y - ay) * dy) / (long * long)
+      if (t <= 0 || t >= 1) return
+      const across = ((y - ay) * dx - (x - ax) * dy) / long - bend * long * Math.sin(Math.PI * t)
+      const half = (wide / 2) * 1.2 * Math.sin(Math.PI * t ** 0.85) ** 0.62
+      const s = Math.abs(across) / half
+      if (s >= 1) return
+      // Flat leaves that fall a little to their edges, with a fine rib, one over the other.
+      const top = base + 0.07 * (i % 3) + round * (1 - s ** 2.4) - rib * Math.exp(-((across / 5) ** 2))
+      high = Math.max(high, top * edge(half * (1 - s)))
+    })
+  lay(leaves, 0.1, 0.42, 0.26)
+  lay(feathers, 0, 0.56, 0.3)
+  for (const roll of rolls)
+    for (let i = 1; i < roll.length; i++) {
+      const [[ax, ay, r], [bx, by, q]] = [roll[i - 1], roll[i]]
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      const s = Math.hypot(x - ax - dx * t, y - ay - dy * t) / (r + (q - r) * t)
+      if (s < 1) high = Math.max(high, (0.36 + 0.64 * Math.sqrt(1 - s * s)) * Math.min(1, 3 * (1 - s)))
+    }
+  return Math.min(1, high)
+}
 export function laurelRelief(f: Form, front: number, half: (y: number) => number) {
-  const { wide, high, left, top, step } = laurel
-  const heights = Uint8Array.from(atob(laurel.height), (c) => c.charCodeAt(0))
-  const y = (j: number) => top - step * j
+  const [left, top, foot, step] = [-0.756, 7.08, 5.46, 0.006]
+  const [m, n] = [Math.round((-2 * left) / step), Math.round((top - foot) / step)]
+  const [x, y] = [(i: number) => left + step * i, (j: number) => top - step * j]
+  const depth = Array.from({ length: n + 1 }, (_, j) =>
+    Array.from(
+      { length: m + 1 },
+      (_, i) => 1 - laurelRise(785 + x(i) * 997.7, 132 + (7.1553 - y(j)) * 977.8),
+    ),
+  )
   surface(
     f,
-    wide - 1,
-    high - 1,
+    m,
+    n,
     0xbdb7ac,
-    0.085,
-    0.78,
-    (i, j) => 1 - heights[j * wide + i] / 255,
-    (i, j) => [left + step * i, y(j), front],
-    (i, j) => Math.min(Math.abs(left + step * i), Math.abs(left + step * (i + 1))) < half(y(j + 1)),
+    0.075,
+    0.72,
+    (i, j) => depth[j][i],
+    (i, j) => [x(i), y(j), front],
+    (i, j) => Math.min(Math.abs(x(i)), Math.abs(x(i + 1))) < half(y(j + 1)),
   )
 }
