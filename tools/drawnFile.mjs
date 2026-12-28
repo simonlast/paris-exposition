@@ -13,7 +13,7 @@ export const form = 1
 const rough = 4,
   firstBytes = 9e6
 // What a vertex and a triangle take in such a file, about.
-const bytesOf = ({ vertices, count, stride }, i) => (8.5 * vertices[i] * stride) / 32 + 0.19 * count[i]
+export const bytesOf = ({ vertices, count, stride }, i) => (8.5 * vertices[i] * stride) / 32 + 0.19 * count[i]
 
 /**
  * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
