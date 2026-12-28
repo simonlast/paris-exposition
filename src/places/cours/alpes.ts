@@ -33,7 +33,7 @@ const lime = 0xeee8db
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
-const red = 0xa97258
+const red = 0x9d6a50
 const shutter = 0x7d9a90
 type P = [number, number]
 const rad = Math.PI / 180
@@ -551,7 +551,7 @@ function pergola(f: Form) {
         }
     for (const i of stops) {
       const m = line[i]
-      f.at(m.x, y1, m.z, Math.atan2(m.nx, m.nz) / rad + 2 * (f.random() - 0.5), () => rafter(f))
+      f.at(m.x, y1, m.z, Math.atan2(-m.nx, m.nz) / rad + 2 * (f.random() - 0.5), () => rafter(f))
     }
   }
 }
@@ -1450,7 +1450,8 @@ function pictures() {
       })
     }),
   )
-  // Painted panels round the head of each pillar.
+  // Painted panels round the head of each pillar, unrolled from two pillars of A45539. Three broad ones
+  // are known; the fourth, and the narrow ones between, repeat those.
   const n = 24
   pieces(
     'alpes-head',
@@ -1462,11 +1463,9 @@ function pictures() {
           return [x + 0.147 * Math.sin(a), y, z + 0.147 * Math.cos(a)]
         }
         const [y0, y1] = [post - 0.317, post - 0.03]
-        const half = n / 2,
-          u = (i % half) / half
         return {
           at: [p(i, y0), p(i + 1, y0), p(i + 1, y1), p(i, y1)],
-          uv: corners(u, u + 1 / half),
+          uv: corners(i / n, (i + 1) / n),
         }
       }),
     ),
