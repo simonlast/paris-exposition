@@ -62,9 +62,9 @@ function aged(f: Form) {
     // What is darker is browner too: rests of bark, not soot.
     const brown = 0.35 * broad + 0.4 * run + 0.62 * bark
     const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (1.1 - 0.1 * grey)
+    oak.c[3 * i] *= k * (1.18 - 0.1 * grey)
     oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.1 * brown)
-    oak.c[3 * i + 2] *= k * (0.76 + 0.18 * grey - 0.24 * brown)
+    oak.c[3 * i + 2] *= k * (0.72 + 0.18 * grey - 0.24 * brown)
   }
 }
 
@@ -510,8 +510,9 @@ function porchGable(f: Form) {
     }
   }
   // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
+  // Nearly black, as on the plate, where little light comes in under the roof.
   f.board([0, 1, 0], () => {
-    f.use('oak', dark, 0.6)
+    f.use('oak', 0x1a1510)
     const foot = beam
     const half = (slope(0) - foot) / small.fall
     f.slab(
