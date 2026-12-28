@@ -3,6 +3,7 @@
     python3 tools/light/air/air.py squares <eyes.npy>                                  the squares, one a line
     python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side>        one of them
     python3 tools/light/air/air.py join <folder of the page> <file.npz> ...             the two files of the page
+    python3 tools/light/air/air.py mend <folder of the page> <NAME.light> <its other file> both files anew, `through` mended
     python3 tools/light/air/air.py finest <out.npz> <file.npz>                          the finest cells of a square
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
@@ -288,6 +289,41 @@ def alone(a, most=8, few=6):
     return out
 
 
+def through(a, most=32, reach=3):
+    """A cell on a wall that stands aslant can by chance be asked only behind it, in a hollow or a dark room. It is
+    then many times darker than the cells of the same wall over and under it, and shows as a round spot (four on
+    Pomone, A45587S). `alone` leaves it, as the room behind is dark too. It takes the light from over and under it.
+    True shade stays: it is dark on to the ground, or it has no dark room beside it. `most` is a stop and a half."""
+    a, known = a.astype('f4'), a[..., 3] > 0
+    light = np.where(known, a[..., 0], np.nan)
+    out, n = a.copy(), light.shape[1]
+    first, far = np.full((2, *light.shape), np.nan, 'f4'), np.zeros((2, *light.shape), 'i4')
+    for way in (0, 1):
+        for step in range(1, reach + 1):
+            there = np.full(light.shape, np.nan, 'f4')
+            if way:
+                there[:, step:] = light[:, :n - step]
+            else:
+                there[:, :n - step] = light[:, step:]
+            new = np.isnan(first[way]) & (there > light + most)
+            first[way][new], far[way][new] = there[new], step
+    level = first.min(0)
+    beside = np.pad(light, ((1, 1), (0, 0), (1, 1)), constant_values=np.nan)
+    before, behind = np.zeros(light.shape, 'i1'), np.zeros(light.shape, 'i1')
+    for i in range(3):
+        for k in range(3):
+            if (i, k) != (1, 1):
+                one = beside[i:i + light.shape[0], :, k:k + light.shape[2]]
+                before += one > level - 21
+                behind += abs(one - light) < 13
+    # The air before the wall is as bright as over and under the cell, and something behind it as dark as it is.
+    spots = np.argwhere(np.isfinite(level) & (far.sum(0) <= reach + 1) & (before > 1) & (behind > 0))
+    for i, j, k in spots:
+        over, under = far[:, i, j, k]
+        out[i, j, k] = (a[i, j + over, k] * under + a[i, j - under, k] * over) / (over + under)
+    return out
+
+
 def smooth(a, turns=6):
     """Takes chance out of the cells of a square: each moves towards those beside it, as far as they are alike."""
     a, known = a.astype('f4'), a[..., 3] > 0
@@ -319,9 +355,64 @@ def bytes_of(a):
     return (a - np.median(before, 0).astype('i2')).astype('u1').tobytes()
 
 
+def unpacked(data, wide, high, deep):
+    """Undoes `bytes_of`. All cells of one x + y + z only need those of the sum before."""
+    given = np.frombuffer(data, 'u1').reshape(8, deep, high, wide)
+    z, y, x = (a.ravel() for a in np.indices((deep, high, wide)))
+    order = np.argsort(x + y + z, kind='stable')
+    cuts = np.searchsorted((x + y + z)[order], np.arange(wide + high + deep - 1))
+    out = np.zeros((8, deep + 1, high + 1, wide + 1), 'u1')
+    for k in np.split(order, cuts[1:]):
+        a, b, c = z[k], y[k], x[k]
+        before = np.sort(np.stack([out[:, a + 1, b + 1, c], out[:, a + 1, b, c + 1], out[:, a, b + 1, c + 1]]), 0)
+        out[:, a + 1, b + 1, c + 1] = given[:, a, b, c] + before[1]
+    return (out[:, 1:, 1:, 1:].transpose(3, 2, 1, 0) / STEPS).astype('f4')
+
+
+def mended(packed):
+    """One block of a finished file without the spots of `through`, and how many cells changed."""
+    old = np.round(unpacked(gzip.decompress(packed), BLOCK, BLOCK, BLOCK) * STEPS).astype('u1')
+    new = old
+    for _ in range(2):
+        new = rounded(through(new / STEPS * 255))
+    many = int((new != old).any(-1).sum())
+    return (gzip.compress(bytes_of(new), 9, mtime=0) if many else packed), many
+
+
+def mend(folder, start, store):
+    """The two files of the page once more, mended without a new trace. Only blocks with spots change."""
+    whole = gzip.decompress(open(start, 'rb').read())
+    long = int.from_bytes(whole[:4], 'little')
+    head = json.loads(whole[4:4 + long])
+    data = open(store, 'rb').read()
+    small = [level < 2 for level, *_ in head['blocks']]
+    with Pool() as pool:
+        done = iter(pool.map(mended, [data[a:b] for (*_, a, b), s in zip(head['blocks'], small) if s], 8))
+    os.makedirs(folder, exist_ok=True)
+    out, blocks, cells = bytearray(), [], 0
+    for (level, i, j, a, b), s in zip(head['blocks'], small):
+        packed, many = next(done) if s else (data[a:b], 0)
+        blocks.append([level, i, j, len(out), len(out) + len(packed)])
+        out += packed
+        cells += many
+    print(f'{cells} cells mended')
+    file = hashlib.sha256(out).hexdigest()[:20] + '.light'
+    open(f'{folder}/{file}', 'wb').write(out)
+    begin(folder, file, blocks, whole[4 + long:])
+
+
+def begin(folder, file, blocks, widest):
+    """The first file of the page."""
+    head = json.dumps(dict(cells=CELLS, low=LOW, file=file, blocks=blocks), separators=(',', ':')).encode()
+    head += b' ' * (-(4 + len(head)) % 8)
+    with open(f'{folder}/air.gz', 'wb') as out:
+        out.write(gzip.compress(len(head).to_bytes(4, 'little') + head + widest, 9, mtime=0))
+    print('the first file', round(os.path.getsize(f'{folder}/air.gz') / 1e6, 2), 'MB')
+
+
 def cleaned(file):
     p = dict(np.load(file))
-    return {k: p[k] if k == 'at' else rounded(smooth((alone if k == 'level0' else filled)(p[k]))) for k in p}
+    return {k: p[k] if k == 'at' else rounded(smooth(through((alone if k == 'level0' else filled)(p[k])))) for k in p}
 
 
 def join(folder, *files):
@@ -358,17 +449,15 @@ def join(folder, *files):
                 print(f'{CELLS[level]} m: {len(many)} blocks,', round(sum(b - a for l, *_, a, b in blocks if l == level) / 1e6, 2), 'MB')
     file = hashlib.sha256(open(f'{folder}/air.bin', 'rb').read()).hexdigest()[:20] + '.light'
     os.replace(f'{folder}/air.bin', f'{folder}/{file}')
-    head = json.dumps(dict(cells=CELLS, low=LOW, file=file, blocks=blocks), separators=(',', ':')).encode()
-    head += b' ' * (-(4 + len(head)) % 8)
-    with open(f'{folder}/air.gz', 'wb') as out:
-        out.write(gzip.compress(len(head).to_bytes(4, 'little') + head + bytes_of(all_), 9, mtime=0))
-    print('the first file', round(os.path.getsize(f'{folder}/air.gz') / 1e6, 2), 'MB')
+    begin(folder, file, blocks, bytes_of(all_))
 
 
 if __name__ == '__main__':
     given = [a for a in sys.argv[1:] if not a.startswith('--')]
     if given[0] == 'join':
         join(*given[1:])
+    elif given[0] == 'mend':
+        mend(*given[1:])
     elif given[0] == 'finest':
         # The finest cells of a square alone, to lie on those of an older trace.
         p = np.load(given[2])
