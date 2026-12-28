@@ -61,6 +61,10 @@ type Picture = {
   target?: boolean
   /** Where the mean of its samples went last, dot for dot. */
   mean?: Side
+  /** The picture whose samples it holds the mean of. */
+  meanOf?: Picture
+  /** What is drawn into its samples reads the mean of the last ones, so that is made afterwards. */
+  apart?: boolean
   /** Came from the stock, and still holds what somebody else drew. */
   stale?: boolean
   /** Goes up when its dots change, and when that was last. */
@@ -386,7 +390,8 @@ export async function glOver(
     epoch = 1,
     encoder: GPUCommandEncoder | undefined,
     pass: GPURenderPassEncoder | undefined,
-    passOf: Frame | undefined
+    passOf: Frame | undefined,
+    passMean: Side | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
   // What the card has to do before the present work.
@@ -472,7 +477,14 @@ export async function glOver(
     if (counting) pass.endOcclusionQuery()
     counting = false
     pass.end()
-    pass = passOf = undefined
+    pass = passOf = passMean = undefined
+  }
+  /** Something drawn into `f` reads this picture. */
+  function readsInto(f: Frame, p: Picture) {
+    const { meanOf } = p
+    if (!meanOf || meanOf.apart || !f.color.some((c) => c?.picture === meanOf)) return
+    if (passMean?.picture === p) endPass()
+    meanOf.apart = true
   }
   function submit() {
     settleClears()
@@ -1136,6 +1148,21 @@ export async function glOver(
   const boundTo = (t: number) => units[s.unit][targetOf(t)[0]]
 
   const targetsOf = (f: Frame) => f.color.map((c, i) => (c && f.draws[i] !== false ? c : undefined))
+  /**
+   * Where the mean of the samples goes as soon as a pass is over. Whoever draws with several samples
+   * asks for it right after (`blitFramebuffer`), and a pass of its own would take all of them up
+   * and put them away once more. It is taken to be where it was last time, and only a flat picture
+   * that has nothing else in it.
+   */
+  function meanFor(colors: (Side | undefined)[]) {
+    const [from] = colors
+    if (colors.length !== 1 || !from || from.picture.samples < 2 || from.picture.apart) return
+    const { mean } = from.picture
+    if (!mean || mean.level || mean.picture.kind !== '2d' || mean.picture.d > 1) return
+    const { gpu, format, w, h } = mean.picture
+    if (gpu && format === from.picture.format && w === from.picture.w && h === from.picture.h)
+      return mean
+  }
   function openPass(f: Frame) {
     if (pass && passOf === f && !f.clear) return pass
     endPass()
@@ -1147,12 +1174,15 @@ export async function glOver(
     for (const c of [...colors, f.depth]) if (c) c.picture.used = epoch
     count.passes++
     const { depth } = f
+    const mean = meanFor(colors)
+    if (mean) mean.picture.used = epoch
     pass = begin().beginRenderPass({
       colorAttachments: colors.map((c, i) => {
         if (!c) return null
         const value = clear?.color[i]
         return {
           view: sideView(c),
+          resolveTarget: mean && sideView(mean),
           loadOp: value || c.picture.stale ? 'clear' : 'load',
           clearValue: value,
           storeOp: 'store',
@@ -1181,6 +1211,7 @@ export async function glOver(
     } as GPURenderPassDescriptor)
     for (const c of [...colors, depth]) if (c) c.picture.stale = false
     passOf = f
+    passMean = mean
     set = {}
     return pass
   }
@@ -1931,6 +1962,7 @@ export async function glOver(
     for (const wants of p.pictures) {
       const t = fitting(p, wants)
       t.used = epoch
+      if (t.meanOf) readsInto(s.draw, t)
       for (const w of cleared)
         if (w.clear && (w.depth?.picture === t || w.color.some((c) => c?.picture === t))) openPass(w)
       const { id } = readOf(t, wants.shadow)
@@ -3160,7 +3192,10 @@ export async function glOver(
           pass.setViewport(x, y, wide, high, 0, 1)
           pass.setScissorRect(box[0], box[1], box[2], box[3])
         }
-        for (const p of pictures) (p as Picture).used = epoch
+        for (const p of pictures) {
+          ;(p as Picture).used = epoch
+          readsInto(s.draw, p as Picture)
+        }
         // What was drawn before the lists knew it brings its own numbers.
         const own = [...mine, ...alone]
         const need = own.reduce(
@@ -3728,6 +3763,8 @@ export async function glOver(
       mask: number,
       filter: number,
     ) {
+      // The pass that ends here has made the mean already, if nothing else wants to be done first.
+      const made = passOf === s.read && ![...cleared].some((f) => f.clear) ? passMean : undefined
       rest()
       const { read, draw } = s
       if (read === ground || draw === ground) makeGround()
@@ -3740,6 +3777,7 @@ export async function glOver(
             const { mean } = from.picture
             if (from.picture.samples > 1 && !same) mean && stretch(from, mean, to, [a1 - a0, b1 - b0])
             else if (from.picture.samples > 1) {
+              if (made && made.picture === to.picture && !to.level) continue
               const p = begin().beginRenderPass({
                 colorAttachments: [
                   {
@@ -3753,6 +3791,7 @@ export async function glOver(
               p.end()
               from.picture.used = to.picture.used = epoch
               from.picture.mean = to
+              to.picture.meanOf = from.picture
             } else if (same) copy(from, x0, y0, to, a0, b0, x1 - x0, y1 - y0)
             else
               paint(
