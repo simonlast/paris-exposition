@@ -198,14 +198,28 @@ export function turfed(
     blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown, tint)
     return blades(at, height, wild, 0.96, mown, tint)
   }
-  // A tile is 58 cm wide however close the next one lies. Nearly all of it must be inside: the fringe
-  // closes the rest, and no blade stands on the path. Strips too narrow for that take what they can.
-  for (const r of [0.24, 0.2 * tile]) {
-    for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
-      for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
-        if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
-    if (at.length) break
-  }
+  // A tile is 58 cm wide however close the next one lies, and no blade may stand on the path. So one that
+  // would cross the edge moves in by a hand or two. Left out, it bared a dark line where two lawns
+  // meet, in Moser's garden. Strips too narrow for that take what they can.
+  const fits = (x: number, z: number, r: number) =>
+    [-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))
+  const moves = [0, 0.07, 0.14].flatMap((far) =>
+    far
+      ? Array.from({ length: 8 }, (_, i) => [
+          far * Math.cos((i * Math.PI) / 4),
+          far * Math.sin((i * Math.PI) / 4),
+        ])
+      : [[0, 0]],
+  )
+  const narrow: [number, number][] = []
+  for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
+    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile) {
+      if (!fits(x, z, 0.2 * tile)) continue
+      narrow.push([x, z])
+      const move = moves.find(([a, b]) => fits(x + a, z + b, 0.24))
+      if (move) at.push([x + move[0], z + move[1]])
+    }
+  if (!at.length) at.push(...narrow)
   blades(at, height, wild, 0.96, 1, tint)
   fringe(line, height, 0.02, wild, undefined, tint)
 }
