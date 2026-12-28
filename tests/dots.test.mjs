@@ -90,3 +90,54 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
   assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
   assert.equal(setsOff(60_000, 47), 1)
 })
+test('after a leap the first pictures of a walk tell whether half the dots have to do', () => {
+  const make = () => {
+    const stages = stagesOf()
+    const walk = (ms, many, x, from = 0, pace = 0.03) => {
+      for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, { x: x + pace * i, z: 0 })
+      return stages.stage()
+    }
+    return { stages, walk, setsOff: (now, x) => stages.setsOff(1512, 982, 2, now, { x, z: 0 }) }
+  }
+  const garden = make()
+  garden.walk(() => 16.7, 10, 0)
+  garden.setsOff(1000, 100)
+  assert.equal(
+    garden.walk(() => 22, 19, 100, 1000),
+    1,
+  )
+  assert.equal(
+    garden.walk(() => 22, 1, 101, 1400),
+    0,
+  )
+  // Some way on all dots are tried again, and as soon found too many.
+  garden.walk(() => 17, 60, 101, 2000)
+  garden.setsOff(4000, 125)
+  assert.equal(garden.stages.stage(), 1)
+  assert.equal(
+    garden.walk(() => 22, 20, 125, 4000),
+    0,
+  )
+  // A burst while something loads has quick pictures too, and one without a leap is no reason either.
+  const bridge = make()
+  bridge.walk(() => 16.7, 10, 0)
+  bridge.setsOff(1000, 100)
+  assert.equal(
+    bridge.walk((i) => (i % 5 < 3 ? 33 : 16.7), 20, 100, 1000),
+    1,
+  )
+  assert.equal(
+    bridge.walk(() => 22, 25, 101, 1400),
+    1,
+  )
+  // The pictures of a flight don't count, only those after it.
+  const flight = make()
+  assert.equal(
+    flight.walk(() => 30, 60, 0, 0, 20),
+    1,
+  )
+  assert.equal(
+    flight.walk(() => 16.7, 60, 1200, 2000),
+    1,
+  )
+})
