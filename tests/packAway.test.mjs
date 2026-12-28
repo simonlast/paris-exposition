@@ -86,8 +86,9 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
   await turn(40)
   assert.deepEqual(given, [], 'a late frame is no rest')
   // Even where every picture takes two beats, if there is no room. With room enough it waits for a rest.
-  for (let i = 0; i < 60; i++) {
-    if (i === 45) given.length = 0
+  // It takes a while until that counts as usual, as nothing is learnt while it holds back.
+  for (let i = 0; i < 300; i++) {
+    if (i === 280) given.length = 0
     frame(false, false, 33)
     await finish()
   }
