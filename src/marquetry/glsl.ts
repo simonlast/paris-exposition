@@ -487,7 +487,9 @@ vec2 find_(){
   corners_=uvec3(first,piece|(others&${2 ** own - 1}u),piece|((others>>${own})&${2 ** own - 1}u));
   return gl_FragCoord.xy*2./vec2(size_.xy)-1.;
 }
-vec2 next_(){return 2./vec2(size_.xy);}`
+vec2 next_(){return 2./vec2(size_.xy);}
+// Nought, but no card knows that while it makes the program.
+uint nought_(){return size_.x>>31;}`
 
 /** Said by a finish whose small triangles may be finished at their corners. */
 export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
