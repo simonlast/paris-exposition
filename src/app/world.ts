@@ -1214,8 +1214,8 @@ export async function world(
   }
   // Behind the first view's file only pieces of far things are missing. In a film of
   // everything behind the poster the picture looked the same without them, and they take seconds.
-  // The gate's file has first what would be off by more than four dots (`shown` in tools/makeFirst.mjs).
-  // With that there one piece in fourteen is off by two to four, and the last touch, a third of the file,
+  // The gate's file has first what would be off by more than three dots (`shown` in tools/makeFirst.mjs).
+  // With that there a few pieces are off by two to three, and the last touch, a quarter of the file,
   // held the door for 2.7 s more. It comes while the pictures of the way in fade and just after.
   const touched = () => fromTheGate && !!firstView && stands && filled
   const doorWaits = () => plain(touched() ? 0.15 : 0.01)
@@ -1417,9 +1417,11 @@ export async function world(
       shown = !lacks
     }
     if (!library && shown) return
-    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
+    // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.
+    const comes = !lens && !!joined?.store()?.arrives()
+    if (asked || (stills++ >= (siteWaits || !shown ? 3000 : 600) && !comes)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
+    const fine = (stills >= 120 && !comes) || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && !site.fromFiles()
     if (stills >= answers && fine && !rough() && !waits && shown) {
