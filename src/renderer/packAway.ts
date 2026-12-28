@@ -5,11 +5,11 @@ type Pack = ((dots: number) => boolean) & { ready: Promise<void> }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-// An M4 Pro packs some 65 thousand dots in a millisecond where they are plain, and four or five
-// times fewer where each block has to be tried in many ways. The smallest part is one strip of
-// a picture, whatever is asked for.
+// An M4 Pro packs some 65 thousand dots in a millisecond.
+// The smallest part is one strip of a picture, whatever is asked for.
 const least = 1 << 14
-// A little beside every picture. More of it at once made one picture in a few late.
+// Beside a walk it stays at half a millisecond. A larger share would be done sooner, but it grew until
+// a picture came late, and began again.
 const walking = 1 << 15
 const standing = 3 << 16
 const unlooked = 1 << 21
@@ -21,8 +21,11 @@ const calm = 1500
 const restful = 40
 /** How long the packing waits for an eye that stands still to have its picture drawn less often. */
 const patience = 20000
-/** Where even the quicker pictures of a walk take longer, the card has nothing to spare for packing. */
-const full = 20
+/**
+ * Where half the pictures of a walk take longer, the card misses the beat of sixty a second already and
+ * has nothing to spare. Packing then waits until the eye rests, when the card is all but idle.
+ */
+const full = 17.5
 /** How long nothing is packed after a late picture, where even the smallest part is too much. */
 const rest = 250
 
@@ -84,9 +87,11 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
       // never comes.
       if (still && !rested && at - moved < patience) return
       if (!rested) {
-        const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
+        const sorted = [...took].sort((a, b) => a - b)
+        const usual = sorted[took.length >> 2] ?? time
+        const middle = sorted[took.length >> 1] ?? time
         if (took.push(time) > 32) took.shift()
-        if (!still && usual > full) return
+        if (!still && middle > full) return
         // Growing slowly, it holds up one picture in a second or two at most, and not every fourth.
         const late = time > usual * 1.4
         if (late && share < least * 1.5) from = at + rest
