@@ -26,6 +26,7 @@ import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
 import treesURL from 'virtual:trees'
+import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
@@ -210,7 +211,7 @@ export async function world(
   ])
   const begins = Promise.all([surfaces, few])
   begins.then(begun, begun)
-  const growing = few.then(() => there('trees', grownTrees(treesURL)))
+  const growing = few.then(() => there('trees', withEarly(treesURL, grownTrees)))
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
     loadReliefs(),
