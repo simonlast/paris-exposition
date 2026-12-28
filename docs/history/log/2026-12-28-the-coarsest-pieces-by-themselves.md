@@ -4,7 +4,7 @@
 
 By the Greek house the card took 2.2 ms of each picture to choose the pieces, at Alsace 3.95. The lists of the live 55.45, read back from the card and gone through in Python, tell what for: nearly all of it goes to the garden plants, 100,000 of which are in view there, most of them 200 to 400 m away.
 
-Pieces are looked at in chunks of 64 that follow one another in a shape. A chunk is passed over if all in it are finer than can be seen, but never one with the coarsest pieces, which nothing replaces. Far away a plant is one such piece of about eight triangles, and it shared its chunk with 63 much finer ones. So the card looked at 5.4 million pieces for the 120,000 that could matter, in 120,000 groups of its own of 64.
+Pieces are looked at in chunks of 64 that follow one another in a shape. A chunk is passed over if all in it are finer than can be seen, but never one with the coarsest pieces, which nothing replaces. Far away a plant is one such piece of about eight triangles, and it shared its chunk with 63 much finer ones. So the card looked at 5.4 million pieces for the 120,000 that could matter, in 120,000 groups of its own of 64. At Alsace it is 10.5 million for 250,000, about as much more as choosing takes longer there.
 
 ## Worked
 
