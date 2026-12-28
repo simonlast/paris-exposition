@@ -612,6 +612,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   const plaster = finishes.stucco.onBeforeCompile.bind(finishes.stucco)
   stone.onBeforeCompile = (shader, renderer) => {
     plaster(shader, renderer)
+    // Cast sheets have no coats that dry in clouds (A45588S).
+    shader.fragmentShader = shader.fragmentShader.replace('.035*broad+.03*far_', '.01*broad+.01*far_')
     shader.uniforms.paintedTile = { value: finishes.pomonePaint }
     shader.vertexShader =
       'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn; varying vec3 vShell;\n' +
@@ -811,15 +813,22 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // pale returns below it use the same finish as the dark strokes.
         if(breast) field=(paint.g*255.-128.)*(.60/127.);
         else if(garden) {
-          field=(paint.b*255.-128.)/128.;
-          // Above the salon roof the joints continue, while the dark
-          // shell and dot centres largely disappear in both June plates.
-          // Only the tall return reaches this course.
-          if(vStairFace>5.5 && vStairFace<6.5 && field<0.)
-            field*=1.-.85*smoothstep(6.3,7.2,vPanel.y);
-          // Keep joints through the lettering, stop only the pale accents.
+          // The mould itself, lifted from A45588S by tools/pomone_garden.py: sheets, half
+          // suns, leaves and dots. Held at the plate's own size, the walk's tones flatten it to
+          // little more than half, so it is laid on stronger.
+          field=(paint.b*255.-128.)/127.;
+          // Where the sun lies full on the wall the sheets are nearly one white, and all
+          // that is drawn on them stands dark, the pale strokes too.
+          if(vStairFace>5.5 && vStairFace<6.5)
+          {
+            // What stands out from the sheet round it, about 16 cm across.
+            float sheetTone=(textureLod(paintedTile,uv,4.).b*255.-128.)/127.;
+            float drawn=field-sheetTone;
+            field=mix(.8*sheetTone,.8,smoothstep(.06,.2,max(.8*drawn,-drawn)));
+          } else field*=1.3;
+          // Keep the sheets through the lettering, stop only the pale accents.
           if(vStairFace>6.5 && abs(vPanel.x)<1.70 && abs(vPanel.y-4.42)<.20)
-            field=max(0.,field);
+            field=max(-.3,field);
         }
         else if(vStairFace>9.5) field=(paint.b*255.-128.)/127.;
         else if(vStairFace>7.5) field=high?0.:(cheek?.74*paint.b:paint.r);
@@ -851,18 +860,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         float buff=smoothstep(-e,e,rise)*smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w);
         // The chart repeats, so its strength drifts along the wall. A47152S,
         // in even light, shows the lines crisp. A45587S pales them in full sun.
-        field*=.84+.2*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
-        if(garden) {
-          // On the shaded walls of A45587S the marks come and go. Some shells
-          // are plain, others barely there, and no row of them can be followed.
-          vec2 worn=vec2(vPanel.x+vPanel.z,vPanel.y);
-          float a=sin(worn.x*2.3+1.9*sin(worn.y*1.31+.7)),b=sin(worn.y*2.9+1.6*sin(worn.x*1.73+2.1));
-          field*=.52+.33*a*b+.13*sin(worn.x*5.3-worn.y*4.1);
-        }
+        if(!garden) field*=.84+.2*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
         // The whole shell is cast in tilted sheets that seem to lie over one another,
         // a little paler or darker, some with a thin ochre edge. A45588S, and
-        // CNAM-II-4 for the west and the entrance.
-        if(vPanel.w>0.) {
+        // CNAM-II-4 for the west and the entrance. The chart of the garden holds them.
+        if(vPanel.w>0. && !garden) {
           vec2 at=vec2(vPanel.x+vPanel.z,vPanel.y);
           float soft=max(length(fwidth(at)),.003),tone=0.,line=0.;
           for(int i=0;i<4;i++) {
@@ -882,10 +884,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
             tone=mix(tone,h.z*2.-1.,inside);
             line=max(line*(1.-inside),step(.45,h.x)*(1.-smoothstep(.003,.003+soft,abs(d)))*min(1.,.007/soft));
           }
-          diffuseColor.rgb*=1.+(garden?.08:.085)*tone;
+          diffuseColor.rgb*=1.+.085*tone;
           diffuseColor.rgb*=mix(vec3(1.),vec3(.78,.72,.60),.55*line);
         }
-        float coverage=mix(field*max(0.,vPanel.w),1.-smoothstep(-e,e,d),smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w));
+        float coverage=mix(field*(garden?step(.01,vPanel.w):max(0.,vPanel.w)),1.-smoothstep(-e,e,d),smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w));
         if(high) {
           float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));
           coverage+=.84*fade*(paint.g*255.-128.)/127.;
@@ -896,8 +898,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // L’Architecte, June 1925, p. 63. Decorated fibrous plaster.
         // Signed pigment is albedo only, including the pale garden marks.
         if(garden) {
-          enamel=coverage<0.?vec3(1.48,1.43,1.27):vec3(.59,.565,.54);
-          if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
+          enamel=coverage<0.?vec3(1.47,1.46,1.38):vec3(.575,.565,.55);
           coverage=abs(coverage);
         }
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.99,.86),buff);
