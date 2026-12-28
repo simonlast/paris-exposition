@@ -134,15 +134,17 @@ const shades = `
     // The light comes from above, so each clot shades the wall under it, more in a deeper coat.
     // The sky alone would leave it flat.
     // A second coat at another scale keeps the repeat of the map out of sight.
-    vec2 over_=vec2(vMapUv.x*.73+vMapUv.y*.11,vMapUv.y*.73-vMapUv.x*.11)+.37;
+    // The ripples of a brushed coat are about twice as wide as high (A45637).
+    vec2 coat_=vMapUv*(tone.y<.3?vec2(.65,1.25):vec2(1.));
+    vec2 over_=vec2(coat_.x*.73+coat_.y*.11,coat_.y*.73-coat_.x*.11)+.37;
     float turn=smoothstep(.3,.46,damp);
-    float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
-    float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
+    float here=mix(texture2D(map,coat_).g,texture2D(map,over_).g,turn);
+    float above=mix(texture2D(map,coat_+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
     float hollow=smoothstep(.5,.2,here);
     // A brush drew the fine coat out in close ripples, their crests as light as their hollows are
     // dark (A45637). Steps like those of thrown mortar left single black pits in it.
-    if(tone.y<.3){ under=clamp(1.5*(above-here),-.45,.45); hollow=0.; }
+    if(tone.y<.3){ under=clamp(4.4*(above-here),-.9,.9); hollow=0.; }
     diffuseColor.rgb*=1.-(.55*under+.16*hollow)*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     // Fine roughcast keeps an even tone, in the sun and in the shade (A45638S).
@@ -156,6 +158,8 @@ const shades = `
     // Coloured paint covers the grain more than lime wash does.
     skin*=mix(.35,1.,1.-smoothstep(.35,.7,(hi-lo)/max(hi,.02)));
     isTrowelled=finish==1&&tone.y<.9?1.:0.;
+    // Fine roughcast is one even sheet, without clouds (A45637, A45638S, A47999).
+    if(finish==8&&tone.y<.3) stainShare=.08;
     stoneSkin(stoneScans,wear,vSite,out_,vec2(0.),skin,diffuseColor.rgb,skinBump,skinDull);
     skinDull*=skin;
     // Edges lose their paint first, and here and there a corner of plaster.

@@ -89,7 +89,7 @@ function pretending() {
     }`
 }
 const card = process.platform === 'darwin'
-const open = (before) =>
+const open = (before, other = {}) =>
   visit({
     module: '/tools/firstPage.js',
     call: 'handOver',
@@ -102,6 +102,7 @@ const open = (before) =>
     fine: 2,
     // It takes less than a minute on a Mac. Once it waited for itself, for ever.
     limit: card ? 180_000 : 0,
+    ...other,
   })
 async function look() {
   if (!card && !process.env.HERE) {
@@ -110,14 +111,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, halved, behind } = told
+    const { pictures, halved, behind, covered, late } = told
     if (told.of === of)
       return {
         steps: told.steps.map(([head, some, , much]) => [head, some, much]),
-        ...{ pictures, halved, behind },
+        ...{ pictures, halved, behind, covered, late },
       }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, halved, behind }
+    if (steps) return { steps, pictures, halved, behind, covered, late }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -140,6 +141,62 @@ async function countWays() {
   const list = join(folder, 'first/steps.json')
   writeFileSync(list, JSON.stringify({ ...JSON.parse(readFileSync(list)), behind }))
 }
+/** The lists that a count adds to. Without a card also the one that is kept. */
+const lists = () =>
+  [join(folder, 'first/steps.json'), ...(card ? [] : [join(drawnBefore, 'first.json')])].filter((file) =>
+    existsSync(file),
+  )
+const add = (change) => {
+  for (const list of lists()) {
+    const told = JSON.parse(readFileSync(list))
+    writeFileSync(list, JSON.stringify({ ...told, ...change(told) }))
+  }
+}
+/**
+ * Finds what nobody sees from the entrance, for the door not to wait for it (coveredPage.js): the pictures
+ * that hang only there, and the shapes that stand only there, further off than one walks in a moment, and
+ * throw no shadow on anything one sees. Those come once they show, as all that is not at the gate, and
+ * what the page has to know of them comes in a second half of the library's first file. Where
+ * things stand decides, so this needs no card, only a quarter of an hour without one:
+ * `node tools/makeFirst.mjs --covered`.
+ */
+async function countCovered() {
+  const needed = lists().flatMap((file) => {
+    const { pictures = [], covered = [] } = JSON.parse(readFileSync(file))
+    return [...pictures, ...covered]
+  })
+  // The page keeps its own shapes for this, so it needs none of the library's.
+  process.env.MARQUETRY = ''
+  const told = await open(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
+    ...{ module: '/tools/coveredPage.js', word: 'covered', search: 'core=0' },
+  }).catch((error) => say(`The door waits for what nobody sees too. ${error.message}`))
+  process.env.MARQUETRY = '1'
+  if (!told) return
+  const { covered, hidden } = told
+  add(({ pictures, covered: before = [] }) => ({
+    // One that has come into view since the last count is needed again.
+    pictures: [...new Set([...pictures, ...before])].filter((name) => !covered.includes(name)).sort(),
+    covered,
+  }))
+  say(`${covered.length} pictures hang only on what nobody sees from the gate`)
+  process.env.WITHOUT_FIRST = '1'
+  const found = await open(`${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`, {
+    module: '/tools/unseenPage.js',
+  }).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
+  delete process.env.WITHOUT_FIRST
+  if (!found) return
+  const unseen = new Set(found.unseen)
+  add(({ steps }) => ({
+    steps: steps.filter(([, , mark]) => !unseen.has(mark && library.where(mark)?.[0])),
+    // The library sends these behind the door (halfFiles.mjs).
+    late: [...unseen].map((start) => marks.get(start)),
+  }))
+  say(`${unseen.size} of ${found.of} shapes neither show from the gate nor stand near it`)
+  const list = join(folder, 'first/steps.json')
+  if (!existsSync(list)) return
+  const { steps, ...rest } = JSON.parse(readFileSync(list))
+  await write({ ...rest, steps: steps.map(([head, some, , much]) => [head, some, much]) })
+}
 /** Both lists in one. */
 function joined(one, other) {
   const all = new Map()
@@ -159,7 +216,7 @@ function joined(one, other) {
     halved[name] = Math.min(times, halved[name] ?? Infinity)
   return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
 }
-async function write({ steps, pictures = [], halved = {}, behind = [] }) {
+async function write({ steps, pictures = [], halved = {}, behind = [], covered = [], late = [] }) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -182,6 +239,8 @@ async function write({ steps, pictures = [], halved = {}, behind = [] }) {
       pictures,
       halved,
       behind,
+      covered,
+      late,
       steps: steps.map(([head, some, much]) => [head, some, marks.get(head), much]),
     }),
   )
@@ -194,6 +253,10 @@ if (process.argv.includes('--ways')) {
   await countWays()
   process.exit()
 }
+if (process.argv.includes('--covered')) {
+  await countCovered()
+  process.exit()
+}
 const found = (await look()) ?? {}
 await write(found)
 if (card && found.steps) {
@@ -203,6 +266,7 @@ if (card && found.steps) {
     say(`The second round failed, and the list is that of the first. ${error.message}`),
   )
   if (missed?.steps) await write(joined(found, missed))
+  await countCovered()
   await countWays()
 }
 process.exit()

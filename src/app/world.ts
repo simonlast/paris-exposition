@@ -83,6 +83,8 @@ import pieces, {
   first as firstView,
   outlines as outlineFile,
   pictures as firstPictures,
+  covered,
+  half,
   places as knownPlaces,
   later as laterShaders,
   shaders,
@@ -266,11 +268,18 @@ export async function world(
         .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
-    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
-      reads: apart.reads,
+    const { all, late, room } = await apart.opened
+    // What neither shows from the gate nor stands near it comes once the first view is there. Whoever
+    // begins elsewhere, or draws without the card's lists, needs all of it now.
+    const bringRest = () => again(() => unzipBeside(half)).then(apart.fill)
+    const waits = late.length > 0 && fromTheGate && byWebGPU && !probe?.lists
+    const start = late.length && !waits ? await bringRest() : all
+    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : Promise.resolve(start)), {
+      ...{ reads: apart.reads, late: waits ? late : [] },
     })
     return {
       ...library,
+      later: waits ? { room, bring: () => bringRest().then(library.refill) } : undefined,
       known: expected ?? apart.known,
       came: Promise.resolve(expected).then(apart.complete),
       whole: Promise.resolve(expected).then(apart.free),
@@ -536,6 +545,9 @@ export async function world(
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
+  // Ends when shapes that don't show from the gate are there as well.
+  let filledIn = Promise.resolve(),
+    gaps = !!library?.later
   // Ends when the file of the first view is on the card.
   let filed: Promise<unknown> | undefined
   keepLooks(scene)
@@ -560,7 +572,7 @@ export async function world(
         // Taken over here and not in shape.ts: a change to that file has all shapes cut anew.
         return owned(await (workers ??= cutters(first)).cut(job))
       }
-      refined = joined.refine(cut, first).finally(() => workers?.end())
+      refined = joined.refine(cut, first, library?.later?.room).finally(() => workers?.end())
       if (first) await refined
       const store = joined.store()
       if (library && opening && store) store.mends = false
@@ -568,6 +580,16 @@ export async function world(
       const brought = library?.known.then(joined.bring)
       void brought?.then(() => probe?.mark?.('shapes of the first view'))
       if (fromTheGate && firstView) filed = brought
+      if (library?.later)
+        filledIn = Promise.resolve(brought)
+          .then(library.later.bring)
+          .then(joined.fillIn)
+          .then(() => {
+            gaps = false
+            stale.push(...keptShadows)
+            probe?.mark?.('shapes out of sight there')
+          })
+          .catch((error) => console.warn('What is out of sight from the gate did not come', error))
     }
   }
   await turn()
@@ -578,6 +600,7 @@ export async function world(
       new T.Vector3(opening.x, eyeLevel(opening), opening.z),
       sharpest,
       new T.Vector3(0, 0, -1).applyEuler(new T.Euler(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')),
+      new Set(fromTheGate ? covered : []),
     )
   probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
@@ -1366,7 +1389,7 @@ export async function world(
     joined?.unseen(true, camera)
     shapesFirst = true
     // It lands beside what the first view needs, wherever that leaves room.
-    void outlining?.then((known) => joined?.outline(known))
+    void outlining?.then((known) => filledIn.then(() => joined?.outline(known)))
     await wait('first pictures', (n) => n < answers)
     await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
@@ -1443,7 +1466,7 @@ export async function world(
     const now = performance.now(),
       gone = now - since
     if (gone < 12_000) {
-      if (told && told.rough > 0.02 * told.seen) return 'shapes'
+      if (gaps || (told && told.rough > 0.02 * told.seen)) return 'shapes'
       if (placing()) return 'statues and plants'
       if (soft?.lacks()) return 'its light'
       if (unlitAt().length) return 'light of the rooms'
@@ -1583,7 +1606,9 @@ export async function world(
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
       .then(async (known) => (known?.drawn ? known : { steps: await stepsAt(knownPlaces, v) }))
-      .then(({ steps = new Map(), ...known }: Partial<Known>) => {
+      .then(async ({ steps = new Map(), ...known }: Partial<Known>) => {
+        // What it names has to be there.
+        await filledIn
         if (going !== mine) return
         // Who has been there for a while asks for what is needed there, and may turn away.
         void joined.bring({ steps, ...known }, awaited === mine)
