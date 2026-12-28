@@ -2607,6 +2607,7 @@ export function* joining(
           if (!travels) stand(some)
           copies.push(some)
           before += many
+          shape.copies = (shape.copies ?? 0) + many
           continue
         }
         for (let copy = 0; copy < many; copy++) {
