@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { jetPicture, long, tall } from '../src/renderer/jetPicture.ts'
+import { long, tall } from '../src/renderer/jetDots.ts'
+import { jetPicture } from '../src/renderer/jetPicture.ts'
 
 test('the picture of a jet hides nothing at its edges and closes on itself', () => {
   const { data } = jetPicture().image
