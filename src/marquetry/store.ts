@@ -113,6 +113,15 @@ const patience = 30
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
+// But what they have drawn in full from however far away may take the card longer than all the rest, 20 ms
+// a picture in flight. Whoever flies on misses something in every picture, so nothing ever waits its turn
+// there. As long as the card is `burdened` gaps get this share of what each picture takes in, whatever else
+// is missing, with at least so many bytes, and so many steps on their way at once.
+const shareOfGaps = 1 / 4
+const aLittle = 2.5e5
+const inPassing = 192
+// They go before all but an outline that somebody plainly misses.
+const gapsGo = 0.9 * foremost
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -301,6 +310,8 @@ export function storeOf(
      * Nobody meets them before they walk.
      */
     mends: true,
+    /** Whether far more is drawn than shows, as it is where many shapes have gaps. */
+    burdened: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -877,8 +888,9 @@ export function storeOf(
     }
   }
   /** Asks for what is missing in steps that came with gaps, for when nobody waits for anything else. */
-  function mend(bytes: number) {
-    for (const shape of gappy) {
+  function mend(bytes: number, which: Iterable<Inner> = gappy, by = 1e-3) {
+    for (const shape of which) {
+      if (!gappy.has(shape)) continue
       const { begin, here, place } = shape
       for (let s = 0; s < here.length && bytes > 0; s++) {
         if (!here[s] || mending.has(nameOf(shape, s))) continue
@@ -887,11 +899,40 @@ export function storeOf(
         if (!gap) continue
         mending.add(nameOf(shape, s))
         bytes -= shape.bytes[s]
-        want({ shape, step: s, by: 1e-3, call: Infinity, who: 'gaps' })
+        want({ shape, step: s, by, call: Infinity, who: 'gaps' })
       }
     }
   }
   const mending = new Set<number>()
+  let heavy: Inner[] = [],
+    weighed = -1
+  /** Shapes that are drawn finer than anyone needs because of their gaps, those first that waste most. */
+  function wasteful(reader: Reader) {
+    if (reader.heard() !== weighed) {
+      weighed = reader.heard()
+      const waste = new Map<Inner, number>()
+      for (const shape of gappy) {
+        let sum = 0
+        shape.lean?.forEach((on, s) => on && !reader.uses(shape, s) && (sum += shape.bytes[s]))
+        if (sum) waste.set(shape, sum)
+      }
+      heavy = [...waste].sort((a, b) => b[1] - a[1]).map(([shape]) => shape)
+    }
+    return heavy
+  }
+  function fillGaps(bytes: number) {
+    if (!gappy.size || probe?.gaps) return
+    if (store.burdened && store.reader) {
+      if (mending.size >= inPassing) return
+      const from = asked.length
+      mend(Math.max(aLittle, Math.min(1e6, shareOfGaps * bytes)), wasteful(store.reader), gapsGo)
+      // They don't stand in line with the others.
+      let roomy = true
+      for (const one of asked.splice(from))
+        if (roomy) roomy = fetch(one)
+        else forget(one)
+    } else if (store.mends && calls - wished > settled && !store.waits() && !store.crowded()) mend(1e6)
+  }
 
   function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
     if (!store.counts) return
@@ -1247,14 +1288,13 @@ export function storeOf(
    * longer than so many milliseconds. Both may be more while something is far too rough.
    */
   function load(bytes: number, long = Infinity) {
-    if ([...asked, ...came].some(({ by }) => by > urgent)) {
+    if ([...asked, ...came].some(({ by, who }) => by > urgent && who !== 'gaps')) {
       bytes *= hurry
       long *= hurry
     }
     const until = performance.now() + long
     calls++
-    if (gappy.size && store.mends && !probe?.gaps && calls - wished > settled && !store.waits())
-      if (!store.crowded()) mend(1e6)
+    fillGaps(bytes)
     if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
@@ -1286,6 +1326,44 @@ export function storeOf(
   function feed(bytes: number, long: number) {
     return send(bytes, performance.now() + long)
   }
+  /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */
+  function fetch(one: Asked) {
+    const { shape, step, by, who } = one
+    const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
+    if (!(part instanceof Promise)) {
+      pending.delete(nameOf(shape, step))
+      if (!land(shape, step, part)) return false
+      counted({ shape, step, who })
+    } else {
+      away++
+      one.reads = true
+      const name = nameOf(shape, step)
+      part
+        .then(
+          (pieces) => {
+            lost.delete(name)
+            if (pending.get(name) === one) pending.delete(name)
+            came.push({ shape, step, by: one.by, pieces, who })
+          },
+          (error) => {
+            // A line that drops is back soon. A file that is not there is asked for less and less.
+            const times = lost.get(name) ?? 0
+            if (pending.get(name) === one) pending.delete(name)
+            if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
+            lost.set(name, times + 1)
+            setTimeout(
+              () => {
+                forget({ shape, step })
+                store.version++
+              },
+              Math.min(15, 2 ** times) * 1000,
+            )
+          },
+        )
+        .finally(() => away--)
+    }
+    return true
+  }
   function send(bytes: number, until: number) {
     const before = store.sent
     let full = false
@@ -1305,41 +1383,7 @@ export function storeOf(
         if (!full) counted(next)
         continue
       }
-      const one = asked.pop()!
-      const { shape, step, by, who } = one
-      const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
-      if (!(part instanceof Promise)) {
-        pending.delete(nameOf(shape, step))
-        full = !land(shape, step, part)
-        if (!full) counted({ shape, step, who })
-      } else {
-        away++
-        one.reads = true
-        const name = nameOf(shape, step)
-        part
-          .then(
-            (pieces) => {
-              lost.delete(name)
-              if (pending.get(name) === one) pending.delete(name)
-              came.push({ shape, step, by: one.by, pieces, who })
-            },
-            (error) => {
-              // A line that drops is back soon. A file that is not there is asked for less and less.
-              const times = lost.get(name) ?? 0
-              if (pending.get(name) === one) pending.delete(name)
-              if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
-              lost.set(name, times + 1)
-              setTimeout(
-                () => {
-                  forget({ shape, step })
-                  store.version++
-                },
-                Math.min(15, 2 ** times) * 1000,
-              )
-            },
-          )
-          .finally(() => away--)
-      }
+      full = !fetch(asked.pop()!)
     }
     lay()
     // What is still wanted will be asked for again.

@@ -56,10 +56,10 @@ D=D.reshape(n_);gl=np.interp(y_,TL[:,0],TL[:,1])-24;lf=(sm((-t-.02)/.2)*(x_>gl)*
 # the fold over her hip that the print shows, running up and back from her waist
 fl=np.array([[793,501],[806,495],[822,480],[838,464]]);df=np.full(len(g),9.)
 for a_,b_ in zip(fl[:-1],fl[1:]):ab=b_-a_;t=(((uvg-a_)@ab)/(ab@ab)).clip(0,1);df=np.minimum(df,np.linalg.norm(uvg-a_-t[:,None]*ab,axis=1)*mm)
-D=D+(.0032*np.exp(-(df/.010)**2)*sm((ar-.05)/.012)*sm((x_-786)/22)*sm((.045-(g-cc)@vd)/.05)).reshape(n_)
+D=D+(.0042*np.exp(-(df/.0085)**2)*sm((ar-.05)/.012)*sm((x_-786)/22)*sm((.045-(g-cc)@vd)/.05)).reshape(n_)
 for sg_ in(3,):wm=(sm((ar-.05)/.012)*sm((.03-np.abs(g[:,1]-.385))/.02)*(np.abs(x_-cx)<150)*0).reshape(n_);D=D*(1-wm)+nd.gaussian_filter(D.astype('f4'),sg_)*wm
 # her breasts: Guenot shapes each as a clear round form with a crease under it (the lit one of 1937, the reclining bather, the companion bronze), so each is a ball set into her chest, its rim and tip where the print has them
-D=nd.gaussian_filter(D.astype('f4'),.6);lx=R.apply([1.,0,0]);uy=R.apply([0,1.,0]);DD=D.copy();BR=.055
+D=nd.gaussian_filter(D.astype('f4'),.6);lx=R.apply([1.,0,0]);uy=R.apply([0,1.,0]);DD=D.copy();BR=.060
 def surf(p): # out along the front to her skin
     t=np.arange(.12,-.12,-.001);q=p+fwd*t[:,None];d=nd.map_coordinates(DD,((q-lo)/h).T,order=1,mode='nearest');i=np.argmax(d<0);return q[i]
 mid_=X(x,nip).mean(0)
@@ -67,9 +67,9 @@ def place(u,s_):
     side=1 if s_>0 else -1;p=surf(mid_+lx*side*u[0]+uy*u[1]);ax_=nn(fwd+lx*side*np.tan(np.radians(14))+uy*.06);c=p-ax_*BR*.41;return c,ax_
 def cost(u):
     a,_=place(u,1);b,bx_=place(u,-1);pa=px(a[None])[0];ta=px((a+_*BR*1.08)[None])[0];tb=px((b+bx_*BR*1.08)[None])[0];return np.r_[pa-[750,370],(ta-PX[0]),(tb-PX[1])]
-best=min(((cost((a,b))**2).sum(),a,b) for a in np.arange(.055,.105,.004) for b in np.arange(-.03,.04,.004));print('breasts: fit',best,cost(best[1:]).round(1).tolist())
+best=min(((cost((a,b))**2).sum(),a,b) for a in np.arange(.055,.105,.004) for b in np.arange(-.03,.04,.004));print('breasts: fit',best,cost(best[1:]).round(1).tolist());np.savez('/tmp/breast.npz',c=np.array([place(best[1:],q)[0] for q in(1,-1)]),a=np.array([place(best[1:],q)[1] for q in(1,-1)]),r=BR,up=uy)
 for s_ in(1,-1):
-    c_,a_=place(best[1:],s_);r_=g-c_;f_=r_@a_;up_=(r_@uy)/BR;q_=np.linalg.norm(r_-a_*(f_*(1-1/1.06))[:,None]*(f_>0)[:,None],axis=1)-BR;q_=su(q_,np.linalg.norm(r_-a_*(BR*1.055),axis=1)-.0088,.005);kk=.006+.022*sm((up_+.30)/.9);D=su(D.ravel(),q_,kk).reshape(n_);dq=np.linalg.norm(r_,axis=1);wt=(sm((up_-.25)/.4)*sm((dq-BR*.98)/.012)*sm((BR*2.1-dq)/.03)*sm((r_@a_+.03)/.02)).reshape(n_);D=D*(1-wt)+nd.gaussian_filter(D.astype('f4'),4.5)*wt # above, it runs into her chest without a step
+    c_,a_=place(best[1:],s_);r_=g-c_;f_=r_@a_;up_=(r_@uy)/BR;q_=np.linalg.norm(r_-a_*(f_*(1-1/1.06))[:,None]*(f_>0)[:,None],axis=1)-BR;q_=su(q_,np.linalg.norm(r_-a_*(BR*1.055),axis=1)-.0080,.006);kk=.007+.028*sm((up_+.30)/.9);D=su(D.ravel(),q_,kk).reshape(n_);dq=np.linalg.norm(r_,axis=1);wt=(sm((up_-.25)/.4)*sm((dq-BR*.98)/.012)*sm((BR*2.1-dq)/.03)*sm((r_@a_+.03)/.02)).reshape(n_);D=D*(1-wt)+nd.gaussian_filter(D.astype('f4'),4.5)*wt # above, it runs into her chest without a step
 ys=sm((.46-g[:,1])/.04).reshape(n_);D3=D.reshape(n_).astype('f4');D=(D3*(1-ys)+np.maximum(D3,nd.gaussian_filter(D3,3)-.0012)*ys).ravel() # loose slivers go
 b0=lo+.01;b1=hi-.012;b1[1]=hi[1]-.012
 ed=np.minimum(g-b0,b1-g).min(1);W=sm((ed)/.04);D=D0*(1-W)+D*W

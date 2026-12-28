@@ -10,7 +10,7 @@ arm=sm((.055-np.linalg.norm(y-y[sh].mean(0),axis=1))/.03) if len(sh)>30 else 0*Y
 def run(w,n,m): # there and back again, so that nothing shrinks
     i=np.where(w>1e-3)[0];B=A[i];W=w[i,None]
     for t in range(n):y[i]+=(B@y-y[i])*W*(.6 if t%2==0 else m)
-run(np.maximum(strong,soft),600,-.609)
+belly=sm((-b-.02)/.03)*band(.105,.065,.03);run(np.maximum(np.maximum(strong,soft),belly),600,-.609)
 # the step and the shelf are taken out and the skin around them is carried across, bending as little as it can
 from scipy.sparse.linalg import spsolve;from scipy.sparse.csgraph import connected_components as cc_
 def carry(i):
