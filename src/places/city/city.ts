@@ -302,6 +302,8 @@ ${walks('vGround')}
   if(officeCourt(vGround)||moserFloor(vGround)||valleyFloor(vGround)) discard;
   // A lawn of today, by the river wall before the Czech pavilion. In 1925 the fair's walk ran there.
   if(road<-.02&&vGround.x>296.&&vGround.x<346.&&vGround.y>-124.&&vGround.y<-92.) discard;
+  // And one by the house of Provence, up to the street (provenceDrive).
+  if(road<-.02&&vGround.x>284.&&vGround.x<346.&&vGround.y>-200.&&vGround.y<-172.) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
