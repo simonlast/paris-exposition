@@ -56,9 +56,7 @@ const flags = flagstones()
 const own = new Set<T.Material>([glazing, quay, flags])
 // Templates with their own vertex paint. A name beginning 'glazed' puts the
 // painted curtain or room behind a polished surface.
-// Dusty through and through: at .88 the low sun behind the house of Mulhouse laid a white sheen
-// on its slates, seen along the slope (A45500).
-const paint = new T.MeshStandardMaterial({ roughness: 1, vertexColors: true })
+const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 // A name beginning 'jointed' has joints between its pieces. See southKit.ts.
 const paintedJoints = paint.clone()
