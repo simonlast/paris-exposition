@@ -1307,8 +1307,10 @@ export async function world(
   // The gate's file has first what would be off by more than three dots (`shown` in tools/makeFirst.mjs).
   // With that there a few pieces are off by two to three, and the last touch, a quarter of the file,
   // held the door for 2.7 s more. It comes while the pictures of the way in fade and just after.
+  // At the gate they were 15 of 100 triangles, and at that very limit the door waited up to 0.7 s for a few
+  // small ones. Before the card has told anything all count as rough, so it doesn't open unasked.
   const touched = () => fromTheGate && !!firstView && stands && filled
-  const doorWaits = () => plain(touched() ? 0.15 : 0.01)
+  const doorWaits = () => plain(touched() ? 0.4 : 0.01)
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is

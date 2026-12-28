@@ -310,3 +310,58 @@ test('Gaps that have too much drawn are filled whatever else is missing, but onl
     assert.equal(store.gaps(), !burdened || near)
   }
 })
+
+test('What many copies draw too fine is mended first, even if one of them is needed so fine', async () => {
+  const { drawn, part } = await open()
+  for (const near of [false, true]) {
+    const cut = async ({ part: n, from, which }) => readAlone(pieces, which, await part(n), from)
+    const { store, shape: house } = await shop(cut)
+    const sprig = await store.add(head.slice(), Object.assign(inMemory.bind(null), { cut }))
+    sprig.copies = 20_000
+    // A house has more bytes to it.
+    house.bytes.forEach((n, s) => (house.bytes[s] = 50 * n))
+    let heard = 0
+    Object.assign(store.reader, { uses: () => near, heard: () => heard })
+    store.mends = false
+    store.bringDrawn(1, () => drawn.get(7))
+    const lean = (shape) => !!shape.lean?.some((on) => on)
+    await settled(store)
+    assert.ok(lean(house) && lean(sprig))
+    store.burdened = true
+    const mended = []
+    for (let i = 0; i < 50; i++, heard++) {
+      store.load(4e6)
+      await new Promise((done) => setTimeout(done))
+      for (const [name, shape] of Object.entries({ house, sprig }))
+        if (!lean(shape) && !mended.includes(name)) mended.push(name)
+    }
+    assert.deepEqual(mended, near ? ['sprig'] : ['sprig', 'house'])
+  }
+})
+
+test('What very many copies draw too fine does not wait until the card tells of too much', async () => {
+  const { drawn, part } = await open()
+  for (const [copies, mends] of [
+    [1, true],
+    [20_000, true],
+    [20_000, false],
+  ]) {
+    const { store, shape } = await shop(async ({ part: n, from, which }) =>
+      readAlone(pieces, which, await part(n), from),
+    )
+    let heard = 0
+    Object.assign(store.reader, { heard: () => heard })
+    Object.assign(store, { mends })
+    shape.copies = copies
+    store.bringDrawn(1, () => drawn.get(7))
+    let had = false
+    // Not so long that nobody waits for anything any more.
+    for (let i = 0; i < 40; i++, heard++) {
+      store.load(4e6)
+      had ||= store.gaps()
+      await new Promise((done) => setTimeout(done))
+    }
+    assert.ok(had)
+    assert.equal(store.gaps(), copies === 1 || !mends)
+  }
+})
