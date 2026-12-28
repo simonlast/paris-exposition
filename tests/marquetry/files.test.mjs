@@ -241,3 +241,55 @@ test('A rush breaks off a joined request, and whoever needs one part of it gets 
     [10, 30],
   ])
 })
+
+test('A part that breaks off goes on where it stopped', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Buffer.from('0123456789'),
+    asked = []
+  t.mock.method(globalThis, 'fetch', async (_, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([from, to])
+    let sent = 0
+    const body = new ReadableStream({
+      pull(on) {
+        if (asked.length === 1 && sent === 3) return on.error(TypeError('network error'))
+        if (from + sent > to) return on.close()
+        on.enqueue(Uint8Array.of(file[from + sent++]))
+      },
+    })
+    return new Response(body, { status: 206 })
+  })
+  const got = await fetcher(1, async () => {})('parts', [2, 9])
+  assert.equal(Buffer.from(got).toString(), '2345678')
+  assert.equal(asked.length, 2)
+  // The stream may let go of what nobody has read yet, but not of all.
+  assert.deepEqual([asked[0], asked[1][1]], [[2, 8], 8])
+  assert.ok(asked[1][0] > 2 && asked[1][0] < 6)
+})
+
+test('A part that waits behind others is not given up while they come', async (t) => {
+  const warned = t.mock.method(console, 'warn', () => {})
+  t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
+    if (url === 'last') {
+      await new Promise((done, failed) => {
+        setTimeout(done, 200)
+        signal.addEventListener('abort', () => failed(signal.reason))
+      })
+      return new Response('ab', { status: 206 })
+    }
+    let sent = 0
+    const body = new ReadableStream({
+      async pull(on) {
+        await new Promise((done) => setTimeout(done, 10))
+        if (sent++ === 24) on.close()
+        else on.enqueue(Uint8Array.of(1))
+      },
+    })
+    return new Response(body, { status: 206 })
+  })
+  const fetched = fetcher(2, async () => {}, 100)
+  const [long, last] = await Promise.all([fetched('long', [0, 24]), fetched('last', [0, 2])])
+  assert.equal(long.length, 24)
+  assert.equal(Buffer.from(last).toString(), 'ab')
+  assert.equal(warned.mock.callCount(), 0)
+})
