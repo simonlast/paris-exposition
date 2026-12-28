@@ -59,6 +59,13 @@ const behind = 19,
 const leap = 15,
   first = 20,
   nearlyAll = 0.7
+/**
+ * Sooner still where it is plain: of so many in a row all but one took more than `behind`, and without the
+ * longest they took so long in the middle. A place that just about holds has some that are quick, or its
+ * late ones are hardly so.
+ */
+const plainly = 8,
+  plain = 20.5
 /** All dots are tried again so many metres on, or after `caution`. Each time it fails, twice as far. */
 const further = 15
 
@@ -86,6 +93,14 @@ export function stagesOf() {
     Math.hypot(x - at.x, z - at.z) < further
   const middle = () => [...after].sort((a, b) => a - b)[after.length >> 1]
   const share = () => after.filter((ms) => ms > late).length / after.length
+  const plainlySlow = () => {
+    const [, ...rest] = after.slice(-plainly).sort((a, b) => b - a)
+    return (
+      rest.length === plainly - 1 &&
+      rest.at(-1)! > behind &&
+      rest.reduce((sum, ms) => sum + ms, 0) > plain * rest.length
+    )
+  }
   const to = (next: number) => {
     stage = next
     after = []
@@ -147,6 +162,10 @@ export function stagesOf() {
         return
       }
       seen++
+      if (fresh && seen >= plainly && seen < first && plainlySlow()) {
+        fresh = false
+        return fall(x, z, now)
+      }
       if (fresh && seen === first) {
         fresh = false
         if (after.slice(-first).filter((ms) => ms > behind).length >= nearlyAll * first)
