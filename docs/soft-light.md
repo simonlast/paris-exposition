@@ -46,9 +46,9 @@ The page draws with it at `?air=<name>`.
 
 `[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` lays the finest cells of those squares of run OTHER over the older trace, so a better corner needs no new trace of the fair.
 
-`[send mended air]` takes the light that `src/baked/softLight.json` names, mends it without a new trace and sends it as two new files. By hand: `air.py mend <folder> <first file> <second file>`.
+`[lay air of RUN]` lays the small cells of a second trace of some squares over the light that `src/baked/softLight.json` names. A cell on a wall that stands aslant to the grid can by chance be asked only behind the wall. On Pomone's garden side (A45587S) four such cells held a thirtieth of the light of those over and under them, and each was a round dark spot of 60 cm on smooth plaster. A second trace alone cleared those and made a new one. But chance strikes one trace, and true shade shows in both: so the second counts, except where the first is over a stop brighter (`both`).
 
-A cell on a wall that stands aslant to the grid can by chance be asked only from inside the wall. On Pomone's garden side (A45587S) four such cells held a thirtieth of the light of those over and under them, and each was a round dark spot of 60 cm on smooth plaster. `through` gives such a cell the light of the same wall over and under it. True shade stays, as it is dark on to the ground or has no dark room behind it. On 28 December 2026 that changed 55,000 of 34 million cells, spread over the whole fair. A new trace asks dark cells more often and does the same by itself.
+**Do not mend such cells from their neighbours.** That was tried on 28 December 2026: a dark cell between two bright ones of the same wall took their light. It cleared Pomone, but held against seven squares traced afresh, half of the 2,400 cells it changed became more than a stop and a half too bright. They were rightly dark, under sills, cornices and shelves.
 
 ## In rooms
 
