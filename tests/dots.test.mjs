@@ -109,12 +109,31 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
   garden.walk(() => 16.7, 10, 0)
   garden.setsOff(1000, 100)
   assert.equal(
-    garden.walk(() => 22, 19, 100, 1000),
+    garden.walk(() => 22, 7, 100, 1000),
     1,
   )
   assert.equal(
-    garden.walk(() => 22, 1, 101, 1400),
+    garden.walk(() => 22, 1, 101, 1200),
     0,
+  )
+  // With quick ones between them it takes 20, and a place that just about holds keeps all.
+  const mixed = make()
+  mixed.walk(() => 16.7, 10, 0)
+  mixed.setsOff(1000, 100)
+  assert.equal(
+    mixed.walk((i) => (i % 5 ? 22 : 16.7), 19, 100, 1000),
+    1,
+  )
+  assert.equal(
+    mixed.walk(() => 22, 1, 101, 1400),
+    0,
+  )
+  const avenue = make()
+  avenue.walk(() => 16.7, 10, 0)
+  avenue.setsOff(1000, 100)
+  assert.equal(
+    avenue.walk((i) => (i === 3 ? 50 : i % 5 < 3 ? 19.5 : 14), 20, 100, 1000),
+    1,
   )
   // Some way on all dots are tried again, and as soon found too many.
   garden.walk(() => 17, 60, 101, 2000)
