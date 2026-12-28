@@ -107,6 +107,7 @@ import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
+import { facadeLater } from '../renderer/facadeLater.ts'
 import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
@@ -211,7 +212,10 @@ export async function world(
   const building = new Promise<void>((done) => (begun = done))
   const { plan, houses } = loadCity()
   void there('houses', houses)
-  const surfaces = there('finishes', streetMaterials())
+  // The scans of the walls are 4 MB, and nothing reads them before the first picture.
+  const scans = facadeLater()
+  void there('scans', scans.filled)
+  const surfaces = there('finishes', streetMaterials(Promise.resolve(scans.facade)))
   const few = Promise.all([
     there('gilding', loadGilding()),
     there('forms', loadForms()),
@@ -337,7 +341,8 @@ export async function world(
       ]),
     )
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, ground, fair, carved, opened, volumes, scans.filled])
+    one.catch(() => {})
   // The shade of the whole fair, asked for early: the first pictures need it, and the line is half empty now.
   const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   probe?.begin('renderer')
@@ -465,6 +470,7 @@ export async function world(
   probe?.begin('volumes wait')
   const [shelter, bounce] = await volumes
   const install = await lighting
+  await scans.filled
   probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()

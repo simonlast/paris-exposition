@@ -187,8 +187,11 @@ export function leavesOfTrees(plain, grown) {
   ])
 }
 
-/** Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). */
-export const opening = { scene: new Set(), trees: undefined }
+/**
+ * Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). Those
+ * `behind` are part of `scene` too, but nothing waits for them before the bridge stands.
+ */
+export const opening = { scene: new Set(), behind: new Set(), trees: undefined }
 
 export function treeFile() {
   const name = 'virtual:trees'
