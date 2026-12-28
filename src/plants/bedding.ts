@@ -1321,6 +1321,26 @@ const species = {
     coarse: 2.6,
     forms: 4,
   },
+  // The same with narrow dull edges, few leaves on bare upright stems, so that light falls
+  // through between them (A47087S).
+  slimEdged: {
+    grow: (w: Weave) =>
+      pelargonium(w, {
+        ...silver,
+        shoots: 5,
+        leaves: 11,
+        leaf: 0.041,
+        height: 0.36,
+        heads: 3,
+        lean: 0.5,
+        margin: [0.23, 0.25, 0.155],
+        loose: true,
+      }),
+    fine: 2.8,
+    near: 8,
+    coarse: 2.6,
+    forms: 5,
+  },
   lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
@@ -2181,6 +2201,7 @@ const mixed = new Set<Species>([
   'trailer',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'canna',
   'wallRose',
   'troughRose',
@@ -2236,6 +2257,7 @@ const small = new Set<Species>([
   'foliage',
   'edged',
   'edgedLeaf',
+  'slimEdged',
   'carpet',
   'boxShoot',
   'claret',
