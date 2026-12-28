@@ -208,7 +208,7 @@ function hoops(f: Form) {
         const [x, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
         return [x, ground(x, z) + y, z]
       }
-      f.use('metal', 0xa5a395)
+      f.use('metal', 0x8f8c80)
       for (let k = -1; k < n; k++) {
         // Hands bend such wire, so no two hoops are the same height.
         const tall = 0.078 + 0.01 * sin(5.1 * k + 2.3 * i)
@@ -232,7 +232,7 @@ function hoops(f: Form) {
           if (abs(u - v) > 0.2) f.bar(at(u, y(u)), at(v, y(v)), 0.0042, 0.0042)
         }
       }
-      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.006, 0.006)
+      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.0045, 0.0045)
       f.use('metal', 0x8d8b7e)
       const posts = Math.max(1, Math.round(long / 1.7))
       for (let k = i > 1 ? 1 : 0; k <= posts; k++) {
@@ -334,7 +334,7 @@ function tent(f: Form) {
           let q = t
           if (y < 3.4 && (i === 0 || i === 6)) {
             // Start at the wall of the porch.
-            const from = Math.max(0, (1.13 - abs(i ? b[0] : a[0])) / abs(b[0] - a[0]))
+            const from = Math.max(0, (1.3 - abs(i ? b[0] : a[0])) / abs(b[0] - a[0]))
             q = i ? t * (1 - from) : from + t * (1 - from)
           }
           return [a[0] + (b[0] - a[0]) * q, y, a[1] + (b[1] - a[1]) * q]
@@ -916,9 +916,10 @@ function porch(f: Form) {
       f.use('stone', 0xb5aea3)
       f.box(0, from, 0, 0.07, foot + 0.05 - from, hypot(a[0] - b[0], a[1] - b[1]), 0.006)
     })
-    // Grime lies in the ground of the carving.
-    f.use('stone', 0x8f887b)
-    f.box(s * 1.485, from, face - 0.2, 0.32, foot - from, 0.18)
+    // The carving fills its panel and rises little more than a finger from its ground, which is
+    // hardly darker than the leaves (A47891).
+    f.use('stone', 0x8f887c)
+    f.box(s * 1.485, from, face - 0.1, 0.32, foot - from, 0.196)
     // Column on the second step, with a mast of bronze on it.
     const [x, z] = [s * 1.715, face + 0.02]
     f.use('stone', 0xbab4aa)
@@ -1040,7 +1041,7 @@ const limb = (f: Form, at: Site, r: number, ...p: P[]) => {
   f.use('stone', 0xb9b3a8, f.vary(0.03))
   f.tube(
     soft(p.map(([x, y]): XYZ => [...at(x, y), panel + 0.022])),
-    (t) => 1.5 * r * (0.72 + 0.28 * sin(PI * t)),
+    (t) => 1.4 * r * (0.72 + 0.28 * sin(PI * t)),
     9,
   )
 }
