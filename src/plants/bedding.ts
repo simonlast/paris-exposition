@@ -2954,7 +2954,7 @@ function beddingMaterial(clock: { value: number }) {
           reflectedLight.directSpecular*=1.-.7*turf;
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
+          reflectedLight.directDiffuse*=mix(vec3(1.),1.15*mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
@@ -2967,7 +2967,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*vec3(1.5,1.6,1.5)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

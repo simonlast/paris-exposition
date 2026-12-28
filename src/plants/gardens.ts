@@ -177,7 +177,6 @@ export function turfed(
   const inside = (x: number, z: number) => lawn(x, z) && !beds.some((bed) => bed(x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
-  const r = 0.2 * tile
   const at: [number, number][] = []
   // Trimmed: whole tiles in the middle and quarter tiles along the edge, so that
   // the blades end where the outline does.
@@ -199,9 +198,14 @@ export function turfed(
     blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown, tint)
     return blades(at, height, wild, 0.96, mown, tint)
   }
-  for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
-    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
-      if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
+  // A tile is 58 cm wide however close the next one lies. Nearly all of it must be inside: the fringe
+  // closes the rest, and no blade stands on the path. Strips too narrow for that take what they can.
+  for (const r of [0.24, 0.2 * tile]) {
+    for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
+      for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
+        if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
+    if (at.length) break
+  }
   blades(at, height, wild, 0.96, 1, tint)
   fringe(line, height, 0.02, wild, undefined, tint)
 }
@@ -1131,7 +1135,7 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.95;
+        reflectedLight.directDiffuse*=.95*mix(.75,1.,turfAway);
         // Cut blades glint one by one and never as a sheet, not even towards the sun.
         reflectedLight.directSpecular*=.25;
         #ifdef SOFT_READ
@@ -1149,7 +1153,9 @@ function turfMaterial(map: T.Texture) {
           // which hand on light to each other, and that light is green.
           turfSky=mix(turfSky,vec3(1.35,1.45,1.1),softKnown);
         #endif
-        reflectedLight.indirectDiffuse*=turfSky*mix(.78,1.,turfAway);
+        // On the plates bright blades stand over dark gaps, in the shade too (A45638S). With the two
+        // alike a lawn looked like felt.
+        reflectedLight.indirectDiffuse*=turfSky*mix(.51,.93,turfAway);
         #ifdef SOFT_READ
           vec3 above=mix(vec3(1.),fromAbove(abs(dot(normalize(vNormal),vViewPosition))),softKnown);
           reflectedLight.directDiffuse*=above;
