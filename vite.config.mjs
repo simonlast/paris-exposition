@@ -92,7 +92,7 @@ export default defineConfig(({ command, isPreview }) => {
       treeFile(),
       lightHome(),
       outlook(),
-      startsWith(),
+      startsWith(() => contents(import.meta.dirname)),
       {
         name: 'release',
         apply: 'build',

@@ -2,9 +2,8 @@
 // the scene, and only the scene its helpers, shaders and translators. Each step cost a first visitor
 // 0.2 to 0.4 s before the first byte. So the finished page names them all, and they come side by side.
 
-import { basename } from 'node:path'
-import { addressAway } from './home.mjs'
-import { packedTrees } from './packedFiles.mjs'
+import { addressIn, addressOfBuilt, addressOfPublic } from './home.mjs'
+import { opening as packed } from './packedFiles.mjs'
 
 /** Never part of an ordinary visit: opened by an address of its own (src/app/start.ts). */
 const apart = /archive\/scoring\/study/
@@ -22,6 +21,24 @@ const helpers = [
   ),
   ...['library', 'steps', 'beside', 'keptBlocks'].map((name) => name + '.worker'),
   ...['glslang', 'naga_bg', 'basis_transcoder'],
+]
+
+/** Lists of numbers that the scene is built from, and pictures for its finishes: in the build, and in public/. */
+const built = [
+  'gantDisplay',
+  'reliefs',
+  'cloth',
+  'laliqueCeiling',
+  'curtains',
+  'delza-daylight',
+  'architecture',
+]
+const beside = [
+  'city/houses.bin',
+  'city/ground.webp',
+  'light/ground.webp',
+  ...['facade.webp', 'facade-relief.webp', 'skies.jpg'].map((name) => 'bridge/' + name),
+  ...['stone-scans.webp', 'plaster-scan.webp'].map((name) => 'south/' + name),
 ]
 
 /** The modules that an ordinary visit runs, and the other files that it asks for, at once and next. */
@@ -59,31 +76,38 @@ export function startOf(bundle) {
 // to the end, so that the browser keeps it for whoever asks next. The scene's own script is the largest, and on a
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
 // that time they arrive.
-// The trees come with the first scripts too, and go past them: while the page starts, a line of 100 Mbit/s has
-// room for just their 12 MB. The scene needs them seconds later, when everything else wants the line, and takes them from
-// `early` (src/loading/early.ts), under the address that it would ask for itself.
-/** For the head of the page. `first` is asked for beside the modules, and `next` once those are there. */
-const script = (first, next, trees) => `{
+// While all these come, a line of 100 Mbit/s would be half empty for more than a second. So what the scene is
+// built from comes beside them, and the browser keeps it until the scene asks. Behind that come the trees, which
+// the scene needs later. A browser keeps no file of their size for a private window, so the page itself
+// holds them in `early` (src/loading/early.ts), under the address that the scene would ask for.
+const near = (names) => JSON.stringify(names.map((name) => './' + name))
+/** For the head of the page. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
+const script = (first, next, scene, trees) => `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
-      const ask = (names) => names.map((name) => fetch('./' + name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
-      ask(${JSON.stringify(first)})
-      early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, fetch(url, { priority: 'low' }).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
+      const ask = (names) => names.map((name) => fetch(name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
+      ask(${near(first)})
+      const scene = Promise.all(ask(${JSON.stringify(scene)}))
+      early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
-      Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${JSON.stringify(next)}))
+      Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${near(next)}))
     }`
 
-/** Where the scene will ask for the trees: at their own home, or in the site. */
-export function treesIn(bundle) {
-  if (!packedTrees) return []
-  const away = addressAway(packedTrees)
-  if (away) return [away]
-  const stem = `assets/${basename(packedTrees, '.bin')}-`
-  const found = Object.values(bundle).find(({ fileName }) => fileName.startsWith(stem))
-  if (!found) throw new Error('The start of a visit asks for the trees, which are not in the build')
-  return ['./' + found.fileName]
+/** What the scene can't be built without, and where its scripts will ask for it. */
+export function sceneIn(bundle, marks) {
+  const names = Object.values(bundle).map(({ fileName }) => fileName)
+  return [
+    ...[...packed.scene].map((path) => addressIn(bundle, path)),
+    ...built.map((name) => {
+      const found = names.find((file) => file.startsWith(`assets/${name}-`) && file.endsWith('.bin'))
+      if (!found) throw new Error(`The scene asks for ${name}.bin, which is not in the build`)
+      return addressOfBuilt(found)
+    }),
+    ...beside.map((name) => addressOfPublic(name, marks)),
+  ]
 }
 
-export function startsWith() {
+/** `contents` gives the marks of the files in public/. */
+export function startsWith(contents) {
   return {
     name: 'starts-with',
     apply: 'build',
@@ -92,6 +116,8 @@ export function startsWith() {
       handler(html, { bundle }) {
         if (!bundle) return
         const { modules, first, next } = startOf(bundle)
+        const scene = sceneIn(bundle, contents())
+        const trees = packed.trees ? [addressIn(bundle, packed.trees)] : []
         return [
           // Behind the poster, as a browser counts these as less urgent.
           ...modules
@@ -101,7 +127,7 @@ export function startsWith() {
               attrs: { rel: 'modulepreload', crossorigin: true, href: './' + name },
               injectTo: 'head',
             })),
-          { tag: 'script', children: script(first, next, treesIn(bundle)), injectTo: 'head' },
+          { tag: 'script', children: script(first, next, scene, trees), injectTo: 'head' },
         ]
       },
     },
