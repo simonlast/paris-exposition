@@ -87,8 +87,6 @@ function hedges(f: Form) {
     [6.9, 0.85, 0.9, 0.42, 0.5],
     [7.0, -10.95, 0.8, 0.3, 0.55],
     [-6.6, -10.75, 1.3, 0.5, 0.6],
-    // Low and level behind the scrolls of box (A45637).
-    [8.14, -11.75, 0.26, 1.3, 0.42],
   ])
     shrub(f, {
       x,
@@ -137,55 +135,7 @@ function hedges(f: Form) {
     density: 2600,
     colours: box,
   })
-  // Little borders in curls, no higher than a hand.
-  const twig = (cx: number, cz: number, r: number, from: number, turns: number) => {
-    const n = Math.round(r * 60 * Math.abs(turns))
-    for (let i = 0; i <= n; i++) {
-      const t = i / n,
-        a = from + turns * 2 * Math.PI * t,
-        q = r * (1 - 0.72 * t)
-      const [x, z] = [cx + q * Math.cos(a), cz + q * Math.sin(a)]
-      for (let k = 0; k < 7; k++) {
-        const [dx, dz] = [(f.random() - 0.5) * 0.13, (f.random() - 0.5) * 0.13]
-        f.leaf([x + dx, 0.05 + 0.1 * f.random(), z + dz], up, 0.035, box)
-      }
-    }
-  }
-  for (const [x, z] of [
-    [-10.4, -2.2],
-    [-6.2, 2.2],
-  ])
-    for (const s of [-1, 1]) {
-      twig(x + s * 0.62, z, 0.5, s > 0 ? Math.PI : 0, s * 1.25)
-      twig(x + s * 0.55, z + 0.55, 0.3, s > 0 ? Math.PI : 0, -s * 1.1)
-    }
-  // In the bed behind, open bows of close little hedges a hand high, each read on the ground of
-  // A45637. What the bench and the hedge hide there is left out.
-  for (const bow of bows) {
-    const line = new CatmullRomCurve3(bow.map(([x, z]) => new Vector3(x, 0, z)))
-    f.use('wood', 0x33432a)
-    f.tube(
-      line.getSpacedPoints(16).map(({ x, z }): XYZ => [x, 0.05, z]),
-      0.036,
-      6,
-    )
-    const n = Math.round(line.getLength() * 1700)
-    for (let i = 0; i < n; i++) {
-      const { x, z } = line.getPointAt(i / n),
-        a = 2 * Math.PI * f.random(),
-        up = f.random(),
-        w = 0.055 * Math.sqrt(1 - 0.6 * up * up)
-      const way = new Vector3(Math.cos(a) * (1 - up), 0.3 + up, Math.sin(a) * (1 - up)).normalize()
-      f.leaf(
-        [x + w * Math.cos(a) * (1.1 - up), 0.02 + 0.115 * up, z + w * Math.sin(a) * (1.1 - up)],
-        way,
-        0.021,
-        box.slice(0, 3),
-      )
-    }
-  }
 }
-const up = new Vector3(0, 1, 0)
 // Bows of box in the lawn behind the bench. Thin grass runs in between them (A45637).
 const bows: P[][] = [
   [
@@ -438,7 +388,54 @@ function privet(bushes: readonly (readonly [number, number, number, number])[]) 
   grow('canes', shoots)
 }
 
+// Open bows of close little hedges a hand high in the lawn behind the bench, each read on the
+// ground of A45637. What the bench and the hedge hide there is left out.
+// Those in curls on the front lawns are in RP-F-2012-96-156.
+function clippedBows() {
+  const tufts: Seedling[] = []
+  const curl = (cx: number, cz: number, r: number, from: number, turns: number) =>
+    Array.from({ length: 17 }, (_, i): P => {
+      const a = from + (turns * 2 * Math.PI * i) / 16,
+        q = r * (1 - (0.72 * i) / 16)
+      return [cx + q * Math.cos(a), cz + q * Math.sin(a)]
+    })
+  const curls = [
+    [-10.4, -2.2],
+    [-6.2, 2.2],
+  ].flatMap(([x, z]) =>
+    [-1, 1].flatMap((s) => [
+      curl(x + s * 0.62, z, 0.5, s > 0 ? Math.PI : 0, s * 1.25),
+      curl(x + s * 0.55, z + 0.55, 0.3, s > 0 ? Math.PI : 0, -s * 1.1),
+    ]),
+  )
+  for (const [k, bow] of [...bows, ...curls].entries()) {
+    const line = new CatmullRomCurve3(bow.map(([x, z]) => new Vector3(x, 0, z)))
+    const n = Math.round(line.getLength() * 46)
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n,
+        { x, z } = line.getPointAt(t),
+        run = line.getTangentAt(t),
+        // Round the section from one side over the top to the other.
+        a = Math.PI * (0.08 + 0.84 * ((i * 0.618034 + 0.37 * k) % 1)),
+        even = (i * 0.7548777 + 0.61 * k) % 1
+      const [out, rise] = [Math.cos(a), Math.sin(a)]
+      tufts.push({
+        x: x - 0.045 * out * run.z,
+        y: 0.015 + 0.075 * rise,
+        z: z + 0.045 * out * run.x,
+        size: 0.27 + 0.07 * even,
+        height: 0.36 + 0.3 * even,
+        turn: 6.3 * ((i * 0.5698403) % 1),
+        tilt: new Vector3(-out * run.z, rise + 0.35, out * run.x).normalize(),
+        shade: 0.12 + 0.35 * (1 - rise),
+      })
+    }
+  }
+  grow('box', tufts)
+}
+
 export function espagneGarden() {
+  clippedBows()
   group(bench.x, 0, bench.z, bench.bearing, tiles)
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
   for (const [x, z, r, h] of hydrangeas)
@@ -458,6 +455,8 @@ export function espagneGarden() {
   // A close privet hedge along the wall behind the bench, a little over its back, its shoots
   // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
   group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.29))
+  // Knee-high and level behind the bows, of the same privet.
+  group(8.14, 0, -11.75, 0, () => looseHedge(0, -1.3, 1.3, 0.5, 0.44))
   privet([
     [3.66, -12.35, 0.2, 1.12],
     [3.68, -12.9, 0.22, 1.16],

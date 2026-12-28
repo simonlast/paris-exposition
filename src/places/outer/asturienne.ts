@@ -459,11 +459,11 @@ function label(f: Form) {
     face,
     0.17,
   )
-  // Seams, and the mitred border of the ends.
-  f.use('zinc', joint)
+  // Seams, and the mitred border of the ends. A little paler than the sheets, no white lines.
+  f.use('zinc', 0x8b8b84)
   // The solder is rubbed flat, 2 cm wide on the broad sheets.
   for (const x of [-0.48, 0.48, -1.26, 1.26])
-    f.box(x, 3.9, face + 0.17, 0.02, wave(crown, x) - 4.14, 0.001)
+    f.box(x, 3.9, face + 0.17, 0.014, wave(crown, x) - 4.14, 0.001)
   for (const s of [-1, 1])
     f.bar([s * 1.76, 4.06, face + 0.171], [s * 1.89, 3.88, face + 0.171], 0.005, 0.002)
   moulding(f, crown, [
@@ -479,14 +479,14 @@ function label(f: Form) {
   // A twisted cord of leaves runs along it.
   for (let i = 0; i < 66; i++) {
     const x = -2.03 + (4.06 * (i + 0.5)) / 66
-    f.use('metal', gold, f.vary(0.15))
+    f.use('metal', 0x857a56, f.vary(0.15))
     f.tube(
       [
         along(crown, x, -0.036, -0.026, 0.12, 4.236),
         along(crown, x, 0, 0.002, 0.12, 4.252),
         along(crown, x, 0.036, 0.028, 0.12, 4.236),
       ],
-      (t) => 0.007 + 0.014 * sin(PI * t),
+      (t) => 0.006 + 0.011 * sin(PI * t),
       6,
     )
   }
@@ -828,7 +828,8 @@ const stalk: Spot[] = [
 ]
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', 0x696860)
+  // The ground is washed with the same dull ochre as the letters.
+  f.use('zinc', 0x5f5943)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
@@ -854,7 +855,7 @@ function flowers(f: Form) {
       if (b - k * beat > 1.05) rose(f, at(b - k * beat))
     }
     const head: Put = (u, v, h) => [-s * (u / 1000), v / 1000, z + h]
-    for (const line of [hook, rise, stalk]) ribbed(f, line, head, 0.019)
+    for (const line of [hook, rise, stalk]) ribbed(f, line, head, 0.023)
     pleats(
       f,
       head,
@@ -888,7 +889,7 @@ function flowers(f: Form) {
 }
 // The half with the two pleated leaves.
 function shells(f: Form, put: Put) {
-  ribbed(f, stemA, put, 0.021)
+  ribbed(f, stemA, put, 0.025)
   pleats(
     f,
     put,
@@ -936,7 +937,7 @@ function shells(f: Form, put: Put) {
 }
 // The half with the rose.
 function rose(f: Form, put: Put) {
-  ribbed(f, stemB, put, 0.021)
+  ribbed(f, stemB, put, 0.025)
   blade(
     f,
     put,
@@ -1009,7 +1010,7 @@ function ribbed(f: Form, line: Spot[], put: Put, r: number) {
   const size = (t: number) => {
     const at = girth[Math.round(t * (girth.length - 1))]
     const ends = Math.min(1, 0.45 + at / 130, 0.3 + (run - at) / 150)
-    return r * ends * (0.84 + 0.2 * abs(sin((PI * at) / 24)))
+    return r * ends * (0.72 + 0.42 * abs(sin((PI * at) / 24)))
   }
   f.tube(path, size, 7)
 }
@@ -1240,8 +1241,8 @@ function roof(f: Form) {
     [0, 4.31, worn],
     [-0.012, 4.35],
     [0.012, 4.37],
-    [0.024, 4.35, 0x5a5950],
-    [0.142, 4.335],
+    [0.024, 4.35],
+    [0.142, 4.335, 0x77725c],
     [0.155, 4.36],
     [0.175, 4.35, worn],
     [0.19, 4.3, worn],
@@ -1249,17 +1250,31 @@ function roof(f: Form) {
     [0.17, 3.97, 0x606059],
     [0.17, 3.93],
   ])
-  // Small blocks under it, and waves of leaves with a string of beads on each along its edge.
-  for (let i = -9; i <= 9; i++) {
-    const x = i * 0.29
-    sheet(f, worn)
-    f.box(x, wave(eave, x) - 0.178, 4.12, 0.12, 0.03, 0.2, 0.006)
+  // Flat blocks under it, half a metre apart, and waves of leaves with a string of beads on each along its edge.
+  for (let i = -5; i < 5; i++) {
+    const x = (i + 0.5) * 0.51
+    sheet(f)
+    f.box(x, wave(eave, x) - 0.182, 4.12, 0.32, 0.034, 0.2, 0.006)
   }
   const n = 25
   for (let i = 0; i < n; i++) {
     const x = -2.9 + (5.8 * (i + 0.5)) / n
+    // The leaf itself, one dark hanging lobe with three folds along its edge, on the paler band.
+    const lobe = (t: number, c: number): XYZ => {
+      const sag = (0.06 - 0.05 * c) * sin(PI * t) * (1 + 0.1 * cos(10 * PI * t) * (1 - c))
+      return along(eave, x, -0.115 + 0.21 * t, 0.045 - 0.045 * c * 0.4 - sag, 0.076, 4.353 + 0.016 * c)
+    }
+    f.use('zinc', 0x595b5c, f.vary(0.08))
+    for (let j = 0; j < 12; j++)
+      for (let k = 0; k < 2; k++)
+        f.quad(
+          lobe(j / 12, k / 2),
+          lobe((j + 1) / 12, k / 2),
+          lobe((j + 1) / 12, (k + 1) / 2),
+          lobe(j / 12, (k + 1) / 2),
+        )
     for (let k = 0; k < 4; k++) {
-      f.use('zinc', 0x777667, f.vary(0.08))
+      f.use('zinc', 0x74756f, f.vary(0.08))
       f.tube(
         [0, 0.25, 0.5, 0.75, 1].map((t) =>
           along(
@@ -1275,10 +1290,12 @@ function roof(f: Form) {
         5,
       )
     }
-    f.use('metal', gold, f.vary(0.12))
-    for (let k = 0; k < 8; k++) {
-      const t = k / 7
-      bead(f, along(eave, x, -0.02 + 0.13 * t, 0.05 - 0.1 * t ** 1.5, 0.083, 4.366), 0.0165)
+    // The beads run along the top of the leaf and fall over its end.
+    f.use('metal', 0x867a55, f.vary(0.12))
+    for (let k = 0; k < 11; k++) {
+      const t = k / 10
+      const up = 0.04 + 0.018 * sin(PI * t) - 0.085 * t ** 5
+      bead(f, along(eave, x, -0.075 + 0.185 * t, up, 0.08, 4.372), 0.012 + 0.007 * sin(PI * t ** 0.7))
     }
     f.tube(
       Array.from({ length: 9 }, (_, k) => {
@@ -1393,10 +1410,10 @@ function dome(f: Form) {
       const r = reach(y)
       f.at(0, 0, 0, -(11.25 + 22.5 * i), () => {
         sheet(f, worn)
-        f.box(0, y - 0.1, r + 0.04, 0.1, 0.12, 0.12, 0.006)
+        f.box(0, y - 0.1, r + 0.05, 0.115, 0.12, 0.15, 0.01)
         sheet(f)
-        f.box(0, y, r + 0.05, 0.15, 0.03, 0.19, 0.006)
-        f.box(0, y + 0.03, r + 0.04, 0.12, 0.025, 0.15, 0.006)
+        f.box(0, y + 0.005, r + 0.055, 0.155, 0.032, 0.2, 0.01)
+        f.box(0, y + 0.037, r + 0.045, 0.12, 0.024, 0.16, 0.01)
       })
     }
   }
@@ -1423,6 +1440,21 @@ function dome(f: Form) {
       f.quad(p(-W, Y, 0), p(-W, Y, O), p(-w, y, o), p(-w, y, 0))
     }
     f.quad(p(-0.55, 7.765, 0), p(0.55, 7.765, 0), p(0.55, 7.765, 0.062), p(-0.55, 7.765, 0.062))
+    // Each has a raised border that runs round its tip.
+    f.tube(
+      [
+        p(-0.72, 8.44, 0.04),
+        p(-0.72, 8.1, 0.05),
+        p(-0.68, 7.85, 0.064),
+        p(-0.4, 7.805, 0.066),
+        p(0.4, 7.805, 0.066),
+        p(0.68, 7.85, 0.064),
+        p(0.72, 8.1, 0.05),
+        p(0.72, 8.44, 0.04),
+      ],
+      0.0085,
+      4,
+    )
   }
   sheet(f)
   f.lathe(
