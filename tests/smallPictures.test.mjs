@@ -540,4 +540,6 @@ test('A picture that may come behind the door never holds it', async () => {
   const [pictures, covered] = [firstNeeds('pictures'), firstNeeds('covered')]
   assert.ok(soft.every((name) => covered.includes(name) && !pictures.includes(name)))
   assert.equal(new Set(covered).size, covered.length)
+  // The grain of the roads shows.
+  assert.ok(!soft.includes('ground/wear.jpg'))
 })
