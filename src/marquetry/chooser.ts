@@ -131,6 +131,8 @@ export type Look = {
   trial?: boolean
   /** How much what it lacks counts beside what others lack (1). */
   weight?: number
+  /** Nobody draws what is chosen. It is only to be known what it needs. */
+  asks?: boolean
   /** Changes for a group when the way it is drawn may have. */
   way?: (group: number) => number
 }
@@ -1899,7 +1901,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           pass.setPipeline(jobs.single.run)
           pass.dispatchWorkgroupsIndirect(args, 32)
         })
-        if (how.around) return
+        if (how.around || to.asks) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
         run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
