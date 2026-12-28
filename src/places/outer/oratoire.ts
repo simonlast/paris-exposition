@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { cloud } from './greceStain.ts'
+import { grow } from '../../plants/bedding.ts'
 import { bush, dice } from '../../plants/gardens.ts'
 import { blade, shrub } from './shrub.ts'
 import { ends, floor, head, porch, ring, steps } from '../../world/oratory.ts'
@@ -1249,14 +1250,27 @@ function netting(f: Form, line: P[]) {
 
 // The thicket at the right of the porch, and loose shrubs round the back, where no source looks.
 export function oratoirePlants() {
-  for (const [x, z, r, h] of [
-    [4.2, 1.35, 0.9, 2.5],
-    [3.95, 0.45, 0.8, 2.6],
-    [4.75, 0.6, 0.9, 2.7],
-    [4.9, 1.9, 0.8, 2.2],
-    [4.2, -0.5, 0.9, 2.5],
-  ])
-    bush(x, z, r, h, 0, true, 1.3)
+  // Upright and close, small dark leaves only: broad shrubs hung out over the steps.
+  grow(
+    'screen',
+    [
+      [4.2, 1.35, 2.5],
+      [3.95, 0.45, 2.6],
+      [4.75, 0.6, 2.7],
+      [4.9, 1.9, 2.2],
+      [4.2, -0.5, 2.5],
+      [3.75, 1.75, 1.9],
+      [4.55, 2.35, 1.8],
+      [5.4, 1.3, 2.4],
+    ].map(([x, z, h], i) => ({
+      x,
+      y: 0,
+      z,
+      size: 0.95 + 0.1 * Math.sin(3 * i),
+      height: h / 2.4,
+      turn: 1.7 * i,
+    })),
+  )
   const roll = dice(80, 3)
   for (let i = 1; i < 9; i++) {
     const a = Math.PI + (i * Math.PI) / 9,

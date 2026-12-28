@@ -29,7 +29,7 @@ export function eastShop(
     h = first ? 3.41 : 3.74
   const wall = 0xefe3ce,
     // Pale blue in the sun and deep blue in its reveals, weighed against the wall (A45530).
-    silver = 0xbcc8e2,
+    silver = 0x9fb4dc,
     iron = 0x424041
   function fill(
     mat: T.Material,
