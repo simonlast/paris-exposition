@@ -81,8 +81,8 @@ export function reflectCamera(
  * Remembers from where the river's mirror was drawn, and tells whether it serves another view.
  * What water mirrors hangs on where the eye is, not on where it looks. The river is never quite
  * still, and nothing in it is nearer than the quay, so a step of a hand's breadth doesn't show.
- * Water farther off allows more: what it mirrors is looked up by the place on the water, and
- * turns by no more than the step seen from there. On the way through the air that is metres.
+ * Water farther off allows more: what it mirrors is looked up by how far off that is (river.ts), so
+ * only what one thing hides of another can be wrong. On the way through the air that is metres.
  */
 export function riverMirrorLasts() {
   const place = new T.Vector3(),
@@ -98,13 +98,17 @@ export function riverMirrorLasts() {
     },
     /** `from` is how far off the nearest water in the view is, or less. */
     serves: (eye: T.PerspectiveCamera, from = 0) =>
-      way.angleTo(eye.quaternion) < turn &&
+      way.angleTo(eye.quaternion) + leans(place.distanceTo(eye.position), from) < turn &&
       place.distanceTo(eye.position) < stepLeft(from) &&
       lens.equals(eye.projectionMatrix),
   }
 }
 // How far a mirror may be from the eye it serves.
-const stepLeft = (from: number) => Math.max(0.12, 0.02 * from - 0.2)
+const nearly = 0.12
+const stepLeft = (from: number) => Math.max(nearly, 0.08 * from - 0.8)
+// A step has the nearest water at another place in the picture, as a turn has. The guard band has
+// to do for both.
+const leans = (step: number, from: number) => Math.max(0, step - nearly) / Math.max(1, from)
 // What the guard band leaves over at the nearer edge of the picture, for a turn.
 function turnLeft(eye: T.PerspectiveCamera, scale: number) {
   const { elements } = eye.projectionMatrix
@@ -162,15 +166,14 @@ export function riverMirrorAhead() {
     begin(camera: T.PerspectiveCamera, from: number, lasts: ReturnType<typeof riverMirrorLasts>) {
       if (known < 2 || camera.rotation.order !== 'YXZ') return 1
       // The share of its way that a mirror gives up in each picture.
-      const share = Math.max(
-        step.place.length() / stepLeft(from),
-        Math.hypot(step.x, step.y) / turnLeft(camera, mirrorScaleMoving),
-      )
+      const far = step.place.length()
+      const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
+      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera, mirrorScaleMoving))
       // It has to serve while the next one is drawn, and the last one until it is there.
       if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
       // It would be there too early. The water comes nearer, too.
       const until = parts - 1
-      if (lasts.serves(later(camera, until), from - until * step.place.length())) return 1
+      if (lasts.serves(later(camera, until), from - until * far)) return 1
       later(camera, until + lead / Math.max(share, 1e-6))
       return parts
     },

@@ -64,8 +64,17 @@ struct Mirror { vec4 q; vec2 uv; float fraction, inset; };
 Mirror mirrorAt(float sigma) {
   Mirror m;
   m.q=project*vec4(pos,1.);
-  m.uv=m.q.xy/m.q.w*.5+.5;
+  // Where the reflected eye stands in the picture of the one that drew the mirror, which may be
+  // some metres off. There what this water mirrors stands elsewhere, the more so the nearer it is.
+  // So its distance says where to look, and what is found there says it again, better. For the
+  // very eye that drew the mirror all this comes to nothing.
   vec4 eye=project*vec4(cameraPosition.x,2.*pos.y-cameraPosition.y,cameraPosition.z,1.);
+  m.uv=m.q.xy/m.q.w*.5+.5;
+  for(int i=0;i < 2;i++) {
+    float z=2.*textureLod(reflectedDepth,clamp(m.uv,0.,1.),0.).r-1.;
+    vec4 there=m.q-eye*clamp((m.q.z-z*m.q.w)/(eye.z-z*eye.w),0.,1.);
+    m.uv=there.xy/there.w*.5+.5;
+  }
   // Average the reflected distance over the facets that share this pixel.
   // A single depth would switch between the bridge and the sky behind it,
   // leaving hard blocks where the two reflections mingle.
@@ -77,9 +86,11 @@ Mirror mirrorAt(float sigma) {
     float t=(float(i)+grain)/2.-1.;
     vec2 at=m.uv+texel*vec2(1.5*sin(float(i)*2.4+grain*6.283),t*reach);
     float z=2.*textureLod(reflectedDepth,clamp(at,0.,1.),0.).r-1.;
-    sum+=clamp((m.q.z-z*m.q.w)/eye.z,0.,1.);
+    sum+=clamp((m.q.z-z*m.q.w)/(eye.z-z*eye.w),0.,1.);
   }
   m.fraction=sum/4.;
+  m.q-=eye*m.fraction;
+  m.uv=m.q.xy/m.q.w*.5+.5;
   vec2 edge=min(m.uv,1.-m.uv);
   m.inset=smoothstep(.0,.062,min(edge.x,edge.y));
   return m;
