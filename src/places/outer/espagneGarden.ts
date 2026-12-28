@@ -25,7 +25,7 @@ const hydrangeas = [
   [-9.2, -10.9, 0.8, 0.6],
   [-8.2, -11.6, 0.8, 0.6],
   [-7.1, -11.7, 0.7, 0.55],
-  [7.1, -10.95, 0.55, 0.42],
+  [7.02, -11.2, 0.62, 0.55],
   [8.2, 0.6, 0.6, 0.5],
   [9.75, -0.9, 0.62, 0.42],
   [10.2, -1.5, 0.45, 0.36],
@@ -46,9 +46,7 @@ export function furniture(f: Form) {
   for (const tree of bays) bay(f, tree)
   // White heads no wider than a hand sit among the leaves at the top of each bush (A45638S).
   for (const [x, z, r, h] of hydrangeas) {
-    // The one behind the last bay had few and small heads (A45638S).
-    const small = z < -10 && x > 0
-    const n = Math.round((small ? 26 : 44) * r)
+    const n = Math.round(44 * r)
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
         q = 0.7 * r * Math.sqrt((i + 0.3) / n)
@@ -59,7 +57,7 @@ export function furniture(f: Form) {
           0.09 + h * (1 - 0.42 * (q / r) ** 2) + 0.07 * f.random(),
           z + q * Math.sin(a),
         ],
-        (small ? 0.65 : 1) * (0.05 + 0.03 * f.random()),
+        0.05 + 0.03 * f.random(),
         whites,
       )
     }
@@ -443,7 +441,7 @@ export function espagneGarden() {
   for (const [x, z, r, h] of hydrangeas)
     leafyMound('bankleaf', [x, 0.04, z], [1.75 * r, 0.8 * h, 1.75 * r], 3 * x + z, {
       step: 0.135,
-      long: 0.2,
+      long: z < -11 && x > 0 ? 0.15 : 0.2,
       reach: 0.27,
       shade: 0.12,
     })
@@ -457,8 +455,24 @@ export function espagneGarden() {
   // A close privet hedge along the wall behind the bench, a little over its back, its shoots
   // uncut. Loose bushes of the same stand at the back of the bench and cover the near arm (A45637).
   group(2.55, 0, -11.02, 90, () => looseHedge(0, -2.75, 2.75, 0.62, 1.29))
-  // Knee-high and level behind the bows, of the same privet.
-  group(8.14, 0, -11.75, 0, () => looseHedge(0, -1.3, 1.3, 0.5, 0.44))
+  // Knee-high behind the bows and before the hydrangeas, of the same privet, its near face read on
+  // the ground of A45638S. The shoots stand at their full size with their feet below the ground:
+  // pressed to this height their leaves lay flat.
+  hedge(7.52, -12.25, 0.4, 3.3, 0.42)
+  grow(
+    'canes',
+    Array.from({ length: 66 }, (_, i): Seedling => {
+      const k = (i * 0.618034) % 1
+      return {
+        x: 7.52 + 0.17 * ((i % 3) - 1) + 0.05 * (k - 0.5),
+        y: -0.56 + 0.1 * k,
+        z: -10.62 - 3.3 * ((i + 0.5) / 66),
+        size: 0.8 + 0.2 * k,
+        height: 0.92,
+        turn: 2.4 * i,
+      }
+    }),
+  )
   privet([
     [3.66, -12.35, 0.2, 1.12],
     [3.68, -12.9, 0.22, 1.16],

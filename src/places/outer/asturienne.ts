@@ -459,8 +459,8 @@ function label(f: Form) {
     face,
     0.17,
   )
-  // Seams, and the mitred border of the ends. A little paler than the sheets, no white lines.
-  f.use('zinc', 0x8b8b84)
+  // Seams, and the mitred border of the ends. Paler than the sheets, no white lines.
+  f.use('zinc', 0x9c9b93)
   // The solder is rubbed flat, 2 cm wide on the broad sheets.
   for (const x of [-0.48, 0.48, -1.26, 1.26])
     f.box(x, 3.9, face + 0.17, 0.014, wave(crown, x) - 4.14, 0.001)
@@ -479,7 +479,7 @@ function label(f: Form) {
   // A twisted cord of leaves runs along it.
   for (let i = 0; i < 66; i++) {
     const x = -2.03 + (4.06 * (i + 0.5)) / 66
-    f.use('metal', 0x857a56, f.vary(0.15))
+    f.use('metal', gold, f.vary(0.15))
     f.tube(
       [
         along(crown, x, -0.036, -0.026, 0.12, 4.236),
@@ -828,8 +828,7 @@ const stalk: Spot[] = [
 ]
 function flowers(f: Form) {
   const z = face + 0.02
-  // The ground is washed with the same dull ochre as the letters.
-  f.use('zinc', 0x5f5943)
+  f.use('zinc', 0x696860)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
@@ -1259,53 +1258,46 @@ function roof(f: Form) {
   const n = 25
   for (let i = 0; i < n; i++) {
     const x = -2.9 + (5.8 * (i + 0.5)) / n
-    // The leaf itself, one dark hanging lobe with three folds along its edge, on the paler band.
-    const lobe = (t: number, c: number): XYZ => {
-      const sag = (0.06 - 0.05 * c) * sin(PI * t) * (1 + 0.1 * cos(10 * PI * t) * (1 - c))
-      return along(eave, x, -0.115 + 0.21 * t, 0.045 - 0.045 * c * 0.4 - sag, 0.076, 4.353 + 0.016 * c)
-    }
-    f.use('zinc', 0x595b5c, f.vary(0.08))
+    // A running wave: each leaf hangs from the last bead of the one before it to its own last bead,
+    // with two folds along its edge.
+    const hang = (t: number, up: number, out: number): XYZ =>
+      along(
+        eave,
+        x,
+        -0.116 + 0.232 * t,
+        0.02 - 0.05 * t + up - (0.052 - 0.5 * up) * sin(PI * t),
+        0.076,
+        out,
+      )
+    sheet(f)
     for (let j = 0; j < 12; j++)
-      for (let k = 0; k < 2; k++)
+      for (let k = 0; k < 2; k++) {
+        const at = (t: number, c: number) => hang(t, 0.05 * c, 4.366 - 0.012 * c)
         f.quad(
-          lobe(j / 12, k / 2),
-          lobe((j + 1) / 12, k / 2),
-          lobe((j + 1) / 12, (k + 1) / 2),
-          lobe(j / 12, (k + 1) / 2),
+          at(j / 12, k / 2),
+          at((j + 1) / 12, k / 2),
+          at((j + 1) / 12, (k + 1) / 2),
+          at(j / 12, (k + 1) / 2),
         )
-    for (let k = 0; k < 4; k++) {
-      f.use('zinc', 0x74756f, f.vary(0.08))
+      }
+    for (let k = 0; k < 3; k++) {
+      f.use('zinc', k ? 0x5d5c55 : 0x47463f, f.vary(0.08))
       f.tube(
-        [0, 0.25, 0.5, 0.75, 1].map((t) =>
-          along(
-            eave,
-            x,
-            -0.11 + 0.2 * t,
-            0.045 - 0.022 * k - (0.055 - 0.012 * k) * sin(PI * t),
-            0.076,
-            4.35,
-          ),
-        ),
-        0.0095,
+        Array.from({ length: 9 }, (_, j) => hang(j / 8, 0.018 * k, 4.362)),
+        k ? 0.0045 : 0.007,
         5,
       )
     }
-    // The beads run along the top of the leaf and fall over its end.
-    f.use('metal', 0x867a55, f.vary(0.12))
-    for (let k = 0; k < 11; k++) {
-      const t = k / 10
-      const up = 0.04 + 0.018 * sin(PI * t) - 0.085 * t ** 5
-      bead(f, along(eave, x, -0.075 + 0.185 * t, up, 0.08, 4.372), 0.012 + 0.007 * sin(PI * t ** 0.7))
+    // Beads that grow towards its end fall over it from the upper edge.
+    f.use('metal', gold, f.vary(0.12))
+    for (let k = 0; k < 8; k++) {
+      const t = k / 7
+      bead(
+        f,
+        along(eave, x, -0.035 + 0.145 * t, 0.056 - 0.02 * t - 0.07 * t ** 2.4, 0.08, 4.374),
+        0.0115 + 0.0075 * t,
+      )
     }
-    f.tube(
-      Array.from({ length: 9 }, (_, k) => {
-        const a = (k / 8) * 1.5 * PI,
-          r = 0.024 * (1 - 0.5 * (k / 8))
-        return along(eave, x, -0.035 - r * cos(a), 0.035 + r * sin(a), 0.076, 4.36)
-      }),
-      0.0065,
-      5,
-    )
   }
   // A plain cornice round the rest, and the flat roof within.
   const { half, cut, high } = body
@@ -1366,8 +1358,8 @@ const reach = (y: number) => {
 function dome(f: Form) {
   // Three tiers of sheets, lapped, then a collar of tongues and three rings.
   const tiers = [
-    [5.3, 6.45],
-    [6.45, 7.22],
+    [5.3, 6.62],
+    [6.62, 7.22],
     [7.22, 8.0],
     [8.0, 8.51],
   ]
@@ -1385,6 +1377,18 @@ function dome(f: Form) {
         }),
       ],
       108,
+    )
+  }
+  // The laps show as dark lines from below (A47889).
+  for (const y of [6.62, 7.22]) {
+    f.use('zinc', 0x4c4d49)
+    f.tube(
+      Array.from({ length: 65 }, (_, j): XYZ => {
+        const a = (j * PI) / 32
+        return [(reach(y) + 0.013) * sin(a), y, (reach(y) + 0.013) * cos(a)]
+      }),
+      0.0075,
+      4,
     )
   }
   for (let i = 0; i < 16; i++) {
