@@ -1370,6 +1370,8 @@ function shields(n: number, full: boolean) {
         turn: face + 0.5 * (r() - 0.5),
         tilt: (turned ? new T.Vector3(side, 1, b) : new T.Vector3(b, 1, side)).normalize(),
         colour: gold[Math.floor(4 * r())],
+        // Full green leaves in A47055S, darker than the lawn.
+        shade: 0.4,
       })
     }
     for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.5; t += 0.165) {
@@ -1641,6 +1643,7 @@ function planted(n: number) {
             0.3 * (roll() - 0.5) - 0.2 * u,
           ).normalize(),
           colour: [0xd8b4ad, 0xc98f8b, 0xe3cfc8][i % 3],
+          shade: 0.35,
         }
       }),
     )
@@ -2144,7 +2147,7 @@ function garden() {
       )
       if (!house) pergola(k)
       // Behind the low wall the hedge runs on below its neighbours (A45500).
-      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0)
+      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0, 0, 'box', 0.4)
       if (k === 1)
         grow('plume', [
           // On its line in A45489, before the last pier: its boughs reach across the pergola.
@@ -2160,8 +2163,8 @@ function garden() {
         // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
         // for a dark cone.
         if (k === 0 && s < 0) {
-          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24)
-        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
+          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24, 0, 'box', 0.4)
+        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24, 0, 'box', 0.4)
       }
     })
   curtain()
