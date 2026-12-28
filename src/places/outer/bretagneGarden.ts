@@ -97,12 +97,14 @@ function blade(f: Form, [x, y, z]: XYZ, r: number, facing: Vector3, spin: number
   )
   for (let i = 0; i < 9; i++) f.tri(at(0, 0), rim[i], rim[(i + 1) % 9])
 }
+// The climbers were thin and pale, a wall seen through them (A45440).
+const pales = [0x7e8c5c, 0x8a9868, 0x72814f, 0x93a06c]
 const greens = [0x5e7440, 0x6b8049, 0x526a3a, 0x788a50, 0x657a3c]
 const green = (f: Form) => f.use('leaf', greens[Math.floor(f.random() * greens.length)], f.vary(0.12))
 // A pelargonium drawn up by the shade: a few bare stems, leaves near their ends and
 // one or two heads of flower (A45611S).
 function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
-  const stems = 8 + Math.floor(3 * f.random())
+  const stems = 7 + Math.floor(4 * f.random())
   for (let i = 0; i < stems; i++) {
     const a = (i * 2 * Math.PI) / stems + f.random(),
       tall = r * (0.75 + 1.2 * f.random()),
@@ -120,7 +122,9 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
       const tip: XYZ = [p[0] + reach * Math.cos(b), p[1] + 0.015, p[2] + reach * Math.sin(b)]
       green(f)
       f.tube([p, tip], 0.0016, 3)
-      blade(f, tip, 0.03 + 0.024 * f.random(), new Vector3(0.6 * Math.cos(b), 1, 0.6 * Math.sin(b)), b)
+      // Leaves of five to seven centimetres, against pots of thirty-five (A45440).
+      if (f.random() < 0.14) f.use('leaf', 0x96a04c, f.vary(0.1))
+      blade(f, tip, 0.019 + 0.017 * f.random(), new Vector3(0.6 * Math.cos(b), 1, 0.6 * Math.sin(b)), b)
     }
     if (i % 3 === 0) {
       const [p, head] = [at(0.85), at(1.18)]
@@ -129,7 +133,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
       for (let k = 0; k < 22; k++) {
         const [b, c] = [k * 2.4, Math.acos(1 - (1.5 * (k + 0.5)) / 22)]
         const d = new Vector3(Math.sin(c) * Math.cos(b), Math.cos(c), Math.sin(c) * Math.sin(b))
-        f.use('leaf', [0xb8322a, 0xc4443a, 0xa52a26][k % 3], f.vary(0.1))
+        f.use('leaf', [0xb84a30, 0xc45a3e, 0xa83c2a][k % 3], f.vary(0.1))
         blade(f, [head[0] + 0.022 * d.x, head[1] + 0.018 * d.y, head[2] + 0.022 * d.z], 0.0095, d, b)
       }
     }
@@ -141,7 +145,7 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
   const at = (t: number): XYZ => [
     x + 0.03 * Math.sin(9 * t + phase),
     y + (top - y) * t,
-    z + lean * t + 0.045 * Math.sin(7 * t + phase),
+    z + lean * t + 0.07 * Math.sin(5 * t + phase),
   ]
   f.use('leaf', 0x5d5338)
   f.tube(
@@ -149,7 +153,7 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
     0.0035,
     5,
   )
-  const n = Math.round((top - y) * 31)
+  const n = Math.round((top - y) * 34)
   for (let i = 0; i < n; i++) {
     // Thick low down, and thinner towards the tip.
     const t = f.random() ** 1.25
@@ -163,17 +167,17 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
     ]
     // Many had yellowed or dried on the wire.
     if (f.random() < 0.35) f.use('leaf', f.random() < 0.6 ? 0x8f8a4e : 0x7a6340, f.vary(0.15))
-    else green(f)
+    else f.use('leaf', pales[Math.floor(4 * f.random())], f.vary(0.12))
     f.tube([p, tip], 0.0014, 3)
     blade(
       f,
       tip,
-      0.015 + 0.018 * f.random() ** 1.3,
+      0.011 + 0.015 * f.random() ** 1.3,
       new Vector3(1, 0.5 * f.random(), 1.4 * Math.sin(b)),
       b,
     )
     // Small yellow and orange flowers all over it (A45440).
-    if (f.random() < 0.2) {
+    if (f.random() < 0.27) {
       f.use('leaf', [0xe0b13a, 0xd98a34, 0xc9642e, 0xe6c65a][Math.floor(4 * f.random())], f.vary(0.1))
       const q: XYZ = [tip[0] + 0.02 * Math.cos(b), tip[1] + 0.03, tip[2] + 0.02 * Math.sin(b)]
       for (let k = 0; k < 3; k++)
@@ -225,7 +229,7 @@ function marguerites(f: Form) {
       ]
       f.use('leaf', 0x5c5238)
       f.tube([0, 0.35, 0.7, 1].map(at), 0.0028, 4)
-      for (let k = 0; k < 56; k++) {
+      for (let k = 0; k < 64; k++) {
         const p = at(0.3 + 0.66 * f.random())
         const [b, long] = [6.3 * f.random(), 0.03 + 0.035 * f.random()]
         const tip: XYZ = [p[0] + long * Math.cos(b), p[1] + 0.6 * long, p[2] + long * Math.sin(b)]
@@ -248,14 +252,14 @@ function marguerites(f: Form) {
         flower(
           f,
           head,
-          0.021 + 0.005 * f.random(),
+          0.022 + 0.007 * f.random(),
           0.9 * Math.cos(a) * (out / wide) + 0.7 * (f.random() - 0.5),
           0.9 * Math.sin(a) * (out / wide) + 0.7 * (f.random() - 0.5),
         )
       }
     }
   }
-  bush(daisies.x, daisies.y + 0.17, daisies.z, 0.25, 0.53, 38)
+  bush(daisies.x, daisies.y + 0.17, daisies.z, 0.3, 0.56, 52)
   pot(f, 17.18, 0.4, -22.64, 0.085)
   bush(17.18, 0.53, -22.64, 0.12, 0.5, 14)
 }
