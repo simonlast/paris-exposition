@@ -5,6 +5,7 @@ import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
+import { nearReader, nearShade, type NearFiles } from './nearShade.ts'
 import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
@@ -1214,7 +1215,18 @@ function spread(view: View) {
   return T.MathUtils.lerp(1, indoors, within)
 }
 
-export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
+export function streetShadows(
+  scene: T.Scene,
+  sun: T.DirectionalLight,
+  made?: MadeShade,
+  /** Tiles of the crisp map that were drawn before (nearShade.ts). Good for this one sun only. */
+  files?: { sun: T.Vector3; of: NearFiles },
+) {
+  const kept = files && nearShade(files.of)
+  let still = false
+  // How far the crisp circle has opened since its tiles came, and when that was looked at last.
+  let open = 1,
+    openedAt = 0
   const focus = new T.Vector3()
   // Map units per metre, across the light and along it, then how wide a shadow spreads,
   // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
@@ -1276,6 +1288,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     const reset = incoming.distanceToSquared(direction) > 1e-16
     if (reset) {
       direction.copy(incoming)
+      still = !!files && files.sun.angleTo(direction) < 1e-4
       right.crossVectors(camera.up, direction).normalize()
       up.crossVectors(direction, right)
       whole = true
@@ -1303,7 +1316,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     // On the way up the crisp circle closes in and leaves the fixed map of the
     // whole site, so nothing switches and a flight never redraws a shadow.
     const high = T.MathUtils.smoothstep(v.y, 6, 26)
-    const coverage = Math.max(0.01, crisp * T.MathUtils.lerp(street, 0.01, high))
+    const coverage = Math.max(0.01, crisp * open * T.MathUtils.lerp(street, 0.01, high))
     focus.set(0.5 + ((x - cx) * tile) / (2 * r), 0.5 + ((y - cy) * tile) / (2 * r), r / coverage)
     if (!refresh) return false
     complete = false
@@ -1346,6 +1359,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
    */
   const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
     const { x: size } = shadow.mapSize
+    if (still && kept) fromFiles(renderer, size)
     if (whole) {
       settle()
       map.scissor.set(0, 0, size, size)
@@ -1358,14 +1372,9 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       return
     }
     if (complete && !again) return
-    if (again) for (let k = 0; k < held.length; k++) old.add(k)
-    // The tile that belongs in a square of the picture.
-    const place = (square: number, from: number, middle: number) => {
-      const first = middle - tiles / 2
-      return first + wrap(square + from - tiles / 2 - first)
-    }
-    const at = (k: number) => [place(k % tiles, fromX, cx), place(Math.floor(k / tiles), fromY, cy)]
-    const lacks = (k: number) => held[k] !== at(k).join()
+    if (again) for (let k = 0; k < held.length; k++) if (!painted.has(k)) old.add(k)
+    const at = tileOf
+    const lacks = (k: number) => held[k] !== at(k).join() && !(still && kept?.has(...at(k)))
     let drew = false
     for (;;) {
       const missing = [...held.keys()].filter(lacks)
@@ -1410,9 +1419,94 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
           const k = first + x + y * tiles
           held[k] = at(k).join()
           old.delete(k)
+          painted.delete(k)
         }
       settle()
     }
+  }
+  // The squares of the picture that came from files.
+  const painted = new Set<number>()
+  /** Which tile belongs in a square of the picture. */
+  const tileOf = (k: number): [number, number] => {
+    const place = (square: number, from: number, middle: number) => {
+      const first = middle - tiles / 2
+      return first + wrap(square + from - tiles / 2 - first)
+    }
+    return [place(k % tiles, fromX, cx), place(Math.floor(k / tiles), fromY, cy)]
+  }
+  /**
+   * Writes the tiles that have come from files, the nearest first. The circle stays shut after a leap
+   * until it has all it shows, and the large map has the shade meanwhile. Nothing is drawn for them.
+   */
+  function fromFiles(renderer: T.WebGLRenderer, size: number) {
+    const dots = size / tiles
+    const [ex, ey] = [cx + (focus.x - 0.5) * tiles, cy + (focus.y - 0.5) * tiles]
+    const all = held
+      .map((_, k) => {
+        const at = tileOf(k)
+        const dx = Math.max(at[0] - ex, ex - at[0] - 1, 0),
+          dy = Math.max(at[1] - ey, ey - at[1] - 1, 0)
+        return { k, at, away: Math.hypot(dx, dy) }
+      })
+      .sort((a, b) => a.away - b.away)
+    // Where some have none, all is drawn as ever.
+    if (whole && !all.some(({ at }) => kept!.has(...at))) {
+      open = 1
+      return
+    }
+    if (whole) {
+      held.fill('')
+      old.clear()
+      painted.clear()
+      whole = false
+      open = 0
+      // It was laid out for this picture as if it were open.
+      focus.z = reach / 0.01
+    }
+    if (!begun) {
+      onlyDepth(renderer, map)
+      steps = shadowSteps(renderer, map)
+      begun = true
+    }
+    const lie = T.MathUtils.clamp(shadow.camera.far - shadow.camera.near, 1, 1e5)
+    let most = 32,
+      shows = true
+    for (const { k, at, away } of all) {
+      if (held[k] === at.join()) continue
+      const inside = away < fadeEnd * tiles + 0.5
+      if (!kept!.has(...at)) continue
+      if (!kept!.ask(...at) || !most) {
+        shows &&= !inside
+        continue
+      }
+      most--
+      const corner = [(k % tiles) * dots, Math.floor(k / tiles) * dots]
+      kept!.paint(renderer, map, at, corner, dots, shadow.camera.near, lie)
+      steps?.({ x: corner[0], y: corner[1], width: dots, height: dots }, tilt)
+      sunSteps.value.set(steps ? 1 : 0, tilt.x, tilt.y)
+      held[k] = at.join()
+      old.delete(k)
+      painted.add(k)
+    }
+    const now = performance.now()
+    if (!shows && open < 1) open = 0
+    else if (open < 1) open = Math.min(1, open + Math.min(50, now - openedAt) / 250)
+    openedAt = now
+    if (open < 1) globalThis.dispatchEvent?.(new Event('picture'))
+  }
+  /** Hands over every tile that is there in full, to be kept in files. */
+  async function readNear(renderer: T.WebGLRenderer) {
+    const dots = shadow.mapSize.x / tiles
+    const read = nearReader(renderer, dots)
+    const { near, far } = shadow.camera
+    const out: { at: number[]; range: number[]; numbers: Uint16Array }[] = []
+    for (let k = 0; k < held.length; k++) {
+      const at = tileOf(k)
+      if (held[k] !== at.join() || old.has(k) || painted.has(k)) continue
+      const corner = [(k % tiles) * dots, Math.floor(k / tiles) * dots]
+      out.push({ at, ...(await read(map, corner, near, far - near)) })
+    }
+    return { tiles: out, left: old.size, dots }
   }
   // Redraw the site map after the light direction changes.
   const drawSite = (renderer: T.WebGLRenderer, bare?: boolean) =>
@@ -1425,5 +1519,14 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     )
   /** How much of the crisp circle is to show from the next `update` on. Without it, all. */
   const crispness = (share: number) => void (crisp = share)
-  return { update, draw, drawSite, crispness, renewSite: site.renew, stepSite: site.step, site }
+  return {
+    update,
+    draw,
+    drawSite,
+    crispness,
+    renewSite: site.renew,
+    stepSite: site.step,
+    site,
+    readNear,
+  }
 }

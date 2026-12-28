@@ -50,6 +50,9 @@ export interface RenderProbe extends Switches {
   // Lets the light around the visitor come as on a visit, a few blocks in a picture. Otherwise a test has
   // all of it at once, which makes the first pictures after a jump long.
   asVisited?: boolean
+  // Tiles of the crisp shadow map to take from files (nearShade.ts), and what reads them.
+  nearShade?: import('./nearShade.ts').NearFiles
+  readNear?: () => ReturnType<ReturnType<typeof import('./shadow.ts').streetShadows>['readNear']>
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
   // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.

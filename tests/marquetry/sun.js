@@ -7,7 +7,8 @@ import { sunOnly } from '/src/renderer/cast.ts'
 import { streetShadows } from '/src/renderer/shadow.ts'
 import { post } from '/src/places/south/avenueLamps.ts'
 
-export async function drawSun(canvas, context, read) {
+/** With `near`, takes the crisp map from its files if it has any, and otherwise puts its tiles there. */
+export async function drawSun(canvas, context, read, near) {
   const [wide, high] = [320, 200]
   const renderer = new T.WebGLRenderer({ canvas, context })
   renderer.setSize(wide, high, false)
@@ -43,7 +44,12 @@ export async function drawSun(canvas, context, read) {
   scene.add(sun, sun.target, new T.HemisphereLight(0xa8c4e8, 0x8a7d66, 1))
   // As in the fair, or the map is only drawn with the picture itself.
   scene.traverse((o) => o.layers.enable(sunOnly))
-  const shadows = streetShadows(scene, sun)
+  const shadows = streetShadows(
+    scene,
+    sun,
+    undefined,
+    near?.files && { sun: sun.position.clone().normalize(), of: near.files },
+  )
   const air = airLight()
   const clear = new T.Data3DTexture(new Uint8Array(4).fill(255), 1, 1, 1)
   clear.needsUpdate = true
@@ -57,10 +63,17 @@ export async function drawSun(canvas, context, read) {
   eye.updateMatrixWorld()
   shadows.update({ x: 3, y: 1.7, z: -2, yaw: 270, pitch: 0 })
   shadows.draw(renderer, eye)
+  for (let i = 0; near?.files && i < 100; i++) {
+    await new Promise((done) => setTimeout(done, 20))
+    shadows.update({ x: 3, y: 1.7, z: -2, yaw: 270, pitch: 0 })
+    shadows.draw(renderer, eye)
+  }
+  if (near) near.read = await shadows.readNear(renderer)
   shadows.drawSite(renderer, true)
   renderer.render(scene, eye)
   const dots = Array.from(await read(wide, high))
   const tilt = () => renderer.properties.get(scene.children[0].material).uniforms?.sunSteps.value
+  if (near) return dots
   // The map also holds after some steps, when it was drawn anew in parts that wrap around.
   await stepsHold(renderer, sun.shadow.map, tilt())
   for (const [x, z] of [

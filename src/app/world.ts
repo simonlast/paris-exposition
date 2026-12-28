@@ -474,11 +474,14 @@ export async function world(
     renewSite,
     stepSite,
     site,
+    readNear,
   } = streetShadows(
     scene,
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
+    probe?.nearShade && { sun: parisLight().sun.clone().normalize(), of: probe.nearShade },
   )
+  if (probe) probe.readNear = () => readNear(renderer)
   // The squares close by, which the door waits for in full, come meanwhile too. For that the map has to know
   // how it lies. The first picture lays it out anew.
   if (madeShade && opening) {
