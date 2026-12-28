@@ -25,7 +25,7 @@ const hydrangeas = [
   [-9.2, -10.9, 0.8, 0.6],
   [-8.2, -11.6, 0.8, 0.6],
   [-7.1, -11.7, 0.7, 0.55],
-  [7.1, -11.0, 0.95, 0.62],
+  [7.1, -10.95, 0.55, 0.42],
   [8.2, 0.6, 0.6, 0.5],
   [9.75, -0.9, 0.62, 0.42],
   [10.2, -1.5, 0.45, 0.36],
@@ -163,13 +163,13 @@ function hedges(f: Form) {
   // A45637. What the bench and the hedge hide there is left out.
   for (const bow of bows) {
     const line = new CatmullRomCurve3(bow.map(([x, z]) => new Vector3(x, 0, z)))
-    f.use('wood', 0x1c2617)
+    f.use('wood', 0x33432a)
     f.tube(
       line.getSpacedPoints(16).map(({ x, z }): XYZ => [x, 0.05, z]),
       0.036,
       6,
     )
-    const n = Math.round(line.getLength() * 2100)
+    const n = Math.round(line.getLength() * 1700)
     for (let i = 0; i < n; i++) {
       const { x, z } = line.getPointAt(i / n),
         a = 2 * Math.PI * f.random(),
@@ -179,20 +179,14 @@ function hedges(f: Form) {
       f.leaf(
         [x + w * Math.cos(a) * (1.1 - up), 0.02 + 0.115 * up, z + w * Math.sin(a) * (1.1 - up)],
         way,
-        0.0155,
-        box,
+        0.021,
+        box.slice(0, 3),
       )
     }
   }
 }
 const up = new Vector3(0, 1, 0)
-// A bed of stony earth in the lawn behind, for the bows of box (A45637): middle and half lengths.
-// The grass creeps into it, so its edge is no clean oval.
-const oval = { x: 5.98, z: -12.2, long: 1.13, wide: 1.1 }
-const round = (a: number): P => {
-  const k = 1 + 0.05 * Math.sin(3 * a + 1) + 0.035 * Math.sin(7 * a) + 0.03 * Math.sin(13 * a + 2)
-  return [oval.x + k * oval.long * Math.cos(a), oval.z + k * oval.wide * Math.sin(a)]
-}
+// Bows of box in the lawn behind the bench. Thin grass runs in between them (A45637).
 const bows: P[][] = [
   [
     [7.03, -12.05],
@@ -425,23 +419,23 @@ function tiles() {
   paper('spain-bench', p, uv, index, { tone: 0x8f917f, glaze: true })
 }
 
-// Bushes of privet with many upright shoots from the ground: place, half width and height.
+// Loose bushes: a few bare dark canes with light between them, leaves in the upper two thirds
+// (A45637). Place, half width and height.
 function privet(bushes: readonly (readonly [number, number, number, number])[]) {
   const shoots: Seedling[] = []
   for (const [x, z, r, h] of bushes)
-    for (let i = 0; i < 9; i++) {
-      const q = 0.8 * r * Math.sqrt(i / 9)
-      const k = (0.37 * i + x + z) % 1
+    for (let i = 0; i < 2; i++) {
+      const a = 3.1 * i + 5 * x + 3 * z
       shoots.push({
-        x: x + q * Math.cos(2.39996 * i),
+        x: x + 0.55 * r * Math.cos(a),
         y: 0,
-        z: z + q * Math.sin(2.39996 * i),
-        size: 0.5 + 0.2 * Math.abs(k),
-        height: (h / 1.2) * (1 - 0.3 * (q / r) - 0.12 * Math.abs(k)),
-        turn: 2.1 * i + x,
+        z: z + 0.55 * r * Math.sin(a),
+        size: 0.9 + 0.2 * Math.abs(Math.sin(7 * x + i)),
+        height: (h / 1.15) * (1 - 0.13 * i),
+        turn: 2.1 * i + x + z,
       })
     }
-  grow('quickset', shoots)
+  grow('canes', shoots)
 }
 
 export function espagneGarden() {
@@ -569,10 +563,7 @@ export function espagneGarden() {
     ],
     flat,
   )
-  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S. One lawn
-  // right round the oval of gravel, as two that meet would each have a worn edge there. The line goes
-  // in to the oval and out again by the same way, and has short sides there, which nobody wore out.
-  const bed = Array.from({ length: 73 }, (_, i) => round(Math.PI / 2 + (i * Math.PI) / 36))
+  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S.
   grassPlot(
     'espagne-east',
     [
@@ -596,9 +587,6 @@ export function espagneGarden() {
       [3.45, -11.2],
       [4.0, -10.75],
       [5.6, -10.73],
-      [5.97, -10.72],
-      ...bed,
-      [5.98, -10.72],
       [6.9, -10.56],
       [half + 0.1, -10.2],
     ],

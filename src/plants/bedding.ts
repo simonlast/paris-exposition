@@ -1476,6 +1476,29 @@ const species = {
     coarse: 3.4,
     forms: 2,
   },
+  // Privet let go: thin dark canes, bare below, with small dark leaves that leave gaps. A45637.
+  canes: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.15,
+        spread: 0.42,
+        leaders: 6,
+        shoots: 15,
+        leaves: 10,
+        length: 0.044,
+        width: 0.021,
+        dark: [0.036, 0.054, 0.024],
+        fresh: [0.105, 0.14, 0.052],
+        bare: 0.27,
+        upright: 0.75,
+        bark: [0.06, 0.05, 0.04],
+      }),
+    reach: 4.6,
+    near: 13,
+    whole: 9,
+    coarse: 3,
+    forms: 4,
+  },
   // One bunch of cherry laurel, for a clipped shape seen from close by. The long
   // leaves stand up and outward from the cut. A45582.
   laurelSprig: {
