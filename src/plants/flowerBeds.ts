@@ -900,7 +900,7 @@ export function roseClump(
 // Dug soil, raked but lumpy, a little higher than the grass and sinking under it
 // at the edge, with crumbs that have dried pale on top.
 const lump = (x: number, z: number) => noise(17 * x, 17 * z) * 0.6 + noise(43 * x + 9, 43 * z) * 0.4
-const dug = (outline: readonly Corner[], x: number, z: number) =>
+export const dug = (outline: readonly Corner[], x: number, z: number) =>
   -0.03 + 0.075 * Math.min(1, Math.max(0, 9 * inside(outline, x, z))) + 0.05 * (lump(x, z) - 0.5)
 export function earth(
   outline: readonly Corner[],

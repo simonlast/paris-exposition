@@ -514,11 +514,13 @@ function pierced(fine: boolean, paint: (x: number, y: number, z: number) => numb
   return parts
 }
 
-function ironForm(arms: boolean, seed: number, fine: boolean) {
+// `thick` widens the bars of the far version. Beyond twenty metres a bar of 13 mm is thinner than
+// a pixel and breaks into dashes, where a photograph still draws a fine line (A45534).
+function ironForm(arms: boolean, seed: number, fine: boolean, thick = 1) {
   const paint = ironPaint(seed)
   const parts = pierced(fine, paint, seed)
   const line = (points: V3[], r: number, n: number) =>
-    parts.push(rod(curve(points, fine ? n : Math.ceil(n / 3)), r, paint, fine ? 10 : 3))
+    parts.push(rod(curve(points, fine ? n : Math.ceil(n / 3)), r * thick, paint, fine ? 10 : 3))
   const mirrored = (half: V3[]): V3[] => [
     ...half,
     ...half
@@ -659,12 +661,14 @@ function ironForm(arms: boolean, seed: number, fine: boolean) {
 
 // Near and far versions share their paint, so the change does not show.
 const one = new T.Vector3(1, 1, 1)
-export function tiered(make: (fine: boolean) => T.BufferGeometry) {
+export function tiered(make: (fine: boolean, thick?: number) => T.BufferGeometry, thick = 1) {
   const near = make(true),
-    far = make(false)
-  keepTiers(near, one, [near, far, far, far, far])
+    far = make(false),
+    dim = thick > 1 ? make(false, thick) : far
+  keepTiers(near, one, [near, far, dim, dim, dim])
   return near
 }
 export const slatChair = (seed = 1) => tiered((fine) => slatForm(seed, false, fine))
 export const foldedChair = (seed = 1) => tiered((fine) => slatForm(seed, true, fine))
-export const ironChair = (arms: boolean, seed = 1) => tiered((fine) => ironForm(arms, seed, fine))
+export const ironChair = (arms: boolean, seed = 1) =>
+  tiered((fine, thick) => ironForm(arms, seed, fine, thick), 1.6)

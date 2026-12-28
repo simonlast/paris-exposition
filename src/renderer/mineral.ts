@@ -478,11 +478,11 @@ ${village}
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
         // So did some courts, and the street of the village in July.
-        float chips_=max(gallery_,.75*village);
+        float chips_=max(gallery_,.75*village),toned_=1.;
         ${looseGravel
           .map(
-            ([x, z, w, d]) =>
-              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); chips_=max(chips_,smoothstep(-1.5,1.5,min(in_.x,in_.y))); }`,
+            ([x, z, w, d, tone]) =>
+              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); float here_=smoothstep(-1.5,1.5,min(in_.x,in_.y)); chips_=max(chips_,here_); toned_*=mix(1.,${tone.toFixed(2)},here_); }`,
           )
           .join('\n        ')}
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
@@ -502,7 +502,8 @@ ${village}
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
-          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))));
+          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
+          laid.colour*=toned_;
         }`
         }
 
@@ -765,10 +766,10 @@ ${soil}
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.075,.05),vec3(.24,.17,.09),roll.y),.8*bit*seen_);
           }
         }
-        // The street of the village was nearly grey, like its walls, with broad soft stains. Fresh in
+        // The street of the village was a dry, warm grey, like its walls, with broad soft stains. Fresh in
         // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
         // trodden to half of that (A47987S, A47996S).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.02,1.07)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.01,1.02,1.03)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_))*mix(vec3(1.),vec3(1.12,1.18,1.2),nivet_);'}

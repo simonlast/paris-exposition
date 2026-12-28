@@ -763,12 +763,12 @@
     "ornament": true
   },
   "espagne-seal": {
-    "shape": "1e8c63a63e0a91ad",
-    "verdict": "fail",
+    "shape": "71fc40dbd34ebf32",
+    "verdict": "pass",
     "animal": true,
-    "bad": 3,
+    "bad": 2,
     "date": "2026-12-27",
-    "worst": "4: the hindquarters sink into the plinth and end in a plain wedge without flippers, while view 10 shows one; the head is a blunt stump without eye or mouth, and the creases lie on one flank only. Ranked last of four, below the mother and child"
+    "worst": "1: from behind the head is as narrow as the neck, like a stopper. No joint fault. Ranked third of four, above the mother and child"
   },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",

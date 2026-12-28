@@ -91,12 +91,13 @@ function corner(f: Form, pier: number) {
   const n = pier > 0.6 ? 5 : 4,
     pitch = pier / n,
     steps = 7
-  f.use('stucco', white)
+  // Cast smooth, with arrises that stay sharp in A47996S.
+  f.use('plaster', white)
   const line: P[] = []
   for (let i = 0; i < n; i++)
     for (let k = i ? 1 : 0; k <= steps; k++) {
       const t = k / steps
-      line.push([-pier / 2 + (i + t) * pitch, -0.03 * Math.sin(Math.PI * t) ** 0.8])
+      line.push([-pier / 2 + (i + t) * pitch, -0.04 * Math.sin(Math.PI * t) ** 0.75])
     }
   for (let i = 1; i < line.length; i++) {
     const [[a, p], [b, q]] = [line[i - 1], line[i]]
@@ -134,7 +135,7 @@ function corner(f: Form, pier: number) {
 // lie on an enlarged picture, 10 dots to the plate's own. The south panel is too far off in A47987S
 // to read and has the same fish.
 type Stroke = readonly [width: number, colour: number, points: readonly P[]]
-const bone = 0xb4b2ae
+const bone = 0xc9c8c3
 const olive = 0x6f6d57
 const dim = 0x8d8b80
 const strokes: readonly Stroke[] = [
@@ -451,7 +452,8 @@ function fish(f: Form, w: number, h: number, low: number) {
   const at = ([x, y]: P): P => [((x - 395) / 720) * w, low + (1 - (y - 16) / 1139) * h]
   strokes.forEach(([width, colour, points], i) => {
     const line = smooth(points.map(at), 3, true) as unknown as P[]
-    const r = (width / 720) * w * 0.5
+    // A little stouter than traced, as the lines read from the lane.
+    const r = (width / 720) * w * 0.65
     f.use('plaster', colour)
     f.tube(
       line.map(([x, y]): XYZ => [x, y, -0.0135 + 0.0002 * (i % 5)]),

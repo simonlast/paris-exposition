@@ -19,7 +19,7 @@ import {
   softSlab,
   turned,
 } from '../../kit/southKit.ts'
-import { grow, pottedPelargoniums, type Seedling } from '../../plants/bedding.ts'
+import { grow, type Seedling } from '../../plants/bedding.ts'
 import { back, cones, fit, fountain, garden, middle, piers, pools, walk } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 import figures from './sevresFigures.json' with { type: 'json' }
@@ -764,12 +764,13 @@ function arm(k: number) {
 function trough() {
   const tone = (x: number, y: number, z: number) => {
     const a = Math.atan2(x, z)
-    const run = noise(a * 26, y * 2.2)
+    // One blue-grey coat, mottled finely. Close to, thin runs show in it, never broad bands.
+    const run = 0.6 * noise(a * 58, y * 4) + 0.4 * noise(a * 21 + 3, y * 19)
     return mix(
-      mix(0xa4aca9, 0x717b78, ease(0.3, 0.75, run)),
-      0xcdd1cc,
+      mix(0xa3adac, 0x87918f, ease(0.3, 0.75, run)),
+      0xc3c9c6,
       // Pale runs that start at the rim and thin out downwards (A47087S).
-      0.55 * ease(0.5, 0.8, noise(a * 17 + 4, y * 3)) * ease(1.2, 1.4, y),
+      0.45 * ease(0.5, 0.8, noise(a * 47 + 4, y * 5)) * ease(1.2, 1.4, y),
     )
   }
   const bowl = turned(
@@ -816,15 +817,26 @@ function water() {
       relief('sevres-fountain arm' + k, () => arm(k), 0, 0, 0, 1, 1, 1, 0xffffff, k * 90)
     relief('sevres-fountain box', trough, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
     // Upright geraniums that leave the whole bowl bare (A47087S, A47066).
-    pottedPelargoniums(
-      Array.from({ length: 19 }, (_, i) => {
-        const r = 0.47 * Math.sqrt((i + 0.4) / 19)
-        return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.16 }
-      }),
-      [0xa8432f, 0x96392a, 0xb5573f],
-      // A tall, loose bunch (A45520S, A47066), wider than high in A47087S.
-      1.06,
-    )
+    // Their round leaves have wide pale edges, and the heads are a dull brick red. It is a tall, loose
+    // bunch (A45520S, A47066), wider than high in A47087S.
+    const { sin, sqrt, cos } = Math
+    const bunch = (n: number, from: number, to: number, height: number, lean: number): Seedling[] =>
+      Array.from({ length: n }, (_, i) => {
+        const r = from + (to - from) * sqrt((i + 0.4) / n)
+        const [x, z] = [sin(2.4 * i), cos(2.4 * i)]
+        return {
+          x: r * x,
+          y: 1.375,
+          z: r * z,
+          size: 1 + 0.16 * sin(5.1 * i),
+          height: height * (1 + 0.14 * sin(3.7 * i)),
+          turn: 1.9 * i,
+          tilt: new T.Vector3(lean * x, 1, lean * z).normalize(),
+          colour: [0x9a4334, 0x8c3a2e, 0xa7543e][i % 3],
+        }
+      })
+    grow('edged', bunch(17, 0, 0.44, 1.22, 0.12))
+    grow('edgedLeaf', bunch(11, 0.42, 0.5, 0.85, 0.4))
     const bed = full,
       shore = 1.93
     // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.

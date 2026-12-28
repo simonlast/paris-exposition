@@ -9,6 +9,8 @@ their rays, within a few pixels. A45638S at 2000 pixels gives the turned hips, t
 It is one stone: a low block with a rounded back, and the seal
 lying on it, its hind flippers turned to one corner. x is across, y up, z towards the tail, in metres
 from the top of the plinth. The far flipper is seen only as a pale mound in A45637, so its form is inferred.
+Inferred too, because the plates are too coarse or look past them: eyes, nostrils and mouth, the second hind
+flipper that lies against the first, and how the fold behind the neck ends on the far side.
 """
 import sys
 
@@ -81,8 +83,8 @@ creases = [
 ]
 
 
-def carve(field):
-    for deep, wide, line in creases:
+def carve(field, lines):
+    for deep, wide, line in lines:
         p = np.array(line, float)
         at = np.linspace(0, len(p) - 1, 14 * len(p))
         fine = np.stack([np.interp(at, range(len(p)), p[:, k]) for k in range(3)], 1)
@@ -103,31 +105,37 @@ block = -melt(-(Y - back) * 0.93, -sides, 0.012)
 block = np.maximum(block, -Y)
 
 body = limb([
-    (0.13, 0.15, 0.012, 0.062, 0.07),
-    (0.075, 0.165, -0.018, 0.078, 0.088),
-    (0.0, 0.19, -0.035, 0.1, 0.108),
+    (0.112, 0.17, 0.028, 0.086, 0.08),
+    (0.06, 0.178, 0.0, 0.094, 0.094),
+    (0.0, 0.192, -0.026, 0.104, 0.106),
     (-0.08, 0.222, -0.046, 0.112, 0.104),
     (-0.148, 0.29, -0.052, 0.1, 0.082),
     (-0.187, 0.375, -0.053, 0.082, 0.062),
     (-0.205, 0.45, -0.052, 0.063, 0.052),
     (-0.212, 0.495, -0.052, 0.05, 0.045),
 ])
-# From the hips the two hind flippers turn aside, laid together, to the near corner of the block.
+# From the high hips the two hind flippers turn aside to the near corner of the block, one against the other.
 hind = fan([
-    (-0.02, 0.165, 0.115, 0.05, 0.062),
-    (0.05, 0.172, 0.155, 0.032, 0.046),
-    (0.105, 0.162, 0.18, 0.024, 0.038),
-    (0.155, 0.143, 0.203, 0.017, 0.036),
-    (0.196, 0.122, 0.226, 0.011, 0.041),
+    (0.035, 0.188, 0.13, 0.06, 0.062),
+    (0.08, 0.176, 0.165, 0.042, 0.05),
+    (0.12, 0.159, 0.192, 0.026, 0.044),
+    (0.16, 0.139, 0.213, 0.014, 0.042),
+    (0.196, 0.12, 0.228, 0.007, 0.044),
 ], (-0.42, 0, 0.9))
-body = melt(body, hind, 0.03)
+second = fan([
+    (0.02, 0.165, 0.155, 0.05, 0.042),
+    (0.075, 0.155, 0.202, 0.034, 0.034),
+    (0.122, 0.142, 0.226, 0.021, 0.028),
+    (0.16, 0.131, 0.238, 0.011, 0.026),
+], (-0.5, 0, 0.86))
+body = melt(melt(body, hind, 0.025), second, 0.005)
 # The back is planed to one broad face that meets both flanks in a soft edge.
-plane = 0.128 + (0.2 - Z) * 0.762 + 4 * np.clip(-0.075 - Z, 0, 1) ** 1.5
-body = -melt(-body, (plane - Y) * 0.8, 0.016)
+plane = 0.241 + (0.13 - Z) * 0.43 + 4 * np.clip(-0.075 - Z, 0, 1) ** 1.5
+body = -melt(-body, (plane - Y) * 0.9, 0.012)
 snout = limb([(-0.205, 0.505, -0.052, 0.045, 0.042), (-0.25, 0.533, -0.056, 0.03, 0.03), (-0.283, 0.552, -0.059, 0.016, 0.019)])
 seal = melt(body, snout, 0.03)
 # The top of the head is one flat face that rises to the nose.
-seal = -melt(-seal, (0.541 - 0.33 * (Z + 0.21) - Y) * 0.95, 0.012)
+seal = -melt(-seal, (0.541 - 0.33 * (Z + 0.21) - 5 * (X + 0.055) ** 2 - Y) * 0.95, 0.018)
 # The fore flippers lie flat on the block and spread towards their ends. The far one is inferred.
 near = fan([
     (0.045, 0.186, -0.12, 0.036, 0.046),
@@ -142,8 +150,57 @@ far = fan([
 ], (-0.2, 0, 0.98))
 seal = melt(melt(seal, near, 0.02), far, 0.02)
 seal = melt(seal, block, 0.004)
-seal = carve(seal)
-seal = ndimage.gaussian_filter(seal, 0.0022 / step)
+
+# A45638S's camera, from the plinth.
+eye = np.array([4.516, 1.294, 5.309])
+
+
+def laid(point):
+    """The same place of the photograph, on the stone."""
+    way = np.array(point) - eye
+    for t in np.arange(0.9, 1.1, 0.0004):
+        at = eye + t * way
+        i = np.round((at - lo) / step).astype(int)
+        if (i >= 0).all() and (i < n).all() and seal[tuple(i)] < 0:
+            return at
+    return np.array(point)
+
+
+seal = carve(seal, [(deep, wide, [laid(p) for p in line]) for deep, wide, line in creases])
+
+
+def skin(y, z, side):
+    """The point of the stone at this height and depth, met from one side."""
+    j, k = round((y - lo[1]) / step), round((z - lo[2]) / step)
+    row = np.flatnonzero(seal[:, j, k] < 0)
+    return lo[0] + step * row[0 if side < 0 else -1], y, z
+
+
+def bow(points):
+    """A soft curve through three points of the far flank, each (y, z)."""
+    t = np.linspace(0, 1, 25)[:, None]
+    a, b, c = np.array(points, float)
+    line = a * (1 - t) ** 2 + (4 * b - a - c) * t * (1 - t) + c * t**2
+    p = np.array([skin(y, z, -1) for y, z in line])
+    p[:, 0] = np.polyval(np.polyfit(t[:, 0], p[:, 0], 3), t[:, 0])
+    return p
+
+
+# The fold behind the neck runs on round the far side. A45637 shows that flank smooth.
+seal = carve(seal, [
+    (0.005, 0.009, bow([(0.303, -0.05), (0.275, -0.08), (0.225, -0.095)])),
+])
+# The face: a long mouth under the snout, a nostril and an eye in a shallow socket on each side.
+for side in (-1, 1):
+    seal = carve(seal, [
+        (0.0045, 0.0035, [skin(y, z, side) for y, z in [(0.545, -0.29), (0.533, -0.27), (0.52, -0.25), (0.511, -0.235)]]),
+        (0.004, 0.003, [skin(0.556, -0.289, side), skin(0.553, -0.286, side)]),
+        (0.0055, 0.009, [skin(0.531, -0.231, side), skin(0.529, -0.222, side)]),
+    ])
+    x, y, z = skin(0.5295, -0.2265, side)
+    eye = np.sqrt((X - x + side * 0.0035) ** 2 + (Y - y) ** 2 + (Z - z) ** 2) - 0.0055
+    seal = melt(seal, eye, 0.0015)
+seal = ndimage.gaussian_filter(seal, 0.0016 / step)
 
 v, f, *_ = measure.marching_cubes(seal, 0, spacing=(step,) * 3)
 # The sketch above counts x to the side of the tail. The walk counts it the other way.
