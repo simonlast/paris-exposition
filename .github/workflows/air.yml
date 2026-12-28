@@ -5,7 +5,7 @@ name: Trace the soft light in the air
 # [trace air of 123] takes the fair that run 123 wrote down. [air squares 0,-64,64 64,-64,64] takes only those.
 # [send air of 456] joins what run 456 traced and sends it to the bucket. Its log tells the names for
 # src/baked/softLight.json, which ?air=NAME also takes.
-# [send mended air] takes the light that src/baked/softLight.json names, mends it without a new trace and sends that.
+# [lay air of 456] lays what run 456 traced over the light that src/baked/softLight.json names, and sends that.
 on:
   push:
     branches-ignore: [main]
@@ -107,19 +107,20 @@ jobs:
           path: .test/light
           retention-days: 14
   send:
-    if: contains(github.event.head_commit.message, '[send air of ') || contains(github.event.head_commit.message, '[send mended air]')
+    if: contains(github.event.head_commit.message, '[send air of ') || contains(github.event.head_commit.message, '[lay air of ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - run: pip install --break-system-packages numpy scipy
-      - if: contains(github.event.head_commit.message, '[send mended air]')
+      - if: contains(github.event.head_commit.message, '[lay air of ')
         run: |
           read -r home name < <(python3 -c "import json; a = json.load(open('src/baked/softLight.json')); print(a['home'], a['air'])")
           mkdir -p .test/old
           curl -fsS -o .test/old/start "$home$name"
           store=$(python3 -c "import gzip, json; a = gzip.open('.test/old/start').read(); print(json.loads(a[4:4 + int.from_bytes(a[:4], 'little')])['file'])")
           curl -fsS -o .test/old/store "$home$store"
-          python3 tools/light/air/air.py mend .test/light .test/old/start .test/old/store
+          gh run download "$(grep -oP '\[lay air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
+          python3 tools/light/air/air.py lay .test/light .test/old/start .test/old/store .test/parts/*/*.npz
       - if: contains(github.event.head_commit.message, '[send air of ')
         run: |
           gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
