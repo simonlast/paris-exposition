@@ -17,6 +17,7 @@ import { frames, toSite } from '../places/albert/plan.ts'
 import { tousCasts } from '../places/albert/tousCasts.ts'
 import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
+import { drop as moserDrop, origin as moser, ring as ring43 } from '../places/outer/moserPlan.ts'
 import { outer } from '../places/outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
 import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
@@ -315,6 +316,16 @@ export const stuffs = {
     roughness: 0.38,
     metalness: 0.6,
     weather: 0.6,
+  },
+  // Gold leaf on bronze, a few weeks old: Silvestre's faun in Moser's garden (A45406S). Pale where it
+  // meets the sky, olive in its own shade.
+  leafGold: {
+    colour: 0xdcc590,
+    bloom: 0xe6d29a,
+    hollow: 0x5a451e,
+    roughness: 0.32,
+    metalness: 0.92,
+    weather: 0.03,
   },
   // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
   // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
@@ -821,6 +832,16 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
+    // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S.
+    name: 'Jardin Moser · Gilded faun',
+    cast: 'moser-faun',
+    stuff: 'leafGold',
+    x: moser.x + ring43.faun.x,
+    y: ring43.high + ring43.faun.thick - moserDrop,
+    z: moser.z + ring43.faun.z,
+    facing: 90,
+  },
+  {
     // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
@@ -1020,6 +1041,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Pose and outline hold, chest, elbows, knees and hooves do not yet.
+  ...(ring43.faun.waits ? ['moser-faun'] : []),
   // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
   'greber-herm',
   'sweden-triton',

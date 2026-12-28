@@ -1857,7 +1857,7 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · be
 | Trees in the mist and the far axis | fail | fail | no mist, no pillar, an even green ceiling |
 | Firs, grass and trunks on the right | fail | fail | sparse turquoise tiers on bare stems |
 
-**Next:** The gilded child.
+**Next:** The gilded faun, until he passes.
 
 ## A45711S
 
