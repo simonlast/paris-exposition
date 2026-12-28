@@ -10,3 +10,9 @@ slope of leaves. Four chestnuts of the walk have a new size, turn and form in `a
   together, and mark them `exact`.
 - **Many answers fit alike.** The one with the most even heights was taken, 12 to 15 m. Heights and forms are inferred.
 - **Looked at** from the plate's place, under the bough, from the far end of the street, and in A47987S and A47107.
+
+The same search gave the six trees behind the right corner of the British hall their size and turn (A45534,
+`britain/garden.ts`). The tree at the corner stays too thin: `clearTrees.mjs` narrows it, or it would stand in the hall.
+
+Two dark specks in the ceiling of the Saint-Pons portico (A45606S) were leaves of the tree behind it at 260.5, -211.8.
+Turned by a tenth of a circle it has one leaf left under 5.3 m, above the roof.
