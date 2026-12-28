@@ -16,8 +16,6 @@ export type Result =
       pack: Pack
       reliefs: Relief[]
       made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
-      // For large shapes from a file of their own (`tiersReady` in src/renderer/tiers.ts).
-      tiers?: { name: string; tiers: number[] }[]
     }
   | { kind: 'cours'; name: string; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
