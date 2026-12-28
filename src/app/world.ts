@@ -251,8 +251,9 @@ export async function world(
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     const go = async (place: string): Promise<Known> => {
-      // Behind what the page can't begin without.
-      if (fromTheGate) await Promise.all([first, fair, volumes])
+      // Behind most of what the page can't begin without, but beside the heads of all shapes: one file
+      // alone comes at half the speed of the line while the page is busy.
+      if (fromTheGate) await Promise.all([fair, volumes])
       const known = await apart.goTo(place, fromTheGate)
       if (known.drawn) return known
       return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }

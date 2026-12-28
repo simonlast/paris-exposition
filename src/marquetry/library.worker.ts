@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
+import { atOnce, fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -286,7 +286,7 @@ async function goTo(place: string, of: number, later = false) {
     const { signal } = mine.stop
     await rush
     const line = later ? inTwo(picture, released) : fetch
-    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
+    const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
