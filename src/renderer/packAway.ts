@@ -7,8 +7,10 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 // An M4 Pro packs some 65 thousand dots in a millisecond.
 // The smallest part is one strip of a picture, whatever is asked for.
-const least = 1 << 16
-const walking = 1 << 17
+const least = 1 << 14
+// Beside a walk it stays at half a millisecond. A larger share would be done sooner, but it grew until
+// a picture came late, and began again.
+const walking = 1 << 15
 const standing = 3 << 16
 const unlooked = 1 << 21
 // The card is two or three frames behind where there is much to see, without being late.
