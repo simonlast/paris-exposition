@@ -1413,13 +1413,16 @@ export async function world(
     }
     if (!library && shown) return
     // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.
-    const comes = !lens && !!joined?.store()?.arrives()
-    if (asked || (stills++ >= (siteWaits || !shown ? 3000 : 600) && !comes)) return
+    // What the card then still finds missing is asked for piece by piece, so only from there on they count.
+    if (!lens && joined?.store()?.arrives()) stills = 0
+    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = (stills >= 120 && !comes) || (lens ? finished() : !joined?.told()?.missed)
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && !site.fromFiles()
-    if (stills >= answers && fine && !rough() && !waits && shown) {
+    // On a slow line that takes longer than so many pictures. Where there is no room they end all the same.
+    const lacks = lens ? rough() : rough() || plain()
+    if (stills >= answers && fine && !lacks && !waits && shown) {
       if (!lens && opening) note({ ...v }, here)
       return
     }
