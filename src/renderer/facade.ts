@@ -328,7 +328,39 @@ vec3 bump=vec3(0.);
 vec3 turned=vec3(0.);
 float finishRough=-1.,finishMetal=0.,sunShare=1.,clearGlass=0.;
 
-if(kind!=PLAIN){
+if(kind==LEAVES){
+  // Two layers of leaves the size of box, each turned and tilted its own way, with dark gaps.
+  // Bare, the heart of a hedge was a smooth board with a few leaves on it (A45607S, A45409S).
+  finishRough=.62;
+  float shoots=.7+.6*grain3(vPlace*9.);
+  float near=1.-smoothstep(.009,.026,px);
+  vec3 leaf=vec3(1.);
+  if(near>0.){
+    float top=0.,tone=.3;
+    vec2 tilt=vec2(0.);
+    for(int k=0;k<2;k++){
+      vec2 at=uv/(k==0?.031:.025)+vec2(19.7,7.3)*float(k);
+      vec2 corner=floor(at-.5);
+      for(int i=0;i<4;i++){
+        vec2 id=corner+vec2(mod(float(i),2.),floor(.5*float(i)));
+        float a=dice(id+vPart.w*37.),b=dice(id.yx+5.);
+        vec2 d=at-id-.5-.5*(vec2(a,b)-.5);
+        float turn=6.28*fract(7.*a+3.*b);
+        vec2 axis=vec2(cos(turn),sin(turn));
+        d=vec2(dot(d,axis)/.78,dot(d,vec2(-axis.y,axis.x))/.46);
+        float rank=.05+fract(5.*b+11.*a)+float(k)*.4;
+        if(dot(d,d)<1.&&rank>top){
+          top=rank;
+          tone=.55+1.25*fract(13.*a+b)*fract(3.*a+9.*b)+.3*float(k);
+          tilt=vec2(cos(5.*turn),sin(5.*turn))*.55+axis.yx*d.y*.3;
+        }
+      }
+    }
+    leaf=mix(leaf,vec3(tone),near);
+    bump=(along*tilt.x+across*tilt.y)*near;
+  }
+  diffuseColor.rgb*=shoots*leaf;
+}else if(kind!=PLAIN){
   float layer=0.,scale=.8,relief=1.,tint=1.;
   vec2 shift=vec2(0.);
   vec2 grainUV=uv;
@@ -682,7 +714,7 @@ if(kind!=PLAIN){
       }
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving. Boats and the low quay lie below it.
-      float over=world.y-clichyFloor(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
+      float over=world.y-footing(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
       // Boats, quays and the sides of basins, below the street, take none. Nor does a block
       // that goes on down into a basin.
@@ -697,7 +729,7 @@ if(kind!=PLAIN){
       float wet=exp(-drop*1.1)*(1.-drop/3.5)*step(.35,2.*reach.y);
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
-    float high=world.y-clichyFloor(world.xz),foot=max(0.,high)+.5*step(high,-.4);
+    float high=world.y-footing(world.xz),foot=max(0.,high)+.5*step(high,-.4);
     float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);

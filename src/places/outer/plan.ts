@@ -835,7 +835,7 @@ export const outerTrees: {
   seen?: boolean
   within?: boolean
   exact?: boolean
-  traced?: 2 | 4 | 9
+  traced?: 2 | 4 | 9 | 10
   elm?: boolean
   round?: boolean
   high?: boolean
@@ -896,9 +896,9 @@ export const outerTrees: {
   // The dark forked chestnut on the lawn behind Spain, by its foot and fork in A45637. Its form is
   // that of the one by Monaco's fountain, turned so that the low bough goes to the right as seen.
   { x: -164.65, z: -113.73, height: 16.41, angle: 4.785, width: 1, exact: true, traced: 2 },
-  // The chestnut before the Alsatian oratory, a ring on plan VII and the great dark trunk of A47139.
-  // It has the form of the one behind Spain, turned so that the low bough hangs over the porch.
-  { x: -230.69, z: -144.31, height: 16.41, angle: 0.785, width: 1, exact: true, traced: 2 },
+  // The old chestnut before the Alsatian oratory, limb by limb from A47139. Plan VII has its ring 1.7 m
+  // farther back, but in the plate the low fence passes behind the trunk.
+  { x: -230.63, z: -142.62, height: 16.41, angle: 0, width: 1, exact: true, seen: true, traced: 10 },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.

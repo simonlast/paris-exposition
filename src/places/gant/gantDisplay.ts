@@ -3,6 +3,7 @@ import { both, reliefTemplate } from '../../kit/kit.ts'
 import { places } from '../../world/model.ts'
 import { painted } from '../../kit/southKit.ts'
 import { arrive } from '../../loading/arrive.ts'
+import { shapesOf } from '../../loading/workshop/arrivals.ts'
 
 // What stands in the two shop windows of the Ganterie, and the animals carved
 // above them, modelled and coloured from A47967S by tools/storefront/gant.mjs.
@@ -108,13 +109,17 @@ export function drawnCurtain() {
   return painted(g)
 }
 
-export async function loadDisplay() {
+const readDisplay = async () => {
   const response = await arrive(new URL('./gantDisplay.bin', import.meta.url))
   if (!response.ok || !response.body) throw Error('Cannot load the Ganterie windows')
   const bytes = await new Response(
     response.body.pipeThrough(new DecompressionStream('gzip')),
   ).arrayBuffer()
-  for (const [side, shape] of decodeDisplay(bytes)) reliefTemplate(displayKey(side), shape)
+  return { shapes: decodeDisplay(bytes).map(([, shape]) => shape) }
+}
+export async function loadDisplay() {
+  const { shapes } = await shapesOf('windows of the Ganterie', readDisplay)
+  sides.forEach((side, i) => reliefTemplate(displayKey(side), shapes[i]))
 }
 
 // One clear sheet to each window, facing the avenue or the garden.

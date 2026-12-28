@@ -23,7 +23,7 @@ type P = readonly [number, number]
 const pale = 0xbdb7ac,
   stone = 0xada698,
   // The head of the lantern has an eighth of the light of its shaft in A47891.
-  smoked = 0x50493f,
+  smoked = 0x615a50,
   bronze = 0x756d5b,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
@@ -125,7 +125,7 @@ function ground(f: Form) {
     const [t, u] = [i / flight.n, (i + 1) / flight.n]
     const [z, Z] = [t, u].map((k) => flight.z + (flight.foot - flight.z) * k)
     const y = top - rise * i
-    f.use('stone', 0x6b655a, f.vary(0.05))
+    f.use('stone', 0x544f46, f.vary(0.05))
     f.quad(
       [w(t, -1), y - rise, z],
       [w(t, 1), y - rise, z],
@@ -134,7 +134,7 @@ function ground(f: Form) {
     )
     f.box((w(t, 1) + w(t, -1)) / 2, y - 0.04, z - 0.01, w(t, 1) - w(t, -1), 0.04, 0.05, 0.012)
     if (i === flight.n - 1) continue
-    f.use('stone', 0x827b6e, f.vary(0.05))
+    f.use('stone', 0x6f695e, f.vary(0.05))
     f.quad(
       [w(t, -1), y - rise, z],
       [w(u, -1), y - rise, Z],
@@ -195,43 +195,85 @@ function kerb(f: Form, a: XYZ, b: XYZ) {
     14,
   )
 }
-// Low hoops of wire along the front of the lawns.
+// The fences of the park along the lawns, as sharp on the plate as any thing in it: bright wires that
+// cross in lozenges to a rail at 28 cm, close in round hoops over it, and are held by thin flat posts.
 function hoops(f: Form) {
-  f.use('metal', 0x77756a)
-  const line = (p: readonly P[]) => {
+  const line = (p: readonly P[], ground: (x: number, z: number) => number, pitch = 0.105) => {
     for (let i = 1; i < p.length; i++) {
       const [a, b] = [p[i - 1], p[i]]
       const long = hypot(b[0] - a[0], b[1] - a[1]),
-        n = Math.max(1, Math.round(long / 0.12))
-      for (let k = 0; k < n; k++)
-        f.tube(
-          Array.from({ length: 9 }, (_, j): XYZ => {
-            const t = (k + (2 * j) / 8) / n
-            const [x, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-            return [x, lawnAt(x, z) + 0.36 * sin((PI * j) / 8) ** 0.7, z]
-          }),
-          0.0028,
-          4,
-        )
+        n = Math.max(2, Math.round(long / pitch))
+      const at = (k: number, y: number): XYZ => {
+        const t = k / n
+        const [x, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+        return [x, ground(x, z) + y, z]
+      }
+      f.use('metal', 0x8f8c80)
+      for (let k = -1; k < n; k++) {
+        // Hands bend such wire, so no two hoops are the same height.
+        const tall = 0.078 + 0.01 * sin(5.1 * k + 2.3 * i)
+        if (k >= 0 && k + 2 <= n)
+          f.tube(
+            Array.from({ length: 8 }, (_, j) => {
+              const w = (PI * j) / 7
+              return at(k + 1 - cos(w), 0.285 + tall * sin(w))
+            }),
+            0.0032,
+            4,
+          )
+        for (const [from, to] of [
+          [k, k + 2.4],
+          [k + 2.4, k],
+        ]) {
+          // Wires that run past an end of the piece stop at its post.
+          const cut = (q: number) => Math.max(0, Math.min(n, q))
+          const y = (q: number) => 0.02 + (0.265 * (q - from)) / (to - from)
+          const [u, v] = [cut(from), cut(to)]
+          if (abs(u - v) > 0.2) f.bar(at(u, y(u)), at(v, y(v)), 0.0042, 0.0042)
+        }
+      }
+      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.0045, 0.0045)
+      f.use('metal', 0x8d8b7e)
+      const posts = Math.max(1, Math.round(long / 1.7))
+      for (let k = i > 1 ? 1 : 0; k <= posts; k++) {
+        const [x, y, z] = at((k / posts) * n, 0)
+        f.box(x, y - 0.05, z, 0.022, 0.42, 0.012, 0.002)
+      }
     }
   }
-  line([
-    [-1.14, 5.3],
-    [-1.18, 7.2],
-    [-1.4, 8.6],
-    [-2.05, 9.15],
-    [-3.13, 9.85],
-    [-4.2, 9.25],
-  ])
-  line([
-    [1.14, 5.3],
-    [1.18, 7.1],
-    [1.66, 8.55],
-    [2.0, 8.7],
-    [2.65, 8.92],
-    [3.75, 9.25],
-    [4.5, 6.9],
-  ])
+  line(
+    [
+      [-1.14, 5.3],
+      [-1.18, 7.2],
+      [-1.4, 8.6],
+      [-2.05, 9.15],
+      [-3.13, 9.85],
+      [-4.2, 9.25],
+      [-4.9, 6.9],
+    ],
+    lawnAt,
+  )
+  line(
+    [
+      [1.14, 5.3],
+      [1.18, 7.1],
+      [1.66, 8.55],
+      [2.0, 8.7],
+      [2.65, 8.92],
+      [3.75, 9.25],
+      [4.5, 6.9],
+    ],
+    lawnAt,
+  )
+  // Between the walk and the lawn on which the photographer stood.
+  const [l, r] = front
+  line(
+    [
+      [l[0] + 0.1, l[1] + 0.09],
+      [r[0] - 0.1, r[1] + 0.11],
+    ],
+    () => -0.1,
+  )
 }
 
 // Height and half the width of the tent, from the plate's outline on both sides.
@@ -292,7 +334,7 @@ function tent(f: Form) {
           let q = t
           if (y < 3.4 && (i === 0 || i === 6)) {
             // Start at the wall of the porch.
-            const from = Math.max(0, (1.13 - abs(i ? b[0] : a[0])) / abs(b[0] - a[0]))
+            const from = Math.max(0, (1.3 - abs(i ? b[0] : a[0])) / abs(b[0] - a[0]))
             q = i ? t * (1 - from) : from + t * (1 - from)
           }
           return [a[0] + (b[0] - a[0]) * q, y, a[1] + (b[1] - a[1]) * q]
@@ -428,26 +470,41 @@ function lantern(f: Form) {
     })
 }
 
-// Dark at the top, `y`, and gone at the foot of each streak.
+// Soot hangs from `y` in a bow on every face and runs on down the corners.
 function soot(f: Form, half: number, y: number, z: number) {
-  const [columns, rows] = [12, 7]
-  const long = Array.from({ length: columns + 1 }, () => 0.12 + 1.5 * f.random() ** 2.2)
+  const [columns, rows, long] = [14, 16, 1.9]
   const [top, clean] = [smoked, pale].map((hex) => new Color(hex))
+  const runs = [-1, 1].map(() => 0.35 + 1.1 * f.random())
+  const waver = Array.from({ length: columns + 1 }, () => f.random() - 0.5)
   const at = (i: number, j: number): XYZ => [
     -half + (2 * half * i) / columns,
-    y - (long[i] * j) / rows,
+    y - long * (j / rows) ** 1.3,
     z,
   ]
-  const tint = (j: number): XYZ => {
-    const c = top.clone().lerp(clean, 1 - (1 - j / rows) ** 1.6)
+  const fall = (a: number, b: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return 1 - t * t * (3 - 2 * t)
+  }
+  const tint = (i: number, j: number): XYZ => {
+    const u = (2 * i) / columns - 1
+    const v = long * (j / rows) ** 1.3
+    const bow = -0.08 + 0.36 * abs(u) ** 2.6 + 0.06 * waver[i]
+    const corner = runs[u < 0 ? 0 : 1]
+    const dark = Math.max(
+      fall(bow, bow + 0.15, v),
+      0.75 * abs(u) ** 9 * fall(0.3, 0.4 + corner, v),
+      0.3 * fall(0.1, 1.5 + 0.7 * waver[i], v),
+    )
+    const c = clean.clone().lerp(top, dark * fall(long - 0.4, long, v))
     return [c.r, c.g, c.b]
   }
   f.use('stone', 0xffffff)
   for (let i = 0; i < columns; i++)
     for (let j = 0; j < rows; j++) {
       const [a, b, c, d] = [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]
-      f.tri(a, b, c, undefined, undefined, [tint(j + 1), tint(j + 1), tint(j)])
-      f.tri(a, c, d, undefined, undefined, [tint(j + 1), tint(j), tint(j)])
+      const [A, B, C, D] = [tint(i, j + 1), tint(i + 1, j + 1), tint(i + 1, j), tint(i, j)]
+      f.tri(a, b, c, undefined, undefined, [A, B, C])
+      f.tri(a, c, d, undefined, undefined, [A, C, D])
     }
 }
 
@@ -523,7 +580,7 @@ const foot = 3.35,
 const slope = (y: number) => (base * (apex - y)) / (apex - foot)
 const back = face - 0.075
 // The laurel lies deeper than the letters.
-const sunk = 0.055
+const sunk = 0.085
 function gable(f: Form) {
   // The two slopes run back into the tent.
   const n = 8
@@ -552,7 +609,7 @@ function gable(f: Form) {
     back - 0.1,
     0.1,
   )
-  f.use('stone', 0xa8a194)
+  f.use('stone', 0x666056)
   f.slab(
     [
       [-slope(5.4), 5.4],
@@ -582,7 +639,7 @@ function gable(f: Form) {
   )
   for (const s of [-1, 1]) {
     f.use('stone', 0xb2ab9e)
-    const w = 0.085
+    const w = 0.062
     f.slab(
       [
         [s * slope(3.7), 3.7],
@@ -635,7 +692,7 @@ function gable(f: Form) {
   say('PRIVES', 4, 642, 895)
   say('DE', 5, 240, 295, 0.115)
   say('SEPVLTVRE', 5, 318, 705)
-  // Accents, a hooked flourish before the first line and rays after the last ones.
+  // Accents, a hooked flourish before the first line and rays after the third.
   for (const [x, i] of [
     [735, 0],
     [310, 3],
@@ -659,28 +716,36 @@ function gable(f: Form) {
     0.018,
     6,
   )
-  for (const [i, a, b] of [
-    [2, 812, 832],
-    [2, 838, 850],
-    [5, 720, 790],
-    [5, 760, 826],
-    [5, 815, 880],
-    [5, 840, 905],
-    [5, 885, 930],
+  for (const [a, b] of [
+    [812, 832],
+    [838, 850],
   ])
     f.bar(
-      [text(a), row(i) + (a % 20 ? 0.01 : 0.0), back + 0.02],
-      [text(b), row(i) + 0.165, back + 0.02],
+      [text(a), row(2) + (a % 20 ? 0.01 : 0.0), back + 0.02],
+      [text(b), row(2) + 0.165, back + 0.02],
       0.034,
       0.03,
     )
+  // The last line ends in one broad zigzag, up and down twice (the large scan of A47891).
+  const zigzag = [
+    [715, 0.15],
+    [721, 0.022],
+    [809, 0.162],
+    [826, 0.016],
+    [902, 0.162],
+    [926, 0.016],
+  ]
+  for (let i = 1; i < zigzag.length; i++) {
+    const [[a, y], [b, h]] = [zigzag[i - 1], zigzag[i]]
+    f.bar([text(a), row(5) + y, back + 0.029], [text(b), row(5) + h, back + 0.029], 0.036, 0.058)
+  }
   // Two rows of small triangles over the letters.
   for (let k = 0; k < 2; k++) {
     const y = 5.29 + 0.095 * k,
       half = slope(y) - 0.13
     const m = Math.floor(half / 0.094)
     for (let i = -m; i <= m; i++) {
-      f.use('stone', 0xb7b1a6)
+      f.use('stone', 0xbdb7ac)
       const x = i * 0.094
       const u = (i + k) % 2 ? -1 : 1
       f.slab(
@@ -690,12 +755,10 @@ function gable(f: Form) {
           [x, y + 0.032 * u],
         ],
         back,
-        0.007,
+        0.013,
       )
     }
   }
-  f.use('stone', pale)
-  f.box(0, 5.455, back + 0.02, 2 * slope(5.5) - 0.19, 0.035, 0.04, 0.008)
   laurel(f)
 }
 // A leaf of laurel from stalk to tip: nearly flat, cut steeply at its edge, with a thin rib along it.
@@ -705,10 +768,10 @@ function blade(f: Form, a: P, b: P, w: number, z: number, high: number, bend = 0
   const [ex, ey] = [dx / long, dy / long]
   const n = 10,
     across = [-1, -0.86, -0.12, 0, 0.12, 0.86, 1]
-  const rise = [0, 0.72, 0.8, 1, 0.8, 0.72, 0]
+  const rise = [0, 0.84, 0.88, 1, 0.88, 0.84, 0]
   const at = (i: number, j: number): XYZ => {
     const t = i / n
-    const half = (w / 2) * sin(PI * t ** 0.86) ** 1.05
+    const half = (w / 2) * sin(PI * t ** 0.86) ** 0.78
     const off = across[j] * half + bend * long * sin(PI * t)
     return [
       a[0] + ex * long * t - ey * off,
@@ -720,94 +783,124 @@ function blade(f: Form, a: P, b: P, w: number, z: number, high: number, bend = 0
     for (let j = 0; j < across.length - 1; j++)
       f.quad(at(i, j + 1), at(i, j), at(i + 1, j), at(i + 1, j + 1))
 }
+// Place on the front of a point of the laurel, from a crop of it twice as large again.
+const wreath = (x: number, y: number): P => [
+  0.000884 * x + 0.0000026 * y - 0.74155,
+  0.0000292 * x - 0.000881 * y + 7.1553,
+]
 // Every leaf as it lies on the plate: stalk, tip and width there.
 const leaves: readonly (readonly [number, number, number, number, number, number?])[] = [
-  [500, 430, 562, 185, 78],
-  [480, 495, 604, 300, 92, -0.08],
-  [622, 520, 622, 325, 82],
-  [482, 622, 562, 458, 76, -0.06],
-  [470, 590, 432, 425, 56],
-  [472, 682, 378, 556, 62],
-  [622, 690, 570, 458, 70, -0.05],
-  [642, 652, 704, 474, 62, -0.1],
-  [502, 692, 566, 556, 48],
-  [640, 706, 774, 618, 58, -0.12],
-  [618, 738, 588, 636, 42],
-  [388, 900, 288, 790, 60],
-  [402, 852, 334, 700, 58],
-  [442, 742, 346, 650, 72],
-  [352, 1012, 262, 848, 80],
-  [292, 1042, 234, 895, 50],
-  [242, 1062, 198, 955, 40],
-  [392, 1032, 506, 982, 62, -0.08],
-  [378, 992, 456, 940, 36],
-  [280, 1072, 544, 1150, 84, 0.06],
-  [300, 1086, 404, 1152, 40, 0.08],
-  [622, 1000, 538, 1122, 60],
-  [662, 1000, 606, 1092, 42],
-  [602, 990, 516, 1062, 44],
-  [800, 1052, 548, 1146, 76, -0.06],
-  [812, 1070, 688, 1152, 44, -0.06],
-  [832, 1082, 780, 1160, 44],
-  [860, 1082, 872, 1162, 44],
-  [822, 1020, 846, 815, 72, -0.06],
-  [852, 1032, 884, 895, 54, -0.08],
-  [872, 1062, 936, 958, 50, -0.1],
-  [892, 1092, 962, 1142, 40],
-  [762, 962, 804, 755, 72, -0.08],
-  [768, 990, 688, 930, 40],
-  [702, 1002, 792, 1042, 34],
+  [700, 765, 828, 195, 150, 0.06],
+  [702, 775, 922, 380, 185, -0.02],
+  [978, 805, 930, 445, 130],
+  [680, 925, 628, 625, 95, 0.05],
+  [712, 1075, 528, 815, 115, 0.08],
+  [700, 1005, 846, 675, 118, -0.03],
+  [738, 1115, 857, 875, 86, -0.03],
+  [945, 1085, 858, 685, 118, -0.05],
+  [985, 1025, 1088, 705, 105, -0.08],
+  [968, 1125, 1205, 925, 125, -0.12],
+  [915, 1165, 843, 995, 72],
+  [700, 1135, 465, 1005, 105, 0.06],
+  [600, 1240, 470, 1060, 95, 0.05],
+  [560, 1405, 425, 1105, 105, 0.05],
+  [535, 1485, 360, 1240, 112, 0.05],
+  [555, 1505, 652, 1385, 58],
+  [482, 1655, 325, 1335, 128, -0.03],
+  [355, 1705, 282, 1430, 102, 0.03],
+  [282, 1745, 222, 1550, 76, 0.03],
+  [205, 1805, 168, 1705, 38],
+  [400, 1742, 815, 1912, 112, 0.05],
+  [340, 1798, 565, 1917, 78, 0.02],
+  [522, 1712, 765, 1598, 88, 0.04],
+  [872, 1645, 700, 1772, 82],
+  [918, 1635, 803, 1888, 118, -0.03],
+  [1022, 1635, 912, 1805, 78],
+  [1082, 1655, 1012, 1770, 62],
+  [1252, 1728, 832, 1907, 98, 0.06],
+  [1272, 1768, 1055, 1905, 78, 0.04],
+  [1292, 1800, 1212, 1917, 82],
+  [1392, 1790, 1368, 1922, 84],
+  [1185, 1505, 1238, 1035, 135, -0.12],
+  [1225, 1575, 1328, 1290, 118, -0.12],
+  [1330, 1695, 1396, 1420, 102, -0.08],
+  [1402, 1795, 1466, 1575, 88, -0.08],
+  [1438, 1845, 1535, 1880, 42],
+  [1192, 1490, 1065, 1425, 54, 0.06],
+  [1212, 1565, 1105, 1535, 50],
+  [1175, 1650, 1085, 1610, 44],
 ]
 function laurel(f: Form) {
-  const k = 0.1953 / 127
+  const scale = 0.00088
   leaves.forEach(([x, y, X, Y, w, bend], i) => {
     f.use('stone', 0xc3bdb2, f.vary(0.04))
-    blade(f, crop(x, y), crop(X, Y), 1.4 * w * k, back - sunk + 0.008 + 0.014 * (i % 3), 0.036, bend)
+    blade(
+      f,
+      wreath(x, y),
+      wreath(X, Y),
+      1.08 * w * scale,
+      back - sunk + 0.026 + 0.011 * (i % 3),
+      0.034,
+      bend,
+    )
   })
   const stem = (r: number, ...p: P[]) => {
     f.use('stone', 0xbbb5aa)
     f.tube(
-      soft(p.map(([x, y]): XYZ => [...crop(x, y), back - sunk + 0.045])),
+      soft(p.map(([x, y]): XYZ => [...wreath(x, y), back - sunk + 0.045])),
       (t) => r * (1 - 0.5 * t),
       7,
     )
   }
-  stem(0.018, [128, 1138], [270, 1072], [368, 1002], [408, 850], [446, 745])
-  stem(0.018, [965, 1128], [862, 1062], [762, 978], [640, 958])
-  stem(0.013, [500, 705], [482, 640], [478, 500])
-  stem(0.013, [606, 742], [628, 650], [636, 560])
+  stem(0.018, [140, 1862], [310, 1785], [500, 1655], [632, 1545])
+  stem(0.014, [490, 1645], [540, 1480], [568, 1330], [615, 1200])
+  stem(0.018, [1545, 1892], [1295, 1705], [1160, 1590], [985, 1565])
+  stem(0.012, [735, 1145], [700, 950], [688, 780])
+  stem(0.012, [930, 1155], [965, 980], [976, 800])
   for (const [x, y] of [
-    [690, 945],
-    [672, 985],
-    [735, 1010],
-    [520, 1005],
-    [410, 935],
+    [985, 1595],
+    [945, 1560],
+    [1070, 1515],
+    [1120, 1500],
+    [1242, 1600],
+    [1300, 1660],
+    [820, 1590],
   ]) {
     f.use('stone', 0xc3bdb2)
-    const [u, v] = crop(x, y)
+    const [u, v] = wreath(x, y)
     berry(f, u, v)
   }
-  // The dove, flying to the left, turns its head back to the twig.
-  const z = back + 0.012
+  // The dove, flying to the left, bends its long neck back to the twig over its wing.
+  const z = back - 0.012
   const feather = (a: P, b: P, w: number, up: number, bend: number) => {
-    f.use('stone', 0xc9c2b1, f.vary(0.025))
-    blade(f, crop(...a), crop(...b), 1.45 * w * k, z + up, 0.024, bend)
+    f.use('stone', 0xc5beaf, f.vary(0.025))
+    blade(f, wreath(...a), wreath(...b), w * scale, z + up, 0.02, bend)
   }
-  feather([560, 905], [742, 852], 60, 0, 0.08)
-  feather([570, 895], [790, 812], 56, 0.006, 0.08)
-  feather([575, 880], [818, 742], 58, 0.012, 0.09)
-  feather([560, 850], [700, 770], 54, 0.022, 0.05)
-  feather([560, 840], [745, 728], 52, 0.028, 0.06)
-  feather([550, 830], [792, 662], 54, 0.034, 0.07)
+  // The far wing, then the tail and the near wing before it.
+  feather([890, 1290], [1245, 1075], 120, 0, 0.02)
+  feather([860, 1320], [1262, 1130], 118, 0.005, -0.03)
+  feather([850, 1350], [1255, 1195], 105, 0.01, -0.05)
+  feather([790, 1440], [1180, 1335], 92, 0.004, -0.03)
+  feather([780, 1465], [1090, 1420], 80, 0.008, -0.06)
+  feather([770, 1300], [925, 1215], 70, 0.018, 0.04)
+  feather([765, 1345], [985, 1255], 78, 0.022, 0.02)
+  feather([770, 1390], [1000, 1320], 84, 0.024, -0.02)
   const flesh = (r: (t: number) => number, ...p: P[]) => {
-    f.use('stone', 0xccc5b4)
-    f.tube(soft(p.map(([x, y]): XYZ => [...crop(x, y), z - 0.006])), r, 12)
+    f.use('stone', 0xc7c0b0)
+    f.tube(
+      soft(
+        p.map(([x, y]): XYZ => [...wreath(x, y), z - 0.024]),
+        9,
+      ),
+      r,
+      18,
+    )
   }
   const s = (t: number) => sin(PI * Math.min(0.999, 0.06 + 0.88 * t)) ** 0.7
-  flesh((t) => 0.066 * s(t), [470, 880], [510, 905], [570, 908], [640, 880], [690, 850])
-  flesh((t) => 0.044 - 0.014 * t, [505, 912], [466, 880], [450, 825], [462, 772], [492, 748])
-  flesh((t) => 0.038 * s(t), [470, 756], [500, 742], [532, 744])
-  flesh((t) => 0.014 * (1 - 0.85 * t), [528, 744], [562, 748], [592, 756])
+  flesh((t) => 0.074 * s(t), [690, 1405], [745, 1445], [840, 1450], [940, 1420], [1010, 1385])
+  flesh((t) => 0.062 - 0.036 * t ** 0.7, [735, 1440], [682, 1385], [660, 1300], [664, 1225], [705, 1180])
+  flesh((t) => 0.033 * s(t), [680, 1195], [715, 1170], [765, 1165])
+  flesh((t) => 0.012 * (1 - 0.85 * t), [760, 1166], [810, 1163], [862, 1168])
 }
 function berry(f: Form, x: number, y: number, r = 0.022) {
   f.tube(
@@ -831,9 +924,10 @@ function porch(f: Form) {
       f.use('stone', 0xb5aea3)
       f.box(0, from, 0, 0.07, foot + 0.05 - from, hypot(a[0] - b[0], a[1] - b[1]), 0.006)
     })
-    // Grime lies in the ground of the carving.
-    f.use('stone', 0x8f887b)
-    f.box(s * 1.485, from, face - 0.2, 0.32, foot - from, 0.18)
+    // The carving fills its panel and rises little more than a finger from its ground, which is
+    // hardly darker than the leaves (A47891).
+    f.use('stone', 0x8f887c)
+    f.box(s * 1.485, from, face - 0.1, 0.32, foot - from, 0.196)
     // Column on the second step, with a mast of bronze on it.
     const [x, z] = [s * 1.715, face + 0.02]
     f.use('stone', 0xbab4aa)
@@ -955,13 +1049,13 @@ const limb = (f: Form, at: Site, r: number, ...p: P[]) => {
   f.use('stone', 0xb9b3a8, f.vary(0.03))
   f.tube(
     soft(p.map(([x, y]): XYZ => [...at(x, y), panel + 0.022])),
-    (t) => 1.5 * r * (0.72 + 0.28 * sin(PI * t)),
+    (t) => 1.4 * r * (0.72 + 0.28 * sin(PI * t)),
     9,
   )
 }
 const frond = (f: Form, at: Site, a: P, b: P, w: number, bend = 0.1, up = 0) => {
   f.use('stone', 0xbdb7ad, f.vary(0.04))
-  blade(f, at(...a), at(...b), 1.45 * w, panel + up, 0.056, bend)
+  blade(f, at(...a), at(...b), 1.35 * w, panel + up, 0.056, bend)
 }
 const volute = (
   f: Form,

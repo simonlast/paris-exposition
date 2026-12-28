@@ -1,3 +1,5 @@
+import { lowCourt } from '../../renderer/lowCourt.ts'
+
 // The sunken garden between the Collectionneur and Mulhouse. Plan III of the
 // official report (plate 0016) and the air photograph place its centre, on one axis
 // with the house. A47058S and a front view in La
@@ -5,11 +7,8 @@
 // (median 1.4 px at 2000 px), give the depth, the kerb line, the steps and the
 // centre fountain. The three other sides repeat the north one, as on the plan.
 export const court = {
-  x: -26.15,
-  z: 336.15,
-  floor: -0.458,
-  // Half the square cut out of the esplanade. Hedges stand on its rim.
-  half: 8.2,
+  // The square cut out of the esplanade. Hedges stand on its rim.
+  ...lowCourt,
   // Kerb of one quarter, x and z out from the centre.
   kerb: [
     [1.56, 5.1],

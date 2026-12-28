@@ -7,7 +7,7 @@
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
 on its own side: walls, ground, leaves, and shapes that are newer than the trace. Cells are half a metre wide where
-people walk and grow with the distance. The sun itself is not in it, as its shadows are drawn live. docs/soft-light.md
+people walk and grow with the distance, and dark ones are asked more often. The sun itself is not in it, as its shadows are drawn live. docs/soft-light.md
 says why, src/light/air.ts reads the files.
 """
 import gzip
@@ -32,6 +32,10 @@ PLACES, RAYS = [6, 6, 8, 24], 24
 # In a room the light comes in by a few windows, so its cells are asked more often and with more rays. The finest
 # ones fill it up to the ceiling: a wide cell there is half loft, and made black clouds.
 INDOORS = dict(places=16, rays=64, dark=.003, room=True)
+# Under a roof, in an arcade or a porch most rays end on dark walls too, and few cells beside each other are alike.
+# At Saint-Pons the light on the inner wall strayed by .30 of a stop as it is asked outdoors and by .20 like this.
+# Those are the cells with less light than `under`, where open ground has 1 of the sky alone.
+UNDER, COVERED = .35, dict(places=16, rays=64, dark=.003)
 EYE = 1.62
 
 
@@ -208,7 +212,7 @@ def wanted(level, eyes, x, z, side):
 
 
 def main(eyes, file):
-    from place import around, photo
+    from place import LUMA, around, photo
 
     square = photo.option('square', '')
     if square.startswith('round:'):
@@ -229,6 +233,11 @@ def main(eyes, file):
             total[k[~room]], weight[k[~room]] = lit(at, low[~room], cell, 11 + level, PLACES[level])
             if room.any():
                 total[k[room]], weight[k[room]] = lit(at, low[room], cell, 31 + level, **INDOORS)
+            if cell <= 1:
+                dim = ~room & (weight[k].sum(-1) > 0)
+                dim[dim] = total[k[dim]].sum(1) @ LUMA / weight[k[dim]].sum(-1) < UNDER
+                if dim.any():
+                    total[k[dim]], weight[k[dim]] = lit(at, low[dim], cell, 51 + level, **COVERED)
             a = told(*calm(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6)), keep)
             out[f'level{level}'] = a
             print(f'{cell} m: {len(k)} cells, light', np.round(np.percentile(2 ** (a[..., 0].ravel()[k] / 255 * 12 - 9), [5, 25, 50, 75, 95]), 3), flush=True)

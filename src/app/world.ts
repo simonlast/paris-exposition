@@ -6,6 +6,7 @@ import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
 import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
+import { lightingAfter } from '../light/laterLighting'
 import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
 import { expectShapes } from '../loading/workshop/arrivals.ts'
@@ -25,7 +26,8 @@ import { airWalk, expectAir, loadAir } from '../light/air.ts'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
 import bounceParts from 'virtual:bounce'
-import treesURL from 'virtual:trees'
+import crownParts from 'virtual:crowns'
+import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees } from '../plants/foliage'
@@ -221,7 +223,7 @@ export async function world(
       'trees',
       withEarly(treesURL, (url) => {
         if (url !== treesURL) brought()
-        return grownTrees(url)
+        return grownTrees(url, wholeTrees)
       }),
     ),
   )
@@ -296,11 +298,15 @@ export async function world(
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   // It comes after the shapes of the first picture, and until it is there the leaves have live light. The
-  // door waits for it, so at the gate it goes before the last touch of the shapes.
+  // door waits for that of all trees in view, so at the gate it goes before the last touch of the shapes.
+  // Trees behind the visitor and far to the sides get theirs once the door is open, while the pictures of
+  // the way in fade.
   let leavesDark = true
+  let entered = () => {}
+  const inside = new Promise<void>((done) => (entered = done))
   const leavesLit = opened
     .then((all) => all?.came)
-    .then(loadCrownLight)
+    .then(() => loadCrownLight(crownParts, fromTheGate ? inside : undefined))
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))
   // The door waits for the shapes and for these. So they come as soon as the file of the shapes is on its
@@ -337,7 +343,11 @@ export async function world(
   probe?.begin('assets')
   const green = building.then(() => foliageTexture(renderer, growing))
   green.catch(() => {})
-  const lighting = reverse ? undefined : there('lighting', behind(loadLighting))
+  // The two shops with a light of their own stand far from the gate.
+  const later = fromTheGate && loadLighting === loadWalkLighting
+  const lighting = reverse
+    ? undefined
+    : there('lighting', later ? Promise.resolve(lightingAfter(inside)) : behind(loadLighting))
   lighting?.catch(() => {})
   const [finishes, [gilding]] = await begins
   probe?.end()
@@ -463,28 +473,13 @@ export async function world(
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
   )
-  // The squares that the first pictures want in full come meanwhile too. For that the map has to know how
-  // it lies, and the eye where it stands. The first picture sets both anew.
+  // The squares close by, which the door waits for in full, come meanwhile too. For that the map has to know
+  // how it lies. The first picture lays it out anew.
   if (madeShade && opening) {
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     drawSite(renderer, true)
-    camera.position.set(opening.x, eyeLevel(opening), opening.z)
-    camera.rotation.set(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')
-    camera.aspect = canvas.clientWidth / canvas.clientHeight || 1
-    camera.updateProjectionMatrix()
-    camera.updateMatrixWorld()
-    const seen = shadeInView(
-      site.uniforms,
-      walkLight.sun.clone().normalize(),
-      new T.Frustum().setFromProjectionMatrix(
-        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-      ),
-      camera.position,
-    )
-    const near = seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
-    madeShade.expect([
-      ...new Set([...shadeAround(site.uniforms, camera.position, 48), ...near.map(({ i }) => i)]),
-    ])
+    const eye = new T.Vector3(opening.x, eyeLevel(opening), opening.z)
+    madeShade.expect(shadeAround(site.uniforms, eye, 48))
   }
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
@@ -1294,6 +1289,7 @@ export async function world(
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
     doorShut = false
+    entered()
     // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
     // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
     shows = () => {
@@ -1324,6 +1320,7 @@ export async function world(
     .finally(setFree)
   // Until then only the shade in view is on the line, wherever that is, and no gaps are mended.
   void outlined.then(() => {
+    entered()
     kept?.walked()
     behindDoor = false
     site.only()
@@ -1421,13 +1418,16 @@ export async function world(
     }
     if (!library && shown) return
     // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.
-    const comes = !lens && !!joined?.store()?.arrives()
-    if (asked || (stills++ >= (siteWaits || !shown ? 3000 : 600) && !comes)) return
+    // What the card then still finds missing is asked for piece by piece, so only from there on they count.
+    if (!lens && joined?.store()?.arrives()) stills = 0
+    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = (stills >= 120 && !comes) || (lens ? finished() : !joined?.told()?.missed)
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && !site.fromFiles()
-    if (stills >= answers && fine && !rough() && !waits && shown) {
+    // On a slow line that takes longer than so many pictures. Where there is no room they end all the same.
+    const lacks = lens ? rough() : rough() || plain()
+    if (stills >= answers && fine && !lacks && !waits && shown) {
       if (!lens && opening) note({ ...v }, here)
       return
     }

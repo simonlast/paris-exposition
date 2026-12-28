@@ -19,6 +19,8 @@ export interface Shrub {
   leaf?: number
   density?: number
   colours?: number[]
+  // How far long leaves hang down with their weight, 0 to 1.
+  hang?: number
 }
 export function shrub(
   f: Form,
@@ -35,6 +37,7 @@ export function shrub(
     leaf = 0.05,
     density = 900,
     colours = [0x2f4426, 0x3b5430, 0x486339, 0x587445, 0x6d8656],
+    hang = 0,
   }: Shrub,
 ) {
   const lump = (a: number, t: number) =>
@@ -76,6 +79,7 @@ export function shrub(
     const p = at(a, t, k)
     const rise = t > 1 - crown ? ((t - 1 + crown) / crown) * 1.4 : 0.12
     out.set(Math.cos(a) / rx, rise / Math.max(rx, rz), Math.sin(a) / rz).normalize()
+    out.y -= hang
     blade(f, p, out, leaf * f.vary(0.35), colours)
   }
 }

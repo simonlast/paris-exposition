@@ -398,6 +398,13 @@ fn consider(id:u32){
       return;
     }
   } else if(behind(at,some.ball.w*c.most)){return;}
+  // Most of what stands far off comes as one single piece. Those are written from the end, for 64 of
+  // them to share a group. Each pair is written once at most, so the two never meet.
+  if(some.count==1u){
+    let end=select(arrayLength(&work),look.half,look.go>0u);
+    work[end-1u-atomicAdd(&tally[11],1u)]=vec2u(pair.x,some.first);
+    return;
+  }
   work[atomicAdd(&tally[0],1u)]=vec2u(pair.x,(some.first<<7u)|some.count);
 }`
 const pieces = /* wgsl */ `
@@ -467,6 +474,13 @@ fn need(step:u32,by:f32){
   if(id>=atomicLoad(&tally[0])){return;}
   let some=work[id];
   if(k<(some.y&127u)){consider(some.x,(some.y>>7u)+k);}
+}
+// The chunks of one piece, from the end of the list.
+@compute @workgroup_size(64) fn single(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let id=(g.x+g.y*1024u)*64u+k;
+  if(id>=atomicLoad(&tally[11])){return;}
+  let one=work[select(arrayLength(&work),look.half,look.go>0u)-1u-id];
+  consider(one.x,one.y);
 }
 // Those that the first go left for the second.
 @compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
@@ -619,7 +633,7 @@ const count = /* wgsl */ `
 @group(0) @binding(4) var<storage,read_write> goes:array<u32>;
 ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
-@compute @workgroup_size(1) fn some(){spread(0u,tally[0]);}
+@compute @workgroup_size(1) fn some(){spread(0u,tally[0]);spread(8u,(tally[11]+63u)/64u);}
 // How many each group has, and how many come before those of its kind. Kept here, as a loop
 // that waits for the card's far memory at every step takes it half a millisecond.
 var<workgroup> own_:array<u32,${most}>;
@@ -677,7 +691,7 @@ fn block(g:u32,from_:u32,as_:u32,free:u32){
 @compute @workgroup_size(${lanes}) fn late(@builtin(local_invocation_index) k:u32){
   for(var g=k;g<look.groups;g+=${lanes}u){tally[${header}u+g]=0u;}
   if(k>0u){return;}
-  tally[0]=0u;tally[1]=tally[6];
+  tally[0]=0u;tally[11]=0u;tally[1]=tally[6];
   spread(0u,(tally[7]+63u)/64u);
   spread(4u,(min(tally[8],${mostLeft}u)+63u)/64u);
 }
@@ -956,6 +970,7 @@ export function programs() {
     measure: job(measuring(chunked + copied + standing), 'rrrrw'),
     some: job(count, between, 'some'),
     pieces: job(pieces, chosen),
+    single: job(pieces, chosen, 'single'),
     all: job(count, between, 'all'),
     corners: job(corners, written),
     whole: job(whole, written + 'r'),
@@ -1025,6 +1040,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     ranges: pipe(mine.ranges),
     some: pipe(mine.some),
     pieces: pipe(mine.pieces),
+    single: pipe(mine.single),
     all: pipe(mine.all),
     corners: pipe(mine.corners),
     whole: pipe(mine.whole),
@@ -1037,7 +1053,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     latePieces: pipe(mine.latePieces),
     rest: pipe(mine.rest),
   })
-  type Job = keyof typeof jobs
+  // `single` goes with the lists of `pieces`.
+  type Job = Exclude<keyof typeof jobs, 'single'>
   type Bound = (GPUBuffer | GPUTextureView)[]
   const groupOf = (layout: GPUBindGroupLayout, list: Bound) =>
     device.createBindGroup({
@@ -1234,12 +1251,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
 
   /** Chunks with pieces of a step that has to be drawn from everywhere must not be passed over. */
   function binds(one: Known, s: number) {
-    const { begin, taker, steps: made, lean, here, count } = one.shape
+    const { begin, taker, steps: made, lean, here } = one.shape
     const cr = shapes.real()
-    const from = Math.floor(begin[s] / chunk),
-      to = Math.ceil(begin[s + 1] / chunk)
+    const from = holding(one.shape, begin[s]),
+      to = begin[s + 1] > begin[s] ? holding(one.shape, begin[s + 1] - 1) + 1 : from
     for (let n = from; n < to; n++) {
-      const takers = insideOf(count.length, n).map((i) => taker[i])
+      const takers = insideOf(one.shape, n).map((i) => taker[i])
       const always = takers.some((t) => t < 0 || (here[t] && lean?.[t]))
       cr[12 * (one.chunks + n) + 8] = always
         ? 1e20
@@ -1273,8 +1290,21 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     return [a, b, c, r]
   }
-  const insideOf = (many: number, n: number) =>
-    Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
+  // The coarsest pieces of a shape come first, and nothing takes their place, so their chunk is never
+  // passed over. Others in it would all be looked at too: at the Greek house 45 for each one that
+  // was needed, as there are 100,000 small plants in view. So the others begin a chunk of their own.
+  const chunksIn = ({ begin, count }: Shape) =>
+    Math.ceil(begin[0] / chunk) + Math.ceil((count.length - begin[0]) / chunk)
+  /** In which chunk of its shape a piece is. */
+  const holding = ({ begin: [first] }: Shape, i: number) =>
+    i < first ? Math.floor(i / chunk) : Math.ceil(first / chunk) + Math.floor((i - first) / chunk)
+  /** The pieces in the `n`th chunk of a shape. */
+  function insideOf({ begin: [first], count }: Shape, n: number) {
+    const before = Math.ceil(first / chunk)
+    const from = n < before ? n * chunk : first + (n - before) * chunk
+    const to = Math.min(from + chunk, n < before ? first : count.length)
+    return Array.from({ length: to - from }, (_, k) => from + k)
+  }
   // A shader bends it, so what hides or stands outside is told by balls with room for that. How
   // rough it may be still follows from the shape as it is.
   function bend(one: Known, bends: Bends) {
@@ -1290,7 +1320,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       wide[4 * i + 3] = pr[at] = Math.max(pr[at], r + bends(x, y, z, r))
     }
     for (let n = 0; n < one.many; n++)
-      cr.set(around(wide, 4, insideOf(count.length, n)), 12 * (one.chunks + n))
+      cr.set(around(wide, 4, insideOf(one.shape, n)), 12 * (one.chunks + n))
     parts.change(one.piece, count.length)
     shapes.change(one.chunks, one.many)
     ranges.changed(one.tiles)
@@ -1310,9 +1340,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       piece: parts.add(many),
       step: steps.add(steady),
       chunks: 0,
-      many: Math.ceil(many / chunk),
+      many: chunksIn(shape),
       how: 0,
-      fine: new Float32Array(Math.ceil(many / chunk)),
+      fine: new Float32Array(chunksIn(shape)),
       tiles: new Set(),
     }
     places.add(many)
@@ -1359,14 +1389,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       c = shapes.whole()
     for (let n = 0; n < one.many; n++) {
       const at = 12 * (one.chunks + n)
-      const inside = insideOf(many, n)
+      const inside = insideOf(shape, n)
       const takers = [...new Set(inside.map((i) => taker[i]))]
       const always = takers.includes(-1)
       cr.set(around(ball, 4, inside), at)
       if (!always) cr.set(around(made, 5, takers), at + 4)
       cr[at + 8] = always ? 1e20 : takers.reduce((n, s) => Math.max(n, made[5 * s + 4]), 0)
       one.fine[n] = Math.log2(Math.max(cr[at + 8], 1e-9))
-      c[at + 9] = one.piece + n * chunk
+      c[at + 9] = one.piece + inside[0]
       c[at + 10] = inside.length
     }
     return one
@@ -1387,7 +1417,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let second: ((look: GPUBuffer, last: GPUTextureView) => Record<Job, Bound>) | undefined,
       again: { id: string; groups: Record<string, GPUBindGroup> } | undefined
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
-    const args = make(32, STORAGE | INDIRECT)
+    const args = make(48, STORAGE | INDIRECT)
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     const goes = make(40 * most, STORAGE | INDIRECT)
@@ -1445,6 +1475,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       run('pieces left', secondJobs.latePieces, 'pieces', 16)
       run('some', jobs.some, 'some')
       run('pieces', jobs.pieces, 'pieces', 0)
+      run('single', jobs.single, 'pieces', 32)
       run('all', secondJobs.rest, 'all')
       run('whole', jobs.whole, 'whole', 16)
     }
@@ -1752,7 +1783,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           run('near', (pass) => pass.dispatchWorkgroupsIndirect(nearby!, 4))
         }
         run('some', (pass) => pass.dispatchWorkgroups(1))
-        run('pieces', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+        run('pieces', (pass) => {
+          pass.dispatchWorkgroupsIndirect(args, 0)
+          pass.setPipeline(jobs.single.run)
+          pass.dispatchWorkgroupsIndirect(args, 32)
+        })
         if (how.around) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
         run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
@@ -1946,7 +1981,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           Object.assign(told, {
             frame: at,
             cut: got[1] > mostSeen || got[3] > mostCorners,
-            chunks: got[0],
+            chunks: got[0] + got[11],
             seen: got[1],
             missed: got[2],
             rough: got[4],
