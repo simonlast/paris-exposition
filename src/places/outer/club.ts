@@ -218,7 +218,7 @@ function curtain(f: Form, z: number, top: (x: number) => number) {
   ]) {
     // Each breadth is cut to the arch, its hem behind the iron frame, and the net is gathered in narrow falls.
     const n = 24
-    f.use('cloth', 0x262a2d)
+    f.use('cloth', 0x14181c)
     for (let k = 0; k < n; k++) {
       const at = (i: number): [number, number] => [
         l + ((r - l) * i) / n,

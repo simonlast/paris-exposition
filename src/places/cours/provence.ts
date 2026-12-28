@@ -9,7 +9,7 @@ import { provenceHearth } from './provenceHearth.ts'
 // the garden court A46128S, A46145S and A46192S, the gallery A45649S and
 // A73815X. The north side is on no photograph and follows the plan.
 export const wash = 0xebe6dc // the house
-export const rose = 0xddd0c6 // the court, limewashed with a little pink
+export const rose = 0xd7cfc5 // the court, limewashed with a little pink
 const lime = 0xe6e1d9 // inside the arches
 const pillar = 0xcbcac0 // the columns, a greyer wash
 export const straw = 0xd8ccb5 // the gallery
@@ -19,7 +19,9 @@ const shutter = 0x587565
 const flag = 0x9d978c
 const timber = 0x5b4a3b
 const downpipe = 0xa08c79
-const { floor, court, range, passage, gallery, mas, well } = provence
+// Under the deep eave the boards are nearly black in A46192S, a quarter of the shaded stone below them.
+const sooty = 0x3a3029
+const { floor, court, range, hearth, passage, gallery, mas, well } = provence
 
 type Hole = number[][]
 // An opening with a round head. A sill or the ground closes it below.
@@ -186,7 +188,9 @@ function streetWall(
   }
 }
 
-const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = green) => {
+// The pergolas were a greyer green than the doors, by the sunlit one in A46192S.
+const weathered = 0x666e65
+const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = weathered) => {
   f.use('wood', colour, f.vary(0.06))
   f.bar(a, b, w, d)
 }
@@ -198,7 +202,8 @@ function pergola(f: Form, x0: number, x1: number, near: number, far: number, y: 
   const over = near > far ? 0.42 : -0.42
   for (let i = 0; i <= n; i++) {
     const x = x0 + 0.12 + ((x1 - x0 - 0.24) * i) / n
-    beam(f, [x, y + 0.3, near + over], [x, y + 0.3, far - over], 0.06, 0.1)
+    // Thin laths: from the avenue the sky shows between them.
+    beam(f, [x, y + 0.28, near + over], [x, y + 0.28, far - over], 0.06, 0.055)
   }
 }
 const column = (f: Form, x: number, z: number, y0: number, y1: number, r: number, colour: number) => {
@@ -283,6 +288,34 @@ function stand(f: Form, x: number, y: number, z: number) {
   }
   f.use('mud', 0x5a4a3a)
   f.box(x, y + 0.05, z, 2 * w - 0.04, 0.08, 2 * d - 0.04, 0.01)
+}
+
+// A flower box of four dark boards that stands or hangs on one corner, with a board set back in its
+// front. (x, y) is the middle of the front, which looks to +z before it is turned.
+function cornerBox(f: Form, x: number, y: number, z: number, turn: number, side: number, deep: number) {
+  const t = 0.013,
+    h = (side * Math.SQRT2) / 2,
+    k = h - t * Math.SQRT2
+  const ring = (r: number, d: number): XYZ[] => [
+    [0, r, d],
+    [-r, 0, d],
+    [0, -r, d],
+    [r, 0, d],
+  ]
+  f.at(x, y, z, turn, () => {
+    const [front, inner, sunk, back] = [ring(h, 0), ring(k, 0), ring(k, -0.02), ring(h, -deep)]
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      f.use('wood', 0x6a665b, f.vary(0.1))
+      f.quad(back[i], back[j], front[j], front[i])
+      f.use('wood', 0x837e70, f.vary(0.1))
+      f.quad(front[i], front[j], inner[j], inner[i])
+      f.quad(inner[i], inner[j], sunk[j], sunk[i])
+    }
+    f.use('wood', 0x4d4b45, f.vary(0.12))
+    f.quad(sunk[0], sunk[1], sunk[2], sunk[3])
+    f.quad(back[3], back[2], back[1], back[0])
+  })
 }
 
 function gardenCourt(f: Form) {
@@ -378,7 +411,18 @@ function gardenCourt(f: Form) {
   stand(f, -10.79, ground, -1.05)
   // Dark troughs for the geraniums on both sills.
   f.use('wood', 0x3d3a2f)
-  for (const [l, r] of windows) f.box((l + r) / 2, sill + 0.004, -0.23, r - l - 0.05, 0.17, 0.3, 0.008)
+  for (const [l, r] of windows) {
+    f.box((l + r) / 2, sill + 0.004, -0.27, r - l - 0.05, 0.13, 0.22, 0.008)
+    // Square boxes stand on their corners in a row before them, tip to tip (large scan of A46192S).
+    const n = Math.round((r - l - 0.06) / 0.236),
+      w = (r - l - 0.06) / n
+    for (let i = 0; i < n; i++)
+      cornerBox(f, l + 0.03 + (i + 0.5) * w, sill + w / 2, 0, 3 * f.vary(1) - 3, w * 0.7, 0.24)
+  }
+  // Three more hang among the climbers, on the back range, at the low roof beside it and on the pier by the gallery.
+  cornerBox(f, -9.4, 3.56, -6.82, -12, 0.2, 0.17)
+  cornerBox(f, -8.11, 2.77, -5.5, 24, 0.19, 0.17)
+  cornerBox(f, -5.42, 3.45, -5.85, -20, 0.2, 0.17)
   // Beside the steps up to the gallery.
   facingWest(f, passage.west[0], () => {
     slab(f, rose, square(-2.12, -0.1, 0, low + 0.03), -0.02, 0.36)
@@ -400,16 +444,24 @@ function backRange(f: Form) {
   const west = rooms[0][0],
     apex = 3.12,
     beamed = 4.03
-  const doors = [-15.95, -8.06].map((x) => [x - 0.7, x + 0.7])
+  const doors = [-15.95, -8.06].map((x): [number, number] => [x - 0.7, x + 0.7])
   const outline = [
     [west, 0],
-    ...doors.flatMap(([l, r]) => arch(l, r, 0, apex)),
+    ...arch(...doors[0], 0, apex),
+    // The chamber of the fireplace reaches through the wall.
+    [hearth.x - 2.14, 0],
+    [hearth.x - 2.14, 2.64],
+    [hearth.x + 2.14, 2.64],
+    [hearth.x + 2.14, 0],
+    ...arch(...doors[1], 0, apex),
     [east, 0],
     [east, ridge.y - 0.15],
     [west, ridge.y - 0.15],
   ]
   slab(f, rose, outline, wall - 0.3, 0.3)
-  for (const [l, r] of doors) greenDoor(f, (l + r) / 2, r - l, court.ground, apex, wall - 0.12)
+  for (const [l, r] of doors) greenDoor(f, (l + r) / 2, r - l, court.ground + 0.1, apex, wall - 0.12)
+  f.use('stone', flag)
+  for (const [l, r] of doors) f.box((l + r) / 2, 0, wall, r - l + 0.06, court.ground + 0.1, 0.5, 0.01)
   // Dark rooms behind the glass.
   f.use('plaster', 0x4a4640)
   f.box((west + east) / 2, court.ground, wall - 1.5, east - west - 0.8, 3.4, 0.1)
@@ -451,10 +503,10 @@ function backRange(f: Form) {
     [rooms[1][0] + 0.1, beamed + 0.14, front - 0.15],
     0.24,
     0.24,
-    timber,
+    sooty,
   )
   // Boards close the ceiling behind the beam.
-  f.use('wood', timber, 0.8)
+  f.use('wood', sooty, 0.8)
   f.box(
     (rooms[0][1] + rooms[1][0]) / 2,
     beamed + 0.3,
@@ -501,14 +553,16 @@ function backRange(f: Form) {
       window(f, -x, x === -6.25 ? 1.2 : 1.1, 2.6, x === -6.25 ? 0.45 : 0.5, false),
     )
   // Roof, higher in the middle, falling to the court and to the north.
+  // It stands well out over the corner pier (A46192S).
+  const end = east + 0.66
   const run = eave.z - ridge.z,
     rise = ridge.y - eave.y
   f.at(0, eave.y, eave.z, 0, () =>
-    tileRoof(f, { from: west - 0.25, to: east + 0.32, run, rise, soffit: timber, thick: 0.13 }),
+    tileRoof(f, { from: west - 0.25, to: end, run, rise, soffit: sooty, thick: 0.13 }),
   )
   f.at(0, 4.3, back - 0.35, 180, () =>
     tileRoof(f, {
-      from: -east - 0.32,
+      from: -end,
       to: -west + 0.25,
       run: 4.35,
       rise: ridge.y - 4.3,
@@ -516,31 +570,35 @@ function backRange(f: Form) {
       thick: 0.13,
     }),
   )
-  ridgeTiles(f, [west - 0.28, ridge.y + 0.05, ridge.z], [east + 0.35, ridge.y + 0.05, ridge.z])
+  ridgeTiles(f, [west - 0.28, ridge.y + 0.05, ridge.z], [end + 0.03, ridge.y + 0.05, ridge.z])
   // Rafters show under the eave.
-  for (let x = west + 0.3; x < east; x += 0.62)
-    beam(f, [x, eave.y - 0.17, eave.z - 0.03], [x, ridge.y - 0.17, ridge.z], 0.09, 0.12, timber)
-  f.use('metal', downpipe)
+  for (let x = west + 0.3; x < end; x += 0.62)
+    beam(f, [x, eave.y - 0.17, eave.z - 0.03], [x, ridge.y - 0.17, ridge.z], 0.09, 0.12, sooty)
+  f.use('metal', 0x4a4037)
   f.tube(
     [
       [west - 0.2, eave.y - 0.02, eave.z + 0.07],
-      [east + 0.3, eave.y - 0.02, eave.z + 0.07],
+      [end - 0.02, eave.y - 0.02, eave.z + 0.07],
     ],
     0.055,
     8,
   )
-  const x = (rooms[1][0] + rooms[1][1]) / 2
+  // The copper pipe turns in under the eave and runs down the outer corner of the pier.
+  f.use('metal', 0x6e5a48)
+  const x = rooms[1][1] + 0.235
   f.tube(
     [
-      [x - 0.3, eave.y - 0.03, eave.z + 0.06],
-      [x - 0.28, eave.y - 0.16, eave.z + 0.06],
-      [x - 0.04, eave.y - 0.3, front + 0.06],
-      [x, eave.y - 0.45, front + 0.05],
-      [x, court.ground, front + 0.05],
+      [x + 0.26, eave.y - 0.03, eave.z + 0.06],
+      [x + 0.26, eave.y - 0.16, eave.z + 0.06],
+      [x + 0.2, eave.y - 0.27, eave.z + 0.07],
+      [x + 0.02, eave.y - 0.44, front + 0.05],
+      [x, eave.y - 0.56, front + 0.04],
+      [x, court.ground, front + 0.04],
     ],
     0.042,
     8,
   )
+  for (const y of [1.2, 2.5, eave.y - 0.62]) f.box(x, y, front + 0.04, 0.1, 0.05, 0.1, 0.01)
 }
 
 // Glazed double door under a round head, painted green.
@@ -585,6 +643,66 @@ function greenDoor(f: Form, x: number, w: number, y: number, apex: number, z: nu
 const greenDoorAt = (f: Form, x: number, bearing: number, ...door: [number, number, number, number]) =>
   f.at(x, 0, 0, bearing, () => greenDoor(f, ...door, -0.1))
 
+// Damp has risen in the west wall over the summer and left its salts in two white bands of
+// blooms over a grey foot, and in runs from the pergola down. A46192S.
+function salts(f: Form) {
+  const { thick, arch: pass } = provence.gallery
+  const [l, r, high] = [pass[1], 0, 4.2]
+  const wall = new Color(straw),
+    grey = new Color(0xa39c90),
+    white = new Color(0xf6f3ee)
+  const dot = (i: number, k: number) => {
+    const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
+    return v - Math.floor(v)
+  }
+  const ease = (a: number, b: number, v: number) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+  const mist = (u: number, y: number) => {
+    const [i, k] = [Math.floor(u), Math.floor(y)],
+      [a, b] = [ease(0, 1, u - i), ease(0, 1, y - k)]
+    const low = dot(i, k) * (1 - a) + dot(i + 1, k) * a,
+      top = dot(i, k + 1) * (1 - a) + dot(i + 1, k + 1) * a
+    return low * (1 - b) + top * b
+  }
+  const cloud = (u: number, y: number) =>
+    0.55 * mist(u * 4.1 + 40, y * 4.6) + 0.45 * mist(u * 10.3 + 70, y * 11.1)
+  const band = (y: number, mid: number, half: number) => ease(half, 0.2 * half, Math.abs(y - mid))
+  const tint = (u: number, y: number): XYZ => {
+    // The colour of the wall itself round the edges.
+    const share = ease(high, high - 0.12, y) * ease(l, l + 0.08, u) * ease(r, r - 0.08, u)
+    const sway = 0.12 * (mist(u * 2.3 + 11, 3.5) - 0.5)
+    const upper = band(y, 1.76 + sway, 0.15) * ease(0.34, 0.62, cloud(u, y)),
+      lower = band(y, 1.4 + sway, 0.21) * ease(0.2, 0.62, cloud(u + 9, y)),
+      runs =
+        0.7 *
+        ease(2.9 + 0.9 * mist(u * 5 + 3, 8.5), 4.1, y) *
+        ease(0.5, 0.8, mist(u * 8.7 + 21, y * 0.8))
+    const damp = 0.5 * ease(1.98, 1.65, y + sway) + 0.4 * ease(1.3, 1.12, y)
+    const c = wall.clone().lerp(grey, share * damp * (0.7 + 0.6 * cloud(u + 3, y)))
+    c.lerp(white, 0.9 * share * Math.min(1, upper + lower + runs))
+    return [c.r, c.g, c.b]
+  }
+  f.use('plaster', straw)
+  facingWest(f, thick, () => {
+    const across = 40,
+      up = 56
+    const at = (i: number, k: number): XYZ => [
+      l + ((r - l) * i) / across,
+      floor + ((high - floor) * k) / up,
+      thick + 0.004,
+    ]
+    for (let i = 0; i < across; i++)
+      for (let k = 0; k < up; k++) {
+        const q = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)],
+          c = q.map(([u, y]) => tint(u, y))
+        f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
+        f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
+      }
+  })
+}
+
 function exhibitionGallery(f: Form) {
   const { east, back, north, thick, bays, fin, roof, ends, arch: pass } = gallery
   // West and east walls: tall towards the salons, then stepping down over the gallery.
@@ -613,6 +731,7 @@ function exhibitionGallery(f: Form) {
     )
   side(thick, straw)
   side(east + 0.1, straw, 0.24)
+  salts(f)
   // Shadows are cast by the faces turned away from the sun, and a wall lets a
   // thin line of light into its corner. A second skin inside it stops that.
   facingWest(f, east + 0.02, () =>

@@ -4,7 +4,9 @@ import { between, curve, face, fill, oval, sheet, stroke, type Chart, type Point
 import { britishSite } from './metal.ts'
 import { bays, fountainSill } from './side.ts'
 import { grassPlot } from '../../plants/gardens.ts'
-import { lights } from './plan.ts'
+import { lights, steps } from './plan.ts'
+import { sites } from './garden.ts'
+import { glazedTub } from './vessel.ts'
 
 // The plaster of the British pavilion and what was painted on it. Frame of
 // the entrance: +z out of the door, the river to the left (-x). Measured from
@@ -15,19 +17,14 @@ const plaster = 0xebddc4,
   tan = 0xbfac90,
   bark = 0x8d6f55,
   haze = 0xaab5ad,
-  salmon = 0xa8694c,
+  russet = 0xa5694c,
   sand = 0xd0b68d,
+  honey = 0xdcbd84,
   white = 0xeee3cf,
   sage = 0x9fb5a3
 const both = [-1, 1]
+const tau = 2 * Math.PI
 
-// The corner turns forward in four narrow steps, each deeper than the last.
-const steps = [
-  { x: 3.62, z: 0 },
-  { x: 3.85, z: -0.27 },
-  { x: 4.01, z: -0.66 },
-  { x: 4.1, z: -1.16 },
-]
 const top = 12.4,
   coping = 11.49
 const shoulder = { x: 6.2, z: -3.1, r: 1.35, front: -1.75, back: -10.5 }
@@ -174,8 +171,9 @@ function shell(f: Form) {
 
   // Coping: a thin projecting shelf with a soft nose.
   f.use('plaster', white)
+  // It starts behind the wall, which lies 5 cm deeper along the middle of each side.
   const nose = [
-    [0, coping],
+    [-0.1, coping],
     [0.11, coping],
     [0.135, coping + 0.03],
     [0.135, coping + 0.1],
@@ -454,11 +452,33 @@ function ridge(f: Form) {
         [at(l, z + half, 0.05), at(r, z + half, 0.05), at(r, z - half, 0.05), at(l, z - half, 0.05)],
         up,
       )
+      // Its ribs scatter the sun. No clear pane throws a shadow, so this underside does.
+      f.use('plaster', 0xdfe2dc)
+      face(
+        f,
+        [at(l, z + half, 0.03), at(r, z + half, 0.03), at(r, z - half, 0.03), at(l, z - half, 0.03)],
+        up.clone().negate(),
+      )
     }
     f.use('zinc', 0xb4b2a8)
     sheetOf(l, r, from, last)
   }
   f.box(0, top - 0.02, (near + last) / 2, 0.22, 0.05, near - last, 0.01)
+  // The glass over the front hall, dark from the air. Ribbed like that of the gallery, it lets the
+  // day in and no beam of the sun: A45534 shows the hall behind the open door without a fleck. From
+  // the hall it is an even pale sheet behind the bars. Only a face turned from the sun throws a
+  // shadow, so the underside is what stops the beam.
+  const h = lights.hall
+  const pane = (y: number): [number, number, number][] => [
+    [-h.half, y, h.near],
+    [h.half, y, h.near],
+    [h.half, y, h.far],
+    [-h.half, y, h.far],
+  ]
+  f.use('glaze', 0x5f6866)
+  face(f, pane(11.39), up)
+  f.use('plaster', 0xbfc6c0)
+  face(f, pane(11.37), up.clone().negate())
 }
 
 // Hanging borders under the coping of the shoulders and sides.
@@ -591,32 +611,38 @@ function border(f: Form) {
     waves(f, chart, 0.02, run - 0.05, Math.round(run / 0.6))
   }
 }
-// Running wave over the plinth, blue-grey water under a dark crest.
+// Running wave over the plinth, sage grey under a dark line, traced from the large scan of A45534.
+// Each wave rises slowly towards the door, rolls over in a curl with a bead at its end, and the
+// next one starts under the curl.
 function waves(f: Form, chart: Chart, from: number, to: number, n: number) {
   const step = (to - from) / n
-  const crest = (t: number) => 1.045 + 0.125 * (1 - t) ** 2.2 - 0.02 * Math.sin(Math.PI * t)
+  // Height over the plinth, from the curl of the next wave at 0 to the crest at 1.
+  const height = (q: number) =>
+    1 + (q < 0.35 ? 0.12 + 0.085 * (1 - q / 0.35) ** 2.4 : 0.12 + 0.125 * ((q - 0.35) / 0.65) ** 1.7)
   for (let j = 0; j < n; j++) {
     const a = from + j * step
     const { centre, half } = fountainSill
     const z = shoulder.z - (a + step / 2 - lengths[0] - lengths[1])
     if (chart(a, 1, 0)[0] < -7.4 && Math.abs(z - centre) < half + 0.4) continue
-    f.paint(0xa3b6bb)
+    f.paint(0x8fa198)
     between(
       f,
       chart,
       a,
       a + step,
-      10,
+      14,
       () => 1.002,
-      (t) => crest(t),
+      (t) => height(1 - t),
     )
-    f.paint(0x4c4f4e)
-    const curl = curve(14, (t) => {
-      const q = Math.PI * (1.05 - 1.75 * t),
-        r = 0.082 * (1 - 0.62 * t)
-      return [a + step - 0.012 + r * Math.cos(q) * 0.9 + 0.05, 1.112 + r * Math.sin(q)]
+    f.paint(0x3f4346)
+    const curl = curve(18, (t) => {
+      const w = Math.PI * (0.3 + 1.75 * t),
+        r = 0.056 * (1 - 0.66 * t)
+      return [a - 0.036 + r * Math.cos(w), 1.206 + r * Math.sin(w)]
     })
-    stroke(f, chart, [...curve(10, (t) => [a + step * t * 0.94, crest(t * 0.94)]), ...curl], 0.02)
+    stroke(f, chart, [...curve(16, (t) => [a + step * (1 - t), height(t)]), ...curl.slice(1)], 0.017)
+    const [x, y] = curl.at(-1)!
+    fill(f, chart, oval(x - 0.012, y + 0.004, 0.02, 0.019, 10), 0.004)
   }
 }
 
@@ -637,7 +663,7 @@ function drawing(f: Form) {
     )
   line.push([2.99, y0])
   f.paint(sage)
-  stroke(f, front, line, 0.03)
+  stroke(f, front, line, 0.02)
   for (const s of both) {
     const m: Chart = (x, y, h) => [s * x, y, h]
     f.paint(sage)
@@ -654,18 +680,25 @@ function drawing(f: Form) {
         [3.24, 10.93],
         [3.4, 10.93],
       ],
-      0.028,
+      0.02,
     )
-    for (const i of [0, 1, 2])
+    // Three rectangles inside each other (A45536).
+    for (const i of [1, 2]) {
+      const [l, t] = [3.24 + 0.032 * i, 0.045 * i]
+      const r = 3.41 - 0.032 * i
       stroke(
         f,
         m,
         [
-          [3.29 + 0.035 * i, 10.66],
-          [3.29 + 0.035 * i, 10.87],
+          [l, 10.6 + t],
+          [r, 10.6 + t],
+          [r, 10.93 - t],
+          [l, 10.93 - t],
+          [l, 10.6 + t],
         ],
         0.012,
       )
+    }
     f.paint(ink)
     stroke(
       f,
@@ -678,32 +711,26 @@ function drawing(f: Form) {
           return [3.4 + r * Math.cos(a) * 1.05, 12.17 + r * Math.sin(a)]
         }),
       ],
-      (t) => 0.034 - 0.018 * t,
+      (t) => 0.026 - 0.012 * t,
       0.014,
     )
-    // Front and side face of every step carry one drop.
+    // Front and side face of every step carry one drop, as wide as the face (A45536).
     for (let k = 1; k < steps.length; k++) {
       const { x, z } = steps[k],
-        w = x - steps[k - 1].x
-      dropped(
-        f,
-        (a, y, h) => [s * a, y, z + h],
-        (x + steps[k - 1].x) / 2,
-        Math.min(0.1, w * 0.42),
-        10.44,
-      )
+        inner = steps[k - 1].x
+      dropped(f, (a, y, h) => [s * a, y, z + h], (x + inner) / 2, (x - inner) / 2 - 0.008, 10.44)
     }
     for (let k = 0; k < steps.length; k++) {
       const { x, z } = steps[k],
         back = steps[k + 1]?.z ?? shoulder.front
       const side: Chart = (a, y, h) => [s * (x + h), y, a]
-      if (k < 3) dropped(f, side, (z + back) / 2, Math.min(0.13, (z - back) * 0.36), 10.4)
+      if (k < 3) dropped(f, side, (z + back) / 2, (z - back) / 2 - 0.008, 10.4)
       else {
         // Two long S curves close the row beside the shoulder.
         f.paint(ink)
         for (const [o, l] of [
-          [-0.2, 0.62],
-          [-0.42, 0.52],
+          [-0.33, 0.62],
+          [-0.47, 0.52],
         ])
           stroke(
             f,
@@ -716,27 +743,32 @@ function drawing(f: Form) {
               const a = (Math.PI * 1.7 * (t - 0.7)) / 0.3
               return [z + o - 0.055 + 0.055 * Math.cos(a), 12.36 - l - 0.055 * Math.sin(a)]
             }),
-            (t) => 0.012 + 0.018 * Math.sin(Math.PI * t),
+            (t) => 0.012 + 0.034 * Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 2,
             0.014,
           )
-        dropped(f, side, z - 0.06, 0.05, 10.4)
+        dropped(f, side, z - 0.13, 0.122, 10.4)
       }
     }
   }
 }
 function dropped(f: Form, chart: Chart, c: number, w: number, end: number) {
   const high = 12.36,
-    join = 11.72
+    join = 11.72,
+    // Two cords come together at a small bar and run on side by side to the tassel.
+    neck = Math.min(0.026, w * 0.4)
   f.finish = 'plaster'
-  f.paint(0xcfc7b8)
+  f.paint(0xbfc3b4)
   fill(
     f,
     chart,
     [
       [c - w, high],
       [c + w, high],
-      ...curve(8, (t): Point => [c + w * (1 - t) ** 1.7, high - (high - join) * t]),
-      ...curve(8, (t): Point => [c - w * t ** 1.7, join + (high - join) * t]).slice(1, -1),
+      ...curve(8, (t): Point => [c + neck + (w - neck) * (1 - t) ** 1.7, high - (high - join) * t]),
+      ...curve(8, (t): Point => [c - neck - (w - neck) * t ** 1.7, join + (high - join) * t]).slice(
+        0,
+        -1,
+      ),
     ],
     0.006,
   )
@@ -746,12 +778,25 @@ function dropped(f: Form, chart: Chart, c: number, w: number, end: number) {
       f,
       chart,
       [
-        ...curve(9, (t): Point => [c + s * w * (1 - t) ** 1.7, high - (high - join) * t]),
-        [c + s * 0.004, end + 0.03],
+        ...curve(9, (t): Point => [
+          c + s * (neck + (w - neck) * (1 - t) ** 1.7),
+          high - (high - join) * t,
+        ]),
+        [c + s * 0.006, end + 0.03],
       ],
       0.013,
       0.012,
     )
+  stroke(
+    f,
+    chart,
+    [
+      [c - neck - 0.008, join],
+      [c + neck + 0.008, join],
+    ],
+    0.016,
+    0.014,
+  )
   // Little yoke and a russet tassel.
   stroke(
     f,
@@ -801,6 +846,28 @@ function portal(f: Form) {
       return new T.Color(0xab947a).multiplyScalar(1 + 0.045 * n)
     },
   )
+  // White plinth under the gold on either side, a hand's breadth over the landing (A45534).
+  f.paint(foot)
+  for (const side of both) {
+    const at = (d: number, y: number): XYZ => [side * (2.288 - 0.56 * d), y, -0.901 * d + 0.006]
+    sheet(
+      f,
+      4,
+      1,
+      (u, v) => at(u, 1 + 0.24 * v),
+      (p) => new T.Vector3(-p.x, 0, 0.2),
+    )
+    sheet(
+      f,
+      4,
+      1,
+      (u, v) => {
+        const [x, y, z] = at(u, 1.24)
+        return [x + side * 0.02 * v, y, z]
+      },
+      () => new T.Vector3(0, 1, 0),
+    )
+  }
   // Cream bead on the arris with a sea-green line round it.
   const rim = (d: number, z: number, n = 72) =>
     curve(n, (t): Point => {
@@ -821,8 +888,8 @@ function portal(f: Form) {
     0.055,
   )
 
-  // Screen: cream plaster round the door and its fanlight.
-  f.paint(white)
+  // Screen: cream plaster round the door and its fanlight, warmer than the walls outside.
+  f.paint(0xedd9b0)
   const w = 1.8,
     spring = 6.18
   f.slab(
@@ -846,51 +913,79 @@ function portal(f: Form) {
     const a = (Math.PI * i) / n
     return [rx * Math.cos(a), spring + ry * Math.sin(a)]
   }
-  // Fourteen rays of the sun round the fanlight.
-  const n = 28
-  const ray = (i: number, o = 0) =>
-    i % 2 === 0 ? ring(i, n, 1.5 - o, 2.22 - o * 1.4) : ring(i, n, 1.235 - o * 0.4, 1.885 - o * 0.4)
-  f.paint(salmon)
-  for (let i = 0; i < n; i++)
-    fill(f, screen, [ring(i, n, 1.1, 1.745), ray(i), ray(i + 1), ring(i + 1, n, 1.1, 1.745)], 0.006)
-  f.paint(sand)
-  for (let i = 0; i < n; i++)
-    fill(
-      f,
-      screen,
-      [ring(i, n, 1.1, 1.745), ray(i, 0.05), ray(i + 1, 0.05), ring(i + 1, n, 1.1, 1.745)],
-      0.012,
+  // Thirteen rays of the sun round the fanlight, each with a drawn point and a round valley
+  // beside it, sand inside a russet line. Angles and lengths from the 2,000 px scan of A45534.
+  const quarter = [3, 14.7, 26, 38, 52, 70]
+  const tips = [...quarter, 90, ...quarter.map((a) => 180 - a).reverse()].map((a) => (a * Math.PI) / 180)
+  const flame: Point[] = [],
+    root: Point[] = []
+  for (let i = 0; i < tips.length - 1; i++)
+    for (let j = i ? 1 : 0; j <= 12; j++) {
+      const t = j / 12,
+        a = tips[i] + (tips[i + 1] - tips[i]) * t
+      const out = Math.abs(2 * t - 1) ** 3.4
+      flame.push([(1.2 + 0.24 * out) * Math.cos(a), spring + (1.94 + 0.32 * out) * Math.sin(a)])
+      root.push([1.1 * Math.cos(a), spring + 1.745 * Math.sin(a)])
+    }
+  f.paint(honey)
+  for (let i = 1; i < flame.length; i++)
+    fill(f, screen, [root[i - 1], flame[i - 1], flame[i], root[i]], 0.006)
+  f.paint(russet)
+  stroke(f, screen, flame, 0.036, 0.012)
+  // The painted edge runs up the jamb and on round the arch. Dark cells against the reveal,
+  // then a buff band, a white line and a broad russet zigzag. A tooth is 53 cm high.
+  const teeth = 32,
+    rise = 5.58,
+    arc = curve(60, (t): Point => [
+      1.605 * Math.cos((t * Math.PI) / 2),
+      6.58 + 2.02 * Math.sin((t * Math.PI) / 2),
+    ])
+  const run = [0]
+  for (let i = 1; i < arc.length; i++)
+    run.push(run[i - 1] + Math.hypot(arc[i][0] - arc[i - 1][0], arc[i][1] - arc[i - 1][1]))
+  const long = rise + run[60]
+  const edgeAt = (l: number, out: number): Point => {
+    if (l <= rise) return [1.605 + out, 1 + l]
+    const i = Math.max(
+      1,
+      run.findIndex((v) => v >= l - rise - 1e-9),
+    )
+    const t = (l - rise - run[i - 1]) / (run[i] - run[i - 1])
+    const [a, b] = [0, 1].map((k) => arc[i - 1][k] + (arc[i][k] - arc[i - 1][k]) * t)
+    const n = Math.hypot(a / 1.605 ** 2, (b - 6.58) / 2.02 ** 2)
+    return [a + (out * a) / 1.605 ** 2 / n, b + (out * (b - 6.58)) / 2.02 ** 2 / n]
+  }
+  const zig = (out: number) =>
+    Array.from({ length: teeth + 1 }, (_, i) =>
+      edgeAt((i * long) / teeth, out + (i % 2 ? -0.077 : 0.077)),
     )
   for (const s of both) {
     const m: Chart = (x, y, h) => screen(s * x, y, h)
-    // Zigzag in three colours up the edge and on round the arch.
-    const zig = (o: number): Point[] => {
-      const list: Point[] = []
-      const up = 29
-      for (let i = 0; i < up; i++)
-        list.push([1.655 + o + 0.055 * (i % 2 ? 1 : -1), 1 + (i * (spring - 1)) / up])
-      for (let i = 0; i <= 14; i++) {
-        const r = 0.055 * ((i + up) % 2 ? 1 : -1) + o
-        const a = (Math.PI * i) / 28
-        list.push([(1.655 + r) * Math.cos(a), spring + (2.44 + r * 1.2) * Math.sin(a)])
-      }
-      return list
-    }
-    f.paint(sand)
-    stroke(f, m, zig(0.062), 0.05, 0.008)
-    f.paint(salmon)
-    stroke(f, m, zig(0), 0.042, 0.01)
-    // Russet half discs look out from behind the round column.
-    for (let i = 0; i < 9; i++) {
-      const y = 1.3 + i * 0.543
-      const half = (r: number, h: number) =>
-        curve(14, (t): Point => [1.4 - r * Math.sin(Math.PI * t), y - h * Math.cos(Math.PI * t)])
-      f.paint(salmon)
-      fill(f, m, half(0.17, 0.2), 0.006)
-      f.paint(0xc48e69)
-      fill(f, m, half(0.13, 0.155), 0.011)
-      f.paint(0x8f5844)
-      fill(f, m, half(0.085, 0.11), 0.016)
+    f.paint(0x3f3a37)
+    stroke(
+      f,
+      m,
+      Array.from({ length: 97 }, (_, i) => edgeAt((i * long) / 96, 0.13)),
+      0.12,
+      0.004,
+    )
+    f.paint(honey)
+    stroke(f, m, zig(0.06), 0.08, 0.007)
+    f.paint(0xf4ecdc)
+    stroke(f, m, zig(0.029), 0.02, 0.01)
+    f.paint(russet)
+    stroke(f, m, zig(0), 0.044, 0.012)
+    // Russet ovals behind the lance, an orange light on the side of the zigzag.
+    for (let i = 0; i < 8; i++) {
+      const y = 1.53 + i * 0.54
+      const egg = (r: number, h: number, x = 1.347) =>
+        curve(20, (t): Point => [x + r * Math.cos(tau * t), y + h * Math.sin(tau * t)]).slice(1)
+      f.paint(russet)
+      fill(f, m, egg(0.135, 0.192), 0.006)
+      f.paint(0xd9b27c)
+      fill(f, m, egg(0.115, 0.17), 0.01)
+      f.paint(0x9a5237)
+      fill(f, m, egg(0.083, 0.15, 1.325), 0.014)
     }
     // Scalloped sea-green edge beside the door.
     f.paint(0xc4d3c4)
@@ -914,14 +1009,13 @@ function portal(f: Form) {
 
 // A46152S and A46153S. A red funnel leans out of the wall. Shells in green,
 // white and cobalt sit in it, large and small in turn, and shrink on the way
-// down. The arch below has a rounded frame and a cobalt reveal.
+// down. Their tones were measured beside the ivory in the same shade. The arch below has a rounded frame and a slate grey reveal.
 function niche(f: Form) {
   const { centre, plane } = fountainSill
   const rx = 1.259,
     ry = 2.065,
     spring = 5.85,
-    neck = 4.4,
-    shoulderY = 4.9
+    neck = 5.5
   const at = (x: number, y: number, d: number): XYZ => [-plane - d, y, centre + x]
   // Follow the arch from the head (0) down one side, by angle then height.
   const quarter = 2.75
@@ -932,21 +1026,23 @@ function niche(f: Form) {
           spring + (ry + w * 1.35) * Math.cos((l / quarter) * (Math.PI / 2)),
         ]
       : [rx + w, spring - (l - quarter)]
+  // The rim, fitted to fifteen points of A46152S: an ellipse down to the shoulder, just above the
+  // spring of the arch, then a hollow curve in to the frame.
+  const rim = { x: 1.78, foot: 1.708, y: 5.9, high: 3.12, l: 2.65 }
   const outer = (l: number): Point => {
-    if (l < quarter) {
-      const a = (l / quarter) * (Math.PI / 2)
-      return [1.87 * Math.sin(a), spring + 3.138 * Math.cos(a)]
+    if (l < rim.l) {
+      const a = (l / rim.l) * (Math.PI / 2)
+      const pinch = 0.45 * Math.max(0, l / rim.l - 0.6) ** 2
+      return [rim.x * Math.sin(a) - pinch, rim.y + rim.high * Math.cos(a)]
     }
-    const y = spring - (l - quarter)
-    if (y > shoulderY) return [1.87 - 0.13 * ((spring - y) / (spring - shoulderY)) ** 2, y]
-    const c = Math.min(1, (y - neck) / (shoulderY - neck))
-    return [1.74 - (1.74 - rx - 0.19) * Math.sqrt(Math.max(0, 1 - c * c)), y]
+    const c = Math.max(0, 1 - (l - rim.l) / (end - rim.l))
+    return [rim.foot - (rim.foot - rx - 0.19) * Math.sqrt(1 - c * c), neck + (rim.y - neck) * c]
   }
   const end = quarter + spring - neck
   const lip = (l: number) => {
-    const y = spring - (l - quarter)
-    if (l < quarter || y > shoulderY) return 0.49
-    return 0.09 + 0.4 * ((y - neck) / (shoulderY - neck)) ** 0.7
+    // A46152S from the side: the funnel leans out furthest at its head.
+    if (l < rim.l) return 0.32 + 0.4 * Math.cos((l / rim.l) * (Math.PI / 2)) ** 0.5
+    return 0.09 + 0.23 * Math.max(0, 1 - (l - rim.l) / (end - rim.l)) ** 0.7
   }
   // Point on the splay. The third number lifts it towards the viewer.
   const splay = (s: number, l: number, r: number, h = 0): XYZ => {
@@ -963,13 +1059,13 @@ function niche(f: Form) {
   const outside = (p: T.Vector3) => new T.Vector3(-0.2, p.y > spring ? p.y - spring : 0, p.z - centre)
   f.finish = 'tile'
   for (const s of both) {
-    f.use('plaster', 0x7a4c3f)
+    f.use('plaster', 0x6f5547)
     sheet(f, 60, 3, (u, v) => splay(s, u * end, v), inwards)
     // Cobalt ground that shows between the feet of the shells.
-    f.paint(0x414f82)
-    sheet(f, 50, 2, (u, v) => splay(s, u * 3.55, 0.46 * v, 0.008), inwards)
-    f.paint(0x475e60)
-    sheet(f, 50, 1, (u, v) => splay(s, u * 3.55, 0.46 + 0.12 * v, 0.008), inwards)
+    f.paint(0x5f6488)
+    sheet(f, 50, 2, (u, v) => splay(s, u * 2.55, 0.4 * v, 0.008), inwards)
+    f.paint(0x5d625a)
+    sheet(f, 50, 1, (u, v) => splay(s, u * 2.55, 0.4 + 0.08 * v, 0.008), inwards)
     // Rounded lip, then the plaster back of the hood.
     const n = 72
     const row = Array.from({ length: n + 1 }, (_, i) => {
@@ -977,7 +1073,7 @@ function niche(f: Form) {
         [x, y] = outer(l)
       return at(s * x, y, lip(l))
     })
-    f.use('plaster', 0xa2705c)
+    f.use('plaster', 0x977560)
     f.tube(row, 0.03, 8)
     f.use('plaster', plaster)
     sheet(
@@ -986,7 +1082,7 @@ function niche(f: Form) {
       4,
       (u, v) => {
         const [x, y] = outer(u * end)
-        const flare = 0.02 + 0.09 * v * v
+        const flare = 0.02 + 0.15 * v * v
         const a = Math.min(1, (u * end) / quarter) * (Math.PI / 2)
         return at(s * (x + flare * Math.sin(a)), y + flare * Math.cos(a), lip(u * end) * (1 - v) - 0.004)
       },
@@ -1024,8 +1120,8 @@ function niche(f: Form) {
     // Thin moulding that runs down outside the frame from the neck.
     f.paint(0x9b6a56)
     f.tube([at(s * (rx + 0.215), neck + 0.05, 0.02), at(s * (rx + 0.215), 1.0, 0.02)], 0.022, 6)
-    // Cobalt reveal back to the gilded slats, with a brown shadow gap.
-    f.use('plaster', 0x3a4672)
+    // Slate grey reveal back to the gilded slats, with a brown shadow gap.
+    f.use('plaster', 0x5a5658)
     sheet(
       f,
       44,
@@ -1049,16 +1145,16 @@ function niche(f: Form) {
     )
   }
 
-  // Shells. Where along the arch, half its spread at the foot and the round
-  // end, and whether it is a large green one or a small cobalt one.
+  // Shells. Where along the arch, half its spread at the foot and at the round
+  // end, how far out it reaches, and whether it is a large green one or a small cobalt one.
   const cells: { l: number; foot: number; r: number; reach: number; large: boolean }[] = [
-    { l: 0.8, foot: 0.2, r: 0.29, reach: 0.6, large: false },
-    { l: 1.42, foot: 0.2, r: 0.36, reach: 0.64, large: true },
-    { l: 1.96, foot: 0.16, r: 0.2, reach: 0.58, large: false },
-    { l: 2.38, foot: 0.16, r: 0.25, reach: 0.58, large: true },
-    { l: 2.76, foot: 0.13, r: 0.16, reach: 0.52, large: false },
-    { l: 3.06, foot: 0.12, r: 0.21, reach: 0.56, large: true },
-    { l: 3.46, foot: 0.24, r: 0.25, reach: 0.44, large: true },
+    { l: 0.5, foot: 0.13, r: 0.28, reach: 0.77, large: false },
+    { l: 1.03, foot: 0.17, r: 0.32, reach: 0.75, large: true },
+    { l: 1.44, foot: 0.1, r: 0.17, reach: 0.65, large: false },
+    { l: 1.77, foot: 0.11, r: 0.2, reach: 0.66, large: true },
+    { l: 2.04, foot: 0.09, r: 0.15, reach: 0.6, large: false },
+    { l: 2.28, foot: 0.1, r: 0.17, reach: 0.63, large: true },
+    { l: 2.6, foot: 0.14, r: 0.2, reach: 0.51, large: true },
   ]
   const span = (l: number) => {
     const p = new T.Vector3(...splay(1, l, 0)),
@@ -1067,11 +1163,11 @@ function niche(f: Form) {
   }
   const stretch = (l: number, r: number) =>
     new T.Vector3(...splay(1, l + 0.01, r)).distanceTo(new T.Vector3(...splay(1, l - 0.01, r))) / 0.02
-  const green = new T.Color(0x566b5c),
+  const green = new T.Color(0x626750),
     ivory = new T.Color(0xdfe3d6),
-    teal = new T.Color(0x475e60),
-    cobalt = new T.Color(0x414f82),
-    pale = new T.Color(0x86a097)
+    teal = new T.Color(0x5d625a),
+    cobalt = new T.Color(0x5f6488),
+    pale = new T.Color(0xa2aba0)
   const shellAt = (
     s: number,
     c: { l: number; foot: number; r: number; reach: number; large: boolean },
@@ -1079,7 +1175,7 @@ function niche(f: Form) {
     last: boolean,
   ) => {
     const deep = span(c.l),
-      rc = c.reach - 0,
+      rc = c.reach - c.r / deep,
       wide = stretch(c.l, rc)
     // Round end drawn in metres on the splay, then carried back to l and r.
     const rimAt = (p: number): [number, number] => {
@@ -1108,43 +1204,43 @@ function niche(f: Form) {
         .lerp(c.large ? green : teal, t)
         .multiplyScalar(side)
     })
-    f.paint(0xb79c78)
+    f.paint(0x857558)
     f.tube(
       Array.from({ length: 21 }, (_, i) => dish(i / 20, 1)).map(
         (p) => [p[0] - 0.004, p[1], p[2]] as XYZ,
       ),
-      0.011,
+      0.007,
       5,
     )
   }
   for (const s of both) {
     for (const c of cells) if (!c.large) shellAt(s, c, 0.022, false)
-    cells.forEach((c, i) => c.large && shellAt(s, c, 0.034 + 0.002 * i, i === cells.length - 1))
+    cells.forEach((c, i) => c.large && shellAt(s, c, 0.044 + 0.002 * i, i === cells.length - 1))
   }
-  shellAt(1, { l: 0, foot: 0.32, r: 0.46, reach: 0.55, large: true }, 0.036, false)
+  shellAt(1, { l: 0, foot: 0.2, r: 0.37, reach: 0.8, large: true }, 0.062, false)
 
   // Row of small gilt shells standing on the frame round the head.
-  const count = 19
+  const count = 15
   for (let i = 0; i < count; i++) {
-    const l = ((i - (count - 1) / 2) * 2 * 2.3) / (count - 1),
+    const l = ((i - (count - 1) / 2) * 2 * 1.42) / (count - 1),
       s = l < 0 ? -1 : 1
-    const hw = 0.127
+    const hw = 0.108
     const fan = (p: number, q: number): XYZ => {
       const a = Math.PI * p
-      const m = l - hw * Math.cos(a) * (0.35 + 0.65 * q) * 1
-      const rise = 0.02 + 0.19 * q * (0.3 + 0.7 * Math.sin(a))
+      const m = l - hw * Math.cos(a) * (0.72 + 0.28 * q)
+      const rise = 0.005 + 0.165 * q * (0.3 + 0.7 * Math.sin(a))
       return splay(
         m < 0 ? -1 : 1,
         Math.abs(m),
         rise / span(Math.abs(m)),
-        0.05 + 0.02 * Math.sin(a * 7) ** 2 * q * 0.4,
+        0.082 + 0.02 * Math.sin(a * 7) ** 2 * q * 0.4,
       )
     }
     f.use('plaster')
     sheet(f, 14, 3, fan, inwards, (p, q) =>
-      new T.Color(0xb39a5e).multiplyScalar((0.82 + 0.2 * Math.cos(p * Math.PI * 14)) * (0.8 + 0.3 * q)),
+      new T.Color(0xd2bf8e).multiplyScalar((0.82 + 0.2 * Math.cos(p * Math.PI * 14)) * (0.8 + 0.3 * q)),
     )
-    f.paint(0xd8c79a)
+    f.paint(0xe2d3aa)
     f.tube(
       Array.from({ length: 13 }, (_, k) => fan(k / 12, 1)),
       0.009,
@@ -1297,13 +1393,69 @@ export function britishRidge() {
   return f
 }
 
+// White irons that hold each mast to the wall, a metre and a half under the coping: a collar with
+// a broad disc in front, and two rods that end in forks (A46152S, A45536).
+function clasps(f: Form) {
+  const y = 0.87 * coping
+  for (const s of both)
+    for (const z of [-4.3, -9.7]) {
+      const mast = s * 7.83
+      f.use('metal', 0xe8e5dc)
+      f.lathe(
+        mast,
+        z,
+        [
+          [y - 0.05, 0.08],
+          [y - 0.045, 0.1],
+          [y + 0.045, 0.1],
+          [y + 0.05, 0.08],
+        ],
+        14,
+      )
+      f.tube(
+        [
+          [mast + s * 0.09, y, z],
+          [mast + s * 0.095, y, z],
+          [mast + s * 0.125, y, z],
+          [mast + s * 0.13, y, z],
+        ],
+        (t) => (t > 0.02 && t < 0.98 ? 0.165 : 0.001),
+        18,
+      )
+      // One rod above the other. Both run along the wall towards the street and end in a fork.
+      const along = 0.75
+      const wall = s * (shoulder.x + shoulder.r - 0.01)
+      for (const e of [-1, 1]) {
+        f.tube(
+          [
+            [mast, y + e * 0.09, z],
+            [wall, y + e * 0.09, z + along],
+          ],
+          0.022,
+          6,
+        )
+        for (const d of [-1, 1])
+          f.tube(
+            [
+              [wall + s * 0.035, y + e * 0.09, z + 0.88 * along],
+              [wall, y + e * 0.09 + d * 0.07, z + along + 0.03],
+            ],
+            0.015,
+            5,
+          )
+      }
+    }
+}
+
 export function britishBody() {
   const f = new Form(76)
   shell(f)
   gallery(f)
   border(f)
+  clasps(f)
   drawing(f)
   portal(f)
   niche(f)
+  for (const [x, z, , , vessel] of sites) if (vessel === 'blue') glazedTub(f, x, z, -90)
   return f
 }

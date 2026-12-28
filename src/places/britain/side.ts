@@ -18,11 +18,31 @@ const path = (n: number, at: (t: number) => T.Vector3) =>
 const frame = (centre: number, plane: number) => (x: number, y: number, d: number) =>
   new T.Vector3(-plane - d, y, centre + x)
 
+// A turned piece: pairs of height and radius, handed to `put` as offsets from its own axis.
+function turned(
+  mold: Mold,
+  profile: number[][],
+  put: (x: number, y: number, d: number) => T.Vector3,
+  n = 6,
+) {
+  for (let i = 1; i < profile.length; i++) {
+    const point = (k: number, [y, r]: number[]) =>
+      put(r * Math.sin((k * tau) / n), y, r * Math.cos((k * tau) / n))
+    mold.span(n, (k) => [point(k, profile[i - 1]), point(k, profile[i])])
+  }
+}
+
 function bay(m: Colours, glass: Mold, centre: number, plane: number) {
   const at = frame(centre, plane)
-  const metal = layer(m, 0x625649),
-    gilt = layer(m, 0x745b4c),
-    amber = layer(m, 0xc6ad80),
+  // Tones from the 2,000 pixel scan of A46152S, each against the wall beside it.
+  const metal = layer(m, 0x47382f),
+    gilt = layer(m, 0x7c5e49),
+    amber = layer(m, 0x9a8f72),
+    trim = layer(m, 0xcbc7ba),
+    dark = layer(m, 0x2c2824),
+    // The spear and the crown over the arch, both paler than the frames in A46152S.
+    spear = layer(m, 0xced0cc),
+    crest = layer(m, 0xcfb091),
     wall = layer(m, plaster),
     ledge = layer(m, pale)
   const w = 0.9,
@@ -89,12 +109,29 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
   // The paired stiles wave below the transom, then turn inwards.
   for (const s of signs) {
     const post = (t: number) =>
-      at(s * (0.514 + 0.029 * Math.sin(t * 5 * Math.PI)), sill + 3.362 * t, -0.038)
-    gilt.cord(path(24, post), 0.043, 5)
-    for (let j = 1; j <= 5; j++) {
-      const p = post(j / 5)
-      amber.cord([p.clone().setY(p.y - 0.016), p.clone().setY(p.y + 0.016)], 0.054, 5)
-    }
+      at(s * (0.514 + 0.045 * Math.sin(t * 7 * Math.PI)), sill + 3.18 * t, -0.038)
+    gilt.cord(path(24, post), 0.037, 5)
+    // A turned cap under the transom, paler than the stile.
+    turned(
+      amber,
+      [
+        [3.18, 0.037],
+        [3.187, 0.056],
+        [3.206, 0.056],
+        [3.215, 0.04],
+        [3.235, 0.046],
+        [3.275, 0.072],
+        [3.305, 0.066],
+        [3.32, 0.045],
+      ],
+      (x, y, d) => at(s * 0.514 + x, sill + y, d - 0.038),
+    )
+    // A thin rod close to the reveal, with hardly any wave.
+    gilt.cord(
+      path(14, (t) => at(s * (0.846 + 0.007 * Math.sin(t * 7 * Math.PI)), sill + 3.32 * t, -0.07)),
+      0.012,
+      3,
+    )
     const band = (u: number, h: number, d: number) => at(s * u, h, d)
     for (const side of [-0.021, -0.103]) {
       gilt.span(
@@ -114,52 +151,81 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
       s < 0,
     )
     gilt.cord([band(0.514, 5.255, -0.053), band(0.514, 5.369, -0.053)], 0.073, 6)
-    const stem = (t: number) => band(0.086 + 0.555 * (1 - t) ** 2, 5.369 + 0.853 * t, -0.073)
-    gilt.cord(path(12, stem), 0.035, 5)
-    const curl = (u: number, h: number, r: number) =>
-      gilt.cord(
+    const stem = (t: number) => band(0.155 + 0.43 * (1 - t) ** 1.6, 5.369 + 0.8 * t, -0.073)
+    gilt.cord(path(10, stem), 0.03, 5)
+    // The stem rolls over inwards into a tall oval, and ends in a round scroll on the transom.
+    const curl = (mold: Mold, u: number, h: number, rx: number, ry: number, from: number, way: number) =>
+      mold.cord(
         path(16, (t) => {
-          const a = t * 1.23 * tau,
-            radius = r * (1 - 0.74 * t)
-          return band(u + Math.cos(a) * radius, h + Math.sin(a) * radius, -0.073)
+          const a = from + way * t * 1.45 * tau,
+            k = 1 - 0.68 * t
+          return band(u + Math.cos(a) * rx * k, h + Math.sin(a) * ry * k, -0.073 + 0.012 * t)
         }),
-        0.016,
+        0.019,
         4,
       )
-    curl(0.553, 5.459, 0.111)
-    curl(0.041, 6.153, 0.088)
-    // Shadowed side ties and a slender criss-cross against each reveal.
-    metal.cord([band(0.892, sill, -0.008), band(0.892, 5.823, -0.008)], 0.023, 4)
-    for (const h of [5.779, 6.645]) metal.cord([band(0.888, h, 0.009), band(0.97, h, -0.005)], 0.012, 4)
-    for (const sign of signs)
-      metal.cord(
-        path(6, (t) => band(0.928 + sign * 0.041 * Math.cos(t * 6 * Math.PI), 5.779 + 0.866 * t, 0.008)),
-        0.009,
-        4,
+    curl(gilt, 0.092, 6.165, 0.063, 0.12, 0, 1)
+    curl(amber, 0.483, 5.462, 0.1, 0.09, 0, 1)
+    // Thin shoots fan out of the stem's foot towards the reveal.
+    for (let j = 0; j < 4; j++)
+      gilt.cord(
+        path(4, (t) =>
+          band(0.56 + (0.24 - 0.05 * j) * t, 5.42 + (0.2 + 0.08 * j) * Math.sin(1.9 * t), -0.08),
+        ),
+        0.01,
+        3,
       )
+    // A pale strip stands along the opening with a dark slot behind it. On it a wire runs up in waves.
+    const [low, high] = [sill - 0.03, 5.8]
+    const section = [
+      [0.9, 0],
+      [0.902, 0.022],
+      [0.972, 0.022],
+      [0.974, 0],
+    ]
+    for (let k = 1; k < section.length; k++)
+      trim.span(
+        1,
+        (i) => [
+          band(section[k - 1][0], i ? high : low, section[k - 1][1]),
+          band(section[k][0], i ? high : low, section[k][1]),
+        ],
+        s > 0,
+      )
+    trim.span(1, (i) => [band(i ? 0.972 : 0.902, high, 0), band(i ? 0.972 : 0.902, high, 0.022)], s > 0)
+    dark.span(1, (i) => [band(0.974, i ? high : low, 0.014), band(1.006, i ? high : low, 0.014)], s > 0)
+    amber.cord([band(0.945, high, 0.012), band(0.945, high + 0.14, 0.012)], 0.02, 5)
+    metal.cord(
+      path(32, (t) => band(0.945 + 0.03 * Math.cos(t * 8 * Math.PI), high + 0.12 + 0.82 * t, 0.012)),
+      0.008,
+      3,
+    )
   }
   // Central pale spear over the curls and the five-lobed metal crown.
-  const ornament = [
-    [6.092, 0.013],
-    [6.255, 0.073],
-    [6.363, 0.113],
-    [6.391, 0.059],
-    [6.448, 0.096],
-    [6.478, 0.062],
-    [6.535, 0.089],
-    [6.594, 0.052],
-    [6.633, 0.007],
-  ]
-  for (let i = 1; i < ornament.length; i++) {
-    const point = (k: number, j: number) =>
-      at(
-        ornament[j][1] * Math.sin((k * tau) / 8),
-        ornament[j][0],
-        -0.067 + ornament[j][1] * 0.55 * Math.cos((k * tau) / 8),
-      )
-    amber.span(8, (k) => [point(k, i - 1), point(k, i)])
-  }
-  gilt.cord(
+  turned(
+    spear,
+    [
+      [5.98, 0.008],
+      [6.15, 0.03],
+      [6.3, 0.066],
+      [6.385, 0.096],
+      [6.405, 0.06],
+      [6.45, 0.088],
+      [6.475, 0.052],
+      [6.53, 0.07],
+      [6.56, 0.036],
+      [6.64, 0.03],
+      [6.72, 0.004],
+    ],
+    (x, y, d) => at(x, y, d * 0.55 - 0.067),
+  )
+  // Its tail swings to one side below the curls.
+  spear.cord(
+    path(12, (t) => at(0.13 * t * t * t - 0.012 * Math.sin(Math.PI * t), 6.05 - 0.34 * t, -0.067)),
+    0.014,
+    5,
+  )
+  crest.cord(
     path(10, (t) => at((t - 0.5) * 0.61, 7.029 + 0.032 * Math.sin(t * Math.PI), 0.021)),
     0.025,
     4,
@@ -176,7 +242,7 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
       [0, 0.049, 0.164, 0.071],
       [0.164, 0.071, h - 7.01, 0.008],
     ])
-      gilt.span(n, (k) => [atTip(k, y0, r0), atTip(k, y1, r1)], true)
+      crest.span(n, (k) => [atTip(k, y0, r0), atTip(k, y1, r1)], true)
   }
 }
 
@@ -186,8 +252,9 @@ export const fountainSill = { centre: -6.8, plane: 7.5, half: 1.343, inset: 0.35
 
 function niche(m: Colours) {
   const at = frame(fountainSill.centre, fountainSill.plane)
-  const gold = layer(m, 0xc9a465),
-    inside = layer(m, 0x604420)
+  // Pale as straw beside the sunlit wall in A46152S.
+  const gold = layer(m, 0xdfc08c),
+    inside = layer(m, 0x966d40)
   const rx = 1.259,
     spring = 5.85,
     ry = 2.065
@@ -256,7 +323,7 @@ export function britishSide(scene: T.Scene) {
     glass = new Mold()
   for (const z of bays) bay(m, glass, z, britishSite.d / 2)
   niche(m)
-  // A45536 and the August views show two contrasting wavy flutes on
+  // A45536 and the August views show slender wavy flutes, duller than the mast, on
   // the lower reaches of the south masts. Hidden profiles are inferred.
   for (const s of signs) {
     const at = frame(-7 + s * 2.7, 7.83)
@@ -265,10 +332,10 @@ export function britishSide(scene: T.Scene) {
         const a = (j * tau) / 5 + 0.31 * Math.sin(t * 5 * Math.PI)
         return at(0.096 * Math.sin(a), 0.531 + t * 1.487, 0.096 * Math.cos(a))
       }
-      layer(m, 0xbfa275).cord(path(19, point), 0.024, 4)
+      layer(m, 0x75695a).cord(path(28, point), 0.012, 5)
     }
     const ring = (t: number) => at(0.094 * Math.cos(t * tau), 2.02, 0.094 * Math.sin(t * tau))
-    layer(m, 0x917250).cord(path(12, ring), 0.024, 5)
+    layer(m, 0x6f4f3b).cord(path(16, ring), 0.013, 6)
   }
   const pane = new T.MeshStandardMaterial({
     color: 0x534c47,

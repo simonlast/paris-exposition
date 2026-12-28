@@ -53,6 +53,7 @@ for (let k = 0; k < 4; k++) {
   for (const s of [-1, 1]) {
     garden.push(at((plinth.from + 7.05) / 2, s * 1.79, 0.45, 7.05 - plinth.from))
     garden.push(at(half + 0.34, s * 5.35, 6.8, 0.6))
+    if (!k) garden.push(at(court.wall.at - 0.2, 0, 3.2, 0.7), at(half + 0.34, 0, 3.9, 0.6))
     if (k !== 2)
       for (const u of [-1, 1]) garden.push(at(pergola.at + u * pergola.deep, s * pergola.span, 0.5, 0.5))
   }
@@ -112,7 +113,7 @@ export const solids: Record<string, Solid[]> = {
     own(5.5, -4.6, 2.9, 0.1),
     own(5.5, 4.3, 2.9, 0.1),
     ...[-1, 1].flatMap((s) => [
-      own(-0.2, s * 5.095, 4.6, 3.1),
+      own(-0.2, s * 5.095, 6, 3.1),
       own(2.315, s * 3.485, 3.43, 0.2),
       own(4.02, s * 1.895, 0.2, 0.55),
       own(4.02, s * 3.575, 0.2, 0.55),

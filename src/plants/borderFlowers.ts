@@ -487,8 +487,8 @@ export function youngStandard(w: Weave) {
 // leaves to the ground and a few flowers.
 export function lowRose(w: Weave) {
   w.limp = true
-  const dark: Rgb = [0.05, 0.084, 0.036],
-    fresh: Rgb = [0.17, 0.22, 0.092],
+  const dark: Rgb = [0.036, 0.056, 0.031],
+    fresh: Rgb = [0.105, 0.132, 0.068],
     young: Rgb = [0.19, 0.13, 0.07],
     bark: Rgb = [0.12, 0.14, 0.065]
   const canes = 5 + (w.seed % 3)

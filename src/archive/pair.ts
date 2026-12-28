@@ -104,6 +104,8 @@ export function pair(
     before.clear()
     zoom = 1
     cx = cy = 0.5
+    // Somebody waits for it, and the scene has much on the line.
+    photo.fetchPriority = 'high'
     photo.src = photoPath(m)
     there = false
     const comes = () => {

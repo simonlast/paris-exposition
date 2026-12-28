@@ -7,7 +7,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
+import { atOnce, fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -38,6 +38,7 @@ export type Ask =
   | { looks: true }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
+  | { leave: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
   | { rest: true }
   | { known: Steps }
@@ -187,7 +188,7 @@ async function bringLikely() {
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
+let goal: { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController } | undefined
 let release = () => {}
 const released = new Promise<void>((done) => (release = done))
 /** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
@@ -243,6 +244,18 @@ let looks = () => {}
 const plainest = 6 * 2 ** 20
 // Last in it is what keeps a bamboo from looking like a star. One walks before one sees that.
 const withoutLooks = 14.5 * 2 ** 20
+// Whoever leaps from the door lands beside such plants. Some hundred single steps share the line then,
+// so the end of the file took 18 s where alone it takes half a second. While it comes only a few go
+// beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
+const beside = 6,
+  briefly = 3000
+const inFront: typeof fetch = (url, init = {}) => {
+  const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
+  if (from < withoutLooks) return fetch(url, init)
+  fetched.atATime(beside)
+  setTimeout(() => fetched.atATime(Infinity), briefly)
+  return fetch(url, { ...init, priority: 'high' })
+}
 async function outline(file: string) {
   onLine++
   try {
@@ -252,7 +265,7 @@ async function outline(file: string) {
       file,
       await store,
       { priority: 'low' },
-      inTwo(plainest, rest, thenInTwo(withoutLooks, walks)),
+      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, inFront)),
     )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
@@ -261,6 +274,7 @@ async function outline(file: string) {
     if (!outlines) post({ steps: new Map(), of: 0 })
     console.warn(`No file of outlines: ${error}`)
   } finally {
+    fetched.atATime(Infinity)
     onLine--
   }
 }
@@ -272,7 +286,7 @@ async function goTo(place: string, of: number, later = false) {
     const { signal } = mine.stop
     await rush
     const line = later ? inTwo(picture, released) : fetch
-    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
+    const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
@@ -284,6 +298,7 @@ async function goTo(place: string, of: number, later = false) {
     if (last >= 0) await all.part(last)
     post({ complete: of })
     await all.whole
+    mine.whole = true
   } catch (error) {
     // Its shapes come block by block.
     if (goal === mine) console.warn(`No file of a place: ${error}`)
@@ -332,6 +347,13 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
+  if ('leave' in data) {
+    // What has come whole is still taken up from here.
+    if (goal?.whole) return
+    goal?.stop.abort()
+    goal = undefined
+    return
+  }
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)

@@ -2,18 +2,20 @@ import { chair } from '../../kit/furniture/index.ts'
 import { fountainSill } from './side.ts'
 import { lobby, portal } from './portal.ts'
 import type { StandardPlanting } from '../../plants/clippedCrown.ts'
+import { grow } from '../../plants/bedding.ts'
 import { britishArms } from './arms.ts'
 import { beam, both, box, drum, group, groundForm, oval, trim, relief } from '../../kit/kit.ts'
 import type { Place } from '../../world/model.ts'
-import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
+import { britishPots, pillars, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
 export { britishTrees } from './garden.ts'
 import * as T from 'three'
+import { vesselSoil } from './vessel.ts'
 
 // Easton & Robertson, Architects' Journal, 20 Aug 1924 pp. 266 and 269.
 // Use the competition plan for the broad hall and narrower gallery. A45534
 // and A45536 supersede the competition rendering for the entrance itself.
 const plaster = 0xf2e9d9,
-  bronze = 0x70553d,
+  bronze = 0x7c5b44,
   gilt = 0xc19a60,
   base = 0xded4c2,
   lead = 0x3a3735
@@ -108,37 +110,32 @@ function verge() {
     }
   })
 }
+const rose = 0xe2cbb4
 function standards() {
-  for (const [x, z, , , vessel] of sites) {
+  for (const [x, z, , , vessel] of [...sites, ...pillars]) {
     const floor = vessel === 'sill' ? 1 : 0
-    group(x, floor, z, vessel === 'crate' ? 35 : 0, () => {
+    const turn = vessel === 'crate' ? 35 : vessel === 'sill' && x < 0 ? 40 : 0
+    group(x, floor, z, turn, () => {
       if (vessel === 'blue') {
-        box(0, 0, 0, 0.54, 0.37, 0.54, base)
-        drum(0, 0.37, 0, 0.32, 0.05, 0x506065, 8)
-        drum(0, 0.42, 0, 0.36, 0.37, 0x758c9c, 8, 1.1)
-        drum(0, 0.455, 0, 0.376, 0.046, 0x617784, 8)
-        drum(0, 0.753, 0, 0.402, 0.037, 0x627e90, 8)
-        drum(0, 0.79, 0, 0.401, 0.068, 0x9aaeb6, 8)
-        for (let i = 0; i < 8; i++) {
-          group(0, 0, 0, i * 45, () => {
-            box(0, 0.509, 0.351, 0.237, 0.212, 0.017, 0x829daa, 0, 0.083)
-            box(0, 0.561, 0.361, 0.073, 0.084, 0.012, 0x9bb2bb, 0, 0.083, Math.PI / 4)
-          })
-        }
-        drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
+        // The glazed tub itself is in vessel.ts and stands with the plaster in body.ts.
+        drum(0, vesselSoil, 0, 0.318, 0.02, 0x372b22, 8)
       } else if (vessel === 'sill') {
-        // A45534 and A45536 constrain the rim to about 0.55 m across
-        // the flats. The back corners must also clear the splayed reveal.
-        drum(0, 0, 0, 0.26, 0.35, 0x665952, 4, 1.286)
-        drum(0, 0.35, 0, 0.342, 0.043, 0x999082, 4)
-        drum(0, 0.393, 0, 0.375, 0.043, 0xe3d9bd, 4)
-        drum(0, 0.432, 0, 0.321, 0.008, 0x382d24, 4)
-        drum(0, 0.025, 0, 0.275, 0.026, 0xa79580, 4)
+        // A square chest of lead grey, .52 m across the rim, on the scan of A45534: pale lip,
+        // black band, a body drawn in towards the foot and a rose on every face. The left one
+        // stands turned, so two of its faces show.
+        drum(0, 0.03, 0, 0.312, 0.05, 0x757575, 4)
+        drum(0, 0.075, 0, 0.3, 0.255, 0x7f7f80, 4, 1.13)
+        drum(0, 0.33, 0, 0.35, 0.058, 0x3f3e42, 4)
+        drum(0, 0.386, 0, 0.368, 0.05, 0xe3d9bd, 4)
+        drum(0, 0.434, 0, 0.321, 0.008, 0x382d24, 4)
         for (const side of [0, 90, 180, 270])
           group(0, 0, 0, side, () => {
-            box(0, 0.205, 0.224, 0.093, 0.093, 0.018, base, 0, 0.14, Math.PI / 4)
-            box(0, 0.227, 0.238, 0.052, 0.052, 0.017, bronze, 0, 0.14, Math.PI / 4)
-            box(0, 0.115, 0.208, 0.021, 0.099, 0.018, base, 0, 0.14)
+            for (const s of both) box(0.158 * s, 0, 0.2, 0.12, 0.04, 0.03, 0x757575)
+            for (let i = 0; i < 6; i++) box(-0.19 + 0.076 * i, 0.312, 0.236, 0.05, 0.03, 0.012, 0x3f3e42)
+            for (const s of both) box(0.024 * s, 0.31, 0.25, 0.036, 0.036, 0.016, rose, 0, 0, 0.6)
+            box(0, 0.225, 0.236, 0.062, 0.062, 0.018, rose, 0, 0.07, Math.PI / 4)
+            box(0, 0.244, 0.246, 0.03, 0.03, 0.012, 0x7f7f80, 0, 0.07, Math.PI / 4)
+            box(0, 0.17, 0.226, 0.022, 0.07, 0.016, rose, 0, 0.07, 0.15)
           })
       } else {
         box(0, 0.046, 0, 0.495, 0.426, 0.495, 0xba9d69)
@@ -162,10 +159,27 @@ export function britishPlanting(plant: StandardPlanting) {
     'Britain',
     sites.map(([, , top, width, vessel], i) => {
       const { x, z } = britishPots[i]
-      const soil = vessel === 'blue' ? 0.835 : vessel === 'sill' ? 1.432 : 0.476
+      // Each just inside its cap of earth.
+      const soil = vessel === 'blue' ? vesselSoil : vessel === 'sill' ? 1.436 : 0.476
       return { x, z, top, width, height: height(width, vessel), angle: 2.72 * i + 1.67045, soil }
     }),
   )
+  // Two leaders to each, one shorter, so the pillar thins out to a loose tip.
+  pillars.forEach(([, , top, width], i) => {
+    const { x, z } = britishPots[sites.length + i]
+    const [y, wide] = [0.476, width / 1.9]
+    grow(
+      'laurel',
+      [1, 0.7].map((share, k) => ({
+        x: x + 0.05 * k,
+        y,
+        z: z - 0.04 * k,
+        size: wide * (0.8 + 0.35 * k),
+        height: ((top - y) / 2.4) * share,
+        turn: 2 * i + 3 * k,
+      })),
+    )
+  })
 }
 
 function entrance() {

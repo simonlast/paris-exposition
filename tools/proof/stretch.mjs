@@ -1,7 +1,7 @@
 // The bars of the stretch, measured as a visitor meets them: on a published site, full screen, on a line of
 // 100 Mbit/s, from the film of what the page shows. What each number means: docs/proof.md, "The stretch".
 //   node tools/proof/stretch.mjs --url=https://…  [--only=visit,photos,places,walk,shadows] [--some=3] [--file=others.json]
-//        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1]
+//        [--mbits=100] [--ratio=2] [--out=.test/stretch] [--name=54.1] [--steps]
 import { chromium } from 'playwright'
 import { createServer, connect } from 'node:net'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -95,6 +95,12 @@ async function open(visitor) {
   // What came until then, and what for: file, part of it, milliseconds since the start.
   writeFileSync(join(out, `files-${++visits}.json`), JSON.stringify(files))
   await page.click('#poster')
+  // Whoever is held back at the edge of those pictures goes in on a rougher one, and doesn't wait for the
+  // last detail. They reach 1.2 m to the side, once they know how far away all is.
+  if (process.argv.includes('--steps')) {
+    await page.keyboard.down('d')
+    void wait(7000).then(() => page.keyboard.up('d').catch(() => {}))
+  }
   // Until then the pictures of the view all round hang before the scene.
   await page.waitForSelector('#outlook', { state: 'detached' })
   const seconds = (at) => +((at - begun) / 1000).toFixed(1)

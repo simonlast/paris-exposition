@@ -75,7 +75,9 @@ export async function readParts<Told extends { parts: number[] }>(
           ? undefined
           : await next(size).catch((error) => {
               broken = true
-              console.warn(`The first view comes block by block: ${error}`)
+              // Whoever goes elsewhere lets go of it, and nothing is wrong then.
+              if (error?.name !== 'AbortError')
+                console.warn(`The first view comes block by block: ${error}`)
               reader.cancel().catch(() => {})
               return undefined
             }),

@@ -1,5 +1,5 @@
 import type { Form, XYZ } from '../cours/form.ts'
-import { dormers, flue, river, roof, roofAt, street, wall } from './aubergePlan.ts'
+import { dormers, flue, river, roof, roofAt, stack, street, wall } from './aubergePlan.ts'
 import { crest, gutter, lining, plainTiles, plank } from './bourgeoisRoof.ts'
 
 // The roofs of the inn: rough flat tiles, grey with a little moss, orange boards along the gables,
@@ -7,7 +7,7 @@ import { crest, gutter, lining, plainTiles, plank } from './bourgeoisRoof.ts'
 export const orange = 0xa35c36
 // The boards of the gables had bleached in the sun.
 const honey = 0x9a7150
-const tiles = [0x89847c, 0x918b82, 0x7f7b74, 0x98928a, 0x868078, 0x8d877b, 0x79766f, 0x9a9488]
+const tiles = [0x827c70, 0x8a8276, 0x79736a, 0x918a7d, 0x807a6d, 0x867e71, 0x736f64, 0x938a7c]
 const under = 0x8c4c2c
 const lead = 0xb9b3a6
 // The hips were bedded in pale mortar, which covers most of their tiles.
@@ -78,7 +78,7 @@ export function roofs(f: Form) {
 }
 // Orange boards along the slopes with a pale strip of lead over them, and the ends of the purlins.
 function boards(f: Form, n: number, s: number) {
-  const edge = (x: number, a: number, b: number, wide = 0.17, hex = 0xa4664a) => {
+  const edge = (x: number, a: number, b: number, wide = 0.17, hex = 0xa8603a) => {
     const [p, q]: XYZ[] = [
       [x, roofAt(a), a],
       [x, roofAt(b), b],
@@ -89,14 +89,16 @@ function boards(f: Form, n: number, s: number) {
   }
   edge(E, eave.z, n + 0.02, 0.085, honey)
   edge(W, eave.z, ridge.z)
-  edge(W, ridge.z, knee.z)
+  // Pale mortar closes the tiles here, and the orange board begins at the knee (A45622S).
+  f.use('stucco', lead)
+  f.bar([W, roofAt(ridge.z) - 0.05, ridge.z], [W, roofAt(knee.z) - 0.05, knee.z], 0.15, 0.2)
   edge(W, knee.z, low.z)
   const purlin = (x: number, z: number, y: number, long: number) => {
     f.use('oak', honey, 0.86)
     f.board([1, 0, 0], () => f.box(x, y - 0.34, z, long, 0.2, 0.11, 0.008))
   }
   for (const z of [2.25, 2.85, 4.68, 6.56]) purlin(E - 0.13, z, roofAt(z), 0.42)
-  for (const z of [4, 6.5, 9, 11.4, 13.85, 17.3]) purlin(W + 0.18, z, roofAt(z), 0.42)
+  for (const z of [4, 6.5, 13.85, 17.3]) purlin(W + 0.18, z, roofAt(z), 0.42)
   // The level eave of the half hip.
   const y = hip.y - 0.03
   plank(f, [hip.x, y, n - 0.06], [hip.x, y, s + 0.06], 0.1, 0.03, honey, 0.09)
@@ -166,7 +168,8 @@ function dormer(f: Form, d: Dormer) {
   ]
   if (d.side < 0) cover.reverse()
   laid(f, cover)
-  lining(f, cover, under, 0.06)
+  // Deep shade lies under these low roofs (A45440).
+  lining(f, cover, 0x3c2219, 0.06)
   for (const x of [L, R]) {
     plank(f, [x, y, z], [x, Y, top], 0.1, 0.03, honey, 0.05)
     f.use('stucco', lead)
@@ -174,16 +177,17 @@ function dormer(f: Form, d: Dormer) {
   }
   plank(f, [L, y, z], [R, y, z], 0.1, 0.028, 0x7d4a32, 0.05)
   f.use('oak', honey, 0.86)
+  // The river ones have only a short block on each post (A45440).
+  const [reach, long, drop] =
+    d.side > 0 ? [0.2, 0.3, 0.07] : [Math.abs(z - d.z), Math.abs(z - d.z) + 0.3, 0.17]
   for (const x of [l, r])
-    f.board([0, 0, 1], () =>
-      f.box(x, y - 0.17, (z + d.z) / 2, 0.09, 0.11, Math.abs(z - d.z) + 0.3, 0.006),
-    )
+    f.board([0, 0, 1], () => f.box(x, y - drop, d.z + (d.side * reach) / 2, 0.09, 0.11, long, 0.006))
   // The cheeks.
   const ceiling = (at: number) => y + rise * Math.abs(at - z) - 0.05
   for (const s of [-1, 1]) {
     const x = s < 0 ? l : r
     const n = 10
-    f.use('roughcast', 0xaaa79f)
+    f.use('roughcast', d.side > 0 ? 0xc2beb4 : 0xaaa79f)
     for (let i = 0; i < n; i++) {
       const [a, b] = [i, i + 1].map((k) => d.z + ((top - d.z) * k) / n)
       const p: XYZ[] = [
@@ -203,9 +207,12 @@ function dormer(f: Form, d: Dormer) {
   f.at(d.side < 0 ? r : l, 0, d.z, d.side < 0 ? 180 : 0, () => {
     const long = r - l
     f.use('plaster', 0x1b1916)
-    f.quad([0, foot, -0.09], [long, foot, -0.09], [long, head, -0.09], [0, head, -0.09])
-    f.use('pane', 0x7d898c)
-    f.quad([0, foot, -0.03], [long, foot, -0.03], [long, head, -0.03], [0, head, -0.03])
+    f.quad([0, foot, -0.045], [long, foot, -0.045], [long, head, -0.045], [0, head, -0.045])
+    // The river ones stood open: their hatches are dark in A45440.
+    if (d.side < 0) {
+      f.use('pane', 0x7d898c)
+      f.quad([0, foot, -0.03], [long, foot, -0.03], [long, head, -0.03], [0, head, -0.03])
+    }
     f.use('oak', orange, 0.8)
     f.board([1, 0, 0], () => {
       f.box(long / 2, foot - 0.09, 0.01, long + 0.04, 0.1, 0.14, 0.008)
@@ -284,26 +291,24 @@ function chimney(f: Form) {
   f.quad(tip[0], tip[1], tip[2], tip[3])
 }
 
-// The white chimney at the west gable, read in A45619S: its sides lean in and the top corners are cut.
+// The white chimney near the west gable. A45619S sees it from the square and A45440 and A45622S from
+// the river, over the bakery's stack. Together they give its place: a slab a metre wide and shallow,
+// with leaning sides and the edges of its head cut.
 function flueOf(f: Form) {
-  const [x0, x1] = [W + 0.5, W + 1.1]
-  const line: [z: number, y: number][] = [
-    [9.86, 8.5],
-    [9.96, 10.18],
-    [10.08, 10.62],
-    [10.86, 10.62],
-    [10.98, 10.2],
-    [11.1, 7.6],
+  const { x, z, foot, neck, crown } = stack
+  const ring = (y: number, out: number, cut: number): XYZ[] => [
+    [x[0] - out, y, z[1] + out],
+    [x[1] + out - cut * 0.5, y, z[1] + out],
+    [x[1] + out - cut * 0.5, y, z[0] - out + cut],
+    [x[0] - out, y, z[0] - out + cut],
   ]
-  f.use('roughcast', 0xaaa79f)
-  // Looked at from the east, z runs to the left.
-  f.at(x0, 0, 0, -90, () =>
-    f.slab(
-      line.map(([z, y]) => [-z, y]),
-      -(x1 - x0),
-      x1 - x0,
-      [],
-      true,
-    ),
-  )
+  const rings = [ring(foot, 0.08, 0), ring(neck, 0, 0), ring(crown, 0, 0.16)]
+  f.use('roughcast', 0xbab7ae)
+  for (let k = 1; k < rings.length; k++)
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = [rings[k - 1], rings[k]]
+      f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
+    }
+  const [a, b, c, d] = rings[2]
+  f.quad(a, b, c, d)
 }

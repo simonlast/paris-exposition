@@ -16,6 +16,10 @@ Two bands cannot hold a whole sphere of light, so they are made to be right wher
 
 A cell asks several places inside it. One inside a body mostly sees the backs of things or no light at all and counts for nothing, nor does one in a gap where nobody could look. Cells without any place that counts take the light of the nearest one that has. That mended black kerbs.
 
+Cells with little light are asked a second time, with 16 places and 64 rays each as in rooms (`COVERED` in air.py). Under a roof most rays end on dark walls, and with 6 places of 24 rays cells beside each other differed by up to a stop: smoky smudges on the inner wall of Saint-Pons' arcade.
+
+What ground and walls throw back is traced with the warm sun of the photographs. The walk's sun is whiter since 26 December 2026 (`walkSun`), so `softLight` takes half of the warmth back that is above white, and leaves the brightness.
+
 ## Levels
 
 | cells | kept                                                                    | on the card |
@@ -25,7 +29,7 @@ A cell asks several places inside it. One inside a body mostly sees the backs of
 | 2 m   | everywhere, to 56 m high                                                | 320 m       |
 | 8 m   | everywhere                                                              | all of it   |
 
-A block is 32 cells along each side, and five by five blocks of each level lie around the visitor in one texture of 26 MB. Coarse ones come first and answer until the finer ones are there. Light may never change in one step, and a ring of better light around the visitor is seen at once. So a level reaches only as far as all of its blocks stand, and after a leap it is mixed in over four seconds, everywhere alike. `src/light/air.ts` does it.
+A block is 32 cells along each side, and five by five blocks of each level lie around the visitor in one texture of 26 MB. Coarse ones come first and answer until the finer ones are there. Light may never change in one step, and a ring of better light around the visitor is seen at once. So a level reaches only as far as all of its blocks stand, and is mixed in everywhere alike: over four seconds for whoever walks, over a quarter of a second for whoever has just landed, as a room has only the far too bright light of the coarse ones until then (`paceOf`). Until even those have come, the coarse cells around the visitor are darkened by as much as `src/baked/covered.json` says they are too bright there. **After every new trace, make that file anew**, or it does nothing: `node tools/light/air/covered.mjs <folder with both files of the light>`, once `src/baked/softLight.json` names the trace. `src/light/air.ts` does it.
 
 That is only for a slow line. The light of a place is 1 to 2 MB in some ten requests, so it is fetched as soon as somebody sets out for it (`expectAir`), and that of the first place before the door opens. Then the first picture has it.
 
@@ -49,6 +53,8 @@ Rooms keep the few points of their own bake, except those named in `traced` in `
 ## Leaves
 
 A leaf turns in the wind and is thinner than any cell, so each tree has a small block of its own, 8 by 6 by 8 cells in the space of the tree itself (`tools/light/air/crowns.py`, `src/light/crowns.ts`): what a leaf there takes on both its sides, and how much of the sun gets past everything but its own crown.
+
+Plants of beds and hedges read the cells of the air. Each also has a shade of its own, worked out when it grew (`hollow` in `src/plants/weave.ts`), and the cells hold most of that already. On 28 December 2026 the light on some 16,000 leaves and petals in sight was traced for thirteen plants in Moser's garden (A45406S), on both sides of each, and set against the cell it reads: leaves take .7 of it deep in a plant and 1.2 at the rim, petals about twice as much throughout. Leaves now follow that. Petals keep more shade of their own: as traced, four judges found the heads flat and milky.
 
 ## Holding it against the truth
 

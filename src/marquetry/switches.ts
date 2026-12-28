@@ -34,6 +34,8 @@ export interface Switches {
   anew?: boolean
   // Hears of every shape whose numbers joining needs, as it has no pieces.
   whole?: (g: import('three').BufferGeometry) => void
+  // Hears of every simpler version that is never drawn, as the first ones come in pieces.
+  spare?: (g: import('three').BufferGeometry, firsts: import('three').BufferGeometry[]) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
   // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.
@@ -55,6 +57,18 @@ export interface Switches {
   clock?: () => number
   /** Asks for nothing that the eye sees only in a second. */
   noForward?: boolean
+  /** Whether room in the store is only made when something needs it, and not with a choice before. */
+  noRoomAhead?: boolean
+  /** Gaps that cost time are filled right after a leap too, beside what the new place lacks. */
+  gapsAtOnce?: boolean
+  /** How many workers read shapes. */
+  readers?: number
+  /** A new place takes no more in while one stands still than while one walks. */
+  shy?: boolean
+  /** The first picture after a leap draws its mirrors too. */
+  mirrorsAtOnce?: boolean
+  /** Whether mirrors and the sun take sets over at once that were filled again, even if the eye waits. */
+  mirrorsFill?: boolean
   /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
   untimed?: boolean
   // Bytes on the card for shapes in pieces.

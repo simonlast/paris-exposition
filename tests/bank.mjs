@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { overLine } from '../src/places/outer/quayLinePlan.ts'
 import { well as moserWell } from '../src/places/outer/moserPlan.ts'
 import { clichyCourt, clichyFloor } from '../src/ground/clichyFloor.ts'
+import { valley } from '../src/world/sunkenGarden.ts'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
 // use a 30 mm setback on the high wall faces and clear every opening.
@@ -159,6 +160,9 @@ function checkBankCoverage(scene) {
               .lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
             if (overLine(at.x, at.z)) continue
+            // The sunken garden has its own floor below the street.
+            if (at.x > valley.west && at.x < valley.east && at.z > valley.north && at.z < valley.south)
+              continue
             if (at.x > west && at.x < east && at.z > north && at.z < south) continue
             if (
               Math.abs(at.x - moserWell.x) < moserWell.long + 2.5 &&

@@ -3,7 +3,7 @@ import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet, shorn } from './gardens.ts'
 import { post } from '../places/maitrise/maitriseGoods.ts'
 import { noise } from '../places/south/plumet.ts'
-import { beam, box, group, relief } from '../kit/kit.ts'
+import { beam, box, finish, group, relief } from '../kit/kit.ts'
 import { inside, type Corner } from '../ground/bank.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -900,7 +900,7 @@ export function roseClump(
 // Dug soil, raked but lumpy, a little higher than the grass and sinking under it
 // at the edge, with crumbs that have dried pale on top.
 const lump = (x: number, z: number) => noise(17 * x, 17 * z) * 0.6 + noise(43 * x + 9, 43 * z) * 0.4
-const dug = (outline: readonly Corner[], x: number, z: number) =>
+export const dug = (outline: readonly Corner[], x: number, z: number) =>
   -0.03 + 0.075 * Math.min(1, Math.max(0, 9 * inside(outline, x, z))) + 0.05 * (lump(x, z) - 0.5)
 export function earth(
   outline: readonly Corner[],
@@ -1328,16 +1328,18 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
   const r = dice(x, z)
   const n = Math.round(radius * high * 270)
   const wide = (t: number) => radius * (1 - 0.72 * t)
-  relief(
-    'clipped-heart',
-    () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0),
-    x,
-    0,
-    z,
-    0.74 * radius,
-    0.95 * high,
-    0.74 * radius,
-    0x10150a,
+  finish('leaves', () =>
+    relief(
+      'clipped-heart',
+      () => new T.CylinderGeometry(0.28, 1, 1, 12).translate(0, 0.5, 0),
+      x,
+      0,
+      z,
+      0.74 * radius,
+      0.95 * high,
+      0.74 * radius,
+      0x20271a,
+    ),
   )
   grow(
     'edging',

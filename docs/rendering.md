@@ -26,6 +26,8 @@ About half the triangles of a street view stood behind walls. [cover.ts](../src/
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
 - Things that stand in great numbers belong in a [Crowd](../src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
+- A whole building or rockery gone from the page while its shapes exist: look for a corner that is no number. One is enough to spoil the boundary of the mesh. `Form.tri` leaves such faces out since 27 December 2026.
+- A hole in `Form.slab` that reaches past the outline isn't cut, and what stands in it is buried (Indochina's southern beast).
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
 
 ## Joined drawing

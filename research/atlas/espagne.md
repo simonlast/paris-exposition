@@ -51,4 +51,4 @@ The side door is shut in the photographs of June and July and open in those of S
 
 ## Left out for now
 
-The animals of polished stone on the lawns: a panther, a seal and a great bird. In A45638S the seal lies on a block of brick about 75 by 50 cm at 8.5 m east and 9.9 m north in the frame of `espagnePlan.ts`, and the bird on another at 9.7 and 6.2. They wait for a statue maker.
+Two animals of polished stone on the lawns, a panther and a great bird. In A45638S the bird stands on a block of brick at 9.7 m east and 6.2 m north in the frame of `espagnePlan.ts`. The seal is in: A45637 and A45638S together put its block, 63 by 44 cm, at 9.26 and 11.45 (`tools/seal.py`).

@@ -17,7 +17,9 @@ import { aisleChart } from '../places/pomone/pomoneSeats.ts'
 import { floorSky, pavementReturn } from '../renderer/roomLight.ts'
 import aisleSkyURL from '../baked/aisle-sky.png?url'
 import landingSkyURL from '../baked/landing-sky.png?url'
-import silkURL from '../places/bridge/shops/poiretSilk.svg?url'
+// Inside the page's own code. The browser puts pictures that a page asks for by themselves last, and
+// the whole fair waited for these few lines.
+import silkURL from '../places/bridge/shops/poiretSilk.svg?inline'
 import deckSkyURL from '../baked/deck-sky.png?url'
 import fanSkyURL from '../baked/amours-sky.png?url'
 import { signFinishes } from '../places/bridge/shops/signShadow.ts'
@@ -442,8 +444,9 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Pale sandstone, not brown (Simon, 23 December 2026). Beside the dry road a sunlit
   // wall has 0.70 of its light in A45530 and 0.78 in A47154, and it is a tenth to a
-  // seventh redder than the road against green. At 0.44 the walk had only 0.60.
-  stucco.color.setRGB(0.573, 0.565, 0.548)
+  // seventh redder than the road against green. At 0.44 the walk had only 0.60. Under the
+  // cooler walking sun of 26 December the paint carries that warmth itself.
+  stucco.color.setRGB(0.532, 0.509, 0.47)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -491,7 +494,9 @@ export async function streetMaterials(
     `,
     )
   }
+  // The carving is paler and creamier than the wall round it in A45530.
   const relief = stucco.clone()
+  relief.color.setRGB(0.6, 0.572, 0.52)
   relief.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true

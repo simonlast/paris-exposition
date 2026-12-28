@@ -64,7 +64,10 @@ const beyond = (last: Point) =>
 // Beside the transformer tower stood a young tree, no taller than a bush, and one of
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
 // and plan IX none on the steps beside the house.
-const young: Record<number, { height?: number; width?: number; angle?: number }> = {
+const young: Record<
+  number,
+  Partial<Pick<Planting, 'height' | 'width' | 'angle' | 'round' | 'exact'>>
+> = {
   // The boughs over A48013. Height, width and turn of these four were searched so that
   // their leaves cover the part of the plate that its leaves cover.
   [-285.8]: { height: 12.5, width: 0.86, angle: 4.19 },
@@ -83,6 +86,14 @@ const young: Record<number, { height?: number; width?: number; angle?: number }>
   [-353.7]: { height: 17.5, width: 0.5 },
   [-364.5]: { height: 18, width: 0.6 },
   [-359.5]: { height: 17.5, width: 0.56 },
+  // Beside the camera of A47996S and down its street. Size, turn and form of these four were
+  // searched together, with the leaves that each leaves out for its neighbours, until they cover
+  // what is dark in the plate: the bough at its upper corner, the sky under it, the round crown.
+  [-368.6]: { height: 14.75, width: 0.84, angle: 2.91, round: true, exact: true },
+  [-373.1]: { height: 13.08, width: 0.86, angle: 0.63, round: true, exact: true },
+  [-382.9]: { height: 12, width: 0.65, angle: 0.95, round: true, exact: true },
+  [-387.7]: { height: 12.6, width: 0.74, angle: 5.22, exact: true },
+  [-369.4]: { height: 11.5, width: 0.6, angle: 5.11 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns

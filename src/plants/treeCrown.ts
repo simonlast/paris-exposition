@@ -406,8 +406,8 @@ const light = `
   #ifdef CROWN_LIT
     // Where the light was traced, it knows the crowns, the street and the leaves above. One
     // leaf takes more of it than the next by the gap it faces. The cells of a dense yew hold more of
-    // its dark inside than anyone sees: in Moser's garden the trace gives its shaded side .025 to
-    // .085 of the sunlit path, and the cells gave .011 when doubled.
+    // its dark inside than anyone sees: beside the sunlit path A45406S gives .077, the trace .025 to
+    // .085, and the cells gave .011 when doubled, .022 at five times.
     {
       // A tree that has moved since the trace, or whose light is still on its way, has what a
       // crown in the same kind of place has, less towards its inside. With the look of leaves
@@ -417,7 +417,7 @@ const light = `
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
       around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:5.,evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:11.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
@@ -705,6 +705,14 @@ function showArm({ picked }: Arm, planes: T.Plane[], mesh: T.InstancedMesh, list
   mesh.visible = count > 0
   if (count) list.needsUpdate = true
 }
+
+/**
+ * From this high up, where no wall hides a tree any more (cover.ts), and with no tree nearer than `from`, a form's lists serve the next picture too, as
+ * long as the eye went no farther than this share of the way to its nearest tree. Each picture makes
+ * one half of them. What is about to come into view is listed ahead: the sides of the view count as
+ * farther out by a share of the eye's height, and the eye may go no farther than that.
+ */
+export const served = { up: 40, from: 14, share: 0.08, wider: 0.05 }
 
 // Trees inside a grove stand behind their neighbours on every side.
 type Site = {
@@ -1063,9 +1071,37 @@ export function plantCrowns(
         rough: false,
         /** How often its lists were made. */
         turn: 0,
+        /** For which view that was, and how far off its nearest tree stood. */
+        last: { eye: new T.Vector3(Infinity, 0, 0), sides: new Float64Array(18), nearest: 0 },
+        /** Whether they are of the picture before. */
+        behind: false,
+        /** In which of two pictures its turn comes, seen from high up. */
+        half: 0,
       },
     ]
   })
+
+  // Two halves with about as many trees in each.
+  const halves = [0, 0]
+  for (const form of [...forms].sort((a, b) => b.sites.length - a.sites.length)) {
+    form.half = halves[0] <= halves[1] ? 0 : 1
+    halves[form.half] += form.sites.length
+  }
+  let pictures = 0
+  /** Whether the eye only went a little farther since a form's lists were made, and no tree is near. */
+  function serves(
+    { last, behind, half }: (typeof forms)[number],
+    eye: T.Vector3,
+    { planes }: T.Frustum,
+  ) {
+    if (behind || pictures % 2 === half || eye.y < served.up || last.nearest < served.from) return false
+    const moved = last.eye.distanceTo(eye)
+    if (moved > served.share * last.nearest || moved > served.wider * eye.y) return false
+    return planes.every(({ normal: { x, y, z } }, k) => {
+      const [a, b, c] = [last.sides[3 * k], last.sides[3 * k + 1], last.sides[3 * k + 2]]
+      return Math.abs(x - a) + Math.abs(y - b) + Math.abs(z - c) < 1e-5
+    })
+  }
 
   const visitor = new T.Vector3(Infinity, 0, 0)
   const seen = { mirrored: false, eye: new T.Vector3(Infinity, 0, 0), planes: new Float64Array(24) }
@@ -1291,6 +1327,8 @@ export function plantCrowns(
     forPool = false,
   ) => {
     if (!forPool) visitor.copy(eye)
+    const alone = !forPool && !mirrored
+    if (alone) pictures++
     late = false
     takeIn()
     let still = seen.eye.equals(eye)
@@ -1319,21 +1357,33 @@ export function plantCrowns(
       const { sites, batches, arm, trees, many, tree, pages } = form
       const near = forPool ? form.nearPool : form.near
       const row = trees.image.data as Float32Array
-      armReach(f, visitor)
+      // High above all of them no leaf comes within reach, and those of the last place stay right.
+      if (!alone || eye.y < served.up || form.last.nearest < served.from) armReach(f, visitor)
       if (!still || glazed || form.picked)
         showArm(arm, mirrored ? [] : frustum.planes, form.fine, form.list)
+      if (alone && !still && !glazed && serves(form, eye, frustum)) {
+        late = form.behind = true
+        continue
+      }
       form.picked = false
       // What stands before the camera changes with the camera or the walls.
-      let same = still
+      const held = still && !form.behind
+      let same = held,
+        nearest = Infinity
       for (const site of sites) {
         const actual = distanceTo(site.box, site.centre, site.reach, site.low) / site.size
         // Also skips a frame whose camera is not yet a number.
         const shown = actual >= 0 ? actual : -1
-        const beside = still ? site.beside : besideAt(site.box, site.centre, site.reach) / site.size
+        const beside = held ? site.beside : besideAt(site.box, site.centre, site.reach) / site.size
         if (site.shown !== shown || site.beside !== beside) same = false
         site.shown = shown
         site.beside = beside
+        if (shown >= 0) nearest = Math.min(nearest, shown * site.size)
       }
+      form.behind = false
+      form.last.eye.copy(eye)
+      form.last.nearest = alone ? nearest : 0
+      frustum.planes.forEach(({ normal }, k) => normal.toArray(form.last.sides, 3 * k))
       if (same && !form.rough) continue
       form.rough = false
       // Pictures that need nothing new don't count, or one who rests would lose what is in use.

@@ -21,10 +21,12 @@ declare module 'virtual:statues' {
 
 // Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
 // For each: where it starts, its length, how often it was halved, the full width and
-// height, and whether it was averaged as colour. Empty while developing.
+// height, and whether it was averaged as colour. Those of which the gate needs
+// less are tiny there, and what follows tells the same three of the small one in the file `more`. Empty while developing.
 declare module 'virtual:small-pictures' {
   export const url: string
-  export const places: Record<string, [number, number, number, number, number, number]>
+  export const more: string
+  export const places: Record<string, number[]>
 }
 
 // The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
@@ -36,16 +38,27 @@ declare module 'virtual:outlook' {
   export const way: import('../loading/outlook.worker').Way | undefined
 }
 
-// The grown trees, from tools/packedFiles.mjs.
+// The grown trees, from tools/packedFiles.mjs. In a build without their wood, which is in `whole`.
 declare module 'virtual:trees' {
   const url: string
+  export const whole: string | undefined
   export default url
 }
 
+// The light on the leaves in two files, from tools/packedFiles.mjs, or nothing while developing.
+declare module 'virtual:crowns' {
+  const parts: import('../light/crowns').CrownPart[]
+  export default parts
+}
+
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
-// the slices of rooms further off as a second file.
+// the slices of rooms further off in more files, with those that the first has softened (`soft`). Each
+// of these tells the ground that it lights, `around`: from x and z to x and z.
 declare module 'virtual:bounce' {
-  const parts: { url: string; runs?: [from: number, to: number][] }[]
+  type Run = [from: number, to: number]
+  type Around = [x: number, z: number, toX: number, toZ: number]
+  type Far = { url: string; runs: Run[]; around: Around }
+  const parts: [{ url: string; runs?: Run[]; soft?: Run[] }, ...Far[]]
   export default parts
 }
 

@@ -1,5 +1,4 @@
 import type { XYZ } from '../cours/form.ts'
-import { paints } from './reliefs.ts'
 import { hall, level, lions, wing } from './plan.ts'
 import { along, arc, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { egg, lily, meander, moulded, stone, tones } from './parts.ts'
@@ -73,7 +72,12 @@ const mirror = (path: Point[]) => path.map(([x, z]): Point => [-x, z]).reverse()
 function plinth(f: Mason) {
   f.use('marble', tones.trim)
   const north: Point[] = [[1.6, 0], ...trace, [3.3, wing.back]]
-  for (const path of [north, mirror(north)]) moulded(f, path, ['footing', 'torus', 'bell', 'band'])
+  for (const path of [north, mirror(north)]) {
+    f.use('marble', tones.foot)
+    moulded(f, path, ['footing'])
+    f.use('marble', tones.trim)
+    moulded(f, path, ['torus', 'bell', 'band'])
+  }
   // Lilies mark the corners of the band.
   const spots: [number, number, number][] = [
     [half - 0.12, 0, 0],
@@ -128,11 +132,11 @@ function cornices(f: Mason) {
 }
 function attic(f: Mason) {
   const base = L.lip - 0.1
-  f.use('brick', 0xffffff)
+  f.use('brick', tones.attic)
   f.quad([-half, base, 0], [half, base, 0], [half, L.attic, 0], [-half, L.attic, 0])
   for (const s of both)
     f.at(s * half, 0, back / 2, s * -90, () => {
-      f.use('brick', 0xffffff)
+      f.use('brick', tones.attic)
       plain(f, -back / 2, base, L.attic)
     })
   // The west wall above the wing is plain render with two small lights.
@@ -145,7 +149,7 @@ function attic(f: Mason) {
     f.use('walnut', 0x5a4632)
     for (const s of both) f.box(s * 3.9, 17.15, -0.24, 0.05, 1.12, 0.05)
   })
-  f.use('marble', tones.trim)
+  f.use('marble', tones.cornice)
   const ring: Point[] = [
     [-half, 0],
     [half, 0],
@@ -153,13 +157,14 @@ function attic(f: Mason) {
     [-half, back],
   ]
   run(f, ring, stone.attic, true)
-  f.use('marble', paints[4])
+  // The block behind each mask fills the frieze and stands well out (A47919S).
+  f.use('marble', tones.cornice)
   for (const at of lionSites())
-    f.at(...at, () => f.box(0, -lions.tall / 2, 0.03, lions.size, lions.tall, 0.07, 0.008))
+    f.at(...at, () => f.box(0, -lions.tall / 2, lions.out / 2, lions.size, lions.tall, lions.out, 0.008))
 }
 // Middle of each lion head and its bearing.
 export function lionSites(): [number, number, number, number][] {
-  const o = 0.07
+  const o = 0.13
   return [
     ...lions.front.map((x): [number, number, number, number] => [x, lions.y, o, 0]),
     ...both.flatMap((s) =>
@@ -220,7 +225,7 @@ function quoins(f: Mason, x: number, hand: number, b: number, t: number) {
 // One undivided bay. `open` names the free edge that carries the roundels.
 function stage(f: Mason, w: number, open: number) {
   rustic(f, -w, w, open ? [open * (w - 0.24)] : [-w + 0.3, w - 0.3])
-  f.use(open ? 'travertine' : 'brick', open ? tones.pier : 0xffffff)
+  f.use(open ? 'travertine' : 'brick', open ? tones.pier : tones.brick)
   const top = open ? L.meander : L.middle
   plain(f, w, 7.42, top)
   if (!open) for (const s of both) quoins(f, s * w, s, L.string, 13.6)
@@ -232,7 +237,7 @@ function flank(f: Mason, w: number, windows: number[]) {
     const [a, b] = [stops[i], stops[i + 1]]
     rustic(f, a, b, i === 0 ? [a + 0.24] : i === stops.length - 2 ? [b - 0.24] : [])
   }
-  f.use('brick', 0xffffff)
+  f.use('brick', tones.brick)
   const upper = Math.abs(w - (F - back) / 2) < 0.01 ? L.meander : L.middle
   const holes = windows.map((c) => rect(c - 1.7, L.string + 0.05, c + 1.7, 10.95))
   f.slab(rect(-w, 7.42, w, upper), -0.25, 0.25, holes)
@@ -595,7 +600,7 @@ function roofs(f: Mason) {
     hip(f, [-(w - d), L.ridge + 0.07, 0], [w - d, L.ridge + 0.07, 0], 0.15)
   })
   // A low upstand of tiles carries the antefixes, with a dark gap at its head.
-  f.use('tile', 0x8d7a6c)
+  f.use('tile', 0x54493f)
   run(
     f,
     ring,
@@ -607,32 +612,26 @@ function roofs(f: Mason) {
     ],
     true,
   )
-  f.use('tile', 0xa99a87)
-  along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.095), true)
-  // Small tiles on the lip of the coping and over the front cornice.
-  for (const [at, out] of [
-    [L.crown, 0.35],
-    [L.lip, 0.35],
-  ] as const) {
-    f.use('tile', 0xb7a690)
-    const path = at === L.crown ? ring : ring.slice(0, 2)
-    along(
-      f,
-      path,
-      at - 0.01,
-      out - 0.09,
-      0.42,
-      () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02),
-      at === L.crown,
-    )
-  }
+  f.use('tile', 0x83776a)
+  along(f, ring, y - 0.02, o + 0.1, 0.39, () => antefix(f, 0.086), true)
+  // Small tiles over the front cornice. The lip of the coping has none (A47919S).
+  f.use('tile', 0x8c7f6e)
+  along(
+    f,
+    ring.slice(0, 2),
+    L.lip - 0.01,
+    0.26,
+    0.42,
+    () => f.box(0, 0, 0, 0.13, 0.07, 0.2, 0.02),
+    false,
+  )
   // Tiled ledge where the attic stands back from each flank.
   for (const s of both) {
     const reachIn = S + 0.36 - half
     f.at(s * (S + 0.36), L.lip, (F + back) / 2, s * -90, () => {
       const w = (F - back) / 2 + 0.36
       slope(f, { half: w, rise: 0.36, reach: (q) => Math.min(reachIn, w + s * q) })
-      f.use('tile', 0xa99a87)
+      f.use('tile', 0x83776a)
       along(
         f,
         [
@@ -662,7 +661,7 @@ function roofs(f: Mason) {
       const w = length / 2
       // West is towards +x here on the north side and -x on the south.
       slope(f, { half: w, rise: pitch, reach: (q) => Math.min(p, w - s * q) })
-      f.use('tile', 0xa99a87)
+      f.use('tile', 0x83776a)
       along(
         f,
         [
@@ -679,7 +678,7 @@ function roofs(f: Mason) {
   }
   f.at(0, eave, tail, 180, () => {
     slope(f, { half: p, rise: pitch, reach: (q) => p - Math.abs(q) })
-    f.use('tile', 0xa99a87)
+    f.use('tile', 0x83776a)
     along(
       f,
       [

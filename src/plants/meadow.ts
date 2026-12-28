@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { groundPicture } from '../places/city/groundPicture.ts'
 import { inMoserFloor } from '../places/outer/moserPlan.ts'
+import { inValley } from '../world/sunkenGarden.ts'
 
 // Grass of the gardens beside the two palaces, more than two hectares of it.
 // The city's ground picture says where it grows. Blades are laid only round the
@@ -73,7 +74,9 @@ function growing() {
     for (let j = from(z, oz, scale[1]); j <= to(z, oz, scale[1], g.h); j++)
       for (let i = from(x, ox, scale[0]); i <= to(x, ox, scale[0], g.w); i++)
         if (g.data[4 * (j * g.w + i) + 1] > bare)
-          return ![-half, half].every((a) => [-half, half].every((b) => inMoserFloor(x + a, z + b)))
+          return ![inMoserFloor, inValley].some((sunk) =>
+            [-half, half].every((a) => [-half, half].every((b) => sunk(x + a, z + b))),
+          )
     return false
   }
 }

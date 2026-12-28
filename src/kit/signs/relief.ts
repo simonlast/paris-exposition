@@ -4,6 +4,7 @@ import { chosenFinish, finish as madeOf, placement, relief } from '../kit.ts'
 import { extent, type Form } from './pen.ts'
 import { solid } from './solid.ts'
 import { onlyOnCard } from '../../renderer/pictures.ts'
+import { painted } from '../../renderer/painted.ts'
 import { settle } from '../../renderer/settle.ts'
 
 // Every sign outside the bridge shops. The sun's shadow map has texels of
@@ -105,36 +106,29 @@ export function layout(list: [string, Sign][]) {
 function drawing(list: [string, Sign][], regions: Map<string, Region>, height: number) {
   // Offline tools have no canvas and draw nothing.
   if (typeof document === 'undefined') return new T.Texture()
-  const canvas = document.createElement('canvas')
-  canvas.width = sheet
-  canvas.height = height
-  const c = canvas.getContext('2d', { willReadFrequently: true })!
-  c.fillRect(0, 0, sheet, height)
-  c.fillStyle = '#fff'
+  const corners: number[] = [],
+    counts: number[] = []
   for (const [key, { forms }] of list) {
     const r = regions.get(key)!
     for (const form of forms) {
-      c.beginPath()
-      for (const contour of form) {
-        for (const [i, [x, y]] of contour.entries()) {
-          const u = r.x + (x - r.left) * r.scale,
-            v = r.y + (y - r.low) * r.scale
-          i ? c.lineTo(u, v) : c.moveTo(u, v)
-        }
-        c.closePath()
+      const some = form.filter(({ length }) => length)
+      for (const [i, contour] of some.entries()) {
+        for (const [x, y] of contour)
+          corners.push(r.x + (x - r.left) * r.scale, r.y + (y - r.low) * r.scale)
+        counts.push(i === some.length - 1 ? -contour.length : contour.length)
       }
-      c.fill('evenodd')
     }
   }
-  const rgba = c.getImageData(0, 0, sheet, height).data,
-    ink = new Uint8Array(sheet * height)
-  for (let i = 0; i < ink.length; i++) ink[i] = rgba[4 * i]
-  const map = new T.DataTexture(ink, sheet, height, T.RedFormat)
+  const map = painted(new T.DataTexture(null, sheet, height, T.RedFormat), {
+    wide: sheet,
+    high: height,
+    corners: Float64Array.from(corners),
+    counts: Int32Array.from(counts),
+  })
   map.magFilter = T.LinearFilter
   map.minFilter = T.LinearMipmapLinearFilter
   map.generateMipmaps = true
   map.anisotropy = 8
-  map.needsUpdate = true
   return onlyOnCard(map)
 }
 

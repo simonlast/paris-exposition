@@ -7,7 +7,7 @@ import { weathered } from './masonry.ts'
 // tiles, the glazed lions, painted tiles, ironwork and leaded glass. The drawing of each is
 // read from RP-F-2012-96-156, A45542S, A45544, A45637, A45645S and A47116S.
 export const white = 0xdddedd
-export const brown = 0xb3aa96
+export const brown = 0x958d7b
 export const grey = 0xb3b8b9
 export const iron = 0x23272a
 export const navy = 0x23355f
@@ -537,35 +537,6 @@ export function urn(f: Form, x: number, y: number, z: number, k = 1) {
   )
 }
 
-// A ribbon of paint on a tiled face: a curl that winds in, from its root.
-export function curl(
-  f: Form,
-  x: number,
-  y: number,
-  z: number,
-  r: number,
-  from: number,
-  turns: number,
-  wide: number,
-  colours: readonly number[],
-) {
-  const n = Math.max(10, Math.round(Math.abs(turns) * 22))
-  const at = (t: number, k: number): XYZ => {
-    const a = from + turns * 2 * Math.PI * t,
-      q = r * (1 - 0.86 * t) + k * wide * (1 - 0.75 * t) * Math.min(1, 6 * t + 0.25)
-    return [x + q * Math.cos(a), y + q * Math.sin(a), z]
-  }
-  const bands = colours.length
-  colours.forEach((colour, b) => {
-    f.use('tile', colour)
-    const [u, v] = [b / bands - 0.5, (b + 1) / bands - 0.5]
-    for (let i = 0; i < n; i++) {
-      const [p, q, s, t] = [at(i / n, u), at(i / n, v), at((i + 1) / n, v), at((i + 1) / n, u)]
-      if (turns > 0) f.quad(p, q, s, t)
-      else f.quad(t, s, q, p)
-    }
-  })
-}
 // Grid of square tiles over a shape: the joints are thin dark lines.
 export function joints(
   f: Form,

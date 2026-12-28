@@ -11,7 +11,7 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **Cut the finest lines last, through the photograph's own camera.** Computed shapes always come out without lids, lips, fingers or strands. Read those lines in the sharpest photograph, lay them on the skin through its solved camera, and compare clay and photograph pixel for pixel (`detail.py` and `clay.py` in `tools/sculpture/pixal/faun`). Mesh cuts must split neighbours too, or cracks open.
 - **Light and shade are the shape, once it is nearly right.** Fit the light of the photograph on the computed shape as nine numbers, then move each point until it is as light or dark as in the print. White stone in the sun gives real folds this way ([woman](../../tools/sculpture/pixal/woman/README.md)). In dull light take dark for deep instead ([peacock](../../tools/sculpture/pixal/peacock/README.md)). A face under 100 pixels gives nothing: lay a measured head on points read in every print.
 - **One sharp photograph beats three soft ones** for the shape model.
-- **Metal in the shade is not paint.** The scene's shade lit bronze and gold with their full colour, as if matte, so gold looked like yellow paint and bronze like pewter. `castMirror` in `src/kit/sculpture.ts` lets metal send back what it faces: sky, trees or paving. On for the faun and for the mother and child, other metals still wait.
+- **Metal in the shade is not paint.** The scene's shade lit bronze and gold with their full colour, as if matte, so gold looked like yellow paint and bronze like pewter. `castMirror` in `src/kit/sculpture.ts` lets metal send back what it faces: sky, trees or paving. On for the faun and for the mother and child. Since 28 December every other metal has lost its matte coat too (`shadePaint` in `src/renderer/shelter.ts`) and shows what the scene mirrors in it.
 - **A scan is a true shape with a blank face.** Keep it for the broad form and add the sculptor's fine carving from sharp close-ups, as directions, never as a redrawn picture. `tools/sculpture/scan` does it. First used on Janniot's group. It is the surest way to keep a sculptor's own style.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Carving under about 200 plate pixels.** Don't solve heights from it. Lay all plates over each other, use their average as the colour of the panel (`painted`) and let the surface lean only 2 to 5 cm with the light (`calm` in `tools/asie.py`). [How](../history/log/2026-12-22-small-carvings.md).
@@ -94,14 +94,14 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 
 ## Tried and dropped
 
-| Tried | Why it was dropped |
-|---|---|
-| Colour photographs on flat planes | The shading was in the colour, so shadows could never follow the sun |
-| Figures built from simple volumes | Read at once as mannequins. Pose and proportions were wrong |
-| Tracing a carving by hand as a chart of heights | Crisp, but the drawing was wrong, and mirroring one half invented the other |
+| Tried                                                              | Why it was dropped                                                                |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Colour photographs on flat planes                                  | The shading was in the colour, so shadows could never follow the sun              |
+| Figures built from simple volumes                                  | Read at once as mannequins. Pose and proportions were wrong                       |
+| Tracing a carving by hand as a chart of heights                    | Crisp, but the drawing was wrong, and mirroring one half invented the other       |
 | Shading a carving with the plate's own soft tone and a soft height | Reads as dough. Cut the shadows with a clean edge and take the shade from the cut |
-| One pass from a blurred plate to form | Right proportions, soft edges, melted bodies |
-| Bending the mesh to the plate's outline | 99% right from the front, badly wrong from the side |
+| One pass from a blurred plate to form                              | Right proportions, soft edges, melted bodies                                      |
+| Bending the mesh to the plate's outline                            | 99% right from the front, badly wrong from the side                               |
 
 ## Next
 

@@ -45,7 +45,7 @@ export function unpackDepth(packed: Uint8Array, wide: number): Uint16Array<Array
 /** Every so many depths of a square, in each direction, make up its rough picture. */
 export const roughly = 4
 // Depths of neighbours that differ by more than this many steps, some 2 m, belong to two things.
-const apart = 96
+export const apart = 96
 
 /** A rough picture of a square: the depth in the middle of each few. */
 export function roughDepth(depths: Uint16Array, wide: number) {

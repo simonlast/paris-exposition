@@ -2,7 +2,7 @@ import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { pot } from '../outer/bretagneGarden.ts'
-import { frame } from './auberge.ts'
+import { frame, sash } from './auberge.ts'
 import { furniture, pots } from './boulangerieGarden.ts'
 import { doorway, hall, light, low, oven, pillar, pillars, roofAt } from './boulangeriePlan.ts'
 import { cement, globes, roofs } from './boulangerieRoof.ts'
@@ -18,8 +18,8 @@ const white = {
   washed: 0.7,
 }
 const tar = {
-  bricks: [0x2b2926, 0x312e2a, 0x262422, 0x35322e] as readonly number[],
-  joint: 0x1a1918,
+  bricks: [0x3c3833, 0x433f39, 0x36322e, 0x484339] as readonly number[],
+  joint: 0x272422,
 }
 const chalk = 0xa8a6a0
 const { dado } = oven
@@ -33,7 +33,7 @@ export function boulangerie() {
   roofs(f)
   sign(f)
   furniture(f)
-  for (const [x, y, z, r] of pots) pot(f, x, y, z, r)
+  for (const [x, y, z, r] of pots) pot(f, x, y, z, r, 0x7a5140)
   return f
 }
 // Whitewashed brick on a tarred foot, on the face from a to b.
@@ -214,32 +214,15 @@ function ovenOf(f: Form) {
   for (const { x, z, top } of steps) {
     wall(f, [x[0], z[1]], [x[1], z[1]], top)
     wall(f, [x[0], z[0]], [x[0], z[1]], top)
+    // The brick ends bare, without a slab that stands out.
     f.use('stucco', cement)
-    f.box(
-      (x[0] + x[1]) / 2,
-      top - 0.01,
-      (z[0] + z[1]) / 2,
-      x[1] - x[0] + 0.03,
-      0.045,
-      z[1] - z[0] + 0.03,
-      0.01,
-    )
+    f.box((x[0] + x[1]) / 2, top - 0.012, (z[0] + z[1]) / 2, x[1] - x[0], 0.02, z[1] - z[0], 0.006)
   }
-  // The cap, with bulbs along its edge, and the plaster hood of the flue.
+  // The cap lies flush with the brick, with bulbs along its edge. The block that shows over it on
+  // the plates is the chimney of the inn.
   f.use('stucco', cement)
-  f.box((W + E) / 2, stack.top - 0.01, (N + S) / 2, E - W + 0.08, 0.07, S - N + 0.08, 0.014)
+  f.box((W + E) / 2, stack.top - 0.01, (N + S) / 2, E - W + 0.02, 0.07, S - N + 0.02, 0.014)
   globes(f, [W + 0.02, stack.top + 0.12, S - 0.02], [E - 0.02, stack.top + 0.12, S - 0.02], 0.045, 0.112)
-  const hood = (k: number, y: number): XYZ[] => [
-    [-35.42 - 0.26 * k, y, 13.68 + 0.3 * k],
-    [-35.42 + 0.26 * k, y, 13.68 + 0.3 * k],
-    [-35.42 + 0.26 * k, y, 13.68 - 0.3 * k],
-    [-35.42 - 0.26 * k, y, 13.68 - 0.3 * k],
-  ]
-  f.use('roughcast', 0x9f9d97)
-  const [a, b] = [hood(1, stack.top + 0.05), hood(0.66, 7.04)]
-  for (let i = 0; i < 4; i++) f.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
-  f.use('plaster', 0x2a2622)
-  f.quad(b[0], b[1], b[2], b[3])
   // Two irons tie the slab to the wall of the hall.
   f.use('metal', 0x3a3834)
   for (const y of [4.12, 4.62])
@@ -266,7 +249,8 @@ function ovenOf(f: Form) {
     f.slab(ring(0.034, 16), 0.022, 0.004)
   })
 }
-// The low rooms on either side of the oven. Nobody photographed them, so the door is shut.
+// The low rooms on either side of the oven. Nobody photographed them inside, so the door is shut.
+const russet = 0x40201a
 function annex(f: Form) {
   const { west, east, stack, steps, roof } = oven
   // The west wall follows the slope of its roof.
@@ -305,19 +289,14 @@ function annex(f: Form) {
           0.006,
         )
     })
-    f.use('oak', 0x7c4327)
-    f.board([0, 1, 0], () => {
-      for (let i = 0; i < 4; i++)
-        f.box(
-          l + ((i + 0.5) * (r - l)) / 4,
-          0.02,
-          -0.04,
-          (r - l) / 4 - 0.004,
-          doorway.head - 0.02,
-          0.035,
-          0.004,
-        )
-    })
+    // Four dark panes over a sunk panel, and four in the window, all in one red brown (A45440).
+    const rail = 1.81
+    sash(f, l, r, rail, doorway.head, -0.04, 2, 2, russet)
+    f.use('oak', russet)
+    frame(f, l, r, 0.02, rail + 0.05, -0.04, 0.07, 0.05)
+    f.board([0, 1, 0], () => f.box((l + r) / 2, 0.06, -0.05, r - l - 0.1, rail - 0.06, 0.02, 0.003))
+    f.use('plaster', 0x1b1916)
+    f.quad([l, rail, -0.12], [r, rail, -0.12], [r, doorway.head, -0.12], [l, doorway.head, -0.12])
     f.use('metal', 0x2e2b28)
     f.tube(
       [
@@ -335,18 +314,10 @@ function annex(f: Form) {
       [pane.r, pane.y1, -0.12],
       [pane.l, pane.y1, -0.12],
     )
-    f.use('oak', 0x6d6a60)
-    frame(f, pane.l, pane.r, pane.y0, pane.y1, -0.05, 0.04, 0.045)
-    f.use('pane', 0x6f7a7b)
-    f.quad(
-      [pane.l, pane.y0, -0.05],
-      [pane.r, pane.y0, -0.05],
-      [pane.r, pane.y1, -0.05],
-      [pane.l, pane.y1, -0.05],
-    )
-    // A small card on the side of the stack.
+    sash(f, pane.l, pane.r, pane.y0, pane.y1, -0.05, 2, 2, russet)
+    // A small board points to the door from the corner of the stack.
     f.use('plaster', 0xcfc9b8)
-    f.box(0.06, 2.02, 0.32, 0.02, 0.1, 0.3, 0.003)
+    f.box(0.13, 1.88, 0.34, 0.22, 0.15, 0.02, 0.003)
   })
   // Pipes at both corners.
   f.use('metal', 0xb0aea6)
@@ -361,7 +332,9 @@ function annex(f: Form) {
         [x, y - 0.3, z],
         [x, 0.03, z],
       ],
-      0.035,
-      14,
+      0.024,
+      12,
     )
+  // The western one starts in a square box under the eave (A45440).
+  f.box(west.x + 0.07, roofAt(west.z) - 0.33, west.z + 0.09, 0.2, 0.2, 0.16, 0.008)
 }

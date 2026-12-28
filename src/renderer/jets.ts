@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { cell, heart, jetPicture, lasts, long, stray, tall } from './jetPicture.ts'
+import { cell, heart, lasts, long, stray, tall } from './jetDots.ts'
+import { jetPicture } from './jetPicture.ts'
 import { waterUniforms } from './water.ts'
 
 // Thin jets of fountains. Water leaves a pipe as a clear rod, wavers, and falls apart into

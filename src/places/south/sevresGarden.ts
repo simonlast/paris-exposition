@@ -19,7 +19,7 @@ import {
   softSlab,
   turned,
 } from '../../kit/southKit.ts'
-import { grow, pottedPelargoniums, type Seedling } from '../../plants/bedding.ts'
+import { grow, type Seedling } from '../../plants/bedding.ts'
 import { back, cones, fit, fountain, garden, middle, piers, pools, walk } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 import figures from './sevresFigures.json' with { type: 'json' }
@@ -418,7 +418,7 @@ function pot() {
     ],
     64,
     (x, y, z) =>
-      y > 0.24 && y < 0.26 ? 0x4a3b2c : mix(0xbaa48c, 0x8d7763, 0.6 * noise(x * 11 + 5, y * 9 + z * 11)),
+      y > 0.24 && y < 0.26 ? 0x7a6756 : mix(0xc6b19c, 0xa58e79, 0.6 * noise(x * 11 + 5, y * 9 + z * 11)),
   )
   // Zigzags cut in the wet clay between two lines.
   const cut: T.BufferGeometry[] = []
@@ -666,13 +666,29 @@ function arm(k: number) {
     )
     // The drawing is sunk in the clay: a dark line, and light on its lower edge.
     const which = faces[k][s > 0 ? 0 : 1]
-    for (const stroke of drawings[which])
-      for (let i = 1; i < stroke.length; i++) {
-        const [a, b] = [stroke[i - 1], stroke[i]]
-        const way = b[0] - a[0] >= 0 ? -1 : 1
-        quad(a, b, 0.0055, 0, z * 1.009, 0x99958a, s)
-        quad(a, b, 0.004, way * 0.0045, z * 1.012, 0xf8f5ee, s)
-      }
+    for (const stroke of drawings[which]) {
+      // One band each, never loose pieces, or parts of a line are lost a few steps away.
+      const n = stroke.length - 1
+      const ribbon = (w: number, light: boolean, z: number, tone: number) =>
+        parts.push(
+          sheet(
+            n,
+            1,
+            (u, v) => {
+              const i = Math.round(u * n)
+              const [a, b] = [stroke[Math.max(0, i - 1)], stroke[Math.min(n, i + 1)]]
+              const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+              const way = light ? (-0.0055 * (b[0] - a[0])) / l : 0
+              const q = way + (v - 0.5) * w
+              return [stroke[i][0] - ((b[1] - a[1]) / l) * q, stroke[i][1] + ((b[0] - a[0]) / l) * q, z]
+            },
+            tone,
+            s < 0,
+          ),
+        )
+      ribbon(0.0068, false, z * 1.009, 0xa5a197)
+      ribbon(0.0045, true, z * 1.006, 0xf8f5ee)
+    }
     if (which)
       parts.push(
         painted(new T.TorusGeometry(0.03, 0.009, 8, 20).translate(1.6, 0.17, z + s * 0.012), 0xe3e0da),
@@ -748,11 +764,13 @@ function arm(k: number) {
 function trough() {
   const tone = (x: number, y: number, z: number) => {
     const a = Math.atan2(x, z)
-    const run = noise(a * 26, y * 2.2)
+    // One blue-grey coat, mottled finely. Close to, thin runs show in it, never broad bands.
+    const run = 0.6 * noise(a * 58, y * 4) + 0.4 * noise(a * 21 + 3, y * 19)
     return mix(
-      mix(0xa9afac, 0x838c89, ease(0.25, 0.8, run)),
-      0xcdd1cc,
-      0.5 * ease(0.55, 0.85, noise(a * 9 + 4, y * 7)),
+      mix(0xa3adac, 0x87918f, ease(0.3, 0.75, run)),
+      0xc3c9c6,
+      // Pale runs that start at the rim and thin out downwards (A47087S).
+      0.45 * ease(0.5, 0.8, noise(a * 47 + 4, y * 5)) * ease(1.2, 1.4, y),
     )
   }
   const bowl = turned(
@@ -765,14 +783,16 @@ function trough() {
       [0.592, 1.188],
       [0.586, 1.202],
       [0.57, 1.21],
+      [0.571, 1.265],
       [0.573, 1.33],
+      [0.576, 1.38],
       [0.578, 1.425],
       [0.57, 1.436],
       [0.548, 1.436],
       [0.54, 1.425],
       [0.535, 1.37],
     ],
-    72,
+    180,
     (x, y, z) => (y < 1.17 ? mix(tone(x, y, z), 0x6d7673, 0.55) : tone(x, y, z)),
   )
   const w = 0.608
@@ -797,15 +817,25 @@ function water() {
       relief('sevres-fountain arm' + k, () => arm(k), 0, 0, 0, 1, 1, 1, 0xffffff, k * 90)
     relief('sevres-fountain box', trough, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
     // Upright geraniums that leave the whole bowl bare (A47087S, A47066).
-    pottedPelargoniums(
-      Array.from({ length: 19 }, (_, i) => {
-        const r = 0.47 * Math.sqrt((i + 0.4) / 19)
-        return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.145 }
-      }),
-      [0xa8432f, 0x96392a, 0xb5573f],
-      // A tall, loose bunch (A45520S, A47066).
-      1.22,
-    )
+    // Their round leaves have wide pale edges, and the heads are a dull brick red. It is a tall, loose
+    // bunch (A45520S, A47066), wider than high in A47087S.
+    const { sin, sqrt, cos } = Math
+    const bunch = (n: number, from: number, to: number, height: number, lean: number): Seedling[] =>
+      Array.from({ length: n }, (_, i) => {
+        const r = from + (to - from) * sqrt((i + 0.4) / n)
+        const [x, z] = [sin(2.4 * i), cos(2.4 * i)]
+        return {
+          x: r * x,
+          y: 1.36,
+          z: r * z,
+          size: 1 + 0.16 * sin(5.1 * i),
+          height: height * (1 + 0.14 * sin(3.7 * i)),
+          turn: 1.9 * i,
+          tilt: new T.Vector3(lean * x, 1, lean * z).normalize(),
+          colour: [0x8f3d2f, 0x7f342a, 0x9c4c39][i % 3],
+        }
+      })
+    grow('slimEdged', bunch(20, 0, 0.44, 1.15, 0.16))
     const bed = full,
       shore = 1.93
     // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.
@@ -1099,11 +1129,11 @@ export function sevresGarden() {
             // Straight sides, wide at the foot and flat on top (A47088S, A47066).
             [0.97 * r, 0.03],
             [r, 0.14 * h],
-            [0.86 * r, 0.34 * h],
-            [0.72 * r, 0.58 * h],
-            [0.58 * r, 0.8 * h],
-            [0.5 * r, 0.95 * h],
-            [0.43 * r, h],
+            [0.84 * r, 0.34 * h],
+            [0.64 * r, 0.58 * h],
+            [0.48 * r, 0.8 * h],
+            [0.41 * r, 0.95 * h],
+            [0.36 * r, h],
             [0, h],
           ],
           0.55,

@@ -762,6 +762,14 @@
     "relief": true,
     "ornament": true
   },
+  "espagne-seal": {
+    "shape": "71fc40dbd34ebf32",
+    "verdict": "pass",
+    "animal": true,
+    "bad": 2,
+    "date": "2026-12-27",
+    "worst": "1: from behind the head is as narrow as the neck, like a stopper. No joint fault. Ranked third of four, above the mother and child"
+  },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
     "verdict": "waiting",
@@ -952,6 +960,7 @@
   },
   "lambert-woman": {
     "shape": "e19865060b9fa3e5",
+    "excepted": "e19865060b9fa3e5",
     "verdict": "fail",
     "bad": 2.5,
     "worst": "fourth critic, 28 December: a crisp fist on a soft arm with a step at the wrist, the rim of the hair, and the bent arm behind her back ends in a stump. Pose, proportions and main folds follow the plate",
@@ -988,6 +997,7 @@
   },
   "limoges-peacock": {
     "shape": "065a6828b9653944",
+    "excepted": "065a6828b9653944",
     "verdict": "fail",
     "bad": 2.5,
     "worst": "6: the back, which no photograph shows, is a blank slab; feathers read as flakes, not ordered rows; rock and rim too soft. Pose, neck and outline match the plate, no joint fault",
@@ -1004,6 +1014,7 @@
   },
   "moser-faun": {
     "shape": "ef1b3420ccb7d472",
+    "excepted": "ef1b3420ccb7d472",
     "verdict": "fail",
     "bad": 3,
     "worst": "fifth critic, beside photographs of the later casts: whole figure yes at two metres, no close up. Face too smooth with thick-rimmed eyes, neck thick in profile, thigh ridge and the hollow behind it too shallow, knees like bark, horns too plain. Yes for shoulders, arms and hooves, and for the hands at two metres. Since then, not judged again: hair as a thick cap clear of face and neck, chin further forward. The small knob low on his back is his tail (A45406S), not a fault",

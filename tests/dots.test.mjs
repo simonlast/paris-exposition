@@ -54,11 +54,17 @@ test('more dots in motion where there is time, from the next time one sets off, 
 })
 test('where the card falls behind for long, half the dots are drawn, and all again some way on', () => {
   const stages = stagesOf()
-  const walk = (ms, from, many = 80, at = { x: 0, z: 0 }) => {
-    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, at)
+  let at = 0
+  const walk = (ms, from, many = 80) => {
+    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, { x: at, z: 0 })
     return stages.stage()
   }
-  const setsOff = (now, x) => (stages.setsOff(1512, 982, 2, now, { x, z: 0 }), stages.stage())
+  // Sets off again after a walk to there.
+  const setsOff = (now, x) => {
+    for (; at < x; at++) stages.took(17, now, { x: at, z: 0 })
+    stages.setsOff(1512, 982, 2, now, { x, z: 0 })
+    return stages.stage()
+  }
   assert.equal(drawnAt(stages.stage()), 1)
   assert.equal(
     walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
@@ -84,9 +90,95 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
   walk(() => 17, 43_000)
   assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
   assert.equal(setsOff(51_000, 16), 1)
-  walk(() => 21, 52_000, 120, { x: 16, z: 0 })
+  walk(() => 21, 52_000, 120)
   assert.equal(stages.stage(), 0)
   walk(() => 17, 55_000)
   assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
   assert.equal(setsOff(60_000, 47), 1)
+})
+test('after a leap the first pictures of a walk tell whether half the dots have to do', () => {
+  const make = () => {
+    const stages = stagesOf()
+    const walk = (ms, many, x, from = 0, pace = 0.03) => {
+      for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, { x: x + pace * i, z: 0 })
+      return stages.stage()
+    }
+    return { stages, walk, setsOff: (now, x) => stages.setsOff(1512, 982, 2, now, { x, z: 0 }) }
+  }
+  const garden = make()
+  garden.walk(() => 16.7, 10, 0)
+  garden.setsOff(1000, 100)
+  assert.equal(
+    garden.walk(() => 22, 19, 100, 1000),
+    1,
+  )
+  assert.equal(
+    garden.walk(() => 22, 1, 101, 1400),
+    0,
+  )
+  // Some way on all dots are tried again, and as soon found too many.
+  garden.walk(() => 17, 60, 101, 2000)
+  garden.setsOff(4000, 125)
+  assert.equal(garden.stages.stage(), 1)
+  assert.equal(
+    garden.walk(() => 22, 20, 125, 4000),
+    0,
+  )
+  // Whoever leaps from there to another place has all dots from the first picture.
+  garden.setsOff(5000, 300)
+  assert.equal(garden.stages.stage(), 1)
+  assert.equal(
+    garden.walk(() => 16.7, 60, 300, 5000),
+    1,
+  )
+  // Once may be from what was still loading. So whoever comes back begins with all, and where it is slow
+  // again needs no slow pictures the next time.
+  const back = make()
+  back.walk(() => 16.7, 10, 0)
+  for (const [now, begins] of [
+    [1000, 1],
+    [3000, 1],
+    [5000, 0],
+  ]) {
+    back.setsOff(now, 100)
+    assert.equal(back.stages.stage(), begins)
+    back.walk(() => 22, 20, 100, now, 0)
+    assert.equal(back.stages.stage(), 0)
+    back.setsOff(now + 1000, 300)
+    assert.equal(back.stages.stage(), 1)
+    back.walk(() => 16.7, 10, 300, now + 1000)
+  }
+  back.setsOff(8000, 110)
+  assert.equal(back.stages.stage(), 0)
+  // After a while all dots are tried there once more. Where they do after all, that is forgotten.
+  back.walk(() => 16.7, 60, 110, 8000, 0)
+  back.setsOff(80_000, 110)
+  assert.equal(back.stages.stage(), 1)
+  back.walk(() => 16.7, 60, 110, 80_000, 0)
+  back.setsOff(90_000, 300)
+  back.setsOff(91_000, 300)
+  back.setsOff(92_000, 108)
+  assert.notEqual(back.stages.stage(), 0)
+  // A burst while something loads has quick pictures too, and one without a leap is no reason either.
+  const bridge = make()
+  bridge.walk(() => 16.7, 10, 0)
+  bridge.setsOff(1000, 100)
+  assert.equal(
+    bridge.walk((i) => (i % 5 < 3 ? 33 : 16.7), 20, 100, 1000),
+    1,
+  )
+  assert.equal(
+    bridge.walk(() => 22, 25, 101, 1400),
+    1,
+  )
+  // Who flies on from there is told as soon, however fast.
+  for (const pace of [2, 20]) {
+    const flight = make()
+    flight.walk(() => 16.7, 10, 0)
+    flight.setsOff(1000, 100)
+    assert.equal(
+      flight.walk(() => 30, 21, 100, 1000, pace),
+      0,
+    )
+  }
 })

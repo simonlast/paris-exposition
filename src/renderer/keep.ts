@@ -20,10 +20,12 @@ import type { Card, Lay } from '../marquetry/gl.ts'
 import { blocksOf, putBlocks } from './keptBlocks.ts'
 import {
   askedFirst,
+  betweenOf,
   cameFrom,
   decoded,
   frameBegins,
   full,
+  halvedFirst,
   nameOf,
   opened,
   originOf,
@@ -52,6 +54,8 @@ type Kept = {
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
+  /** What was last found out about how sharp it has to be. */
+  judged?: Judged
   /** What reads it: `slope` for the light alone, or something else too. */
   read?: 'slope' | 'more'
   /** What it hangs on, until its spots are known or the first view is there. */
@@ -64,7 +68,10 @@ export function wholeBlocks(width: number, height: number, level: number) {
   while (level > 0 && ((width >> level) % 4 || (height >> level) % 4)) level--
   return level
 }
-type Job = { kept: Kept; level: number; load?: Load } & ({ image: ImageBitmap | Plain } | { lay: Lay })
+/** `held` says how often what came was halved before. */
+type Job = { kept: Kept; level: number; load?: Load } & (
+  { image: ImageBitmap | Plain; held: number } | { lay: Lay }
+)
 
 /** How fine a picture lies on a shape, a stretch of triangles at a time. */
 export function stretches(g: T.BufferGeometry, channel: string, long = 512): Place[] | undefined {
@@ -146,11 +153,25 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
   return list
 }
 
-// As plain numbers, for shapes that come without their own.
+// As plain numbers, for shapes that come without their own. All visitors wait for these, a million of
+// them, so they have few digits: the box up to a hundredth of its length larger, the picture up to a
+// hundredth wider apart. Both ways a picture may come a little finer than it has to, and never coarser.
 export const toNumbers = (list: Place[]) =>
-  list.flatMap(({ box: { min, max }, across, up, more }) =>
-    [...min.toArray(), ...max.toArray(), across, up, more].map((n) => +n.toPrecision(7)),
-  )
+  list.flatMap(({ box: { min, max }, across, up, more }) => {
+    const long = Math.max(max.x - min.x, max.y - min.y, max.z - min.z)
+    return [
+      ...min.toArray().map((n) => inSteps(n, long, Math.floor)),
+      ...max.toArray().map((n) => inSteps(n, long, Math.ceil)),
+      ...[across, up, more].map((n) => inSteps(n, n, Math.floor)),
+    ]
+  })
+/** Rounded one way, to a power of ten that is at most a hundredth of `size`. */
+function inSteps(n: number, size: number, round: (n: number) => number) {
+  if (!(size > 0 && size < Infinity)) return +n.toPrecision(7)
+  const digits = 2 - Math.floor(Math.log10(size))
+  // What a product is off by in its last digits doesn't count as a step, and as text a tenth stays short.
+  return +`${round(+(n * 10 ** digits).toPrecision(12))}e${-digits}`
+}
 function fromNumbers(told: number[]) {
   const list: Place[] = []
   for (let i = 0; i < told.length; i += 9) {
@@ -162,6 +183,16 @@ function fromNumbers(told: number[]) {
 }
 
 type Size = Pick<Kept, 'places' | 'width' | 'height' | 'most' | 'slant'>
+/** How often it may be halved, for which eyes, and how far each of them may go until that changes. */
+type Judged = Omit<Size, 'places'> & {
+  many: number
+  eyes: T.Vector3[]
+  focal: number
+  level: number
+  free: number
+}
+/** How far the eyes of the last answer of `levelFor` may go, in metres, with the same answer. */
+let free = 0
 /** How often a picture may be halved before a pixel of the screen misses something. */
 export function levelFor(
   { places, width, height, most, slant }: Size,
@@ -169,10 +200,14 @@ export function levelFor(
   focal: number,
   ahead = 0,
 ) {
+  free = Infinity
   if (most <= 0) return most
   // This runs for thousands of places in every picture, so it goes by plain numbers, and works
   // out the level once, for the place where the dots lie widest apart.
-  let least = Infinity
+  let least = Infinity,
+    // Of the place that decides, and of the one where a step of the eye changes most.
+    its = 1,
+    finest = 0
   for (let i = 0; i < places.length; i++) {
     const {
       box: { min, max },
@@ -185,6 +220,7 @@ export function levelFor(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
     )
+    if (fine > finest) finest = fine
     for (let k = 0; k < eyes.length; k++) {
       const { x, y, z } = eyes[k]
       const a = x < min.x ? min.x - x : x > max.x ? x - max.x : 0,
@@ -192,14 +228,57 @@ export function levelFor(
         c = z < min.z ? min.z - z : z > max.z ? z - max.z : 0
       const away = Math.max(0.3, Math.sqrt(a * a + b * b + c * c) - ahead)
       const one = (fine * away) / focal
-      if (one < least) least = one
+      if (one < least) [least, its] = [one, fine]
     }
-    if (least < 2) return 0
+    if (least < 2) {
+      free = ((2 - least) * focal) / its
+      return 0
+    }
   }
-  return Math.min(most, Math.floor(Math.log2(least)))
+  const level = Math.min(most, Math.floor(Math.log2(least)))
+  if (finest)
+    free = Math.min(
+      ((least - 2 ** level) * focal) / finest,
+      level < most ? ((2 ** (level + 1) - least) * focal) / its : Infinity,
+    )
+  return level
+}
+/**
+ * The same for a picture that was asked about before. Most of them hang so far away that a few
+ * metres change nothing, and asking all of them anew held up one picture in six.
+ */
+export function levelAgain(
+  kept: Size & { judged?: Judged },
+  eyes: T.Vector3[],
+  focal: number,
+  ahead: number,
+) {
+  const { places, width, height, most, slant, judged: was } = kept
+  if (
+    was &&
+    was.focal === focal &&
+    was.many === places.length &&
+    was.width === width &&
+    was.height === height &&
+    was.most === most &&
+    was.slant === slant &&
+    was.eyes.length === eyes.length &&
+    // A hair less, as the numbers are rounded.
+    eyes.every((eye, i) => eye.distanceTo(was.eyes[i]) < 0.999 * was.free - 0.001)
+  )
+    return was.level
+  const level = levelFor(kept, eyes, focal, ahead)
+  kept.judged = {
+    ...{ many: places.length, width, height, most, slant, focal, level, free },
+    eyes: eyes.map((eye) => eye.clone()),
+  }
+  return level
 }
 
 const one = new T.Matrix4()
+const side = new T.Vector3()
+// Half of what the widest window shows across, and ten degrees more.
+const widest = Math.PI / 3
 function* placesOf(mesh: T.Mesh, shape: Place[]): Generator<Place> {
   const { matrixWorld } = mesh
   const at = ({ box, across, up, more }: Place, matrix: T.Matrix4) => {
@@ -383,6 +462,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let walked = false
   let unlock = () => {}
   const door = new Promise<void>((done) => (unlock = done))
+  // What hung beside or behind the first view. Whoever turns to one of them waits no longer.
+  const outside = new Set<Kept>()
   // Pictures that came small and are being fetched in full.
   const growing = new Map<T.Texture['source'], T.Texture>()
   // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
@@ -592,8 +673,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     return spots
   }
-  const distant = (kept: Kept, eyes: T.Vector3[], focal: number) => {
-    const enough = 0.08 * focal
+  const distant = (kept: Kept, eyes: T.Vector3[], focal: number, dots: number) => {
+    // A tiny one does only from farther off.
+    const enough = 0.08 * focal * Math.max(1, 128 / dots)
     const spots = (kept.spots ??= spotsOf(kept) ?? [])
     for (let i = 0; i < spots.length; i += 4)
       for (const { x, y, z } of eyes)
@@ -601,12 +683,32 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           return false
     return spots.length > 0
   }
+  // Whether all that a picture hangs on lies to the side of the gaze or behind it, beyond the edge of
+  // the widest window. Whoever turns there takes a moment, and by then it is on its way.
+  const aside = (kept: Kept, { x, y, z }: T.Vector3, gaze: T.Vector3) => {
+    const spots = (kept.spots ??= spotsOf(kept) ?? [])
+    for (let i = 0; i < spots.length; i += 4) {
+      const to = side.set(spots[i] - x, spots[i + 1] - y, spots[i + 2] - z)
+      const far = to.length(),
+        reach = spots[i + 3]
+      if (far <= reach || to.angleTo(gaze) - Math.asin(reach / far) < widest) return false
+    }
+    return spots.length > 0
+  }
+  const shows = ({ spots = [] }: Kept) => {
+    for (let i = 0; i < spots.length; i += 4) {
+      ball.center.fromArray(spots, i)
+      ball.radius = spots[i + 3]
+      if (view.intersectsSphere(ball)) return true
+    }
+    return false
+  }
   // How many pictures stay small because all they hang on is far away.
   let remote = 0
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
   // that hang nowhere yet. Those that come later get some time to be hung.
-  function settle(eyes: T.Vector3[], focal: number, all: boolean) {
+  function settle(eyes: T.Vector3[], focal: number, all: boolean, gaze?: T.Vector3) {
     const now = performance.now()
     remote = 0
     const lacking: { map: T.Texture; lack: number; wait: boolean }[] = []
@@ -619,13 +721,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       }
       const kept = found.get(source)
       if (!kept && !all && now - since < 2e4) continue
-      const { level, colour } = originOf(map)!
+      const { level, colour, width, height } = originOf(map)!
       const maps = [...(kept?.maps ?? [])]
       const alike = maps.every((one) => usual(one) && (one.colorSpace === T.SRGBColorSpace) === colour)
       let lack = level
       const judged = kept && !kept.whole && alike
       // One that can't be judged stays small while it is far away, and doesn't hold up the door.
-      if (kept && !judged && distant(kept, eyes, focal)) {
+      if (kept && !judged && distant(kept, eyes, focal, Math.max(width, height) >> level)) {
         remote++
         continue
       }
@@ -634,11 +736,17 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         measure(kept)
         const needed = levelFor(kept, eyes, focal * Math.SQRT2, 5)
         lack -= needed
+        // With room for a window half as tall again as the one it is counted in.
+        if (all)
+          halvedFirst.set(nameOf(originOf(map)!.url), levelFor(kept, eyes, 1.5 * focal * Math.SQRT2, 5))
         if (lack <= 0) continue
         // A size between the two comes as for any picture that is on the card (`fetch`).
         if (needed > 0 && !all) continue
       }
-      lacking.push({ map, lack, wait: judged || !late })
+      // The door doesn't wait for what nobody sees through it.
+      const hidden = all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
+      if (hidden) outside.add(kept)
+      lacking.push({ map, lack, wait: !hidden && (judged || !late) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
     const waited: Promise<void>[] = []
@@ -666,10 +774,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /**
    * Before the first picture: fetch in full what the opening view can show, and all
-   * that cannot be judged. `focal` is that of `step`, in pixels.
+   * that cannot be judged. `focal` is that of `step`, in pixels. With a `gaze`, what is far
+   * to the side of it or behind comes once the door is open.
    */
-  async function open(eye: T.Vector3, focal: number) {
-    const waited = settle([eye], focal, true)
+  async function open(eye: T.Vector3, focal: number, gaze?: T.Vector3) {
+    const waited = settle([eye], focal, true, gaze)
     // Those that stay small for now have been measured. The rest is there.
     for (const { on } of found.values()) on.clear()
     parts.prepare()
@@ -767,6 +876,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     try {
       const { url, flip } = originOf([...kept.maps][0])!
       const known = blocks && (await blocksFor([...kept.maps]))
+      let between: Awaited<ReturnType<typeof betweenOf>>
       if (known instanceof Uint8Array) {
         const { width, height, colour } = kindOf([...kept.maps])!
         const whole = wholeBlocks(width, height, level)
@@ -775,13 +885,21 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           level: whole,
           lay: blocks!.lay(known, width, height, colour, whole),
         })
+      } else if ((between = await betweenOf(url, flip, level))) {
+        // One that came tiny does with the small version.
+        const { image, level: held } = between
+        jobs.set(kept, { kept, level, image, held })
       } else {
         const file = await packed(url)
         const colour = formatOf([...kept.maps][0]) === gl.SRGB8_ALPHA8
         // A side of an odd number of dots is halved in another way on the card.
         const even = [kept.width, kept.height].every((n) => n % 2 ** level === 0)
         const less = level > 0 && even && (await halvedBeside({ file, flip, times: level, colour }))
-        jobs.set(kept, { kept, level, image: less || (await decoded(file, flip)) })
+        // What was halved beside the page begins at the size that is wanted.
+        jobs.set(kept, {
+          ...{ kept, level, held: less ? level : 0 },
+          image: less || (await decoded(file, flip)),
+        })
       }
     } catch (e) {
       console.warn(e)
@@ -793,12 +911,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // Send a part of what has come. True once a picture is whole again.
   function send(job: Job) {
     if ('lay' in job) return sendBlocks(job.kept, job.level, job.lay)
-    const { kept, image } = job
+    const { kept, image, held } = job
     const { width, height } = kept
     // A picture that is read as colour and as numbers is on the card twice.
     const formats = new Set([...kept.maps].map(formatOf))
-    // What was halved beside the page begins at the size that is wanted.
-    const held = 'data' in image ? job.level : 0
     if (formats.size > 1 || image.width !== width >> held || image.height !== height >> held) {
       kept.whole = true
       ready.delete(kept)
@@ -850,7 +966,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     lacks = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
-  const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
+  const told = {
+    pictures: 0,
+    whole: 0,
+    bytes: 0,
+    waiting: 0,
+    /** How many are not as sharp as the last look needed them. */
+    get late() {
+      return [...ready].filter((kept) => kept.level > levelFor(kept, [last], near)).length
+    },
+  }
   /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
   function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
@@ -907,18 +1032,20 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       across.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
+    if ([...outside].some(shows)) {
+      outside.clear()
+      unlock()
+    }
     settle(eyes, focal, false)
     line.judged()
     arrivals()
-    let bytes = 0,
-      late = 0
+    let bytes = 0
     const wanted: { kept: Kept; level: number; lack: number }[] = []
     const spare: { kept: Kept; level: number; saves: number }[] = []
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      const level = Math.min(levelFor(kept, eyes, focal * Math.SQRT2, 5), kept.most)
+      const level = levelAgain(kept, eyes, focal * Math.SQRT2, 5)
       bytes += sizeOf(kept, kept.level)
-      if (kept.level > levelFor(kept, [eye], focal)) late++
       if (jobs.has(kept)) continue
       if (level < kept.level) wanted.push({ kept, level, lack: kept.level - level })
       else if (level > kept.level)
@@ -949,7 +1076,6 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       pictures: ready.size,
       whole: [...found.values()].filter(({ whole }) => whole).length,
       bytes,
-      late,
       waiting: jobs.size,
     })
   }
@@ -962,6 +1088,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     open,
     walked() {
       walked = true
+      outside.clear()
       unlock()
     },
     look: (root: T.Object3D) => inOneGo(looking(root)),

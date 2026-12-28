@@ -7,9 +7,10 @@ import { castForm, coursForms, keepCastings, type CoursForm } from '../../places
 import { castItaly, keepItaly, type ItalianPart } from '../../places/italy/index.ts'
 import { harvest, reliefTemplate } from '../../kit/kit.ts'
 import { lambert } from '../../places/lambert/lambert.ts'
-import { keepTiers, tierShapes } from '../../renderer/tiers.ts'
+import { formName, keepTiers, tierShapes, tiersReady } from '../../renderer/tiers.ts'
 import { pomoneInside } from '../../places/pomone/pomoneHall.ts'
 import { onEsplanade } from '../../places/south/index.ts'
+import type { Relief, Result } from './result.ts'
 import { keepMade, type Made, type Recorded } from './made.ts'
 import { Packer, portable, unpack, type Pack, type Whole } from './pack.ts'
 
@@ -50,24 +51,6 @@ export const later: Job[] = Array.from({ length: beds }, (_, share): Job => ({
   fine: true,
   whole: cutting,
 }))
-
-type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
-export type Result =
-  | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
-  | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
-  // The full version of a shape that came light. See src/renderer/later.ts.
-  | { kind: 'late'; pack: Pack }
-  // What only a build makes: see made.ts.
-  | {
-      kind: 'made'
-      pack: Pack
-      reliefs: Relief[]
-      made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
-    }
-  | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
-  | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; share: number; fine: boolean; pack: Pack }
-  | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
 function measured(g: T.BufferGeometry) {
@@ -160,7 +143,24 @@ export function collect({ made, reliefs, tiers }: Recorded) {
     if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
     return { key, shapes: shapes.map((g, i) => add(g, stand[i])), rest }
   })
-  const result = { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+  // The large shapes among all others come from files of their own, so only what was made of them.
+  const known = new Set([...reliefs.values()].map(({ shape }) => shape))
+  const simpler = new Map<string, number[]>()
+  for (const { shape, size, shapes, came } of tiers) {
+    const name = came || known.has(shape) ? undefined : formName(shape, size)
+    if (!name || simpler.has(name) || !shapes.every((g) => g === shape || portable(g))) continue
+    simpler.set(
+      name,
+      shapes.map((g) => (g === shape ? -1 : add(g))),
+    )
+  }
+  const result = {
+    kind: 'made',
+    pack: packer.pack,
+    reliefs: list,
+    made: own,
+    tiers: [...simpler].map(([name, tiers]) => ({ name, tiers })),
+  } satisfies Result
   return { result, stand }
 }
 
@@ -185,16 +185,22 @@ function give(result: Result, shapes: T.BufferGeometry[]) {
     )
   if (result.kind === 'cours')
     return keepCastings(
-      result.name,
+      result.name as CoursForm,
       result.castings.map(({ finish, matrix }, i) => ({
         finish: finish as ReturnType<typeof castForm>[number]['finish'],
         geometry: shapes[i],
         matrix: new T.Matrix4().fromArray(matrix),
       })),
     )
-  if (result.kind === 'made')
+  if (result.kind === 'made') {
     for (const { key, shapes: own, rest } of result.made)
       keepMade(key, { shapes: own.map((i) => shapes[i]), rest })
+    for (const { name, tiers } of result.tiers ?? [])
+      tiersReady(
+        name,
+        tiers.map((i) => shapes[i]),
+      )
+  }
   for (const { key, shape, size, tiers } of result.reliefs) {
     reliefTemplate(key, shapes[shape])
     if (size)

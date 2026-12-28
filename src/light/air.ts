@@ -5,6 +5,7 @@ import { airName, airStart } from './name.ts'
 import { litFrom } from './hues.ts'
 import { readCells, type Cells } from './cells.ts'
 import { cellsBeside } from './cellsBeside.ts'
+import { brightStops, tooBright } from './covered.ts'
 
 // The soft light of the walk, traced ahead and kept in cells of the air (docs/soft-light.md): how much comes from
 // all sides, and where most of it comes from. Each surface takes what falls on its own side, whatever it is: a
@@ -70,6 +71,7 @@ const came = new Map<string, Cells>()
 const asked = new Set<string>()
 // Those of the place somebody is about to be.
 let goal = new Set<string>()
+let heading: { x: number; z: number } | undefined
 const nameOf = (level: number, x: number, z: number) => [level, x, z].join()
 
 /** The names of all blocks that belong around a place, each with how far off it is in blocks. */
@@ -140,8 +142,24 @@ export function expectAir({ x, z }: { x: number; z: number }) {
   if (!start) return
   const names = blocksAround(start.cells, x, z).map(({ name }) => name)
   goal = new Set(names)
+  heading = { x, z }
   void fetchBlocks(names)
 }
+
+/**
+ * How many blocks go to the card in a frame, and in how many seconds a level comes in. `after` is how long ago he
+ * last flew. Until the fine levels stand, a room has the coarsest cells, and those hold the day outside as well:
+ * up to six times too much light in the Polish hall. So whoever lands gets them almost at once, and only what
+ * comes later than that comes slowly.
+ */
+export const paceOf = (leaps: boolean, flies: boolean, after: number) =>
+  leaps
+    ? { most: Infinity, slowly: 0 }
+    : flies
+      ? { most: 8, slowly: 0.4 }
+      : after < 2
+        ? { most: 12, slowly: 0.25 }
+        : { most: 2, slowly: 4 }
 
 /** Brings the blocks around the visitor to the card, a few in each frame. */
 export function airWalk(renderer: T.WebGLRenderer) {
@@ -169,6 +187,33 @@ export function airWalk(renderer: T.WebGLRenderer) {
   const whole = readCells(first, [wide, block, wide])
   send(last, 0, 0, wide, [whole.light, whole.way])
   first = new Uint8Array(0)
+  // Until the finer cells stand in a room, the coarsest around it are darkened by as much as they are too bright
+  // there. Once the finer ones cover them nobody sees them, and they get their own light back.
+  const coarse = whole.light
+  let dimmed: { i: number; k: number; stops: number } | undefined
+  function dim(to?: { x: number; z: number; stops: number }) {
+    const around = to && {
+      i: Math.floor(to.x / cells[last] - 0.5) - 1,
+      k: Math.floor(to.z / cells[last] - 0.5) - 1,
+      stops: to.stops,
+    }
+    if (around?.i === dimmed?.i && around?.k === dimmed?.k && around?.stops === dimmed?.stops) return
+    const column = new Uint8Array(4 * block)
+    for (const [patch, stops] of [
+      [dimmed, 0],
+      [around, around?.stops ?? 0],
+    ] as const)
+      for (let n = 0; patch && n < 16; n++) {
+        const [x, z] = [patch.i + (n % 4), patch.k + (n >> 2)].map((v) => ((v % wide) + wide) % wide)
+        for (let y = 0; y < block; y++) {
+          const at = 4 * (x + wide * (y + block * z))
+          column.set(coarse.subarray(at, at + 4), 4 * y)
+          column[4 * y] = Math.max(0, column[4 * y] - (stops * 255) / brightStops)
+        }
+        send(last, x, z, 1, [column])
+      }
+    dimmed = around
+  }
   const none = new Uint8Array(4 * block ** 3)
   for (let level = 0; level < last; level++)
     for (let place = 0; place < 25; place++)
@@ -179,10 +224,10 @@ export function airWalk(renderer: T.WebGLRenderer) {
   const holds = new Map<string, boolean>()
   const five = (v: number) => ((v % 5) + 5) % 5
   // How far a level reaches: as far as every block stands that belongs there. Light never changes in one step. So
-  // after a leap a level comes in over some seconds, all of it at once, as a ring that grows would be seen. While
-  // everything flies past nobody sees it come, so there it is quick and done before one lands.
+  // a level comes in over some time (`paceOf`), all of it at once, as a ring that grows would be seen.
   const reach = airUniforms.airReach.value as T.Vector2[]
-  let then = 0
+  let then = 0,
+    flew = -Infinity
   function spread(x: number, z: number, step: number, slowly: number) {
     let grows = false
     for (let level = 0; level < last; level++) {
@@ -198,6 +243,9 @@ export function airWalk(renderer: T.WebGLRenderer) {
             )
       const one = reach[level]
       if (far < side) one.set(0, 0)
+      // Cells of 1 and 2 m still hold some of the day outside. In a room that waits for its light the finest come
+      // first, or it would brighten once more on the way.
+      else if (level && dimmed && slowly && reach[0].y < 1) one.set(far, 0)
       // A block that comes in at the rim spreads as slowly as one walks.
       else if (!slowly || !one.y) one.set(far, slowly ? step / slowly : 1)
       else one.set(Math.min(far, one.x + 4 * step), Math.min(1, one.y + step / slowly))
@@ -220,7 +268,11 @@ export function airWalk(renderer: T.WebGLRenderer) {
     follow([x, y, z]: number[], all = false) {
       const now = performance.now() / 1000
       const step = Math.min(now - then, 0.1)
-      const flies = was.distanceTo(new T.Vector3(x, y, z)) > 12 * Math.max(now - then, 0.001)
+      const far = was.distanceTo(new T.Vector3(x, y, z))
+      const flies = far > 12 * Math.max(now - then, 0.001)
+      if (flies) flew = now
+      // Farther in one frame than anybody flies.
+      const pace = paceOf(all || !begun || far > 60, flies, now - flew)
       was.set(x, y, z)
       then = now
       airUniforms.airEye.value.set(x, z)
@@ -239,7 +291,6 @@ export function airWalk(renderer: T.WebGLRenderer) {
         )
         if (missing.length && asked.size < 40) void fetchBlocks(missing.map(({ name }) => name))
       }
-      const most = all || !begun ? Infinity : flies ? 8 : 2
       let sent = 0
       wanted = 0
       for (const { level, i, j, name } of lacks) {
@@ -249,7 +300,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
           wanted++
           continue
         }
-        if (sent >= most) {
+        if (sent >= pace.most) {
           wanted++
           continue
         }
@@ -261,7 +312,12 @@ export function airWalk(renderer: T.WebGLRenderer) {
         sent++
       }
       if (sent && wanted) window.dispatchEvent(new Event('picture'))
-      spread(x, z, step, all || !begun ? 0 : flies ? 0.4 : 4)
+      spread(x, z, step, pace.slowly)
+      const at = !flies || far > 60 ? { x, z } : heading
+      const lit = reach.slice(0, last).every(({ y }) => y >= 1)
+      const stops =
+        !at || lit || y > 6 || Math.hypot(at.x - x, at.z - z) > 40 ? 0 : tooBright(at.x, at.z)
+      dim(at && stops ? { ...at, stops } : undefined)
       begun = true
     },
     waits: () => wanted + asked.size,
@@ -317,6 +373,10 @@ export function airLightGLSL() {
     softWay=way.xyz*2.-1.;
     // Light from above is bluer than what walls and ground throw back (TILT in air.py).
     light.gb=clamp(light.gb+(way.w-.5)*.5*n.y*vec2(-.5,1.),0.,1.);
+    // What ground and walls throw back was traced with the warm sun of the photographs, and the walk's is whiter
+    // (walkSun). In the plates white plaster under a roof is hardly warmer than in the open. So half of what is
+    // redder and less blue than white goes, at the same brightness.
+    light.gb-=.5*vec2(max(light.g-.4,0.),min(light.b-.4,0.));
     // Against light traced for every dot, shade was too dark and too blue in 20 of 22 places, by this much:
     // a cell takes the mean of what stands in it, and warm light from a wall close by is thinned out.
     got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)}*vec3(1.08,1.06,1.005);

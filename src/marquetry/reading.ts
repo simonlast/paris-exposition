@@ -4,6 +4,7 @@ import type { Reads } from './library.ts'
 import type { Parcel } from './packed.ts'
 import type { Answer, Ask } from './library.worker.ts'
 import type { Begin } from './steps.worker.ts'
+import { probe } from './switches.ts'
 
 /** How many read at a time. The page, the browser and the card's own process need theirs too. */
 export const readersFor = (cores: number) => Math.max(1, Math.min(4, Math.floor(cores / 2) - 1))
@@ -20,7 +21,7 @@ export function readingApart(
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
-  const many = readersFor(navigator.hardwareConcurrency || 4)
+  const many = probe?.readers ?? readersFor(navigator.hardwareConcurrency || 4)
   const ports: MessagePort[] = []
   const readers = Array.from({ length: many }, () => {
     const reader = new Worker(new URL('./steps.worker.ts', import.meta.url), { type: 'module' })
@@ -154,6 +155,16 @@ export function readingApart(
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),
+    /**
+     * Lets go of the file of a place that is still on its way, for whoever goes where it has nothing
+     * to show. What it would have brought is asked for step by step again.
+     */
+    leave() {
+      last = undefined
+      complete()
+      arrived()
+      post({ leave: true })
+    },
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */

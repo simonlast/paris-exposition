@@ -124,3 +124,120 @@ test('In a rush what is on the line waits and begins anew, but for what the rush
   clearInterval(awake)
   assert.deepEqual(came.sort(), ['a0', 'a4', 'a8', 'b0'])
 })
+
+test('Fewer files come at a time while something else needs the line, and then all go on', async (t) => {
+  let open = 0
+  const answers = []
+  t.mock.method(globalThis, 'fetch', () => {
+    open++
+    return new Promise((done) =>
+      answers.push(() => {
+        open--
+        done(new Response(gzipSync(Buffer.from('file'))))
+      }),
+    )
+  })
+  const fetched = fetcher(4)
+  const soon = () => new Promise((done) => setTimeout(done, 5))
+  // Unpacking a file takes longer on a busy machine, so wait for what should happen.
+  const reaches = async (count) => {
+    for (let i = 0; i < 400 && open !== count; i++) await soon()
+  }
+  const all = Promise.all(Array.from({ length: 12 }, (_, i) => fetched(String(i))))
+  assert.equal(open, 4)
+  fetched.atATime(1)
+  for (let i = 0; i < 3; i++) answers.shift()()
+  await soon()
+  assert.equal(open, 1, 'what was on the line ends, and nothing new begins')
+  answers.shift()()
+  await reaches(1)
+  assert.equal(open, 1, 'one goes on beside it')
+  fetched.atATime(Infinity)
+  await reaches(4)
+  assert.equal(open, 4, 'and then as many as at first')
+  while (answers.length) {
+    answers.shift()()
+    await soon()
+  }
+  assert.equal((await all).length, 12)
+})
+
+test('Parts that wait and follow each other travel in one request', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Uint8Array.from({ length: 1_000_000 }, (_, i) => (i * 7) >> 3)
+  const asked = []
+  let broken = false
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([url, from, to + 1])
+    await new Promise((done) => setTimeout(done, 2))
+    if (broken) throw TypeError('Failed to fetch')
+    return new Response(file.subarray(from, to + 1), { status: 206 })
+  })
+  const fetched = fetcher(1, async () => {})
+  const spans = [
+    [0, 10],
+    [100, 200],
+    [300, 400],
+    [200, 300],
+    [90, 100],
+    [500, 600],
+  ]
+  const came = await Promise.all(spans.map((span) => fetched('a', span, true)))
+  assert.deepEqual(
+    came,
+    spans.map((span) => file.slice(...span)),
+  )
+  assert.deepEqual(asked.splice(0), [
+    ['a', 0, 10],
+    ['a', 90, 400],
+    ['a', 500, 600],
+  ])
+  // Neither parts of other files, nor so many that others wait long for them.
+  await Promise.all([
+    fetched('a', [0, 1]),
+    fetched('a', [1, 300_000]),
+    fetched('b', [300_000, 300_001]),
+    fetched('a', [300_000, 600_000]),
+  ])
+  assert.equal(asked.splice(0).length, 4)
+  // All of them hear of it if it fails, and the next one goes.
+  broken = true
+  const lost = Promise.allSettled([1, 2, 3].map((n) => fetched('a', [n, n + 1])))
+  assert.ok((await lost).every(({ status }) => status === 'rejected'))
+  broken = false
+  assert.deepEqual(await fetched('a', [5, 9]), file.slice(5, 9))
+})
+
+test('A rush breaks off a joined request, and whoever needs one part of it gets it', async (t) => {
+  const file = Uint8Array.from({ length: 100 }, (_, i) => i)
+  const asked = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([from, to + 1])
+    const many = asked.length
+    return new Promise((done, failed) => {
+      signal.addEventListener('abort', () => failed(signal.reason))
+      if (many !== 2)
+        setTimeout(() => done(new Response(file.subarray(from, to + 1), { status: 206 })), 2)
+    })
+  })
+  const fetched = fetcher(1, async () => {})
+  const all = [
+    [0, 10],
+    [10, 20],
+    [20, 30],
+  ].map((span) => fetched('a', span))
+  await all[0]
+  await new Promise((done) => setTimeout(done, 5))
+  fetched.rush(true)
+  fetched.wake('a', 20)
+  assert.deepEqual(await all[2], file.slice(20, 30))
+  assert.deepEqual(await all[1], file.slice(10, 20))
+  fetched.rush(false)
+  assert.deepEqual(asked, [
+    [0, 10],
+    [10, 30],
+    [10, 30],
+  ])
+})

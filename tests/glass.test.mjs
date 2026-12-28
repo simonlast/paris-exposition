@@ -345,10 +345,23 @@ test('Windows too far away to mirror anything are drawn together, and each windo
   assert.equal(far.material.uniforms.shown.value, 0)
   assert.deepEqual(frame(-1500, -40).places, away.places, 'a turn changes nothing')
   assert.equal(far.instanceMatrix.version, version)
-  // Half way, some mirror and the others do not. Out here all are in view.
-  const between = frame(-300, 60)
-  assert.ok(between.draws > 1 && between.draws < 40)
-  assert.equal(new Set(between.places).size, between.places.length)
+  // Half way, each shows as much of the street as its own distance asks for. Out here all are in view.
+  const size = eye.projectionMatrix.elements[5] * 500
+  for (const z of [-900, -700, -702, -500, -300]) {
+    const between = frame(z, 60)
+    assert.ok(between.draws <= 2, `${between.draws} draws`)
+    assert.deepEqual(between.places, away.places)
+    for (const mesh of scene.children.filter((m) => m.visible && m.geometry.attributes.fades))
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix)
+        const s = sheets.find(
+          ({ box }) => Math.abs(box.max.x + box.min.x - 2 * matrix.elements[12]) < 1e-3,
+        )
+        const across = (s.widest * size) / s.box.distanceToPoint(eye.position)
+        const fade = T.MathUtils.smoothstep(across, 2.5, 6)
+        assert.ok(Math.abs(mesh.geometry.attributes.fades.getX(i) - fade) < 1e-6)
+      }
+  }
   renderer.drawn.length = 0
   assert.equal(frame(-1500, 60, { still: true }).renders, 40, 'a still picture mirrors in all')
 })
@@ -484,4 +497,23 @@ test('A window mirrors the same with few dots in motion and with all of them at 
     kinds.add(moving[0])
   }
   assert.ok(kinds.has(0) && kinds.has(2), 'both kinds are met')
+})
+
+test('In flight a clear window keeps its mirror for longer than a silvered one', () => {
+  const passes = (shape) => {
+    // As wide as the front of a hall, seen from 45 m up while one flies towards it.
+    const { scene, sheets } = streetOf(shape, [[0, 4, 0, 22, 6, 0]])
+    const eye = new T.PerspectiveCamera(55, 1.6, 0.45, 2500)
+    const renderer = recorder()
+    const update = drawnBy(windowMirrors(scene, sheets))
+    for (let i = 0; i < 160; i++) {
+      eye.position.set(12, 45, 128 - 0.9 * Math.max(0, i - 80))
+      const frustum = look(eye, [0, 4, 0])
+      update({ renderer, scene, eye, frustum, light: 'walk', still: false })
+      if (i === 80) renderer.drawn.length = 0
+    }
+    return renderer.drawn.length
+  }
+  const [clear, coat] = [passes(plane), passes(silvered)]
+  assert.ok(clear > 0 && 2 * clear <= coat, `${clear} and ${coat} passes`)
 })

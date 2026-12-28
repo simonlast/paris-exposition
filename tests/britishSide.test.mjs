@@ -17,8 +17,8 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
   const [shell, glass] = scene.children
   const centres = [-26.52, -21.85, -17.18, -12.51]
   assert.equal(glass.geometry.index.count, centres.length * 5 * 10 * 6)
-  // Keep the original three-bay ceiling. The fourth has the same allowance
-  // as one existing aperture. Measure actual triangles in each bay.
+  // A ceiling for each bay, measured on its actual triangles. It rose from 2,342 when the
+  // scan at 2,000 px showed caps, scrolls and the pale strips along the openings.
   const counts = centres.map(() => 0)
   let trim = 0
   for (const { geometry } of [shell, glass]) {
@@ -30,7 +30,7 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
       else counts[bay]++
     }
   }
-  assert.ok(counts.every((n) => n > 0 && n <= 2342))
+  assert.ok(counts.every((n) => n > 0 && n <= 3100))
   assert.ok(trim <= 8900 && trim + counts[0] + counts[1] + counts[2] < 16000)
   console.log('British flank triangles', counts, 'other trim', trim)
   group(site.x, 0, site.z, site.rot, () => britain(site))
@@ -150,12 +150,12 @@ test('British gallery · four recessed glazed bays and thirteen channels at the 
     const depth = rayAt(u, v).z + 30.25
     assert.ok(depth > 0.016 && depth < 0.04, `joint at ${u},${v}`)
   }
-  // Sweep both turns of the splay through the spring. A crack would expose
-  // the wall behind and a ledge would jump in depth.
+  // Sweep both sides of the splay above its shoulder, which A46152S puts at 5.9 m. A crack would
+  // expose the wall behind and a ledge would jump in depth.
   for (const s of [-1, 1]) {
     let previous
     for (const t of [-0.4, -0.23, -0.06, -0.03, -0.005, 0.005, 0.03, 0.06, 0.23, 0.4]) {
-      const hit = sample(-6.8 + s * 1.58, 5.85 + t)
+      const hit = sample(-6.8 + s * 1.58, 6.4 + t)
       assert.ok(hit.distance < 0.72)
       if (previous !== undefined && Math.abs(t) < 0.01)
         assert.ok(Math.abs(hit.distance - previous) < 0.023)
