@@ -43,7 +43,7 @@ export function oratoire() {
 }
 
 // The plate shows the timber blotched all over: warm where the bark came off, grey and greenish
-// where rain ran, dark in streaks. Large faces are divided so that the blotches find corners.
+// where rain ran, dark in streaks and in spots of bast. Large faces are divided so that the blotches find corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
   f.divide('oak', 0.45)
@@ -53,11 +53,12 @@ function aged(f: Form) {
     const u = x * 1.31 + z * 1.13 + 60
     const broad = step(0.36, 0.64, cloud(u * 0.9, y * 0.7 + 4)),
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
-      grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9))
-    const k = 1.3 - 0.2 * broad - 0.36 * run
+      grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
+      bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
+    const k = 1.24 - 0.22 * broad - 0.36 * run - 0.42 * bark
     oak.c[3 * i] *= k * (1.03 - 0.05 * grey)
     oak.c[3 * i + 1] *= k * (0.96 + 0.03 * grey)
-    oak.c[3 * i + 2] *= k * (0.8 + 0.23 * grey)
+    oak.c[3 * i + 2] *= k * (0.84 + 0.22 * grey)
   }
 }
 
@@ -106,7 +107,15 @@ function log(f: Form, x: number, z: number, r: number) {
         [0.875, r * 0.985],
         [0.895, r * 0.985],
         [0.9, r * 1.015],
-        [2, r * (0.995 + 0.02 * k)],
+        // Not quite round or straight, with corners enough for the blotches of the wood.
+        ...Array.from({ length: 21 }, (_, i): [number, number] => {
+          const y = 1.01 + 0.0995 * i
+          return [
+            y,
+            r *
+              (1.005 - 0.006 * i * 0.1 + 0.012 * Math.sin(2.7 * y + 6 * k) * Math.min(1, (20 - i) / 4)),
+          ]
+        }),
         [strip, r * 0.985],
         [strip + 0.005, r * 0.955],
         [strip + 0.012, r * 0.955],
