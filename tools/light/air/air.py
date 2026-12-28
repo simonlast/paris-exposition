@@ -7,7 +7,7 @@
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
 on its own side: walls, ground, leaves, and shapes that are newer than the trace. Cells are half a metre wide where
-people walk and grow with the distance. The sun itself is not in it, as its shadows are drawn live. docs/soft-light.md
+people walk and grow with the distance, and dark ones are asked more often. The sun itself is not in it, as its shadows are drawn live. docs/soft-light.md
 says why, src/light/air.ts reads the files.
 """
 import gzip

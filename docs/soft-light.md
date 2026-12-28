@@ -16,6 +16,10 @@ Two bands cannot hold a whole sphere of light, so they are made to be right wher
 
 A cell asks several places inside it. One inside a body mostly sees the backs of things or no light at all and counts for nothing, nor does one in a gap where nobody could look. Cells without any place that counts take the light of the nearest one that has. That mended black kerbs.
 
+Cells with little light are asked a second time, with 16 places and 64 rays each as in rooms (`COVERED` in air.py). Under a roof most rays end on dark walls, and with 6 places of 24 rays cells beside each other differed by up to a stop: smoky smudges on the inner wall of Saint-Pons' arcade.
+
+What ground and walls throw back is traced with the warm sun of the photographs. The walk's sun is whiter since 26 December 2026 (`walkSun`), so `softLight` takes half of the warmth back that is above white, and leaves the brightness.
+
 ## Levels
 
 | cells | kept                                                                    | on the card |
