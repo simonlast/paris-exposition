@@ -170,13 +170,30 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
 // Every tier of a template, finest first. A tier that saves little repeats the
 // one before it. The largest size it is drawn at decides what can be dropped.
 const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGeometry[] }>()
+// Those of large shapes that come from a file of their own, such as the forms of the pavilions. Only
+// the build saw them beside their tiers, so they are known by what is in them.
+const ready = new Map<string, (T.BufferGeometry | undefined)[]>()
+/** What a shape and its size are known by, if it is so large that its tiers take a while. */
+export function formName({ name, index, attributes }: T.BufferGeometry, size: T.Vector3) {
+  if (!index || index.count < 15_000) return
+  const { array, count } = attributes.position
+  let sum = 0
+  for (let i = 0; i < array.length; i += 97) sum += array[i] * ((i % 11) - 5)
+  return [name, count, index.count, sum.toFixed(3), ...size.toArray().map((v) => v.toFixed(3))].join()
+}
+/** Hands over such tiers, with nothing where a tier is the shape itself. */
+export const tiersReady = (name: string, tiers: (T.BufferGeometry | undefined)[]) =>
+  void ready.set(name, tiers)
 export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
   // A turned instance can measure a hair off its size.
   if (known && known.size.distanceTo(size) < 1e-4) {
-    recordTiers(shape, size, known.shapes)
+    recordTiers(shape, size, known.shapes, true)
     return known.shapes
   }
+  const name = ready.size ? formName(shape, size) : undefined
+  const brought = name && ready.get(name)
+  if (brought) return brought.map((g) => g ?? shape)
   // The workshop measures the same copy a hair differently, and a hair can move a
   // corner to the next cell. Round it off, so both make the same tiers.
   const even = size.clone().multiplyScalar(1e4).round().divideScalar(1e4)

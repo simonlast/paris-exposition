@@ -17,3 +17,9 @@ Whoever leaps from a place that went down begins with all dots again. Before, th
 ## Open
 
 On the Mac mini the first walk at Moser goes down at picture 21 and has 68 late pictures in place of 99. The bridge, the entrance and the avenue keep their dots, the avenue with 12 slow ones of 20 closely. The flight is to be timed again.
+
+## Later the same day
+
+A place that had to do with half the dots is remembered while the page is open (`known` in `dots.ts`). Whoever leaps back to within 15 m of it begins there with them, in place of 20 slow pictures each time. It is forgotten once all dots, tried again as before, hold there.
+
+On the Mac mini the avenue then began with half its dots on every later landing, though it holds all of them once loaded. Now a place has to be slow twice, and one round that holds is enough to forget it. Deciding after 8 pictures where it is plain (`soon-down-5`) is taken back: Moser's garden went down no sooner, as nothing counts while a place is still coming, and the avenue went down for no reason.

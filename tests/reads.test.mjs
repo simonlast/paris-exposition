@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { readsOf, slots } from '../src/renderer/reads.ts'
-import { levelFor, stretches } from '../src/renderer/keep.ts'
+import { levelAgain, levelFor, stretches } from '../src/renderer/keep.ts'
 
 const { vertexShader, fragmentShader } = T.ShaderLib.physical
 const read = (more, slot = 'map', vertex = '') =>
@@ -83,4 +83,39 @@ test('one stretched part of a large shape counts, a sliver does not', () => {
   const list = stretches(g, 'uv').map(({ up }) => up)
   assert.equal(list.length, 4)
   assert.ok(Math.abs(list[3] - flat[3]) < 1e-9 && list[1] < 0.8 * flat[1])
+})
+
+test('a picture that is asked about again gets the same answer as if nobody had asked before', () => {
+  // Numbers that look random and are the same each time.
+  let seed = 7
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const between = (a, b) => a + (b - a) * random()
+  const kept = Array.from({ length: 150 }, () => ({
+    places: Array.from({ length: 1 + Math.floor(between(0, 6)) }, () => {
+      const min = new T.Vector3(between(-300, 300), between(0, 20), between(-300, 300))
+      const max = min.clone().add(new T.Vector3(between(0, 20), between(0, 9), between(0, 20)))
+      return { box: new T.Box3(min, max), across: between(0.05, 3), up: between(0.05, 3), more: 3 }
+    }),
+    width: 2048,
+    height: 1024,
+    most: Math.floor(between(0, 6)),
+    slant: 8,
+  }))
+  const eye = new T.Vector3(0, 45, -300),
+    soon = new T.Vector3()
+  let asked = 0,
+    known = 0
+  for (let i = 0; i < 400; i++) {
+    eye.add(new T.Vector3(between(-1, 1), between(-0.4, 0.3), between(0, 3)))
+    soon.copy(eye).add(new T.Vector3(between(-1, 1), 0, 25))
+    // Now and then somebody looks closer.
+    const focal = i % 100 < 90 ? 1400 : 2100
+    for (const one of kept) {
+      const before = one.judged
+      assert.equal(levelAgain(one, [eye, soon], focal, 5), levelFor(one, [eye, soon], focal, 5))
+      asked++
+      if (one.judged === before) known++
+    }
+  }
+  assert.ok(known > 0.6 * asked, `only ${known} of ${asked} were known`)
 })

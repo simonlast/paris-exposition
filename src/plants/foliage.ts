@@ -15,6 +15,7 @@ import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
 import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
+import { crowdingBeside } from './crowdingBeside.ts'
 import { distantCrown, limbsOf, plantCrowns, served } from './treeCrown.ts'
 
 // So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
@@ -40,10 +41,13 @@ async function loadBark(renderer: T.WebGLRenderer) {
   }
 }
 
-/** The trees as they were grown. `limbs` ends when workers have made their wood. */
-export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href) {
+/**
+ * The trees as they were grown. `limbs` ends when workers have made their wood. A file that leaves it out
+ * has it in `whole`, for a page to which nobody brings it.
+ */
+export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href, whole?: string) {
   const trees = await loadTrees(url)
-  return { trees, limbs: growLimbs(trees, limbsOf) }
+  return { trees, limbs: growLimbs(trees, limbsOf, whole) }
 }
 
 export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {
@@ -426,12 +430,6 @@ export function* grove(
   const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
   decorate?.(scene, material, trunk, clock, bole)
 
-  // The sky and geometry tools plant no grown trees.
-  yield
-  if (grown.length) treeFeet(scene, trees, dug)
-  yield
-  const showGardens = yield* plantGardens(scene, plants, clock)
-  yield
   const matrixOf = (tree: Planting) => {
     const { x, z, height, angle, lean, wall, forked, traced, lift = 0 } = tree,
       width = widthOf(tree)
@@ -455,10 +453,24 @@ export function* grove(
   const free = standing.filter(
     ({ form, tree }) => grown[form] && !tree.clipped && !tree.fir && !tree.tufted && tree.traced !== 4,
   )
-  const covers = grown.map((tree, form) => coverOf(tree, leafArea[speciesOf(form)]))
-  const left = yield* growth(
-    free.map(({ form, matrix }) => ({ matrix, tree: { ...grown[form], cover: covers[form] } })),
-  )
+  const forms = grown.map((tree, form) => ({
+    ...tree,
+    cover: coverOf(tree, leafArea[speciesOf(form)]),
+  }))
+  const stands = free.map(({ form, matrix }) => ({ matrix, tree: forms[form] }))
+  const beside = crowdingBeside(stands)
+  // Where nobody else gets a turn, as in some tools, no worker could be heard either.
+  let heard = false
+  if (beside) setTimeout(() => (heard = true))
+  // The sky and geometry tools plant no grown trees.
+  yield
+  if (grown.length) treeFeet(scene, trees, dug)
+  yield
+  const showGardens = yield* plantGardens(scene, plants, clock)
+  yield
+  const until = performance.now() + 2000
+  while (heard && beside!.waits() && performance.now() < until) yield
+  const left = beside?.told() ?? (yield* growth(stands))
   showGrowth(left)
   yield
   const showTrees = plantCrowns(

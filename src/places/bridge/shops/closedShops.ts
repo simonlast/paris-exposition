@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Put } from '../street'
 import type { Finishes } from '../../../kit/streetMaterials'
+import { shapesOf } from '../../../loading/workshop/arrivals.ts'
 
 // A bridge shop whose inside no photograph shows is closed by curtains, drawn
 // just behind the glass. That is inferred: heavy plain cloth, nothing on it.
@@ -96,11 +97,19 @@ export function decodeFalls(data: ArrayBuffer): Fall[] {
     return { left: side(1), right: side(-1) }
   })
 }
-export async function loadFalls(url: string) {
+const readFalls = async (url: string) => {
   const response = await fetch(url)
   if (!response.ok || !response.body) throw Error('Cannot load the curtains')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  return decodeFalls(await new Response(stream).arrayBuffer())
+  const falls = decodeFalls(await new Response(stream).arrayBuffer())
+  return { shapes: falls.flatMap(({ left, right }) => [left, right]) }
+}
+export async function loadFalls(url: string): Promise<Fall[]> {
+  const { shapes } = await shapesOf('curtains of closed shops', () => readFalls(url))
+  return Array.from({ length: shapes.length / 2 }, (_, i) => ({
+    left: shapes[2 * i],
+    right: shapes[2 * i + 1],
+  }))
 }
 
 const cloths = Object.values(closedEnds)

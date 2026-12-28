@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { availableParallelism } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gzip } from 'node:zlib'
+import { gzip, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import * as T from 'three'
 import { mark, placesIn, split } from './light.mjs'
@@ -33,10 +33,31 @@ const source = (root) => async () => {
   return server
 }
 
+/** The entries that differ, in the order in which they come, and which of them each one is. */
+function different(bytes, wide) {
+  const count = bytes.length / wide
+  const all = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const known = new Map(),
+    first = [],
+    which = new Uint32Array(count)
+  for (let i = 0; i < count; i++) {
+    const key = all.toString('latin1', i * wide, (i + 1) * wide)
+    let at = known.get(key)
+    if (at === undefined) {
+      known.set(key, (at = first.length))
+      first.push(i)
+    }
+    which[i] = at
+  }
+  const some = new Uint8Array(first.length * wide)
+  first.forEach((i, at) => some.set(all.subarray(i * wide, (i + 1) * wide), at * wide))
+  return { some, which }
+}
+
 // One result, packed without loss: a description and then the numbers.
 export async function pack(result) {
   const { MeshoptEncoder } = await import('meshoptimizer')
-  const { numbers } = await import('../src/loading/workshop/stored.ts')
+  const { numbers, refersTo } = await import('../src/loading/workshop/stored.ts')
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js')
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready])
   const parts = []
@@ -67,10 +88,21 @@ export async function pack(result) {
         for (let i = 0; i < count; i++) padded.set(bytes.subarray(i * own, (i + 1) * own), i * a.wide)
       }
       packed = MeshoptEncoder.encodeVertexBuffer(padded, count, a.wide)
+      // Where every face has corners of its own, each place comes some six times over.
+      const { some, which } = different(padded, a.wide)
+      if (2 * some.length <= padded.length) {
+        const once = MeshoptEncoder.encodeVertexBuffer(some, some.length / a.wide, a.wide)
+        const other = Buffer.concat([once, refersTo(which)])
+        if (gzipSync(other).length < gzipSync(packed).length) {
+          a.differ = [some.length / a.wide, once.length]
+          packed = other
+        }
+      }
     }
     // The packing leaves out the top bit of a very large number.
     if (a.way !== 'plain' && !Buffer.from(numbers(a, packed).buffer).equals(bytes)) {
       a.way = 'plain'
+      delete a.differ
       packed = bytes
     }
     parts.push(packed)

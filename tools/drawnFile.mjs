@@ -18,9 +18,10 @@ const bytesOf = ({ vertices, count, stride }, i) => (8.5 * vertices[i] * stride)
 /**
  * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
  * little rougher, for all shapes, and then those of the full picture. `steps` has for each shape
- * its mark, which steps it needs, and how much each of them is missed, if a card told that.
+ * its mark, which steps it needs, and how much each of them is missed, if a card told that. With
+ * `shown` there is one more picture in between, which is so many times rougher than the full one.
  */
-export async function drawnFile(library, steps) {
+export async function drawnFile(library, steps, shown = 0) {
   const shapes = []
   const read = reader()
   for (const [mark, listed, told] of steps) {
@@ -52,10 +53,11 @@ export async function drawnFile(library, steps) {
   while (weigh(times) > firstBytes && times < 1e3) times *= Math.SQRT2
   const lots = []
   for (const { mark, pieces, stepOf, much, all, taker, firstOf } of shapes) {
-    const first = firstOf(times)
-    const before = new Set(first)
+    const pictures = [firstOf(times), ...(shown ? [firstOf(shown)] : []), all]
     let come = []
-    for (const [round, lot] of [first, all.filter((s) => !before.has(s))].entries()) {
+    for (const [round, picture] of pictures.entries()) {
+      const before = new Set(come)
+      const lot = picture.filter((s) => !before.has(s))
       if (!lot.length) continue
       const known = come
       come = [...come, ...lot]
@@ -68,9 +70,9 @@ export async function drawnFile(library, steps) {
         }
         return some
       }
-      lots.push({ round, by, mark, steps: lot, pieces, drawn })
+      lots.push({ order: round, by, mark, steps: lot, pieces, drawn, ...(shown && { round }) })
     }
   }
-  lots.sort((a, b) => a.round - b.round || b.by - a.by)
+  lots.sort((a, b) => a.order - b.order || b.by - a.by)
   return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }

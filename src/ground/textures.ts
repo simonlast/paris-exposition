@@ -1,3 +1,4 @@
+import { enlargedAside } from './enlarge.ts'
 import { Pictures, smallOf } from '../renderer/pictures.ts'
 import * as T from 'three'
 import zonesURL from './zones.png?url'
@@ -35,16 +36,10 @@ function stack(name: string, colour: boolean) {
     if (!small) return sharpen()
     // The card holds it at its full size from the start, so that nothing has to be made anew.
     const { image, width, height } = small
-    show(
-      await createImageBitmap(image, {
-        premultiplyAlpha: 'none',
-        colorSpaceConversion: 'none',
-        resizeWidth: width,
-        resizeHeight: height,
-        resizeQuality: 'high',
-      }),
-    )
-    image.close()
+    // Should that fail, the full one comes at once.
+    const large = await enlargedAside(image, width, height).catch(() => undefined)
+    if (!large) return sharpen()
+    show(large)
     half = true
   }
   return { map, bring, sharpen: async () => void (half && ((half = false), await sharpen())) }
