@@ -373,10 +373,10 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
   await Promise.all([2, 5, 4].map((i) => put(faces[i], i)))
   if (!way) return
   known.push({ at: way.at, opens: way.opens, far: await take(way.far, true) })
-  // One after the other, so that the way gets longer at its end. The last ones only for those who
-  // go there, as the fair itself is coming at the same time.
+  // One after the other, so that the way gets longer at its end. All but the first only for those
+  // who set out, as the fair itself is coming at the same time.
   for (const { at, opens, ...urls } of way.steps) {
-    while (known.length > 2 && gone < (known.length - 3) * apart + 0.5)
+    while (known.length > 1 && gone < Math.max(0.2, (known.length - 3) * apart + 0.5))
       await new Promise((done) => setTimeout(done, 100))
     const [sight, far] = await Promise.all([take(urls.sight), take(urls.far, true)])
     known.push({ at, opens, sight, far })

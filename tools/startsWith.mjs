@@ -2,6 +2,10 @@
 // the scene, and only the scene its helpers, shaders and translators. Each step cost a first visitor
 // 0.2 to 0.4 s before the first byte. So the finished page names them all, and they come side by side.
 
+import { basename } from 'node:path'
+import { addressAway } from './home.mjs'
+import { packedTrees } from './packedFiles.mjs'
+
 /** Never part of an ordinary visit: opened by an address of its own (src/app/start.ts). */
 const apart = /archive\/scoring\/study/
 /** What the first scripts ask for, before the scene's own is there. */
@@ -55,14 +59,29 @@ export function startOf(bundle) {
 // to the end, so that the browser keeps it for whoever asks next. The scene's own script is the largest, and on a
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
 // that time they arrive.
+// The trees come with the first scripts too, and go past them: while the page starts, a line of 100 Mbit/s has
+// room for just their 12 MB. The scene needs them seconds later, when everything else wants the line, and takes them from
+// `early` (src/loading/early.ts), under the address that it would ask for itself.
 /** For the head of the page. `first` is asked for beside the modules, and `next` once those are there. */
-const script = (first, next) => `{
+const script = (first, next, trees) => `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
       const ask = (names) => names.map((name) => fetch('./' + name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
       ask(${JSON.stringify(first)})
+      early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, fetch(url, { priority: 'low' }).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
       Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${JSON.stringify(next)}))
     }`
+
+/** Where the scene will ask for the trees: at their own home, or in the site. */
+export function treesIn(bundle) {
+  if (!packedTrees) return []
+  const away = addressAway(packedTrees)
+  if (away) return [away]
+  const stem = `assets/${basename(packedTrees, '.bin')}-`
+  const found = Object.values(bundle).find(({ fileName }) => fileName.startsWith(stem))
+  if (!found) throw new Error('The start of a visit asks for the trees, which are not in the build')
+  return ['./' + found.fileName]
+}
 
 export function startsWith() {
   return {
@@ -82,7 +101,7 @@ export function startsWith() {
               attrs: { rel: 'modulepreload', crossorigin: true, href: './' + name },
               injectTo: 'head',
             })),
-          { tag: 'script', children: script(first, next), injectTo: 'head' },
+          { tag: 'script', children: script(first, next, treesIn(bundle)), injectTo: 'head' },
         ]
       },
     },

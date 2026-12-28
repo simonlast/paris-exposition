@@ -12,6 +12,10 @@ import { drawnFile } from './drawnFile.mjs'
 import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
 import { visit } from './visit.mjs'
 
+// The door opens on a picture that is nowhere rougher than so many times the full one. From three times
+// on anybody sees it (`plainly` in src/marquetry/store.ts). The rest comes while the pictures of the
+// way in fade: a third of the bytes.
+const shown = 2
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
@@ -136,6 +140,7 @@ async function write({ steps, pictures = [] }) {
   const all = await drawnFile(
     library,
     steps.map(([head, some, much]) => [marks.get(head), some, much]),
+    shown,
   )
   const file = `${digest(all).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'first', file), all)

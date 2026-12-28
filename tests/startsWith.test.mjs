@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { startOf, startsWith } from '../tools/startsWith.mjs'
+import { withEarly } from '../src/loading/early.ts'
+import { packedTrees, treeFile } from '../tools/packedFiles.mjs'
+import { startOf, startsWith, treesIn } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -79,4 +81,36 @@ test('the page asks for its first script only once', () => {
   )
   // The development server has no bundle.
   assert.equal(handler(html, {}), undefined)
+})
+
+test('the page asks for the trees where the scene will', () => {
+  const { handler } = startsWith().transformIndexHtml
+  const said = (bundle) => handler('', { bundle }).at(-1).children
+  assert.ok(!said(bundle).includes('trees-'), 'Without trees it asks for some')
+  const file = treeFile()
+  file.configResolved({ root: process.cwd(), command: 'build' })
+  file.load(file.resolveId('virtual:trees'))
+  assert.throws(() => treesIn(bundle), /trees/)
+  const fileName = `assets/${/(trees-\w+)\.bin$/.exec(packedTrees)[1]}-1_-45678.bin`
+  assert.ok(said({ ...bundle, trees: { type: 'asset', fileName } }).includes(`["./${fileName}"]`))
+  process.env.SHAPES = 'https://shapes.example.org/'
+  assert.match(said(bundle), /"https:\/\/shapes\.example\.org\/\w{20}\.bin"/)
+  delete process.env.SHAPES
+})
+
+test('what the page asked for early is read from memory, and once', async () => {
+  const url = 'https://shapes.example.org/a.bin'
+  globalThis.location = { href: 'https://example.org/' }
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const read = async (from) => (from.startsWith('blob:') ? (await fetch(from)).text() : 'asked anew')
+  assert.equal(await withEarly(url, read), 'trees')
+  assert.equal(await withEarly(url, read), 'asked anew')
+  // One that did not come, or can't be read, is asked for in the usual way.
+  globalThis.early = { [url]: Promise.resolve(undefined) }
+  assert.equal(await withEarly(url, read), 'asked anew')
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const refuses = async (from) => (assert.ok(!from.startsWith('blob:')), 'asked anew')
+  assert.equal(await withEarly(url, refuses), 'asked anew')
+  delete globalThis.early
+  delete globalThis.location
 })

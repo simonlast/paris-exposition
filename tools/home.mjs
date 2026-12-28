@@ -25,6 +25,9 @@ export function nameAway(path) {
   return name
 }
 
+/** The address that such a file has there, or nothing if all stand in the site. */
+export const addressAway = (path) => home() && `${home()}/${nameAway(path)}`
+
 function lay(from, name) {
   const to = join(apart, name)
   if (existsSync(to)) return
@@ -60,7 +63,7 @@ export function away(contents = () => ({})) {
       const [path, how] = id.split('?')
       if (!home() || !path.endsWith('.bin') || !path.includes(kept) || !/\burl\b/.test(how)) return
       lay(path, nameAway(path))
-      return `export default ${JSON.stringify(`${home()}/${nameAway(path)}`)}`
+      return `export default ${JSON.stringify(addressAway(path))}`
     },
     closeBundle() {
       if (!home() || !existsSync(join(out, 'index.html'))) return
