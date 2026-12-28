@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
+import { byFacing } from '../../src/marquetry/facing.ts'
 import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { unpacked } from '../../src/marquetry/packed.ts'
@@ -95,9 +96,12 @@ for (const packs of [false, true])
     for (const [i, { where, step }] of wanted.entries()) {
       if (!shapes.has(where)) {
         const { head, source } = all.library.at(where)
-        shapes.set(where, readOf(readPieces(head), source))
+        const told = readPieces(head)
+        shapes.set(where, { told, read: readOf(told, source) })
       }
-      const right = await shapes.get(where)(step)
+      const { told, read } = shapes.get(where)
+      const right = await read(step)
+      for (const piece of right) byFacing(piece, told)
       right.forEach(({ rows, corner }, k) => {
         if (packs)
           return assert.deepEqual(

@@ -40,8 +40,8 @@ const past = 0.1
  */
 const large = 64
 
-/** Where the list of what is chosen says which place a piece has, and that only some is drawn. */
-export const placeOf = { from: 12, mask: (2 * many - 1) << 12, some: 1 << 30 }
+/** Where the list of what is chosen says which place a piece has, and that only some is drawn, or only some rows. */
+export const placeOf = { from: 12, mask: (2 * many - 1) << 12, some: 1 << 30, rows: 2 ** 31 }
 
 /**
  * How many blocks of a piece are drawn, and what the list says of it. It wants `rows`, `look` and

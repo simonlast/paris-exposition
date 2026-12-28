@@ -28,6 +28,8 @@ export interface Drawn {
   bare?: GPURenderPipeline
   /** The same finish at the corners, for its small triangles. */
   small?: GPURenderPipeline
+  /** The same finish laid once on each dot of what shows (once.ts), and the pictures as it takes them. */
+  once?: { pipeline: GPURenderPipeline; pictures: GPUBindGroup }
   program: {
     data: { i: Int32Array }[]
     numbers?: GPUBindGroupLayout
@@ -137,7 +139,15 @@ const spread = /* wgsl */ `
 }`
 export const spreading = { code: spread }
 
-type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle; second?: GPURenderBundle }
+type Bundles = {
+  /** Missing if all is finished once. */
+  full?: GPURenderBundle
+  bare?: GPURenderBundle
+  second?: GPURenderBundle
+  once?: GPURenderBundle
+  /** Where the draws stand that are finished once. */
+  onces: number[]
+}
 /** The numbers on the card, what draws with them, and what they still lack. */
 type Side = {
   buffer?: GPUBuffer
@@ -819,6 +829,10 @@ export function againOn(device: GPUDevice) {
       *smalls() {
         for (const { drawn } of kept.values()) if (drawn.bare && drawn.small) yield drawn.offset
       },
+      /** Which of the two sets of numbers this picture is drawn with. */
+      get side() {
+        return sides.indexOf(side)
+      },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
         carry()
@@ -850,10 +864,14 @@ export function againOn(device: GPUDevice) {
           if (!bundles[part]) {
             const some = anew.get(part)!
             const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
+            const onces = able.filter(({ drawn }) => drawn.once),
+              others = some.filter((k) => !onces.includes(k))
             bundles[part] = {
-              full: bundleOf(some),
-              bare: able.length ? bundleOf(able, true) : undefined,
-              second: able.length ? bundleOf(able, true, true) : undefined,
+              full: others.length ? bundleOf(others) : undefined,
+              bare: able.length ? bundleOf(able, 'bare') : undefined,
+              second: able.length ? bundleOf(able, 'second') : undefined,
+              once: onces.length ? bundleOf(onces, 'once') : undefined,
+              onces: onces.map(({ drawn }) => drawn.offset),
             }
           }
           play.push(bundles[part]!)
@@ -894,10 +912,14 @@ export function againOn(device: GPUDevice) {
         for (const one of [...sides.map(({ buffer }) => buffer), places, values]) one?.destroy()
       },
     }
-    function bundleOf(some: Kept[], bare = false, second = false) {
+    function bundleOf(some: Kept[], as?: 'bare' | 'second' | 'once') {
       told.made++
       const to = device.createRenderBundleEncoder(
-        bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
+        as === 'once'
+          ? shows!.onceInto(some[0].drawn.into)
+          : as
+            ? shows!.into(some[0].drawn.into.sampleCount)
+            : some[0].drawn.into,
       )
       some.sort((a, b) => (a.drawn.pipeline.label < b.drawn.pipeline.label ? -1 : 1))
       let [pipeline, pictures, index]: [Drawn['pipeline']?, GPUBindGroup?, GPUBuffer?] = []
@@ -916,17 +938,23 @@ export function againOn(device: GPUDevice) {
               })),
             })),
           )
-        const how = bare ? drawn.bare! : drawn.pipeline
+        const once = as === 'once' ? drawn.once! : undefined
+        const how = once?.pipeline ?? (as ? drawn.bare! : drawn.pipeline)
         if (pipeline !== how) to.setPipeline((pipeline = how))
         to.setBindGroup(
           0,
           group,
           at.map((x) => 4 * x),
         )
-        if (pictures !== drawn.pictures) to.setBindGroup(1, (pictures = drawn.pictures))
+        const its = once?.pictures ?? drawn.pictures
+        if (pictures !== its) to.setBindGroup(1, (pictures = its))
+        if (once) {
+          shows!.once!.draw(to, drawn.offset / 20, sides.indexOf(side))
+          continue
+        }
         drawn.vertices.forEach(({ gpu, offset }, i) => to.setVertexBuffer(i, gpu, offset))
-        if (bare) {
-          shows!.draw(to, drawn.offset, second)
+        if (as) {
+          shows!.draw(to, drawn.offset, as === 'second')
           continue
         }
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
