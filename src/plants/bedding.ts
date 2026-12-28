@@ -2965,8 +2965,6 @@ function beddingMaterial(clock: { value: number }) {
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
-        // Leaves in shade get more of the sky than the sum gives them: clipped box and privet are
-        // .4 to .6 as bright as the lawn beside them (A47891, A45638S), and were .2 to .25.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
