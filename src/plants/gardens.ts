@@ -1106,6 +1106,8 @@ function turfMaterial(map: T.Texture) {
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
         reflectedLight.directDiffuse*=.95;
+        // Cut blades glint one by one and never as a sheet, not even towards the sun.
+        reflectedLight.directSpecular*=.25;
         #ifdef SOFT_READ
           // Blades pass on some of the sun, greener than they send it back.
           reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.16,1.3,.86),softKnown);

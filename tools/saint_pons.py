@@ -72,9 +72,9 @@ rose = mix(rose, (104, 92, 89), 0.6 * veins(bend(heap(110), 50, 60), 1.8) * np.c
 cream = mix((221, 214, 197), (203, 194, 172), 0.45 + 0.6 * bend(heap(60, 190), 30, 80))
 cream = mix(cream, (164, 160, 148), 0.55 * np.clip(bend(heap(26, 110), 22, 60) - 0.35, 0, 1) * 1.6)
 cream = mix(cream, (178, 160, 124), 0.5 * veins(bend(heap(90, 240), 30, 50), 1.9) * np.clip(0.3 + cloud(100), 0, 1))
-# The sunk square over the door: brown grey, clouded all over.
-brown = mix((112, 108, 95), (136, 132, 118), 0.5 + 0.3 * bend(heap(70, 200), 24, 60) + 0.5 * bend(heap(8, 12), 6, 16))
-brown = mix(brown, (168, 162, 146), 0.5 * np.clip(bend(heap(7), 7, 18) - 0.5, 0, 1))
+# The sunk square over the door: pale brown grey, clouded all over.
+brown = mix((112, 108, 95), (136, 132, 118), 0.5 + 0.25 * bend(heap(70, 200), 24, 60) + 0.32 * bend(heap(8, 12), 6, 16))
+brown = mix(brown, (168, 162, 146), 0.22 * np.clip(bend(heap(7), 7, 18) - 0.5, 0, 1))
 # Skirting: brown black under a close net of pale veins.
 black = mix((38, 34, 33), (66, 59, 55), 0.5 + 0.5 * bend(heap(60), 30, 60))
 black = mix(black, (190, 186, 176), 0.9 * veins(bend(heap(52), 34, 26), 2.3) * np.clip(0.45 + 1.2 * cloud(50), 0, 1))
@@ -87,6 +87,6 @@ def lift(c, by):
     return 255 * np.clip(light, 0, 1) ** (1 / 2.2)
 
 
-rows = [[lift(turquin, 1.9), lift(dark, 4.6), lift(rose, 1.5)], [cream, lift(brown, 1.6), lift(black, 2.2)]]
+rows = [[lift(turquin, 1.9), lift(dark, 4.6), lift(rose, 1.5)], [cream, lift(brown, 2.7), lift(black, 2.2)]]
 sheet = np.vstack([np.hstack([c + grain(2.2) for c in row]) for row in rows])
 Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8)).save('public/paintings/saint-pons.webp', quality=86, method=6)

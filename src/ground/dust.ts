@@ -65,8 +65,11 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
   // Loose gravel keeps the full contrast of its scan: each stone lit on top and dark between.
-  ks=mix(ks,max(vec3(.25),1.+mix(1.55,1.2,far)*(ks-1.)),crisp);
-  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp*(1.-.6*far));
+  // Far off the scan's own small copies are nearly plain, while on the plates such gravel stays
+  // grainy to the back of a court (A48001S, A46141S). So what is left of the grain is raised there.
+  float grit=smoothstep(.008,.05,px);
+  ks=mix(ks,clamp(1.+mix(1.6,4.5,grit)*(ks-1.),vec3(.35),vec3(1.6)),crisp);
+  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp);
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
   d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);

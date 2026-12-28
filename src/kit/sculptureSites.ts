@@ -437,8 +437,8 @@ export const stuffs = {
   },
   // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x66674a,
-    bloom: 0x8d8a66,
+    colour: 0x53543b,
+    bloom: 0x787556,
     hollow: 0x2b2e1e,
     roughness: 0.42,
     metalness: 0,
@@ -472,7 +472,7 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
     // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0xbdc8df,
+    dye: 0x69737e,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -988,7 +988,7 @@ const placed: Site[] = [
         ? 'celadon'
         : cast.startsWith('porch')
           ? 'olive'
-          : cast.startsWith('beast')
+          : cast.startsWith('beast') || cast.startsWith('fret')
             ? 'frieze'
             : 'limewash'
     return {
