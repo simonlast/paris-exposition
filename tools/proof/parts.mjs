@@ -9,6 +9,9 @@
 // counts the dots whose answer needs all looks. `--trials=nothing,rims lit` takes only those.
 // `--plants` does the same for the garden plants where it is found out what shows (plantTrials.js).
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
+// `--price` asks what a finish costs however few dots it lays (`proofPrice` in finishes.js), as it is
+// and with each of `--less`. Of these `skips` keeps every finish whole but goes past it at each dot,
+// and `lists` reads fixed numbers by a choice and not from a list.
 // `--dots=1359x882` has the page draw so many while it stands still, as it does in motion.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -34,6 +37,7 @@ const less = option(
   .split(',')
   .filter(Boolean)
 const finishes = process.argv.includes('--finishes')
+const price = process.argv.includes('--price')
 const sun = process.argv.includes('--sun')
 const garden = process.argv.includes('--plants')
 const wanted = option('trials', (garden ? plantTrials : trials).join()).split(',')
@@ -46,11 +50,62 @@ mkdirSync(out, { recursive: true })
 function leaveOut(name) {
   window.partsCut = 0
   const make = GPUDevice.prototype.createShaderModule
+  const dots = (code) => code.includes('@fragment') && !code.includes('@vertex')
+  /** Goes past the finish at every dot, which nobody knows before the dot is there. */
+  function skipping(code) {
+    const finish = /\bfn joined_main\w*\(\s*\)\s*\{/
+    const main = /(@fragment\s*\n?\s*fn main\()([^{]*)\{/
+    if (!dots(code) || !finish.test(code) || !main.test(code)) return code
+    window.partsCut++
+    const place = code.match(main)[2].match(/@builtin\(position\)\s+(\w+)/)?.[1]
+    return (
+      code
+        .replace(finish, (head) => `${head}if (goes_past) { return; }`)
+        .replace(
+          main,
+          (_, head, rest) =>
+            `${head}${place ? '' : '@builtin(position) place_here: vec4<f32>, '}${rest}{goes_past = ${place ?? 'place_here'}.x > -1.;`,
+        ) + '\nvar<private> goes_past: bool;\n'
+    )
+  }
+  /** Fixed numbers by a choice, so that no card can take them for something a dot has to carry. */
+  function choosing(code) {
+    const made = []
+    let text = code.replace(
+      /^const (list_\w+) = array<(.+), \d+u?>\((.*)\);$/gm,
+      (_, list, kind, all) => {
+        const parts = ['']
+        let deep = 0
+        for (const c of all) {
+          if (c === '(') deep++
+          else if (c === ')') deep--
+          if (c === ',' && !deep) parts.push('')
+          else parts[parts.length - 1] += c
+        }
+        made.push(list)
+        const last = parts.pop()
+        return `fn ${list}_at(i: i32) -> ${kind} {switch (i) {${parts
+          .map((part, i) => `case ${i}: {return ${part};}`)
+          .join('')}default: {return ${last};}}}`
+      },
+    )
+    for (const list of made)
+      text = text.replace(RegExp(`\\b${list}\\[(\\w+)\\]`, 'g'), `${list}_at(i32($1))`)
+    if (made.length) window.partsCut++
+    return text
+  }
+  if (name === 'skips' || name === 'lists') {
+    const change = name === 'skips' ? skipping : choosing
+    GPUDevice.prototype.createShaderModule = function (how) {
+      return make.call(this, { ...how, code: change(how.code) })
+    }
+    return
+  }
   const one =
     name === 'all' ? /\bfn joined_main\w*\(\s*\)\s*\{/g : RegExp(`\\bfn ${name}\\w*\\([^{]*\\{`, 'g')
   GPUDevice.prototype.createShaderModule = function (how) {
     let { code } = how
-    if (name !== 'all' || (code.includes('@fragment') && !code.includes('@vertex')))
+    if (name !== 'all' || dots(code))
       code = code.replace(one, (head) => {
         window.partsCut++
         const gives = head.match(/->\s*([^{]+?)\s*\{$/)?.[1]
@@ -90,7 +145,7 @@ async function time(place, at, without) {
       await page.addInitScript((walkPixels) => {
         window.renderProbe = { begin() {}, end() {}, walkPixels }
       }, dots)
-    if (finishes) await page.addInitScript(installFinishes)
+    if (finishes || price) await page.addInitScript(installFinishes)
     if (garden) await page.addInitScript(installPlantTrial, without)
     else if (sun) await page.addInitScript(installTrial, [without, plants.source])
     else if (without) await page.addInitScript(leaveOut, without)
@@ -123,6 +178,21 @@ async function time(place, at, without) {
       const canvas = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0]
       return { all, frames, cut: window.partsCut, size: [canvas.width, canvas.height] }
     })
+    if (price) {
+      const { pace, finishes, draws, ways } = await page.evaluate(() =>
+        window.proofPrice(() => {
+          window.dispatchEvent(new Event('picture'))
+          return new Promise((d) => requestAnimationFrame(d))
+        }),
+      )
+      say(
+        place,
+        `${finishes} finishes in ${draws.draws - draws.empty} draws that draw something, of ${draws.draws}.`,
+        `Lit picture, all at the speed at which the last film takes ${pace.toFixed(2)}, and as timed:`,
+      )
+      for (const [name, ms, timed] of ways)
+        console.log('        ', ms.toFixed(2).padStart(6), timed.toFixed(2).padStart(6), name)
+    }
     if (finishes) {
       const told = await page.evaluate(() =>
         window.proofFinishes(() => {
