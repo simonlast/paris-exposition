@@ -87,6 +87,19 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
     await finish()
   }
   assert.deepEqual(given, [], 'a walk where the card is full')
+  // So it is where it just misses sixty a second, and one that keeps the beat gets its share again.
+  for (let i = 0; i < 40; i++) {
+    if (i === 34) given.length = 0
+    frame(false, false, i % 3 ? 20 : 16)
+    await finish()
+  }
+  assert.deepEqual(given, [], 'a flight that just misses the beat')
+  for (let i = 0; i < 60; i++) {
+    if (i === 40) given.length = 0
+    frame(false, false, i % 3 ? 17 : 16)
+    await finish()
+  }
+  assert.ok(given.length > 10, 'a walk that keeps the beat')
   time += 300
   frame(false, true)
   await finish()
