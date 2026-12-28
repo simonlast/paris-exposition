@@ -48,7 +48,7 @@ export function asturienne() {
   return f
 }
 
-const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.14))
+const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.2))
 // Sheets of zinc over a wall that runs from 0 to `long` along x and looks along z, laid in courses.
 const courses = [0.15, 0.9, 1.66, 2.42, 3.17, 3.93, 4.68] as const
 function clad(f: Form, long: number, top: number, wide = 1.32) {
@@ -1390,10 +1390,11 @@ function dome(f: Form) {
   for (let i = 0; i < 16; i++) {
     const a = ((11.25 + 22.5 * i) * PI) / 180
     const at = (y: number, out: number): XYZ => [(reach(y) + out) * sin(a), y, (reach(y) + out) * cos(a)]
-    sheet(f)
+    // Round and darker than the sheets, so that they stand out from below (A47889).
+    f.use('zinc', 0x5c5d59, f.vary(0.1))
     f.tube(
-      Array.from({ length: 15 }, (_, j) => at(5.4 + (2.42 * j) / 14, 0.018)),
-      0.03,
+      Array.from({ length: 15 }, (_, j) => at(5.4 + (2.42 * j) / 14, 0.024)),
+      0.036,
       7,
     )
     f.use('metal', 0x6b6343)
@@ -1409,7 +1410,7 @@ function dome(f: Form) {
     for (const y of Math.min(i, 15 - i) % 2 ? [6.9] : [7.37, 6.65]) {
       const r = reach(y)
       f.at(0, 0, 0, -(11.25 + 22.5 * i), () => {
-        sheet(f, worn)
+        f.use('zinc', 0x4c4d49)
         f.box(0, y - 0.1, r + 0.05, 0.115, 0.12, 0.15, 0.01)
         sheet(f)
         f.box(0, y + 0.005, r + 0.055, 0.155, 0.032, 0.2, 0.01)
@@ -1452,7 +1453,7 @@ function dome(f: Form) {
         p(0.72, 8.1, 0.05),
         p(0.72, 8.44, 0.04),
       ],
-      0.0085,
+      0.011,
       4,
     )
   }
