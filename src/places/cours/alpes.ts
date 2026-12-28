@@ -1163,6 +1163,10 @@ export function alpesPavilion(f = new Form(101)) {
   f.at(side + 0.45, 4.14, (front + back) / 2, -90, () =>
     tileRoof(f, { from: -4.8, to: 4.8, run: 5, rise: 1, soffit: beam, thick: 0.05 }),
   )
+  // The plate shows all arches dark. The plan has wide openings behind them into rooms that no
+  // photograph shows, so a dark board stands there.
+  f.use('wood', 0x1b1713, 0.6)
+  f.box(hall[2] + 0.06, 0, (front - 20.1) / 2, 0.06, 3.4, front + 20.1 - 0.7)
   f.use('stone', 0xc9bca6)
   f.box((hall[2] + side) / 2, 0, (front + hall[1] + 5.6) / 2, 2.7, 0.06, 7.9, 0.01)
   // The staircase, one floor higher.
@@ -1191,6 +1195,15 @@ export function alpesPavilion(f = new Form(101)) {
   ]
   // The staircase behind it is dark, and closed at the back.
   face(f, corner[0], [corner[3][0], corner[0][1]], 3.4)
+  f.use('wood', 0x1b1713, 0.6)
+  f.box(
+    (corner[0][0] + corner[3][0]) / 2 - 0.25,
+    0,
+    corner[0][1] + 0.06,
+    corner[3][0] - corner[0][0] - 0.5,
+    3.38,
+    0.06,
+  )
   // Its arch and the open tiles under its eaves stand in A47891 as well.
   const across = Math.hypot(corner[3][0] - side, corner[3][1] - back)
   face(f, corner[2], corner[3], 4.4, [{ x: 3.05, w: 1.3, h: 3.02, kind: 'arch' }])

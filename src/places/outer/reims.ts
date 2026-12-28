@@ -1319,7 +1319,7 @@ export function reimsPlants() {
     leafyMound('darkSprig', [u, lawnAt(u, v) - 0.05, v], [wide, 0.9 * tall, wide], 7 * u + v, {
       step: 0.17,
       long: 0.4,
-      shade: 0.15,
+      shade: 0,
     })
   // Darker shrubs at both sides and behind, where the plan crowds them. Those behind are low: over them
   // the sunny arcade of the Alpes-Maritimes shows, and only a narrow evergreen stands before it (A47891).
