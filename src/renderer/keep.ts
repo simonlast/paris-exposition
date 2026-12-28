@@ -20,10 +20,12 @@ import type { Card, Lay } from '../marquetry/gl.ts'
 import { blocksOf, putBlocks } from './keptBlocks.ts'
 import {
   askedFirst,
+  betweenOf,
   cameFrom,
   decoded,
   frameBegins,
   full,
+  halvedFirst,
   nameOf,
   opened,
   originOf,
@@ -66,7 +68,10 @@ export function wholeBlocks(width: number, height: number, level: number) {
   while (level > 0 && ((width >> level) % 4 || (height >> level) % 4)) level--
   return level
 }
-type Job = { kept: Kept; level: number; load?: Load } & ({ image: ImageBitmap | Plain } | { lay: Lay })
+/** `held` says how often what came was halved before. */
+type Job = { kept: Kept; level: number; load?: Load } & (
+  { image: ImageBitmap | Plain; held: number } | { lay: Lay }
+)
 
 /** How fine a picture lies on a shape, a stretch of triangles at a time. */
 export function stretches(g: T.BufferGeometry, channel: string, long = 512): Place[] | undefined {
@@ -668,8 +673,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     return spots
   }
-  const distant = (kept: Kept, eyes: T.Vector3[], focal: number) => {
-    const enough = 0.08 * focal
+  const distant = (kept: Kept, eyes: T.Vector3[], focal: number, dots: number) => {
+    // A tiny one does only from farther off.
+    const enough = 0.08 * focal * Math.max(1, 128 / dots)
     const spots = (kept.spots ??= spotsOf(kept) ?? [])
     for (let i = 0; i < spots.length; i += 4)
       for (const { x, y, z } of eyes)
@@ -715,13 +721,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       }
       const kept = found.get(source)
       if (!kept && !all && now - since < 2e4) continue
-      const { level, colour } = originOf(map)!
+      const { level, colour, width, height } = originOf(map)!
       const maps = [...(kept?.maps ?? [])]
       const alike = maps.every((one) => usual(one) && (one.colorSpace === T.SRGBColorSpace) === colour)
       let lack = level
       const judged = kept && !kept.whole && alike
       // One that can't be judged stays small while it is far away, and doesn't hold up the door.
-      if (kept && !judged && distant(kept, eyes, focal)) {
+      if (kept && !judged && distant(kept, eyes, focal, Math.max(width, height) >> level)) {
         remote++
         continue
       }
@@ -730,6 +736,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         measure(kept)
         const needed = levelFor(kept, eyes, focal * Math.SQRT2, 5)
         lack -= needed
+        // With room for a window half as tall again as the one it is counted in.
+        if (all)
+          halvedFirst.set(nameOf(originOf(map)!.url), levelFor(kept, eyes, 1.5 * focal * Math.SQRT2, 5))
         if (lack <= 0) continue
         // A size between the two comes as for any picture that is on the card (`fetch`).
         if (needed > 0 && !all) continue
@@ -867,6 +876,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     try {
       const { url, flip } = originOf([...kept.maps][0])!
       const known = blocks && (await blocksFor([...kept.maps]))
+      let between: Awaited<ReturnType<typeof betweenOf>>
       if (known instanceof Uint8Array) {
         const { width, height, colour } = kindOf([...kept.maps])!
         const whole = wholeBlocks(width, height, level)
@@ -875,13 +885,21 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           level: whole,
           lay: blocks!.lay(known, width, height, colour, whole),
         })
+      } else if ((between = await betweenOf(url, flip, level))) {
+        // One that came tiny does with the small version.
+        const { image, level: held } = between
+        jobs.set(kept, { kept, level, image, held })
       } else {
         const file = await packed(url)
         const colour = formatOf([...kept.maps][0]) === gl.SRGB8_ALPHA8
         // A side of an odd number of dots is halved in another way on the card.
         const even = [kept.width, kept.height].every((n) => n % 2 ** level === 0)
         const less = level > 0 && even && (await halvedBeside({ file, flip, times: level, colour }))
-        jobs.set(kept, { kept, level, image: less || (await decoded(file, flip)) })
+        // What was halved beside the page begins at the size that is wanted.
+        jobs.set(kept, {
+          ...{ kept, level, held: less ? level : 0 },
+          image: less || (await decoded(file, flip)),
+        })
       }
     } catch (e) {
       console.warn(e)
@@ -893,12 +911,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // Send a part of what has come. True once a picture is whole again.
   function send(job: Job) {
     if ('lay' in job) return sendBlocks(job.kept, job.level, job.lay)
-    const { kept, image } = job
+    const { kept, image, held } = job
     const { width, height } = kept
     // A picture that is read as colour and as numbers is on the card twice.
     const formats = new Set([...kept.maps].map(formatOf))
-    // What was halved beside the page begins at the size that is wanted.
-    const held = 'data' in image ? job.level : 0
     if (formats.size > 1 || image.width !== width >> held || image.height !== height >> held) {
       kept.whole = true
       ready.delete(kept)

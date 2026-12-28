@@ -6,6 +6,7 @@ import {
   cameFrom,
   expectPictures,
   full,
+  halvedFirst,
   nameOf,
   opened,
   openSmall,
@@ -467,4 +468,67 @@ test('The door does not wait for full pictures behind the visitor, who gets them
   camera.rotation.y = Math.PI
   await look()
   assert.ok(fetched.includes('behind'))
+})
+
+test('Who walks up to a picture that was tiny from the gate sees its small version, and then the full one', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url))
+    return new Response(new Blob([url === 'more.bin' ? '..small' : 'full']))
+  })
+  globalThis.createImageBitmap = async (blob) => {
+    const side = (await blob.text()) === 'small' ? 256 : 2048
+    return { width: side, height: side, close() {} }
+  }
+  globalThis.dispatchEvent = () => {}
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.dispatchEvent
+  })
+  const own = { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) }
+  const gl = new Proxy(own, {
+    get: (own, name) => own[name] ?? (/^[A-Z]/.test(name) ? name : () => {}),
+  })
+  const cards = new Map()
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: {
+      get: (map) => (cards.has(map) ? cards : cards.set(map, { __webglTexture: {} })).get(map),
+    },
+    initTexture: (map) => map.onUpdate?.(),
+    ...targets,
+  }
+  openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin')
+  const map = new T.Texture({ width: 64, height: 64, close() {} })
+  map.colorSpace = T.SRGBColorSpace
+  cameFrom(map, 'relief.webp', true, { width: 2048, height: 2048, level: 5, colour: true })
+  starting.set(map.source, { map, since: performance.now() })
+  const scene = new T.Scene()
+  scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map })))
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  const from = (away) => new T.Vector3(0, 0, away)
+  await kept.open(from(60), 600)
+  assert.equal(halvedFirst.get('relief.webp'), 5)
+  const camera = new T.PerspectiveCamera(50)
+  const look = async (away) => {
+    camera.position.z = away
+    camera.updateMatrixWorld(true)
+    for (let i = 0; i < 60; i++) {
+      kept.step(camera, 600)
+      await new Promise((done) => setTimeout(done, 1))
+    }
+    return [...kept.found.values()].find(({ maps }) => maps.has(map)).level
+  }
+  assert.equal(await look(60), 5)
+  assert.deepEqual(fetched, ['first.bin'])
+  assert.equal(await look(20), 4)
+  assert.deepEqual(fetched, ['first.bin', 'more.bin'])
+  assert.equal(await look(3), 0)
+  assert.deepEqual(fetched, ['first.bin', 'more.bin', 'relief.webp'])
+  // Whoever begins elsewhere has the small ones from the start.
+  openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin', false)
+  assert.equal((await smallOf('./relief.webp', true)).level, 3)
 })

@@ -103,7 +103,7 @@ import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { expectPictures, openSmall } from '../renderer/pictures'
+import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -193,9 +193,12 @@ export async function world(
   const leanly = !!core && !!lean.length && !probe?.full
   const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
   if (leanly) expectShapes(workshop.unpacked)
+  // What the view from the entrance needs is known, and comes first.
+  const fromTheGate =
+    !!opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
   if (opening) {
     openWithoutFinePlants()
-    openSmall(smallPictures.url, smallPictures.places)
+    openSmall(smallPictures.url, smallPictures.places, smallPictures.more, fromTheGate)
   }
   // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
   // long to prepare. The trees are large, and what is needed later comes behind them. They wait for
@@ -238,9 +241,6 @@ export async function world(
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = there('statues', loadSculpture(opening, lightStatues))
   const behind = <R>(get: () => Promise<R>) => behindTrees.then(() => get())
-  // What the view from the entrance needs is known, and comes in one file.
-  const fromTheGate =
-    opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened = behind(async () => {
     if (!core || !pieces.length) return
@@ -524,6 +524,8 @@ export async function world(
   const mayOutline = fromTheGate
     ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
     : undefined
+  // Who walks on from the gate gets near what only had to be tiny from there.
+  void mayOutline?.then(bringMore)
   const outlining =
     library && opening && outlineFile && !thrifty
       ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))

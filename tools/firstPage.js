@@ -150,10 +150,10 @@ async function listOf(probe, begun, most) {
     console.info(
       `first: over ${view} in view, ${around} around: ${Math.round(long(view, around) / 1e6)} MB`,
     )
-  const { askedFirst } = await import('/src/renderer/pictures.ts')
+  const { askedFirst, halvedFirst } = await import('/src/renderer/pictures.ts')
   const steps = held
     .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse), one])
     .filter(([where, steps]) => where !== undefined && steps.length)
     .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
-  return { steps, pictures: [...askedFirst].sort() }
+  return { steps, pictures: [...askedFirst].sort(), halved: Object.fromEntries([...halvedFirst].sort()) }
 }
