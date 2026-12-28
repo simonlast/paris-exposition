@@ -2102,7 +2102,7 @@ const species = {
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   lowBamboo: { grow: lowBamboo, near: 13, whole: 9, coarse: 2, forms: 3 },
-  spottedLaurel: { grow: spottedLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
+  spottedLaurel: { grow: spottedLaurel, near: 30, whole: 14, coarse: 2, forms: 3 },
   overhangingLaurel: { grow: overhangingLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
   archedSwords: { grow: archedSwords, near: 13, plain: 26, coarse: 1.8, forms: 4 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },

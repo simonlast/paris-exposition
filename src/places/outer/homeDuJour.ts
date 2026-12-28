@@ -828,9 +828,9 @@ function boat(f: Form) {
     foot[1] + (head[1] - foot[1]) * t,
     z0,
   ]
-  rope(f, at(0.86), [-1.55, -0.62, z0 + 0.14], 0.02, 0.006)
-  rope(f, at(0.8), [0.35, -0.8, z0 + 0.42], 0.01, 0.005)
-  rope(f, at(0.8), [-0.4, -0.8, z0 - 0.42], 0.01, 0.005)
+  rope(f, at(0.86), [-1.55, -0.62, z0 + 0.14], 0.02, 0.009)
+  rope(f, at(0.8), [0.35, -0.8, z0 + 0.42], 0.01, 0.008)
+  rope(f, at(0.8), [-0.4, -0.8, z0 - 0.42], 0.01, 0.008)
   // A small flag that hangs down along the mast. Its colours don't show.
   f.use('cloth', 0xa9a196)
   for (let i = 0; i < 9; i++) {
@@ -913,11 +913,11 @@ export function homePlants() {
         turn: 6.3 * r(),
       })),
   )
-  // The post on the right is in leaves to its head and beyond its side, the left one thinner, and a few
+  // Thin strands climb the post on the right to its head and its outer side is in leaves, the left one is barer, and a few
   // sprigs start on the inner ones (A45450).
   posts.forEach((a, i) => {
     const [high, count] = [
-      [1.2, 64],
+      [1.05, 40],
       [0.4, 9],
       [0.45, 9],
       [1.05, 26],
@@ -925,7 +925,7 @@ export function homePlants() {
     for (let k = 0; k < count; k++) {
       const t = r()
       // Wide at its foot, and round the post at its outer side.
-      const across = (i ? 0.2 : 0.3) * (1.25 - 0.6 * t) * (r() - 0.5) - (i ? 0 : 0.05)
+      const across = (i ? 0.2 : 0.26) * (1.25 - 0.7 * t) * (r() - 0.5) - (i ? 0 : 0.055)
       const [x, y, z] = rim(seat.r + 0.13 - 1.2 * Math.abs(across), a + across, -0.2 + (high + 0.2) * t)
       grow('ivy', [
         { x, y, z, size: 0.3 + 0.2 * r(), shade: 0.6 * r(), turn: 0.9 * (r() - 0.5) - across },

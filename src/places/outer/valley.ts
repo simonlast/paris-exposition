@@ -422,13 +422,17 @@ export function valleyPlants() {
       turn: 6.3 * r(),
     })),
   )
-  for (const [x, z, w, h] of [
-    [-213.6, -160.1, 0.5, 1.05],
-    [-213.1, -160.4, 0.6, 1.15],
-    [-212.75, -160.1, 0.5, 0.9],
-    [-213.2, -159.7, 0.5, 0.8],
+  for (const [x, z, wide, tall] of [
+    [-213.45, -160.0, 0.95, 0.85],
+    [-212.95, -160.35, 0.95, 1.05],
+    [-213.1, -159.75, 0.7, 0.6],
   ])
-    bush(x, z, w, h, low(x, z), true)
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 9 * x + z, {
+      step: 0.12,
+      long: 0.26,
+      shade: 0.75,
+      ground: low,
+    })
   // Behind the bed at the corner of the house an airy dark shrub of small leaves, 2.4 m high, whose
   // twigs spread before the wall. Farther along the walk the thicket closes down to the ground.
   grow(
