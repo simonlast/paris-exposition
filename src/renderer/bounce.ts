@@ -29,16 +29,24 @@ export async function moreBounce(
   renderer: T.WebGLRenderer,
   map: T.Data3DTexture,
   { url, runs = [] }: Part,
+  /** Whether somebody waits for it before a picture that nobody sees yet. Then it comes in one go. */
+  hurries = () => false,
 ) {
   const texels = await unzipBeside(url, { nx, ny, slices: nz, runs })
   const layer = 3 * nx * ny * 4
-  let at = 0
+  let at = 0,
+    sent = 0
   for (const [from, to] of runs)
-    for (let z = from; z < to; z += 64) {
-      const many = Math.min(64, to - z)
+    for (let z = from; z < to;) {
+      if (sent >= 64) {
+        sent = 0
+        if (!hurries()) await new Promise((done) => setTimeout(done, 16))
+      }
+      const many = Math.min(64 - sent, to - z)
       const part = new T.Data3DTexture(texels.subarray(at, (at += many * layer)), 3 * nx, ny, many)
       renderer.copyTextureToTexture(part, map, null, new T.Vector3(0, 0, z))
-      await new Promise((done) => setTimeout(done, 16))
+      z += many
+      sent += many
     }
 }
 
