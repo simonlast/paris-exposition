@@ -1,4 +1,5 @@
 import { CatmullRomCurve3, Color, Vector3 } from 'three'
+import laurel from './reimsLaurel.json' with { type: 'json' }
 import type { Form, XYZ } from '../cours/form.ts'
 
 // The two narrow panels beside the door of the mausoleum. The stone is nearly flush and one grey
@@ -113,7 +114,6 @@ const right: readonly (readonly number[])[] = [
 ]
 
 const scale = 1 / 780
-const deep = 0.05
 // How far a place lies from the nearest groove, in metres, less the groove's own half width there.
 function carver(grooves: Grooves) {
   const parts = grooves.flatMap(([w, ...p]) => {
@@ -146,23 +146,23 @@ function carver(grooves: Grooves) {
     return depth
   }
 }
-// One panel between two corners of the plate, `front` metres out where nothing is cut away.
-function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, front: number) {
-  const step = 0.006 / scale
-  const grey = new Color(0xbbb5aa)
-  f.use('stone', 0xbbb5aa)
-  const [m, n] = [Math.ceil((x1 - x0) / step), Math.ceil((y1 - y0) / step)]
-  const cut = carver(grooves)
-  const depth: number[][] = []
-  for (let j = 0; j <= n; j++) {
-    const y = y0 + ((y1 - y0) * j) / n
-    depth.push(
-      Array.from({ length: m + 1 }, (_, i) => (i % m && j % n ? cut(x0 + ((x1 - x0) * i) / m, y) : 1)),
-    )
-  }
+// A surface of `m` by `n` pieces, cut away by `depth` from 0 to 1 behind `spot`.
+function surface(
+  f: Form,
+  m: number,
+  n: number,
+  colour: number,
+  deep: number,
+  dark: number,
+  depth: (i: number, j: number) => number,
+  flat: (i: number, j: number) => XYZ,
+  holds = (_i: number, _j: number) => true,
+) {
+  const grey = new Color(colour)
+  f.use('stone', colour)
   const spot = (i: number, j: number): XYZ => {
-    const [x, y] = at(x0 + ((x1 - x0) * i) / m, y0 + ((y1 - y0) * j) / n)
-    return [x, y, front - deep * depth[j][i]]
+    const [x, y, z] = flat(i, j)
+    return [x, y, z - deep * depth(i, j)]
   }
   const clamp = (v: number, high: number) => Math.min(high, Math.max(0, v))
   const normal = (i: number, j: number) => {
@@ -171,9 +171,10 @@ function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, fr
     return new Vector3(-(b[2] - a[2]) / (b[0] - a[0]), -(d[2] - c[2]) / (d[1] - c[1]), 1).normalize()
   }
   // Little light reaches the bottom of a groove, and grime stays in it.
-  const shade = (i: number, j: number) => 1 - 0.62 * depth[j][i] ** 1.3
+  const shade = (i: number, j: number) => 1 - dark * depth(i, j) ** 1.3
   for (let j = 0; j < n; j++)
     for (let i = 0; i < m; i++) {
+      if (!holds(i, j)) continue
       const corner = (
         [
           [i, j + 1],
@@ -182,11 +183,10 @@ function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, fr
           [i, j],
         ] as const
       ).map(([p, q]) => ({ at: spot(p, q), n: normal(p, q), s: shade(p, q) }))
-      for (const [a, b, c] of [
-        [0, 1, 2],
-        [0, 2, 3],
-      ]) {
-        const three = [corner[a], corner[b], corner[c]]
+      for (const three of [
+        [corner[0], corner[1], corner[2]],
+        [corner[0], corner[2], corner[3]],
+      ])
         f.tri(
           three[0].at,
           three[1].at,
@@ -195,10 +195,48 @@ function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, fr
           undefined,
           three.map(({ s }) => [grey.r * s, grey.g * s, grey.b * s]),
         )
-      }
     }
+}
+// One panel between two corners of the plate, `front` metres out where nothing is cut away.
+function panel(f: Form, at: Site, grooves: Grooves, [x0, x1]: P, [y0, y1]: P, front: number) {
+  const step = 0.006 / scale
+  const [m, n] = [Math.ceil((x1 - x0) / step), Math.ceil((y1 - y0) / step)]
+  const cut = carver(grooves)
+  const [x, y] = [(i: number) => x0 + ((x1 - x0) * i) / m, (j: number) => y0 + ((y1 - y0) * j) / n]
+  const depth = Array.from({ length: n + 1 }, (_, j) =>
+    Array.from({ length: m + 1 }, (_, i) => (i % m && j % n ? cut(x(i), y(j)) : 1)),
+  )
+  surface(
+    f,
+    m,
+    n,
+    0xbbb5aa,
+    0.05,
+    0.62,
+    (i, j) => depth[j][i],
+    (i, j) => [...at(x(i), y(j)), front],
+  )
 }
 export function carvedPanels(f: Form, west: Site, east: Site, front: number) {
   panel(f, west, left, [166, 399], [44, 1690], front)
   panel(f, east, right, [696, 930], [74, 1690], front)
+}
+
+// Laurel round a dove in the head of the gable. Its heights come from the large scan of A47891
+// (tools/reims_laurel.py): the gaps between the leaves are black there, the leaves one pale grey.
+export function laurelRelief(f: Form, front: number, half: (y: number) => number) {
+  const { wide, high, left, top, step } = laurel
+  const heights = Uint8Array.from(atob(laurel.height), (c) => c.charCodeAt(0))
+  const y = (j: number) => top - step * j
+  surface(
+    f,
+    wide - 1,
+    high - 1,
+    0xbdb7ac,
+    0.085,
+    0.78,
+    (i, j) => 1 - heights[j * wide + i] / 255,
+    (i, j) => [left + step * i, y(j), front],
+    (i, j) => Math.min(Math.abs(left + step * i), Math.abs(left + step * (i + 1))) < half(y(j + 1)),
+  )
 }
