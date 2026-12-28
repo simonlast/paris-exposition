@@ -26,9 +26,10 @@ const fine = all.filter((s) => !rough.includes(s))
 
 const mark = { name: 'ball', numbers: [1] }
 const whereOf = ({ name }) => (name === 'ball' ? [7] : undefined)
-const lot = (steps, before) => ({
+const lot = (steps, before, round) => ({
   mark,
   steps,
+  round,
   pieces,
   drawn: async () =>
     Promise.all(
@@ -98,6 +99,39 @@ test('It is known with which part the first picture is complete', () => {
   ])
   assert.equal(firstRound(drawn), 2)
   assert.equal(firstRound(new Map()), -1)
+})
+
+test('Where a visit begins, nobody waits for the last touch', async () => {
+  const first = standing(pieces, [rough.at(-2)])
+  const second = rough.filter((s) => !first.includes(s))
+  assert.ok(first.length && second.length)
+  const some = [lot(first, [], 0), lot(second, first, 1), lot(fine, rough, 2)]
+  const { drawn, part } = await open(await writeDrawn(some, MeshoptEncoder, (bytes) => bytes))
+  assert.equal(firstRound(drawn), Math.max(...drawn.get(7)[0].chunks.map(([part]) => part)))
+  // Each round comes when it is let go.
+  const come = []
+  const go = [0, 1, 2].map((i) => new Promise((done) => (come[i] = done)))
+  let asked = 0
+  const roundOf = drawn.get(7).flatMap(({ round, chunks }) => chunks.map(() => round))
+  const { store, shape } = await shop(async ({ part: n, from, which }) => {
+    await go[roundOf[asked++]]
+    return readAlone(pieces, which, await part(n), from)
+  })
+  store.bringDrawn(1, () => drawn.get(7))
+  const told = () => [store.begins(), store.lacks(), store.arrives()]
+  assert.deepEqual(told(), [true, true, true])
+  const after = []
+  for (const go of come) {
+    go()
+    await settled(store)
+    after.push(told())
+  }
+  assert.deepEqual(after, [
+    [false, true, true],
+    [false, false, true],
+    [false, false, false],
+  ])
+  assert.ok(all.every((s) => shape.here[s]))
 })
 
 test('A shape comes from the file of a place, and whatever breaks off comes as ever', async () => {

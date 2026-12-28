@@ -1,6 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import type { Bends, Stood } from './aim.ts'
+import { stretchOf, type Bends, type Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
@@ -1251,18 +1251,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
 
   // A ball round some balls, given as x, y, z, radius in a list.
   function around(list: Float32Array, size: number, which: number[]) {
-    const lo = [Infinity, Infinity, Infinity],
-      hi = [-Infinity, -Infinity, -Infinity]
-    for (const i of which)
-      for (let k = 0; k < 3; k++) {
-        lo[k] = Math.min(lo[k], list[size * i + k] - list[size * i + 3])
-        hi[k] = Math.max(hi[k], list[size * i + k] + list[size * i + 3])
+    const middle = [0, 0, 0]
+    for (let k = 0; k < 3; k++) {
+      let lo = Infinity,
+        hi = -Infinity
+      for (const i of which) {
+        const v = list[size * i + k],
+          r = list[size * i + 3]
+        lo = Math.min(lo, v - r)
+        hi = Math.max(hi, v + r)
       }
-    const c = lo.map((n, k) => (n + hi[k]) / 2)
+      middle[k] = (lo + hi) / 2
+    }
+    const [a, b, c] = middle
     let r = 0
-    for (const i of which)
-      r = Math.max(r, Math.hypot(...c.map((n, k) => n - list[size * i + k])) + list[size * i + 3])
-    return [...c, r]
+    for (const i of which) {
+      const x = a - list[size * i],
+        y = b - list[size * i + 1],
+        z = c - list[size * i + 2]
+      r = Math.max(r, Math.sqrt(x * x + y * y + z * z) + list[size * i + 3])
+    }
+    return [a, b, c, r]
   }
   const insideOf = (many: number, n: number) =>
     Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
@@ -1468,10 +1477,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       block(way?: Look['way']) {
         if (!shows) return false
         let changed = false
+        const { again } = lists
         for (let g = 0; g < groups; g++) {
-          const now = way?.(g) ?? 0
-          if (way && ways[g] !== now) bares[g] = 0
-          if (way) ways[g] = now
+          // Hundreds of finishes, each in its own corner of memory: to look at them all took as long
+          // as twenty draws. What is only repeated is drawn as it was, whatever its finish says now.
+          if (
+            way &&
+            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 1)
+          ) {
+            const now = way(g)
+            if (ways[g] !== now) bares[g] = 0
+            ways[g] = now
+          }
           const bit = 1 << (g & 31)
           const is = (blocks[g >> 5] & bit) !== 0
           if (is === (!!way && bares[g] > 1)) continue
@@ -2531,7 +2548,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
      * vertex where the shape has it, and a vertex begins with that place in three floats.
      * With `still`, triangles that make no dot are left out, unless the shader moves them.
      */
-    add(some: { copy: Stood; item: number }[], opaque = false, still?: Still) {
+    add(some: Stood[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       stale++
@@ -2542,43 +2559,53 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           (still.closed ? 4 : 0) +
           (still.mirrored ? 8 : 0)
         : 0
+      let many = 0
+      for (const one of some) many += one.many
       const { at, real, whole } = copies.add(
-        some.length,
-        some.some(({ copy }) => copy.travels),
+        many,
+        some.some(({ travels }) => travels),
       )
       begins[group] = at
       let chunksOf = 0
-      const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
-      some.forEach(({ copy: { bends } }, i) => bends && bend(about[i], bends))
-      const hows = some.map(({ copy: { moves } }) => {
-        if (!still?.moves) return all
-        const far = Math.ceil((moves ?? 0) * carries)
-        return far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
-      })
-      about.forEach((one, k) => {
-        if (one.how || !hows[k]) return
-        one.how = hows[k] & 3
-        one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
-      })
-      for (const { many } of about) chunksOf += many
-      const { at: pair, whole: list } = pairs.add(chunksOf)
-      some.forEach(({ copy: { rows, most: size, base, massed }, item }, i) => {
-        const n = 16 * i
-        for (let k = 0; k < 12; k++) real[n + k] = rows[k]
-        real[n + 12] = size
-        real[n + 13] = base
-        whole[n + 14] = (group | (hows[i] << 16)) >>> 0
-        whole[n + 15] =
+      const about = some.map(({ shape }) => known.get(shape) ?? learn(shape))
+      some.forEach(({ bends }, k) => bends && bend(about[k], bends))
+      // Which of them each copy is one of.
+      const of = new Uint32Array(many),
+        sizes = new Float32Array(many)
+      let i = 0
+      some.forEach(({ moves, data, from, step, many, base, massed, item }, k) => {
+        const one = about[k]
+        const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
+        const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
+        if (!one.how && how) {
+          one.how = how & 3
+          one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
+        }
+        chunksOf += many * one.many
+        const first = (group | (how << 16)) >>> 0
+        const second =
           (item | (opaque ? 0x80000000 : 0) | (massed && !still?.closed ? 0 : 0x40000000)) >>> 0
+        for (let c = 0; c < many; c++, i++) {
+          const n = 16 * i,
+            row = from + c * step
+          const size = stretchOf(data, row)
+          for (let k = 0; k < 12; k++) real[n + k] = data[row + k]
+          real[n + 12] = size
+          real[n + 13] = base < 0 ? base - (c * step) / 4 : base + (c * step) / 4
+          whole[n + 14] = first
+          whole[n + 15] = second
+          sizes[i] = Math.log2(size || 1)
+          of[i] = k
+        }
       })
-      const sizes = Float32Array.from(some, ({ copy }) => Math.log2(copy.most || 1))
+      const { at: pair, whole: list } = pairs.add(chunksOf)
       ranges.lay(
         { copy: at, pair },
         sizes,
-        (i) => about[i],
+        (i) => about[of[i]],
         (i, k, to) => {
           list[2 * to] = at + i
-          list[2 * to + 1] = about[i].chunks + k
+          list[2 * to + 1] = about[of[i]].chunks + k
         },
       )
       return group

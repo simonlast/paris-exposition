@@ -81,7 +81,10 @@ function stage(count, rare = () => false, mirrored = () => false) {
     list,
     filled,
     frame(world) {
+      const due = pictures.map((_, n) => list.due(n))
       list.next()
+      // Whoever has to be drawn the usual way was told of before.
+      pictures.forEach((_, n) => assert.ok(due[n] || !list.needs(n), `${n} was not due`))
       // As when pictures sharpen or arrive.
       if (world.sharper) {
         for (let n = 0; n < count; n++) if (world.sharper(n)) pictures[n] = {}
@@ -351,4 +354,15 @@ test('Numbers that the last frame was drawn with are left alone', () => {
   filled.clear()
   for (let i = 0; i < 70; i++) frame(world)
   assert.equal(filled.size, 0)
+})
+
+test('Few of the draws that are repeated are due with the next frame', () => {
+  const { frame, list } = stage(400)
+  const looks = Array.from({ length: 400 }, (_, n) => n % 7)
+  let due = 0
+  for (let i = 0; i < 200; i++) {
+    frame({ view: [i, 2, 3], time: i, looks })
+    if (i >= 100) for (let n = 0; n < 400; n++) due += +list.due(n)
+  }
+  assert.ok(due < 100 * 60, `${due / 100} of 400`)
 })

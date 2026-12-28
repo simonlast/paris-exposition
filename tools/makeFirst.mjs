@@ -12,6 +12,10 @@ import { drawnFile } from './drawnFile.mjs'
 import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
 import { visit } from './visit.mjs'
 
+// The door opens on a picture that is nowhere rougher than so many times what a scene may be shown with
+// (`soft` in src/marquetry/chooser.ts): three dots of the screen. The rest comes while the pictures of the
+// way in fade. With four the scrolls of the low iron gates lacked their rings, which are three dots off.
+const shown = 1.5
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
@@ -136,6 +140,7 @@ async function write({ steps, pictures = [] }) {
   const all = await drawnFile(
     library,
     steps.map(([head, some, much]) => [marks.get(head), some, much]),
+    shown,
   )
   const file = `${digest(all).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'first', file), all)

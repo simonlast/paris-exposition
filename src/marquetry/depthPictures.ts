@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { apart, roughly } from './depth.ts'
 import type { Answer, Ask } from './depth.worker.ts'
 
 // Reads the depths out of a shadow map, and writes some into it that were read before.
@@ -56,14 +57,28 @@ export function onlyDepth(renderer: T.WebGLRenderer, target: T.WebGLRenderTarget
 
 export type Square = { x: number; y: number; size: number }
 
-/** Writes depths of 16 bits into a square of a shadow map. */
-export function depthPainter() {
+// The depth of a dot, as it is or out of a rough picture. That one gives the very numbers of `smoothDepth`:
+// all its steps are quarters, which a float holds without loss.
+const asItIs = 'float depthAt(ivec2 p){return float(texelFetch(depths,p,0).r);}'
+const smoothed = `float depthAt(ivec2 p){
+  ivec2 k=min((p-${roughly / 2})/${roughly},textureSize(depths,0)-2);
+  vec2 f=vec2(p-${roughly / 2})/${roughly}.-vec2(k);
+  float a=float(texelFetch(depths,k,0).r),b=float(texelFetch(depths,k+ivec2(1,0),0).r),
+    c=float(texelFetch(depths,k+ivec2(0,1),0).r),d=float(texelFetch(depths,k+ivec2(1,1),0).r);
+  if(max(max(a,b),max(c,d))-min(min(a,b),min(c,d))>${apart}.)
+    return float(texelFetch(depths,p/${roughly},0).r);
+  return clamp(floor((a+(b-a)*f.x)*(1.-f.y)+(c+(d-c)*f.x)*f.y+.5),0.,65535.);
+}`
+
+/** Writes depths of 16 bits into a square of a shadow map, or its `rough` picture (`roughDepth`). */
+export function depthPainter(rough = false) {
   const depths = { value: null as T.DataTexture | null },
     from = { value: new T.Vector2() }
   const scene = quad(
     { depths, from },
-    'precision highp usampler2D;uniform usampler2D depths;uniform vec2 from;',
-    'void main(){gl_FragDepth=float(texelFetch(depths,ivec2(gl_FragCoord.xy-from),0).r)/65535.;colour=vec4(1.);}',
+    'precision highp int;precision highp usampler2D;uniform usampler2D depths;uniform vec2 from;',
+    `${rough ? smoothed : asItIs}
+    void main(){gl_FragDepth=depthAt(ivec2(gl_FragCoord.xy-from))/65535.;colour=vec4(1.);}`,
   )
   const [viewport, scissor] = [new T.Vector4(), new T.Vector4()]
   return (
@@ -72,7 +87,8 @@ export function depthPainter() {
     { x, y, size }: Square,
     numbers: Uint16Array<ArrayBuffer>,
   ) => {
-    const picture = new T.DataTexture(numbers, size, size, T.RedIntegerFormat, T.UnsignedShortType)
+    const wide = Math.sqrt(numbers.length)
+    const picture = new T.DataTexture(numbers, wide, wide, T.RedIntegerFormat, T.UnsignedShortType)
     picture.internalFormat = 'R16UI'
     picture.unpackAlignment = 2
     picture.needsUpdate = true
