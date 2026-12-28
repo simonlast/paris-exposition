@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { soonerOf, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -343,17 +343,59 @@ test('What others stand on comes before them, also if somebody else asked for it
     if (source === later) {
       // Those that are being read already are told of it.
       store.load(1)
-      store.ask(shape, last, 5)
-      const told = new Set(read.filter(([one, , by]) => one === shape && by >= 5).map(([, s]) => s))
+      store.ask(shape, last, 500)
+      const told = new Set(read.filter(([one, , by]) => one === shape && by >= 500).map(([, s]) => s))
       for (const s of stands) if (s !== last) assert.ok(told.has(s), `${s} is missed more now`)
       continue
     }
-    store.ask(shape, last, 5)
+    store.ask(shape, last, 500)
     store.load(1e9)
     const order = read.map(([one, step]) => (one === shape ? step : -1))
     assert.deepEqual(new Set(order.slice(0, stands.size)), stands)
     assert.equal(order[stands.size - 1], last)
   }
+})
+
+test('What is most wrong for its size comes first, and of that what is small', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const [{ shape }] = store.present()
+  // One mends a tenth of the width and one a thousandth. A third mends as much as the first, and is large.
+  const steps = new Float32Array(15)
+  for (const [s, error] of [0.2, 0.002, 0.2].entries()) steps[5 * s + 4] = error
+  const [plain, slight, large] = soonerOf({ ...shape, steps }, [4e4, 4e4, 4e6])
+  assert.ok(plain > 4 * slight, `${plain} for ${slight}`)
+  assert.ok(plain > 4 * large, `${plain} for ${large}`)
+  assert.ok(plain <= 16)
+  const read = []
+  for (const { shape } of store.present()) {
+    const own = shape.read
+    shape.read = (step, by) => (read.push(shape), own(step, by))
+  }
+  // The card tells what is needed, and there is room for all of it.
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  // Two that stand on nothing, and are missed about as much.
+  const [one, other] = store.present().map(({ shape }) => shape)
+  one.sooner[0] = 1
+  other.sooner[0] = 8
+  store.ask(one, 0, 3)
+  store.ask(other, 0, 2)
+  store.load(1e9)
+  assert.deepEqual(read, [other, one])
+  // Where there is little room it goes by dots alone.
+  read.length = 0
+  store.crowded = () => true
+  const [, , third, fourth] = store.present().map(({ shape }) => shape)
+  fourth.sooner[0] = 8
+  store.ask(third, 0, 3)
+  store.ask(fourth, 0, 2)
+  store.load(1e9)
+  assert.deepEqual(read, [third, fourth])
 })
 
 test('Shapes get their outline before anyone looks, those first that are missed, and keep it', async () => {

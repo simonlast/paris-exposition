@@ -39,6 +39,8 @@ export type Shape = Pieces & {
   users: Uint32Array
   /** The room that each step takes. */
   bytes: Float64Array
+  /** How much sooner each step comes than others that are missed as much (`soonerOf`). */
+  sooner: Float32Array
   /** The simpler steps that have to be there before each one. */
   under: number[][]
   /** 0 for a step that is away, 1 on its way, 2 on the card. */
@@ -146,6 +148,36 @@ export function offWithout({ steps }: Shape, step: number) {
   return error >= coarsest && off >= shapeless ? off : 0
 }
 
+// A step that mends so much of the width of its shape counts for as many dots as it is off by. One that
+// mends more counts for up to so many times that, and so does one that takes less room than others.
+const slight = 0.01
+const mostly = 8
+const usual = 7e4
+// No step counts for more than so many times what it is off by.
+const soonest = 2 * mostly
+/**
+ * How far off a view is in dots says little about how wrong it looks: a wall that lacks its joints is off
+ * by as many as a rose that is five large triangles. So what mends more of its shape comes sooner, and
+ * among those what is quick to fetch.
+ */
+export function soonerOf(
+  { steps, top, ball }: Pick<Shape, 'steps' | 'top' | 'ball'>,
+  bytes: ArrayLike<number>,
+) {
+  const low = [Infinity, Infinity, Infinity],
+    high = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < top.length; i++)
+    for (let k = 0; k < 3; k++) {
+      low[k] = Math.min(low[k], ball[4 * i + k] - ball[4 * i + 3])
+      high[k] = Math.max(high[k], ball[4 * i + k] + ball[4 * i + 3])
+    }
+  const wide = Math.hypot(...high.map((v, k) => v - low[k])) || 1
+  return Float32Array.from(bytes, (size, s) => {
+    const off = steps[5 * s + 4] / wide / slight
+    return Math.min(mostly, Math.max(1, off || 1)) * Math.sqrt(usual / (size + usual / 4))
+  })
+}
+
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
   const { count, begin, step } = pieces
@@ -170,6 +202,7 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
     bytes: new Float64Array(steps),
+    sooner: new Float32Array(steps).fill(1),
     users: new Uint32Array(steps),
     place: new Int32Array(count.length).fill(-1),
     corner: new Array(count.length),
@@ -274,6 +307,8 @@ export function storeOf(
     shape: Inner
     step: number
     by: number
+    /** In what order they come. */
+    rank: number
     call: number
     who: string
     /** Whether it is being read. */
@@ -292,6 +327,7 @@ export function storeOf(
     shape: Inner
     step: number
     by: number
+    rank: number
     pieces: Piece[] | Parcel
     who: string
   }
@@ -913,7 +949,7 @@ export function storeOf(
         if (!gap) continue
         mending.add(nameOf(shape, s))
         bytes -= shape.bytes[s]
-        want({ shape, step: s, by, call: Infinity, who: 'gaps' })
+        want({ shape, step: s, by, rank: by, call: Infinity, who: 'gaps' })
       }
     }
   }
@@ -970,6 +1006,7 @@ export function storeOf(
       return sum
     }
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
+    shape.sooner = soonerOf(shape, bytes)
     const many = shape.top.length,
       before = needed
     needed += sizeOf(0, many)
@@ -1023,7 +1060,7 @@ export function storeOf(
     store.version++
   }
   /** Ask for what a step replaces. `by` says how much it is missed. */
-  function ask(shape: Shape, step: number, by: number, who = 'view') {
+  function ask(shape: Shape, step: number, by: number, who = 'view', rank = rankOf(shape, step, by)) {
     const { state, gone } = shape as Inner
     if (gone || store.deaf.has(who)) return
     if (state[step]) {
@@ -1033,10 +1070,11 @@ export function storeOf(
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) one.call = calls
-      if (by <= 1.001 * one.by) return
-      one.by = by
-      if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
-      askUnder(shape as Inner, step, by, who)
+      if (by <= 1.001 * one.by && rank <= 1.001 * one.rank) return
+      one.by = Math.max(one.by, by)
+      one.rank = Math.max(one.rank, rank)
+      if (one.reads) void Promise.resolve(shape.read(step, one[orderBy()])).catch(() => {})
+      askUnder(shape as Inner, step, one.by, who, one.rank)
       return
     }
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
@@ -1047,9 +1085,12 @@ export function storeOf(
     state[step] = 1
     wished = calls
     store.reader?.turned(shape, step)
-    want({ shape: shape as Inner, step, by, call: who === 'outline' ? Infinity : calls, who })
-    askUnder(shape as Inner, step, by, who)
+    want({ shape: shape as Inner, step, by, rank, call: who === 'outline' ? Infinity : calls, who })
+    askUnder(shape as Inner, step, by, who, rank)
   }
+  // An outline that all else waits for stays before all else.
+  const rankOf = ({ sooner }: Shape, step: number, by: number) =>
+    by >= gapsGo ? by : Math.min(0.99 * gapsGo, by * sooner[step])
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
    * They wait for as long as it takes. With `keep` they also stay while anything else can go,
@@ -1066,12 +1107,20 @@ export function storeOf(
     for (const shape of shapes) {
       const some = (!shape.gone && steps(shape)) || []
       const roughness = roughnessIn(some)
+      const ranks = new Map(
+        some.map((step) => [step, rankOf(shape, step, soonest * roughness(shape, step))]),
+      )
+      // What others stand on comes before them. Simpler steps have lower numbers.
+      for (const step of [...ranks.keys()].sort((a, b) => b - a))
+        for (const u of shape.under[step] ?? [])
+          if (ranks.has(u)) ranks.set(u, Math.max(ranks.get(u)!, 1.001 * ranks.get(step)!))
       for (const step of some) {
         if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        want({ shape, step, by: roughness(shape, step), call: Infinity, who: 'first' })
+        const by = roughness(shape, step)
+        want({ shape, step, by, rank: ranks.get(step)!, call: Infinity, who: 'first' })
       }
     }
   }
@@ -1147,7 +1196,11 @@ export function storeOf(
   function arrive() {
     if (arrived) return
     arrived = true
-    for (const one of asked) if (one.who === 'first') one.by /= first
+    for (const one of asked)
+      if (one.who === 'first') {
+        one.by /= first
+        one.rank /= first * soonest
+      }
   }
   /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
   function keepNone() {
@@ -1187,8 +1240,10 @@ export function storeOf(
   }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
-  function askUnder(shape: Inner, step: number, by: number, who?: string) {
-    for (const u of shape.under[step]) if (shape.state[u] < 2) ask(shape, u, 1.01 * by, who)
+  function askUnder(shape: Inner, step: number, by: number, who?: string, rank = by) {
+    for (const u of shape.under[step])
+      if (shape.state[u] < 2)
+        ask(shape, u, 1.01 * by, who, Math.max(1.01 * rank, rankOf(shape, u, 1.01 * by)))
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -1285,6 +1340,7 @@ export function storeOf(
     for (const list of [asked, came])
       for (const one of list.splice(0)) {
         one.by /= by
+        one.rank /= by
         if (one.by > 1) (list as (typeof one)[]).push(one)
         else forget(one)
       }
@@ -1340,10 +1396,15 @@ export function storeOf(
   function feed(bytes: number, long: number) {
     return send(bytes, performance.now() + long)
   }
+  /**
+   * What comes first. Where there is little room left only what is off by most dots may have it. And
+   * without a reader how fine it ends depends on what came first.
+   */
+  const orderBy = () => (!store.reader || store.strain > 1 || store.crowded() ? 'by' : 'rank')
   /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */
   function fetch(one: Asked) {
-    const { shape, step, by, who } = one
-    const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
+    const { shape, step, who } = one
+    const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, one[orderBy()])
     if (!(part instanceof Promise)) {
       pending.delete(nameOf(shape, step))
       if (!land(shape, step, part)) return false
@@ -1357,7 +1418,7 @@ export function storeOf(
           (pieces) => {
             lost.delete(name)
             if (pending.get(name) === one) pending.delete(name)
-            came.push({ shape, step, by: one.by, pieces, who })
+            came.push({ shape, step, by: one.by, rank: one.rank, pieces, who })
           },
           (error) => {
             // A line that drops is back soon. A file that is not there is asked for less and less.
@@ -1382,8 +1443,9 @@ export function storeOf(
     const before = store.sent
     let full = false
     takeIn(() => store.sent - before >= bytes || performance.now() > until)
-    asked.sort((a, b) => a.by - b.by)
-    came.sort((a, b) => a.by - b.by)
+    const key = orderBy()
+    asked.sort((a, b) => a[key] - b[key])
+    came.sort((a, b) => a[key] - b[key])
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
     const goes = () => {
       if (!asked.length) return false

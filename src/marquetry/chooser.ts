@@ -298,7 +298,8 @@ ${copied}
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
 // state: 0 away, 1 on its way, 2 here, 3 here and to be drawn however far away, as some of what it
 // replaces never came.
-struct Step{ball:vec4f,error:f32,state:u32,a:u32,b:u32,};
+// sooner: how much sooner it comes than others that are missed as much, see soonerOf in store.ts.
+struct Step{ball:vec4f,error:f32,state:u32,sooner:f32,b:u32,};
 ${standing}
 fn outside(at:vec3f,r:f32)->bool{
   for(var i=0;i<6;i++){if(dot(look.sides[i],vec4f(at,1.))< -r){return true;}}
@@ -538,7 +539,7 @@ fn consider(copy:u32,i:u32){
         let asks=look.flat<=0.||by>5.;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
-        if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
+        if(asks&&s.state==0u&&by*s.sooner>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
           let n=atomicAdd(&tally[2],1u);
           if(n<${asks}u){
             atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -1385,6 +1386,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const sr = steps.real()
     for (let s = 0; s < steady; s++) {
       for (let k = 0; k < 5; k++) sr[8 * (one.step + s) + k] = made[5 * s + k]
+      sr[8 * (one.step + s) + 6] = shape.sooner[s]
       store.reader!.turned(shape, s)
     }
     const cr = shapes.real(),
@@ -2275,7 +2277,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           return
         }
         const real = new Float32Array(got.buffer, got.byteOffset, got.length)
-        const by = Float32Array.from({ length: asks }, (_, i) => real[header + most + 2 * i + 1] / rank)
+        const by = Float32Array.from({ length: asks }, (_, i) => {
+          const at = header + most + 2 * i
+          return (real[at + 1] / rank) * steps.real()[8 * got[at] + 6]
+        })
         by.sort()
         one.least = by[Math.floor(asks * (1 - (0.8 * asks) / many))]
       },
