@@ -2331,5 +2331,16 @@ for y, panel in [(532, drum_head()), (644, garden_head())]:
     base.paste(panel.crop((112, 0, 128, 68)), (432, y))
     base.paste(panel.crop((0, 0, 16, 68)), (576, y))
 
+# The garden walls themselves, from two photographs, in place of the drawing above.
+import numpy as np  # noqa: E402
+from pomone_garden import field, lay  # noqa: E402
+
+chart = np.array(base)
+strip = field(lay(np.hstack([chart[:, 640:], chart[:, :128]])))
+# With margins as wide as before, so that far views don't blend in what lies beside.
+for x in [*range(192), *range(608, 768)]:
+    chart[:, x] = strip[:, (x + 128) % 256]
+base = Image.fromarray(chart)
+
 tile = Image.merge("RGBA", (regular, step, base, dots))
 tile.save("src/places/pomone/pomoneGold.png", optimize=True)

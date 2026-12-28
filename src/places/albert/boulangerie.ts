@@ -78,8 +78,17 @@ function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number
   const pitch = 0.03
   const n = Math.round((2 * Math.PI * r) / pitch)
   const m = Math.round((y1 - y0) / pitch)
-  const clot = Array.from({ length: (m + 1) * n }, () => 0.017 * f.random() ** 1.4)
-  const lift = (i: number, j: number) => clot[Math.min(m, Math.max(0, j)) * n + ((i + n) % n)]
+  // Lumps as wide as a hand, broken by smaller ones, no two alike.
+  const heap = Array.from({ length: (m + 1) * n }, (_, k) => {
+    const t = ((k % n) / n) * 2 * Math.PI,
+      y = Math.floor(k / n) * pitch
+    const [u, v] = [x + r * Math.cos(t), z + r * Math.sin(t)]
+    const wide = noise(u * 16 + 40, y * 13, v * 16 + 40),
+      small = noise(u * 34 + 40, y * 29, v * 34 + 40)
+    return 0.5 * wide + 0.35 * small + 0.15 * f.random()
+  })
+  const pile = (i: number, j: number) => heap[Math.min(m, Math.max(0, j)) * n + ((i + n) % n)]
+  const lift = (i: number, j: number) => 0.034 * Math.max(0, pile(i, j) - 0.22)
   const at = (i: number, j: number): XYZ => {
     const t = ((i + (j % 2) / 2) / n) * 2 * Math.PI
     const q = r + lift(i, j)
@@ -93,22 +102,18 @@ function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number
     ]
     return new Vector3(Math.cos(t) + u * Math.sin(t), -v, -Math.sin(t) + u * Math.cos(t)).normalize()
   }
-  const chalky = new Color(0xb9b4a9)
+  const chalky = new Color(0xc4bfb4)
   const worn = new Color(0x7d7361)
   const tone = new Color()
   // The light comes from above: a clot is pale on top, and the pit under it lies dark.
   const tint = (i: number, j: number): XYZ => {
     const h = y0 + ((y1 - y0) * j) / m
     tone.copy(worn).lerp(chalky, Math.min(1, 0.6 + h * 0.9))
-    const round = (lift(i - 1, j) + lift(i + 1, j) + lift(i, j - 1) + lift(i, j + 1)) / 4
-    const [x_, y_] = [((i + n) % n) * pitch, j * pitch]
-    const cloud = noise(x_ * 2.6, y_ * 2.6, x) - 0.5
-    // Some hands threw thicker than others.
-    const k =
-      1.02 +
-      (26 + 34 * cloud) * (lift(i, j) - round) -
-      14 * Math.max(0, lift(i, j + 1) - lift(i, j)) +
-      0.3 * cloud
+    const cloud = noise(((i + n) % n) * pitch * 2.6, j * pitch * 2.6, x) - 0.5
+    const shade = Math.max(0, pile(i, j + 1) - pile(i, j)),
+      crown = Math.max(0, pile(i, j) - pile(i, j + 1)),
+      pit = Math.max(0, 0.4 - pile(i, j))
+    const k = 1.04 - 1.5 * pit - 1.3 * shade + 0.4 * crown + 0.3 * cloud
     const q = Math.min(1.22, Math.max(0.34, k))
     return [tone.r * q, tone.g * q, tone.b * q]
   }
