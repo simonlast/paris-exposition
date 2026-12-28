@@ -200,7 +200,9 @@ export function againOn(device: GPUDevice) {
       few = true,
       /** Everything is drawn the usual way: in this frame, and in the next one. */
       whole = false,
-      wholeNext = false
+      wholeNext = false,
+      /** With the next frame one is tried again that went its own way, so others may be watched. */
+      returns = false
     // The values that changed in this frame, and in which draws.
     let log = new Int32Array(1 << 12),
       logged = 0
@@ -683,7 +685,7 @@ export function againOn(device: GPUDevice) {
         turn = ++frame % parts
         told.usual = logged = 0
         whole = wholeNext
-        wholeNext = false
+        wholeNext = returns = false
         kept.forEach((k, n) => {
           // Only between frames, or it would be drawn twice in one or not at all.
           if (k.part < quiet) {
@@ -695,6 +697,7 @@ export function againOn(device: GPUDevice) {
           // It is tried again soon, as others may have the same value by then, and later each time.
           if (k.own && !--k.own) watching = false
           if (k.leaves) k.own = k.waited = Math.min(rest, 8 * k.waited || 8)
+          if (k.own === 1) returns = true
           k.leaves = false
           k.asked = k.asks
           k.asks = false
@@ -710,6 +713,23 @@ export function againOn(device: GPUDevice) {
               if (k.holds) part(k)
               else join(k)
             }
+      },
+      /** Between frames: whether this one may have to be drawn the usual way in the next. */
+      due(n: number) {
+        const k = kept.get(n)
+        return (
+          !k ||
+          !watching ||
+          wholeNext ||
+          returns ||
+          !repeated(k) ||
+          k.leaves ||
+          k.asks ||
+          // Those that often get other pictures change their part, and with it their turn.
+          k.part >= quiet ||
+          k.stirred === frame ||
+          k.part === (frame + 1) % parts
+        )
       },
       /** Whether this one has to be drawn the usual way in this frame. */
       needs(n: number) {
