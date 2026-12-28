@@ -873,9 +873,25 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
   const form = find && sheetOf(formOf(first, names, short)).layout
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
+  // Pieces thin themselves out with the distance, so the simpler versions of what comes in pieces
+  // are never drawn. They stand for the first one, once it is known.
+  const firsts = new Set(members.map((m) => m.shapes[0]))
+  const heads = new Map<T.BufferGeometry, T.BufferGeometry[]>()
+  if (find)
+    for (const [head, ...others] of new Set(members.map((m) => m.shapes)))
+      for (const g of others) if (!firsts.has(g)) heads.set(g, [...(heads.get(g) ?? []), head])
+  const spare = new Set<T.BufferGeometry>()
+  if (heads.size) order.sort((a, b) => +heads.has(a) - +heads.has(b))
   for (const g of order) {
     yield
     if (shapes.has(g)) continue
+    const over = heads.get(g)
+    if (over?.every((head) => shapes.get(head)?.ready)) {
+      shapes.set(g, shapes.get(over[0])!)
+      spare.add(g)
+      probe?.spare?.(g, over)
+      continue
+    }
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
     const twin = alike.find(([other, { ready }]) => same(g, other) && !(ready && restless.has(g)))
@@ -921,7 +937,9 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     vertices += size
   }
   const told = new Set<Place>()
-  for (const [{ userData }, place] of shapes) {
+  for (const [g, place] of shapes) {
+    if (spare.has(g)) continue
+    const { userData } = g
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
@@ -993,7 +1011,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
   // Three binds everything for a draw of nothing. The pieces follow.
   geometry.setDrawRange(0, 0)
   geometry.boundingSphere = new T.Sphere(new T.Vector3(), 1e5)
-  return { geometry, shapes, layout, sheet }
+  return { geometry, shapes, spare, layout, sheet }
 }
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
@@ -1031,7 +1049,10 @@ function* joinAll(sets: Part[][], least?: number, find?: Find, travels = false) 
   for (const { members, shapes, key } of all.sort((a, b) => b.size - a.size)) {
     const others = like.get(key) ?? []
     like.set(key, others)
-    const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
+    const found = others.find(
+      (other) =>
+        shapes.every((g) => other.shapes.has(g)) && members.every((m) => !other.spare.has(m.shapes[0])),
+    )
     if (!found) {
       const own = yield* join(members, least, find, standsAt, travels)
       others.push(own)
