@@ -22,3 +22,5 @@ python $D/heights.py ns.npy se.png hs.npz 5 150 577:380 "0,14,1536,20;600,325,72
 python $S/panel.py ht.npz honour-trades --faces 36000 --far 4500 --map 1536 --back .01
 python $S/panel.py hd.npz honour-dance --faces 36000 --far 4500 --map 1536 --back .01
 python $S/panel.py hs.npz honour-seven --faces 36000 --far 4500 --map 2048 --back .01
+# 28 December: the craftsmen's shade map was lifted once (to the power .55), because its lines read as black outlines,
+# and all three got a wash: PLATES=... python $D/tone.py

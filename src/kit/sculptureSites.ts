@@ -177,12 +177,13 @@ export const stuffs = {
     weather: 0.6,
   },
   // The panels over the gateways are much darker than the plaster round them, with
-  // the figures in mid grey on a nearly black ground (A46137S, A46338S). Close by the ground is
-  // only a darker grey (A47920): the shade does the rest, or the figures get a black outline.
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S). Close by the figures are
+  // nearly as pale as the plaster, the ground only a darker grey (A47920): the wash in their
+  // tone maps and the shade do the rest, or the figures get a black outline.
   gatePanel: {
-    colour: 0xaeb1b2,
-    bloom: 0xb8bcbf,
-    hollow: 0x878988,
+    colour: 0xc6c9ca,
+    bloom: 0xcfd2d4,
+    hollow: 0xa3a5a4,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
@@ -437,8 +438,8 @@ export const stuffs = {
   },
   // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x66674a,
-    bloom: 0x8d8a66,
+    colour: 0x53543b,
+    bloom: 0x787556,
     hollow: 0x2b2e1e,
     roughness: 0.42,
     metalness: 0,
@@ -472,7 +473,7 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
     // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0xbdc8df,
+    dye: 0x69737e,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -603,6 +604,7 @@ export type Site = {
 }
 // Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
+// The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
   'bernard-left',
   'bernard-middle',
@@ -622,6 +624,9 @@ export const toned = new Set<string>([
   'court-elephant-tusks',
   'gallery-basket-girl',
   'court-builder',
+  'honour-trades',
+  'honour-dance',
+  'honour-seven',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
 const [trophyFoot, prowFoot] = [9.982, 1.681]
@@ -988,7 +993,7 @@ const placed: Site[] = [
         ? 'celadon'
         : cast.startsWith('porch')
           ? 'olive'
-          : cast.startsWith('beast')
+          : cast.startsWith('beast') || cast.startsWith('fret')
             ? 'frieze'
             : 'limewash'
     return {

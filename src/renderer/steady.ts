@@ -50,7 +50,10 @@ const farSun = `
     if(part<=0.)return 1.;
     vec3 n=normalize(cross(dot(r,r)<dot(l,l)?r:l,dot(u,u)<dot(d,d)?u:d));
     float faces=dot(n,sun.xyz),seen=-dot(n,normalize(p));
-    if(faces<.08||seen<.08)return 1.;
+    // Along a face that the sun only grazes, six looks lie half a metre apart, and whatever stands out
+    // threw its shadow six times over, as a stair. There the maps have to do.
+    part*=smoothstep(.15,.5,faces);
+    if(part<=0.||seen<.08)return 1.;
     // As far as those maps look past: a third of a metre off the face, and close by the depth of a
     // flute or a cut letter.
     float least=mix(.003,.008,beyond)+.4*dot_/seen,hid=0.,reach=min(mix(.07,.4,beyond)/faces,1.6);

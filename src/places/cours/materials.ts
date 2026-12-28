@@ -71,8 +71,8 @@ const shared = 'cours'
 const shades = `
   float bloom=0.,spangle=0.,bed=0.;
   // Scanned stone under plaster, stone and thrown mortar. tone.y of plain faces
-  // says how much of it they take.
-  float skin=finish==1?tone.y:finish==8?.3:0.;
+  // says how much of it they take. Coats with a relief of their own, as limewash, take none.
+  float skin=finish==1?(relief>0.?0.:tone.y):finish==8?.3:0.;
   vec3 skinBump=vec3(0.);
   float skinDull=0.;
   // Brickwork in half bond, drawn from the metres in uv: u along the course and
@@ -120,7 +120,7 @@ const shades = `
     // Limewash shows no runs, only soft patches: tone.y trades one for the other.
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(tone.x<.1?.05:.09+.1*tone.y)*(cloud-.35);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
@@ -139,10 +139,14 @@ const shades = `
     float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
     float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
-    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
+    float hollow=smoothstep(.5,.2,here);
+    // A brush drew the fine coat out in close ripples, their crests as light as their hollows are
+    // dark (A45637). Steps like those of thrown mortar left single black pits in it.
+    if(tone.y<.3){ under=clamp(1.5*(above-here),-.45,.45); hollow=0.; }
+    diffuseColor.rgb*=1.-(.55*under+.16*hollow)*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     // Fine roughcast keeps an even tone, in the sun and in the shade (A45638S).
-    float cloudy=tone.y<.3?.45:1.;
+    float cloudy=tone.y<.3?.28:1.;
     diffuseColor.rgb*=1.-cloudy*(.22*(damp-.35)+.14*(blotch-.56));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
   }
@@ -163,7 +167,7 @@ const shades = `
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
     vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
     // Mud dries in patches a pace wide, dark and pale (A45405).
-    stainShare=finish==1&&tone.x>.8?1.5:finish==1?.36:tone.y<.3?.16:.4;
+    stainShare=finish==1&&tone.x>.8?1.5:finish==1?(tone.x<.1?.1:.36):tone.y<.3?.08:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
       max(length(wx),length(wy)),diffuseColor.rgb);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);
@@ -186,7 +190,16 @@ const shades = `
     spangle=texture2D(map,vMapUv*1.9).g-.245;
     bloom=texture2D(weather,vMapUv*vec2(.31,.37)+.13).r-.35;
     float runs=texture2D(weather,vMapUv*vec2(.09,1.7)).r-.35;
-    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs;
+    // Water runs only where uv.x leads down. Sheets on a wall lie the other way, and are clouded
+    // in soft patches instead (A47889).
+    vec3 zincX=dFdx(vViewPosition),zincY=dFdy(vViewPosition);
+    vec3 along=zincX*dFdy(vMapUv.y)-zincY*dFdx(vMapUv.y);
+    float down=smoothstep(.1,.3,abs(dot(along,viewMatrix[1].xyz))/(length(along)+1e-9));
+    float cloud=texture2D(map,vMapUv.yx*.47+.31).g-.245;
+    // Close to, a sheet is marbled a hand wide, with paler smears where hands and rain wiped it.
+    float marbled=texture2D(weather,vMapUv*vec2(1.9,2.3)+.61).r-.3;
+    float wiped=smoothstep(.56,.8,texture2D(weather,vMapUv*vec2(.55,2.6)+.27).r);
+    diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs*down+(1.2*cloud+.7*marbled+.3*wiped)*(1.-down);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));
   }
   float timberRough=0.;
@@ -430,10 +443,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: slowField('daub', daub), relief: 1.9 })
-  const limewash = render(0.385, 0.45, 0, 0.94, {
+  const limewash = render(0.385, 0.2, 0, 0.94, {
     map: texture(beforehand('floated')),
     relief: 2.4,
-    tone: [0.45, 0.9],
+    tone: [0.2, 0.9],
+  })
+  // Fine plaster floated smooth and even, as on the arcade of Saint-Pons (the scan of A45606S).
+  const gypsum = render(0.385, 0.05, 0, 0.94, {
+    map: texture(beforehand('floated')),
+    relief: 0.8,
+    tone: [0.05, 0.9],
   })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion. The tone
   // leaves the paint as it is on average, so that lime wash stays below real white paint.
@@ -545,6 +564,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     cladding,
     plaster,
     limewash,
+    gypsum,
     roughcast,
     tyrol,
     mud,

@@ -1,5 +1,6 @@
 import {
   aloftHold,
+  shadedEye,
   sunnyEye,
   dayLight,
   exposureGLSL,
@@ -532,7 +533,7 @@ export function contactPass() {
      float seen=mix(min(rule.y,even*1.6),even,aloft);
      // An eye makes up for most of what a shaded view lacks, not for all of it. Shade stays shade.
      float sunny=${sunnyEye}/looked.x;
-     seen=min(seen,sunny*pow(seen/sunny,.75));
+     seen=min(seen,sunny*pow(seen/sunny,${shadedEye}));
      seen=mix(seen,min(seen,${aloftHold.toFixed(4)}/looked.x),aloft);
      wanted=mix(seen,wanted,looked.y);
     }
