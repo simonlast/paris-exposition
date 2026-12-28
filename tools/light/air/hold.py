@@ -15,24 +15,10 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import map_coordinates
 
-from air import BLOCK, STEPS
+from air import BLOCK, unpacked
 from place import LUMA, coloured
 
 RIGHT = 2  # Every second dot is enough.
-
-
-def unpacked(data, wide, high, deep):
-    """Undoes `bytes_of`. All cells of one x + y + z only need those of the sum before."""
-    given = np.frombuffer(data, 'u1').reshape(8, deep, high, wide)
-    z, y, x = (a.ravel() for a in np.indices((deep, high, wide)))
-    order = np.argsort(x + y + z, kind='stable')
-    cuts = np.searchsorted((x + y + z)[order], np.arange(wide + high + deep - 1))
-    out = np.zeros((8, deep + 1, high + 1, wide + 1), 'u1')
-    for k in np.split(order, cuts[1:]):
-        a, b, c = z[k], y[k], x[k]
-        before = np.sort(np.stack([out[:, a + 1, b + 1, c], out[:, a + 1, b, c + 1], out[:, a, b + 1, c + 1]]), 0)
-        out[:, a + 1, b + 1, c + 1] = given[:, a, b, c] + before[1]
-    return (out[:, 1:, 1:, 1:].transpose(3, 2, 1, 0) / STEPS).astype('f4')
 
 
 def view(file):
