@@ -111,7 +111,9 @@ const shades = `
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
   }
   if(finish==1&&skin==0.){
-    float lime=texture2D(map,vMapUv).g-.245;
+    // Mud keeps its tone apart from its relief, see daub in fields.ts.
+    vec2 coatOf=texture2D(map,vMapUv).rg;
+    float lime=tone.x>.5?2.*coatOf.r-.49:coatOf.g-.245;
     float broad=texture2D(map,vMapUv*.171+.37).g-.245;
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.9,vSite.y*.055)).r;
     float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
@@ -169,9 +171,11 @@ const shades = `
   }
   if(skin<=0.&&(finish==1||finish==8||finish==9)){
     vec3 out_=normalize(vNormal)*mat3(viewMatrix),wx=dFdx(vSite),wy=dFdy(vSite);
-    vec3 along=normalize(vec3(out_.z,0.,-out_.x)+vec3(1e-4,0.,0.)),across=abs(out_.y)>.72?normalize(cross(out_,along)):vec3(0.,1.,0.);
+    // The nearest of three fixed planes. A direction taken from the face itself swings with every
+    // swell of a hand-laid wall, and far from the middle of the fair that drew the stains out in worms.
+    vec3 along=abs(out_.x)>abs(out_.z)&&abs(out_.y)<=.72?vec3(0.,0.,1.):vec3(1.,0.,0.),across=abs(out_.y)>.72?vec3(0.,0.,1.):vec3(0.,1.,0.);
     // Mud dries in patches a pace wide, dark and pale (A45405).
-    stainShare=finish==1&&tone.x>.8?1.5:finish==1?(tone.x<.1?.1:.36):tone.y<.3?.08:.4;
+    stainShare=finish==1&&tone.x>.8?1.:finish==1?(tone.x<.1?.1:.36):tone.y<.3?.08:.4;
     wornStone(stoneScans,vSite,out_,vec2(dot(vSite,along),dot(vSite,across)),vec2(dot(wx,along),dot(wx,across)),vec2(dot(wy,along),dot(wy,across)),
       max(length(wx),length(wy)),diffuseColor.rgb);
     float chip,edge=wornEdge(stoneScans,vSite,out_,chip);
