@@ -9,3 +9,4 @@ read limb by limb (`tools/plants/oratoryChestnut.mjs`), like the tree of Alsace,
 - **Inferred:** how far limbs lean to or from the camera, and all that rises above the picture.
 - **New forms count in four places:** `treeForm` in `foliage.ts`, the type in `outer/plan.ts`, the list of `speciesOf` in
   `crownNumbers.ts` and the number and heights in `tests/foliage.test.mjs`. `widthOf` took every form above 27 for a slim one.
+- **Why the old one was so thin:** `clearTrees.mjs` had narrowed it to .42, since it stood too close to the logs.
