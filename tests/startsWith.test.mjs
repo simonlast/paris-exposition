@@ -94,6 +94,8 @@ test('the page asks for what the scene is built from where the scene will', () =
   assert.match(said(bundle), /"\.\/assets\/cloth-1_-45678\.bin"/)
   assert.ok(said(bundle).includes(String.raw`/^(localhost|127\.0\.0\.1|\[::1\])$/`))
   assert.match(said(bundle), /"\.\/city\/houses\.bin\?0123456789"/)
+  // Not before the entrance hangs in pictures, which would come a second later.
+  assert.match(said(bundle), /hung = done.*\n.*const scene = opened\.then/)
   assert.throws(() => sceneIn(bundle, {}), /public\/city\/houses/)
   const { cloth: _, ...lacks } = bundle
   assert.throws(() => sceneIn(lacks, contents()), /cloth/)
