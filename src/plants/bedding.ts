@@ -2965,10 +2965,12 @@ function beddingMaterial(clock: { value: number }) {
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
+        // Leaves in shade get more of the sky than the sum gives them: clipped box and privet are
+        // .4 to .6 as bright as the lawn beside them (A47891, A45638S), and were .2 to .25.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*vec3(1.5,1.6,1.5)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept)*mix(1.6,1.,petal))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*vec3(1.5,1.6,1.5)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
