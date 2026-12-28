@@ -43,8 +43,10 @@ export function oratoire() {
   return f
 }
 
-// The plate shows the timber blotched all over: warm where the bark came off, grey and greenish
-// where rain ran, dark in streaks and in spots of bast. Large faces are divided so that the blotches find corners.
+// The plate shows the timber uneven: warm where the bark came off, grey where rain ran, darker at
+// the foot. The corners carry only a little of it, for a dark stain drawn from corner to corner looks
+// like smoke on the wood. The steps being grey, the logs are 1.36 times as red as green. Paint above
+// .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
   f.divide('oak', 0.45)
@@ -56,10 +58,10 @@ function aged(f: Form) {
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
-    const k = 1.26 - 0.22 * broad - 0.42 * run - 0.5 * bark
-    oak.c[3 * i] *= k * (1.08 - 0.06 * grey)
+    const k = 1.3 - 0.16 * broad - 0.16 * run - 0.1 * bark - 0.2 * step(1.1, 0.62, y)
+    oak.c[3 * i] *= k * (1.17 - 0.08 * grey)
     oak.c[3 * i + 1] *= k * (0.915 + 0.05 * grey)
-    oak.c[3 * i + 2] *= k * (0.8 + 0.22 * grey)
+    oak.c[3 * i + 2] *= k * (0.72 + 0.22 * grey)
   }
 }
 
