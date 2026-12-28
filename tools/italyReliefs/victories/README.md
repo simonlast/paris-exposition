@@ -15,3 +15,6 @@ bodies. That outline was checked against A47919S and A45523S, so it stays.
 5. `carve.py vL`, then `carve.py vRx`: a depth for every part, rounded at its
    edge; the slopes that Marigold (OpenRAIL++) sees; dark lines as cuts.
 6. `pack.py vL-h.npz vRx-h.npz` writes both into `src/places/italy/reliefs.bin`.
+7. `calm.py`, once, lays the wings half as high and takes the chips out from
+   between their feathers. In A47919S bodies and rods throw firm shadows and the
+   wings hardly show; the chips had turned to stipple from the square.
