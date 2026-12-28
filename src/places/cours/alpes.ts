@@ -2,7 +2,8 @@ import * as T from 'three'
 import { alpesClimbers, alpesWood } from './alpesPlanting.ts'
 import { grow, thicket, type Seedling } from '../../plants/bedding.ts'
 import { random } from '../../plants/weave.ts'
-import { ball, climber } from '../../plants/gardens.ts'
+import { climber } from '../../plants/gardens.ts'
+import { leafyMound } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
 import { paintedForm } from '../../kit/paintings.ts'
 import { spread } from '../../kit/signs/block.ts'
@@ -30,7 +31,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
 const wall = 0xc3a68a
-const lime = 0xeee8db
+const lime = 0xefe5cd
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
@@ -588,6 +589,19 @@ function rafter(f: Form) {
 // by side, end round like tongues, and are crossed by a stem with an opening bud. It stands 1 to 2 cm
 // proud of a face w wide and h high, whose middle is at 0 and whose foot is at 0.
 function strands(f: Form, w: number, h: number, bud = true) {
+  // Grime lies in the furrows, and neighbours wander together, so that a furrow stays narrow.
+  f.paint(lime, 0.62)
+  f.quad(
+    [-w / 2, 0.01, 0.002],
+    [w / 2, 0.01, 0.002],
+    [w / 2, h - 0.006, 0.002],
+    [-w / 2, h - 0.006, 0.002],
+  )
+  f.paint(lime, 0.97)
+  const drift = 6.3 * f.random()
+  const run = (x: number, y: number) =>
+    (0.011 * Math.sin(17 * y + 9 * x + drift) + 0.004 * Math.sin(41 * y - 23 * x + 2 * drift)) *
+    Math.min(1, 12 * Math.max(0, w / 2 - Math.abs(x)))
   // Broad and narrow ones by turns, side by side from edge to edge.
   const wides: number[] = []
   while (wides.reduce((a, b) => a + b, 0) < w - 0.03) wides.push(0.028 + 0.03 * f.random())
@@ -600,19 +614,22 @@ function strands(f: Form, w: number, h: number, bud = true) {
     let top = h - 0.012 - 0.06 * f.random() ** 2
     while (top > 0.07) {
       const long = Math.min(top - 0.012, 0.09 + 0.5 * f.random() ** 1.5)
-      const R = wide * fit * (0.42 + 0.06 * f.random())
+      const R = wide * fit * (0.52 + 0.06 * f.random())
       const proud = 0.011 + 0.009 * f.random()
       const [sway, phase] = [0.006 * f.random(), 6.3 * f.random()]
       const hook = 0.6 * R * (f.random() < 0.5 ? -1 : 1) * f.random()
-      const down = [0, 0.3, 0.6, 0.86]
+      const down = [0, 0.15, 0.3, 0.45, 0.6, 0.73, 0.86]
         .map((t) => t * (long - R))
         .concat([0.25, 0.5, 0.72, 0.88, 0.97, 1].map((t) => long - R + R * t))
       const last = down.length - 1
       f.tube(
         down.map((d, k): XYZ => [
-          x + sway * Math.sin(14 * d + phase) + (k > 2 ? hook * ((d - long + 2 * R) / (2 * R)) ** 2 : 0),
+          x +
+            run(x, top - d) +
+            sway * Math.sin(14 * d + phase) +
+            (k > 5 ? hook * ((d - long + 2 * R) / (2 * R)) ** 2 : 0),
           top - d,
-          proud - R + (k > 3 ? 0.004 : 0),
+          proud - R + (k > 6 ? 0.004 : 0),
         ]),
         (t) => {
           const d = down[Math.min(last, Math.round(t * last))]
@@ -620,7 +637,7 @@ function strands(f: Form, w: number, h: number, bud = true) {
         },
         8,
       )
-      top -= long + 0.015 + 0.05 * f.random()
+      top -= long + 0.008 + 0.02 * f.random()
     }
   }
   if (!bud) return
@@ -841,7 +858,10 @@ function pools(f: Form) {
     f.quad(p(0, y0), p(u0, y0), p(u0, y1), p(0, y1))
     f.quad(p(u1, y0), p(l, y0), p(l, y1), p(u1, y1))
     const deep = 0.09
+    // Its ground is ochre, as gold as on both plates.
+    f.paint(0xcbb07a)
     f.quad(p(u0, y0, deep), p(u1, y0, deep), p(u1, y1, deep), p(u0, y1, deep))
+    f.paint(lime)
     f.quad(p(u0, y0), p(u1, y0), p(u1, y0, deep), p(u0, y0, deep))
     f.quad(p(u0, y1, deep), p(u1, y1, deep), p(u1, y1), p(u0, y1))
     f.quad(p(u0, y0), p(u0, y0, deep), p(u0, y1, deep), p(u0, y1))
@@ -1344,30 +1364,40 @@ export function alpesPavilion(f = new Form(101)) {
   tables(f)
   folding(f)
   // Oil jars of Biot, weathered to a pale grey pink, planted, and agaves along the avenue.
-  f.use('plaster', 0xb5a294, 0.95)
+  // Widest below the middle, with a short neck under a round lip, and dark with damp at the foot.
+  const jar = [
+    [-0.011, 0.14],
+    [0.04, 0.178],
+    [0.12, 0.226],
+    [0.22, 0.258],
+    [0.34, 0.273],
+    [0.46, 0.267],
+    [0.58, 0.243],
+    [0.7, 0.203],
+    [0.8, 0.161],
+    [0.87, 0.129],
+    [0.908, 0.121],
+    [0.915, 0.137],
+    [0.936, 0.146],
+    [0.957, 0.138],
+    [0.96, 0.116],
+    [0.87, 0.112],
+    [0.87, 0],
+  ]
   for (const [x, z, foot] of alpes.jars)
-    f.lathe(
-      x,
-      z,
-      [
-        [foot - 0.011, 0.128],
-        [foot + 0.053, 0.158],
-        [foot + 0.191, 0.224],
-        [foot + 0.33, 0.262],
-        [foot + 0.46, 0.27],
-        [foot + 0.6, 0.255],
-        [foot + 0.72, 0.219],
-        [foot + 0.81, 0.18],
-        [foot + 0.88, 0.142],
-        [foot + 0.906, 0.137],
-        [foot + 0.927, 0.149],
-        [foot + 0.959, 0.149],
-        [foot + 0.959, 0.119],
-        [foot + 0.869, 0.115],
-        [foot + 0.869, 0.0],
-      ],
-      36,
-    )
+    for (const [from, to, tone] of [
+      [0, 2, 0x8f7d72],
+      [2, 3, 0xa39086],
+      [3, jar.length - 1, 0xb5a294],
+    ]) {
+      f.use('plaster', tone, 0.95)
+      f.lathe(
+        x,
+        z,
+        jar.slice(from, to + 1).map(([h, r]) => [foot + h, r]),
+        36,
+      )
+    }
   // A rope from trunk to trunk.
   const [[ax, az], [bx, bz]] = alpes.trees
   f.use('plaster', 0xa8946e)
@@ -1379,6 +1409,17 @@ export function alpesPavilion(f = new Form(101)) {
     0.011,
     6,
   )
+  // It is slung round both.
+  for (const [x, z] of [alpes.trees[0], alpes.trees[1]])
+    for (const y of [0.87, 0.848])
+      f.tube(
+        Array.from({ length: 25 }, (_, i): XYZ => {
+          const a = (i / 24) * 2 * Math.PI
+          return [x + 0.262 * Math.sin(a), y + 0.01 * Math.sin(a + x), z + 0.262 * Math.cos(a)]
+        }),
+        0.011,
+        6,
+      )
   for (const [i, [x, z]] of alpes.agaves.entries()) striped(f, x, 0.03, z, 0.52 + 0.04 * i)
   return f
 }
@@ -1526,7 +1567,12 @@ export function alpesGarden() {
         })
       }
     // A round bush stands between the pillars of the front pair and, inferred, of the others.
-    ball(x, z, terrace + 0.02, 1.12 + 0.14 * r())
+    leafyMound('ivyGreen', [x, terrace, z], [0.5, 0.52 + 0.08 * r(), 0.5], 31 * i, {
+      step: 0.075,
+      long: 0.13,
+      reach: 0.14,
+      shade: 0.55,
+    })
   }
   alpesClimbers()
   // Grass has grown in most joints of the paving, thickest where three stones meet and to the west, and
@@ -1629,7 +1675,7 @@ export function alpesGarden() {
     colours: [0xb79ac8, 0xe8dcd2, 0x6f7a48, 0x6f7a48],
   })
   for (const [x, z, foot] of alpes.jars) {
-    thicket('foliage', [x - 0.06, z], [x + 0.06, z], 9, { y: foot + 0.84, size: 0.8, depth: 0.2 })
+    thicket('foliage', [x - 0.06, z], [x + 0.06, z], 9, { y: foot + 0.9, size: 0.62, depth: 0.2 })
   }
   const [tx, tz] = alpes.trees[1]
   thicket('foliage', [tx - 0.3, tz], [tx + 0.3, tz], 6, { y: terrace, size: 0.3, depth: 0.6 })
