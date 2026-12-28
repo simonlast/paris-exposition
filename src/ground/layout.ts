@@ -789,7 +789,7 @@ export const villageCourt = {
 // the court of the Club des architectes (A45586). Last comes the tone beside other gravel: in A48004S
 // the colonial court looks .8 as bright in the sun as the wall of Indochina, in A46141S less than half. The French village takes it too (A45617, A45619S).
 export const looseGravel = [
-  [-634, -30, 30, 24, 0.47],
+  [-634, -30, 30, 24, 0.36],
   [-180, 131, 42, 27, 1],
   [140, -201, 9, 7, 1],
 ] as const

@@ -23,7 +23,7 @@ type P = readonly [number, number]
 const pale = 0xbdb7ac,
   stone = 0xada698,
   // The head of the lantern has an eighth of the light of its shaft in A47891.
-  smoked = 0x50493f,
+  smoked = 0x615a50,
   bronze = 0x756d5b,
   iron = 0x4b4740
 const { PI, cos, sin, abs, hypot, atan2 } = Math
