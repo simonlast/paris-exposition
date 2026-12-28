@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { box, group, oval, placement, relief } from '../kit/kit.ts'
+import { box, group, oval, placement, relief, finish } from '../kit/kit.ts'
 import { noise } from '../places/south/plumet.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
@@ -108,10 +108,13 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
 // surrounding group(), and gardens that name the same key share it.
-const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[]; wild?: boolean }>()
-export function sward(key: string, make: () => T.BufferGeometry, wild = false) {
+const swards = new Map<
+  string,
+  { shape: T.BufferGeometry; at: T.Matrix4[]; wild?: boolean; tint?: number }
+>()
+export function sward(key: string, make: () => T.BufferGeometry, wild = false, tint = 0xffffff) {
   let lot = swards.get(key)
-  if (!lot) swards.set(key, (lot = { shape: make(), at: [], wild }))
+  if (!lot) swards.set(key, (lot = { shape: make(), at: [], wild, tint }))
   lot.at.push(placement())
 }
 // Tiles of blades, 57 cm square, for a lawn of any outline.
@@ -121,6 +124,7 @@ export function blades(
   wild = false,
   size = 0.96,
   mown = 1,
+  tint = 0xffffff,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -131,6 +135,7 @@ export function blades(
       size,
       height: mown * uneven(x, z),
       turn: quarter(x, z),
+      colour: tint,
       // Lie along the slope, or half of a tile would sink into it.
       tilt: new T.Vector3(
         height(x - 0.2, z) - height(x + 0.2, z),
@@ -145,7 +150,14 @@ export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
   // No grass grows inside the outlines in `bare`.
-  { wild = false, tile = 0.52, trim = false, mown = 1, bare = [] as readonly Ring[] } = {},
+  {
+    wild = false,
+    tile = 0.52,
+    trim = false,
+    mown = 1,
+    bare = [] as readonly Ring[],
+    tint = 0xffffff,
+  } = {},
 ) {
   // Asked nine times for every tile, so the corners lie in plain lists.
   const within = (line: Ring) => {
@@ -184,14 +196,14 @@ export function turfed(
               const small: [number, number] = [x + a, z + b]
               if (clear(...small, 0.17 * tile)) fine.push(small)
             }
-    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown)
-    return blades(at, height, wild, 0.96, mown)
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52), mown, tint)
+    return blades(at, height, wild, 0.96, mown, tint)
   }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
       if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
-  blades(at, height, wild)
-  fringe(line, height, 0.02, wild)
+  blades(at, height, wild, 0.96, 1, tint)
+  fringe(line, height, 0.02, wild, undefined, tint)
 }
 type Ring = readonly (readonly [x: number, z: number])[]
 // Triangles over an outline, cut until none is longer than `size`. Edges are
@@ -267,11 +279,12 @@ export function grassPlot(
   line: Ring,
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
-  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[] } = {},
+  // `tint` is for a lawn that the photographs show deeper than others.
+  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[]; tint?: number } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)
-  grassGround(key, line, height, options.wild, options.fine)
+  grassGround(key, line, height, options.wild, options.fine, options.tint)
   turfed(line, height, options)
   if (options.fine) bankFoot(line, height, options.wild)
 }
@@ -281,7 +294,8 @@ export const grassGround = (
   height: (x: number, z: number) => number,
   wild = false,
   fine = 0.8,
-) => sward(key, () => sheet(line, height, fine), wild)
+  tint = 0xffffff,
+) => sward(key, () => sheet(line, height, fine), wild, tint)
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
 export function roughGrass(
@@ -342,6 +356,7 @@ export function fringe(
   wild = false,
   // No tuft stands where this says no.
   free: (x: number, z: number) => boolean = () => true,
+  tint = 0xffffff,
 ) {
   const next = (i: number) => line[(i + 1) % line.length]
   const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
@@ -378,6 +393,7 @@ export function fringe(
         z,
         size: 0.9,
         height: (wild ? 1 : 1.3) * uneven(x, z),
+        colour: tint,
         turn: Math.atan2(-uz, ux),
         // Lie along a bank as well, or half of the tile would sink into it.
         tilt: new T.Vector3(
@@ -453,7 +469,7 @@ export function hedge(
   // The shears round every arris, so the core stays well behind it.
   const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
+  finish('leaves', () => box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2c331f))
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -584,7 +600,7 @@ export function parapet(x: number, y: number, z: number, w: number, d: number, h
 export function globe(x: number, z: number, w: number, h: number, y: number, shade = 0) {
   const r = dice(x, z)
   const skirt = 0.365
-  oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a)
+  finish('leaves', () => oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a))
   // Small heads are clipped closer and carry smaller tufts.
   const fine = Math.min(1, 0.35 + 0.72 * w)
   const n = Math.round((w * h * 74) / (fine * fine))
@@ -648,20 +664,22 @@ export function shorn(
       area: Math.PI * (a + b) * Math.hypot(b - a, k - h),
     }
   })
-  relief(
-    'shorn ' + profile.join(),
-    () =>
-      new T.LatheGeometry(
-        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - under - 0.02), h - (q ? 0 : 0.05))),
-        16,
-      ),
-    x,
-    y,
-    z,
-    1,
-    1,
-    1,
-    0x11160b,
+  finish('leaves', () =>
+    relief(
+      'shorn ' + profile.join(),
+      () =>
+        new T.LatheGeometry(
+          profile.map(([q, h]) => new T.Vector2(Math.max(0, q - under - 0.02), h - (q ? 0 : 0.05))),
+          16,
+        ),
+      x,
+      y,
+      z,
+      1,
+      1,
+      1,
+      0x11160b,
+    ),
   )
   const top = profile.at(-1)![1],
     tufts: Seedling[] = []
@@ -1031,18 +1049,26 @@ export function flowerBed(
 }
 
 export function* plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
-  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
+  const flat = {
+    shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    at: turfs,
+    wild: false,
+    tint: 0xffffff,
+  }
   // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
   flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
   // Below uncut grass the turf lies in deep shade.
-  const deep = new T.Color(0.3, 0.29, 0.25)
+  const deep = new T.Color(0.3, 0.29, 0.25),
+    own = new T.Color()
   const material = turfMaterial(textures.turf)
-  for (const { shape, at, wild } of [flat, ...swards.values()]) {
+  const plain = 0xffffff
+  for (const { shape, at, wild, tint = plain } of [flat, ...swards.values()]) {
     if (!at.length) continue
     const mesh = new T.InstancedMesh(shape, material, at.length)
     at.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       if (wild) mesh.setColorAt(i, deep)
+      else if (tint !== plain) mesh.setColorAt(i, own.setHex(tint))
     })
     mesh.receiveShadow = true
     mesh.userData.customFinish = true
