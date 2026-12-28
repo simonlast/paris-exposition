@@ -341,17 +341,18 @@ test('What many copies draw too fine is mended first, even if one of them is nee
 
 test('What very many copies draw too fine does not wait until the card tells of too much', async () => {
   const { drawn, part } = await open()
-  for (const [copies, mends] of [
-    [1, true],
-    [20_000, true],
-    [20_000, false],
+  for (const [copies, mends, arriving] of [
+    [1, true, false],
+    [20_000, true, false],
+    [20_000, true, true],
+    [20_000, false, false],
   ]) {
     const { store, shape } = await shop(async ({ part: n, from, which }) =>
       readAlone(pieces, which, await part(n), from),
     )
     let heard = 0
     Object.assign(store.reader, { heard: () => heard })
-    Object.assign(store, { mends })
+    Object.assign(store, { mends, arriving })
     shape.copies = copies
     store.bringDrawn(1, () => drawn.get(7))
     let had = false
@@ -362,6 +363,6 @@ test('What very many copies draw too fine does not wait until the card tells of 
       await new Promise((done) => setTimeout(done))
     }
     assert.ok(had)
-    assert.equal(store.gaps(), copies === 1 || !mends)
+    assert.equal(store.gaps(), copies === 1 || !mends || arriving)
   }
 })

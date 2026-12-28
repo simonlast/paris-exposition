@@ -2837,10 +2837,10 @@ export function* joining(
             // has some that are too rough, and gets half a share to stay even.
             const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
-            if (store)
-              store.burdened =
-                triangles > (store.burdened ? 0.85 : 1) * tooMany &&
-                (!!probe?.gapsAtOnce || frames - landed > settles || !unfinished())
+            if (store) {
+              store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
+              store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
+            }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
             const lacks = Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
             // Whoever went in before the file of the place was whole sees that much sharpen, too.

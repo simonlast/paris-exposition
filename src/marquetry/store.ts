@@ -319,6 +319,8 @@ export function storeOf(
     mends: true,
     /** Whether far more is drawn than shows, as it is where many shapes have gaps. */
     burdened: false,
+    /** Whether a new place still comes. What it lacks goes before the gaps that have too much drawn. */
+    arriving: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -952,7 +954,7 @@ export function storeOf(
   function fillGaps(bytes: number) {
     if (!gappy.size || probe?.gaps) return
     const wasting =
-      store.reader && (store.burdened || store.mends)
+      store.reader && (store.burdened || (store.mends && !store.arriving))
         ? wasteful(store.reader, store.burdened ? 0 : dear)
         : []
     if (store.burdened || wasting.length) {
