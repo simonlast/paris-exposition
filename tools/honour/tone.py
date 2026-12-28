@@ -102,7 +102,9 @@ for name, shots in views.items():
         tone = tone**0.6 * np.exp(0.26 * np.clip(seen, -1.6, 1.8))
     # Middle of the figures at .8, which the shader takes as their own colour.
     tone *= 0.8 / np.percentile(tone, 70)
+    # The lines are deep already in the shade map: here they only stay a little darker, or they turn black.
+    tone = np.where(tone < 0.8, 0.8 * (np.clip(tone, 0, 0.8) / 0.8) ** 0.42, tone)
     small = cv2.resize(tone, (768, 768 * z.shape[0] // z.shape[1]), interpolation=cv2.INTER_AREA)
-    picture = Image.fromarray(np.uint8(np.clip(small, 0.12, 1) * 255)).convert('RGB')
+    picture = Image.fromarray(np.uint8(np.clip(small, 0.3, 1) * 255)).convert('RGB')
     picture.save(casts + name + '-tone.webp', quality=84, method=6)
     print(name, picture.size)

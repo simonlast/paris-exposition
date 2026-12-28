@@ -183,7 +183,7 @@ export const stuffs = {
   gatePanel: {
     colour: 0xc6c9ca,
     bloom: 0xcfd2d4,
-    hollow: 0x878988,
+    hollow: 0xa3a5a4,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,

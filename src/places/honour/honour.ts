@@ -21,8 +21,9 @@ const staff = 0xe2e5e7,
   black = 0x56595b,
   hollow = 0x37362f,
   foot = 0xb9bab8,
-  // The folds of the door walls are shallow and show as soft lines in A46338S.
-  fold = lightKept ? staff : 0xa6aaac,
+  // The folds of the door walls are shallow and show as soft lines in A46338S. The slots under
+  // the hood are of this colour too: near by they are clear dark teeth (A47920).
+  fold = lightKept ? 0x9b9ea0 : 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
 // The screens are a greyer coat than the towers: the bright ribs send back about
