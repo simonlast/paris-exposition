@@ -66,6 +66,9 @@ export const aloftHold = walkHold / (0.9 * 2.1)
 // How far the eye opens in a street half in the sun, in the same units. With everything evened out a wall in the
 // shade came out as pale as one in the sun (27 December 2026).
 export const sunnyEye = 0.4
+// And how much of what a view wholly in the shade lacks beyond that the eye still makes up for. With .75 the front
+// of Saint-Pons (A45606S) had two thirds of the light it has on its plate, and judges found it too dark.
+export const shadedEye = 0.9
 
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
