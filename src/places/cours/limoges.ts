@@ -1035,7 +1035,7 @@ export function limogesGarden() {
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.12 + 0.5 * (1 - up) ** 2 : 0.4,
+        shade: outer ? 0.26 + 0.44 * (1 - up) ** 2 : 0.55,
       })
     }
   }

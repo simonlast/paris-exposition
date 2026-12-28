@@ -600,7 +600,7 @@ function roofs(f: Mason) {
     hip(f, [-(w - d), L.ridge + 0.07, 0], [w - d, L.ridge + 0.07, 0], 0.15)
   })
   // A low upstand of tiles carries the antefixes, with a dark gap at its head.
-  f.use('tile', 0x67594f)
+  f.use('tile', 0x54493f)
   run(
     f,
     ring,
