@@ -138,21 +138,28 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
     )
 }
 
-type Opening = { x: number; y?: number; w: number; h: number; kind: 'door' | 'shut' | 'open' }
+type Opening = { x: number; y?: number; w: number; h: number; kind: 'door' | 'shut' | 'open' | 'arch' }
 // One outer wall from a to b, left to right for someone who looks at it.
 function face(f: Form, [ax, az]: P, [bx, bz]: P, high: number, openings: Opening[] = [], foot = 0) {
   const long = Math.hypot(bx - ax, bz - az)
   f.at(ax, foot, az, Math.atan2(bz - az, bx - ax) / rad, () => {
     f.use('limewash', wall)
-    const rect = ({ x, y = 0, w, h }: Opening) => [
+    const rect = ({ x, y = 0, w, h, kind }: Opening) => [
       [x - w / 2, y],
       [x + w / 2, y],
-      [x + w / 2, y + h],
-      [x - w / 2, y + h],
+      ...(kind === 'arch'
+        ? Array.from({ length: 21 }, (_, i) => {
+            const a = (i / 20) * Math.PI
+            return [x + (w / 2) * Math.cos(a), y + h - (w / 2) * (1 - Math.sin(a))]
+          })
+        : [
+            [x + w / 2, y + h],
+            [x - w / 2, y + h],
+          ]),
     ]
     f.slab(rect({ x: long / 2, w: long, h: high, kind: 'shut' }), -0.3, 0.3, openings.map(rect))
     for (const { x, y = 0, w, h, kind } of openings) {
-      if (kind === 'open') continue
+      if (kind === 'open' || kind === 'arch') continue
       if (y) {
         f.use('stone', stone)
         f.box(x, y - 0.07, 0.02, w + 0.24, 0.07, 0.2, 0.01)
@@ -1143,38 +1150,21 @@ export function alpesPavilion(f = new Form(101)) {
   face(f, [hall[2], hall[1]], [hall[0], hall[1]], main)
   courses(f, hall, main + 0.06)
   hipRoof(f, hall, main + 0.14, 0.5, 0.34, false)
-  // Open walk along the hall, on pairs of pillars.
-  for (const [x, z, two] of [
-    [-7.3, -16.2, 1],
-    [-7.3, -13.45, 1],
-    [-7.3, -9.95, 1],
-    [-7.3, -5.95, 0],
+  // An arcade before the hall, under a roof of its own. Plan VI draws a walk on pillars here.
+  // A47891 shows from behind what was built: a sunlit wall with round arches, as tall as the hall.
+  // Between its two arches a trunk hides a metre, so there the wall is plain.
+  const [side, front, back] = [-7.3, -9.2, -17.9]
+  face(f, [side, front], [side, back], 4.06, [
+    { x: 1.62, w: 2.05, h: 3.27, kind: 'arch' },
+    { x: 7.45, w: 1.9, h: 3.1, kind: 'arch' },
   ])
-    for (const s of two ? [-1, 1] : [0]) {
-      f.use('limewash', lime, f.vary(0.03))
-      f.lathe(
-        x,
-        z + s * 0.2,
-        [
-          [0, 0.2],
-          [0.12, 0.2],
-          [0.14, 0.165],
-          [2.42, 0.15],
-          [2.46, 0.19],
-          [2.56, 0.19],
-          [2.56, 0],
-        ],
-        20,
-      )
-    }
-  f.use('wood', beam)
-  f.box(-7.3, 2.56, -11.05, 0.26, 0.24, 10.9, 0.012)
-  for (let z = -16.3; z < -5.7; z += 0.55) f.bar([-6.75, 2.83, z], [-10.05, 3.82, z], 0.08, 0.12)
-  f.at(-6.62, 2.97, -11.1, -90, () =>
-    tileRoof(f, { from: -5.55, to: 5.55, run: 3.42, rise: 1.02, soffit: beam, thick: 0.05 }),
+  face(f, [hall[2], front], [side, front], 4.06, [{ x: 1.75, w: 1.5, h: 3.1, kind: 'arch' }])
+  courses(f, [hall[2], back, side, front], 4.12)
+  f.at(side + 0.45, 4.14, (front + back) / 2, -90, () =>
+    tileRoof(f, { from: -4.8, to: 4.8, run: 5, rise: 1, soffit: beam, thick: 0.05 }),
   )
   f.use('stone', 0xc9bca6)
-  f.box(-8.6, 0, -11.2, 2.9, 0.06, 11, 0.01)
+  f.box((hall[2] + side) / 2, 0, (front + hall[1] + 5.6) / 2, 2.7, 0.06, 7.9, 0.01)
   // The staircase, one floor higher.
   const high = 6.45
   face(
@@ -1196,17 +1186,22 @@ export function alpesPavilion(f = new Form(101)) {
   const corner: P[] = [
     [-10.05, -20.1],
     [-10.05, -16.7],
-    [-7.45, -16.7],
+    [side, back],
     [-3.6, -20.25],
   ]
-  face(f, corner[1], corner[2], 3.75)
-  face(f, corner[2], corner[3], 3.75, [{ x: 2.6, w: 3, h: 2.6, kind: 'door' }])
+  // The staircase behind it is dark, and closed at the back.
+  face(f, corner[0], [corner[3][0], corner[0][1]], 3.4)
+  // Its arch and the open tiles under its eaves stand in A47891 as well.
+  const across = Math.hypot(corner[3][0] - side, corner[3][1] - back)
+  face(f, corner[2], corner[3], 4.4, [{ x: 3.05, w: 1.3, h: 3.02, kind: 'arch' }])
   f.use('zinc', 0x9a9a92)
   f.quad(...(corner.map(([x, z]): XYZ => [x, 3.42, z]) as [XYZ, XYZ, XYZ, XYZ]))
-  f.use('stone', stone)
-  f.at(corner[2][0], 3.75, corner[2][1], Math.atan2(-3.55, 3.85) / rad, () =>
-    f.box(2.62, 0, -0.14, 5.4, 0.08, 0.4, 0.012),
-  )
+  f.at(side, 0, back, Math.atan2(corner[3][1] - back, corner[3][0] - side) / rad, () => {
+    courses(f, [0, -0.3, across, 0], 4.5)
+    f.at(across / 2, 4.52, 0.45, 0, () =>
+      tileRoof(f, { from: -across / 2 - 0.4, to: across / 2 + 0.4, run: 1.3, rise: 0.36, soffit: beam }),
+    )
+  })
   // Salon, with the gallery before it, and the small wing.
   face(f, [salon[0], salon[3]], [wing[0], salon[3]], 3.9, [
     { x: 1.85, w: 2.7, h: 2.7, kind: 'door' },
@@ -1530,13 +1525,14 @@ export function alpesGarden() {
   thicket('oleander', [-16.9, -8.4], [-17.15, -3], 5, { size: 0.86, depth: 0.5, uneven: 0.12 })
   thicket('foliage', [-17.1, 0.5], [-17.2, 4.5], 9, { size: 0.9, depth: 0.5 })
   thicket('laurel', [-1.9, -8.6], [2.3, -8.5], 9, { size: 0.8, depth: 1.1, uneven: 0.4 })
-  // Tall shrubs shut the view behind the ring (A45538).
+  // Shrubs behind the ring, no higher than a chest: A45538 shows dark shade over them, and A47891 sees the
+  // arcade from the other side.
   for (let i = 1; i < shrubs.length; i++)
     thicket('screen', shrubs[i - 1], shrubs[i], [0, 14, 15, 21][i], {
-      size: 1.25,
-      depth: 0.7,
-      uneven: 0.4,
+      size: 0.55,
+      depth: 0.8,
+      uneven: 0.5,
     })
-  thicket('oleander', [7.5, -3], [7.5, 2.4], 7, { size: 0.9, depth: 0.3, uneven: 0.3 })
+  thicket('oleander', [7.5, -1.4], [7.5, 2.4], 6, { size: 0.8, depth: 0.3, uneven: 0.3 })
   thicket('foliage', [5.1, -15.7], [7.2, -15.4], 8, { size: 0.7, depth: 0.8 })
 }

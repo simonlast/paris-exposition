@@ -1305,32 +1305,35 @@ export function reimsPlants() {
   // At the right a dark evergreen stands taller than all shrubs and narrows upwards, with low growth
   // at its foot that hides the crest of the bank (A47891).
   for (const [u, v, wide, tall] of [
-    [4.15, 5.9, 1.1, 1.3],
-    [4.2, 5.8, 0.9, 1.8],
-    [4.15, 5.8, 0.66, 2.25],
-    [4.25, 5.75, 0.4, 2.65],
+    [4.6, 5.8, 1.0, 1.2],
+    [4.65, 5.7, 0.8, 1.65],
+    [4.6, 5.7, 0.6, 2.05],
+    [4.7, 5.65, 0.36, 2.4],
     [3.55, 6.6, 0.7, 0.55],
     [4.3, 6.9, 0.9, 0.75],
     [4.25, 8.0, 0.7, 0.5],
+    // A narrow one behind the kerb.
+    [5.0, -1.5, 0.6, 0.9],
+    [5.0, -1.5, 0.42, 1.6],
   ])
     leafyMound('darkSprig', [u, lawnAt(u, v) - 0.05, v], [wide, 0.9 * tall, wide], 7 * u + v, {
       step: 0.17,
       long: 0.4,
       shade: 0.15,
     })
-  // Darker shrubs at both sides and behind, where the plan crowds them.
+  // Darker shrubs at both sides and behind, where the plan crowds them. Those behind are low: over them
+  // the sunny arcade of the Alpes-Maritimes shows, and only a narrow evergreen stands before it (A47891).
   for (const [u, v, r, h] of [
     [-3.9, 7.4, 0.75, 1.5],
     [-3.3, 8.6, 0.5, 0.9],
     [4.9, 4.9, 0.85, 1.9],
     [5.2, 3.0, 0.85, 1.8],
-    [5.5, 1.0, 0.85, 1.7],
-    [5.3, -0.9, 0.9, 1.9],
-    [4.6, -2.6, 0.9, 1.8],
-    [3.3, -3.4, 0.8, 1.7],
+    [5.5, 1.0, 0.6, 0.85],
+    [4.6, -2.6, 0.7, 0.85],
+    [3.3, -3.4, 0.65, 0.8],
     [-2.7, -2.4, 0.6, 1.3],
     [-0.7, -3.2, 0.5, 1.2],
-    [1.7, -3.6, 0.6, 1.3],
+    [1.7, -3.6, 0.5, 0.8],
     [-5.0, 0.1, 0.55, 1.2],
     [-5.6, -1.6, 0.6, 1.2],
   ])
