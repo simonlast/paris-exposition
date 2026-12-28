@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { apart, nameAway } from './home.mjs'
 import { outlineFile } from './outlineFile.mjs'
+import { opening } from './packedFiles.mjs'
 import { roughShade } from './roughShade.mjs'
 import { placeFiles } from './places.mjs'
 import { shaderTexts } from './shaderTexts.mjs'
@@ -238,6 +239,7 @@ export function library() {
         file: 'lean/' + file,
         jobs,
       }))
+      for (const { file } of lean) opening.scene.add(join(folder, file))
       const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
         JSON.stringify(join(folder, file) + '?url&no-inline'),
       )

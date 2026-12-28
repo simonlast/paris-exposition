@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { availableParallelism } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
 import { halved } from '../src/renderer/halved.ts'
+import { opening } from './packedFiles.mjs'
 
 // No side is longer. Pictures up to twice this size come whole at once.
 export const longest = 256
@@ -103,6 +104,7 @@ export function small() {
       const { file, places } = await smallPictures(root)
       const path = join(root, 'node_modules/.cache/small/pictures.bin')
       writeFileSync(path, file)
+      opening.scene.add(path)
       return `export { default as url } from ${JSON.stringify(path + '?url&no-inline')}
 export const places = ${JSON.stringify(places)}`
     },

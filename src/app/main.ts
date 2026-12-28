@@ -641,8 +641,12 @@ const goes = () =>
   keys.has('e') ||
   keys.has('q') ||
   (!!keys.size && !round?.walks())
+// Whether the pictures have held somebody back. From then on they wait for the scene, also in a moment
+// without a key.
+let held = false
 function lookRound() {
   if (draw || !round) return
+  held ||= goes()
   const [f, r] = heading()
   const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
   round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
@@ -659,7 +663,7 @@ again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const [from, meanwhile] = round
-      ? [{ ...entrance }, { view: () => view, goes }]
+      ? [{ ...entrance }, { view: () => view, goes, held: () => held }]
       : matched
         ? [view, { view: () => view, goes: () => !!matched }]
         : [view]

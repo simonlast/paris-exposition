@@ -69,6 +69,9 @@ export function planesOfTrees(plain) {
   return Buffer.concat([first, bytes(heads), planes(bytes(nodes), 24), planes(bytes(leaves), 20)])
 }
 
+/** Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). */
+export const opening = { scene: new Set(), trees: undefined }
+
 export function treeFile() {
   const name = 'virtual:trees'
   let root, building
@@ -90,6 +93,7 @@ export function treeFile() {
       const path = join(store, `trees-${mark.digest('hex').slice(0, 16)}.bin`)
       if (!existsSync(path))
         writeFileSync(path, gzipSync(planesOfTrees(gunzipSync(packed)), { level: 9 }))
+      opening.trees = path
       return `export { default } from ${JSON.stringify(path + '?url&no-inline')}`
     },
     // Tests plant the trees from the file itself. Nobody who visits asks for that one.
