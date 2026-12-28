@@ -6,7 +6,8 @@ A47896S alone made the shape. A47895S comes from the same spot, and blurred view
 2. `views.py`, then `pixal.py` of the folder above.
 3. `bird.py`: closes the skin, lays neck, crest and both legs on the pixels of the print, and fills the unseen back and the foot of the rock.
 4. `scroll.py`: the two scrolls, on the places and sizes read in the print, and a calm back.
-5. `feathers.py`: some 370 pointed plumes laid over each other down the train. Length, width and run are the print's, the place of each is inferred. Shape read from the print's shading alone gave lumps, and even rows looked worse than loose ones.
-6. `deep.py`: in dull light a dark line is a deep one, so the middle band of the print's tone moves the skin in and out. `finish.sh` runs 5 and 6.
+5. `calm.py`: the body under the train as one calm solid, folds and pockets filled.
+6. `plumes.py`: some 340 feathers, each a thin solid leaf with a rib and slanting grooves, joined to the body. A tip sits where the print turns from light to dark down the train. Stone stays under each one and only the tip stands free, since paper-thin leaves came out torn and black. A fringe of narrow ones stands out along both edges, as in the print. Lines cut into the skin, tried before, read as flakes.
+7. `finish.sh` runs 5 and 6, then `../../pack.py out.npz limoges-peacock --height 2.3378 --faces 52000 --far 9000 --map 2048 --clean out.npz`.
 
 Inferred: the far side, the bill, the back of the pillar, and the foot of the rock, which leaves hide in the photograph.
