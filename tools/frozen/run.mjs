@@ -59,6 +59,11 @@ if (only !== 'play') {
   const browser = await chromium.launch(how)
   const page = await browser.newPage(soft ? { viewport: { width: 640, height: 400 } } : { viewport: { width: 1512, height: 982 }, deviceScaleFactor: 2 })
   hears(page)
+  // For the pictures that are written down every draw is made the usual way (`anew`), so that all of it is there.
+  await page.addInitScript(() => {
+    const none = () => {}
+    window.renderProbe = { begin: none, end: none, frame: none, present: none, mark: none, asVisited: true }
+  })
   await page.addInitScript({ path: join(here, 'rec.js') })
   await page.goto(url, { waitUntil: 'commit' })
   if (!soft) {
@@ -72,6 +77,8 @@ if (only !== 'play') {
   const told = await page.evaluate(async ([base, many]) => {
     const send = (n, b) => fetch(base + n, { method: 'POST', body: b })
     const s = performance.now()
+    window.renderProbe.anew = true
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
     await __rec.take(many)
     const p = await __rec.picture()
     await send('picture.raw', p.bytes)
