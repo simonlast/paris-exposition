@@ -112,6 +112,20 @@ export function firstFile() {
   if (file && existsSync(join(early, file))) return join(early, file)
 }
 /**
+ * Pictures of shops that finishes read in ways of their own, so that the page can't tell how fine it needs
+ * them and would wait for all of each. From the entrance nobody sees whether they are there in full:
+ * counted on the card, the first view with their small versions differs less from the usual one than two
+ * visits do (docs/history/log/2026-12-28-shop-pictures-behind-the-door.md). They come once the door is open.
+ */
+export const soft = [
+  'acropoleGoods.webp',
+  'badges.webp',
+  'cecil.webp',
+  'rosewood.webp',
+  'soffitPaint.webp',
+  'south/lifts.webp',
+]
+/**
  * What else was found out for the first view: `pictures` that it needs in full, by name, how
  * often others may be `halved` for it, and which ways of drawing come `behind` the door, and
  * which pictures are `covered`, as nobody sees from there what they hang on, and the marks of shapes
@@ -122,7 +136,9 @@ export const firstNeeds = (what) => {
   const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
     existsSync(file),
   )
-  return (told && JSON.parse(readFileSync(told))[what]) || []
+  const list = (told && JSON.parse(readFileSync(told))[what]) || []
+  if (what === 'pictures') return list.filter((name) => !soft.includes(name))
+  return what === 'covered' ? [...new Set([...list, ...soft])] : list
 }
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.

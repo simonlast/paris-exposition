@@ -534,3 +534,10 @@ test('Who walks up to a picture that was tiny from the gate sees its small versi
   openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin', false)
   assert.equal((await smallOf('./relief.webp', true)).level, 3)
 })
+
+test('A picture that may come behind the door never holds it', async () => {
+  const { firstNeeds, soft } = await import('../tools/library.mjs')
+  const [pictures, covered] = [firstNeeds('pictures'), firstNeeds('covered')]
+  assert.ok(soft.every((name) => covered.includes(name) && !pictures.includes(name)))
+  assert.equal(new Set(covered).size, covered.length)
+})

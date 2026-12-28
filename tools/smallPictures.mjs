@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { availableParallelism } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
 import { halved } from '../src/renderer/halved.ts'
-import { firstNeeds } from './library.mjs'
+import { firstNeeds, soft } from './library.mjs'
 import { opening } from './packedFiles.mjs'
 
 // No side is longer. Pictures up to twice this size come whole at once.
@@ -43,9 +43,10 @@ function* pictures(root) {
  */
 export async function smallPictures(
   root,
-  // What nobody sees from the gate can be as small as what comes in full before the door opens.
+  // What nobody sees from the gate can be as small as what comes in full before the door opens. What is
+  // `soft` shows a little.
   needs = {
-    full: [...firstNeeds('pictures'), ...firstNeeds('covered')],
+    full: [...firstNeeds('pictures'), ...firstNeeds('covered').filter((name) => !soft.includes(name))],
     halved: firstNeeds('halved'),
   },
 ) {
