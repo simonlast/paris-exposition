@@ -478,8 +478,8 @@ function deodar(w: Weave) {
 // up in feathery sprays, whole ones missing, and a thin nodding top. A45489,
 // A45514 and the porch of A47096S.
 function spruce(w: Weave, free = false) {
-  const deep: Rgb = free ? [0.022, 0.036, 0.024] : [0.05, 0.072, 0.046],
-    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.15, 0.185, 0.112]
+  const deep: Rgb = free ? [0.02, 0.029, 0.026] : [0.05, 0.072, 0.046],
+    fresh: Rgb = free ? [0.068, 0.083, 0.066] : [0.15, 0.185, 0.112]
   const bark: Rgb = [0.1, 0.075, 0.052]
   const H = 6
   const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
@@ -968,8 +968,9 @@ function ball(w: Weave) {
 }
 // A tile of yew or thuja, 40 cm across: short feathery sprays, all rising.
 function yew(w: Weave) {
-  const deep: Rgb = [0.024, 0.048, 0.022],
-    fresh: Rgb = [0.11, 0.155, 0.055]
+  // Nearly black, with as much blue as green (A45500, A47055S).
+  const deep: Rgb = [0.024, 0.036, 0.03],
+    fresh: Rgb = [0.074, 0.1, 0.08]
   const sprays = 17
   for (let i = 0; i < sprays; i++) {
     const a = i * 2.39996,
