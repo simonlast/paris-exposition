@@ -416,15 +416,21 @@ export function valleyPlants() {
     [-213.2, -159.7, 0.5, 0.8],
   ])
     bush(x, z, w, h, low(x, z), true)
-  // The tall shrub that stands before the corner of the house: one dark close mass of small leaves
-  // down to the ground, and the close ones behind the bed.
+  // The tall shrub that stands before the corner of the house: a dark mass of small leaves, of
+  // several heads grown into one another, loose at the top and down to the ground. Then the close
+  // ones behind the bed.
   for (const [x, z, wide, tall] of [
-    [-210.3, -163.75, 1.6, 2.15],
-    [-209.85, -164.9, 1.5, 1.75],
+    [-210.75, -163.35, 1.0, 1.05],
+    [-210.35, -163.95, 1.15, 1.75],
+    [-209.95, -164.5, 1.05, 2.15],
+    [-209.5, -164.95, 1.2, 1.6],
+    [-209.35, -164.1, 1.1, 1.1],
+    [-208.8, -165.2, 1.1, 1.25],
   ])
-    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 5 * x + z, {
-      step: 0.16,
-      long: 0.3,
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 5 * x + z, {
+      step: 0.17,
+      long: 0.42,
+      shade: 0.3,
       ground: low,
     })
   for (const [x, z, w, h] of [

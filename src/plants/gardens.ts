@@ -744,7 +744,10 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
         ['privet', 0.98, 0.56],
         ['olive', 3.7, 1.35],
       ] as const)
-  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
+  // A knee-high species drawn out to three metres would have leaves four times their size.
+  const grown = mix.filter(([, tall]) => h < 1.5 * tall)
+  const fit = grown.length ? grown : mix.filter(([, tall]) => tall > 2)
+  const [kind, tall, wide] = fit[Math.floor(fit.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
