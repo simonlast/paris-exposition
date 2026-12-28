@@ -85,6 +85,9 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
+// Who asks for more than the eye sees: what throws shadows, what stands around and is seen in mirrors, and
+// where one may go next.
+const others = new Set(['sun', 'map in parts', 'mirror', 'around', 'course', 'ahead', 'gaps'])
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
@@ -429,10 +432,26 @@ export function storeOf(
      * wants to know puts an empty object here.
      */
     counts: undefined as Record<string, { sent: number; again: number }> | undefined,
+    /**
+     * While a new place comes far more is asked for than goes over the line soon. Then what is still needed
+     * waits on. Else it is given up after `patience`, as whoever goes on may need it no more, and the line
+     * would stand empty until it is asked for again.
+     */
+    patient: false,
+    /** In how many calls nothing has come that the eye asked for. */
+    dry: 0,
     /** How many steps were given up as they waited too long. Who still wants them asks again. */
     forgotten: 0,
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
     queue: () => ({ asked: asked.length, away, came: came.length, early: early.size }),
+    /** Who waits for how many steps, and who has how many on their way. For measurements. */
+    waiting() {
+      const waits: Record<string, number> = {},
+        comes: Record<string, number> = {}
+      for (const { who } of asked) waits[who] = (waits[who] ?? 0) + 1
+      for (const { who, reads } of pending.values()) if (reads) comes[who] = (comes[who] ?? 0) + 1
+      return { waits, comes }
+    },
   }
   // Whether an outline is on its way that all else waits for.
   let urges = false
@@ -993,6 +1012,7 @@ export function storeOf(
   }
 
   function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
+    if (!others.has(who)) store.dry = 0
     if (!store.counts) return
     const name = nameOf(shape, step)
     const one = (store.counts[who] ??= { sent: 0, again: 0 })
@@ -1374,12 +1394,16 @@ export function storeOf(
     }
     const until = performance.now() + long
     calls++
+    store.dry++
     fillGaps(bytes)
     if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
     else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
+    if (store.patient)
+      for (const one of asked)
+        if (calls - one.call >= patience && store.reader?.uses(one.shape, one.step)) one.call = calls
     const old = asked.filter(({ call }) => calls - call > patience)
     if (old.length) {
       asked = asked.filter(({ call }) => calls - call <= patience)

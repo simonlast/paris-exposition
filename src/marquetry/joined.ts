@@ -2181,7 +2181,7 @@ export function* joining(
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
       weight:
-        by !== views!.eye && !probe?.sameRank && (unseen || unfinished() || (sun && leaps()))
+        by !== views!.eye && !probe?.sameRank && (unseen || eyeFirst() || (sun && leaps()))
           ? (texel ? 1 : 0.5) * waits()
           : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
@@ -2200,7 +2200,7 @@ export function* joining(
       way: repeating.has(camera) ? wayOf : undefined,
     }
     by.choose(look)
-    if (sun && walker && !unseen && !shadeHeld && !probe?.sameRank && (unfinished() || leaps())) {
+    if (sun && walker && !unseen && !shadeHeld && !probe?.sameRank && (eyeFirst() || leaps())) {
       // Most of the map throws its shadows where the picture doesn't show them. What does show counts
       // more, though less than the picture itself.
       onlyShadeOf(walker, camera)
@@ -2225,6 +2225,15 @@ export function* joining(
     const { rough, seen } = views!.eye.told
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
+  }
+  // So all else waits for it, for as long as something still comes for the eye. After a fixed number of
+  // pictures the surroundings would come before it wherever a place takes longer.
+  const longest = 3600,
+    run = 60
+  function eyeFirst() {
+    if (unfinished()) return true
+    const { rough, seen } = views!.eye.told
+    return !probe?.impatient && frames - landed < longest && rough > 0.01 * seen && store!.dry < run
   }
   // How much less than the eye's own picture all else counts until that is there: next to nothing. With
   // a quarter, a new place had three times as many bytes sent before its picture was whole.
@@ -2269,7 +2278,7 @@ export function* joining(
     const way = at.clone().sub(passed.at)
     passed = { at, when: now, frame: frames }
     const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
-    if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
+    if (!goes || store!.crowded() || eyeFirst() || probe?.noForward) return
     // Whoever is on the way to a place goes no further.
     const far = way.length() / seconds
     way.setLength(Math.min(far, going ? at.distanceTo(going.to) : Infinity))
@@ -2361,7 +2370,8 @@ export function* joining(
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     }
-    const landing = !unseen && !probe?.sameRank && unfinished()
+    const landing = !unseen && !probe?.sameRank && eyeFirst()
+    store!.patient = landing && !probe?.impatient
     const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })

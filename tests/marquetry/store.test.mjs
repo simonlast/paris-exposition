@@ -356,6 +356,28 @@ test('What others stand on comes before them, also if somebody else asked for it
   }
 })
 
+test('While a new place comes what is still needed waits on, and nothing else', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const [one, other] = store.present().map(({ shape }) => shape)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: (shape) => shape === one,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const left = (patient) => {
+    store.patient = patient
+    store.ask(one, 0, 3)
+    store.ask(other, 0, 3)
+    // Nothing goes over the line for longer than anybody waits.
+    for (let i = 0; i < 100; i++) store.load(0)
+    return [one, other].map(({ state }) => state[0])
+  }
+  assert.deepEqual(left(true), [1, 0])
+  assert.deepEqual(left(false), [0, 0])
+})
+
 test('What gapes keeps its place before all that is missed less', () => {
   // A leaf that is most wrong for its size, and a wall that only lacks a corner.
   assert.ok(sooned(gaping - 1, 16) <= sooned(gaping, 0.1))
