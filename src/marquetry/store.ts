@@ -114,8 +114,10 @@ const patience = 30
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
 // But what they have drawn in full from however far away may take the card longer than all the rest. Whoever
-// flies on asks for something in every picture, so there such gaps are filled as well, so many bytes at a time.
+// flies on asks for something in every picture, so there such gaps are filled as well: so many bytes a picture, and so many steps on their
+// way at once. Waiting for each part before the next would take some 40 s for the 111 MB of a page opened in the air.
 const aLittle = 2.5e5
+const inPassing = 64
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -916,7 +918,7 @@ export function storeOf(
     if (!gappy.size || !store.mends || probe?.gaps) return
     if (calls - wished > settled && !store.waits()) {
       if (!store.crowded()) mend(1e6)
-    } else if (store.reader && !mending.size && !coming.length && !urges && store.spare() > 0)
+    } else if (store.reader && mending.size < inPassing && !coming.length && !urges && store.spare() > 0)
       // Behind what is plainly missed, and before what is only fetched ahead.
       if (![...asked, ...came].some(({ by }) => by > plainly)) mend(aLittle, wasteful(store.reader), 1)
   }
