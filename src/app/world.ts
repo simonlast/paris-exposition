@@ -1297,7 +1297,9 @@ export async function world(
   // With that there a few pieces are off by two to three, and the last touch, a quarter of the file,
   // held the door for 2.7 s more. It comes while the pictures of the way in fade and just after.
   const touched = () => fromTheGate && !!firstView && stands && filled
-  const doorWaits = () => plain(touched() ? 0.15 : 0.01)
+  // A test may open the door at another share, and hears how rough each picture before it was.
+  const test = probe as { doorAt?: number; doorTold?: unknown[] } | undefined
+  const doorWaits = () => plain(touched() ? (test?.doorAt ?? 0.15) : 0.01)
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is
@@ -1353,6 +1355,10 @@ export async function world(
       let n = 0
       for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
+        if (test?.doorTold) {
+          const { rough = 0, plain = 0, seen = 0 } = joined?.told() ?? {}
+          test.doorTold.push([Math.round(performance.now()), stage, rough, plain, seen, touched()])
+        }
         leafy = leavesDark ? 0 : leafy + 1
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
