@@ -9,6 +9,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { comparisonViews, departure } from '../src/archive/matches.ts'
 import { readPieces } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
+import { alike } from './alike.mjs'
 import { form } from './drawnFile.mjs'
 import { muchOf, nearest, stepsIn } from '../src/marquetry/places.ts'
 
@@ -83,12 +84,15 @@ export async function placeFiles(start, folder, files, there) {
   const library = await openLibrary(async () => new Uint8Array(gunzipSync(start)))
   const { marks, places } = JSON.parse(gunzipSync(readFileSync(kept)))
   // A shape that has changed since is left out. Its steps are others.
-  const found = marks.map((mark) => {
-    const where = library.where(mark)
-    if (!where) return
-    const { head } = library.at(where)
+  const where = alike(library)
+  const own = new Map(library.named().map(([mark, [at]]) => [at, mark]))
+  const found = marks.map((listed) => {
+    const at = where(listed)
+    if (!at) return
+    const { head } = library.at(at)
     const most = readPieces(head).begin.length - 1
-    return { mark, head: where[0], most, sum: createHash('sha256').update(head).digest('hex') }
+    const mark = library.where(listed) ? listed : own.get(at[0])
+    return { mark, head: at[0], most, sum: createHash('sha256').update(head).digest('hex') }
   })
   const lost = found.filter((one) => !one).length
   if (lost)
