@@ -195,43 +195,85 @@ function kerb(f: Form, a: XYZ, b: XYZ) {
     14,
   )
 }
-// Low hoops of wire along the front of the lawns.
+// The fences of the park along the lawns, as sharp on the plate as any thing in it: bright wires that
+// cross in lozenges to a rail at 28 cm, close in round hoops over it, and are held by thin flat posts.
 function hoops(f: Form) {
-  f.use('metal', 0x77756a)
-  const line = (p: readonly P[]) => {
+  const line = (p: readonly P[], ground: (x: number, z: number) => number, pitch = 0.105) => {
     for (let i = 1; i < p.length; i++) {
       const [a, b] = [p[i - 1], p[i]]
       const long = hypot(b[0] - a[0], b[1] - a[1]),
-        n = Math.max(1, Math.round(long / 0.12))
-      for (let k = 0; k < n; k++)
-        f.tube(
-          Array.from({ length: 9 }, (_, j): XYZ => {
-            const t = (k + (2 * j) / 8) / n
-            const [x, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-            return [x, lawnAt(x, z) + 0.36 * sin((PI * j) / 8) ** 0.7, z]
-          }),
-          0.0028,
-          4,
-        )
+        n = Math.max(2, Math.round(long / pitch))
+      const at = (k: number, y: number): XYZ => {
+        const t = k / n
+        const [x, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+        return [x, ground(x, z) + y, z]
+      }
+      f.use('metal', 0xa5a395)
+      for (let k = -1; k < n; k++) {
+        // Hands bend such wire, so no two hoops are the same height.
+        const tall = 0.078 + 0.01 * sin(5.1 * k + 2.3 * i)
+        if (k >= 0 && k + 2 <= n)
+          f.tube(
+            Array.from({ length: 8 }, (_, j) => {
+              const w = (PI * j) / 7
+              return at(k + 1 - cos(w), 0.285 + tall * sin(w))
+            }),
+            0.0032,
+            4,
+          )
+        for (const [from, to] of [
+          [k, k + 2.4],
+          [k + 2.4, k],
+        ]) {
+          // Wires that run past an end of the piece stop at its post.
+          const cut = (q: number) => Math.max(0, Math.min(n, q))
+          const y = (q: number) => 0.02 + (0.265 * (q - from)) / (to - from)
+          const [u, v] = [cut(from), cut(to)]
+          if (abs(u - v) > 0.2) f.bar(at(u, y(u)), at(v, y(v)), 0.0042, 0.0042)
+        }
+      }
+      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.006, 0.006)
+      f.use('metal', 0x8d8b7e)
+      const posts = Math.max(1, Math.round(long / 1.7))
+      for (let k = i > 1 ? 1 : 0; k <= posts; k++) {
+        const [x, y, z] = at((k / posts) * n, 0)
+        f.box(x, y - 0.05, z, 0.022, 0.42, 0.012, 0.002)
+      }
     }
   }
-  line([
-    [-1.14, 5.3],
-    [-1.18, 7.2],
-    [-1.4, 8.6],
-    [-2.05, 9.15],
-    [-3.13, 9.85],
-    [-4.2, 9.25],
-  ])
-  line([
-    [1.14, 5.3],
-    [1.18, 7.1],
-    [1.66, 8.55],
-    [2.0, 8.7],
-    [2.65, 8.92],
-    [3.75, 9.25],
-    [4.5, 6.9],
-  ])
+  line(
+    [
+      [-1.14, 5.3],
+      [-1.18, 7.2],
+      [-1.4, 8.6],
+      [-2.05, 9.15],
+      [-3.13, 9.85],
+      [-4.2, 9.25],
+      [-4.9, 6.9],
+    ],
+    lawnAt,
+  )
+  line(
+    [
+      [1.14, 5.3],
+      [1.18, 7.1],
+      [1.66, 8.55],
+      [2.0, 8.7],
+      [2.65, 8.92],
+      [3.75, 9.25],
+      [4.5, 6.9],
+    ],
+    lawnAt,
+  )
+  // Between the walk and the lawn on which the photographer stood.
+  const [l, r] = front
+  line(
+    [
+      [l[0] + 0.1, l[1] + 0.09],
+      [r[0] - 0.1, r[1] + 0.11],
+    ],
+    () => -0.1,
+  )
 }
 
 // Height and half the width of the tent, from the plate's outline on both sides.
