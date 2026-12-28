@@ -1305,13 +1305,13 @@ export function reimsPlants() {
   // At the right a dark evergreen stands taller than all shrubs and narrows upwards, with low growth
   // at its foot that hides the crest of the bank (A47891).
   for (const [u, v, wide, tall] of [
-    [3.75, 6.1, 1.5, 1.75],
-    [3.85, 5.95, 1.28, 2.35],
-    [3.8, 5.9, 0.98, 2.95],
-    [3.9, 5.85, 0.6, 3.5],
-    [3.45, 6.7, 0.8, 0.7],
-    [4.25, 7.0, 1.1, 1.1],
-    [4.2, 8.1, 0.8, 0.6],
+    [4.15, 5.9, 1.1, 1.3],
+    [4.2, 5.8, 0.9, 1.8],
+    [4.15, 5.8, 0.66, 2.25],
+    [4.25, 5.75, 0.4, 2.65],
+    [3.55, 6.6, 0.7, 0.55],
+    [4.3, 6.9, 0.9, 0.75],
+    [4.25, 8.0, 0.7, 0.5],
   ])
     leafyMound('darkSprig', [u, lawnAt(u, v) - 0.05, v], [wide, 0.9 * tall, wide], 7 * u + v, {
       step: 0.17,
