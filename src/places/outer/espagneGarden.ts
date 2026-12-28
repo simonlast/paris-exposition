@@ -458,16 +458,16 @@ export function espagneGarden() {
   // Knee-high behind the bows and before the hydrangeas, of the same privet, its near face read on
   // the ground of A45638S. The shoots stand at their full size with their feet below the ground:
   // pressed to this height their leaves lay flat.
-  hedge(7.52, -12.25, 0.4, 3.3, 0.42)
+  hedge(7.52, -12.05, 0.4, 2.9, 0.38)
   grow(
     'canes',
-    Array.from({ length: 66 }, (_, i): Seedling => {
+    Array.from({ length: 72 }, (_, i): Seedling => {
       const k = (i * 0.618034) % 1
       return {
-        x: 7.52 + 0.17 * ((i % 3) - 1) + 0.05 * (k - 0.5),
-        y: -0.56 + 0.1 * k,
-        z: -10.62 - 3.3 * ((i + 0.5) / 66),
-        size: 0.8 + 0.2 * k,
+        x: 7.52 + 0.14 * ((i % 3) - 1) + 0.05 * (k - 0.5),
+        y: -0.66 + 0.08 * k,
+        z: -10.62 - 2.9 * ((i + 0.5) / 72),
+        size: 0.62 + 0.14 * k,
         height: 0.92,
         turn: 2.4 * i,
       }
