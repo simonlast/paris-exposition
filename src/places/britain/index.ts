@@ -9,12 +9,13 @@ import type { Place } from '../../world/model.ts'
 import { britishPots, pillars, sites, chairs, lampSite, mastSite, type Vessel } from './garden.ts'
 export { britishTrees } from './garden.ts'
 import * as T from 'three'
+import { vesselSoil } from './vessel.ts'
 
 // Easton & Robertson, Architects' Journal, 20 Aug 1924 pp. 266 and 269.
 // Use the competition plan for the broad hall and narrower gallery. A45534
 // and A45536 supersede the competition rendering for the entrance itself.
 const plaster = 0xf2e9d9,
-  bronze = 0x70553d,
+  bronze = 0x7c5b44,
   gilt = 0xc19a60,
   base = 0xded4c2,
   lead = 0x3a3735
@@ -116,19 +117,8 @@ function standards() {
     const turn = vessel === 'crate' ? 35 : vessel === 'sill' && x < 0 ? 40 : 0
     group(x, floor, z, turn, () => {
       if (vessel === 'blue') {
-        box(0, 0, 0, 0.54, 0.37, 0.54, base)
-        drum(0, 0.37, 0, 0.32, 0.05, 0x506065, 8)
-        drum(0, 0.42, 0, 0.36, 0.37, 0x758c9c, 8, 1.1)
-        drum(0, 0.455, 0, 0.376, 0.046, 0x617784, 8)
-        drum(0, 0.753, 0, 0.402, 0.037, 0x627e90, 8)
-        drum(0, 0.79, 0, 0.401, 0.068, 0x9aaeb6, 8)
-        for (let i = 0; i < 8; i++) {
-          group(0, 0, 0, i * 45, () => {
-            box(0, 0.509, 0.351, 0.237, 0.212, 0.017, 0x829daa, 0, 0.083)
-            box(0, 0.561, 0.361, 0.073, 0.084, 0.012, 0x9bb2bb, 0, 0.083, Math.PI / 4)
-          })
-        }
-        drum(0, 0.835, 0, 0.359, 0.025, 0x372b22, 8)
+        // The glazed tub itself is in vessel.ts and stands with the plaster in body.ts.
+        drum(0, vesselSoil, 0, 0.318, 0.02, 0x372b22, 8)
       } else if (vessel === 'sill') {
         // A square chest of lead grey, .52 m across the rim, on the scan of A45534: pale lip,
         // black band, a body drawn in towards the foot and a rose on every face. The left one
@@ -170,7 +160,7 @@ export function britishPlanting(plant: StandardPlanting) {
     sites.map(([, , top, width, vessel], i) => {
       const { x, z } = britishPots[i]
       // Each just inside its cap of earth.
-      const soil = vessel === 'blue' ? 0.835 : vessel === 'sill' ? 1.436 : 0.476
+      const soil = vessel === 'blue' ? vesselSoil : vessel === 'sill' ? 1.436 : 0.476
       return { x, z, top, width, height: height(width, vessel), angle: 2.72 * i + 1.67045, soil }
     }),
   )

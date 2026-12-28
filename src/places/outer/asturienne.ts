@@ -13,7 +13,10 @@ type P = readonly [number, number]
 // Weathered: beside the gilt frame of the door they are nearly as light as the gold, which is dull.
 const zinc = 0x747476,
   worn = 0x6a6a6a,
-  joint = 0x5b5b54,
+  // Solder in the seams catches the light, paler than the sheets.
+  joint = 0x97968c,
+  // Between two sheets it is darker than they are, a thin grey line (A47889).
+  gap = 0x5d5e5c,
   gold = 0x897645,
   gilt = 0x8a713c,
   ochre = 0x66604e,
@@ -48,7 +51,7 @@ const sheet = (f: Form, tone = zinc) => f.use('zinc', tone, f.vary(0.07))
 // Sheets of zinc over a wall that runs from 0 to `long` along x and looks along z, laid in courses.
 const courses = [0.15, 0.9, 1.66, 2.42, 3.17, 3.93, 4.68] as const
 function clad(f: Form, long: number, top: number, wide = 1.32) {
-  f.use('zinc', joint)
+  f.use('zinc', gap)
   f.box(long / 2, 0, -0.1, long, top, 0.2)
   const n = Math.max(1, Math.round(long / wide))
   const rows = [...courses.filter((y) => y < top - 0.2), top]
@@ -75,7 +78,7 @@ const wall = (f: Form, a: P, b: P, top: number) =>
 function walls(f: Form) {
   const xs = Array.from({ length: 41 }, (_, i) => -front + (i * front) / 20)
   // Behind the label and up to the soffit in one piece with the opening of the door.
-  f.use('zinc', joint)
+  f.use('zinc', gap)
   f.slab(
     [
       [-front, 0],
@@ -472,21 +475,21 @@ function label(f: Form) {
     [0.23, face],
   ])
   // A twisted cord of leaves runs along it.
-  for (let i = 0; i < 88; i++) {
-    const x = -2.03 + (4.06 * (i + 0.5)) / 88
+  for (let i = 0; i < 66; i++) {
+    const x = -2.03 + (4.06 * (i + 0.5)) / 66
     f.use('metal', gold, f.vary(0.15))
     f.tube(
       [
-        along(crown, x, -0.028, -0.02, 0.12, 4.236),
+        along(crown, x, -0.036, -0.026, 0.12, 4.236),
         along(crown, x, 0, 0.002, 0.12, 4.252),
-        along(crown, x, 0.028, 0.022, 0.12, 4.236),
+        along(crown, x, 0.036, 0.028, 0.12, 4.236),
       ],
-      (t) => 0.005 + 0.009 * sin(PI * t),
+      (t) => 0.007 + 0.014 * sin(PI * t),
       6,
     )
   }
   const z = face + 0.175
-  f.use('metal', 0xcabd92)
+  f.use('metal', 0xa39669)
   letters(f, 'COMPAGNIE', -0.41, 4.61, z, 1.06, 0.2, 0.021, 0.014)
   letters(f, 'ROYALE', 0.56, 4.61, z, 0.74, 0.2, 0.021, 0.014)
   letters(f, 'ASTURIENNE', -0.51, 4.19, z, 1.34, 0.235, 0.024, 0.014)
@@ -565,6 +568,10 @@ function door(f: Form) {
   }
   f.use('metal', gilt)
   f.box(0, 3.465, face + 0.035, 1.825, 0.095, 0.09, 0.012)
+  // Nothing of the inside shows on the plate, only trees and chairs mirrored on black. The pane is
+  // clear, so a dark board closes the room behind it.
+  f.use('wood', 0x0b0b0a, 0.95)
+  f.box(0, 0.15, 3.63, 1.72, 3.38, 0.02)
   f.use('pane', 0x1b1d1c)
   f.box(0, 0.15, 3.7, 1.7, 3.36, 0.02)
   grille(f)
@@ -739,64 +746,348 @@ function ringed(f: Form, r: number, thick: number, x = 0, y = 0, z = 0) {
   )
 }
 
-// Round the door: a beaded stem winds between fans of leaves and roses in pressed zinc, touched
-// with gold. Left and right take turns, as on the plate.
+// Round the door: stamped zinc, touched with gold. One strip repeats: hooked stems with ribs across
+// them, two leaves pleated like shells, a rose with its bud. It is traced from the large scan of
+// A47889 set square, in millimetres from the middle of the band and from the top of each stem.
+// Both sides carry the same strip, the right one half a beat later. The head is mirrored.
+type Spot = readonly [number, number]
+type Put = (u: number, v: number, h: number) => XYZ
 const beat = 0.955
+const stemA: Spot[] = [
+  [95, -62],
+  [112, -30],
+  [86, -2],
+  [30, 2],
+  [-30, -32],
+  [-84, -94],
+  [-117, -186],
+  [-122, -284],
+  [-116, -376],
+  [-104, -440],
+]
+const stemB: Spot[] = [
+  [-22, -46],
+  [-34, -18],
+  [18, 0],
+  [84, -26],
+  [126, -90],
+  [152, -190],
+  [166, -294],
+  [166, -384],
+  [156, -470],
+]
+const hook: Spot[] = [
+  [-925, 3562],
+  [-879, 3680],
+  [-800, 3773],
+  [-708, 3832],
+  [-603, 3858],
+  [-497, 3845],
+  [-418, 3799],
+  [-372, 3733],
+  [-366, 3680],
+  [-396, 3656],
+]
+const rise: Spot[] = [
+  [-445, 3667],
+  [-392, 3588],
+  [-300, 3575],
+  [-182, 3588],
+  [-89, 3641],
+  [-30, 3720],
+  [-4, 3825],
+]
+const stalk: Spot[] = [
+  [-1195, 3759],
+  [-1076, 3687],
+  [-997, 3628],
+  [-955, 3568],
+]
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', 0x55534b)
+  f.use('zinc', 0x696860)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
-    // Heights of the first fan and the first rose from the top.
-    const [fan, rose] = s < 0 ? [3.27, 2.82] : [2.79, 3.27]
-    const stem = (y: number): XYZ => [
-      s * (1.075 + 0.12 * cos((2 * PI * (y - fan)) / beat)),
-      y,
-      z + 0.022,
-    ]
-    beaded(
-      f,
-      Array.from({ length: 130 }, (_, i) => stem(0.68 + (i * 2.94) / 129)),
-    )
-    // Pressed leaves cover the ground between, one over the other, up the side and over the head.
-    for (let i = 0; i < 230; i++) {
-      const [u, v] = [(i * 0.618034) % 1, i / 230]
-      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z, f.random() * 2 * PI)
+    // Small leaves cover the ground between.
+    for (let i = 0; i < 110; i++) {
+      const [u, v] = [(i * 0.618034) % 1, i / 110]
+      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z - 0.007, f.random() * 2 * PI)
     }
-    for (let i = 0; i < 80; i++)
-      leaflet(f, s * (0.03 + 0.9 * (i / 80)), 3.59 + 0.25 * ((i * 0.618034) % 1), z, f.random() * 2 * PI)
+    for (let i = 0; i < 50; i++)
+      leaflet(
+        f,
+        s * (0.03 + 0.9 * (i / 50)),
+        3.59 + 0.25 * ((i * 0.618034) % 1),
+        z - 0.007,
+        f.random() * 2 * PI,
+      )
+    const at =
+      (top: number): Put =>
+      (u, v, h) => [(s < 0 ? -1.107 : 1.089) + u / 1000, top + v / 1000, z + h]
     for (let k = 0; k < 4; k++) {
-      const [a, b] = [fan - k * beat, rose - k * beat]
-      if (a > 0.75) leafFan(f, s * 0.97, a + 0.08, z, s > 0 ? -35 : 215, s)
-      if (b > 0.75) blossom(f, s * 1.115, b, z, s)
-      // Small curls spring where the stem crosses over.
-      for (const y of [a - beat / 4, a + beat / 4])
-        if (y > 0.75 && y < 3.5) {
-          f.use('metal', gold, f.vary(0.1))
-          f.tube(
-            Array.from({ length: 12 }, (_, i): XYZ => {
-              const t = (i / 11) * 2.2 * PI,
-                r = 0.06 * (1 - 0.6 * (i / 11))
-              return [s * (1.09 + (y < a ? -1 : 1) * (0.05 - r * cos(t))), y + r * sin(t), z + 0.022]
-            }),
-            0.014,
-            6,
-          )
-        }
+      const [a, b] = s < 0 ? [3.521, 3.048] : [3.004, 3.53]
+      if (a - k * beat > 1) shells(f, at(a - k * beat))
+      if (b - k * beat > 1.05) rose(f, at(b - k * beat))
     }
-    // Across the head.
-    beaded(
+    const head: Put = (u, v, h) => [-s * (u / 1000), v / 1000, z + h]
+    for (const line of [hook, rise, stalk]) ribbed(f, line, head, 0.019)
+    pleats(
       f,
-      Array.from({ length: 34 }, (_, i): XYZ => {
-        const x = 1.2 - (i / 33) * 1.18
-        return [s * x, 3.71 + 0.115 * sin((2 * PI * (x - 0.4)) / 0.8), z + 0.022]
-      }),
+      head,
+      [-682, 3707],
+      [
+        [-735, 3700],
+        [-722, 3588],
+        [-660, 3578],
+        [-590, 3575],
+        [-560, 3640],
+      ],
+      11,
     )
-    leafFan(f, s * 0.68, 3.76, z, s > 0 ? 205 : -25, -s)
-    blossom(f, s * 0.165, 3.75, z, s)
-    blossom(f, s * 1.05, 3.74, z, s, 0.95)
+    pleats(
+      f,
+      head,
+      [-458, 3615],
+      [
+        [-470, 3560],
+        [-570, 3600],
+        [-583, 3650],
+        [-540, 3710],
+        [-470, 3730],
+      ],
+      10,
+    )
+    whorl(f, head, -978, 3786, 0.058)
+    whorl(f, head, -162, 3753, 0.062)
+    knob(f, head, -293, 3700, 0.026)
   }
+}
+// The half with the two pleated leaves.
+function shells(f: Form, put: Put) {
+  ribbed(f, stemA, put, 0.021)
+  pleats(
+    f,
+    put,
+    [12, -96],
+    [
+      [-40, -60],
+      [-77, -165],
+      [-90, -240],
+      [-72, -322],
+      [44, -256],
+      [140, -205],
+      [168, -196],
+      [134, -110],
+      [84, -70],
+    ],
+    15,
+  )
+  pleats(
+    f,
+    put,
+    [70, -268],
+    [
+      [14, -272],
+      [-44, -330],
+      [-52, -400],
+      [-24, -460],
+      [40, -478],
+      [96, -456],
+      [120, -400],
+      [116, -330],
+    ],
+    11,
+    0.012,
+  )
+  // A half ring of short points, and two small scrolls in gold.
+  f.use('metal', gold, f.vary(0.1))
+  for (let i = 0; i < 9; i++) {
+    const a = 0.3 + (i / 8) * 3.6,
+      [u, v] = [148 + 30 * cos(a), -402 + 34 * sin(a)]
+    f.tube([put(148 + 14 * cos(a), -402 + 16 * sin(a), 0.004), put(u, v, 0.024)], 0.0065, 5)
+  }
+  curl(f, put, -30, -532, 30)
+  for (const d of [0, 14])
+    f.tube([put(-112 + d, -505, 0.008), put(-56 + d, -580, 0.018), put(-10 + d, -632, 0.008)], 0.0055, 5)
+}
+// The half with the rose.
+function rose(f: Form, put: Put) {
+  ribbed(f, stemB, put, 0.021)
+  blade(
+    f,
+    put,
+    [
+      [30, -52],
+      [-10, -120],
+      [16, -196],
+      [88, -186],
+      [74, -110],
+    ],
+    0x858585,
+  )
+  whorl(f, put, -2, -280, 0.066)
+  knob(f, put, -100, -372, 0.03)
+  // Two leaves with a slit between them.
+  blade(
+    f,
+    put,
+    [
+      [-52, -386],
+      [-46, -440],
+      [-20, -478],
+      [66, -492],
+      [20, -430],
+    ],
+    0x6f706e,
+  )
+  blade(
+    f,
+    put,
+    [
+      [-64, -420],
+      [-60, -500],
+      [-20, -524],
+      [40, -520],
+      [-14, -474],
+    ],
+    0x6a6a66,
+  )
+  curl(f, put, -104, -520, 26)
+}
+// A stem with ribs across it. It thins out towards both ends.
+function ribbed(f: Form, line: Spot[], put: Put, r: number) {
+  const path: XYZ[] = [],
+    girth: number[] = []
+  let run = 0
+  for (let i = 0; i < line.length - 1; i++) {
+    const [p, q, a, b] = [
+      line[Math.max(0, i - 1)],
+      line[i],
+      line[i + 1],
+      line[Math.min(line.length - 1, i + 2)],
+    ]
+    const long = hypot(a[0] - q[0], a[1] - q[1]),
+      n = Math.max(2, Math.round(long / 6))
+    for (let k = i ? 1 : 0; k <= n; k++) {
+      const t = k / n
+      const mid = (c: 0 | 1) =>
+        0.5 *
+        (2 * q[c] +
+          (a[c] - p[c]) * t +
+          (2 * p[c] - 5 * q[c] + 4 * a[c] - b[c]) * t * t +
+          (3 * q[c] - p[c] - 3 * a[c] + b[c]) * t ** 3)
+      path.push(put(mid(0), mid(1), 0.012))
+      girth.push(run + long * t)
+    }
+    run += long
+  }
+  f.use('metal', 0x8a7c53, f.vary(0.08))
+  const size = (t: number) => {
+    const at = girth[Math.round(t * (girth.length - 1))]
+    const ends = Math.min(1, 0.45 + at / 130, 0.3 + (run - at) / 150)
+    return r * ends * (0.84 + 0.2 * abs(sin((PI * at) / 24)))
+  }
+  f.tube(path, size, 7)
+}
+// A leaf pleated like a shell, from its stalk to a scalloped rim that stands off the ground.
+function pleats(f: Form, put: Put, [u, v]: Spot, rim: Spot[], n: number, lift = 0) {
+  const lengths = rim.map((p, i) => (i ? hypot(p[0] - rim[i - 1][0], p[1] - rim[i - 1][1]) : 0))
+  const total = lengths.reduce((a, b) => a + b)
+  const edge = (t: number): Spot => {
+    let left = t * total
+    for (let i = 1; i < rim.length; i++) {
+      if (left <= lengths[i] || i === rim.length - 1) {
+        const k = left / lengths[i]
+        return [
+          rim[i - 1][0] + (rim[i][0] - rim[i - 1][0]) * k,
+          rim[i - 1][1] + (rim[i][1] - rim[i - 1][1]) * k,
+        ]
+      }
+      left -= lengths[i]
+    }
+    return rim[0]
+  }
+  f.use('zinc', 0x7b7b78, f.vary(0.08))
+  const m = 2 * n
+  const point = (i: number, k: number): XYZ => {
+    const [a, b] = edge(i / m),
+      ridge = i % 2,
+      t = [0.06, 0.5, ridge ? 1.03 : 0.95][k]
+    return put(
+      u + (a - u) * t,
+      v + (b - v) * t,
+      lift + [0.012, 0.024, 0.022][k] + (ridge ? 0.008 * t : -0.004 * t),
+    )
+  }
+  const [c, d] = [edge(0), edge(1)]
+  // Counter-clockwise from the front, whichever way the rim was traced and the head is turned.
+  const [p, q] = [put(...c, 0), put(...d, 0)]
+  const mid = put(...edge(0.5), 0)
+  const turn = (mid[0] - p[0]) * (q[1] - p[1]) - (mid[1] - p[1]) * (q[0] - p[0]) > 0
+  const quad = (a: XYZ, b: XYZ, e: XYZ, g: XYZ) => (turn ? f.quad(a, b, e, g) : f.quad(g, e, b, a))
+  for (let i = 0; i < m; i++) {
+    for (const k of [0, 1]) quad(point(i, k), point(i, k + 1), point(i + 1, k + 1), point(i + 1, k))
+    const down = (e: XYZ): XYZ => [e[0], e[1], e[2] - 0.03 - lift]
+    quad(point(i, 2), down(point(i, 2)), down(point(i + 1, 2)), point(i + 1, 2))
+  }
+}
+// A small leaf with a sharp fold along its middle: tip, one side, foot, other side.
+function blade(f: Form, put: Put, outline: Spot[], tone: number) {
+  f.use('zinc', tone, f.vary(0.08))
+  const mean = [0, 1].map((c) => outline.reduce((t, p) => t + p[c], 0) / outline.length)
+  const top = put(mean[0], mean[1], 0.032)
+  outline.forEach((p, i) => {
+    const q = outline[(i + 1) % outline.length]
+    f.tri(put(...p, 0.012), put(...q, 0.012), top)
+    f.quad(put(...p, 0), put(...q, 0), put(...q, 0.012), put(...p, 0.012))
+  })
+}
+// A rose: a rim of round petals, a deep gold ring and a bud.
+function whorl(f: Form, put: Put, u: number, v: number, r: number) {
+  const n = 40
+  const rings: [number, number, number][] = [
+    [1, 0, 0],
+    [1, 0.016, 0],
+    [0.86, 0.03, 0x7f7a62],
+    [0.68, 0.034, 0x84774f],
+    [0.55, 0.012, 0x6a5b34],
+    [0.36, 0.014, gilt],
+    [0.24, 0.03, 0x8c8160],
+    [0.02, 0.034, 0x8c8160],
+  ]
+  const point = (i: number, k: number): XYZ => {
+    const a = (i * 2 * PI) / n,
+      lobe = k < 3 ? 0.93 + 0.09 * abs(cos(4.5 * a)) : 1
+    const R = 1000 * r * rings[k][0] * lobe
+    return put(u + R * cos(a), v + R * sin(a), rings[k][1])
+  }
+  const flip = put(1, 0, 0)[0] < put(0, 0, 0)[0]
+  for (let k = 1; k < rings.length; k++) {
+    f.use(k > 2 && k < 6 ? 'metal' : 'zinc', rings[Math.max(2, k)][2], f.vary(0.05))
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [point(i, k - 1), point(i + 1, k - 1), point(i + 1, k), point(i, k)]
+      if (flip) f.quad(d, c, b, a)
+      else f.quad(a, b, c, d)
+    }
+  }
+}
+function knob(f: Form, put: Put, u: number, v: number, r: number) {
+  const [x, y, z] = put(u, v, 0)
+  f.use('zinc', 0x868679)
+  f.at(x, y, z, 0, () => ball(f, 0, 0, 0.004, r))
+}
+function curl(f: Form, put: Put, u: number, v: number, r: number) {
+  f.use('metal', gold, f.vary(0.1))
+  f.tube(
+    Array.from({ length: 14 }, (_, i): XYZ => {
+      const t = i / 13,
+        a = 2.4 * PI * t
+      return put(u + r * (1 - 0.6 * t) * cos(a), v + r * (1 - 0.6 * t) * sin(a), 0.014)
+    }),
+    (t) => 0.011 * (1 - 0.4 * t),
+    6,
+  )
 }
 // One small leaf with a rib, a few of them touched with gold.
 function leaflet(f: Form, x: number, y: number, z: number, a: number) {
@@ -812,83 +1103,6 @@ function leaflet(f: Form, x: number, y: number, z: number, a: number) {
     (t) => 0.003 + 0.016 * sin(PI * Math.min(1, 0.1 + 0.85 * t)),
     5,
   )
-}
-function beaded(f: Form, line: XYZ[]) {
-  f.use('metal', 0x7d704d)
-  f.tube(line, 0.027, 7)
-  let run = 0
-  for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1], line[i]]
-    run += hypot(b[0] - a[0], b[1] - a[1])
-    if (run < 0.024) continue
-    run = 0
-    f.use('metal', 0x8d7f57, f.vary(0.14))
-    const [dx, dy] = [b[1] - a[1], a[0] - b[0]]
-    const k = 0.0305 / hypot(dx, dy)
-    f.tube(
-      [
-        [b[0] - dx * k, b[1] - dy * k, b[2] - 0.004],
-        [b[0], b[1], b[2] + 0.028],
-        [b[0] + dx * k, b[1] + dy * k, b[2] - 0.004],
-      ],
-      0.0095,
-      5,
-    )
-  }
-}
-// Two leaves pleated like a fan, one over the other, that open from their stalk.
-function leafFan(f: Form, x: number, y: number, z: number, turn: number, s: number) {
-  for (const [d, long, lift] of [
-    [0, 0.29, 0.016],
-    [-52 * s, 0.24, 0.004],
-  ])
-    for (let i = 0; i < 8; i++) {
-      const a = ((turn + d + (i - 3.5) * 9) * PI) / 180
-      const l = long * (1 - 0.018 * (i - 3.5) ** 2)
-      f.use('zinc', 0x70706d, f.vary(0.1))
-      f.tube(
-        [0, 0.35, 0.7, 1].map((t): XYZ => [
-          x + l * t * cos(a),
-          y + l * t * sin(a),
-          z + lift + 0.028 * sin(PI * (0.12 + 0.8 * t)),
-        ]),
-        (t) => 0.006 + 0.0165 * sin(PI * Math.min(1, 0.15 + 0.75 * t)),
-        6,
-      )
-    }
-}
-// A rose with a deep gold ring, a smaller bud beside it and a few sticks of leaves.
-function blossom(f: Form, x: number, y: number, z: number, s: number, k = 1.45) {
-  f.use('zinc', 0x7d7a67)
-  for (let i = 0; i < 9; i++) {
-    const a = (i * 2 * PI) / 9
-    ball(f, x + 0.056 * k * cos(a), y + 0.056 * k * sin(a), z + 0.01, 0.019 * k)
-  }
-  f.use('metal', gilt)
-  ringed(f, 0.038 * k, 0.012 * k, x, y, z + 0.026)
-  f.use('metal', 0x9a8a5d)
-  ball(f, x, y, z + 0.022, 0.016 * k)
-  f.use('zinc', 0x817f6d)
-  ringed(f, 0.025 * k, 0.01 * k, x + s * 0.075 * k, y - 0.085 * k, z + 0.016)
-  ball(f, x + s * 0.075 * k, y - 0.085 * k, z + 0.012, 0.012 * k)
-  for (const [a, l] of [
-    [-100, 0.11],
-    [-125, 0.13],
-    [65, 0.1],
-    [95, 0.12],
-  ]) {
-    const w = (a * PI) / 180
-    f.use('zinc', a > 0 ? 0x7d7a6a : 0x757055, f.vary(0.1))
-    f.tube(
-      [0.55, 0.8, 1.1].map((t): XYZ => [
-        x - s * 0.02 + l * t * cos(w) * -s,
-        y + l * t * sin(w),
-        z + 0.02 * sin(PI * (t - 0.4)),
-      ]),
-      (t) => 0.014 * sin(PI * (0.12 + 0.8 * t)),
-      6,
-    )
-  }
 }
 
 // A side, drawn with z outward: a wide window from pier to pier under a canopy bowed like a segment
@@ -1003,7 +1217,7 @@ function roof(f: Form) {
     [0, 4.31, worn],
     [-0.012, 4.35],
     [0.012, 4.37],
-    [0.024, 4.35, 0x6c6a5d],
+    [0.024, 4.35, 0x5a5950],
     [0.142, 4.335],
     [0.155, 4.36],
     [0.175, 4.35, worn],
@@ -1034,14 +1248,14 @@ function roof(f: Form) {
             4.35,
           ),
         ),
-        0.0065,
+        0.0095,
         5,
       )
     }
     f.use('metal', gold, f.vary(0.12))
     for (let k = 0; k < 8; k++) {
       const t = k / 7
-      bead(f, along(eave, x, -0.02 + 0.13 * t, 0.05 - 0.1 * t ** 1.5, 0.083, 4.362), 0.0115)
+      bead(f, along(eave, x, -0.02 + 0.13 * t, 0.05 - 0.1 * t ** 1.5, 0.083, 4.366), 0.0165)
     }
     f.tube(
       Array.from({ length: 9 }, (_, k) => {
@@ -1139,14 +1353,14 @@ function dome(f: Form) {
     sheet(f)
     f.tube(
       Array.from({ length: 15 }, (_, j) => at(5.4 + (2.42 * j) / 14, 0.018)),
-      0.022,
-      6,
+      0.03,
+      7,
     )
     f.use('metal', 0x6b6343)
     f.tube(
       Array.from({ length: 15 }, (_, j) => {
         const p = at(5.4 + (2.42 * j) / 14, 0.02)
-        return [p[0] + 0.024 * cos(a), p[1], p[2] - 0.024 * sin(a)] as const
+        return [p[0] + 0.033 * cos(a), p[1], p[2] - 0.033 * sin(a)] as const
       }),
       0.005,
       5,

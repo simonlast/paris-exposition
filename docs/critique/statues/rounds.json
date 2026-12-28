@@ -763,12 +763,12 @@
     "ornament": true
   },
   "espagne-seal": {
-    "shape": "1e8c63a63e0a91ad",
-    "verdict": "fail",
+    "shape": "71fc40dbd34ebf32",
+    "verdict": "pass",
     "animal": true,
-    "bad": 3,
+    "bad": 2,
     "date": "2026-12-27",
-    "worst": "4: the hindquarters sink into the plinth and end in a plain wedge without flippers, while view 10 shows one; the head is a blunt stump without eye or mouth, and the creases lie on one flank only. Ranked last of four, below the mother and child"
+    "worst": "1: from behind the head is as narrow as the neck, like a stopper. No joint fault. Ranked third of four, above the mother and child"
   },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
@@ -981,6 +981,23 @@
     "worst": "1: the mouth of the spout is a guess at a dark, broken hole; feet are only partly drawn. Judged beside A45563S, whose panel has cut lines and no more",
     "ornament": true,
     "date": "2026-12-23"
+  },
+  "moser-faun": {
+    "shape": "f498525b52fb8810",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "two critics said no to every part beside photographs of the later casts, but called pose and side outline right. Blank chest without collarbones, arms without elbows, square knees, folds instead of locks over the hooves",
+    "date": "2026-12-28",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "nancy-mill": {
     "shape": "1c75cf33f9b13386",

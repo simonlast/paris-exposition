@@ -6,7 +6,7 @@ import { box, roof, wall } from './bourgeoisPlan.ts'
 // Roofs of the bourgeois house: small flat tiles laid 8 cm to the course, as counted on
 // the bay in A45441, and dark boards under every edge. The tiles are a neutral grey beside the white
 // walls of A45620S, and bluer still in the shade of A45622S.
-export const slates = [0x8a857b, 0x908a80, 0x837e75, 0x958f85, 0x898278, 0x7f7b74, 0x8d867c, 0x918a7f]
+export const slates = [0x7c7262, 0x827766, 0x766c5e, 0x867b6a, 0x7b7060, 0x726a5d, 0x7f7363, 0x827766]
 export const timber = 0x2d2826
 const board = 0x3b2f29
 const { ridge, eave, raised, bay } = roof

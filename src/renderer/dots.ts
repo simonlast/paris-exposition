@@ -98,10 +98,13 @@ export function stagesOf() {
     last = { x, z }
     const again = leapt
     leapt = far > leap
-    if (leapt && !again && stage) {
-      seen = slow = 0
-      fresh = true
-    }
+    if (!leapt || again) return
+    seen = slow = 0
+    fresh = true
+    // That the last place was slow says nothing of this one.
+    if (stage) return
+    to(usual)
+    fell = -1
   }
   return {
     stage: () => stage,

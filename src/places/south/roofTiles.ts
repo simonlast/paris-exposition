@@ -123,7 +123,8 @@ export function tiledFace(
   painted(g)
   // Battens under the tiles close the joints and the soffit. They have the colour of the tiles in the shade
   // of a joint. From the air, and until all tiles have come, they are what one sees of the roof.
-  const bed = all.multiplyScalar(0.65 / Math.max(1, tiles)).getHex()
+  // Any paler, and the courses of A45500, dark joint under pale tile, drown in it.
+  const bed = all.multiplyScalar(0.42 / Math.max(1, tiles)).getHex()
   const deck = sheet(
     1,
     left.length - 1,

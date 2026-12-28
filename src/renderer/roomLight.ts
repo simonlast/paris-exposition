@@ -67,7 +67,7 @@ const street = `
           vec3 incoming=directionalLights[0].direction * mat3(viewMatrix);
           streetLight+=directionalLights[0].color*max(.0,incoming.y)*vec3(.53,.49,.43)*RECIPROCAL_PI;
         #endif
-        reflectedLight.indirectDiffuse+=material.diffuseColor*streetLight*visible;
+        reflectedLight.indirectDiffuse+=material.diffuseContribution*streetLight*visible;
         // Project the centre of the specular lobe through the actual window.
         float forward=max(.001,reflected.x);
         vec2 margin=halfOpening*forward-abs(pane.zy*forward-reflected.zy*dist);
@@ -125,7 +125,7 @@ const pavement = `
         // or .25 on the horizontal. Grazing rays lose part of the sun patch.
         float opening = saturate(1. - .31 * abs(incoming.z) / max(.01, abs(incoming.x)));
         vec3 paving = vec3(.584,.527,.423) * RECIPROCAL_PI * max(0., incoming.y);
-        reflectedLight.indirectDiffuse += material.diffuseColor * directionalLights[0].color
+        reflectedLight.indirectDiffuse += material.diffuseContribution * directionalLights[0].color
           * paving * (.25 * floorCosine * opening);
       }
       #endif

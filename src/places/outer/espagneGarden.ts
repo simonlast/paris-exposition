@@ -44,20 +44,20 @@ export function furniture(f: Form) {
   kerb(f, [11.97, -3.6], [13.85, -2.62])
   chair(f, 6.2, 5.2, 150)
   for (const tree of bays) bay(f, tree)
-  // White heads crowd together at the top of each bush, larger ones in the middle (A45638S).
+  // White heads no wider than a hand sit among the leaves at the top of each bush (A45638S).
   for (const [x, z, r, h] of hydrangeas) {
-    const n = Math.round(30 * r)
+    const n = Math.round(44 * r)
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
-        q = 0.62 * r * Math.sqrt((i + 0.3) / n)
+        q = 0.7 * r * Math.sqrt((i + 0.3) / n)
       bloom(
         f,
         [
           x + q * Math.cos(a),
-          0.06 + h * (1 - 0.45 * (q / r) ** 2) + 0.07 * f.random(),
+          0.09 + h * (1 - 0.42 * (q / r) ** 2) + 0.07 * f.random(),
           z + q * Math.sin(a),
         ],
-        0.055 + 0.035 * f.random(),
+        0.05 + 0.03 * f.random(),
         whites,
       )
     }
@@ -211,7 +211,7 @@ const bays: [x: number, z: number, r: number, y: number, lean: number][] = [
   [8.65, -2.5, 0.39, 1.42, 0.02],
   [8.4, -4.3, 0.38, 1.38, -0.01],
   [8.2, -6.05, 0.46, 1.48, -0.03],
-  [8.65, -9.9, 0.43, 1.53, 0.01],
+  [8.65, -9.9, 0.38, 1.53, 0.01],
 ]
 function bay(f: Form, [x, z, , y, lean]: (typeof bays)[number]) {
   f.use('wood', 0x2e2a24)
@@ -300,19 +300,20 @@ function seat(f: Form) {
 function plinth(f: Form) {
   const { long, w, brick, top } = seal
   f.at(seal.x, top - brick, seal.z, seal.bearing, () => {
-    f.use('stone', 0x6d5a4b)
+    // The joints are open and black in the plate, the bricks pale and hardly red.
+    f.use('stone', 0x2e2722)
     f.box(0, -0.1, 0, w - 0.02, brick + 0.09, long - 0.02)
     const n = 9
     for (let i = 0; i < n; i++)
       for (const s of [-1, 1]) {
-        f.use('stone', 0x9a7460, f.vary(0.13))
+        f.use('stone', [0xa88e7f, 0xa08573, 0xad9686][Math.floor(f.random() * 3)], f.vary(0.09))
         f.box(
           (s * w) / 4,
           -0.1,
           ((i + 0.5) / n - 0.5) * long,
           w / 2 - 0.006,
           brick + 0.1,
-          long / n - 0.007,
+          long / n - 0.011,
           0.004,
         )
       }
@@ -396,9 +397,11 @@ export function espagneGarden() {
   group(bench.x, 0, bench.z, bench.bearing, tiles)
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
   for (const [x, z, r, h] of hydrangeas)
-    leafyMound('bigleaf', [x, 0.04, z], [1.8 * r, 0.72 * h, 1.8 * r], 3 * x + z, {
-      step: 0.12,
-      long: 0.22,
+    leafyMound('bankleaf', [x, 0.04, z], [1.75 * r, 0.8 * h, 1.75 * r], 3 * x + z, {
+      step: 0.135,
+      long: 0.2,
+      reach: 0.27,
+      shade: 0.12,
     })
   for (const [x, z, r, h] of [
     [-6.2, 0.75, 0.55, 0.42],
@@ -422,14 +425,14 @@ export function espagneGarden() {
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
   const leafy: Seedling[] = [],
     pink: Seedling[] = []
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 120; i++) {
     const [u, v, k] = [(i * 0.618034) % 1, (i * 0.7548777) % 1, (i * 0.37) % 1]
     const plant = {
       x: 9.65 - 1.2 * u + 1.05 * (v - 0.5),
       y: 0.04,
       z: -5.7 - 2.9 * u,
-      size: 0.85 + 0.3 * k,
-      height: 0.55 + 0.25 * k,
+      size: 0.9 + 0.3 * k,
+      height: 0.95 + 0.35 * k,
       turn: 2.4 * i,
       colour: [0xe0b9c2, 0xe8cbd0, 0xd6a6b2][i % 3],
     }
@@ -437,7 +440,7 @@ export function espagneGarden() {
   }
   grow('foliage', leafy)
   grow('pelargonium', pink)
-  soil([...leafy, ...pink], 0.2)
+  soil([...leafy, ...pink], 0.12)
   // Geraniums that hang from the terraces, and thin climbers by the balconies.
   for (const s of [-1, 1]) {
     group(s * 7.05, 0, -0.93, s * 90, () =>

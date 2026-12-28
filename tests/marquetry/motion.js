@@ -359,6 +359,7 @@ export const cases = {
   'between sets that trade their copies': {
     frames: 80,
     trades: true,
+    mirrored: true,
     at: (k) => [...circle(8, 0.02 * k), 0.03 * k, 1.7, -0.1],
   },
   // Anything a visitor may do, one after another. The seed gives the same way again.
@@ -397,8 +398,29 @@ function leap(n) {
   return [80 * roll() - 40, 80 * roll() - 40, 6.3 * roll(), high ? 20 : 1.7, high ? -0.3 : 0]
 }
 
+// Somebody else looks at the scene before the eye does, as a mirror would.
+const small = new T.WebGLRenderTarget(160, 100)
+const other = new T.PerspectiveCamera(60, 1.6, 0.1, 500)
+function mirror({ joined, renderer, world: { scene, camera } }) {
+  other.position.copy(camera.position)
+  other.quaternion.copy(camera.quaternion)
+  other.position.y += 1
+  other.updateMatrixWorld()
+  // The page has the eye in its place before anyone looks.
+  camera.updateMatrixWorld()
+  // The sun's map is drawn with the eye.
+  const { needsUpdate } = renderer.shadowMap
+  renderer.shadowMap.needsUpdate = false
+  joined.prepare(other, () => false, false)
+  renderer.setRenderTarget(small)
+  renderer.render(scene, other)
+  joined.done()
+  renderer.setRenderTarget(null)
+  renderer.shadowMap.needsUpdate = needsUpdate
+}
+
 export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows, trades } = cases[name]
+  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
@@ -491,6 +513,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     now.world.trade?.(now.world.camera.position)
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
     shown = k
+    if (mirrored) mirror(now)
     now.draw()
     const { rough, seen, missed, short, served } = joined.told()
     const store = joined.store()

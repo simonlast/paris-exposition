@@ -4,6 +4,7 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { bush, cone, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { earth, heap } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
+import { sites } from '../../kit/sculptureSites.ts'
 import { addJet } from '../../renderer/jets.ts'
 import { random } from '../../plants/weave.ts'
 import {
@@ -38,7 +39,7 @@ import {
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
 // Morancé: a ring of water with a pebble rim, a canal between tubs of marigolds, four great jars
-// and a bank of rhododendrons in full flower. The gilded child on the rim rests with the other
+// and a bank of rhododendrons in full flower. The gilded faun on the rim waits with the other
 // figures. See docs/places/club.md.
 const concrete = 0xc4bbac
 const pebble = [0xd9d0bf, 0xc9bda9, 0xe2dacb, 0xbfb29c]
@@ -210,6 +211,15 @@ function water(f: Form) {
     f.at(...at(end, (water + rim) / 2, 0), end, () => {
       f.box(0, 0, -e * 0.1, rim - water + 0.12, high, 0.2, 0.01)
     })
+  }
+  // The gilded faun's slab is a yellower stone than the rim.
+  const { faun } = ring
+  if (sites.some((s) => s.cast === 'moser-faun')) {
+    f.use('stone', 0xc6b98f)
+    f.box(faun.x, high, faun.z, faun.long, faun.thick, faun.wide, 0.004)
+    // A plain pier bears the slab where it leaves the rim. No photograph shows it: inferred.
+    f.use('stone', concrete, 0.95)
+    f.box((out + 4.96) / 2, canal.level, faun.z, 4.98 - out, high - canal.level, 0.24, 0.006)
   }
   // Floor of the ring, dark with leaves.
   f.use('stone', 0x3a3c34)

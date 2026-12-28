@@ -36,10 +36,12 @@ test('Bakery · pillars, back wall and oven hold', () => {
     assert(!walkable(...site(at)), `open at ${at}`)
 })
 test('Bakery · the tea terrace can be reached from the river walk', () => {
+  // Up the opening in the low wall, then between the red chairs of A45440, which are solid.
   for (const at of [
     [-37.2, 19],
     [-37.2, 17.4],
-    [-37.2, 16.2],
+    [-37.2, 16.6],
+    [-36.4, 16.4],
   ])
     assert(walkable(...site(at)), `shut at ${at}`)
 })
