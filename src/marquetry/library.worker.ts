@@ -247,11 +247,13 @@ const withoutLooks = 14.5 * 2 ** 20
 // Whoever leaps from the door lands beside such plants. Some hundred single steps share the line then,
 // so the end of the file took 18 s where alone it takes half a second. While it comes only a few go
 // beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
+// So does its beginning. Behind the single steps its first byte came 22 s after a leap from the door, and
+// until then houses and hedges stood there as torn triangles.
 const beside = 6,
   briefly = 3000
 const inFront: typeof fetch = (url, init = {}) => {
   const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
-  if (from < withoutLooks) return fetch(url, init)
+  if (from >= plainest && from < withoutLooks) return fetch(url, init)
   fetched.atATime(beside)
   setTimeout(() => fetched.atATime(Infinity), briefly)
   return fetch(url, { ...init, priority: 'high' })
