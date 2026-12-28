@@ -59,6 +59,8 @@ export interface Switches {
   noRoomAhead?: boolean
   /** Gaps that cost time are filled right after a leap too, beside what the new place lacks. */
   gapsAtOnce?: boolean
+  /** How many workers read shapes. */
+  readers?: number
   /** A new place takes no more in while one stands still than while one walks. */
   shy?: boolean
   /** The first picture after a leap draws its mirrors too. */
