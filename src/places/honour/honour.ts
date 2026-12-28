@@ -19,6 +19,7 @@ const staff = 0xe2e5e7,
   deep = lightKept ? staff : 0x94989b,
   // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
   black = 0x56595b,
+  hollow = 0x37362f,
   foot = 0xb9bab8,
   // The folds of the door walls are shallow and show as soft lines in A46338S.
   fold = lightKept ? staff : 0xa6aaac,
@@ -62,7 +63,7 @@ function gate() {
         put('plinth', plinth, x, 0, z, foot)
         put('shaft-slots', () => shaft(true), x, 0, z, black)
         put('head', () => head(), x, 0, z, silver)
-        put('head-gaps', () => head(true), x, 0, z, black)
+        put('head-gaps', () => head(true), x, 0, z, hollow)
         put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)

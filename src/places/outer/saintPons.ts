@@ -275,7 +275,15 @@ function wall(f: Form) {
     // Three low steps of plaster under the roof, over the doors too. They reach 20, 36 and 53 cm
     // out, read on the soffit of A45606S laid flat.
     for (const [k, out] of [0.53, 0.36, 0.2].entries())
-      f.box(middle, eave + 0.035 * (2 - k), face + out / 2 - 0.05, right - left, 0.09, out + 0.1, 0.012)
+      f.box(
+        middle,
+        eave + 0.052 + 0.014 * (2 - k),
+        face + out / 2 - 0.05,
+        right - left,
+        0.075,
+        out + 0.1,
+        0.006,
+      )
     // Thin lines: two over every capital, and round every arch a bow in three parts. From the
     // ends of the outer ones a line runs up to the eave.
     f.use('gypsum', white, 0.88)

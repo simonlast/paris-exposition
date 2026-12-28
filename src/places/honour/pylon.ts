@@ -200,7 +200,7 @@ export function head(floors = false) {
       for (const sz of [-1, 1]) {
         // From behind the narrow sheet to the edge of the broad one. A hand's breadth stays open
         // under the curl of the narrow sheet, black beside it (A47920).
-        const p = [sx * (t.north + 0.01), sz * t.r * 0.75],
+        const p = [sx * (t.north + 0.01), sz * t.r * 0.85],
           q = [sx * (t.side - 0.055), sz * (t.east + 0.01)]
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const long = Math.hypot(to[0] - from[0], to[1] - from[1])
@@ -215,7 +215,7 @@ export function head(floors = false) {
           if (sx * sz > 0) g.deep(f[0], f[1], f[2], f[3])
           else g.deep(f[1], f[0], f[3], f[2])
         }
-        shade(t.r - 0.055, t.r * 0.75 - 0.03, 0.03, t.h - roll)
+        shade(t.r - 0.055, t.r * 0.85 - 0.03, 0.03, t.h - roll)
         shade(t.r - 0.07, t.r - 0.6 * roll, t.h - roll, t.h - 0.55 * roll)
         const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
         // Reeds that run up in a hollow curve, fan out and fall over at the lip. They fill the corner
