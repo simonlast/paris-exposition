@@ -465,6 +465,27 @@ export function valleyPlants() {
         shade: 0.7,
         ground: low,
       })
+  // The dark thicket before the wall of the street, which A45450 sees as one deep shade down to the ground.
+  for (const [t, out, wide, tall] of [
+    [0.02, 0.9, 0.95, 2.6],
+    [0.13, 0.65, 0.75, 2.1],
+    [0.24, 0.7, 0.8, 2.5],
+    [0.36, 0.6, 0.7, 1.9],
+    [0.47, 0.65, 0.75, 2.3],
+    [0.58, 0.6, 0.65, 1.8],
+    [0.7, 0.6, 0.7, 2.2],
+    [0.82, 0.55, 0.65, 1.7],
+  ]) {
+    const [[a, b], [c, d]] = wall
+    const x = a + (c - a) * t - 0.907 * out
+    const z = b + (d - b) * t + 0.42 * out
+    leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 7 * x + z, {
+      step: 0.17,
+      long: 0.42,
+      shade: 0.95,
+      ground: low,
+    })
+  }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
     [-211.05, -164.05, 0.8, 1.25],
