@@ -102,13 +102,10 @@ test('It is known with which part the first picture is complete', () => {
 })
 
 test('Where a visit begins, nobody waits for the last touch', async () => {
-  const middle = all
-    .map((s) => standing(pieces, [...rough, s]))
-    .find((some) => some.length > rough.length)
-  const second = middle.filter((s) => !rough.includes(s))
-  const third = all.filter((s) => !middle.includes(s))
-  assert.ok(second.length && third.length, `${rough} | ${middle} | ${all}`)
-  const some = [lot(rough, [], 0), lot(second, rough, 1), lot(third, middle, 2)]
+  const first = standing(pieces, [rough.at(-2)])
+  const second = rough.filter((s) => !first.includes(s))
+  assert.ok(first.length && second.length)
+  const some = [lot(first, [], 0), lot(second, first, 1), lot(fine, rough, 2)]
   const { drawn, part } = await open(await writeDrawn(some, MeshoptEncoder, (bytes) => bytes))
   assert.ok(firstRound(drawn) <= firstRound(drawn, 1))
   assert.equal(firstRound(drawn, 1), Math.max(...drawn.get(7)[1].chunks.map(([part]) => part)))

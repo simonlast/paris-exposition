@@ -285,7 +285,7 @@ export async function world(
   let leavesDark = true,
     goneIn = () => {}
   const early = new Promise<void>((done) => (goneIn = done))
-  void opened
+  const leavesLit = opened
     .then((all) => (fromTheGate ? Promise.race([all?.enough, early]) : all?.came))
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
@@ -476,8 +476,8 @@ export async function world(
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
-  // that is in view has come. A second and more goes by from there to the open door.
-  const mayOutline = fromTheGate ? library?.whole : undefined
+  // that is in view and that the door waits for has come.
+  const mayOutline = fromTheGate ? Promise.all([library?.whole, leavesLit]) : undefined
   const outlining =
     library && opening && outlineFile && !thrifty
       ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))
