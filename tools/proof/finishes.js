@@ -2,6 +2,7 @@
 // a test can tell what each of them costs the card. The rest of the picture is drawn as always.
 // The lit picture is the one of this format with several points a dot. What is left out of the bare
 // pass (`shows: bare`), which finds the triangle of each dot, is told in a list of its own.
+// It also tells what the draws cost that turn out to draw nothing, and all that is seen through.
 export function installFinishes(format = 'rg11b10ufloat') {
   if (!window.GPUDevice) return
   const texts = new WeakMap(),
@@ -14,7 +15,18 @@ export function installFinishes(format = 'rg11b10ufloat') {
     watching = false,
     without
   const seen = { lit: new Map(), bare: new Map() }
+  // Where the card reads how much to draw: for each pass the buffers, and the places in them.
+  let places
+  const nothing = { lit: new Map(), bare: new Map() }
+  const isNothing = (kind, [buffer, at]) => !!nothing[kind].get(buffer)?.has(at)
+  let device
   const card = GPUDevice.prototype
+  const { createBuffer } = card
+  card.createBuffer = function (how) {
+    device = this
+    const { INDIRECT, COPY_SRC } = GPUBufferUsage
+    return createBuffer.call(this, how.usage & INDIRECT ? { ...how, usage: how.usage | COPY_SRC } : how)
+  }
   const { createShaderModule, createRenderBundleEncoder } = card
   card.createShaderModule = function (how) {
     const module = createShaderModule.call(this, how)
@@ -26,7 +38,8 @@ export function installFinishes(format = 'rg11b10ufloat') {
     for (const { module } of [how.vertex, how.fragment].filter(Boolean))
       for (const [, name] of (texts.get(module) ?? '').matchAll(/\bfn ([a-zA-Z]\w*?)(?:_u\w*)?\s*\(/g))
         names.add(name)
-    programs.set(pipeline, { id: count++, names: [...names] })
+    const clear = [...(how.fragment?.targets ?? [])].some((one) => one?.blend)
+    programs.set(pipeline, { id: count++, names: [...names], clear })
     return pipeline
   }
   for (const kind of ['createRenderPipeline', 'createRenderPipelineAsync']) {
@@ -82,7 +95,8 @@ export function installFinishes(format = 'rg11b10ufloat') {
           const program = now.get(this)
           const kind = passes.get(this)
           if (program) seen[kind].set(program.id, program)
-          if (without?.(kind, program?.id)) return
+          if (a[0] instanceof GPUBuffer) places?.[kind].push(a)
+          if (without?.(kind, program, a)) return
         }
       }
       return call.apply(this, a)
@@ -91,7 +105,58 @@ export function installFinishes(format = 'rg11b10ufloat') {
   const run = lit.executeBundles
   lit.executeBundles = function (list) {
     if (!watching || !passes.has(this)) return run.call(this, list)
-    for (const one of list) for (const [kind, a] of calls.get(one)) this[kind](...a)
+    const into = passes.get(this)
+    for (const one of list) {
+      // What a draw needs is only set for those that are made.
+      const waits = new Map()
+      let program
+      for (const [kind, a] of calls.get(one)) {
+        if (kind === 'setPipeline') program = programs.get(a[0])
+        if (!draws.includes(kind)) {
+          waits.set(kind + (kind === 'setBindGroup' || kind === 'setVertexBuffer' ? a[0] : ''), [
+            kind,
+            a,
+          ])
+          continue
+        }
+        if (without?.(into, program, a)) continue
+        for (const [kind, a] of waits.values()) this[kind](...a)
+        waits.clear()
+        this[kind](...a)
+      }
+    }
+  }
+
+  /** Finds out which draws of the next picture draw nothing. Tells how many there are, and of how many. */
+  async function findNothing(next) {
+    places = { lit: [], bare: [] }
+    await next()
+    const found = places
+    places = undefined
+    const told = {}
+    const read = new Map()
+    for (const kind of ['lit', 'bare']) {
+      nothing[kind].clear()
+      told[kind] = { draws: found[kind].length, empty: 0 }
+      for (const [buffer, at] of found[kind]) {
+        if (!read.has(buffer)) {
+          const { MAP_READ, COPY_DST } = GPUBufferUsage
+          const copy = createBuffer.call(device, { size: buffer.size, usage: MAP_READ | COPY_DST })
+          const encoder = device.createCommandEncoder()
+          encoder.copyBufferToBuffer(buffer, 0, copy, 0, buffer.size)
+          device.queue.submit([encoder.finish()])
+          await copy.mapAsync(GPUMapMode.READ)
+          read.set(buffer, new Uint32Array(copy.getMappedRange().slice(0)))
+          copy.destroy()
+        }
+        const [many, copies] = read.get(buffer).subarray(at / 4)
+        if (many && copies) continue
+        told[kind].empty++
+        if (!nothing[kind].has(buffer)) nothing[kind].set(buffer, new Set())
+        nothing[kind].get(buffer).add(at)
+      }
+    }
+    return told
   }
 
   const middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1] ?? 0
@@ -120,7 +185,7 @@ export function installFinishes(format = 'rg11b10ufloat') {
       const less = []
       for (let i = 0; i < pairs; i++) {
         const whole = await time()
-        less.push(whole[kind] - (await time((of, id) => of === kind && leave(id)))[kind])
+        less.push(whole[kind] - (await time((of, ...what) => of === kind && leave(...what)))[kind])
       }
       return middle(less)
     }
@@ -130,6 +195,7 @@ export function installFinishes(format = 'rg11b10ufloat') {
     const now = []
     for (let i = 0; i < 9; i++) now.push(await time())
     const told = { pace: usual, card: middle(now.map(({ card }) => card)) }
+    const empties = await findNothing(next)
     for (const kind of ['lit', 'bare']) {
       const found = [...seen[kind].values()]
       const often = new Map()
@@ -138,11 +204,14 @@ export function installFinishes(format = 'rg11b10ufloat') {
       for (const { id, names } of found) {
         // The names that fewest others share tell what it is.
         const own = names.toSorted((a, b) => often.get(a) - often.get(b)).slice(0, 5)
-        list.push({ id, own, ms: await compare(kind, (one) => one === id) })
+        list.push({ id, own, ms: await compare(kind, (one) => one?.id === id) })
       }
       told[kind] = {
         ms: middle(now.map((one) => one[kind])),
         all: await compare(kind, () => true),
+        draws: empties[kind],
+        empty: await compare(kind, (_, where) => isNothing(kind, where)),
+        clear: await compare(kind, (one) => !!one?.clear),
         list: list.sort((a, b) => b.ms - a.ms),
       }
     }

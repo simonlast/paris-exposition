@@ -9,6 +9,7 @@
 // counts the dots whose answer needs all looks. `--trials=nothing,rims lit` takes only those.
 // `--plants` does the same for the garden plants where it is found out what shows (plantTrials.js).
 // `--finishes` leaves out one finish after the other instead, at every place, in one visit each.
+// `--dots=1359x882` has the page draw so many while it stands still, as it does in motion.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,6 +37,8 @@ const finishes = process.argv.includes('--finishes')
 const sun = process.argv.includes('--sun')
 const garden = process.argv.includes('--plants')
 const wanted = option('trials', (garden ? plantTrials : trials).join()).split(',')
+const [across, down] = option('dots', '0x0').split('x').map(Number)
+const dots = across * down
 const out = option('out', '.test/parts')
 mkdirSync(out, { recursive: true })
 
@@ -83,6 +86,10 @@ async function time(place, at, without) {
   page.on('console', (m) => m.type() === 'error' && faults.add(m.text().slice(0, 200)))
   try {
     await page.addInitScript(installPasses)
+    if (dots)
+      await page.addInitScript((walkPixels) => {
+        window.renderProbe = { begin() {}, end() {}, walkPixels }
+      }, dots)
     if (finishes) await page.addInitScript(installFinishes)
     if (garden) await page.addInitScript(installPlantTrial, without)
     else if (sun) await page.addInitScript(installTrial, [without, plants.source])
@@ -131,10 +138,15 @@ async function time(place, at, without) {
         ['lit', 'finishes'],
         ['bare', 'bare draws'],
       ]) {
-        const { ms, all, list } = told[kind]
+        const { ms, all, list, draws, empty, clear } = told[kind]
         say(
           place,
           `${ms.toFixed(1)} ms for ${list.length} ${name}, ${all.toFixed(1)} less without all. Without:`,
+        )
+        say(
+          place,
+          `${draws.empty} of ${draws.draws} draws by the card's own numbers draw nothing.`,
+          `Without them ${empty.toFixed(2)} less, without all that is seen through ${clear.toFixed(2)}`,
         )
         for (const { id, own, ms } of list.slice(0, 40))
           console.log('        ', ms.toFixed(2).padStart(6), String(id).padStart(4), own.join(' '))
