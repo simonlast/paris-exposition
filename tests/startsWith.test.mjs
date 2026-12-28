@@ -126,7 +126,11 @@ test('the page asks for the trees once half of what the scene is built from is h
   opening.trees = undefined
 
   const asked = new Map()
-  const fetch = (url) => new Promise((done) => asked.set(url, done))
+  const urgent = new Set()
+  const fetch = (url, { priority } = {}) => {
+    if (priority === 'high') urgent.add(url)
+    return new Promise((done) => asked.set(url, done))
+  }
   const page = { hash: '', hostname: 'localhost', href: 'http://localhost/' }
   page.toString = () => page.href
   const document = { querySelectorAll: () => [] }
@@ -142,6 +146,11 @@ test('the page asks for the trees once half of what the scene is built from is h
   await new Promise((done) => setTimeout(done, 1600))
   const scene = [...asked.keys()].filter((url) => !before.has(url))
   assert.ok(scene.length > 8)
+  // Building doesn't begin without them, but for these two.
+  assert.deepEqual(
+    scene.filter((url) => !urgent.has(url)).map((url) => url.replace(/[-?].*/, '')),
+    ['./assets/cloth', './city/houses.bin'],
+  )
   const here = { ok: true, headers: new Headers(), arrayBuffer: async () => new ArrayBuffer(0) }
   const trees = `./${fileName}`
   for (const [i, url] of scene.entries()) {
