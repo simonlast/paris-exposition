@@ -123,9 +123,10 @@ const shareOfGaps = 1 / 4
 const aLittle = 2.5e5
 const inPassing = 192
 // What a shape has drawn for nothing, in bytes and by all its copies, from which on its gaps don't wait for
-// the card to be `burdened` either: a million triangles or two. The card tells only of triangles that make a
-// dot, so it never told of 17 million in a sprig with 20,000 copies, seen from the air. Its gaps are a few kB.
-const dear = 4e7
+// the card to be `burdened` either: about 250,000 triangles. The card tells only of triangles that make a
+// dot, so it never told of 17 million in a sprig with 20,000 copies, seen from the air. When the fair opens, a
+// hundred of 860 shapes with gaps are above it. They have 98 % of the waste and 5 of the 72 MB in gaps.
+const dear = 5e6
 // They go before all but an outline that somebody plainly misses.
 const gapsGo = 0.9 * foremost
 // Of the room for views, how much both may fill together. A full store has only small parts free.
