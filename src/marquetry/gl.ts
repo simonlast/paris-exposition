@@ -2018,9 +2018,10 @@ export async function glOver(
   /**
    * `waits` says that the draw may be left out while the card makes its program. So may all that
    * goes into the picture of the eye, which has several samples a dot and is soon drawn again. What
-   * has one may be drawn only once, such as the light of the sky.
+   * has one may be drawn only once, such as the light of the sky. A draw `inBlocks` that can be finished
+   * once (once.ts) is never made here, so the usual program for it isn't made either.
    */
-  function ready(mode: number, waits = false) {
+  function ready(mode: number, waits = false, inBlocks = false) {
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about) return
@@ -2074,6 +2075,16 @@ export async function glOver(
       set.target = numberOf(
         `target ${samplesOf(f)} ${f.depth?.picture.format} ${turned(f)} ${colors.map((c) => c?.picture.format)}`,
       )
+    }
+    if (inBlocks && p.onces) {
+      pipelineOfWhat = [p.id, mode, bound.howId, stateId, feed.id, set.target]
+      const way = bareOf('once')
+      if (way) {
+        // Whoever comes next must not take this for the usual program, or these numbers for told.
+        pipeline = undefined
+        if (moved) set.numbers = undefined
+        return isComing(way) ? undefined : pass
+      }
     }
     const was = pipelineOfWhat
     if (
@@ -2423,7 +2434,7 @@ export async function glOver(
   }
   /** Draws of this frame that wait until it is known what shows of them. */
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; program: Program }[] = []
-  function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
+  function drawn(index: GPUBuffer, args: GPUBuffer, offset: number, way = pipeline): Drawn {
     const p = s.program!
     const pictures = p.pictures!.map((wants) => {
       const picture = fitting(p, wants),
@@ -2435,7 +2446,7 @@ export async function glOver(
     const { how, group } = boundOf(p)
     const again: Drawn = {
       program: p,
-      pipeline: pipeline!,
+      pipeline: way!,
       pictures: group,
       list: listGroup,
       vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
@@ -3197,7 +3208,7 @@ export async function glOver(
         kept?: { by: Repeats; as: number; shows?: Shows },
         inBlocks = false,
       ) {
-        const p = ready(C.TRIANGLES, true)
+        const p = ready(C.TRIANGLES, true, inBlocks && !!kept?.shows?.once)
         if (!p) return undefined
         const program = s.program!
         const { data, about } = program
@@ -3210,7 +3221,7 @@ export async function glOver(
         if (inBlocks) {
           // Its list has no corners, so it can only be drawn by way of what shows of it.
           if (!bare) return void once('A group in blocks was drawn in another way')
-          const what = Object.assign(drawn(index, args, offset), {
+          const what = Object.assign(drawn(index, args, offset, atDots || undefined), {
             bare,
             small: small || undefined,
           })

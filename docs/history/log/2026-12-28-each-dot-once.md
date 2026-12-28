@@ -11,7 +11,7 @@ On the Mac mini 5.5 of the 8.7 thousandths of a second that finishing takes in f
 - `atOnce` in `corners.ts` makes the program for it out of the two stages of a finish. A dot works out the three corners of its triangle, and what lies between them. Slopes of what the corners hand on come from the triangle itself. Asked of the next dot, as a card does, flat facets came out noisy.
 - The bare draws write 8 bytes a sample, not 4: also the draw and the slope.
 - The lists are there twice, or the card could not begin a picture before the last one was through.
-- It is used for groups in pieces whose finish leaves no dots out and has no attributes of its own, in pictures with four samples a dot. Leaves that are finished at their corners stay as they are. `renderProbe.often` brings the old way back, for timing.
+- It is used for groups in pieces whose finish leaves no dots out and has no attributes of its own, in pictures with four samples a dot. Leaves that are finished at their corners stay as they are. The usual program of such a group is no longer made. `renderProbe.often` brings the old way back, for timing.
 
 ## Proof
 
@@ -21,5 +21,4 @@ On the Mac mini 5.5 of the 8.7 thousandths of a second that finishing takes in f
 
 ## Open
 
-- The old program of such a group is still made, though nothing draws with it.
 - There is room for two surfaces a block on average. If a picture ever had more, the last ones would stay empty.
