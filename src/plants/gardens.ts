@@ -604,7 +604,7 @@ export function parapet(x: number, y: number, z: number, w: number, d: number, h
 export function globe(x: number, z: number, w: number, h: number, y: number, shade = 0) {
   const r = dice(x, z)
   const skirt = 0.365
-  finish('leaves', () => oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x10150a))
+  finish('leaves', () => oval(x, y + h * 0.1, z, w * 0.76, h * 0.76, w * 0.76, 0x232919))
   // Small heads are clipped closer and carry smaller tufts.
   const fine = Math.min(1, 0.35 + 0.72 * w)
   const n = Math.round((w * h * 74) / (fine * fine))
@@ -649,7 +649,7 @@ export function shorn(
   y: number,
   z: number,
   profile: [number, number][],
-  shade = 0.3,
+  shade = 0.12,
   laurel: boolean | 'baySprig' = false,
   close = 0.5,
 ) {
@@ -682,7 +682,8 @@ export function shorn(
       1,
       1,
       1,
-      0x11160b,
+      // Shaded box is half as bright as the lawn beside it, not black (A47891).
+      0x232919,
     ),
   )
   const top = profile.at(-1)![1],
