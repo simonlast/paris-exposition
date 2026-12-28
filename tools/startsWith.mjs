@@ -72,7 +72,8 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
 // that time they arrive.
 // The first thing a visitor sees is the entrance in pictures (src/loading/outlook.ts). On a line that they had to
-// share they came a second later, so all that is large waits for them, at most 1.5 s. Then what the scene is
+// share they came a second later, so all that is large waits until they are there, at most 1.5 s. They are
+// asked for here too, as the script that hangs them runs half a second later. Then what the scene is
 // built from comes at once, and the browser keeps it until the scene asks. Behind that come the trees, which
 // the scene needs later. A browser keeps no file of their size for a private window, so the page itself
 // holds them in `early` (src/loading/early.ts), under the address that the scene would ask for.
@@ -80,12 +81,13 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // the site alone (src/light/name.ts).
 const light = softLight.air?.endsWith('.light') ? [softLight.home + softLight.air] : []
 /** For the head of the page. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
-const script = (first, next, scene, trees) => `{
+const script = (first, next, scene, trees, views) => `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
       const ask = (names) => names.map((name) => fetch(name, { priority: 'low' }).then((file) => file.arrayBuffer()).catch(() => {}))
       ask(${near(first)})
       const near = /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)
-      const opened = new Promise((done) => { hung = done; setTimeout(done, 1500) })
+      const views = location.hash ? [] : ${JSON.stringify(views)}.map((name) => fetch(name).then((file) => file.arrayBuffer()))
+      const opened = new Promise((done) => { hung = done; setTimeout(done, 1500); if (views.length) Promise.all(views).then(done, () => {}) })
       const scene = opened.then(() => Promise.all(ask([...${JSON.stringify(scene)}, ...(near ? [] : ${JSON.stringify(light)})])))
       early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
@@ -104,6 +106,14 @@ export function sceneIn(bundle, marks) {
     }),
     ...beside.map((name) => addressOfPublic(name, marks)),
   ]
+}
+
+/** The pictures that the entrance hangs in first: the small one, and what is in view from there without turning far. */
+export function viewsIn(bundle) {
+  const names = Object.values(bundle).map(({ fileName }) => fileName)
+  return ['small', 'ahead', 'right', 'left'].flatMap((name) =>
+    names.filter((file) => new RegExp(`^assets/${name}-.{8}\\.webp$`).test(file)).map(addressOfBuilt),
+  )
 }
 
 /** `contents` gives the marks of the files in public/. */
@@ -127,7 +137,11 @@ export function startsWith(contents) {
               attrs: { rel: 'modulepreload', crossorigin: true, href: './' + name },
               injectTo: 'head',
             })),
-          { tag: 'script', children: script(first, next, scene, trees), injectTo: 'head' },
+          {
+            tag: 'script',
+            children: script(first, next, scene, trees, viewsIn(bundle)),
+            injectTo: 'head',
+          },
         ]
       },
     },
