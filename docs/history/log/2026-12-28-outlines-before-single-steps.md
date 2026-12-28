@@ -12,3 +12,8 @@ beside it. The part between them waits as before for those who walk.
 
 The test server speaks HTTP/1.1, where a low request waits until all others are gone. The real address may
 have been less slow. Not timed yet: jump to Moser 4 s after the door, and the first door itself.
+
+**Taken back the same evening.** Timed on the Mac mini, a jump to Moser was whole after 18.0 to 18.5 s with it and
+17.5 without, at 100 Mbit/s. At 25 Mbit/s it was not whole after 98 s and 306 MB, where 55.53 took 76.5 s and 239 MB.
+The outlines did come early, 6.3 MB within 2.2 s, but the picture stayed torn until 230 MB of single steps had
+come. So what it waits for are the single steps: fewer of them, or those that are large in view first.
