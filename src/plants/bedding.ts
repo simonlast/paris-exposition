@@ -2919,7 +2919,12 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : mix(1.6,1.1,kept))*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
+          float leafHollow=mix(.4,1.62,open*open);
+          float leafOwn=leafHollow*(.35>blade ? .8 : 1.6);
+          // The cells of the traced light know the shade inside a bush already, so less of its own is laid over
+          // them. Leaves as traced (docs/soft-light.md), flowers darker than that, or their heads turn flat and milky.
+          float leafTraced=petal>.5 ? 1.15*leafHollow : blade>.35 ? mix(.65,1.35,open) : .8*leafHollow;
+          reflectedLight.indirectDiffuse*=mix(mix(leafOwn,leafTraced,kept)*mix(vec3(.89,1.02,.77),vec3(1.),open)*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
