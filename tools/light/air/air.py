@@ -318,7 +318,7 @@ def through(a, most=32, reach=3):
                 behind += abs(one - light) < 13
     # The air before the wall is as bright as over and under the cell, and something behind it as dark as it is.
     found = np.isfinite(level) & (far.sum(0) <= reach + 1) & (before > 1) & (behind > 0)
-    # A cornice, a sill or an awning darkens a whole row at one height. Chance strikes one or two.
+    # A cornice, a sill or an awning darkens a whole row at one height. Chance strikes one or two cells.
     rows, _ = label(found, [[[0] * 3, [1] * 3, [0] * 3]] * 3)
     spots = np.argwhere(found & (np.bincount(rows.ravel())[rows] <= 2))
     for i, j, k in spots:
