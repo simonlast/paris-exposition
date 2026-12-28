@@ -915,21 +915,22 @@ const stalk: Spot[] = [
 ]
 function flowers(f: Form) {
   const z = face + 0.02
-  f.use('zinc', 0x696860)
+  // Dark in its hollows, which part the stems and leaves (A47889).
+  f.use('zinc', 0x504d40)
   for (const s of [-1, 1]) f.box(s * 1.077, 0.64, face, 0.335, 3.24, 0.04)
   f.box(0, 3.55, face, 1.84, 0.33, 0.04)
   for (const s of [-1, 1]) {
     // Small leaves cover the ground between.
-    for (let i = 0; i < 110; i++) {
-      const [u, v] = [(i * 0.618034) % 1, i / 110]
-      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z - 0.007, f.random() * 2 * PI)
+    for (let i = 0; i < 230; i++) {
+      const [u, v] = [(i * 0.618034) % 1, i / 230]
+      leaflet(f, s * (0.94 + 0.275 * u), 0.7 + 2.85 * v, z - 0.003, f.random() * 2 * PI)
     }
-    for (let i = 0; i < 50; i++)
+    for (let i = 0; i < 90; i++)
       leaflet(
         f,
-        s * (0.03 + 0.9 * (i / 50)),
+        s * (0.03 + 0.9 * (i / 90)),
         3.59 + 0.25 * ((i * 0.618034) % 1),
-        z - 0.007,
+        z - 0.003,
         f.random() * 2 * PI,
       )
     const at =
@@ -1092,7 +1093,7 @@ function ribbed(f: Form, line: Spot[], put: Put, r: number) {
     }
     run += long
   }
-  f.use('metal', 0x8a7c53, f.vary(0.08))
+  f.use('metal', 0x82775a, f.vary(0.08))
   const size = (t: number) => {
     const at = girth[Math.round(t * (girth.length - 1))]
     const ends = Math.min(1, 0.45 + at / 130, 0.3 + (run - at) / 150)
@@ -1202,8 +1203,8 @@ function curl(f: Form, put: Put, u: number, v: number, r: number) {
 // One small leaf with a rib, a few of them touched with gold.
 function leaflet(f: Form, x: number, y: number, z: number, a: number) {
   const long = 0.095 * f.vary(0.3),
-    gold = f.random() < 0.25
-  f.use(gold ? 'metal' : 'zinc', gold ? 0x6d633f : 0x676660, f.vary(0.14))
+    gold = f.random() < 0.3
+  f.use(gold ? 'metal' : 'zinc', gold ? 0x786c48 : 0x74736a, f.vary(0.14))
   f.tube(
     [0, 0.35, 0.7, 1].map((t): XYZ => [
       x + long * (t - 0.5) * cos(a) - 0.012 * sin(PI * t) * sin(a),
