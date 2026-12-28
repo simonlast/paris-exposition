@@ -6,6 +6,7 @@ import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
 import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
+import { lightingAfter } from '../light/laterLighting'
 import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
 import { expectShapes } from '../loading/workshop/arrivals.ts'
@@ -342,7 +343,11 @@ export async function world(
   probe?.begin('assets')
   const green = building.then(() => foliageTexture(renderer, growing))
   green.catch(() => {})
-  const lighting = reverse ? undefined : there('lighting', behind(loadLighting))
+  // The two shops with a light of their own stand far from the gate.
+  const later = fromTheGate && loadLighting === loadWalkLighting
+  const lighting = reverse
+    ? undefined
+    : there('lighting', later ? Promise.resolve(lightingAfter(inside)) : behind(loadLighting))
   lighting?.catch(() => {})
   const [finishes, [gilding]] = await begins
   probe?.end()
@@ -1413,13 +1418,16 @@ export async function world(
     }
     if (!library && shown) return
     // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.
-    const comes = !lens && !!joined?.store()?.arrives()
-    if (asked || (stills++ >= (siteWaits || !shown ? 3000 : 600) && !comes)) return
+    // What the card then still finds missing is asked for piece by piece, so only from there on they count.
+    if (!lens && joined?.store()?.arrives()) stills = 0
+    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
-    const fine = (stills >= 120 && !comes) || (lens ? finished() : !joined?.told()?.missed)
+    const fine = stills >= 120 || (lens ? finished() : !joined?.told()?.missed)
     // What the large shadow map lacks far away comes from files and asks for itself.
     const waits = siteWaits && !site.fromFiles()
-    if (stills >= answers && fine && !rough() && !waits && shown) {
+    // On a slow line that takes longer than so many pictures. Where there is no room they end all the same.
+    const lacks = lens ? rough() : rough() || plain()
+    if (stills >= answers && fine && !lacks && !waits && shown) {
       if (!lens && opening) note({ ...v }, here)
       return
     }
