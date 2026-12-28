@@ -10,5 +10,7 @@ Four photographs (A45591S, A46194S, A46195S, A46336S), three of them from nearly
 6. `head.py`: joins head and body, combs the hair back from the hairline read in A45591S.
 7. `footdata.py`, `foot.py`: a bare foot (Anny) on the place, length and slope read in A45591S, the hem and the train closed to the ground.
 8. `hand.py`: a closed hand from `../../body/hand.py`, wrist and knuckles on their pixels. It also drops the hollow of the mouth, which darkened her lips.
+9. `arm.py`: the arm behind her back, which the shape model ended in a stump, gets a forearm and an open hand (Anny) at rest on the small of her back, and the left wrist runs into its forearm without a step.
+10. `../../pack.py out.npz lambert-woman --height 2.1147 --faces 48000 --far 9000 --map 2048 --clean out.npz`. Without `--clean` the shape is taken as z up and she comes out lying down.
 
-Inferred: her back, the knot of hair, the exact features of the face, the toes, how the fingers close. `look.py` shows photograph and clay through the same camera, `round.py` and `see.py` show all sides.
+Inferred: her back, the right forearm and hand (every photograph shows the arm go behind her, none where it ends), the knot of hair, the exact features of the face, the toes, how the fingers close. `look.py` shows photograph and clay through the same camera, `round.py` and `see.py` show all sides.
