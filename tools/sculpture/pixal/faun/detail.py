@@ -29,9 +29,7 @@ for p in((182.5,93),(241,92)):
     dist=np.linalg.norm(u-o0,axis=1);co=np.linalg.lstsq(B(q[ring]),dist[ring],rcond=None)[0];j=np.where(ok&(e<1.2))[0];to=B(q[j])@co;w=1-sm((e[j]-.8)/.4);v[j]+=((u[j]-o0)/dist[j][:,None]*((to-dist[j])*w)[:,None])*k
 u=U(v);e=np.min([np.sqrt((((q-p)/[15,18])**2).sum(1)) for p in((182.5,93),(241,92))],0);j=((u[:,1]>.72)&(u[:,2]>.02)&(e<1.5))[:,None]*.5
 for _ in range(260):v=v+j*(A@v-v)
-u=U(v);bk=(u[:,1]>.05)&(u[:,1]<.32)&(np.abs(u[:,0])<.1)&(u[:,2]<np.quantile(u[:,2],.12)) # a small spur low on the back that no photograph shows
-w=(bk*sm((.32-u[:,1])/.06)*sm((u[:,1]-.05)/.05)*sm((.1-np.abs(u[:,0]))/.04))[:,None]*.5
-for _ in range(700):v=v+w*(A@v-v)
+# the small knob low on his back is his tail, it stands in the photograph of 1925: leave it
 # the jaw is broader than the photo model made it
 u=U(v);q=u@P[:,:3].T+P[:,3];q=q[:,:2]/q[:,2:];cw=np.exp(-((q[:,1]-206)/13)**2-((q[:,0]-216)/24)**2)*sm((u[:,2]-.07)/.05)*(u[:,1]>.6);v[:,2]+=.0055*cw;v[:,1]-=.002*cw
 w=np.exp(-((q[:,1]-203)/11)**2)*sm((u[:,2]-.03)/.06)*(u[:,1]>.6);v[:,0]+=.0026*np.tanh((q[:,0]-216)/14)*w
