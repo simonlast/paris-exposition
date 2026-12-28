@@ -2181,7 +2181,10 @@ export function* joining(
   // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
-  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
+  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture * eager)
+  // How many times as much goes in while a new place comes and the eye rests: as much as pictures in time
+  // allow. With the usual share the places with most to them took over a second, and the card stood idle.
+  let eager = 1
   // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
   const tooMany = 12e6
   // So many pictures after a leap a new place has first claim to the line and the card.
@@ -2254,7 +2257,7 @@ export function* joining(
       if (!store?.waits() || performance.now() > until) return
       // Where the next picture is about to begin, that one takes the rest in.
       if (!probe?.untimed && !budget.left(inTime, 0)) return
-      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture, 2]
+      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture * eager, 2]
       if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
     }
@@ -2741,6 +2744,9 @@ export function* joining(
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
         // While nobody sees the pictures, none of them has to be on time.
+        const comes =
+          !!views && !probe?.shy && restedAt.equals(camera.matrixWorld) && isEye(camera) && unfinished()
+        eager = comes ? budget.gives() : 1
         if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
@@ -2763,9 +2769,10 @@ export function* joining(
             if (rough > leapt * seen) roughAt = frames
             // Whoever has just come down looks about, so there it is the same as in motion.
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
-            const long = even ? Math.min(1.75 * part, budget.left(inTime, 4) / 2) : 1.75 * part
-            store?.load(even ? Math.min(3.5e6 * part, aPicture / 2) : 3.5e6 * part, long)
-            if (rough > leapt * seen) feedOn()
+            const least = 2 + 2 * eager
+            const long = even ? Math.min(1.75 * part, budget.left(inTime, least) / 2) : 1.75 * part
+            store?.load(even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part, long)
+            if (rough > leapt * seen || comes) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
         if (isEye(camera)) {

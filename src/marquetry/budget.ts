@@ -1,3 +1,9 @@
+// For sixty pictures a second, one that comes so many milliseconds after the last is late.
+const late = 20
+// What pictures in time may take in at most, against the usual, and how much more each allows.
+const most = 4,
+  step = 0.5
+
 /**
  * How much of a picture's time may go to what could come a picture later as well. A picture that
  * had to do more than usual gives little, and one with less to do gives more, so that together it
@@ -6,12 +12,22 @@
  */
 export function budgetOf(clock = () => performance.now()) {
   let begun: number | undefined,
-    usual = 0
+    usual = 0,
+    gives = 1
   return {
     /** A picture begins. */
     begin() {
-      begun = clock()
+      const now = clock()
+      if (begun !== undefined)
+        gives = now - begun > late ? Math.max(1, gives / 2) : Math.min(most, gives + step)
+      begun = now
     },
+    /**
+     * How many times as much as usual the pictures could do without coming late, for somebody who waits
+     * for a new place and stands still. It grows a little with each that came in time, and halves at once
+     * with one that didn't.
+     */
+    gives: () => gives,
     /** What part of the usual share may be spent now: from a quarter to twice as much. */
     part() {
       // Whoever doesn't tell when a picture begins gives the same each time.
