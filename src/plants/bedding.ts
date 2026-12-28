@@ -2559,9 +2559,10 @@ export const turfGLSL = `
   // From the air one looks down between the blades, into the gaps and the shade they throw on each
   // other, which on foot nobody sees. Pass how many metres the eye stands above the lawn. It is the
   // same for the whole lawn: by tufts it made brown blots like mould. Green goes down least, or the
-  // lawn turns olive.
+  // lawn turns olive. In the photograph from above of 24 May 1925 lawns are much darker than the paths,
+  // but nobody who rises may see them turn into another plant, so it is little and takes long.
   vec3 fromAbove(float height){
-    return mix(vec3(1.),vec3(.62,.69,.62),smoothstep(8.,34.,height));
+    return mix(vec3(1.),vec3(.82,.86,.81),smoothstep(6.,60.,height));
   }
   // The colour of every painted blade: from blue-green to yellow, some straw,
   // and in the gaps the brown of old cuttings.

@@ -1955,11 +1955,13 @@ export function* joining(
   /**
    * Whether sets that were filled again are taken over now. All of them change together, with a
    * choice for the eye. One that serves two pictures would draw what stood in their places before.
-   * Whoever else looks, and the sun, gets them as they are now, and then the eye chooses anew.
+   * Mirrors and the sun are drawn before it and wait with it, or it would have to choose anew. They get
+   * them as they are now where nobody walks.
    */
   function fills(camera: T.Camera) {
-    if (!isEye(camera)) return true
-    const { matrixWorldInverse: view, projectionMatrix: projection } = camera
+    const eye = isEye(camera) ? camera : others > 20 || probe?.mirrorsFill ? undefined : walker
+    if (!eye) return true
+    const { matrixWorldInverse: view, projectionMatrix: projection } = eye
     return !views?.eye.serves({ view: view.elements, projection: projection.elements })
   }
   // Send a part of the table up again. Each line goes by itself.
@@ -2180,6 +2182,8 @@ export function* joining(
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
   const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture)
+  // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
+  const tooMany = 12e6
   // The last picture of which much was too rough.
   let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
@@ -2701,7 +2705,7 @@ export function* joining(
       start.finish()
       frames++
       if (frames % 50 === 0) forgetOld()
-      if (travellers.size) travel(casting || fills(camera))
+      if (travellers.size) travel((casting && isEye(camera)) || fills(camera))
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       visitor ??= camera
       chosen = camera
@@ -2742,7 +2746,8 @@ export function* joining(
             // shows less than one that is wrong. So up to three shares more are taken in. The same
             // while the eye rests, since an uneven picture shows only when it moves. A walk always
             // has some that are too rough, and gets half a share to stay even.
-            const { rough = 0, seen = 0 } = views?.eye.told ?? {}
+            const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
+            if (store) store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
             const more =
               !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
