@@ -32,6 +32,24 @@ test('One picture that stood still changes little for those after it', () => {
   assert.ok(one(8) < 1.2)
 })
 
+test('Pictures in time allow more step by step, and one that is late halves it', () => {
+  let now = 0
+  const budget = budgetOf(() => now)
+  const after = (ms) => {
+    now += ms
+    budget.begin()
+    return budget.gives()
+  }
+  assert.equal(after(0), 1)
+  assert.equal(after(17), 1.5)
+  for (let i = 0; i < 9; i++) after(17)
+  assert.equal(budget.gives(), 4)
+  assert.equal(after(33), 2)
+  assert.equal(after(33), 1)
+  assert.equal(after(60), 1)
+  assert.equal(after(17), 1.5)
+})
+
 test('What is left of a picture falls as it works, down to the least', () => {
   let now = 0
   const budget = budgetOf(() => now)
