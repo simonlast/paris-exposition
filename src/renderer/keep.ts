@@ -271,6 +271,9 @@ export function levelAgain(
 }
 
 const one = new T.Matrix4()
+const side = new T.Vector3()
+// Half of what the widest window shows across, and ten degrees more.
+const widest = Math.PI / 3
 function* placesOf(mesh: T.Mesh, shape: Place[]): Generator<Place> {
   const { matrixWorld } = mesh
   const at = ({ box, across, up, more }: Place, matrix: T.Matrix4) => {
@@ -454,6 +457,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let walked = false
   let unlock = () => {}
   const door = new Promise<void>((done) => (unlock = done))
+  // What hung beside or behind the first view. Whoever turns to one of them waits no longer.
+  const outside = new Set<Kept>()
   // Pictures that came small and are being fetched in full.
   const growing = new Map<T.Texture['source'], T.Texture>()
   // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
@@ -672,12 +677,32 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           return false
     return spots.length > 0
   }
+  // Whether all that a picture hangs on lies to the side of the gaze or behind it, beyond the edge of
+  // the widest window. Whoever turns there takes a moment, and by then it is on its way.
+  const aside = (kept: Kept, { x, y, z }: T.Vector3, gaze: T.Vector3) => {
+    const spots = (kept.spots ??= spotsOf(kept) ?? [])
+    for (let i = 0; i < spots.length; i += 4) {
+      const to = side.set(spots[i] - x, spots[i + 1] - y, spots[i + 2] - z)
+      const far = to.length(),
+        reach = spots[i + 3]
+      if (far <= reach || to.angleTo(gaze) - Math.asin(reach / far) < widest) return false
+    }
+    return spots.length > 0
+  }
+  const shows = ({ spots = [] }: Kept) => {
+    for (let i = 0; i < spots.length; i += 4) {
+      ball.center.fromArray(spots, i)
+      ball.radius = spots[i + 3]
+      if (view.intersectsSphere(ball)) return true
+    }
+    return false
+  }
   // How many pictures stay small because all they hang on is far away.
   let remote = 0
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
   // that hang nowhere yet. Those that come later get some time to be hung.
-  function settle(eyes: T.Vector3[], focal: number, all: boolean) {
+  function settle(eyes: T.Vector3[], focal: number, all: boolean, gaze?: T.Vector3) {
     const now = performance.now()
     remote = 0
     const lacking: { map: T.Texture; lack: number; wait: boolean }[] = []
@@ -709,7 +734,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         // A size between the two comes as for any picture that is on the card (`fetch`).
         if (needed > 0 && !all) continue
       }
-      lacking.push({ map, lack, wait: judged || !late })
+      // The door doesn't wait for what nobody sees through it.
+      const hidden = all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
+      if (hidden) outside.add(kept)
+      lacking.push({ map, lack, wait: !hidden && (judged || !late) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
     const waited: Promise<void>[] = []
@@ -737,10 +765,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /**
    * Before the first picture: fetch in full what the opening view can show, and all
-   * that cannot be judged. `focal` is that of `step`, in pixels.
+   * that cannot be judged. `focal` is that of `step`, in pixels. With a `gaze`, what is far
+   * to the side of it or behind comes once the door is open.
    */
-  async function open(eye: T.Vector3, focal: number) {
-    const waited = settle([eye], focal, true)
+  async function open(eye: T.Vector3, focal: number, gaze?: T.Vector3) {
+    const waited = settle([eye], focal, true, gaze)
     // Those that stay small for now have been measured. The rest is there.
     for (const { on } of found.values()) on.clear()
     parts.prepare()
@@ -987,6 +1016,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       across.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
+    if ([...outside].some(shows)) {
+      outside.clear()
+      unlock()
+    }
     settle(eyes, focal, false)
     line.judged()
     arrivals()
@@ -1039,6 +1072,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     open,
     walked() {
       walked = true
+      outside.clear()
       unlock()
     },
     look: (root: T.Object3D) => inOneGo(looking(root)),

@@ -122,7 +122,7 @@ async function listOf(probe, begun, most) {
     return [...some].sort((a, b) => a - b)
   }
   // How many times rougher than anyone may see it is without each step, or without what stands on it.
-  // Nobody has turned round yet as the door opens, so what stands behind them counts half: a third of the
+  // Nobody has turned round yet as the door opens, so what stands behind them counts a quarter: a third of the
   // list is only for that. It comes in the first second behind the door, that which is off most first.
   const missedBy = ({ shape }, steps) => {
     const by = new Map(steps.map((s) => [s, 0]))
@@ -133,7 +133,7 @@ async function listOf(probe, begun, most) {
     }
     for (const s of steps) {
       const { seen, around } = without(shape, s)
-      pass(s, Math.max(seen / soft, around / (2 * coarse)))
+      pass(s, Math.max(seen / soft, around / (4 * coarse)))
     }
     return steps.map((s) => +by.get(s).toPrecision(3))
   }

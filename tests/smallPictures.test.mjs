@@ -417,3 +417,54 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   assert.deepEqual(asked.sort(), ['far', 'near'])
   assert.equal(starting.size, 0)
 })
+
+// Last, as the frames that it draws take what the tests above count.
+test('The door does not wait for full pictures behind the visitor, who gets them on turning round', async (t) => {
+  const fetched = []
+  // Behind the open door a picture goes to the card with the frames, of which there are none here.
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(url)
+    if (url === 'behind') return new Promise(() => {})
+    return { ok: true, blob: async () => url }
+  })
+  globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture() {},
+    ...targets,
+  }
+  const scene = new T.Scene()
+  for (const [name, z] of [
+    ['before', -5],
+    ['behind', 5],
+    // Its middle lies behind as well, but it reaches round to the front.
+    ['beside', 0.5],
+  ]) {
+    const map = new T.Texture({ width: 256, height: 256, close() {} })
+    map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3, colour: true })
+    starting.set(map.source, { map, since: performance.now() })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshStandardMaterial({ map }))
+    wall.position.z = z
+    scene.add(wall)
+  }
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  await kept.open(new T.Vector3(), 900, new T.Vector3(0, 0, -1))
+  assert.deepEqual(fetched.sort(), ['before', 'beside'])
+  const camera = new T.PerspectiveCamera()
+  const look = async () => {
+    camera.updateMatrixWorld(true)
+    for (let i = 0; i < 6; i++) kept.step(camera, 900)
+    await new Promise((done) => setTimeout(done, 20))
+  }
+  await look()
+  assert.ok(!fetched.includes('behind'))
+  camera.rotation.y = Math.PI
+  await look()
+  assert.ok(fetched.includes('behind'))
+})
