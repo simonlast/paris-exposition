@@ -12,7 +12,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await arrive(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file(`./${name}.webp`))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -23,13 +23,7 @@ async function strip(name: string) {
 // Only the green of the broad marks is read. The other three channels carry a scan of
 // floated plaster, so that it costs no picture of its own: tone, slope to the right and
 // slope upwards. See tools/plaster_scan.py.
-async function trowelled(marks: HTMLCanvasElement, linear: Uint8Array) {
-  const response = await arrive(file('./south/plaster-scan.webp'))
-  if (!response.ok) throw Error('Cannot load the plaster')
-  const strip = await createImageBitmap(await response.blob(), {
-    colorSpaceConversion: 'none',
-    premultiplyAlpha: 'none',
-  })
+function trowelled(marks: HTMLCanvasElement, linear: Uint8Array, plaster: ImageBitmap) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
@@ -40,7 +34,7 @@ async function trowelled(marks: HTMLCanvasElement, linear: Uint8Array) {
   const packed = new Uint8Array(size * size * 4)
   const [broad, tone, right, up] = [
     square(marks, 0, marks.width),
-    ...[0, 1, 2].map((k) => square(strip, k, size)),
+    ...[0, 1, 2].map((k) => square(plaster, k, size)),
   ]
   for (let i = 0; i < packed.length; i += 4) {
     packed[i] = (tone[i] * tone[i]) / 255 + 0.5
@@ -48,7 +42,7 @@ async function trowelled(marks: HTMLCanvasElement, linear: Uint8Array) {
     packed[i + 2] = right[i]
     packed[i + 3] = up[i]
   }
-  strip.close()
+  plaster.close()
   const wear = new T.DataTexture(packed, size, size)
   wear.magFilter = T.LinearFilter
   wear.minFilter = T.LinearMipmapLinearFilter
@@ -62,7 +56,9 @@ async function trowelled(marks: HTMLCanvasElement, linear: Uint8Array) {
 // See tools/surfaces.py for the sources.
 export async function loadFacade() {
   const stone = loadScans('./south/stone-scans.webp')
-  const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
+  const [colour, relief, plaster] = await Promise.all(
+    ['bridge/facade', 'bridge/facade-relief', 'south/plaster-scan'].map(strip),
+  )
   const canvas = document.createElement('canvas')
   canvas.width = 3 * size
   canvas.height = size
@@ -97,7 +93,7 @@ export async function loadFacade() {
   ctx.globalAlpha = 0.5
   ctx.setTransform(0, 1, 1, 0, 0, 0)
   coat()
-  const wear = await trowelled(canvas, linear)
+  const wear = trowelled(canvas, linear, plaster)
   wear.wrapS = wear.wrapT = T.RepeatWrapping
   colour.close()
   relief.close()

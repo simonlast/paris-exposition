@@ -34,6 +34,7 @@ for (const name of [
     'paris',
     'trees',
     'crowns',
+    'crowding',
     'depth',
     'library',
     'steps',
@@ -64,7 +65,7 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
     'assets/outlook.worker-1-_45678.js',
   ])
-  assert.equal(next.length, 16)
+  assert.equal(next.length, 17)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
   const shaders = { type: 'asset', fileName: 'assets/shaders-82026d45ba06-12345678.json' }
   assert.ok(startOf({ ...bundle, shaders }).first.includes(shaders.fileName))

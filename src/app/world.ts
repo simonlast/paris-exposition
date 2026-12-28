@@ -315,6 +315,8 @@ export async function world(
     )
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
+  // The shade of the whole fair, asked for early: the first pictures need it, and the line is half empty now.
+  const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -447,7 +449,6 @@ export async function world(
   await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -461,6 +462,29 @@ export async function world(
     sun,
     madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
   )
+  // The squares that the first pictures want in full come meanwhile too. For that the map has to know how
+  // it lies, and the eye where it stands. The first picture sets both anew.
+  if (madeShade && opening) {
+    sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
+    drawSite(renderer, true)
+    camera.position.set(opening.x, eyeLevel(opening), opening.z)
+    camera.rotation.set(opening.pitch * rad, -opening.yaw * rad, 0, 'YXZ')
+    camera.aspect = canvas.clientWidth / canvas.clientHeight || 1
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    const seen = shadeInView(
+      site.uniforms,
+      walkLight.sun.clone().normalize(),
+      new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      ),
+      camera.position,
+    )
+    const near = seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
+    madeShade.expect([
+      ...new Set([...shadeAround(site.uniforms, camera.position, 48), ...near.map(({ i }) => i)]),
+    ])
+  }
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
     () => detailSun.update(renderer, scene, sun, true),
@@ -959,14 +983,14 @@ export async function world(
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.only([...shadeClose(), ...first.map(({ i }) => i)])
+      site.only([...shadeClose(), ...first.map(({ i }) => i)], doorShut ? Infinity : 1)
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
           site.map,
           site.squares(),
           seen.map(({ i }) => i),
-          doorShut ? 4 : 1,
+          doorShut ? Infinity : 1,
         )
     }
     // The large map gets its shapes a part at a time, once the view has its own.
@@ -1197,11 +1221,11 @@ export async function world(
   const doorWaits = () => plain(0.01)
   // The card answers a few pictures later.
   const answers = 5
-  // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
-  // there, no photograph is shown, so one that is opened asks for it.
+  // The light of rooms far from the gate comes last, with the open air far off as fine as it is
+  // stored, and the door doesn't wait for it. Until it is there, no photograph is shown, so one that is opened asks for it.
   let roomsLit = !fromTheGate || !lightFar
   const lightRooms = async () => {
-    await again(() => moreBounce(renderer, bounce, lightFar))
+    await again(() => moreBounce(renderer, bounce, lightFar, () => !shown))
     roomsLit = true
     window.dispatchEvent(new Event('picture'))
   }
@@ -1218,6 +1242,8 @@ export async function world(
     // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
     // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
     const begun = performance.now()
+    // For how many pictures the leaves have had their own light.
+    let leafy = 0
     const broken = () => {
       const told = joined?.told()
       return !told || told.rough > 0.02 * told.seen
@@ -1228,6 +1254,7 @@ export async function world(
       let n = 0
       for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
+        leafy = leavesDark ? 0 : leafy + 1
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
@@ -1253,12 +1280,10 @@ export async function world(
     // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
     // green. A few pictures more, so that nothing of the change is left to see.
     const since = performance.now()
-    let used = 0
     const dim = () => {
-      used = leavesDark ? 0 : used + 1
       // What the large map shows is enough until the crisp shadows are whole.
       const lacks = farShadeLacks || (!(fromTheGate && shadeStands()) && !!joined?.shadeLacks())
-      return performance.now() - since < 6000 && (used < 5 || lacks)
+      return performance.now() - since < 6000 && (leafy < 5 || lacks)
     }
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
