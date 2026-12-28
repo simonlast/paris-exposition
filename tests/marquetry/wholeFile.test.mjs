@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { shelf } from '../../src/marquetry/shelf.ts'
-import { atOnce, fetchHead, inTwo, thenInTwo, wholeFile } from '../../src/marquetry/wholeFile.ts'
+import {
+  atOnce,
+  fetchHead,
+  inTwo,
+  lasting,
+  thenInTwo,
+  wholeFile,
+} from '../../src/marquetry/wholeFile.ts'
 
 function disk() {
   let bytes = new Uint8Array(0)
@@ -200,4 +207,63 @@ test('a file goes on coming while nobody reads yet', async () => {
   assert.equal(ended, 'enough')
   const broken = atOnce(new ReadableStream({ pull: () => Promise.reject(Error('gone')) }))
   await assert.rejects(all(broken), /gone/)
+})
+
+/** A line that breaks after so many bytes each time, and once doesn't answer at all. */
+function breaking(t, every, parts = true) {
+  t.mock.method(console, 'warn', () => {})
+  const asked = []
+  const bring = async (_, { headers } = {}) => {
+    const [, first = 0, last = file.length - 1] =
+      /(\d+)-(\d*)/.exec(new Headers(headers).get('Range') ?? '') ?? []
+    asked.push(Number(first))
+    if (asked.length === 2) throw TypeError('Failed to fetch')
+    let at = parts ? Number(first) : 0
+    const end = Math.min(at + every, 1 + Number(last || file.length - 1))
+    const body = new ReadableStream({
+      pull(out) {
+        if (at < end) return out.enqueue(file.slice(at, (at = Math.min(end, at + 100_000))))
+        if (end === 1 + Number(last || file.length - 1)) out.close()
+        else out.error(TypeError('network error'))
+      },
+    })
+    return new Response(body, { status: parts && headers ? 206 : 200 })
+  }
+  return { asked, bring }
+}
+test('A large file that breaks off goes on where it stopped', async (t) => {
+  const { asked, bring } = breaking(t, 1_000_000)
+  const body = await wholeFile('a', undefined, {}, lasting(bring, [0, 0, 0]))
+  assert.deepEqual(await all(body), file)
+  assert.equal(asked.length, 4)
+  assert.ok(asked[2] > 800_000 && asked[3] > 1_600_000)
+  // Not for ever, and not for whoever stopped it.
+  await assert.rejects(all(await wholeFile('a', undefined, {}, lasting(breaking(t, 1e5).bring, [0]))))
+  const gone = breaking(t, 1_000_000)
+  await assert.rejects(
+    all(await wholeFile('a', undefined, { signal: AbortSignal.abort() }, lasting(gone.bring, [0]))),
+  )
+  assert.equal(gone.asked.length, 1)
+})
+test('Also with a server that knows nothing of parts, and from the middle of a file', async (t) => {
+  const { bring } = breaking(t, file.length, false)
+  let broke = false
+  const once = async (url, init) => {
+    if (broke) return bring(url, init)
+    broke = true
+    await bring(url, init)
+    const start = new ReadableStream({
+      pull: (out) =>
+        out.sent
+          ? out.error(TypeError('network error'))
+          : ((out.sent = 1), out.enqueue(file.slice(0, 5000))),
+    })
+    return new Response(start)
+  }
+  assert.deepEqual(await all((await lasting(once, [0, 0])('a')).body), file)
+  const part = breaking(t, 1_000_000)
+  const headers = { Range: 'bytes=700000-2299999' }
+  const answer = await lasting(part.bring, [0, 0])('a', { headers })
+  assert.equal(answer.status, 206)
+  assert.deepEqual(await all(answer.body), file.slice(700_000, 2_300_000))
 })
