@@ -141,36 +141,58 @@ async function countWays() {
   const list = join(folder, 'first/steps.json')
   writeFileSync(list, JSON.stringify({ ...JSON.parse(readFileSync(list)), behind }))
 }
+/** The lists that a count adds to. Without a card also the one that is kept. */
+const lists = () =>
+  [join(folder, 'first/steps.json'), ...(card ? [] : [join(drawnBefore, 'first.json')])].filter((file) =>
+    existsSync(file),
+  )
+const add = (change) => {
+  for (const list of lists()) {
+    const told = JSON.parse(readFileSync(list))
+    writeFileSync(list, JSON.stringify({ ...told, ...change(told) }))
+  }
+}
 /**
- * Finds the pictures that hang only on what nobody sees from the entrance, for the door not to wait
- * for them (coveredPage.js). Where things stand decides, so this needs no card, only a few minutes
- * without one: `node tools/makeFirst.mjs --covered`.
+ * Finds what nobody sees from the entrance, for the door not to wait for it (coveredPage.js): the pictures
+ * that hang only there, and the shapes that stand only there, further off than one walks in a moment, and
+ * throw no shadow on anything one sees. Those come once they show, as all that is not at the gate. Where
+ * things stand decides, so this needs no card, only a quarter of an hour without one:
+ * `node tools/makeFirst.mjs --covered`.
  */
 async function countCovered() {
-  const lists = [
-    join(folder, 'first/steps.json'),
-    ...(card ? [] : [join(drawnBefore, 'first.json')]),
-  ].filter((file) => existsSync(file))
-  const needed = lists.flatMap((file) => {
+  const needed = lists().flatMap((file) => {
     const { pictures = [], covered = [] } = JSON.parse(readFileSync(file))
     return [...pictures, ...covered]
   })
   // The page keeps its own shapes for this, so it needs none of the library's.
   process.env.MARQUETRY = ''
-  const covered = await open(`window.needed = ${JSON.stringify(needed)}`, {
+  const told = await open(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
     ...{ module: '/tools/coveredPage.js', word: 'covered', search: 'core=0' },
-  }).catch((error) => say(`The door waits for covered pictures too. ${error.message}`))
+  }).catch((error) => say(`The door waits for what nobody sees too. ${error.message}`))
   process.env.MARQUETRY = '1'
-  if (!covered) return
-  for (const list of lists) {
-    const told = JSON.parse(readFileSync(list))
+  if (!told) return
+  const { covered, hidden } = told
+  add(({ pictures, covered: before = [] }) => ({
     // One that has come into view since the last count is needed again.
-    const pictures = [...new Set([...told.pictures, ...(told.covered ?? [])])]
-      .filter((name) => !covered.includes(name))
-      .sort()
-    writeFileSync(list, JSON.stringify({ ...told, pictures, covered }))
-  }
+    pictures: [...new Set([...pictures, ...before])].filter((name) => !covered.includes(name)).sort(),
+    covered,
+  }))
   say(`${covered.length} pictures hang only on what nobody sees from the gate`)
+  process.env.WITHOUT_FIRST = '1'
+  const found = await open(`${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`, {
+    module: '/tools/unseenPage.js',
+  }).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
+  delete process.env.WITHOUT_FIRST
+  if (!found) return
+  const unseen = new Set(found.unseen)
+  add(({ steps }) => ({
+    steps: steps.filter(([, , mark]) => !unseen.has(mark && library.where(mark)?.[0])),
+  }))
+  say(`${unseen.size} of ${found.of} shapes neither show from the gate nor stand near it`)
+  const list = join(folder, 'first/steps.json')
+  if (!existsSync(list)) return
+  const { steps, ...rest } = JSON.parse(readFileSync(list))
+  await write({ ...rest, steps: steps.map(([head, some, , much]) => [head, some, much]) })
 }
 /** Both lists in one. */
 function joined(one, other) {
