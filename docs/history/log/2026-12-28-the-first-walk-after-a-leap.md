@@ -12,6 +12,8 @@ What fits is the number of dots. The scene goes down to half of them only after 
 - The same in flight. No picture counts while a place is still coming, as before. (At first pictures in flight were left out, and one that began with a leap kept all its dots: 40 ms a picture in place of 23.)
 - Everywhere else the rule stays two rounds of 40. In a burst while something loads some pictures are quick: with 16 late ones of 40 the bridge, the entrance and the avenue once went down, which is less than half.
 
+Whoever leaps from a place that went down begins with all dots again. Before, the slow pictures of Moser's garden kept the bridge at half of them.
+
 ## Open
 
 On the Mac mini the first walk at Moser goes down at picture 21 and has 68 late pictures in place of 99. The bridge, the entrance and the avenue keep their dots, the avenue with 12 slow ones of 20 closely. The flight is to be timed again.

@@ -54,11 +54,17 @@ test('more dots in motion where there is time, from the next time one sets off, 
 })
 test('where the card falls behind for long, half the dots are drawn, and all again some way on', () => {
   const stages = stagesOf()
-  const walk = (ms, from, many = 80, at = { x: 0, z: 0 }) => {
-    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, at)
+  let at = 0
+  const walk = (ms, from, many = 80) => {
+    for (let i = 0; i < many; i++) stages.took(ms(i), from + 18 * i, { x: at, z: 0 })
     return stages.stage()
   }
-  const setsOff = (now, x) => (stages.setsOff(1512, 982, 2, now, { x, z: 0 }), stages.stage())
+  // Sets off again after a walk to there.
+  const setsOff = (now, x) => {
+    for (; at < x; at++) stages.took(17, now, { x: at, z: 0 })
+    stages.setsOff(1512, 982, 2, now, { x, z: 0 })
+    return stages.stage()
+  }
   assert.equal(drawnAt(stages.stage()), 1)
   assert.equal(
     walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
@@ -84,7 +90,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
   walk(() => 17, 43_000)
   assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
   assert.equal(setsOff(51_000, 16), 1)
-  walk(() => 21, 52_000, 120, { x: 16, z: 0 })
+  walk(() => 21, 52_000, 120)
   assert.equal(stages.stage(), 0)
   walk(() => 17, 55_000)
   assert.equal(setsOff(60_000, 36), 0, 'twice as far after it failed')
@@ -117,6 +123,13 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
   assert.equal(
     garden.walk(() => 22, 20, 125, 4000),
     0,
+  )
+  // Whoever leaps from there to another place has all dots from the first picture.
+  garden.setsOff(5000, 300)
+  assert.equal(garden.stages.stage(), 1)
+  assert.equal(
+    garden.walk(() => 16.7, 60, 300, 5000),
+    1,
   )
   // A burst while something loads has quick pictures too, and one without a leap is no reason either.
   const bridge = make()
