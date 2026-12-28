@@ -1418,9 +1418,9 @@ const species = {
         length: 0.06,
         width: 0.023,
         upright: 1.05,
-        dark: [0.042, 0.07, 0.024],
-        fresh: [0.125, 0.16, 0.05],
-        tip: [0.14, 0.107, 0.05],
+        dark: [0.036, 0.042, 0.025],
+        fresh: [0.088, 0.09, 0.05],
+        tip: [0.125, 0.085, 0.052],
       }),
     reach: 4.6,
     near: 13,
@@ -1440,8 +1440,8 @@ const species = {
         leaves: 13,
         length: 0.1,
         width: 0.036,
-        dark: [0.03, 0.055, 0.024],
-        fresh: [0.085, 0.135, 0.04],
+        dark: [0.028, 0.037, 0.021],
+        fresh: [0.07, 0.083, 0.044],
         bare: 0.08,
         upright: 0.85,
       }),
@@ -1487,8 +1487,8 @@ const species = {
         leaves: 10,
         length: 0.044,
         width: 0.021,
-        dark: [0.036, 0.054, 0.024],
-        fresh: [0.105, 0.14, 0.052],
+        dark: [0.056, 0.076, 0.038],
+        fresh: [0.15, 0.182, 0.08],
         bare: 0.27,
         upright: 0.75,
         bark: [0.06, 0.05, 0.04],
@@ -1532,12 +1532,12 @@ const species = {
         spread: 0.24,
         leaders: 2,
         shoots: 4,
-        leaves: 8,
-        length: 0.08,
-        width: 0.027,
-        dark: [0.05, 0.072, 0.033],
-        fresh: [0.13, 0.165, 0.068],
-        tip: [0.21, 0.25, 0.1],
+        leaves: 11,
+        length: 0.062,
+        width: 0.023,
+        dark: [0.072, 0.096, 0.047],
+        fresh: [0.17, 0.203, 0.09],
+        tip: [0.25, 0.285, 0.125],
         bare: 0,
         upright: 1,
         depth: 0.4,
@@ -1560,9 +1560,9 @@ const species = {
         leaves: 19,
         length: 0.042,
         width: 0.018,
-        dark: [0.05, 0.075, 0.034],
-        fresh: [0.12, 0.17, 0.055],
-        tip: [0.21, 0.19, 0.1],
+        dark: [0.046, 0.058, 0.034],
+        fresh: [0.09, 0.098, 0.056],
+        tip: [0.15, 0.13, 0.08],
         bare: 0.06,
         upright: 0.85,
       }),
@@ -1641,7 +1641,8 @@ const species = {
     forms: 2,
   },
   // The close bushy row on Pomone's terraces: blunt leaves to the foot, upright,
-  // and here and there a dull pink flower. A45587S and A47152S.
+  // and here and there a dull pink flower. A45587S and A47152S. Dark olive, a third as
+  // bright as the sunlit wall under it (A47096S).
   garland: {
     grow: (w: Weave) =>
       shrub(w, {
@@ -1652,9 +1653,9 @@ const species = {
         leaves: 13,
         length: 0.056,
         width: 0.034,
-        dark: [0.05, 0.07, 0.032],
-        fresh: [0.15, 0.185, 0.08],
-        tip: [0.2, 0.225, 0.1],
+        dark: [0.024, 0.03, 0.017],
+        fresh: [0.058, 0.063, 0.037],
+        tip: [0.095, 0.1, 0.06],
         bare: 0.04,
         upright: 0.85,
         sag: 0.02,
@@ -2954,7 +2955,7 @@ function beddingMaterial(clock: { value: number }) {
           reflectedLight.directSpecular*=1.-.7*turf;
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
+          reflectedLight.directDiffuse*=mix(vec3(1.),1.15*mix(vec3(1.2),vec3(1.,1.1,.97),kept),turf)*mix(vec3(1.),vec3(1.,1.1,1.),kept*blade);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
@@ -2964,6 +2965,8 @@ function beddingMaterial(clock: { value: number }) {
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
+        // Leaves in shade get more of the sky than the sum gives them: clipped box and privet are
+        // .4 to .6 as bright as the lawn beside them (A47891, A45638S), and were .2 to .25.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
@@ -2972,7 +2975,7 @@ function beddingMaterial(clock: { value: number }) {
           // The cells of the traced light know the shade inside a bush already, so less of its own is laid over
           // them. Leaves as traced (docs/soft-light.md), flowers darker than that, or their heads turn flat and milky.
           float leafTraced=petal>.5 ? 1.15*leafHollow : blade>.35 ? mix(.65,1.35,open) : .8*leafHollow;
-          reflectedLight.indirectDiffuse*=mix(mix(leafOwn,leafTraced,kept)*mix(vec3(.89,1.02,.77),vec3(1.),open)*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(leafOwn,leafTraced,kept)*mix(vec3(.89,1.02,.77),vec3(1.),open)*mix(vec3(1.),vec3(1.,1.05,.8),kept*blade),mix(vec3(1.6,1.5,1.2),vec3(1.25,1.3,.95),kept)*vec3(1.5,1.6,1.5)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
