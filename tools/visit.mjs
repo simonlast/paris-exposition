@@ -14,6 +14,8 @@ export async function visit({
   say,
   width = 1280,
   height = 800,
+  // The card draws. With `core=0` nothing has to, and every shape stays with the page.
+  search = 'gpu&core=new',
   fine = 1,
   keep,
   // After so many milliseconds without an answer it gives up.
@@ -61,7 +63,7 @@ export async function visit({
         body: `<!doctype html><title>${word}</title><canvas id="view" style="width:${width}px;height:${height}px"></canvas>`,
       }),
     )
-    await page.goto(server.resolvedUrls.local[0] + 'visit.html?gpu&core=new')
+    await page.goto(server.resolvedUrls.local[0] + `visit.html?${search}`)
     const late = new Promise((_, reject) => {
       if (limit)
         setTimeout(() => reject(Error(`No answer from the page after ${limit / 1000} s`)), limit).unref()

@@ -420,12 +420,12 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
 })
 
 // Last, as the frames that it draws take what the tests above count.
-test('The door does not wait for full pictures behind the visitor, who gets them on turning round', async (t) => {
+test('The door does not wait for full pictures that are covered or behind the visitor, who gets them on turning round', async (t) => {
   const fetched = []
   // Behind the open door a picture goes to the card with the frames, of which there are none here.
   t.mock.method(globalThis, 'fetch', async (url) => {
     fetched.push(url)
-    if (url === 'behind') return new Promise(() => {})
+    if (['behind', 'covered'].includes(url)) return new Promise(() => {})
     return { ok: true, blob: async () => url }
   })
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
@@ -440,6 +440,8 @@ test('The door does not wait for full pictures behind the visitor, who gets them
   const scene = new T.Scene()
   for (const [name, z] of [
     ['before', -5],
+    // It stands behind the first, and a list tells so.
+    ['covered', -6],
     ['behind', 5],
     // Its middle lies behind as well, but it reaches round to the front.
     ['beside', 0.5],
@@ -455,7 +457,7 @@ test('The door does not wait for full pictures behind the visitor, who gets them
   scene.updateMatrixWorld(true)
   const kept = keepPictures(renderer)
   kept.look(scene)
-  await kept.open(new T.Vector3(), 900, new T.Vector3(0, 0, -1))
+  await kept.open(new T.Vector3(), 900, new T.Vector3(0, 0, -1), new Set(['covered']))
   assert.deepEqual(fetched.sort(), ['before', 'beside'])
   const camera = new T.PerspectiveCamera()
   const look = async () => {
@@ -464,10 +466,10 @@ test('The door does not wait for full pictures behind the visitor, who gets them
     await new Promise((done) => setTimeout(done, 20))
   }
   await look()
-  assert.ok(!fetched.includes('behind'))
+  assert.ok(!fetched.includes('behind') && !fetched.includes('covered'))
   camera.rotation.y = Math.PI
   await look()
-  assert.ok(fetched.includes('behind'))
+  assert.ok(fetched.includes('behind') && fetched.includes('covered'))
 })
 
 test('Who walks up to a picture that was tiny from the gate sees its small version, and then the full one', async (t) => {

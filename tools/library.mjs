@@ -112,7 +112,8 @@ export function firstFile() {
 }
 /**
  * What else was found out for the first view: `pictures` that it needs in full, by name, how
- * often others may be `halved` for it, and which ways of drawing come `behind` the door. An old
+ * often others may be `halved` for it, and which ways of drawing come `behind` the door, and
+ * which pictures are `covered`, as nobody sees from there what they hang on. An old
  * list does no harm.
  */
 export const firstNeeds = (what) => {
@@ -169,7 +170,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const covered = []\nexport const places = []'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -298,6 +299,7 @@ export function library() {
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first, outlines }\n' +
         `export const pictures = ${JSON.stringify(firstNeeds('pictures'))}\n` +
+        `export const covered = ${JSON.stringify(firstNeeds('covered'))}\n` +
         (rough
           ? `import roughShade from ${JSON.stringify(rough + '?url&no-inline')}\n`
           : 'const roughShade = ""\n') +
