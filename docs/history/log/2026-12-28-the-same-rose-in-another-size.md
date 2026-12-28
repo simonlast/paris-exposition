@@ -10,3 +10,7 @@ Whoever jumped to [[A45494]] right after the door opened saw the roses in the ba
 - **Size:** 1.15 MB more at the very end of the file of outlines, which comes once the door is open. What comes before is the same.
 - **Checked:** the tied rose was drawn alone at each step. At its coarsest it is one large triangle on a stick, with what now comes along it has its stake, leaves and heads. The file was made from a whole library here, and both roses of the basin are in it, which were lost before. The jump itself has to come from the Mac mini.
 - **Open:** 553 shapes in the lists of places have really changed. Newer lists for everything made the files too large, so `tools/mendPlaces.mjs` adds only what is missing, what is missed most first, up to 3 MB a place. Tried here with older lists: all that is missed more than six times has room in the middle place.
+
+## Afterwards: the 24 places that have a file
+
+The Mac mini made new lists for those on release 55.53. Taken whole, the file of the middle place would grow from 27 to 50 MB. `mendPlaces.mjs` took 344 shapes from them and left the rest as it was: 28 MB in the middle, 59 instead of 58 at most, and the first picture 11.3 for 10.2 MB. The near arch of [[A45494]] is in its list now, it was in none before. The other 265 places keep their old lists.
