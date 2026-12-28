@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { startOf, startsWith } from '../tools/startsWith.mjs'
+import { withEarly } from '../src/loading/early.ts'
+import { opening, treeFile } from '../tools/packedFiles.mjs'
+import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -32,6 +34,7 @@ for (const name of [
     'paris',
     'trees',
     'crowns',
+    'crowding',
     'depth',
     'library',
     'steps',
@@ -45,6 +48,10 @@ for (const name of [
   'basis_transcoder-12345678.js',
 ])
   bundle['assets/' + name] = { type: 'asset', fileName: 'assets/' + name }
+const built = 'gantDisplay reliefs cloth laliqueCeiling curtains delza-daylight architecture'.split(' ')
+for (const name of built) bundle[name] = { type: 'asset', fileName: `assets/${name}-1_-45678.bin` }
+// Every file of public/ with a mark.
+const contents = () => new Proxy({}, { get: () => '0123456789' })
 
 test('the page names all that an ordinary visit runs, and nothing else', () => {
   const { modules, first, next } = startOf(bundle)
@@ -58,7 +65,7 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
     'assets/outlook.worker-1-_45678.js',
   ])
-  assert.equal(next.length, 16)
+  assert.equal(next.length, 17)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
   const shaders = { type: 'asset', fileName: 'assets/shaders-82026d45ba06-12345678.json' }
   assert.ok(startOf({ ...bundle, shaders }).first.includes(shaders.fileName))
@@ -71,7 +78,7 @@ test('a helper with a new name stops the build', () => {
 
 test('the page asks for its first script only once', () => {
   const html = '<script type="module" src="./assets/index-12345678.js"></script>'
-  const { handler } = startsWith().transformIndexHtml
+  const { handler } = startsWith(contents).transformIndexHtml
   const tags = handler(html, { bundle })
   assert.deepEqual(
     tags.map((tag) => tag.attrs?.href),
@@ -79,4 +86,48 @@ test('the page asks for its first script only once', () => {
   )
   // The development server has no bundle.
   assert.equal(handler(html, {}), undefined)
+})
+
+test('the page asks for what the scene is built from where the scene will', () => {
+  const { handler } = startsWith(contents).transformIndexHtml
+  const said = (bundle) => handler('', { bundle }).at(-1).children
+  assert.match(said(bundle), /"\.\/assets\/cloth-1_-45678\.bin"/)
+  assert.ok(said(bundle).includes(String.raw`/^(localhost|127\.0\.0\.1|\[::1\])$/`))
+  assert.match(said(bundle), /"\.\/city\/houses\.bin\?0123456789"/)
+  // Not before the entrance hangs in pictures, which would come a second later.
+  assert.match(said(bundle), /hung = done.*\n.*const scene = opened\.then/)
+  assert.throws(() => sceneIn(bundle, {}), /public\/city\/houses/)
+  const { cloth: _, ...lacks } = bundle
+  assert.throws(() => sceneIn(lacks, contents()), /cloth/)
+
+  const file = treeFile()
+  file.configResolved({ root: process.cwd(), command: 'build' })
+  file.load(file.resolveId('virtual:trees'))
+  assert.throws(() => said(bundle), /trees-\w+\.bin is not in the build/)
+  const fileName = `assets/${/(trees-\w+)\.bin$/.exec(opening.trees)[1]}-1_-45678.bin`
+  assert.ok(said({ ...bundle, trees: { type: 'asset', fileName } }).includes(`["./${fileName}"]`))
+  process.env.SHAPES = 'https://shapes.example.org/'
+  const away = said(bundle)
+  assert.match(away, /\["https:\/\/shapes\.example\.org\/\w{20}\.bin"\]/)
+  assert.match(away, /"https:\/\/shapes\.example\.org\/assets\/cloth-1_-45678\.bin"/)
+  assert.match(away, /"https:\/\/shapes\.example\.org\/public\/city\/houses-0123456789\.bin"/)
+  delete process.env.SHAPES
+  opening.trees = undefined
+})
+
+test('what the page asked for early is read from memory, and once', async () => {
+  const url = 'https://shapes.example.org/a.bin'
+  globalThis.location = { href: 'https://example.org/' }
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const read = async (from) => (from.startsWith('blob:') ? (await fetch(from)).text() : 'asked anew')
+  assert.equal(await withEarly(url, read), 'trees')
+  assert.equal(await withEarly(url, read), 'asked anew')
+  // One that did not come, or can't be read, is asked for in the usual way.
+  globalThis.early = { [url]: Promise.resolve(undefined) }
+  assert.equal(await withEarly(url, read), 'asked anew')
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const refuses = async (from) => (assert.ok(!from.startsWith('blob:')), 'asked anew')
+  assert.equal(await withEarly(url, refuses), 'asked anew')
+  delete globalThis.early
+  delete globalThis.location
 })

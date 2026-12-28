@@ -313,18 +313,18 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
   // The only ones that are wanted for now, if not all are.
-  let only: Set<number> | undefined
+  let only: Set<number> | undefined,
+    atOnce = 1
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
     x: x * siteSize,
     y: (parts[part].from + y * parts[part].height) * siteSize,
     size: siteSize / parts[part].wide,
   })
-  /** Fetch what is nearest, and write one tile a frame. */
+  /** Fetch what is nearest, and write one tile a frame, or more behind a shut door. */
   function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
     filled = performance.now()
-    const next = come.shift()
-    if (next) {
+    for (const next of come.splice(0, atOnce)) {
       write(renderer, map, square(tiles[next.i]), next.depths)
       spent(next.depths.buffer)
       asked[next.i] = true
@@ -566,8 +566,14 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     /** Whether all it still lacks comes from files, by itself. */
     fromFiles: () => !!written,
     step,
-    /** Fetch no other tiles from the files until this is called again without any. */
-    only: (some?: number[]) => void (only = some && new Set(some)),
+    /**
+     * Fetch no other tiles from the files until this is called again without any, and write so many of
+     * them with each frame.
+     */
+    only(some?: number[], most = 1) {
+      only = some && new Set(some)
+      atOnce = most
+    },
     map,
     squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
   }

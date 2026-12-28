@@ -1,3 +1,4 @@
+import { closeBy } from '../plants/closeBy.ts'
 import { worn } from '../renderer/worn.ts'
 import { clear as openGarden } from '../places/outer/ploquinPlan.ts'
 import { lineCutting } from '../places/outer/quayLinePlan.ts'
@@ -947,13 +948,16 @@ export function* landscape(
       ...(Math.abs(t.x + 70.8) < 0.3 && laneElms[Math.round(t.z)]),
     }
   }
-  const near = (list: Planting[], t: Planting) =>
-    list.some((c) => Math.abs(c.x - t.x) <= 5 && Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  // Whether none of a list stands within five metres.
+  const farFrom = (list: Planting[]) => {
+    const around = closeBy(list, 5, ({ x, z }) => [x, z])
+    return (t: Planting) => !around(t.x, t.z).some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  }
   // The measured rows replace the estimated trees that stood among them.
   const drawn = [...coursTrees(), ...outerTrees]
   yield
   const measured = [
-    ...northTrees().filter((t) => !near(drawn, t)),
+    ...northTrees().filter(farFrom(drawn)),
     ...coursTrees(),
     ...forecourtTrees(),
     ...palaisTrees(),
@@ -968,7 +972,10 @@ export function* landscape(
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
     ...measured,
-    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+    ...canopyTrees()
+      .filter((t) => !outerClearing(t.x, t.z))
+      .filter(farFrom(measured))
+      .filter(farFrom(fitted)),
   ]
   // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
   // hung over its painted niche (A46198) and its ring of pillars (A45538).
@@ -984,20 +991,21 @@ export function* landscape(
     openGarden(t.x, t.z)
   const kept = trees
     .concat(quayRoadTrees, ministryShrubs)
-    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t))
+    .filter(farFrom(cours))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   yield
-  trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
+  trees.splice(0, trees.length, ...trees.filter(farFrom(pontGrove)), ...pontGrove)
   yield
-  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z)).filter(farFrom(trees)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
-  trees.splice(0, trees.length, ...trees.filter((t) => !near(concordeRow, t)), ...concordeRow)
+  trees.splice(0, trees.length, ...trees.filter(farFrom(concordeRow)), ...concordeRow)
   trees.push(...ledgeTrees)
   yield
   trees.push(
-    ...parkTrees().filter(
-      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t) && !near(trees, t),
-    ),
+    ...parkTrees()
+      .filter((t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t))
+      .filter(farFrom(trees)),
   )
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

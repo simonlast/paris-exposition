@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { gunzipSync } from 'node:zlib'
-import { clothKind, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
+import { clothKind, hands, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
 import { squeeze, unsqueeze } from '../src/kit/flags/squeeze.ts'
 import { fly, flown, hoistFlags, sheets } from '../src/kit/flags/index.ts'
 import { designs } from '../src/kit/flags/bunting.ts'
@@ -11,9 +11,19 @@ import { moment, stretch } from '../src/kit/flags/breeze.ts'
 import { kinds, quiet } from '../tools/flags/kinds.mjs'
 
 const file = gunzipSync(readFileSync(new URL('../src/kit/flags/cloth.bin', import.meta.url)))
-keepCloth(unpackCloth(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)))
+const packed = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)
+keepCloth(unpackCloth(packed))
 const eye = new T.Vector3(0, 1.6, 0)
 const poses = (scene) => scene.children.flatMap((m) => [...m.geometry.attributes.beat.array])
+
+test('Flags · those who share the unpacking bring every kind once', () => {
+  const parts = Array.from({ length: hands }, (_, hand) => unpackCloth(packed, hand))
+  const names = parts.flatMap((part) => part.map(([name]) => name))
+  assert.deepEqual(names.sort(), Object.keys(kinds).sort())
+  const sizes = parts.map((part) => part.reduce((sum, [, { places }]) => sum + places.length, 0))
+  assert.ok(Math.max(...sizes) < 1.2 * Math.min(...sizes), 'One has far more to do than another')
+  for (const [name, kind] of parts.flat()) assert.deepEqual(kind.places, clothKind(name).places, name)
+})
 
 test('Flags · every kind is baked at the size its poles are made for', () => {
   for (const [name, [long, hoist, away]] of Object.entries(sheets)) {

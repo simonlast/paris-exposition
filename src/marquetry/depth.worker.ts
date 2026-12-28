@@ -1,4 +1,4 @@
-import { smoothDepth, unpackDepth } from './depth.ts'
+import { unpackDepth } from './depth.ts'
 import { fetcher } from './files.ts'
 
 // Fetches squares of a shadow map that was made when the site was built. With `among` the file has
@@ -14,7 +14,7 @@ async function oneOf(url: string, [i, many]: [i: number, many: number]) {
   const all = await files.get(url)!
   const size = all.length / many,
     long = Math.sqrt(size / 2)
-  return smoothDepth(unpackDepth(all.subarray(i * size, (i + 1) * size), long), long)
+  return unpackDepth(all.subarray(i * size, (i + 1) * size), long)
 }
 self.onmessage = async ({ data: { id, url, among } }: MessageEvent<Ask>) => {
   const post = (answer: Answer, move: Transferable[] = []) =>

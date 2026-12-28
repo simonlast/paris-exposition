@@ -28,25 +28,44 @@ const wideOf = (m: ArrayLike<number>, o: number) =>
 // How many tiles lie nearer than the end of each step at most, wherever somebody stands. They are
 // counted for squares of the ground, with whatever is as near as that from anywhere in one.
 const square = 3
-function mostAt(plots: T.InstancedMesh[]) {
+export function mostAt(plots: T.InstancedMesh[]) {
   const reach = close + 2 * Math.max(...plots.map(({ boundingSphere }) => boundingSphere!.radius))
+  // Where each tile lies and how wide it is, in squares.
+  const tiles: number[] = []
+  let [west, north, east, south] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { instanceMatrix, count } of plots)
+    for (let o = 0; o < 16 * count; o += 16) {
+      const m = instanceMatrix.array
+      const [x, z] = [m[o + 12] / square, m[o + 14] / square]
+      tiles.push(x, z, wideOf(m, o))
+      west = Math.min(west, x)
+      east = Math.max(east, x)
+      north = Math.min(north, z)
+      south = Math.max(south, z)
+    }
   return [...steps.slice(1), reach].map((end) => {
-    const found = new Map<number, number>()
+    let far = 0
+    for (let n = 0; n < tiles.length; n += 3)
+      far = Math.max(far, (end + roots * tiles[n + 2] + slack) / square)
+    const [left, top] = [Math.floor(west - far), Math.floor(north - far)]
+    const wide = Math.floor(east + far) - left + 1
+    const found = new Uint32Array(tiles.length ? wide * (Math.floor(south + far) - top + 1) : 0)
     let most = 0
-    for (const { instanceMatrix, count } of plots)
-      for (let o = 0; o < 16 * count; o += 16) {
-        const m = instanceMatrix.array
-        const [x, z] = [m[o + 12] / square, m[o + 14] / square]
-        const far = (end + roots * wideOf(m, o) + slack) / square
-        for (let i = Math.floor(x - far); i <= x + far; i++)
-          for (let j = Math.floor(z - far); j <= z + far; j++) {
-            if (Math.hypot(Math.max(i - x, 0, x - i - 1), Math.max(j - z, 0, z - j - 1)) >= far) continue
-            const key = i * 65536 + j
-            const many = (found.get(key) ?? 0) + 1
-            found.set(key, many)
-            if (many > most) most = many
-          }
+    for (let n = 0; n < tiles.length; n += 3) {
+      const x = tiles[n],
+        z = tiles[n + 1],
+        far = (end + roots * tiles[n + 2] + slack) / square
+      for (let i = Math.floor(x - far); i <= x + far; i++) {
+        const dx = Math.max(i - x, 0, x - i - 1)
+        const across = far * far - dx * dx
+        for (let j = Math.floor(z - far); j <= z + far; j++) {
+          const dz = j > z ? j - z : z > j + 1 ? z - j - 1 : 0
+          if (dz * dz >= across) continue
+          const many = ++found[(j - top) * wide + i - left]
+          if (many > most) most = many
+        }
       }
+    }
     return most
   })
 }

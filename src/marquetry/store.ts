@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { drawnOf, type Cut, type Lot } from './drawn.ts'
+import { drawnOf, needs, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
@@ -368,6 +368,15 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** The same, but for the last touch of a place's file (drawn.ts). */
+    lacks: () =>
+      asked.length + came.length + away > 0 ||
+      coming.some(({ lots, next }) => lots.some((_, n) => n >= next && needs(lots, n, 1))),
+    /** Whether some of a place's file has not come yet. */
+    arrives: () => coming.some(({ of }) => !!of),
+    /** Whether a shape of a place's file still lacks what the first complete picture of it has. */
+    begins: () =>
+      coming.some(({ of, lots, next }) => !!of && lots.some((_, n) => n >= next && needs(lots, n))),
     /** Whether anything is on its way that this one asked for. */
     brings: (who: string) =>
       came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
