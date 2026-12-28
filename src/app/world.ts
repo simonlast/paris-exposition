@@ -211,7 +211,20 @@ export async function world(
   ])
   const begins = Promise.all([surfaces, few])
   begins.then(begun, begun)
-  const growing = few.then(() => there('trees', withEarly(treesURL, grownTrees)))
+  // The head of the page asks for them too, and mostly they are here by then. What comes behind them needs
+  // only the line, and doesn't wait until they are read.
+  let brought = () => {}
+  const behindTrees = new Promise<void>((done) => (brought = done))
+  const growing = few.then(() =>
+    there(
+      'trees',
+      withEarly(treesURL, (url) => {
+        if (url !== treesURL) brought()
+        return grownTrees(url)
+      }),
+    ),
+  )
+  growing.then(brought, brought)
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
     loadReliefs(),
@@ -220,7 +233,7 @@ export async function world(
   void there('reliefs and cloth', fair)
   const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = there('statues', loadSculpture(opening, lightStatues))
-  const behind = <R>(get: () => Promise<R>) => growing.then(() => get())
+  const behind = <R>(get: () => Promise<R>) => behindTrees.then(() => get())
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
