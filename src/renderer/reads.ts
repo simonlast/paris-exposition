@@ -39,12 +39,21 @@ function closed(text: string, from: number) {
   }
   return text.slice(from, at - 1)
 }
-// Without the functions that call one of their own arguments by this name.
-function without(text: string, name: string) {
-  const own = new RegExp(`\\w+\\s*\\(([^(){}]*sampler\\w*\\s+${name}\\b[^(){}]*)\\)\\s*\\{`)
+// Without the functions that call one of their own arguments by this name. Looked for from the argument
+// on: from the name of the function on, every word of the text would be one to try.
+export function without(text: string, name: string) {
+  const own = new RegExp(`sampler\\w*\\s+${name}\\b[^(){}]*\\)\\s*\\{`, 'g')
   for (let found = own.exec(text); found; found = own.exec(text)) {
+    let open = found.index - 1
+    while (open >= 0 && !'(){}'.includes(text[open])) open--
+    let from = open
+    while (/\s/.test(text[from - 1] ?? '')) from--
+    const end = from
+    while (/\w/.test(text[from - 1] ?? '')) from--
+    if (text[open] !== '(' || from === end) continue
     const start = found.index + found[0].length
-    text = text.slice(0, found.index) + text.slice(start + closed(text, start).length + 1)
+    text = text.slice(0, from) + text.slice(start + closed(text, start).length + 1)
+    own.lastIndex = from
   }
   return text
 }
