@@ -503,12 +503,15 @@ function porchGable(f: Form) {
         if (Math.hypot(p, q - arch.y) > arch.r + 0.15 && q > beam + 0.03) pebble(p, q, 0.028)
       }
     }
-    for (let i = 0; i < 5; i++) pebble(s * (arch.r + 0.12 + i * 0.09), beam + 0.05, 0.028)
+    for (let i = 0; i < 5; i++) {
+      pebble(s * (arch.r + 0.12 + i * 0.09), beam + 0.05, 0.028)
+      if (i > 1) pebble(s * (arch.r + 0.08 + i * 0.09), beam + 0.135, 0.026)
+    }
   }
-  // It is dark behind the round light: boards close the little roof before the plaster of the high gable.
+  // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
   f.board([0, 1, 0], () => {
     f.use('oak', dark, 0.6)
-    const foot = arch.y + arch.r + 0.05
+    const foot = beam
     const half = (slope(0) - foot) / small.fall
     f.slab(
       [
@@ -528,7 +531,7 @@ function porchGable(f: Form) {
   for (const s of [-1, 1])
     for (const x of [1.12, 2.0]) {
       const y = small.ridge - 0.28 - small.fall * x
-      const [wide, high, r] = [0.13, 0.25, 0.1]
+      const [wide, high, r] = [x > 1.5 ? 0.1 : 0.13, 0.25, 0.1]
       // From the inner upper corner down round the inner lower one.
       const edge: P[] = [
         [-wide, y],
@@ -539,7 +542,8 @@ function porchGable(f: Form) {
       const line = edge.map(([u, v]) => [s * (x + u), v])
       if (s < 0) line.reverse()
       f.board([0, 0, 1], () => {
-        f.use('oak', honey, 0.95)
+        // The lower ones lie in the shade of the eaves.
+        f.use('oak', x > 1.5 ? dark : honey, x > 1.5 ? 1.25 : 0.88)
         f.slab(line, z, small.front - 0.03 - z, [], true)
       })
     }
@@ -1161,12 +1165,12 @@ function doors(f: Form) {
         })
       }
       // Turned rings held between the bars, as pale as they are (A47139).
-      f.use('oak', 0x928264)
+      f.use('oak', honey, 0.86)
       for (let i = 0; i < 4; i++)
         for (const y of [0.19, 0.62, 1.02, 1.42, 1.82, 2.22, h - 0.215]) {
           const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
           f.at(x, y + (y > 0.5 && y < 2.3 ? (i % 2) * 0.12 : 0), 0, 0, () =>
-            f.slab(round(0, 0, 0.063, 20), -0.011, 0.022, [round(0, 0, 0.042, 18)], true),
+            f.slab(round(0, 0, 0.06, 20), -0.009, 0.018, [round(0, 0, 0.045, 18)], true),
           )
         }
     })
