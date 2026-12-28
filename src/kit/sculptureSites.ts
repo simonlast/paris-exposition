@@ -17,7 +17,6 @@ import { frames, toSite } from '../places/albert/plan.ts'
 import { tousCasts } from '../places/albert/tousCasts.ts'
 import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
-import { drop as moserDrop, origin as moser, ring as ring43 } from '../places/outer/moserPlan.ts'
 import { outer } from '../places/outer/plan.ts'
 import { seal } from '../world/seal.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
@@ -868,13 +867,14 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
-    // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S.
+    // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S;
+    // his slab lies there too (`faun` in places/outer/moserPlan.ts).
     name: 'Jardin Moser · Gilded faun',
     cast: 'moser-faun',
     stuff: 'leafGold',
-    x: moser.x + ring43.faun.x,
-    y: ring43.high + ring43.faun.thick - moserDrop,
-    z: moser.z + ring43.faun.z,
+    x: 154.48,
+    y: 0.215,
+    z: -183.424,
     facing: 90,
   },
   {
@@ -1093,8 +1093,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
-  // Pose and outline hold, chest, elbows, knees and hooves do not yet.
-  ...(ring43.faun.waits ? ['moser-faun'] : []),
+  // Pose and outline hold, chest, elbows, knees and hooves do not yet. His slab comes with him.
+  'moser-faun',
   // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
   'greber-herm',
   'sweden-triton',

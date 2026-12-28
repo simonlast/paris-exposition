@@ -4,6 +4,7 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { bush, cone, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { earth, heap } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
+import { sites } from '../../kit/sculptureSites.ts'
 import { addJet } from '../../renderer/jets.ts'
 import { random } from '../../plants/weave.ts'
 import {
@@ -213,7 +214,7 @@ function water(f: Form) {
   }
   // The gilded faun's slab is a yellower stone than the rim.
   const { faun } = ring
-  if (!faun.waits) {
+  if (sites.some((s) => s.cast === 'moser-faun')) {
     f.use('stone', 0xc6b98f)
     f.box(faun.x, high, faun.z, faun.long, faun.thick, faun.wide, 0.004)
     // A plain pier bears the slab where it leaves the rim. No photograph shows it: inferred.
