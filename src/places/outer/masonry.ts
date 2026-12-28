@@ -1,12 +1,19 @@
 import { Color, Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
+import { noise } from '../cours/marble.ts'
 
 // Rough stones for the corners and feet of the regional houses.
 const limestone = [0xd6cebd, 0xcdc4b1, 0xdcd5c5, 0xc7beab, 0xd1c8b6]
 // Crowds the points of a line towards its two ends.
 const ease = (t: number) => Math.sin((t * Math.PI) / 2) * 0.75 + t * 0.25
+// Light and dark on old stone, by the hand and by the thumb, each about nought.
+export const grain = (x: number, y: number, seed: number) => [
+  noise(x * 6 + seed, y * 7, seed) - 0.5,
+  0.6 * noise(x * 19, y * 23 + seed, seed) + 0.4 * noise(x * 31 + seed, y * 27, seed) - 0.5,
+]
 // A stone left rough from the hammer: a few broad facets, blunt at the edges, with no
-// two alike. The front lies on z = 0 of the current frame and bulges out of it.
+// two alike. The front lies on z = 0 of the current frame and bulges out of it. `mottle` paints
+// the grain of an old block on it, light and dark by the thumb and by the hand, on a finer net.
 export function rubble(
   f: Form,
   x: number,
@@ -16,9 +23,11 @@ export function rubble(
   out = 0.018,
   back = 0.12,
   colours = limestone,
+  mottle = 0,
 ) {
-  const nx = Math.max(3, Math.round(w / 0.075)),
-    ny = Math.max(3, Math.round(h / 0.075))
+  const cell = mottle ? 0.035 : 0.075
+  const nx = Math.max(3, Math.round(w / cell)),
+    ny = Math.max(3, Math.round(h / cell))
   const [a, b, c] = [f.random() * 9, f.random() * 9, f.random() * 9]
   const round = 0.012 + 0.02 * f.random()
   const at = (i: number, j: number): XYZ => {
@@ -45,13 +54,28 @@ export function rubble(
       .cross(new Vector3(u[0] - d[0], u[1] - d[1], u[2] - d[2]))
       .normalize()
   }
-  f.use('stone', colours[Math.floor(f.random() * colours.length)], f.vary(0.06))
+  const [colour, light] = [colours[Math.floor(f.random() * colours.length)], f.vary(0.06)]
+  f.use('stone', colour, light)
+  const paint = new Color(colour).multiplyScalar(light)
+  const tone = ([px, py, pz]: XYZ): XYZ => {
+    const [hand, thumb] = grain(px, py, a + b + c)
+    // Dirt stays where the face falls back to the joint.
+    const rim = 1 - Math.min(1, pz / (0.7 * out))
+    const k = Math.max(0.3, 1 + mottle * (0.6 * hand + 1.1 * thumb - 0.4 * rim))
+    return [paint.r * k, paint.g * k, paint.b * k]
+  }
   for (let j = 0; j < ny; j++)
     for (let i = 0; i < nx; i++) {
       const [p, q, r, s] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
       const [np, nq, nr, ns] = [normal(i, j), normal(i + 1, j), normal(i + 1, j + 1), normal(i, j + 1)]
-      f.tri(p, q, r, [np, nq, nr])
-      f.tri(p, r, s, [np, nr, ns])
+      if (mottle) {
+        const [tp, tq, tr, ts] = [p, q, r, s].map(tone)
+        f.tri(p, q, r, [np, nq, nr], undefined, [tp, tq, tr])
+        f.tri(p, r, s, [np, nr, ns], undefined, [tp, tr, ts])
+      } else {
+        f.tri(p, q, r, [np, nq, nr])
+        f.tri(p, r, s, [np, nr, ns])
+      }
     }
   // Sides back into the wall.
   const ring: XYZ[] = []
