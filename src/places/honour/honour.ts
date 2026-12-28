@@ -26,8 +26,14 @@ const staff = 0xe2e5e7,
   glassy = 0xe6d9b8
 // The screens are a greyer coat than the towers: the bright ribs send back about
 // six tenths of what the frame round them does in A47920, half in A46137S.
-const screen = new Color(silver).multiplyScalar(0.53).getHex()
-const shaded = new Color(screen).multiplyScalar(lightKept ? 0.75 : sidesLight).getHex()
+const screen = new Color(silver).multiply(new Color(0.46, 0.45, 0.425)).getHex()
+// Inside the openings A47920 is a warm dusty brown, a quarter as bright as the ribs, never black.
+// Light that is kept by the surfaces comes out far too low between such narrow ribs.
+const dusty = new Color(1, 0.93, 0.82)
+const shaded = new Color(screen)
+  .multiply(dusty)
+  .multiplyScalar(lightKept ? 1.9 : sidesLight)
+  .getHex()
 const { inner, pitch, run } = honourGate
 
 export const honour = () => finish('coat', gate)
