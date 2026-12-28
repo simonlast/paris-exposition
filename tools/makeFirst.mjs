@@ -110,11 +110,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, behind } = told
+    const { pictures, halved, behind } = told
     if (told.of === of)
-      return { steps: told.steps.map(([head, some, , much]) => [head, some, much]), pictures, behind }
+      return {
+        steps: told.steps.map(([head, some, , much]) => [head, some, much]),
+        ...{ pictures, halved, behind },
+      }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, behind }
+    if (steps) return { steps, pictures, halved, behind }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -150,9 +153,13 @@ function joined(one, other) {
     const some = [...mine.keys()].sort((a, b) => a - b)
     return [head, some, some.map((s) => mine.get(s))]
   })
-  return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort() }
+  // As fine as either needed it.
+  const halved = { ...one.halved }
+  for (const [name, times] of Object.entries(other.halved))
+    halved[name] = Math.min(times, halved[name] ?? Infinity)
+  return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
 }
-async function write({ steps, pictures = [], behind = [] }) {
+async function write({ steps, pictures = [], halved = {}, behind = [] }) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -173,6 +180,7 @@ async function write({ steps, pictures = [], behind = [] }) {
       laid: laidAs(),
       file,
       pictures,
+      halved,
       behind,
       steps: steps.map(([head, some, much]) => [head, some, marks.get(head), much]),
     }),

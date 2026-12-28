@@ -111,10 +111,11 @@ export function firstFile() {
   if (file && existsSync(join(early, file))) return join(early, file)
 }
 /**
- * What else was found out for the first view: `pictures` that it needs in full, by name, and which
- * ways of drawing come `behind` the door. An old list does no harm.
+ * What else was found out for the first view: `pictures` that it needs in full, by name, how
+ * often others may be `halved` for it, and which ways of drawing come `behind` the door. An old
+ * list does no harm.
  */
-const firstNeeds = (what) => {
+export const firstNeeds = (what) => {
   const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
     existsSync(file),
   )
