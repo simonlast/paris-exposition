@@ -107,8 +107,7 @@ test('Where a visit begins, nobody waits for the last touch', async () => {
   assert.ok(first.length && second.length)
   const some = [lot(first, [], 0), lot(second, first, 1), lot(fine, rough, 2)]
   const { drawn, part } = await open(await writeDrawn(some, MeshoptEncoder, (bytes) => bytes))
-  assert.ok(firstRound(drawn) <= firstRound(drawn, 1))
-  assert.equal(firstRound(drawn, 1), Math.max(...drawn.get(7)[1].chunks.map(([part]) => part)))
+  assert.equal(firstRound(drawn), Math.max(...drawn.get(7)[0].chunks.map(([part]) => part)))
   // Each round comes when it is let go.
   const come = []
   const go = [0, 1, 2].map((i) => new Promise((done) => (come[i] = done)))

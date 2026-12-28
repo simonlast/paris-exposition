@@ -48,8 +48,6 @@ export type Answer =
   | Known
   /** Of the file of the place with that number a first complete picture is there. */
   | { complete: number }
-  /** And one that is good enough to be shown. */
-  | { enough: number }
   /** All of it is there, or won't come. */
   | { there: number }
   /** The first file as the page can read it at once. */
@@ -298,9 +296,6 @@ async function goTo(place: string, of: number, later = false) {
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
-    const shown = firstRound(all.drawn, 1)
-    if (shown >= 0) await all.part(shown)
-    post({ enough: of })
     await all.whole
   } catch (error) {
     // Its shapes come block by block.

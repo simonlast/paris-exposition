@@ -121,12 +121,12 @@ export const needs = (lots: Lot[], n: number, round = 0) =>
   // Without rounds, a shape with one lot may have nothing that is missed so much.
   lots[n].round === undefined ? round > 0 || (!n && lots.length > 1) : lots[n].round <= round
 
-/** With which part the first picture is complete, a little rougher than the full one, or that of `round`. */
-export function firstRound(drawn: Drawn, round = 0) {
+/** With which part the first picture is complete, a little rougher than the full one. */
+export function firstRound(drawn: Drawn) {
   let last = -1
   for (const lots of drawn.values())
     for (const [n, { chunks }] of lots.entries())
-      if (needs(lots, n, round)) for (const [part] of chunks) last = Math.max(last, part)
+      if (needs(lots, n)) for (const [part] of chunks) last = Math.max(last, part)
   return last
 }
 

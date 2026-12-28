@@ -252,7 +252,6 @@ export async function world(
       ...library,
       known: expected ?? apart.known,
       came: Promise.resolve(expected).then(apart.complete),
-      enough: Promise.resolve(expected).then(apart.enough),
       whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
       near: apart.near,
@@ -280,13 +279,11 @@ export async function world(
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
-  // It comes after the shapes, and until it is there the leaves have live light. At the gate the door waits
-  // for it too, but longer for the shapes, and their file takes the whole line.
-  let leavesDark = true,
-    goneIn = () => {}
-  const early = new Promise<void>((done) => (goneIn = done))
+  // It comes after the shapes of the first picture, and until it is there the leaves have live light. The
+  // door waits for it, so at the gate it goes before the last touch of the shapes.
+  let leavesDark = true
   const leavesLit = opened
-    .then((all) => (fromTheGate ? Promise.race([all?.enough, early]) : all?.came))
+    .then((all) => all?.came)
     .then(loadCrownLight)
     .catch((error) => console.warn('No light on the leaves', error))
     .finally(() => (leavesDark = false))
@@ -563,7 +560,6 @@ export async function world(
   const goesIn = () => !!meanwhile?.held?.() && stands && !joined?.store()?.begins()
   const full = unlessGone(Promise.all([sharp, filed])).then(() => void (filled = true))
   while (!filled && !goesIn()) await Promise.race([full, new Promise((done) => setTimeout(done, 50))])
-  goneIn()
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
