@@ -2267,6 +2267,7 @@ export function* joining(
       if (!store?.waits() || performance.now() > until) return
       // Where the next picture is about to begin, that one takes the rest in.
       if (!probe?.untimed && !budget.left(inTime, 0)) return
+      if (store.pressed()) eager = 1
       const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture * eager, 2]
       if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
@@ -2756,7 +2757,7 @@ export function* joining(
         // While nobody sees the pictures, none of them has to be on time.
         const comes =
           !!views && !probe?.shy && restedAt.equals(camera.matrixWorld) && isEye(camera) && unfinished()
-        eager = comes ? budget.gives() : 1
+        eager = comes && !store?.pressed() ? budget.gives() : 1
         if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {

@@ -133,25 +133,32 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
   )
   // Once may be from what was still loading. So whoever comes back begins with all, and where it is slow
   // again needs no slow pictures the next time.
-  garden.setsOff(6000, 110)
-  assert.equal(garden.stages.stage(), 1)
-  assert.equal(
-    garden.walk(() => 22, 20, 110, 6000, 0),
-    0,
-  )
-  garden.setsOff(7000, 300)
-  garden.walk(() => 16.7, 60, 300, 7000)
-  garden.setsOff(8000, 110)
-  assert.equal(garden.stages.stage(), 0)
+  const back = make()
+  back.walk(() => 16.7, 10, 0)
+  for (const [now, begins] of [
+    [1000, 1],
+    [3000, 1],
+    [5000, 0],
+  ]) {
+    back.setsOff(now, 100)
+    assert.equal(back.stages.stage(), begins)
+    back.walk(() => 22, 20, 100, now, 0)
+    assert.equal(back.stages.stage(), 0)
+    back.setsOff(now + 1000, 300)
+    assert.equal(back.stages.stage(), 1)
+    back.walk(() => 16.7, 10, 300, now + 1000)
+  }
+  back.setsOff(8000, 110)
+  assert.equal(back.stages.stage(), 0)
   // After a while all dots are tried there once more. Where they do after all, that is forgotten.
-  garden.walk(() => 16.7, 60, 110, 8000, 0)
-  garden.setsOff(80_000, 110)
-  assert.equal(garden.stages.stage(), 1)
-  garden.walk(() => 16.7, 60, 110, 80_000, 0)
-  garden.setsOff(90_000, 300)
-  garden.setsOff(91_000, 300)
-  garden.setsOff(92_000, 108)
-  assert.notEqual(garden.stages.stage(), 0)
+  back.walk(() => 16.7, 60, 110, 8000, 0)
+  back.setsOff(80_000, 110)
+  assert.equal(back.stages.stage(), 1)
+  back.walk(() => 16.7, 60, 110, 80_000, 0)
+  back.setsOff(90_000, 300)
+  back.setsOff(91_000, 300)
+  back.setsOff(92_000, 108)
+  assert.notEqual(back.stages.stage(), 0)
   // A burst while something loads has quick pictures too, and one without a leap is no reason either.
   const bridge = make()
   bridge.walk(() => 16.7, 10, 0)
