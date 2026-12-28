@@ -3,11 +3,12 @@
 //   npm run test:renderer -- webgpu       WebGPU draws what WebGL draws
 //   npm run test:renderer -- hard [name]  things added early, a full store, a lost card
 //   npm run test:renderer -- walkUp       fine ornament keeps its tone as one walks up to it
+//   npm run test:renderer -- fewerDots    fewer dots in motion, and all there on stopping
 // Without a name the first two run. What follows the name is handed on.
 import { spawnSync } from 'node:child_process'
 
 const [name, ...more] = process.argv.slice(2)
-const all = ['motion', 'webgpu', 'hard', 'walkUp']
+const all = ['motion', 'webgpu', 'hard', 'walkUp', 'fewerDots']
 if (name && !all.includes(name)) {
   console.error('Choose one of: ' + all.join(', '))
   process.exit(1)
