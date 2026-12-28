@@ -89,6 +89,8 @@ export interface Switches {
   // same dots with next to no work. `dull=unnamed` takes those without a name, `dull=all` all.
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
+  /** For timing: finish a dot for every triangle in it, and not once (once.ts). Set before the page opens. */
+  often?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean

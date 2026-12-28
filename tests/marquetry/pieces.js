@@ -15,8 +15,26 @@ const places = [
   ['pieces round the corner', -17, 1, -17, -1.6],
 ]
 
-export async function drawPieces(canvas, context, read, wait) {
+/**
+ * With `samples` it is drawn into a picture with so many a dot, as the eye's is, and then shown. That
+ * is for the finishes alone, without shadows and leaps.
+ */
+export async function drawPieces(canvas, context, read, wait, samples = 0) {
   const renderer = new T.WebGLRenderer({ canvas, context })
+  const target = samples && new T.WebGLRenderTarget(wide, high, { samples, type: T.HalfFloatType })
+  const show = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.MeshBasicMaterial({ map: target ? target.texture : null, depthTest: false }),
+  )
+  if (target) renderer.setRenderTarget(target)
+  const flat = new T.OrthographicCamera(-1, 1, 1, -1, -1, 1)
+  const render = (scene, camera) => {
+    renderer.render(scene, camera)
+    if (!target) return
+    renderer.setRenderTarget(null)
+    renderer.render(show, flat)
+    renderer.setRenderTarget(target)
+  }
   renderer.setSize(wide, high, false)
   const scene = new T.Scene()
   scene.background = new T.Color(0x88aacc)
@@ -25,11 +43,11 @@ export async function drawPieces(canvas, context, read, wait) {
   camera.layers.enable(3)
   const sun = new T.DirectionalLight(0xffffff, 2)
   sun.position.set(3, 5, 2)
-  sun.castShadow = true
+  sun.castShadow = !samples
   sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: -40, far: 60 })
   scene.add(camera, sun, new T.HemisphereLight(0xffffff, 0x445533, 1))
-  Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
+  Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: !samples })
 
   const stone = new T.MeshStandardMaterial({ color: 0xc08040 }),
     slate = new T.MeshStandardMaterial({ color: 0x4080c0, flatShading: true })
@@ -211,9 +229,9 @@ export async function drawPieces(canvas, context, read, wait) {
   }
   // As three.js draws it by itself.
   stand(places[0])
-  renderer.render(scene, camera)
+  render(scene, camera)
   const plain = Array.from(await read(wide, high))
-  renderer.shadowMap.needsUpdate = true
+  renderer.shadowMap.needsUpdate = !samples
 
   const joined = joinParts(renderer, scene, { fine: true })
   while (joined.send(48e6));
@@ -222,7 +240,7 @@ export async function drawPieces(canvas, context, read, wait) {
   const hidden = () => false
   const draw = () => {
     joined.prepare(camera, hidden, renderer.shadowMap.needsUpdate)
-    renderer.render(scene, camera)
+    render(scene, camera)
     joined.done()
   }
   // With its back to nearly everything a view needs little room. Once it turns round its lists
@@ -257,7 +275,7 @@ export async function drawPieces(canvas, context, read, wait) {
       draw()
       await wait()
       const recast = joined.recast()
-      if (recast) renderer.shadowMap.needsUpdate = true
+      if (recast) renderer.shadowMap.needsUpdate = !samples
       const short = k < 32 || recast || joined.store().waits() || joined.store().sent > from
       still = short ? 0 : still + 1
     }
@@ -278,7 +296,7 @@ export async function drawPieces(canvas, context, read, wait) {
     }
     // Only the card finds out which triangles show.
     const told = joined.told()
-    if (told) {
+    if (told && !samples) {
       const { triangles, showing, small } = told
       console.info(
         `${name}: ${Math.round(showing)} of ${Math.round(triangles)} triangles show, ${Math.round(small)} finished at their corners`,
@@ -287,6 +305,7 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
+  if (samples) return pictures
   // Who comes to another place sees all of it in the first picture, not only from the next on:
   // as much as if nothing was left out because it is hidden.
   const leap = async (all, from, to) => {
