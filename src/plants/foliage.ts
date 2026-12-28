@@ -41,10 +41,13 @@ async function loadBark(renderer: T.WebGLRenderer) {
   }
 }
 
-/** The trees as they were grown. `limbs` ends when workers have made their wood. */
-export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href) {
+/**
+ * The trees as they were grown. `limbs` ends when workers have made their wood. A file that leaves it out
+ * has it in `whole`, for a page to which nobody brings it.
+ */
+export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href, whole?: string) {
   const trees = await loadTrees(url)
-  return { trees, limbs: growLimbs(trees, limbsOf) }
+  return { trees, limbs: growLimbs(trees, limbsOf, whole) }
 }
 
 export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {

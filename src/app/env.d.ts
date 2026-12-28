@@ -36,10 +36,17 @@ declare module 'virtual:outlook' {
   export const way: import('../loading/outlook.worker').Way | undefined
 }
 
-// The grown trees, from tools/packedFiles.mjs.
+// The grown trees, from tools/packedFiles.mjs. In a build without their wood, which is in `whole`.
 declare module 'virtual:trees' {
   const url: string
+  export const whole: string | undefined
   export default url
+}
+
+// The light on the leaves in two files, from tools/packedFiles.mjs, or nothing while developing.
+declare module 'virtual:crowns' {
+  const parts: import('../light/crowns').CrownPart[]
+  export default parts
 }
 
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
