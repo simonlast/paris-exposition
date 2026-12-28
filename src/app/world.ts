@@ -67,6 +67,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
+import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
 import shelterURL from '../baked/shelter.bin?url'
@@ -951,7 +952,7 @@ export async function world(
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
     // plane, so move it forward or distant surfaces flicker through each other.
-    camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
+    camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
