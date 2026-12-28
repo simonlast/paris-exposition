@@ -138,22 +138,21 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
+    vec3 sum=vec3(0.),square=vec3(0.);
     float z=1.;
     // The scene may be drawn with fewer dots than the screen has.
     ivec2 deepest=textureSize(zBuffer,0)-1,under=ivec2(st*vec2(deepest+1));
-    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+     ivec2 p=clamp(at+ivec2(i,j),ivec2(0),last);
+     vec3 c=squeeze(texelFetch(drawn,p,0).rgb);
+     sum+=c;square+=c*c;
      z=min(z,texelFetch(zBuffer,clamp(under+ivec2(i,j),ivec2(0),deepest),0).x);
+    }
     vec3 was=cameFrom(st,z);
     vec2 u=was.xy;
     float part=freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
-    }
-    // Only a dot that keeps something of the pictures before asks what is around it.
-    vec3 sum=vec3(0.),square=vec3(0.);
-    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-     vec3 c=squeeze(texelFetch(drawn,clamp(at+ivec2(i,j),ivec2(0),last),0).rgb);
-     sum+=c;square+=c*c;
     }
     vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*1.25;
     vec3 old=squeeze(seen(u,vec2(last+1)));

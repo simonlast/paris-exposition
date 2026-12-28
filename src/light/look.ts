@@ -114,39 +114,27 @@ export const filmGLSL = `
    }
 `
 // The exposure rule on the graphics card, from 384 small spots of the frame: with every part counted the same (x),
-// and with the middle of the frame counting most, where one looks (y). It reads `spots`, which `spotGLSL` has
-// filled. `unit` is the brightness of ground of paint 1 under the open sky alone.
+// and with the middle of the frame counting most, where one looks (y). It reads `frame` and `zBuffer`. `unit` is
+// the brightness of ground of paint 1 under the open sky alone.
 // A step of ten centimetres under trees moves the sky between the leaves from spot to spot. So a spot counts by
 // how little sky it holds, and the brightest parts are read from a histogram with soft steps. When a spot was left
 // out for any sky at all, and one single spot was taken for the brightest part, the whole picture wavered by a tenth.
 const cells = 32
-/** How many spots lie side by side and one above the other. */
-export const spotGrid = [24, 16] as const
-const [aside, above] = spotGrid
-// Each spot is a dot of its own, so that the card reads many at once: how bright the frame is there (x), and
-// how much sky it holds (y). One dot that reads all of them has to wait for each.
-export const spotGLSL = `
-   vec2 spotSeen(vec2 u){
-    vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
-    float open=0.;
-    for(int k=0;k<4;k++)open+=.25*step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
-    return vec2(dot(textureLod(frame,u,log2(size.x)-6.).rgb,vec3(.2126,.7152,.0722)),open);
-   }
-`
 export const exposureGLSL = `
    vec2 lookExposures(float unit){
-    float sky=0.,land=0.;
+    vec2 size=vec2(textureSize(frame,0)),spot=vec2(1.,size.x/size.y)/256.;
+    float level=log2(size.x)-6.,sky=0.,land=0.;
     vec2 sum=vec2(0.),count=vec2(0.),heap[${cells + 1}];
     for(int k=0;k<${cells + 1};k++)heap[k]=vec2(0.);
-    for(int i=0;i<${aside * above};i++){
-     ivec2 at=ivec2(i%${aside},i/${aside});
-     vec2 u=(vec2(at)+.5)/vec2(${f(aside)},${f(above)}),seen=texelFetch(spots,at,0).xy;
-     float open=seen.y;
+    for(int i=0;i<384;i++){
+     vec2 u=(vec2(i%24,i/24)+.5)/vec2(24.,16.);
+     float open=0.;
+     for(int k=0;k<4;k++)open+=.25*step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
      sky+=open/4.;
      if(open==1.)continue;
-     float l=seen.x/unit,own=(1.-open)*(1.-open)*(1.-open);
+     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722))/unit,own=(1.-open)*(1.-open)*(1.-open);
      vec2 aside=(u-vec2(.5,.45))/vec2(.28,.3),worth=own*vec2(1.,.12+exp(-dot(aside,aside)));
-     land+=own/${f(aside * above)};
+     land+=own/384.;
      sum+=log(l+.01)*worth;count+=worth;
      // Twelve doublings of the light, from 2^-9 on.
      float place=clamp((log2(max(l,1e-6))+9.)*${f((cells - 1) / 12)},0.,${f(cells - 1.001)});
