@@ -110,6 +110,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
+import { focus } from '../renderer/focus.ts'
 import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -1357,6 +1358,7 @@ export async function world(
     const told = library && joined?.told()
     return !!told && told.plain > most * told.seen
   }
+  focus.lacks = () => plain()
   // Behind the first view's file only pieces of far things are missing. In a film of
   // everything behind the poster the picture looked the same without them, and they take seconds.
   // The gate's file has first what would be off by more than three dots (`shown` in tools/makeFirst.mjs).

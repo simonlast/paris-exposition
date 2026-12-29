@@ -21,6 +21,7 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
+import { focus, focusPull, softly } from './focus.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -297,6 +298,9 @@ export function contactPass() {
     // Which way up the last picture is drawn.
     over: { value: 1 },
     crisp: { value: 0 },
+    // How far each point is spread, in dots, and the picture at half its size and less (focus.ts).
+    spread: { value: 0 },
+    hazy: { value: null as T.Texture | null },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
     depth: { value: new T.Vector2() },
@@ -347,7 +351,8 @@ export function contactPass() {
       vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
-      fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
+      fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil,hazy;uniform float spread;
+   ${softly}
    uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
@@ -442,6 +447,13 @@ export function contactPass() {
      // And as much as it lacks where the scene has fewer dots than the picture.
      kept+=${lacking.toFixed(1)}*lacked;
      source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
+    }
+    if(spread>0.){
+     vec4 wide=softly(hazy,st,log2(max(1.,.5*spread)));
+     float soft=smoothstep(.3,2.,spread);
+     source=mix(source,wide.rgb,soft);
+     // The shade of corners is as soft.
+     shade=mix(shade>=0.?shade:shaded(),wide.a,soft);
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -746,12 +758,16 @@ export function contactPass() {
       // A click on the map flies at up to 900 m a second, and that is no jump.
       stood.distanceTo(camera.position) > 4 + 1000 * dt ||
       faced.angleTo(camera.quaternion) > 0.6
+    // From rest the last picture is long ago, and still nobody has gone farther since than in a tenth of a second.
+    if (dazzled && dt > 0 && stood.distanceTo(camera.position) > 4 + 1000 * Math.min(dt, 0.1))
+      pull.leap(time)
     then = time
     dazzled = true
     stood.copy(camera.position)
     faced.copy(camera.quaternion)
     uniforms.lapse.value = jumped ? -1 : dt
   }
+  const pull = focusPull()
   const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms)
   const larger = stretched()
@@ -901,6 +917,13 @@ export function contactPass() {
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
     uniforms.crisp.value = steady.crisp()
+    uniforms.spread.value = opens === 'eases' ? high * pull.spread(time, !!focus.lacks?.()) : 0
+    uniforms.hazy.value = uniforms.spread.value
+      ? pull.lay(renderer, uniforms.steady.value, wide, high)
+      : null
+    // One who rests gets pictures seldom.
+    if (uniforms.spread.value)
+      queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
     renderer.setRenderTarget(null)
     if (probe?.tells) {
       telling ??= teller(uniforms)

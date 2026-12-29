@@ -31,6 +31,8 @@ A finer step replaces the coarser pieces in one picture, and that would show as 
 - `steady.ts` holds what each dot showed before, followed back through the depth, and normally throws away what no longer fits. In those tiles it lets it fade. What still stands elsewhere, such as a post that one walks past, is told by its depth and thrown away as ever.
 - Light and shadow have no place of their own. They fade the same way over the whole picture, but only while the eye rests.
 
+After a leap the whole picture also begins a little soft and becomes sharp once (`src/renderer/focus.ts`), slower while anyone would still see something change. Never while walking or flying.
+
 It hides that a thing changes, never that it is missing: the four rules hold without it.
 
 ## Another shape for another distance
