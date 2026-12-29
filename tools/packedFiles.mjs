@@ -221,7 +221,10 @@ export function treeFile() {
     name: 'tree-file',
     configResolved(config) {
       root = config.root
-      building = config.command === 'build'
+      // Also for the page that hands its shapes over to be cut, and those that look for them among what was
+      // cut: other leaves than a visitor's would not be found, and the door would wait until each was cut anew.
+      building =
+        config.command === 'build' || process.env.READY_SHAPES === '1' || process.env.MARQUETRY === '1'
     },
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {

@@ -56,7 +56,7 @@ export async function handOver() {
       }
       console.info(`first: ${w} x ${h}, ${count(most)} steps`)
     }
-    list = await listOf(probe, begun, most)
+    list = { ...(await listOf(probe, begun, most)), uncut }
     if (!ever) return
     for (const [w, h] of windows) {
       Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` })
@@ -68,7 +68,10 @@ export async function handOver() {
     const { drawn, showed } = await window.shown.told()
     list.shows = { drawn, ever, standing: showed }
   }
-  const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
+  // What is not among the shapes that were cut the page cuts itself, and every visitor waits for that.
+  let uncut = 0
+  const missing = () => uncut++
+  const probe = { begin, end: none, frame: none, present: none, unseen: true, door, missing }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
