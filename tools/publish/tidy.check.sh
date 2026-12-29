@@ -29,8 +29,8 @@ paths=set()
 for f,b in text: paths|={x.decode() for x in re.findall(rb'(?:shapes|public|sculpture|paintings|assets|surfaces|light|plates)/[\w./-]+?\.(?:bin|webp|jpe?g|png|light|ktx2)',b)}
 lost=[p for p in paths if p not in keys and os.path.basename(p) not in own and p.split('/',1)[-1] not in keys]
 print(commit[:8],len(n),'hashes named, gone',len(gone),'| paths',len(paths),'neither here nor there',len(lost))
-for k in list(gone)[:6]: print('   hash',k)
-for p in sorted(lost)[:12]: print('   path',p)
+odd=sorted({k[1][-20:].decode() for k in gone if len(set(k[1][-20:]))>9})
+print('   not in the bucket, and random enough to be a name:',odd,[k for k in gone if k[1][-20:].decode() in odd][:8])
 P
 done < "$work/live"
 echo "Bucket:"; awk -F'\t' '{n++;s+=$2} $3>"2026-12-29T16:46"{l++;t+=$2} END{print n,"files",s/1e6,"MB; sent since the cleanup",l,t/1e6,"MB"}' "$work/there"
