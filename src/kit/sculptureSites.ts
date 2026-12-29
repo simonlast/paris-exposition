@@ -132,6 +132,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.5,
   },
+  // The three in the garden of the decorators' court: ochre, measured beside their pale plinths (A47983).
+  ochreStone: {
+    colour: 0xb09d7e,
+    bloom: 0xc4b396,
+    hollow: 0x705b42,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.5,
+    tooth: 0.0012,
+  },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
     colour: 0xc6c2ba,
@@ -629,6 +639,9 @@ export const toned = new Set<string>([
   'court-garland',
   'court-trunk',
   'court-door-right',
+  'court-garden-left',
+  'court-garden-middle',
+  'court-garden-right',
   'bernard-round-left',
   'bernard-round-middle',
   'bernard-round-right',

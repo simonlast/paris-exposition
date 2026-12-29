@@ -189,6 +189,7 @@ untouched.needsUpdate = true
 const unrained = new Set<Stuff>([
   'limestone',
   'warmStone',
+  'ochreStone',
   'coated',
   'terracotta',
   'staff',
