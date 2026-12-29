@@ -39,6 +39,15 @@ test('What most places miss comes first, and of that what they miss most', () =>
   assert.deepEqual(between, [1, 0, 4])
 })
 
+test('What everybody has comes again only where a finer step is written against it', () => {
+  // Step 3 replaces the piece that step 1 brings.
+  const own = library([[], [1, 1, 1, 1]])
+  const all = head()
+  all[words + 6 + 5 + 5 + 5 + 2] = 3 + 1
+  own.at = () => ({ head: all })
+  assert.deepEqual(sharedBy(own, [[[[1], [0, 1, 2, 3]]]], [[[1], [0, 1, 2]]]), [1, 1, 3])
+})
+
 test('It hands out what is missing, neighbours together, up to so many bytes', () => {
   const sizes = [[], [1, 1, 1, 1, 1, 1], [1, 1, 1]]
   const there = new Set(['1 2'])

@@ -1,4 +1,5 @@
 import { readPieces } from './file.ts'
+import { standing } from './drawn.ts'
 import type { openLibrary } from './library.ts'
 
 // What most places need of a library, so that it lies ready before somebody goes there. Whoever knows
@@ -17,31 +18,38 @@ const longest = 32
 
 /**
  * The blocks that places need, first those that are missed by most and most. `places` has for each the
- * steps of its shapes, by where these lie, and how many times rougher the view is without each.
+ * steps of its shapes, by where these lie, and how many times rougher the view is without each. `held`
+ * tells the same way what everybody has before. Only what a finer step is written against comes again.
  */
 export function sharedBy(
   library: Awaited<ReturnType<typeof openLibrary>>,
   places: [where: number[], steps: number[], much?: number[]][][],
+  held: [where: number[], steps: number[]][] = [],
 ): Shared {
   const sizes = library.packed
   const missed = new Map<string, { file: number; block: number; much: number }>()
+  const there = new Map(held.map(([where, steps]) => [where[0], new Set(steps)]))
   const heads = new Map<number, ReturnType<typeof readPieces>>()
   for (const shapes of places) {
     const here = new Map<string, { file: number; block: number; much: number }>()
     for (const [where, steps, much] of shapes) {
       if (!heads.has(where[0])) heads.set(where[0], readPieces(library.at(where).head))
-      const { at, begin } = heads.get(where[0])!
-      steps.forEach((s, i) => {
-        if (s + 1 >= begin.length) return
+      const pieces = heads.get(where[0])!
+      const { at, begin } = pieces
+      const has = there.get(where[0])
+      const by = new Map(steps.map((s, i) => [s, much?.[i] ?? 1]))
+      const lacks = steps.filter((s) => s + 1 < begin.length && !has?.has(s))
+      // Those that others stand on are missed as much as the one that is missed most.
+      const most = lacks.reduce((most, s) => Math.max(most, by.get(s)!), 1)
+      for (const s of has ? standing(pieces, lacks) : lacks)
         for (const [file, block] of library.blocksOf(where, at[begin[s]], at[begin[s + 1]])) {
           // The first file is there before all else.
           if (!file || !sizes[file]?.[block]) continue
           const name = `${file} ${block}`
           const one = here.get(name) ?? { file, block, much: 1 }
-          one.much = Math.max(one.much, much?.[i] ?? 1)
+          one.much = Math.max(one.much, has?.has(s) ? most : (by.get(s) ?? 1))
           here.set(name, one)
         }
-      })
     }
     for (const [name, one] of here) {
       const all = missed.get(name) ?? { ...one, much: 0 }
