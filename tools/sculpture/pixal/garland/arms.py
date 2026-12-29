@@ -19,9 +19,11 @@ def arm(s_,S,E,W,out,hand=None,palm=None,bend=None):
     v=v.numpy();k=np.array([n.endswith('.'+s_) and n.startswith(('upperarm','lowerarm','wrist','metacarpal','finger')) for n in P.of])
     low=np.array([n.startswith(('lowerarm','wrist','metacarpal','finger')) for n in P.of]);s1=np.linalg.norm(E-S)/np.linalg.norm(lo_-up_);s2=np.linalg.norm(W-E)/np.linalg.norm(wr-lo_);s=(s1+s2)/2;print('scale',s1,s2)
     d=(wr-up_)/np.linalg.norm(wr-up_);t=((v-lo_)@((lo_-up_)/np.linalg.norm(lo_-up_)))/.05;q=np.clip(.5+t/2,0,1)[:,None];q=q*q*(3-2*q)
-    C=(v-up_)@A.T*s+S;D=(v-lo_)@B.T*s+((lo_-up_)@A.T*s+S);V=C*(1-q)+D*q
+    E1=np.array(E,float);Lu,Ll=np.linalg.norm(lo_-up_),np.linalg.norm(wr-lo_);uu,ul=(lo_-up_)/Lu,(wr-lo_)/Ll
+    fu=lambda p:(p-up_)@A.T*s+S+np.clip((p-up_)@uu,0,Lu)[...,None]*(s1-s)*(A@uu);fl=lambda p:(p-lo_)@B.T*s+E1+np.clip((p-lo_)@ul,0,Ll)[...,None]*(s2-s)*(B@ul) # each bone as long as in the plate, as thick as the body's
+    C=fu(v);D=fl(v);V=C*(1-q)+D*q
     if hand is not None:
-        tr=lambda p:(p-lo_)@B.T*s+((lo_-up_)@A.T*s+S);w0=tr(wr);k1,k5,k3=[tr(g(f'finger{i}-1.'+s_)) for i in(2,5,3)];u0=k3-w0;u0/=np.linalg.norm(u0);a0=k1-k5;a0-=u0*(a0@u0);a0/=np.linalg.norm(a0);tip=np.mean([tr(g(f'finger{i}-3.'+s_)) for i in(2,3,4,5)],0)-k3;n0=np.cross(u0,a0);n0*=np.sign(n0@tip)
+        tr=fl;w0=tr(wr);k1,k5,k3=[tr(g(f'finger{i}-1.'+s_)) for i in(2,5,3)];u0=k3-w0;u0/=np.linalg.norm(u0);a0=k1-k5;a0-=u0*(a0@u0);a0/=np.linalg.norm(a0);tip=np.mean([tr(g(f'finger{i}-3.'+s_)) for i in(2,3,4,5)],0)-k3;n0=np.cross(u0,a0);n0*=np.sign(n0@tip)
         u1=np.array(hand,float);u1/=np.linalg.norm(u1);n1=np.array(palm,float);n1-=u1*(n1@u1);n1/=np.linalg.norm(n1);H=np.c_[u1,n1,np.cross(u1,n1)]@np.c_[u0,n0,np.cross(u0,n0)].T
         t=((V-w0)@u0)/.045;q=np.clip(.6+t/2,0,1)[:,None];q=q*q*(3-2*q)*low[:,None];V=V*(1-q)+((V-w0)@H.T+w0)*q;print('wrist',w0);hp=lambda p:(tr(p)-w0)@H.T+w0;np.savez(out.replace('.npz','-grip.npz'),tips=np.array([hp(g(f'finger{i}-3.'+s_)) for i in(2,3,4,5)]),base=np.array([hp(g(f'finger{i}-1.'+s_)) for i in(2,3,4,5)]),thumb=hp(g('finger1-3.'+s_)))
     m=trimesh.Trimesh(V,P.faces[k[P.faces].all(1)],process=False);m.merge_vertices();m=max(m.split(only_watertight=False),key=lambda q:len(q.faces));

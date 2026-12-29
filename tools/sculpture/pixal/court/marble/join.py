@@ -7,7 +7,7 @@ h=.003;lo=np.array([-.36,-.012,-.285]);n=np.ceil((np.array([.29,2.165,.275])-lo)
 s_=open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../garland/join.py').read();exec(s_[s_.index('sm=lambda'):s_.index('def poly')])   # su, field, even: the same as for the woman with the garland
 def rod(a,b,ra,rb):a,b=np.array(a),np.array(b);u=b-a;t=np.clip(((X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2])/(u@u),0,1);return (np.sqrt((X-a[0]-t*u[0])**2+(Y-a[1]-t*u[1])**2+(Z-a[2]-t*u[2])**2)-ra-t*(rb-ra)).astype('f4')
 wide=lambda D:np.where(D>.026,nd.distance_transform_edt(D>0).astype('f4')*h,D).astype('f4')
-B=field('o/body.npz');np.savez('o/B.npz',d=B[::2,::2,::2],lo=lo,h=2*h)
+B=field('o/body.npz',sole=(.096,.118));np.savez('o/B.npz',d=B[::2,::2,::2],lo=lo,h=2*h)
 K=field('o/k6.npz');C=field('o/sm.npz')
 # what the marble's own hand and chain left on her lap and right hip gives way to the calm shape
 w=(sm((-X-.045)/.05)*sm((Y-1.14)/.06)*sm((1.40-Y)/.05)*sm((Z+.12)/.04)).astype('f4');B=B*(1-w)+nd.gaussian_filter(B,5)*w
@@ -23,7 +23,9 @@ R=Ro.from_rotvec(np.load('o/laid2.npz')['x'][:3]).as_matrix();x_=np.load('o/laid
 H=field('o/head.npz');r=np.sqrt((X-.075)**2+((Z+.115)*.8)**2);cut=Y-(1.745+.075*np.exp(-(r/.095)**2));t=sm((Y-1.6)/.05);J=J*(1-t)-su(-J,-cut.astype('f4'),.05)*t
 l=np.load('o/headl.npz');l=l['v'][np.unique(l['f'])];top=l[:,1].max();s1=l[abs(l[:,1]-top+.085)<.008];c=np.array([0,top-.095,(s1[:,2].min()+s1[:,2].max())/2]);r_=np.array([np.ptp(s1[:,0])/2,.095,np.ptp(s1[:,2])/2]);hw=((c-[0,.648,.08])*x_[6])@R.T+x_[3:6];r_=r_*x_[6];print('skull',hw.round(3),r_.round(3))
 sw,up_,fw=[(X-hw[0])*R[0,i]+(Y-hw[1])*R[1,i]+(Z-hw[2])*R[2,i] for i in range(3)]
-al=np.minimum(np.sqrt(sw**2+(fw+.034)**2)-.060,(-.098-.62*fw-up_)*.85).astype('f4');Hn=np.maximum(-su(-H,-al,.012),1.80-Y);J=su(J,Hn,.04);J=su(J,rod([.062,1.74,-.118],hw-R[:,1]*.09-R[:,2]*.036-R[:,0]*.008,.073,.064),.03)
+al=np.minimum(np.sqrt(sw**2+(fw+.034)**2)-.060,(-.112-.10*fw-.5*np.maximum(-fw,0)*0-up_)*.97).astype('f4');Hn=np.maximum(-su(-H,-al,.012),1.80-Y);J=su(J,Hn,.04);J=su(J,rod([.062,1.74,-.118],hw-R[:,1]*.09-R[:,2]*.036-R[:,0]*.008,.073,.064),.03)
+# under the jaw: throat and chin grow out of one another, without the edge where the marble's neck was cut
+J=su(J,rod([.062,1.74,-.100],hw-R[:,1]*.090+R[:,2]*.012,.050,.040),.025);t=(sm((-.092+.30*np.maximum(fw-.03,0)-up_)/.02)*sm((up_+.215)/.03)*sm((.075-fw)/.02)*sm((.11-np.abs(sw))/.03)).astype('f4');J=J*(1-t)+nd.gaussian_filter(J,5)*t
 t=(sm((.085-np.abs(X-.005))/.04)*sm((Y-.86)/.06)*sm((1.12-Y)/.05)).astype('f4');J=J*(1-t)+(nd.gaussian_filter(J,6)+.002)*t
 # from the shape that stands: vine and bundle on her right, the raised arm and its hand
 low=sm((.42-Y)/.08);vine=-su(-nd.gaussian_filter(K,.8),-np.maximum(X+.150-.072*sm((Y-1.74)/.06),Z+.03-.5*low-.5*sm((Y-1.43)/.05)).astype('f4'),(.004+.055*sm((Y-1.70)/.05)).astype('f4'));J=su(J,vine,.010)
@@ -43,4 +45,9 @@ wb=np.maximum.reduce(np.broadcast_arrays(np.abs(X-.050)-.065,-.20-Z,(Z+.055-.85*
 bx=np.maximum.reduce(np.broadcast_arrays(np.abs(X+.007)-.229,np.abs(Z-.0025)-.2295,Y-.114,-Y)).astype('f4');q=sm((.112-Y)/.006);J=np.minimum(J,bx);J=J*(1-q)+bx*q
 J=nd.gaussian_filter(J,.7);a,_=nd.label(J>0);J=np.where((J>0)&(a!=a[0,-1,0]),-.003,J)
 v,f,_,_=marching_cubes(np.pad(J,1,constant_values=.03),0);m=trimesh.Trimesh((v-1)*h+lo,f,process=False);m=max(m.split(only_watertight=False),key=lambda p:len(p.faces));m.invert() if m.volume<0 else None
-v=fair(np.array(m.vertices),np.array(m.faces),.008);np.savez(sys.argv[1],v=v,f=np.array(m.faces));print(len(v),m.volume)
+f=np.array(m.faces);v=fair(np.array(m.vertices),f,.008)
+from snap import snap
+bz=np.load('o/body.npz');hz=np.load('o/head.npz');gh=lambda p:sm((nd.map_coordinates(hair,((p-lo)/h).T,order=1,mode='nearest')-.002)/.004)
+v,f=snap(v,f,bz['v'],bz['f'],lambda p:(p[:,1]<.25)&(p[:,1]>.112)&(p[:,0]>-.12)&(p[:,2]>-.19),lambda p:sm((.245-p[:,1])/.03))
+v,f=snap(v,f,hz['v'],hz['f'],lambda p:np.linalg.norm(p-hw,axis=1)<.17,lambda p:gh(p)*sm((.165-np.linalg.norm(p-hw,axis=1))/.03)*sm((.055-(p-hw)@R[:,1])/.02)*sm(((p-hw)@R[:,1]+.100-.25*np.maximum((p-hw)@R[:,2]-.03,0))/.015))
+v=fair(v,f,.0015);np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)
