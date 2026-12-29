@@ -616,7 +616,13 @@ keepAsking()
 
 poster.onclick = enter
 
+// After a card has stopped twice the browser refuses it to this page for two minutes, also when the page
+// reloads itself. So the text asks for the browser's own button.
+let failed = false
 function displayError(text: string) {
+  // What went wrong first is the cause of what follows.
+  if (failed) return
+  failed = true
   draw = undefined
   round?.leave()
   poster.classList.add('gone')
@@ -628,7 +634,7 @@ function displayError(text: string) {
 canvas.addEventListener('webglcontextlost', () => {
   if (!startsAgain())
     return displayError(
-      'The graphics card stopped twice. Quit the browser, open it again and come back.',
+      'The graphics card stopped twice. Reload the page with the button of the browser to start again.',
     )
   save()
   location.reload()
@@ -713,6 +719,6 @@ again(() => import('./world'))
     displayError(
       none
         ? 'This exhibition needs a browser with WebGPU.'
-        : `Unable to start 3D. Quit the browser, open it again and come back. (${e instanceof Error ? e.message : e})`,
+        : `Unable to start 3D. Reload the page with the button of the browser to try again. (${e instanceof Error ? e.message : e})`,
     )
   })
