@@ -192,6 +192,9 @@ function sweden(x: number, z: number, pad: number) {
     box(x, z, 7.75, 9.95, -3.25, -2.65, pad - 0.15) ||
     Math.hypot(x - 5.24, z - 21.2) < 0.41 + pad ||
     Math.hypot(x - 4.84, z - 10.5) < 0.13 + pad ||
+    box(x, z, 4.32, 4.88, 5.65, 7.51, pad - 0.15) ||
+    Math.hypot(x - 4.41, z - 9.73) < 0.3 + pad ||
+    Math.hypot(x - 4.16, z - 8.9) < 0.26 + pad ||
     Math.hypot(x + 5, z - 21.2) < 0.41 + pad ||
     (box(x, z, -4.95, -4.57, 2.4, 14.95, pad - 0.2) &&
       [2.6, 4.6, 6.95, 9.5, 12.2, 14.75].some((q) => Math.hypot(x + 4.76, z - q) < 0.19 + pad))
