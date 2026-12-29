@@ -14,6 +14,7 @@ import {
   teeth,
   wall,
   entry,
+  kerb,
   stepEdge,
 } from './tousPlan.ts'
 import { cement, concrete, deck, facing, flowerBox, ochre, span, straight, timber } from './tousShell.ts'
@@ -23,6 +24,8 @@ const black = 0x24262c
 
 export function front(f: Form) {
   sawtooth(f)
+  f.use('stone', cement, 1.06)
+  deck(f, kerb, -0.02, 0.05)
   corner(f)
   bayWindow(f)
   stairs(f)
@@ -56,6 +59,7 @@ function sawtooth(f: Form) {
       low: 0,
       high: floor.under,
       gaps: holes,
+      coat: 'clotted',
       thick: 0.13,
       trim: right ? [-0.13, 0.13] : [0.13, -0.13],
     })
@@ -130,7 +134,7 @@ function lattice(f: Form, a: number, b: number, low: number, high: number) {
 
 function corner(f: Form) {
   const { x, z, r, base, step } = column
-  f.use('tyrol', ochre)
+  f.use('clotted', ochre)
   f.lathe(
     x,
     z,

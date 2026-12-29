@@ -55,6 +55,20 @@ export const teeth: readonly Tooth[] = [
   { point: saw[11], valley: saw[10], right: true, windows: one, trellis: beside },
   { point: saw[11], valley: saw[12], windows: one },
 ]
+// A pale kerb a stride wide lies between the gravel and the foot of the front, from the column round to
+// the side of the porch (A47995, read off the ground and good to about 10 cm). Past the column nobody
+// photographed it.
+export const kerb: readonly P[] = [
+  [17.8, 7],
+  [17.85, 4.9],
+  [18.75, 4.9],
+  [18.78, 8.6],
+  [18.66, 10.4],
+  [18.52, 11.3],
+  [20.1, 12.8],
+  [19.75, 13.5],
+  [17.9, 11.9],
+]
 export const column = { x: 17.92, z: 4.75, r: 0.265, base: 0.65, step: 0.24 }
 // The porch at the river end, which stands out to the street with a slanting side.
 export const porch = {

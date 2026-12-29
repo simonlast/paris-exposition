@@ -41,6 +41,8 @@ export type Face = {
   bare?: readonly Gap[]
   thick?: number
   colour?: number
+  // Coarser at the foot of the front than above it (A47995).
+  coat?: 'tyrol' | 'clotted'
   lining?: number | false
   tone?: (x: number, y: number) => number
   // Water from the flower boxes: where it runs down, from what height, and how dark.
@@ -59,6 +61,7 @@ export function straight(f: Form, a: P, b: P, face: Face) {
     bare = [],
     thick = wall.thick,
     colour = ochre,
+    coat = 'tyrol',
     lining = inside,
     drips = [],
     seams = [],
@@ -79,8 +82,8 @@ export function straight(f: Form, a: P, b: P, face: Face) {
       ...drips.flatMap(([at, top]) => [gap(at - thin, at, top, top), gap(at, at + thin, top, top)]),
       ...seams.flatMap((y) => [-1.6, 0, 1.6].map((k) => gap(0, w, y + k * thin, y + k * thin))),
     ]
-    skin(outer, 'tyrol', colour, gap(0, w, low, high), [...gaps, ...bare, ...cuts])
-    f.use('tyrol', colour, 0.97)
+    skin(outer, coat, colour, gap(0, w, low, high), [...gaps, ...bare, ...cuts])
+    f.use(coat, colour, 0.97)
     for (const g of gaps) border(outer, g, -thick, 0)
   })
   if (lining !== false)

@@ -22,7 +22,7 @@ import {
 // solved cameras. The other three sides are in no photograph we have: they keep
 // the plan's outline, the cornice and the eave, and stay plain.
 // Measured beside its own plinth and gravel, in three plates.
-const cream = 0xcdbf9f
+const cream = 0xcbbea4
 const grey = 0x85847c // cement plinth and steps
 const ash = 0x89877b // carved stone of the porch
 const both = [-1, 1]

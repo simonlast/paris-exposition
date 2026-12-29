@@ -13,6 +13,7 @@ export type Finish =
   | 'gypsum'
   | 'roughcast'
   | 'tyrol'
+  | 'clotted'
   | 'mud'
   | 'stucco'
   | 'spatter'

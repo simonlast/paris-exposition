@@ -794,9 +794,9 @@ export const villageCourt = {
 // Courts of loose gravel, raked or fresh, whose chips show one by one: middle and half size, along
 // the site's axes. The colonial court (A46203S, A48001S, A45449), the toy village (A47196S) and
 // the court of the Club des architectes (A45586). Last comes the tone beside other gravel: in A48004S
-// the colonial court looks .8 as bright in the sun as the wall of Indochina, in A46141S less than half. The French village takes it too (A45617, A45619S).
+// the colonial court looks .8 as bright in the sun as the wall of Indochina, in A46141S less than half. This gives .7. The French village takes it too (A45617, A45619S).
 export const looseGravel = [
-  [-634, -30, 30, 24, 0.36],
+  [-634, -30, 30, 24, 0.48],
   [-180, 131, 42, 27, 1],
   [140, -201, 9, 7, 1],
 ] as const
