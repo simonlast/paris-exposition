@@ -48,7 +48,7 @@ def swell(s):
 
 form = 0.6 * swell(3.2) + 0.6 * swell(6.5) + 0.35 * swell(15.5)
 ground = blur(np.clip(1 - z / (0.3 * np.percentile(z, 95)), 0, 1), 0.004 * dots)
-tone = 0.26 + 0.66 * seen ** 2.2 + 0.75 * np.clip(form, -0.6, 0.4) + 0.26 * blur(n[..., 1], 1) - 0.24 * ground
-tone = np.clip(tone, 0.16, 1)
+tone = 0.26 + 0.66 * seen ** 2.2 + 0.62 * np.clip(form, -0.6, 0.4) + 0.26 * blur(n[..., 1], 1) - 0.24 * ground
+tone = np.clip(tone, 0.22, 1)
 Image.fromarray((255 * tone).astype('u1')).convert('RGB').save(cast + '-tone.webp', quality=88)
 print(name, tone.mean().round(2), np.percentile(tone, [2, 50, 98]).round(2))

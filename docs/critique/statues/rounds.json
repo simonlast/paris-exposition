@@ -56,23 +56,8 @@
     "animal": true
   },
   "alpes-grapes": {
-    "shape": "18fb49890365e185",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
-    "ratios": {
-      "plate": "A46198",
-      "head": [
-        11.3,
-        11.3
-      ],
-      "headWidth": [
-        17.9,
-        18
-      ]
-    },
-    "date": "2026-12-23",
-    "before": "18fb49890365e185"
+    "shape": "4e08b6d10939063b",
+    "verdict": "waiting"
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
