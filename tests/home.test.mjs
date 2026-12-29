@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { addressOf } from '../src/loading/files.ts'
-import { apart, away, builtAway } from '../tools/home.mjs'
+import { apart, away, builtAway, layAway } from '../tools/home.mjs'
 
 const kept = join(import.meta.dirname, '../node_modules/.cache/home-test')
 const file = join(kept, 'some.bin')
@@ -28,6 +28,9 @@ test('large files stand at their home where there is one, and in the site otherw
     plugin.load(file + '?url&no-inline'),
   )
   assert.equal(readFileSync(join(apart, name), 'utf8'), 'shape')
+  // One that only the next machine reads is sent as well.
+  writeFileSync(file + '.whole', 'whole')
+  assert.equal(readFileSync(join(apart, layAway(file + '.whole')), 'utf8'), 'whole')
   // What the page's own source holds stays with it.
   assert.equal(plugin.load(join(import.meta.dirname, '../src/some.bin') + '?url'), undefined)
   assert.equal(plugin.load(file), undefined)
