@@ -145,15 +145,15 @@ export const decorators = {
     {
       cast: 'court-garland',
       stuff: 'greystone' as const,
-      x: -4.127,
-      z: 10.995,
-      foot: 0.14,
-      height: 0.477,
-      scale: 0.933,
-      facing: -106,
+      x: -4.31,
+      z: 11.42,
+      foot: 0.12,
+      height: 0.5365,
+      scale: 1,
+      facing: 0,
       blocks: [
-        [0, -0.05, 1.1, 0.349],
-        [-0.175, 0.137, 0.713, 0.175],
+        [0, -0.037, 0.4, 0.4],
+        [0.0565, -0.034, 0.293, 0.7],
       ],
     },
     // The woman left of the door, on the first plinth above.

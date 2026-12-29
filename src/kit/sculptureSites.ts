@@ -116,12 +116,12 @@ export const stuffs = {
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
-    colour: 0xbdb6a8,
-    bloom: 0xd2ccbf,
-    hollow: 0x5f594e,
+    colour: 0xa29a8b,
+    bloom: 0xb5ae9f,
+    hollow: 0x7d7566,
     roughness: 0.9,
     metalness: 0,
-    weather: 0.85,
+    weather: 0.6,
   },
   // The woman left of the door of class 7: tan beside her plinth, both in the shade (A47983).
   warmStone: {
@@ -628,6 +628,7 @@ export const toned = new Set<string>([
   // Dust in the hollows, from its own shape (tools/sculpture/washed.py): our sun only grazes it.
   'alpes-grapes',
   'court-door-woman',
+  'court-garland',
   'bernard-round-left',
   'bernard-round-middle',
   'bernard-round-right',
@@ -1140,7 +1141,6 @@ const resting = new Set([
   'kuna-rytm',
   'clichy-marble',
   'club-centre',
-  'court-garland',
   'petit-venus',
   'concorde-bordeaux',
   'concorde-nantes',
