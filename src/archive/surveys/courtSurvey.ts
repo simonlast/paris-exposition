@@ -49,13 +49,15 @@ export const survey: (Match & { scope: string })[] = [
     stop: 5,
     ref: '1',
     y: 1.62,
-    x: -8.9841,
+    // 20 cm nearer than the fit, which can't tell distance from lens on a wall seen square on. From
+    // there the drinking fountain of the corner stands outside the frame, as on the plate.
+    x: -9.1841,
     z: 537.514,
     eye: 1.8818,
     yaw: 271.9695,
     pitch: 1.3721,
     roll: 0.0555,
-    fov: 35.5099,
+    fov: 36.424,
     shift: 0.2132,
     aspect: wide,
     scope: 'Panel, border and rail',

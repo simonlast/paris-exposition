@@ -27,6 +27,7 @@ import { axis as middle, frames, front, landing, range, yard } from './courtSite
 import { gateLeaf } from './courtGate.ts'
 import { courtBorder, courtPaving } from './courtPaving.ts'
 import { courtSides } from './courtSides.ts'
+import { bay, square, tile } from './courtTiles.ts'
 import { lalique } from './lalique.ts'
 
 // Dark growth that hangs from the top of a trough in strands and leaves some of its
@@ -465,7 +466,7 @@ function coffers(run: number, at: number[]) {
   parts.push(
     bar(-half(rail), half(rail), rail, 0.22, 0.17, 0xf2efe9),
     bar(-half(brow) + 0.05, half(brow) - 0.05, brow, 0.16, 0.1, 0xf2efe9),
-    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xd6cfc2),
+    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xece6da),
   )
   const edges = [-half(0) + 0.35, ...at.flatMap((c) => [c - 0.83, c + 0.83]), half(0) - 0.35].sort(
     (p, q) => p - q,
@@ -478,8 +479,8 @@ function coffers(run: number, at: number[]) {
       const left = edges[i] + 0.12,
         right = edges[i + 1] - 0.12
       for (const [inset, w, h, tone] of [
-        [0.11, 0.05, 0.03, 0xe9e3d8],
-        [0.24, 0.028, 0.018, 0xddd5c6],
+        [0.11, 0.05, 0.03, 0xf8f4ec],
+        [0.24, 0.028, 0.018, 0xf1ece2],
       ]) {
         const z0 = near + inset,
           z1 = far - inset,
@@ -524,19 +525,24 @@ function coffers(run: number, at: number[]) {
 // One repeat of the carving on the cornice: three roses, and between the clusters pointed
 // leaves that overlap like scales, each hollowed under its tip. Outlines are the mean of
 // thirty repeats in A47127S, A47131S and A47169S, seen square on, and of six in A46179S,
-// seen from below at an angle. x along the wall, y up the slope.
+// seen from below at an angle. Rims and hollows follow six repeats on the large scan of A47170. x along the wall, y up the slope.
 const rosette = { step: 0.585, rise: 0.408 }
 const roses = () => {
   const { step, rise } = rosette
-  // A leaf by its tip, with its foot straight below. `lift` lays the front ones on top.
+  // A leaf by its tip, with its foot straight below. `lift` lays the front ones on top. A thin rim
+  // runs round it, and behind the tip it is hollowed like a spoon.
   const leaf = (x: number, y: number, tip: number, foot: number, w: number, lift: number) => {
     const t = (tip - y) / (tip - foot)
     if (t < 0 || t > 1) return 0
-    const wide = w * (t < 0.42 ? Math.sin((t / 0.42) * 1.5708) ** 0.8 : 1 - ((t - 0.42) / 0.58) ** 1.5),
-      e = Math.abs(x) / Math.max(wide, 1e-4)
-    if (e > 1) return 0
-    const hollow = Math.exp(-((x / (w * 0.36)) ** 2) - ((t - 0.33) / 0.13) ** 2)
-    return lift + 0.011 * (1 - e * e) - 0.011 * hollow - 0.004 * Math.max(0, 1 - Math.abs(x) / 0.006) * t
+    const wide = w * (t < 0.62 ? (t / 0.62) ** 0.82 : 1 - ((t - 0.62) / 0.38) ** 2),
+      out = Math.abs(x)
+    if (out > wide) return 0
+    const near = Math.min(1, (wide - out) / 0.011)
+    if (near < 1) return lift + 0.0135 * Math.sqrt(near)
+    const mouth = Math.min(1, Math.max(0, (t - 0.05) / 0.12)),
+      brim = Math.min(1, Math.max(0, (0.56 - t - 0.12 * Math.min(out / w, 1)) / 0.06)),
+      k = Math.min(1, out / Math.max(wide - 0.012, 1e-4))
+    return lift + 0.0135 - 0.019 * mouth * brim * (1 - k ** 2.2)
   }
   const rose = (x: number, y: number, r: number) => {
     const q = Math.hypot(x, y) / r
@@ -547,7 +553,7 @@ const roses = () => {
       ring = Math.min(3, Math.floor(q * 3.6)),
       swell = 0.1 * Math.cos(3 * t + ring * 2.1 + r * 40),
       f = (((q + swell * q * (1 - q)) * 3.6) % 1) ** 2
-    return 0.027 * Math.sqrt(1 - q ** 4) - 0.006 * f * (1 - q ** 6)
+    return 0.024 * Math.sqrt(1 - q ** 9) - 0.0075 * f * (1 - q ** 8)
   }
   const high = (u: number, y: number) => {
     // The cluster stands in the middle of the piece, half the leaves at either end.
@@ -556,11 +562,11 @@ const roses = () => {
     const cluster = Math.max(rose(x - 0.097, y + 0.094, 0.098), rose(x, y - 0.094, 0.103))
     return Math.max(
       cluster,
-      leaf(e, y, 0.035, -0.17, 0.072, 0.012),
-      leaf(e + 0.085, y, 0.165, -0.085, 0.074, 0.007),
-      leaf(e - 0.085, y, 0.165, -0.085, 0.074, 0.007),
-      leaf(e, y, 0.2, 0, 0.07, 0.002),
-      leaf(e + 0.18, y, 0.2, 0.02, 0.06, 0.002),
+      leaf(e, y, 0.057, -0.14, 0.07, 0.011),
+      leaf(e + 0.078, y, 0.192, -0.03, 0.072, 0.006),
+      leaf(e - 0.078, y, 0.192, -0.03, 0.072, 0.006),
+      leaf(e + 0.128, y, 0.05, -0.17, 0.07, 0.002),
+      leaf(e + 0.165, y, 0.192, 0, 0.06, 0.0015),
     )
   }
   // Up the slope of the cornice, facing down and out.
@@ -568,8 +574,8 @@ const roses = () => {
     c = 0.38 / long,
     q = 0.15 / long
   return sheet(
-    64,
-    44,
+    96,
+    66,
     (u, v) => {
       const x = (u - 0.5) * step,
         y = (v - 0.5) * rise,
@@ -617,6 +623,29 @@ function cloister(run: number, murals: string[], key: string) {
     1,
     pale,
   )
+  if (!open) {
+    // Seen from the wall, the south wall has a corner at either end. East and west meet it at one.
+    const south = key === 'E' ? 1 : -1
+    for (const i of [-1, 0, 1]) {
+      const yields = key !== 'S' && i === south ? south : 0
+      relief(
+        `court-tiles${i}${yields}`,
+        () => bay(i < 0, i > 0, yields),
+        i * 111 * tile,
+        yard.floor,
+        0,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
+    }
+    if (key !== 'S')
+      for (const s of both)
+        group(s * yard.half, 0, 0, s > 0 ? 90 : 0, () =>
+          relief('court-tiles-corner', square, 0, yard.floor + 0.0004, 0, 1, 1, 1, 0xffffff),
+        )
+  }
   const span = run + 2 * (yard.cut - canopy)
   lamps(0, 6.52, canopy + 0.02, span, 0.2, 0.55)
   // Flat canopy roof, and a blind attic standing just behind the wall line.
@@ -1125,8 +1154,9 @@ function garden() {
   }
   const { steps, strip, floor } = yard,
     rise = (floor - strip) / steps.length
-  // The walk itself is one smooth cement floor in A46173S, with hardly a joint.
-  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xcdc9c2, 0xcbc7bf, 0xd0cac4], 0)
+  // The bed of the walk. Its tiles (courtTiles.ts) lie on it, a joint higher. The plates show nothing
+  // of the floor on the open side, so that stays plain.
+  ring(steps[3], half + 0.05, floor - 0.003, 2.3, 3.3, [0xc2bdb2], 0)
   for (const i of [2, 1, 0]) ring(steps[i], steps[i + 1] + 0.02, strip + (i + 1) * rise, 0.55, 1.9)
   // Round the hedges earth, a pale band and brown brick. On the north side, where the steps lie
   // further back, pale slabs fill the rest.
@@ -1385,12 +1415,12 @@ function corners() {
         const w = yard.cut * Math.SQRT2
         box(0, yard.floor, 0.1, w, 5.4 - yard.floor, 0.2, 0x2b2622)
         box(0, 5.1, 0.25, w, 1.3, 0.3, shade)
-        box(0, yard.floor, 0.26, 0.34, 5.1 - yard.floor, 0.24, 0x4b4138)
+        box(0, yard.floor, 0.26, 0.34, 5.1 - yard.floor, 0.24, 0x322c27)
         for (const q of both) {
           for (let i = 0; i < 9; i++)
             box(q * (0.45 + i * 0.17), yard.floor, 0.24, 0.025, 1.6, 0.03, iron)
           box(q * 1.15, 1.5, 0.24, 1.5, 0.05, 0.05, iron)
-          box(q * 1.15, 2.3, 0.22, 1.35, 1.7, 0.03, 0x4a3b30)
+          box(q * 1.15, 2.3, 0.22, 1.35, 1.7, 0.03, 0x2e2823)
         }
       })
     }
