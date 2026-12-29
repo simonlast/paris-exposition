@@ -6,6 +6,7 @@ import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
+import { onePass } from './onePass.ts'
 import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
@@ -129,6 +130,8 @@ export type Look = {
   passing?: boolean
   /** How much what it lacks counts beside what others lack (1). */
   weight?: number
+  /** Nobody draws what is chosen. It is only to be known what it needs. */
+  asks?: boolean
   /** Changes for a group when the way it is drawn may have. */
   way?: (group: number) => number
 }
@@ -1462,13 +1465,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           again.groups[job] = groupOf(jobs[job as Job].layout, list)
       }
       const { groups } = again
+      const row = onePass(encoder, 'pieces, second go')
       const run = (called: string, { run }: { run: GPUComputePipeline }, group: string, at?: number) => {
-        const pass = encoder.beginComputePass({ label: 'pieces, second go: ' + called })
+        const pass = row.step(called)
         pass.setPipeline(run)
         pass.setBindGroup(0, groups[group])
         if (at === undefined) pass.dispatchWorkgroups(1)
         else pass.dispatchWorkgroupsIndirect(args, at)
-        pass.end()
       }
       run('how many', secondJobs.late, 'some')
       run('chunks', secondJobs.lateChunks, 'chunks', 0)
@@ -1478,7 +1481,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       run('single', jobs.single, 'pieces', 32)
       run('all', secondJobs.rest, 'all')
       run('whole', jobs.whole, 'whole', 16)
+      row.end()
     }
+    /** Pieces and corners that there should be room for by now. */
+    const wanted = () => [
+      Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
+      Math.min(mostCorners, Math.ceil(lists.need[1])),
+    ]
     const lists = {
       tally,
       draws,
@@ -1540,12 +1549,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         return needs
       },
+      /** Whether the next choice gets more room than the last one had. */
+      grows() {
+        const [a, b] = wanted()
+        return a > lists.seen || b > lists.corners
+      },
       /** `points` is how many the picture has, counting all samples, if there is one. */
       ready(points = Infinity) {
-        const [a, b] = [
-          Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
-          Math.min(mostCorners, Math.ceil(lists.need[1])),
-        ]
+        const [a, b] = wanted()
         if (a > lists.seen) {
           const old = [seen, slots]
           card.after(() => old.forEach((x) => x?.destroy()))
@@ -1767,18 +1778,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             : undefined
         }
         encoder.clearBuffer(tally)
+        const ranging = !how.around && !probe?.unranged
+        if (ranging) encoder.clearBuffer(nearby!, 0, 4 * listHead)
+        const row = onePass(encoder, 'pieces')
         const run = (job: Job, go: (pass: GPUComputePassEncoder) => void) => {
-          const pass = encoder.beginComputePass({ label: 'pieces: ' + job })
+          const pass = row.step(job)
           pass.setPipeline(jobs[job].run)
           pass.setBindGroup(0, binds[job]!)
           go(pass)
-          pass.end()
         }
         const some = Math.ceil((end - begin) / 64)
-        if (how.around || probe?.unranged)
+        if (!ranging)
           run('chunks', (pass) => pass.dispatchWorkgroups(Math.min(1024, some), Math.ceil(some / 1024)))
         else {
-          encoder.clearBuffer(nearby!, 0, 4 * listHead)
           run('ranges', (pass) => pass.dispatchWorkgroups(Math.ceil(some / 64)))
           run('near', (pass) => pass.dispatchWorkgroupsIndirect(nearby!, 4))
         }
@@ -1788,9 +1800,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           pass.setPipeline(jobs.single.run)
           pass.dispatchWorkgroupsIndirect(args, 32)
         })
-        if (how.around) return
-        run('all', (pass) => pass.dispatchWorkgroups(1))
-        run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        const drawn = !how.around && !to.asks
+        if (drawn) {
+          run('all', (pass) => pass.dispatchWorkgroups(1))
+          run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        }
+        row.end()
+        if (!drawn) return
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
         shows?.follow(how.twice ? (encoder) => twice(encoder, words) : undefined)
       },
@@ -2084,7 +2100,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const news = blocked || all.some((list) => list.waits())
         resting = same ? resting + 1 : 0
         // Now and then it looks again, so that what is in use stays known.
-        const still = same && !news && lastVersion === version && blind === 1
+        // A choice that found too little room is made again, or what it had no room for never comes: it
+        // told so only once.
+        const still =
+          same && !news && lastVersion === version && blind === 1 && !(lists.seen && lists.grows())
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
         // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
@@ -2586,6 +2605,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     add(some: Stood[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
+      begins[group] = 0
+      begins[group] = this.join(group, some, opaque, still)
+      return group
+    },
+    /** More copies for a group, which has to be as `opaque` and as `still` as it was. Tells their first place in it. */
+    join(group: number, some: Stood[], opaque = false, still?: Still) {
       stale++
       solid[group] = opaque
       facing[group] = !still?.closed || still.moves ? 'both' : still.mirrored ? 'mirrored' : 'front'
@@ -2600,7 +2625,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         many,
         some.some(({ travels }) => travels),
       )
-      begins[group] = at
       let chunksOf = 0
       const about = some.map(({ shape }) => known.get(shape) ?? learn(shape))
       some.forEach(({ bends }, k) => bends && bend(about[k], bends))
@@ -2643,7 +2667,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           list[2 * to + 1] = about[of[i]].chunks + k
         },
       )
-      return group
+      return at - begins[group]
     },
     /**
      * Copies of a group, from the `n`th on as they were added, stand elsewhere from now on.

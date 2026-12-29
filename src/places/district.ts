@@ -18,12 +18,13 @@ import { britishSide } from './britain/side.ts'
 import { britishLantern } from './britain/lantern.ts'
 import * as T from 'three'
 import { paleShadow } from './south/cathedralGlass.ts'
+import { evenly as behindLight } from './south/diamantaires.ts'
 import type { Finishes } from '../kit/streetMaterials'
 import { bridgeLights } from './bridge/bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flushing } from '../kit/kit'
-import { packScene } from '../geometry/packing.ts'
+import { packScene } from '../renderer/packScene.ts'
 import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
@@ -89,16 +90,12 @@ export function district(
   lamps?: T.BufferGeometry[],
 ) {
   const built = atOnce(promenade(scene, finishes, gilding, iron, lamps))
-  return { ...built, advanceTrees: atOnce(pavilions(scene, finishes, leaves, built)) }
+  const { shops } = atOnce(pavilions(scene, finishes, leaves.atlas, built))
+  return { ...built, advanceTrees: atOnce(planted(scene, finishes, leaves, shops)) }
 }
 
-// Everything else, in seeded order.
-export function* pavilions(
-  scene: T.Scene,
-  finishes: Finishes,
-  leaves: FoliageTextures,
-  { first }: Promenade,
-) {
+// Everything else, in seeded order: first what needs no trees, so that it is built while they are on their way.
+export function* pavilions(scene: T.Scene, finishes: Finishes, atlas: T.Texture, { first }: Promenade) {
   probe?.begin('city')
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
@@ -120,7 +117,7 @@ export function* pavilions(
   yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
   yield
-  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
+  pomone(scene, { ...finishes, stucco: finishes.limestone }, atlas)
   probe?.mark?.('Pomone')
   yield
   life()
@@ -129,6 +126,18 @@ export function* pavilions(
   strayFlags()
   probe?.mark?.('furniture')
   yield
+  probe?.end()
+  return { shops }
+}
+
+/** Trees, lawns and beds, the halls behind them, and the finishes. `shops` were set aside by `pavilions`. */
+export function* planted(
+  scene: T.Scene,
+  finishes: Finishes,
+  leaves: FoliageTextures,
+  shops: T.Object3D[],
+) {
+  probe?.begin('gardens')
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
@@ -167,6 +176,8 @@ export function* pavilions(
     polygonOffsetUnits: 1,
   })
   const amberShadow = paleShadow()
+  // Matt panes that the day fills from behind.
+  const frosted = new T.MeshStandardMaterial({ color: 0xcccccc, vertexColors: true, roughness: 0.7 })
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -224,6 +235,11 @@ export function* pavilions(
       obj.customDepthMaterial = amberShadow
       drawTogether(obj)
       obj.userData.customFinish = true
+      return
+    }
+    if (name === behindLight) {
+      obj.material = frosted
+      obj.receiveShadow = false
       return
     }
     if (name === 'gallery marble') {
@@ -294,7 +310,7 @@ export function* pavilions(
     #endif
     vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
     float pigment=texture2D(lime,st).g-.245;
-    float cloud=texture2D(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
+    float cloud=texture(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
     float stain=texture2D(weather,vec2(vWorld.x-vWorld.z*.69,vWorld.y+pt.x*.22)*vec2(.32,.137)).r;
     float splash=1.-smoothstep(.0,.64+stain,vWorld.y);
     float shade=mix(1.,.72-.23*stain,splash);

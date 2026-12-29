@@ -17,10 +17,12 @@ export const cameFrom = (
   { width, height, level = 0, colour }: Size = { width: 0, height: 0 },
 ) => void origins.set(map.source, { url, flip, width, height, level, colour })
 
-// Small versions of all large pictures, in one file. See tools/smallPictures.mjs.
-type Places = Record<string, [number, number, number, number, number, number]>
+// Small versions of all large pictures, in one file. See tools/smallPictures.mjs. Of those that all
+// hang far from the gate it has tiny ones, and a second file has the small ones: where that lies there,
+// how long it is and how often it was halved.
+type Places = Record<string, number[]>
 type Slice = (at: number, length: number) => Promise<Blob | undefined>
-let small: { slice: Slice; places: Places } | undefined
+let small: { slice: Slice; places: Places; more?: () => Slice; tiny: boolean } | undefined
 /** Pictures that came small, until it is settled whether that is enough. */
 type Start = {
   map: T.Texture
@@ -48,10 +50,29 @@ export function takeOver(to: T.Texture, from: T.Texture) {
   start.map = to
   start.before = before
 }
-/** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
-export function openSmall(url: string, places: Places) {
+/**
+ * From here on pictures arrive small. Only for a scene with a `keepPictures`. `more` has the second file,
+ * which is fetched once somebody asks for it (`betweenOf`, `bringMore`). Without `tiny` that is at once:
+ * whoever begins elsewhere than at the gate has other things close by.
+ */
+export function openSmall(url: string, places: Places, more = '', tiny = true) {
   if (!url) return
-  small = { slice: asItComes(url), places }
+  let second: Slice | undefined
+  small = {
+    ...{ slice: asItComes(url), places, tiny },
+    more: more ? () => (second ??= asItComes(more)) : undefined,
+  }
+}
+/** Fetches the second file, so that whoever walks on finds it here. */
+export const bringMore = () => void small?.more?.()
+/** The small version of a picture that came tiny, if so many times halved is enough. */
+export async function betweenOf(url: string, flip: boolean, enough: number) {
+  const [, , , width, height, , at, length, level] = small?.places[nameOf(url)] ?? []
+  if (!small?.more || at === undefined || level > enough) return
+  const file = await small.more()(at, length)
+  const image = file && (await decoded(file, flip))
+  if (image?.width === width >> level && image.height === height >> level) return { image, level }
+  image?.close()
 }
 /** Hands out what lies in a file as soon as it is there. A file that broke off is fetched again. */
 function asItComes(url: string): Slice {
@@ -127,6 +148,8 @@ export function expectPictures(names: string[], after: Promise<unknown>) {
 }
 /** What the first view did ask for in full, by name. */
 export const askedFirst = new Set<string>()
+/** How often each picture that can be judged could be halved for it. */
+export const halvedFirst = new Map<string, number>()
 /** The first view has all it needs, so what came for nothing can go. */
 export function opened() {
   expected = undefined
@@ -143,8 +166,10 @@ export async function full(url: string) {
 export async function smallOf(url: string, flip: boolean) {
   const place = small?.places[nameOf(url)]
   if (!place) return
-  const [at, length, level, width, height, colour] = place
-  const file = await small!.slice(at, length)
+  const [, , , width, height, colour, ...second] = place
+  const later = !small!.tiny && small!.more && second.length > 0
+  const [at, length, level] = later ? second : place
+  const file = await (later ? small!.more!() : small!.slice)(at, length)
   if (!file) return
   const name = nameOf(url)
   if (expected?.names.has(name) && !early.has(name)) {
@@ -238,8 +263,33 @@ export const roomInFrame = (bytes: number) =>
     }
     spent += bytes
   }))
-/** Wait for a frame in which no other picture is sent. */
-export const sendTurn = () => roomInFrame(Infinity)
+/** Wait for room for a picture as large as a frame sends while somebody walks. */
+export const sendTurn = () => roomInFrame(aFrame)
+/**
+ * Sends what nobody sees yet from the room that a frame leaves, for `most` milliseconds at a time.
+ * Whatever is in view goes first: it takes its room while a frame is drawn, and this comes after.
+ * For a dozen frames at most, or an eye that always asks for more would keep all others away.
+ */
+export async function sendBeside<Item>(
+  items: Iterable<Item>,
+  bytesOf: (item: Item) => number,
+  send: (item: Item) => void,
+  most = 3,
+) {
+  let until = -Infinity,
+    waited = 0
+  for (const item of items) {
+    while (performance.now() >= until || !(takeRoom(bytesOf(item)) || waited > 12)) {
+      await nextFrame()
+      frameBegins()
+      await soon()
+      until = performance.now() + most
+      waited++
+    }
+    waited = 0
+    send(item)
+  }
+}
 // The browser needs room for all that is on its way to a WebGPU card, in the page and beside
 // the card, and never gives it back. All pictures of the fair in one go took a gigabyte for
 // good. So a portion goes at a time, and the card has to be done with it before the next.

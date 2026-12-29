@@ -25,6 +25,8 @@ export type About = {
 export type Ready = {
   head: Uint32Array<ArrayBuffer>
   source: Source
+  /** Gives the head of a shape that comes behind the first view, once it is there (halves.ts). */
+  later?: () => Uint32Array<ArrayBuffer>
 }
 const files = new WeakMap<T.BufferGeometry, Ready>()
 /** The pieces that a geometry stands for. */

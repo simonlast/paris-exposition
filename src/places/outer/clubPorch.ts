@@ -1,7 +1,7 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import { paper } from '../../kit/paintings.ts'
 import { group } from '../../kit/kit.ts'
-import { Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import type { P } from './alsace.ts'
 import { front, high, jet, porch, shell, terrace, type Point } from './clubPlan.ts'
 import { cut, worn } from './espagneTile.ts'
@@ -99,6 +99,9 @@ export const waysOut = [1, -1].map((s) => {
   }
 })
 const parapet = 0.4
+// Thickness of the thrown coat over the smooth one.
+const coat = 0.012,
+  groove = 0.013
 type Emit = (kind: string, p: XYZ[], uv?: number[]) => void
 // Every face of the room in turn. The caller keeps the kinds that it draws.
 function room(emit: Emit) {
@@ -139,7 +142,10 @@ function room(emit: Emit) {
     const from: [number, number] = h ? heads : [0, 0]
     const cap: [number, number] = [Math.max(dado, from[0]), Math.max(dado, from[1])]
     if (cap[0] > from[0] + 1e-4 || cap[1] > from[1] + 1e-4) strip('smooth', from, cap)
-    strip('palms', cap, [wallTop, wallTop])
+    strip('palms', cap, [wallTop, wallTop], R - coat)
+    // Over the smooth piers the thrown coat ends in an edge that throws a thin line of shade.
+    if (cap[0] === dado && cap[1] === dado)
+      emit('edge', [at(a, dado, R), at(b, dado, R), at(b, dado, R - coat), at(a, dado, R - coat)])
     if (!h) continue
     const deep = R + h.deep
     if (!h.way) {
@@ -211,7 +217,16 @@ function room(emit: Emit) {
         deep = R + (h.way ? h.deep : 0.12)
       const [p, t] = [at(u, h.sill, R), at(u, top, R)]
       const [q, r] = h.way ? [through(p), through(t)] : [at(u, h.sill, deep), at(u, top, deep)]
-      emit('smooth', s < 0 ? [p, q, r, t] : [q, p, t, r])
+      if (h.way) emit('smooth', s < 0 ? [p, q, r, t] : [q, p, t, r])
+      // The mosaic runs on round the sides of a niche, as it does under its head.
+      else
+        emit(
+          'niche',
+          s < 0 ? [p, q, r, t] : [q, p, t, r],
+          s < 0
+            ? [u - 0.12, h.sill, u, h.sill, u, top, u - 0.12, top]
+            : [u, h.sill, u + 0.12, h.sill, u + 0.12, top, u, top],
+        )
       // The rim down the side.
       const [i, o] = [u, u + s * 0.05]
       const high = top + mitre(h)
@@ -224,6 +239,17 @@ function room(emit: Emit) {
       emit('band', s > 0 ? face : [face[1], face[0], face[3], face[2]])
       const side = [at(o, h.sill, R - 0.02), at(o, h.sill, R), at(o, high, R), at(o, high, R - 0.02)]
       emit('band', s > 0 ? side : [side[1], side[0], side[3], side[2]])
+      const inner = [at(i, h.sill, R), at(i, h.sill, R - 0.02), at(i, top, R - 0.02), at(i, top, R)]
+      emit('band', s > 0 ? inner : [inner[1], inner[0], inner[3], inner[2]])
+      // Beside the thrown coat a dark groove runs round the rim (A45586, A45609).
+      const wide = o + s * groove
+      const cut = [
+        at(o, dado, R - coat - 0.001),
+        at(wide, dado, R - coat - 0.001),
+        at(wide, top + mitre(h) * (1 + groove / 0.05), R - coat - 0.001),
+        at(o, high, R - coat - 0.001),
+      ]
+      if (top > dado) emit('groove', s > 0 ? cut : [cut[1], cut[0], cut[3], cut[2]])
     }
 }
 // Slope of the head where it meets the upright, and how far above that point the outer
@@ -234,17 +260,25 @@ const mitre = (h: Hole) => {
   return 0.05 * (l - springing(h))
 }
 function rimmed(emit: Emit, at: (u: number, y: number, r: number) => XYZ, a: P, b: P, h: Hole) {
-  const out = ([u, y]: P): P => {
+  const out = ([u, y]: P, wide = 0.05): P => {
     const e = 0.01,
       d = u - h.at
-    if (Math.abs(d) > h.half - 1e-4) return [u + Math.sign(d) * 0.05, y + mitre(h)]
+    if (Math.abs(d) > h.half - 1e-4) return [u + Math.sign(d) * wide, y + (mitre(h) * wide) / 0.05]
     const k =
         (h.head(Math.min(h.half, d + e)) - h.head(Math.max(-h.half, d - e))) /
         (Math.min(h.half, d + e) - Math.max(-h.half, d - e)),
       l = Math.hypot(1, k)
-    return [u - (k / l) * 0.05, y + 0.05 / l]
+    return [u - (k / l) * wide, y + wide / l]
   }
   const [c, d] = [out(b), out(a)]
+  const [e, g] = [out(b, 0.05 + groove), out(a, 0.05 + groove)]
+  const under = R - coat - 0.001
+  emit('groove', [
+    at(d[0], d[1], under),
+    at(c[0], c[1], under),
+    at(e[0], e[1], under),
+    at(g[0], g[1], under),
+  ])
   emit('band', [
     at(a[0], a[1], R - 0.02),
     at(b[0], b[1], R - 0.02),
@@ -269,12 +303,54 @@ const flip = (s: number) => {
   const point = ([x, y, z]: XYZ): XYZ => [s * (X + x), y, Z + z]
   return (p: XYZ[]) => (s > 0 ? p.map(point) : p.map(point).reverse())
 }
+// The smooth coat of the lower wall is a little uneven, with faint runs, and splashed with dust
+// from the gravel along its foot (A45586, A45609).
+const levels = [0.1, 0.24, 0.5, 1, 1.7, 2.4]
+const floated = new Color(lime)
+function soiled(f: Form, [a, b, c, d]: XYZ[]) {
+  const wave = (v: number) => Math.sin(v) * Math.sin(1.7 * v + 1.3) * Math.sin(0.43 * v + 0.6)
+  const tone = ([x, y, z]: XYZ): XYZ => {
+    const along = x * 2.1 + z * 2.7
+    const splash = Math.exp(-y / (0.13 + 0.09 * wave(5 * along)))
+    const k = 1 + 0.045 * wave(along + 1.9 * y) + 0.05 * wave(9 * along + 0.3 * y) - 0.3 * splash
+    return [floated.r * k, floated.g * (k - 0.012 * splash), floated.b * (k - 0.05 * splash)]
+  }
+  // Cut at every height that both sides of the face pass.
+  const part = (p: XYZ, q: XYZ, y: number): XYZ => {
+    const t = (y - p[1]) / (q[1] - p[1])
+    return [p[0] + (q[0] - p[0]) * t, y, p[2] + (q[2] - p[2]) * t]
+  }
+  const upright = Math.abs(a[1] - b[1]) < 1e-3 && d[1] - a[1] > 0.01 && c[1] - b[1] > 0.01
+  let [l, r] = [a, b]
+  const face = (p: XYZ, q: XYZ, s: XYZ, t: XYZ) => {
+    f.tri(p, q, s, undefined, undefined, [tone(p), tone(q), tone(s)])
+    f.tri(p, s, t, undefined, undefined, [tone(p), tone(s), tone(t)])
+  }
+  if (upright)
+    for (const y of levels)
+      if (y > a[1] + 0.02 && y < Math.min(c[1], d[1]) - 0.02) {
+        const [m, n] = [part(a, d, y), part(b, c, y)]
+        face(l, r, n, m)
+        ;[l, r] = [m, n]
+      }
+  face(l, r, c, d)
+}
 export function roomForm(f: Form, s: number) {
   const to = flip(s)
-  const stucco = { smooth: lime, band, cap: 0xc7c3b9, earth: 0x352c22 } as Record<string, number>
+  // The lower wall, the rims and the way through are floated smooth, only the coat above is thrown
+  // (A45586, A45609).
+  const stucco = {
+    smooth: lime,
+    band,
+    edge: 0x9c968a,
+    groove: 0x57524a,
+    cap: 0xc7c3b9,
+    earth: 0x352c22,
+  } as Record<string, number>
   room((kind, p) => {
     if (!(kind in stucco)) return
-    f.use(kind === 'earth' ? 'stone' : 'stucco', stucco[kind])
+    f.use(kind === 'earth' ? 'stone' : 'gypsum', stucco[kind])
+    if (kind === 'smooth') return soiled(f, to(p))
     const [a, b, c, d] = to(p)
     f.quad(a, b, c, d)
   })
@@ -334,7 +410,7 @@ function gable(f: Form, s: number) {
       }),
       [-half - 0.2, 0],
     ]
-    f.use('stucco', band)
+    f.use('gypsum', band)
     f.slab(
       m([...wide, ...[...arch].reverse()]).map(([x, y]) => [x, y]),
       0,
@@ -467,7 +543,7 @@ function outside(f: Form, s: number) {
           -0.12,
           0.12,
         )
-        f.use('stucco', band)
+        f.use('gypsum', band)
         const wide = way.map(([x, y], k): P => [
           c + (x - c) * 1.09,
           k && k < way.length - 1
@@ -743,9 +819,9 @@ export function porchPictures() {
       })
     }
     for (const [name, tone, glaze] of [
-      ['club-palms', 0xa19c93, false],
-      ['club-niche', 0x717275, true],
-      ['club-fountain', 0x62646a, true],
+      ['club-palms', 0x979287, false],
+      ['club-niche', 0x76777d, true],
+      ['club-fountain', 0x6a6d74, true],
     ] as const) {
       const { p, uv, index } = sheets.get(name)!
       paper(name, p, uv, index, { tone, glaze })

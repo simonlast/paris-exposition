@@ -13,10 +13,11 @@ import { findMatch } from '/src/archive/matches.ts'
 const photographs = ['A45530', 'A46160', 'A45420S', 'A47152S', 'A47920', 'A45553', 'A45557S']
 
 // Water draws a true mirror for whoever stands still by it for a moment. The first is a pool on
-// the esplanade, the second one of the Cours.
+// the esplanade, the second one of the Cours, the third Lalique's fountain.
 const water = [
   [0.4, 257.6, 180, 3],
   [118.2, -128.8, 0, -10],
+  [-1.15, 502.5, 0, -4],
 ]
 // Seen from inside or from close by only, and off the way through the fair: the hall of stained
 // glass, and a surface that mirrors what stands opposite.

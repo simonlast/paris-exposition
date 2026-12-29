@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bench, isComing } from '../src/marquetry/ahead.ts'
 import { behindOf, doorOf, markOf } from '../tools/door.mjs'
+import { keyOf } from '../tools/shown.mjs'
 
 // It lets go of what it has read after some seconds, which no test waits for.
 const later = globalThis.setTimeout
@@ -31,21 +32,20 @@ test('what shows nothing at the gate comes last, in its own order', () => {
 
 test('what a Mac counted decides on what comes behind the door', () => {
   const inEye = (name) => ({ ...wayOf(name), multisample: { count: 4 } })
-  const ways = [inEye('wall'), inEye('never'), wayOf('light'), inEye('lamp'), wayOf('joined')]
-  const no = { standing: false, gate: false, turn: false, walk: false, ms: 10 }
-  const count = [
-    { ...no, standing: true, gate: true },
-    no,
-    // Drawn only once, so it can't wait.
-    no,
-    { ...no, turn: true },
-    { ...no, gate: true },
-  ].map((way, number) => ({ ...way, number }))
-  const read = (name) => (name === 'joined' ? 'uniform joinedShift' : '')
-  const { marks, ms, soon } = behindOf({ ways }, read, count)
-  assert.deepEqual(marks, [ways[3], ways[4], ways[1]].map(markOf))
-  assert.deepEqual([ms, soon], [30, 1])
-  assert.throws(() => behindOf({ ways }, read, count.slice(1)))
+  const names = ['wall', 'floor', 'hidden', 'street']
+  const ways = [...names.map(inEye), ...['light', 'joined', 'joined shade'].map(wayOf)]
+  const read = (name) => (name.startsWith('joined') ? `${name} joinedShift` : name)
+  const keys = (...some) => some.map((i) => keyOf(ways[i], read))
+  const count = {
+    // The walk needs the street, and nobody drew with it at the gate.
+    drawn: keys(0, 1, 2, 4, 5, 6),
+    // The light and one joined group showed in pictures that are drawn only once.
+    ever: keys(0, 1, 2, 4, 6),
+    standing: keys(0, 1),
+  }
+  assert.deepEqual(behindOf({ ways }, read, count), [ways[3], ways[2], ways[5]].map(markOf))
+  // A count that knows them by other names is of no use.
+  assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })
 
 test('a draw may be left out until its program is made, but never for good', async () => {
@@ -101,4 +101,70 @@ test('a draw may be left out until its program is made, but never for good', asy
   assert.ok(sky.over)
   assert.deepEqual(drawn('sky', true), { code: 'sky' })
   assert.equal(drawn('lamp', true).at, 'once')
+})
+
+test('what a picture lacks is made first, and whoever waits has more made at a time', async () => {
+  const asked = []
+  let made = []
+  const device = {
+    createBindGroupLayout: (text) => ({ text }),
+    createPipelineLayout: () => ({}),
+    createShaderModule: ({ code }) => ({ code, getCompilationInfo: async () => ({ messages: [] }) }),
+    createRenderPipeline: () => ({ at: 'once' }),
+    createRenderPipelineAsync: ({ vertex }) => {
+      asked.push(vertex.module.code.split('\n').at(-1))
+      return new Promise((done) => made.push(() => done({ code: vertex.module.code })))
+    },
+  }
+  const makes = bench(device)
+  const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+  const turn = (ms = 20) => new Promise((done) => setTimeout(done, ms))
+  await makes.ahead({ layouts: file.layouts, ways: names.map(wayOf), door: 0 }, (name) => name)
+  assert.deepEqual(asked, [])
+  const asks = (name) =>
+    makes.pipeline(
+      {
+        ...wayOf(name),
+        layout: makes.layout([makes.group({ entries: [] })]),
+        vertex: { ...wayOf(name).vertex, module: makes.shader(name) },
+      },
+      true,
+    )
+  const drawn = (name) => {
+    const way = asks(name)
+    // Nobody stands in for it (stands.ts), so the picture lacks it.
+    if (isComing(way)) makes.leave(way)
+    return way
+  }
+  let ended = 0
+  const end = () => ended++
+  void makes.behind(1).then(end)
+  await turn()
+  assert.deepEqual(asked, ['a'])
+  // What a picture lacks goes before what another program draws for the time being.
+  asks('e').stood = true
+  const lacked = drawn('g')
+  assert.ok(isComing(lacked))
+  made.shift()()
+  await turn()
+  assert.deepEqual(asked, ['a', 'g'])
+  // Somebody waits: three at a time, and all at once.
+  void makes.behind(3, true).then(end)
+  await turn()
+  assert.deepEqual(asked, ['a', 'g', 'e', 'b'])
+  while (made.length) {
+    for (const one of made.splice(0)) one()
+    await turn()
+  }
+  assert.deepEqual([...asked].sort(), names)
+  assert.equal(ended, 2)
+  assert.ok(lacked.over && !isComing(drawn('g')))
+  // More that a second file knows.
+  await makes.ahead({ layouts: file.layouts, ways: ['h', 'i'].map(wayOf), door: 0 }, (name) => name)
+  void makes.behind().then(end)
+  await turn()
+  assert.equal(asked.at(-1), 'i')
+  made.shift()()
+  await turn()
+  assert.equal(ended, 3)
 })

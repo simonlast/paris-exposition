@@ -6,7 +6,9 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
-import { apart, nameAway } from './home.mjs'
+import { halfFiles } from './halfFiles.mjs'
+import { apart, layAway } from './home.mjs'
+import { firstThings } from './leanFiles.mjs'
 import { outlineFile } from './outlineFile.mjs'
 import { opening } from './packedFiles.mjs'
 import { roughShade } from './roughShade.mjs'
@@ -83,6 +85,22 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
+/** What decides on the programs that stand in for several (makeStands.mjs), besides those. */
+export const standers = () => {
+  const { shaders } = JSON.parse(readFileSync(shadeList))
+  return digest(
+    [
+      ...['blend', 'dots', 'gl', 'glsl', 'stands'].map((name) => `src/marquetry/${name}.ts`),
+      ...['door', 'makeStands', 'together/file', 'together/index'].map((name) => `tools/${name}.mjs`),
+      'tools/standsPage.js',
+      'tools/together/lay.ts',
+    ]
+      .map(digestOf)
+      .join() +
+      shaders +
+      firstNeeds('behind').join(),
+  )
+}
 // What the first view needs, in one file (makeFirst.mjs). It tells shapes by where they lie in the
 // first file of the library, which is named by all that is in it. What decides which are needed and
 // how they are written is told apart, as a list may come from another machine.
@@ -92,9 +110,14 @@ export const firstMark = () =>
     [
       'src/marquetry/chooser.ts',
       'src/marquetry/drawn.ts',
+      'src/marquetry/once.ts',
       'tools/drawnFile.mjs',
+      'tools/togetherFile.mjs',
+      'tools/door.mjs',
+      'tools/farStatues.js',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
+      'tools/shown.mjs',
       'tools/visit.mjs',
     ]
       .map(digestOf)
@@ -108,12 +131,42 @@ export function firstFile() {
   if (laid !== laidAs() || (by !== firstMark() && !near)) return
   if (file && existsSync(join(early, file))) return join(early, file)
 }
-/** The pictures that the first view needs in full, by name. An old list does no harm. */
-const firstPictures = () => {
+/**
+ * Pictures that finishes read in ways of their own, so that the page can't tell how fine it needs them and
+ * would wait for all of each. From the entrance nobody sees whether they are there in full: counted on the
+ * card, the first view is the same with their small versions, but for a few hundred dots
+ * (docs/history/log/2026-12-28-shop-pictures-behind-the-door.md). They come once the door is open. The wear
+ * of the roads (ground/wear.jpg) shows there as their grain, so it isn't one of them.
+ */
+export const soft = [
+  'acropoleGoods.webp',
+  'badges.webp',
+  'bridge/stucco-Diffuse.jpg',
+  'bridge/stucco-nor_gl.jpg',
+  'cecil.webp',
+  'city/kerbs.webp',
+  'city/outskirts.webp',
+  'plants/bark-slope.webp',
+  'plants/bark.webp',
+  'plants/turf.webp',
+  'rosewood.webp',
+  'soffitPaint.webp',
+  'south/lifts.webp',
+]
+/**
+ * What else was found out for the first view: `pictures` that it needs in full, by name, how
+ * often others may be `halved` for it, and which ways of drawing come `behind` the door, and
+ * which pictures are `covered`, as nobody sees from there what they hang on, and the marks of shapes
+ * that come `late`, as they neither show from there nor stand near. An old
+ * list does no harm.
+ */
+export const firstNeeds = (what) => {
   const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
     existsSync(file),
   )
-  return (told && JSON.parse(readFileSync(told)).pictures) || []
+  const list = (told && JSON.parse(readFileSync(told))[what]) || []
+  if (what === 'pictures') return list.filter((name) => !soft.includes(name))
+  return what === 'covered' ? [...new Set([...list, ...soft])] : list
 }
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
@@ -163,7 +216,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const covered = []\nexport const half = ""\nexport const places = []'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -216,11 +269,28 @@ export function library() {
             code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
           )
         })
+      // The door opens sooner with them, and without them as it always did.
+      if (
+        !near &&
+        !process.env.CI &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        !process.env.WITHOUT_FIRST &&
+        shadeOf().standsBy !== standers()
+      )
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeStands.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('No program stands in for others in this build')) : resolve(),
+          )
+        })
       const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
-      else texts.shaders = withDoor(texts.shaders)
+      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'), texts.stands)
       const drawn = squares.map((file) => 'shade/' + file)
       const rough = drawn.length
         ? roughShade(
@@ -235,21 +305,29 @@ export function library() {
       // would look for plants that are not among them.
       const own = !near || (laidOut() && unchanged(cutFrom()))
       const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
-      const lean = lists.map(({ file, jobs }) => ({
+      const lean = firstThings(join(folder, 'lean'), lists).map(({ file, ...told }) => ({
         file: 'lean/' + file,
-        jobs,
+        ...told,
       }))
-      for (const { file } of lean) opening.scene.add(join(folder, file))
-      const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
-        JSON.stringify(join(folder, file) + '?url&no-inline'),
-      )
-      // So that the next machine need not cut them again (cutBefore.mjs).
+      for (const { file, first } of lean) {
+        opening.scene.add(join(folder, file))
+        if (!first) opening.behind.add(join(folder, file))
+      }
+      const halves = first && (await halfFiles(join(folder, files[0]), firstNeeds('late'), early))
+      const names = files.map((file) => join(folder, file))
+      if (halves) names[0] = halves[0]
+      const urls = [
+        ...names,
+        ...[...lean.map(({ file }) => file), ...drawn].map((file) => join(folder, file)),
+      ].map((file) => JSON.stringify(file + '?url&no-inline'))
+      // So that the next machine need not cut them again (cutBefore.mjs). The page reads the first
+      // file in halves, but that machine needs it whole.
       const cuts = join(folder, 'cuts.json')
       if (process.env.SHAPES && existsSync(cuts)) {
         const told = JSON.parse(readFileSync(cuts))
         writeFileSync(
           apart + '.json',
-          JSON.stringify({ ...told, files: told.files.map((file) => nameAway(join(folder, file))) }),
+          JSON.stringify({ ...told, files: told.files.map((file) => layAway(join(folder, file))) }),
         )
       }
       const places = process.env.WITHOUT_PLACES
@@ -291,7 +369,12 @@ export function library() {
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first, outlines }\n' +
-        `export const pictures = ${JSON.stringify(firstPictures())}\n` +
+        `export const pictures = ${JSON.stringify(firstNeeds('pictures'))}\n` +
+        (halves
+          ? `import half from ${JSON.stringify(halves[1] + '?url&no-inline')}\n`
+          : 'const half = ""\n') +
+        'export { half }\n' +
+        `export const covered = ${JSON.stringify(firstNeeds('covered'))}\n` +
         (rough
           ? `import roughShade from ${JSON.stringify(rough + '?url&no-inline')}\n`
           : 'const roughShade = ""\n') +

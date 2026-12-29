@@ -181,7 +181,8 @@ export async function handOver() {
       turned(a, to) {
         const was = building
         building = false
-        from.set(to.array, a.array)
+        // It may be written anew more than once, and the first one is what the page has.
+        from.set(to.array, firstOf(a.array))
         // From here on, whoever reads it needs the first one.
         watch(to)
         building = was

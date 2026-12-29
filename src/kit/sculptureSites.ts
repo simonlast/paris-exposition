@@ -84,6 +84,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // The peacock of Limoges: grey tan, darker than the walls round it, and dark in every fold
+  // (A47895S, A47896S). What it was made of is not known.
+  peacockStone: {
+    colour: 0xa99b7d,
+    bloom: 0xbdb196,
+    hollow: 0x574d3a,
+    roughness: 0.8,
+    metalness: 0,
+    weather: 0.8,
+  },
   // Fine pale limestone, still white from the workshop in A46723S.
   limestone: {
     colour: 0xf0ebdf,
@@ -95,8 +105,8 @@ export const stuffs = {
   },
   // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
   coated: {
-    colour: 0xc9c4b7,
-    bloom: 0xd0cbbf,
+    colour: 0xcbc7c0,
+    bloom: 0xd2cec7,
     hollow: 0x8f8878,
     roughness: 0.88,
     metalness: 0,
@@ -104,12 +114,31 @@ export const stuffs = {
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
-    colour: 0xbdb6a8,
-    bloom: 0xd2ccbf,
-    hollow: 0x5f594e,
+    colour: 0xa29a8b,
+    bloom: 0xb5ae9f,
+    hollow: 0x7d7566,
     roughness: 0.9,
     metalness: 0,
-    weather: 0.85,
+    weather: 0.6,
+  },
+  // The woman left of the door of class 7: tan beside her plinth, both in the shade (A47983).
+  warmStone: {
+    colour: 0xaa9d88,
+    bloom: 0xbeb3a0,
+    hollow: 0x6b5c4a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
+  },
+  // The three in the garden of the decorators' court: ochre, measured beside their pale plinths (A47983).
+  ochreStone: {
+    colour: 0xb09d7e,
+    bloom: 0xc4b396,
+    hollow: 0x705b42,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.5,
+    tooth: 0.0012,
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
@@ -616,6 +645,16 @@ export type Site = {
 export const toned = new Set<string>([
   // Dust in the hollows, from its own shape (tools/sculpture/washed.py): our sun only grazes it.
   'alpes-grapes',
+  'court-door-woman',
+  'court-garland',
+  'court-trunk',
+  'court-door-right',
+  'court-garden-left',
+  'court-garden-middle',
+  'court-garden-right',
+  'bernard-round-left',
+  'bernard-round-middle',
+  'bernard-round-right',
   'bernard-left',
   'bernard-middle',
   'bernard-right',
@@ -882,6 +921,17 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
+    // The draped woman of the western garden, sculptor not known. Shape, size and place from
+    // A45591S, A46195S and A46194S together. Her back and the knot of her hair are inferred.
+    name: 'Jardin Lambert · Draped woman',
+    cast: 'lambert-woman',
+    stuff: 'stone',
+    x: -20.439,
+    y: 0.87,
+    z: 163.576,
+    facing: 0,
+  },
+  {
     // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S;
     // his slab lies there too (`faun` in places/outer/moserPlan.ts).
     name: 'Jardin Moser · Gilded faun',
@@ -1108,19 +1158,15 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
-  // Pose and outline hold, chest, elbows, knees and hooves do not yet. His slab comes with him.
-  'moser-faun',
   // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
   'greber-herm',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
   'club-centre',
-  'court-garland',
   'petit-venus',
   'concorde-bordeaux',
   'concorde-nantes',
-  'limoges-peacock',
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
@@ -1145,10 +1191,18 @@ function porcelain(): Site[] {
   })
   return [
     { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'coolPlaster' },
-    // Turned as in A47896S, which looks at it from the north-east.
+    // Solved through the camera of A47896S, which looks at it from the north-east. The middle
+    // of its foot lies half a metre behind the bird. Its rock stands in a low bank of leaves.
     {
-      ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
-      stuff: 'stone',
+      ...site(
+        'peacock',
+        'peacock fountain',
+        limoges.peacock.x + 0.187,
+        0.08,
+        limoges.peacock.z - 0.408,
+        141.3,
+      ),
+      stuff: 'peacockStone',
     },
   ]
 }
@@ -1265,10 +1319,10 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, stuff, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
-    stuff: 'greystone',
+    stuff,
     x: middle + x,
     y: foot + height,
     z: north + z,

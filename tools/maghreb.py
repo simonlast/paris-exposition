@@ -418,4 +418,7 @@ def bare(door):
     return out * (1 + 0.035 * grain[..., None] / grain.std())
 
 
-save('maroc-door', bare(maroc) * (1.23, 1.27, 1.355))
+# Against the wall beside it the bronze is .29 as bright, and its stains and worn places are strong.
+stained = bare(maroc)
+broad = cv2.GaussianBlur(stained, (0, 0), 200)
+save('maroc-door', broad * (stained / broad) ** 1.45 * (.93, .965, 1.0))

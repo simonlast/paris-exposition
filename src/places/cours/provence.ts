@@ -60,7 +60,8 @@ const slab = (
   holes: Hole[] = [],
   tone = 1,
 ) => {
-  f.use('plaster', colour, tone)
+  // The house and its tower have a fine, even roughcast, best seen in the shade (A45671S).
+  f.use(colour === wash ? 'stucco' : 'plaster', colour, tone)
   f.slab(outline, z, deep, holes, true)
 }
 // Whiter wash on the thickness of a wall, as the arches of A46192S and A46128S have it. It leaves
@@ -1254,7 +1255,7 @@ function house(f: Form) {
     0.12,
   )
   // Chimney near the ridge, from the air photograph.
-  f.use('plaster', wash, 0.94)
+  f.use('stucco', wash, 0.94)
   f.box(38.6, 8.6, -4.6, 1.1, 1.9, 0.62, 0.02)
   f.at(38.6, 10.5, -4.6, 0, () => {
     for (const s of [-1, 1]) f.box(s * 0.42, 0, 0, 0.16, 0.22, 0.6)

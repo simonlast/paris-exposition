@@ -275,17 +275,25 @@
   "archive": "Smithsonian American Art Museum, 1968.155.8",
   "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/greek-slave-plaster-cast-150k-4096-high.glb",
   "licence": "CC0 1.0",
-  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers and to the bust in Gréber's garden, where the photographs show their place but not their features. Those features are inferred.",
+  "shows": "A carved head, turned and fitted to the faces of Bernard's dancers and to the bust in Gréber's garden, where the photographs show their place but not their features. Also, in the decorators' court, the whole bodies of the woman left of the door, of the woman with the garland, of the woman with the tree trunk beside her and of the figure right of the door and the three in the garden, bent into their poses. Those features are inferred.",
   "supports": [
    "8",
-   "garden-greber"
+   "garden-greber",
+   "7"
   ],
   "files": [
    "sculpture/bernard-left.bin",
    "sculpture/bernard-right.bin",
    "sculpture/greber-herm.bin",
    "sculpture/greber-herm-normal.webp",
-   "sculpture/greber-herm-shade.webp"
+   "sculpture/greber-herm-shade.webp",
+   "sculpture/court-door-woman.bin",
+   "sculpture/court-garland.bin",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-door-right.bin",
+   "sculpture/court-garden-left.bin",
+   "sculpture/court-garden-middle.bin",
+   "sculpture/court-garden-right.bin"
   ]
  },
  "Ground079L": {

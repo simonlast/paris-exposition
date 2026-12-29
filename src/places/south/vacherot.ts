@@ -22,6 +22,7 @@ import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../../kit/kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import { addJet } from '../../renderer/jets.ts'
+import { stirBasins } from './fountainWater.ts'
 import {
   ball,
   blend,
@@ -39,6 +40,7 @@ import {
   without,
   type V3,
 } from '../../kit/southKit.ts'
+import { noise } from './plumet.ts'
 
 const timber = 0x6b3c2d,
   granite = 0xb9b2a2,
@@ -431,14 +433,15 @@ function paving() {
   }
   // The joints show as fine dark lines in A45500 and A46722S.
   const l = 0.222,
-    gap = 0.004,
-    y = court.floor + 0.004
+    y = court.floor + 0.013
   // u and v run along the two directions of the bricks.
   const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const
   const brick = (u: number, v: number, W: number, D: number) => {
     const middle = world(u + W / 2, v + D / 2)
     if (!inside(...middle)) return
     const k = p.length / 3
+    // The plate has open joints of a finger's width beside others that are nearly shut.
+    const gap = 0.0035 + 0.004 * roll() ** 2
     const dy = 0.0018 * (roll() - 0.5),
       tilt = 0.002 * (roll() - 0.5)
     for (const [du, dv, up] of [
@@ -451,8 +454,8 @@ function paving() {
       p.push(x, y + dy + up, z)
     }
     tone
-      .setHex([0xb9b6ad, 0xb0ada4, 0xc1beb5, 0xa9a69e, 0xb6b2a8][Math.floor(roll() * 5)])
-      .multiplyScalar(0.94 + 0.12 * roll())
+      .setHex([0x827c71, 0x7b766b, 0x898376, 0x74706a, 0x807868][Math.floor(roll() * 5)])
+      .multiplyScalar((0.9 + 0.18 * roll()) * (0.84 + 0.3 * noise(middle[0] * 0.9, middle[1] * 0.9)))
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
@@ -470,11 +473,34 @@ function paving() {
   g.setIndex(index)
   g.computeVertexNormals()
   const parts = [painted(g)]
-  const flat = (shape: T.Shape, y: number) => {
+  const flat = (shape: T.Shape, y: number, tone = 0xd2cfc8) => {
     const m = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0)
     m.deleteAttribute('uv')
-    parts.push(painted(m, speck(61, 0xd2cfc8)))
+    parts.push(painted(m, speck(61, tone)))
   }
+  // Black earth in the joints, a little below the bricks.
+  const bed = new T.Shape(
+    [
+      [-5.3, -1.45],
+      [-4.3, -1.45],
+      [-1.45, -4.3],
+      [-1.45, -5.3],
+      [1.45, -5.3],
+      [1.45, -4.3],
+      [4.3, -1.45],
+      [5.3, -1.45],
+      [5.3, 1.45],
+      [4.3, 1.45],
+      [1.45, 4.3],
+      [1.45, 5.3],
+      [-1.45, 5.3],
+      [-1.45, 4.3],
+      [-4.3, 1.45],
+      [-5.3, 1.45],
+    ].map(([x, z]) => new T.Vector2(x, z)),
+  )
+  bed.holes.push(new T.Path().absarc(0, 0, 2.05, 0, 2 * Math.PI, true))
+  flat(bed, y - 0.009, 0x3d382e)
   // Eight sides round the grass, one square to each arm of the garden (A46722S).
   const octagon = new T.Shape(
     Array.from({ length: 8 }, (_, i) => {
@@ -1374,6 +1400,8 @@ function shields(n: number, full: boolean) {
         turn: face + 0.5 * (r() - 0.5),
         tilt: (turned ? new T.Vector3(side, 1, b) : new T.Vector3(b, 1, side)).normalize(),
         colour: gold[Math.floor(4 * r())],
+        // Full green leaves in A47055S, darker than the lawn.
+        shade: 0.4,
       })
     }
     // In June they have only started: one young heap on each side of the wall fountain.
@@ -2137,6 +2165,7 @@ function thread(x: number, y: number, z: number, floor: number, bore: number) {
     push: new T.Vector3(x, 0, z).transformDirection(frame).multiplyScalar(0.07),
     floor: new T.Vector3(x, floor, z).applyMatrix4(frame).y,
     bore,
+    basin: stirBasins,
   })
 }
 // A46722S and A46721S: water runs over the rim of the lowest disc all round and falls into the
@@ -2182,7 +2211,7 @@ function garden() {
       )
       if (!house) pergola(k)
       // Behind the low wall the hedge runs on below its neighbours (A45500).
-      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0)
+      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0, 0, 'box', 0.4)
       if (k === 1)
         grow('plume', [
           // On its line in A45489, before the last pier: its boughs reach across the pergola.
@@ -2197,8 +2226,9 @@ function garden() {
         // Its foot hides the cut edge of the ground round the sunken garden.
         // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
         // for a dark cone on either side and shows the white wing to its foot (A45500).
-        if (k === 0) hedge(s < 0 ? -6.38 : 6.23, half + 0.32, s < 0 ? 4.74 : 5.04, 0.78, 1.36, -0.24)
-        else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
+        if (k === 0)
+          hedge(s < 0 ? -6.38 : 6.23, half + 0.32, s < 0 ? 4.74 : 5.04, 0.78, 1.36, -0.24, 0, 'box', 0.4)
+        else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24, 0, 'box', 0.4)
       }
     })
   curtain()

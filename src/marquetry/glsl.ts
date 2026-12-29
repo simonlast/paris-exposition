@@ -468,6 +468,8 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
+/** Said by a text whose dots already work out what they can (dots.ts). */
+const isLean = /^\s*#pragma leaned\b/m
 /** Said by a finish whose small triangles may be finished at their corners. */
 export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 export function toVulkan(
@@ -763,13 +765,13 @@ ${s.replace(read, `depth_${name}(`)}`
           // in shows.ts for what is told of the draw.
           head.push(
             'layout(std430,set=3,binding=13) readonly buffer Kept_{uint kept_[];};',
-            'layout(std140,set=3,binding=14) uniform Its_{uvec4 its_[3];};',
+            'layout(std140,set=3,binding=14) uniform Its_{uvec4 its_[4];};',
             'layout(std430,set=3,binding=15) readonly buffer List_{uint list_[];};',
             'layout(location=0) flat out uint name_;',
           )
           before.unshift(
-            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);triangle_=uint(gl_VertexIndex)/3u;' +
-              'if(its_[2].w>0u){vertex_=list_[gl_VertexIndex];triangle_=vertex_>>16;vertex_&=65535u;}' +
+            'copy_=uint(gl_InstanceIndex);uint part_=0u;if(its_[2].y>0u){copy_=kept_[its_[2].x+copy_];part_=copy_>>28;copy_&=0xfffffffu;}vertex_=its_[1].y+uint(gl_VertexIndex);triangle_=uint(gl_VertexIndex)/3u;' +
+              'if(its_[2].w>0u){vertex_=list_[gl_VertexIndex];triangle_=(vertex_>>16)+part_*(its_[3].w&65535u);vertex_=(vertex_&65535u)+part_*(its_[3].w>>16);}' +
               'else if(its_[1].x==4u)vertex_=list_[vertex_];' +
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )
@@ -878,7 +880,11 @@ ${s.replace(read, `depth_${name}(`)}`
     !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
   const isBare = alone || (taken && !taken.picked)
   const [first, second] =
-    atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
+    atItsCorners && !isBare
+      ? atItsCorners
+      : lean && !atItsCorners && !isLean.test(fragment)
+        ? leaner(...texts, !!usual)
+        : texts
   // A corner may ask where its dot lies when no dot does.
   const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
   // Its numbers and attributes keep the places that the whole program gives them.

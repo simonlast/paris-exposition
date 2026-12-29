@@ -1,4 +1,4 @@
-import { Matrix4, Vector3 } from 'three'
+import { Color, Matrix4, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { africa, beasts, centre, egg, frieze, masks, porch, radius, statueMound } from './africaPlan.ts'
 import { round as heap } from './earth.ts'
@@ -43,6 +43,38 @@ function swell(u: number, y: number, seed: number) {
         0.5)
   }
   return sum
+}
+// The render dried in patches a metre or two wide, some rust and pale, some grey and darker, and
+// dark stains hang from the horned tops (A45405). `x` and `z` are the place, `below` the way down
+// from the top of the wall.
+const patch = (a: number, b: number, k: number) => {
+  const [i, j] = [Math.floor(a), Math.floor(b)]
+  const s = (t: number) => t * t * (3 - 2 * t)
+  const [p, q] = [s(a - i), s(b - j)]
+  return (
+    (dice(i, j, k) * (1 - p) + dice(i + 1, j, k) * p) * (1 - q) +
+    (dice(i, j + 1, k) * (1 - p) + dice(i + 1, j + 1, k) * p) * q
+  )
+}
+const bareMud = new Color(mud)
+function stained(x: number, y: number, z: number, below: number, tone: number): XYZ {
+  const u = x * 0.8 + z * 1.1
+  const wide = patch(u / 1.9 + 40, y / 1.5 + 40, 3) - 0.5,
+    small = patch(u / 0.6 + 40, y / 0.45 + 40, 5) - 0.5
+  const reach = 0.35 + 1.5 * patch(u / 0.9 + 40, 7.5, 11) ** 2
+  const hung = Math.max(0, 1 - Math.max(0, below) / reach) ** 1.3
+  const foot = Math.max(0, 1 - y / 0.7) ** 2
+  // Grey where it is dark, rust where it is pale.
+  // Lower down the walls are more even.
+  const high = 0.5 + 0.5 * Math.max(0, 1 - Math.max(0, below) / 4)
+  const k = 1.06 + (0.52 * wide + 0.12 * small) * high - 0.3 * hung - 0.1 * foot
+  const grey = 0.16 * hung - 0.22 * wide - 0.08 * small + 0.1 * foot
+  const mean = 0.36 * bareMud.r + 0.44 * bareMud.g + 0.2 * bareMud.b
+  return [bareMud.r, bareMud.g, bareMud.b].map((c) => tone * k * (c + (mean - c) * grey)) as [
+    number,
+    number,
+    number,
+  ]
 }
 // Parapet that sweeps up into horns.
 // Each ends in a round tip about 25 cm wide, and its flanks run out in a hollow curve.
@@ -129,6 +161,8 @@ function wall(
         holes.flatMap((h) => [h[2], h[3]]),
       )
     const p = (u: number, y: number): XYZ => [u, y, out(u, y)]
+    const stain = ([u, y]: XYZ) =>
+      stained(a[0] + ((b[0] - a[0]) * u) / long, y, a[1] + ((b[1] - a[1]) * u) / long, top(u) - y, tone)
     for (let i = 1; i < us.length; i++)
       for (let j = 1; j < ys.length; j++) {
         const [l, h, lo, hi] = [us[i - 1], us[i], ys[j - 1], ys[j]],
@@ -137,8 +171,8 @@ function wall(
         if (holes.some((o) => cu > o[0] && cu < o[1] && cy > o[2] && cy < o[3])) continue
         const [A, B, C, D] = [p(l, lo), p(h, lo), p(h, hi), p(l, hi)],
           [na, nb, nc, nd] = [normal(l, lo), normal(h, lo), normal(h, hi), normal(l, hi)]
-        f.tri(A, B, C, [na, nb, nc])
-        f.tri(A, C, D, [na, nc, nd])
+        f.tri(A, B, C, [na, nb, nc], undefined, [A, B, C].map(stain))
+        f.tri(A, C, D, [na, nc, nd], undefined, [A, C, D].map(stain))
       }
     // The parapet: up the front, over a soft top and down behind.
     const cols: number[] = [0]
@@ -174,11 +208,12 @@ function wall(
       const next = section(u)
       for (let k = 1; k < last.length; k++) {
         const [A, B, C, D] = [last[k - 1], next[k - 1], next[k], last[k]]
-        f.tri(A.p, B.p, C.p, [A.n, B.n, C.n])
-        f.tri(A.p, C.p, D.p, [A.n, C.n, D.n])
+        f.tri(A.p, B.p, C.p, [A.n, B.n, C.n], undefined, [A.p, B.p, C.p].map(stain))
+        f.tri(A.p, C.p, D.p, [A.n, C.n, D.n], undefined, [A.p, C.p, D.p].map(stain))
       }
       last = next
     }
+    f.use('mud', mud, tone)
     // Three centimetres in, or the end would lie in the face of the next wall.
     for (const u of [0, long]) {
       const line = section(u).map(({ p }): XYZ => [u ? long - 0.03 : 0.03, p[1], p[2]])
@@ -187,15 +222,21 @@ function wall(
         else f.tri(line[0], line[k - 1], line[k])
     }
     // Mud is rounded by hand where two walls meet, which also closes the joint.
-    f.tube(
-      [
-        [0.026, y0, -0.026],
-        [0.026, (y0 + base) / 2, -0.026],
-        [0.026, base - 0.02, -0.026],
-      ],
-      0.03,
-      8,
-    )
+    // It wears the stains of the walls beside it.
+    const pieces = Math.max(1, Math.round((base - y0) / 0.8))
+    for (let i = 0; i < pieces; i++) {
+      const [lo, hi] = [i, i + 1].map((k) => y0 + ((base - 0.02 - y0) * k) / pieces)
+      f.paint(new Color(...stain([0, (lo + hi) / 2, 0])).getHex())
+      f.tube(
+        [
+          [0.026, lo, -0.026],
+          [0.026, hi, -0.026],
+        ],
+        0.03,
+        8,
+      )
+    }
+    f.paint(new Color(...stain([0.2, base - 0.2, 0])).getHex())
     // Two parapets meet in a blunt cone, thicker than either.
     const corner = (horns ?? []).find((h) => h[0] === 0)
     if (corner && thick > 0.4) {

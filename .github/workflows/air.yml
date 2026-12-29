@@ -2,9 +2,12 @@ name: Trace the soft light in the air
 # The soft light of the walk in cells of the air (docs/soft-light.md), and that of the leaves. In the message of a
 # commit that changes a file named below:
 # [trace air] writes down the fair as it stands and traces all of it, square by square on eight machines.
+# [write fair] only writes it down, for a trace to come.
 # [trace air of 123] takes the fair that run 123 wrote down. [air squares 0,-64,64 64,-64,64] takes only those.
+# [trace air of 123 apart ONE.light OTHER.light] asks only the cells whose light those two traces put over a stop apart.
 # [send air of 456] joins what run 456 traced and sends it to the bucket. Its log tells the names for
 # src/baked/softLight.json, which ?air=NAME also takes.
+# [lay air of 456] lays what run 456 traced over the light that src/baked/softLight.json names, and sends that.
 on:
   push:
     branches-ignore: [main]
@@ -18,7 +21,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   scene:
-    if: contains(github.event.head_commit.message, '[trace air]')
+    if: contains(github.event.head_commit.message, '[trace air]') || contains(github.event.head_commit.message, '[write fair]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -73,14 +76,26 @@ jobs:
           wc -l < .test/squares
           [ -s .test/squares ]
           mkdir -p .test/air
+          apart=$(grep -oP '\[trace air of \d+ apart \K\S+ [^\]\s]+' <<< "$TOLD" || true)
+          two=
+          if [ -n "$apart" ]; then
+            home=$(python3 -c "import json; print(json.load(open('src/baked/softLight.json'))['home'])")
+            mkdir -p .test/kept
+            for name in $apart; do
+              curl -fsS -o ".test/kept/$name" "$home$name"
+              store=$(python3 -c "import gzip, json, sys; a = gzip.open(sys.argv[1]).read(); print(json.loads(a[4:4 + int.from_bytes(a[:4], 'little')])['file'])" ".test/kept/$name")
+              curl -fsS -o ".test/kept/$store" "$home$store"
+              two="$two${two:+,}.test/kept/$name,.test/kept/$store"
+            done
+          fi
           # Every eighth, so that each machine has easy ones and hard ones.
           awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
             # What is left when the time is up can be asked for by itself.
             [ $SECONDS -gt 19000 ] && echo "left out: $square" && continue
             echo "== $square, $SECONDS s"
             to=.test/air/${square//[:,]/_}
-            python3 $air .test/layout/eyes.npy $to.npz --square=$square < /dev/null || echo "failed: $square"
-            python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null || echo "failed, leaves: $square"
+            python3 $air .test/layout/eyes.npy $to.npz --square=$square ${two:+--apart=$two} < /dev/null || echo "failed: $square"
+            [ -n "$two" ] || python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null || echo "failed, leaves: $square"
           done
       - uses: actions/upload-artifact@v7
         with:
@@ -91,6 +106,7 @@ jobs:
           retention-days: 14
   join:
     needs: trace
+    if: ${{ !failure() && !cancelled() && needs.trace.result == 'success' && !contains(github.event.head_commit.message, ' apart ') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -106,12 +122,22 @@ jobs:
           path: .test/light
           retention-days: 14
   send:
-    if: contains(github.event.head_commit.message, '[send air of ')
+    if: contains(github.event.head_commit.message, '[send air of ') || contains(github.event.head_commit.message, '[lay air of ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - run: pip install --break-system-packages numpy scipy
-      - run: |
+      - if: contains(github.event.head_commit.message, '[lay air of ')
+        run: |
+          read -r home name < <(python3 -c "import json; a = json.load(open('src/baked/softLight.json')); print(a['home'], a['air'])")
+          mkdir -p .test/old
+          curl -fsS -o .test/old/start "$home$name"
+          store=$(python3 -c "import gzip, json; a = gzip.open('.test/old/start').read(); print(json.loads(a[4:4 + int.from_bytes(a[:4], 'little')])['file'])")
+          curl -fsS -o .test/old/store "$home$store"
+          gh run download "$(grep -oP '\[lay air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
+          python3 tools/light/air/air.py lay .test/light .test/old/start .test/old/store .test/parts/*/*.npz
+      - if: contains(github.event.head_commit.message, '[send air of ')
+        run: |
           gh run download "$(grep -oP '\[send air of \K\d+' <<< "$TOLD")" -p 'air-part-*' -D .test/parts
           # `[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` takes the finest cells of those squares from another run.
           other=$(grep -oP '\[send air of \d+ with \S+ of \K\d+' <<< "$TOLD" || true)
@@ -124,7 +150,8 @@ jobs:
           # What comes later lies on top.
           python3 tools/light/air/air.py join .test/light .test/parts/*/*.npz $(ls .test/finer/*.npz 2>/dev/null)
           # A trial of a few squares may have no leaves.
-          ls -d .test/parts/*/*/ && python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/
+          if ls -d .test/parts/*/*/; then python3 tools/light/air/crowns.py join .test/light/crowns.gz .test/parts/*/*/; fi
+      - run: |
           for one in $(cd .test/light && ls *.gz | cut -d. -f1); do
             name=$(sha256sum .test/light/$one.gz | cut -c1-20).light
             mv .test/light/$one.gz ".test/light/$name"

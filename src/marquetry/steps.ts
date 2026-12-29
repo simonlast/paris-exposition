@@ -4,7 +4,8 @@
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
 import type { Cut } from './drawn.ts'
-import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import { readTogether } from './once.ts'
 import { blockSize } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
 
@@ -191,7 +192,7 @@ export function steps({
   /** Pieces from the file of a place. Nothing is written against them, so none stay. */
   async function cutOf(where: Where, { of, part, from, which }: Cut) {
     const { told } = await shapeOf(where)
-    return handed(readAlone(told, which, await partOf(of, part), from), told)
+    return handed(readTogether(told, which, await partOf(of, part), from), told)
   }
   function handed(list: Piece[], told: Pieces): Read {
     if (packs) {

@@ -2,12 +2,13 @@ import { firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
 import { readPieces, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
-import { openLibrary, opened } from './library.ts'
+import { begun } from './halves.ts'
+import { openLibrary } from './library.ts'
 import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { fetchHead, inTwo, thenInTwo, wholeFile } from './wholeFile.ts'
+import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -20,6 +21,8 @@ import { foremost, wishes } from './wishes.ts'
 export type Ask =
   | { files: string[]; readers: MessagePort[] }
   | { first: Uint8Array<ArrayBuffer> }
+  /** The other half of it, if it was only one (halves.ts). */
+  | { half: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   /** The same for pieces from the file of a place. */
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
@@ -38,6 +41,7 @@ export type Ask =
   | { looks: true }
   /** What comes next is wanted before all else (`foremost`). */
   | { rush: true }
+  | { leave: true }
   /** The rest of such a file may come, whose first complete picture was all that was wanted. */
   | { rest: true }
   | { known: Steps }
@@ -50,8 +54,10 @@ export type Answer =
   | { complete: number }
   /** All of it is there, or won't come. */
   | { there: number }
-  /** The first file as the page can read it at once. */
-  | { opened: Uint8Array<ArrayBuffer> }
+  /** The first file as the page can read it at once, and which shapes are gaps in it. */
+  | { opened: Uint8Array<ArrayBuffer>; late: number[]; room: number }
+  /** The same without gaps. */
+  | { filled: Uint8Array<ArrayBuffer> }
 
 const fetched = fetcher(96)
 const store = openShelf('marquetry')
@@ -64,6 +70,15 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 // Those who read, each with shapes of its own.
 let readers: MessagePort[] = []
 let share: ReturnType<typeof sharer>
+// Where the shapes begin that the first file has only a gap for, until its other half is there.
+const missing = new Set<number>()
+let noGaps = () => {}
+const filled = new Promise<void>((done) => (noGaps = done))
+/** The head of a shape. A late one is zeros until then, and a reader keeps for good what it was given. */
+async function headOf(where: Where) {
+  if (missing.has(where[0])) await filled
+  return (await library!).at(where).head
+}
 // Steps that are being read, by their number.
 const under = new Map<number, () => void>()
 async function serve(port: MessagePort, need: Need) {
@@ -83,7 +98,7 @@ async function serve(port: MessagePort, need: Need) {
   try {
     const bytes =
       'head' in need
-        ? new Uint8Array(all.at(need.head).head.buffer)
+        ? new Uint8Array((await headOf(need.head)).buffer)
         : 'block' in need
           ? await all.block(need.file, need.block)
           : await all.at(need.where).source(need.from, need.to)
@@ -185,9 +200,10 @@ async function bringLikely() {
   fetching = false
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
+let halves: ReturnType<typeof begun> | undefined
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: ComingDrawn; stop: AbortController } | undefined
+let goal: { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController } | undefined
 let release = () => {}
 const released = new Promise<void>((done) => (release = done))
 /** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
@@ -218,7 +234,7 @@ async function press(id: number) {
   const [shape, step] = asked.get(id)!
   const all = await library!
   const where = places.get(shape)!
-  const { at, begin, step: takes } = readPieces(all.at(where).head)
+  const { at, begin, step: takes } = readPieces(await headOf(where))
   const stepAt = (i: number) => begin.findIndex((_, s) => i < begin[s + 1])
   // It is written against the simpler steps, which the reader may not have any more.
   const needed = new Set([step])
@@ -264,7 +280,7 @@ async function outline(file: string) {
       file,
       await store,
       { priority: 'low' },
-      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, inFront)),
+      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, lasting(inFront))),
     )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
@@ -284,8 +300,8 @@ async function goTo(place: string, of: number, later = false) {
   try {
     const { signal } = mine.stop
     await rush
-    const line = later ? inTwo(picture, released) : fetch
-    const file = await wholeFile(place, await store, { signal, priority: 'high' }, line)
+    const line = later ? inTwo(picture, released, lasting()) : lasting()
+    const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
@@ -297,6 +313,7 @@ async function goTo(place: string, of: number, later = false) {
     if (last >= 0) await all.part(last)
     post({ complete: of })
     await all.whole
+    mine.whole = true
   } catch (error) {
     // Its shapes come block by block.
     if (goal === mine) console.warn(`No file of a place: ${error}`)
@@ -345,11 +362,29 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()
+  if ('leave' in data) {
+    // What has come whole is still taken up from here.
+    if (goal?.whole) return
+    goal?.stop.abort()
+    goal = undefined
+    return
+  }
   if ('first' in data) {
-    const all = opened(data.first)
+    halves = begun(data.first)
+    const { all, late, room } = halves
+    for (const start of late) missing.add(start)
     begin(all)
     const copy = all.slice()
-    return post({ opened: copy }, [copy.buffer])
+    return post({ opened: copy, late, room }, [copy.buffer])
+  }
+  if ('half' in data) {
+    // The library reads the same bytes, so nobody else has to be told.
+    halves!.fill(data.half)
+    missing.clear()
+    noGaps()
+    const copy = halves!.all.slice()
+    halves = undefined
+    return post({ filled: copy }, [copy.buffer])
   }
   if ('near' in data) {
     likely = data.near

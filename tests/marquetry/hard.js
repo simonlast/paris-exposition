@@ -5,16 +5,16 @@ import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { movesAlone, stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 import { depthReader } from '/src/marquetry/depthPictures.ts'
-import { byParts } from '/src/marquetry/joined.ts'
+import { byParts, renderWith } from '/src/marquetry/joined.ts'
 
 const wide = 480,
   high = 300
 const wait = () => new Promise((next) => setTimeout(next))
 
 export { open as openForTest }
-async function open(plain, size = {}, canvas = document.createElement('canvas'), again) {
+async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
-  const shown = await stage(canvas, world, { plain, show: false, cut: (job) => cutShape(job) })
+  const shown = await stage(canvas, world, { plain, show: false, cut: cut ?? ((job) => cutShape(job)) })
   shown.size(wide, high)
   const { joined, renderer } = shown
   // The card has drawn it and told what it lacks, or the next frame knows nothing new.
@@ -254,6 +254,37 @@ export const cases = {
     }
     return pictures
   },
+  // Half of all shapes are gaps at first. Those who have them already must not notice, and once
+  // the rest has come, all is as if it had been there from the first: what stands, what moves, what
+  // was taken out meanwhile, and every shadow.
+  async 'half of the shapes come later'(plain, told) {
+    let n = 0
+    const cut = async (job) => {
+      const made = await cutShape(job)
+      if (!made || n++ % 2) return made
+      return { ...made, head: new Uint32Array(0), later: () => made.head }
+    }
+    const it = await open(plain, {}, undefined, undefined, cut)
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    if (!plain) {
+      await it.rest()
+      told.before = it.joined.told().seen
+    }
+    const gone = it.world.scene.children.find((one) => one.isGroup)
+    it.remove(gone)
+    if (!plain) {
+      await it.joined.fillIn()
+      it.renderer.shadowMap.needsUpdate = true
+      told.rest = await it.rest()
+      told.after = it.joined.told().seen
+      if (!(told.after > 1.2 * told.before)) throw Error('Nothing came later: ' + JSON.stringify(told))
+    }
+    const near = await it.picture()
+    look(it.world.camera, 0, 60, 0, 30, -0.45)
+    await it.rest()
+    return { near, 'from above': await it.picture() }
+  },
   async 'things added while others load'(plain, told) {
     const it = await open(plain)
     const { finishes } = it.world
@@ -356,6 +387,53 @@ export const cases = {
       told['at rest'] = { rested: !parts.at(-1).MB, crowded: store.crowded(), parts }
     }
     return { 'at rest': await it.picture() }
+  },
+  // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
+  // only while something that it lacked comes, and mirrors don't wait for it.
+  async 'a small map that stays'(plain, told) {
+    const it = await open(plain, { trees: 12, grass: 200 })
+    await it.ready
+    const { renderer, joined } = it
+    const { scene, camera } = it.world
+    look(camera, 0, 9, 0)
+    const target = new T.WebGLRenderTarget(wide, high)
+    const sun = new T.OrthographicCamera(-16, 16, 10, -10, 0.1, 80)
+    sun.position.set(20, 30, 25)
+    sun.lookAt(0, 1, 0)
+    sun.updateMatrixWorld()
+    const finish = new T.MeshNormalMaterial()
+    const drawMap = () => {
+      renderer.setRenderTarget(target)
+      renderer.clear()
+      renderWith(renderer, scene, sun, finish)
+      renderer.setRenderTarget(null)
+    }
+    // The first camera that draws is the visitor's.
+    it.draw()
+    await it.turn()
+    drawMap()
+    if (joined) {
+      const again = []
+      let mirrors = 0
+      for (let k = 0; k < 300; k++) {
+        if (joined.mapLate(sun)) {
+          again.push(k)
+          drawMap()
+        }
+        if (joined.mirrorsLate()) mirrors++
+        // Turns all the time, so that other shapes come and go.
+        look(camera, 0, 9, 0.02 * k)
+        it.draw()
+        await it.turn()
+      }
+      Object.assign(told, { again, mirrors })
+      if (!again.length || again.length > 12) throw Error(`Drawn again ${again.length} times`)
+      if (again.at(-1) > 240) throw Error('Still drawn again after ' + again.at(-1) + ' pictures')
+      if (mirrors) throw Error('It had the mirrors drawn again')
+    }
+    const picture = new Uint8Array(4 * wide * high)
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+    return { 'the map': Array.from(picture) }
   },
   async 'walking with too little memory'(plain, told) {
     const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })

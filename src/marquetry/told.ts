@@ -19,6 +19,8 @@ export function once(words: string, make: () => string[]): string[] {
   }
   return answer
 }
+/** The answer if somebody has found it already. */
+export const answerTo = (words: string) => known.get(nameOf(words, 'told'))
 /** Takes what a file knows. */
 export function learn(answers: Iterable<[name: string, answer: string[]]>) {
   for (const [name, answer] of answers) known.set(name, answer)

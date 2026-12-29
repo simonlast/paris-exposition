@@ -36,9 +36,18 @@ export function readingApart(
     (first) => post({ first }),
     () => [worker, ...readers].forEach((one) => one.terminate()),
   )
-  let hand = (_: typeof first | Awaited<typeof first>) => {}
-  const opened: typeof first = new Promise((done) => (hand = done))
-  first.catch(() => hand(first))
+  type Opened = { all: Uint8Array<ArrayBuffer>; late: number[]; room: number }
+  let hand = (_: Opened | Promise<Opened>) => {}
+  const opened = new Promise<Opened>((done) => (hand = done))
+  const asItIs = () => first.then((all) => ({ all, late: [], room: 0 }))
+  first.catch(() => hand(asItIs()))
+  let fill = (_: Uint8Array<ArrayBuffer>) => {},
+    noFill = (_: Error) => {}
+  const filled = new Promise<Uint8Array<ArrayBuffer>>((done, failed) => {
+    fill = done
+    noFill = failed
+  })
+  filled.catch(() => {})
   let tell = (_: Known) => {}
   const known = new Promise<Known>((done) => (tell = done))
   // Who waits for the file of a place, by its number.
@@ -58,7 +67,8 @@ export function readingApart(
     }
     if ('complete' in data) return void (data.complete === places && complete())
     if ('there' in data) return void (data.there === places && (complete(), arrived()))
-    if ('opened' in data) return hand(data.opened)
+    if ('opened' in data) return hand({ all: data.opened, late: data.late, room: data.room })
+    if ('filled' in data) return fill(data.filled)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -70,7 +80,8 @@ export function readingApart(
   const stopped = () => {
     complete()
     arrived()
-    hand(first)
+    hand(asItIs())
+    noFill(Error('The reader stopped'))
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
@@ -115,6 +126,11 @@ export function readingApart(
     reads,
     /** The first file with its heads unpacked, which the worker needs as well. */
     opened,
+    /** Takes the other half of it, and gives the first file without gaps. */
+    fill(half: Uint8Array<ArrayBuffer>) {
+      post({ half }, [half.buffer])
+      return filled
+    },
     /** What the first view needs of each shape, once `expect` was told. */
     known,
     /** What the first view needs, where the page knows it from an earlier visit (lately.ts). */
@@ -155,6 +171,16 @@ export function readingApart(
     rest: () => post({ rest: true }),
     /** Has what is asked for next come before all that is on the line. */
     rush: () => post({ rush: true }),
+    /**
+     * Lets go of the file of a place that is still on its way, for whoever goes where it has nothing
+     * to show. What it would have brought is asked for step by step again.
+     */
+    leave() {
+      last = undefined
+      complete()
+      arrived()
+      post({ leave: true })
+    },
     /** Ends once a first complete picture of a place is there, if its file is on its way. */
     complete: () => seen,
     /** Ends once all of the file is there. */

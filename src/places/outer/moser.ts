@@ -693,28 +693,30 @@ function paving(f: Form) {
 }
 
 // A great jar of pale stoneware, turned by hand and never quite even.
+// Widest below the middle, with a narrow neck, as its outline runs in A45406S (153 pixels to a metre
+// at 1,600 wide). Even grey stone, finely speckled.
 function vessel(f: Form) {
-  f.use('stone', 0xc4bdb1)
+  f.use('stone', 0xbdb8b0)
   const { r, high } = jar
   f.lathe(
     0,
     0,
     [
-      [0, 0.24],
-      [0.03, 0.27],
-      [0.12, 0.36],
-      [0.24, 0.43],
-      [0.38, r],
-      [0.5, 0.445],
-      [0.62, 0.395],
-      [0.74, 0.33],
-      [0.84, 0.285],
-      [0.89, 0.272],
-      [0.91, 0.292],
-      [0.94, 0.296],
-      [high, 0.285],
+      [0, 0.262],
+      [0.04, 0.315],
+      [0.12, 0.383],
+      [0.23, 0.44],
+      [0.37, r],
+      [0.5, 0.446],
+      [0.62, 0.41],
+      [0.74, 0.355],
+      [0.85, 0.29],
+      [0.94, 0.243],
+      [0.98, 0.24],
+      [1.0, 0.256],
       [high, 0.25],
-      [0.86, 0.24],
+      [high, 0.215],
+      [0.95, 0.205],
     ],
     44,
     0.006,
@@ -725,8 +727,8 @@ function vessel(f: Form) {
     0,
     0,
     [
-      [0.86, 0.245],
-      [0.88, 0],
+      [0.95, 0.21],
+      [0.97, 0],
     ],
     20,
   )
@@ -1121,9 +1123,9 @@ function trails(x: number, z: number, seed: number) {
       const near = Math.cos(4 * (a - 0.25 * seed))
       const size = 0.5 + 0.12 * r() + (near > 0.3 ? 0.78 * strong[((k % 4) + 4) % 4] : 0)
       return {
-        x: x + 0.255 * Math.sin(a),
+        x: x + 0.22 * Math.sin(a),
         y: lip - 0.005,
-        z: z + 0.255 * Math.cos(a),
+        z: z + 0.22 * Math.cos(a),
         size,
         turn: a,
         colour: gold[i % 4],
@@ -1134,10 +1136,10 @@ function trails(x: number, z: number, seed: number) {
     'flowerTrail',
     Array.from({ length: 22 }, (_, i) => {
       const a = i * 2.39996
-      const q = 0.19 * Math.sqrt((i + 0.3) / 22)
+      const q = 0.17 * Math.sqrt((i + 0.3) / 22)
       return {
         x: x + q * Math.sin(a),
-        y: lip + 0.09 * (1 - q / 0.19),
+        y: lip + 0.09 * (1 - q / 0.17),
         z: z + q * Math.cos(a),
         size: 0.85 + 0.25 * r(),
         height: 0.22 + 0.16 * r(),

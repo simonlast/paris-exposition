@@ -235,7 +235,7 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     target.texture.generateMipmaps = true
     target.texture.minFilter = T.LinearMipmapLinearFilter
     target.depthTexture = new T.DepthTexture(640, 384)
-    return { target, eye: new T.PerspectiveCamera() }
+    return { target, eye: new T.PerspectiveCamera(), part: { x: 0, y: 0, w: 1, h: 1 } }
   })
   const [{ target: mirror }] = pictures
   const water = new T.Mesh(

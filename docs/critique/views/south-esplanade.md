@@ -2033,7 +2033,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick
 6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
 
-**Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
+**Next:** The figures in the far bed are missing. Those beside the door stand (A47983).
 
 ## A47973
 
@@ -2138,7 +2138,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The planting glows acid yellow, and a black cube lies in the bed
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
-**Next:** The five statues, two beside the door and three in the garden, are the subject of the photograph. One has been carved, but it does not look right from every side yet, so all five places are empty.
+**Next:** The paving is laid in large clean slabs. Here it looks nearly seamless and dusty.
 
 ## CNAM-II-57
 
@@ -3395,7 +3395,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 7. The plaster of the roof is over-clean, and the ends of its beams stick out
 8. The near jar stands too far to the right
 
-**Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
+**Next:** The rims of the basins and the fountain post are still nearly white in the sun. Terrace and steps are a little darker than before.
 
 ## A46334S
 
@@ -3474,7 +3474,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
-**Next:** The nasturtiums carry smaller leaves than in the photograph, where the largest are as wide as a hand.
+**Next:** The nasturtium leaves before the hedge are lighter than in the photograph, where they are darker than the lawn.
 
 ## A47125S
 
@@ -3939,7 +3939,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** Close up the frieze still has mitten hands, and its bare ground lacks the fine tooling of the plaster.
+**Next:** The bare ground of the frieze lacks the fine tooling of the plaster, and the shadow under its cornice breaks into steps.
 
 ## CNAM-II-33
 

@@ -1,7 +1,7 @@
 import { seated } from './maitriseCrest.ts'
 import { ExtrudeGeometry, Path, Shape, Vector2 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { box, backedPane, beam, relief, drum, group, both } from '../../kit/kit.ts'
+import { box, backedPane, beam, relief, drum, finish, group, both } from '../../kit/kit.ts'
 import { inscribe } from '../../kit/signs/relief.ts'
 import { caseTitle, endTitle, porchTitle } from '../../kit/signs/lafayette.ts'
 import { frontGlass, reed } from './maitriseGlass.ts'
@@ -30,7 +30,17 @@ const marble = 0xf0ece2,
   crackled = 0xcfc6b4,
   white = 0xf3efe5,
   grille = 0x53473a,
-  gilt = 0xb99654
+  gilt = 0xb99654,
+  // Where two pieces of the marble meet and little of the sky comes in.
+  groove = 0xb0aca4
+// A tread is a slab that stands out over its riser, with a dark line under its lip all across the
+// flight. A47206S, and the side flight in A47095. The lip faces +Z of the current frame.
+function tread(x: number, y: number, z: number, w: number, d: number) {
+  const slab = 0.036,
+    lip = 0.026
+  box(x, y - slab, z - (d - lip) / 2, w, slab, d + lip, marble)
+  finish('coat', () => box(x, y - slab - 0.02, z + 0.002, w - 0.004, 0.02, 0.008, groove))
+}
 function title(kind: 'main' | 'case' | 'north' | 'south', y: number, z: number) {
   if (kind === 'case')
     return inscribe('lafayette-case', () => ({ forms: caseTitle(), depth: 0.012 }), 0, y, z, grille)
@@ -166,7 +176,8 @@ function centre() {
       const x = f.x + i * f.tread,
         next = i + 1 === f.n && !j ? mainFlight[1].x : x + f.tread
       const y = f.y + (i + 1) * f.dy
-      box((x + next) * 0.5, 0, 0, next - x, y, 5.899, marble)
+      box((x + next) * 0.5, 0, 0, next - x, y - 0.03, 5.899, marble)
+      group(x, 0, 0, 90, () => tread(0, y, 0, 5.899, next - x))
     }
   }
   for (const s of both) {
@@ -239,7 +250,8 @@ function side(seed: number) {
   for (let i = 0; i < 5; i++) {
     const z = sideToe - i * sideRun,
       h = ((i + 1) * porch) / 5
-    box(0, 0, z - sideRun / 2, 7.142 - 0.185 * i, h, sideRun, marble)
+    box(0, 0, z - sideRun / 2, 7.142 - 0.185 * i, h - 0.03, sideRun, marble)
+    tread(0, h, z, 7.142 - 0.185 * i, sideRun)
   }
   box(0, 0, -1.682, 6.65, porch, 2.16, marble)
   for (let i = 0; i < 2; i++)
@@ -599,7 +611,10 @@ function upper() {
 }
 function pilaster(x: number, z: number, bearing: number) {
   group(x, 0, z, bearing, () => {
-    drum(0, 0, 0, 0.555, 6.352, marble, 28)
+    drum(0, 0, 0, 0.555, 0.306, marble, 28)
+    // The reeds nearly touch. Between them it is dark even in the shade, as in A47095.
+    finish('coat', () => drum(0, 0.306, 0, 0.555, 5.86, groove, 60))
+    drum(0, 6.15, 0, 0.555, 0.202, marble, 28)
     const n = 20
     for (let i = 0; i < n; i++) {
       const a = (i * 2 * Math.PI) / n

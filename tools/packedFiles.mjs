@@ -11,7 +11,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 const near = 100
 const gate = [0, -220]
 
-/** Which slices of the volume lie in which of the two files, as runs from one to another. */
+/** Which slices of the volume come first and which later, as runs from one to another. */
 export function runsOf(grid) {
   const main = grid.counts[2],
     site = main + 2 * grid.wings
@@ -27,6 +27,53 @@ export function runsOf(grid) {
     from += slices
   }
   return parts
+}
+
+// The open air beyond comes in lengths of so many slices, and rooms that stand closer together than this,
+// in metres, come in one file.
+const length = 90
+const together = 60
+/**
+ * The second of these in smaller files, each with the ground that it lights, `around`: from x and z to x and
+ * z. So whoever wants to see one place waits only for its own.
+ */
+export function farRunsOf(grid) {
+  const main = grid.counts[2],
+    site = main + 2 * grid.wings
+  const wide = grid.extent[2] / main
+  const [x, , z] = grid.lower
+  const parts = []
+  let from = site
+  const starts = grid.rooms.map(({ slices }) => (from += slices) - slices)
+  for (const [first, end] of runsOf(grid)[1]) {
+    for (let at = first; at < Math.min(end, main); at += length) {
+      const to = Math.min(end, main, at + length)
+      parts.push({ runs: [[at, to]], around: [x, z + at * wide, x + grid.extent[0], z + to * wide] })
+    }
+    // Both wings go on to the sides of the main block, the eastern one first.
+    for (const [at, away] of [
+      [main, grid.extent[0]],
+      [main + grid.wings, -grid.extent[0]],
+    ])
+      if (grid.wings && first <= at && end >= at + grid.wings)
+        parts.push({
+          runs: [[at, at + grid.wings]],
+          around: [x + away, z, x + away + grid.extent[0], z + grid.wings * wide],
+        })
+    grid.rooms.forEach(({ at, size = [0, 0, 0], slices }, i) => {
+      if (starts[i] < first || starts[i] >= end) return
+      const run = [starts[i], starts[i] + slices]
+      const reach = Math.hypot(size[0], size[2]) / 2
+      const box = [at[0] - reach, at[2] - reach, at[0] + reach, at[2] + reach]
+      const group = parts.find((p) => p.at && Math.hypot(p.at[0] - at[0], p.at[2] - at[2]) < together)
+      if (!group) return parts.push({ at, runs: [run], around: box })
+      const last = group.runs.at(-1)
+      if (last[1] === run[0]) last[1] = run[1]
+      else group.runs.push(run)
+      group.around = box.map((v, k) => Math[k < 2 ? 'min' : 'max'](v, group.around[k]))
+    })
+  }
+  return parts.map(({ runs, around }) => ({ runs, around: around.map((v) => Math.round(v)) }))
 }
 
 /** Slices that the first file has softened: what is beyond in the main block, and both wings. */
@@ -109,7 +156,8 @@ function planes(all, wide) {
 /**
  * The trees without their wood, a third of the file. It arrives cut into shapes, and nothing else on a
  * visitor's page asks for it but the pruning, so this says which leaves the pruners left (`readLeaves` in
- * src/plants/treeMesh.ts). `grown` are all forms as that file reads them.
+ * src/plants/treeMesh.ts). `grown` are all forms as that file reads them. Leaves are told in steps nobody
+ * can see (`stepped`).
  */
 export function leavesOfTrees(plain, grown) {
   const { words, heads, leaves } = partsOfTrees(plain)
@@ -136,12 +184,35 @@ export function leavesOfTrees(plain, grown) {
   const first = Uint32Array.of((words[0] | 0xc0000000) >>> 0)
   return Buffer.concat([
     bytes([first, ...heads, Uint32Array.of(cuts.length), ...cuts, ...bits]),
-    planes(bytes(leaves), 20),
+    planes(stepped(bytes(leaves)), 20),
   ])
 }
 
-/** Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). */
-export const opening = { scene: new Set(), trees: undefined }
+/**
+ * The numbers of a leaf are random, so every bit is paid for on the way, and a grown leaf has more of them
+ * than show: half a millimetre for its place, half a degree for its turn. Here a leaf keeps its place to a
+ * millimetre, its length to half of one, its two directions to a degree and its light and tone to one in
+ * 128. The four depths of sun lose the two bits that no picture reads (`leafTexels` in
+ * src/plants/crownNumbers.ts), and stay as bright in the middle.
+ */
+export function stepped(leaves) {
+  const out = Buffer.from(leaves)
+  for (let o = 0; o < out.length; o += 20) {
+    for (let k = 0; k < 6; k += 2) out.writeInt16LE(4 * Math.round(out.readInt16LE(o + k) / 4), o + k)
+    out.writeUInt16LE(8 * Math.round(out.readUInt16LE(o + 6) / 8), o + 6)
+    for (const k of [8, 9, 10, 12, 13, 14])
+      out.writeInt8(Math.max(-126, Math.min(126, 2 * Math.round(out.readInt8(o + k) / 2))), o + k)
+    for (const k of [11, 15]) out[o + k] = Math.min(255, 4 * Math.round(out[o + k] / 4))
+    for (let k = 16; k < 20; k++) out[o + k] = (out[o + k] & 252) | 2
+  }
+  return out
+}
+
+/**
+ * Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). Those
+ * `behind` are part of `scene` too, but nothing waits for them before the bridge stands.
+ */
+export const opening = { scene: new Set(), behind: new Set(), trees: undefined }
 
 export function treeFile() {
   const name = 'virtual:trees'
@@ -163,7 +234,7 @@ export const whole = undefined`
       const reader = join(root, 'src/plants/treeMesh.ts')
       const mark = createHash('sha256')
         .update(packed)
-        .update(`${planesOfTrees}${leavesOfTrees}${partsOfTrees}${planes}`)
+        .update(`${planesOfTrees}${leavesOfTrees}${stepped}${partsOfTrees}${planes}`)
         .update(readFileSync(reader))
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
@@ -207,17 +278,17 @@ export function lightParts() {
 export default [{ url }]`
       const packed = readFileSync(whole)
       const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
-      const parts = runsOf(grid),
-        soft = softOf(grid)
+      const soft = softOf(grid)
+      const parts = [{ runs: runsOf(grid)[0], soft }, ...farRunsOf(grid)]
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
       const mark = createHash('sha256')
         .update(packed)
-        .update(JSON.stringify([parts, soft]))
+        .update(JSON.stringify(parts))
         .update(`${cut}${thinned}`)
       const stem = join(store, mark.digest('hex').slice(0, 16))
       let planes
-      const files = parts.map((runs, i) => {
+      const files = parts.map(({ runs }, i) => {
         const path = `${stem}-${i}.bin`
         if (!existsSync(path)) {
           planes ??= gunzipSync(packed)
@@ -227,7 +298,7 @@ export default [{ url }]`
         return path
       })
       return `${files.map((path, i) => `import url${i} from ${JSON.stringify(path + '?url&no-inline')}`).join('\n')}
-export default [${parts.map((runs, i) => `{ url: url${i}, runs: ${JSON.stringify(runs)}${i ? '' : `, soft: ${JSON.stringify(soft)}`} }`)}]`
+export default [${parts.map((part, i) => `{ url: url${i}, ...${JSON.stringify(part)} }`)}]`
     },
   }
 }

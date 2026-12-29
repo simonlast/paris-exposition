@@ -53,6 +53,8 @@ try {
     const page = await browser.newPage()
     await page.addInitScript((probe) => (window.renderProbe = probe), {
       ...(room && { room }),
+      // Leaves in parts, too (partIn in shared.ts), which the page leaves off.
+      parted: true,
       ...switches,
     })
     page.setDefaultTimeout(900000)

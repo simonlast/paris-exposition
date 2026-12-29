@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
-import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
+import { sceneIn, startOf, startsWith, viewsIn } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -88,6 +89,28 @@ test('the page asks for its first script only once', () => {
   assert.equal(handler(html, {}), undefined)
 })
 
+test('what nothing waits for before the bridge stands is asked for as less urgent', () => {
+  const [soon, late] = ['finishes', 'pavilions'].map((name) => join(process.cwd(), name + '.bin'))
+  for (const path of [soon, late]) opening.scene.add(path)
+  opening.behind.add(late)
+  const files = Object.fromEntries(
+    ['finishes', 'pavilions'].map((name) => [
+      name,
+      { type: 'asset', fileName: `assets/${name}-12345678.bin` },
+    ]),
+  )
+  try {
+    const { handler } = startsWith(contents).transformIndexHtml
+    const { children } = handler('', { bundle: { ...bundle, ...files } }).at(-1)
+    const [, urgent, others] = /ask\(\[(.*)\], 'high'\), \.\.\.ask\((.*?)\)\]/.exec(children)
+    assert.ok(urgent.includes('finishes') && !urgent.includes('pavilions'))
+    assert.ok(others.includes('pavilions') && !others.includes('finishes'))
+  } finally {
+    for (const path of [soon, late]) opening.scene.delete(path)
+    opening.behind.clear()
+  }
+})
+
 test('the page asks for what the scene is built from where the scene will', async () => {
   const { handler } = startsWith(contents).transformIndexHtml
   const said = (bundle) => handler('', { bundle }).at(-1).children
@@ -113,6 +136,71 @@ test('the page asks for what the scene is built from where the scene will', asyn
   assert.match(away, /"https:\/\/shapes\.example\.org\/public\/city\/houses-0123456789\.bin"/)
   delete process.env.SHAPES
   opening.trees = undefined
+})
+
+test('the page asks for the trees once half of what the scene is built from is here', async () => {
+  opening.trees = undefined
+  const file = treeFile()
+  file.configResolved({ root: process.cwd(), command: 'build' })
+  await file.load(file.resolveId('virtual:trees'))
+  const fileName = `assets/${/(trees-\w+)\.bin$/.exec(opening.trees)[1]}-1_-45678.bin`
+  const { handler } = startsWith(contents).transformIndexHtml
+  const head = handler('', { bundle: { ...bundle, trees: { type: 'asset', fileName } } }).at(-1)
+  opening.trees = undefined
+
+  const asked = new Map()
+  const urgent = new Set()
+  const fetch = (url, { priority } = {}) => {
+    if (priority === 'high') urgent.add(url)
+    return new Promise((done) => asked.set(url, done))
+  }
+  const page = { hash: '', hostname: 'localhost', href: 'http://localhost/' }
+  page.toString = () => page.href
+  const document = { querySelectorAll: () => [] }
+  const settle = () => new Promise((done) => setTimeout(done))
+  new Function('fetch', 'location', 'document', 'live', 'hung', 'early', head.children)(
+    fetch,
+    page,
+    document,
+  )
+  await settle()
+  const before = new Set(asked.keys())
+  // Whatever hangs the entrance in pictures would say so. Here the page waits its 1.5 s.
+  await new Promise((done) => setTimeout(done, 1600))
+  const scene = [...asked.keys()].filter((url) => !before.has(url))
+  assert.ok(scene.length > 8)
+  // Building doesn't begin without them, but for these.
+  assert.deepEqual(
+    scene.filter((url) => !urgent.has(url)).map((url) => url.replace(/[-?].*/, '')),
+    [
+      './assets/cloth',
+      './city/houses.bin',
+      './bridge/facade.webp',
+      './bridge/facade',
+      './south/stone',
+      './south/plaster',
+    ],
+  )
+  const here = { ok: true, headers: new Headers(), arrayBuffer: async () => new ArrayBuffer(0) }
+  const trees = `./${fileName}`
+  for (const [i, url] of scene.entries()) {
+    assert.equal(asked.has(trees), i >= scene.length / 2, `after ${i} of ${scene.length}`)
+    asked.get(url)(here)
+    await settle()
+  }
+})
+
+test('the page asks for the pictures of the entrance before its scripts do', () => {
+  const pictures = ['small', 'ahead', 'right', 'left', 'behind', 'ahead-far'].map((name) => ({
+    type: 'asset',
+    fileName: `assets/${name}-1_-45678.webp`,
+  }))
+  assert.deepEqual(
+    viewsIn({ ...bundle, ...pictures }),
+    ['small', 'ahead', 'right', 'left'].map((name) => `./assets/${name}-1_-45678.webp`),
+  )
+  // Not every site has them.
+  assert.deepEqual(viewsIn(bundle), [])
 })
 
 test('what the page asked for early is read from memory, and once', async () => {

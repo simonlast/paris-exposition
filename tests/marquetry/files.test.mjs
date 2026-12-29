@@ -161,3 +161,135 @@ test('Fewer files come at a time while something else needs the line, and then a
   }
   assert.equal((await all).length, 12)
 })
+
+test('Parts that wait and follow each other travel in one request', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Uint8Array.from({ length: 1_000_000 }, (_, i) => (i * 7) >> 3)
+  const asked = []
+  let broken = false
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([url, from, to + 1])
+    await new Promise((done) => setTimeout(done, 2))
+    if (broken) throw TypeError('Failed to fetch')
+    return new Response(file.subarray(from, to + 1), { status: 206 })
+  })
+  const fetched = fetcher(1, async () => {})
+  const spans = [
+    [0, 10],
+    [100, 200],
+    [300, 400],
+    [200, 300],
+    [90, 100],
+    [500, 600],
+  ]
+  const came = await Promise.all(spans.map((span) => fetched('a', span, true)))
+  assert.deepEqual(
+    came,
+    spans.map((span) => file.slice(...span)),
+  )
+  assert.deepEqual(asked.splice(0), [
+    ['a', 0, 10],
+    ['a', 90, 400],
+    ['a', 500, 600],
+  ])
+  // Neither parts of other files, nor so many that others wait long for them.
+  await Promise.all([
+    fetched('a', [0, 1]),
+    fetched('a', [1, 300_000]),
+    fetched('b', [300_000, 300_001]),
+    fetched('a', [300_000, 600_000]),
+  ])
+  assert.equal(asked.splice(0).length, 4)
+  // All of them hear of it if it fails, and the next one goes.
+  broken = true
+  const lost = Promise.allSettled([1, 2, 3].map((n) => fetched('a', [n, n + 1])))
+  assert.ok((await lost).every(({ status }) => status === 'rejected'))
+  broken = false
+  assert.deepEqual(await fetched('a', [5, 9]), file.slice(5, 9))
+})
+
+test('A rush breaks off a joined request, and whoever needs one part of it gets it', async (t) => {
+  const file = Uint8Array.from({ length: 100 }, (_, i) => i)
+  const asked = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([from, to + 1])
+    const many = asked.length
+    return new Promise((done, failed) => {
+      signal.addEventListener('abort', () => failed(signal.reason))
+      if (many !== 2)
+        setTimeout(() => done(new Response(file.subarray(from, to + 1), { status: 206 })), 2)
+    })
+  })
+  const fetched = fetcher(1, async () => {})
+  const all = [
+    [0, 10],
+    [10, 20],
+    [20, 30],
+  ].map((span) => fetched('a', span))
+  await all[0]
+  await new Promise((done) => setTimeout(done, 5))
+  fetched.rush(true)
+  fetched.wake('a', 20)
+  assert.deepEqual(await all[2], file.slice(20, 30))
+  assert.deepEqual(await all[1], file.slice(10, 20))
+  fetched.rush(false)
+  assert.deepEqual(asked, [
+    [0, 10],
+    [10, 30],
+    [10, 30],
+  ])
+})
+
+test('A part that breaks off goes on where it stopped', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Buffer.from('0123456789'),
+    asked = []
+  t.mock.method(globalThis, 'fetch', async (_, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    asked.push([from, to])
+    let sent = 0
+    const body = new ReadableStream({
+      pull(on) {
+        if (asked.length === 1 && sent === 3) return on.error(TypeError('network error'))
+        if (from + sent > to) return on.close()
+        on.enqueue(Uint8Array.of(file[from + sent++]))
+      },
+    })
+    return new Response(body, { status: 206 })
+  })
+  const got = await fetcher(1, async () => {})('parts', [2, 9])
+  assert.equal(Buffer.from(got).toString(), '2345678')
+  assert.equal(asked.length, 2)
+  // The stream may let go of what nobody has read yet, but not of all.
+  assert.deepEqual([asked[0], asked[1][1]], [[2, 8], 8])
+  assert.ok(asked[1][0] > 2 && asked[1][0] < 6)
+})
+
+test('A part that waits behind others is not given up while they come', async (t) => {
+  const warned = t.mock.method(console, 'warn', () => {})
+  t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
+    if (url === 'last') {
+      await new Promise((done, failed) => {
+        setTimeout(done, 200)
+        signal.addEventListener('abort', () => failed(signal.reason))
+      })
+      return new Response('ab', { status: 206 })
+    }
+    let sent = 0
+    const body = new ReadableStream({
+      async pull(on) {
+        await new Promise((done) => setTimeout(done, 10))
+        if (sent++ === 24) on.close()
+        else on.enqueue(Uint8Array.of(1))
+      },
+    })
+    return new Response(body, { status: 206 })
+  })
+  const fetched = fetcher(2, async () => {}, 100)
+  const [long, last] = await Promise.all([fetched('long', [0, 24]), fetched('last', [0, 2])])
+  assert.equal(long.length, 24)
+  assert.equal(Buffer.from(last).toString(), 'ab')
+  assert.equal(warned.mock.callCount(), 0)
+})

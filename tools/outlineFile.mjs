@@ -13,15 +13,17 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, join } from 'node:path'
-import { gunzipSync, gzipSync } from 'node:zlib'
+import { gunzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { drawnOf, standing, writeDrawn } from '../src/marquetry/drawn.ts'
+import { drawnOf, standing } from '../src/marquetry/drawn.ts'
 import { reader, readPieces, ready } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
+import { alike } from './alike.mjs'
+import { writeTogether } from './togetherFile.mjs'
 
 /** Count this up when the same library gives another file. */
-const form = 4
+const form = 6
 // The lists of what the view needs at many places (tools/places.mjs).
 const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
@@ -46,12 +48,13 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
   await Promise.all([ready, MeshoptEncoder.ready])
   const read = reader()
   const lots = []
-  const near = new Set(marks.flatMap((mark) => library.where(mark)?.[0] ?? []))
+  const where = alike(library)
+  const near = new Set(marks.flatMap((mark) => where(mark)?.[0] ?? []))
   // Two marks may tell of one shape.
   const downTo = new Map(),
     first = new Set()
   more.marks.forEach((mark, i) => {
-    const at = library.where(mark)?.[0]
+    const at = where(mark)?.[0]
     if (at === undefined) return
     downTo.set(at, Math.min(downTo.get(at) ?? Infinity, metres[i]))
     if (door.includes(i)) first.add(at)
@@ -83,7 +86,7 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
     lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]), door, last })
   }
   lots.sort((a, b) => b.door - a.door || a.last - b.last || plain(b) - plain(a) || b.by - a.by)
-  return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
+  return writeTogether(lots)
 }
 
 /** Writes it into `folder` unless it is there. `files` are those of the library. */

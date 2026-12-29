@@ -76,6 +76,19 @@ export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D 
     float n=floor(texelFetch(opposite,ivec2(corner+p),0).a*255.+.5);
     return n<.5?1e5:${f(least)}*exp2((n-1.)*${f(octaves / 254)});
   }
+  // The same as a mean of the dots round it that belong to one thing. Single dots, in steps of 3 %, would
+  // show as squares and as the grain of wood wherever a window is far from the seat.
+  float oppositeEven(vec2 p,vec2 corner){
+    float one=oppositeAway(p,corner);
+    if(one>9e4) return one;
+    vec2 q=clamp(p-.5,vec2(0.),vec2(${wide - 2}.,${high - 2}.)),k=floor(q),f=q-k,sum=vec2(0.);
+    for(int i=0;i<4;i++){
+      vec2 o=vec2(i&1,i>>1),w=mix(1.-f,f,o);
+      float s=oppositeAway(k+o+.5,corner);
+      if(abs(s-one)<.08*one) sum+=vec2(1./s,1.)*(w.x*w.y+1e-3);
+    }
+    return sum.x>0.?sum.y/sum.x:one;
+  }
   vec3 oppositeSight(vec2 p,vec2 corner){
     vec3 v=pow(textureLod(opposite,(corner+p)/vec2(${wide * across}.,${high * down}.),0.).rgb,vec3(2.2));
     return 2.*v/(1.005-min(v,vec3(1.)));
@@ -117,8 +130,19 @@ export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D 
     }
     // Farther off than the last step it turns so little that it closes in by itself.
     vec3 way=ray;
-    if(met>=0.) way=from+ray*met;
-    else if(hidden) way=from+ray*beside;
+    if(met>=0.){
+      way=from+ray*met;
+      float s=oppositeEven(oppositePlace(way,aside,inside),corner),d=b*b-off*off+s*s;
+      // A ray that comes nearer to the seat first is that far from it twice.
+      float t=sqrt(max(0.,d))*(met+b<0.?-1.:1.)-b;
+      if(d>0.&&s<9e4&&abs(t-met)<.2+.1*met) way=from+ray*t;
+    }else if(hidden){
+      // The last dots before an edge already hold some of the thing itself, so it is taken a little
+      // away from there.
+      way=normalize(from+ray*beside);
+      vec3 back=from/off-way*dot(from/off,way);
+      way+=back*(${f((1.7 * 1.64) / wide)}/max(${f((1.7 * 1.64) / wide)},length(back)));
+    }
     else for(int k=0;k<3;k++){
       float s=max(oppositeAway(oppositePlace(way,aside,inside),corner),off+.01);
       way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);
@@ -166,7 +190,9 @@ export function oppositePictures(taken: TakenStreet[] = []) {
     opposite: { value: null as T.Texture | null },
     oppositeSpots: { value: null as T.DataTexture | null },
   }
-  let atlas: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
+  let atlas: T.WebGLRenderTarget | undefined,
+    sheet: T.WebGLRenderTarget | undefined,
+    flat: T.WebGLRenderTarget | undefined
   const fetched: { half: Half; picture: ImageBitmap }[] = []
   let under = 0,
     now = 0
@@ -345,18 +371,21 @@ export function oppositePictures(taken: TakenStreet[] = []) {
       depthBuffer: false,
       generateMipmaps: false,
     })
-    const corner = copy.material.uniforms.corner.value as T.Vector2
-    corner.set((half.tile % across) * wide, Math.floor(half.tile / across) * high)
-    atlas.viewport.set(corner.x, corner.y, wide, high)
-    atlas.scissor.copy(atlas.viewport)
-    atlas.scissorTest = true
-    const clears = renderer.autoClear
-    renderer.autoClear = false
-    uniforms.opposite.value = null
-    renderer.setRenderTarget(atlas)
+    renderer.initRenderTarget(atlas)
+    // Drawn on a sheet of its own and laid into the large one. Drawn right into that, the card fetched
+    // and stored all 23 million dots of it for these 92,000, 3 to 6 ms for every picture that came.
+    sheet ??= new T.WebGLRenderTarget(wide, high, { depthBuffer: false, generateMipmaps: false })
+    renderer.setRenderTarget(sheet)
     renderer.render(copy, lens)
+    const gl = renderer.getContext() as WebGL2RenderingContext,
+      { state, properties } = renderer
+    const { __webglTexture: into } = properties.get(atlas.texture) as { __webglTexture: WebGLTexture }
+    state.bindTexture(gl.TEXTURE_2D, into)
+    const x = (half.tile % across) * wide,
+      y = Math.floor(half.tile / across) * high
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x, y, 0, 0, wide, high)
+    state.unbindTexture()
     renderer.setRenderTarget(null)
-    renderer.autoClear = clears
     uniforms.opposite.value = atlas.texture
     half.light = light
     half.stale = false

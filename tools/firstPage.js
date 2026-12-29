@@ -1,5 +1,5 @@
 // Opens the fair as for a visitor and tells which steps of which shapes were there when the
-// curtain could rise, and are needed for that, and which pictures it waited for in full. What else had come by then is not in the list, as
+// curtain could rise, and are needed for that, and which pictures it waited for in full or asked for in their small version. What else had come by then is not in the list, as
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
@@ -34,6 +34,9 @@ export async function handOver() {
   const door = async (draw) => {
     clearInterval(watch)
     unwatch()
+    // What the page drew before the door is known by now: shade and mirrors are drawn only once.
+    const ever = (await window.shown?.told())?.showed
+    await window.shown?.anew()
     if (window.again) console.info(`first: ${count(most)} steps wanted on the way to the door`)
     const canvas = document.querySelector('#view'),
       page = () => [canvas.clientWidth, canvas.clientHeight]
@@ -54,6 +57,16 @@ export async function handOver() {
       console.info(`first: ${w} x ${h}, ${count(most)} steps`)
     }
     list = await listOf(probe, begun, most)
+    if (!ever) return
+    for (const [w, h] of windows) {
+      Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` })
+      for (let i = 0; i < 60; i++) {
+        draw()
+        await new Promise((done) => setTimeout(done, 16))
+      }
+    }
+    const { drawn, showed } = await window.shown.told()
+    list.shows = { drawn, ever, standing: showed }
   }
   const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
   window.renderProbe = probe
@@ -109,7 +122,7 @@ async function listOf(probe, begun, most) {
     return [...some].sort((a, b) => a - b)
   }
   // How many times rougher than anyone may see it is without each step, or without what stands on it.
-  // Nobody has turned round yet as the door opens, so what stands behind them counts half: a third of the
+  // Nobody has turned round yet as the door opens, so what stands behind them counts a quarter: a third of the
   // list is only for that. It comes in the first second behind the door, that which is off most first.
   const missedBy = ({ shape }, steps) => {
     const by = new Map(steps.map((s) => [s, 0]))
@@ -120,7 +133,7 @@ async function listOf(probe, begun, most) {
     }
     for (const s of steps) {
       const { seen, around } = without(shape, s)
-      pass(s, Math.max(seen / soft, around / (2 * coarse)))
+      pass(s, Math.max(seen / soft, around / (4 * coarse)))
     }
     return steps.map((s) => +by.get(s).toPrecision(3))
   }
@@ -137,10 +150,18 @@ async function listOf(probe, begun, most) {
     console.info(
       `first: over ${view} in view, ${around} around: ${Math.round(long(view, around) / 1e6)} MB`,
     )
-  const { askedFirst } = await import('/src/renderer/pictures.ts')
+  const { askedFirst, halvedFirst } = await import('/src/renderer/pictures.ts')
   const steps = held
     .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse), one])
     .filter(([where, steps]) => where !== undefined && steps.length)
     .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
-  return { steps, pictures: [...askedFirst].sort() }
+  const { askedSmall } = await import('/src/loading/smallPictures.ts')
+  // Not at the top: it brings the page's own files in before `renderProbe` is set, and they would miss it.
+  const { ofFarStatue } = await import('/tools/farStatues.js')
+  return {
+    steps,
+    pictures: [...askedFirst].sort(),
+    halved: Object.fromEntries([...halvedFirst].sort()),
+    small: [...askedSmall].filter((name) => !ofFarStatue(name)).sort(),
+  }
 }

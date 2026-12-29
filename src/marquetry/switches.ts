@@ -1,6 +1,10 @@
 // What a test may set on `window.renderProbe` before the page starts, to compare one
 // way of drawing with another.
 export interface Switches {
+  /** Has programs draw for others wherever they can (stands.ts). 'never': nowhere. */
+  stands?: 'always' | 'never'
+  /** Those that may, instead of what the file of shaders has, while that file is made. */
+  standsBy?: import('./stands.ts').Stand[]
   // Pack all pieces before the card gets them, also those that no worker has read.
   packs?: boolean
   // How far off a piece may be, in pixels.
@@ -22,6 +26,8 @@ export interface Switches {
   unfed?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
+  /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
+  parted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
   turns?: number
   // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.
@@ -90,6 +96,8 @@ export interface Switches {
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
+  /** For timing: steps that choose what is drawn share one pass. Can change any time. */
+  shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.

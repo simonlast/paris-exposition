@@ -21,10 +21,13 @@ declare module 'virtual:statues' {
 
 // Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
 // For each: where it starts, its length, how often it was halved, the full width and
-// height, and whether it was averaged as colour. Empty while developing.
+// height, and whether it was averaged as colour, then the first three again for the file `rest`. The first
+// file has only what is asked for before the door opens, tiny where the gate needs less, and the others
+// start there at -1. The second has all of them in their usual size. Empty while developing.
 declare module 'virtual:small-pictures' {
   export const url: string
-  export const places: Record<string, [number, number, number, number, number, number]>
+  export const rest: string
+  export const places: Record<string, number[]>
 }
 
 // The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
@@ -50,10 +53,13 @@ declare module 'virtual:crowns' {
 }
 
 // The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
-// the slices of rooms further off as a second file, with those that the first has softened (`soft`).
+// the slices of rooms further off in more files, with those that the first has softened (`soft`). Each
+// of these tells the ground that it lights, `around`: from x and z to x and z.
 declare module 'virtual:bounce' {
   type Run = [from: number, to: number]
-  const parts: { url: string; runs?: Run[]; soft?: Run[] }[]
+  type Around = [x: number, z: number, toX: number, toZ: number]
+  type Far = { url: string; runs: Run[]; around: Around }
+  const parts: [{ url: string; runs?: Run[]; soft?: Run[] }, ...Far[]]
   export default parts
 }
 
@@ -81,4 +87,8 @@ declare module 'virtual:library' {
   export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
+  /** Those that hang only on what nobody sees from there. */
+  export const covered: string[]
+  /** The other half of the first file, if that is only the early one (src/marquetry/halves.ts), or an empty string. */
+  export const half: string
 }

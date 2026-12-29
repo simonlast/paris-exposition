@@ -73,6 +73,28 @@ export async function wholeFile(
   })
 }
 
+/**
+ * The same, but it goes on coming while nobody reads yet. A browser takes only so much of an answer that
+ * waits to be read, and then the line stands still.
+ */
+export function atOnce(stream: ReadableStream<Bytes>): ReadableStream<Bytes> {
+  const reader = stream.getReader()
+  return new ReadableStream<Bytes>({
+    start(out) {
+      const go = async () => {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) return out.close()
+          out.enqueue(value)
+        }
+      }
+      // What has come but was not read by then is lost with it, and comes step by step.
+      go().catch((error) => out.error(error))
+    },
+    cancel: (why) => reader.cancel(why),
+  })
+}
+
 /** Puts a file down from this part on as it passes. */
 function putting(url: string, shelf: Keeps, i: number) {
   const held = new Uint8Array(part)
@@ -108,6 +130,52 @@ const without = (first: number) =>
       if (from < bytes.length) out.enqueue(bytes.subarray(from))
     },
   })
+
+/**
+ * An answer that breaks off goes on from where it stopped, up to so many times. Otherwise all that was
+ * still to come of a large file is asked for step by step, and those who wait for it notice.
+ */
+export const lasting =
+  (bring: typeof fetch = fetch, pauses = [200, 1000, 3000]): typeof fetch =>
+  async (url, init = {}) => {
+    const [, first = 0, last = ''] =
+      /(\d+)-(\d*)/.exec(new Headers(init.headers).get('Range') ?? '') ?? []
+    const answer = await bring(url, init)
+    if (!answer.ok || !answer.body) return answer
+    const { status, headers } = answer
+    let at = status === 206 ? Number(first) : 0,
+      reader = answer.body.getReader() as ReadableStreamDefaultReader<Bytes>
+    const left = [...pauses]
+    const body = new ReadableStream<Bytes>({
+      async pull(out) {
+        for (;;)
+          try {
+            const { done, value } = await reader.read()
+            if (done) return out.close()
+            at += value.length
+            return out.enqueue(value)
+          } catch (error) {
+            const pause = left.shift()
+            // Whoever stops it wants no more.
+            if (init.signal?.aborted || pause === undefined) throw error
+            console.warn(`Going on at ${at} of ${url}: ${error}`)
+            await new Promise((done) => setTimeout(done, pause))
+            const from = at
+            // Where the line is still gone, the next try comes after the next pause.
+            const more = await bring(url, {
+              ...init,
+              headers: { Range: `bytes=${from}-${last}` },
+            }).catch(() => undefined)
+            // It broke off right at its end.
+            if (more?.status === 416) return out.close()
+            if (!more?.ok || !more.body) continue
+            reader = (more.status === 206 ? more.body : more.body.pipeThrough(without(from))).getReader()
+          }
+      },
+      cancel: (why) => reader.cancel(why),
+    })
+    return new Response(body, { status, headers })
+  }
 
 /**
  * Asks for the first `bytes` of a file at once, and for the rest only `until` something has come that

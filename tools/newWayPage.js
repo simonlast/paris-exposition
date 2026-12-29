@@ -29,6 +29,7 @@ export async function stills(canvas, first, camera) {
       return canvas
     }
   const { over, joined } = window.renderProbe
+  over.readable()
   performance.setResourceTimingBufferSize(1e5)
   const files = () => performance.getEntriesByType('resource').length
   await draw.settled()

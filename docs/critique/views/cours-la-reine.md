@@ -446,7 +446,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · be
 7. The lamp has a flat hood, where the plate has a tapered lantern
 8. The kerb corners end in round stubs that overlap
 
-**Next:** The peacock on its shell fountain is missing.
+**Next:** The peacock's rock and basin are softer than carved stone. Its feathers are cut one by one, with their tips where this print's sister A47896S shows them, but which one lies over which is inferred.
 
 ## A73770X
 
@@ -1768,7 +1768,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45414S.webp" width="300" alt="Photograph A45414S"> | <img src="../../docs/critique/pictures/A45414S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** The two groups of figures on the piers are cut in broad planes, and the photograph shows more of their hands and folds.
 
 ## A45545
 
@@ -1779,7 +1779,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45545.webp" width="300" alt="Photograph A45545"> | <img src="../../docs/critique/pictures/A45545/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** The figures on the piers are blurred in every photograph, so they are still rough.
+**Next:** The figures on the piers have their right outlines from the back, where the photograph is sharp. Their fronts are plainer than the real ones.
 
 ## A45546
 
@@ -1790,7 +1790,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../docs/critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** From afar the courses of the roof show less of a shadow line than in the photograph.
 
 ## A45631S
 

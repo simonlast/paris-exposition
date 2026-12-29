@@ -13,6 +13,7 @@ export type Finish =
   | 'gypsum'
   | 'roughcast'
   | 'tyrol'
+  | 'clotted'
   | 'mud'
   | 'stucco'
   | 'spatter'
@@ -33,6 +34,7 @@ export type Finish =
   | 'pane'
   | 'cloth'
   | 'brick'
+  | 'patchy'
   | 'cladding'
   // Brick with its level joints raked out.
   | 'raked'

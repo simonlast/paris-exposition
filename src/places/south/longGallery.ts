@@ -131,7 +131,10 @@ function porchFloor(back: number, long = L) {
 const kerbStones = () =>
   [-0.4375, -0.25, 0, 0.25, 0.4375].map((x, i) => {
     const end = i % 4 === 0
-    const tone = [0xcac2b3, 0xd6cfc1, 0xc6beae, 0xd2cabb, 0xcac2b3][i]
+    // Grey cast stone like the floor, rubbed pale along its edge and dark with earth at its foot
+    // (A45594S, A45595S). It was cream and stood out as a brown line along the whole walk.
+    const own = [0xe6e2d9, 0xeeeae1, 0xdfdbd1, 0xeae6dc, 0xe6e2d9][i]
+    const tone = (_x: number, y: number) => mix(0xc2bcb0, own, y > 0.05 ? 1 : 0)
     return slab(
       x * L,
       0,
