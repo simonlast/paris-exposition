@@ -62,16 +62,17 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    ${squeezing}
    ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
-   vec3 seen(vec2 u,vec2 size){
+   vec4 seen(vec2 u,vec2 size){
     vec2 p=u*size,c=floor(p-.5)+.5,f=p-c;
     vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),d=f*(.5+f*(2.-1.5*f)),e=f*f*(-.5+.5*f);
     vec2 w=b+d,m=(c+d/w)/size,l=(c-1.)/size,r=(c+2.)/size;
+    vec4 middle=textureLod(past,m,0.);
     vec4 sum=vec4(textureLod(past,vec2(m.x,l.y),0.).rgb,1.)*w.x*a.y
      +vec4(textureLod(past,vec2(l.x,m.y),0.).rgb,1.)*a.x*w.y
-     +vec4(textureLod(past,m,0.).rgb,1.)*w.x*w.y
+     +vec4(middle.rgb,1.)*w.x*w.y
      +vec4(textureLod(past,vec2(r.x,m.y),0.).rgb,1.)*e.x*w.y
      +vec4(textureLod(past,vec2(m.x,r.y),0.).rgb,1.)*w.x*e.y;
-    return max(vec3(0.),sum.rgb/sum.a);
+    return vec4(max(vec3(0.),sum.rgb/sum.a),middle.a);
    }
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
@@ -91,17 +92,18 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      gl_FragColor=vec4(expand(here),dim);return;
     }
     vec3 sum=here,square=here*here;
-    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-     if(i==0&&j==0)continue;
-     vec3 c=squeeze(textureLod(drawn,st+vec2(i,j)*pixels,0.).rgb);
+    // Four looks between the dots take in all nine.
+    for(int k=0;k<4;k++){
+     vec3 c=squeeze(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
      sum+=c;square+=c*c;
     }
-    vec3 mean=sum/9.,spread=sqrt(max(vec3(0.),square/9.-mean*mean))*(scarce>0.?1.5:1.25);
-    vec3 old=squeeze(seen(u,vec2(last+1)));
+    vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*(scarce>0.?1.7:1.5);
+    vec4 kept=seen(u,vec2(last+1));
+    vec3 old=squeeze(kept.rgb);
     // What the surroundings do not show was hidden or has moved.
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
     old=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
-    float held=clamp(textureLod(past,u,0.).a,dim-.35,dim+.35);
+    float held=clamp(kept.a,dim-.35,dim+.35);
     gl_FragColor=vec4(expand(mix(old,here,part)),mix(held,dim,part));
    }`,
     }),
