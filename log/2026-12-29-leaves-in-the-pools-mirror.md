@@ -11,4 +11,6 @@ On the Mac mini's card, walking at Moser:
 | Pictures a second | 54.6 | 54.3 |
 
 - So the longest pictures are shorter and the walk is no faster: a strip is in only 7 of 100 pictures. The scene itself is the larger cost.
-- Still open: strips under 4 ms, and a wrong mirror for half a second after turning away and back.
+- Still open: strips under 4 ms.
+
+The second point is mended in the same release. While one turned away, the mirror of the last corner of water in view took the place of the whole one, and on turning back the coarse round picture showed. Now the mirror that shows more of the water stays, and one that was begun while turning away no longer replaces it. In a test that turns away and back in four ways, 95 % and more of the water in view has a true mirror in the last third of the way back, 48 % before.
