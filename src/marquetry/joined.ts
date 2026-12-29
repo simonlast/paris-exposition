@@ -2269,6 +2269,11 @@ export function* joining(
     const way = at.clone().sub(passed.at)
     passed = { at, when: now, frame: frames }
     const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
+    if (!goes) {
+      // What lay ahead of whoever stands still now would count as needed for ever, and take room.
+      views!.course?.end()
+      views!.course = undefined
+    }
     if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
     // Whoever is on the way to a place goes no further.
     const far = way.length() / seconds

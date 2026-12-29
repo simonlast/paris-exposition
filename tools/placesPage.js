@@ -32,7 +32,8 @@ function missedBy(held, without) {
 export async function goRound() {
   const { places, most } = window.wanted
   const none = () => {}
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  // From one standpoint to the next is no walk. With what lies ahead of one, all lists had 50 MB of places far off.
+  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, noForward: true }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
