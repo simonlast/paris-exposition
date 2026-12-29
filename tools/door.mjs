@@ -44,6 +44,7 @@ export function behindOf({ ways }, read, { drawn, ever, standing }) {
 
 /** Writes the file of shaders once more in that order, and tells where it lies from there. */
 export function withDoor(file, behind, stands) {
+  if (process.env.WITHOUT_STANDS) stands = undefined
   if (!file || !(behind?.length || stands)) return file
   const read = (name) => JSON.parse(readFileSync(join(folder, 'shade', name)))
   const plain = read(file)

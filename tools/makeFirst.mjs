@@ -23,6 +23,9 @@ const shown = [2, 1.5]
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
+// Where others stand in, the ways that they stand for are never seen, and the door would wait for all
+// (door.mjs).
+process.env.WITHOUT_STANDS = '1'
 // So that the page asks for full pictures as a visitor's does (tools/smallPictures.mjs).
 process.env.SMALL_PICTURES = '1'
 const begun = Date.now()
