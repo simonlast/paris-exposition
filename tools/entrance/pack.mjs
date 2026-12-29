@@ -226,7 +226,7 @@ for (const part of record.parts) {
 }
 close()
 closeSync(out)
-const { features, limits, order, frames, at: places } = record
+const { limits, order, frames, at: places } = record
 const data = gzipSync(record.data, { level: 9 })
 /** What a buffer held before the picture, for the numbers that it leaves alone. */
 let last
@@ -238,6 +238,9 @@ function held(id, at, many) {
 }
 const size = [canvas.width, canvas.height]
 const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size })
+// The page asks for whatever the card can do. A card that lacks what nothing here uses will do.
+const packed = Object.values(objects).some((o) => o.kind === 'texture' && /^bc\d/.test(o.args[0].format))
+const features = record.features.filter((f) => packed || f !== 'texture-compression-bc')
 const told = {
   features,
   limits,

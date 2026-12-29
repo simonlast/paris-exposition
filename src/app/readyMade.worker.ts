@@ -28,7 +28,7 @@ onmessage = ({ data }: MessageEvent<Hello | Order>) => {
 }
 
 async function show({ canvas, size, url, files, begun }: Hello) {
-  const { card, device, told } = await play(
+  const { card, device, told, wrong } = await play(
     canvas,
     { url: (name) => url + name, files: (name) => files + name },
     undefined,
@@ -86,7 +86,10 @@ async function show({ canvas, size, url, files, begun }: Hello) {
     void device.queue.onSubmittedWorkDone().then(() => busy--)
     if (!shown && ++drawn > 2) {
       shown = true
-      void device.queue.onSubmittedWorkDone().then(() => page.postMessage('ready'))
+      void device.queue.onSubmittedWorkDone().then(() => {
+        if (wrong[0]) console.warn('No entrance made ready', wrong[0])
+        page.postMessage(wrong[0] ? 'failed' : 'ready')
+      })
     }
   }
   // The first pictures don't know yet what hides what.

@@ -59,7 +59,10 @@ export async function play(
       worker.terminate()
     }),
   )
-  const adapter = (await asked)!
+  const adapter = await asked
+  // A card that can do less than the one it was written down on draws the pictures of the entrance.
+  const lacks = told.features.filter((f) => !adapter?.features.has(f))
+  if (!adapter || lacks.length) throw Error(`This card lacks ${lacks.join(', ') || 'WebGPU'}`)
   const limits: Record<string, number> = {}
   for (const [name, own] of Object.entries(told.limits)) {
     const can = (adapter.limits as unknown as Record<string, number>)[name]
@@ -67,7 +70,7 @@ export async function play(
       limits[name] = name.startsWith('min') ? Math.max(own, can) : Math.min(own, can)
   }
   const device = await adapter.requestDevice({
-    requiredFeatures: told.features.filter((f) => adapter.features.has(f)) as GPUFeatureName[],
+    requiredFeatures: told.features as GPUFeatureName[],
     requiredLimits: limits,
   })
   const wrong: string[] = []
