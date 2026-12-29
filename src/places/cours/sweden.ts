@@ -494,7 +494,7 @@ function portico(f: Form) {
   const leaf = back - 0.13
   f.use('stone', band)
   f.box(0, 0, back - 0.08, 2 * door, 0.05, 0.3)
-  f.use('wood', 0x8d857a)
+  f.use('wood', 0x46443f)
   for (const s of [-1, 1]) {
     f.box(s * (door - 0.035), 0.05, leaf, 0.07, high - 0.05, 0.07, 0.006)
     f.box(s * 0.038, 0.05, leaf, 0.07, high - 0.05, 0.06, 0.006)
