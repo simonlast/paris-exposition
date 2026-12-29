@@ -15,8 +15,8 @@ import { dice } from '../../kit/southKit.ts'
 export const clay = 0x876f5f
 const deepClay = 0x84654c
 const paleClay = 0xc8b798
-// Read off A45414S beside the white stone of the figures.
-const rosy = 0xae8868
+// Read off A45414S beside the white stone of the figures, and again on the sunlit gable.
+const rosy = 0xa37a5c
 const white = 0xdedcd2
 export const slate = 0x5c6a80
 // Dark slates without a blue cast, by A45546 and A45545.
