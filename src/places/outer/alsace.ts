@@ -105,16 +105,17 @@ const steep: Section = [
   [0.76, 12.06],
   [0, 13.67],
 ]
+// The great roof. Its ridge stands at 15 m by the skyline of A47985 and A47106S.
 const broad: Section = [
   [5, 8.06],
-  [4.55, 8.24],
-  [4.05, 8.62],
-  [3.5, 9.22],
-  [2.8, 10.12],
-  [2.1, 11.1],
-  [1.4, 12.22],
-  [0.76, 13.3],
-  [0, 14.5],
+  [4.55, 8.25],
+  [4.05, 8.66],
+  [3.5, 9.31],
+  [2.8, 10.28],
+  [2.1, 11.34],
+  [1.4, 12.54],
+  [0.76, 13.71],
+  [0, 15],
 ]
 function measured(section: Section) {
   const run = [0]
@@ -1153,6 +1154,115 @@ export function chair(
   })
 }
 
+// The turret astride the great ridge, over the roofs of the village in A47985, A47106S
+// and A47999, and from the air in A-144_0024 and 0025. The west side was photographed,
+// the other three repeat it. Two small stacks stand behind the ridge (A-144_0024).
+function turret(f: Form) {
+  const { z } = main,
+    crest = 15
+  const ball = (x: number, y: number, w: number, r: number) => {
+    f.use('plaster', 0xa5a29a)
+    const line = Array.from({ length: 11 }, (_, i): [number, number] => {
+      const a = 0.35 + ((Math.PI - 0.35) * i) / 10
+      return [y + r - r * Math.cos(a), r * Math.sin(a)]
+    })
+    f.lathe(x, w, [[y - 0.05, r * 0.6], ...line], 20)
+  }
+  // The block that rides on the ridge, a ball on each corner of its ledge.
+  f.use('roughcast', pale)
+  f.box(0, crest - 1.1, z + 0.14, 2.05, 2.6, 1.4, 0.02)
+  f.use('plaster', pale)
+  f.box(0, crest + 1.5, z + 0.14, 2.13, 0.07, 1.46, 0.02)
+  for (const s of [-1, 1])
+    for (const t of [-1, 1]) ball(s * 0.84, crest + 1.6, z + 0.14 + t * 0.52, 0.17)
+  // The shaft, with a window of small panes on each side.
+  const wide = 0.56,
+    foot = crest + 1.57,
+    neck = crest + 2.28
+  f.use('roughcast', pale)
+  f.box(0, foot, z, 2 * wide, neck - foot, 2 * wide, 0.01)
+  const [eave, top, out] = [crest + 2.52, crest + 3.74, 0.74]
+  for (const b of [0, 90, 180, 270])
+    f.at(0, 0, z, b, () => {
+      const [l, r, low, high] = [-0.35, 0.35, foot + 0.2, foot + 0.68]
+      f.use('pane', 0x59626b)
+      f.quad(
+        [l, low, wide + 0.005],
+        [r, low, wide + 0.005],
+        [r, high, wide + 0.005],
+        [l, high, wide + 0.005],
+      )
+      f.use('wood', 0x6f6a61)
+      rim(f, rect(l - 0.05, low - 0.05, r + 0.05, high + 0.05), rect(l, low, r, high), wide + 0.03, 0.03)
+      for (let i = 1; i < 5; i++) f.box(l + (0.7 * i) / 5, low, wide + 0.012, 0.022, high - low, 0.02)
+      for (let i = 1; i < 3; i++) f.box(0, low + (0.48 * i) / 3 - 0.011, wide + 0.012, 0.7, 0.022, 0.02)
+      // Boards slope out from the shaft to the eaves.
+      f.use('wood', 0xb3ada0)
+      f.quad([-wide, neck, wide], [wide, neck, wide], [out, eave - 0.07, out], [-out, eave - 0.07, out])
+      f.quad([-out, eave - 0.07, out], [out, eave - 0.07, out], [out, eave, out], [-out, eave, out])
+      // One of four gables, and its half of the two roofs that cross behind it.
+      f.use('plaster', pale)
+      f.tri([-out + 0.04, eave, out - 0.03], [out - 0.04, eave, out - 0.03], [0, top - 0.05, out - 0.03])
+      f.use('tile', tiles[1])
+      f.tri([0, top, out + 0.03], [out, eave, out + 0.03], [0, top, 0])
+      f.tri([out, eave, out + 0.03], [out, eave, out], [0, top, 0])
+      f.tri([0, top, 0], [-out, eave, out + 0.03], [0, top, out + 0.03])
+      f.tri([0, top, 0], [-out, eave, out], [-out, eave, out + 0.03])
+      f.use('wood', 0x8d877c)
+      for (const s of [-1, 1])
+        f.bar([s * (out - 0.03), eave + 0.03, out + 0.01], [0, top - 0.03, out + 0.01], 0.07, 0.05)
+    })
+  // A tiled slope climbs to the sill of the west window, with a thick roll on its south
+  // edge (A47106S). Where it dies into the great roof is hidden there and inferred.
+  const [tip, north, toe]: XYZ[] = [
+    [0.36, crest + 1.8, z - wide - 0.1],
+    [2.25, crest - 0.25, z - 0.5],
+    [-1.5, crest - 1.65, z - 1.1],
+  ]
+  const mix = (a: XYZ, b: XYZ, t: number) => a.map((v, i) => v + (b[i] - v) * t) as unknown as XYZ
+  const rows = 28
+  for (let i = 0; i < rows; i++) {
+    const [a, b] = [i / rows, (i + 1) / rows]
+    const [p, q, r, t] = [mix(tip, toe, a), mix(tip, toe, b), mix(tip, north, b), mix(tip, north, a)]
+    f.use('tile', tiles[(i * 5) % tiles.length])
+    // Each row stands off a little at its foot.
+    const lift = ([x, y, w]: XYZ): XYZ => [x, y, w - 0.025]
+    f.quad(lift(r), lift(q), p, t)
+    f.quad(r, q, lift(q), lift(r))
+  }
+  f.use('plaster', pale)
+  f.tri(tip, toe, [tip[0], crest - 1.6, z])
+  f.use('tile', tiles[1])
+  const [behind, end]: XYZ[] = [
+    [tip[0], tip[1], z],
+    [north[0], crest, z],
+  ]
+  f.quad(tip, north, end, behind)
+  // Its foot goes down into the tiles of the roof.
+  const under = ([x, y, w]: XYZ): XYZ => [x, y - 1.05, w]
+  f.quad(under(north), under(toe), toe, north)
+  ridge(f, toe, tip, 0.1)
+  // A small drum under the ball on top.
+  f.use('plaster', 0xbab6ab)
+  f.lathe(
+    0,
+    z,
+    [
+      [top - 0.3, 0.29],
+      [top + 0.36, 0.29],
+      [top + 0.4, 0.36],
+      [top + 0.5, 0.36],
+      [top + 0.56, 0.12],
+    ],
+    24,
+  )
+  ball(0, top + 0.58, z, 0.17)
+  for (const s of [-1, 1]) {
+    f.use('roughcast', pale)
+    f.box(s * 3.8, crest - 2, z + 0.75, 0.5, 2.3, 0.5, 0.02)
+    f.box(s * 3.8, crest + 0.3, z + 0.75, 0.32, 0.45, 0.32, 0.02)
+  }
+}
 export function alsace(f = new Form(119)) {
   const thick = 0.4
   // Ground floor of the front, in pieces that share one plane.
@@ -1348,30 +1458,13 @@ export function alsace(f = new Form(119)) {
 
   // The great roof across the back, and the gable of its west side.
   f.at(0, 0, main.z, 90, () =>
-    roof(f, broad, -0.02, { round: false, hip: 13.3, face: 6.95, verge: 7.4 }),
+    roof(f, broad, -0.02, { round: false, hip: 13.71, face: 6.95, verge: 7.4 }),
   )
   f.at(0, 0, main.z, -90, () =>
-    roof(f, broad, -0.02, { round: false, hip: 13.3, face: 6.95, verge: 7.4 }),
+    roof(f, broad, -0.02, { round: false, hip: 13.71, face: 6.95, verge: 7.4 }),
   )
   f.at(0, 0, outer.back + 0.1, 180, () => gable(f, outer.back - main.z, false, false))
-  // Stack where the ridges meet (A-144_0024).
-  f.use('roughcast', ochre)
-  f.box(0, 13.4, main.z, 0.7, 2.1, 0.5, 0.02)
-  f.use('plaster', pale)
-  f.box(0, 15.5, main.z, 0.86, 0.12, 0.66, 0.02)
-  f.use('tile', 0x9b7a62)
-  for (const x of [-0.18, 0.18])
-    f.lathe(
-      x,
-      main.z,
-      [
-        [15.62, 0.1],
-        [15.95, 0.085],
-        [15.95, 0.06],
-        [15.7, 0.06],
-      ],
-      12,
-    )
+  turret(f)
 
   // Rainwater pipe at the south corner. It bends out round the cornice.
   f.use('zinc', 0xa9a893)
@@ -1478,7 +1571,7 @@ function sides(f: Form) {
     f.at(s * 6.95, 0, main.z, -90 * s, () => {
       f.use('roughcast', ochre)
       const line: P[] = []
-      for (const y of [8.1, 8.4, 9, 10, 11, 12, 13.25]) line.push([half(broad, y) - 0.05, y])
+      for (const y of [8.1, 8.4, 9, 10, 11, 12, 13, 13.66]) line.push([half(broad, y) - 0.05, y])
       wall(f, [...line, ...line.map(([x, y]): P => [-x, y]).reverse()], 0, 0.3, [
         rect(-0.8, 9.6, 0.8, 10.7),
       ])
