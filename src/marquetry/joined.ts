@@ -2975,14 +2975,13 @@ export function* joining(
     },
     // Cut the shapes into pieces that follow the distance, one group at a time.
     // `later` is how many bytes of shapes come behind the first view (`fillIn`).
-    async refine(cut: Cutter, together = false, later = 0) {
+    async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
       const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
-      store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
