@@ -73,8 +73,10 @@ export const gains = (row, cast) =>
 // stand in their gardens although they fail this check, Simon chose "Yes, both, and keep improving".
 // Moser's gilded faun came in the same day. Told that he was waiting for an answer, Simon wrote: "Stop
 // asking me questions unless you're truly stuck. I expect you to make these decisions … Keep shipping".
+// The woman left of the door of class 7 came on 29 December 2026 under the same words, decided by the
+// coordinator: her plinth stood empty, and the critic called her clearly better than that.
 const excepted =
-  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun)$/
+  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun|court-door-woman)$/
 export const except = (cast, row, shape) => excepted.test(cast) && !!shape && row?.excepted === shape
 
 // Each fault is one line that says what to do about it.
