@@ -680,7 +680,7 @@ export async function world(
   const late = lateShapes(camera, 4, async () => {
     await library?.free()
     // Until a photograph's first picture is drawn the camera still stands where it was.
-    const wanted = () => (shown ? allLate : !!stills && [...unfetched].some(closeBy))
+    const wanted = () => (shown && allLate) || (!!stills && [...unfetched].some(closeBy))
     while (!wanted()) await new Promise((done) => setTimeout(done, 100))
   })
   const inTurn = (list: Late[]) => {
@@ -699,7 +699,10 @@ export async function world(
         const { show, patience } = one
         unfetched.add(one)
         unplaced.add(one)
-        Object.defineProperty(one, 'patience', { get: () => (shown ? patience : 0) })
+        // Whoever stands and looks sees the change in any case, so it comes at once and not two seconds later.
+        Object.defineProperty(one, 'patience', {
+          get: () => (shown && patience === undefined ? undefined : 0),
+        })
         one.show = () => {
           unplaced.delete(one)
           show()
@@ -1472,8 +1475,14 @@ export async function world(
     if (!inOrder) void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
+  // The relief of the ground is a third of the picture for whoever has just come in, so it waits only for the
+  // shapes in view and not for all that could still get finer, which took up to ten seconds.
+  const inView = () => Promise.race([library?.whole, new Promise((done) => setTimeout(done, 3000))])
   void finishes.groundMaps
-    .sharpen(() => seesAll().then(setFree))
+    .sharpen(() => {
+      void seesAll().then(setFree)
+      return inView()
+    })
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
     .finally(setFree)
@@ -1490,6 +1499,8 @@ export async function world(
     const quiet = () => performance.now() - movedAt > 1000 && !joined?.landing()
     setTimeout(() => clearUp(quiet), 10_000)
   })
+  // The statues close by come as soon as the shapes in view are there. The others wait for `sendRest`.
+  if (opening) void inView().then(setStatues)
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { turn } from '../marquetry/turns.ts'
 import { groundHeight, rad, type View } from '../world/model.ts'
 import { makeRoom } from './emptyRoom.ts'
-import { atOnce, roomToSend, sendTurn } from './pictures.ts'
+import { atOnce, roomToSend, sendBeside } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
 // 20 m leaves 28 of 151 programs for later, one of which the bridge view needs.
@@ -135,8 +135,9 @@ async function settle(renderer: T.WebGLRenderer) {
   }
 }
 
-// The opening view sends the pictures it shows. Send the others one per frame, so
-// that a visitor who turns round does not wait for a wall of them at once.
+// The opening view sends the pictures it shows. Send the others beside what is drawn, so
+// that a visitor who turns round does not wait for a wall of them at once. One a frame took
+// 7.5 s for 204 of them, and what was in view sharpened no faster meanwhile.
 export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   const known = renderer.properties as unknown as { get(o: object): Record<string, unknown> }
   const waiting = new Set<T.Texture>()
@@ -159,17 +160,20 @@ export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   })
   return waiting
 }
+/** The browser sends four or more bytes a dot, however few the card keeps. */
+function sizeOf({ image, type }: T.Texture) {
+  const {
+    width = 1,
+    height = 1,
+    depth = 1,
+  } = image as { width?: number; height?: number; depth?: number }
+  return { row: (type === T.FloatType ? 16 : 4) * width * depth, height }
+}
 /** Send every picture before the first frame, as there is room. */
 export async function sendAhead(renderer: T.WebGLRenderer, scene: T.Scene) {
   for (const picture of waitingPictures(renderer, scene)) {
     const { image, format, type } = picture
-    const {
-      width = 1,
-      height = 1,
-      depth = 1,
-    } = image as { width?: number; height?: number; depth?: number }
-    // The browser sends four or more bytes a dot, however few the card keeps.
-    const row = (type === T.FloatType ? 16 : 4) * width * depth
+    const { row, height } = sizeOf(picture)
     const bitmap = typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap
     const plain = picture instanceof T.DataTexture && format === T.RGBAFormat && type === T.FloatType
     if (row * height > atOnce && !picture.mipmaps?.length && !picture.flipY && (bitmap || plain))
@@ -213,9 +217,12 @@ async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: numb
   picture.onUpdate = onUpdate
   onUpdate?.(picture)
 }
-async function sendPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
-  for (const picture of waitingPictures(renderer, scene)) {
-    await sendTurn()
-    renderer.initTexture(picture)
-  }
-}
+const sendPictures = (renderer: T.WebGLRenderer, scene: T.Scene) =>
+  sendBeside(
+    waitingPictures(renderer, scene),
+    (picture) => {
+      const { row, height } = sizeOf(picture)
+      return row * height
+    },
+    (picture) => renderer.initTexture(picture),
+  )
