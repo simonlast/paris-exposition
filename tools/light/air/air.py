@@ -4,6 +4,8 @@
     python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side>        one of them
     python3 tools/light/air/air.py join <folder of the page> <file.npz> ...             the two files of the page
     python3 tools/light/air/air.py lay <folder of the page> <NAME.light> <its other file> <file.npz> ...  a second trace over the first
+    python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side> --apart=<start>,<other>,<start>,<other>
+                                                                                        where two traces differ
     python3 tools/light/air/air.py finest <out.npz> <file.npz>                          the finest cells of a square
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
@@ -40,6 +42,9 @@ UNDER, COVERED = .35, dict(places=16, rays=64, dark=.003)
 # So are those whose places tell different things, where a wall or an edge stands in them. Britain's niche had round
 # spots a third of a stop too dark. So far may the mean of a cell be off by chance, in stops.
 STRAY = .22
+# Where two traces of a cell lie over a stop apart, one of them asked it badly by chance: only behind a wall that
+# stands aslant in it, or only through one. Places spread evenly, so many along each side, find each part of it.
+APART, EVENLY = 21, 4
 # Under a roof the finest cells go on to so high above the feet. The wider ones hold half the day above it.
 ROOFED = 6.
 EYE = 1.62
@@ -89,7 +94,7 @@ def seen(at, P, rays, seed, reach):
 
     n = len(P)
     who = dr.repeat(dr.arange(mi.UInt32, n), rays)
-    light.fresh.turn = seed * 1_000_003
+    light.fresh.turn = seed * 1_000_003 % 2**32
     r = light.fresh(n * rays).next_2d()
     r.x = (dr.arange(mi.UInt32, n * rays) % rays + r.x) / rays
     o, d = dr.gather(mi.Point3f, mi.Point3f(P.T.astype('f4')), who), mi.warp.square_to_uniform_sphere(r)
@@ -111,7 +116,24 @@ def seen(at, P, rays, seed, reach):
     return np.stack(falls, 1), np.stack(stands, 1), open_, backs
 
 
-def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
+def buried(at, P, seed, rays=8):
+    """Which places surely lie inside a body: few rays tell, and all others would be spent for nothing."""
+    import drjit as dr
+    import finish
+    import mitsuba as mi
+    from place import light
+
+    n = len(P)
+    who = dr.repeat(dr.arange(mi.UInt32, n), rays)
+    light.fresh.turn = seed * 1_000_003 % 2**32
+    o, d = dr.gather(mi.Point3f, mi.Point3f(P.T.astype('f4')), who), mi.warp.square_to_uniform_sphere(light.fresh(n * rays).next_2d())
+    si = at.solid.ray_intersect(mi.Ray3f(o, d), mi.RayFlags.Minimal, coherent=False, active=True)
+    thin = at.finish(si, si.is_valid())[0]
+    behind = si.is_valid() & (dr.dot(si.n, d) > 0) & (thin != finish.LEAF) & (thin != finish.CLOTH)
+    return np.array(dr.block_reduce(dr.ReduceOp.Add, dr.select(behind, mi.Float(1), 0), rays)) > rays / 2
+
+
+def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False, evenly=0):
     """What falls on the six sides in cells that begin at `low`, and how much each side counts. A side is asked most
     where a face stands that looks there. So a wall has the light from before it, and its back in the same cell
     that of the room."""
@@ -121,7 +143,15 @@ def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
     told_ = np.zeros((3, len(low)))
     for turn in range(places):
         for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) * rays // 4_800_000))):
-            asked = low[k] + rng.random((len(k), 3)) * cell
+            asked = rng.random((len(k), 3))
+            if evenly:
+                asked = (asked + np.unravel_index(turn, [evenly] * 3)) / evenly
+            asked = low[k] + asked * cell
+            if evenly:
+                own = ~buried(at, asked, seed + 97 * turn + part)
+                k, asked = k[own], asked[own]
+                if not len(k):
+                    continue
             got, stands, open_, backs = seen(at, asked, rays, seed + 97 * turn + part, 1.5 * cell)
             # What shows of a hedge or a wall is where it is open. In a gap between two slabs nobody sees anything.
             # Nor does anybody see the inside of a hollow body, where next to no light comes.
@@ -258,6 +288,9 @@ def main(eyes, file):
     eyes = np.load(eyes)
     if side == SIDE and not near(eyes, x, z):
         return print('Nobody comes near')
+    two = photo.option('apart', '')
+    if two:
+        return again(eyes, file, x, z, side, *two.split(','))
     at, _ = around(eyes, x, z, side, 18)
     out = {}
     for level, cell in enumerate(CELLS):
@@ -283,6 +316,58 @@ def main(eyes, file):
             a = told(*calm(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6)), keep)
             out[f'level{level}'] = a
             print(f'{cell} m: {len(k)} cells, light', np.round(np.percentile(2 ** (a[..., 0].ravel()[k] / 255 * 12 - 9), [5, 25, 50, 75, 95]), 3), flush=True)
+    os.makedirs(os.path.dirname(file) or '.', exist_ok=True)
+    np.savez_compressed(file, at=[x, z, side], **out)
+
+
+def kept(start, store, x, z, side):
+    """The cells of two levels in a square, as the two files of the page have them."""
+    whole = gzip.decompress(open(start, 'rb').read())
+    head = json.loads(whole[4:4 + int.from_bytes(whole[:4], 'little')])
+    packed = {(level, i, j): (a, b) for level, i, j, a, b in head['blocks']}
+    out = []
+    with open(store, 'rb') as data:
+        for level in (0, 1):
+            many = int(side / CELLS[level])
+            u, w = int(x / CELLS[level]), int(z / CELLS[level])
+            a = np.zeros((many, BLOCK, many, 8), 'u1')
+            for i in range(u // BLOCK, (u + many - 1) // BLOCK + 1):
+                for j in range(w // BLOCK, (w + many - 1) // BLOCK + 1):
+                    if (level, i, j) not in packed:
+                        continue
+                    begin_, end = packed[level, i, j]
+                    data.seek(begin_)
+                    one = np.round(unpacked(gzip.decompress(data.read(end - begin_)), BLOCK, BLOCK, BLOCK) * STEPS).astype('u1')
+                    l, r, t, b = max(i * BLOCK, u), min((i + 1) * BLOCK, u + many), max(j * BLOCK, w), min((j + 1) * BLOCK, w + many)
+                    a[l - u:r - u, :, t - w:b - w] = one[l - i * BLOCK:r - i * BLOCK, :, t - j * BLOCK:b - j * BLOCK]
+            out.append(a)
+    return out
+
+
+def again(eyes, file, x, z, side, *files):
+    """Asks only the cells whose light two traces put more than a stop apart, evenly and often."""
+    from place import around
+
+    masks = []
+    for a, b in zip(kept(*files[:2], x, z, side), kept(*files[2:], x, z, side)):
+        masks.append((a[..., 3] > 0) & (b[..., 3] > 0) & (abs(a[..., 0].astype('i4') - b[..., 0]) > APART))
+    if not any(m.any() for m in masks):
+        return print('Both agree')
+    at, _ = around(eyes, x, z, side, 18)
+    out = {}
+    for level, keep in enumerate(masks):
+        k, cell = np.flatnonzero(keep), CELLS[level]
+        total, weight = np.zeros((keep.size, 6, 3)), np.zeros((keep.size, 6))
+        low = np.stack(np.unravel_index(k, keep.shape), 1) * cell + [x, LOW, z]
+        room = indoors(low + cell / 2, cell / 2)
+        for those, inside in ((~room, False), (room, True)):
+            if those.any():
+                total[k[those]], weight[k[those]], _ = lit(
+                    at, low[those], cell, 71 + level + 10 * inside, EVENLY ** 3, dark=.003, room=inside, evenly=EVENLY)
+        # One that lies in a wall keeps the light it had.
+        keep &= weight.sum(-1).reshape(keep.shape) > 0
+        out[f'level{level}'] = told(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6), keep)
+        print(f'{cell} m: {len(k)} cells apart, {keep.sum()} asked', flush=True)
     os.makedirs(os.path.dirname(file) or '.', exist_ok=True)
     np.savez_compressed(file, at=[x, z, side], **out)
 
