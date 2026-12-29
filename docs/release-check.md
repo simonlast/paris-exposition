@@ -4,7 +4,7 @@ One command says whether a version may go live beside the one that is. It runs b
 
     npm run check:release -- --made=dist --live=https://simonlast.org/paris-exposition/
 
-Give it two folders with builds, or addresses. Doors compare fairly only if both come from the same place, so build the live commit too. `--only=visits,film,pace` runs a part of it, `--places=moser,flight` fewer places.
+Give it two folders with builds, or addresses. On the Mac mini give the addresses of its two servers, since a plain folder lacks the files of the stored light. Doors compare fairly only if both come from the same place, so build the live commit too. `--only=visits,film,pace` runs a part of it, `--places=moser,flight` fewer places.
 
 ## What it looks at
 

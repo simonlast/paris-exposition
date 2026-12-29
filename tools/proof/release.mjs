@@ -117,7 +117,8 @@ async function enters(one, again) {
     stops.catch(() => {})
     await Promise.race([page.waitForSelector('#poster.ready'), stops])
     told.door = since()
-    await page.click('#poster')
+    // A page loaded anew goes in by itself, so there may be nothing left to press.
+    await page.click('#poster', { force: true, timeout: 3000 }).catch(() => {})
     await Promise.race([page.waitForSelector('#outlook', { state: 'detached' }), stops])
     told.shown = since()
   } catch (e) {

@@ -68,8 +68,12 @@ function watching(every) {
     ...{ t, view, hour: given },
     map: createImageBitmap(canvas, { resizeWidth: 756, resizeHeight: 492, resizeQuality: 'medium' }),
   })
-  /** The next picture. A page at rest may draw none, so a nudge of the pointer asks for it. */
-  all.next = () => new Promise((done) => (all.once = (shot) => ((all.once = undefined), done(shot))))
+  /** The next picture. A page at rest draws none, least of all with the hour held, so ask for it. */
+  all.next = () =>
+    new Promise((done) => {
+      all.once = (shot) => ((all.once = undefined), done(shot))
+      window.dispatchEvent(new Event('picture'))
+    })
   all.quiet = () => {
     const store = probe.joined?.store?.(),
       told = probe.joined?.told?.()
@@ -232,16 +236,23 @@ page.setDefaultTimeout(600000)
 page.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)))
 page.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text().slice(0, 200)))
 await page.addInitScript(watching, every)
-if (slow > 1)
-  await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow })
+// Slowed only while it is watched: left on through the finished pictures, it hung the browser three times in four.
+const driver = await context.newCDPSession(page)
+const slowed = (rate) => slow > 1 && driver.send('Emulation.setCPUThrottlingRate', { rate })
+await slowed(slow)
 
-const begin = () =>
-  page.evaluate(() => {
+const begin = async () => {
+  await slowed(slow)
+  await page.evaluate(() => {
     flashes.hour = flashes.probe.queued = undefined
     flashes.shots = []
     flashes.began = flashes.from = performance.now()
   })
-const end = () => page.evaluate(() => void (flashes.from = Infinity))
+}
+const end = async () => {
+  await page.evaluate(() => void (flashes.from = Infinity))
+  await slowed(1)
+}
 let side = 0
 /**
  * The finished picture of where one is now, at the hour of a picture that it is held against, and the same a
