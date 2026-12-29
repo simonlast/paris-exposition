@@ -34,11 +34,21 @@ def depth():
 
 
 z, dots = depth()
-# How far a place lies under what surrounds it, near by and farther off.
-under = sum(k * np.clip((blur(z, s * dots) - z) / (0.6 * s), -0.5, 1) for k, s in ((0.5, 0.05), (0.3, 0.02), (0.2, 0.007)))
-look = n[..., 1] / np.maximum(np.linalg.norm(n, axis=2), 1e-3)
-ground = np.clip(1 - z / (0.4 * np.percentile(z, 95)), 0, 1)
-tone = 0.82 - 0.5 * under + 0.2 * blur(look, 1.2) - 0.16 * ground
-tone = np.clip(tone, 0.3, 1)
+n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-3)
+seen = np.asarray(Image.open(cast + '-shade.webp').convert('L').resize((w, h), Image.BICUBIC)).astype('f4') / 255
+
+
+def swell(s):
+    """Where the surface bulges, above 0, or folds in, below, at a width of s millimetres. From the map of
+    normals, which holds every grape, while the mesh and its depth hold only the large forms."""
+    k = s * dots / 1000
+    fold = np.gradient(blur(n[..., 0], k), axis=1) - np.gradient(blur(n[..., 1], k), axis=0)
+    return np.clip(fold * k, -1, 1)
+
+
+form = 0.6 * swell(3.2) + 0.6 * swell(6.5) + 0.35 * swell(15.5)
+ground = blur(np.clip(1 - z / (0.3 * np.percentile(z, 95)), 0, 1), 0.004 * dots)
+tone = 0.26 + 0.66 * seen ** 2.2 + 0.75 * np.clip(form, -0.6, 0.4) + 0.26 * blur(n[..., 1], 1) - 0.24 * ground
+tone = np.clip(tone, 0.16, 1)
 Image.fromarray((255 * tone).astype('u1')).convert('RGB').save(cast + '-tone.webp', quality=88)
 print(name, tone.mean().round(2), np.percentile(tone, [2, 50, 98]).round(2))
