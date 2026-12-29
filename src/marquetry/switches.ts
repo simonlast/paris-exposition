@@ -20,6 +20,8 @@ export interface Switches {
   forgetful?: boolean
   /** Shapes go to the card only with a picture, also after a leap. */
   unfed?: boolean
+  /** Keeps every computing step by itself, to time one after the other. */
+  apart?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
