@@ -119,6 +119,9 @@ await page.evaluate(async (job) => {
     const paint = cut.getContext('2d')
     paint.imageSmoothingQuality = 'high'
     const by = wide / drawn.width
+    // A roll of a fraction of a degree moves the edges by a few dots. Smoothed, that left a soft
+    // band down the middle of the picture, where every dot fell between two.
+    if (by === 1 && Math.abs(lens.roll ?? 0) < 0.3) paint.imageSmoothingEnabled = false
     paint.translate(width / 2, height / 2 + (lens.shift ?? 0) * height)
     paint.rotate(((lens.roll ?? 0) * Math.PI) / 180)
     paint.drawImage(drawn, -wide / 2, -high / 2, drawn.width * by, drawn.height * by)
