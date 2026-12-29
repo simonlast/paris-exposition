@@ -1685,15 +1685,25 @@ export function alpesGarden() {
   // Tall ones have small leaves: a laurel drawn out to 3.5 m has leaves the size of a hand, and four
   // times that from afar.
   thicket('screen', [-16.85, -22], [-16.95, -9], 19, { size: 1.4, depth: 0.5, uneven: 0.4 })
-  // Beside the relief tall loose shrubs, dusty olive, with leaves down to low dark bushes at their feet (A46198).
-  thicket('olive', [-16.9, -8.4], [-17.15, -3], 6, { size: 0.76, depth: 0.6, uneven: 0.2, shade: 0.35 })
-  thicket('bronze', [-16.75, -8.2], [-16.85, -3], 8, { size: 0.4, depth: 0.5, uneven: 0.5, shade: 0.5 })
-  thicket('bronze', [-16.2, -5.5], [-15.75, -5.3], 3, {
-    size: 0.24,
-    depth: 0.2,
-    uneven: 0.4,
-    shade: 0.6,
+  // Beside the relief oleanders with long pale leaves, whose crowns lean before the wall. Olive shrubs fill in
+  // between their bare stems, and a full dark bush stands at the corner (A46198).
+  thicket('oleander', [-16.6, -7.2], [-16.95, -3], 4, {
+    size: 0.84,
+    depth: 0.4,
+    uneven: 0.15,
+    shade: 0.35,
   })
+  thicket('olive', [-17.0, -8.2], [-17.2, -3], 5, { size: 0.6, depth: 0.5, uneven: 0.25, shade: 0.45 })
+  for (const [x, z, wide, tall] of [
+    [-16.3, -5.35, 0.75, 0.75],
+    [-16.75, -4.6, 0.8, 0.6],
+    [-17.0, -3.7, 0.9, 0.7],
+  ])
+    leafyMound('darkSprig', [x, 0, z], [wide, tall, wide], 9 * x + z, {
+      step: 0.12,
+      long: 0.26,
+      shade: 0.7,
+    })
   thicket('foliage', [-17.1, 0.5], [-17.2, 4.5], 9, { size: 0.9, depth: 0.5 })
   thicket('laurel', [-1.9, -8.6], [2.3, -8.5], 9, { size: 0.8, depth: 1.1, uneven: 0.4 })
   // Shrubs behind the ring, no higher than a chest: A45538 shows dark shade over them, and A47891 sees the

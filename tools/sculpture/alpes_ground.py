@@ -100,7 +100,7 @@ Image.fromarray(np.uint8(np.round((n + 1) * 127.5))).save(out + '-normal.webp', 
 
 # Close to a high edge the ground sees less sky.
 seen = np.asarray(Image.open(source + '-shade.webp').convert('L').resize((w, h), Image.BICUBIC)).astype('f4') / 255
-dim = 1 - 0.5 * np.exp(-deep / (0.02 * dots)) - 0.16 * np.exp(-deep / (0.07 * dots))
+dim = 1 - 0.26 * np.exp(-deep / (0.02 * dots)) - 0.2 * np.exp(-deep / (0.07 * dots))
 seen = np.where(ground, np.minimum(seen, 1) * dim, seen)
 size = Image.open(source + '-shade.webp').size
 Image.fromarray(np.uint8(255 * np.clip(blur(seen, 0.8), 0, 1))).resize(size, Image.LANCZOS).save(out + '-shade.webp', quality=88)
