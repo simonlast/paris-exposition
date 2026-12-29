@@ -14,7 +14,11 @@ The front of the same house is known from [[A45689S]] and [[A47993]], which gave
 
 The turf along the village street has the outline of this plate, from the corner of the front to short of the steps.
 
+The walls were measured again on 29 December from this plate, [[A45689S]] and [[A47993]], each straightened to the wall. The windows lie a third of a metre deep, the arches are wider, the steps climb further along the front, and the stones at the corner, in the course and in the plaster stand where this plate shows them.
+
 ## Left out or changed
+
+The ground falls towards the near corner on the plate, by about 0.3 m. Ours is level, so the five steps are lower than they were.
 
 The low netting round the turf came later. The scene has it, after [[A47993]] and [[A48000]].
 

@@ -171,7 +171,7 @@ export function eastLight(
 // chevrons, paler, with a stud at every end. The knot in the oval is too small to read and stays plain.
 export function westDoor(f: Form) {
   const [l, r, b, t, head] = [-0.68, 0.68, floor, 3.3, 2.6]
-  const [frame, boards, leaf, line] = [0x7b838c, 0x868d95, 0x434a5a, 0x596173]
+  const [frame, boards, leaf, line] = [0x7b838c, 0x868d95, 0x4a5162, 0x7d8798]
   f.use('plaster', frame)
   for (const x of [l + 0.03, r - 0.03]) f.box(x, b, -0.2, 0.06, t - b, 0.1, 0.006)
   f.box(0, head, -0.2, r - l, 0.07, 0.1, 0.006)
@@ -224,20 +224,57 @@ export function westDoor(f: Form) {
   f.use('plaster', leaf)
   f.box((free - half) / 2, b + 0.012, z, free + half, tall - 0.016, 0.045, 0.006)
   const face = z + 0.023
-  for (let i = 0; i < 6; i++)
-    f.box(-0.34 + i * 0.132, b + 0.47 * tall, face + 0.004, 0.092, 0.47 * tall, 0.014, 0.005)
+  // Hammered from behind in two halves alike: a tall band that bends over at the top like a stem, two
+  // upright lines beside it, a ringed roundel and a rail. Plate II-75 shows both halves square on and
+  // the museum's scan of A45634S the lines of one. What fills the roundels can't be read.
+  const middle = (free - half) / 2
+  const ridge = (points: XYZ[], r: number) => f.tube(points, r, 6)
+  const up = (k: number) => b + k * tall
+  for (const s of [-1, 1]) {
+    const at = (x: number, y: number, lift = 0): XYZ => [middle + s * x, y, face + lift]
+    f.use('plaster', line)
+    const [cx, bend, turn] = [0.3, up(0.79), 0.125]
+    for (const [r, wide] of [
+      [turn, 0.011],
+      [turn - 0.05, 0.008],
+    ]) {
+      const arc = Array.from({ length: 13 }, (_, i) => {
+        const a = Math.PI * (1 - i / 12)
+        return at(cx + r * Math.cos(a), bend + r * 1.25 * Math.sin(a))
+      })
+      ridge([at(cx - r, up(0.62)), ...arc, at(cx + r, up(0.7)), at(cx + r * 0.72, up(0.51))], wide)
+    }
+    ridge([at(0.075, up(0.5)), at(0.075, up(0.94))], 0.009)
+    ridge([at(0.125, up(0.5)), at(0.125, up(0.82))], 0.007)
+    const [x, y] = [0.275, up(0.343)]
+    const ring = (r: number) =>
+      Array.from({ length: 33 }, (_, i) =>
+        at(x + r * Math.cos((i * Math.PI) / 16), y + r * Math.sin((i * Math.PI) / 16)),
+      )
+    ridge(ring(0.215), 0.011)
+    ridge(ring(0.18), 0.007)
+    // The boss swells a little within its ring.
+    f.use('plaster', leaf, 1.12)
+    const dome = (r: number, a: number): XYZ => {
+      const lift = 0.004 + 0.018 * (1 - (r / 0.17) ** 2)
+      return [middle + s * x + r * Math.cos(a), y + r * Math.sin(a), face + lift]
+    }
+    for (let k = 0; k < 4; k++)
+      for (let i = 0; i < 24; i++) {
+        const [r0, r1] = [(k * 0.17) / 4, ((k + 1) * 0.17) / 4]
+        const [a0, a1] = [(i * Math.PI) / 12, ((i + 1) * Math.PI) / 12]
+        if (k) f.quad(dome(r0, a0), dome(r1, a0), dome(r1, a1), dome(r0, a1))
+        else f.tri(dome(0, 0), dome(r1, a0), dome(r1, a1))
+      }
+  }
   f.use('plaster', line)
-  const [mid, ow, oh] = [b + 0.335 * tall, 0.33, 0.2]
-  for (const k of [1, 0.82])
-    f.tube(
-      Array.from({ length: 41 }, (_, i): XYZ => [
-        k * ow * Math.cos((i * Math.PI) / 20),
-        mid + k * oh * Math.sin((i * Math.PI) / 20),
-        face + 0.002,
-      ]),
-      0.011,
-      6,
-    )
+  ridge(
+    [
+      [middle - 0.5, up(0.19), face],
+      [middle + 0.5, up(0.19), face],
+    ],
+    0.009,
+  )
   f.use('plaster', 0x8d929a)
   for (let y = b + 0.06; y < head - 0.03; y += 0.115) stud(free - 0.03, y, face)
   for (let x = -half + 0.12; x < free - 0.1; x += 0.16) stud(x, b + 0.06, face)

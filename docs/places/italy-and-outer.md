@@ -146,6 +146,7 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/places/outer/bretagne.ts`, `src/place
 
 - Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
 - The timber porch is measured through the cameras of A47993 and A45689S, both within a few centimetres. Do not lower its ties: the name shows under them.
+- Walls, windows, steps, stones and dormer were measured on 29 December on CNAM-II-60, A45689S and A47993, each straightened to the plane of the wall. A thing seen from both sides gives its depth as well as its place. The ground falls 0.3 m towards the north-west corner on the plate; ours is level, so the porch steps are 0.126 high instead of 0.2.
 - `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
 - Granite is `rubble()` from `src/places/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/places/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.

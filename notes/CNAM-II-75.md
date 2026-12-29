@@ -10,11 +10,15 @@ The Spanish pavilion by Pascual Bravo from the west, with galleries, towers, a s
 
 ## Why it looks this way
 
-The corner with the same door is seen in colour in [[A45634S]].
+The corner with the same door is seen in colour in [[A45634S]]. The two photographs together give its hammered lines: in each half a tall band that bends over at the top, two upright lines, a ringed roundel, and a rail below.
+
+## Left out or changed
+
+- What fills the roundels and the bands can't be read, so they are plain.
 
 ## What still differs
 
-- Nobody has judged this view yet. In [[A45634S]] the side door and the beasts on the columns were the weak points.
+- Nobody has judged this view yet. In [[A45634S]] the beasts on the columns were a weak point.
 
 ## Must not be lost
 
