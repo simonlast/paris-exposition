@@ -868,7 +868,7 @@ function arcade(f: Form, x: number, s: 1 | -1, glazed: number[]) {
       const x = e * (1.4 - d)
       f.use('stucco', white)
       f.box(x, low - 0.08, 0.1, 0.24, 0.16, 0.24, 0.02)
-      shaft(f, x, 0.1, low + 0.08, 7.44, 0.092, glazed, 5, 8)
+      shaft(f, x, 0.1, low + 0.08, 7.44, 0.092, glazed, 5, 8, s < 0 && glazed !== blues)
       lion(f, x, 7.44, 0.1, 0.34, 0xb5ad98, 16)
     }
     for (const x of at) {
@@ -1639,7 +1639,7 @@ function gallery(f: Form, half: number, ware: number[]) {
   for (const x of feet) {
     f.use('stucco', white, 0.98)
     f.box(x, 6.6, 0.1, 0.23, 0.72, 0.24, 0.012)
-    shaft(f, x, 0.1, 7.32, 8.84, 0.062, ware, 4, 8)
+    shaft(f, x, 0.1, 7.32, 8.84, 0.062, ware, 4, 8, ware[0] === yellow)
     lion(f, x, 8.84, 0.1, 0.32, 0xb5ad98, 14)
   }
   for (let i = 0; i < 9; i++) {

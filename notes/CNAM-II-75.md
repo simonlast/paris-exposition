@@ -14,6 +14,8 @@ The corner with the same door is seen in colour in [[A45634S]]. The two photogra
 
 ## Left out or changed
 
+- The postcard [[RP-F-2012-96-156]] shows the bed at the corner before it flowered and the terrace almost bare. The scene has the flowers and climbers of this plate.
+- The bronze animal on its island of grass is not there yet.
 - What fills the roundels and the bands can't be read, so they are plain.
 
 ## What still differs
