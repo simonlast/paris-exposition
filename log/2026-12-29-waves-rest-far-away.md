@@ -1,0 +1,3 @@
+# The waves of a basin rest far away, 29 December
+
+The moving water of Lalique's basin is added up into a picture of 512 by 512 dots once a frame. It was done whenever the basin lay in the view, also from the bridge, 490 m off, and in flight. On the Mac mini that pass took about 2.6 ms. Now the waves stay as they are while the whole basin is less than 6 dots high on the screen, as nobody can see them move there, and they come thirty times a second while it is less than 60 dots high. What stays is the last picture of the waves, so the water keeps its roughness. Photographs are not touched. `src/renderer/ripples.ts`, test in `tests/ripples.test.mjs`.

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import * as T from 'three'
+import { dotsHigh } from '../src/renderer/ripples.ts'
 import { rippleLoop } from '../src/renderer/rippleLoop.ts'
 import { steepest, swellPictures, swing } from '../src/renderer/swell.ts'
 
@@ -99,4 +101,18 @@ test('the pictures of the swell are as steep as asked', () => {
       for (let e = 0; e < 4; e++)
         sum += (((bytes[(j * 128 + i) * 4 + e] - 128) / 127) * steepest) ** 2 / 2
   assert.ok(Math.abs(Math.sqrt(sum / many) / 0.05 - 1) < 0.15)
+})
+
+test('the waves of a basin far away or seen flat from the side are not worked out', () => {
+  const from = (y, z) => {
+    const camera = new T.PerspectiveCamera(50, 1.54, 0.1, 5000)
+    camera.position.set(0, y, z)
+    camera.updateProjectionMatrix()
+    return dotsHigh(14.7, new T.Vector3(0, 0, 0), camera, 1964)
+  }
+  // Beside it, and from above, they move. From the bridge or the other end of the fair they rest.
+  assert.ok(from(1.6, 15) > 60)
+  assert.ok(from(60, 200) > 6)
+  assert.ok(from(4, 490) < 6)
+  assert.ok(from(1.6, 120) < 6)
 })
