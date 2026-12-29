@@ -14,7 +14,7 @@ Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphic
 
 The page itself names the scripts, helpers and shaders that every visit needs, so that they come side by side ([startsWith.mjs](../tools/startsWith.mjs)). A new worker or a new file that the opening always asks for goes into its list. Otherwise a first visitor waits for it alone.
 
-The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
+The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. They are made once one can walk, and what needs one is left out until then. What a picture lacks is made first. A photograph shows once its own view lacks none, and asks for its shapes meanwhile. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
 
 ## Adding pictures and shapes
 

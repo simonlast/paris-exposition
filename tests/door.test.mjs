@@ -108,3 +108,61 @@ test('a draw may be left out until its program is made, but never for good', asy
   assert.deepEqual(drawn('sky', true), { code: 'sky' })
   assert.equal(drawn('lamp', true).at, 'once')
 })
+
+test('what a picture lacks is made first, and whoever waits has more made at a time', async () => {
+  const asked = []
+  let made = []
+  const device = {
+    createBindGroupLayout: (text) => ({ text }),
+    createPipelineLayout: () => ({}),
+    createShaderModule: ({ code }) => ({ code, getCompilationInfo: async () => ({ messages: [] }) }),
+    createRenderPipeline: () => ({ at: 'once' }),
+    createRenderPipelineAsync: ({ vertex }) => {
+      asked.push(vertex.module.code.split('\n').at(-1))
+      return new Promise((done) => made.push(() => done({ code: vertex.module.code })))
+    },
+  }
+  const makes = bench(device)
+  const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+  const turn = (ms = 20) => new Promise((done) => setTimeout(done, ms))
+  await makes.ahead({ layouts: file.layouts, ways: names.map(wayOf), door: 0 }, (name) => name)
+  assert.deepEqual(asked, [])
+  const drawn = (name) =>
+    makes.pipeline(
+      {
+        ...wayOf(name),
+        layout: makes.layout([makes.group({ entries: [] })]),
+        vertex: { ...wayOf(name).vertex, module: makes.shader(name) },
+      },
+      true,
+    )
+  let ended = 0
+  const end = () => ended++
+  void makes.behind(1).then(end)
+  await turn()
+  assert.deepEqual(asked, ['a'])
+  const lacked = drawn('g')
+  assert.ok(isComing(lacked))
+  made.shift()()
+  await turn()
+  assert.deepEqual(asked, ['a', 'g'])
+  // Somebody waits: three at a time, and all at once.
+  void makes.behind(3, true).then(end)
+  await turn()
+  assert.deepEqual(asked, ['a', 'g', 'b', 'c'])
+  while (made.length) {
+    for (const one of made.splice(0)) one()
+    await turn()
+  }
+  assert.deepEqual([...asked].sort(), names)
+  assert.equal(ended, 2)
+  assert.ok(lacked.over && !isComing(drawn('g')))
+  // More that a second file knows.
+  await makes.ahead({ layouts: file.layouts, ways: ['h', 'i'].map(wayOf), door: 0 }, (name) => name)
+  void makes.behind().then(end)
+  await turn()
+  assert.equal(asked.at(-1), 'i')
+  made.shift()()
+  await turn()
+  assert.equal(ended, 3)
+})
