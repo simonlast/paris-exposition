@@ -16,6 +16,8 @@ export interface Switches {
   sameRank?: boolean
   /** What most places need does not come first of all that comes ahead (larder.ts). */
   unstocked?: boolean
+  /** After a leap what isn't in view asks and comes beside what is. */
+  unheld?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

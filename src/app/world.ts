@@ -278,6 +278,7 @@ export async function world(
       whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
       stocked: apart.stocked,
+      hold: apart.hold,
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
@@ -837,6 +838,8 @@ export async function world(
   let shows: (() => void) | undefined
   // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
   let shapesFirst = false
+  // Whether the door is open and more comes than its view needs.
+  let roams = false
   let pushes = false
   const eyeRests = restOf(),
     stages = stagesOf()
@@ -1418,6 +1421,7 @@ export async function world(
     aroundPools.ready(renderer)
     // Most of what any place needs is what others need as well. With that on the disk of this machine
     // nobody who goes there waits for the line, so it comes from the moment the door opens.
+    roams = true
     const inOrder = !thrifty && !probe?.unstocked && !!stock
     if (inOrder) {
       library.ahead(600e6, stock)
@@ -1511,6 +1515,34 @@ export async function world(
     for (const one of hushed) if (!which.includes(one)) deaf.delete(one)
     for (const one of (hushed = which)) deaf.add(one)
   }
+  // Whoever leaps far lacks most of what is in view. Until that is there, only it asks for shapes, and
+  // nothing comes that nobody asked for. Mirrors and shadows are in view as well, so they still ask.
+  const unseenYet = besides.slice(0, 3)
+  let leapt: { since: number; there?: number } | undefined
+  function leap() {
+    if (!roams || probe?.unheld) return
+    const mine = (leapt = { since: performance.now() })
+    library?.hold(true)
+    // Where there is no room for all of it, or no picture is drawn any more, it ends all the same.
+    setTimeout(() => mine === leapt && letAll(), 20_000)
+  }
+  function letAll() {
+    leapt = undefined
+    if (shown) hush([])
+    library?.hold(false)
+    probe?.mark?.('view stands')
+  }
+  /** Whether all in view is right by now. The card answers a few pictures late. */
+  function landed(lens: boolean) {
+    if (!leapt) return
+    const now = performance.now()
+    if (awaited?.there && !leapt.there) {
+      leapt.there = now
+      if (shown) hush(unseenYet)
+    }
+    const { there } = leapt
+    if (lens || (there && now - there > 300 && !rough() && !plain())) letAll()
+  }
   // For whoever times it (tools/proof/opened.mjs).
   let waited: string | undefined
   const waitsFor = (what: string | undefined) => {
@@ -1526,7 +1558,7 @@ export async function world(
       since = performance.now()
       smooth = undefined
       shown = !lens
-      if (shown) hush([])
+      if (shown) hush(leapt?.there ? unseenYet : [])
       // Its light comes beside its shapes, and not only once these stand.
       if (lens) {
         askForLight(v)
@@ -1547,6 +1579,7 @@ export async function world(
       return
     }
     draw(...now)
+    landed(!!lens)
     if (!shown) {
       joined?.store()?.load(64e6)
       const lacks = lacking()
@@ -1720,6 +1753,7 @@ export async function world(
     expect(v: View) {
       letGo(v)
       expect(v)
+      leap()
     },
     foresee,
     /** Whether somebody holds a key to go on. */

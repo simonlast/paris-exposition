@@ -174,6 +174,8 @@ export function readingApart(
     free: () => way,
     /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
     near: (files: string[]) => post({ near: files.map(whole) }),
+    /** Whether what nobody asked for has to wait, also what is on the line already. */
+    hold: (on: boolean) => post({ hold: on }),
     /** Ends once what most places need is there. */
     stocked,
     /**

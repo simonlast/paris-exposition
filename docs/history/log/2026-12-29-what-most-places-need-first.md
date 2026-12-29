@@ -25,3 +25,9 @@ The view at the gate has 1,250 shapes already, in pieces that stand alone. Left 
 **Checked.** Unit tests; and a page with only the readers, against a library served at 100 Mbit/s and 40 ms away: 103 MB in 12 s, in the right order.
 
 **Still open.** Jumps on the Mac mini: the first at 5 and at 15 s after the door, with and without.
+
+**Timed on the Mac mini**, two rounds of the first jump: 15 s after the door A45673S was whole after 4.0 and 4.5 s, before after 7.4 and 7.9; Moser's garden after 13 s either way, and 5 s after the door all three places as before.
+
+## Later: what is in view goes first
+
+At Moser some 185 MB came within 15 s of the jump, while the hydrangeas in front of the visitor were shards for 13. So after a leap nothing comes that nobody asked for, and what is on its way of that makes room (24 parts can be as many megabytes). What stands around the eye, close by or ahead asks for nothing either, as beside a photograph that is opened. Both end once all in view is right, or after 20 s. Mirrors and shadows are in view as well and still ask. `renderProbe.unheld = true` has it as before.

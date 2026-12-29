@@ -27,6 +27,8 @@ export type Ask =
   | { id: number; by: number }
   /** So many bytes, first what most places need (larder.ts), if it has the address of one. */
   | { ahead: number; stock?: string }
+  /** Whether that has to wait, as somebody has set out and lacks something in view. */
+  | { hold: boolean }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
@@ -108,6 +110,15 @@ let onLine = 0
 const hands = 6
 // So long may a part take that nobody asked for. Whoever asks for something waits no longer.
 const moment = 120
+let held = false,
+  spare = new AbortController()
+/** What is on the line that nobody asked for makes room at once: 24 parts can be as many megabytes. */
+function hold(on: boolean) {
+  held = on
+  if (!on) return
+  spare.abort()
+  spare = new AbortController()
+}
 /**
  * Fetches what lies around the visitor and the rough steps of the whole scene while the line is
  * free, so that those who walk on or go far in a moment find them in the store.
@@ -131,7 +142,7 @@ async function ahead(bytes: number, stock?: string) {
   const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
-      while (onLine || likely.length) await new Promise((done) => setTimeout(done, 20))
+      while (held || onLine || likely.length) await new Promise((done) => setTimeout(done, 20))
       const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
@@ -160,6 +171,7 @@ async function putDown({ file, first, last }: Part, long: number[]) {
   const answer = await fetch(files[file], {
     ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
     priority: 'low',
+    signal: spare.signal,
     cache: shelf ? 'no-store' : 'default',
   })
   if (!answer.ok) return
@@ -189,7 +201,10 @@ async function layIn(stock: string, packed: number[][], bytes: number) {
     !!shelf?.has(`${files[file]} ${block}`, packed[file][block])
   const parts = stocking((await answer.json()) as Shared, packed, has, bytes)
   let over = false
+  // Parts that had to make room. They come after all.
+  const cut: Part[] = []
   const mayCome = (hand: number) =>
+    !held &&
     !rush &&
     !pressing.size &&
     !(goal?.coming && !goal.whole) &&
@@ -200,13 +215,14 @@ async function layIn(stock: string, packed: number[][], bytes: number) {
         await new Promise((done) => setTimeout(done, 20))
         continue
       }
-      const part = parts.next()
+      const part = cut.pop() ?? parts.next()
       if (!part) over = true
       else
-        await putDown(part, packed[part.file]).catch(
+        await putDown(part, packed[part.file]).catch((error: Error) => {
+          if (error.name === 'AbortError') return void cut.push(part)
           // It is asked for again once somebody needs it, and the line may be back by then.
-          () => new Promise((done) => setTimeout(done, 1000)),
-        )
+          return new Promise((done) => setTimeout(done, 1000))
+        })
     }
   }
   await Promise.all(Array.from({ length: inStock }, (_, i) => some(i)))
@@ -224,7 +240,7 @@ async function bringLikely() {
   const kept = await store
   while (likely.length) {
     if (!kept) likely = []
-    else if (onLine) await new Promise((done) => setTimeout(done, 20))
+    else if (held || onLine) await new Promise((done) => setTimeout(done, 20))
     else {
       const file = likely[0]
       const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
@@ -411,6 +427,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     const copy = all.slice()
     return post({ opened: copy }, [copy.buffer])
   }
+  if ('hold' in data) return hold(data.hold)
   if ('near' in data) {
     likely = data.near
     return void bringLikely()
