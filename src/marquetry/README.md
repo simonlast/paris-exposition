@@ -70,6 +70,7 @@ What a shader bends: say in `geometry.userData.moves` how far it carries a verte
 - What a view misses goes by how much it is missed. Files of whole places share the time with it, half each, and both get something done in every picture.
 - What comes in gets a share of every second and not of every picture, or a slow page would fall behind twice over (`pace` in `budget.ts`).
 - What waits is given up only once nobody has missed it for thirty pictures and two seconds.
+- What the file of a place has brought isn't fetched a second time, also if a view had asked for it before.
 
 ## When things go wrong
 
