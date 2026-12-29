@@ -87,3 +87,23 @@ test('The card is asked only once the last part of the picture is on its way', a
   await settled()
   assert.deepEqual(order, ['presented', 'asked'])
 })
+
+test('It tells how long the card was at work on each picture, not how long a picture waited', async () => {
+  const card = [],
+    took = []
+  const pictures = inTime(
+    () => new Promise((done) => card.push(done)),
+    () => 1,
+    (ms) => took.push(ms),
+  )
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+  pictures.handed()
+  pictures.handed()
+  await wait(30)
+  card.shift()()
+  await wait(30)
+  card.shift()()
+  await wait(0)
+  assert.equal(took.length, 2)
+  for (const ms of took) assert.ok(ms > 20 && ms < 55, `${ms}`)
+})

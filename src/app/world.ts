@@ -875,6 +875,8 @@ export async function world(
     stages = stagesOf()
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
+    // Of the picture's dots, how large a share the scene was last drawn with.
+    part = 1,
     before = 0
   // Whether the one light of the fair is set, which happens with the first picture.
   let lit = false,
@@ -991,6 +993,7 @@ export async function world(
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    part = drawn
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -1758,6 +1761,7 @@ export async function world(
   }
   return Object.assign(drawn, {
     settled: () => refined,
+    part: () => part,
     kept,
     expect(v: View) {
       letGo(v)
