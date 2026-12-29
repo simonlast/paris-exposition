@@ -5,7 +5,7 @@
  */
 export async function runsEvenly(
   picture: () => Promise<unknown>,
-  { row = 6, each = 50, longest = 3000, now = () => performance.now() } = {},
+  { row = 3, each = 50, longest = 1000, now = () => performance.now() } = {},
 ) {
   const begun = now()
   for (let even = 0, last = begun; even < row && last - begun < longest;) {

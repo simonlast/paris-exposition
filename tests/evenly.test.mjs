@@ -13,9 +13,9 @@ async function through(...takes) {
 }
 
 test('The door opens once pictures come evenly, not at the first quick one', async () => {
-  assert.deepEqual(await through(16), { time: 96, n: 6 })
-  assert.deepEqual(await through(900, 16, 16, 400, 16), { time: 900 + 32 + 400 + 96, n: 10 })
+  assert.deepEqual(await through(16), { time: 48, n: 3 })
+  assert.deepEqual(await through(400, 16, 16, 300, 16), { time: 400 + 32 + 300 + 48, n: 7 })
 })
-test('A slow computer is let in after three seconds', async () => {
-  assert.deepEqual(await through(200), { time: 3000, n: 15 })
+test('A slow computer is let in after a second', async () => {
+  assert.deepEqual(await through(200), { time: 1000, n: 5 })
 })
