@@ -4,9 +4,18 @@ import type { P } from '../outer/alsace.ts'
 // x to the right of someone facing it from inside, z out towards the river. The walls are
 // traced from plate IX of the official plans, the heights from A47985 and A47107.
 export const porch = { half: 1.85, door: 0.9, back: -1.2, head: 2.99, lip: 3.27 }
-export const tower = { half: 2.8, upper: 2.2, back: -1.5, shoulder: 13.3, eaves: 17.05, top: 18.0 }
+export const tower = {
+  half: 2.8,
+  upper: 2.2,
+  back: -1.5,
+  shoulder: 13.3,
+  ramp: 0.45,
+  eaves: 17.05,
+  top: 18.0,
+}
 export const nave = { cross: -6, ridge: 10.65, fall: 0.35, wall: 0.34 }
-export const chapel = { eaves: 7.3, inner: 4.7, near: -3.3, far: -8.6 }
+// The heights of the side chapels come from A47985: sight lines to the corner of the plan.
+export const chapel = { eaves: 8.45, sill: 5.1, head: 7.85, inner: 4.7, near: -3.3, far: -8.6 }
 export const choir = { half: 2.7, front: -10.9, back: -14.1, rail: -11.9 }
 // Heights count from the floor of the porch, which lies this much above the road. One step
 // leads up to it (A47902S).

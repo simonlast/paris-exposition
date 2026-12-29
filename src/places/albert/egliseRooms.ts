@@ -339,15 +339,15 @@ function chapels(f: Form) {
           // This face is shorter, and a hole that touches its end wouldn't be cut.
           const [m, n] = [Math.max(0.02, Math.min(L, R)), Math.min(w - 0.02, Math.max(L, R))]
           return [
-            [m, 4.72],
-            [n, 4.72],
-            [n, 7.02],
-            [m, 7.02],
+            [m, chapel.sill],
+            [n, chapel.sill],
+            [n, chapel.head],
+            [m, chapel.head],
           ] as P[]
         })
         cut(
           f,
-          [0, step - 0.03, w, 7.2],
+          [0, step - 0.03, w, chapel.eaves - 0.25],
           holes,
           0.12,
           (x, y) => shade * (0.86 + 0.02 * y) * worn(71 + i + s)(x, y),
@@ -359,10 +359,10 @@ function chapels(f: Form) {
         if (s > 0) zigzag(f, w)
       })
     }
-    const eaves: XYZ[] = room.map(([x, z]) => [s * x, 7.2, z])
+    const eaves: XYZ[] = room.map(([x, z]) => [s * x, chapel.eaves - 0.25, z])
     const crown: XYZ[] = [
-      [s * 4.7, 7.95, -5.0],
-      [s * 4.7, 7.95, -6.9],
+      [s * 4.7, chapel.eaves + 0.45, -5.0],
+      [s * 4.7, chapel.eaves + 0.45, -6.9],
     ]
     f.use('stucco', cream, shade * 0.86)
     const both = (a: XYZ, b: XYZ, c: XYZ) => {
@@ -401,7 +401,11 @@ function chapels(f: Form) {
         const line = arch.map(([x, y]): P => [w / 2 + x, y])
         const back = (k: number): P[] => {
           const l = k > 0 ? line : line.map(([x, y]): P => [w - x, y])
-          return [[w / 2, 8.0], [w / 2 + k * half, 8.0], ...[...l].reverse()]
+          return [
+            [w / 2, chapel.eaves + 0.5],
+            [w / 2 + k * half, chapel.eaves + 0.5],
+            ...[...l].reverse(),
+          ]
         }
         f.use('stucco', cream, shade * 0.8)
         plate(f, back(1), 0, 0)
