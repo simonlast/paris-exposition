@@ -20,9 +20,10 @@ import { reader, readPieces, ready } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
 import { offWithout } from '../src/marquetry/store.ts'
 import { alike } from './alike.mjs'
+import { filled } from './filled.mjs'
 
 /** Count this up when the same library gives another file. */
-const form = 5
+const form = 6
 // The lists of what the view needs at many places (tools/places.mjs).
 const places = join(import.meta.dirname, 'places/steps.json.gz')
 const seen = existsSync(places) ? JSON.parse(gunzipSync(readFileSync(places))).marks : []
@@ -46,7 +47,8 @@ const plain = ({ by, close, door }) => door || by >= 4 || (close && by >= 1)
 export async function outlinesOf(library, marks = seen, { metres, door, ...more } = early) {
   await Promise.all([ready, MeshoptEncoder.ready])
   const read = reader()
-  const lots = []
+  const lots = [],
+    fills = []
   const where = alike(library)
   const near = new Set(marks.flatMap((mark) => where(mark)?.[0] ?? []))
   // Two marks may tell of one shape.
@@ -67,17 +69,20 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
       return offWithout(pieces, s) || (error >= least && Number.isFinite(error))
     }
     const some = pieces.begin.slice(1).reduce((some, _, s) => (comes(s) ? [...some, s] : some), [])
-    if (!some.length) continue
     const steps = standing(pieces, some)
-    const drawn = async () => {
+    const drawing = (steps, before) => async () => {
       const stepOf = read(pieces, source)
       const all = []
-      for (const i of drawnOf(pieces, steps)) {
+      for (const i of drawnOf(pieces, steps, before)) {
         const s = pieces.begin.findIndex((_, s) => i < pieces.begin[s + 1])
         all.push((await stepOf(s))[i - pieces.begin[s]])
       }
       return all
     }
+    const more = await filled(pieces, read(pieces, source), steps)
+    if (more) fills.push({ ...more, round: 2, mark, pieces, drawn: drawing(more.steps, steps) })
+    if (!some.length) continue
+    const drawn = drawing(steps)
     const by = Math.max(...some.map((s) => pieces.steps[5 * s + 4]))
     const door = first.has(where[0])
     // Those that have their outline without wait until the door is open (`withoutLooks` there).
@@ -85,7 +90,9 @@ export async function outlinesOf(library, marks = seen, { metres, door, ...more 
     lots.push({ mark, steps, pieces, drawn, by, close: near.has(where[0]), door, last })
   }
   lots.sort((a, b) => b.door - a.door || a.last - b.last || plain(b) - plain(a) || b.by - a.by)
-  return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
+  // Then what else would show little of itself, and first of that where most is won.
+  fills.sort((a, b) => b.wins - a.wins)
+  return writeDrawn([...lots, ...fills], MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }
 
 /** Writes it into `folder` unless it is there. `files` are those of the library. */
