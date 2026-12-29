@@ -1057,7 +1057,7 @@ export const swedishPots = {
   soil: 0.33,
 }
 export function ironPot(f: Form, x: number, y: number, z: number) {
-  // A goblet on a narrow stem and a spreading foot, with two raised bands and a flat rim. A45691 at 2000
+  // A goblet on a narrow stem and a spreading foot, with two faint bands and a flat rim. A45691 at 2000
   // pixels.
   f.use('metal', 0x24221f)
   f.lathe(
@@ -1074,12 +1074,12 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
       [0.12, 0.13],
       [0.16, 0.148],
       [0.21, 0.158],
-      [0.214, 0.164],
-      [0.224, 0.164],
+      [0.217, 0.1605],
+      [0.222, 0.1605],
       [0.228, 0.16],
       [0.29, 0.164],
-      [0.294, 0.17],
-      [0.306, 0.17],
+      [0.297, 0.1665],
+      [0.304, 0.1665],
       [0.31, 0.166],
       [0.348, 0.172],
       [0.36, 0.188],
@@ -1286,8 +1286,26 @@ function forecourt(f: Form) {
     f.box((left + right) / 2, y, (back + front - 0.3) / 2, w - 0.006, h - nose, depth - 0.3)
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
-      f.use('stone', 0x7b7772, f.vary(0.12))
+      // Half as bright as the treads above them, measured on the museum's large scan.
+      f.use('stone', 0x59544d, f.vary(0.16))
       f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
+      // Where the crust broke off the riser fresh stone shows, a finger to a hand wide, close under the edge.
+      for (let k = Math.floor(2.6 * f.random()); k > 0; k--) {
+        const wide = 0.03 + 0.11 * f.random() ** 2,
+          high = 0.012 + 0.022 * f.random(),
+          at = x + wide + 0.02 + (long - 2 * wide - 0.04) * f.random(),
+          mid = y + (h - nose) * (0.55 + 0.3 * f.random())
+        f.use('stone', 0xa19e96, f.vary(0.1))
+        const chip = Array.from({ length: 11 }, (_, j) => {
+          const a = (j * 2 * Math.PI) / 11
+          const r = 0.75 + 0.45 * f.random()
+          return [
+            at + wide * r * Math.cos(a),
+            Math.min(y + h - nose - 0.002, mid + high * r * Math.sin(a)),
+          ]
+        })
+        f.slab(chip, front - 0.006, 0.0035, [], true)
+      }
       // A tread, with a piece or two that broke and show fresh stone.
       const cuts = [0, long]
       if (f.random() < 0.55) {
@@ -1300,9 +1318,9 @@ function forecourt(f: Form) {
           x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
           x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
         ]
-        f.use('stone', 0x908e88, f.vary(0.1))
+        f.use('stone', 0x97948c, f.vary(0.1))
         f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
-        f.use('stone', fresh ? 0xadaba5 : 0x96948e, f.vary(0.05))
+        f.use('stone', fresh ? 0xb1aea6 : 0x9d9a92, f.vary(0.05))
         f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
       }
       x += long
