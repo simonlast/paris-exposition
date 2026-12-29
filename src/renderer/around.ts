@@ -66,6 +66,9 @@ const calmParts = { first: 8, least: 4, most: 16 },
 // mirror has to come sooner, as until then the round picture shows, which breaks up what stands close
 // to the water.
 const wayStrips = { many: 4, pace: 4 }
+// Where the mirrors there are show less of the water in view than this, a strip comes with every frame.
+// Whoever glances aside while walking on has left their place by more than `gone` when they look back.
+const bare = 0.9
 // Metres that the eye may be from where a mirror was drawn. Beyond `worn` the next one is begun, and
 // beyond `gone` too much of what one thing hid behind another would be missing.
 const worn = 0.04,
@@ -1255,10 +1258,15 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Keeps the mirrors of whoever moves close to the truth.
   function onTheWay(update: AroundUpdate, pools: Water[]) {
+    // Where the mirrors there are leave much of the water bare, the next one can't come too soon.
+    const now = { pools: mine, project: mirrorProject.value, part: mirrorPart.value }
+    const { all: places, got } = shows(pools, [now], { eye: update.eye })
+    const poor = strays(update.eye) >= gone || got[0] < bare * places
+    if (coming && poor) coming.pace = 1
     if (!coming && pools.length) {
       const has = aroundUniforms.mirrorShown.value > 0 && mirrorPart.value[0].z > 0
       if (has && strays(update.eye) < worn && covered(update.eye, pools)) return
-      const pace = has ? wayStrips.pace : 1
+      const pace = has && !poor ? wayStrips.pace : 1
       // It serves from when it is whole until the next one is, so it is drawn for the middle of that.
       const eye = later(update.eye, 1.5 * wayStrips.many * pace)
       const jobs = layMirrors({ ...update, eye }, pools, margin)
@@ -1314,7 +1322,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       if (rested < 3) onTheWay(update, large)
       else dropComing()
       const has = mirrorPart.value[0].z > 0 && strays(eye) < gone
-      shown.value = T.MathUtils.clamp(shown.value + (has ? appears : -appears), 0, 1)
+      // Where no water is in view nothing has to fade, and what is there may serve for a moment more.
+      if (pools.length) shown.value = T.MathUtils.clamp(shown.value + (has ? appears : -appears), 0, 1)
       if (!shown.value && !has) dropMirrors()
       return wanted.length > 0
     }
