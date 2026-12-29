@@ -13,11 +13,16 @@ export const shop = {
   hall: 8.85,
   deep: 11.3,
 }
+// The dark boxes on either side of the front that carry the names (A47970), in the
+// units of the fit: middle, foot, and size. The shop and its letters both use them.
+export const nameBox = { x: 3.44, y: 1.7, z: 0.5, wide: 0.27, high: 1.5 }
+// The front ahead of the middle of the plot, in metres.
+export const ahead = shop.front - shop.x
 export const moves: Record<string, Move> = {
   '41': { x: shop.x, z: shop.z, w: 12.4, d: 14.4, h: 6.4 },
 }
 const k = shop.scale,
-  u = (shop.front - shop.x) / k
+  u = ahead / k
 export const solids: Record<string, Solid[]> = {
   '41': (
     [

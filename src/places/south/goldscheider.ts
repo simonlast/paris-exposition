@@ -14,7 +14,7 @@ import { cloud, mix, shade } from './plumet.ts'
 import { porchDoor, porchGlass, porchWall } from './goldscheiderPorch.ts'
 import { words } from './gardenPavilions.ts'
 import { bar, facet } from './diamantaires.ts'
-import { shop } from './goldscheiderSites.ts'
+import { ahead, nameBox, shop } from './goldscheiderSites.ts'
 import { goldscheiderWindow, room } from './goldscheiderWindow.ts'
 
 const wall = 0xf3eee4,
@@ -114,7 +114,7 @@ function hull() {
       softSlab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall),
     )
     // The name on two faces of a dark box.
-    add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
+    add(slab(i * nameBox.x, nameBox.y, nameBox.z, nameBox.wide, nameBox.high, nameBox.wide, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
     const a = splay,
       b: [number, number] = [wide, a[1] - (wide - a[0])]
@@ -465,7 +465,7 @@ export function goldscheider(_p: Place) {
   const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
     relief('goldscheider-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
   sized(shop.scale, () =>
-    group((shop.front - shop.x) / shop.scale, 0, 0, 270, () => {
+    group(ahead / shop.scale, 0, 0, 270, () => {
       whole('hull', hull)
       whole('frame', frontFrame)
       whole('glass', frontGlass)
