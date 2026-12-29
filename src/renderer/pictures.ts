@@ -263,8 +263,33 @@ export const roomInFrame = (bytes: number) =>
     }
     spent += bytes
   }))
-/** Wait for a frame in which no other picture is sent. */
-export const sendTurn = () => roomInFrame(Infinity)
+/** Wait for room for a picture as large as a frame sends while somebody walks. */
+export const sendTurn = () => roomInFrame(aFrame)
+/**
+ * Sends what nobody sees yet from the room that a frame leaves, for `most` milliseconds at a time.
+ * Whatever is in view goes first: it takes its room while a frame is drawn, and this comes after.
+ * For a dozen frames at most, or an eye that always asks for more would keep all others away.
+ */
+export async function sendBeside<Item>(
+  items: Iterable<Item>,
+  bytesOf: (item: Item) => number,
+  send: (item: Item) => void,
+  most = 3,
+) {
+  let until = -Infinity,
+    waited = 0
+  for (const item of items) {
+    while (performance.now() >= until || !(takeRoom(bytesOf(item)) || waited > 12)) {
+      await nextFrame()
+      frameBegins()
+      await soon()
+      until = performance.now() + most
+      waited++
+    }
+    waited = 0
+    send(item)
+  }
+}
 // The browser needs room for all that is on its way to a WebGPU card, in the page and beside
 // the card, and never gives it back. All pictures of the fair in one go took a gigabyte for
 // good. So a portion goes at a time, and the card has to be done with it before the next.
