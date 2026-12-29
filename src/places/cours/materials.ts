@@ -123,9 +123,10 @@ const shades = `
       float shade=mix((1.-smoothstep(.002,.004+.5*wide,abs(in_.y-.0085)))*clamp(.6+6.*rough.x+.6*(kiln.z-.5),0.,1.),.12,far);
       vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.011);
       float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(.93,fract(kiln.w*7.3+kiln.x*3.1))*near;
-      fired=dye*(.71+.24*kiln.x)*mix(vec3(.97,.95,1.1),vec3(1.07,1.,.85),kiln.y)*(1.+1.8*rough.x);
+      fired=dye*(.68+.26*kiln.x)*mix(vec3(.97,.95,1.1),vec3(1.07,1.,.85),kiln.y)*(1.+1.8*rough.x);
       fired*=mix(1.,.82,smoothstep(.88,.98,kiln.w)*near);
-      diffuseColor.rgb=mix(fired,vec3(.53,.445,.355),joint*.88)*(1.-.4*shade)*mix(vec3(1.),vec3(.3,.22,.15),hole);
+      // The paint comes in after this, and the mortar has none of it.
+      diffuseColor.rgb=mix(fired,vec3(.44,.375,.295)/max(vColor.rgb,.04),joint*.88)*(1.-.4*shade)*mix(vec3(1.),vec3(.3,.22,.15),hole);
     }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
