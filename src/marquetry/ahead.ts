@@ -176,6 +176,11 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       used.set(key, { plain, made })
       return made
     },
+    /** Whether the card made it already. */
+    has(way: WayToDraw) {
+      const key = JSON.stringify(tell(way))
+      return used.has(key) || early.has(key)
+    },
     /** Has it that the draw is left out for now. */
     leave: () => void told.left++,
     /**
