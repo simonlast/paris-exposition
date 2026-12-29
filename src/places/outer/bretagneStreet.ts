@@ -11,7 +11,7 @@ import { bretagne } from './plan.ts'
 // by Szabo. Drawn on the front itself: x runs along it to the west, z comes out to the street.
 export const granite = [0x757676, 0x6d6e6e, 0x7b7c7c, 0x68696a, 0x727373]
 const stone = (f: Form, l: number, r: number, b: number, t: number, out = 0.035, back = 0.1) =>
-  rubble(f, (l + r) / 2, b, r - l - 0.014, t - b - 0.014, out, back, granite, 0.8)
+  rubble(f, (l + r) / 2, b, r - l - 0.014, t - b - 0.014, out, back, granite, 0.4, true)
 
 export const streetDoor = { x: -18.76, half: 0.54, foot: 0.75, spring: 2.55, crown: 3.5 } as const
 export const streetWindow = { l: -16.96, b: 1.87, r: -15.68, t: 3.26 } as const

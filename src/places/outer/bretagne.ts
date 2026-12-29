@@ -24,7 +24,7 @@ import { slates } from './slates.ts'
 const cream = 0x989590
 const pale = 0xb9b6af
 const blue = 0xa2a7b9
-const granite = [0x8f8e8b, 0x858481, 0x969591, 0x898885, 0x91908c]
+const granite = [0x7b7a77, 0x737270, 0x82817d, 0x777673, 0x7d7c79]
 // Blue-grey, against the sunlit coping of the ridge in A45611S. The joints hardly show there.
 const slate = [0x7d8086, 0x82848a, 0x797c83, 0x888a8f, 0x7f8288, 0x7b7e85]
 const zinc = 0x8b9196
@@ -61,7 +61,7 @@ export const outline: P[] = bretagne.walls as unknown as P[]
 const stoneColour = (f: Form) => {
   f.use('stone', granite[Math.floor(f.random() * granite.length)], f.vary(0.07))
 }
-// Dressed granite, a little proud of the roughcast. Box by centre, foot and size.
+// Dressed granite, squared and even in tone (A47993, A45689S), a little proud of the roughcast. Box by centre, foot and size.
 function block(
   f: Form,
   x: number,
@@ -72,7 +72,9 @@ function block(
   d: number,
   colours = granite,
 ) {
-  f.at(0, 0, z + d / 2 - 0.016, 0, () => rubble(f, x, y, w - 0.014, h, 0.022, d - 0.016, colours, 0.8))
+  f.at(0, 0, z + d / 2 - 0.016, 0, () =>
+    rubble(f, x, y, w - 0.014, h, 0.022, d - 0.016, colours, 0.32, true),
+  )
 }
 // The course above the footing. Blocks of uneven length with a raked joint, and here
 // and there one that hangs a little lower, as if the wall had been built with them.

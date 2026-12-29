@@ -14,6 +14,7 @@ export const grain = (x: number, y: number, seed: number) => [
 // A stone left rough from the hammer: a few broad facets, blunt at the edges, with no
 // two alike. The front lies on z = 0 of the current frame and bulges out of it. `mottle` paints
 // the grain of an old block on it, light and dark by the thumb and by the hand, on a finer net.
+// `dressed` cuts it flat with straight edges, as a mason squares granite.
 export function rubble(
   f: Form,
   x: number,
@@ -24,24 +25,36 @@ export function rubble(
   back = 0.12,
   colours = limestone,
   mottle = 0,
+  dressed = false,
 ) {
   const cell = mottle ? 0.035 : 0.075
-  const nx = Math.max(3, Math.round(w / cell)),
-    ny = Math.max(3, Math.round(h / cell))
+  const nx = Math.max(dressed ? 4 : 3, Math.round(w / cell)),
+    ny = Math.max(dressed ? 4 : 3, Math.round(h / cell))
+  // Across the stone from -1 to 1. A dressed one keeps its first and last strip narrow, for a sharp edge.
+  const arris = 0.014
+  const across = (i: number, n: number, long: number) => {
+    if (!dressed) return ease((i / n) * 2 - 1)
+    if (i === 0 || i === n) return i ? 1 : -1
+    return (1 - (2 * arris) / long) * (((i - 1) / (n - 2)) * 2 - 1)
+  }
   const [a, b, c] = [f.random() * 9, f.random() * 9, f.random() * 9]
-  const round = 0.012 + 0.02 * f.random()
+  const round = (0.012 + 0.02 * f.random()) * (dressed ? 0.15 : 1)
+  const [wave, bulge] = dressed ? [0.003, 0.12] : [0.007, 0.42]
   const at = (i: number, j: number): XYZ => {
-    const [s, t] = [ease((i / nx) * 2 - 1), ease((j / ny) * 2 - 1)]
+    const [s, t] = [across(i, nx, w), across(j, ny, h)]
     // Corners drawn in, so that the outline is no rectangle.
-    const px = (w / 2) * s * (1 - round * t * t) + 0.007 * Math.sin(a + 7 * t),
-      py = (h / 2) * t * (1 - round * s * s) + 0.007 * Math.sin(b + 7 * s)
-    const edge = Math.min(1, Math.min(w * (1 - Math.abs(s)), h * (1 - Math.abs(t))) / 0.028)
+    const px = (w / 2) * s * (1 - round * t * t) + wave * Math.sin(a + 7 * t),
+      py = (h / 2) * t * (1 - round * s * s) + wave * Math.sin(b + 7 * s)
+    const edge = Math.min(
+      1,
+      Math.min(w * (1 - Math.abs(s)), h * (1 - Math.abs(t))) / (dressed ? 2 * arris : 0.028),
+    )
     const swell = Math.sqrt(Math.max(0, 1 - (1 - edge) ** 2))
     const chip =
       0.3 * Math.sin(a + 8 * px + 5 * py) +
       0.24 * Math.sin(b - 13 * px + 17 * py) +
       0.16 * Math.sin(c + 31 * px - 23 * py)
-    return [x + px, y + h / 2 + py, out * swell * (0.8 + 0.42 * chip)]
+    return [x + px, y + h / 2 + py, out * swell * (0.8 + bulge * chip)]
   }
   const normal = (i: number, j: number) => {
     const [l, r, d, u] = [
