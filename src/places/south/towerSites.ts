@@ -128,7 +128,7 @@ export const decorators = {
   // x, z, width, height, depth and foot. Two stand by the door, sized on A47983 and A47966S together.
   plinths: [
     [-2.62, 0.27, 0.456, 0.69, 0.456, 0.05],
-    [2.52, 0.3, 0.456, 0.72, 0.456, 0.05],
+    [2.5075, 0.3, 0.475, 0.67, 0.456, 0.05],
     [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
     [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
     [5.35, 3.95, 0.42, 0.6, 0.42, 0.14],
@@ -179,6 +179,18 @@ export const decorators = {
       foot: 0.05,
       height: 0.69,
       scale: 1.01,
+      facing: 0,
+      blocks: [],
+    },
+    // The one right of it, in profile in A47983.
+    {
+      cast: 'court-door-right',
+      stuff: 'warmStone' as const,
+      x: 2.5075,
+      z: 0.3,
+      foot: 0.05,
+      height: 0.67,
+      scale: 1,
       facing: 0,
       blocks: [],
     },
