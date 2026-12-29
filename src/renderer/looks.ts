@@ -6,6 +6,9 @@ export function looksOf(finish: string, name: string, radius: number): Everywher
   // At its coarsest a bamboo is a star of eight large triangles, and it is off by 18 cm only. A few
   // shapes serve all the beds. The fine ones, for plants up to some ten metres away, are off by 4 cm
   // when a geranium is four shards without a flower.
+  // A tile of grass keeps 26 of its 3,400 blades, so the lawn at one's feet was bare until the rest came.
+  // Its few shapes serve all the lawns. A whole set for all distances has 9,000.
+  if (finish === 'Garden' && / · (sward|rough)\b/.test(name)) return { later: 0.005 }
   if (finish === 'Garden')
     return name.endsWith(' · fine')
       ? { later: Math.max(0.012, 0.05 * radius), share: 0.6 }

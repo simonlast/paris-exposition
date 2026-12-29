@@ -37,12 +37,13 @@ It hides that a thing changes, never that it is missing: the four rules hold wit
 
 Avoid it. A shape in pieces gets simpler by itself, and `hasVersions` draws only its finest version for that reason. Where it can't be avoided, the old shape stays until the new one can be drawn to within about 3 dots, and the new one is asked for some metres ahead.
 
-| Who swaps                                                      | State on 29 December 2026                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Wood of trees (`crownLevels` in `treeCrown.ts`)                | Broken in 55.67: a trunk was gone for up to 8 s. Being mended            |
-| Leaves of trees (`treeCrown.ts`)                               | They wait for their own lists, not for the shapes of their leaves        |
-| Things that vanish far away (`T.LOD` with an empty last step)  | Hold. `finest.ts` keeps the finest version, which gets simpler by itself |
-| Beds, lawns and meadow (`bedding.ts`, `lawns.ts`, `meadow.ts`) | Swap in one picture, without asking                                      |
+| Who swaps                                       | State on 29 December 2026                                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Wood of trees (`crownLevels` in `treeCrown.ts`) | Holds since `standIns.ts`. Before, a trunk was gone for up to 8 s                              |
+| Leaves of trees (`treeCrown.ts`)                | They wait for their own lists, not for the shapes of their leaves                              |
+| Lawns and meadow (`lawns.ts`, `meadow.ts`)      | Hold. A tile without its steps is bare, so all of its few shapes are always there (`looks.ts`) |
+| Beds (`bedding.ts`)                             | Hold. The new core gets one version of each plant                                              |
+| `T.LOD`                                         | Holds. `finest.ts` keeps the finest version, which gets simpler by itself                      |
 
 ## Shadows
 

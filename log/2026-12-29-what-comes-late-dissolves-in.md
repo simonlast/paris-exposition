@@ -11,3 +11,5 @@ Nothing is drawn twice for it. The steadying of the picture (`src/renderer/stead
 - Shapes that swap for others (`crownLevels` and the like) are not told of. They wait until the next one is good (`src/renderer/standIns.ts`).
 
 Tests: `tests/marquetry/arrivals.test.mjs`.
+
+Lawns change their shape with the distance as trees do. A tile of grass without its steps has 26 of its 3,400 blades, so the lawn at one's feet was bare until the rest had come. The few shapes of grass are now always there, 9,000 triangles for each form (`src/renderer/looks.ts`). Test: `tests/looks.test.mjs`, which failed before.
