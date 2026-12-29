@@ -457,10 +457,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.75, 0.48], relief: 1.15 },
     { roughness: 0.95 },
   )
-  // Roughcast flicked from a machine in even clots of 2 cm, close together, as on the Maison de
-  // Tous (A45438).
+  // Roughcast flicked from a machine in even clots of 1 to 2 cm, close together, as on the Maison de
+  // Tous (A45438, A47995).
   const tyrol = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.75, 0.46], relief: 1.5 },
+    { kind: 'thrown', map: pebbled, scale: [3.3, 3.3], tone: [0.75, 0.46], relief: 1.25 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.

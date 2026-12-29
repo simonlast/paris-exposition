@@ -12,6 +12,7 @@ import {
   post,
   posts,
   steps,
+  terrace,
   vases,
   windows,
   wingPanel,
@@ -1289,6 +1290,72 @@ function stairs(f: Form) {
       )
   }
 }
+// The flight in the corner to the south, its landing and the railing of straight laths. How the
+// laths run in the return is inferred from the part that A46141S and A48004S show.
+function sideTerrace(f: Form) {
+  const { from, to, edge, post, rail, end, high } = terrace
+  const { floor } = heights
+  const rise = floor / (steps.count + 1),
+    back = asie.wing - 0.05
+  f.use('stone', 0xa19e93, 0.97)
+  f.box(
+    (rail + 0.12 + back) / 2,
+    -0.05,
+    (from + end + 0.15) / 2,
+    rail + 0.12 - back,
+    floor + 0.05,
+    end + 0.15 - from,
+    0.012,
+  )
+  for (let i = 0; i <= steps.count; i++) {
+    const out = edge + i * steps.tread,
+      [a, b] = [from - 0.1 * i, to + 0.1 * i],
+      n = 3
+    for (let k = 0; k < n; k++) {
+      const shift = i % 2 ? 0.1 : -0.1
+      const cut = (j: number) => a + (b - a) * (j % n ? (j + shift) / n : j / n)
+      const [l, r] = [cut(k) + 0.003, cut(k + 1) - 0.003]
+      f.use('stone', worn[Math.floor(f.random() * worn.length)], f.vary(0.14))
+      f.box(
+        (out + rail) / 2,
+        floor - (i + 1) * rise - 0.02,
+        (l + r) / 2,
+        out - rail,
+        rise + 0.02,
+        r - l,
+        0.012,
+      )
+    }
+  }
+  const run = (x: number, z: number, turn: number, long: number) =>
+    f.at(x, floor, z, turn, () => {
+      f.use('oak', 0x5a2f27, 0.95)
+      const t = 0.045
+      const bar = (u: number, y: number, w: number, h: number) => f.box(u, y, 0, w, h, t, 0.004)
+      const [low, mid, top] = [0.07, high - 0.27, high - 0.06]
+      for (const y of [low, mid, top]) bar(long / 2, y, long, t)
+      const n = Math.round(long / 0.42),
+        w = long / n
+      for (let i = 0; i < n; i++) {
+        const l = i * w
+        if (i) bar(l, low, t, high - low - 0.04)
+        bar(l + w / 2, mid, t, top - mid)
+        // Laths cross between two uprights, high and low by turns.
+        const y = low + (mid - low) * (i % 2 ? 0.36 : 0.64)
+        bar(l + w / 2, y, w, t * 0.8)
+        bar(l + w / 2, i % 2 ? y : low, t * 0.8, i % 2 ? mid - y : y - low)
+      }
+    })
+  // Local x runs with the railing: toward the south along the front, then to the wall.
+  run(rail, post, 90, end - post)
+  run(rail, end, 180, rail - asie.wing)
+  f.use('oak', 0x4a2620, 0.95)
+  for (const [z, y] of [
+    [post, high + 0.05],
+    [end, high],
+  ])
+    f.box(rail, floor, z, 0.1, y, 0.1, 0.006)
+}
 // The painted vases of A46202.
 const profile: P2[] = [
   [0, 0.13],
@@ -1352,6 +1419,7 @@ export function asiePavilion() {
   porch(f)
   vestibule(f)
   stairs(f)
+  sideTerrace(f)
   handles(f)
   return f
 }

@@ -5,6 +5,7 @@ import { gap } from './mairieSkin.ts'
 import {
   bay,
   column,
+  cornerBed,
   floor,
   loggia,
   pane,
@@ -62,7 +63,7 @@ function sawtooth(f: Form) {
     facing(f, a, b, () => {
       f.use('stone', black)
       f.box(w / 2, 0, 0.012, w + 0.02, 0.19, 0.03, 0.004)
-      for (const h of holes) window(f, (h.from + h.to) / 2, h.to - h.from)
+      for (const h of holes) window(f, (h.from + h.to) / 2, h.to - h.from, right)
       if (trellis) lattice(f, u(trellis[0]), u(trellis[1]), 0.24, 2.2)
     })
   }
@@ -80,19 +81,21 @@ function sawtooth(f: Form) {
   })
   // Black troughs close the hollows of the plan along its outer edge.
   for (const [a, tip, b] of [
+    [saw[0], saw[1], saw[2]],
     [saw[2], saw[3], saw[4]],
     [saw[4], saw[5], saw[6]],
+    cornerBed,
     [saw[7], saw[8], saw[9]],
     [saw[9], saw[10], saw[11]],
   ]) {
     f.use('stone', black)
-    facing(f, b[0] === a[0] ? a : a, b, (w) => f.box(w / 2, 0, -0.03, w - 0.05, 0.2, 0.06, 0.006))
+    facing(f, a, b, (w) => f.box(w / 2, 0, -0.01, w - 0.05, 0.2, 0.06, 0.006))
     f.use('mud', 0x43341f)
     deck(f, [a, tip, b], 0.1, 0.15)
   }
 }
 
-function window(f: Form, x: number, w: number) {
+function window(f: Form, x: number, w: number, right = false) {
   const z = -0.055
   const l = x - w / 2,
     r = x + w / 2
@@ -108,10 +111,12 @@ function window(f: Form, x: number, w: number) {
     f.box(l + 0.044 + (w - 0.088) * t, bars[1] + 0.03, z, 0.02, head - bars[1] - 0.07, 0.034, 0.003)
   f.use('plaster', ochre, 0.96)
   f.box(x, sill + 0.045, z, w - 0.088, panel - sill - 0.075, 0.03)
-  // The monogram in a lower corner is hard to read on the plates. M and T are inferred.
-  f.use('oak', dark)
-  spell(f, 'M', r - 0.27, sill + 0.11, z + 0.018, 0.09, 0.1, 0.018, 0.005)
-  spell(f, 'T', r - 0.15, sill + 0.11, z + 0.018, 0.08, 0.1, 0.018, 0.005)
+  // The small monogram stands low, on the side of the point of the tooth (A47995, A47987S). It is
+  // hard to read on the plates. M and T are inferred.
+  const mark = right ? r - 0.22 : l + 0.13
+  f.use('oak', 0x3b3029)
+  spell(f, 'M', mark, sill + 0.09, z + 0.018, 0.07, 0.075, 0.013, 0.003)
+  spell(f, 'T', mark + 0.09, sill + 0.09, z + 0.018, 0.06, 0.075, 0.013, 0.003)
   f.use('pane', 0xdfe6e4)
   for (const [y, t] of [
     [panel, bars[1] - 0.03],
