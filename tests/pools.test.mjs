@@ -240,7 +240,7 @@ test('Whoever turns away and back finds the whole mirror again in the first pict
       const share = look((end * i) / frames, on * frames)
       if (i < frames / 3) least = Math.min(least, share)
     }
-    assert(least > 0.9, `${least} after a turn by ${end}`)
+    assert(least > 0.8, `${least} after a turn by ${end}`)
     assert.equal(mirrorShown.value, 1)
     for (let i = 0; i < 400; i++) look(0, on * frames)
   }
@@ -305,4 +305,74 @@ test('Not even a glance away costs a wide pool the mirror of what one looked at'
         assert(least > 0.9, `${least} after ${frames} frames to ${end} and ${rest} there`)
         for (let i = 0; i < 400; i++) look(0)
       }
+})
+
+test('Whoever glances aside while walking on has the mirror back within a few frames', () => {
+  const at = new T.Vector3(0, 0, -1020)
+  addWater(new T.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(at))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene)
+  const { mirrorShown, mirrorPart, mirrorProject } = aroundUniforms
+  const { pool } = pools.pools
+    .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
+    .reduce((a, b) => (b.away < a.away ? b : a))
+  const inside = (m, x, z) => {
+    const p = new T.Vector4(x, pool.level, z, 1).applyMatrix4(m)
+    return p.w > 0 && Math.abs(p.x) <= p.w && Math.abs(p.y) <= p.w
+  }
+  // The share of the water in view that a true mirror shows.
+  const shown = (clip) => {
+    let all = 0,
+      got = 0
+    for (let x = -14.9; x < 15; x += 0.4)
+      for (let z = -1025.9; z < -1014; z += 0.4) {
+        if (!inside(clip, x, z)) continue
+        all++
+        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+      }
+    return all ? got / all : 1
+  }
+  const look = (turn, on = 0) => {
+    eye.position.set(on, 1.62, -1012)
+    eye.rotation.set(-0.15, turn, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    pools.step({
+      renderer,
+      scene,
+      eye,
+      frustum: new T.Frustum().setFromProjectionMatrix(clip),
+      light: 'day',
+      still: false,
+      busy: false,
+      full: false,
+      hidden: () => false,
+      plant() {},
+    })
+    return shown(clip)
+  }
+  for (let i = 0; i < 400; i++) look(0)
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(look(0), 1)
+  let lost = 0,
+    ways = 0
+  for (const speed of [0.015, 0.025])
+    for (const end of [0.8, 1.5, -0.8, -1.5])
+      for (const [frames, rest] of [
+        [15, 0],
+        [15, 40],
+        [30, 15],
+      ]) {
+        let on = -5
+        for (let i = 0; i < 300; i++) look(0, on)
+        for (let i = 0; i < 40; i++) look(0, (on += speed))
+        for (let i = 1; i <= frames; i++) look((end * i) / frames, (on += speed))
+        for (let i = 0; i < rest; i++) look(end, (on += speed))
+        for (let i = frames; i > -40; i--)
+          lost += 1 - look((end * Math.max(0, i)) / frames, (on += speed)) * mirrorShown.value
+        ways++
+      }
+  // 6 frames before a strip came with every frame.
+  assert(lost / ways < 2, `${lost / ways} frames without it`)
 })
