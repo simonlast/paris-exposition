@@ -352,7 +352,22 @@ export function fitted(tops: readonly Top[], more: readonly Top[], stage = false
   }
   return called
 }
+/**
+ * Changes every word but what follows a dot, and what a structure calls its parts: those are asked for
+ * behind a dot. Of a part only the kind it is of changes.
+ */
+export function reworded(lines: readonly string[], change: (word: string, line: number) => string) {
+  let inside = false
+  return lines.map((line, i) => {
+    // A structure is one statement or several.
+    return line.replace(/[^\n]+/g, (row) => {
+      const part = inside
+      inside = inside ? !row.includes('}') : /^struct\b[^}]*$/.test(row)
+      return part && !row.startsWith('}')
+        ? row.replace(/^\s*\w+/, (kind) => change(kind, i))
+        : row.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) => change(word, i))
+    })
+  })
+}
 export const renamed = (lines: readonly string[], called: ReadonlyMap<string, string>) =>
-  called.size
-    ? lines.map((line) => line.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) => called.get(word) ?? word))
-    : lines
+  called.size ? reworded(lines, (word) => called.get(word) ?? word) : lines

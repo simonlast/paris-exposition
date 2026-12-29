@@ -47,6 +47,29 @@ test('Programs that are alike have one that stands in for them, and what says it
   assert.equal(standing(other, there, {}), undefined)
 })
 
+test('What a structure calls its parts stays, whatever else goes by that name', () => {
+  // The first has a picture `tone` as well, and the second a number, of another kind than the third's.
+  const pane = (other, sum) =>
+    dots(
+      `struct Pane { vec3 tone; float sun, clear; };
+      Pane open(vec2 p) { Pane o; o.tone = vec3(p, .5); o.sun = 1.; o.clear = 0.; return o; }
+      ${other}`,
+      'open(at).tone.x + ' + sum,
+    )
+  const own = dots('uniform vec3 tone;', 'tone.x')
+  for (const other of [
+    pane('uniform sampler2D tone;', 'texture(tone, at).r'),
+    pane('uniform vec2 tone;', 'tone.y'),
+  ]) {
+    const [stand] = together(
+      [own, other].map((fragment, i) => ({ named: `${i},${i}`, vertex: corners, fragment })),
+    )
+    assert.equal(Object.keys(stand.for).length, 2)
+    assert.match(stand.texts[1], /struct Pane\s*\{\s*vec3 tone;/)
+    toVulkan(...stand.texts)
+  }
+})
+
 const wayOf = (vertex, fragment, layout = [0]) => ({
   layout,
   vertex: { module: vertex, buffers: [] },
