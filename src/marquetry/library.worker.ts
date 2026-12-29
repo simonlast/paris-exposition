@@ -296,9 +296,10 @@ async function goToCommon(list: string | Listed, of: number, mine: NonNullable<t
   const all = await commons!
   shelf = await store
   const { signal } = mine.stop
-  // Few others share the line until the place is there, but not for ever on a slow one.
-  fetched.atATime(beside)
-  setTimeout(() => goal === mine && fetched.atATime(Infinity), briefly)
+  // One at a time beside it until the place is there, but not for ever on a slow line. What the sun, mirrors and
+  // surroundings lack is twice as much as all that the eye does, and six at a time took more than half of it.
+  fetched.atATime(alongside)
+  setTimeout(() => goal === mine && fetched.atATime(Infinity), untilThere)
   const { drawn } = await lotsOf(typeof list === 'string' ? await listAt(list, signal) : list, all)
   if (goal !== mine) return
   // Those of the first picture come before all others, and among them what is missed most.
@@ -537,6 +538,8 @@ const withoutLooks = 14.5 * 2 ** 20
 // beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
 const beside = 6,
   briefly = 3000
+const alongside = 1,
+  untilThere = 8000
 const inFront: typeof fetch = (url, init = {}) => {
   const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
   if (from < withoutLooks) return fetch(url, init)

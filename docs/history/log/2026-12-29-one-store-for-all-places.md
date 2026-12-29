@@ -121,3 +121,15 @@ The Mac mini's lists showed shapes 5 to 30 m from the eye without a single step 
 The Mac mini has not timed it yet. It draws 25 to 60 pictures a second, so it gains less than that.
 
 whole-5, with the blades but the small shares, was timed meanwhile: Moser all right after 10.4 and 11.6 s, the live way 7.5. Its second look came at .85 s, when little of the list was on the card, and a new list drops what is left of the one before. Now it waits until the list is in.
+
+## Who has the line while a place comes
+
+whole-6 on the Mac mini: at Moser 8 % of the shapes wrong after 2 s, 25 % the live way, but all right only after 11.8 s for 7.7 to 9.5. Small shares end the same, so there the card holds nothing up; it was the container's slow pictures. The line is full from the leap to the end. Until all is right it carries 60 MB from the store and 70 to 74 MB from the library beside it, for the sun, mirrors and surroundings.
+
+- Of the first 23 MB of such a leap 16 came from the library. `rush` lets whatever is asked for go out at once, past the limit of six requests, and each leap began with one. A list brings the outlines itself, so where there is one nothing rushes any more.
+- The limit ended after 3 s, and the second look needs longer. It is one request now, until the place is there or for 8 s.
+- In Chromium with 512 other steps wanted at any time the library's part fell to 5 %.
+
+**Tried and out:** closing gaps of 48 or 128 KB between pieces for fewer requests. The place then costs 64 or 119 MB for 46.
+
+Still open: whether the 45 MB of the second look are all needed. It tests a ball against depth, and with the live way 452 shapes fail that test while the card misses nothing.

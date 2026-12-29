@@ -3120,9 +3120,9 @@ export function* joining(
     fillIn,
     /**
      * All that the last picture shows and lacks, down to the finest steps, as a list like those of places.
-     * Nothing where no picture tells how far one sees.
+     * Nothing where no picture tells how far one sees. With `everything`, what is there already counts too.
      */
-    async foresee(): Promise<Needed | undefined> {
+    async foresee(everything = false): Promise<Needed | undefined> {
       const last = views?.eye.shows?.last
       if (!card || !walker || !store || !(last || probe?.seenThrough)) return
       const slope = slopeFor(walker)
@@ -3159,7 +3159,8 @@ export function* joining(
       const lacks = new Map<number, Map<number, number>>()
       for (const [{ source, state }, steps, much] of found) {
         const where = source.where?.[0]
-        if (where === undefined || !source.cut || steps.every((s) => state[s] === 2)) continue
+        if (where === undefined || !source.cut || (!everything && steps.every((s) => state[s] === 2)))
+          continue
         const all = lacks.get(where) ?? new Map<number, number>()
         lacks.set(where, all)
         steps.forEach((s, i) => all.set(s, Math.max(all.get(s) ?? 0, much[i])))

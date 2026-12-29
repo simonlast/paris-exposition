@@ -1682,11 +1682,12 @@ export async function world(
     kept?.expect(v.x, v.y, v.z)
     const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
     if (!joined?.store() || !library) return
-    if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
     const file = nearest(knownPlaces, v)?.[5]
+    // Outlines come with such a list. In a rush whatever is asked for goes out at once, beside the place.
+    if (lacks && (!file || !shared)) library.rush()
     if (file) broughtFor = v
     const known = file ? library.goTo(file) : Promise.resolve(undefined)
     known
