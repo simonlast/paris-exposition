@@ -13,12 +13,12 @@ from strip import ARC,ths
 H=np.load('o/flowers.npy');th=np.degrees(np.arctan2(w-11.22,x+1.60))%360;s=np.interp(th,ths,ARC)*1000
 s=s-np.where((th>195)&(th<242)&(y<1.1),900*np.maximum(x+1.765,0),0);r=np.hypot(w-11.22,x+1.60);K=np.load('o/bulk.npz');rm=np.interp(th,ths,np.median(nd.gaussian_filter(K['r'],(1,2),mode=('nearest','wrap'))[110:135],0));Y=y+np.where(y>1.34,np.clip(rm-r,0,.3),0)*.85
 hh=nd.map_coordinates(H,[(1.6-np.where(Y>1.55,3.1-Y,Y))*1000,s],order=1,mode='nearest')
-base=sm((.03-y)/.008)*sm((-1.785-x)/.004)
-G=sm((her(v)-.005)/.010)*(1-base)*sm((y+.075)/.02);G=np.where(x>-1.51,G*.85,G)
+base=sm((.03-y)/.008)*sm((-1.785-x)/.004);base=np.maximum(base,sm((.040-y)/.008)*sm((n[:,1]-.4)/.3)*sm((w-10.98)/.01)*sm((11.315-w)/.01)) # the block's top is plain
+G=sm((her(v)-.005)/.010)*(1-base)*sm((y+.075)/.02);G=np.where(x>-1.51,G*.85,G);G=G*(1-.85*sm((.50-y)/.08)*sm((w-11.02)/.03)*sm((11.28-w)/.03)*sm((-1.52-x)/.03)) # no plate shows the stone behind her legs
 for _ in range(30):G=.5*G+.5*(A@G)
 nn=n.copy()
 for _ in range(60):nn=A@nn
-nn/=np.linalg.norm(nn,axis=1)[:,None];hh=np.where(hh<2,2+(hh-2)*.55,hh)*(1-.6*sm((y-1.50)/.12)*sm((x+1.70)/.04));q=hh*G
+nn/=np.linalg.norm(nn,axis=1)[:,None];hh=np.where(hh<2,2+(hh-2)*.55,hh)*(1-.85*sm((y-1.50)/.08)*sm((x+1.70)/.04));q=hh*G
 v=v+nn*(q*.0019)[:,None]
 for _ in range(1):v=v+(A@v-v)*(.15*G)[:,None]
 n=np.array(trimesh.Trimesh(v,f,process=False).vertex_normals);u=v.copy();c=0*x;body=(1-G)>.5

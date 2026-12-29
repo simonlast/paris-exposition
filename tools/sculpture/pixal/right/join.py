@@ -6,12 +6,15 @@ from solid import fair
 h=.003;lo=np.array([4.78,-.01,-.36]);n=np.ceil((np.array([5.46,2.13,.30])-lo)/h).astype(int);X,Y,Z=np.meshgrid(*[(lo[i]+np.arange(n[i])*h).astype('f4') for i in range(3)],indexing='ij',sparse=True)
 sm=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1))
 def su(a,b,k):t=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-t)+a*t-k*t*(1-t)
-def field(p,BW=.03,at=.5):
+def field(p,BW=.03,at=.5,sole=None):
     z=np.load(p);v,f=np.asfortranarray(z['v'].astype(float)),np.asfortranarray(z['f'].astype('i4'));near=np.zeros(tuple(n),bool);s=trimesh.sample.sample_surface(trimesh.Trimesh(v,f,process=False),400000,seed=1)[0];i=np.round((np.vstack([v,s])-lo)/h).astype(int);i=i[((i>=0)&(i<n)).all(1)];near[tuple(i.T)]=1
     near=nd.binary_dilation(near,iterations=int(BW/h));k=np.zeros(tuple(n),bool)
     # inside or outside by winding on a grid four times coarser, exact beside the skin: holes close by themselves
     g=np.stack(np.meshgrid(*[lo[i]+np.arange(0,n[i],3)*h for i in range(3)],indexing='ij'),-1);c=igl.fast_winding_number(v,f,np.asfortranarray(g.reshape(-1,3))).reshape(g.shape[:3]).astype('f4');W=nd.zoom(c,[n[i]/c.shape[i] for i in range(3)],order=1)[:n[0],:n[1],:n[2]] if False else nd.map_coordinates(c,np.stack(np.meshgrid(*[np.arange(n[i])/3 for i in range(3)],indexing='ij')).astype('f4'),order=1,mode='nearest')
-    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>at;d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
+    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>(at if sole is None else np.where(Y<sole[1]+.045,.36,at))
+    if sole is not None: # the marble's feet are open below: each toe goes straight down from where it is whole
+        a,b=[int(round((y-lo[1])/h)) for y in sole];ins[:,a:b]|=ins[:,b:b+1]
+    d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
     # where the skin has a hole the distance jumps; even it out from both sides
     e=ins!=nd.binary_erosion(ins);e|=~ins&nd.binary_dilation(ins);far=e&(np.abs(D)>2.2*h)
     if far.any():
@@ -25,7 +28,7 @@ def even(v,f,rim,r=.026):
 if __name__=='__main__':
     from garland import AX,Y1
     from scipy.spatial import cKDTree as KD
-    B=su(field('o/carved.npz'),field('o/footL.npz')+np.maximum(Y-.265,0)*.25,.012)
+    SO=(.110,.134);B=su(field('o/carved.npz',sole=SO),field('o/footL.npz',sole=SO)+np.maximum(Y-.265,0)*.25,(.002+.010*sm((Y-.18)/.05)).astype('f4'))
     M=np.load('o/marks.npy');hc,shL,shR=M[0],M[3],M[4]
     def rod(a,b,ra,rb):a,b=np.array(a),np.array(b);u=b-a;t=np.clip(((X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2])/(u@u),0,1);return (np.sqrt((X-a[0]-t*u[0])**2+(Y-a[1]-t*u[1])**2+(Z-a[2]-t*u[2])**2)-ra-t*(rb-ra)).astype('f4')
     def egg(c,r):c,r=np.array(c),np.array(r);return ((np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)-1)*r.min()).astype('f4')
@@ -47,4 +50,10 @@ if __name__=='__main__':
     slab=np.maximum(np.maximum(np.maximum(4.890-X,X-5.365),np.abs(Z-.03)-.225),np.maximum(Y-.128,.0-Y)).astype('f4');J=su(J,slab,.008)
     J=nd.gaussian_filter(J,.7);v,f,_,_=marching_cubes(np.pad(J,1,constant_values=.03),0);m=trimesh.Trimesh((v-1)*h+lo,f,process=False);m=max(m.split(only_watertight=False),key=lambda p:len(p.faces));m.invert() if m.volume<0 else None
     z=np.load('o/carved.npz');F=z['f'];e=np.sort(np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1);o,c=np.unique(e,axis=0,return_counts=True);rim=z['v'][np.unique(o[c==1])];rim=rim[(rim[:,1]>.16)&(rim[:,1]<1.80)]
-    v=np.array(m.vertices);f=np.array(m.faces);np.savez('o/raw.npz',v=v,f=f);v=even(v,f,rim,.036);v=fair(v,f,.008);np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)
+    v=np.array(m.vertices);f=np.array(m.faces);np.savez('o/raw.npz',v=v,f=f);v=even(v,f,rim,.036);v=fair(v,f,.008)
+    from snap import snap
+    hr_=np.linalg.norm;gh=lambda p:sm((nd.map_coordinates(hair,((p-lo)/h).T,order=1,mode='nearest')-.002)/.004)
+    q=np.load('o/footL.npz')
+    for z in(np.load('o/carved.npz'),q):v,f=snap(v,f,z['v'],z['f'],lambda p:(p[:,1]<.25)&(p[:,1]>.1275)&(p[:,2]>-.12),lambda p:sm((.245-p[:,1])/.03))
+    z=np.load('o/carved.npz');v,f=snap(v,f,z['v'],z['f'],lambda p:hr_(p-hc,axis=1)<.17,lambda p:gh(p)*sm((.165-hr_(p-hc,axis=1))/.03)*sm((p[:,1]-hc[1]+.125)/.02))
+    v=fair(v,f,.0015);np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)

@@ -661,48 +661,37 @@
     }
   },
   "court-door-right": {
-    "shape": "d48b255ffb7b134c",
-    "excepted": "d48b255ffb7b134c",
+    "shape": "da832fccf66ccc15",
+    "excepted": "da832fccf66ccc15",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "second critic, 29 December: stone too even, without grain, streaks or dirt in the hollows; bundle behind the legs with a straight outline and a flat top, the plate shows larger irregular clumps; legs too slender for the plate's one heavy column; near upper arm a smooth tube; long neck off centre. Clearly better than an empty plinth: pose, scale, profile, face, hair, torso, back and feet hold. A first critic gave the shape before it 2.5 too",
+    "worst": "critic of the second version, 29 December: long thin neck set off centre, bundle of even bubbles with a seam behind, claw-like fingers, feet merged into one wedge, tubular arms, slighter than the plate's figure. Preferred to the version before it, which got 3, and clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
-    "parts": {
-      "face-neck": "no",
-      "chest": "yes",
-      "waist-hips": "yes",
-      "knees": "no",
-      "ankles-feet": "yes",
-      "hands": "no",
-      "whole": "no"
-    }
-  },
-  "court-door-woman": {
-    "shape": "aaba72a4fab2898a",
-    "excepted": "aaba72a4fab2898a",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "third critic of the second version, 29 December: a hard edge under the jaw as if the head sat on a post, forearm swollen and the raised hand blurred, vine like a holed sponge, ankle beside the vine thin. Chosen clearly over the first version, which got 3.5 beside it, and clearly better than an empty plinth. Two critics before gave 2.5 and 2",
-    "date": "2026-12-29",
-    "human": true,
-    "ratios": {
-      "plate": "A47983 for the head, A47966S for its width",
-      "head": [
-        12.5,
-        12.3
-      ],
-      "headWidth": [
-        11.8,
-        12
-      ]
-    },
     "parts": {
       "face-neck": "no",
       "chest": "yes",
       "waist-hips": "yes",
       "knees": "yes",
       "ankles-feet": "no",
+      "hands": "no",
+      "whole": "yes"
+    }
+  },
+  "court-door-woman": {
+    "shape": "3fd9d6df3d1b8c15",
+    "excepted": "3fd9d6df3d1b8c15",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "critic of the third version, 29 December: garland of melted blobs, fingers fuse into the bundle, forearm swollen, knees barely modelled, long neck, plain box behind her. Preferred to the version before it, which got 3, and clearly better than an empty plinth",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "yes",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
       "hands": "no",
       "whole": "yes"
     }
@@ -778,40 +767,29 @@
     }
   },
   "court-garland": {
-    "shape": "c58d484eabaeacfb",
-    "excepted": "c58d484eabaeacfb",
+    "shape": "ac6993e1f9a4afd0",
+    "excepted": "ac6993e1f9a4afd0",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "fourth critic, 29 December: forearm cut off like a slab at the elbow with a dark slit beside the body, the hand a mitten, near foot partly swallowed by the garland's foot, long neck in profile, pale slivers beside the thigh, back a flat slab. Chosen for the court over the first version, which got 3 beside it, and clearly better than an empty plinth",
+    "bad": 2,
+    "worst": "critic of the fourth version, 29 December: ragged bright edge beside the hanging hand, slivers and a dark gap between thigh and garland, boneless knees, blurred toes, fused fingers, roses deeper than the plate's. Clearly preferred to the version before it, which got 3, and clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
-    "ratios": {
-      "plate": "A47965S",
-      "head": [
-        13.6,
-        13.1
-      ],
-      "headWidth": [
-        12.1,
-        12.5
-      ]
-    },
     "parts": {
       "face-neck": "yes",
       "chest": "yes",
       "waist-hips": "yes",
-      "knees": "yes",
+      "knees": "no",
       "ankles-feet": "no",
       "hands": "no",
       "whole": "yes"
     }
   },
   "court-trunk": {
-    "shape": "13e2d32dc8e47a5c",
-    "excepted": "13e2d32dc8e47a5c",
+    "shape": "7989aef59deb6436",
+    "excepted": "7989aef59deb6436",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "critic of the second version, 29 December: the head tips back a little and its crown dissolves into the arm, a thin dark slit with a ragged seam from waist to heel, lumpy flank, small soft feet. Clearly preferred to the first version, which got 3 beside it, and clearly better than an empty plinth",
+    "bad": 2.5,
+    "worst": "critic of the third version, 29 December: torn hair and a hard step at the ear, forearms end in the trunk, toes smear into the slab, ragged seam at hip and thigh, uniform bark grooves. Preferred to the version before it, which got 3, and clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
     "parts": {

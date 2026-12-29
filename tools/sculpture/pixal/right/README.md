@@ -10,4 +10,6 @@ Only her right side is seen, in A47983, 310 pixels high and in shade. Run in thi
 
 Inferred: her face, front, far side and back, both hands, the strands of her hair, how wide the bundle is and that it holds roses. The plate shows only its lumpy outline.
 
-Critics, 29 December 2026: 2.5 before the neck, shoulders, near arm and bundle were mended, 2.5 after, both times clearly better than the empty plinth. Left: an even stone without grain or streaks, the bundle's straight outline and flat top (the plate shows larger, irregular clumps), legs slimmer than the plate's one heavy column, a smooth near upper arm.
+Then `../court/marble/stone.py` and `../shade.py` give the stone blotches and soft shade, and `../snap.py` in `join.py` brings eyelids, ears, hair and toes of the marble back. `run.sh` has the order.
+
+The critic's verdict stands in `docs/critique/statues/rounds.json`. Left: the neck too long and thin, legs slimmer than the plate's one heavy column, larger irregular clumps in the bundle.
