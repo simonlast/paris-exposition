@@ -20,7 +20,6 @@ import {
 import { noWebGPU } from './support.ts'
 import { samples as onceSamples, squares } from './once.ts'
 import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
-import { inOne } from './inOne.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -489,7 +488,6 @@ export async function glOver(
   const begin = () => {
     if (!encoder) {
       encoder = device.createCommandEncoder()
-      if (!probe?.apart) encoder = inOne(encoder)
       void Promise.resolve().then(present)
     }
     return encoder

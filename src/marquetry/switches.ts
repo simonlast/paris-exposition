@@ -20,8 +20,6 @@ export interface Switches {
   forgetful?: boolean
   /** Shapes go to the card only with a picture, also after a leap. */
   unfed?: boolean
-  /** Keeps every computing step by itself, to time one after the other. */
-  apart?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
