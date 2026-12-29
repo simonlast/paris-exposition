@@ -467,7 +467,8 @@ def both(old, new):
 
 
 def lay(folder, start, store, *files):
-    """The two files of the page once more, with the small cells of a second trace of some squares over them."""
+    """The two files of the page once more, with the small cells of a second trace of some squares over them.
+    A square without a new cell changes nothing."""
     whole = gzip.decompress(open(start, 'rb').read())
     long = int.from_bytes(whole[:4], 'little')
     head = json.loads(whole[4:4 + long])
