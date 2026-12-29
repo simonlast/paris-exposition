@@ -58,11 +58,12 @@ export function stillWater(
     float speck(vec2 p){return fract(sin(dot(floor(p),vec2(12.99,78.23)))*43758.5);}
     float stain(vec2 p){vec2 f=fract(p);f*=f*(3.-2.*f);p=floor(p);
       return mix(mix(speck(p),speck(p+vec2(1.,0.)),f.x),mix(speck(p+vec2(0.,1.)),speck(p+1.),f.x),f.y);}
-    // Stone stained a dull grey brown (A45691), darkest and greenest where the water has stood.
+    // Stone stained a dark grey brown, a third as bright as the paving above it (measured on the large
+    // scan of A45691), and darkest where the water has stood.
     vec3 wall(vec2 p,float deep){
       float along=p.x+p.y,n=stain(vec2(along*9.,deep*22.))*.6+stain(vec2(along*20.,deep*26.))*.4;
       float wet=smoothstep(.35,.95,deep/basin.y+.45*(n-.5));
-      return mix(vec3(.12,.1,.068),vec3(.03,.028,.016),wet)*(.72+.5*n);}
+      return mix(vec3(.046,.041,.032),vec3(.016,.015,.011),wet)*(.72+.5*n);}
     void main(){
       vec3 eye=cameraPosition-site;float reach=length(eye);vec3 v=eye/reach,at=site;
       vec3 ray=normalize(spot-from);
