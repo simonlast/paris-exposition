@@ -122,8 +122,8 @@ Dusty gravelled(vec2 p,vec2 dx,vec2 dy,float px,vec3 look,vec2 lean,float rough)
   Ground scan=hexGround(p*1.3,dx*1.3,dy*1.3,STONES); Dusty d; d.loose=.6;
   float cell=.04, o=max(0.,log2(7.*px/cell));
   float w1=texture(wearMap,p*vec2(.11,.047)+.3).b, w2=texture(wearMap,p.yx*vec2(.31,.13)+.6).b, w3=texture(wearMap,p*.021).b;
-  float trod=smoothstep(.46,.72,.5*w1+.25*w2+.25*w3);
-  float amp=rough*(1.-.5*trod)/(1.+.25*o);
+  float trod=smoothstep(.42,.64,.5*w1+.25*w2+.25*w3);
+  float amp=rough*(1.-.6*trod)/(1.+.25*o);
   vec4 q=vec4(0.); float lit=1.;
   for(int i=0;i<3;i++){
     float at=o+float(i)/3., k=floor(at), f=at-k, w=o<=0.?1.:min(1.,4.*min(f,1.-f)), s=cell*exp2(k-float(i)/3.);
@@ -137,7 +137,7 @@ Dusty gravelled(vec2 p,vec2 dx,vec2 dy,float px,vec3 look,vec2 lean,float rough)
   float bed=mix(1.,clamp(lum,.45,1.45),mix(.9,.25,smoothstep(.0015,.006,px)));
   float tone=mix(bed*.86,mix(1.,mix(.6,1.3,q.z),amp),q.w);
   vec3 warm=mix(vec3(1.),mix(vec3(1.03,1.,.95),vec3(.97,1.,1.04),fract(q.z*7.)),amp*q.w);
-  d.colour=dustTone*vec3(1.05,.97,.95)*tone*warm*(.96+.09*trod)*(.95+.1*w3);
+  d.colour=dustTone*vec3(1.05,.97,.95)*tone*warm*(.91+.18*trod)*(.95+.1*w3);
   d.tilt=mix(scan.tilt*rough,q.xy*amp*.65,q.w); d.sun=mix(1.,lit,amp);
   return d;
 }
