@@ -572,7 +572,7 @@ export async function streetMaterials(
           .replace(
             '#include <normal_fragment_begin>',
             `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart,-.7).xyz*2.-1.;
+        vec3 tool=texture(carved,castChart,-.7).xyz*2.-1.;
         tool.xy*=${lean.toFixed(2)};
         normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));
         // The grain of the plaster is laid on this frame next. Built before the line
