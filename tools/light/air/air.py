@@ -466,6 +466,49 @@ def both(old, new):
     return np.where(new[..., 3:4] > 0, new, old)
 
 
+def beside(name, block, edge=8):
+    """A block with the edge of those that stand beside it."""
+    level, i, j = name
+    wide = np.zeros((BLOCK + 2 * edge, BLOCK, BLOCK + 2 * edge, 8), 'f4')
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            other = block((level, i + di, j + dj))
+            if other is None:
+                continue
+            to, of = zip(*(((0, edge), (-edge, None)) if d < 0 else ((edge, edge + BLOCK), (0, None)) if d == 0
+                           else ((edge + BLOCK, None), (0, edge)) for d in (di, dj)))
+            wide[slice(*to[0]), :, slice(*to[1])] = other[slice(*of[0]), :, slice(*of[1])]
+    return wide
+
+
+def lonely(wide, edge, most=21):
+    """The cells of the block in the middle that are a stop darker or brighter than every one that touches them."""
+    light = np.pad(np.where(wide[..., 3] > 0, wide[..., 0], np.nan), 1, constant_values=np.nan)
+    here = light[1:-1, 1:-1, 1:-1]
+    touch = np.stack([np.roll(light, step, axis)[1:-1, 1:-1, 1:-1] for axis in range(3) for step in (1, -1)])
+    many = np.isfinite(touch).sum(0) > 3
+    dark = here < np.where(np.isfinite(touch), touch, np.inf).min(0) - most
+    bright = here > np.where(np.isfinite(touch), touch, -np.inf).max(0) + most
+    return (many & (dark | bright))[edge:-edge, :, edge:-edge]
+
+
+def mended(job, edge=8):
+    """The new cells of a block as `cleaned` would have them, with what stands in the blocks beside it."""
+    level, wide, mask = job
+    here = (slice(edge, -edge), slice(None), slice(edge, -edge))
+    whole = smooth((alone if level == 0 else filled)(wide))[here]
+    wide[here] = np.where(mask[..., None], whole, wide[here])
+    # Two traces can agree on a cell that lies in a wall. Between brighter ones it is a spot all the same.
+    out = wide[here].copy()
+    for i, j, k in np.argwhere(lonely(wide, edge)):
+        x, z = i + edge, k + edge
+        touch = np.array([wide[x + 1, j, z], wide[x - 1, j, z], wide[x, j, z + 1], wide[x, j, z - 1],
+                          wide[x, min(j + 1, BLOCK - 1), z], wide[x, max(j - 1, 0), z]])
+        out[i, j, k] = touch[touch[:, 3] > 0].mean(0)
+        out[i, j, k, 3] = 255
+    return rounded(out)
+
+
 def lay(folder, start, store, *files):
     """The two files of the page once more, with the small cells of a second trace of some squares over them.
     A square without a new cell changes nothing."""
@@ -474,32 +517,49 @@ def lay(folder, start, store, *files):
     head = json.loads(whole[4:4 + long])
     data = open(store, 'rb').read()
     packed = {(level, i, j): data[a:b] for level, i, j, a, b in head['blocks']}
-    with Pool() as pool:
-        parts = pool.map(cleaned, files)
-    open_, changed = {}, 0
-    for p in parts:
+    n, light, new, was = BLOCK // 4, {}, {}, {}
+
+    def block(name):
+        if name not in light and name in packed:
+            light[name] = unpacked(gzip.decompress(packed[name]), BLOCK, BLOCK, BLOCK) * 255
+        return light.get(name)
+
+    for file in files:
+        p = np.load(file)
         for level in (0, 1):
+            if f'level{level}' not in p:
+                continue
             a, (x, z, _) = p[f'level{level}'], p['at'] / CELLS[level]
-            for i in range(len(a)):
-                for j in range(0, len(a), BLOCK // 4):
-                    n = BLOCK // 4
+            for i in range(0, len(a), n):
+                for j in range(0, len(a), n):
                     u, w = int(x) + i, int(z) + j
                     name = (level, u // BLOCK, w // BLOCK)
-                    if name not in packed:
+                    piece = a[i:i + n, :, j:j + n]
+                    if block(name) is None or not (piece[..., 3] > 0).any():
                         continue
-                    if name not in open_:
-                        open_[name] = np.round(unpacked(gzip.decompress(packed[name]), BLOCK, BLOCK, BLOCK) * STEPS).astype('u1')
-                    here = open_[name][u % BLOCK, :, w % BLOCK:w % BLOCK + n]
-                    new = rounded(both(here / STEPS * 255, a[i, :, j:j + n] / STEPS * 255))
-                    changed += int((new != here).any(-1).sum())
-                    here[:] = new
+                    was.setdefault(name, light[name].copy())
+                    here = (slice(u % BLOCK, u % BLOCK + n), slice(None), slice(w % BLOCK, w % BLOCK + n))
+                    new.setdefault(name, np.zeros((BLOCK,) * 3, bool))[here] |= piece[..., 3] > 0
+                    light[name][here] = both(light[name][here], piece)
+    # However well a cell was asked, one that stands a stop apart from all that touch it is a spot. It keeps the light
+    # it had. Taking one back can leave the next alone.
+    back = 0
+    for _ in range(4):
+        spots = {name: mask & lonely(beside(name, block, 1), 1) for name, mask in new.items()}
+        for name, spot in spots.items():
+            light[name][spot], new[name] = was[name][spot], new[name] & ~spot
+            back += int(spot.sum())
+    # Chance and dark spots are taken out only now, beside the cells round them. In a part that asks few cells
+    # each lies alone, and 10,000 of them stayed far too dark.
+    with Pool() as pool:
+        open_ = dict(zip(new, pool.imap(mended, ((name[0], beside(name, block), mask) for name, mask in new.items()))))
     out, blocks = bytearray(), []
     for level, i, j, *_ in head['blocks']:
         name = (level, i, j)
         one = gzip.compress(bytes_of(open_[name]), 9, mtime=0) if name in open_ else packed[name]
         blocks.append([level, i, j, len(out), len(out) + len(one)])
         out += one
-    print(f'{len(parts)} squares, {changed} cells changed')
+    print(f'{len(files)} squares, {sum(int(m.sum()) for m in new.values())} cells changed, {back} taken back')
     os.makedirs(folder, exist_ok=True)
     file = hashlib.sha256(out).hexdigest()[:20] + '.light'
     open(f'{folder}/{file}', 'wb').write(out)
