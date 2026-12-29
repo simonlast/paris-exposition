@@ -3,13 +3,13 @@
 // longer. So the rest of them come as soon as the eye rests.
 
 /** While one moves: so many at most, and so many to a dot of the page. */
-const moving = { dots: 2.4e6, ratio: 1.5 }
+const moving = { dots: 2.1e6, ratio: 1.5 }
 /**
  * The stages: where the card falls behind, as before, and where it has time to spare. In the first the
- * scene is drawn with half as many dots as the picture has. Each holds four samples that lie apart, and
+ * scene is drawn with six tenths of those. Each holds four samples that lie apart, and
  * the picture is made of these (stretched.ts), which looks finer than half the dots do.
  */
-const more = [{ ...moving, drawn: 0.5 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
+const more = [{ ...moving, drawn: 0.6 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
 /** Where it begins. */
 const usual = 1
 /** At rest. As many as a 4K screen has. */

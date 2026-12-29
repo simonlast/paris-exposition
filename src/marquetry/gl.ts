@@ -832,19 +832,20 @@ export async function glOver(
       const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
       @fragment fn f(i:V)->@location(0) vec4f{
         let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
-        // The slope of the light over nine dots, and how much they differ.
+        // The slope of the light over five dots, and how much they differ.
         let last=vec2i(size)-1;let own=vec2i(p);
         var lean=vec2f(0.);var sum=0.;var square=0.;
-        for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){
-          let l=dot(textureLoad(means,clamp(own+vec2i(x,y),vec2i(0),last),0).rgb,vec3f(.2126,.7152,.0722));
+        let ways=array(vec2i(0),vec2i(1,0),vec2i(-1,0),vec2i(0,1),vec2i(0,-1));
+        for(var k=0;k<5;k++){
+          let l=dot(textureLoad(means,clamp(own+ways[k],vec2i(0),last),0).rgb,vec3f(.2126,.7152,.0722));
           let light=l/(1.+l);
-          lean+=light*vec2f(f32(x),f32(y));sum+=light;square+=light*light;
-        }}
-        let differ=square-sum*sum/9.;
+          lean+=light*vec2f(ways[k]);sum+=light;square+=light*light;
+        }
+        let differ=square-sum*sum/5.;
         // Plain sky or wall: the samples have nothing to add.
         if(differ<1e-7){return vec4f(textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
         // On a clean edge the slope tells most of it, among leaves next to nothing.
-        let clean=smoothstep(.5,.75,dot(lean,lean)/(6.*max(differ,1e-6)));
+        let clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
         let across=lean/max(length(lean),1e-6);
         // How much less a sample counts for each way it is off.
         let along=1./(${samplesReach}+${alongEdges}*clean);

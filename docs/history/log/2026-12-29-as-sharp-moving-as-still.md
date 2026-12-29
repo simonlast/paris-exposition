@@ -11,6 +11,9 @@ Simon, 29 December: "when you turn and turn back it loses then regains detail." 
 - Whoever stops keeps what was gathered until all dots are drawn, then the full picture comes in over a quarter of a second, and what the moving picture was sharpened goes in step with it. The page no longer changes its size on starting and stopping.
 - The contact shade, the small shadows of far fronts and the nearest depth around are found once for each dot of the scene (`calming` in `src/renderer/contact.ts`), and the wide veil of light at an eighth of it. That is from a version of 27 December that was never timed. About 35 reads are left for a dot of the screen where there were 95.
 
+- What a dot's surroundings show is told by four looks between the dots in place of eight, and which way an edge runs by five in place of nine. Same picture, nine reads fewer.
+- The scene is drawn with 2.1 million dots in motion, for 2.4. As earlier pictures fill in, the contrast is .95 to .98 of the view at rest. With 1.6 million thin posts get rough.
+
 ## Measured
 
 Example garden, 800 x 500 dots, turning by 16 dots a picture. "Off" is the difference to a picture drawn twice as fine, of 255. "Detail" is the contrast between neighbouring dots against the view at rest, "true" the part of it that is the same detail.
