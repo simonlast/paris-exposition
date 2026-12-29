@@ -202,17 +202,26 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
   // low band (A47983).
   add(slab(door, 5.27, 0.095, 4.62, 0.13, 0.19, streaked))
   add(...hood(door, 2.38, 5.4, 0.8))
-  // A broad stone sill, worn down to the paving like a ramp.
+  // One low step as broad as the door case, its edge worn round (A47983, A47965S).
   add(
     sheet(
-      12,
-      6,
-      (u, v): V3 => [door + 2.1 * (2 * u - 1), 0.05 + 0.15 * Math.min(1, v * 1.4), 1.05 - 1.1 * v],
+      24,
+      14,
+      (u, v): V3 => {
+        const t = Math.min(1, v * 2),
+          back = Math.max(0, v * 2 - 1),
+          worn = 0.012 * cloud(u * 9, 3) * (1 - back)
+        return [
+          door + 2.1 * (2 * u - 1),
+          0.05 + (0.15 - worn) * Math.sin((t * Math.PI) / 2) ** 0.7,
+          1.05 - 0.05 * (1 - Math.cos((t * Math.PI) / 2)) - 1.05 * back,
+        ]
+      },
       (x, _y, z) => mix(0xe0dbd4, 0xbdb2a0, 0.8 * cloud(x * 3, z * 4)),
     ),
     slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd3cfc7),
   )
-  for (const i of both) add(slab(door + i * 2.09, 0, 0.06, 0.02, 0.195, 0.4, 0xc9beac))
+  for (const i of both) add(slab(door + i * 2.09, 0, 0.51, 0.02, 0.19, 1.0, 0xc9beac))
   return fuse(...parts)
 }
 // The door, straight off A47983: three bays under the grille. The middle leaf is shut
@@ -376,7 +385,7 @@ function turnedOver(g: T.BufferGeometry) {
 }
 
 // The plaster of the front, lifted off A47983 and repeated by turning it over.
-function trowelled({ base, ends }: Front = ours) {
+function trowelled({ base, shelf, ends, pier }: Front = ours) {
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []
@@ -389,7 +398,7 @@ function trowelled({ base, ends }: Front = ours) {
       [x0, a],
     ]) {
       points.push(x, y, z)
-      uv.push(x / 3.2, y / 2.6)
+      uv.push(x / 6.4, y / 5.2)
     }
     index.push(n, n + 1, n + 2, n, n + 2, n + 3)
   }
@@ -417,6 +426,14 @@ function trowelled({ base, ends }: Front = ours) {
     const w = door + i * gap,
       o = door + i * jamb
     sheetOf(Math.min(w, o), Math.max(w, o), y, 5.43, 5.43, 0.076)
+    // The footing is of the same plaster, and as pale.
+    if (!pier) continue
+    const foot = (p: number, q: number, z: number, high = base) =>
+      sheetOf(Math.min(p, q), Math.max(p, q), 0, high, high, z)
+    foot(o, X - i * step, 0.095)
+    foot(X + i * step, ends[i < 0 ? 0 : 1], 0.095)
+    foot(w, o + i * 0.01, 0.125)
+    foot(X - carving - 0.03, X + carving + 0.03, 0.105, shelf - 0.05)
   }
   sheetOf(door - gap, door + gap, head, 5.43, 5.43, 0.076)
   for (const [a, b] of [
@@ -439,10 +456,10 @@ function paving() {
   for (let z = 0.3; z < south - 0.3; z += 0.62)
     for (let x = -edge; x < edge;) {
       const w = Math.min(0.62 + 0.55 * roll(), edge - x + 0.01)
-      const tone = shade(mix(0xe2ded8, 0xcdc4b5, roll() * roll()), 0.97 + 0.05 * roll())
+      const tone = shade(mix(0xdfdbd5, 0xc3baab, roll() * roll()), 0.93 + 0.08 * roll())
       parts.push(
         slab(x + w / 2, 0, z + 0.3, w - 0.007, 0.05 + 0.002 * roll(), 0.613, (X, _y, Z) =>
-          shade(tone, 0.9 + 0.14 * cloud(X * 3.1, Z * 2.7)),
+          shade(tone, 0.82 + 0.16 * cloud(X * 3.1, Z * 2.7) + 0.12 * cloud(X * 13, Z * 11)),
         ),
       )
       x += w
@@ -501,7 +518,7 @@ function run(points: readonly (readonly [number, number])[]) {
 const plinth = () =>
   fuse(
     slab(0, 0, 0, 1, 1, 1, (x, y, z) =>
-      mix(0xedeae5, 0xcdc4b4, 0.75 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
+      mix(0xedeae5, 0xcdc4b4, 0.4 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
     ),
   )
 const marble = () =>
