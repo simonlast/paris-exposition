@@ -503,7 +503,14 @@ ${village}
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
           // The stones are drawn one by one there, and the street of the village is trodden flatter.
-          if(!upright&&court_>.5+.4*(midWear.b-.5)) laid=gravelled(p,dx,dy,wide_,-normalize(toEye),sunLean,1.-.2*village);
+          // So are those of the walks south of the river, trodden flatter still (A45504S).
+          float walk_=(1.-max(max(packed,gallery_),max(brown_,yard_)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'};
+          if(!upright&&max(court_,walk_)>.5+.4*(midWear.b-.5)){
+            // Their stones are smaller, and nearly as pale and grey as the road.
+            float fine_=court_>.5?1.:1.5;
+            laid=gravelled(p*fine_,dx*fine_,dy*fine_,wide_*fine_,-normalize(toEye),sunLean,court_>.5?1.-.2*village:.75);
+            if(court_<=.5) laid.colour=.97*mix(laid.colour,vec3(dot(laid.colour,vec3(.3,.6,.1))),.6);
+          }
           else {
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
           if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
