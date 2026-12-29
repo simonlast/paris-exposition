@@ -65,7 +65,13 @@ export const browserArgs = [
   ...(!newWay ? [] : ['--enable-unsafe-webgpu']),
   ...(!newWay || gpu
     ? []
-    : ['--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--disable-gpu-watchdog']),
+    : [
+        '--enable-features=Vulkan',
+        '--use-webgpu-adapter=swiftshader',
+        '--disable-gpu-watchdog',
+        // As many pictures a stage as a Mac has, 48. Rounded down to 16 otherwise.
+        '--disable-dawn-features=tiered_adapter_limits',
+      ]),
 ]
 
 /** The address of a page of a tool, such as match-score.html. */
@@ -75,10 +81,32 @@ export const pageOf = (name) => name + (newWay ? '?gpu&core=new' : '')
 export async function preparePage(page) {
   // The scene looks for this once, when it is loaded. Software can't show what WebGPU draws on
   // a canvas, so nothing is shown and it is read.
+  if (process.env.TRIAL)
+    await page.addInitScript(() => {
+      const make = GPUDevice.prototype.createTexture
+      GPUDevice.prototype.createTexture = function (d) {
+        const x = make.call(this, d)
+        if (d.format === 'rg16uint' && d.sampleCount === 4) {
+          const s = d.size
+          const w = s[0] ?? s.width
+          if (!(window.names?.width > w)) window.names = x
+          window.dev = this
+        }
+        return x
+      }
+    })
+  if (process.env.TRIAL) await page.addInitScript(`window.trialProbe=${process.env.TRIAL}`)
   if (newWay)
     await page.addInitScript(() => {
       const none = () => {}
-      window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
+      window.renderProbe = {
+        begin: none,
+        end: none,
+        frame: none,
+        present: none,
+        unseen: true,
+        ...window.trialProbe,
+      }
     })
   if (newWay && !gpu) await page.addInitScript({ path: join(import.meta.dirname, 'soft.js') })
 }

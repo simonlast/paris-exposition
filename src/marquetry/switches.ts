@@ -94,6 +94,8 @@ export interface Switches {
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   /** For timing: steps that choose what is drawn share one pass. Can change any time. */
   shared?: boolean
+  /** Lets the card finish the small triangles of every finish at their corners, not only of those that ask. */
+  small?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.

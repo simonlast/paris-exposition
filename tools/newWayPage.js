@@ -49,7 +49,8 @@ export async function stills(canvas, first, camera) {
     for (let n = 0, same = 0, before = -1; n < 80 && same < 4; n++) {
       const there = files()
       await turn(view, 0, lens, tile, fov)
-      const { rough, seen } = joined.told()
+      const { rough, seen, small, showing } = joined.told()
+      console.warn('round', n, rough, seen, small, showing)
       // A painting or a sign that came late is not on the picture yet.
       if (n > 3 && rough <= 0.002 * seen && files() === there && !draw.traced?.waits()) break
       same = n > 3 && Math.abs(rough - before) <= 0.05 * before ? same + 1 : 0

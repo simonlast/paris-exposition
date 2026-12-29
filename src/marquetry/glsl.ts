@@ -468,7 +468,11 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
-/** Said by a finish whose small triangles may be finished at their corners. */
+/**
+ * Said by a finish whose small triangles may be finished at their corners. With `by the dot` behind it
+ * the corners know how wide a dot is there, and patterns and pictures are read by that. Without, all
+ * that is drawn counts as finer than a dot.
+ */
 export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 export function toVulkan(
   vertex: string,
@@ -890,7 +894,11 @@ ${s.replace(read, `depth_${name}(`)}`
   ]
   if (way !== 'small') return { stages, reflection }
   // The same finish at the corners, with all its numbers and pictures where the usual one has them.
-  const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))
+  const small = atCorners(
+    texts[0],
+    plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')),
+    /#define SMALL_AT_CORNERS by the dot/.test(fragment),
+  )
   if (!small) throw Error('A finish that asks for it cannot be laid on at the corners')
   both = declared
   between.clear()

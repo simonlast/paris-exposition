@@ -18,7 +18,7 @@ import {
   type Shows,
 } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { mayBeSmall, mostReads, preprocess, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -1433,6 +1433,9 @@ export async function glOver(
         }
     return seen
   }
+  // The corners also read the four pictures that the shapes are kept in.
+  const canBeSmall = (fragment: string, { pictures }: Reflection) =>
+    mayBeSmall.test(fragment) && pictures.length + 4 <= limits.maxSampledTexturesPerShaderStage
   type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean }
   function translate(vertex: string, fragment: string): Translated & { names: string[] } {
     const { stages, reflection } = toVulkan(vertex, fragment)
@@ -1447,7 +1450,7 @@ export async function glOver(
       })
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    if (mayBeSmall.test(fragment)) for (const x of reflection.pictures) x.stages |= 1
+    if (canBeSmall(fragment, reflection)) for (const x of reflection.pictures) x.stages |= 1
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
   }
@@ -1478,7 +1481,7 @@ export async function glOver(
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
-    p.parts = !probe?.atDots && !reflection.blocks.length && mayBeSmall.test(fragment)
+    p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(fragment, reflection)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
@@ -2270,6 +2273,15 @@ export async function glOver(
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
     const f = s.draw
+    if (as === 'small' && probe?.small)
+      try {
+        smallStage(p, feed.cast, 0)
+      } catch (e) {
+        // One that can't be done at its corners keeps its dots.
+        console.warn('Keeps its dots:', (e as Error).message, nameOf(p.sources![1].read(), 'fragment'))
+        p.parts = false
+        return
+      }
     return pipelineBy(key, true, () =>
       pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
     )
@@ -3428,6 +3440,13 @@ export async function glOver(
   const none = () => {}
   // For timing: finishes that are laid on in one colour, by the names of their materials.
   const dulled = (text: string) => {
+    if (
+      probe?.small &&
+      text.includes('out highp vec4 pc_fragColor') &&
+      !/#define \w+_AT_CORNERS\b/.test(text) &&
+      !/\bdiscard\b|\bgl_FragDepth\b/.test(preprocess(text))
+    )
+      text = text.replace(/^(#version.*\n)?/, '$1#define SMALL_AT_CORNERS by the dot\n')
     if (!(dull.length || cornered.length) || !text.includes('out highp vec4 pc_fragColor')) return text
     const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
     if (cornered.includes(name)) {

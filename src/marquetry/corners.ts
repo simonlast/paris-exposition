@@ -48,7 +48,7 @@ const passes = (way: string) =>
   RegExp(`(?<=^|[;}\\n])\\s*(?:(?:flat|smooth|centroid)\\s+)?${way}\\s+(\\w+)\\s+([^;(){}]+);`, 'g')
 
 /** Both stages after `preprocess`. Gives nothing for a finish that leaves dots out. */
-export function atCorners(vertex: string, fragment: string): [string, string] | undefined {
+export function atCorners(vertex: string, fragment: string, wise = false): [string, string] | undefined {
   if (/\bdiscard\b|\bgl_FragDepth\b/.test(fragment)) return
   // What the first stage hands on, it now keeps.
   const handed = new Set<string>()
@@ -120,12 +120,29 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
       return all
     }),
   )
+  // A picture of the first stage becomes two words later on, also where the second has a sum of that name.
+  const words = new Set(second.match(/[A-Za-z_]\w*/g))
+  const hers = new Set(
+    [...fragment.matchAll(/\buniform\s+(?:\w+p\s+)?\w+\s+([^;{]+);/g)].flatMap(([, list]) =>
+      parted(list).map(plain),
+    ),
+  )
+  for (const [, list] of first.matchAll(/\buniform\s+(?:\w+p\s+)?[iu]?sampler\w+\s+([^;{]+);/g))
+    for (const n of parted(list).map(plain))
+      if (words.has(n) && !hers.has(n)) (own.add(n), numbers.delete(n))
+  // What a kind is made of keeps its names, as it is asked for them after a dot.
+  const parts = second.split(/(\bstruct\s+\w+\s*\{[^}]*\})/)
   for (const name of own)
-    if (taken.has(name) && !numbers.has(name))
-      second = second.replace(RegExp(`(?<!\\.\\s*)\\b${name}\\b`, 'g'), name + '_dot')
+    if (taken.has(name) && !numbers.has(name)) {
+      const called = RegExp(`(?<!\\.\\s*)\\b${name}\\b`, 'g')
+      for (let i = 0; i < parts.length; i += 2) parts[i] = parts[i].replace(called, name + '_dot')
+    }
+  second = parts.join('')
+  second = second.replace(/\bgl_FragCoord\b/g, 'dotAt_').replace(/\bgl_FrontFacing\b/g, 'front_')
+  const sees = handed.has('vNormal') && handed.has('vViewPosition')
+  const steps = wise && sees && numbers.has('projectionMatrix')
+  if (steps) second = stepping(second, first)
   second = second
-    .replace(/\bgl_FragCoord\b/g, 'dotAt_')
-    .replace(/\bgl_FrontFacing\b/g, 'front_')
     .replace(/\b(?:dFdx|dFdy)\s*\(/g, 'level_(')
     .replace(/\bfwidth\s*\(/g, 'broad_(')
     // A corner has no size of a dot, so nothing to add to it.
@@ -135,8 +152,9 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
   const helpers =
     ['float', 'vec2', 'vec3', 'vec4']
       .map((t) => `${t} level_(${t} v){return ${t}(0.);}${t} broad_(${t} v){return ${t}(1e4);}`)
-      .join('\n') + '\nvec4 dotAt_;bool front_;\n'
-  const sees = handed.has('vNormal') && handed.has('vViewPosition')
+      .join('\n') +
+    '\nvec4 dotAt_;bool front_;\n' +
+    (steps ? 'float wide_;vec3 alongX_,alongY_,overX_,overY_;vec2 lieX_,lieY_;\n' : '')
   // How wide a dot is where the corner stands is known all the same.
   if (handed.has('vViewPosition') && numbers.has('projectionMatrix'))
     second = second.replace(
@@ -144,7 +162,7 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
       '(vec3(1.2,1.2,0.)*abs(vViewPosition.z)*dotView.w/projectionMatrix[1][1])',
     )
   const view =
-    /\bdotAt_\b|\bdotView\b/.test(second) &&
+    (steps || /\bdotAt_\b|\bdotView\b/.test(second)) &&
     !numbers.has('dotView') &&
     !/\buniform\s+vec4\s+dotView\b/.test(second)
   first = first.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void corner_main()')
@@ -160,6 +178,7 @@ void main(){
   vec3 place_=gl_Position.xyz/gl_Position.w;
   ${/\bdotAt_\b/.test(second) ? 'dotAt_=vec4((place_.xy+1.)/dotView.zw+dotView.xy,.5*place_.z+.5,1./gl_Position.w);' : ''}
   front_=${sees ? 'dot(vNormal,vViewPosition)>=0.' : 'true'};
+  ${steps ? stepsOf(first, /\buniform\s+mat4\s+viewMatrix\b/.test(first + second)) : ''}
   dot_main();
   ${outs.map(({ name }) => `${name}_laid=${name};`).join('')}
 }`,
@@ -188,4 +207,104 @@ function steady(text: string) {
     at = to
   }
   return out + text.slice(at)
+}
+
+// What a corner knows of the dots around it. It has the plane it lies in and the way the eye looks, so
+// how far one goes along that plane from dot to dot is a plain sum. How far the picture on it moves
+// with that it learns from the next corner in the list, which mostly belongs to the same triangle.
+function stepsOf(first: string, turns: boolean) {
+  const lies = /\bjoinedLoad\s*\(\s*\)/.test(first) && /\buv\b/.test(first) && /\bposition\b/.test(first)
+  return `{
+    vec3 out_=normalize(vNormal),eye_=normalize(vViewPosition);
+    float faces_=dot(out_,eye_);faces_=(faces_<0.?-1.:1.)*max(abs(faces_),.12);
+    wide_=abs(vViewPosition.z)*dotView.w/projectionMatrix[1][1];
+    alongX_=wide_*(vec3(1.,0.,0.)-eye_*(out_.x/faces_));
+    alongY_=wide_*(vec3(0.,1.,0.)-eye_*(out_.y/faces_));
+    ${turns ? 'overX_=alongX_*mat3(viewMatrix);overY_=alongY_*mat3(viewMatrix);' : 'overX_=alongX_;overY_=alongY_;'}
+    float much_=1.;
+    ${
+      lies
+        ? `if(joinedShift==${-(1 << 30)}){
+      vec2 lay_=vec2(uv);vec3 stood_=vec3(position);
+      joinedVertex+=(joinedVertex&1)==0?1:-1;joinedLoad();
+      float went_=length(mat3(joinedMatrix)*(vec3(position)-stood_));
+      much_=went_>0.?clamp(length(vec2(uv)-lay_)/went_,.02,50.):.02;
+      joinedVertex+=(joinedVertex&1)==0?1:-1;joinedLoad();
+    }`
+        : ''
+    }
+    lieX_=vec2(much_*length(alongX_),0.);lieY_=vec2(0.,much_*length(alongY_));
+  }`
+}
+/** Where a bracket that begins before `at` ends. */
+function endOf(text: string, at: number) {
+  let deep = 1
+  for (; deep && at < text.length; at++) deep += text[at] === '(' ? 1 : text[at] === ')' ? -1 : 0
+  return at
+}
+const normals = /[nN]ormal\b|\bout_\b|^\s*n\s*$/
+/** Writes down what `dFdx` and the size at which a picture is read come to at a corner. */
+function stepping(text: string, first: string) {
+  const plane = new Set(
+    [...(text + first).matchAll(/\buniform\s+(?:\w+p\s+)?sampler2D\s+([^;]+);/g)].flatMap(([, l]) =>
+      parted(l).map(plain),
+    ),
+  )
+  const scaled = (e: string, way: 'X' | 'Y') =>
+    e.replace(/\bv(\w*)Uv\b/g, (all, name: string) => {
+      const turn = name.charAt(0).toLowerCase() + name.slice(1) + 'Transform'
+      const by = RegExp(`\\b${turn}\\b`).test(first) ? `length(${turn}[0].xy)*` : ''
+      return `(${all}+${by}lie${way}_)`
+    })
+  const change = (part: string): string => {
+    let out = '',
+      at = 0
+    for (const m of part.matchAll(/\b(dFdx|dFdy|fwidth|texture)\s*\(/g)) {
+      if (m.index < at) continue
+      const from = m.index + m[0].length,
+        to = endOf(part, from),
+        inside = part.slice(from, to - 1)
+      out += part.slice(at, m.index)
+      at = to
+      if (m[1] === 'texture') {
+        const [name, where, bias] = parted(inside)
+        if (!plane.has(name)) {
+          out += m[0] + change(inside) + ')'
+          continue
+        }
+        const e = change(where)
+        let x: string, y: string
+        if (/\bv\w*Uv\b/.test(where)) {
+          x = `(${scaled(e, 'X')})-(${e})`
+          y = `(${scaled(e, 'Y')})-(${e})`
+        } else {
+          // Laid on by the metre, times what stands there as a plain number.
+          const by = [...where.matchAll(/\*\s*(?:vec2\(\s*)?([\d.]+)(?:\s*,\s*([\d.]+)\s*\))?/g)]
+            .map(([, a, b]) => Math.sqrt(+a * +(b ?? a)))
+            .reduce((a, b) => a * b, 1)
+          x = `vec2(wide_*${by.toFixed(5)},0.)`
+          y = `vec2(0.,wide_*${by.toFixed(5)})`
+        }
+        const more = bias ? `*exp2(${change(bias)})` : ''
+        out += `textureGrad(${name},${e},(${x})${more},(${y})${more})`
+      } else if (m[1] === 'fwidth') out += `(abs(${stepOf(inside, 'X')})+abs(${stepOf(inside, 'Y')}))`
+      else out += `(${stepOf(inside, m[1] === 'dFdx' ? 'X' : 'Y')})`
+    }
+    return out + part.slice(at)
+  }
+  const stepOf = (inside: string, way: 'X' | 'Y') => {
+    const back = inside.trim().startsWith('-') ? '-' : ''
+    const e = change(inside)
+    if (/\bvViewPosition\b/.test(inside)) return `step${way}_(${e},${back ? '' : '-'}along${way}_)`
+    if (/\b(eye_pos|surf_pos)\b/.test(inside)) return `step${way}_(${e},along${way}_)`
+    if (normals.test(inside)) return `level_(${e})`
+    if (/\bv\w*Uv\b/.test(inside)) return `(${scaled(e, way)})-(${e})`
+    return `step${way}_(${e},over${way}_)`
+  }
+  // By the kind of what is asked for. A single number may be anything, and changes as a metre does.
+  const kinds = (way: 'X' | 'Y') => {
+    const flat = way === 'X' ? 'vec2(length(by),0.)' : 'vec2(0.,length(by))'
+    return `float step${way}_(float v,vec3 by){return .7*length(by);}vec2 step${way}_(vec2 v,vec3 by){return ${flat};}vec3 step${way}_(vec3 v,vec3 by){return by;}vec4 step${way}_(vec4 v,vec3 by){return vec4(0.);}\n`
+  }
+  return kinds('X') + kinds('Y') + change(text)
 }

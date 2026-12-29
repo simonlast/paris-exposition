@@ -85,6 +85,15 @@ fn nameAt(at:vec2u,s:u32)->u32{
   let two=textureLoad(names,at,${samples > 1 ? 's' : '0'}).xy;
   return two.x|(two.y<<16u);
 }
+// Whether it goes on for three dots in any direction. Light and shade change along an edge as long as
+// that, which its few corners know nothing of.
+fn reaches(at:vec2u,name:u32)->bool{
+  for(var i=0u;i<4u;i++){
+    if(nameAt(at+vec2u(3u,i),0u)==name||nameAt(at+vec2u(3u,0u)-vec2u(0u,i),0u)==name){return true;}
+    if(i<3u&&(nameAt(at+vec2u(i,3u),0u)==name||nameAt(at+vec2u(0u,3u)-vec2u(i,0u),0u)==name)){return true;}
+  }
+  return false;
+}
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
   if(any(at.xy>=textureDimensions(names))){return;}
   var last=0u;var other=false;
@@ -98,7 +107,8 @@ fn nameAt(at:vec2u,s:u32)->u32{
   }
   if(last==0u||other){return;}
   let word=((last-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((last-1u)&31u);
-  if((atomicLoad(&bits[word])&bit)==0u&&nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last){
+  if((atomicLoad(&bits[word])&bit)!=0u){return;}
+  if((nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last)||reaches(at.xy,last)){
     atomicOr(&bits[word],bit);
   }
 }`
