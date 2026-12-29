@@ -109,6 +109,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { facadeLater } from '../renderer/facadeLater.ts'
 import { expectPictures } from '../renderer/pictures'
+import { makeAhead, type HowMade } from '../loading/waysAhead'
 import { openSmallPictures } from '../loading/smallPictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
@@ -134,7 +135,14 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('../marquetry/webgpu.ts'),
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
-  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+  // How many the card makes at once is decided here.
+  const over = await openWebGPU(canvas, {
+    show: !probe?.unseen,
+    kept: kept && { ...kept, ahead: undefined },
+  })
+  return Object.assign(over, {
+    prepared: makeAhead(over.makes, kept, (probe as { makes?: HowMade } | undefined)?.makes),
+  })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
