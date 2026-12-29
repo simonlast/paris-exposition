@@ -7,7 +7,7 @@ import { Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
 // half long, that spring from the ends of the canes and hang outwards over each other.
 export function lowBamboo(w: Weave) {
   const old: Rgb = [0.07, 0.085, 0.045],
-    young: Rgb = [0.33, 0.35, 0.21]
+    young: Rgb = [0.24, 0.265, 0.15]
   const canes = 84
   for (let k = 0; k < canes; k++) {
     w.part(1, k)
@@ -137,7 +137,7 @@ export function pinkHeads(w: Weave) {
         0.25,
       )
     }
-    if (w.rnd() > 0.62) continue
+    if (w.rnd() > 0.8) continue
     const top = stem[stem.length - 1]
     for (let i = 0; i < 16; i++) {
       if (!w.keep()) continue
@@ -148,12 +148,12 @@ export function pinkHeads(w: Weave) {
       const way = V(flat * Math.cos(b), up, flat * Math.sin(b))
       const light = 0.75 + 0.5 * w.rnd()
       w.oval(
-        top.clone().addScaledVector(way, 0.022),
+        top.clone().addScaledVector(way, 0.028),
         V(-way.z, 0.15, way.x).normalize(),
         way,
-        0.026,
-        0.017,
-        [0.46 * light, 0.26 * light, 0.33 * light],
+        0.032,
+        0.021,
+        [0.5 * light, 0.2 * light, 0.31 * light],
         0.95,
         0.3,
       )
