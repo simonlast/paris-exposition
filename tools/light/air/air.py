@@ -461,9 +461,9 @@ def join(folder, *files):
                         one[l - i * BLOCK:r - i * BLOCK, :, t - j * BLOCK:b - j * BLOCK] = a[l - x:r - x, :, t - z:b - z]
             for (i, j), one in sorted(many.items()):
                 if one.any():
-                    begin = out.tell()
+                    start = out.tell()
                     out.write(gzip.compress(bytes_of(one), 9, mtime=0))
-                    blocks.append([level, i, j, begin, out.tell()])
+                    blocks.append([level, i, j, start, out.tell()])
             if level < last:
                 print(f'{CELLS[level]} m: {len(many)} blocks,', round(sum(b - a for l, *_, a, b in blocks if l == level) / 1e6, 2), 'MB')
     file = hashlib.sha256(open(f'{folder}/air.bin', 'rb').read()).hexdigest()[:20] + '.light'
