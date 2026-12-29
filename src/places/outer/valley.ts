@@ -485,7 +485,7 @@ export function valleyPlants() {
     [-209.0, -167.6, 1.5, 0.95, 'laurel'],
     [-208.6, -170.6, 1.8, 1.35, 'bronze'],
     [-207.6, -171.4, 1.9, 1.6, 'laurel'],
-    [-206.5, -172.1, 1.9, 1.9, 'bronze'],
+    [-206.5, -172.1, 1.9, 1.9, 'laurel'],
     [-205.4, -172.3, 1.8, 1.7, 'laurel'],
   ] as const)
     if (!inside(walk, x, z)) evergreen(kind, x, z, wide, tall)
@@ -503,15 +503,17 @@ export function valleyPlants() {
     const [[a, b], [c, d]] = wall
     const x = a + (c - a) * t - 0.907 * out
     const z = b + (d - b) * t + 0.42 * out
-    evergreen(t * 10 < 5 === tall > 2.2 ? 'laurel' : 'bronze', x, z, 1.7 * wide, tall)
+    evergreen('laurel', x, z, 2 * wide, 1.15 * tall)
+    if (tall > 2) evergreen('bronze', x - 0.5, z + 0.35, 1.5 * wide, 0.8 * tall)
   }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
-    [-211.05, -164.05, 1.25, 1.75],
-    [-210.4, -164.6, 1.4, 2.1],
-    [-209.8, -165.15, 1.3, 1.35],
+    [-211.1, -164.0, 1.35, 1.8],
+    [-210.75, -164.35, 1.5, 2.3],
+    [-210.3, -164.7, 1.6, 2.4],
+    [-209.8, -165.15, 1.5, 1.7],
   ])
-    evergreen(tall > 2 ? 'laurel' : 'bronze', x, z, wide, tall)
+    evergreen('laurel', x, z, wide, tall)
   // A low bed along the walk: dull pink heads by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {
