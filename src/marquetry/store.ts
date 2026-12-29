@@ -145,6 +145,12 @@ const settle = 8
 // 2 MB at the most. With more of it, more would lie idle in small gaps.
 const ahead = 3e6
 const aheadOf = 1 / 32
+// The room itself begins with this share of what it may take and grows by that much at a time, which
+// copies all of it. Up to half it grows whenever it is full. From there on what nobody needs goes first:
+// a place takes about half with all that stands around it, and what goes is still in memory (`recalls`).
+const begins = 1 / 4
+const grows = 1 / 8
+const easily = 1 / 2
 
 /** How far off a shape is without a step, as a share of its width, if it has no outline then. */
 export function offWithout({ steps }: Shape, step: number) {
@@ -259,7 +265,7 @@ export function storeOf(
     renderer.state.bindTexture(gl.TEXTURE_2D, which, gl.TEXTURE0 + unit)
   }
   let rows = 0
-  const room = roomIn(limit)
+  const room = roomIn(0)
   const shapes: Inner[] = []
   const readerOf = reader()
   // Steps that nothing uses, the longest unused first.
@@ -327,11 +333,12 @@ export function storeOf(
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
+    /** Bytes that the room takes on the card. */
+    size: () => line * rows,
     /** Bytes in use, and bytes sent so far. */
     used: 0,
     sent: 0,
     add,
-    expect,
     ask,
     remove,
     use,
@@ -428,10 +435,6 @@ export function storeOf(
     held = 0,
     // For how many answers in a row the views have needed a little too much.
     over = 0
-  // Bytes of all steps of all shapes.
-  let whole = 0
-  // The same of shapes that are still to come (`expect`).
-  let expected = 0
   let away = 0,
     starved = false,
     // What the reader had told when there was no room.
@@ -458,6 +461,15 @@ export function storeOf(
     if (old) gl.deleteTexture(old)
     texture = next
     rows = to
+    room.grow(to)
+  }
+  /** Makes the room larger, if it may be. */
+  function widen() {
+    if (rows >= limit) return false
+    // What is still to be laid out has its place in the old one.
+    lay()
+    resize(Math.min(limit, rows + Math.ceil(grows * limit)))
+    return true
   }
   function give(shape: Inner, i: number) {
     if (shape.place[i] < 0) return
@@ -555,15 +567,20 @@ export function storeOf(
   /**
    * Has the steps go that would be next, until there is some room for what comes. A step that goes
    * makes every view choose anew, so whoever does that anyway calls this. Then the picture after it
-   * takes in what has come without anything having to go. No more goes than would for that.
+   * takes in what has come without anything having to go. No more goes than would for that. Where
+   * the room can still grow it does so here as well, rather than in the middle of what comes.
    */
   function makeRoom() {
     if (!store.reader) return
     const enough = Math.min(ahead, aheadOf * line * limit)
+    if (rows < easily * limit) {
+      if (16 * room.open() < enough) widen()
+      return
+    }
     const until = performance.now() + 1
     while (16 * room.open() < enough && performance.now() < until) {
-      const name = oldest(hard)
-      if (name === undefined) return
+      const name = oldest(rows < limit ? 0 : hard)
+      if (name === undefined) return void widen()
       drop(name)
     }
   }
@@ -638,13 +655,14 @@ export function storeOf(
     const texels = texelsOf(shape, i)
     let at = room.take(texels)
     while (at === undefined) {
-      const name = oldest()
+      // Only what is of no use goes for as long as there can be more room. Without a reader
+      // nobody tells what that is.
+      const easy = rows < (store.reader ? easily * limit : limit)
+      const name = easy ? undefined : oldest(rows < limit ? 0 : 2)
       if (name !== undefined) drop(name)
-      else if (!dropWhole()) return false
+      else if (!widen() && !dropWhole()) return false
       at = room.take(texels)
     }
-    if (room.rows() > rows) lay()
-    while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
     shape.place[i] = at / 4
     store.reader?.moved(shape, i)
     store.used += 16 * room.size(texels)
@@ -996,27 +1014,13 @@ export function storeOf(
       return sum
     }
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
-    const many = shape.top.length,
-      before = needed
+    const many = shape.top.length
     needed += sizeOf(0, many)
-    // As large at once as all of it may need. To grow later would mean to copy it in the
-    // middle of a walk.
-    const mine = needed - before + bytes.reduce((a, b) => a + b, 0)
-    whole += mine
-    expected = Math.max(0, expected - mine)
-    let high = rows
-    while (high < limit && high * line < whole + expected) high *= 2
-    lay()
-    if (high > rows) resize(Math.min(limit, high))
     await ready
     const simplest = (await shape.read(-1)) as Piece[]
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
-  }
-  /** Shapes with so many bytes come later, and may find the room for them then. */
-  function expect(bytes: number) {
-    expected += bytes
   }
   /** Give back all that a shape has. It must not be drawn any more. */
   function remove(shape: Shape) {
@@ -1026,7 +1030,6 @@ export function storeOf(
     worst = undefined
     gappy.delete(mine)
     mine.lean = undefined
-    whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
     for (const one of coming) if (one.shape === mine) one.gone = true
@@ -1046,7 +1049,6 @@ export function storeOf(
       if (mine.taker[i] < 0) {
         const size = 16 * room.size(texelsOf(mine, i))
         needed -= size
-        whole -= size
       }
       give(mine, i)
     }
@@ -1452,7 +1454,7 @@ export function storeOf(
     }
     return store.sent - before
   }
-  resize(Math.min(limit, 512))
+  resize(probe?.roomy ? limit : Math.ceil(begins * limit))
   return store
 }
 export type Store = ReturnType<typeof storeOf>
