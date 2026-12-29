@@ -1554,7 +1554,7 @@ export async function world(
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     reached(v)
     if (here !== last) {
-      stills = 0
+      stills = pictures = 0
       since = performance.now()
       smooth = undefined
       shown = !lens
@@ -1579,6 +1579,7 @@ export async function world(
       return
     }
     draw(...now)
+    pictures++
     if (!lens && !probe?.unforeseen) void seeWhole({ ...v }, here).catch(() => {})
     if (!shown) {
       joined?.store()?.load(64e6)
@@ -1611,6 +1612,8 @@ export async function world(
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
   let looking = false,
+    // How many have been drawn from here.
+    pictures = 0,
     looks = 0,
     seenFrom = ''
   /**
@@ -1618,8 +1621,8 @@ export async function world(
    * Where a list tells that beforehand it comes first, and this is for what it lacks.
    */
   async function seeWhole(v: View, here: string) {
-    if (!shared || !library || !joined || looking || seenFrom === here || stills < 3 || !isOpen) return
-    if ((awaited && !awaited.there) || !joined.told()?.missed) return
+    if (!shared || !library || !joined || looking || seenFrom === here || pictures < 3 || !isOpen) return
+    if ((awaited && !awaited.there) || !(joined.told()?.missed || probe?.seenThrough)) return
     looking = true
     try {
       if (nearest(knownPlaces, v)) await library.free()

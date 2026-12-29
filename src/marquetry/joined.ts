@@ -3108,19 +3108,20 @@ export function* joining(
      */
     async foresee(): Promise<Needed | undefined> {
       const last = views?.eye.shows?.last
-      if (!last || !card || !visitor || !store) return
-      const slope = slopeFor(visitor)
-      const { bits } = all.showing(visitor.layers)
-      const depths = await depthsOf(card.device, last)
-      const view = new T.Matrix4().fromArray(depths.view),
-        seen = new T.Matrix4().fromArray(depths.projection).multiply(view)
+      if (!card || !walker || !store || !(last || probe?.seenThrough)) return
+      const slope = slopeFor(walker)
+      const { bits } = all.showing(walker.layers)
+      const depths = probe?.seenThrough ? undefined : await depthsOf(card.device, last!)
+      const { matrixWorldInverse, projectionMatrix } = walker
+      const view = new T.Matrix4().fromArray(depths?.view ?? matrixWorldInverse.elements),
+        seen = new T.Matrix4().fromArray(depths?.projection ?? projectionMatrix.elements).multiply(view)
       const sides = new T.Frustum()
         .setFromProjectionMatrix(seen)
         .planes.flatMap(({ normal, constant }) => [...normal.toArray(), constant])
       const eye = new T.Vector3().setFromMatrixPosition(view.invert()).toArray()
       const data = (table.value as T.DataTexture).image.data as Float32Array
       const found = await inTurns(
-        foreseen(rowsOf, data, { sides, eye, slope, shown: bits, sees: seer(depths) }),
+        foreseen(rowsOf, data, { sides, eye, slope, shown: bits, sees: depths && seer(depths) }),
         4,
       )
       return found.flatMap(([{ source, state }, steps, much]): Needed => {

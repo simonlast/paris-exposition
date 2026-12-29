@@ -28,6 +28,8 @@ export function textsIn(code, name = 'some.ts') {
 /** The same for all of src, file by file. */
 export const shaderTexts = (root) =>
   globSync('src/**/*.ts', { cwd: root })
+    // This one only reads a picture back, and is not among those that are made ahead.
+    .filter((name) => !/marquetry\/foreseen\.ts$/.test(name))
     .sort()
     .map((name) => [name, textsIn(readFileSync(join(root, name), 'utf8'), name)])
     .filter(([, texts]) => texts.length)

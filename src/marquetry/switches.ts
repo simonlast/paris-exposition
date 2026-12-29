@@ -18,6 +18,8 @@ export interface Switches {
   uncommon?: boolean
   /** What somebody sees who comes to a stand is asked for step by step, and not all at once (foreseen.ts). */
   unforeseen?: boolean
+  /** The same, but as if nothing hid anything, for a page without a card. */
+  seenThrough?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

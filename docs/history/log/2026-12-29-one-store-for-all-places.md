@@ -23,6 +23,25 @@ The time after laying in is mostly unpacking, with one reader. A Mac mini has fo
 
 **Tried before it.** The blocks of the library in the order of what most places need: one place of three was whole 3.4 s sooner, Moser not at all. Everything but the view waits after a leap: nothing. Both are out.
 
-**Still open.** How it looks and how long it takes in the scene on the Mac mini. Places on no list, such as Moser's own standpoint: a net of points looking all round.
+**Still open.** How it looks and how long it takes in the scene on the Mac mini. Places on no list: see below.
 
 **Lists of the points round Moser were a third to a half too large.** From the ninth view on each held 40 to 50 MB of shapes over 100 m away, also behind the eye. The page that makes the lists goes from point to point in steps of 5 m, took that for a walk and asked for what lies a second ahead, and that view stayed for good. `placesPage.js` now looks nowhere ahead, and in the scene that view ends once a visitor stands still. In the 72 lists, whatever all of them had with the same mark and none of the first eight had is taken out: a view in the middle holds 48 MB, all 80 together 154 for 199. New lists from the Mac mini would be cleaner still.
+
+## Any place, without a list
+
+A net of points over the whole fair would take the Mac mini 13 to 50 hours, and every release changes shapes. But where each step of a shape belongs and how much it mends is known from the start. So `foreseen.ts` goes through all copies in the scene once somebody has come to a stand, takes every step that the eye misses, down to the finest, and leaves out what stands behind the rough forms of the first picture there. For that it reads back how far one sees in each square of that picture. The list goes to the same store, which now holds every piece of the library (`tools/commons.mjs`): 1,846 MB in 299 files, 83 s to write, 3 minutes the first time. What no list names lies in the last files, in parts of 12 KB, with an index of its own (3.4 MB) that comes behind the door.
+
+**Counted** for views at Moser and by the pool, all steps down to the finest, each piece alone:
+
+|                                                   | MB        |
+| ------------------------------------------------- | --------- |
+| in view, as if nothing hid anything               | 23 to 139 |
+| of that really seen, by the lists of the Mac mini | 10 to 35  |
+
+That is why hiding counts more than any order. The card alone tells only the next finer step of what is there, so before this a new place came in ten rounds.
+
+**Seen** in software: in a small scene with a wall it names what stands before and beside it, 9 of 59 steps of what stands behind it, and nothing behind the eye, in 21 ms. In the whole fair, without drawing and as if nothing hid anything, at a place on no list, it named 578 shapes with 14,975 steps. Afterwards none was left. **Not seen:** how long it takes on a card, and how well the rough forms hide in the fair itself.
+
+**Found on the way:** `visitor` in `joined.ts` is the first camera that ever draws, and in the fair that is the sun's. So `expect` measures what is missing at a place ahead with the wrong lens, seven times too coarse. Left as it is until it can be timed by itself.
+
+Switch: `renderProbe.unforeseen` asks step by step as before.

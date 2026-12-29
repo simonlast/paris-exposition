@@ -102,9 +102,7 @@ export async function commonsFiles(library, places, files, folder, whole = true)
   for (const one of all) for (const by of one.places.values()) by.sort((a, b) => a - b)
   const fileOf = ({ sum }) => join(folder, 'pieces', `${sum}.bin`)
   const jobs = all.flatMap((one) => {
-    const wanted = one.every
-      ? byStep(one.pieces)
-      : [...one.places.keys()].sort((a, b) => a - b)
+    const wanted = one.every ? byStep(one.pieces) : [...one.places.keys()].sort((a, b) => a - b)
     if (existsSync(fileOf(one))) {
       const has = new Set(contents(fileOf(one)).map(([i]) => i))
       if (wanted.every((i) => has.has(i))) return []
@@ -188,6 +186,10 @@ export async function commonsFiles(library, places, files, folder, whole = true)
   }
   const now = new Set([index, rest, ...made, join(folder, 'pieces')])
   for (const name of readdirSync(folder)) if (!now.has(join(folder, name))) rmSync(join(folder, name))
+  // A shape that has changed leaves its pieces behind, some hundred MB with every release.
+  const used = new Set(all.map(({ sum }) => `${sum}.bin`))
+  for (const name of readdirSync(join(folder, 'pieces')))
+    if (!used.has(name)) rmSync(join(folder, 'pieces', name))
   console.log(
     `commons: ${listed} shapes on lists, ${all.length} in all, ${(sum / 1e6).toFixed(0)} MB in ${made.length} files, ${Math.round((Date.now() - begun) / 1000)} s`,
   )
