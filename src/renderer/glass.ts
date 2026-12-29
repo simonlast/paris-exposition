@@ -712,6 +712,8 @@ export type WindowUpdate = {
   opening?: boolean
   /** The eye has leapt and its picture is still rough. Only windows without a mirror get one. */
   landing?: boolean
+  /** Nobody sees it, and nothing may be fetched for it. */
+  quiet?: boolean
   hidden?: (box: T.Box3) => boolean
 }
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
@@ -847,7 +849,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
-    const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
+    const { renderer, eye, frustum, light, still, anew, opening, landing, quiet, hidden } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
@@ -967,8 +969,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // One small thing at a time, unless the eye rests.
     let room = opening || still ? 0 : rests ? 2 : 1
     const crowded = must.length > 0 && !rests
-    if (!still) street.ask(light, from, frame)
-    const next = still ? undefined : street.due(light, from)
+    if (!still && !quiet) street.ask(light, from, frame)
+    const next = still || quiet ? undefined : street.due(light, from)
     if (
       next !== undefined &&
       room &&

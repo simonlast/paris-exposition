@@ -321,6 +321,8 @@ export function storeOf(
     burdened: false,
     /** Whether a new place still comes. What it lacks goes before the gaps that have too much drawn. */
     arriving: false,
+    /** Whether nobody is heard, as in a picture that is only drawn to have everything on the card. */
+    quiet: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -1055,7 +1057,7 @@ export function storeOf(
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
-    if (gone || store.deaf.has(who)) return
+    if (gone || store.quiet || store.deaf.has(who)) return
     if (state[step]) {
       // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
       // it can't be drawn before it is there, so it comes no later than that. What a place is known

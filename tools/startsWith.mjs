@@ -34,8 +34,11 @@ const beside = [
   ...['stone-scans.webp', 'plaster-scan.webp'].map((name) => 'south/' + name),
 ]
 
-/** Of all these, what the page needs only once it has built for a while: the houses of the city and the flags. */
-const behind = /\/(houses|cloth)[-.]/
+/**
+ * Of all these, what the page needs only once it has built for a while: the houses of the city, the flags,
+ * and the scans of the walls (src/renderer/facadeLater.ts), beside `packed.behind`.
+ */
+const behind = /\/(houses|cloth|facade|facade-relief|stone-scans|plaster-scan)[-.]/
 
 /** The modules that an ordinary visit runs, and the other files that it asks for, at once and next. */
 export function startOf(bundle) {
@@ -86,10 +89,11 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // This tells where the soft light around the visitor lies, which can only be asked for then. Its home answers to
 // the site alone (src/light/name.ts).
 const light = softLight.air?.endsWith('.light') ? [softLight.home + softLight.air] : []
-/** For the head of the page. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
-const script = (first, next, scene, trees, views) => {
-  const soon = JSON.stringify(scene.filter((url) => !behind.test(url)))
-  const later = JSON.stringify(scene.filter((url) => behind.test(url)))
+/** For the head of the page. `late` is what of the scene is needed later. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
+const script = (first, next, scene, late, trees, views) => {
+  const waits = (url) => behind.test(url) || late.includes(url)
+  const soon = JSON.stringify(scene.filter((url) => !waits(url)))
+  const later = JSON.stringify(scene.filter(waits))
   return `{
       live = fetch('./release.json?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(1500) }).catch(() => {})
       const ask = (names, priority = 'low') => names.map((name) => fetch(name, { priority }).then((file) => file.arrayBuffer()).catch(() => {}))
@@ -141,6 +145,7 @@ export function startsWith(contents) {
         if (!bundle) return
         const { modules, first, next } = startOf(bundle)
         const scene = sceneIn(bundle, contents())
+        const late = [...packed.behind].map((path) => addressIn(bundle, path))
         const trees = packed.trees ? [addressIn(bundle, packed.trees)] : []
         return [
           // Behind the poster, as a browser counts these as less urgent.
@@ -153,7 +158,7 @@ export function startsWith(contents) {
             })),
           {
             tag: 'script',
-            children: script(first, next, scene, trees, viewsIn(bundle)),
+            children: script(first, next, scene, late, trees, viewsIn(bundle)),
             injectTo: 'head',
           },
         ]

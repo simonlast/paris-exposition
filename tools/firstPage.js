@@ -1,8 +1,9 @@
 // Opens the fair as for a visitor and tells which steps of which shapes were there when the
-// curtain could rise, and are needed for that, and which pictures it waited for in full. What else had come by then is not in the list, as
+// curtain could rise, and are needed for that, and which pictures it waited for in full or asked for in their small version. What else had come by then is not in the list, as
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
+import { ofFarStatue } from '/tools/farStatues.js'
 
 export async function handOver() {
   const none = () => {}
@@ -155,5 +156,11 @@ async function listOf(probe, begun, most) {
     .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse), one])
     .filter(([where, steps]) => where !== undefined && steps.length)
     .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
-  return { steps, pictures: [...askedFirst].sort(), halved: Object.fromEntries([...halvedFirst].sort()) }
+  const { askedSmall } = await import('/src/loading/smallPictures.ts')
+  return {
+    steps,
+    pictures: [...askedFirst].sort(),
+    halved: Object.fromEntries([...halvedFirst].sort()),
+    small: [...askedSmall].filter((name) => !ofFarStatue(name)).sort(),
+  }
 }

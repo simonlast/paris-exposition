@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { halfFiles } from './halfFiles.mjs'
 import { apart, nameAway } from './home.mjs'
+import { firstThings } from './leanFiles.mjs'
 import { outlineFile } from './outlineFile.mjs'
 import { opening } from './packedFiles.mjs'
 import { roughShade } from './roughShade.mjs'
@@ -93,8 +94,11 @@ export const firstMark = () =>
     [
       'src/marquetry/chooser.ts',
       'src/marquetry/drawn.ts',
+      'src/marquetry/once.ts',
       'tools/drawnFile.mjs',
+      'tools/togetherFile.mjs',
       'tools/door.mjs',
+      'tools/farStatues.js',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
       'tools/shown.mjs',
@@ -268,11 +272,14 @@ export function library() {
       // would look for plants that are not among them.
       const own = !near || (laidOut() && unchanged(cutFrom()))
       const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
-      const lean = lists.map(({ file, jobs }) => ({
+      const lean = firstThings(join(folder, 'lean'), lists).map(({ file, ...told }) => ({
         file: 'lean/' + file,
-        jobs,
+        ...told,
       }))
-      for (const { file } of lean) opening.scene.add(join(folder, file))
+      for (const { file, first } of lean) {
+        opening.scene.add(join(folder, file))
+        if (!first) opening.behind.add(join(folder, file))
+      }
       const halves = first && (await halfFiles(join(folder, files[0]), firstNeeds('late'), early))
       const names = files.map((file) => join(folder, file))
       if (halves) names[0] = halves[0]
