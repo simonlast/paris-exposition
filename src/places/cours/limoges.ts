@@ -1063,7 +1063,7 @@ export function limogesGarden() {
       // Bay in a ball broader than high: the sprigs stand up and add a hand above it. A47895S, A45563S.
       profile.push([0.36 * Math.sin(a) ** 0.7, 1.34 - 0.12 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.3, true, 0.36)
+    shorn(u, 0.04, v, profile, 0, true, 0.42)
   }
   // Leaves over the pot by the café's door.
   grow(
