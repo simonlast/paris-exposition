@@ -10,6 +10,7 @@ import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
 import { startsAgain, treadsLightly } from './fallen.ts'
+import { keepLog } from './logbook.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -57,7 +58,12 @@ declare global {
   var hung: (() => void) | undefined
 }
 
-treadsLightly()
+// Before anybody asks for a card, and before the page takes the computer for a smaller one.
+const log = keepLog(
+  () =>
+    `${canvas.width}x${canvas.height} at ${[view.x, view.y, view.z].map((n) => n.toFixed(1)).join(',')}, looks ${Math.round(view.yaw)}`,
+)
+if (treadsLightly()) log.event('asks for less, as the card has stopped in the last hour')
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
@@ -407,6 +413,7 @@ function frame(time: number) {
     return
   }
   pictures.then(undefined)
+  log.picture(time)
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
@@ -633,7 +640,11 @@ function displayError(text: string) {
 }
 // Start again where the visitor stands, unless it was lost a moment ago as well.
 canvas.addEventListener('webglcontextlost', () => {
-  if (!startsAgain())
+  const again = startsAgain()
+  log.fell(
+    again ? 'the card is gone, the page starts again by itself' : 'the card is gone for the second time',
+  )
+  if (!again)
     return displayError(
       'The graphics card stopped twice. Reload the page with the button of the browser to start again.',
     )
@@ -674,6 +685,7 @@ function open() {
   el('load').hidden = true
   ready = true
   poster.classList.add('ready')
+  log.event('open, may enter')
   if (called) enter()
 }
 again(() => import('./world'))
@@ -709,12 +721,14 @@ again(() => import('./world'))
       begun = performance.now()
     }
     draw = scene
+    log.event('scene made')
     frame(performance.now())
     open()
   })
   .catch((e) => {
     console.error(e)
     const none = e instanceof Error && e.message === noWebGPU
+    log.fell(`the start failed: ${e instanceof Error ? e.message : e}${e?.cause ? ` (${e.cause})` : ''}`)
     if (none && goOld()) return
     if (!none && startsAgain()) return location.reload()
     displayError(
