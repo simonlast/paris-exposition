@@ -264,6 +264,8 @@ export function library() {
             readFileSync(join(folder, files[0])),
             join(folder, 'places'),
             files.map((file) => join(folder, file)),
+            undefined,
+            first && firstNeeds('steps'),
           )
       mkdirSync(join(folder, 'outlines'), { recursive: true })
       const outlines = await outlineFile(

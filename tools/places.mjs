@@ -89,9 +89,10 @@ async function allFiles(jobs, about) {
 /**
  * Writes a file for each place into `folder`, for the library whose first file is `start`. `files`
  * has the paths of all. Without it no place has its shapes in a file. With `there`, the
- * names of files that need not be made again, all others have one.
+ * names of files that need not be made again, all others have one. `held` is what the first view has,
+ * as makeFirst.mjs lists it.
  */
-export async function placeFiles(start, folder, files, there) {
+export async function placeFiles(start, folder, files, there, held = []) {
   if (!existsSync(kept)) return []
   const library = await openLibrary(async () => new Uint8Array(gunzipSync(start)))
   const { marks, places } = JSON.parse(gunzipSync(readFileSync(kept)))
@@ -140,9 +141,13 @@ export async function placeFiles(start, folder, files, there) {
     }
     made.push(one)
   }
-  // What most of them need comes to every visitor behind the door.
+  // What most of them need comes to every visitor behind the door, but for what the door's view had.
+  const before = held.flatMap(([, steps, mark]) => {
+    const where = mark && library.where(mark)
+    return where ? [[where, steps]] : []
+  })
   made.stock = join(folder, 'stock.json')
-  writeFileSync(made.stock, JSON.stringify(sharedBy(library, needs)))
+  writeFileSync(made.stock, JSON.stringify(sharedBy(library, needs, before)))
   const now = new Set([made.stock, ...made.flatMap(({ file, steps }) => [file, steps])])
   for (const name of readdirSync(folder)) if (!now.has(join(folder, name))) rmSync(join(folder, name))
   if (jobs.length) await allFiles(jobs, { files })

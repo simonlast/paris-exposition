@@ -18,6 +18,8 @@
 
 - It serves places on no list as well. With all places within 15 m taken off the lists, one of them lacks 3 MB (middle) and 8 (nine in ten) after 200 MB.
 
+The view at the gate has 1,250 shapes already, in pieces that stand alone. Left out of the order wherever nothing finer is written against them, they make room for the rest: 75 MB then bring what else took 100 (a place lacks 11 / 19 MB after them, not 14 / 24).
+
 **Change.** `sharedBy` ([larder.ts](../../../src/marquetry/larder.ts)) puts the blocks in order when the site is built: by how many places miss each, and how much. The page brings them from the moment the door opens, on 24 requests at a time while nobody asks for anything and on 4 beside what the surroundings ask for, but none for 3 s after somebody sets out or while the file of a place comes. It is the same line and the same room on the disk as before, only another order. `renderProbe.unstocked = true` has the old one.
 
 **Checked.** Unit tests; and a page with only the readers, against a library served at 100 Mbit/s and 40 ms away: 103 MB in 12 s, in the right order.
