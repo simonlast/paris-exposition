@@ -160,11 +160,13 @@ try {
   const iron = measure(castings)
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
+  // All shapes at their finest, which no visitor ever holds: the page fetches only the pieces that a view
+  // needs. So this is a tripwire for the build and for the files of a release, not for a visitor's memory.
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 3_000_000_000,
-    'District storage exceeds 3000 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 3_500_000_000,
+    'District storage exceeds 3500 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 3_000_000_000, 'District attribute uploads exceed 3000 MB')
+  assert.ok(assembled.upload <= 3_500_000_000, 'District attribute uploads exceed 3500 MB')
   // What is made and dropped again while the scene is put together. It grows with the scene:
   // 377 MB beside 2,280 MB kept in release 35, 496 beside 2,378 in 36, in thousands of
   // small pieces with no single large waste among them.

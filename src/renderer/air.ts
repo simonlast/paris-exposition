@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { dotGrain, grainGLSL } from './grain.ts'
 import { waterLevel, skew, drift, railOffset } from '../archive/surveys/bridgeSurvey.ts'
 import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
@@ -194,7 +195,7 @@ export function airLight() {
       mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air') + (traced ? '-bounce' : '')
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
-        Object.assign(s.uniforms, uniforms)
+        Object.assign(s.uniforms, uniforms, { dotGrain })
         // DELZA has its own finer per-vertex daylight integration.
         if (mat instanceof T.MeshStandardMaterial && !key.includes('-daylight')) {
           if (local) {
@@ -243,6 +244,7 @@ export function airLight() {
        if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
        #endif`
         s.fragmentShader =
+          grainGLSL +
           'varying vec3 eyeOffset;\n' +
           airGLSL +
           s.fragmentShader

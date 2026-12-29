@@ -68,7 +68,7 @@ const outlived = 0.5
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
-const pace = { mirror: 4, street: 2, crowded: 8, landing: 6 }
+const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
@@ -83,7 +83,13 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // Only what one thing hides behind another is missing then, and the grain grows coarser. This
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
-const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 6, gone: 0.18 } }
+const lag = {
+  small: { missing: 12, gone: 0.12 },
+  large: { missing: 6, gone: 0.18 },
+  // Silvered glass that looks large sends back all of the light, so there every missing dot shows. It
+  // is drawn anew at nearly every step, but only for whoever stands right before it.
+  silver: { missing: 1, gone: 0.02 },
+}
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
 // what is wrong in it is as faint. So there a window may lag by up to these times as much.
 const faint = { missing: 4, gone: 2 }
@@ -187,8 +193,9 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   vec3 straight=reflect(sight,n);
   vec4 a=project*vec4(from,1.),b=project*vec4(straight,0.),flat14=a+14.*b,bent=project*vec4(from+ray*14.,1.);
   vec3 first=a.xyz/max(a.w,1e-4)*.5+.5,last=b.xyz/max(b.w,1e-4)*.5+.5;
-  float many=clamp(ceil(length((last.xy-first.xy)*part.xy/part.zw)*.4),1.,32.);
-  float thick=1.5*abs(last.z-first.z)/many,before=0.,beside=1.,met=-1.;
+  // Half dots between the two.
+  float apart=length((last.xy-first.xy)*part.xy/part.zw),many=clamp(ceil(apart*.4),1.,32.);
+  float stride=abs(last.z-first.z)/many,before=0.,beside=1.,met=-1.;
   bool hidden=false;
   for(int i=1;i<=32;i++){
     if(float(i)>many) break;
@@ -201,12 +208,21 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
       if(p.z<deep(p.xy)) before=m; else far=m;
     }
     p=mix(first,last,far);
-    if(p.z-deep(p.xy)<thick){ met=far; break; }
-    if(!hidden) beside=before;
+    // A ray that meets something comes upon it gently. Far behind it at once, it has passed its edge.
+    // With a whole stride allowed, houses grew over the sky beside them until the next picture.
+    if(p.z-deep(p.xy)<.04*stride+.03*abs(last.z-p.z)){ met=far; break; }
+    // The last dots before the edge already hold some of the thing itself. Taken from there, a
+    // dark house grew over the sky with every step.
+    if(!hidden) beside=max(0.,before-5./max(apart,1e-3));
     hidden=true; before=k;
   }
   // What stands behind that edge isn't in the picture. What shows next to it is the best guess.
   if(met<0.) met=hidden?beside:1.;
+  // An edge of something nearer that ends right here has mixed its colour in, and would be left as a
+  // hair where that thing stood.
+  float off=min(3.,.5*apart)/max(apart,1e-3),here=deep(mix(first,last,met).xy),slack=.03*abs(1.-here)+1e-5;
+  if(here-deep(mix(first,last,met+off).xy)>slack) met-=off;
+  else if(here-deep(mix(first,last,met-off).xy)>slack) met+=off;
   vec2 seen=mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w);
   vec2 rim=min(seen,1.-seen)*part.xy/part.zw;
   has=smoothstep(-6.,0.,min(rim.x,rim.y));
@@ -712,8 +728,6 @@ export type WindowUpdate = {
   opening?: boolean
   /** The eye has leapt and its picture is still rough. Only windows without a mirror get one. */
   landing?: boolean
-  /** Nobody sees it, and nothing may be fetched for it. */
-  quiet?: boolean
   hidden?: (box: T.Box3) => boolean
 }
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
@@ -834,6 +848,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     box: T.Box2
     pixels: number
     must: boolean
+    /** It is large and silvered, and what it holds only lags behind the eye. */
+    turn: boolean
     /** How far its picture is off, in pixels or so. */
     wrong: number
     parts: T.Box2[]
@@ -843,13 +859,13 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // The half of a picture of the street that is drawn in this frame.
     half: number | undefined,
     // Frames since the last small mirror, and since the last picture of the street.
-    since = { mirror: 0, street: 0, landing: 0 },
+    since = { mirror: 0, street: 0, landing: 0, silver: 0 },
     left = false
   const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
-    const { renderer, eye, frustum, light, still, anew, opening, landing, quiet, hidden } = update
+    const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
@@ -857,6 +873,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     half = undefined
     since.mirror++
     since.street++
+    since.silver++
     const { width, height } = renderer.domElement
     const from = place.setFromMatrixPosition(eye.matrixWorld).clone(),
       lens = eye.projectionMatrix.elements
@@ -917,7 +934,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
       // where a pane has come nearer to the edge, so it is drawn again once the eye has
       // turned a little, or rests.
-      const small = (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
+      const silver = s.coat && across > plain.coat
+      const small = !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
       // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
       // far away see hardly anything of a step.
       const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
@@ -925,7 +943,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const shift = tall / Math.max(near, 1e-3)
       // And how far the nearest of it against the farthest, which its depth can't make good.
       const parted = apart(tall, near)
-      const lagging = lags(s, panes, from, moved, lens[5], small ? lag.small : lag.large)
+      const lagging = lags(
+        s,
+        panes,
+        from,
+        moved,
+        lens[5],
+        lag[small ? 'small' : silver ? 'silver' : 'large'],
+      )
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
@@ -953,6 +978,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         small,
         box: part,
         pixels: w * h,
+        // Its picture only lags. Drawn all at every step, two signs took 1.9 ms of each frame.
+        turn: !rests && !still && silver && kept && panes.every((p) => s.shows.has(p)),
         must: still || !small || (!fresh && across > plain[glassy]),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
@@ -961,7 +988,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     }
     const byNeed = (a: Job, b: Job) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5
     const waiting = jobs.filter((j) => !j.must).sort(byNeed)
-    const large = jobs.filter((j) => j.must).sort(byNeed)
+    // Silvered ones take turns, the one that is furthest off first.
+    const [worst] = jobs.filter((j) => j.turn).sort(byNeed)
+    const silver = since.silver >= pace.silver ? worst : undefined
+    if (silver) since.silver = 0
+    const large = jobs.filter((j) => j.must && (!j.turn || j === silver)).sort(byNeed)
     const must = large.slice(0, still ? Infinity : atOnce)
     // Until its turn comes a large one shows the street where it has nothing of its own.
     for (const { s, panes } of large.slice(must.length))
@@ -969,8 +1000,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // One small thing at a time, unless the eye rests.
     let room = opening || still ? 0 : rests ? 2 : 1
     const crowded = must.length > 0 && !rests
-    if (!still && !quiet) street.ask(light, from, frame)
-    const next = still || quiet ? undefined : street.due(light, from)
+    if (!still) street.ask(light, from, frame)
+    const next = still ? undefined : street.due(light, from)
     if (
       next !== undefined &&
       room &&

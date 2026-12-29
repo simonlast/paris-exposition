@@ -46,6 +46,10 @@ The page draws with it at `?air=<name>`.
 
 `[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` lays the finest cells of those squares of run OTHER over the older trace, so a better corner needs no new trace of the fair.
 
+`[lay air of RUN]` lays the small cells of a second trace of some squares over the light that `src/baked/softLight.json` names. A cell on a wall that stands aslant to the grid can by chance be asked only behind the wall. On Pomone's garden side (A45587S) four such cells held a thirtieth of the light of those over and under them, and each was a round dark spot of 60 cm on smooth plaster. A second trace alone cleared those and made a new one. But chance strikes one trace, and true shade shows in both: so the second counts, except where the first is over a stop brighter (`both`).
+
+**Do not mend such cells from their neighbours.** That was tried on 28 December 2026: a dark cell between two bright ones of the same wall took their light. It cleared Pomone, but held against seven squares traced afresh, half of the 2,400 cells it changed became more than a stop and a half too bright. They were rightly dark, under sills, cornices and shelves.
+
 ## In rooms
 
 Rooms keep the few points of their own bake, except those named in `traced` in `src/renderer/bounce.ts`: so far only the Polish painted hall. The points there left its frieze and ceiling black, the cells fill them. All 45 rooms were drawn both ways on 27 December. Where a wall is thinner than a cell of half a metre, the day from behind it comes through in patches (Lalique's rooms, Pomone, the church, and as pale smudges under the ceiling of the Hall of Algeria), so those are worse with the cells. Look at a room both ways before naming it, and trace its square with this version of `air.py`, which asks indoor cells more often.

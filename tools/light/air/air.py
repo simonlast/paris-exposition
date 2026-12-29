@@ -3,6 +3,7 @@
     python3 tools/light/air/air.py squares <eyes.npy>                                  the squares, one a line
     python3 tools/light/air/air.py <eyes.npy> <file.npz> --square=<x>,<z>,<side>        one of them
     python3 tools/light/air/air.py join <folder of the page> <file.npz> ...             the two files of the page
+    python3 tools/light/air/air.py lay <folder of the page> <NAME.light> <its other file> <file.npz> ...  a second trace over the first
     python3 tools/light/air/air.py finest <out.npz> <file.npz>                          the finest cells of a square
 
 A cell says how much light comes from all sides and where most of it comes from, so that everything takes what falls
@@ -319,6 +320,78 @@ def bytes_of(a):
     return (a - np.median(before, 0).astype('i2')).astype('u1').tobytes()
 
 
+def unpacked(data, wide, high, deep):
+    """Undoes `bytes_of`. All cells of one x + y + z only need those of the sum before."""
+    given = np.frombuffer(data, 'u1').reshape(8, deep, high, wide)
+    z, y, x = (a.ravel() for a in np.indices((deep, high, wide)))
+    order = np.argsort(x + y + z, kind='stable')
+    cuts = np.searchsorted((x + y + z)[order], np.arange(wide + high + deep - 1))
+    out = np.zeros((8, deep + 1, high + 1, wide + 1), 'u1')
+    for k in np.split(order, cuts[1:]):
+        a, b, c = z[k], y[k], x[k]
+        before = np.sort(np.stack([out[:, a + 1, b + 1, c], out[:, a + 1, b, c + 1], out[:, a, b + 1, c + 1]]), 0)
+        out[:, a + 1, b + 1, c + 1] = given[:, a, b, c] + before[1]
+    return (out[:, 1:, 1:, 1:].transpose(3, 2, 1, 0) / STEPS).astype('f4')
+
+
+def both(old, new, most=21):
+    """Two traces of the same cells. A cell on a wall that stands aslant can by chance be asked only behind it, in a
+    dark room. It is then up to thirty times too dark and shows as a round spot (four on Pomone, A45587S). Chance
+    strikes one trace and true shade shows in both. So the second counts, but where the first is over a stop
+    brighter that one does."""
+    known = new[..., 3] > 0
+    first = ~known | (old[..., 3] > 0) & (old[..., 0].astype('i4') > new[..., 0].astype('i4') + most)
+    return np.where(first[..., None], old, new)
+
+
+def lay(folder, start, store, *files):
+    """The two files of the page once more, with the small cells of a second trace of some squares over them."""
+    whole = gzip.decompress(open(start, 'rb').read())
+    long = int.from_bytes(whole[:4], 'little')
+    head = json.loads(whole[4:4 + long])
+    data = open(store, 'rb').read()
+    packed = {(level, i, j): data[a:b] for level, i, j, a, b in head['blocks']}
+    with Pool() as pool:
+        parts = pool.map(cleaned, files)
+    open_, changed = {}, 0
+    for p in parts:
+        for level in (0, 1):
+            a, (x, z, _) = p[f'level{level}'], p['at'] / CELLS[level]
+            for i in range(len(a)):
+                for j in range(0, len(a), BLOCK // 4):
+                    n = BLOCK // 4
+                    u, w = int(x) + i, int(z) + j
+                    name = (level, u // BLOCK, w // BLOCK)
+                    if name not in packed:
+                        continue
+                    if name not in open_:
+                        open_[name] = np.round(unpacked(gzip.decompress(packed[name]), BLOCK, BLOCK, BLOCK) * STEPS).astype('u1')
+                    here = open_[name][u % BLOCK, :, w % BLOCK:w % BLOCK + n]
+                    new = rounded(both(here / STEPS * 255, a[i, :, j:j + n] / STEPS * 255))
+                    changed += int((new != here).any(-1).sum())
+                    here[:] = new
+    out, blocks = bytearray(), []
+    for level, i, j, *_ in head['blocks']:
+        name = (level, i, j)
+        one = gzip.compress(bytes_of(open_[name]), 9, mtime=0) if name in open_ else packed[name]
+        blocks.append([level, i, j, len(out), len(out) + len(one)])
+        out += one
+    print(f'{len(parts)} squares, {changed} cells changed')
+    os.makedirs(folder, exist_ok=True)
+    file = hashlib.sha256(out).hexdigest()[:20] + '.light'
+    open(f'{folder}/{file}', 'wb').write(out)
+    begin(folder, file, blocks, whole[4 + long:])
+
+
+def begin(folder, file, blocks, widest):
+    """The first file of the page."""
+    head = json.dumps(dict(cells=CELLS, low=LOW, file=file, blocks=blocks), separators=(',', ':')).encode()
+    head += b' ' * (-(4 + len(head)) % 8)
+    with open(f'{folder}/air.gz', 'wb') as out:
+        out.write(gzip.compress(len(head).to_bytes(4, 'little') + head + widest, 9, mtime=0))
+    print('the first file', round(os.path.getsize(f'{folder}/air.gz') / 1e6, 2), 'MB')
+
+
 def cleaned(file):
     p = dict(np.load(file))
     return {k: p[k] if k == 'at' else rounded(smooth((alone if k == 'level0' else filled)(p[k]))) for k in p}
@@ -358,17 +431,15 @@ def join(folder, *files):
                 print(f'{CELLS[level]} m: {len(many)} blocks,', round(sum(b - a for l, *_, a, b in blocks if l == level) / 1e6, 2), 'MB')
     file = hashlib.sha256(open(f'{folder}/air.bin', 'rb').read()).hexdigest()[:20] + '.light'
     os.replace(f'{folder}/air.bin', f'{folder}/{file}')
-    head = json.dumps(dict(cells=CELLS, low=LOW, file=file, blocks=blocks), separators=(',', ':')).encode()
-    head += b' ' * (-(4 + len(head)) % 8)
-    with open(f'{folder}/air.gz', 'wb') as out:
-        out.write(gzip.compress(len(head).to_bytes(4, 'little') + head + bytes_of(all_), 9, mtime=0))
-    print('the first file', round(os.path.getsize(f'{folder}/air.gz') / 1e6, 2), 'MB')
+    begin(folder, file, blocks, bytes_of(all_))
 
 
 if __name__ == '__main__':
     given = [a for a in sys.argv[1:] if not a.startswith('--')]
     if given[0] == 'join':
         join(*given[1:])
+    elif given[0] == 'lay':
+        lay(*given[1:])
     elif given[0] == 'finest':
         # The finest cells of a square alone, to lie on those of an older trace.
         p = np.load(given[2])

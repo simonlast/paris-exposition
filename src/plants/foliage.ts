@@ -50,27 +50,17 @@ export async function grownTrees(url = new URL('./trees.bin', import.meta.url).h
   return { trees, limbs: growLimbs(trees, limbsOf, whole) }
 }
 
-/** The leaves as they are painted. Pavilions need them before the trees are there. */
-export async function leafAtlas() {
-  // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const atlas = await new Pictures().loadAsync('./bridge/foliage.png')
-  atlas.colorSpace = T.SRGBColorSpace
-  return atlas
-}
-
-export async function foliageTexture(
-  renderer: T.WebGLRenderer,
-  growing = grownTrees(),
-  painted = leafAtlas(),
-) {
+export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {
   const loader = new Pictures()
+  // Trilinear filtering keeps narrow leaves stable at grazing angles.
   const [atlas, bark, slopes, plants, grown] = await Promise.all([
-    painted,
+    loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
     growing,
   ])
+  atlas.colorSpace = T.SRGBColorSpace
   return { atlas, bark, slopes, plants, ...grown }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
@@ -293,7 +283,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
         else diffuseColor.rgb*=vec3(.095,.079,.054);
       #else
         // Average the fine cutouts a fraction of a mip earlier in motion.
-        diffuseColor*=texture2D(map,vMapUv,.35);
+        diffuseColor*=texture(map,vMapUv,.35);
       #endif`,
       )
       .replace(

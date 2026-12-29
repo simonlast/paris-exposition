@@ -8,7 +8,7 @@ Every build ships the heavy pavilions ready-made: [shapes.mjs](../tools/shapes.m
 
 Heavy pavilions are built by the workers in [workshop](../src/loading/workshop/index.ts). A job in [jobs.ts](../src/loading/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
 
-Meanwhile `promenade()` in [district.ts](../src/places/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds what needs no trees in seeded order, while those are on their way, and `planted()` the rest. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the others.
+Meanwhile `promenade()` in [district.ts](../src/places/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
 
 Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
 
