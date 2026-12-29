@@ -92,8 +92,8 @@ export interface Switches {
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
-  /** For timing: each step that chooses what is drawn is a pass of its own. Can change any time. */
-  apart?: boolean
+  /** For timing: steps that choose what is drawn share one pass. Can change any time. */
+  shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
