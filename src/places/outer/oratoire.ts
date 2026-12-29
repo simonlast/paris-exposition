@@ -45,8 +45,9 @@ export function oratoire() {
 
 // The plate shows the timber uneven: warm where the bark came off, grey where rain ran, darker at
 // the foot. A grey stain drawn from corner to corner looks like smoke on the wood.
-// Against the plaster in the same shade the logs are 1.22 times as red and .67 times as blue as
-// green (middle of three logs and the gable, A47139), olive rather than honey. Paint above
+// Against the plaster in the same shade the logs are 1.2 times as red and .68 times as blue as
+// green (A47139), olive rather than honey; so is what the walk shows, measured on its picture, for
+// the finish itself warms the paint. Paint above
 // .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
@@ -58,13 +59,13 @@ function aged(f: Form) {
     const broad = step(0.36, 0.64, cloud(u * 0.9, y * 0.7 + 4)),
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
-      bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
+      bark = step(0.52, 0.62, cloud(u * 6.1 + 3, y * 5.3 + 31))
     // What is darker is browner too: rests of bark, not soot.
-    const brown = 0.35 * broad + 0.4 * run + 0.62 * bark
+    const brown = 0.3 * broad + 0.4 * run + 0.75 * bark
     const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (1.18 - 0.1 * grey)
-    oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.1 * brown)
-    oak.c[3 * i + 2] *= k * (0.72 + 0.18 * grey - 0.24 * brown)
+    oak.c[3 * i] *= k * (0.99 - 0.05 * grey)
+    oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.06 * brown)
+    oak.c[3 * i + 2] *= k * (0.93 + 0.1 * grey - 0.18 * brown)
   }
 }
 
