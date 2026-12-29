@@ -44,7 +44,11 @@ export const provence = {
   range: {
     back: -14.9,
     // The doors beside the fireplace, seen in A47900S and A46192S together, lie here.
-    wall: -9.95,
+    wall: -9,
+    // Middle and width of both doors, and the inner face of the end wall that closes on the right one.
+    doors: [-15.22, -8.53],
+    door: 1.14,
+    end: -7.97,
     eave: { z: -7.05, y: 4.42 },
     ridge: { z: -10.9, y: 5.74 },
     east: -7.1,
@@ -55,15 +59,18 @@ export const provence = {
     ],
     front: -7,
   },
-  hearth: { x: -12.1, z: -8.1, half: 2.85, back: -10.45, open: 1.8 },
+  // Its stones are drawn in the measure of the plates and then made smaller by `size`. A46192S and
+  // A46145S give that size and the place together, to about 2 cm.
+  hearth: { x: -11.99, z: -7.757, size: 0.908, half: 2.588, back: -9.891, open: 1.634 },
   passage: { west: [-5.05, 0], east: [25.7, 30], steps: 0.95, north: -11.65 },
   gallery: {
     east: 25.7,
     back: -5.98,
     north: -11.65,
     thick: 0.45,
-    bays: [0, 5, 10, 15.6, 20.5, 25.7],
-    fin: { out: -0.95, top: 6.3, foot: 4.2 },
+    // The fourth pier and its width come from A45649S, which looks straight at it.
+    bays: [0, 5, 10, 15.6, 20.1, 25.7],
+    fin: { wide: 0.5, out: -0.95, top: 6.3, foot: 4.2 },
     roof: { eave: 4.35, top: 5.9 },
     // The nave steps up after its first bay, as A73815X shows from the west.
     // Outer edge of the floor, which rises from here to the salons.
@@ -71,6 +78,9 @@ export const provence = {
     nave: { x: 10, low: 8.1, high: 10.1 },
     ends: 7.05,
     arch: [-5.2, -2.12, 4.24],
+    // The one in the east wall is wider (A45649S), with a slim dark tree behind it.
+    eastArch: [-5.36, -1.8, 4.2],
+    tree: { x: 29.3, z: -9.6 },
   },
   mas: {
     west: 30,
@@ -218,7 +228,7 @@ export function provenceHit(x: number, z: number, pad: number) {
     const walls = [0, gallery.east]
     for (const a of walls)
       if (Math.abs(x - a) < 0.3 + pad) {
-        const [n, s] = gallery.arch
+        const [n, s] = a ? gallery.eastArch : gallery.arch
         if (z > n + pad && z < s - pad) return false
         return z < pad && z > gallery.back
       }
@@ -226,6 +236,7 @@ export function provenceHit(x: number, z: number, pad: number) {
     if (z > -1.5 - pad && z < 1.1 + pad) return true
     return false
   }
+  if (Math.hypot(x - gallery.tree.x, z - gallery.tree.z) < 0.22 + pad) return true
   // Columns beside the steps.
   for (const c of [-5.04, 0, 25.7, 30.1]) if (Math.hypot(x - c, z - 0.86) < 0.62 + pad) return true
   if (x > mas.west - pad) {

@@ -91,6 +91,21 @@ put(srgb(lin(back) * even * 0.88), 0, 310)
 put(srgb(lin(hood) * gain(hood, 170, 60, 215, 300) * 0.85), 764, 310)
 put(srgb(lin(thumb) * gain(thumb, 40, 60, 70, 300) * 0.55), 1006, 310)
 
+
+
+def rich(x0, y0, x1, y1, k, blue):
+    """The glazes are as strong as beside the grey stone of A47900S. Stone and white stay as they are."""
+    c = lin(sheet[y0:y1, x0:x1])
+    grey = (c * np.float32([0.0722, 0.7152, 0.2126])).sum(2, keepdims=True)
+    top = c.max(2, keepdims=True)
+    much = np.clip(((top - c.min(2, keepdims=True)) / (top + 1e-6) - 0.12) / 0.35, 0, 1)
+    c = np.maximum(grey + (1 + (k - 1) * much) * (c - grey), 0.002)
+    sheet[y0:y1, x0:x1] = srgb(c * np.float32([blue, 1, 1]))
+
+
+rich(0, 0, 1040, 305, 1.35, 1.06)
+rich(764, 310, 1246, 710, 1.25, 1.04)
+
 # The last salon, all from one plate taken against the light.
 salon = read("A45649S").astype(np.float32)
 for x0, y0, x1, y1, k, u, v in (
