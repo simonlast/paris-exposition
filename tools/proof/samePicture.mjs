@@ -7,10 +7,11 @@
 // and the share of dots off by more than 16 of 255. "still again" is the noise: water and leaves move.
 // About a minute a place. Exit code 1 where a picture in motion or on return is not the same.
 import { chromium } from 'playwright'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
 const url = option('url', 'https://simonlast.org/paris-exposition/'), out = option('out', '.test/same')
 const only = option('only')?.split(','), switches = JSON.parse(option('switches', '{}')), swaps = process.argv.filter((a) => a.startsWith('--swap=')).map((a) => a.slice(7).split('=>'))
+if (option('swaps')) swaps.push(...JSON.parse(readFileSync(option('swaps'), 'utf8')))
 const places = {
   pool: '#5,60.0513,511.5421,1.62,293.6904,-8,0,-1,explore', // Simon, 29 December
   moser: '#0,183.6,-182.9,1.62,268,-6,0',
@@ -36,7 +37,7 @@ if (swaps.length)
     let body = text
     for (const [was, now] of swaps)
       if (body.includes(was)) {
-        console.log('swapped', body.split(was).length - 1, 'times in', route.request().url().split('/').pop(), was.slice(0, 50))
+        console.log('swapped', body.split(was).length - 1, 'times in', route.request().url().split('/').pop(), JSON.stringify(was.slice(0, 50)))
         body = body.replaceAll(was, () => now)
       }
     await route.fulfill({ response: answer, body })
