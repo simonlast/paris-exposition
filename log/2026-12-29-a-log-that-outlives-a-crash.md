@@ -10,3 +10,5 @@ Simon's laptop lost its graphics card and nobody could say why. The page now kee
 The card is watched from outside, by what is asked of it, so the renderer and its shaders are untouched. What the card holds is the sum of what was asked for and not given back. What the browser adds for itself, such as compiled programs, is not in it. A refused picture counts as held.
 
 Tested by ending the browser's card process twice: both falls stand in the log with their last seconds. Chrome no longer opens `chrome://gpucrash` from a script, so the test ends the process that `SystemInfo.getProcessInfo` names.
+
+It goes live with release 55.69, on top of the smaller store and the poster that stays.
