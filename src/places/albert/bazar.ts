@@ -287,6 +287,32 @@ function entrance(f: Form) {
   f.box((l + r) / 2, 3.68, -0.12, r - l, 0.42, 0.24, 0.008)
   f.use('glaze', slate, 0.85)
   f.box((l + r) / 2, 3.2, -0.09, r - l - 0.03, 0.49, 0.1, 0.004)
+  // The shop's two letters share a stem (A47985). Measured as fractions of the panel.
+  f.use('plaster', 0xe2dcc8)
+  const mark = (line: readonly P[]) => {
+    const at = ([u, v]: P): XYZ => [l + 0.015 + u * (r - l - 0.03), 3.2 + v * 0.49, -0.034]
+    for (let i = 1; i < line.length; i++) f.bar(at(line[i - 1]), at(line[i]), 0.055, 0.018)
+  }
+  mark([
+    [0.24, 0.04],
+    [0.24, 0.8],
+    [0.4, 0.48],
+    [0.545, 0.8],
+    [0.545, 0.04],
+  ])
+  mark([
+    [0.545, 0.8],
+    [0.63, 0.84],
+    [0.71, 0.83],
+    [0.77, 0.77],
+    [0.795, 0.67],
+    [0.785, 0.56],
+    [0.74, 0.45],
+    [0.67, 0.36],
+    [0.6, 0.31],
+    [0.74, 0.21],
+    [0.8, 0.04],
+  ])
   f.use('mud', 0x3b3128)
   f.box((l + r) / 2, 4.02, -0.14, r - l, 0.1, 0.24)
   wall(f, 0.95)

@@ -27,6 +27,8 @@ The upper floor looked wrong until its long lines were tested for direction. The
 
 The block on the roof was a tower of 11.3 m here, after plate 80. The tower on that plate is most likely the turret of the Maison d'Alsace, which stands on the same line of sight. A47985 shows a low block.
 
+The panel over the door carries the letters MR, which share a stem. A47985 shows them; in the notice they were too faint.
+
 Open question: in A47985 and A47106S the whole shop looks 10 to 13 percent smaller than ours, as if it stood 4 m further east. Plan IX and the notice say otherwise, so it stays.
 
 ## Inferred
@@ -39,7 +41,6 @@ Open question: in A47985 and A47106S the whole shop looks 10 to 13 percent small
 
 ## Left out
 
-- The dark panel over the door has a faint motif that cannot be read.
 - The words on the round paper in the window.
 
 The trunk to the right in the photograph stands 1.2 m nearer the river than the tree of plan IX that `src/places/gates/albertTrees.ts` draws at the river wall. The owner of that row has the measurement.
