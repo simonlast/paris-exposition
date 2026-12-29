@@ -460,20 +460,35 @@ export function valleyPlants() {
       shade: 0.6,
     })),
   )
-  for (const [x, z, wide, tall] of [
-    [-209.0, -167.6, 1.3, 0.7],
-    [-208.6, -170.6, 1.6, 1.0],
-    [-207.6, -171.4, 1.7, 1.2],
-    [-206.5, -172.1, 1.7, 1.5],
-    [-205.4, -172.3, 1.6, 1.4],
-  ])
-    if (!inside(walk, x, z))
-      leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 5 * x + z, {
-        step: 0.17,
-        long: 0.42,
-        shade: 0.95,
-        ground: low,
-      })
+  // A45450 shows the rest of the walk in deep shade, a fifth as bright as the gravel: tall evergreens
+  // with long leaves, open enough to look into, and only a few paler clumps before them.
+  const evergreen = (kind: 'laurel' | 'bronze', x: number, z: number, wide: number, tall: number) =>
+    // One tall and three low ones about it, or the wall behind would show between the bare stems.
+    grow(
+      kind,
+      [0, 1, 2, 3].map((i) => {
+        const w = 5 * x + 2.1 * i
+        const [px, pz] = i ? [x + 0.42 * wide * Math.cos(w), z + 0.42 * wide * Math.sin(w)] : [x, z]
+        const rise = i ? 0.5 + 0.1 * i : 1
+        return {
+          x: px,
+          y: low(px, pz) - (i ? 0.22 : 0.08) * tall,
+          z: pz,
+          size: ((i ? 0.8 : 1) * wide) / (kind === 'laurel' ? 2.1 : 3),
+          height: ((rise + (i ? 0.22 : 0.08)) * tall) / (kind === 'laurel' ? 2.3 : 3.9),
+          turn: w + z,
+          shade: i ? 0.6 : 0.8,
+        }
+      }),
+    )
+  for (const [x, z, wide, tall, kind] of [
+    [-209.0, -167.6, 1.5, 0.95, 'laurel'],
+    [-208.6, -170.6, 1.8, 1.35, 'bronze'],
+    [-207.6, -171.4, 1.9, 1.6, 'laurel'],
+    [-206.5, -172.1, 1.9, 1.9, 'bronze'],
+    [-205.4, -172.3, 1.8, 1.7, 'laurel'],
+  ] as const)
+    if (!inside(walk, x, z)) evergreen(kind, x, z, wide, tall)
   // The dark thicket before the wall of the street, which A45450 sees as one deep shade down to the ground.
   for (const [t, out, wide, tall] of [
     [0.02, 0.9, 0.95, 2.6],
@@ -488,25 +503,15 @@ export function valleyPlants() {
     const [[a, b], [c, d]] = wall
     const x = a + (c - a) * t - 0.907 * out
     const z = b + (d - b) * t + 0.42 * out
-    leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 7 * x + z, {
-      step: 0.17,
-      long: 0.42,
-      shade: 0.95,
-      ground: low,
-    })
+    evergreen(t * 10 < 5 === tall > 2.2 ? 'laurel' : 'bronze', x, z, 1.7 * wide, tall)
   }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
-    [-211.05, -164.05, 0.95, 1.75],
-    [-210.4, -164.6, 1.0, 2.0],
-    [-209.8, -165.15, 0.9, 1.25],
+    [-211.05, -164.05, 1.25, 1.75],
+    [-210.4, -164.6, 1.4, 2.1],
+    [-209.8, -165.15, 1.3, 1.35],
   ])
-    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 3 * x + z, {
-      step: 0.16,
-      long: 0.36,
-      shade: 0.95,
-      ground: low,
-    })
+    evergreen(tall > 2 ? 'laurel' : 'bronze', x, z, wide, tall)
   // A low bed along the walk: dull pink heads by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {
