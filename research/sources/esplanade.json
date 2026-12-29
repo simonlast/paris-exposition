@@ -1272,6 +1272,10 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
+   "sculpture/court-door-right.bin",
+   "sculpture/court-door-right-normal.webp",
+   "sculpture/court-door-right-shade.webp",
+   "sculpture/court-door-right-tone.webp",
    "sculpture/classe-seven-left-normal.webp",
    "sculpture/classe-seven-left-shade.webp",
    "sculpture/classe-seven-left-tone.webp",
@@ -1411,7 +1415,7 @@
   "link": "https://github.com/naver/anny",
   "licence": "Apache 2.0",
   "colour": false,
-  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925, and the head, left arm and right hand of the woman left of the door of class 7. Also the skull, left hand, right arm and feet of the woman with the garland in the same court, and the arms of the woman with the tree trunk.",
+  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925, and the head, left arm and right hand of the woman left of the door of class 7. Also the skull, left hand, right arm and feet of the woman with the garland in the same court, and the arms of the woman with the tree trunk and of the figure right of the door.",
   "supports": [
    "garden-lambert"
   ],
@@ -1420,7 +1424,8 @@
    "sculpture/lambert-woman.bin",
    "sculpture/court-door-woman.bin",
    "sculpture/court-garland.bin",
-   "sculpture/court-trunk.bin"
+   "sculpture/court-trunk.bin",
+   "sculpture/court-door-right.bin"
   ]
  },
  "bernard-danse-marble": {
