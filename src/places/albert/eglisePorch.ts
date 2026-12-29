@@ -16,12 +16,30 @@ export function entrance(f: Form) {
   hood(f)
   ceiling(f)
   lintel(f)
-  // Outside the casts the glaze runs on over the corner of the wall, in one plain strip.
-  f.use('glaze', blue, 0.8)
-  for (const s of [-1, 1]) f.box(s * 1.873, 0, -0.02, 0.094, porch.head, 0.05, 0.006)
+  // Outside the casts the glaze runs on over the corner of the wall, in a strip of the same tiles.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 10; i++) {
+      const [y, h] = [i * 0.299, 0.295]
+      f.use('glaze', 0x2f4274, f.vary(0.14))
+      f.box(s * 1.873, y, -0.02, 0.094, h, 0.05, 0.005)
+      // The thrown waves of the tiles beside it run out here.
+      f.use('glaze', 0x3d5488, f.vary(0.1))
+      for (let k = 0; k < 5; k++) {
+        const foot = y + 0.03 + k * 0.05
+        f.tube(
+          [0, 1, 2, 3].map((t): XYZ => [
+            s * (1.834 + 0.025 * t),
+            foot + 0.026 * Math.sin(t * 0.9 + i + 0.5 * k),
+            0.0045,
+          ]),
+          0.0045,
+          5,
+        )
+      }
+    }
   // Worn threshold between the porch and the nave.
   f.use('stone', 0x6f665a, 0.8)
-  f.box(0, 0, -1.56, 1.8, floor + 0.012, 0.16, 0.006)
+  f.box(0, 0, -1.72, 1.8, floor + 0.005, 0.44, 0.004)
   panelsBeside(f)
   step(f)
 }

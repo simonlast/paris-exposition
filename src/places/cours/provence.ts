@@ -1563,7 +1563,7 @@ function trellis(f: Form) {
 // The well, with its wrought bracket and pulley, before the first arch.
 function wellHead(f: Form) {
   const { x, z, r, step } = well
-  f.use('stone', 0x89847a)
+  f.use('stone', 0x6e6a62)
   f.lathe(
     x,
     z,
@@ -1575,7 +1575,7 @@ function wellHead(f: Form) {
     ],
     40,
   )
-  f.use('roughcast', 0x66625a)
+  f.use('roughcast', 0x4e4b45)
   f.lathe(
     x,
     z,
@@ -1585,7 +1585,7 @@ function wellHead(f: Form) {
     ],
     32,
   )
-  f.use('stone', 0x706c64)
+  f.use('stone', 0x58554e)
   f.lathe(
     x,
     z,
