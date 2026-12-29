@@ -460,8 +460,9 @@ function backRange(f: Form) {
     [hearth.x + 1.96, 0],
     ...arch(...doors[1], 0, apex),
     [east, 0],
-    [east, ridge.y - 0.15],
-    [west, ridge.y - 0.15],
+    // Up to the roof, which slopes over it.
+    [east, 4.96],
+    [west, 4.96],
   ]
   slab(f, rose, outline, wall - 0.3, 0.3)
   for (const x of range.doors) courtDoor(f, x, range.door, court.ground + 0.12, apex, wall - 0.25)
