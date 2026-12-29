@@ -24,27 +24,28 @@ const slope = Math.cos((rake * Math.PI) / 180)
 const body = { half: 3.52, arris: -1.55, back: -9 }
 const hall = { half: 5.17, back: -31.5, height: 8.2 }
 const foot = 0.27,
-  course = 0.314
+  // Nine courses from the plinth to the grey board in A45401S, of tiles about as wide as high.
+  course = 0.207
 
 // Courses of coral glass, each leaning out over the one below. Coordinates
 // run along a wall, as x from a to b.
-function coralGlass(f: Form, a: number, b: number, y0: number, y1: number, z = 0) {
-  const lip = 0.045
-  for (let j = Math.round((y0 - foot) / course); ; j++) {
-    const y = foot + j * course
+function coralGlass(f: Form, a: number, b: number, y0: number, y1: number, z = 0, shade = 1) {
+  const lip = 0.034
+  for (let j = Math.floor((y0 - foot) / course + 0.02); ; j++) {
+    const y = Math.max(y0, foot + j * course)
     if (y > y1 - 0.05) break
-    const top = Math.min(y1, y + course)
-    const n = Math.max(1, Math.round((b - a) / 0.44)),
+    const top = Math.min(y1, foot + (j + 1) * course)
+    const n = Math.max(1, Math.round((b - a) / 0.225)),
       p = (b - a) / n
     for (let i = 0; i < n; i++) {
-      f.use('tile', coral[Math.floor(f.random() * 4)], f.vary(0.05))
-      const [l, r] = [a + i * p + 0.003, a + (i + 1) * p - 0.003]
-      const out = z + lip + 0.006 * f.random()
-      f.quad([l, y, out], [r, y, out], [r, top - 0.022, z + 0.008], [l, top - 0.022, z + 0.008])
+      f.use('tile', coral[Math.floor(f.random() * 4)], f.vary(0.09) * shade)
+      const [l, r] = [a + i * p + 0.001, a + (i + 1) * p - 0.001]
+      const out = z + lip + 0.002 * f.random()
+      f.quad([l, y, out], [r, y, out], [r, top - 0.016, z + 0.008], [l, top - 0.016, z + 0.008])
       f.use('tile', 0x4a1a0c)
       f.quad(
-        [l, top - 0.022, z + 0.004],
-        [r, top - 0.022, z + 0.004],
+        [l, top - 0.016, z + 0.004],
+        [r, top - 0.016, z + 0.004],
         [r, top, z + 0.004],
         [l, top, z + 0.004],
       )
@@ -142,7 +143,7 @@ function prow(f: Form) {
     if (i !== 2) f.bar([a[0], 9.125, a[1]], [b[0], 9.125, b[1]], 0.05, 0.02)
   }
   // Pier of the same glass on the arris, running back above the roof.
-  f.at(0, 0, -0.38, 0, () => coralGlass(f, -0.335, 0.335, 2.24, 9.78))
+  f.at(0, 0, -0.38, 0, () => coralGlass(f, -0.335, 0.335, 2.24, 9.78, 0, 0.8))
   for (const s of [-1, 1]) f.at(s * 0.335, 0, -0.38, -s * 90, () => sidePier(f, s))
   f.use('stone', cement)
   f.box(0, 9.78, -1.2, 0.78, 0.53, 1.92, 0.012)
@@ -442,7 +443,7 @@ function above(f: Form) {
 // The older fountain in front, white marble on four clustered columns.
 function fountain(f: Form) {
   const { x, z } = czechSite.fountain
-  const marble = 0xded2bb
+  const marble = 0xd0bf9f
   f.at(x, 0, z, 45, () => {
     const half = 1.52
     f.use('stone', marble)
@@ -611,7 +612,9 @@ export function czechLawn() {
   const height = (px: number, pz: number) => {
     const a = (Math.atan2(px - x, pz - z) + 2 * Math.PI) % (Math.PI / 2)
     const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
-    return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+    const inwards = Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+    // The turf runs out level with the gravel, so no cut side shows.
+    return 0.02 + 0.055 * Math.min(1, inwards / 0.08) + rise * inwards
   }
   grassPlot('czech-lawn', edge, height)
 }
@@ -620,10 +623,13 @@ function lawn(f: Form) {
   const edge = bed()
   // Turf under the blades, closing the bed down to the walk.
   f.use('stone', 0x59643a)
+  const inner = edge.map(([u, w]) => [x + (u - x) * 0.92, z + (w - z) * 0.92])
+  const shoulder = 0.05 + 0.08 * rise
   for (let k = 0; k < edge.length; k++) {
-    const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
-    f.quad([a[0], -0.1, a[1]], [b[0], -0.1, b[1]], [b[0], 0.05, b[1]], [a[0], 0.05, a[1]])
-    f.tri([x, 0.05 + rise, z], [a[0], 0.05, a[1]], [b[0], 0.05, b[1]])
+    const n = (k + 1) % edge.length
+    const [a, b, c, d] = [edge[k], edge[n], inner[n], inner[k]]
+    f.quad([a[0], -0.02, a[1]], [b[0], -0.02, b[1]], [c[0], shoulder, c[1]], [d[0], shoulder, d[1]])
+    f.tri([x, 0.05 + rise, z], [d[0], shoulder, d[1]], [c[0], shoulder, c[1]])
   }
 }
 // Sales kiosk under a flat canopy, seen at the left of A46201. Its name hangs
