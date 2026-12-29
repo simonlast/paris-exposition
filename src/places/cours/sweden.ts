@@ -42,7 +42,7 @@ export const lawns: [number, number, number, number][] = [
 const white = 0xe0dfda,
   coat = 0xb0afab,
   blue = 0x828ca1,
-  band = 0x77787a,
+  band = 0x626367,
   stone = 0xb6b0a3,
   iron = 0x2b2826,
   // The urn, near black. A45526.
@@ -372,10 +372,14 @@ function capital(f: Form, top: number) {
     top + outline[i][1] * (1 - 0.14 * waist(t)),
     deep * t,
   ]
+  // The roll behind the face lies in its own shade, deepest in the hollow under the scroll, and only the lip of
+  // the face is as white as the shaft (A45691).
+  const shaded = (i: number) => (i > 20 && i < n - 20 ? 0.36 : 0.56)
   const lengths = 8
   for (let k = 0; k < lengths; k++)
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
+      f.use('gypsum', white, shaded(i))
       const [t, T] = [(2 * k) / lengths - 1, (2 * k + 2) / lengths - 1]
       const [a, b] = [normal(i), normal(j)]
       f.tri(at(i, t), at(j, T), at(j, t), [a, b, b])
@@ -383,11 +387,13 @@ function capital(f: Form, top: number) {
     }
   for (const turn of [0, 180])
     f.at(0, 0, 0, turn, () => {
+      f.use('gypsum', white, 0.66)
       f.slab(
         outline.map(([u, y]) => [u, top + y]),
         deep - 0.012,
         0,
       )
+      f.use('gypsum', white)
       f.tube(
         [...outline, outline[0]].map(([u, y]): XYZ => [u * 0.98, top - 0.004 + y * 0.98, deep - 0.003]),
         0.013,
@@ -416,7 +422,8 @@ function portico(f: Form) {
   // Blue recess, its back in one piece round the doorway. The side walls stand back behind the
   // piers: in A45691 the pier throws a strip of shade on the one, and the corners of A45691 and
   // A45526 both fall 4.92 from the axis.
-  f.use('plaster', blue)
+  // Floated smooth: neither plate shows a cloud on it.
+  f.use('gypsum', blue)
   const hollow = 4.92
   f.slab(
     [
@@ -468,9 +475,10 @@ function portico(f: Form) {
   f.box(0, wall, (back - 0.1) / 2, 2 * half, 0.14, -back + 0.1)
   f.box(0, wall - 0.12, -0.3, 2 * half, 0.2, 0.6, 0.01)
   // Behind the beam the ceiling has the blue of the wall: in A45691 no edge parts the two.
-  f.use('plaster', blue)
+  f.use('gypsum', blue)
   f.box(0, wall - 0.03, (back - 0.6) / 2, 2 * hollow, 0.04, -back - 0.6)
-  f.use('plaster', 0xd8d8d6)
+  // Its underside is far darker than the beam on the plate, more than its own shade explains.
+  f.use('plaster', 0x8f8d88)
   f.box(0, wall + 0.12, -1.15, 2 * half + 1.1, 0.05, 3.3)
   roof(f)
   // Slender fluted shafts under broad rolled capitals.
@@ -846,8 +854,8 @@ function dressing(f: Form) {
   })
   f.box(0, 4.3, back + 0.08, 0.86, 0.06, 0.24, 0.01)
   f.box(0, 4.22, back + 0.08, 0.98, 0.08, 0.28, 0.01)
-  // Pale bowls between the columns and the piers: a smooth egg on a low foot, thin vines that
-  // climb it in long curves, and flower heads that stand out from the rim. Outline and vines
+  // Pale bowls between the columns and the piers: a round belly on a spread foot, stems that
+  // climb it in long curves, and bunches of full flowers under the rim. Outline, stems and bunches
   // from A45691 at 2000 pixels. The back repeats the front.
   for (const s of [-1, 1]) {
     const x = s * 3.33,
@@ -859,17 +867,20 @@ function dressing(f: Form) {
       f.at(x, 0, z, 45 + k * 90, () => f.box(0, 0, 0.12, 0.2, 0.075, 0.13, 0.015))
     const side: [number, number][] = [
       [0.07, 0.2],
-      [0.1, 0.205],
-      [0.15, 0.25],
-      [0.26, 0.332],
-      [0.38, 0.388],
-      [0.5, 0.421],
-      [0.66, 0.442],
-      [0.86, 0.452],
-      [0.885, 0.462],
-      [0.9, 0.455],
-      [0.9, 0.425],
-      [0.66, 0.405],
+      [0.085, 0.165],
+      [0.105, 0.165],
+      [0.125, 0.215],
+      [0.17, 0.285],
+      [0.24, 0.34],
+      [0.34, 0.378],
+      [0.48, 0.398],
+      [0.66, 0.404],
+      [0.84, 0.41],
+      [0.86, 0.424],
+      [0.885, 0.424],
+      [0.89, 0.41],
+      [0.88, 0.385],
+      [0.66, 0.37],
       [0.55, 0],
     ]
     f.lathe(x, z, side, 48)
@@ -888,7 +899,7 @@ function dressing(f: Form) {
       return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0)
     }
     const on = (a: number, y: number, out = 0.004): XYZ => {
-      const r = radius(Math.min(0.88, Math.max(0.09, y))) + out
+      const r = radius(Math.min(0.86, Math.max(0.11, y))) + out
       return [x + r * Math.sin(a), y, z + r * Math.cos(a)]
     }
     const vine = (points: [number, number][], thick: number) => {
@@ -909,53 +920,90 @@ function dressing(f: Form) {
         }
       f.tube(path, (t) => thick * (1 - 0.45 * t), 7)
     }
+    // A full head whose petals bend outwards and hang over, as deep as a fist.
     const flower = (a: number, y: number, size: number) => {
-      const petals = 5,
+      const petals = 6,
         spin = 6.28 * f.random()
       for (let k = 0; k < petals; k++) {
         const q = spin + (k * 2 * Math.PI) / petals
-        const reach = size * (0.85 + 0.3 * f.random())
+        const reach = size * (0.9 + 0.3 * f.random())
         f.tube(
-          [0.1, 0.6, 1].map((t) =>
+          [0.08, 0.25, 0.42, 0.58, 0.72, 0.84, 0.94, 1].map((t) =>
             on(
-              a + (reach * t * Math.cos(q)) / 0.45,
-              y + reach * t * Math.sin(q),
-              0.02 + 0.03 * t * (1.2 - t),
+              a + (reach * t * Math.cos(q)) / 0.41,
+              Math.min(0.9, y + reach * t * Math.sin(q) - 0.25 * reach * t * t),
+              0.02 + 0.055 * Math.sin(2.6 * t) * (size / 0.08),
             ),
           ),
-          (t) => size * (0.2 + 0.32 * Math.sin(0.5 + 2.2 * t)),
-          7,
+          (t) => size * (0.12 + 0.3 * Math.sin(0.35 + 2.55 * t)),
+          10,
         )
       }
-      f.tube([on(a, y, 0.02), on(a, y, 0.062)], (t) => size * (0.4 - 0.2 * t), 8)
+      f.tube([on(a, y, 0.02), on(a, y, 0.075 * (size / 0.08))], (t) => size * (0.34 - 0.18 * t), 8)
     }
-    for (let k = 0; k < 5; k++) {
-      const a = (k * 2 * Math.PI) / 5 + s * 0.2 + 0.12 * (f.random() - 0.5)
+    // A pointed leaf lying on the bowl, its middle raised.
+    const leaf = (a: number, y: number, way: number, long: number) => {
+      const step = (t: number, w: number, out: number) =>
+        on(
+          a + (long * (t * Math.cos(way) - w * Math.sin(way))) / 0.4,
+          y + long * (t * Math.sin(way) + w * Math.cos(way)),
+          out,
+        )
+      f.tube(
+        [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1].map((t) => step(t, 0, 0.008 + 0.03 * Math.sin(3 * t))),
+        (t) => long * 0.24 * Math.sin(0.25 + 2.75 * t),
+        10,
+      )
+    }
+    // Bunches at the rim with leaves between them, single heads beside them, and stems that sweep up from the foot
+    // in long curves, two and two.
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + (s < 0 ? -0.62 : 0.85) + 0.1 * (f.random() - 0.5)
       f.use('stone', clay, f.vary(0.03))
       vine(
         [
-          [a + 0.16, 0.09],
-          [a + 0.11, 0.24],
-          [a - 0.1, 0.42],
-          [a - 0.24, 0.55],
-          [a - 0.08, 0.68],
-          [a + 0.27, 0.76],
+          [a + 0.75, 0.12],
+          [a + 0.42, 0.22],
+          [a + 0.16, 0.4],
+          [a + 0.12, 0.56],
+          [a + 0.3, 0.7],
+          [a + 0.55, 0.78],
         ],
-        0.017,
+        0.019,
       )
       vine(
         [
-          [a + 0.24, 0.62],
-          [a + 0.4, 0.57],
-          [a + 0.6, 0.6],
-          [a + 0.95, 0.5],
+          [a - 0.5, 0.14],
+          [a - 0.62, 0.3],
+          [a - 0.42, 0.47],
+          [a - 0.12, 0.6],
+          [a - 0.02, 0.74],
         ],
-        0.012,
+        0.021,
       )
-      flower(a + 0.27, 0.79, 0.062)
-      flower(a - 0.24, 0.77, 0.048)
+      // The crimped ribbon beside it.
+      vine(
+        Array.from({ length: 11 }, (_, i): [number, number] => [
+          a - 0.5 + 0.062 * i,
+          0.38 + 0.019 * i + 0.012 * (i % 2),
+        ]),
+        0.014,
+      )
+      flower(a - 0.14, 0.81, 0.085)
+      flower(a + 0.1, 0.785, 0.09)
+      flower(a - 0.02, 0.69, 0.075)
+      for (const [b, y, way, long] of [
+        [a - 0.26, 0.76, 3.5, 0.13],
+        [a + 0.22, 0.72, -0.7, 0.13],
+        [a - 0.1, 0.62, -2.3, 0.11],
+        [a + 0.16, 0.8, 0.25, 0.12],
+      ])
+        leaf(b, y, way, long)
+      flower(a + 0.58, 0.79, 0.066)
       flower(a + 0.86, 0.8, 0.058)
-      flower(a + 0.98, 0.52, 0.045)
+      flower(a - 0.42, 0.5, 0.05)
+      leaf(a + 0.5, 0.7, -2.6, 0.09)
+      leaf(a + 0.3, 0.34, 0.5, 0.09)
     }
     // Black funnel lamps on white posts, each with two small hooks on its rim. Placed where the
     // lines of sight of A45526 and A45691 cross.
@@ -1045,13 +1093,11 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
   // A strap rolled up tight stands on the rim at either side, as wide as a thumb is long.
   for (const s of [-1, 1])
     f.at(x, y, z, -43, () => {
+      // Its ends are closed, or from the lawn one looks through it.
       f.tube(
-        [
-          [-0.03, 0.392, s * 0.184],
-          [0.03, 0.392, s * 0.184],
-        ],
-        0.024,
-        10,
+        [-0.036, -0.0355, -0.02, 0.02, 0.0355, 0.036].map((u): XYZ => [u, 0.394, s * 0.184]),
+        (t) => (t > 0.001 && t < 0.999 ? 0.029 : 0.001),
+        12,
       )
       f.box(0, 0.33, s * 0.178, 0.05, 0.05, 0.014, 0.004)
     })

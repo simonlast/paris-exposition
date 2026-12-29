@@ -413,15 +413,15 @@ export function valleyPlants() {
   grow(
     'spottedLaurel',
     [
-      [-214.62, -159.25, 0.86],
-      [-214.28, -159.15, 1.12],
-      [-213.95, -159.3, 0.9],
+      [-214.72, -159.2, 0.95],
+      [-214.28, -159.15, 1.02],
+      [-213.86, -159.3, 0.92],
     ].map(([x, z, size]) => ({
       x,
       y: lower.level + 0.02,
       z,
       size,
-      height: 1.05 * size,
+      height: 0.95 * size,
       turn: 6.3 * r(),
     })),
   )
@@ -483,7 +483,7 @@ export function valleyPlants() {
     )
   for (const [x, z, wide, tall, kind] of [
     [-209.0, -167.6, 1.5, 0.95, 'laurel'],
-    [-208.6, -170.6, 1.8, 1.35, 'bronze'],
+    [-208.6, -170.6, 1.8, 1.35, 'laurel'],
     [-207.6, -171.4, 1.9, 1.6, 'laurel'],
     [-206.5, -172.1, 1.9, 1.9, 'laurel'],
     [-205.4, -172.3, 1.8, 1.7, 'laurel'],
@@ -504,7 +504,7 @@ export function valleyPlants() {
     const x = a + (c - a) * t - 0.907 * out
     const z = b + (d - b) * t + 0.42 * out
     evergreen('laurel', x, z, 2 * wide, 1.15 * tall)
-    if (tall > 2) evergreen('bronze', x - 0.5, z + 0.35, 1.5 * wide, 0.8 * tall)
+    if (tall > 2) evergreen('laurel', x - 0.5, z + 0.35, 1.5 * wide, 0.8 * tall)
   }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
@@ -528,11 +528,11 @@ export function valleyPlants() {
   // The pink heads stand loose and scattered, most of them by the gangway.
   grow(
     'pinkHeads',
-    [...along(15, 0, 0.36, 0.7), ...along(9, 0.36, 0.8, 0.9)].map(([x, z], i) => ({
+    [...along(22, 0, 0.4, 0.8), ...along(12, 0.4, 0.8, 0.9)].map(([x, z], i) => ({
       x,
       y: low(x, z),
       z,
-      size: (i < 15 ? 0.95 : 0.8) + 0.3 * r(),
+      size: (i < 22 ? 0.95 : 0.8) + 0.3 * r(),
       turn: 6.3 * r(),
     })),
   )

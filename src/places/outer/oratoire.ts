@@ -61,11 +61,11 @@ function aged(f: Form) {
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.52, 0.62, cloud(u * 5.1 + 3, y * 2.1 + 31))
     // What is darker is browner too: rests of bark, not soot. The beams stay darker than the logs.
-    const brown = 0.42 * broad + 0.34 * run + 0.4 * bark
+    const brown = 0.42 * broad + 0.42 * run + 0.5 * bark
     const k =
       (1.14 - 0.62 * brown - 0.16 * step(1.1, 0.62, y)) * (1 - 0.2 * step(head - 0.08, head + 0.05, y))
     oak.c[3 * i] *= k * (1.07 - 0.07 * grey)
-    oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.06 * brown)
+    oak.c[3 * i + 1] *= k * (0.905 + 0.03 * grey - 0.07 * brown)
     oak.c[3 * i + 2] *= k * (0.82 + 0.13 * grey - 0.22 * brown)
   }
 }
@@ -278,8 +278,8 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
       const [p, q] = [f.random() - 0.5, f.random() - 0.5]
       const inside = j > 0 && j < ny ? 1 : 0
       return [
-        l + ((i + (i > 0 && i < nx ? 0.7 * p : 0)) * (r - l)) / nx,
-        b + ((j + inside * (0.17 * ((i + j) % 2 ? 1 : -1) + 0.34 * q)) * (t - b)) / ny,
+        l + ((i + (i > 0 && i < nx ? 0.95 * p : 0)) * (r - l)) / nx,
+        b + ((j + inside * (0.17 * ((i + j) % 2 ? 1 : -1) + 0.6 * q)) * (t - b)) / ny,
         0.004,
       ]
     }),
@@ -295,11 +295,13 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
     f.quad([a[0] - p, a[1] - q, 0], [b[0] - p, b[1] - q, 0], B, A)
     f.quad(A, B, [b[0] + p, b[1] + q, 0], [a[0] + p, a[1] + q, 0])
   }
-  // Old lead, a pale net on the dark, brightest where the sun touches it (A47139).
-  f.use('metal', 0x8b9191)
+  // Old lead, a net on the dark, some pieces pale and most dull, as each lies otherwise to the sky (A47139).
+  const dull = () => f.use('metal', 0x7a7f7f, 0.35 + 0.95 * f.random() ** 1.5)
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
+      dull()
       if (i < nx) lead(knots[j][i], knots[j][i + 1])
+      dull()
       if (j < ny && (i + j) % 2) lead(knots[j][i], knots[j + 1][i])
     }
 }
