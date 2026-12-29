@@ -694,7 +694,7 @@
       ],
       "headWidth": [
         11.8,
-        12.0
+        12
       ]
     },
     "parts": {
@@ -778,32 +778,32 @@
     }
   },
   "court-garland": {
-    "shape": "bcc57fb33d7e07b5",
-    "excepted": "bcc57fb33d7e07b5",
+    "shape": "c58d484eabaeacfb",
+    "excepted": "c58d484eabaeacfb",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "second critic, 29 December: head too upright with a sharp fringe, the raised hand a lump among the roses, garland thin and wormy, near leg a long tube, small breasts and bare stone without grain. Better than an empty plinth: outline, pose and mass hold at a walker's distance. A first critic gave 3",
+    "worst": "fourth critic, 29 December: forearm cut off like a slab at the elbow with a dark slit beside the body, the hand a mitten, near foot partly swallowed by the garland's foot, long neck in profile, pale slivers beside the thigh, back a flat slab. Chosen for the court over the first version, which got 3 beside it, and clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
     "ratios": {
       "plate": "A47965S",
       "head": [
         13.6,
-        14
+        13.1
       ],
       "headWidth": [
         12.1,
-        12.6
+        12.5
       ]
     },
     "parts": {
-      "face-neck": "no",
-      "chest": "no",
+      "face-neck": "yes",
+      "chest": "yes",
       "waist-hips": "yes",
-      "knees": "no",
-      "ankles-feet": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
       "hands": "no",
-      "whole": "no"
+      "whole": "yes"
     }
   },
   "court-trunk": {
