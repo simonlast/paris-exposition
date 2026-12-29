@@ -1,7 +1,7 @@
 // Does loading only sharpen the picture, or do shapes, shadows and light change on the way?
 //   node tools/proof/flashes.mjs [--url=…] [--only=walk,moser] [--slow=3] [--out=.test/flashes]
-// A first visit: from the door ahead on foot, a look behind and back, then leaps to places that were never seen. Each picture is held
-// against the finished one from the same spot, after both were blurred until nothing finer than about 24 points is
+// A first visit: from the door ahead on foot, a look behind and back, then leaps to places that were
+// never seen. Each picture is held against the finished one from the same spot and hour, after both were blurred until nothing finer than about 24 points is
 // left. What still differs is no lack of sharpness: something is missing, has another shape, or stands in another
 // light. `off` is how much of the picture that is, in per cent, `flash` the sum over time in per cent seconds, and
 // `soft` how much only lacks its fine detail. What moves by itself, such as leaves and water, is measured and
@@ -38,6 +38,16 @@ function watching(every) {
   const all = (window.flashes = { shots: [], from: Infinity, probe })
   let asked = false,
     latest
+  // Clouds and waves go by the time that each picture is given. A finished one gets that of the picture it is
+  // held against, or they would count as something that changed.
+  const next = window.requestAnimationFrame.bind(window)
+  let given = 0
+  window.requestAnimationFrame = (draw) =>
+    next((now) => {
+      // It gets there from a little before, as what fades or eases goes by the same time.
+      given = all.hour ? Math.min(all.hour.at, all.hour.at - all.hour.before + now - all.hour.set) : now
+      draw(given)
+    })
   const texture = GPUCanvasContext.prototype.getCurrentTexture
   GPUCanvasContext.prototype.getCurrentTexture = function () {
     const { canvas } = this
@@ -55,7 +65,7 @@ function watching(every) {
     return texture.call(this)
   }
   const shotOf = (canvas, t) => ({
-    ...{ t, view },
+    ...{ t, view, hour: given },
     map: createImageBitmap(canvas, { resizeWidth: 756, resizeHeight: 492, resizeQuality: 'medium' }),
   })
   /** The next picture. A page at rest may draw none, so a nudge of the pointer asks for it. */
@@ -227,22 +237,36 @@ if (slow > 1)
 
 const begin = () =>
   page.evaluate(() => {
+    flashes.hour = flashes.probe.queued = undefined
     flashes.shots = []
     flashes.began = flashes.from = performance.now()
   })
 const end = () => page.evaluate(() => void (flashes.from = Infinity))
 let side = 0
-/** The finished picture of where one is now, and the same a little later. */
-async function finished() {
-  await page.waitForFunction(() => flashes.quiet(), undefined, { timeout: 6000 }).catch(() => {})
-  await wait(1500)
+/**
+ * The finished picture of where one is now, at the hour of a picture that it is held against, and the same a
+ * little later. `there` tells that all of it has come already.
+ */
+async function finished(hour, there) {
+  const before = there ? 150 : 1500
+  await page.evaluate(
+    ({ at, before }) => {
+      flashes.hour = { at, before, set: performance.now() }
+      // Otherwise some pictures get their time from elsewhere (main.ts).
+      flashes.probe.queued = 0
+    },
+    { at: hour, before },
+  )
+  if (!there)
+    await page.waitForFunction(() => flashes.quiet(), undefined, { timeout: 6000 }).catch(() => {})
+  await wait(before + (there ? 250 : 500))
   const take = async () => {
     const shot = page.evaluateHandle(() => flashes.next())
     await page.mouse.move(300 + (side = 1 - side), 200)
     return shot
   }
   const right = await take()
-  await wait(700)
+  await wait(there ? 100 : 700)
   return [right, await take()]
 }
 /** Drags the view round by so many degrees in about a second, in strokes that fit any window. */
@@ -294,17 +318,16 @@ if (!only || only.includes('walk')) {
   }
   await end()
   // The same spots again, once everything is there.
-  const views = await page.evaluate(() => flashes.shots.map(({ view }) => view))
+  const shots = await page.evaluate(() => flashes.shots.map(({ view, hour }) => ({ ...view, hour })))
   await page.evaluate(() => (flashes.pairs = []))
-  let before, held
-  for (const [n, view] of views.entries()) {
-    const { x, z, y, yaw, pitch } = view
+  let before
+  for (const [n, { x, z, y, yaw, pitch, hour }] of shots.entries()) {
     const at = `#0,${[x, z, y, yaw, pitch].map((v) => +v.toFixed(4)).join(',')},0`
     if (at !== before) {
       await page.evaluate((at) => void (location.hash = at), at)
       await wait(500)
-      held = await finished()
     }
+    const held = await finished(hour, at === before)
     before = at
     await page.evaluate(
       ([n, right, again]) => void flashes.pairs.push({ shot: flashes.shots[n], right, again }),
@@ -319,16 +342,18 @@ for (const [name, at] of Object.entries({ ...leaps, ...(option('at') ? { at: opt
   await page.evaluate((at) => void (location.hash = at), at)
   await wait(+option('watch', 9000))
   await end()
-  const [right, again] = await finished()
-  await page.evaluate(
-    ([right, again]) => {
-      // Before the leap the old place is still on screen.
-      const { x, z } = right.view
-      const there = flashes.shots.filter(({ view: v }) => v && Math.hypot(v.x - x, v.z - z) < 0.5)
-      flashes.pairs = there.map((shot) => ({ shot, right, again }))
-    },
-    [right, again],
-  )
+  // Before the leap the old place is still on screen.
+  const there = await page.evaluate(() => {
+    const { x, z } = flashes.shots.at(-1).view
+    flashes.pairs = []
+    flashes.shots = flashes.shots.filter(({ view: v }) => v && Math.hypot(v.x - x, v.z - z) < 0.5)
+    return flashes.shots.map(({ hour }) => hour)
+  })
+  for (const [n, hour] of there.entries())
+    await page.evaluate(
+      ([n, right, again]) => void flashes.pairs.push({ shot: flashes.shots[n], right, again }),
+      [n, ...(await finished(hour, n > 0))],
+    )
   await tell(name)
 }
 writeFileSync(join(out, 'flashes.json'), JSON.stringify(all, null, 1))
