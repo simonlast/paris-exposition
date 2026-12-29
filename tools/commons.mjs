@@ -72,7 +72,12 @@ export async function commonsFiles(library, places, files, folder) {
       let one = shapes.get(where[0])
       if (!one) {
         const { head } = library.at(where)
-        const sum = createHash('sha256').update(`form ${form}`).update(head).digest('hex').slice(0, 24)
+        // Two shapes can have the same head and other vertices, as two leaves of a kind do.
+        const sum = createHash('sha256')
+          .update(`form ${form} ${JSON.stringify(mark)}`)
+          .update(head)
+          .digest('hex')
+          .slice(0, 24)
         shapes.set(where[0], (one = { mark, where, pieces: readPieces(head), sum, places: new Map() }))
       }
       for (const i of drawnFor(one.pieces, steps, much)) {
