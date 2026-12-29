@@ -7,8 +7,8 @@ import * as T from 'three'
  */
 export function stretched() {
   const larger = new T.WebGLRenderTarget(1, 1, {
-    format: T.RGBFormat,
-    type: T.UnsignedInt101111Type,
+    // Its last channel tells how much each dot counts (steady.ts).
+    type: T.HalfFloatType,
     depthBuffer: false,
   })
   return {

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { turn } from '../marquetry/turns.ts'
 import { groundHeight, rad, type View } from '../world/model.ts'
+import { makeRoom } from './emptyRoom.ts'
 import { atOnce, roomToSend, sendTurn } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
@@ -187,7 +188,7 @@ async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: numb
   // three.js makes the room, and nothing is told yet: the picture may be closed then.
   source.dataReady = false
   picture.onUpdate = null
-  renderer.initTexture(picture)
+  makeRoom(renderer, picture)
   const card = (properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture
   const utils = new T.WebGLUtils(gl, renderer.extensions)
   const [kind, unit] = [utils.convert(format, colorSpace), utils.convert(type)] as number[]

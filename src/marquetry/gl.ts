@@ -749,9 +749,10 @@ export async function glOver(
   }
 
   // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
-  // how much more along a clean edge. With less, level edges are dotted, with more it is soft.
-  const samplesReach = 0.5,
-    alongEdges = 1.5
+  // how much more along a clean edge. Few samples make a dot sharp and rough. Pictures before this one
+  // smooth it (renderer/steady.ts), so they may be few.
+  const samplesReach = 0.3,
+    alongEdges = 0.5
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -819,7 +820,8 @@ export async function glOver(
    * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
    * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
    * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
-   * told by the mean of each dot, which has to be there already.
+   * told by the mean of each dot, which has to be there already. The last channel tells how near the
+   * nearest sample lies, from 1 down.
    */
   function stretch(from: Side, mean: Side, to: Side, size: number[]) {
     const format = to.picture.format
@@ -848,16 +850,16 @@ export async function glOver(
         let along=1./(${samplesReach}+${alongEdges}*clean);
         let more=1./${samplesReach}-along;
         let first=vec2i(floor(p-.5));
-        var all=vec4f(0.);
+        var all=vec4f(0.);var best=9.;let scale=r.x/size.x;
         for(var y=0;y<2;y++){for(var x=0;x<2;x++){
           let one=first+vec2i(x,y);let from_=vec2f(one)-p;let at=clamp(one,vec2i(0),last);
           for(var k=0;k<4;k++){
             let off=from_+places[k];let far=dot(off,across);
-            let near=1.-dot(off,off)*along-far*far*more;
+            let near=1.-dot(off,off)*along-far*far*more;best=min(best,dot(off,off));
             if(near>0.){all+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;}
           }
         }}
-        return vec4f(all.rgb/max(all.a,1e-6),1.);
+        return vec4f(all.rgb/max(all.a,1e-6),exp(-2.*best*scale*scale));
       }`,
       { fragment: { targets: [{ format }] } as Any },
     )
