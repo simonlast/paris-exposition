@@ -828,25 +828,26 @@ function coveredWay(f: Form) {
   f.box((x0 + x1) / 2, 0, (way.gate + river.n) / 2, x1 - x0 - 0.5, deck, river.n - way.gate, 0)
   // Cornice over the gap, on both sides, with a flat soffit.
   plaster(f)
+  const join = 0.006 // laps over the walls, or a bright line shows
   sweep(
     f,
     [
-      [x0, way.wall],
-      [x0, way.gate],
+      [x0, way.wall - join],
+      [x0, way.gate + join],
     ],
     { top: low, from: 3.56 },
   )
   sweep(
     f,
     [
-      [x1, way.gate],
-      [x1, way.wall],
+      [x1, way.gate + join],
+      [x1, way.wall - join],
     ],
     { top: low, from: 3.56 },
   )
   f.use('plaster', white)
   // It meets the swelling cornice, or the sky would show between them.
-  const lap = 0.05
+  const lap = 0.06
   f.quad(
     [x0 - lap, 3.56, cases.s],
     [x1 + lap, 3.56, cases.s],
