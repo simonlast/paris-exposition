@@ -1222,7 +1222,7 @@ export async function world(
       cover = eyeCover(scene, camera)
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     // Nor does a basin stir in a picture that is only drawn ahead.
-    if (!rehearses) stirWaves(renderer, seconds, frustum, !!lens, hidden)
+    if (!rehearses) stirWaves(renderer, seconds, camera, frustum, !!lens, hidden)
     // What stands round the nearest pools, for the water to mirror. Those begin with pictures that are fetched.
     if (
       !probe?.withoutMirrors &&

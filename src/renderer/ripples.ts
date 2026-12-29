@@ -158,11 +158,24 @@ function basinOf({ size, wide, waves }: Swell, at: Ripples['at'], swell: T.Textu
   }
 }
 
+/** How many dots high something flat and `wide` metres across lies on a screen `high` dots high. */
+export function dotsHigh(wide: number, middle: T.Vector3, camera: T.PerspectiveCamera, high: number) {
+  const { x, y, z } = camera.position,
+    away = Math.max(0.01, Math.hypot(middle.x - x, middle.y - y, middle.z - z))
+  return (wide * Math.abs(middle.y - y) * camera.projectionMatrix.elements[5] * high) / 2 / away ** 2
+}
+// Below `rests` dots nobody sees the water of a whole basin move, so its waves stay as they are.
+// Below `slows` thirty pictures of them a second are enough.
+const rests = 6,
+  slows = 60
+const middle = new T.Vector3()
+
 let asked = false
 /** Adds the waves up for this moment, if their basin is in sight. Call it before the frame is drawn. */
 export function stirWaves(
   renderer: T.WebGLRenderer,
   seconds: number,
+  camera: T.PerspectiveCamera,
   frustum: T.Frustum,
   still = false,
   hidden?: (box: T.Box3) => boolean,
@@ -170,7 +183,16 @@ export function stirWaves(
   const whole = rippleUniforms.stirred.value === 1
   if (!basin || (whole && drawn === seconds) || !frustum.intersectsBox(basin.box) || hidden?.(basin.box))
     return
-  const { target, sheet, turn } = basin
+  const { box, target, sheet, turn } = basin
+  if (whole && !still) {
+    const dots = dotsHigh(
+      box.max.x - box.min.x,
+      box.getCenter(middle),
+      camera,
+      renderer.domElement.height,
+    )
+    if (dots < rests || (dots < slows && Math.abs(seconds - drawn!) < 0.025)) return
+  }
   const bound = renderer.getRenderTarget()
   if (drawn === undefined) {
     // Its program is made beside the walk, and the water lies flat until then.
