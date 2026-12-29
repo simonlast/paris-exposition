@@ -368,12 +368,12 @@ def dragon():
     clear = clear * (1 - w) + clear[:, ::-1] * w
     light = np.float32(clear / 255) ** 2.2
     # The plates show it a third as bright as the sunlit wall and far bluer. Under our sun that
-    # takes this paint (blue, green, red), with its hues kept to a hand's breadth.
-    tone = np.clip(light.mean(2) / light.mean(), 0.02, 6) ** 1.12
+    # takes this dark paint (blue, green, red), with its hues kept to a hand's breadth.
+    tone = np.clip(light.mean(2) / light.mean(), 0.02, 6) ** 1.45
     wide = blur(light, 7)
     hue = wide / wide.mean(2, keepdims=True)
     hue = hue / hue.mean((0, 1)) - 1
-    paint = tone[..., None] / tone.mean() * np.maximum(1 + 2.2 * hue, 0.2) * np.float32([1.08, 1.05, 0.8]) * 0.088
+    paint = tone[..., None] / tone.mean() * np.maximum(1 + 2.2 * hue, 0.2) * np.float32([0.98, 1.06, 0.84]) * 0.034
     cv2.imwrite(
         str(shapes / 'asie-dragon-colour.webp'),
         np.uint8(np.clip(paint, 0, 1) ** (1 / 2.2) * 255),

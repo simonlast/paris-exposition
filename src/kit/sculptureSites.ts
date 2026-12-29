@@ -437,8 +437,8 @@ export const stuffs = {
   // Against the wall in the sun .39 in A46141S, where green pools in the low places and the high
   // ones are worn to ochre.
   ridgeGlaze: {
-    colour: 0x3a4230,
-    bloom: 0x9c8650,
+    colour: 0x343d2c,
+    bloom: 0x7a6c44,
     hollow: 0x14180f,
     roughness: 0.42,
     metalness: 0,
@@ -472,13 +472,13 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
   },
-  // The panel's paint is its own picture, a third as bright as the sunlit wall (A45446S, A46141S). A
-  // glossier coat hid the dragon under one grey sheen of sky.
+  // The panel's paint is its own picture, dark enough to come out less than half as bright as
+  // the sunlit wall (A45446S, A46141S). A glossier coat hid the dragon under a grey sheen of sky.
   celadon: {
     colour: 0x55625d,
     bloom: 0x647c73,
     hollow: 0x101b1a,
-    roughness: 0.86,
+    roughness: 0.95,
     metalness: 0,
     weather: 0.04,
     painted: true,

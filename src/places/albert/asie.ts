@@ -92,25 +92,30 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
 
 // Window of three lights, dark red, with rounded heads.
 function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x3c2219) {
-  f.use('pane', 0x767d79)
-  f.quad(
-    [x - w / 2, y, z - 0.02],
-    [x + w / 2, y, z - 0.02],
-    [x + w / 2, y + h, z - 0.02],
-    [x - w / 2, y + h, z - 0.02],
-  )
-  // A dark room, with a drawn curtain behind the first light and half of the last (A46141S).
+  // Under the eaves a pane mirrors their dark underside and no sky, so nothing pale stands before
+  // the room: only its dark and the drawn curtains show (A46141S, A48004S).
+  if (y < 7) {
+    f.use('pane', 0x767d79)
+    f.quad(
+      [x - w / 2, y, z - 0.02],
+      [x + w / 2, y, z - 0.02],
+      [x + w / 2, y + h, z - 0.02],
+      [x - w / 2, y + h, z - 0.02],
+    )
+  }
   f.use('cloth', 0x191613)
   f.box(x, y - 0.05, z - 0.15, w + 0.4, h + 0.1, 0.04)
   if (n === 3) {
-    f.use('cloth', 0x5f5a4e)
+    // Each light has its curtain drawn back from the left, so that its own dark edge shows.
+    f.use('plaster', 0x5e6257)
     for (const [a, b] of [
-      [0.02, 0.27],
-      [0.8, 0.98],
+      [0.16, 0.33],
+      [0.38, 0.65],
+      [0.7, 0.98],
     ])
-      for (let i = 0; i < 8; i++) {
-        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 8)
-        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.02 : 0)
+      for (let i = 0; i < 10; i++) {
+        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 10)
+        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.012 : 0)
         f.quad(
           [at(i), y, deep(i)],
           [at(i + 1), y, deep(i + 1)],
