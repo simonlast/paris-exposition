@@ -73,13 +73,16 @@ try {
     window.again()
     for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame)
     await window.__rec.take(1)
-    window.stopped = true
-    return window.__rec.pack((name, bytes) => {
+    // The page goes on, and nothing of that may get into the record.
+    const told = await window.__rec.pack((name, bytes) => {
       let text = ''
       for (let i = 0; i < bytes.length; i += 32768)
         text += String.fromCharCode(...bytes.subarray(i, i + 32768))
       return window.keep(name, text)
     })
+    window.stopped = true
+    window.__rec.over = false
+    return told
   })
   console.log(
     `${told.objects} things, ${told.MB.toFixed(1)} MB, not written down: ${told.fails.join(', ')}`,

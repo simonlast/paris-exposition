@@ -7,9 +7,18 @@ import type { Written } from './numbers.ts'
 /** Where the bytes of a part lie: in which group, from where on, and how many. */
 type Place = [group: number, from: number, many: number]
 /** Part of a buffer, or of one step of a picture. */
-export type Raw = { id: number; in: Place; how?: Written; bytes?: number } & (
+/** One that is `late` goes over what the others have put there. */
+export type Raw = { id: number; in: Place; how?: Written; bytes?: number; late?: boolean } & (
   | { at: number; mip?: undefined }
-  | { at?: undefined; mip: number; z: number; y: number; row: number; size: [number, number] }
+  | {
+      at?: undefined
+      mip: number
+      z: number
+      y: number
+      row: number
+      size: [number, number]
+      x?: number
+    }
 )
 /** A picture that a file of the site decodes to, from the row `y` on. Its smaller steps are made from it. */
 export type Pictured = {
@@ -20,7 +29,9 @@ export type Pictured = {
   y: number
   flip: number
 }
-export type Put = Raw | Pictured
+/** A square of the large shadow map, which is a file of the site. */
+export type Square = { id: number; square: number; x: number; y: number; size: number }
+export type Put = Raw | Pictured | Square
 
 /** A thing on the card, and how it was asked for. */
 export type Thing = { kind: string; how: string; by?: number; args?: any[]; cmds?: Command[] }
@@ -51,5 +62,6 @@ export type Entrance = {
 export type Work =
   | { group: number; url: string; from: number; many: number; puts: Raw[] }
   | { file: number; url: string; puts: Pictured[] }
+  | { square: Square; url: string }
 export type Done =
   { bytes: Uint8Array<ArrayBuffer>[]; puts: Raw[] } | { map: ImageBitmap; puts: Pictured[] }

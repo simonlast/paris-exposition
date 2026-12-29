@@ -158,6 +158,18 @@ function* filled(put, bytes) {
     y = last
   }
 }
+/** The places where a shadow map isn't what its files say. */
+function* mended(put, bytes, mends) {
+  const size = 64
+  for (const [x, y] of mends) {
+    const part = new Uint8Array(2 * size * size)
+    for (let v = 0; v < size; v++) {
+      const from = (y + v) * put.row + 2 * x
+      part.set(bytes.subarray(from, from + 2 * size), 2 * size * v)
+    }
+    yield [part, { ...put, x, y, row: 2 * size, size: [size, size], late: true }]
+  }
+}
 mkdirSync(to, { recursive: true })
 const out = openSync(join(to, 'entrance.bin'), 'w')
 const puts = [],
@@ -190,7 +202,19 @@ for (const part of record.parts) {
   }
   if (madeAnew.has(part.id)) continue
   const { zip: _, from: __, bytes: ___, ...put } = part
-  for (const [bytes, own] of filled(put, laid(part, bytesOf(part)))) {
+  const squares = !part.mip && found.squares?.[part.id]
+  if (squares)
+    squares.files.forEach((name, i) => {
+      const { size, wide } = squares
+      puts.push({
+        ...{ id: part.id, square: files.push(name) - 1, size },
+        ...{ x: (i * size) % wide, y: Math.floor((i * size) / wide) * size },
+      })
+      made++
+    })
+  for (const [bytes, own] of squares
+    ? mended(put, bytesOf(part), squares.mends)
+    : filled(put, laid(part, bytesOf(part)))) {
     const how = writtenOf(own, bytes)
     const packed = how ? write(bytes, how) : bytes
     puts.push({ ...own, ...(how && { how }), in: [groups.length, open.many, packed.length] })

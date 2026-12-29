@@ -31,6 +31,13 @@ function was(put, many) {
         : put.at >= p.at && put.at < p.at + p.bytes,
     )
   if (last?.part !== part) last = { part, bytes: bytesOf(part) }
+  if (put.x !== undefined)
+    return Buffer.concat(
+      Array.from({ length: put.size[1] }, (_, v) => {
+        const from = (put.y + v) * part.row + (part.row / part.size[0]) * put.x
+        return last.bytes.subarray(from, from + put.row)
+      }),
+    )
   const from = put.at === undefined ? (put.y - part.y) * part.row : put.at - part.at
   return last.bytes.subarray(from, from + many)
 }

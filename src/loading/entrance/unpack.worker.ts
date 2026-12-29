@@ -1,4 +1,5 @@
-import type { Done, Work } from './entrance.ts'
+import { unpackDepth } from '../../marquetry/depth.ts'
+import type { Done, Raw, Work } from './entrance.ts'
 import { read } from './numbers.ts'
 
 // Several of these unpack the files of the entrance side by side, so that whoever draws only
@@ -10,6 +11,16 @@ onmessage = async ({ data }: MessageEvent<Work>) => {
     // Cut out or turned over by the decoder, those with holes come out a little different.
     const map = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
     return say({ map, puts: data.puts }, [map])
+  }
+  if ('square' in data) {
+    const { id, x, y, size } = data.square
+    const zipped = await fetch(data.url)
+    const all = await new Response(
+      zipped.body!.pipeThrough(new DecompressionStream('gzip')),
+    ).arrayBuffer()
+    const bytes = new Uint8Array(unpackDepth(new Uint8Array(all), size).buffer)
+    const put: Raw = { ...{ id, mip: 0, z: 0, x, y, row: 2 * size, size: [size, size] }, in: [0, 0, 0] }
+    return say({ bytes: [bytes], puts: [put] }, [bytes.buffer])
   }
   const { url, from, many, puts } = data
   const answer = await fetch(url, { headers: { Range: `bytes=${from}-${from + many - 1}` } })

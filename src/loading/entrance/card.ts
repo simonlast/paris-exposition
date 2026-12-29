@@ -115,7 +115,7 @@ export function cardOf(
   /** Depth can only be drawn. */
   function depth(
     texture: GPUTexture,
-    { mip, z, y, size: [w, h] }: Raw & { mip: number },
+    { mip, z, x = 0, y, size: [w, h] }: Raw & { mip: number },
     bytes: Uint8Array<ArrayBuffer>,
   ) {
     const few = texture.format === 'depth16unorm'
@@ -129,7 +129,7 @@ export function cardOf(
       [],
     )
     const from = device.createBuffer({ size: 16, usage: 72 })
-    device.queue.writeBuffer(from, 0, new Int32Array([0, y, 0, 0]))
+    device.queue.writeBuffer(from, 0, new Int32Array([x, y, 0, 0]))
     const encoder = device.createCommandEncoder()
     const pass = encoder.beginRenderPass({
       colorAttachments: [],
@@ -150,7 +150,7 @@ export function cardOf(
         ],
       }),
     )
-    pass.setScissorRect(0, y, w, h)
+    pass.setScissorRect(x, y, w, h)
     pass.draw(3)
     pass.end()
     device.queue.submit([encoder.finish()])
@@ -202,7 +202,7 @@ export function cardOf(
       if (raw.mip === undefined) return device.queue.writeBuffer(one, raw.at!, bytes)
       if (one.format.startsWith('depth')) return depth(one, raw, bytes)
       device.queue.writeTexture(
-        { texture: one, mipLevel: raw.mip, origin: [0, raw.y, raw.z] },
+        { texture: one, mipLevel: raw.mip, origin: [raw.x ?? 0, raw.y, raw.z] },
         bytes,
         { bytesPerRow: raw.row, rowsPerImage: raw.size[1] },
         [...raw.size, 1],

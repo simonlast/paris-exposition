@@ -1,7 +1,7 @@
 import { cardOf } from './card.ts'
 export { seenBy } from './eye.ts'
 export { eyeAt } from './stand.ts'
-import type { Done, Entrance, Pictured, Raw, Work } from './entrance.ts'
+import type { Done, Entrance, Pictured, Raw, Square, Work } from './entrance.ts'
 
 /**
  * Loads the entrance and draws it on a canvas. `tell` hears of each step. A tool may `change` what
@@ -28,12 +28,16 @@ export async function play(
     ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },
     puts: told.puts.filter((p): p is Raw => 'in' in p && p.in[0] === group),
   }))
-  told.files.forEach((name, file) =>
-    work.push({
-      ...{ file, url: new URL(files(name), location.href).href },
-      puts: told.puts.filter((p): p is Pictured => 'file' in p && p.file === file),
-    }),
-  )
+  told.files.forEach((name, file) => {
+    const from = new URL(files(name), location.href).href
+    const square = told.puts.find((p): p is Square => 'square' in p && p.square === file)
+    if (square) work.push({ square, url: from })
+    else
+      work.push({
+        ...{ file, url: from },
+        puts: told.puts.filter((p): p is Pictured => 'file' in p && p.file === file),
+      })
+  })
   // What comes before there is a card waits here.
   let take = (done: Done) => void early.push(done)
   const early: Done[] = []
@@ -74,14 +78,21 @@ export async function play(
   tell('card')
   const card = cardOf(device, told, new Uint8Array(await numbers), () => context.getCurrentTexture())
   const ways = card.ways(most).then(() => tell('ways to draw'))
+  const late: [Raw, Uint8Array<ArrayBuffer>][] = []
   take = (done) => {
     if ('map' in done) {
       for (const put of done.puts) card.paint(put, done.map)
       done.map.close()
-    } else done.bytes.forEach((bytes, i) => card.put(done.puts[i], bytes))
+    } else
+      done.bytes.forEach((bytes, i) => {
+        const put = done.puts[i]
+        if (put.late) late.push([put, bytes])
+        else card.put(put, bytes)
+      })
   }
   early.splice(0).forEach(take)
   await unpacked
+  for (const [put, bytes] of late) card.put(put, bytes)
   tell('handed over')
   await ways
   return { device, card, told, wrong }

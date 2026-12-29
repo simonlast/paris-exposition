@@ -165,18 +165,25 @@
     })
   const step = (...x) => R.on && R.frames[R.frames.length - 1].push(x)
   P(GPUQueue, 'writeBuffer', function (old, a) {
+    if (R.over) return
     if (R.on) step('writeBuffer', [a[0], a[1], bytesOf(a[2], a[3], a[4])])
     return old.apply(this, a)
   })
   P(GPUQueue, 'writeTexture', function (old, a) {
+    if (R.over) return
     if (R.on) step('writeTexture', [a[0], bytesOf(a[1]), a[2], a[3]])
     return old.apply(this, a)
   })
   P(GPUQueue, 'copyExternalImageToTexture', function (old, a) {
+    if (R.over) return
     if (R.on) step('lost', ['image', a[1].texture])
     return old.apply(this, a)
   })
+  // Once the pictures are written down the page may go on, but nothing on the card changes any more
+  // until all has been read back.
   P(GPUQueue, 'submit', function (old, a) {
+    if (R.over) return
+    R.own = (list) => old.call(this, list)
     const list = [...a[0]]
     if (R.on) step('submit', [list.map((c) => made.get(c))])
     const out = old.call(this, list)
@@ -229,6 +236,7 @@
         if (R.on && f?.canvas) all.push(f)
         if (all.length === many) {
           R.on = false
+          R.over = true
           R.frames = all
           return done()
         }
@@ -286,7 +294,7 @@
       const b = d.createBuffer({ size, usage: U.MAP_READ | U.COPY_DST })
       const e = d.createCommandEncoder()
       fill(e, b)
-      q.submit([e.finish()])
+      R.own([e.finish()])
       await b.mapAsync(GPUMapMode.READ)
       const bytes = new Uint8Array(b.getMappedRange()).slice()
       b.unmap()
