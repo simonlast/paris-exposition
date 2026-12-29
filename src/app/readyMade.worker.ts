@@ -1,8 +1,8 @@
-import { entrance, move } from '../../app/flight.ts'
-import { eyeLevel, rad, type View } from '../../world/model.ts'
-import type { Answer, Order } from '../outlook.worker.ts'
-import { play } from './play.ts'
-import { eyeAt } from './stand.ts'
+import { entrance, move } from './flight.ts'
+import { eyeLevel, rad, type View } from '../world/model.ts'
+import type { Answer, Order } from '../loading/outlook.worker.ts'
+import { play } from '../loading/entrance/play.ts'
+import { eyeAt } from '../loading/entrance/stand.ts'
 
 // The ready-made entrance in front of the page while that puts the fair together: one looks about and
 // walks in it. It has an own line of work, so the page may be as busy as it likes.

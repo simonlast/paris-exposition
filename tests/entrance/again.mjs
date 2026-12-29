@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { createServer } from 'vite'
+import { entrance } from '../../src/app/flight.ts'
 import { seenBy } from '../../src/loading/entrance/eye.ts'
 import { around, written } from '../../tools/entrance/around.mjs'
 import { openBrowser } from '../../tools/entrance/browser.mjs'
@@ -23,12 +24,14 @@ const server = await createServer({
 })
 await server.listen()
 const eyes = [
-  [0, 1.2, 7, 0, -0.1],
-  [-2, 1.2, 6, -0.4, -0.05],
-  [3, 0.7, 4, 0.8, 0.05],
-  [0, 5, 9, 0, -0.5],
+  [0, 1.2, 0, 0, -0.1],
+  [-2, 1.2, -1, -0.4, -0.05],
+  [3, 0.7, -3, 0.8, 0.05],
+  [0, 5, 2, 0, -0.5],
   // Through a wider lens.
-  [-1, 1, 5, 0.3, 0, 65],
+  [-1, 1, -2, 0.3, 0, 65],
+  // A while later, when the flag and the clouds have moved on.
+  [0, 2, 0, 0, 0.05, 50, 31.4],
 ]
 let failed = 0
 // From below, as `sheet` takes them.
@@ -93,7 +96,7 @@ try {
   // Where it stood when that was written down.
   const { lens } = JSON.parse(gunzipSync(readFileSync(join(folder, 'entrance.json.gz'))))
   const [x] = seenBy(lens.eye, lens.eye)('at')
-  was.unshift(await seen([x, ...eyes[0].slice(1)]))
+  was.unshift(await seen([entrance.x - x, ...eyes[0].slice(1)]))
   await page.close()
   // Only what is chosen for one of these eyes.
   const used = await around(
@@ -147,7 +150,7 @@ try {
   )
   await layer.goto(server.resolvedUrls.local[0] + 'layer.html')
   const walked = await layer.evaluate(async (home) => {
-    const { readyMade } = await import('/src/loading/entrance/beside.ts')
+    const { readyMade } = await import('/src/app/readyMade.ts')
     const { entrance } = await import('/src/app/flight.ts')
     const ways = []
     const made = readyMade(

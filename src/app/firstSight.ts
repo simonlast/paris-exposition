@@ -1,6 +1,6 @@
 import type { View } from '../world/model.ts'
-import { readyMade } from './entrance/beside.ts'
-import { outlook } from './outlook.ts'
+import { readyMade } from './readyMade.ts'
+import { outlook } from '../loading/outlook.ts'
 
 /**
  * What hangs in front until the scene is there: pictures all round, and once it has come the ready-made

@@ -1,7 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import { firstSight } from '../loading/firstSight.ts'
+import { firstSight } from './firstSight.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'

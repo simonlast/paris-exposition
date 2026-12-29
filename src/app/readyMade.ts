@@ -1,4 +1,4 @@
-import { inFront } from '../outlook.ts'
+import { inFront } from '../loading/outlook.ts'
 
 /** The ready-made entrance from the files at `home`, in front of the scene until that is there. */
 export function readyMade(
@@ -7,7 +7,7 @@ export function readyMade(
   went: (x: number, z: number) => void,
   begun: number,
 ) {
-  const worker = new Worker(new URL('./walk.worker.ts', import.meta.url), { type: 'module' })
+  const worker = new Worker(new URL('./readyMade.worker.ts', import.meta.url), { type: 'module' })
   const hello = (canvas: OffscreenCanvas) => ({
     canvas,
     url: new URL(home, document.baseURI).href,
