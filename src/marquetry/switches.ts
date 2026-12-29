@@ -22,8 +22,6 @@ export interface Switches {
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */
   forgetful?: boolean
-  /** Shapes go to the card only with a picture, also after a leap. */
-  unfed?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
