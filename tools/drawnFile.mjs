@@ -38,6 +38,29 @@ function twice(pieces, rough, then) {
   return 3 * again > at - first
 }
 /**
+ * The list with every mark once. Two shapes at different places of the library can have the same mark, and
+ * the lots of a shape stand on one another, so both lists become one with the steps of either.
+ */
+export function oncePerMark(steps) {
+  const all = new Map()
+  for (const one of steps) {
+    const key = JSON.stringify(one[0])
+    all.set(key, [...(all.get(key) ?? []), one])
+  }
+  return [...all.values()].map((same) => {
+    if (same.length === 1) return same[0]
+    const mine = new Map()
+    for (const [, listed, told] of same)
+      listed.forEach((s, i) => mine.set(s, Math.max(mine.get(s) ?? 0, told?.[i] ?? 0)))
+    const listed = [...mine.keys()].sort((a, b) => a - b)
+    return [
+      same[0][0],
+      listed,
+      same.every(([, , told]) => told) ? listed.map((s) => mine.get(s)) : undefined,
+    ]
+  })
+}
+/**
  * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
  * little rougher, for all shapes, and then those of the full picture. `steps` has for each shape
  * its mark, which steps it needs, and how much each of them is missed, if a card told that. With
@@ -47,7 +70,7 @@ function twice(pieces, rough, then) {
 export async function drawnFile(library, steps, shown = []) {
   const shapes = []
   const read = reader()
-  for (const [mark, listed, told] of steps) {
+  for (const [mark, listed, told] of oncePerMark(steps)) {
     const { head, source } = library.find(mark)
     const pieces = readPieces(head)
     const stepOf = read(pieces, source)
