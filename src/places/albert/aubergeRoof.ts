@@ -7,7 +7,7 @@ import { crest, gutter, lining, plainTiles, plank } from './bourgeoisRoof.ts'
 export const orange = 0xa35c36
 // The boards of the gables had bleached in the sun.
 const honey = 0x9a7150
-const tiles = [0x827c70, 0x8a8276, 0x79736a, 0x918a7d, 0x807a6d, 0x867e71, 0x736f64, 0x938a7c]
+const tiles = [0x827d77, 0x8a837d, 0x797470, 0x918b84, 0x807b74, 0x867f78, 0x73706a, 0x938b83]
 const under = 0x8c4c2c
 const lead = 0xb9b3a6
 // The hips were bedded in pale mortar, which covers most of their tiles.

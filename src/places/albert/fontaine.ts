@@ -5,7 +5,8 @@ import { bench, fountain, heights } from './bourgeoisPlan.ts'
 // The fountain on the village square and the stone bench under the bay, from A45441, A45436X and
 // notices 00159196 and 00159580. An eight-sided shaft leans in under a domed cap. Four faces have
 // a tap over a low basin, and the four between them a trough of flowers.
-const stone = 0xb3a99d
+// A cool grey, darker than the inn behind it (A45436X, A45619S).
+const stone = 0xa29c97
 const turn = (n: number, r: number, shift = 0.5): P[] =>
   Array.from({ length: n }, (_, i) => {
     const a = ((i + shift) * 2 * Math.PI) / n
@@ -47,7 +48,7 @@ export function villageFountain(f: Form) {
       [2.085, 0.495],
       [2.09, 0.455],
     ])
-    f.use('plaster', 0xc0b7ab)
+    f.use('plaster', 0xb2aca6)
     f.lathe(
       0,
       0,

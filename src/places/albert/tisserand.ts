@@ -9,7 +9,8 @@ import { deck, facing } from './tousShell.ts'
 // house: pale bricks in dark open joints, a bay on two floors set across the corner, a frieze of
 // rings under the skirt of the roof, and an iron balcony over the porch. From A45441, A45436X
 // and notice 00159580. No picture shows the workshop, so its rooms are shut and dark.
-const buff = [0xa79b86, 0xa09582, 0xada18d, 0x9a8f7c, 0xa49883, 0xab9e88, 0x9d917b]
+// With their dark joints they are as light as the shaded wall of the inn (A45436X).
+const buff = [0xbcae97, 0xb4a793, 0xc3b59f, 0xada18c, 0xb8ab94, 0xc0b199, 0xb1a38b]
 const joint = 0x564e43
 const bare = { bricks: buff as readonly number[], joint }
 export const oak = 0x6b5138

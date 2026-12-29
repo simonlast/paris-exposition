@@ -13,7 +13,8 @@ import { deck, facing, straight } from './tousShell.ts'
 export const render = 0xa69a88
 const band = 0x776c5f
 // Beside the render on A45441 they have .53, .64 and .88 of its red, green and blue.
-export const blue = [0x7b8290, 0x777f8e, 0x7f8693, 0x757c8b, 0x818795, 0x79808e]
+// In the sun of A45436X they are lighter and bluer than that, .73, 1 and 1.6 of the render.
+export const blue = [0x8a95a8, 0x8592a6, 0x8e9aac, 0x838ea2, 0x909bae, 0x8893a6]
 const square = [0x9ba4b4, 0x929cae, 0xa3abb9]
 export const wood = 0x6a4e36
 const inner = 0xb9b09c

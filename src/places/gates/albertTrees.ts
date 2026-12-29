@@ -66,7 +66,7 @@ const beyond = (last: Point) =>
 // and plan IX none on the steps beside the house.
 const young: Record<
   number,
-  Partial<Pick<Planting, 'height' | 'width' | 'angle' | 'round' | 'exact'>>
+  Partial<Pick<Planting, 'height' | 'width' | 'angle' | 'round' | 'high' | 'elm' | 'exact'>>
 > = {
   // The boughs over A48013. Height, width and turn of these four were searched so that
   // their leaves cover the part of the plate that its leaves cover.
@@ -79,6 +79,11 @@ const young: Record<
   [-426.9]: { height: 17, width: 0.35 },
   [-423.1]: { height: 16.6, width: 0.38 },
   [-419.4]: { height: 16.4, width: 0.4 },
+  // Elms over the square: small pointed leaves in two rows on hanging twigs (A45436X, A45441).
+  // Height, width and turn were searched on A45441 and A45619S together.
+  [-392.5]: { height: 13.69, width: 1.12, angle: 0.85, elm: true, exact: true },
+  [-397.5]: { height: 13.75, width: 0.897, angle: 3.841, elm: true, exact: true },
+  [-402.5]: { height: 13.16, width: 0.879, angle: 3.967, elm: true, exact: true },
   // Over the graveyard. In A45615S the leaves hang into the top of the picture only, and the
   // roof of the chapel stands free under them.
   [-363.5]: { height: 18.5, width: 0.5 },
@@ -104,7 +109,8 @@ const young: Record<
   [-648.1]: { height: 13, width: 0.7 },
   [-653.2]: { width: 0.7 },
   [-440.1]: { height: 4.4, width: 0.7 },
-  [-429.8]: { height: 19.5, width: 0.78 },
+  // The tallest over the roofs of the square, see albert/egliseTrees.ts.
+  [-429.8]: { height: 27.01, width: 0.565, angle: 4.437, high: true, exact: true },
   [-445.2]: { height: 8.5, width: 0.85 },
 }
 // Across the carriageway a strip with two more rows runs along the houses. No plan draws
