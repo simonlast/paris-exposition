@@ -1,3 +1,5 @@
+import { provenceSite, provenceStrip } from '../../world/provenceSite.ts'
+
 // The Provence pavilion, plot 69, by Dallest, Castel and Tournon, in metres.
 // x runs east along the front, z south towards the avenue, z = 0 is the front
 // line and x = 0 the outside of the gallery's west wall. The outline comes
@@ -5,7 +7,7 @@
 // photographs solved together, see docs/places/cours-la-reine.md.
 export const provence = {
   // Where x = 0, z = 0 stands on the site.
-  site: { x: 268.2, z: -149.1 },
+  site: provenceSite,
   floor: 1.08,
   court: {
     west: -18.6,
@@ -100,20 +102,7 @@ export const provence = {
     bay: 43.88,
     bays: [-10.74, -13.3],
     lawns: {
-      strip: [
-        [44.32, -5.6],
-        [45.1, -5.6],
-        [45.55, -7],
-        [45.75, -11.1],
-        [45.9, -14.8],
-        [46.4, -17.8],
-        [46.2, -19.2],
-        [44.6, -19.6],
-        [42.9, -17.4],
-        [41, -16.4],
-        [41, -15.42],
-        [44.32, -15.42],
-      ] as [number, number][],
+      strip: provenceStrip,
       round: [
         [52.3, -19.9],
         [50.4, -19.6],

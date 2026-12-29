@@ -1,4 +1,4 @@
-import { nearLine, stretchGLSL } from './nearLine.ts'
+import { nearLine, stretchGLSL } from '../geometry/nearLine.ts'
 import { fountain } from '../places/south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the

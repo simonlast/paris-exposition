@@ -13,8 +13,8 @@ import {
   villageCourt,
 } from '../ground/layout.ts'
 import { wornGLSL } from './worn.ts'
-import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
-import { provence } from '../places/cours/provencePlan.ts'
+import { nearLine, stretchGLSL } from '../geometry/nearLine.ts'
+import { provenceSite, provenceStrip } from '../world/provenceSite.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
@@ -43,11 +43,11 @@ const limogesPaths = [limoges.x + 9.4 * Math.cos(limogesTurn), limoges.z - 9.4 *
 const provenceTurn = (5.71 * Math.PI) / 180
 // Into the metres of that house.
 const intoProvence = `mat2(${Math.cos(provenceTurn).toFixed(5)},${Math.sin(provenceTurn).toFixed(5)},${(-Math.sin(provenceTurn)).toFixed(5)},${Math.cos(provenceTurn).toFixed(5)})`
-const provenceGrass = provence.mas.lawns.strip
+const provenceGrass = provenceStrip
   .slice(1, 9)
   .map(([u, v]) => [
-    provence.site.x + u * Math.cos(provenceTurn) + v * Math.sin(provenceTurn),
-    provence.site.z - u * Math.sin(provenceTurn) + v * Math.cos(provenceTurn),
+    provenceSite.x + u * Math.cos(provenceTurn) + v * Math.sin(provenceTurn),
+    provenceSite.z - u * Math.sin(provenceTurn) + v * Math.cos(provenceTurn),
   ])
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -511,7 +511,7 @@ ${village}
         // The house of Provence, in its own metres. Its court had fine buff gravel with dark grit (A46145S).
         // Before the front, under the trees, lay coarser grey-brown gravel, and 4.5 m out a trodden walk
         // with a clear edge (A46192S and A46128S agree on it to 30 cm).
-        vec2 home_=${intoProvence}*(p-vec2(${provence.site.x.toFixed(2)},${provence.site.z.toFixed(2)}));
+        vec2 home_=${intoProvence}*(p-vec2(${provenceSite.x.toFixed(2)},${provenceSite.z.toFixed(2)}));
         float buff_=step(max(abs(home_.x+11.8)-7.,abs(home_.y+4.8)-4.6),0.);
         float under_=smoothstep(-23.,-21.,home_.x)*(1.-smoothstep(43.,46.,home_.x))*step(-.2,home_.y)*(1.-buff_);
         float path_=under_*smoothstep(4.35,4.6,home_.y+.35*(midWear.b-.5)+.12*(slowWear.r-.5))*(1.-smoothstep(9.,14.,home_.y+4.*(slowWear.g-.5)));

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { nearLine } from '../src/ground/nearLine.ts'
+import { nearLine } from '../src/geometry/nearLine.ts'
 
 test('The written-out distance to a line is the true one', () => {
   const line = [
