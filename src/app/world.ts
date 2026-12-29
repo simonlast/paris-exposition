@@ -1562,6 +1562,7 @@ export async function world(
     for (const one of (hushed = which)) deaf.add(one)
   }
   // For whoever times it (tools/proof/opened.mjs).
+  let placeComes = false
   let waited: string | undefined
   const waitsFor = (what: string | undefined) => {
     if (what !== waited) probe?.mark?.(what ? 'photograph waits: ' + what : 'photograph shows')
@@ -1598,6 +1599,10 @@ export async function world(
     }
     draw(...now)
     pictures++
+    // For whoever times it: the card has all that the list of a place names.
+    const arrives = !!joined?.store()?.arrives()
+    if (arrives !== placeComes) probe?.mark?.(arrives ? 'a place comes' : 'a place is there')
+    placeComes = arrives
     if (!lens && !probe?.unforeseen) void seeWhole({ ...v }, here).catch(() => {})
     if (!shown) {
       joined?.store()?.load(64e6)

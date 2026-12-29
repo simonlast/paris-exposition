@@ -900,24 +900,37 @@ export function storeOf(
         if (one.shape.state[step] === 1 && !others.has(step)) forget({ shape: one.shape, step })
     store.version++
   }
-  /** Takes in the lots that are there, those first that the file has first. */
+  /**
+   * Takes in the lots that are there. First what the first picture needs of all shapes, then the rest, and in
+   * both what is missed most: in the order of the scene the plants close by came last.
+   */
   function takeIn(enough: () => boolean) {
-    for (const one of [...coming]) {
-      const { shape, lots, pieces } = one
-      while (!one.gone && pieces[one.next]) {
-        if (enough()) return
-        const { steps } = lots[one.next]
-        const some = pieces[one.next]!
-        pieces[one.next] = undefined
-        if (some.length && !fill(shape, steps, some)) {
-          giveUp(one)
-          break
-        }
-        if (++one.next < lots.length) continue
-        one.gone = true
-        coming = coming.filter((other) => other !== one)
+    if (!coming.length) return
+    const rankOf = ({ lots, next }: Lots) => (lots[next] as Ranked).rank ?? next
+    const inOrder = coming
+      .filter(({ next, pieces }) => pieces[next])
+      .map((one) => ({ one, rank: rankOf(one) }))
+      .sort((a, b) => a.rank - b.rank)
+    for (const { one } of inOrder) if (!takeLots(one, enough, true)) return
+    for (const { one } of inOrder) if (!takeLots(one, enough, false)) return
+  }
+  /** Those of one shape, or only what the first picture needs of it. False once it is enough for now. */
+  function takeLots(one: Lots, enough: () => boolean, first: boolean) {
+    const { shape, lots, pieces } = one
+    while (!one.gone && pieces[one.next] && (!first || needs(lots, one.next))) {
+      if (enough()) return false
+      const { steps } = lots[one.next]
+      const some = pieces[one.next]!
+      pieces[one.next] = undefined
+      if (some.length && !fill(shape, steps, some)) {
+        giveUp(one)
+        break
       }
+      if (++one.next < lots.length) continue
+      one.gone = true
+      coming = coming.filter((other) => other !== one)
     }
+    return true
   }
   /** Asks for what is missing in steps that came with gaps, for when nobody waits for anything else. */
   function mend(bytes: number, which: Iterable<Inner> = gappy, by = 1e-3) {

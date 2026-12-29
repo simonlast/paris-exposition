@@ -2247,7 +2247,16 @@ export function* joining(
   // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
-  const mayWait = () => (unseen || probe?.untimed ? 48e6 : 3 * aPicture * eager)
+  const mayWait = () =>
+    unseen || probe?.untimed ? 48e6 : takesPlace() ? 2 * aPlace : 3 * aPicture * eager
+  // What the file of a place brings has all been fetched for the picture of whoever just came there, up to
+  // 240 MB on the card. In shares of a picture that took five seconds and more, with all of it at hand after
+  // two. The work for all of it is a fifth of a second. So while the eye rests a picture takes in so many
+  // bytes and works on it for so many milliseconds.
+  const aPlace = 48e6,
+    forPlace = 10
+  let still = false
+  const takesPlace = () => still && !probe?.sipped && !!store?.arrives() && !store.pressed()
   // How many times as much goes in while a new place comes and the eye rests: as much as pictures in time
   // allow. With the usual share the places with most to them took over a second, and the card stood idle.
   let eager = 1
@@ -2333,7 +2342,11 @@ export function* joining(
       // Where the next picture is about to begin, that one takes the rest in.
       if (!probe?.untimed && !budget.left(inTime, 0)) return
       if (store.pressed()) eager = 1
-      const [bytes, long] = probe?.untimed ? [12e6, 4] : [aPicture * eager, 2]
+      const [bytes, long] = probe?.untimed
+        ? [12e6, 4]
+        : takesPlace()
+          ? [aPlace, 6]
+          : [aPicture * eager, 2]
       if ((!card || card.behind() < mayWait()) && store.feed(bytes, long)) gl.flush()
       feeding = setTimeout(next, 2)
     }
@@ -2928,6 +2941,7 @@ export function* joining(
         const comes =
           !!views && !probe?.shy && restedAt.equals(camera.matrixWorld) && isEye(camera) && unfinished()
         eager = comes && !store?.pressed() ? budget.gives() : 1
+        still = isEye(camera) && restedAt.equals(camera.matrixWorld)
         if (!card || card.behind() < mayWait())
           if (unseen) store?.load(32e6, 20)
           else {
@@ -2953,8 +2967,10 @@ export function* joining(
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
             const least = 2 + 2 * eager
             const long = even ? Math.min(1.75 * part, budget.left(inTime, least) / 2) : 1.75 * part
-            store?.load(even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part, long)
-            if (rough > leapt * seen || comes) feedOn()
+            const whole = takesPlace()
+            if (whole) store?.load(aPlace, forPlace)
+            else store?.load(even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part, long)
+            if (rough > leapt * seen || comes || whole) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
         if (isEye(camera)) {

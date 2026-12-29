@@ -142,6 +142,31 @@ test('Where a visit begins, nobody waits for the last touch', async () => {
   assert.ok(all.every((s) => shape.here[s]))
 })
 
+test('What is missed most goes to the card first, whatever stands first in the scene', async () => {
+  const { drawn, part } = await open()
+  const { store, shape } = await shop(cutFrom(part))
+  const second = await store.add(
+    head.slice(),
+    Object.assign(inMemory.bind(null), { cut: cutFrom(part), where: [8] }),
+  )
+  const ranked = (...ranks) => drawn.get(7).map((lot, n) => ({ ...lot, round: n, rank: ranks[n] }))
+  store.bringDrawn(1, ({ source }) => (source.where?.[0] === 8 ? ranked(0, 2) : ranked(1, 3)))
+  await new Promise((done) => setTimeout(done, 50))
+  const has = (one, steps) => steps.every((s) => one.here[s])
+  const told = () => [has(second, rough), has(shape, rough), has(second, fine), has(shape, fine)]
+  // One lot at a time.
+  const after = []
+  for (let i = 0; i < 4; i++) {
+    store.load(1)
+    after.push(told().filter(Boolean).length)
+    assert.deepEqual(
+      told(),
+      [0, 1, 2, 3].map((n) => n <= i),
+    )
+  }
+  assert.deepEqual(after, [1, 2, 3, 4])
+})
+
 test('A shape comes from the file of a place, and whatever breaks off comes as ever', async () => {
   const { drawn, part } = await open()
   let broken = false

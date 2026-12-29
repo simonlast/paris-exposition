@@ -102,3 +102,20 @@ whole-4 on the Mac mini: at Moser 8 % of the shapes in view were wrong after 2 s
 **Now** it takes the places of such a set from the set itself (`rowsIn`), and carried things from where they are just then. Where a list is known it waits until that is in and then asks for what the list lacks. In a small scene with a set that is laid once the page stands, it names 30 of its 40 steps in front of the eye and none behind it; before, it named nothing.
 
 **Not done:** letting every step that is plainly wrong go beside the pieces of the place. The sun's map and mirrors name thousands of those, which is what made whole-2 slow.
+
+## Why the last of it came so late: it lay in memory
+
+The Mac mini's lists showed shapes 5 to 30 m from the eye without a single step after 8 s, all of it "on its way", with the line long empty. They were the same shapes with the live way. Played in a container with the page's own store: all pieces were there after 7.4 s, and then went to the card a few megabytes a picture.
+
+- A place has up to 237 MB on the card (Moser). A picture took in 2 MB, and up to 4 more before the next. That makes 60 to 100 pictures.
+- They went in the order of the scene. The plants stand last in it, so the beds close by came last.
+- All of it together took 182 ms of work, in software.
+
+**Now** a picture takes in up to 48 MB of a place, for up to 10 ms, while the eye rests, and so on until the next is due. First comes what the first picture needs of all shapes, then the rest, both in the order of what is missed most. Walking and turning take the small shares as before. `renderProbe.sipped` switches it off. The marks "a place comes" and "a place is there" tell when the card has all that a list names.
+
+| Moser in a container, 1 to 3 pictures a second | before | now   |
+| ---------------------------------------------- | ------ | ----- |
+| on the card after 5.3 s                        | 19 MB  | 108   |
+| all that the list names                        | 13.9 s | 7.9 s |
+
+The Mac mini has not timed it yet. It draws 25 to 60 pictures a second, so it gains less than that.

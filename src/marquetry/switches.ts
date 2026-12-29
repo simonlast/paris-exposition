@@ -14,6 +14,8 @@ export interface Switches {
   unhidden?: boolean
   // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
+  /** What a new place brings goes to the card in the same small shares as all else. */
+  sipped?: boolean
   /** Places have no store of what they share (commons.ts), so all comes step by step. */
   uncommon?: boolean
   /** What somebody sees who comes to a stand is asked for step by step, and not all at once (foreseen.ts). */
