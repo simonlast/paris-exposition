@@ -14,6 +14,7 @@ import {
 } from '../light/look.ts'
 import type { LightPlate } from '../light/truth.ts'
 import { drawGrain } from './grain.ts'
+import type { Card } from '../marquetry/gl.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
@@ -250,6 +251,8 @@ export function contactPass() {
     // The scene laid out over all dots of the picture, and the size of one of those.
     drawn: { value: target.texture },
     dots: { value: new T.Vector2() },
+    // Which way up the last picture is drawn.
+    over: { value: 1 },
     crisp: { value: 0 },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
@@ -296,9 +299,11 @@ export function contactPass() {
       uniforms,
       depthTest: false,
       depthWrite: false,
-      vertexShader: `varying vec2 st;uniform float walk;uniform highp sampler2D meter,opened;
+      // It is turned over where it goes right onto the page.
+      side: T.DoubleSide,
+      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
   flat out float iris;flat out vec3 glare;
-  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
    uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
@@ -855,7 +860,14 @@ export function contactPass() {
       telling ??= teller(uniforms)
       telling.material.uniforms.light.value = probe.tells === 'light'
       renderer.render(telling, screen)
-    } else renderer.render(quad, screen)
+    } else {
+      // Photographs may be read, and little else is as large as this picture. So nothing copies the rest.
+      const card = gl.getExtension('MARQUETRY_card') as Card | null
+      const straight = uniforms.walk.value > 0 && !!card?.straight(true)
+      uniforms.over.value = straight ? -1 : 1
+      renderer.render(quad, screen)
+      if (straight) card!.straight(false)
+    }
     probe?.end()
   }
 }
