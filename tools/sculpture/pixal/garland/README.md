@@ -15,3 +15,7 @@ From A47966S and its twin A47965S, about 420 pixels high. Run in this order in a
 Inferred: features of the face, fringe and strands, right hand, back, the garland's far sides (the seen strip, mirrored).
 
 In the court her front lies in shade, so soft light belongs in the tone map, or the face goes blank.
+
+Fifth round, 29 December: relief of the flowers 1.3 mm a step for 1.9 (`relief.py`), as the photograph shows packed blooms in one calm outline. Blind critic 2.5 against 3, slightly preferred. Next: denser overlapping blooms, deeper waists between the tiers, dark holes at thigh and lowered hand.
+
+Tried and out: laying the raised hand on its measured skin (`snap.py` with the arm). Fingers and thumb came apart and it looked better alone, but at a walker's distance the slimmer hand opened ragged slits against the roses, and a blind critic preferred the fuller hand (2.5 against 3). Distances in `join.py` end at 3 cm, so a gate such as `.05-aL` is always open: one cut her nose flat.
