@@ -180,3 +180,20 @@ test('the page asks for the trees once half of what the scene is built from is h
     await settle()
   }
 })
+
+test('what the page asked for early is read from memory, and once', async () => {
+  const url = 'https://shapes.example.org/a.bin'
+  globalThis.location = { href: 'https://example.org/' }
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const read = async (from) => (from.startsWith('blob:') ? (await fetch(from)).text() : 'asked anew')
+  assert.equal(await withEarly(url, read), 'trees')
+  assert.equal(await withEarly(url, read), 'asked anew')
+  // One that did not come, or can't be read, is asked for in the usual way.
+  globalThis.early = { [url]: Promise.resolve(undefined) }
+  assert.equal(await withEarly(url, read), 'asked anew')
+  globalThis.early = { [url]: Promise.resolve(new Blob(['trees'])) }
+  const refuses = async (from) => (assert.ok(!from.startsWith('blob:')), 'asked anew')
+  assert.equal(await withEarly(url, refuses), 'asked anew')
+  delete globalThis.early
+  delete globalThis.location
+})
