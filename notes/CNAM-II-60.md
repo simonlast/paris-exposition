@@ -22,6 +22,8 @@ The ground falls towards the near corner on the plate, by about 0.3 m. Ours is l
 
 The low netting round the turf came later. The scene has it, after [[A47993]] and [[A48000]].
 
+Plan IX draws a tree of the avenue 1.8 m before this camera. The plate shows none, so four trees of that row stand up to 2.7 m further west.
+
 ## Inferred
 
 - The words on the name plate.
