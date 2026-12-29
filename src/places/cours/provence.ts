@@ -972,7 +972,7 @@ function salon(f: Form, l: number, r: number, i: number) {
     [c - half, floor + 0.01, far],
   )
   if (i < 4) return
-  f.use('weave', 0xa4acc6)
+  f.use('plaster', 0xd3d8ee)
   f.box(c, floor, far + 1.5, 2.8, 0.86, 0.7, 0.02)
   f.use('wood', 0x6a5a48)
   f.box(c, 2.02, far + 1.32, 2.4, 0.03, 0.3, 0.004)
@@ -1787,12 +1787,12 @@ function jars(f: Form) {
       return r + ((R - r) * (h - p)) / (q - p)
     }
     // Honey glaze at the foot. The dark green of the shoulders ran down over it.
-    const honey = new Color(0xb08a3e),
+    const honey = new Color(0x8d7038),
       moss = new Color(0x3d4527),
       dark = new Color(0x18221d)
     const sides = 96,
       rings = 44
-    const run = Array.from({ length: sides }, () => 0.2 + 0.22 * f.random() ** 2.2)
+    const run = Array.from({ length: sides }, () => 0.1 + 0.3 * f.random() ** 2)
     const shade = Array.from({ length: sides }, () => f.vary(0.13))
     f.use('glaze', 0xffffff)
     const at2 = (i: number, j: number) => {
