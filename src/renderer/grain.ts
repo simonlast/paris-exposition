@@ -9,7 +9,8 @@ export const dotGrain = { value: new Vector2(1, 0) }
 /** Tells the finishes with how many dots the scene is drawn for one of the picture's, along a side. */
 export const drawGrain = (across: number) => void dotGrain.value.set(across, Math.log2(across))
 
-/** For the head of a finish, behind what three.js puts there. */
+/** For the head of a finish, behind what three.js puts there. `texture2D` takes a picture and a place from
+ * here on. With a third number write `texture`, or a browser without WebGPU leaves the whole finish out. */
 export const grainGLSL = `
 uniform highp vec2 dotGrain;
 #undef texture2D

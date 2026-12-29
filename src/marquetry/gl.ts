@@ -151,6 +151,13 @@ export type Card = {
   catches(shows: Shows): void
   /** The next draw stays in these balls, one for each copy. */
   stays(balls: Balls): void
+  /**
+   * With true, whatever is drawn to the page goes right onto it, and not into a picture that is copied
+   * there once all is done. The page has its highest row first, unlike all other pictures, so who draws
+   * turns it over. That has to be all that is drawn to the page then, and nothing tells its depth. False
+   * if somebody wants to read it afterwards.
+   */
+  straight(on: boolean): boolean
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
 /** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
@@ -807,8 +814,14 @@ export async function glOver(
     })
     new Float32Array(uniform.getMappedRange()).set([a[0] / w, a[1] / h, a[2] / w, a[3] / h])
     uniform.unmap()
+    // What is covered whole need not be fetched first.
+    const whole =
+      !b[0] &&
+      !b[1] &&
+      b[2] >= Math.max(1, to.picture.w >> to.level) &&
+      b[3] >= Math.max(1, to.picture.h >> to.level)
     const p = begin().beginRenderPass({
-      colorAttachments: [{ view: sideView(to), loadOp: 'load', storeOp: 'store' }],
+      colorAttachments: [{ view: sideView(to), loadOp: whole ? 'clear' : 'load', storeOp: 'store' }],
     })
     p.setPipeline(pipeline)
     p.setBindGroup(
@@ -1120,6 +1133,26 @@ export async function glOver(
     ground.color = [{ picture: color, level: 0, layer: 0 }]
     ground.depth = { picture: depth, level: 0, layer: 0 }
   }
+  // The page itself, for what is drawn right onto it.
+  const sheet: Frame = {
+    color: [{ picture: { ...pictureOf('2d'), format: shown }, level: 0, layer: 0 }],
+    draws: [true],
+    read: C.COLOR_ATTACHMENT0,
+  }
+  let keeps = false
+  const sizeSheet = () => {
+    const { picture } = sheet.color[0]!
+    picture.w = canvas.width
+    picture.h = canvas.height
+    return picture
+  }
+  /** It is another one for each picture. */
+  const takeSheet = () => {
+    const p = sizeSheet()
+    if (p.used === epoch) return
+    p.views.clear()
+    p.gpu = shows!.getCurrentTexture()
+  }
   const newVertices = (): Vertices => ({
     id: ++ids,
     version: ++ids,
@@ -1200,6 +1233,7 @@ export async function glOver(
     if (pass && passOf === f && !f.clear) return pass
     endPass()
     if (f === ground) makeGround()
+    if (f === sheet) takeSheet()
     const { clear } = f
     f.clear = undefined
     const colors = targetsOf(f)
@@ -1276,6 +1310,7 @@ export async function glOver(
   }
   const sizeOf = (f: Frame) => {
     if (f === ground) makeGround()
+    if (f === sheet) sizeSheet()
     const side = f.color.find((c) => c) ?? f.depth
     return side
       ? [Math.max(1, side.picture.w >> side.level), Math.max(1, side.picture.h >> side.level)]
@@ -2876,7 +2911,8 @@ export async function glOver(
     if (!encoder) return
     rest()
     forget()
-    if (shows && ground.color[0]?.picture.used === epoch) {
+    // What went right onto the page is there.
+    if (shows && ground.color[0]?.picture.used === epoch && sheet.color[0]!.picture.used !== epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
         vertex: { module: back },
@@ -3355,6 +3391,11 @@ export async function glOver(
       fresh,
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
+      straight(on: boolean) {
+        if (on && (!shows || keeps)) return false
+        if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
+        return on
+      },
       /** Make all draws of such a list that were not made the usual way. */
       repeat(list: Repeats, shows?: Shows) {
         const mine = late.filter((x) => x.shows === shows)
@@ -4028,7 +4069,8 @@ export async function glOver(
             colorAttachments: [],
             depthStencilAttachment: {
               view: sideView(to),
-              depthLoadOp: 'load',
+              depthLoadOp: !ax && !ay && w >= to.picture.w && h >= to.picture.h ? 'clear' : 'load',
+              depthClearValue: 0,
               depthStoreOp: 'store',
               ...(format.includes('stencil')
                 ? { stencilLoadOp: 'load' as const, stencilStoreOp: 'store' as const }
@@ -4145,7 +4187,7 @@ export async function glOver(
         s.vertices.version = ++ids
       }
     }
-  /** The picture on the page, the lowest row first. */
+  /** The picture on the page, the lowest row first. What went right onto it is kept only after `readable`. */
   const read = async () => {
     makeGround()
     const { w, h } = ground.color[0]!.picture
@@ -4166,6 +4208,8 @@ export async function glOver(
     /** What the card refused, or what was asked of it in vain. Empty where all is well. */
     wrong: told as ReadonlySet<string>,
     read,
+    /** From now on pictures can be read. */
+    readable: () => void (keeps = true),
     /** Packs pictures at rest in blocks, see `packSome`. */
     pack: Object.assign(packSome, {
       told: packs,

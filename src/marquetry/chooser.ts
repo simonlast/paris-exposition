@@ -6,6 +6,7 @@ import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
+import { onePass } from './onePass.ts'
 import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
@@ -1464,13 +1465,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           again.groups[job] = groupOf(jobs[job as Job].layout, list)
       }
       const { groups } = again
+      const row = onePass(encoder, 'pieces, second go')
       const run = (called: string, { run }: { run: GPUComputePipeline }, group: string, at?: number) => {
-        const pass = encoder.beginComputePass({ label: 'pieces, second go: ' + called })
+        const pass = row.step(called)
         pass.setPipeline(run)
         pass.setBindGroup(0, groups[group])
         if (at === undefined) pass.dispatchWorkgroups(1)
         else pass.dispatchWorkgroupsIndirect(args, at)
-        pass.end()
       }
       run('how many', secondJobs.late, 'some')
       run('chunks', secondJobs.lateChunks, 'chunks', 0)
@@ -1480,6 +1481,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       run('single', jobs.single, 'pieces', 32)
       run('all', secondJobs.rest, 'all')
       run('whole', jobs.whole, 'whole', 16)
+      row.end()
     }
     /** Pieces and corners that there should be room for by now. */
     const wanted = () => [
@@ -1776,18 +1778,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             : undefined
         }
         encoder.clearBuffer(tally)
+        const ranging = !how.around && !probe?.unranged
+        if (ranging) encoder.clearBuffer(nearby!, 0, 4 * listHead)
+        const row = onePass(encoder, 'pieces')
         const run = (job: Job, go: (pass: GPUComputePassEncoder) => void) => {
-          const pass = encoder.beginComputePass({ label: 'pieces: ' + job })
+          const pass = row.step(job)
           pass.setPipeline(jobs[job].run)
           pass.setBindGroup(0, binds[job]!)
           go(pass)
-          pass.end()
         }
         const some = Math.ceil((end - begin) / 64)
-        if (how.around || probe?.unranged)
+        if (!ranging)
           run('chunks', (pass) => pass.dispatchWorkgroups(Math.min(1024, some), Math.ceil(some / 1024)))
         else {
-          encoder.clearBuffer(nearby!, 0, 4 * listHead)
           run('ranges', (pass) => pass.dispatchWorkgroups(Math.ceil(some / 64)))
           run('near', (pass) => pass.dispatchWorkgroupsIndirect(nearby!, 4))
         }
@@ -1797,9 +1800,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           pass.setPipeline(jobs.single.run)
           pass.dispatchWorkgroupsIndirect(args, 32)
         })
-        if (how.around || to.asks) return
-        run('all', (pass) => pass.dispatchWorkgroups(1))
-        run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        const drawn = !how.around && !to.asks
+        if (drawn) {
+          run('all', (pass) => pass.dispatchWorkgroups(1))
+          run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
+        }
+        row.end()
+        if (!drawn) return
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
         shows?.follow(how.twice ? (encoder) => twice(encoder, words) : undefined)
       },

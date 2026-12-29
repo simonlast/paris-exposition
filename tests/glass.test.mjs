@@ -39,6 +39,11 @@ const recorder = () => {
     drawn,
     domElement: { width: 1440, height: 900 },
     shadowMap: { needsUpdate: false, autoUpdate: false },
+    // Pictures of the street are laid into their sheet.
+    initRenderTarget() {},
+    properties: { get: () => ({}) },
+    state: { bindTexture() {}, unbindTexture() {} },
+    getContext: () => ({ copyTexSubImage2D() {} }),
     setRenderTarget: (t) => (target = t),
     render: (_, camera) => drawn.push({ target, camera: camera.clone() }),
   }
