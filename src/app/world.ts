@@ -1209,7 +1209,11 @@ export async function world(
     // Nor does a basin stir in a picture that is only drawn ahead.
     if (!rehearses) stirWaves(renderer, seconds, frustum, !!lens, hidden)
     // What stands round the nearest pools, for the water to mirror. Those begin with pictures that are fetched.
-    if (!probe?.withoutMirrors && !rehearses && (moved || relit || poolsLeft)) {
+    if (
+      !probe?.withoutMirrors &&
+      !rehearses &&
+      (moved || relit || poolsLeft || aroundPools.came({ eye: camera, frustum, hidden }))
+    ) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens || !!v.rested, seconds, hidden)

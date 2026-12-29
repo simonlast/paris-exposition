@@ -1242,6 +1242,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (coming) drawStrip(update)
   }
   let rested = 0,
+    // The pools that somebody at rest has been given a mirror for.
+    asked: Water[] = [],
     turns = false,
     lit = '',
     outdated = false
@@ -1250,7 +1252,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     stood.distanceTo(eye.position) < 1e-4 &&
     lens.equals(eye.projectionMatrix)
   function atRest(update: AroundUpdate, wanted: { pool: Water }[]) {
-    const { eye, frustum, light, hidden } = update,
+    const { eye, frustum, light } = update,
       shown = aroundUniforms.mirrorShown
     looks.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     if (!looks.equals(seen)) {
@@ -1268,9 +1270,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     outdated = false
     rested++
     follow(eye)
-    const pools = wanted
-      .map((w) => w.pool)
-      .filter((pool) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box))
+    const pools = wanted.map((w) => w.pool).filter((pool) => inView(pool, update))
     aroundUniforms.mirrorMoved.value = strays(eye) > 1e-4 ? 1 : 0
     if (rested < patience) {
       if (turns) turnBack(frustum)
@@ -1284,7 +1284,12 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       if (!shown.value && !has) dropMirrors()
       return wanted.length > 0
     }
-    if (rested === patience && !(shown.value && mirrored.equals(seen))) {
+    // What hid a pool can be known a little later, or go. Asked for in one frame only, its mirror never
+    // came, and the round picture stayed until the next step.
+    const came = !slow && rested > patience && pools.some((pool) => !asked.includes(pool))
+    if (rested === patience) asked = pools
+    else if (came) asked = [...asked, ...pools]
+    if (came || (rested === patience && !(shown.value && mirrored.equals(seen)))) {
       dropSlow()
       dropComing()
       if (!shown.value) dropMirrors()
@@ -1309,6 +1314,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     return shown.value < 1
   }
 
+  const inView = (
+    pool: Water,
+    { eye, frustum, hidden }: Pick<AroundUpdate, 'eye' | 'frustum' | 'hidden'>,
+  ) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box)
   // The share of a picture that the water of a pool fills.
   function fills(pool: Water, eye: T.PerspectiveCamera) {
     const away = Math.max(0.1, distance(pool, eye.position)),
@@ -1354,6 +1363,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
 
   return {
     pools: all,
+    /** Whether a pool has come into view, from behind what hid it, since somebody stopped. */
+    came: (update: Pick<AroundUpdate, 'eye' | 'frustum' | 'hidden'>) =>
+      rested >= patience &&
+      all.some(
+        (pool) =>
+          !asked.includes(pool) && distance(pool, update.eye.position) < call && inView(pool, update),
+      ),
     /** Whether somebody who stands still waits for a mirror, so that frames should not idle. */
     waiting: () =>
       !!slow ||
