@@ -794,7 +794,7 @@ export function lambertPlanting() {
       group(u, turf(u, v) - 0.02, v, 0, () =>
         east
           ? // The second hangs over towards the entrance, the first nowhere. A47096S.
-            pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03, kin, fall: [null, 1.35][kin] })
+            pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03, kin, fall: [null, 0.95][kin] })
           : petuniaTub(0, 0, 0.88, soil, mauve),
       ),
     )

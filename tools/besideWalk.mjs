@@ -118,13 +118,31 @@ await page.evaluate(async (job) => {
     const cut = new OffscreenCanvas(width, height)
     const paint = cut.getContext('2d')
     paint.imageSmoothingQuality = 'high'
-    const by = wide / drawn.width
-    // A roll of a fraction of a degree moves the edges by a few dots. Smoothed, that left a soft
-    // band down the middle of the picture, where every dot fell between two.
-    if (by === 1 && Math.abs(lens.roll ?? 0) < 0.3) paint.imageSmoothingEnabled = false
-    paint.translate(width / 2, height / 2 + (lens.shift ?? 0) * height)
-    paint.rotate(((lens.roll ?? 0) * Math.PI) / 180)
-    paint.drawImage(drawn, -wide / 2, -high / 2, drawn.width * by, drawn.height * by)
+    const by = wide / drawn.width,
+      down = (lens.shift ?? 0) * height,
+      turn = ((lens.roll ?? 0) * Math.PI) / 180
+    if (by === 1 && Math.abs(turn) < 0.0053) {
+      // So small a roll moves the edges by a few dots. Smoothed, it left soft bands in the picture,
+      // where every dot fell between two. Here each dot is one of the walk's own.
+      const whole = new OffscreenCanvas(wide, high).getContext('2d')
+      whole.drawImage(drawn, 0, 0)
+      const from = new Uint32Array(whole.getImageData(0, 0, wide, high).data.buffer),
+        to = paint.createImageData(width, height),
+        dots = new Uint32Array(to.data.buffer),
+        [c, s] = [Math.cos(turn), Math.sin(turn)]
+      const within = (n, all) => Math.min(all - 1, Math.max(0, Math.floor(n + 1e-6)))
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const [a, b] = [x + 0.5 - width / 2, y + 0.5 - height / 2 - down]
+          const [u, v] = [a * c + b * s + wide / 2, b * c - a * s + high / 2]
+          dots[y * width + x] = from[within(v, high) * wide + within(u, wide)]
+        }
+      paint.putImageData(to, 0, 0)
+    } else {
+      paint.translate(width / 2, height / 2 + down)
+      paint.rotate(turn)
+      paint.drawImage(drawn, -wide / 2, -high / 2, drawn.width * by, drawn.height * by)
+    }
     return { ...(both && { comparison }), walk: await asJpeg(cut, 0.92) }
   }
 }, jobs[0])
