@@ -1790,7 +1790,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../docs/critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** From afar the courses of the roof show less of a shadow line than in the photograph.
 
 ## A45631S
 
