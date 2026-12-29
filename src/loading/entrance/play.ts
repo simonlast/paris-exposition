@@ -1,12 +1,14 @@
 import { cardOf } from './card.ts'
-import { fit, type Size } from './size.ts'
+import { drawnOf, halfOf } from './eye.ts'
+import { atRest, fit, type Size, type Sizes } from './size.ts'
 export { seenBy } from './eye.ts'
 export { eyeAt } from './stand.ts'
-import type { Done, Entrance, Pictured, Raw, Square, Work } from './entrance.ts'
+import type { Done, Entrance, Pictured, Placed, Raw, Square, Work } from './entrance.ts'
 
 /**
  * Loads the entrance and draws it on a canvas. `tell` hears of each step. A tool may `change` what
- * the card is told. The picture has `size` dots, or as many as when it was written down.
+ * the card is told. The picture has `size` dots, or as many as when it was written down, and the scene
+ * `across` of them along each side while one moves.
  */
 export async function play(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -17,6 +19,7 @@ export async function play(
     hands = Math.min(8, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)),
     change = (_: Entrance) => {},
     size = undefined as Size | undefined,
+    across = undefined as number | undefined,
   } = {},
 ) {
   const unzipped = async (name: string) =>
@@ -25,7 +28,24 @@ export async function play(
   const asked = navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
   const told: Entrance = await (await unzipped('entrance.json.gz')).json()
   change(told)
-  fit(told, size ?? [told.canvas.width, told.canvas.height])
+  const own = told.lens.eye
+  const was: Sizes = [own.size!, drawnOf(own.size!, own.across)]
+  // Where it was written down with all dots, there is no step that lays fewer of them out.
+  if (own.across === 1) across = 1
+  size ??= own.size!
+  across ??= own.across ?? 1
+  const sizes: Sizes = [size, drawnOf(size, across)]
+  // The card writes into it itself.
+  for (const put of told.puts) if ('copies' in put) told.objects[put.id].args![0].usage |= 8
+  fit(told, sizes, was)
+  if (told.far) {
+    // With room for all dots, in powers of two, so that a step holds all of the one before.
+    const wide = halfOf({ ...own, size, across: 1 }).map((n) => 2 ** Math.ceil(Math.log2(n)))
+    const steps = 1 + Math.log2(Math.max(...wide))
+    Object.assign(told.objects[told.far.id].args![0], { size: wide, mipLevelCount: steps })
+    told.objects[told.far.depth].args![0].usage |= 4
+  }
+  const rest = (own.across ?? 1) < 1 ? atRest(told, sizes) : undefined
   tell('told')
   const work: Work[] = told.groups.map(([from, many], group) => ({
     ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },
@@ -51,7 +71,7 @@ export async function play(
       for (const one of left) {
         worker.postMessage(one)
         const done = await new Promise<Done>((done, fail) => {
-          worker.onmessage = ({ data }) => done(data)
+          worker.onmessage = ({ data }) => (data.wrong ? fail(Error(data.wrong)) : done(data))
           worker.onerror = ({ message }) => fail(Error(message))
         })
         take(done)
@@ -82,7 +102,13 @@ export async function play(
   const context = canvas.getContext('webgpu') as unknown as GPUCanvasContext
   context.configure({ device, ...how })
   tell('card')
-  const card = cardOf(device, told, new Uint8Array(await numbers), () => context.getCurrentTexture())
+  const card = cardOf(
+    device,
+    told,
+    new Uint8Array(await numbers),
+    () => context.getCurrentTexture(),
+    rest,
+  )
   const ways = card.ways(most).then(() => tell('ways to draw'))
   const late: [Raw, Uint8Array<ArrayBuffer>][] = []
   take = (done) => {
@@ -99,7 +125,8 @@ export async function play(
   early.splice(0).forEach(take)
   await unpacked
   for (const [put, bytes] of late) card.put(put, bytes)
+  for (const put of told.puts) if ('copies' in put) card.place(put as Placed)
   tell('handed over')
   await ways
-  return { device, card, told, wrong }
+  return { device, card, told, wrong, across }
 }

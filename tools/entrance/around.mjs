@@ -3,7 +3,7 @@
 // leaves out the rest.
 //   node tools/entrance/around.mjs <folder of the files> <folder of the site's pictures> <used.bin>
 import { writeFileSync } from 'node:fs'
-import { openBrowser } from './browser.mjs'
+import { closed, openBrowser } from './browser.mjs'
 import { serve } from './serve.mjs'
 
 /** Spots within ten metres, and at each a look all round, ahead, down and up. */
@@ -130,7 +130,7 @@ export async function around(folder, pictures, eyes) {
     }
     return { bits, wrong }
   }, eyes)
-  await browser.close()
+  await closed(browser)
   server.close()
   if (told.wrong.length) throw Error(told.wrong[0])
   return told.bits.map((bits) => Uint32Array.from(bits))

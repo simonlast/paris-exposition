@@ -211,7 +211,7 @@ const naming = (counts: boolean) => /* wgsl */ `${counts ? 'enable primitive_ind
 
 // How far away the farthest thing is that shows in four dots, in all their samples, and then
 // in four of those again and again. Distances and no depths, as they need no camera to read.
-const farthest = (samples: number, turned: boolean) => /* wgsl */ `
+export const farthest = (samples: number, turned: boolean) => /* wgsl */ `
 @group(0) @binding(0) var before:${samples > 1 ? 'texture_depth_multisampled_2d' : 'texture_depth_2d'};
 @group(0) @binding(1) var after:texture_storage_2d<r32float,write>;
 @group(0) @binding(2) var<uniform> lens:vec4f;
@@ -228,7 +228,7 @@ const farthest = (samples: number, turned: boolean) => /* wgsl */ `
   }
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
-const farther = /* wgsl */ `
+export const farther = /* wgsl */ `
 @group(0) @binding(0) var before:texture_2d<f32>;
 @group(0) @binding(1) var after:texture_storage_2d<r32float,write>;
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){

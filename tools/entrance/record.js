@@ -225,7 +225,7 @@
     R.shown = o
     return o
   })
-  /** Writes down so many pictures, then hands all they need to `send(name, bytes)`. */
+  /** Writes down so many pictures. `pack` hands all they need to `send(name, bytes)`, or only what was said. */
   R.take = (many) =>
     new Promise((done) => {
       const raf = window.requestAnimationFrame.bind(window)
@@ -246,7 +246,7 @@
       }
       raf(step)
     })
-  R.pack = async (send) => {
+  R.pack = async (send, whole = true) => {
     const d = R.device,
       q = d.queue
     const objects = {},
@@ -349,7 +349,7 @@
         .finally(() => going.delete(one))
       going.add(one)
     }
-    for (const id of order) {
+    for (const id of whole ? order : []) {
       const e = objects[id]
       if (e.kind === 'buffer') {
         const o = byId(id)

@@ -5,7 +5,10 @@ import { read } from './numbers.ts'
 // Several of these unpack the files of the entrance side by side, so that whoever draws only
 // has to hand them to the card.
 const say = (done: Done, own: Transferable[]) => postMessage(done, { transfer: own })
-onmessage = async ({ data }: MessageEvent<Work>) => {
+// Whoever waits for it has to hear of a fault too.
+onmessage = ({ data }: MessageEvent<Work>) =>
+  void unpack(data).catch((error: unknown) => postMessage({ wrong: String(error) }))
+async function unpack(data: Work) {
   if ('file' in data) {
     const blob = await (await fetch(data.url)).blob()
     // Cut out or turned over by the decoder, those with holes come out a little different.

@@ -11,7 +11,7 @@ const moving = { dots: 2.1e6, ratio: 1.5 }
  */
 const more = [{ ...moving, drawn: 0.6 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
 /** Where it begins. */
-const usual = 1
+export const usual = 1
 /** At rest. As many as a 4K screen has. */
 const resting = { dots: 8.3e6, ratio: 3 }
 /** After so many milliseconds without a change of the view it counts as resting. */

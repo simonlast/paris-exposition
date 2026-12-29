@@ -7,7 +7,9 @@ import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync 
 import { join } from 'node:path'
 import { constants, gzipSync } from 'node:zlib'
 import { write } from '../../src/loading/entrance/numbers.ts'
-import { lastOf, lensOf } from './lens.mjs'
+import { drawnOf } from '../../src/loading/entrance/eye.ts'
+import { farOf, lastOf, lensOf } from './lens.mjs'
+import { asideOf, namesOf } from './aside.mjs'
 import { recordOf } from './read.mjs'
 
 const [from, to, matched] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -24,6 +26,7 @@ const kinds = {
   rgba16float: [2, 4],
   rg16float: [2, 2],
   rg16uint: [2, 2],
+  r16uint: [2, 1],
   depth16unorm: [2, 1],
   depth32float: [4, 1],
   r32float: [4, 1],
@@ -71,71 +74,21 @@ function writtenOf(put, bytes) {
   return shortest(bytes, ways)
 }
 
-// Pictures as large as the screen hold what was drawn before, and are drawn anew.
-const drawnAnew = (id) => {
-  const { size } = objects[id].args[0]
-  return objects[id].kind === 'texture' && size[0] === canvas.width && size[1] === canvas.height
-}
+const { found: names, lists } = namesOf(objects, record.frames.at(-1))
 /**
  * What the card works out for each picture anew: what a step writes that looks for the pieces in
  * view. The lists of corners are not among it, as some of them stand there from the beginning.
  * With `--whole` it stays in.
  */
-const madeAnew = new Set()
-/** The buffers of all copies and of all pieces, as the step that chooses names them. */
-const tables = new Map()
-{
-  const see = (commands, state) => {
-    for (const [name, args, inner] of commands) {
-      if (inner) see(inner, { groups: [] })
-      else if (name === 'setPipeline') state.pipeline = args[0].$
-      else if (name === 'setBindGroup') state.groups[args[0]] = args[1]?.$
-      else if (name.startsWith('dispatch')) {
-        const { compute } = objects[state.pipeline].args[0]
-        const { code } = objects[compute.module.$].args[0]
-        for (const [, group, binding, access, name] of code.matchAll(
-          /@group\((\d+)\)\s*@binding\((\d+)\)\s*var<storage,\s*(read|read_write)>\s*(\w+)/g,
-        )) {
-          const entry = objects[state.groups[group]].args[0].entries.find((e) => e.binding === +binding)
-          if (!entry) continue
-          const { $: id } = entry.resource.buffer
-          if (access === 'read') {
-            if (/read_write>\s*seen/.test(code) && ['copies', 'pieces'].includes(name))
-              tables.set(id, name)
-          } else if (lists.includes(name) && !process.argv.includes('--whole')) madeAnew.add(id)
-        }
-      }
-    }
-  }
-  const lists = ['seen', 'work', 'rows']
-  for (const [name, args] of record.frames.at(-1))
-    if (name === 'submit') for (const id of args) see(objects[id].cmds, { groups: [] })
-}
-/**
- * What is never chosen around the entrance (around.mjs) is laid aside: a copy without a size, and a
- * piece whose ball is in no view. Both are passed over, and take no room when zipped.
- */
+const madeAnew = new Set(
+  process.argv.includes('--whole')
+    ? []
+    : lists.filter(([name]) => ['seen', 'work', 'rows'].includes(name)).map(([, id]) => id),
+)
 const used = process.argv.find((a) => a.startsWith('--used='))
-const aside = new Map()
-if (used) {
-  const file = readFileSync(used.slice(7))
-  const words = new Uint32Array(file.buffer.slice(file.byteOffset, file.byteOffset + file.length))
-  const [many] = words
-  const bits = { copies: words.subarray(1, 1 + many), pieces: words.subarray(1 + many) }
-  for (const [id, name] of tables) aside.set(id, { each: name === 'copies' ? 64 : 32, bits: bits[name] })
-}
-const nowhere = new Uint8Array(Float32Array.of(0, 0, 0, -1e9, 0, 0, 0, 0).buffer)
-function laid(part, bytes) {
-  const { each, bits } = aside.get(part.id) ?? {}
-  if (!each) return bytes
-  for (let i = 0; i < bytes.length / each; i++) {
-    const n = part.at / each + i
-    if ((bits[n >> 5] >>> (n & 31)) & 1) continue
-    bytes.fill(0, i * each, (i + 1) * each)
-    if (each === 32) bytes.set(nowhere, i * each)
-  }
-  return bytes
-}
+const { laid = (_, bytes) => bytes, placed } = used
+  ? asideOf({ found: names, objects, whole: record.wholeOf, file: readFileSync(used.slice(7)) })
+  : {}
 /** Only the rows of a picture, or the stretches of a buffer, in which there is anything. A new one is all nought. */
 function* filled(put, bytes) {
   const row = put.row ?? 65536
@@ -170,6 +123,29 @@ function* mended(put, bytes, mends) {
     yield [part, { ...put, x, y, row: 2 * size, size: [size, size], late: true }]
   }
 }
+const { limits, order, frames, at: places } = record
+/** What a buffer held before the picture, for the numbers that it leaves alone. */
+let last
+function held(id, at, many) {
+  const part = record.parts.find((p) => p.id === id && at >= p.at && at + many <= p.at + p.bytes)
+  if (!part) return
+  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
+  return last.bytes.subarray(at - part.at, at - part.at + many)
+}
+const size = [canvas.width, canvas.height]
+const far = farOf({ objects, frame: frames.at(-1) })
+const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size, far })
+/** Pictures as large as the screen or the scene hold what was drawn before, and are drawn anew. */
+const drawnAnew = new Set()
+{
+  const sizes = [size, drawnOf(size, lens.eye.across)].map(String)
+  for (const id of order) {
+    const { kind, args } = objects[id]
+    if (kind === 'texture' && args[0].usage & 16 && sizes.includes(String(args[0].size.slice(0, 2))))
+      drawnAnew.add(id)
+    if (id === far?.id) drawnAnew.add(id)
+  }
+}
 mkdirSync(to, { recursive: true })
 const out = openSync(join(to, 'entrance.bin'), 'w')
 const puts = [],
@@ -189,7 +165,7 @@ const close = () => {
 }
 let made = 0
 for (const part of record.parts) {
-  if (drawnAnew(part.id)) continue
+  if (drawnAnew.has(part.id)) continue
   const file = found[`${part.id} ${part.z}`]
   if (file) {
     // The steps down are made from it.
@@ -225,19 +201,9 @@ for (const part of record.parts) {
   }
 }
 close()
+if (placed) puts.push({ id: names.table, copies: names.copies })
 closeSync(out)
-const { limits, order, frames, at: places } = record
 const data = gzipSync(record.data, { level: 9 })
-/** What a buffer held before the picture, for the numbers that it leaves alone. */
-let last
-function held(id, at, many) {
-  const part = record.parts.find((p) => p.id === id && at >= p.at && at + many <= p.at + p.bytes)
-  if (!part) return
-  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
-  return last.bytes.subarray(at - part.at, at - part.at + many)
-}
-const size = [canvas.width, canvas.height]
-const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size })
 // The page asks for whatever the card can do. A card that lacks what nothing here uses will do.
 const uses = (kind, what) =>
   Object.values(objects).some((o) => o.kind === kind && what.test(o.args[0].format ?? o.args[0].code))
@@ -254,6 +220,7 @@ const told = {
   order,
   frame: frames.at(-1),
   last: lastOf({ objects, frame: frames.at(-1) }),
+  far,
   places,
   lens,
   puts,
@@ -273,7 +240,7 @@ for (const [id, many] of Object.entries(spent)
   .slice(0, 24)) {
   const { size, format } = objects[id].args[0]
   console.log(
-    `${id} ${format ?? 'buffer'} ${size} ${MB(many)} ${JSON.stringify(puts.find((p) => p.id === +id).how ?? 'plain')}`,
+    `${id} ${format ?? 'buffer'} ${size} ${MB(many)} ${JSON.stringify(puts.find((p) => p.id === +id && 'in' in p).how ?? 'plain')}`,
   )
 }
 console.log(createHash('sha1').update(text).digest('hex').slice(0, 12))

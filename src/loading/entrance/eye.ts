@@ -15,32 +15,36 @@ export type Eye = {
   time?: number
   /** How many dots the picture has. */
   size?: Size
-  /** How much the picture is sharpened, from the ones before. */
-  crisp?: number
+  /** With how many dots the scene is drawn for one of the picture's, along each side: fewer while one moves. */
+  across?: number
+  /** What the last step keeps from picture to picture. */
+  held?: Held
 }
 export const kinds = [
   ...(['view', 'lens', 'clip', 'world', 'fromLens', 'fromClip'] as const),
-  /** Of the picture before. */
-  'past',
+  /** Of the picture before, and half of what was drawn of the scene then. */
+  ...(['past', 'pastAcross', 'half'] as const),
   /** Where a mesh stands for the eye, how its front turns, and where light comes from. */
   ...(['stands', 'turns', 'way'] as const),
   /** Where the eye is, and the six sides of what it sees. */
   ...(['at', 'sides'] as const),
   /** How wide the lens is and where its middle lies, as the chooser asks for it. */
   'across',
-  /** What a dot is wide in a metre's distance. */
-  'slope',
+  /** What a dot is wide in a metre's distance, how much rougher shapes may be while one moves, and both. */
+  ...(['slope', 'rough', 'roughSlope'] as const),
   /** The clock, and how far the clouds have gone by then. */
   ...(['clock', 'drift'] as const),
   /** Where the eye is on the ground, how it is turned, and what the last steps ask of its lens. */
   ...(['flat', 'turned', 'ray', 'focal'] as const),
-  /** A part of the window, or one over it. */
+  /** A part of the window or of what is drawn of the scene, or one over it. */
   'dots',
+  /** How much coarser than the picture the scene is, for what is painted on things. */
+  'grain',
   /**
    * What the last steps ask about the picture before: where a dot was in it, whether there is none, how
-   * much of it to leave at least, how sharp to draw, and how long ago it was.
+   * much of it to leave at least, how sharp to draw, how long ago it was, and what it had fewer dots for.
    */
-  ...(['back', 'fresh', 'rest', 'crisp', 'lapse'] as const),
+  ...(['back', 'fresh', 'rest', 'crisp', 'lapse', 'scarce', 'lacked'] as const),
 ] as const
 export type Kind = (typeof kinds)[number]
 /**
@@ -98,13 +102,44 @@ function sides(clip: Matrix) {
   })
 }
 const same = (a: Matrix, b: Matrix) => Array.prototype.every.call(a, (x, i) => x === b[i])
+type Held = { rest: number; crisp: number; scarce: number; lacked: number; finer: number }
+const easing = 0.08
 /** The picture settles once the eye rests, as in src/renderer/steady.ts. */
-export function crispFor(eye: Eye, before?: Eye) {
-  if (!before) return 0
-  if (!same(eye.view, before.view) || !same(eye.lens, before.lens)) return 0.7
-  const last = before.crisp ?? 0
-  return last < 0.02 ? 0 : last * 0.6
+export function heldFor(eye: Eye, before?: Eye): Held {
+  const { across = 1, time = 0 } = eye
+  const stands = !!before && same(eye.view, before.view) && same(eye.lens, before.lens)
+  const last = before?.held ?? { crisp: 0, lacked: 0, finer: time }
+  const few = across < 1
+  const moves = few || !stands
+  // Finer pictures come softly.
+  const finer = across > (before?.across ?? (before ? 1 : 0)) ? time : last.finer
+  const eases = time - finer >= 0 && time - finer < 4 * easing
+  const soft = 1 - Math.exp(-Math.min(0.05, Math.max(0.008, time - (before?.time ?? time))) / easing)
+  const rest = moves ? 0 : eases ? soft : 0.5
+  const stays = eases ? 1 - rest : 0.6
+  const crisp = last.crisp < 0.02 ? 0 : last.crisp
+  return {
+    ...{ rest, finer },
+    crisp: before && moves ? 0.7 : crisp * stays,
+    scarce: few ? (stands ? 0.05 : 0.25) : 0,
+    lacked: few ? 1 / across - 1 : moves ? 0 : last.lacked * stays,
+  }
 }
+/** How many dots of the scene are drawn. */
+export const drawnOf = ([w, h]: Size, across = 1): Size => [
+  Math.floor(w * across),
+  Math.floor(h * across),
+]
+const acrossOf = ({ lens }: Eye) => [lens[0], lens[5], lens[8], lens[9]]
+/** Half of what is drawn of the scene. */
+export const halfOf = ({ size, across }: Eye) =>
+  size ? drawnOf(size, across).map((n) => Math.ceil(n / 2)) : [1, 1]
+/** Shapes are chosen for a picture this high at most (`height` in src/marquetry/joined.ts). */
+const chosenFor = 1300
+/** Half a dot of a scene with fewer is as far as anyone can see (`rougherFor` there). */
+const roughOf = ({ size, across }: Eye) =>
+  size ? Math.max(1, Math.min(chosenFor, size[1]) / drawnOf(size, across)[1]) : 1
+const sizesOf = ({ size, across }: Eye) => size && ([size, drawnOf(size, across)] as const)
 /** Says what a number is for `eye`, if `first` is the eye of the record. */
 export function seenBy(eye: Eye, first: Eye, before?: Eye) {
   const world = inverse(eye.view)
@@ -113,6 +148,8 @@ export function seenBy(eye: Eye, first: Eye, before?: Eye) {
   const turned = (x: number, y: number, z: number) =>
     [0, 1, 2].map((r) => turn[r] * x + turn[4 + r] * y + turn[8 + r] * z)
   const m = inverse(eye.lens)
+  const now = sizesOf(eye)
+  const then = sizesOf(first)
   const known = {
     view: eye.view,
     lens: eye.lens,
@@ -123,7 +160,9 @@ export function seenBy(eye: Eye, first: Eye, before?: Eye) {
     past: (before ?? eye).view,
     at: world.subarray(12, 15),
     sides: sides(clip),
-    across: [eye.lens[0], eye.lens[5], eye.lens[8], eye.lens[9]],
+    across: acrossOf(eye),
+    pastAcross: acrossOf(before ?? eye),
+    half: halfOf(before ?? eye),
     flat: [world[12], world[14]],
     turned: [0, 4, 8].flatMap((c) => [world[c], world[c + 1], world[c + 2], 0]),
     ray: [2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5]],
@@ -134,14 +173,16 @@ export function seenBy(eye: Eye, first: Eye, before?: Eye) {
     if (kind === 'clock') return [eye.seconds ?? was[0]]
     if (kind === 'drift') return eye.seconds === undefined ? was : cloudDrift(eye.seconds)
     if (kind === 'slope') return [(was[0] * first.lens[5]) / eye.lens[5]]
-    if (kind === 'dots')
-      return eye.size && first.size ? was.map((x, i) => resized(x, of[i], first.size!, eye.size!)) : was
-    if (kind === 'focal') return [(eye.lens[5] * (eye.size ?? first.size!)[1]) / 2]
+    if (kind === 'rough') return [(was[0] * roughOf(eye)) / roughOf(first)]
+    if (kind === 'roughSlope')
+      return [(((was[0] * first.lens[5]) / eye.lens[5]) * roughOf(eye)) / roughOf(first)]
+    if (kind === 'dots') return now && then ? was.map((x, i) => resized(x, of[i], then, now)) : was
+    if (kind === 'grain') return [eye.across ?? 1, Math.log2(eye.across ?? 1)]
+    if (kind === 'focal') return [(eye.lens[5] * (now ?? then!)[1][1]) / 2]
     if (kind === 'back') return times(before ? times(before.lens, before.view) : clip, known.fromClip)
     if (kind === 'fresh') return [+!before]
-    if (kind === 'rest')
-      return [before && same(eye.view, before.view) && same(eye.lens, before.lens) ? 0.5 : 0]
-    if (kind === 'crisp') return [eye.crisp ?? 0]
+    if (kind === 'rest' || kind === 'crisp' || kind === 'scarce' || kind === 'lacked')
+      return [eye.held?.[kind] ?? 0]
     if (kind === 'lapse') {
       const past = (eye.time ?? 0) - (before?.time ?? 0)
       return [before && past > 0 && past <= 1 ? past : -1]

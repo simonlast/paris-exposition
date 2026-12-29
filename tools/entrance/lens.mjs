@@ -1,6 +1,6 @@
 // Finds in a record every number that hangs on the visitor's eye, by the names that the shaders give
 // them. No list of draws is needed for that.
-import { inverse, seenBy, times } from '../../src/loading/entrance/eye.ts'
+import { drawnOf, inverse, seenBy, times } from '../../src/loading/entrance/eye.ts'
 import { partOf } from '../../src/loading/entrance/size.ts'
 
 const structs = new Map()
@@ -17,8 +17,9 @@ function structsOf(code) {
     all.set(name, fields)
   }
   const blocks = [
-    ...code.matchAll(/@group\((\d+)\)\s*@binding\((\d+)\)\s*var<uniform>\s*\w+\s*:\s*([^;]+);/g),
-  ].map(([, group, binding, type]) => ({
+    ...code.matchAll(/@group\((\d+)\)\s*@binding\((\d+)\)\s*var<uniform>\s*(\w+)\s*:\s*([^;]+);/g),
+  ].map(([, group, binding, name, type]) => ({
+    name,
     group: +group,
     binding: +binding,
     type: type.replaceAll(/\s/g, ''),
@@ -58,7 +59,9 @@ function room(type, told) {
   }
   return { size: up(at, align), align, list }
 }
-function fieldsOf(type, told) {
+function fieldsOf(type, told, own) {
+  // A number of its own goes by the name of its block.
+  if (/^(vec|f32)/.test(type)) return [{ name: own, type, at: 0, size: room(type, told).size }]
   if (!told.fields.has(type)) {
     const out = []
     const go = (type, at, name) => {
@@ -76,11 +79,12 @@ function fieldsOf(type, told) {
 
 /** What the scene tells its clock to (src/app/world.ts), and other single numbers. */
 const clocks = new Set(['clock', 'summerTime', 'breeze'])
-/** What tells of the size of the picture, and how many times a part of it. */
-const sizes = { dotView: 2, pastSize: 1, picture: 1, tall: 1, pixels: 1, dots: 1 }
+/** What tells of the size of the picture or the scene, and how many times a part of it. */
+const sizes = { dotView: 2, picture: 1, tall: 1, pixels: 1, dots: 1, r: 1 }
 /** What the last steps ask about the picture before (src/renderer/steady.ts, contact.ts). */
-const lasts = new Set(['fresh', 'rest', 'crisp', 'lapse'])
+const lasts = new Set(['fresh', 'rest', 'crisp', 'lapse', 'scarce', 'lacked'])
 const numbers = new Set([...clocks, ...Object.keys(sizes), ...lasts, 'slope', 'phase', 'focal'])
+for (const name of ['strain', 'near', 'rougher', 'pastSize']) numbers.add(name)
 
 /** Every block of numbers that a picture reads: the buffer, where in it, and before which step. */
 function blocksOf(objects, frame) {
@@ -97,7 +101,7 @@ function blocksOf(objects, frame) {
         for (const stage of [vertex, fragment, compute]) {
           if (!stage) continue
           const told = structsOf(objects[stage.module.$].args[0].code)
-          for (const { group, binding, type } of told.blocks) {
+          for (const { group, binding, name, type } of told.blocks) {
             if (!state.groups[group]) continue
             const [id, moved] = state.groups[group]
             const { entries, layout } = objects[id].args[0]
@@ -113,8 +117,14 @@ function blocksOf(objects, frame) {
                     .sort((a, b) => a - b)
                 : []
             const at = (resource.offset ?? 0) + (moved[moving.indexOf(binding)] ?? 0)
-            const key = [step, buffer, at, type, told.fields.size, room(type, told).size].join()
-            const block = out.get(key) ?? { step, buffer, at, draws: 0, fields: fieldsOf(type, told) }
+            const key = [step, buffer, at, type, name, told.fields.size, room(type, told).size].join()
+            const block = out.get(key) ?? {
+              step,
+              buffer,
+              at,
+              draws: 0,
+              fields: fieldsOf(type, told, name),
+            }
             block.draws++
             out.set(key, block)
           }
@@ -134,7 +144,7 @@ const like = (a, b, by = 2e-4) =>
  * The eye of the record's last picture, and a mark for every number that hangs on it. `runs` says
  * where each run of numbers lies in `data`, `held(id, at, many)` what a buffer held before.
  */
-export function lensOf({ objects, frame, runs, data, held, size }) {
+export function lensOf({ objects, frame, runs, data, held, size, far = farOf({ objects, frame }) }) {
   const writes = new Map()
   frame.forEach(([name, args], step) => {
     if (name !== 'writeBuffer') return
@@ -211,7 +221,16 @@ export function lensOf({ objects, frame, runs, data, held, size }) {
     votes.set(key, one)
   }
   const [{ view, lens }] = [...votes.values()].sort((a, b) => b.many - a.many)
-  const eye = { view, lens, size }
+  // The scene may have fewer dots than the picture, as the last steps are told.
+  const last = all.find(({ fields }) =>
+    ['lacked', 'pixels'].every((n) => fields.some((f) => f.name === n)),
+  )
+  const [lacked, pixels] = ['lacked', 'pixels'].map((n) => last?.fields.find((f) => f.name === n).is)
+  let across = pixels ? 1 / (1 + lacked[0]) : 1
+  // Those numbers are rounded, and just below a whole dot one would be missing.
+  while (pixels && drawnOf(size, across).some((n, i) => n < Math.round(1 / pixels[i]))) across += 1e-7
+  const eye = { view, lens, size, across }
+  const both = [size, drawnOf(size, across)]
   const is = seenBy(eye, eye)
   const whole = ['view', 'lens', 'clip', 'world', 'fromLens', 'fromClip']
   const marks = new Map()
@@ -224,6 +243,7 @@ export function lensOf({ objects, frame, runs, data, held, size }) {
       ? like(own.is, view)
       : fields.some((f) => f.type.startsWith('mat4') && like(f.is, lens))
     // What the chooser asks for this eye, not for the sun or a mirror.
+    const rougher = fields.find((f) => f.name === 'rougher' && f.type === 'f32')?.is[0] ?? 1
     const ofEye = like(fields.find((f) => f.name === 'eye')?.is ?? [], is('at'), 1e-5)
     for (const { name, type, place, more, is: was } of fields) {
       let kind
@@ -231,14 +251,22 @@ export function lensOf({ objects, frame, runs, data, held, size }) {
       if (sizes[name] && type !== 'i32') {
         of = was.map((x, i) => {
           const [side, by] = type === 'f32' ? [1, 1] : [i % 2, sizes[name]]
-          return (x && partOf(x, size, side, by)) || null
+          return (x && partOf(x, both, side, by)) || null
         })
         kind = of.some((x) => x) && 'dots'
       } else if (lasts.has(name))
-        kind = type === 'f32' && (name === 'lapse' || fields.some((f) => f.name === 'ray')) && name
+        kind =
+          type === 'f32' &&
+          (name === 'lapse' || fields.some((f) => ['ray', 'back'].includes(f.name))) &&
+          name
+      else if (name === 'dotGrain') kind = 'grain'
       else if (name === 'focal') kind = like(was, is('focal')) && 'focal'
       else if (name === 'back') kind = fields.some((f) => f.name === 'rest') && 'back'
-      else if (name === 'past') kind = was.some((x) => x) && 'past'
+      // How far one saw then is only known where it is found out anew for each picture.
+      else if (name === 'past') kind = far && was.some((x) => x) && 'past'
+      else if (name === 'pastSize') kind = far && was[0] && 'half'
+      else if (name === 'pastLens') kind = far && was[0] && 'pastAcross'
+      else if (['strain', 'near', 'rougher'].includes(name)) kind = ofEye && rougher !== 1 && 'rough'
       else if (type.startsWith('mat4x4')) {
         kind = whole.find((kind) => like(was, is(kind)))
         if (!kind && name === 'modelViewMatrix' && ours) kind = 'stands'
@@ -249,10 +277,9 @@ export function lensOf({ objects, frame, runs, data, held, size }) {
       // They may be wider than the view, to serve while one turns (src/marquetry/serves.ts).
       else if (clocks.has(name)) kind = 'clock'
       else if (name === 'phase') kind = type.startsWith('vec2') && 'drift'
-      else if (name === 'slope') kind = ofEye && 'slope'
+      else if (name === 'slope') kind = ofEye && (rougher === 1 ? 'slope' : 'roughSlope')
       else if (name === 'sides') kind = ofEye && 'sides'
-      else if (type.startsWith('vec4') && /^(lens|pastLens)$/.test(name))
-        kind = like(was, is('across')) && 'across'
+      else if (type.startsWith('vec4') && name === 'lens') kind = like(was, is('across')) && 'across'
       else if (type.startsWith('vec3') && like(was, is('at'), 1e-5)) kind = 'at'
       // With one number more, which stays.
       else if (type.startsWith('vec4') && like(was, is('at'), 1e-5)) kind = 'at'
@@ -265,19 +292,62 @@ export function lensOf({ objects, frame, runs, data, held, size }) {
           kind,
           ...place,
           ...(more && { more }),
-          ...(['stands', 'turns', 'way', 'slope', 'clock', 'drift', 'dots'].includes(kind) && { was }),
+          ...([
+            'stands',
+            'turns',
+            'way',
+            'slope',
+            'rough',
+            'roughSlope',
+            'clock',
+            'drift',
+            'dots',
+          ].includes(kind) && { was }),
           ...(of && { of }),
         })
     }
   }
+  // Where it was in the picture before, which is told by what brings a dot back there.
+  const back = all.flatMap(({ fields }) => fields).find((f) => f.name === 'back' && f.is.some((x) => x))
+  const before = back && [...times(inverse(lens), times(back.is, is('clip')))]
   const seconds = [...marks.values()].find(({ kind }) => kind === 'clock')?.was[0]
   return {
     eye: { ...eye, ...(seconds !== undefined && { seconds }) },
+    before,
     marks: [...marks.values()],
     others: Object.fromEntries(others),
   }
 }
 
+/**
+ * The picture of how far one saw the time before, as the steps that choose read it, and the depth of the
+ * scene that it is made of.
+ */
+export function farOf({ objects, frame }) {
+  let far
+  let depth
+  for (const [name, args] of frame)
+    if (name === 'submit')
+      for (const id of args)
+        for (const [name, [pass], inner] of objects[id].cmds) {
+          const view = name === 'beginRenderPass' && pass.depthStencilAttachment?.view.$
+          // The eye's is the only one with several samples.
+          if (view && objects[objects[view].by].args[0].sampleCount > 1) depth = objects[view].by
+          if (name !== 'beginComputePass') continue
+          const at = inner.find(([name]) => name === 'setPipeline')[1][0].$
+          const { code } = objects[objects[at].args[0].compute.module.$].args[0]
+          const [, binding] =
+            /@binding\((\d+)\)\s*var last\s*:\s*texture_2d<f32>/.exec(
+              code.includes('seesPast') ? code : '',
+            ) ?? []
+          if (!binding) continue
+          const group = inner.find(([name]) => name === 'setBindGroup')[1][1].$
+          const read = objects[group].args[0].entries.find((e) => e.binding === +binding).resource.$
+          const picture = objects[read]?.by
+          if (picture && objects[picture].args[0].size[0] > 1) far = picture
+        }
+  return far && depth && { id: far, depth }
+}
 /**
  * Pictures that hold what was drawn the time before, each with the one that takes its place the next
  * time: a step draws into one and reads another of the same kind, which nothing has drawn into.

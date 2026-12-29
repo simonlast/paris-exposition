@@ -1,17 +1,26 @@
 // Whether all that comes back from the files of an entrance is what the record had, byte for byte. Pictures of
 // the site's own files, and the steps down that are made from them, are read back from the card.
-//   node tools/entrance/check.mjs <folder of the record> <folder of the files> <folder of the site's pictures>
+//   node tools/entrance/check.mjs <folder of the record> <folder of the files> <folder of the site's pictures> [--used=used.bin]
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { chromium } from 'playwright'
 import { read } from '../../src/loading/entrance/numbers.ts'
+import { asideOf, namesOf } from './aside.mjs'
+import { closed, openBrowser } from './browser.mjs'
 import { recordOf } from './read.mjs'
 import { serve } from './serve.mjs'
 
 const [, , from, to, pictures] = process.argv
 const record = recordOf(from)
-const { bytesOf } = record
+const { bytesOf, wholeOf, objects } = record
+// What is never seen from there was laid aside.
+const used = process.argv.find((a) => a.startsWith('--used='))
+const { laid = (_, bytes) => bytes } = used
+  ? asideOf({
+      ...{ objects, whole: wholeOf, file: readFileSync(used.slice(7)) },
+      found: namesOf(objects, record.frames.at(-1)).found,
+    })
+  : {}
 const told = JSON.parse(gunzipSync(readFileSync(join(to, 'entrance.json.gz'))))
 const packed = readFileSync(join(to, 'entrance.bin'))
 const nameOf = ({ id, at, mip, z, y }) => [id, at, mip, z, y].join()
@@ -30,7 +39,7 @@ function was(put, many) {
         ? p.mip === put.mip && p.z === put.z && put.y >= p.y && put.y < p.y + p.size[1]
         : put.at >= p.at && put.at < p.at + p.bytes,
     )
-  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
+  if (last?.part !== part) last = { part, bytes: laid(part, bytesOf(part)) }
   if (put.x !== undefined)
     return Buffer.concat(
       Array.from({ length: put.size[1] }, (_, v) => {
@@ -57,16 +66,7 @@ if (!process.argv.includes('--pictures'))
   }
 console.log(`${same} parts come back as they were, ${off} do not`)
 
-const path = process.env.CHROME ?? '/opt/pw-browsers/chromium'
-const browser = await chromium.launch({
-  ...(existsSync(path) ? { executablePath: path } : { channel: 'chromium' }),
-  args: [
-    '--enable-unsafe-webgpu',
-    '--enable-features=Vulkan',
-    '--use-webgpu-adapter=swiftshader',
-    '--enable-unsafe-swiftshader',
-  ],
-})
+const browser = await openBrowser()
 // Only the pictures of the site, and no more of the card than they need.
 const few = { ...told, groups: [], puts: told.puts.filter((p) => 'file' in p) }
 const { url } = await serve(to, pictures, (name) =>
@@ -151,5 +151,5 @@ for (const { id, z } of few.puts) {
 }
 console.table(worst)
 console.log('wrong:', await page.evaluate(() => window.one.wrong))
-await browser.close()
+await closed(browser)
 process.exit()

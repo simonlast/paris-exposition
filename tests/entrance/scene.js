@@ -95,10 +95,12 @@ await joined.refine((job) => cutShape(job))
 // leans on the one before, which keeps thin things steady.
 const contact = contactPass()
 let time = 0
-const draw = () => {
+// While one moves the scene has fewer dots than the picture, as in the fair.
+const few = 0.6
+const draw = (across = 1) => {
   time += 100
   joined.prepare(camera, () => false, false)
-  contact(renderer, scene, camera, 1, 'eases', towards, 1, time)
+  contact(renderer, scene, camera, 1, 'eases', towards, 1, time, undefined, undefined, across)
   joined.done()
 }
 function look(x, y, z, yaw, pitch, wide = 50, seconds = 9) {
@@ -128,8 +130,8 @@ window.at = async (...where) => {
 window.along = async (steps) => {
   const eyes = []
   for (const step of steps) {
-    eyes.push(look(...step))
-    draw()
+    eyes.push({ ...look(...step), across: few })
+    draw(few)
     await over.idle()
   }
   return eyes
@@ -150,7 +152,7 @@ window.shown = async () => {
 window.again = () => {
   camera.position.x += 0.001
   camera.updateMatrixWorld()
-  draw()
+  draw(few)
   if (!window.stopped) requestAnimationFrame(window.again)
 }
 window.ready = true

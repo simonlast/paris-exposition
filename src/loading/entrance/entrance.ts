@@ -31,7 +31,9 @@ export type Pictured = {
 }
 /** A square of the large shadow map, which is a file of the site. */
 export type Square = { id: number; square: number; x: number; y: number; size: number }
-export type Put = Raw | Pictured | Square
+/** The rows of a table that say where each copy stands, as the list of the copies does too. */
+export type Placed = { id: number; copies: number }
+export type Put = Raw | Pictured | Square | Placed
 
 /** A thing on the card, and how it was asked for. */
 export type Thing = { kind: string; how: string; by?: number; args?: any[]; cmds?: Command[] }
@@ -54,9 +56,14 @@ export type Entrance = {
   /** Where each run of numbers lies among those of the picture. */
   places: [from: number, many: number][]
   /** Whose eye it is, and which numbers hang on it. */
-  lens: { eye: Eye; marks: Mark[] }
+  lens: { eye: Eye; before?: Eye['view']; marks: Mark[] }
   /** Pictures that are read in the next one: what was drawn, and where it is looked for. */
   last: [drawn: number, read: number][]
+  /**
+   * How far one saw in the picture before, by which the card tells what is hidden. The page finds that out
+   * otherwise in the picture that was written down, so it is made here from the depth of the scene.
+   */
+  far?: { id: number; depth: number }
   puts: Put[]
   files: string[]
   groups: [from: number, many: number][]

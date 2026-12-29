@@ -19,3 +19,5 @@ export const how = {
   ],
 }
 export const openBrowser = () => chromium.launch(how)
+/** On a Mac it now and then never answers when it is closed. */
+export const closed = (one) => Promise.race([one.close(), new Promise((done) => setTimeout(done, 5000))])

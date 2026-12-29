@@ -2,6 +2,7 @@ import { entrance, move } from './flight.ts'
 import { eyeLevel, rad, type View } from '../world/model.ts'
 import type { Answer, Order } from '../loading/outlook.worker.ts'
 import { play } from '../loading/entrance/play.ts'
+import { restOf } from '../renderer/dots.ts'
 import type { Size } from '../loading/entrance/size.ts'
 import { eyeAt } from '../loading/entrance/stand.ts'
 
@@ -9,7 +10,15 @@ import { eyeAt } from '../loading/entrance/stand.ts'
 // walks in it. It has an own line of work, so the page may be as busy as it likes.
 
 /** `begun` is when the scene's clock stood at nought, by the clock of the computer. */
-export type Hello = { canvas: OffscreenCanvas; size: Size; url: string; files: string; begun: number }
+/** With `across` dots of the scene for one of the picture's while one moves, along each side. */
+export type Hello = {
+  canvas: OffscreenCanvas
+  size: Size
+  across: number
+  url: string
+  files: string
+  begun: number
+}
 const page = self as unknown as { postMessage(what: Answer): void }
 /** So far from where one starts it has all that is to be seen (tools/entrance/around.mjs). */
 const reach = 10
@@ -27,18 +36,19 @@ onmessage = ({ data }: MessageEvent<Hello | Order>) => {
   }
 }
 
-async function show({ canvas, size, url, files, begun }: Hello) {
-  const { card, device, told, wrong } = await play(
+async function show({ canvas, size, across: few, url, files, begun }: Hello) {
+  const { card, device, told, wrong, across } = await play(
     canvas,
     { url: (name) => url + name, files: (name) => files + name },
     undefined,
-    { size },
+    { size, across: few },
   )
   void device.lost.then(() => page.postMessage('failed'))
   const view: View = { ...entrance }
   const speed = [0, 0]
   let now: { yaw: number; pitch: number } | undefined
   let last = 0
+  const eyeRests = restOf()
   let said = ''
   // The card still works at that many pictures.
   let busy = 0
@@ -65,8 +75,11 @@ async function show({ canvas, size, url, files, begun }: Hello) {
     // The page tells of a movement late and in leaps. This follows it evenly. Beside the scene, which
     // shows by now, it must not lag.
     const share = wanted.eye ? 1 : 1 - Math.exp(-seconds / 0.045)
-    now.yaw += (wanted.yaw - now.yaw) * share
-    now.pitch += (wanted.pitch - now.pitch) * share
+    // Within a hundredth of a dot it is there, and rests.
+    const nears = (to: number, from: number) =>
+      Math.abs(to - from) < 2e-4 ? to : from + (to - from) * share
+    now.yaw = nears(wanted.yaw, now.yaw)
+    now.pitch = nears(wanted.pitch, now.pitch)
     let at: [number, number, number]
     if (wanted.eye) {
       at = [...wanted.eye]
@@ -81,7 +94,12 @@ async function show({ canvas, size, url, files, begun }: Hello) {
     lens[5] = 1 / Math.tan((wanted.fov / 2) * rad)
     lens[0] = (lens[5] * wanted.height) / wanted.width
     const clock = Math.max(0, performance.timeOrigin + performance.now() - begun) / 1000
-    card.draw({ ...eyeAt(at, -now.yaw * rad, now.pitch * rad, lens), seconds: clock, time: time / 1000 })
+    // Whoever rests sees all dots, as in the scene.
+    const { rests } = eyeRests([...at, now.yaw, now.pitch, lens[0], lens[5]], time)
+    card.draw({
+      ...eyeAt(at, -now.yaw * rad, now.pitch * rad, lens),
+      ...{ seconds: clock, time: time / 1000, across: rests ? 1 : across },
+    })
     busy++
     void device.queue.onSubmittedWorkDone().then(() => busy--)
     if (!shown && ++drawn > 2) {

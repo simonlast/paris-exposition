@@ -4,12 +4,12 @@
 import { closeSync, mkdirSync, openSync, writeFileSync, writeSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { openBrowser } from './browser.mjs'
+import { closed, openBrowser } from './browser.mjs'
 
 const [address, folder] = process.argv.slice(2)
 /** Milliseconds after the door, for a record of more than a visitor has by then. */
 const wait = +(process.argv.find((a) => a.startsWith('--wait='))?.slice(7) ?? 0)
-mkdirSync(folder, { recursive: true })
+mkdirSync(join(folder, 'rest'), { recursive: true })
 const file = openSync(join(folder, 'all'), 'w')
 let grown = 0
 const server = createServer((ask, answer) => {
@@ -63,9 +63,20 @@ const told = await page.evaluate(async (home) => {
   const picture = await window.__rec.picture()
   await send('picture.raw', picture.bytes)
   const told = await window.__rec.pack(send)
+  window.__rec.over = false
   return { ...told, width: picture.width, height: picture.height }
 }, `http://127.0.0.1:${server.address().port}/`)
-await browser.close()
+// And what it looks like once one stands still, to compare with.
+await page.keyboard.up('ArrowUp')
+await page.waitForTimeout(4000)
+await page.evaluate(async (home) => {
+  const send = async (name, bytes) =>
+    (await fetch(home + 'rest/' + name, { method: 'POST', body: new Blob([bytes]) })).text()
+  await window.__rec.take(1)
+  await send('picture.raw', (await window.__rec.picture()).bytes)
+  await window.__rec.pack(send, false)
+}, `http://127.0.0.1:${server.address().port}/`)
+await closed(browser)
 closeSync(file)
 console.log(
   `${told.objects} things, ${told.MB.toFixed(0)} MB, ${told.width} by ${told.height}, not written down: ${told.fails.join(', ')}`,

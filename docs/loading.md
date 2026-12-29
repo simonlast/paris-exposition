@@ -91,6 +91,14 @@ A page opened anywhere else has such a list too, if a photograph was taken about
 
 Some places have the shapes themselves in one file too (`src/marquetry/drawn.ts`; `tools/drawnFile.mjs` makes it, `tools/places/whole.json` names the places). It has only the pieces that are drawn there: first those of a picture four times rougher, 6.4 MB at most, then those of the full one. Pieces of one shape that lie together there are written `together` (`src/marquetry/once.ts`): what several vertices share is sent once, which takes 29 % off without changing a number. The gate's file has one more in between, twice rougher at most, on which the door opens (`shown` in `tools/makeFirst.mjs`): the last touch, some 7 to 10 MB, comes while the pictures of the way in fade. Shapes that show nowhere from the entrance and throw no shadow on what does are not in it (`tools/coveredPage.js`). The page asks for it at the click (`expect` in `world.ts`, `goTo` in `reading.ts`), and nothing that nobody asked for is on the line meanwhile. The coarser pieces that were left out come once nobody waits for anything (`mend` in `store.ts`). All 289 are some 8 GB. `node tools/sendPlaces.mjs` makes them once, after a build, and `tools/places/sent.json` then has builds leave out those that stand at the shapes' home already.
 
+## An entrance made ready
+
+On trial, and off unless `renderProbe.entrance` names the address of its files. `node tools/entrance/make.mjs <address of a build> <its checkout> <folder>` makes them on a Mac: it writes down one picture at the door with all that the card holds for it, names what is a file of the site already, draws it from many spots within ten metres to see what is needed, and packs only that. A worker of its own (`src/app/readyMade.worker.ts`) draws it in front of the page (`src/loading/entrance`), while that builds the fair.
+
+- **Every number that hangs on the eye must have a name that `lens.mjs` knows.** A new uniform that tells of the eye, the size of the picture or the picture before needs a line there, and in `seenBy` in `eye.ts`. `node tests/entrance/again.mjs` draws a small scene with the fair's own last steps both ways and compares them, at rest, moving and in a window of another size. It needs no Mac and takes five minutes.
+- What `steady.ts` and `rougherFor` in `joined.ts` do while one moves is done in `eye.ts` too. Change them together.
+- `make.mjs` ends with how many dots differ from the fair, moving and at rest.
+
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.

@@ -1,7 +1,9 @@
-import { crispFor, seenBy, type Eye } from './eye.ts'
-import type { Command, Entrance, Pictured, Raw, Thing } from './entrance.ts'
+import { farther, farthest } from '../../marquetry/shows.ts'
+import { halfOf, heldFor, seenBy, type Eye } from './eye.ts'
+import type { Command, Entrance, Pictured, Placed, Raw, Thing } from './entrance.ts'
+import type { atRest } from './size.ts'
 
-const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
+const corners = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
 @vertex fn v(@builtin(vertex_index) i:u32)->V{let q=vec2f(f32(i&1u),f32(i>>1u))*2.;return V(vec4f(q*vec2f(2.,-2.)+vec2f(-1.,1.),0.,1.),q);}`
 
 /** Makes again what a record of the entrance names, and tells the card what it was told. */
@@ -10,8 +12,14 @@ export function cardOf(
   told: Entrance,
   data: Uint8Array<ArrayBuffer>,
   shown: () => GPUTexture,
+  /** What is otherwise when the scene has all dots of the window. */
+  rest?: ReturnType<typeof atRest>,
 ) {
   const made = new Map<number, any>()
+  // What hangs on how many dots the scene has is there twice.
+  const finer = new Map<number, any>()
+  let whole = false
+  const thingOf = (id: number) => (whole && rest!.things[id]) || told.objects[id]
   let picture: GPUTexture | undefined
   /** A value of the record with what it names in place of the names. */
   function real(value: any): any {
@@ -30,8 +38,9 @@ export function cardOf(
     return args
   }
   function get(id: number): any {
-    if (made.has(id)) return made.get(id)
-    const thing = told.objects[id]
+    const kept = whole && rest!.own.has(id) ? finer : made
+    if (kept.has(id)) return kept.get(id)
+    const thing = thingOf(id)
     // The canvas has another picture each time.
     if (thing.kind === 'canvas') return (picture ??= shown())
     if (thing.kind === 'view' && told.objects[thing.by!].kind === 'canvas')
@@ -42,7 +51,7 @@ export function cardOf(
       run(encoder, thing.cmds!)
       one = encoder.finish()
     } else one = (thing.by ? get(thing.by) : device)[thing.how](...argsOf(thing))
-    made.set(id, one)
+    kept.set(id, one)
     return one
   }
   function run(to: any, commands: Command[]) {
@@ -60,7 +69,7 @@ export function cardOf(
     targets: GPUColorTargetState[],
   ) {
     if (!helpers.has(name)) {
-      const module = device.createShaderModule({ code: whole + fragment })
+      const module = device.createShaderModule({ code: corners + fragment })
       helpers.set(
         name,
         device.createRenderPipeline({
@@ -161,7 +170,8 @@ export function cardOf(
   let before: Eye | undefined
   const seen = new DataView(data.buffer, data.byteOffset)
   function look(eye: Eye) {
-    eye = { ...eye, size: [told.canvas.width, told.canvas.height], crisp: crispFor(eye, before) }
+    eye = { ...eye, size: [told.canvas.width, told.canvas.height] }
+    eye.held = heldFor(eye, before)
     const is = seenBy(eye, told.lens.eye, before)
     before = eye
     for (const mark of told.lens.marks) {
@@ -178,6 +188,48 @@ export function cardOf(
         places.forEach((at, i) => at < 0 || seen.setFloat32(from + at, value[i], true))
       }
     }
+  }
+
+  const furthers = new Map<
+    string,
+    { bound: GPUBindGroup[]; ways: GPUComputePipeline[]; lens: GPUBuffer }
+  >()
+  /** How far one sees in this picture tells the next one what is hidden (src/marquetry/shows.ts). */
+  function measure(encoder: GPUCommandEncoder) {
+    const { id, depth } = told.far!
+    const eye = before!
+    const key = String(whole)
+    const far = get(id) as GPUTexture
+    if (!furthers.has(key)) {
+      const from = get(depth) as GPUTexture
+      const ways = [farthest(from.sampleCount, true), farther].map((code) =>
+        device.createComputePipeline({
+          layout: 'auto',
+          compute: { module: device.createShaderModule({ code }) },
+        }),
+      )
+      const lens = device.createBuffer({ size: 16, usage: 72 })
+      const bound = Array.from({ length: far.mipLevelCount }, (_, i) => {
+        const read = i ? side(far, i - 1, 0) : from.createView()
+        const entries: GPUBindGroupEntry[] = [
+          { binding: 0, resource: read },
+          { binding: 1, resource: side(far, i, 0) },
+        ]
+        if (!i) entries.push({ binding: 2, resource: { buffer: lens } })
+        return device.createBindGroup({ layout: ways[+!!i].getBindGroupLayout(0), entries })
+      })
+      furthers.set(key, { bound, ways, lens })
+    }
+    const { bound, ways, lens } = furthers.get(key)!
+    device.queue.writeBuffer(lens, 0, Float32Array.of(eye.lens[10], eye.lens[14], 0, 0))
+    const pass = encoder.beginComputePass()
+    bound.forEach((group, i) => {
+      pass.setPipeline(ways[+!!i])
+      pass.setBindGroup(0, group)
+      const [w, h] = halfOf(eye).map((n) => Math.ceil(n / 2 ** i / 8))
+      pass.dispatchWorkgroups(w, h)
+    })
+    pass.end()
   }
 
   return {
@@ -218,9 +270,41 @@ export function cardOf(
       )
       if (texture.mipLevelCount > 1) steps(texture, z)
     },
-    /** Draws it for the eye of the record, or for another one. */
+    /** A copy in the list has its first three rows, and in place 13 where in the table they are. */
+    place({ id, copies }: Placed) {
+      const table = get(id) as GPUTexture
+      const code = `@group(0) @binding(0) var<storage,read> copies:array<vec4f>;
+      @group(0) @binding(1) var table:texture_storage_2d<rgba32float,write>;
+      @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) g:vec3u){
+        let i=4u*(g.x+g.y*65536u);if(i>=arrayLength(&copies)){return;}
+        let at=u32(abs(copies[i+3u].y));if(at==0u){return;}
+        for(var k=0u;k<3u;k++){let to=at+k;textureStore(table,vec2u(to%${table.width}u,to/${table.width}u),copies[i+k]);}
+      }`
+      const module = device.createShaderModule({ code })
+      const pipeline = device.createComputePipeline({ layout: 'auto', compute: { module } })
+      const list = get(copies) as GPUBuffer
+      const encoder = device.createCommandEncoder()
+      const pass = encoder.beginComputePass()
+      pass.setPipeline(pipeline)
+      pass.setBindGroup(
+        0,
+        device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: list } },
+            { binding: 1, resource: table.createView() },
+          ],
+        }),
+      )
+      const many = list.size / 64
+      pass.dispatchWorkgroups(Math.min(256, Math.ceil(many / 256)), Math.ceil(many / 65536))
+      pass.end()
+      device.queue.submit([encoder.finish()])
+    },
+    /** Draws it for the eye of the record, or for another one, that moves or rests. */
     draw(eye = told.lens.eye) {
       picture = undefined
+      whole = !!rest && (eye.across ?? 1) === 1
       look(eye)
       const { queue } = device
       for (const [name, args] of told.frame)
@@ -230,7 +314,7 @@ export function cardOf(
         else if (name === 'submit')
           for (const id of args) {
             const encoder = device.createCommandEncoder()
-            run(encoder, told.objects[id].cmds!)
+            run(encoder, thingOf(id).cmds!)
             queue.submit([encoder.finish()])
           }
       const encoder = device.createCommandEncoder()
@@ -241,6 +325,7 @@ export function cardOf(
           texture.height,
         ])
       }
+      if (told.far) measure(encoder)
       queue.submit([encoder.finish()])
       return picture as GPUTexture | undefined
     },
