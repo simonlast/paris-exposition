@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { roomEye } from '../src/light/roomEyes.ts'
+import { roomEye, roomsAround } from '../src/light/roomEyes.ts'
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../src/baked/${name}.json`, import.meta.url)))
 
@@ -26,8 +26,10 @@ test('the walks round the Cour des Métiers have one eye, and the hall before th
     { x: -11.05, y: 2.26, z: 530.6 },
     { x: 12.55, y: 2.26, z: 529.47 },
     { x: 12.4, y: 2.3, z: 540 },
-  ])
+  ]) {
     assert.equal(roomEye(at).share, 0, JSON.stringify(at))
+    assert.deepEqual([...roomsAround(at)], [], 'nor its film: ' + JSON.stringify(at))
+  }
   assert.equal(roomEye({ x: 0, y: 2, z: 524 }).share, 1)
 })
 
