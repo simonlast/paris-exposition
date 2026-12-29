@@ -5,9 +5,8 @@ import { attic, heights, mirrored, nameLine, nameWide, tooth, toothLines } from 
 import { tiles } from './pharmacieRoof.ts'
 import { deck, facing } from './tousShell.ts'
 
-// Eaves, terrace and top floor of the bazaar, from notice 00159188. The tower over the south-west
-// corner of the top floor is cut by the edge of that picture; its height comes from plate 80 of
-// La Construction moderne, where it stands behind the clog-maker's gable.
+// Eaves, terrace and top floor of the bazaar, from notice 00159188. The block over the south-west
+// corner of the top floor is cut by the edge of that picture; A47985 shows it 0.3 m over the wall.
 const clay = [0xaf9f8a, 0xb9a994, 0xa39380, 0xc0b29c, 0xab9b86]
 const { eave, terrace, rail, attic: hang, skirt, top } = heights
 const wall = (f: Form, tone = 1) => f.use('stucco', render, tone)
@@ -168,12 +167,12 @@ function upstairs(f: Form) {
   })
   f.use('stone', 0x8f897b)
   deck(f, attic, top - 0.4, top - 0.3)
-  // A low block over the north corner and the tower over the south one.
+  // A low block over the north corner and another over the south one.
   const [a, b] = [attic[1], attic[2]]
   facing(f, a, b, (w) => {
     wall(f)
     f.box(0.62, hang, -0.42, 0.54, 10.74 - hang, 0.5, 0.02)
-    tower(f, w - 0.75)
+    f.box(w - 0.75, hang, -0.44, 0.56, top + 0.3 - hang, 0.56, 0.02)
   })
 }
 const turnAt = (i: number) => {
@@ -184,9 +183,4 @@ const turnAt = (i: number) => {
   while (d < -Math.PI) d += 2 * Math.PI
   while (d > Math.PI) d -= 2 * Math.PI
   return d
-}
-function tower(f: Form, x: number) {
-  const [w, z] = [0.56, -0.44]
-  wall(f)
-  f.box(x, hang, z, w, 11.3 - hang, w, 0.02)
 }
