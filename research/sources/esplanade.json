@@ -1284,7 +1284,19 @@
    "sculpture/court-door-woman-shade.webp",
    "sculpture/court-door-woman-tone.webp",
    "sculpture/court-door-woman.bin",
-   "paintings/court-plaster.webp"
+   "paintings/court-plaster.webp",
+   "sculpture/court-garden-left.bin",
+   "sculpture/court-garden-left-normal.webp",
+   "sculpture/court-garden-left-shade.webp",
+   "sculpture/court-garden-left-tone.webp",
+   "sculpture/court-garden-middle.bin",
+   "sculpture/court-garden-middle-normal.webp",
+   "sculpture/court-garden-middle-shade.webp",
+   "sculpture/court-garden-middle-tone.webp",
+   "sculpture/court-garden-right.bin",
+   "sculpture/court-garden-right-normal.webp",
+   "sculpture/court-garden-right-shade.webp",
+   "sculpture/court-garden-right-tone.webp"
   ]
  },
  "A48001S": {
@@ -1425,7 +1437,10 @@
    "sculpture/court-door-woman.bin",
    "sculpture/court-garland.bin",
    "sculpture/court-trunk.bin",
-   "sculpture/court-door-right.bin"
+   "sculpture/court-door-right.bin",
+   "sculpture/court-garden-left.bin",
+   "sculpture/court-garden-middle.bin",
+   "sculpture/court-garden-right.bin"
   ]
  },
  "bernard-danse-marble": {
