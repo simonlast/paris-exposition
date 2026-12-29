@@ -425,7 +425,7 @@ function gardenCourt(f: Form) {
       cornerBox(f, l + 0.03 + (i + 0.5) * w, sill + w / 2, 0, 3 * f.vary(1) - 3, w * 0.7, 0.24)
   }
   // Three more hang among the climbers, on the back range, at the low roof beside it and on the pier by the gallery.
-  cornerBox(f, -9.4, 3.56, -6.82, -12, 0.2, 0.17)
+  cornerBox(f, -8.02, 3.73, -8.72, -40, 0.2, 0.17)
   cornerBox(f, -8.11, 2.77, -5.5, 24, 0.19, 0.17)
   cornerBox(f, -5.42, 3.45, -5.85, -20, 0.2, 0.17)
   // Beside the steps up to the gallery.
@@ -447,26 +447,27 @@ function gardenCourt(f: Form) {
 function backRange(f: Form) {
   const { back, wall, eave, ridge, east, rooms, front } = range
   const west = rooms[0][0],
-    apex = 3.12,
+    apex = 2.79,
     beamed = 4.03
-  const doors = [-15.95, -8.06].map((x): [number, number] => [x - 0.7, x + 0.7])
+  const doors = range.doors.map((x): [number, number] => [x - range.door / 2, x + range.door / 2])
   const outline = [
     [west, 0],
     ...arch(...doors[0], 0, apex),
     // The chamber of the fireplace reaches through the wall.
-    [hearth.x - 2.14, 0],
-    [hearth.x - 2.14, 2.64],
-    [hearth.x + 2.14, 2.64],
-    [hearth.x + 2.14, 0],
+    [hearth.x - 1.96, 0],
+    [hearth.x - 1.96, 2.64],
+    [hearth.x + 1.96, 2.64],
+    [hearth.x + 1.96, 0],
     ...arch(...doors[1], 0, apex),
     [east, 0],
     [east, ridge.y - 0.15],
     [west, ridge.y - 0.15],
   ]
   slab(f, rose, outline, wall - 0.3, 0.3)
-  for (const [l, r] of doors) greenDoor(f, (l + r) / 2, r - l, court.ground + 0.1, apex, wall - 0.12)
+  for (const x of range.doors) courtDoor(f, x, range.door, court.ground + 0.12, apex, wall - 0.25)
   f.use('stone', flag)
-  for (const [l, r] of doors) f.box((l + r) / 2, 0, wall, r - l + 0.06, court.ground + 0.1, 0.5, 0.01)
+  for (const [l, r] of doors)
+    f.box((l + r) / 2, 0, wall - 0.16, r - l - 0.01, court.ground + 0.11, 0.38, 0.01)
   // Dark rooms behind the glass.
   f.use('plaster', 0x4a4640)
   f.box((west + east) / 2, court.ground, wall - 1.5, east - west - 0.8, 3.4, 0.1)
@@ -479,6 +480,8 @@ function backRange(f: Form) {
   ]
   facingWest(f, west + 0.3, () => slab(f, rose, gable, 0, 0.3, [oval(-9, 2.6, 0.42, 0.6)]))
   facingWest(f, east, () => slab(f, rose, gable, 0, 0.24))
+  // The end wall of the court closes on the right door (A47900S).
+  slab(f, rose, square(range.end, east - 0.2, 0, eave.y), wall - 0.05, front - 0.3 - wall)
   facingWest(f, rooms[0][1], () =>
     slab(
       f,
@@ -488,15 +491,16 @@ function backRange(f: Form) {
       0.3,
     ),
   )
-  // A deep beam carries the eave between two piers, each with a slanting brace.
+  // A deep beam carries the eave between two piers. Only the western one has a slanting brace: A47900S
+  // and A46192S show none in the east.
   for (const [k, [x0, x1]] of rooms.entries()) {
     // The eastern pier stands a hand's breadth before the end wall (A46192S).
     slab(f, rose, square(x0, k ? x1 + 0.17 : x1, 0, eave.y), front - 0.35, 0.35)
-    const [edge, s] = k ? [x0, -1] : [x1, 1]
+    if (k) continue
     beam(
       f,
-      [edge + s * 1.35, beamed + 0.02, front - 0.13],
-      [edge - s * 0.02, 2.52, front - 0.13],
+      [x1 + 1.35, beamed + 0.02, front - 0.13],
+      [x1 - 0.02, 2.52, front - 0.13],
       0.17,
       0.15,
       timber,
@@ -645,6 +649,54 @@ function greenDoor(f: Form, x: number, w: number, y: number, apex: number, z: nu
   f.slab(arch(x - R, x + R, spring, apex, 12), z - 0.01, 0)
 }
 
+// The doors beside the fireplace: two leaves with solid panels below, two by three panes above and a
+// boarded head, in the green of A47900S. The panes mirror the bright court.
+function courtDoor(f: Form, x: number, w: number, y: number, apex: number, z: number) {
+  const paint = 0x4d6863,
+    R = w / 2,
+    [sill, top, rail] = [1.16, 2.05, 2.22]
+  const board = (x0: number, x1: number, y0: number, y1: number, d: number, tone = 1) => {
+    f.use('wood', paint, tone * f.vary(0.03))
+    f.box((x0 + x1) / 2, y0, z + d / 2, x1 - x0, y1 - y0, d, 0.004)
+  }
+  for (const s of [-1, 1]) {
+    const at = (a: number, b: number): [number, number] => (s < 0 ? [x - b, x - a] : [x + a, x + b])
+    // Stiles and rails, the lower panel a little behind them.
+    board(...at(0.008, 0.095), y, top + 0.1, 0.045)
+    board(...at(R - 0.105, R - 0.005), y, top + 0.1, 0.045)
+    board(...at(0.095, R - 0.105), y, y + 0.13, 0.043)
+    board(...at(0.095, R - 0.105), sill - 0.12, sill, 0.043)
+    board(...at(0.095, R - 0.105), top, top + 0.1, 0.043)
+    board(...at(0.095, R - 0.105), y + 0.13, sill - 0.12, 0.024, 0.96)
+    const mid = (0.095 + R - 0.105) / 2
+    board(...at(mid - 0.012, mid + 0.012), sill, top, 0.035)
+    for (const h of [1.46, 1.84]) board(...at(0.095, R - 0.105), h - 0.012, h + 0.012, 0.034)
+    f.use('glass', 0x59656a)
+    const [l, r] = at(0.095, R - 0.105)
+    f.quad([l, sill, z + 0.012], [r, sill, z + 0.012], [r, top, z + 0.012], [l, top, z + 0.012])
+  }
+  // Cover strip, transom and head.
+  board(x - 0.022, x + 0.022, y, top + 0.1, 0.058)
+  board(x - R, x + R, top + 0.1, rail, 0.07)
+  f.use('wood', paint, 0.55)
+  f.slab(arch(x - R, x + R, rail, apex, 14), z, 0.02)
+  board(x - 0.035, x + 0.035, rail, apex - 0.01, 0.05, 0.8)
+  const spring = apex - R
+  f.use('wood', paint, 0.8)
+  for (let i = 0; i < 14; i++) {
+    const p = (k: number): XYZ => [
+      x + (R - 0.03) * Math.cos((k * Math.PI) / 14),
+      Math.max(rail, spring + (R - 0.03) * Math.sin((k * Math.PI) / 14)),
+      z + 0.02,
+    ]
+    if (p(i + 1)[1] > rail || p(i)[1] > rail) f.bar(p(i), p(i + 1), 0.06, 0.045)
+  }
+  // Lever handle on the right leaf.
+  f.use('metal', 0xcfcabc)
+  f.box(x + 0.055, sill - 0.13, z + 0.052, 0.03, 0.16, 0.012, 0.004)
+  f.bar([x + 0.055, sill - 0.03, z + 0.075], [x + 0.15, sill - 0.055, z + 0.08], 0.016, 0.016)
+}
+
 const greenDoorAt = (f: Form, x: number, bearing: number, ...door: [number, number, number, number]) =>
   f.at(x, 0, 0, bearing, () => greenDoor(f, ...door, -0.1))
 
@@ -709,9 +761,9 @@ function salts(f: Form) {
 }
 
 function exhibitionGallery(f: Form) {
-  const { east, back, north, thick, bays, fin, roof, ends, arch: pass } = gallery
+  const { east, back, north, thick, bays, fin, roof, ends } = gallery
   // West and east walls: tall towards the salons, then stepping down over the gallery.
-  const side = (x: number, colour: number, wide = thick) =>
+  const side = (x: number, colour: number, pass: number[], wide = thick) =>
     facingWest(f, x, () =>
       slab(
         f,
@@ -734,8 +786,9 @@ function exhibitionGallery(f: Form) {
         [oval(-8.26, 4.8, 0.74, 0.8)],
       ),
     )
-  side(thick, straw)
-  side(east + 0.1, straw, 0.24)
+  side(thick, straw, gallery.arch)
+  const pass = gallery.eastArch
+  side(east + 0.1, straw, pass, 0.24)
   salts(f)
   // Shadows are cast by the faces turned away from the sun, and a wall lets a
   // thin line of light into its corner. A second skin inside it stops that.
@@ -769,13 +822,28 @@ function exhibitionGallery(f: Form) {
   const { ledge } = provence.gallery
   bays.slice(1).forEach((r, i) => {
     const [a, b] = [bays[i] - (i ? 0 : 0.05), r + (i === 4 ? 0.1 : 0)]
-    f.use('stone', 0xb3ac9e)
+    f.use('stone', 0xc2bbad)
     if (i === 2) return f.box((a + b) / 2, 0, -3.5, b - a, floor, 5)
     f.quad([a, ledge, -0.24], [b, ledge, -0.24], [b, floor, back], [a, floor, back])
     f.quad([a, 0, -0.24], [b, 0, -0.24], [b, ledge, -0.24], [a, ledge, -0.24])
     f.quad([a, 0, back], [a, 0, -0.24], [a, ledge, -0.24], [a, floor, back])
     f.quad([b, 0, -0.24], [b, 0, back], [b, floor, back], [b, ledge, -0.24])
   })
+  // The trunk of the slim tree in the passage, seen through the east arch.
+  const { x: tx, z: tz } = gallery.tree
+  f.use('wood', 0x4a4036)
+  f.lathe(
+    tx,
+    tz,
+    [
+      [3.6, 0.03],
+      [2.2, 0.075],
+      [1.5, 0.09],
+      [1.18, 0.12],
+      [1.04, 0.17],
+    ],
+    9,
+  )
   // The salons. Each bay opens to the gallery between plain piers.
   const holes = bays.slice(1).map((r, i) => {
     const c = i === 4 ? 23.3 : (bays[i] + r) / 2
@@ -785,7 +853,7 @@ function exhibitionGallery(f: Form) {
   holes.forEach((h, i) => salon(f, h[0][0], h[1][0], i))
   // Fins on the roof between the bays, standing over a post in front.
   for (const x of bays.slice(1, -1)) {
-    facingWest(f, x + 0.17, () =>
+    facingWest(f, x + fin.wide / 2, () =>
       slab(
         f,
         straw,
@@ -801,10 +869,10 @@ function exhibitionGallery(f: Form) {
           [back, 6.1],
         ],
         0,
-        0.34,
+        fin.wide,
       ),
     )
-    facingWest(f, x + 0.17, () => slab(f, straw, square(-1.55, 0, 0, 4.05), 0, 0.34))
+    facingWest(f, x + fin.wide / 2, () => slab(f, straw, square(-1.55, 0, 0, 4.05), 0, fin.wide))
   }
   // Tiled lean-to between the fins, on dark beams.
   bays.slice(1).forEach((r, i) => {
@@ -827,7 +895,7 @@ function exhibitionGallery(f: Form) {
     f.quad([a, at(-6.1), -6.1], [b, at(-6.1), -6.1], [b, at(0.1), 0.1], [a, at(0.1), 0.1])
     // The eave rests on tile ends over a beam, which A45649S shows from below.
     beam(f, [a, roof.eave - 0.4, -0.2], [b, roof.eave - 0.4, -0.2], 0.24, 0.26, 0x54433a)
-    f.at(0, roof.eave - 0.02, -0.08, 0, () => genoise(f, a, b, 2))
+    f.at(0, roof.eave - 0.02, -0.08, 0, () => genoise(f, a, b, 2, 0.8, true))
     f.use('wood', 0x54433a, 0.9)
     f.box((a + b) / 2, roof.eave - 0.27, -0.2, b - a, 0.27, 0.22)
     beam(f, [a, roof.eave + 0.12, -1.75], [b, roof.eave + 0.12, -1.75], 0.12, 0.16, 0x54433a)
@@ -891,7 +959,7 @@ function salon(f: Form, l: number, r: number, i: number) {
   const far = z - 3.4,
     c = (l + r) / 2,
     half = 2.1
-  f.use('plaster', 0xb9b3a8)
+  f.use('plaster', 0xd6d2ca)
   f.quad([c - half, floor, far], [c + half, floor, far], [c + half, 4.6, far], [c - half, 4.6, far])
   f.quad([c - half, floor, z], [c - half, floor, far], [c - half, 4.6, far], [c - half, 4.6, z])
   f.quad([c + half, floor, far], [c + half, floor, z], [c + half, 4.6, z], [c + half, 4.6, far])
@@ -904,7 +972,7 @@ function salon(f: Form, l: number, r: number, i: number) {
     [c - half, floor + 0.01, far],
   )
   if (i < 4) return
-  f.use('weave', 0x5d6b82)
+  f.use('weave', 0xa4acc6)
   f.box(c, floor, far + 1.5, 2.8, 0.86, 0.7, 0.02)
   f.use('wood', 0x6a5a48)
   f.box(c, 2.02, far + 1.32, 2.4, 0.03, 0.3, 0.004)
@@ -1719,22 +1787,22 @@ function jars(f: Form) {
       return r + ((R - r) * (h - p)) / (q - p)
     }
     // Honey glaze at the foot. The dark green of the shoulders ran down over it.
-    const honey = new Color(0xa98640),
-      moss = new Color(0x56612f),
-      dark = new Color(0x2b4536)
-    const sides = 72,
-      rings = 30
-    const run = Array.from({ length: sides }, () => 0.3 + 0.24 * f.random() ** 1.7)
+    const honey = new Color(0xb08a3e),
+      moss = new Color(0x3d4527),
+      dark = new Color(0x18221d)
+    const sides = 96,
+      rings = 44
+    const run = Array.from({ length: sides }, () => 0.2 + 0.22 * f.random() ** 2.2)
     const shade = Array.from({ length: sides }, () => f.vary(0.13))
-    f.use('tile', 0xffffff)
+    f.use('glaze', 0xffffff)
     const at2 = (i: number, j: number) => {
       const k = j % sides,
         a = (k / sides) * 2 * Math.PI,
         h = (i / rings) * 1.18,
         r = body(h)
       const slope = (body(Math.min(1.18, h + 0.03)) - body(Math.max(0, h - 0.03))) / 0.06
-      const c = honey.clone().lerp(moss, Math.min(1, Math.max(0, (h - run[k] + 0.12) / 0.14)))
-      c.lerp(dark, Math.min(1, Math.max(0, (h - run[k]) / 0.22))).multiplyScalar(shade[k])
+      const c = honey.clone().lerp(moss, Math.min(1, Math.max(0, (h - run[k] + 0.05) / 0.06)))
+      c.lerp(dark, Math.min(1, Math.max(0, (h - run[k]) / 0.07))).multiplyScalar(shade[k])
       return {
         p: [x + r * Math.sin(a), y + h * wave, z + r * Math.cos(a)] as XYZ,
         n: new Vector3(Math.sin(a), -slope / wave, Math.cos(a)).normalize(),
@@ -1747,7 +1815,7 @@ function jars(f: Form) {
         f.tri(A.p, B.p, C.p, [A.n, B.n, C.n], undefined, [A.c, B.c, C.c])
         f.tri(A.p, C.p, D.p, [A.n, C.n, D.n], undefined, [A.c, C.c, D.c])
       }
-    f.use('tile', 0x3f5f49)
+    f.use('glaze', 0x232f28)
     f.lathe(
       x,
       z,

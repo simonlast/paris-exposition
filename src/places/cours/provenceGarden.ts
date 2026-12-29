@@ -73,8 +73,19 @@ export function crookedStems(f: Form) {
 // Pots of three sorts on the ledge before each salon, as A45649S has seven of them.
 export const ledgePots = (() => {
   const r = roll(69)
+  // The last seven one by one, from left to right in the photograph.
+  const seen = [
+    [20.61, -0.36, 2],
+    [21.18, -0.37, 1],
+    [21.88, -0.42, 0],
+    [22.69, -0.55, 1],
+    [23.33, -0.64, 2],
+    [24.1, -0.8, 2],
+    [24.89, -0.95, 0],
+  ].map(([x, z, kind]) => ({ x, z, kind, size: 1.1 + 0.08 * r() }))
   return gallery.bays.slice(1).flatMap((end, i) => {
     if (i === 2) return []
+    if (i === 4) return seen
     const start = gallery.bays[i] + 0.42
     const n = 7
     return Array.from({ length: n }, (_, k) => ({
@@ -89,7 +100,7 @@ export const jarAt = [
   [5, 0.68],
   [10, 0.68],
   [15.6, 0.68],
-  [20.15, 0.68],
+  [20.02, 0.68],
 ]
 
 // Climbers behind the gate, read off A46192S through its solved camera: one up the corner of the back
@@ -107,17 +118,24 @@ const vines: readonly Vine[] = [
   ],
   [
     [-7.02, 2.6, -6.95, 0.5],
-    [-7.5, 3.3, -6.92, 0.5],
-    [-8.4, 3.75, -6.9, 0.6],
-    [-9.2, 3.85, -6.9, 0.8],
-    [-9.5, 3.5, -6.88, 0.9],
-    [-9.45, 3.1, -6.86, 0.8],
-    [-9.65, 2.85, -6.85, 0.5],
+    [-7.3, 3.2, -6.92, 0.5],
+    [-7.8, 3.6, -6.92, 0.5],
+  ],
+  // On the end wall beside the right door. Its place there fits A46192S and leaves the door free in A47900S.
+  [
+    [-7.93, 0.3, -8.6, 0],
+    [-7.93, 1.5, -8.62, 0.1],
+    [-7.92, 2.6, -8.65, 0.5],
+    [-7.93, 3.2, -8.68, 0.9],
+    [-7.95, 3.7, -8.72, 0.7],
+    [-8.0, 4.0, -8.74, 0.8],
+    [-8.15, 3.9, -8.75, 0.6],
   ],
   [
-    [-9.2, 3.85, -6.9, 0.7],
-    [-9.35, 3.4, -6.84, 0.6],
-    [-9.3, 3.0, -6.82, 0.3],
+    [-7.93, 3.2, -8.68, 0.8],
+    [-8.12, 3.3, -8.72, 0.9],
+    [-8.26, 3.12, -8.75, 0.7],
+    [-8.33, 3.0, -8.75, 0.4],
   ],
   [
     [-6.62, 1.9, -5.6, 0.2],
@@ -271,7 +289,11 @@ export function provenceGarden() {
     conifer(x, z, r, h, 0)
   thicket('laurel', [-19.0, -2.7], [-19.0, -5.1], 5, { y: 0.4, size: 0.5, depth: 0.2 })
   // The tall narrow tree seen through the east arch in A45649S.
-  grow('cypress', [{ x: 28.9, y: 1.02, z: -12.35, size: 1.15, height: 1.75, turn: 2, shade: 0.1 }])
+  const slim = gallery.tree
+  grow('cypress', [
+    { ...slim, y: 1.85, size: 1.3, height: 1.9, turn: 2, shade: 0.1 },
+    { ...slim, y: 2.7, size: 1.3, height: 1.55, turn: 4, shade: 0.1 },
+  ])
 
   // Boxes on both sills, as A46192S has them: a low dark layer of leaves, bare
   // woody geraniums with small heads over it, so loose that the white pier shows
@@ -340,48 +362,41 @@ export function provenceGarden() {
     })),
     [0xc8402c, 0xd0503a, 0xd98d92, 0xb8344a],
   )
-  // Nasturtiums spill from the jars.
+  // Nasturtiums out of flower heap up in the jars and hang over the rims on thin stems (A45649S).
   const spill: Seedling[] = []
   for (const [x, z] of jarAt)
-    for (let i = 0; i < 9; i++) {
-      const a = i * 0.7 + r(),
-        d = i ? 0.2 : 0
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.39996 + 0.5 * r(),
+        rim = i > 9,
+        d = rim ? 0.17 + 0.09 * r() : 0.15 * r()
       spill.push({
         x: x + d * Math.sin(a),
-        y: 1.52,
+        y: 1.53 + (rim ? 0.05 * r() : 0.12 + 0.12 * r()),
         z: z + d * Math.cos(a),
-        size: 1.25 + 0.6 * r(),
-        height: 0.8 + 0.7 * r(),
+        size: 1.1 + 0.55 * r(),
+        height: rim ? 1 + 0.5 * r() : 0.7,
         turn: a,
-        colour: 0xc8662e,
-        shade: 0.08,
+        shade: 0.05 + 0.15 * r(),
       })
     }
-  grow('nasturtium', spill)
-  // Long shoots hang over the rims of the jars and of the pots.
-  for (const [x, z] of jarAt)
-    for (let i = 0; i < 7; i++) {
-      const a = i * 0.9 + 0.5 * r()
-      hang.push({
-        x: x + 0.24 * Math.sin(a),
-        y: 1.5,
-        z: z + 0.24 * Math.cos(a),
-        size: 0.5 + 0.5 * r(),
-        turn: a,
-      })
-    }
+  grow('potTrail', spill)
+  // Ivy-leaved shoots wander over the rims of the pots.
+  const wander: Seedling[] = []
   for (const { x, z, size } of ledgePots)
-    for (let i = 0; i < 3; i++) {
-      const a = 6.28 * r(),
+    for (let i = 0; i < 4; i++) {
+      const a = 1.57 * i + 1.2 * r(),
         y = provenceHeight(x, z) + 0.21 * size
-      hang.push({
+      wander.push({
         x: x + 0.12 * Math.sin(a),
         y,
         z: z + 0.12 * Math.cos(a),
-        size: 0.22 + 0.16 * r(),
+        size: 0.46 + 0.34 * r(),
         turn: a,
+        tilt: new Vector3(0.75 * Math.sin(a), 1, 0.75 * Math.cos(a)).normalize(),
+        colour: 0x7c8850,
       })
     }
+  grow('ivyGreen', wander)
   grow('trailer', hang)
 
   // Leaves on the crooked trees, thin enough for the stems to show.
@@ -389,7 +404,7 @@ export function provenceGarden() {
   for (const [i, { tips }] of crookedTrees().entries())
     for (const [x, y, z] of tips) {
       // The one by the steps is almost bare in A46128S.
-      if (r() < (i === 3 ? 0.6 : 0.15)) continue
+      if (r() < (i === 3 ? 0.85 : 0.15)) continue
       leaves.push({
         x,
         y: y - 0.05,
