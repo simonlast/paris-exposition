@@ -30,7 +30,6 @@ Plan IX draws a tree of the avenue 1.8 m before this camera. The plate shows non
 
 ## What still differs
 
-- Nobody has judged this view yet. On the front, smooth walls and soft reliefs were the weak points.
 
 ## Must not be lost
 

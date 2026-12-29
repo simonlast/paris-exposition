@@ -41,6 +41,8 @@ const limogesPaths = [limoges.x + 9.4 * Math.cos(limogesTurn), limoges.z - 9.4 *
 
 // The edge of the grass along the house of Provence, towards the drive, on the site.
 const provenceTurn = (5.71 * Math.PI) / 180
+// Into the metres of that house.
+const intoProvence = `mat2(${Math.cos(provenceTurn).toFixed(5)},${Math.sin(provenceTurn).toFixed(5)},${(-Math.sin(provenceTurn)).toFixed(5)},${Math.cos(provenceTurn).toFixed(5)})`
 const provenceGrass = provence.mas.lawns.strip
   .slice(1, 9)
   .map(([u, v]) => [
@@ -230,7 +232,8 @@ ${flags}
             groundRough=.94;
           }`
 
-// The village lies off the chart: open ground, a few metres from any road.
+// The village lies off the chart: open ground, a few metres from any road. Its buff street fades into the
+// quay's gravel to the east and towards the river, where no photograph shows an edge.
 const [cosine, sine] = [Math.cos, Math.sin].map((f) =>
   f((villageCourt.bearing * Math.PI) / 180).toFixed(5),
 )
@@ -239,7 +242,7 @@ const village = `
         if(surfacePoint.x<-288.){
           vec2 from=surfacePoint.xz-vec2(${villageCourt.x.toFixed(2)},${villageCourt.z.toFixed(2)});
           vec2 plan=vec2(dot(from,vec2(${cosine},${sine})),dot(from,vec2(${(-Number(sine)).toFixed(5)},${cosine})));
-          if(all(greaterThan(plan,vec2(${villageCourt.from.map((v) => v.toFixed(1))})))&&all(lessThan(plan,vec2(${villageCourt.to.map((v) => v.toFixed(1))})))) { zone=vec3(3.2,8.,3.); village=1.; }
+          if((surfacePoint.y>-1.||max(plan.x-68.,plan.y-27.)<0.)&&all(greaterThan(plan,vec2(${villageCourt.from.map((v) => v.toFixed(1))})))&&all(lessThan(plan,vec2(${villageCourt.to.map((v) => v.toFixed(1))})))) { zone=vec3(3.2,8.,3.); village=1.-max(smoothstep(76.,89.,plan.x),smoothstep(33.,39.,plan.y)); }
         }`
 
 // Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
@@ -505,6 +508,16 @@ ${village}
           earth_=drive_*(1.-smoothstep(.7,2.1,${nearLine('toGrass', 'p', provenceGrass)}+1.4*(midWear.b-.5)+.7*(slowWear.g-.5)));
           toned_*=mix(1.,.46*(1.-.55*earth_),drive_);
         }
+        // The house of Provence, in its own metres. Its court had fine buff gravel with dark grit (A46145S).
+        // Before the front, under the trees, lay coarser grey-brown gravel, and 4.5 m out a trodden walk
+        // with a clear edge (A46192S and A46128S agree on it to 30 cm).
+        vec2 home_=${intoProvence}*(p-vec2(${provence.site.x.toFixed(2)},${provence.site.z.toFixed(2)}));
+        float buff_=step(max(abs(home_.x+11.8)-7.,abs(home_.y+4.8)-4.6),0.);
+        float under_=smoothstep(-23.,-21.,home_.x)*(1.-smoothstep(43.,46.,home_.x))*step(-.2,home_.y)*(1.-buff_);
+        float path_=under_*smoothstep(4.35,4.6,home_.y+.35*(midWear.b-.5)+.12*(slowWear.r-.5))*(1.-smoothstep(9.,14.,home_.y+4.*(slowWear.g-.5)));
+        under_*=1.-smoothstep(4.35,4.6,home_.y+.35*(midWear.b-.5)+.12*(slowWear.r-.5));
+        court_=max(court_,max(buff_,under_)); chips_=max(chips_,max(buff_,under_));
+        toned_*=mix(1.,.5,buff_)*mix(1.,.37,under_)*mix(1.,.7,path_);
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
@@ -520,24 +533,33 @@ ${village}
         vec2 along_=p.yx*1.3;
         // Carts went along the drive of Provence, from the house to the street, and packed it hard.
         if(drive_>.5) along_=1.3*vec2(dot(p,vec2(.91,.41)),dot(p,vec2(-.41,.91)));
-        more_-=.1*drive_;
+        if(path_>.5) along_=1.3*home_.yx;
+        more_-=.1*max(drive_,path_);
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
           // The stones are drawn one by one there, and the street of the village is trodden flatter.
           // So are those of the walks south of the river, trodden flatter still (A45504S).
           float walk_=(1.-max(max(packed,gallery_),max(brown_,yard_)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'};
-          if(!upright&&max(court_,walk_)>.5+.4*(midWear.b-.5)){
+          if(!upright&&max(court_,walk_*(1.-path_))>.5+.4*(midWear.b-.5)*(1.-max(buff_,under_))){
             // Their stones are smaller, and nearly as pale and grey as the road.
-            float fine_=court_>.5?1.:1.5;
-            laid=gravelled(p*fine_,dx*fine_,dy*fine_,wide_*fine_,-normalize(toEye),sunLean,fine_>1.?.75:1.-.2*village);
-            if(fine_>1.) laid.colour=.97*mix(laid.colour,vec3(dot(laid.colour,vec3(.3,.6,.1))),.6);
+            float fine_=court_>.5?1.+.35*buff_:1.5;
+            laid=gravelled(p*fine_,dx*fine_,dy*fine_,wide_*fine_,-normalize(toEye),sunLean,fine_>1.4?.75:1.-.2*village);
+            if(fine_>1.4) laid.colour=.97*mix(laid.colour,vec3(dot(laid.colour,vec3(.3,.6,.1))),.6);
           }
           else {
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
-          if(!upright&&drive_<.5) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
+          if(!upright&&max(drive_,path_)<.5) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
           }
-          laid.colour*=toned_;
+          laid.colour*=toned_*mix(vec3(1.),vec3(1.06,1.,.9),max(buff_,max(under_,.7*path_)));
+          // Dark bits of leaf and bark between the stones there.
+          if(max(buff_,under_)>.5){
+            vec2 bit_=p*8.,of_=floor(bit_); vec4 roll_=pebbleRoll(of_);
+            vec2 off_=fract(bit_)-.3-.4*roll_.xy; float lie_=6.283*roll_.z;
+            off_=vec2(cos(lie_)*off_.x+sin(lie_)*off_.y,(cos(lie_)*off_.y-sin(lie_)*off_.x)*2.6);
+            float blur_=8.*wide_,big_=.05+.09*fract(roll_.w*7.3);
+            laid.colour*=1.-.62*step(.62,roll_.w+.35*(midWear.g-.5))*(1.-smoothstep(big_-.02,big_+.02+blur_,length(off_)))*min(1.,big_/(blur_+.02));
+          }
         }`
         }
 
@@ -803,7 +825,14 @@ ${soil}
         // The street of the village was a dry, warm grey, like its walls, with broad soft stains. Fresh in
         // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
         // trodden to half of that (A47987S, A47996S).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.645,.62)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.63,.6,.545)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        // Past the inn two wheels had pressed a cart's track into it, pale and firm, 1.5 m apart, with darker
+        // loose gravel beside them (A45441, its lines sent through the camera).
+        if(village>0.&&p.x>-426.&&p.x<-390.){
+          float bend_=min(p.x+401.,0.),mid_=p.y+62.9+.0028*bend_*bend_+.12*(slowWear.r-.5),near_=smoothstep(-426.,-418.,p.x)*(1.-smoothstep(-397.,-390.,p.x));
+          float wheel_=(1.-smoothstep(.03,.1,abs(abs(mid_)-.74)+.09*(midWear.b-.5)))*smoothstep(.25,.6,midWear.r+.3*slowWear.g);
+          diffuseColor.rgb*=1.+near_*(.42*wheel_-.2*(1.-wheel_)*(1.-smoothstep(1.1,2.6,abs(mid_)+1.6*(midWear.g-.5))));
+        }
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_))*mix(vec3(1.),vec3(1.12,1.18,1.2),nivet_);'}

@@ -3,7 +3,8 @@
 python tools/court_plaster.py PLATE writes public/paintings/court-plaster.webp, a
 sheet of 6.4 x 5.2 m that the wall repeats by mirroring. The broad clouds come from the
 clean wall over the right relief, seen from far, and the marks of the trowel from the
-strip beside the left relief, which is near enough to show them. The fall of light is
+strip beside the left relief, which is near enough to show them. The smooth footing on the
+same plate tells how much of them is only grain, and that is taken off. The fall of light is
 taken out. Nothing is drawn in. Needs numpy and opencv.
 """
 import re
@@ -42,20 +43,33 @@ def even(g, metres):
     return g - cv2.GaussianBlur(g, (0, 0), metres * K, borderType=cv2.BORDER_REFLECT)
 
 
-plate = cv2.fastNlMeansDenoising(cv2.imread(sys.argv[1], 0), None, 6, 3, 15)
+raw = cv2.imread(sys.argv[1], 0)
+plate = cv2.fastNlMeansDenoising(raw, None, 6, 3, 15)
 far = even(facing(plate, 3.7, 6.9, 4.4, 7.0), .9)
-near = even(facing(plate, -3.76, -2.5, 3.0, 4.72), .09)
-near = np.clip(near, *np.percentile(near, (3, 96)))
+near = even(facing(raw, -3.76, -2.42, 2.95, 4.86), .3)
+near = np.clip(near, *np.percentile(near, (1, 99)))
+smooth = even(facing(raw, -5.76, -4.64, .15, 1.3), .3)
 h, w = far.shape
 # The far wall is seen so slantwise that its marks are drawn out sideways.
 far = cv2.GaussianBlur(far, (0, 0), .03 * K, sigmaY=.16 * K)
 
-# Two sheets each way are made, so that nobody sees one come back. The marks of the near strip are of even strength
-# all over, and no clump of them stands out, or it would be seen again and again.
+# Two sheets each way are made, so that nobody sees one come back.
 roll = np.random.default_rng(47983)
 h, w = 2 * h, 2 * w
-near /= np.sqrt(cv2.GaussianBlur(near ** 2, (0, 0), .12 * K, borderType=cv2.BORDER_REFLECT)) + .3 * near.std()
-near *= .035 / near.std()
+
+
+def strength(piece, shape):
+    """How strong each length and slant of mark is in a piece, for every pixel of it."""
+    a, b = (np.hanning(n) for n in piece.shape)
+    window = np.outer(a, b)
+    power = np.abs(np.fft.fft2((piece - piece.mean()) * window, shape)) ** 2 / (window ** 2).sum()
+    return cv2.GaussianBlur(np.fft.fftshift(power).astype('f4'), (0, 0), 1.5)
+
+
+# The part of each mark that the smooth footing does not show too is plaster, the rest grain.
+n = near.shape
+plaster = np.clip(1 - 1.15 * strength(smooth, n) / strength(near, n), 0, 1)
+near = np.fft.ifft2(np.fft.fft2(near) * np.fft.ifftshift(plaster)).real.astype('f4')
 
 
 def spread(piece):
@@ -67,7 +81,7 @@ def spread(piece):
 
 
 # Overlapping pieces of the near strip, each from its own place, so that no figure repeats.
-ph, pw, over = int(.5 * K), int(.36 * K), int(.12 * K)
+ph, pw, over = int(.9 * K), int(.6 * K), int(.25 * K)
 ramp = lambda n: np.minimum(1, np.minimum(np.arange(1, n + 1), np.arange(n, 0, -1)) / over)
 soft = np.outer(ramp(ph), ramp(pw)).astype('f4')
 tile = np.zeros((h + 2 * ph, w + 2 * pw), 'f4')
@@ -76,25 +90,29 @@ for y in range(0, h + ph, ph - over):
     for x in range(0, w + pw, pw - over):
         v, u = roll.integers(near.shape[0] - ph), roll.integers(near.shape[1] - pw)
         y0, x0 = max(0, y - roll.integers(over)), max(0, x - roll.integers(over))
-        tile[y0:y0 + ph, x0:x0 + pw] += soft * near[v:v + ph, u:u + pw]
+        piece = near[v:v + ph, u:u + pw]
+        tile[y0:y0 + ph, x0:x0 + pw] += soft * (piece[:, ::-1] if roll.random() < .5 else piece)
         power[y0:y0 + ph, x0:x0 + pw] += soft ** 2
 tile = (tile / np.sqrt(power + 1e-6))[over:over + h, over:over + w]
-tile = .75 * tile + .65 * spread(near)
-# The float went up and down. Marks that lie level are seams of the pieces and of the plate's own grain.
+tile = .8 * tile + .6 * spread(near)
+# The float went up and down. Marks that lie level are the plate's own grain, drawn out sideways.
 fy, fx = np.meshgrid(np.fft.fftfreq(h), np.fft.fftfreq(w), indexing='ij')
-tile = np.fft.ifft2(np.fft.fft2(tile) * (fx ** 2 + 1e-9) / (fx ** 2 + .35 * fy ** 2 + 1e-9)).real.astype('f4')
-# Some hands' breadths are combed hard and others floated nearly smooth.
-hard = cv2.GaussianBlur(roll.normal(size=(h, w)).astype('f4'), (0, 0), .22 * K, borderType=cv2.BORDER_REFLECT)
-tile *= np.clip(1 + .5 * hard / hard.std(), .25, 2) * .035 / tile.std()
-# The cleaning of the plate took the edge off the marks.
-for wide in (1.2, 3):
-    tile += .8 * (tile - cv2.GaussianBlur(tile, (0, 0), wide))
-tile *= .035 / tile.std()
+level = np.exp(-(np.arctan2(np.abs(fx), np.abs(fy) + 1e-9) / .45) ** 2)
+tile = np.fft.ifft2(np.fft.fft2(tile) * (1 - .65 * level)).real.astype('f4')
+tile *= near.std() / tile.std()
 far = spread(far)
-# Beside the photograph the first strength (1.6 and .8) had half the marks of 1925.
-g = np.exp(np.clip(1.7 * far + 1.55 * tile, -.6, .3))
-colour = np.float32([.846, .893, .925])  # blue, green, red on screen
+# Taking the grain off also took the edge off the float's upright strokes, 1 to 3 cm wide.
+line = cv2.GaussianBlur(tile, (0, 0), .5, sigmaY=.03 * K)
+line -= cv2.GaussianBlur(line, (0, 0), .013 * K, sigmaY=.05 * K)
+tile += .7 * tile.std() / line.std() * line
+# Some hands' breadths are combed hard and others floated nearly smooth.
+hard = cv2.GaussianBlur(roll.normal(size=(h, w)).astype('f4'), (0, 0), .16 * K, sigmaY=.3 * K, borderType=cv2.BORDER_REFLECT)
+tile *= np.clip(1 + .42 * hard / hard.std(), .3, 1.7)
+tile *= .046 / tile.std()
+# Sun and film flatten paint, so it holds more than the plate shows.
+g = np.exp(.2 * np.tanh((1.5 * far + 1.1 * tile) / .2))
+colour = np.float32([.785, .828, .858])  # blue, green, red on screen, a shade under the smooth footing
 a = colour * (g / np.median(g))[..., None] ** np.float32([1.03, 1, .98])
 cv2.imwrite(str(root / 'public/paintings/court-plaster.webp'), (np.clip(a, 0, 1) * 255 + .5).astype('u1'),
-            [cv2.IMWRITE_WEBP_QUALITY, 80])
-print(w, h, 'spread', far.std(), near.std())
+            [cv2.IMWRITE_WEBP_QUALITY, 84])
+print(w, h, 'spread', far.std(), near.std(), tile.std())

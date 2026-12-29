@@ -20,7 +20,6 @@ The corner with the same door is seen in colour in [[A45634S]]. The two photogra
 
 ## What still differs
 
-- Nobody has judged this view yet. In [[A45634S]] the beasts on the columns were a weak point.
 
 ## Must not be lost
 

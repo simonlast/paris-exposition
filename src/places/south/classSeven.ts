@@ -389,7 +389,7 @@ function trowelled({ base, shelf, ends, pier }: Front = ours) {
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []
-  const sheetOf = (x0: number, x1: number, y0: number, a: number, b: number, z: number) => {
+  const sheetOf = (x0: number, x1: number, y0: number, a: number, b: number, z: number, float = 1) => {
     const n = points.length / 3
     for (const [x, y] of [
       [x0, y0],
@@ -398,7 +398,7 @@ function trowelled({ base, shelf, ends, pier }: Front = ours) {
       [x0, a],
     ]) {
       points.push(x, y, z)
-      uv.push(x / 6.4, y / 5.2)
+      uv.push((x * float) / 6.4, (y * float) / 5.2)
     }
     index.push(n, n + 1, n + 2, n, n + 2, n + 3)
   }
@@ -426,10 +426,10 @@ function trowelled({ base, shelf, ends, pier }: Front = ours) {
     const w = door + i * gap,
       o = door + i * jamb
     sheetOf(Math.min(w, o), Math.max(w, o), y, 5.43, 5.43, 0.076)
-    // The footing is of the same plaster, and as pale.
+    // The footing is as pale but floated smooth, without a mark of the comb (A47983).
     if (!pier) continue
     const foot = (p: number, q: number, z: number, high = base) =>
-      sheetOf(Math.min(p, q), Math.max(p, q), 0, high, high, z)
+      sheetOf(Math.min(p, q), Math.max(p, q), 0, high, high, z, 0.08)
     foot(o, X - i * step, 0.095)
     foot(X + i * step, ends[i < 0 ? 0 : 1], 0.095)
     foot(w, o + i * 0.01, 0.125)
@@ -456,15 +456,22 @@ function paving() {
   for (let z = 0.3; z < south - 0.3; z += 0.62)
     for (let x = -edge; x < edge;) {
       const w = Math.min(0.62 + 0.55 * roll(), edge - x + 0.01)
-      const tone = shade(mix(0xdfdbd5, 0xc3baab, roll() * roll()), 0.93 + 0.08 * roll())
+      // Dust hides the slabs so well that the plate hardly shows where one ends (A47983).
+      const tone = shade(mix(0xd3cdc4, 0xc6bfb3, roll()), 0.98 + 0.03 * roll())
       parts.push(
-        slab(x + w / 2, 0, z + 0.3, w - 0.007, 0.05 + 0.002 * roll(), 0.613, (X, _y, Z) =>
-          shade(tone, 0.82 + 0.16 * cloud(X * 3.1, Z * 2.7) + 0.12 * cloud(X * 13, Z * 11)),
+        slab(x + w / 2, 0, z + 0.3, w - 0.004, 0.05 + 0.001 * roll(), 0.616, (X, _y, Z) =>
+          shade(
+            tone,
+            0.8 +
+              0.12 * cloud(X * 0.7, Z * 0.9) +
+              0.12 * cloud(X * 3.1, Z * 2.7) +
+              0.08 * cloud(X * 13, Z * 11),
+          ),
         ),
       )
       x += w
     }
-  parts.push(slab(0, 0, south / 2, 2 * edge, 0.045, south, 0xb0a695))
+  parts.push(slab(0, 0, south / 2, 2 * edge, 0.0485, south, 0xc6beb1))
   return fuse(...parts)
 }
 

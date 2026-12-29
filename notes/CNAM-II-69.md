@@ -26,7 +26,6 @@ The plaster of the walls swells and dips. The hollows and grooves are toned a li
 
 ## What still differs
 
-- Nobody has judged this view yet.
 
 ## Must not be lost
 
