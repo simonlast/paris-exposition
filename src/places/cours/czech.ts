@@ -1,6 +1,7 @@
 import { chair } from '../../kit/furniture/index.ts'
 import { grassPlot } from '../../plants/gardens.ts'
 import { Vector3 } from 'three'
+import { czechLion } from './czechLion.ts'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
 import { czechSite } from './plan.ts'
@@ -158,7 +159,7 @@ function prow(f: Form) {
     foot,
   )
   f.box(0, 0, -0.93, 2.14, 2.25, 0.72, 0.012)
-  arms(f, -0.57)
+  czechLion(f, -0.57, 2.25, cement)
 }
 function sidePier(f: Form, s: number) {
   if (s > 0) coralGlass(f, 0, 1.75, 2.24, 9.78)
@@ -180,58 +181,6 @@ function prism(f: Form, plan: [number, number][], y0: number, y1: number) {
     f.tri(at(0, y1), at(i + 1, y1), at(i, y1))
     f.tri(at(0, y0), at(i, y0), at(i + 1, y0))
   }
-}
-
-// Two-tailed Bohemian lion by Otto Gutfreund, in facetted high relief.
-function arms(f: Form, z: number) {
-  const limb = (r: number, R: number, ...p: [number, number][]): Limb[] =>
-    p
-      .slice(1)
-      .map((q, i) => [
-        [p[i][0], p[i][1], 0],
-        [q[0], q[1], 0],
-        r + ((R - r) * i) / (p.length - 1),
-        r + ((R - r) * (i + 1)) / (p.length - 1),
-      ])
-  const claws = (x: number, y: number, a: number): Limb[] =>
-    [-0.7, 0, 0.7].flatMap((d) =>
-      limb(0.021, 0.013, [x, y], [x + 0.055 * Math.cos(a + d), y + 0.055 * Math.sin(a + d)]),
-    )
-  const tuft = (x: number, y: number, a: number): Limb[] =>
-    [-0.8, 0.1, 0.9].flatMap((d) =>
-      limb(0.022, 0.01, [x, y], [x + 0.07 * Math.cos(a + d), y + 0.07 * Math.sin(a + d)]),
-    )
-  const limbs: Limb[] = [
-    ...limb(0.082, 0.07, [-0.06, 0.74], [0.02, 0.6], [0.09, 0.47]),
-    ...limb(0.066, 0.05, [-0.17, 0.83], [-0.25, 0.83]),
-    ...limb(0.028, 0.02, [-0.25, 0.86], [-0.33, 0.85]),
-    ...limb(0.022, 0.014, [-0.25, 0.8], [-0.31, 0.77]),
-    ...limb(0.03, 0.02, [-0.15, 0.9], [-0.18, 0.96]),
-    ...limb(0.045, 0.03, [-0.1, 0.72], [-0.26, 0.73], [-0.36, 0.79]),
-    ...claws(-0.37, 0.8, 2.6),
-    ...limb(0.045, 0.028, [-0.05, 0.62], [-0.22, 0.56], [-0.34, 0.6]),
-    ...claws(-0.35, 0.6, 2.9),
-    ...limb(0.068, 0.034, [0.08, 0.48], [-0.1, 0.41], [-0.24, 0.33], [-0.27, 0.23]),
-    ...claws(-0.29, 0.22, 3.4),
-    ...limb(0.068, 0.034, [0.11, 0.44], [0.18, 0.32], [0.08, 0.24]),
-    ...limb(0.032, 0.026, [0.08, 0.24], [0.16, 0.18]),
-    ...claws(0.05, 0.2, 3.7),
-    ...limb(0.032, 0.026, [0.15, 0.47], [0.27, 0.4], [0.335, 0.47], [0.28, 0.6], [0.21, 0.68]),
-    ...limb(0.026, 0.022, [0.21, 0.68], [0.23, 0.79], [0.31, 0.88]),
-    ...limb(0.026, 0.022, [0.28, 0.6], [0.345, 0.7], [0.33, 0.8]),
-    ...tuft(0.31, 0.89, 1.2),
-    ...tuft(0.16, 0.86, 2),
-    ...limb(0.024, 0.02, [0.21, 0.72], [0.16, 0.86]),
-  ]
-  // Mane in hard locks down the neck.
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8,
-      x = -0.12 + 0.16 * t + 0.03 * (i % 2),
-      y = 0.93 - 0.3 * t
-    limbs.push(...limb(0.03, 0.012, [x, y], [x + 0.075, y + 0.03 - 0.05 * t]))
-  }
-  f.use('stone', cement, 1.04)
-  sculpt(f, limbs, [0, 0, z], 2.24, 0.009)
 }
 
 // "Le Génie" by Jan Štursa, a youth lifting a branch above his head.
@@ -347,12 +296,32 @@ function wings(f: Form) {
   })
   f.use('stone', shadow)
   f.box(-4.55, 0.14, -7, 2, 2.29, 4)
-  // Leaning end piers of the porch.
+  // The porch's inner pier bends over into its ceiling, the outer one spreads towards the ground.
   f.use('stone', dark)
-  for (const z of [front - 0.25, body.back + 0.25]) {
-    f.bar([-5.62, 0.14, z], [-6.05, 2.45, z], 0.3, 0.3)
-    f.bar([-6.95, 0.14, z], [-6.85, 2.45, z], 0.24, 0.3)
-  }
+  const inner = [
+    [-5.42, 0.14],
+    [-5.42, 2.46],
+    [-6.86, 2.46],
+    [-6.77, 2.41],
+    [-6.5, 2.36],
+    [-6.2, 2.23],
+    [-6.02, 2.07],
+    [-5.86, 1.85],
+    [-5.74, 1.62],
+    [-5.68, 1.4],
+    [-5.65, 1.1],
+    [-5.64, 0.14],
+  ]
+  const outer = [
+    [-7.03, 0.14],
+    [-6.22, 0.14],
+    [-6.4, 0.95],
+    [-6.6, 1.65],
+    [-6.77, 2.46],
+    [-7.03, 2.46],
+  ]
+  for (const z of [front - 0.4, body.back + 0.1])
+    for (const pier of [inner, outer]) f.slab(pier, z, 0.3, [], true)
 }
 
 // Exhibition hall. Its sides keep the prow's grey boards in long panels.
@@ -472,7 +441,7 @@ function above(f: Form) {
 // The older fountain in front, white marble on four clustered columns.
 function fountain(f: Form) {
   const { x, z } = czechSite.fountain
-  const marble = 0xe9e0cf
+  const marble = 0xded2bb
   f.at(x, 0, z, 45, () => {
     const half = 1.52
     f.use('stone', marble)
@@ -483,52 +452,87 @@ function fountain(f: Form) {
         f.box(0, 0, d - 0.17, 2 * d, 0.2, 0.34, 0.02)
         f.box(0, 0.2, d - 0.21, 2 * d - 0.08, 0.27, 0.22, 0.012)
         f.box(0, 0.47, d - 0.19, 2 * d - 0.04, 0.06, 0.28, 0.02)
-        f.box(0, 0.53, d - 0.17, 2 * d + 0.04, 0.13, 0.38, 0.035)
+        f.box(0, 0.53, d - 0.18, 2 * d, 0.045, 0.32, 0.02)
+        f.box(0, 0.575, d - 0.17, 2 * d + 0.04, 0.02, 0.36, 0.004)
+        f.box(0, 0.595, d - 0.17, 2 * d + 0.08, 0.065, 0.42, 0.012)
         // Corner blocks under the bowls.
-        f.box(d - 0.24, 0, d - 0.24, 0.5, 0.52, 0.5, 0.02)
+        f.box(d - 0.22, 0, d - 0.22, 0.56, 0.18, 0.56, 0.02)
+        f.box(d - 0.24, 0.18, d - 0.24, 0.5, 0.35, 0.5, 0.012)
+        f.box(d - 0.22, 0.53, d - 0.22, 0.54, 0.05, 0.54, 0.02)
+        f.box(d - 0.22, 0.58, d - 0.22, 0.6, 0.082, 0.6, 0.012)
         bowl(f, d - 0.22, 0.66, d - 0.22)
       })
     f.use('glass', 0x2c332b)
     f.quad([-1.3, 0.4, 1.3], [1.3, 0.4, 1.3], [1.3, 0.4, -1.3], [-1.3, 0.4, -1.3])
   })
-  f.at(x, 0, z, 12, () => {
+  // The pillar: four thin columns close about a square core, a mask on each side between their blocks.
+  f.at(x, 0, z, 44, () => {
     f.use('stone', marble)
-    f.box(0, 0.3, 0, 1.5, 0.32, 1.5, 0.02)
-    f.box(0, 0.62, 0, 1.12, 0.2, 1.12, 0.02)
-    f.box(0, 0.82, 0, 0.3, 1.32, 0.3, 0.01)
-    f.box(0, 0.82, 0, 0.84, 0.08, 0.84, 0.015)
+    f.box(0, 0.3, 0, 1.16, 0.34, 1.16, 0.02)
+    f.box(0, 0.64, 0, 0.86, 0.13, 0.86, 0.015)
+    f.box(0, 0.77, 0, 0.64, 0.11, 0.64, 0.012)
+    f.box(0, 0.88, 0, 0.21, 1.3, 0.21, 0.01)
     for (const [i, j] of [
       [-1, -1],
       [1, -1],
       [1, 1],
       [-1, 1],
     ]) {
+      f.use('stone', marble)
       f.lathe(
-        i * 0.29,
-        j * 0.29,
+        i * 0.19,
+        j * 0.19,
         [
-          [0.9, 0.125],
-          [0.93, 0.125],
-          [0.95, 0.105],
-          [0.97, 0.098],
-          [1.5, 0.092],
-          [1.92, 0.086],
-          [1.93, 0.1],
-          [1.96, 0.1],
-          [1.97, 0.088],
-          [2.02, 0.09],
-          [2.08, 0.135],
-          [2.12, 0.135],
+          [0.88, 0.09],
+          [0.905, 0.09],
+          [0.92, 0.076],
+          [0.935, 0.07],
+          [1.4, 0.069],
+          [1.72, 0.065],
+          [1.725, 0.067],
+          [1.74, 0.067],
+          [1.745, 0.064],
+          [1.86, 0.063],
+          [1.87, 0.074],
+          [1.89, 0.08],
+          [1.91, 0.08],
         ],
-        16,
+        20,
       )
-      // A mask looks out over each capital.
-      f.ball(i * 0.36, 2.03, j * 0.36, 0.075, 26, [marble, 0xdcd2bf], 0.045)
+      f.box(i * 0.19, 1.905, j * 0.19, 0.17, 0.255, 0.17, 0.008)
     }
+    f.box(0, 1.93, 0, 0.36, 0.23, 0.36)
+    for (let k = 0; k < 4; k++)
+      f.at(0, 0, 0, k * 90, () => {
+        const head: Limb[] = [
+          [[0, 0.52, 0.08], [0, 0.36, 0.1], 0.17, 0.12],
+          [[-0.07, 0.56, 0.2], [0.07, 0.56, 0.2], 0.035, 0.035],
+          [[0, 0.52, 0.235], [0, 0.44, 0.27], 0.018, 0.03],
+          [[-0.035, 0.365, 0.215], [0.035, 0.365, 0.215], 0.018, 0.018],
+          [[-0.028, 0.335, 0.215], [0.028, 0.335, 0.215], 0.018, 0.018],
+          [[0, 0.27, 0.19], [0, 0.26, 0.17], 0.04, 0.04],
+        ]
+        for (const s of [-1, 1]) {
+          head.push([[s * 0.085, 0.43, 0.17], [s * 0.07, 0.36, 0.15], 0.045, 0.04])
+          // Hair in heavy waves to both sides.
+          for (let i = 0; i < 6; i++) {
+            const y = 0.68 - 0.075 * i,
+              out = 0.13 + 0.035 * Math.min(i, 3)
+            head.push(
+              [[s * 0.01, 0.7 - 0.01 * i, 0.12 - 0.012 * i], [s * out, y + 0.02, 0.13], 0.04, 0.045],
+              [[s * out, y + 0.02, 0.13], [s * (out + 0.11), y - 0.035, 0.07], 0.045, 0.036],
+              [[s * (out + 0.11), y - 0.035, 0.07], [s * (out + 0.16), y - 0.01, 0], 0.03, 0.018],
+            )
+          }
+        }
+        sculpt(f, head, [0, 1.79, 0.185], 0.51, 0.011)
+      })
     f.use('stone', marble)
-    f.box(0, 2.08, 0, 0.8, 0.12, 0.8, 0.012)
-    f.box(0, 2.2, 0, 0.94, 0.06, 0.94, 0.02)
-    f.box(0, 2.26, 0, 0.9, 0.05, 0.9, 0.012)
+    f.box(0, 2.16, 0, 0.64, 0.05, 0.64, 0.01)
+    f.box(0, 2.21, 0, 0.62, 0.05, 0.62, 0.01)
+    f.box(0, 2.26, 0, 0.52, 0.05, 0.52, 0.01)
+  })
+  f.at(x, 0, z, 12, () => {
     const pose = standing(
       [
         [-0.2, 0.93, 0.015],
@@ -620,20 +624,6 @@ function lawn(f: Form) {
     f.quad([a[0], -0.1, a[1]], [b[0], -0.1, b[1]], [b[0], 0.05, b[1]], [a[0], 0.05, a[1]])
     f.tri([x, 0.05 + rise, z], [a[0], 0.05, a[1]], [b[0], 0.05, b[1]])
   }
-  // Thin iron stakes with a wire between them.
-  f.use('metal', 0x34332f)
-  for (let k = 0; k < edge.length; k += 2) {
-    const [a, b] = [edge[k], edge[(k + 2) % edge.length]]
-    f.tube(
-      [
-        [a[0], 0, a[1]],
-        [a[0], 0.34, a[1]],
-      ],
-      0.009,
-      5,
-    )
-    f.bar([a[0], 0.32, a[1]], [b[0], 0.32, b[1]], 0.006)
-  }
 }
 // Sales kiosk under a flat canopy, seen at the left of A46201. Its name hangs
 // from src/kit/signs/places.ts. The plate cuts off the left end of the canopy.
@@ -667,7 +657,7 @@ function kiosk(f: Form) {
     ],
     28,
   )
-  f.use('wood', 0x6b655b)
+  f.use('metal', 0x9da09c)
   f.lathe(
     u,
     w,
