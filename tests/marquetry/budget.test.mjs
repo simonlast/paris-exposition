@@ -69,6 +69,9 @@ test('A slow page gives each picture more, so that as much of every second goes 
     return budget.pace()
   }
   assert.equal(of(8), 1)
+  // A flight that only just misses sixty isn't made slower still.
+  assert.equal(of(20), 1)
+  assert.ok(Math.abs(of(1000 / 30) - 2) < 0.01)
   assert.ok(Math.abs(of(50) - 3) < 0.01)
   assert.equal(of(400), 6)
   // One that stood still changes little.

@@ -33,9 +33,10 @@ export function budgetOf(clock = () => performance.now()) {
     /**
      * How many times longer than at sixty a second each picture takes. What comes in has to get the same
      * share of every second: with the same few milliseconds of each picture, a page three times slower
-     * laid in a ninth.
+     * laid in a ninth. One that only just misses sixty gets no more, or that would keep it from getting back:
+     * it begins at 40 a second, and from 30 down the share is full.
      */
-    pace: () => Math.min(slowest, Math.max(1, every / even)),
+    pace: () => Math.min(slowest, Math.max(1, Math.min(every / even, 1 + 2 * (every / even - 1.5)))),
     /**
      * How many times as much as usual the pictures could do without coming late, for somebody who waits
      * for a new place and stands still. It grows a little with each that came in time, and halves at once
