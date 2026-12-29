@@ -512,7 +512,8 @@ function porchGable(f: Form) {
   // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
   // Nearly black, as on the plate, where little light comes in under the roof.
   f.board([0, 1, 0], () => {
-    f.use('oak', 0x1a1510)
+    // Matt, for the sheen of planed oak turned them pale from below.
+    f.use('mud', 0x15110c)
     const foot = beam
     const half = (slope(0) - foot) / small.fall
     f.slab(
