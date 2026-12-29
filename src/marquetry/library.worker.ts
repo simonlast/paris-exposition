@@ -244,7 +244,7 @@ async function listAt(list: string, signal?: AbortSignal) {
 }
 async function lotsOf(told: Listed, all: Store) {
   const { all: wheres, at } = await library!
-  await firstWhole
+  await filled
   const known = new Map(wheres().map((where) => [where[0], where]))
   const shapes = told.flatMap(([start, runs, much = '']) => {
     const where = known.get(start)
@@ -442,8 +442,6 @@ async function bringLikely() {
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 let halves: ReturnType<typeof begun> | undefined
-let noGaps = () => {}
-const firstWhole = new Promise<void>((done) => (noGaps = done))
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
 let goal:
