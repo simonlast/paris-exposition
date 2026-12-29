@@ -144,8 +144,8 @@ function log(f: Form, x: number, z: number, r: number) {
         [collar - 0.017, r * 0.99],
         [collar - 0.012, r * 0.955],
         [collar - 0.005, r * 0.955],
-        [collar, r * 1.01],
-        [band.low - 0.004, r * 1.01],
+        [collar, r * 1.035],
+        [band.low - 0.006, r * 1.04],
         [band.low, sunk],
         [band.high, sunk],
         [band.high + 0.004, r * 1.005],
@@ -165,15 +165,15 @@ function log(f: Form, x: number, z: number, r: number) {
       const b = a + wide * w * Math.sin(t)
       return [
         x + Math.sin(b) * r * 1.022,
-        y + 0.7 * r * wide * w * Math.cos(t),
+        y + 1.15 * r * wide * w * Math.cos(t),
         z + Math.cos(b) * r * 1.022,
       ]
     }
     for (let j = 0; j < 12; j++) {
       const [t, u] = [(j * Math.PI) / 6, ((j + 1) * Math.PI) / 6]
-      f.use('oak', 0x72654a)
+      f.use('oak', 0x776a4f)
       f.quad(on(1, t), on(0.5, t), on(0.5, u), on(1, u))
-      f.use('oak', 0x4f4230)
+      f.use('oak', 0x5f5139)
       f.tri(on(0.5, t), on(0, 0), on(0.5, u))
     }
   }
