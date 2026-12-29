@@ -304,6 +304,7 @@ By Maurice Fildier. Code in `src/places/outer/turquie.ts` and `src/places/outer/
 By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass house. Code in `src/places/outer/autriche.ts` and its neighbours, measures in `src/places/outer/autrichePlan.ts`. [Measurements](../../research/atlas/austria.md).
 
 - Every wall is one section, `section` in `src/places/outer/swell.ts`. Change it there and the whole building follows.
+- The garden room is a cross with stepped corners. Plate II-69 puts it 0.9 m north of plan VI, solved on its corners and fillets, so leave it there.
 - Three photographs with solved cameras agree with plan VI to a few centimetres. Do not move the pavilion.
 - Its terrace and that of the Japanese restaurant stand on piles over the low quay. `underTerraces` in `src/world/model.ts` holds the ends of that stretch.
 - The door AUSTRIA is open. Steps lead to the reception room (`autricheRoom.ts`) and on to the long hall (`autricheHall.ts`), both from photographs of the museum in Vienna. A ramp goes down to the two show halls and the room of papers (`autricheShow.ts`), and the covered way leads out. What stands in the cases is in `autricheGoods.ts` and `autricheWares.ts`. It is one form of its own, drawn only within 26 m.

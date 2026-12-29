@@ -87,7 +87,8 @@ export const show = {
 export const cases = { l: 1.45, r: 27, s: 12.15, bend: 19.9, s2: 12.5 }
 export const showcase = { a: 3.45, b: 11.6, sill: 0.48, top: 3.45, posts: [5.49, 7.53, 9.56] }
 // The covered way to the rooms by the river.
-export const way = { l: 13.8, r: 16.1, wall: 15.35, gate: 19.55, posts: [16.62, 18.28] }
+// Its pillars are as wide as plate II-69 shows them, and stand as on the plan.
+export const way = { l: 13.8, r: 16.1, wall: 15.35, gate: 19.55, posts: [16.7, 18.2], post: 0.21 }
 export const steps = { l: 13.1, r: 16.9, n: 15.1, s: 20, tread: 0.34 }
 export const plinths = [
   [12.72, 13.78],
@@ -109,14 +110,32 @@ export const riverSouth: Spot[] = [
   [21.4, 37.4],
   [21.4, 34.95],
   [25.5, 34.95],
-  [25.5, 23.75],
-  [26.4, 23.75],
-  [26.4, 20.1],
-  [22.6, 20.1],
-  [22.6, 24.95],
+  // The garden room, a short cross with stepped corners. The steps are those of plan VI. Plate II-69
+  // shows the same rhythm of light and dark, but 0.9 m further north, and there it stands.
+  [25.5, 22.78],
+  [26.2, 22.78],
+  [26.2, 22.08],
+  [26.45, 22.08],
+  [26.45, 19.75],
+  [26.1, 19.75],
+  [26.1, 19.3],
+  [25.55, 19.3],
+  [25.55, 19.1],
+  [23.35, 19.1],
+  [23.35, 19.3],
+  [22.75, 19.3],
+  [22.75, 19.75],
+  [22.47, 19.75],
+  [22.47, 22.08],
+  [22.82, 22.08],
+  [22.82, 22.78],
+  [23.3, 22.78],
+  [23.3, 24.95],
   [16.1, 24.95],
   [16.1, 19.55],
 ]
+// The reeded lantern on the garden room (plate II-69): its walls and their height. Its depth is inferred.
+export const lantern = { l: 22.75, r: 26.15, n: 19.4, s: 22.4, top: 4.92, reed: 0.2 } as const
 export const tower: Spot[] = [
   [2.7, 25],
   [4, 25],
@@ -167,7 +186,7 @@ export const names: readonly {
   lines: readonly string[]
 }[] = [
   { at: [13.8, 14.43], turn: 90, y: 1.8, wide: 0.44, h: 0.115, lines: ['GLÜCK'] },
-  { at: [22.6, 23.7], turn: 90, y: 1.77, wide: 0.56, h: 0.105, lines: ['JOHANN', 'STRAUSS'] },
+  { at: [23.3, 23.7], turn: 90, y: 1.77, wide: 0.56, h: 0.105, lines: ['JOHANN', 'STRAUSS'] },
   { at: [20.5, 24.95], turn: 180, y: 1.38, wide: 0.5, h: 0.1, lines: ['FISCHER', 'VON', 'ERLACH'] },
   { at: [2.6, 12.15], turn: 0, y: 1.72, wide: 1.1, h: 0.105, lines: ['WALTER VON', 'DER VOGELWEIDE'] },
 ]
@@ -219,7 +238,7 @@ export const tubs: readonly {
   h: number
   r: number
 }[] = [
-  { x: 13.2, z: 20.74, kind: 'laurel', h: 2.35, r: 0.58 },
+  { x: 13.2, z: 20.74, kind: 'laurel', h: 2.35, r: 0.5 },
   { x: 12.95, z: 23.75, kind: 'cone', h: 3, r: 0.55 },
   { x: 1.82, z: 26.9, kind: 'cone', h: 2.7, r: 0.42 },
   { x: -0.4, z: 13.4, kind: 'cone', h: 3.5, r: 0.55 },
@@ -349,7 +368,7 @@ export function autricheHit(x: number, z: number, pad: number) {
     if (box(e - 0.16, e + 0.16, cases.s, way.wall)) return true
   for (const p of way.posts)
     for (const e of [way.l + 0.17, way.r - 0.17])
-      if (box(e - 0.17, e + 0.17, p - 0.17, p + 0.17)) return true
+      if (box(e - 0.17, e + 0.17, p - way.post / 2, p + way.post / 2)) return true
   for (const [a, b] of plinths) if (box(a, b, 14.2, 15.15)) return true
   if (inside(riverRooms, x, z) || near(riverRooms, x, z, wall)) return true
   // The flower bed along the west parapet, then the porch of the tower.

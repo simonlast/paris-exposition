@@ -13,6 +13,7 @@ import {
   floor,
   front,
   hall,
+  lantern,
   mast,
   names,
   organStep,
@@ -33,13 +34,11 @@ import {
   towerTop,
   way,
 } from './autrichePlan.ts'
-import { high, low, pierced, sweep, type Hole, type Spot } from './swell.ts'
+import { high, low, pierced, rose, sweep, type Hole, type Spot } from './swell.ts'
 
 // The Austrian pavilion by Josef Hoffmann: two low blocks of swelling pink plaster joined by a
 // covered way, the organ tower of Oskar Strnad and the glass house of Peter Behrens on a terrace
 // over the river path. See docs/places/italy-and-outer.md for the photographs behind each part.
-// The blog of the Museum of Applied Arts in Vienna calls the plaster pink. The tone is a guess.
-export const rose = 0xf0dbce
 const pale = 0xe9e0d2
 const white = 0xe8e2d6
 const zinc = 0x8f9898
@@ -63,7 +62,8 @@ export function autriche() {
   autricheGarden(f)
   return f
 }
-const plaster = (f: Form) => f.use('plaster', rose)
+// Floated smooth, as the pillars and walls close by on plate II-69 show.
+const plaster = (f: Form) => f.use('gypsum', rose)
 
 // A run of straight walls round corners. Holes are given for one of its walls by number.
 function run(
@@ -203,7 +203,7 @@ function walls(f: Form) {
     {
       0: [{ a: 0.9, b: 11, from: floor + 0.4, to: 3.2 }],
       3: [{ a: 2.1, b: 3.2, from: floor, to: 3 }],
-      9: [
+      [riverSouth.length - 2]: [
         {
           a: river.n - courtWindow.s,
           b: river.n - courtWindow.n,
@@ -519,15 +519,7 @@ function roofs(f: Form) {
   // Skylights: a low one over the corridor and the lantern of Hanak's room.
   f.use('plaster', white)
   f.box(24.4, low - 0.1, 28.6, 0.2, 0.35, 4.6, 0.01)
-  const [cx, cz] = [24.5, 22]
-  f.use('zinc', zinc)
-  const c: XYZ[] = [
-    [cx - 1.5, low, cz - 1.5],
-    [cx + 1.5, low, cz - 1.5],
-    [cx + 1.5, low, cz + 1.5],
-    [cx - 1.5, low, cz + 1.5],
-  ]
-  for (let i = 0; i < 4; i++) f.tri(c[(i + 1) % 4], c[i], [cx, low + 0.75, cz])
+  gardenLantern(f)
 }
 
 // A window as a box that stands out of the wall: a flat frame, casements and small panes.
@@ -853,9 +845,16 @@ function coveredWay(f: Form) {
     { top: low, from: 3.56 },
   )
   f.use('plaster', white)
-  f.quad([x0, 3.56, cases.s], [x1, 3.56, cases.s], [x1, 3.56, river.n], [x0, 3.56, river.n])
+  // It meets the swelling cornice, or the sky would show between them.
+  const lap = 0.05
+  f.quad(
+    [x0 - lap, 3.56, cases.s],
+    [x1 + lap, 3.56, cases.s],
+    [x1 + lap, 3.56, river.n],
+    [x0 - lap, 3.56, river.n],
+  )
   // Pillars.
-  const d = 0.35
+  const d = way.post
   for (const z of way.posts)
     for (const side of [0, 1]) {
       const at: Spot[] = side
@@ -884,7 +883,7 @@ function coveredWay(f: Form) {
     f.quad([x1 - 0.28, deck, a], [x1 - 0.28, deck, b], [x1 - 0.28, 3.56, b], [x1 - 0.28, 3.56, a])
   }
   garland(f)
-  for (const z of [15.7, 19.05]) bowlLamp(f, (x0 + x1) / 2, 3.56, z)
+  for (const z of [15.7, 17.4, 19.05]) bowlLamp(f, (x0 + x1) / 2, 3.56, z)
   // The north end is open to the show halls. Two more steps lead up to the river rooms, behind a
   // grille of scrolls.
   f.use('stone', stone)
@@ -898,6 +897,56 @@ function coveredWay(f: Form) {
   }
 }
 // The strip of carved leaves under the ceiling of the covered way.
+// The lantern over the garden room: upright reeds under a thin zinc edge. The roof does not show from
+// the court, so it is a low one.
+function gardenLantern(f: Form) {
+  const { l, r, n, s, top, reed } = lantern
+  const foot = low - 0.12
+  f.use('gypsum', pale)
+  const side = (a: Spot, b: Spot) => {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const count = Math.round(long / reed)
+    const u: Spot = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+    const out: Spot = [-u[1], u[0]]
+    const cuts = 6
+    const at = (t: number, y: number): XYZ => {
+      const e = (long / count) * t
+      const d = 0.06 * Math.sin(Math.PI * (t % 1))
+      return [a[0] + u[0] * e + out[0] * d, y, a[1] + u[1] * e + out[1] * d]
+    }
+    const face = (t: number, end: boolean) => {
+      const lean = ((0.06 * Math.PI) / reed) * Math.cos(Math.PI * (end ? 1 : t % 1))
+      return new T.Vector3(out[0] - u[0] * lean, 0, out[1] - u[1] * lean).normalize()
+    }
+    const c = new T.Color(pale)
+    // The furrow between two reeds is dusky.
+    const tint = (t: number): XYZ => {
+      const k = 0.55 + 0.45 * Math.sin(Math.PI * (t % 1)) ** 0.6
+      return [c.r * k, c.g * k * (0.94 + 0.06 * k), c.b * k * (0.88 + 0.12 * k)]
+    }
+    for (let i = 0; i < count; i++)
+      for (let k = 0; k < cuts; k++) {
+        const [t0, t1] = [i + k / cuts, i + (k + 1) / cuts]
+        const [p, q, v, w] = [at(t0, foot), at(t1, foot), at(t1, top), at(t0, top)]
+        const [np, nq] = [face(t0, false), face(t1, k === cuts - 1)]
+        f.tri(p, q, v, [np, nq, nq], undefined, [tint(t0), tint(t1), tint(t1)])
+        f.tri(p, v, w, [np, nq, np], undefined, [tint(t0), tint(t1), tint(t0)])
+      }
+  }
+  side([l, n], [l, s])
+  side([l, s], [r, s])
+  side([r, s], [r, n])
+  side([r, n], [l, n])
+  f.use('zinc', zinc)
+  f.box((l + r) / 2, top, (n + s) / 2, r - l + 0.2, 0.05, s - n + 0.2)
+  const c: XYZ[] = [
+    [l, top + 0.05, n],
+    [r, top + 0.05, n],
+    [r, top + 0.05, s],
+    [l, top + 0.05, s],
+  ]
+  for (let i = 0; i < 4; i++) f.tri(c[(i + 1) % 4], c[i], [(l + r) / 2, top + 0.4, (n + s) / 2])
+}
 function garland(f: Form) {
   const y = 3.45
   const strip = (from: XYZ, to: XYZ, out: XYZ) => {

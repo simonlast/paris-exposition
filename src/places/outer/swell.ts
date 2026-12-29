@@ -5,6 +5,8 @@ import type { Form, XYZ } from '../cours/form.ts'
 // plaster that swells out to a sharp joint and back, then three fillets again, up to a cornice.
 // Heights come from two photographs with solved cameras, the depth from the ends of the walls,
 // which show the section. See docs/places/italy-and-outer.md.
+// The blog of the Museum of Applied Arts in Vienna calls the plaster pink. The tone is a guess.
+export const rose = 0xf0dbce
 export const low = 3.84
 export const high = 5.24
 // Bottom and top of each band of fillets.
@@ -72,6 +74,22 @@ export function section(top: number): Mark[] {
     outline.forEach(([t, o], k) => add(b + (next - b) * t, o, !k || t === 0.5 || t === 1))
   }
   return list
+}
+// Plate II-69 shows the hollows dusky and a dark line under every joint and between the fillets, even
+// where no sun falls. How dark a mark is: by its depth, and more in the grooves and beside a band.
+const dusk = [0.72, 0.6, 0.52] as const
+const clean = new T.Color(rose)
+function wash(cut: readonly Mark[], i: number, up: boolean): XYZ {
+  const m = cut[i]
+  const near = (reach: number) =>
+    cut.reduce((most, k) => (Math.abs(k.y - m.y) <= reach ? Math.max(most, k.o) : most), m.o)
+  const groove = Math.min(1, Math.max(0, near(0.03) - m.o) / 0.022)
+  const hollow = Math.min(1, Math.max(0, near(0.42) - m.o) / 0.062)
+  // Under the lip of a joint the lower part starts in shade.
+  const lip = !up && m.sharp && cut[i + 1]?.y === m.y ? 0.5 : 0
+  const k = Math.min(1, 0.85 * groove + 0.5 * hollow ** 1.5 + lip)
+  const t = (j: 0 | 1 | 2) => 1 - k * (1 - dusk[j])
+  return [clean.r * t(0), clean.g * t(1), clean.b * t(2)]
 }
 export type Spot = readonly [number, number]
 type Step = { p: Spot; m: Spot }
@@ -148,10 +166,12 @@ export function sweep(
         facing(b, k, false),
         facing(a, k, false),
       ]
-      f.tri(p, q, r, [np, nq, nr])
-      f.tri(p, r, s, [np, nr, ns])
+      const [foot, head] = [wash(cut, k - 1, true), wash(cut, k, false)]
+      f.tri(p, q, r, [np, nq, nr], undefined, [foot, foot, head])
+      f.tri(p, r, s, [np, nr, ns], undefined, [foot, head, head])
     }
   }
+  f.paint(rose)
   if (!ends || closed) return
   // The cut ends, which show the section.
   for (const [end, depth] of [
