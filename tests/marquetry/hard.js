@@ -175,10 +175,12 @@ export const cases = {
     look(camera, ...places[0])
     if (joined) {
       // Nothing may be on its way when they come, or it would bring the rest of them.
-      window.renderProbe.unfed = true
+      const store = joined.store()
+      store.deaf.has = () => true
       it.draw()
       await it.turn()
-      const store = joined.store()
+      const early = store.present().some(({ shape, steps }) => steps.length || shape.state.includes(1))
+      if (early) throw Error('Something came before')
       let [came, all] = [0, 0]
       for (const [n, { shape }] of store.present().entries()) {
         const needs = new Set(known[n])
@@ -197,6 +199,7 @@ export const cases = {
         if (!store.fill(shape, [...needs], lots)) throw Error('It does not fit')
       }
       window.renderProbe.gaps = true
+      delete store.deaf.has
       Object.assign(told, { came, all, gaps: store.gaps() })
       if (!store.gaps()) throw Error('Nothing was left out')
     }
