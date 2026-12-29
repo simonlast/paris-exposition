@@ -94,6 +94,15 @@ const farSun = `
      // Of the four dots around each has its say, by how near it is. With the nearest alone a thin edge
      // comes and goes along its length, and its shadow breaks up into dashes.
      vec2 low=floor(spot-.5),along=spot-.5-low;
+     #ifdef MARQUETRY
+     // The same for all four at one look: where they are, and how each stands to this face.
+     vec4 share=vec4(1.-along.x,along.x,along.x,1.-along.x)*vec4(along.yy,1.-along.yy);
+     vec4 z4=1./(depth.x*textureGather(zBuffer,(low+1.)*pixels,0)+depth.y);
+     vec4 x4=(ray.x*(low.x+vec4(.5,1.5,1.5,.5))*pixels.x+ray.z)*z4,y4=(ray.y*(low.y+vec4(1.5,1.5,.5,.5))*pixels.y+ray.w)*z4;
+     vec4 out4=n.x*(x4-p.x)+n.y*(y4-p.y)+n.z*(-z4-p.z),over4=-z4-q.z;
+     hid+=.8*dot(share,smoothstep(vec4(least),vec4(2.*least),out4)*smoothstep(vec4(0.),vec4(least),over4)
+      *(1.-smoothstep(vec4(mix(.12,.5,beyond)),vec4(mix(.25,.9,beyond)),over4)));
+     #else
      for(int k=0;k<4;k++){
       vec2 to=vec2(k&1,k>>1),share=mix(1.-along,along,to);
       vec3 there=point((low+to+.5)*pixels);
@@ -101,6 +110,7 @@ const farSun = `
       float out_=dot(n,there-p),over=there.z-q.z;
       hid+=.8*share.x*share.y*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
      }
+     #endif
     }
     hid=min(1.,hid);
     // What sky and walls give, against that and the sun.
@@ -127,6 +137,26 @@ const contactShade = `
    // Average the block of four by four in which every turn of the samples occurs
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
+   #ifdef MARQUETRY
+   // The card hands over four dots at one look, so eight looks tell all that takes twenty one by one.
+   float settled(){
+    vec2 size=vec2(textureSize(shade,0)),at=floor(st*size);
+    vec4 deep=textureGather(shade,(at+1.)/size,1);
+    if(deep.w<1./160.)return 1.;
+    vec4 left=textureGather(shade,(at+vec2(-1.,1.))/size,1),below=textureGather(shade,(at+vec2(1.,-1.))/size,1);
+    float l=deep.w-left.z,r=deep.z-deep.w,d=deep.w-below.x,u=deep.x-deep.w;
+    vec2 slope=vec2(abs(l)<abs(r)?l:r,abs(d)<abs(u)?d:u);
+    float sum=0.,count=0.;
+    for(int k=0;k<4;k++){
+     vec2 way=vec2(k&1,k>>1)*2.-1.,from=(at+way)/size;
+     vec4 other=k==3?deep:k==2?left:k==1?below:textureGather(shade,from,1);
+     vec4 off=other-deep.w-slope.x*(way.x+vec4(-1.,0.,0.,-1.))-slope.y*(way.y+vec4(0.,0.,-1.,-1.));
+     vec4 same=step(abs(off),vec4(.006*deep.w));
+     sum+=dot(textureGather(shade,from,0),same);count+=dot(same,vec4(1.));
+    }
+    return sum/count;
+   }
+   #else
    float settled(){
     ivec2 last=textureSize(shade,0)-1,at=ivec2(st*vec2(last+1));
     vec2 here=texelFetch(shade,at,0).xy;
@@ -145,6 +175,7 @@ const contactShade = `
     }
     return sum/count;
    }
+   #endif
 `
 // What the later steps need of each dot of the scene, found once for it and not for every dot of the
 // screen: the contact shade, smoothed, the share of the sun that `farSun` leaves, and one over the
@@ -157,8 +188,15 @@ const calming = `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D
    void main(){
     ivec2 last=textureSize(zBuffer,0)-1,at=ivec2(gl_FragCoord.xy);
     float z=1.;
+    #ifdef MARQUETRY
+    for(int k=0;k<4;k++){
+     vec4 four=textureGather(zBuffer,vec2(at+ivec2(k&1,k>>1))/vec2(last+1),0);
+     four.xy=min(four.xy,four.zw);z=min(z,min(four.x,four.y));
+    }
+    #else
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
      z=min(z,texelFetch(zBuffer,clamp(at+ivec2(i,j),ivec2(0),last),0).x);
+    #endif
     gl_FragColor=vec4(settled(),farSun(texelFetch(frame,at,0).rgb),depth.x*z+depth.y,1.);
    }`
 const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
