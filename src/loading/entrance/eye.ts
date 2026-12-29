@@ -16,9 +16,11 @@ export const kinds = [
 export type Kind = (typeof kinds)[number]
 /**
  * A number to write: in a run of numbers of the picture, or in a buffer that the picture leaves
- * alone. `was` is what it was for the eye of the record, where the new one is made from it.
+ * alone. `was` is what it was for the eye of the record, where the new one is made from it. The card may put
+ * some of them in place itself (src/marquetry/again.ts), so they stand in `more` as well: where each
+ * one lies in another run, or -1.
  */
-export type Mark = { kind: Kind; at: number; was?: number[] } & (
+export type Mark = { kind: Kind; at: number; was?: number[]; more?: [run: number, at: number[]] } & (
   { run: number; id?: undefined } | { id: number; run?: undefined }
 )
 

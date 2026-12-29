@@ -171,6 +171,11 @@ export function cardOf(
         const from = told.places[mark.run][0] + mark.at
         for (let i = 0; i < value.length; i++) seen.setFloat32(from + 4 * i, value[i], true)
       }
+      if (mark.more) {
+        const [run, places] = mark.more
+        const [from] = told.places[run]
+        places.forEach((at, i) => at < 0 || seen.setFloat32(from + at, value[i], true))
+      }
     }
   }
 

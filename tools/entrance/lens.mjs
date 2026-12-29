@@ -133,22 +133,61 @@ export function lensOf({ objects, frame, runs, data, held }) {
     writes.set(args[0].$, list)
     list.push({ step, at: args[1], run: args[2].d, many: runs[args[2].d][1] })
   })
+  /** The bytes of a stretch before a step, and where they are written. */
+  const lying = (buffer, at, many, before) => {
+    const write = (writes.get(buffer) ?? []).findLast(
+      (w) => w.step < before && at >= w.at && at < w.at + w.many,
+    )
+    if (!write) return { bytes: held(buffer, at, many)?.slice(), place: { id: buffer, at } }
+    const from = runs[write.run][0] + at - write.at
+    return { bytes: data.slice(from, from + many), place: { run: write.run, at: at - write.at } }
+  }
+  // Numbers that the card itself puts in place, from a list of what changed (src/marquetry/again.ts).
+  const spread = new Map()
+  frame.forEach(([name, args], step) => {
+    if (name !== 'submit') return
+    for (const id of args)
+      for (const [, , inner] of objects[id].cmds) {
+        if (!inner) continue
+        const pipeline = inner.find(([name]) => name === 'setPipeline')?.[1][0].$
+        const compute = objects[pipeline]?.args[0].compute
+        if (
+          !compute ||
+          !objects[compute.module.$].args[0].code.includes('numbers[to[i].x]=values[to[i].y]')
+        )
+          continue
+        const { entries } = objects[inner.find(([name]) => name === 'setBindGroup')[1][1].$].args[0]
+        const [to, values, numbers] = [0, 1, 2].map(
+          (i) => entries.find((e) => e.binding === i).resource.buffer.$,
+        )
+        const { bytes } = lying(to, 0, objects[to].args[0].size, step)
+        const pairs = new Uint32Array(bytes.buffer)
+        const words = spread.get(numbers) ?? new Map()
+        spread.set(numbers, words)
+        for (let i = 0; i < pairs.length; i += 2) {
+          const { bytes, place } = lying(values, 4 * pairs[i + 1], 4, step)
+          if (place.run !== undefined) words.set(4 * pairs[i], { step, bytes, place })
+        }
+      }
+  })
   const all = blocksOf(objects, frame).map((block) => ({
     ...block,
     fields: block.fields.flatMap((field) => {
       if (!/^(mat[34]|vec[34]|array<vec4)/.test(field.type)) return []
       const at = block.at + field.at
-      const write = (writes.get(block.buffer) ?? []).findLast(
-        (w) => w.step < block.step && at >= w.at && at < w.at + w.many,
-      )
-      let bytes
-      if (write) {
-        const from = runs[write.run][0] + at - write.at
-        bytes = data.slice(from, from + field.size)
-      } else bytes = held(block.buffer, at, field.size)?.slice()
+      const { bytes, place } = lying(block.buffer, at, field.size, block.step)
       if (!bytes || bytes.length < field.size) return []
-      const place = write ? { run: write.run, at: at - write.at } : { id: block.buffer, at }
-      return [{ ...field, place, is: [...new Float32Array(bytes.buffer)] }]
+      const words = spread.get(block.buffer)
+      let more
+      if (words)
+        for (let i = 0; 4 * i < field.size; i++) {
+          const word = words.get(at + 4 * i)
+          if (!word || word.step >= block.step) continue
+          bytes.set(word.bytes, 4 * i)
+          more ??= [word.place.run, Array(field.size / 4).fill(-1)]
+          more[1][i] = word.place.at
+        }
+      return [{ ...field, place, more, is: [...new Float32Array(bytes.buffer)] }]
     }),
   }))
   // The visitor's eye is the one that most draws see with.
@@ -167,29 +206,36 @@ export function lensOf({ objects, frame, runs, data, held }) {
   const is = seenBy(eye, eye)
   const whole = ['view', 'lens', 'clip', 'world', 'fromLens', 'fromClip']
   const marks = new Map()
+  /** Matrices and planes that hang on no eye that is known here: those of a shadow, or a gap. */
+  const others = new Map()
   for (const { fields } of all) {
-    const own = fields.find((f) => f.name === 'viewMatrix')
+    // One that its shader has no use for is all nought.
+    const own = fields.find((f) => f.name === 'viewMatrix' && f.is.some((x) => x))
     const ours = own
       ? like(own.is, view)
       : fields.some((f) => f.type.startsWith('mat4') && like(f.is, lens))
-    for (const { name, type, place, is: was } of fields) {
+    for (const { name, type, place, more, is: was } of fields) {
       let kind
       if (name === 'past') kind = was.some((x) => x) && 'past'
       else if (type.startsWith('mat4x4')) {
         kind = whole.find((kind) => like(was, is(kind)))
         if (!kind && name === 'modelViewMatrix' && ours) kind = 'stands'
       } else if (type.startsWith('mat3x3')) kind = name === 'normalMatrix' && ours && 'turns'
-      else if (name === 'sides') kind = like(was, is('sides').slice(0, 16), 2e-3) && 'sides'
+      // They may be wider than the view, to serve while one turns (src/marquetry/serves.ts).
+      else if (name === 'sides')
+        kind = like(fields.find((f) => f.name === 'eye')?.is ?? [], is('at'), 1e-5) && 'sides'
       else if (type.startsWith('vec3') && like(was, is('at'), 1e-5)) kind = 'at'
       else if (type.startsWith('vec') && (name === 'sun' || (name === 'direction' && ours))) kind = 'way'
+      if (!kind && /^mat4|^array/.test(type)) others.set(name, (others.get(name) ?? 0) + 1)
       if (kind)
         marks.set(JSON.stringify(place), {
           kind,
           ...place,
+          ...(more && { more }),
           ...(['stands', 'turns', 'way'].includes(kind) && { was }),
         })
     }
   }
-  return { eye, marks: [...marks.values()] }
+  return { eye, marks: [...marks.values()], others: Object.fromEntries(others) }
 }
 export { inverse, times }
