@@ -506,10 +506,13 @@ export async function world(
     madeShade.expect(shadeAround(site.uniforms, eye, 48))
   }
   // The shadows that are drawn once, and those of them that are to be drawn again.
-  const keptShadows = [
-    () => detailSun.update(renderer, scene, sun, true),
-    () => passageSun.update(renderer, scene, sun, true),
-  ]
+  const keptMaps = [detailSun, passageSun].map(({ update, camera, centre }) => ({
+    draw: () => update(renderer, scene, sun, true),
+    /** Whether shapes that it lacked have come, and it is near enough for anybody to see that. */
+    late: (eye: T.Vector3, far: boolean) =>
+      (far || centre.distanceTo(eye) < 120) && !!joined?.mapLate(camera),
+  }))
+  const keptShadows = keptMaps.map(({ draw }) => draw)
   const stale: (() => void)[] = []
   let siteWaits = false
   // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
@@ -1121,7 +1124,9 @@ export async function world(
     if (!lens) shaded = false
     siteWaits = !shaded && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
-    if (recast) stale.push(...keptShadows)
+    if (settled) stale.push(...keptShadows)
+    else if (!stale.length)
+      for (const { late, draw } of keptMaps) if (late(camera.position, !!lens)) stale.push(draw)
     // Nobody sees a photograph's view before it is shown, so there all may come at once.
     if (!shown) for (const draw of stale.splice(0)) draw()
     const { x, y, z } = camera.position
@@ -1150,7 +1155,6 @@ export async function world(
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
     const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
-    if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     sky.held.value = heldSky()

@@ -294,7 +294,7 @@ export function* pavilions(
     #endif
     vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
     float pigment=texture2D(lime,st).g-.245;
-    float cloud=texture2D(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
+    float cloud=texture(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
     float stain=texture2D(weather,vec2(vWorld.x-vWorld.z*.69,vWorld.y+pt.x*.22)*vec2(.32,.137)).r;
     float splash=1.-smoothstep(.0,.64+stain,vWorld.y);
     float shade=mix(1.,.72-.23*stain,splash);

@@ -1356,7 +1356,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the
    * rim, where the map of the whole site still has all the weight. So one patch a frame will
-   * do, unless the visitor is so fast that a tile is needed at once.
+   * do, unless the visitor is so fast that a tile is needed at once. A whole strip through old
+   * trees costs the card 10 ms and more, so it comes in short pieces.
    */
   const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
     const { x: size } = shadow.mapSize
@@ -1396,7 +1397,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       const [first] = wanted
       complete = first === undefined
       if (complete) break
-      const most = missing.length ? tiles : tiles / 2
+      const most = !missing.length ? tiles / 2 : near ? tiles : tiles / 4
       // As many squares side by side, then as many rows, as go together.
       const goes = (k: number, i: number, j: number) => {
         const [x, y] = at(k)

@@ -61,10 +61,12 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
    ${squeezing}
    ${freshness}
-   // A sharp cubic in five reads. A plain one blurs a little more each frame.
+   // A sharp cubic in five reads. A plain one blurs a little more each frame, and even this one does. In
+   // motion most of a dot comes this way, over and over, so there it is a little sharper still.
    vec4 seen(vec2 u,vec2 size){
     vec2 p=u*size,c=floor(p-.5)+.5,f=p-c;
-    vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),d=f*(.5+f*(2.-1.5*f)),e=f*f*(-.5+.5*f);
+    float keen=scarce>0.?.62:.5;
+    vec2 a=keen*f*(-1.+f*(2.-f)),b=1.+f*f*(keen-3.+(2.-keen)*f),d=f*(keen+f*(3.-2.*keen+(keen-2.)*f)),e=keen*f*f*(f-1.);
     vec2 w=b+d,m=(c+d/w)/size,l=(c-1.)/size,r=(c+2.)/size;
     vec4 middle=textureLod(past,m,0.);
     vec4 sum=vec4(textureLod(past,vec2(m.x,l.y),0.).rgb,1.)*w.x*a.y
