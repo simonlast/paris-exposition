@@ -8,7 +8,7 @@ import { provence } from './provencePlan.ts'
 // The brass screens of the first two are left open, as in the later plates.
 const { hearth, court, range } = provence
 const ground = court.ground
-const stone = 0xdfdcd6
+const stone = 0xcbc9c4
 // All below is in the measure of the plates, with the front at 0, and drawn at "size".
 const front = 0
 const [half, open, back] = [hearth.half, hearth.open, hearth.z - hearth.back].map(
@@ -25,7 +25,7 @@ function block(f: Form, plan: number[][], y0: number, y1: number, cut = 0.012) {
     x - Math.sign(x - cx) * Math.min(cut, Math.abs(x - cx)),
     z - Math.sign(z - cz) * Math.min(cut, Math.abs(z - cz)),
   ])
-  f.use('gypsum', stone, f.vary(0.035))
+  f.use('stone', stone, f.vary(0.035))
   const n = plan.length
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n
@@ -198,7 +198,7 @@ export function provenceHearth(f: Form) {
       const [a, b] = [joints[i - 1], joints[i]],
         [ya, yb] = [rise(a), rise(b)],
         c = 0.009
-      f.use('gypsum', stone, f.vary(0.035))
+      f.use('stone', stone, f.vary(0.035))
       f.slab(
         [
           [a + c, ya + c],
@@ -224,18 +224,18 @@ export function provenceHearth(f: Form) {
     for (let i = 1; i < upper.length; i++)
       block(f, rect(upper[i - 1], upper[i], ...depth), 4.15, 4.33, 0.008)
     // The mass behind, and the dark of the joints.
-    f.use('gypsum', stone, 0.8)
+    f.use('stone', stone, 0.8)
     f.box(0, 3.62, (mid + front) / 2 - 0.02, 2 * half - 0.04, 0.7, 0.54)
-    f.use('gypsum', stone, 0.9)
+    f.use('stone', stone, 0.9)
     f.box(0, 2.62, (wall + front) / 2 - 0.15, 2 * half - 0.02, 1.7, front - wall - 0.35)
     // Chamber: two side walls with a ledge, a low bench and a paved floor.
-    f.use('gypsum', 0xa8a59c)
+    f.use('stone', 0xa8a59c)
     f.box(0, 0, (deep + front) / 2 + 0.06, 2 * wide + 0.1, 0.035, front - deep + 0.1, 0.01)
     const rear = back + 0.02
     for (const e of [-1, 1]) {
       const [a, b] = e > 0 ? [open - 0.22, wide + 0.02] : [-wide - 0.02, -open + 0.22]
       block(f, rect(a, b, rear, front - 1.22), 0.03, 0.46)
-      f.use('gypsum', stone, 0.94)
+      f.use('stone', stone, 0.94)
       const [l, r] = e > 0 ? [wide, wide + 0.14] : [-wide - 0.14, -wide]
       for (const [y0, y1] of [
         [0.46, 0.7],
@@ -245,7 +245,7 @@ export function provenceHearth(f: Form) {
       ])
         block(f, rect(l, r, rear, front - 1.19), y0, y1)
     }
-    f.use('gypsum', stone, 0.8)
+    f.use('stone', stone, 0.8)
     f.box(0, 0, back - 0.1, 2 * wide + 0.2, 2.6, 0.18)
     // The hood over the hearth is dark.
     f.use('plaster', 0x211f1d)
@@ -330,7 +330,7 @@ export function provenceHearth(f: Form) {
       w,
     )
     const ledge = (v: number, out: number, thick = 0.022) => {
-      f.use('gypsum', stone, 0.98)
+      f.use('stone', stone, 0.98)
       f.box(0, 0.035 + (862 - v) / 197 - thick / 2, back + out / 2, 2 * wide, thick, out, 0.005)
     }
     ledge(775, 0.085, 0.03)
@@ -365,7 +365,7 @@ export function provenceHearth(f: Form) {
         cell(gold[j][0], gold[j][1], out),
         cell(gold[i][0], gold[i][1], out),
       ])
-      f.use('gypsum', 0x9b9a96)
+      f.use('stone', 0x9b9a96)
       const side = (p: number[], d: number): XYZ => cell(p[0], p[1], d)[0]
       f.quad(side(hood[j], out), side(hood[i], out), side(hood[i], back), side(hood[j], back))
       f.quad(side(gold[i], out), side(gold[j], out), side(gold[j], sunk), side(gold[i], sunk))

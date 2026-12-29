@@ -291,8 +291,12 @@ export function provenceGarden() {
   // The tall narrow tree seen through the east arch in A45649S.
   const slim = gallery.tree
   grow('cypress', [
-    { ...slim, y: 1.85, size: 1.3, height: 1.9, turn: 2, shade: 0.1 },
-    { ...slim, y: 2.7, size: 1.3, height: 1.55, turn: 4, shade: 0.1 },
+    // Ragged, one side fuller than the other.
+    { x: slim.x + 0.02, z: slim.z, y: 1.75, size: 0.8, height: 1.3, turn: 2, shade: 0.2 },
+    { x: slim.x + 0.13, z: slim.z, y: 2.35, size: 0.95, height: 1.1, turn: 1, shade: 0.25 },
+    { x: slim.x - 0.12, z: slim.z + 0.05, y: 2.8, size: 1.0, height: 1.0, turn: 4, shade: 0.2 },
+    { x: slim.x + 0.1, z: slim.z, y: 3.4, size: 1.05, height: 0.95, turn: 5, shade: 0.25 },
+    { x: slim.x - 0.04, z: slim.z - 0.05, y: 4.0, size: 0.9, height: 0.95, turn: 3, shade: 0.2 },
   ])
 
   // Boxes on both sills, as A46192S has them: a low dark layer of leaves, bare
