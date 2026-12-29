@@ -28,8 +28,11 @@ const row = [
   [-47.69, 7.8, 3.5, 8.4, 0.2, 0.7, 1.3],
   [-52.63, 7.7, 3.0, 8.0, 0.22, 0.52, 1.1],
   [-56.87, 7.2, 3.0, 8.0, 0.22, 3.4, 0.9],
-  [-61.69, 7.45, 3.0, 8.0, 0.23, 0.79, 1.3],
-  [-67.2, 9.2, 3.2, 12.0, 0.23, 1.31, 1.3],
+  // These two and the next one of the river row, in gates/albertTrees.ts, are the tall trees over
+  // the roofs of the square. The sight lines of A45441 run through their circles on the plan, and
+  // height, width, turn and form were searched on A45441 and A45619S together.
+  [-61.69, 7.45, 3.0, 18.73, 0.23, 4.985, 0.452, 'round'],
+  [-67.2, 9.2, 3.2, 21.24, 0.23, 5.061, 0.605, 'plain'],
   // Before the pharmacy they were kept low and round. Their feet are read from A45698S and
   // the first also from A45652XS; the last stands at the right edge of that plate.
   [22.4, 7.95, 3.35, 3.7, 0.085, 3.1, 1.15],
@@ -58,5 +61,6 @@ export const crowns = row.map(([x, z, high, height, , angle, width, form]) => ({
   angle,
   width,
   lift: high - 0.35,
-  ...(form && { exact: true, [form]: true }),
+  ...(form && { exact: true }),
+  ...(form && form !== 'plain' && { [form]: true }),
 }))

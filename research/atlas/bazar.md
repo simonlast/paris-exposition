@@ -9,7 +9,7 @@ Plot 120 B of the French village, between the clog-maker's house and the pharmac
 | Ministry notice [00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only, 340 pixels wide | The whole street corner                                |
 | Larger village plan, measuring only                                                                         | The street wall with its narrow door and three windows |
 | Plan IX of the official report, measuring only                                                              | Outline                                                |
-| Plate 80 of La Construction moderne, 14 February 1926, and A45700S                                          | The tower over the clog-maker's gable                  |
+| Plate 80 of La Construction moderne, 14 February 1926, and A45700S                                          | The turret over the clog-maker's gable                 |
 
 ## How it was measured
 
@@ -25,6 +25,12 @@ The upper floor looked wrong until its long lines were tested for direction. The
 | Wall with the name              | 4.19 wide, 0.85 behind the door   |
 | Eaves, terrace, rail            | 6.58, 7.06, 7.98                  |
 
+The block on the roof was a tower of 11.3 m here, after plate 80. The tower on that plate is most likely the turret of the Maison d'Alsace, which stands on the same line of sight. A47985 shows a low block.
+
+The panel over the door carries the letters MR, which share a stem. A47985 shows them; in the notice they were too faint.
+
+Open question: in A47985 and A47106S the whole shop looks 10 to 13 percent smaller than ours, as if it stood 4 m further east. Plan IX and the notice say otherwise, so it stays.
+
 ## Inferred
 
 - Every colour. The plate is black and white; the walls are nearly white on it and the tiles a little darker, so they are a warm white and a pale clay.
@@ -32,11 +38,9 @@ The upper floor looked wrong until its long lines were tested for direction. The
 - The back is plain, with the band and nothing else.
 - The door stood open on a dark shop. It is shut here, since no picture shows the room.
 - The round flowers about the name are plain rosettes, of the size and spacing in the picture. Their petals cannot be read.
-- The height of the tower, cut by the edge of the picture.
 
 ## Left out
 
-- The dark panel over the door has a faint motif that cannot be read.
 - The words on the round paper in the window.
 
 The trunk to the right in the photograph stands 1.2 m nearer the river than the tree of plan IX that `src/places/gates/albertTrees.ts` draws at the river wall. The owner of that row has the measurement.
