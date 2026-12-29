@@ -33,9 +33,10 @@ export type Finish =
   | 'pane'
   | 'cloth'
   | 'brick'
-  | 'raked'
   | 'patchy'
   | 'cladding'
+  // Brick with its level joints raked out.
+  | 'raked'
 type Part = {
   count: number
   room: number

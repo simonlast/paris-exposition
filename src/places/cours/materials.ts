@@ -90,32 +90,44 @@ const shades = `
     vec2 rough=texture2D(map,vMapUv*3.1).gg-.245;
     float d=min(edge.x,edge.y)+.006*rough.x;
     float joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,d),.2,smoothstep(.008,.026,wide));
-    // Joints raked back lie in shade and draw the courses from far away. Each way fades by itself.
-    bool raked=tone.x<0.;
-    if(raked){
-      vec2 dot_=vec2(length(vec2(dFdx(vMapUv.x),dFdy(vMapUv.x))),length(vec2(dFdx(vMapUv.y),dFdy(vMapUv.y))));
-      vec2 lies=mix(1.-smoothstep(vec2(.0035)-.5*dot_,vec2(.0065)+.5*dot_,edge+.006*rough.x),vec2(.045,.18),
-        smoothstep(vec2(.04,.018),vec2(.1,.032),dot_));
-      joint=max(lies.y,.8*lies.x);
-      wide=.7*dot_.y;
-    }
     // A course is 5.5 cm high and needs three pixels to show its bricks one by one.
     float near=1.-smoothstep(.008,.028,wide);
     kiln=mix(vec4(.5),kiln,near);
     // Bricks of asbestos cement come out of one mould: pale, even, with a grey joint.
     bool moulded=tone.x>0.;
     // Hand-made bricks: most run from pink to orange, some are burnt blue-brown.
-    vec3 fired=diffuseColor.rgb*(raked?.84+.32*kiln.x:.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
+    vec3 fired=diffuseColor.rgb*(.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
       *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
     fired*=mix(.965,mix(1.,.62,smoothstep(.84,.97,kiln.w)),near);
     fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
+    vec3 dye=diffuseColor.rgb;
     vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
-    if(raked) lime=diffuseColor.rgb*-tone.x;
     if(moulded){
       fired=diffuseColor.rgb*(.95+.1*kiln.x)*mix(vec3(1.),vec3(1.02,1.,.965),kiln.y)*(1.+.5*rough.x+.35*(texture2D(map,vMapUv*.8).g-.245));
       lime=diffuseColor.rgb*tone.x;
     }
     diffuseColor.rgb=mix(fired,lime,joint);
+    // Dutch brick, laid by hand: two stretchers and a header, half a repeat on in every other
+    // course, in pale flush mortar, with a thin shade under each brick and a hole here and there
+    // (A45414S).
+    if(tone.x<0.){
+      float along=vMapUv.x/.56+.5*mod(row,2.)+.012*sin(row*12.9898),run=fract(along)*.56;
+      float which=step(.225,run)+step(.45,run),long_=which>1.5?.11:.225;
+      vec2 own=vec2(floor(along)*3.+which,row),in_=vec2(run-which*.225,part.y*.055);
+      kiln=mix(vec4(.5),fract(sin(vec4(dot(own,vec2(127.1,311.7)),dot(own,vec2(269.5,183.3)),
+        dot(own,vec2(419.2,371.9)),dot(own,vec2(71.7,157.3))))*vec4(43758.5453,22578.1459,19642.349,31471.71)),near);
+      float far=smoothstep(.018,.045,wide);
+      vec2 side=min(in_,vec2(long_,.055)-in_)+.02*rough.x-.0015*kiln.zy;
+      float inner=.014-length(max(.014-side,0.));
+      joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,inner),.24,far);
+      float shade=mix((1.-smoothstep(.002,.004+.5*wide,abs(in_.y-.0085)))*clamp(.6+6.*rough.x+.6*(kiln.z-.5),0.,1.),.12,far);
+      vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.011);
+      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(.93,fract(kiln.w*7.3+kiln.x*3.1))*near;
+      fired=dye*(.68+.26*kiln.x)*mix(vec3(.97,.95,1.1),vec3(1.07,1.,.85),kiln.y)*(1.+1.8*rough.x);
+      fired*=mix(1.,.82,smoothstep(.88,.98,kiln.w)*near);
+      // The paint comes in after this, and the mortar has none of it.
+      diffuseColor.rgb=mix(fired,vec3(.44,.375,.295)/max(vColor.rgb,.04),joint*.88)*(1.-.4*shade)*mix(vec3(1.),vec3(.3,.22,.15),hole);
+    }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
@@ -581,10 +593,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
   const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
-  // Hand-made bricks with raked joints, as on the Dutch pavilion: the joint has a third of their tone.
-  const raked = finish({ kind: 'brick', tone: [-0.36, 0] }, { roughness: 0.92 })
   // Pale bricks of asbestos cement, as on Guimard's town hall. The tone is that of the joint.
   const cladding = finish({ kind: 'brick', tone: [0.6, 0] }, { roughness: 0.88 })
+  // Level joints raked out, as on Staal's pavilion.
+  const raked = finish({ kind: 'brick', tone: [-1, 0] }, { roughness: 0.92 })
   return packed({
     brick,
     raked,

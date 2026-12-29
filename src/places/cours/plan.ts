@@ -100,6 +100,8 @@ export const czechSite = {
   fountain: { x: 0.27, z: 14.9 },
   lawn: 4.7,
   kiosk: { x: -4.9, z: 4.4 },
+  // Where the lines of sight of A45401S and A46201 cross.
+  mast: { x: -3.98, z: 8.48 },
 }
 
 const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
@@ -214,7 +216,7 @@ function japan(x: number, z: number, pad: number) {
   return z < a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]) + pad
 }
 function czech(x: number, z: number, pad: number) {
-  const { fountain: q, kiosk: k } = czechSite
+  const { fountain: q, kiosk: k, mast } = czechSite
   if (box(x, z, -5.2, 5.2, -31.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
   // Porch posts at the west end of the hall.
   if (z < -32.5 && [2.5, 0.95].some((q) => Math.hypot(Math.abs(x) - q, z + 33.4) < 0.25 + pad))
@@ -225,7 +227,7 @@ function czech(x: number, z: number, pad: number) {
   return (
     Math.abs(a) + Math.abs(b) < 2.15 + 1.4 * pad ||
     box(x, z, k.x - 1, k.x + 1, k.z - 1, k.z + 1, pad) ||
-    Math.hypot(x - k.x - 0.85, z - k.z - 2.9) < 0.75 + pad
+    Math.hypot(x - mast.x, z - mast.z) < 0.75 + pad
   )
 }
 function entrance(side: number, out: number, pad: number) {

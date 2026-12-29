@@ -56,6 +56,8 @@ export function coursTrees(): Planting[] {
         height,
         width,
         angle: 6.283 * wave(i + 80),
+        // Beside the camera of A45401S, which has the golden youth clear against the sky.
+        ...(x === 317 && { width: 0.55, angle: 2.094 }),
         // CNAM-III-5 sees the loggia of the Élégance under its boughs.
         ...(x === 41.3 && { high: true }),
       })
