@@ -34,7 +34,13 @@
   for (const T of [GPUComputePipeline, GPURenderPipeline])
     P(T, 'getBindGroupLayout', function (old, a) { return note(old.apply(this, a), 'layoutOf', this, 'getBindGroupLayout', a) })
   const gone = new Set()
-  for (const T of [GPUBuffer, GPUTexture]) P(T, 'destroy', function (old) { const m = made.get(this); if (m) gone.add(m.id); return old.call(this) })
+  for (const T of [GPUBuffer, GPUTexture]) P(T, 'destroy', function (old) {
+      // While pictures are written down and read back nothing goes.
+      if (R.holds) return void R.holds.push(() => this.destroy())
+      const m = made.get(this)
+      if (m) { gone.add(m.id); hold.delete(m.id) }
+      return old.call(this)
+    })
   // Encoders keep what they were told.
   const begin = (T, name, kind) =>
     P(T, name, function (old, a) {
@@ -78,20 +84,35 @@
   P(GPUQueue, 'writeBuffer', function (old, a) { if (R.on) step('writeBuffer', [a[0], a[1], bytesOf(a[2], a[3], a[4])]); return old.apply(this, a) })
   P(GPUQueue, 'writeTexture', function (old, a) { if (R.on) step('writeTexture', [a[0], bytesOf(a[1]), a[2], a[3]]); return old.apply(this, a) })
   P(GPUQueue, 'copyExternalImageToTexture', function (old, a) { if (R.on) step('lost', ['image', a[1].texture]); return old.apply(this, a) })
-  P(GPUQueue, 'submit', function (old, a) { const list = [...a[0]]; if (R.on) step('submit', [list.map((c) => made.get(c))]); return old.call(this, list) })
+  P(GPUQueue, 'submit', function (old, a) { const list = [...a[0]]; if (R.on) step('submit', [list.map((c) => made.get(c))])
+    const out = old.call(this, list)
+    if (R.on && list.some((c) => made.get(c)?.cmds.some(([n, x]) => n === 'beginRenderPass' && [...(x[0].colorAttachments ?? [])].some((z) => z && made.get(made.get(z.view)?.by)?.kind === 'canvas')))) {
+      // The picture can only be read in the task that drew it.
+      R.frames.at(-1).canvas = true
+      const t = R.shown, row = Math.ceil((t.width * 4) / 256) * 256
+      const b = R.device.createBuffer({ size: row * t.height, usage: U.MAP_READ | U.COPY_DST })
+      const e = R.device.createCommandEncoder()
+      e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [t.width, t.height])
+      old.call(this, [e.finish()])
+      R.kept = { b, row, width: t.width, height: t.height }
+    }
+    return out
+  })
   P(GPUCanvasContext, 'configure', function (old, a) { a[0] = { ...a[0], usage: (a[0].usage ?? V.RENDER_ATTACHMENT) | V.COPY_SRC }; R.canvas = this; R.config = a[0]; return old.apply(this, a) })
   P(GPUCanvasContext, 'getCurrentTexture', function (old, a) { const o = old.apply(this, a); if (!made.has(o)) note(o, 'canvas', this, 'getCurrentTexture', []); R.shown = o; return o })
   /** Writes down so many pictures, then hands all they need to `send(name, bytes)`. */
   R.take = (many) => new Promise((done) => {
-    let left = many
+    const raf = window.requestAnimationFrame.bind(window)
+    const all = []
+    R.holds = []
     const step = () => {
-      if (R.on && R.frames.at(-1).some(([k]) => k === 'submit')) left--
-      if (!left) { R.on = false; return done() }
-      if (!R.on || R.frames.at(-1).length) R.frames.push([])
+      const f = R.frames.at(-1)
+      if (R.on && f?.canvas) all.push(f)
+      if (all.length === many) { R.on = false; R.frames = all; return done() }
+      R.frames.push([])
       R.on = true
       raf(step)
     }
-    const raf = window.requestAnimationFrame.bind(window)
     raf(step)
   })
   R.pack = async (send) => {
@@ -141,6 +162,12 @@
     }
     const parts = [], fails = []
     const most = 64 << 20
+    const going = new Set()
+    const beside = async (job) => {
+      while (going.size >= 8) await Promise.race(going)
+      const one = job().catch((x) => void fails.push(String(x))).finally(() => going.delete(one))
+      going.add(one)
+    }
     for (const id of order) {
       const e = objects[id]
       if (e.kind === 'buffer') {
@@ -149,8 +176,10 @@
         if (o.usage & U.MAP_READ) continue
         for (let at = 0; at < o.size; at += most) {
           const n = Math.min(most, o.size - at)
-          const bytes = await back(Math.ceil(n / 4) * 4, (c, b) => c.copyBufferToBuffer(o, at, b, 0, Math.floor(n / 4) * 4)).catch((x) => void fails.push(id + ' ' + x))
-          if (bytes) await keep(id, { at }, bytes)
+          await beside(async () => {
+            const bytes = await back(Math.ceil(n / 4) * 4, (c, b) => c.copyBufferToBuffer(o, at, b, 0, Math.floor(n / 4) * 4)).catch((x) => void fails.push(id + ' ' + x))
+            if (bytes) await keep(id, { at }, bytes)
+          })
         }
       } else if (e.kind === 'texture') {
         const o = byId(id)
@@ -163,30 +192,33 @@
           const wide = Math.ceil(w / bw), high = Math.ceil(h / bh)
           const row = Math.ceil((wide * size) / 256) * 256
           const deep = o.dimension === '3d' ? Math.max(1, o.depthOrArrayLayers >> mip) : o.depthOrArrayLayers
-          const lines = Math.max(1, Math.floor(most / row))
+          const lines = /depth/.test(o.format) ? high : Math.max(1, Math.floor(most / row))
           for (let z = 0; z < deep; z++)
             for (let y = 0; y < high; y += lines) {
               const n = Math.min(lines, high - y)
-              if (/depth/.test(o.format) && (y || n < high)) { fails.push(id + ' large depth'); continue }
-              const bytes = await back(row * n, (c, b) =>
+              await beside(async () => {
+const bytes = await back(row * n, (c, b) =>
                 c.copyTextureToBuffer(
                   { texture: o, mipLevel: mip, origin: [0, y * bh, z], aspect: /depth/.test(o.format) ? 'depth-only' : 'all' },
                   { buffer: b, bytesPerRow: row, rowsPerImage: n },
                   [/depth/.test(o.format) ? w : wide * bw, /depth/.test(o.format) ? h : n * bh, 1]),
               ).catch((x) => void fails.push(id + ' ' + x))
-              if (!bytes) continue
+              if (!bytes) return
               const tight = new Uint8Array(wide * size * n)
               for (let r = 0; r < n; r++) tight.set(bytes.subarray(r * row, r * row + wide * size), r * wide * size)
               await keep(id, { mip, z, y: y * bh, row: wide * size, size: [wide * bw, n * bh] }, tight)
+              })
             }
         }
       }
     }
     async function keep(id, where, bytes) {
       if (!bytes.some((x) => x)) return
-      const n = parts.push({ id, ...where, bytes: bytes.length }) - 1
-      await send('part-' + n, bytes)
+      const from = +(await send('all', bytes))
+      parts.push({ id, ...where, bytes: bytes.length, from })
     }
+    await Promise.all(going)
+    parts.sort((a, b) => a.from - b.from)
     const at = []
     let all = 0
     for (const x of data) (at.push([all, x.length]), (all += x.length))
@@ -196,25 +228,25 @@
     const dev = made.get(d).args[0]
     const limits = {}
     for (const k in d.limits) limits[k] = d.limits[k]
-    const { width, height } = R.shown
+    const { width, height } = R.kept
+    const holds = R.holds
+    R.holds = undefined
+    for (const go of holds) go()
     await send('frame.json', new TextEncoder().encode(JSON.stringify({ features: dev.requiredFeatures, limits, objects, order, frames, at, parts, fails, canvas: { width, height, format: R.config.format, usage: R.config.usage, alphaMode: R.config.alphaMode, colorSpace: R.config.colorSpace } })))
     return { objects: order.length, parts: parts.length, MB: parts.reduce((s, p) => s + p.bytes, 0) / 1e6, fails: fails.slice(0, 40), kinds: order.reduce((s, id) => ((s[objects[id].kind] = (s[objects[id].kind] ?? 0) + 1), s), {}) }
   }
   const hold = new Map()
   const old = made.set.bind(made)
-  // By number, for reading back. Weak, so that nothing stays longer than the page keeps it.
-  made.set = (o, m) => { if (m.kind === 'buffer' || m.kind === 'texture') hold.set(m.id, new WeakRef(o)); delete m.o; return old(o, m) }
-  const byId = (id) => hold.get(id)?.deref()
+  // By number, for reading back.
+  made.set = (o, m) => { if (m.kind === 'buffer' || m.kind === 'texture') hold.set(m.id, o); delete m.o; return old(o, m) }
+  const byId = (id) => hold.get(id)
   /** The picture on the canvas, as this very task has left it. */
   R.picture = async () => {
-    const t = R.shown, d = R.device, row = Math.ceil((t.width * 4) / 256) * 256
-    const b = d.createBuffer({ size: row * t.height, usage: U.MAP_READ | U.COPY_DST })
-    const e = d.createCommandEncoder()
-    e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [t.width, t.height])
-    d.queue.submit([e.finish()])
+    const { b, row, width, height } = R.kept
     await b.mapAsync(GPUMapMode.READ)
-    const out = new Uint8Array(4 * t.width * t.height), from = new Uint8Array(b.getMappedRange())
-    for (let y = 0; y < t.height; y++) out.set(from.subarray(y * row, y * row + 4 * t.width), 4 * t.width * y)
-    return { width: t.width, height: t.height, bytes: out }
+    const out = new Uint8Array(4 * width * height), from = new Uint8Array(b.getMappedRange())
+    for (let y = 0; y < height; y++) out.set(from.subarray(y * row, y * row + 4 * width), 4 * width * y)
+    b.unmap()
+    return { width, height, bytes: out }
   }
 })()
