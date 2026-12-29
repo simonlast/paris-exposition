@@ -984,15 +984,15 @@ export function limogesGarden() {
     for (let v = v0; v < v1; v += 0.07) {
       const t = Math.abs((2 * (v - v0)) / (v1 - v0) - 1)
       const w = side * v + 0.04 * (r() - 0.5),
-        u = u0 + 0.62 * t ** 3.6 + 0.05 * (r() - 0.5)
+        u = u0 + 0.62 * t ** 3.6 + 0.035 * (r() - 0.5)
       if (r() < 0.04 || !clear(u, w)) continue
       row.push({
         x: u,
         y: 0.035,
         z: w,
-        // A hand high and wide, and ragged: A47895S shows them stand up from the grass.
-        size: 0.56 + 0.26 * r(),
-        height: 0.7 + 0.4 * r(),
+        // Narrow ribbons a hand high, with twice as much grass between them (A45563S, A47895S).
+        size: 0.38 + 0.18 * r(),
+        height: 0.56 + 0.26 * r(),
         turn: 6.3 * r(),
         colour: [0xf3f0a8, 0xe6e79a, 0xfaf3b4][Math.floor(3 * r())],
       })
@@ -1055,10 +1055,10 @@ export function limogesGarden() {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
-      // A broad ball: the sprigs stand up and add a hand above it. A47895S, A45563S.
-      profile.push([0.265 * Math.sin(a) ** 0.8, 1.37 - 0.155 * Math.cos(a)])
+      // Laurel in a ball broader than high: the sprigs stand up and add a hand above it. A47895S, A45563S.
+      profile.push([0.325 * Math.sin(a) ** 0.8, 1.35 - 0.13 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.05, 'baySprig')
+    shorn(u, 0.04, v, profile, 0.05, true)
   }
   // Leaves over the pot by the café's door.
   grow(
