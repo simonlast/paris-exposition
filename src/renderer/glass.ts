@@ -68,7 +68,7 @@ const outlived = 0.5
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
-const pace = { mirror: 4, street: 2, crowded: 8, landing: 6 }
+const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
@@ -848,6 +848,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     box: T.Box2
     pixels: number
     must: boolean
+    /** It is large and silvered, and what it holds only lags behind the eye. */
+    turn: boolean
     /** How far its picture is off, in pixels or so. */
     wrong: number
     parts: T.Box2[]
@@ -857,7 +859,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // The half of a picture of the street that is drawn in this frame.
     half: number | undefined,
     // Frames since the last small mirror, and since the last picture of the street.
-    since = { mirror: 0, street: 0, landing: 0 },
+    since = { mirror: 0, street: 0, landing: 0, silver: 0 },
     left = false
   const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
@@ -871,6 +873,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     half = undefined
     since.mirror++
     since.street++
+    since.silver++
     const { width, height } = renderer.domElement
     const from = place.setFromMatrixPosition(eye.matrixWorld).clone(),
       lens = eye.projectionMatrix.elements
@@ -975,6 +978,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         small,
         box: part,
         pixels: w * h,
+        // Its picture only lags. Drawn all at every step, two signs took 1.9 ms of each frame.
+        turn: !rests && !still && silver && kept && panes.every((p) => s.shows.has(p)),
         must: still || !small || (!fresh && across > plain[glassy]),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
@@ -983,7 +988,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     }
     const byNeed = (a: Job, b: Job) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5
     const waiting = jobs.filter((j) => !j.must).sort(byNeed)
-    const large = jobs.filter((j) => j.must).sort(byNeed)
+    // Silvered ones take turns, the one that is furthest off first.
+    const [worst] = jobs.filter((j) => j.turn).sort(byNeed)
+    const silver = since.silver >= pace.silver ? worst : undefined
+    if (silver) since.silver = 0
+    const large = jobs.filter((j) => j.must && (!j.turn || j === silver)).sort(byNeed)
     const must = large.slice(0, still ? Infinity : atOnce)
     // Until its turn comes a large one shows the street where it has nothing of its own.
     for (const { s, panes } of large.slice(must.length))
