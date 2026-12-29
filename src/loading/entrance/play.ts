@@ -1,18 +1,28 @@
 import { cardOf } from './card.ts'
+export { seenBy } from './eye.ts'
+export { eyeAt } from './stand.ts'
 import type { Done, Entrance, Pictured, Raw, Work } from './entrance.ts'
 
-/** Loads the entrance and draws it on a canvas. `tell` hears of each step. */
+/**
+ * Loads the entrance and draws it on a canvas. `tell` hears of each step. A tool may `change` what
+ * the card is told.
+ */
 export async function play(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   { url, files }: { url: (name: string) => string; files: (name: string) => string },
   tell: (what: string) => void = () => {},
-  { most = 16, hands = Math.min(8, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)) } = {},
+  {
+    most = 16,
+    hands = Math.min(8, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)),
+    change = (_: Entrance) => {},
+  } = {},
 ) {
   const unzipped = async (name: string) =>
     new Response((await fetch(url(name))).body!.pipeThrough(new DecompressionStream('gzip')))
   const numbers = unzipped('entrance.data.gz').then((r) => r.arrayBuffer())
   const asked = navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
   const told: Entrance = await (await unzipped('entrance.json.gz')).json()
+  change(told)
   tell('told')
   const work: Work[] = told.groups.map(([from, many], group) => ({
     ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },

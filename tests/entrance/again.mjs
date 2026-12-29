@@ -2,35 +2,19 @@
 // eye of the record and for others: drawn for real, in software or on the card.
 //   node tests/entrance/again.mjs [--gpu]
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { seenBy } from '../../src/loading/entrance/eye.ts'
+import { around, written } from '../../tools/entrance/around.mjs'
+import { openBrowser } from '../../tools/entrance/browser.mjs'
 import { serve } from '../../tools/entrance/serve.mjs'
 import { sheet } from '../marquetry/browser.mjs'
 
 const folder = mkdtempSync(join(tmpdir(), 'entrance-'))
-const onCard = process.argv.includes('--gpu')
-const path = '/opt/pw-browsers/chromium'
-// Software shows a canvas of WebGPU only if all of the browser is drawn that way.
-const browser = await chromium.launch({
-  ...(existsSync(path) ? { executablePath: path } : { channel: 'chromium' }),
-  args: [
-    ...['--enable-unsafe-webgpu', '--ignore-gpu-blocklist'],
-    ...(onCard
-      ? ['--use-angle=metal']
-      : [
-          '--use-angle=swiftshader',
-          '--enable-unsafe-swiftshader',
-          '--use-webgpu-adapter=swiftshader',
-          '--enable-features=Vulkan',
-          '--use-vulkan=swiftshader',
-        ]),
-  ],
-})
+const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-entrance',
   optimizeDeps: { entries: ['tests/entrance/scene.js'] },
@@ -106,6 +90,17 @@ try {
   const [x] = seenBy(lens.eye, lens.eye)('at')
   was.unshift(await seen([x, ...eyes[0].slice(1)]))
   await page.close()
+  // Only what is chosen for one of these eyes.
+  const used = await around(
+    folder,
+    folder,
+    was.map((w) => w.eye),
+  )
+  writeFileSync(join(folder, 'used.bin'), written(used))
+  console.log(
+    `${used.map((b) => b.reduce((n, w) => n + w.toString(2).replaceAll('0', '').length, 0)).join(' copies, ')} pieces used`,
+  )
+  tool('tools/entrance/pack.mjs', folder, folder, `--used=${join(folder, 'used.bin')}`)
   const { url } = await serve(folder, folder)
   const other = await browser.newPage()
   hears(other)

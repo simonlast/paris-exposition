@@ -82,7 +82,9 @@ const drawnAnew = (id) => {
  * With `--whole` it stays in.
  */
 const madeAnew = new Set()
-if (!process.argv.includes('--whole')) {
+/** The buffers of all copies and of all pieces, as the step that chooses names them. */
+const tables = new Map()
+{
   const see = (commands, state) => {
     for (const [name, args, inner] of commands) {
       if (inner) see(inner, { groups: [] })
@@ -91,11 +93,16 @@ if (!process.argv.includes('--whole')) {
       else if (name.startsWith('dispatch')) {
         const { compute } = objects[state.pipeline].args[0]
         const { code } = objects[compute.module.$].args[0]
-        for (const [, group, binding, name] of code.matchAll(
-          /@group\((\d+)\)\s*@binding\((\d+)\)\s*var<storage,\s*read_write>\s*(\w+)/g,
+        for (const [, group, binding, access, name] of code.matchAll(
+          /@group\((\d+)\)\s*@binding\((\d+)\)\s*var<storage,\s*(read|read_write)>\s*(\w+)/g,
         )) {
           const entry = objects[state.groups[group]].args[0].entries.find((e) => e.binding === +binding)
-          if (entry && lists.includes(name)) madeAnew.add(entry.resource.buffer.$)
+          if (!entry) continue
+          const { $: id } = entry.resource.buffer
+          if (access === 'read') {
+            if (/read_write>\s*seen/.test(code) && ['copies', 'pieces'].includes(name))
+              tables.set(id, name)
+          } else if (lists.includes(name) && !process.argv.includes('--whole')) madeAnew.add(id)
         }
       }
     }
@@ -103,6 +110,31 @@ if (!process.argv.includes('--whole')) {
   const lists = ['seen', 'work', 'rows']
   for (const [name, args] of record.frames.at(-1))
     if (name === 'submit') for (const id of args) see(objects[id].cmds, { groups: [] })
+}
+/**
+ * What is never chosen around the entrance (around.mjs) is laid aside: a copy without a size, and a
+ * piece whose ball is in no view. Both are passed over, and take no room when zipped.
+ */
+const used = process.argv.find((a) => a.startsWith('--used='))
+const aside = new Map()
+if (used) {
+  const file = readFileSync(used.slice(7))
+  const words = new Uint32Array(file.buffer.slice(file.byteOffset, file.byteOffset + file.length))
+  const [many] = words
+  const bits = { copies: words.subarray(1, 1 + many), pieces: words.subarray(1 + many) }
+  for (const [id, name] of tables) aside.set(id, { each: name === 'copies' ? 64 : 32, bits: bits[name] })
+}
+const nowhere = new Uint8Array(Float32Array.of(0, 0, 0, -1e9, 0, 0, 0, 0).buffer)
+function laid(part, bytes) {
+  const { each, bits } = aside.get(part.id) ?? {}
+  if (!each) return bytes
+  for (let i = 0; i < bytes.length / each; i++) {
+    const n = part.at / each + i
+    if ((bits[n >> 5] >>> (n & 31)) & 1) continue
+    bytes.fill(0, i * each, (i + 1) * each)
+    if (each === 32) bytes.set(nowhere, i * each)
+  }
+  return bytes
 }
 /** Only the rows of a picture, or the stretches of a buffer, in which there is anything. A new one is all nought. */
 function* filled(put, bytes) {
@@ -158,7 +190,7 @@ for (const part of record.parts) {
   }
   if (madeAnew.has(part.id)) continue
   const { zip: _, from: __, bytes: ___, ...put } = part
-  for (const [bytes, own] of filled(put, bytesOf(part))) {
+  for (const [bytes, own] of filled(put, laid(part, bytesOf(part)))) {
     const how = writtenOf(own, bytes)
     const packed = how ? write(bytes, how) : bytes
     puts.push({ ...own, ...(how && { how }), in: [groups.length, open.many, packed.length] })
