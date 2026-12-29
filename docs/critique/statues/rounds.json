@@ -56,10 +56,17 @@
     "animal": true
   },
   "alpes-grapes": {
-    "shape": "18fb49890365e185",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
+    "shape": "e994f0e97406219f",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "16: the flanks of arm, hair and drapery towards the wall look combed; blank eyes, a mitten of a hand and feet without toes, as before",
+    "date": "2026-12-29",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "18fb49890365e185",
+      "bad": 2.5
+    },
     "ratios": {
       "plate": "A46198",
       "head": [
@@ -71,8 +78,15 @@
         18
       ]
     },
-    "date": "2026-12-23",
-    "before": "18fb49890365e185"
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
@@ -104,13 +118,13 @@
     }
   },
   "asie-dragon": {
-    "shape": "c58efe3c0866d9e8",
+    "shape": "a7a59abf61ebcef8",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: soft foliage without a carved edge",
-    "date": "2026-12-23",
+    "worst": "15: the square blocks of the border have lost their edges, and pale triangles float between the studs",
+    "date": "2026-12-29",
     "instead": {
-      "shape": "e07fbdb02b8025b9",
+      "shape": "c58efe3c0866d9e8",
       "bad": 3
     }
   },
@@ -646,6 +660,24 @@
       "bad": 3.5
     }
   },
+  "court-door-right": {
+    "shape": "d48b255ffb7b134c",
+    "excepted": "d48b255ffb7b134c",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: stone too even, without grain, streaks or dirt in the hollows; bundle behind the legs with a straight outline and a flat top, the plate shows larger irregular clumps; legs too slender for the plate's one heavy column; near upper arm a smooth tube; long neck off centre. Clearly better than an empty plinth: pose, scale, profile, face, hair, torso, back and feet hold. A first critic gave the shape before it 2.5 too",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
   "court-door-woman": {
     "shape": "4a0567f3fed04aa2",
     "excepted": "4a0567f3fed04aa2",
@@ -691,24 +723,106 @@
     "date": "2026-12-22",
     "animal": true
   },
-  "court-garland": {
-    "shape": "ba82e42906dd87ee",
+  "court-garden-left": {
+    "shape": "49365e0c46c4352b",
     "verdict": "fail",
+    "excepted": "49365e0c46c4352b",
+    "bad": 2,
+    "worst": "second critic, 29 December: jagged bright specks along the sunlit thigh and drapery, feet like roots, the hand at the waist a mitten, soft cloth on the lower legs, crisp face on a softer body. Clearly better than an empty plinth: pose, outline, face, hair, back and drapery hold. A first critic gave the shape before it 3",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "yes",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garden-middle": {
+    "shape": "a59ee3341435cd6e",
+    "verdict": "fail",
+    "excepted": "a59ee3341435cd6e",
+    "bad": 2,
+    "worst": "second critic, 29 December: shins melt into a web, ragged feet, bright jagged edge at forearm and hip, mitten hands, plain cloak sides; the plate's head tilts more, with fuller hair. Clearly better than an empty plinth: pose, tapering outline, torso, cloak folds hold. A first critic gave the shape before it 2.5",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garden-right": {
+    "shape": "548fe70adef4812e",
+    "verdict": "fail",
+    "excepted": "548fe70adef4812e",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: dark holes between neck and raised hand, right arm an ear-like flap, chest modelled on one side only, stub feet, blank face from afar. Clearly better than an empty plinth: hip sway, head, hair, belly, back folds hold. A first critic gave the shape before it 3",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garland": {
+    "shape": "bcc57fb33d7e07b5",
+    "excepted": "bcc57fb33d7e07b5",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: head too upright with a sharp fringe, the raised hand a lump among the roses, garland thin and wormy, near leg a long tube, small breasts and bare stone without grain. Better than an empty plinth: outline, pose and mass hold at a walker's distance. A first critic gave 3",
+    "date": "2026-12-29",
     "human": true,
     "ratios": {
       "plate": "A47965S",
       "head": [
-        14.4,
-        14.3
+        13.6,
+        14
       ],
       "headWidth": [
-        12.9,
-        13.3
+        12.1,
+        12.6
       ]
     },
-    "bad": 3.5,
-    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
-    "date": "2026-12-22"
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-trunk": {
+    "shape": "b6cdbbc136da6645",
+    "excepted": "b6cdbbc136da6645",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: ragged flank where she meets the trunk, a thin sliver behind the near knee, bark still a little wormy, near arm a straight post with a shapeless hand, crown like a mushroom from behind. Better than an empty plinth: outline, front, face, chest and belly hold. A first critic gave the shape before it 2",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",

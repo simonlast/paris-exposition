@@ -57,8 +57,8 @@ test('The scene opens with full pictures only where they show, or where that can
   t.after(() => delete globalThis.createImageBitmap)
   const sent = []
   const renderer = {
-    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
-    state: {},
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}), generateMipmap() {} }),
+    state: { bindTexture() {} },
     properties: new WeakMap(),
     initTexture: (map) => sent.push(map),
     ...targets,
@@ -191,8 +191,8 @@ test('A full picture goes to the texture that took over its small one, not besid
   t.after(() => delete globalThis.createImageBitmap)
   const sent = []
   const renderer = {
-    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
-    state: {},
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}), generateMipmap() {} }),
+    state: { bindTexture() {} },
     properties: { get: () => ({}) },
     initTexture: (map) => sent.push(map),
     ...targets,
@@ -240,8 +240,8 @@ test('Of many pictures that come at once, few are unpacked at a time', async (t)
   }
   t.after(() => delete globalThis.createImageBitmap)
   const renderer = {
-    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
-    state: {},
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}), generateMipmap() {} }),
+    state: { bindTexture() {} },
     properties: { get: () => ({}) },
     initTexture: (map) => map.onUpdate?.(),
     ...targets,
@@ -386,8 +386,8 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
   t.after(() => delete globalThis.createImageBitmap)
   const renderer = {
-    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
-    state: {},
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}), generateMipmap() {} }),
+    state: { bindTexture() {} },
     properties: { get: () => ({}) },
     initTexture() {},
     ...targets,
@@ -437,8 +437,8 @@ test('The door does not wait for full pictures that are covered or behind the vi
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
   t.after(() => delete globalThis.createImageBitmap)
   const renderer = {
-    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
-    state: {},
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}), generateMipmap() {} }),
+    state: { bindTexture() {} },
     properties: { get: () => ({}) },
     initTexture() {},
     ...targets,

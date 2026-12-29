@@ -5,7 +5,7 @@ import { statements } from '../../src/marquetry/blend.ts'
 import { leaner } from '../../src/marquetry/dots.ts'
 import { preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 import { standKind } from '../../src/marquetry/stands.ts'
-import { add, blendOf, fitted, parts, renamed, write } from './lay.ts'
+import { add, blendOf, fitted, parts, renamed, reworded, write } from './lay.ts'
 
 const oneEach = (lines) =>
   lines.flatMap((line) => {
@@ -87,14 +87,13 @@ const asPicture = (name) => name + 'Picture'
 function withPictures(lines, names) {
   let deep = 0,
     own = new Set()
-  return lines.map((line) => {
-    // What a function is given goes by its own name there.
+  // What a function is given goes by its own name there.
+  const given = lines.map((line) => {
     if (!deep) own = new Set([...line.matchAll(/\bsampler\w+ (\w+)[,)]/g)].map(([, name]) => name))
     deep += (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0)
-    return line.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) =>
-      names.has(word) && !own.has(word) ? asPicture(word) : word,
-    )
+    return own
   })
+  return reworded(lines, (word, i) => (names.has(word) && !given[i].has(word) ? asPicture(word) : word))
 }
 const count = (lines, what) => lines.filter((line) => what.test(line)).length
 /** Pictures in the dots, numbers from corner to dot, and attributes. */

@@ -175,7 +175,7 @@ export type Ribbed = {
 // Dark sheets with a rib at every joint, thin at the eaves.
 export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Ribbed) {
   const dark = 0x7a7973,
-    thick = 0.09
+    thick = 0.06
   const stops = [from, from - hip, to + hip, to, ...turns].sort((a, b) => b - a)
   const seams: number[] = [from]
   for (let i = 1; i < stops.length; i++) {
@@ -208,7 +208,7 @@ export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Rib
         roll(f, v(q, z1), v(b, z1), 0.03)
       if (b > full - 2 || a > full - 2) {
         // Thin edge and its underside.
-        f.use('metal', 0x3b352f)
+        f.use('metal', 0x1c1b1a)
         flip([s * a, y, z0], [s * b, y, z1], v(b, z1), v(a, z0))
         const wall = Math.min(a, b) - 0.9
         flip([s * wall, y, z0], [s * wall, y, z1], [s * b, y, z1], [s * a, y, z0])
@@ -223,11 +223,12 @@ export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Rib
       for (let x = 0.31; x < w - 0.1; x += 0.62)
         roll(
           f,
-          [s * x, top(x, z), z],
+          // Not to the very edge, which A45691 shows as one thin dark line.
+          [s * x, top(x, z + d * 0.12), z + d * 0.12],
           [s * x, y + thick + (rise * (full - x)) / full, z + d * hip * (1 - x / full)],
           0.03,
         )
-      f.use('metal', 0x3b352f)
+      f.use('metal', 0x1c1b1a)
       f.box((s * w) / 2, y, z + d * 0.02, w, thick, 0.04)
       f.box((s * w) / 2, y - 0.01, z + d * 0.5, w, 0.02, 1)
     }

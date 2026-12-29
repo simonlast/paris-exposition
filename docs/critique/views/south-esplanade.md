@@ -2033,7 +2033,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick
 6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
 
-**Next:** The two figures on the lawn, the one right of the door and those in the far bed are missing. The woman left of the door stands (A47983).
+**Next:** The figures in the far bed are missing. Those beside the door stand (A47983).
 
 ## A47973
 

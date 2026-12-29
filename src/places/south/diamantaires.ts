@@ -522,7 +522,16 @@ function domeGlass(side: number, shaded: boolean) {
         }
       }
   }
-  return fuse(...parts)
+  return shaded ? behindLight(fuse(...parts)) : fuse(...parts)
+}
+// Panes and bars on the sides away from the sun take no shadow. Their normals lean to the sky, so
+// they would be asked for one, and get their own: torn strips and rows of dots that swapped with
+// each step. A47963 shows the glass even from edge to edge.
+export const evenly = 'frosted glass behind the light'
+function behindLight(g: T.BufferGeometry) {
+  g.setAttribute('uv', new T.BufferAttribute(new Float32Array(2 * g.attributes.position.count), 2))
+  g.name = evenly
+  return g
 }
 // Slim glazing bars with a line of grey putty on either side. Seen against the
 // sky, on the sides away from the sun, they draw the facets in grey, as in A47963.
@@ -556,7 +565,11 @@ function domeRibs(shaded: boolean) {
         n.setXYZ(i, v.x, v.y, v.z)
       }
     }
-  // Cornice under the glass.
+  return shaded ? behindLight(fuse(...parts)) : fuse(...parts)
+}
+// Cornice under the glass.
+function domeCornice() {
+  const parts: T.BufferGeometry[] = []
   const s = Math.tan(eighth / 2)
   for (const [r, y, h] of [
     [3.44, 4.96, 0.05],
@@ -727,6 +740,7 @@ function pavilion() {
       const shaded = k > 0 && k < 5
       whole('glass' + (k % 2) + shaded, () => domeGlass(k % 2, shaded))
       whole('ribs' + shaded, () => domeRibs(shaded))
+      whole('cornice', domeCornice)
       whole('hood', hoodFrame)
       whole('hood-glass', hoodGlass)
       whole('ground', () => ground(outline).translate(0, 0, wall))

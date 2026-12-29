@@ -185,16 +185,19 @@ function sweden(x: number, z: number, pad: number) {
     return true
   // Basin, urn, bronze, benches, tubs and the row of geraniums.
   return (
-    box(x, z, -2.33, 2.19, 2.7, 15.06, pad - 0.12) ||
-    box(x, z, -0.9, 0.56, 15.84, 18.06, pad - 0.15) ||
+    box(x, z, -2.45, 2.36, 2.55, 14.97, pad - 0.12) ||
+    box(x, z, -1.01, 0.59, 16.06, 17.46, pad - 0.15) ||
     box(x, z, 7.5, 8.15, 1.7, 2.35, pad - 0.15) ||
     box(x, z, 7.5, 8.05, 8.3, 14.6, pad - 0.15) ||
     box(x, z, 7.75, 9.95, -3.25, -2.65, pad - 0.15) ||
-    Math.hypot(x - 5.24, z - 21.65) < 0.38 + pad ||
+    Math.hypot(x - 5.24, z - 21.2) < 0.41 + pad ||
     Math.hypot(x - 4.84, z - 10.5) < 0.13 + pad ||
-    Math.hypot(x + 5, z - 21.65) < 0.38 + pad ||
-    (box(x, z, -5.22, -4.82, 3.3, 14.8, pad - 0.2) &&
-      [3.5, 5.55, 7.7, 10.1, 12.7, 14.6].some((q) => Math.hypot(x + 5.02, z - q) < 0.2 + pad))
+    box(x, z, 4.32, 4.88, 5.65, 7.51, pad - 0.15) ||
+    Math.hypot(x - 4.41, z - 9.73) < 0.3 + pad ||
+    Math.hypot(x - 4.16, z - 8.9) < 0.26 + pad ||
+    Math.hypot(x + 5, z - 21.2) < 0.41 + pad ||
+    (box(x, z, -4.95, -4.57, 2.4, 14.95, pad - 0.2) &&
+      [2.6, 4.6, 6.95, 9.5, 12.2, 14.75].some((q) => Math.hypot(x + 4.76, z - q) < 0.19 + pad))
   )
 }
 function japan(x: number, z: number, pad: number) {
@@ -375,13 +378,13 @@ export function coursHeight(x: number, z: number) {
     )
   if (Math.abs(p[0]) < 4.8 && p[1] <= polishPlan.court - 1.18 && sill < -0.3) return size.poland * yard
   const [u, v] = swedish(p)
-  if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return size.sweden * 0.52 * ramp(v, 0.7, 1.85)
+  if (Math.abs(u) < 5 && v > -2.1 && v < 1.87) return size.sweden * 0.61 * ramp(v, 0.7, 1.87)
   // The landing on the river side and the steps to the shut door on the avenue.
   if (u < -3.4 && v > -9.4 && v < -3)
-    return size.sweden * 0.32 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
+    return size.sweden * 0.53 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
   // The top step ends before the cauldrons, which stand one lower.
   if (u > 3.4 && v > -8.9 && v < -2.7)
-    return size.sweden * 0.52 * ramp(u, 6.8, 7.7) * (2 / 3 + ramp(Math.abs(v + 5.8), 1.9, 2.1) / 3)
+    return size.sweden * 0.61 * ramp(u, 6.8, 7.7) * (2 / 3 + ramp(Math.abs(v + 5.8), 1.9, 2.1) / 3)
   return 0
 }
 

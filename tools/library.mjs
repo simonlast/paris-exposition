@@ -278,14 +278,13 @@ export function library() {
         !process.env.WITHOUT_FIRST &&
         shadeOf().standsBy !== standers()
       )
-        await new Promise((resolve) => {
+        await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeStands.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
           })
-          child.on('exit', (code) => {
-            if (code !== 0) console.warn('No program stands in for others in this build')
-            resolve()
-          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('No program stands in for others in this build')) : resolve(),
+          )
         })
       const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()

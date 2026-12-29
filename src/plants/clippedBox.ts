@@ -47,7 +47,7 @@ export function clippedBox(
   const { landing, tubs, edging } = sweden
   within(frames.sweden, () => {
     // Close and even, a little wider than its tub. A45526.
-    for (const [x, z] of tubs) shorn(x, 0.58 - landing, z, round(0.37, 0.74), 0.4, false, 0.38)
+    for (const [x, z] of tubs) shorn(x, 0.63 - landing, z, round(0.4, 0.8), 0.43, false, 0.41)
     // The low box edging of the long grass and the path that crosses it. The
     // grass is in swedenGrounds.ts.
     // It stops just past the tub, where the gravel of the path comes in. A45526.

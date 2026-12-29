@@ -18,6 +18,7 @@ import { axis, frames, yard } from '../places/south/courtSites.ts'
 import { court } from '../places/south/gardenSites.ts'
 import { well } from '../places/south/guevrekianPlan.ts'
 import { clichyCourt, clichyFloor } from './clichyFloor.ts'
+import { parapetStone, parapetWall } from './parapet.ts'
 import { lilies } from '../places/south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from '../places/jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from '../places/outer/plan.ts'
@@ -60,6 +61,7 @@ import {
   groundBox,
   groundForm,
   groundSheet,
+  flagstone,
   quayBox,
   quayForm,
   oval,
@@ -103,8 +105,7 @@ import { roadway } from './layout.ts'
 import { avenueLamps } from '../places/south/avenueLamps.ts'
 
 // The parapets of the quays, weathered grey with the walls below them (A45420S).
-const stone = 0xc9bfac,
-  cream = 0xd2cab8
+const stone = 0xc9bfac
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
@@ -175,10 +176,10 @@ function clichySheet() {
 // Carry the upper parapet around the return rather than across the exit.
 function parapet(a: number, d: number, to: number, edge: number) {
   const width = Math.hypot(to - a, edge - d)
-  const n = Math.ceil(width / 6)
   group(a, 0, d, (Math.atan2(edge - d, to - a) * 180) / Math.PI, () => {
-    box(width / 2, -0.11, 0, width, 1.11, 0.53, stone)
-    for (let j = 0; j < n; j++) box((j * width) / n, -0.1, 0, 0.75, 1.45, 0.75, cream)
+    parapetWall(0, width, -0.11, 1.11)
+    // One stone closes the corner where two runs meet.
+    flagstone(0, -0.11, 0, 0.62, 1.13, 0.62, parapetStone[1])
   })
 }
 
@@ -223,7 +224,7 @@ function southeastLanding() {
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
     floor(run / 2, 1.6, run, 2.85)
   })
-  box(start - 0.72, -0.11, lip, 1.46, 1.11, 0.53, stone)
+  parapetWall(start - 1.45, start + 0.01, -0.11, 1.11, lip)
   parapet(start, lip, turn, ledge)
   parapet(turn, ledge, step, ledge)
   parapet(start - 0.4, back, end, back)
@@ -347,9 +348,8 @@ function southwestLanding() {
   // Cut courses in the shade of the trees, below a projecting cap (A45420S).
   quayBox(middle, -6.5, back - 0.02, width, 6.5, 0.2, 0xa9a294)
   box(middle, -0.29, back - 0.12, width, 0.29, 0.4, stone)
-  box(middle, 0, back, width, 1, 0.53, stone)
-  box(start, 0, back / 2, 0.53, 1, back, stone)
-  for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
+  parapetWall(middle - width / 2, middle + width / 2, 0, 1, back)
+  group(start, 0, 0, 90, () => parapetWall(0, back - 0.27, 0, 1))
 }
 
 // The low platform west of the bridge: its worn edge, the street wall behind
@@ -377,15 +377,13 @@ function westPlatform() {
   quayBox((start + end) / 2, -9, -back - 0.4, end - start, 9, 1.46, 0xb9a482)
   // The street ends in a return beside the Pont des Invalides.
   quayBox(start - 0.4, -9, -back / 2, 1.46, 9, back, 0xb9a482)
-  box(start, 0, -back / 2, 0.53, 1, back, stone)
+  group(start, 0, -back, 90, () => parapetWall(0.27, back, 0, 1))
   // The parapet gives way to the landward block of La Corne d’Or.
   for (const [a, b] of [
     [start, -117.6],
     [-101.6, end],
-  ]) {
-    box((a + b) / 2, 0, -back, b - a, 1, 0.53, stone)
-    for (let x = a; x <= b; x += 8) box(x, 0, -back, 0.75, 1.35, 0.75, cream)
-  }
+  ])
+    parapetWall(a, b, 0, 1, -back)
   for (const z of [-13.2, -17.1])
     for (const side of both) {
       box((start - 75) / 2, -5.99, z + side * 0.72, -75 - start, 0.03, 0.07, 0x6f6a64)
@@ -593,10 +591,8 @@ export function* landscape(
         // It opens for the bridge to plot 55.
         const from = houseBridge.to,
           to = -26.4
-        box(from + 0.3, 0, depth, 0.75, 1.35, 0.75, cream)
         box((from + to) / 2, -0.29, depth - 0.1, to - from, 0.29, 0.4, stone)
-        box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
-        for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
+        parapetWall(from, to, 0, 1, depth)
       } else {
         // West of the bridge the bank steps down to a lower quay behind the French village.
         const [quayWest, quayEast] = lowerQuayRun
@@ -675,7 +671,7 @@ export function* landscape(
           [-860.2, park[0]],
           [bridgeEnd, start],
         ])
-          box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
+          parapetWall(a, b, 0, 1)
       else
         // Open for the roads over the Pont de l'Alma and the Pont des Invalides, up to the bridges' own parapets.
         for (const [a, b] of [
@@ -684,18 +680,9 @@ export function* landscape(
           [lowerQuayRun[1], -244.6],
           [-227.1, start],
         ])
-          box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
+          parapetWall(a, b, 0, 1)
       const last = s > 0 ? turn : farBank.start
-      if (last > end) box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
-      for (let i = -870; i < turn; i += 8) {
-        if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
-        if (s > 0 && i > park[0] && i < park[1]) continue
-        if (i > 0 && i < end) continue
-        if (i < -861) continue
-        if (s < 0 && i > farBank.start) continue
-        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
-          box(i, 0, 0, 0.75, 1.35, 0.75, cream)
-      }
+      if (last > end) parapetWall(end, last, 0, 1)
     })
     for (const k of both) {
       group(133 * k, 0, s * 56 + banks(133 * k), -5.71059, () => {

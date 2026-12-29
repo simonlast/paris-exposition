@@ -695,7 +695,7 @@ export async function world(
   probe?.begin('pictures to the card', gl)
   if (over && joined) await sendAhead(renderer, scene)
   probe?.mark?.('first pictures sent')
-  let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
+  let [prepareRest]: [((made?: () => void) => Promise<void>) | undefined, ...unknown[]] = await ready
   probe?.mark?.('programs ready')
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
@@ -717,7 +717,7 @@ export async function world(
   const late = lateShapes(camera, 4, async () => {
     await library?.free()
     // Until a photograph's first picture is drawn the camera still stands where it was.
-    const wanted = () => (shown ? allLate : !!stills && [...unfetched].some(closeBy))
+    const wanted = () => (shown && allLate) || (!!stills && [...unfetched].some(closeBy))
     while (!wanted()) await new Promise((done) => setTimeout(done, 100))
   })
   const inTurn = (list: Late[]) => {
@@ -736,7 +736,10 @@ export async function world(
         const { show, patience } = one
         unfetched.add(one)
         unplaced.add(one)
-        Object.defineProperty(one, 'patience', { get: () => (shown ? patience : 0) })
+        // Whoever stands and looks sees the change in any case, so it comes at once and not two seconds later.
+        Object.defineProperty(one, 'patience', {
+          get: () => (shown && patience === undefined ? undefined : 0),
+        })
         one.show = () => {
           unplaced.delete(one)
           show()
@@ -798,6 +801,9 @@ export async function world(
   }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
+  // Whether its shaders are. Pictures follow one a frame, two hundred of them for whoever comes back and
+  // has all shapes at once. A pool doesn't wait for those with its true mirror, or it shows stripes for 8 s.
+  let making = arriving
   // Whether the page doesn't know yet what only photographs need. To draw one now would hold it for as
   // long as the card makes that, so it waits, and the page stays alive.
   let unprepared = !!(over && opening)
@@ -871,7 +877,7 @@ export async function world(
       frustum,
       light,
       still,
-      busy: arriving || !!joined?.landing(),
+      busy: making || !!joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
@@ -1032,8 +1038,8 @@ export async function world(
         ? 1
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
-          : ratioFor(w, h, devicePixelRatio, still, stage)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
+          : ratioFor(w, h, devicePixelRatio, true)
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -1209,7 +1215,11 @@ export async function world(
     // Nor does a basin stir in a picture that is only drawn ahead.
     if (!rehearses) stirWaves(renderer, seconds, frustum, !!lens, hidden)
     // What stands round the nearest pools, for the water to mirror. Those begin with pictures that are fetched.
-    if (!probe?.withoutMirrors && !rehearses && (moved || relit || poolsLeft)) {
+    if (
+      !probe?.withoutMirrors &&
+      !rehearses &&
+      (moved || relit || poolsLeft || aroundPools.came({ eye: camera, frustum, hidden }))
+    ) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens || !!v.rested, seconds, hidden)
@@ -1342,10 +1352,14 @@ export async function world(
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (rehearses) return
     if (prepareRest)
-      void prepareRest()
+      void prepareRest(() => {
+        making = false
+        probe?.mark?.('other programs ready')
+      })
         .catch((e) => console.warn(e))
         .finally(() => {
-          arriving = false
+          arriving = making = false
+          probe?.mark?.('other pictures sent')
           renewWindows()
           if (over)
             void risen
@@ -1535,8 +1549,14 @@ export async function world(
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
+  // The relief of the ground is a third of the picture for whoever has just come in, so it waits only for the
+  // shapes in view and not for all that could still get finer, which took up to ten seconds.
+  const inView = () => Promise.race([library?.whole, new Promise((done) => setTimeout(done, 3000))])
   void finishes.groundMaps
-    .sharpen(() => seesAll().then(setFree))
+    .sharpen(() => {
+      void seesAll().then(setFree)
+      return inView()
+    })
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
     .finally(setFree)
@@ -1553,6 +1573,8 @@ export async function world(
     const quiet = () => performance.now() - movedAt > 1000 && !joined?.landing()
     setTimeout(() => clearUp(quiet), 10_000)
   })
+  // The statues close by come as soon as the shapes in view are there. The others wait for `sendRest`.
+  if (opening) void inView().then(setStatues)
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up

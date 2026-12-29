@@ -70,6 +70,15 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 // Those who read, each with shapes of its own.
 let readers: MessagePort[] = []
 let share: ReturnType<typeof sharer>
+// Where the shapes begin that the first file has only a gap for, until its other half is there.
+const missing = new Set<number>()
+let noGaps = () => {}
+const filled = new Promise<void>((done) => (noGaps = done))
+/** The head of a shape. A late one is zeros until then, and a reader keeps for good what it was given. */
+async function headOf(where: Where) {
+  if (missing.has(where[0])) await filled
+  return (await library!).at(where).head
+}
 // Steps that are being read, by their number.
 const under = new Map<number, () => void>()
 async function serve(port: MessagePort, need: Need) {
@@ -89,7 +98,7 @@ async function serve(port: MessagePort, need: Need) {
   try {
     const bytes =
       'head' in need
-        ? new Uint8Array(all.at(need.head).head.buffer)
+        ? new Uint8Array((await headOf(need.head)).buffer)
         : 'block' in need
           ? await all.block(need.file, need.block)
           : await all.at(need.where).source(need.from, need.to)
@@ -225,7 +234,7 @@ async function press(id: number) {
   const [shape, step] = asked.get(id)!
   const all = await library!
   const where = places.get(shape)!
-  const { at, begin, step: takes } = readPieces(all.at(where).head)
+  const { at, begin, step: takes } = readPieces(await headOf(where))
   const stepAt = (i: number) => begin.findIndex((_, s) => i < begin[s + 1])
   // It is written against the simpler steps, which the reader may not have any more.
   const needed = new Set([step])
@@ -363,6 +372,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('first' in data) {
     halves = begun(data.first)
     const { all, late, room } = halves
+    for (const start of late) missing.add(start)
     begin(all)
     const copy = all.slice()
     return post({ opened: copy, late, room }, [copy.buffer])
@@ -370,6 +380,8 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('half' in data) {
     // The library reads the same bytes, so nobody else has to be told.
     halves!.fill(data.half)
+    missing.clear()
+    noGaps()
     const copy = halves!.all.slice()
     halves = undefined
     return post({ filled: copy }, [copy.buffer])
