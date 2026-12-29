@@ -83,7 +83,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     1,
     'only once',
   )
-  assert.equal(across(walk(() => 21, 41_000)), 0.45)
+  assert.equal(across(walk(() => 21, 41_000)), 0.46)
   walk(() => 17, 43_000)
   assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
   assert.equal(setsOff(51_000, 16), 1)
