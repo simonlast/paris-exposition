@@ -203,7 +203,8 @@ function kerb(f: Form, a: XYZ, b: XYZ) {
 // The fences of the park along the lawns, as sharp on the plate as any thing in it: bright wires that
 // cross in lozenges to a rail at 28 cm, close in round hoops over it, and are held by thin flat posts.
 function hoops(f: Form) {
-  const line = (p: readonly P[], ground: (x: number, z: number) => number, pitch = 0.105) => {
+  const line = (p: readonly P[], ground: (x: number, z: number) => number, thick = 1) => {
+    const pitch = 0.105
     for (let i = 1; i < p.length; i++) {
       const [a, b] = [p[i - 1], p[i]]
       const long = hypot(b[0] - a[0], b[1] - a[1]),
@@ -223,7 +224,7 @@ function hoops(f: Form) {
               const w = (PI * j) / 7
               return at(k + 1 - cos(w), 0.285 + tall * sin(w))
             }),
-            0.0032,
+            0.0032 * thick,
             4,
           )
         for (const [from, to] of [
@@ -234,15 +235,15 @@ function hoops(f: Form) {
           const cut = (q: number) => Math.max(0, Math.min(n, q))
           const y = (q: number) => 0.02 + (0.265 * (q - from)) / (to - from)
           const [u, v] = [cut(from), cut(to)]
-          if (abs(u - v) > 0.2) f.bar(at(u, y(u)), at(v, y(v)), 0.0042, 0.0042)
+          if (abs(u - v) > 0.2) f.bar(at(u, y(u)), at(v, y(v)), 0.0042 * thick, 0.0042 * thick)
         }
       }
-      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.0045, 0.0045)
+      for (const y of [0.285, 0.05]) f.bar(at(0, y), at(n, y), 0.0045 * thick, 0.0045 * thick)
       f.use('metal', 0x8d8b7e)
       const posts = Math.max(1, Math.round(long / 1.7))
       for (let k = i > 1 ? 1 : 0; k <= posts; k++) {
         const [x, y, z] = at((k / posts) * n, 0)
-        f.box(x, y - 0.05, z, 0.022, 0.42, 0.012, 0.002)
+        f.box(x, y - 0.05, z, 0.022 * thick, 0.42, 0.012, 0.002)
       }
     }
   }
@@ -278,6 +279,8 @@ function hoops(f: Form) {
       [r[0] - 0.1, r[1] + 0.11],
     ],
     () => -0.1,
+    // Of these wires the plate shows no more than a breath before the walk.
+    0.6,
   )
 }
 
