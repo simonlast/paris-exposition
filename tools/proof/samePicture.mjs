@@ -10,7 +10,7 @@ import { chromium } from 'playwright'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
 const url = option('url', 'https://simonlast.org/paris-exposition/'), out = option('out', '.test/same')
-const only = option('only')?.split(','), switches = JSON.parse(option('switches', '{}')), swap = option('swap')?.split('=>')
+const only = option('only')?.split(','), switches = JSON.parse(option('switches', '{}')), swaps = process.argv.filter((a) => a.startsWith('--swap=')).map((a) => a.slice(7).split('=>'))
 const places = {
   pool: '#5,60.0513,511.5421,1.62,293.6904,-8,0,-1,explore', // Simon, 29 December
   moser: '#0,183.6,-182.9,1.62,268,-6,0',
@@ -30,11 +30,16 @@ const page = await browser.newPage({ viewport: { width: 1512, height: 982 }, dev
 page.setDefaultTimeout(400000)
 page.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)))
 page.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text().slice(0, 200)))
-if (swap)
+if (swaps.length)
   await page.route(/\.js(\?|$)/, async (route) => {
     const answer = await route.fetch(), text = await answer.text()
-    if (text.includes(swap[0])) console.log('swapped in', route.request().url().split('/').pop())
-    await route.fulfill({ response: answer, body: text.replaceAll(swap[0], swap[1]) })
+    let body = text
+    for (const [was, now] of swaps)
+      if (body.includes(was)) {
+        console.log('swapped', body.split(was).length - 1, 'times in', route.request().url().split('/').pop(), was.slice(0, 50))
+        body = body.replaceAll(was, () => now)
+      }
+    await route.fulfill({ response: answer, body })
   })
 await page.addInitScript((switches) => {
   if (Object.keys(switches).length) window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {}, ...switches }
