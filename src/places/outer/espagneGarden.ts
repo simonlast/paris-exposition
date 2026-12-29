@@ -30,6 +30,9 @@ const hydrangeas = [
   [9.75, -0.9, 0.62, 0.42],
   [10.2, -1.5, 0.45, 0.36],
   [1.2, -11.9, 0.45, 0.42],
+  // In flower at the corner of the west wall, at the end of the hedge (plate II-75).
+  [-7.95, -1.25, 0.42, 0.5],
+  [-7.9, -0.55, 0.42, 0.46],
 ] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
@@ -104,9 +107,9 @@ function hedges(f: Form) {
   // A low bed of broad leaves along the west wing and round its corner, a clipped cube
   // by the young tree, and the same planting west of the steps (RP-F-2012-96-156).
   for (const [x, z, rx, rz, h] of [
-    [-9.0, -1.0, 0.75, 1.5, 0.34],
-    [-8.9, 0.9, 0.95, 0.75, 0.32],
-    [-7.4, 1.3, 1.0, 0.55, 0.3],
+    [-8.05, -0.9, 0.6, 0.8, 0.34],
+    [-8.1, 0.1, 0.6, 0.6, 0.34],
+    [-7.5, 0.65, 0.95, 0.55, 0.32],
     [-3.6, 1.0, 1.25, 0.55, 0.36],
   ])
     shrub(f, {
@@ -123,8 +126,8 @@ function hedges(f: Form) {
       colours: broad,
     })
   shrub(f, {
-    x: -6.75,
-    z: 1.95,
+    x: -6.95,
+    z: 1.4,
     rx: 0.36,
     rz: 0.36,
     h: 0.42,
@@ -521,13 +524,25 @@ export function espagneGarden() {
   // Geraniums that hang from the terraces, and thin climbers by the balconies.
   for (const s of [-1, 1]) {
     group(s * 7.05, 0, -0.93, s * 90, () =>
-      ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.4, drop: 0.45, flowers: 'salmon', bloom: 0.25 }),
+      ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.52, drop: 0.45, flowers: 'salmon', bloom: 0.35 }),
     )
     group(s * 7.05, 0, -1.9, s * 90, () =>
-      ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.36, drop: 0.4, flowers: 'salmon', bloom: 0.2 }),
+      ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.48, drop: 0.4, flowers: 'salmon', bloom: 0.3 }),
     )
     climber(s * 4.35, 5.3, -0.16, 0.4, 2.4, 0.4)
   }
+  // Dark climbers up both sides of the openings on the west terrace, thickest at the one by the
+  // front (plate II-75; thin still in RP-F-2012-96-156).
+  for (const [z, thick, high] of [
+    [-0.93, 0.95, 2.1],
+    [-1.9, 0.6, 1.1],
+  ])
+    group(-7.12, 0, z, -90, () => {
+      climber(-0.32, 5.3, 0, 0.36, high, thick)
+      climber(0.34, 5.3, 0, 0.34, 0.8 * high, thick)
+    })
+  // Clipped along the foot of the west wall, from the steps to the flowers (plate II-75).
+  privetHedge(-half - 0.3, -4.55, -1.75, 0.42, 0.5)
   for (const [x, z, r, y] of bays)
     shorn(
       x,

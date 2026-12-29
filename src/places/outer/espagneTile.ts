@@ -448,6 +448,8 @@ export function shaft(
   colours: number[],
   drums: number | readonly number[],
   flutes = 12,
+  // One even tone from end to end, its ridges no paler than the rest (the terraces in A45634S).
+  calm = false,
 ) {
   const w = (y: number) => r * (1 - (0.14 * (y - from)) / (to - from))
   // Hollow flutes that meet in narrow rounded ridges. The normals follow the hollows.
@@ -472,12 +474,15 @@ export function shaft(
       : drums
   for (let j = 0; j + 1 < beds.length; j++) {
     const [a, b] = [beds[j] + 0.0035, beds[j + 1] - 0.0035]
-    const base = new Color(colours[j % colours.length]).multiplyScalar(f.vary(0.09))
+    const base = new Color(colours[calm ? 0 : j % colours.length]).multiplyScalar(
+      f.vary(calm ? 0.02 : 0.09),
+    )
     f.use('glaze', 0xffffff)
     // Glaze runs thin and pale on the ridges and pools dark in the hollows.
     const tint = (k: number): XYZ => {
       const t = (k - 0.915) / 0.085,
-        m = 0.7 + 0.35 * t + 0.3 * t ** 8
+        m = calm ? 0.88 + 0.14 * t : 0.7 + 0.35 * t + 0.3 * t ** 8
+      if (calm) return [base.r * m, base.g * m, base.b * m]
       return [base.r * m + 0.03 * t ** 8, base.g * m + 0.035 * t ** 8, base.b * m + 0.035 * t ** 8]
     }
     for (let i = 0; i < n; i++) {
@@ -487,7 +492,8 @@ export function shaft(
       f.tri(A, B, C, [p.nn, q.nn, q.nn], undefined, [tint(p.k), tint(q.k), tint(q.k)])
       f.tri(A, C, D, [p.nn, q.nn, p.nn], undefined, [tint(p.k), tint(q.k), tint(p.k)])
     }
-    f.use('plaster', 0xb9b8ae)
+    if (calm) f.use('plaster', colours[0], 0.9)
+    else f.use('plaster', 0xb9b8ae)
     f.lathe(
       x,
       z,
