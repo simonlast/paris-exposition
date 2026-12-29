@@ -1517,10 +1517,14 @@ function lateBorder(n: number) {
           continue
         }
         const back = (off - 0.26) / 0.4
-        lots.lowLeaves.push(at(off, 1.1, 1 + 0.9 * back))
+        // Dark leaves stand up between the flowers to two thirds of their height.
+        lots.lowLeaves.push(
+          { ...at(off, 1.1, 1 + 0.9 * back), shade: 0.15 },
+          { ...at(off + 0.06, 1.2, 1.7 + 1.3 * back), shade: 0.3 },
+        )
         // Each colour of the spires stands in a drift some four plants long.
         const drift = Math.sin(3.7 * t + 1.9 * n + (turned ? 2 : 0)) + 0.7 * (r() - 0.5)
-        if (r() < 0.55 + 0.25 * back)
+        if (r() < 0.42 + 0.22 * back)
           lots.snapdragon.push({
             ...at(off, 0.95, 1.05 + 0.75 * back),
             colour: from(spires[drift > 0.35 ? 0 : drift > -0.4 ? 1 : 2]),
@@ -1669,7 +1673,7 @@ function planted(n: number) {
           turn: 6.28 * roll(),
           tilt: new T.Vector3(lean + 0.6 * (u + v), 1, 0.5 * (roll() - 0.5) + 0.6 * (v - u)).normalize(),
           colour: [0xd8b4ad, 0xc98f8b, 0xe3cfc8][i % 3],
-          shade: 0.1 + 0.2 * roll(),
+          shade: 0.28 + 0.2 * roll(),
         }
       }),
     )

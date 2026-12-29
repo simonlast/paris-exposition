@@ -687,9 +687,15 @@ function walls(glazed = false) {
     // To the height of a man the render is sunk by a finger's width, with slim round ribs left
     // standing in it. The large scan of A45500 shows the ribs as thin bright lines in the sun, and
     // in the shade as hairlines under a dashed one, all of one white. Rafter ends under the eaves.
-    const deep = 0.028,
-      step = 0.143
+    const step = 0.143
+    // On the wing towards the garden they are bolder, and the hollows between them see less of the sky.
     const sunk = (from: number, to: number, z: number, top: number, left: number, right: number) => {
+      const wing = z === front,
+        deep = wing ? 0.05 : 0.028,
+        half = wing ? 0.03 : 0.024
+      parts.push(
+        slab((from + to) / 2, 0.1, z + s * 0.001, to - from, 1.78, 0.008, wing ? 0xc6c4be : 0xe3e1da),
+      )
       const coat = (x0: number, x1: number, y0: number, y1: number) =>
         parts.push(slab((x0 + x1) / 2, y0, z + s * (deep / 2), x1 - x0, y1 - y0, deep, plaster))
       coat(from, to, 1.88, top)
@@ -705,7 +711,7 @@ function walls(glazed = false) {
             1,
             (u, v): V3 => {
               const q = Math.PI * (s > 0 ? 1 - u : u)
-              return [x + 0.024 * Math.cos(q), 0.1 + 1.78 * v, z + s * (deep * Math.sin(q))]
+              return [x + half * Math.cos(q), 0.1 + 1.78 * v, z + s * (deep * Math.sin(q))]
             },
             () => plaster,
           ),
@@ -873,16 +879,18 @@ export function house() {
   grow(
     'plume',
     [
-      [-20.37, 344.62, 1.6],
-      [-26.02, 344.62, 1.55],
-    ].map(([x, z, h]) => ({
+      [-20.37, 344.62, 1.95],
+      [-20.33, 344.6, 1.7],
+      [-26.02, 344.62, 1.85],
+      [-26.05, 344.6, 1.6],
+    ].map(([x, z, h], i) => ({
       x,
       y: -0.03,
       z,
-      size: h / 5.2,
+      size: h / 6.4,
       height: h / 6,
-      turn: 5 * x,
-      shade: 0.25,
+      turn: 5 * x + 1.3 * i,
+      shade: 0.32,
     })),
   )
   for (let x = -21.2; x < -18.6; x += 0.8)
