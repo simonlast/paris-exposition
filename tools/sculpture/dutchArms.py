@@ -6,7 +6,7 @@ museum's 2,000 pixel scan of A45414S: colour and relief of each block on a small
 import base64, sys
 import cv2, numpy as np
 
-W, H = 18, 28
+W, H = 30, 48
 scan = cv2.imread(sys.argv[1])
 # Corners of each block, outer left, outer right, inner right, inner left, on two enlarged crops.
 top = [
@@ -33,7 +33,10 @@ def read(corners, w, h, up=0.0, side=0.0):
     to = np.float32([(0, 0), (w * k, 0), (w * k, h * k), (0, h * k)])
     m = cv2.getPerspectiveTransform(np.float32(corners), to)
     flat = cv2.warpPerspective(scan, m, (w * k, h * k), flags=cv2.INTER_CUBIC)
-    return cv2.resize(flat, (w, h), interpolation=cv2.INTER_AREA)[:, :, ::-1]
+    small = cv2.resize(flat, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    # Sharpened a little: the scan is softer than the carving.
+    small += 0.7 * (small - cv2.GaussianBlur(small, (0, 0), 1.6))
+    return np.clip(small, 0, 255)[:, :, ::-1]
 
 
 def line(name, sheets):

@@ -13,9 +13,10 @@ import { dice } from '../../kit/southKit.ts'
 // A45413S and A45414S. The free-standing entrance wall further west is on no
 // photograph we have, so it is left out.
 export const clay = 0x876f5f
+const deepClay = 0x84654c
 const paleClay = 0xc8b798
 // Read off A45414S beside the white stone of the figures.
-const rosy = 0xbf9d82
+const rosy = 0xae8868
 const white = 0xdedcd2
 export const slate = 0x5c6a80
 const slab = 0xa4b0c8
@@ -231,7 +232,7 @@ function grounds(f: Form) {
 
 function walls(f: Form) {
   const { wall, sill, box, floor, porch } = holland
-  f.use('raked', clay)
+  f.use('raked', deepClay)
   for (const s of [-1, 1]) {
     const m = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a])
     // Front, up to the glass, and its return along the side.
@@ -265,7 +266,7 @@ function walls(f: Form) {
     }
     for (let k = 0; k < 5; k++) f.box(s * x, 2.965 + 0.33 * k, -5, 0.05, 0.03, 8.9)
     f.box(s * foot, 2.705, -5, 0.05, 0.03, 8.9)
-    f.use('raked', clay)
+    f.use('raked', deepClay)
   }
   // Threshold and floor of the porch.
   f.use('stone', 0x8d8f90)
@@ -906,11 +907,11 @@ function carved(
   }
   const point = (i: number, j: number) =>
     put((i / (W - 1) - 0.5) * wide, high * (1 - j / (H - 1)), j === 0 ? 0 : out(i, j))
-  // The sun of the photograph is taken out of the hollows by half; ours shades them again.
+  // The hollows keep the dark of the photograph: at this size they read as the drawing of the arms.
   const paint = (i: number, j: number): XYZ => {
     const [r, g, b] = texel(i, j)
-    const lift = 0.86 * Math.max(0.05, g) ** -0.12
-    return [0.93 * r * lift, 0.9 * g * lift, 0.92 * b * lift]
+    const lift = 0.72 * Math.max(0.05, g) ** 0.06
+    return [0.95 * r * lift, 0.9 * g * lift, 0.88 * b * lift]
   }
   const normal = (i: number, j: number) => {
     const at = (a: number, b: number) =>

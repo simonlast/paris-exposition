@@ -107,14 +107,21 @@ const shades = `
       lime=diffuseColor.rgb*tone.x;
     }
     diffuseColor.rgb=mix(fired,lime,joint);
-    // The Dutch raked out their level joints and struck the upright ones flush, so a wall is ruled
-    // with dark lines, however far off (A45414S).
+    // Dutch brick, laid by hand: buff mortar flush in the upright joints and thin along the
+    // beds, with a broken line of shade under each course and a hole here and there (A45414S).
     if(tone.x<0.){
-      float ruled=mix(1.-smoothstep(.0045-.5*wide,.0075+.5*wide,edge.y+.004*rough.x),.21,smoothstep(.018,.045,wide));
-      float upright=mix(1.-smoothstep(.0025-.5*wide,.0055+.5*wide,edge.x),.03,smoothstep(.008,.026,wide));
-      joint=ruled;
-      fired=mix(dye,fired,.7)*mix(vec3(.95,.98,1.1),vec3(1.06,1.,.88),kiln.y);
-      diffuseColor.rgb=mix(mix(fired,lime*1.5,.55*upright),lime*vec3(.6,.52,.46),ruled);
+      float torn=.5+3.*rough.x,far=smoothstep(.018,.045,wide);
+      float under=part.y>.5?edge.y:.055;
+      float upright=mix(1.-smoothstep(.004-.5*wide,.007+.5*wide,edge.x+.006*rough.x),.055,smoothstep(.02,.05,wide));
+      float level=mix(1.-smoothstep(.004-.5*wide,.007+.5*wide,edge.y+.004*rough.x),.2,far);
+      float shade=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,under),.11,far)*mix(clamp(.35+.9*torn+.5*(kiln.z-.5),.2,1.),.7,far);
+      float hole=smoothstep(.9,.97,fract(kiln.w*7.3+kiln.x*3.1))*near*step(part.x,.34)*(1.-smoothstep(.006,.014,under));
+      joint=max(upright,level);
+      fired=dye*(.73+.4*kiln.x)*mix(vec3(.94,.96,1.1),vec3(1.06,1.,.88),kiln.y)*(1.+1.5*rough.x);
+      fired*=mix(1.,.72,smoothstep(.86,.98,kiln.w)*near);
+      vec3 buff=vec3(.4,.335,.255);
+      diffuseColor.rgb=mix(fired,buff,max(upright*.9,level*.68));
+      diffuseColor.rgb*=1.-.62*max(shade,hole);
     }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
