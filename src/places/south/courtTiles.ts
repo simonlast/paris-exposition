@@ -18,11 +18,11 @@ const corner = 54
 
 type Kind = 'band' | 'dark' | 'margin' | 'field' | 'pale'
 const tones: Record<Kind, number> = {
-  band: 0xcfc8b9,
-  pale: 0xd2cbbc,
-  margin: 0xc2b9a9,
-  field: 0xb3a999,
-  dark: 0x9c9181,
+  band: 0xe0d5c2,
+  pale: 0xe2d8c6,
+  margin: 0xd8ccb8,
+  field: 0xcec1ac,
+  dark: 0xb0a28d,
 }
 
 // What lies at a place inside a panel, by its distance in tiles from the line round it.
