@@ -1287,7 +1287,7 @@ function forecourt(f: Form) {
   // swedenGrounds.ts lays the slabs around the basin.
   const top = g + 0.1
   // Basin walls, seen above and through the water: stained dark by it in both photographs.
-  f.use('stone', 0x474539)
+  f.use('stone', 0x2d2c25)
   const [w, d, cx, cz] = [
     pool.right - pool.left,
     pool.far - pool.near,
@@ -1431,8 +1431,9 @@ function forecourt(f: Form) {
   // Two iron vessels stand by the mast. The tub hides the foot of the nearer one, and the nearer
   // one the top of the other, which is therefore only a plain dome. A45526.
   f.use('metal', 0x3a322f)
-  // Both are read from the camera of A45526 on the true ground.
-  const [near, bell, grown] = [[4.41, 9.73] as const, [4.07, 7.43] as const, 1.15]
+  // Both are read from the camera of A45526 on the true ground. The jar hides the foot of the bell, which
+  // A45691 does not show by the bench, so it stands close behind the jar.
+  const [near, bell, grown] = [[4.41, 9.73] as const, [4.16, 8.9] as const, 1.15]
   f.lathe(
     ...near,
     [
