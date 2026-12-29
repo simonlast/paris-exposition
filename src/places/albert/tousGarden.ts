@@ -134,6 +134,7 @@ export function tousGarden() {
       size: 0.46,
       height: 0.48 - 0.05 * i,
       turn: 1.7 * i,
+      shade: 0.6,
     })),
   )
   for (const [x, z] of others) {
