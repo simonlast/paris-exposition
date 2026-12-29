@@ -767,19 +767,19 @@
     }
   },
   "court-garland": {
-    "shape": "ac6993e1f9a4afd0",
-    "excepted": "ac6993e1f9a4afd0",
+    "shape": "47690842ce93ad52",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "critic of the fourth version, 29 December: ragged bright edge beside the hanging hand, slivers and a dark gap between thigh and garland, boneless knees, blurred toes, fused fingers, roses deeper than the plate's. Clearly preferred to the version before it, which got 3, and clearly better than an empty plinth",
+    "excepted": "47690842ce93ad52",
+    "bad": 2.5,
+    "worst": "blind critic of the version with shallower roses, 29 December: scattered roses and leaves on a soft ground where the photograph has dense overlapping blooms, waists between the tiers too shallow, ragged dark holes beside the thigh and at the lowered hand, even stone. Slightly preferred to the version before it, which got 3 beside it. Clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
     "parts": {
       "face-neck": "yes",
       "chest": "yes",
       "waist-hips": "yes",
-      "knees": "no",
-      "ankles-feet": "no",
+      "knees": "yes",
+      "ankles-feet": "yes",
       "hands": "no",
       "whole": "yes"
     }
