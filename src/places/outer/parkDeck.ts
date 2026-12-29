@@ -13,7 +13,7 @@ const stone = 0xc9c1b0
 // The stairs are painted a grey green in both photographs.
 const green = 0x8d9384
 const pickets = 0.49
-const rubbleTones = [0xc0b49d, 0xb6aa94, 0xc6baa4, 0xbbaf98, 0xcabea8, 0xafa38c, 0x8a806e]
+const rubbleTones = [0xd8ccb6, 0xb6aa94, 0xe2d8c4, 0xc4b8a2, 0xd2c5ae, 0xafa38c, 0x8a806e]
 export const every = 3.02
 const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
 
@@ -388,10 +388,16 @@ function rubbleBank(f: Form, l: number, r: number) {
   const face = (x: number, y: number) =>
     rough + 0.05 * noise(x * 0.8, y * 1.1) + 0.03 * noise(x * 3.1, y * 3.3) - (0.03 * (y - water)) / 3
   const mortar = aged(0xc9bfab, water, level, 1.05)
-  const size = 0.2
+  const size = 0.15
+  // Pale where the mortar was made good, dark where it has washed out between the stones.
+  const pitted = (x: number, y: number) =>
+    1.02 +
+    0.55 * noise(x * 1.1 + 7, y * 1.6) +
+    0.42 * (noise(x * 5.3, y * 6.1 + 3) - 0.5) -
+    0.16 * hollow(x, y)
   f.use('roughcast', 0x94897a)
   const put = (q: XYZ[]) => {
-    const c = q.map((at) => mortar(at, 0.92 + 0.16 * noise(at[0] * 2.3, at[1] * 2.7)))
+    const c = q.map((at) => mortar(at, pitted(at[0], at[1])))
     f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
     f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
   }
@@ -410,8 +416,8 @@ function rubbleBank(f: Form, l: number, r: number) {
       const t = s / 3
       const y =
         lip(x) +
-        (level + 0.012 - lip(x)) * Math.sin((t * Math.PI) / 2) +
-        (s % 3 ? 0.04 * noise(x * 2.1, s * 5) - 0.02 : 0)
+        (level + 0.012 - lip(x)) * Math.sin((t * Math.PI) / 2) ** 0.55 +
+        (s % 3 ? 0.07 * noise(x * 2.1, s * 5) - 0.05 : 0)
       return [x, y, face(x, lip(x)) - 0.95 * t + (s ? 0 : 0.03)]
     }
     for (let s = 0; s < 3; s++) put([edge(i, s), edge(i + 1, s), edge(i + 1, s + 1), edge(i, s + 1)])
@@ -423,13 +429,16 @@ function rubbleBank(f: Form, l: number, r: number) {
       const w = 0.12 + 0.3 * f.random() ** 1.4
       const h = Math.min(row * (0.75 + 0.5 * f.random()), 0.34)
       const up = y + 0.09 * (f.random() - 0.4)
-      if (f.random() < 0.35 + 0.9 * noise(x * 0.7 + 4, y * 1.3) && up + h < lip(x + w / 2) - 0.03)
+      if (f.random() < 0.6 + 0.6 * noise(x * 0.7 + 4, y * 1.3) && up + h < lip(x + w / 2) - 0.03)
         flint(f, x + w / 2, up + h / 2, w / 2, h / 2, face)
       x += w + 0.015 + 0.06 * f.random()
     }
     y += row + 0.03
   }
 }
+// Stretches where stones have fallen out of the bank and left dark holes, in rows.
+const hollow = (x: number, y: number) =>
+  Math.min(1, Math.max(0, noise(x * 0.55 + 9, y * 1.4 + 2) * 3.2 - 1.55))
 function flint(
   f: Form,
   x: number,
@@ -442,10 +451,11 @@ function flint(
   const turn = f.random() * 6
   const ring = Array.from({ length: n }, (_, i): [number, number] => {
     const a = turn + ((i + 0.5 * (f.random() - 0.5)) / n) * 2 * Math.PI
-    const k = (0.8 + 0.28 * f.random()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.6
+    const k = (0.72 + 0.42 * f.random()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.6
     return [x + w * k * Math.cos(a), y + h * k * Math.sin(a)]
   })
-  const out = 0.004 + 0.02 * f.random()
+  const gone = f.random() < 0.36 * hollow(x, y)
+  const out = gone ? 0.002 : 0.006 + 0.03 * f.random()
   // Split faces lean a little, each its own way.
   const [sx, sy] = [0.12 * (f.random() - 0.5), 0.12 * (f.random() - 0.5)]
   const base = face(x, y)
@@ -454,7 +464,8 @@ function flint(
     y + (v - y) * t,
     Math.max(base, face(u, v)) + out + sx * (u - x) + sy * (v - y),
   ]
-  f.use('stone', rubbleTones[Math.floor(f.random() * rubbleTones.length)], f.vary(0.12))
+  const tone = rubbleTones[Math.floor(f.random() * rubbleTones.length)]
+  f.use('stone', gone ? 0x564e40 : tone, f.vary(0.16))
   for (let i = 0; i < n; i++) {
     const [a, b] = [ring[i], ring[(i + 1) % n]]
     f.quad([...a, base - 0.03], [...b, base - 0.03], top(b, 0.9), top(a, 0.9))
