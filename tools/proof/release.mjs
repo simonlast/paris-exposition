@@ -250,15 +250,17 @@ async function dark(page) {
 // 2. Film, by flashes.mjs. The live version is filmed once and remembered, as long as it stays the same.
 async function filmed(which) {
   const site = sites[which]
+  const tool = join(import.meta.dirname, 'flashes.mjs')
+  // Films compare only if the same tool made them.
   const version = createHash('sha256')
     .update(await (await fetch(site)).text())
+    .update(readFileSync(tool))
     .digest('hex')
     .slice(0, 12)
   const folder = join(out, 'film', which === 'live' ? `live ${version}` : 'made')
   const file = join(folder, 'flashes.json')
   if (which === 'live' && existsSync(file)) return JSON.parse(readFileSync(file))
   rmSync(folder, { recursive: true, force: true })
-  const tool = join(import.meta.dirname, 'flashes.mjs')
   const child = spawn(process.execPath, [tool, `--url=${site}`, `--out=${folder}`], { stdio: 'inherit' })
   children.add(child)
   const code = await new Promise((done) => child.on('close', done))
