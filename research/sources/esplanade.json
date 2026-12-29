@@ -1214,7 +1214,11 @@
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
    "sculpture/court-garland-shade.webp",
-   "sculpture/court-garland-tone.webp"
+   "sculpture/court-garland-tone.webp",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-trunk-normal.webp",
+   "sculpture/court-trunk-shade.webp",
+   "sculpture/court-trunk-tone.webp"
   ]
  },
  "A47966S": {
@@ -1232,7 +1236,11 @@
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
    "sculpture/court-garland-shade.webp",
-   "sculpture/court-garland-tone.webp"
+   "sculpture/court-garland-tone.webp",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-trunk-normal.webp",
+   "sculpture/court-trunk-shade.webp",
+   "sculpture/court-trunk-tone.webp"
   ]
  },
  "A47973": {
@@ -1403,7 +1411,7 @@
   "link": "https://github.com/naver/anny",
   "licence": "Apache 2.0",
   "colour": false,
-  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925, and the head, left arm and right hand of the woman left of the door of class 7. Also the skull, left hand, right arm and feet of the woman with the garland in the same court.",
+  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925, and the head, left arm and right hand of the woman left of the door of class 7. Also the skull, left hand, right arm and feet of the woman with the garland in the same court, and the arms of the woman with the tree trunk.",
   "supports": [
    "garden-lambert"
   ],
@@ -1411,7 +1419,8 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-woman.bin",
    "sculpture/court-door-woman.bin",
-   "sculpture/court-garland.bin"
+   "sculpture/court-garland.bin",
+   "sculpture/court-trunk.bin"
   ]
  },
  "bernard-danse-marble": {

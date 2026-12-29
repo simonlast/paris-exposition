@@ -627,6 +627,7 @@ export type Site = {
 export const toned = new Set<string>([
   'court-door-woman',
   'court-garland',
+  'court-trunk',
   'bernard-round-left',
   'bernard-round-middle',
   'bernard-round-right',
