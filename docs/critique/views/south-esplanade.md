@@ -4531,7 +4531,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47171.webp" width="300" alt="Photograph A47171"> | <img src="../../docs/critique/pictures/A47171/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47171/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47171/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47171/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47171/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 72 | 73 | 72 | 72 | 72 |
 
-**Next:** The small reliefs along the cornice are missing.
+**Next:** The bronzes in the niches are missing.
 
 ## A47131S
 
@@ -4564,7 +4564,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47165S.webp" width="300" alt="Photograph A47165S"> | <img src="../../docs/critique/pictures/A47165S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47165S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47165S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47165S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47165S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 84 | 83 | 83 | 83 |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** The carving of the cornice is fainter in the photograph.
 
 ## A47170
 
@@ -4575,7 +4575,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../docs/critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
 
-**Next:** The small reliefs along the cornice are missing.
+**Next:** The bronze in the niche is missing.
 
 ## A47208
 
