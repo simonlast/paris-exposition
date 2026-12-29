@@ -128,7 +128,8 @@ export function ridgeTiles(f: Form, a: XYZ, b: XYZ, r = 0.105) {
 // Rows of tile ends in mortar that carry the eave out from the wall, each
 // further out than the one below. The wall face is z = 0 and the top row ends
 // at y = 0. Returns how far the eave stands out.
-export function genoise(f: Form, from: number, to: number, count: number, tone = 1) {
+// With `closed` the tiles are stopped with mortar and each row stands over the joints of the next.
+export function genoise(f: Form, from: number, to: number, count: number, tone = 1, closed = false) {
   const high = 0.125,
     reach = 0.095
   const n = Math.round((to - from) / 0.19),
@@ -140,7 +141,8 @@ export function genoise(f: Form, from: number, to: number, count: number, tone =
     f.use('plaster', mortar, 0.86 * tone)
     f.quad([from, y + high, 0], [from, y + high, out], [to, y + high, out], [to, y + high, 0])
     for (let i = 0; i < n; i++) {
-      const s = from + (i + 0.5) * w
+      const s = from + (i + (closed && j % 2 ? 0.98 : 0.5)) * w
+      if (s + w / 2 > to + 0.01) continue
       f.use('tile', clays[Math.floor(f.random() * clays.length)], 0.92 * tone * f.vary(0.16))
       const at = (k: number, z: number, r: number): XYZ => {
         const a = (k / sides) * Math.PI
@@ -150,6 +152,15 @@ export function genoise(f: Form, from: number, to: number, count: number, tone =
         const r = w / 2 - 0.014
         f.quad(at(k, 0, r), at(k + 1, 0, r), at(k + 1, out, r), at(k, out, r))
         f.quad(at(k, out, r), at(k + 1, out, r), at(k + 1, out, r + 0.014), at(k, out, r + 0.014))
+      }
+      if (closed) {
+        f.use('plaster', mortar, 0.62 * tone * f.vary(0.08))
+        for (let k = 1; k < sides - 1; k++)
+          f.tri(
+            at(0, out - 0.03, w / 2 - 0.014),
+            at(k, out - 0.03, w / 2 - 0.014),
+            at(k + 1, out - 0.03, w / 2 - 0.014),
+          )
       }
       // Mortar above the arch of the tile.
       f.use('plaster', mortar, 0.92 * tone * f.vary(0.05))
