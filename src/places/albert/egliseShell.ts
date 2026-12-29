@@ -383,7 +383,20 @@ function naveWalls(f: Form) {
       } else if (from[1] === porch.back && to[1] === porch.back) {
         // The short wall beside the tower has only a thin coping (A47107, A47985).
         f.use('spatter', lime, 0.9)
-        f.box(w / 2, low - 0.02, -0.02, w + 0.1, 0.09, 0.22, 0.012)
+        // It lies level, just over the tiles, and hides their ends.
+        const rise = (y(0) + y(w)) / 2 + 0.1
+        f.slab(
+          [
+            [0, low],
+            [w, low],
+            [w, rise],
+            [0, rise],
+          ],
+          -0.2,
+          0.2,
+        )
+        const [p, q] = Math.abs(from[0]) > Math.abs(to[0]) ? [-0.07, w] : [0, w + 0.07]
+        f.box((p + q) / 2, rise, -0.08, q - p, 0.085, 0.3, 0.02)
       } else scales(f, w, low + 0.02, 4)
     })
   }
@@ -498,7 +511,7 @@ function roofs(f: Form) {
   const over = 0.16
   const inside = (x: number, z: number) => {
     const ax = Math.abs(x)
-    if (z > -1.2 + over || z < -14.1 - over) return false
+    if (z > porch.back || z < -14.1 - over) return false
     if (z > -2.3 + over || z < -10.9 - over) return ax < (z > -6 ? 3.7 : 2.7) + over
     if (z < -9.8 - over) return ax < 3.7 + over
     return ax < 4.7 + over
@@ -521,7 +534,7 @@ function roofs(f: Form) {
   }
   const plane = (alongX: boolean, s: number) => {
     // alongX: tiles fall in x, on the roof whose ridge runs north and south.
-    for (let c = -14.1 - over; c < (alongX ? -1.2 + over : 4.8 + over); c += pitch)
+    for (let c = -14.1 - over; c < (alongX ? porch.back - 0.12 : 4.8 + over); c += pitch)
       for (let d = 0; d < 9; d += step) {
         const [x, z] = alongX ? [s * d, c] : [c, nave.cross + s * d]
         const [X, Z] = alongX ? [s * (d + step), c] : [c, nave.cross + s * (d + step)]
