@@ -1,5 +1,7 @@
 # The woman left of the door of class 7
 
+The body and head that stand now are newer, see [marble](marble/README.md). They use this one's bundle, vine and arms.
+
 Two photographs, A47983 from her right side (430 pixels high) and A47966S from the front (275 pixels, averaged with its twin A47965S). Run in this order in a work folder with the scans in `dl/`, the results go to `o/`. `solid.py`, `look.py` and `round.py` come from `../woman`.
 
 1. `cams.py`: both cameras from the corners of base and plinth and eight points of the body, within 2 pixels. It also gives the true size of the plinth.
