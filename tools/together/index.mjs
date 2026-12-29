@@ -30,7 +30,7 @@ const tidied = (line) =>
     )
     .join('\n')
 const inStructs = (text, change) => text.replace(/struct\s+\w+\s*\{[^}]*\}/g, change)
-const passes = /(^|;)(\s*)((?:flat|centroid|smooth)\s+)?(in|out)\s+(?=\w+\s+\w+\s*(?:\[[^\]]*\]\s*)?;)/gm
+const passes = /(^|;)(\s*)((?:flat|centroid|smooth)\s+)?(in|out)\s+(?=\w+\s+\w[\w\s,[\]]*;)/gm
 
 const written = (source) =>
   preprocess(source.replace(/^\s*#(?:version|extension)\b.*$/gm, ''), {
@@ -72,17 +72,48 @@ function statementsOf(own, corners) {
       .replace(/struct\s+\w+\s*\{[^}]*\}|(?<![.\w]|attribute vec4 )color\b/g, (all) =>
         all === 'color' ? 'color.xyz' : all,
       )
-  return oneEach(statements(text, new Map(), new Set()).map(tidied))
+  const lines = oneEach(statements(text, new Map(), new Set()).map(tidied))
+  // An attribute that nobody reads would take a place all the same.
+  const words = new Map()
+  for (const line of lines)
+    for (const word of line.match(/[A-Za-z_]\w*/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1)
+  return lines.filter((line) => words.get(/^attribute \w+ (\w+)/.exec(line)?.[1]) !== 1)
+}
+/**
+ * Gives every picture a name that nothing else has: where a number of one finish goes by the name
+ * of a picture of another, nobody could tell them apart (glsl.ts).
+ */
+const asPicture = (name) => name + 'Picture'
+function withPictures(lines, names) {
+  let deep = 0,
+    own = new Set()
+  return lines.map((line) => {
+    // What a function is given goes by its own name there.
+    if (!deep) own = new Set([...line.matchAll(/\bsampler\w+ (\w+)[,)]/g)].map(([, name]) => name))
+    deep += (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0)
+    return line.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) =>
+      names.has(word) && !own.has(word) ? asPicture(word) : word,
+    )
+  })
 }
 const count = (lines, what) => lines.filter((line) => what.test(line)).length
 /** Pictures in the dots, numbers from corner to dot, and attributes. */
 const roomOf = (v, f) => [
   count(f, /^uniform .*sampler/),
   count(f, /^(?:\w+ )*varying /),
-  count(v, /^attribute /),
+  // A matrix takes a place for each of its columns.
+  v.reduce(
+    (sum, line) =>
+      sum +
+      (/^attribute (?:mat([234]))?/
+        .exec(line)
+        ?.slice(1)
+        .map((n) => +(n ?? 1))[0] ?? 0),
+    0,
+  ),
 ]
 // A card has at least so much of each.
-const roomy = [16, 26, 14]
+const roomy = [16, 26, 16]
 
 /**
  * `programs`: the texts of each and the names of its shaders. The dots of one that stands in for
@@ -98,25 +129,31 @@ export function together(programs, { longest = 110000, most = 400 } = {}) {
     // What must be the same for all: where a dot is asked, and what it writes to.
     const centroid = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment)
     const [corners, dots] = leaner(written(vertex), written(fragment), centroid)
-    const v = statementsOf(corners, true),
-      f = statementsOf(dots, false)
+    const both = [statementsOf(corners, true), statementsOf(dots, false)]
+    const pictures = new Set(
+      both.flat().flatMap((line) => /^uniform \w*sampler\w+ (\w+)/.exec(line)?.[1] ?? []),
+    )
+    const [v, f] = both.map((lines) => withPictures(lines, pictures))
     // A dot whose depth some say for themselves would have none with the others.
     const deep = f.some((line) => /\bgl_FragDepth\b/.test(line))
     // Near is 1 where a camera's matrix is seen to place the corners (`turning` in glsl.ts), and
     // far off that only holds if it is so for all.
-    const turns = toVulkan(vertex, fragment).stages[0].includes('bool sees=')
+    const { stages, reflection } = toVulkan(vertex, fragment)
+    const turns = stages[0].includes('bool sees=')
+    // Whoever asks which draw of a list it is can't be drawn one by one, with only what shows.
     const place = [
       centroid,
       deep,
       turns,
+      reflection.lists,
       ...f.filter((line) => /^(?:layout\([^)]*\) ?)?out /.test(line)),
     ].join()
-    known.set(named, { named, v, f, place, centroid, room: roomOf(v, f) })
+    known.set(named, { named, pictures, v, f, place, centroid, room: roomOf(v, f) })
   }
   const list = []
   // The plainest first, and each beside those that it adds least to.
   for (const one of [...known.values()].sort((a, b) => a.f.length - b.f.length)) {
-    const { v, f, place, centroid, room, named } = one
+    const { v, f, place, centroid, room, named, pictures } = one
     const tops = [...blendOf(v).tops, ...blendOf(f).tops]
     let best
     for (const at of list) {
@@ -132,9 +169,10 @@ export function together(programs, { longest = 110000, most = 400 } = {}) {
       if (!dots) continue
       const texts = [write(both), write(dots)]
       if (!texts[0] || !texts[1] || texts[1].length > longest) continue
-      const kinds = [...at.kinds, { named, called, room }]
+      const kinds = [...at.kinds, { named, pictures, called, room }]
       const needs = roomOf(texts[0].split('\n'), texts[1].split('\n'))
-      if (needs.some((n, i) => n > Math.max(roomy[i], ...kinds.map((k) => k.room[i])))) continue
+      if (needs.some((n, i) => n > (i === 2 ? 16 : Math.max(roomy[i], ...kinds.map((k) => k.room[i])))))
+        continue
       const adds = texts[1].length - at.long
       if (!best || adds < best.adds)
         best = { at, adds, to: { v: both, f: dots, kinds, texts, long: texts[1].length } }
@@ -146,7 +184,7 @@ export function together(programs, { longest = 110000, most = 400 } = {}) {
         centroid,
         v: blendOf(v),
         f: blendOf(f),
-        kinds: [{ named, called: new Map(), room }],
+        kinds: [{ named, pictures, called: new Map(), room }],
         long: f.join('\n').length,
       })
   }
@@ -161,8 +199,13 @@ export function together(programs, { longest = 110000, most = 400 } = {}) {
           head('#pragma leaned\n#define varying in') + text(fragment),
         ],
         for: Object.fromEntries(
-          kinds.map(({ named, called }, kind) => {
+          kinds.map(({ named, pictures, called }, kind) => {
             const all = new Map(called)
+            for (const name of pictures) {
+              const own = asPicture(name)
+              all.set(name, all.get(own) ?? own)
+              all.delete(own)
+            }
             all.set('joinedKind', all.get('ownKind') ?? 'ownKind')
             return [named, [kind, Object.fromEntries(all)]]
           }),
