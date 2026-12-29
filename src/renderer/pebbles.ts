@@ -137,7 +137,7 @@ Dusty gravelled(vec2 p,vec2 dx,vec2 dy,float px,vec3 look,vec2 lean,float rough)
   float bed=mix(1.,clamp(lum,.45,1.45),mix(.9,.25,smoothstep(.0015,.006,px)));
   float tone=mix(bed*.86,mix(1.,mix(.6,1.3,q.z),amp),q.w);
   vec3 warm=mix(vec3(1.),mix(vec3(1.03,1.,.95),vec3(.97,1.,1.04),fract(q.z*7.)),amp*q.w);
-  d.colour=dustTone*vec3(1.05,.97,.95)*tone*warm*(.91+.18*trod)*(.95+.1*w3);
+  d.colour=dustTone*vec3(1.02,.98,.95)*tone*warm*(.91+.18*trod)*(.95+.1*w3);
   d.tilt=mix(scan.tilt*rough,q.xy*amp*.65,q.w); d.sun=mix(1.,lit,amp);
   return d;
 }
