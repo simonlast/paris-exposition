@@ -85,6 +85,24 @@ test('one stretched part of a large shape counts, a sliver does not', () => {
   assert.ok(Math.abs(list[3] - flat[3]) < 1e-9 && list[1] < 0.8 * flat[1])
 })
 
+test('faces that show a single dot leave the choice to their neighbours', () => {
+  const g = new T.PlaneGeometry(10, 10, 10, 10)
+  const usual = stretches(g, 'uv')
+  const { uv } = g.attributes
+  const dot = (count) => {
+    for (let i = 0; i < count; i++) uv.setXY(i, 0.6, 0.58)
+    return stretches(g, 'uv')
+  }
+  // Three rows of eleven corners: two rows of faces show one dot, the next is stretched.
+  const [some] = dot(33)
+  assert.ok(some.more > 0.5 * usual[0].more)
+  // Where all do, nobody knows what lies round the dot, and the picture stays whole.
+  assert.deepEqual(
+    dot(uv.count).map(({ across, up, more }) => [across, up, more]),
+    [[0, 0, 0]],
+  )
+})
+
 test('a picture that is asked about again gets the same answer as if nobody had asked before', () => {
   // Numbers that look random and are the same each time.
   let seed = 7

@@ -68,4 +68,4 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 
 Tests of the old renderer, such as `tests/performance.mjs`, `motion.mjs`, `river.mjs`, `reflections.mjs`, `canopy.mjs` and `showcase.mjs`, draw the way before Marquetry. No command runs them, and they go when it goes.
 
-**A crash somebody reports:** ask for `log.html` of the site, opened in the same browser. It holds the last six visits there, with the reason why the card was lost ([src/app/logbook.ts](../src/app/logbook.ts)).
+**A crash somebody reports:** ask for `log.html` of the site, opened in the same browser. It holds the last six visits there, with the reason why the card was lost and the frame rate at each place, slowest first ([src/app/logbook.ts](../src/app/logbook.ts)).

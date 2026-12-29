@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bytesOf, openVisit, watchCard } from '../src/app/logbook.ts'
+import { bytesOf, openVisit, paces, watchCard } from '../src/app/logbook.ts'
 
 const shelfOf = () => {
   const kept = new Map()
@@ -101,4 +101,20 @@ test('it tells what a card holds, what it refuses and why it was lost', async ()
   assert.equal(told.filter((t) => t.includes('no room')).length, 1)
   assert.match(told.at(-1), /CARD LOST, reason "unknown": gone. It held 4 MB/)
   delete globalThis.GPUBuffer
+})
+
+test('the pace tells the slow place first, and what made its pictures late', () => {
+  const pace = paces()
+  const at = (x, gap, held, page = 5, card = 9) => {
+    pace.drew({ x, z: 0, aloft: false, gap, page, held, dots: '10x10' })
+    pace.card(card)
+  }
+  for (let i = 0; i < 50; i++) at(0, 16.7, false)
+  for (let i = 0; i < 50; i++) at(100, 40, i < 35, i < 45 ? 5 : 30, i > 33 && i < 39 ? 30 : 9)
+  const [slow, quick] = pace.text().split('\n')
+  assert.match(slow, /^near 105,0: 25.0 a second over 50 pictures, half up to 50 ms/)
+  assert.match(slow, /late 50 \(card 40, page 5, other 5\), each takes the page 7.5, the card 11.1 ms/)
+  assert.match(quick, /^near 0,0: 59.9 a second .* late 0 /)
+  for (let i = 0; i < 100; i++) at(1000 + 20 * i, 16, false)
+  assert.equal(pace.text().split('\n').length, 30)
 })

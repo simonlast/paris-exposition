@@ -7,6 +7,7 @@ import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light
 import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
+import { formFor, forms as standIns } from '../renderer/standIns.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import {
@@ -583,6 +584,9 @@ const crownOf = (tree: Tree, form: number) =>
 // large as its own. At 0.5 it is as large and in three quarters of it right, for 40 kB a shape.
 const shadowsStay: Everywhere = { outline: 0.3, later: 0.15 }
 const woodStays: Everywhere = { later: 0.5 }
+// The simplest ones stand in for all others that have not come (standIns.ts), so they are there as a whole.
+const stoutStays: Everywhere = { later: 0.05 }
+const stout = 0.05
 // The same buffers with room for attributes of another set of instances.
 function shell(whole: T.BufferGeometry, everywhere: Everywhere) {
   const g = new T.BufferGeometry()
@@ -727,6 +731,8 @@ type Site = {
   block: number
   size: number
   shown: number
+  /** The level whose wood was shown last, or -1. */
+  wood: number
   /** How far away it is if it stands close by, out of the picture. */
   beside: number
   /** A ball that holds all of it, however it bends. */
@@ -790,6 +796,8 @@ type Wish = { ask: CrownAsk; nears: Near[]; held: number[] }
 // than this has leapt. The page then sorts the crowns itself, in haste. The leaves within reach come a
 // few pictures later, and until then the crown still has them all.
 const leap = 3,
+  // From so many times the distance at which it is due, the next finer wood is asked for.
+  soon = 1.5,
   // Trees that come so close are sorted before they are shown by clusters, from 70 m on.
   sortedFrom = 80
 type Left = { blocks: Growth['blocks']; of: Map<Planting, number> }
@@ -866,6 +874,7 @@ export function plantCrowns(
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,
         shown: -1,
+        wood: -1,
         beside: -1,
       }
     })
@@ -933,7 +942,11 @@ export function plantCrowns(
         sites.length,
       )
       if (!limbs.has(wood)) limbs.set(wood, limbsFrom(tree, limb))
-      const stems = new T.InstancedMesh(shell(limbs.get(wood)!, woodStays), bark, sites.length)
+      const stems = new T.InstancedMesh(
+        shell(limbs.get(wood)!, level.wood >= stout ? stoutStays : woodStays),
+        bark,
+        sites.length,
+      )
       const stands = new T.InstancedBufferAttribute(new Float32Array(3 * sites.length), 3)
       stands.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('stand', stands)
@@ -1410,7 +1423,21 @@ export function plantCrowns(
         if (turn - site.clusters.used > keptFor) pages.drop(2 * n + 1)
         // Its wood is asked for before a turn of the head shows it. The card leaves it out until
         // then. Otherwise a tree close by stood without its trunk for a second.
-        const stem = (i: number) => {
+        const stem = (level: number, distance: number) => {
+          const { elements: m } = matrix
+          const away =
+            Math.max(1, Math.hypot(eye.x - m[12], eye.z - m[14], Math.max(0, eye.y - box.max.y))) / m[5]
+          const off = (i: number) => standIns.off(batches[i].stems, away)
+          const i = formFor(level, forPool ? -1 : site.wood, batches.length, off)
+          if (!forPool) site.wood = i
+          // The wood of another level stays until that of this one is there.
+          if (i !== level) {
+            standIns.wish(batches[level].stems, away, 1)
+            late = form.rough = true
+          }
+          // Whoever comes closer finds the next one there.
+          if (level && distance < soon * crownLevels[level - 1].to)
+            standIns.wish(batches[level - 1].stems, away, 1 / 4)
           const { stems, stands, slots } = batches[i]
           const slot = counts[i]++
           if (slots[slot] === matrix) return
@@ -1419,7 +1446,11 @@ export function plantCrowns(
           stands.setXYZ(slot, habit, block, tree.radius)
           moved[i] = true
         }
-        if (beside >= 0) stem(crownLevels.findIndex(({ to }) => beside <= to))
+        if (beside >= 0)
+          stem(
+            crownLevels.findIndex(({ to }) => beside <= to),
+            beside,
+          )
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
         const veiled =
@@ -1428,7 +1459,7 @@ export function plantCrowns(
             : 1
         const distance = actual * veiled
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        if (beside < 0) stem(i)
+        if (beside < 0) stem(i, distance)
         const share = Math.fround(crownShare(distance))
         if (row[n * 24 + 16] !== share) {
           row[n * 24 + 16] = share

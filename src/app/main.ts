@@ -396,10 +396,16 @@ let lastTime: number | undefined,
 const pictures = inTime(
   () => draw?.idle(),
   () => (probe?.queued ?? waiting) || Infinity,
+  (ms) => log.card(ms),
 )
+// For the log: whether this picture had to wait for the card, and when the one before was begun. Only
+// pictures that follow each other tell how fast they come.
+let held = false,
+  previous: { began: number; page: number } | undefined
 function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   if (draw && pictures.full(time)) {
+    held = true
     const turn = requestAnimationFrame(frame)
     pictures.then(() => {
       cancelAnimationFrame(turn)
@@ -409,6 +415,9 @@ function frame(time: number) {
   }
   pictures.then(undefined)
   log.picture(time)
+  const began = performance.now(),
+    earlier = previous
+  previous = undefined
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
@@ -450,6 +459,14 @@ function frame(time: number) {
       else {
         draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
         pictures.handed()
+        previous = { began, page: performance.now() - began }
+        if (earlier && news && !matched)
+          log.drew({
+            ...{ x: view.x, z: view.z, aloft: view.y > 3, held },
+            gap: began - earlier.began,
+            page: earlier.page,
+            dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw.part())} % of them drawn`,
+          })
       }
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
@@ -465,6 +482,7 @@ function frame(time: number) {
       renderTime = time
     }
   }
+  held = false
   requestAnimationFrame(frame)
 }
 window.addEventListener('blur', stride.stop)

@@ -366,3 +366,71 @@ test('What very many copies draw too fine does not wait until the card tells of 
     assert.equal(store.gaps(), copies === 1 || !mends || arriving)
   }
 })
+
+// A page three times slower has a third of the pictures, and in each a third of the work gets done.
+// What a view misses once waited for eight seconds behind a large file there.
+async function slowly(t, costs, each) {
+  const { drawn, part } = await open()
+  const { store, shape: other } = await shop()
+  // Fifty shapes whose pieces are all at hand, and one that a view misses far more.
+  const cut = async ({ part: n, from, which }) => readAlone(pieces, which, await part(n), from)
+  const files = []
+  for (let i = 0; i < 50; i++)
+    files.push(await store.add(head.slice(), Object.assign(inMemory.bind(null), { cut })))
+  let asked = 0
+  other.source.steps = undefined
+  other.read = async (s) => (asked++, stepOf(s))
+  store.bringDrawn(0, (shape) => (files.includes(shape) ? drawn.get(7) : undefined))
+  await new Promise((done) => setTimeout(done, 20))
+  // From here on the clock moves only by what is laid in.
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { land } = costs
+  const heard = store.reader.moved
+  store.reader.moved = (...all) => ((now += land), heard?.(...all))
+  const picture = async () => {
+    each?.(store, other)
+    store.load(2e6, 2)
+    now += 80
+    await new Promise((done) => setTimeout(done))
+  }
+  return { store, other, files, picture, asked: () => asked }
+}
+test('What a view misses is asked for and laid in while a large file comes', async (t) => {
+  const { store, other, files, picture, asked } = await slowly(t, { land: 1 }, (store, shape) => {
+    for (const s of rough) store.ask(shape, s, 40)
+  })
+  const wanted = rough.filter((s) => !other.here[s]).length
+  assert.ok(wanted)
+  await picture()
+  assert.equal(asked(), wanted, 'asked for with the first picture')
+  let n = 0
+  while (!rough.every((s) => other.here[s]) && n < 1000) (await picture(), n++)
+  const rest = files.filter((shape) => !all.every((s) => shape.here[s])).length
+  assert.ok(rest > 30, `it came after ${50 - rest} shapes of the file`)
+  // And the file still gets on meanwhile.
+  assert.ok(rest < 50)
+  store.reader = undefined
+})
+test('What waits for its turn is given up only after a while without anybody who misses it', async (t) => {
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 700) shapes.push(await store.add(head.slice(), never))
+  const last = shapes.at(-1)
+  const [s] = rough.filter((s) => !last.here[s])
+  // The line is full with others before its turn comes.
+  for (const shape of shapes.slice(0, -1)) for (const s of all) store.ask(shape, s, 9)
+  store.ask(last, s, 2)
+  const pictures = (n, each) => {
+    for (let i = 0; i < n; i++) (store.load(4e6), (now += each))
+  }
+  // Forty pictures are two thirds of a second, or two seconds where the page is slow.
+  pictures(40, 45)
+  assert.equal(last.state[s], 1)
+  pictures(40, 45)
+  assert.equal(last.state[s], 0)
+  store.reader = undefined
+})
