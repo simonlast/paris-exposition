@@ -18,7 +18,7 @@ const wall = (range.wall - hearth.z) / hearth.size
 
 // A dressed block from its plan outline (x, z, clockwise from above), with
 // the arrises cut back so that every joint shows as a groove.
-function block(f: Form, plan: number[][], y0: number, y1: number, cut = 0.009) {
+function block(f: Form, plan: number[][], y0: number, y1: number, cut = 0.012) {
   const cx = plan.reduce((s, p) => s + p[0], 0) / plan.length,
     cz = plan.reduce((s, p) => s + p[1], 0) / plan.length
   const inner = plan.map(([x, z]) => [
@@ -197,7 +197,7 @@ export function provenceHearth(f: Form) {
     for (let i = 1; i < joints.length; i++) {
       const [a, b] = [joints[i - 1], joints[i]],
         [ya, yb] = [rise(a), rise(b)],
-        c = 0.007
+        c = 0.009
       f.use('gypsum', stone, f.vary(0.035))
       f.slab(
         [
