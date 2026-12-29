@@ -295,7 +295,9 @@ export const bretagne = {
     [0.8, -21.7],
     [0, -20.25],
   ],
-  steps: { first: 3.32, tread: 0.29, rise: 0.15, count: 5 },
+  // Where plate II-60 shows them. There each is 0.2 high, because the ground falls away to the
+  // corner; ours is level.
+  steps: { first: 4.55, tread: 0.35, rise: 0.126, count: 5 },
   porch: {
     near: -7.5,
     far: -13.6,

@@ -32,6 +32,10 @@ A45440, solved on the bakery and the inn, shows the same porch corner from close
 | Eaves of the low rooms | 3.24 |
 | Pitch of the west slope, rise over run | 1.10 |
 | Tops of the stone gables | 9.79 |
+| Casements behind the wall, west front | 0.33 |
+| Arched windows, middle and half width | -5.69, 1.32; -9.2, 1.29; -12.65, 1.28 |
+| Porch steps, edge of the first and tread | 4.55, 0.35 |
+| Front of the parapet, its stone and ends | 1.97; 4.87 to 5.82; 8.42 |
 | Brick piers of the terrace, spacing and height | 1.68, 2.14 |
 
 ## Read and inferred

@@ -54,6 +54,8 @@ const low = {
   C: [14.11, -18.675],
   D: [11.87, -19.93],
 }
+// The floor of the house, at the head of the steps to its front door.
+const sill = bretagne.steps.rise * bretagne.steps.count
 export const outline: P[] = bretagne.walls as unknown as P[]
 
 const stoneColour = (f: Form) => {
@@ -79,10 +81,15 @@ function course(f: Form, from: number, to: number, y = 0.5, h = 0.22) {
   while (x < to - 0.05) {
     let w = 0.42 + 0.75 * f.random()
     if (to - x - w < 0.35) w = to - x
-    const drop = f.random() < 0.14 ? 0.14 : 0.02 * f.random()
+    const drop = f.random() < 0.06 ? 0.1 : 0.02 * f.random()
     block(f, x + w / 2, y - drop, -0.018, w - 0.018, h + drop, 0.1)
     x += w
   }
+}
+// The same where the photographs show each joint.
+function joints(f: Form, at: number[], y = 0.5, h = 0.23) {
+  for (let i = 1; i < at.length; i++)
+    block(f, (at[i - 1] + at[i]) / 2, y, -0.018, at[i] - at[i - 1] - 0.016, h, 0.1)
 }
 function loose(f: Form, at: [number, number, number, number][], colours = granite) {
   for (const [x, y, w, h] of at) block(f, x, y, -0.016, w, h, 0.09, colours)
@@ -166,7 +173,7 @@ function cafe(f: Form, l: number, r: number, b: number, t: number, z: number) {
 // Ledged shutter laid back against the wall, with a hole cut near its head.
 function shutter(f: Form, l: number, b: number, r: number, t: number, round: boolean, z = 0.03) {
   const [x, y] = [(l + r) / 2, t - 0.27]
-  const hole = round ? ellipse(x, y, 0.062, 0.062, 18) : rect(x - 0.1, y - 0.11, x + 0.1, y + 0.11)
+  const hole = round ? ellipse(x, y, 0.075, 0.075, 18) : rect(x - 0.1, y - 0.11, x + 0.1, y + 0.11)
   f.use('plaster', blue)
   // Three boards with a shallow groove between them.
   wall(f, rect(l, b, r, t), z + 0.03, 0.03, [hole])
@@ -184,10 +191,9 @@ function shutter(f: Form, l: number, b: number, r: number, t: number, round: boo
       [x - 0.12, y + 0.13, z - 0.012],
     ] as [XYZ, XYZ, XYZ, XYZ]),
   )
-  // Strap hinges and the stay below.
-  f.use('metal', 0x5a5f6b)
-  for (const h of [b + 0.2, t - 0.12]) f.box(x, h, z + 0.034, r - l - 0.06, 0.03, 0.008, 0.003)
-  f.box(x, b - 0.07, z + 0.02, 0.02, 0.09, 0.03, 0.004)
+  // A board across the foot. No strap or stay shows on any of the photographs.
+  f.use('plaster', blue, 0.95)
+  f.box(x, b, z + 0.036, r - l - 0.004, 0.2, 0.012, 0.003)
 }
 // A half-round gutter between two points, on straps every 60 cm.
 function gutter(f: Form, a: XYZ, b: XYZ, r = 0.075) {
@@ -330,56 +336,58 @@ function chimney(f: Form, x: number, z: number, w: number, d: number, foot: numb
   vents(d, w / 2, -90)
 }
 
+// Measured on A45689S, A47993 and plate II-60 straightened to the wall: three cameras, so the
+// depth of each window is known as well.
 function westFront(f: Form) {
   const windows = [
-    { l: 2.69, r: 4.25, shut: [1.89, 4.95] },
-    { l: 8.98, r: 10.6, shut: [8.21, 11.35] },
+    { l: 2.69, r: 4.25, shut: [1.87, 5.03], over: 3.45 },
+    { l: 9.08, r: 10.6, shut: [8.32, 11.42], over: 9.9 },
   ]
-  const door = rect(5.95, 0.75, 8, 3.2)
+  const door = rect(5.95, sill, 8, 3.2)
   f.use('patchy', cream)
-  wall(f, rect(0, 0, 11.86, 4.85), 0, 0.42, [...windows.map(({ l, r }) => rect(l, 1.5, r, 3.12)), door])
-  for (const { l, r, shut } of windows) {
-    sash(f, [l, 1.5, r, 3.12], -0.16, { rows: 3, curtain: l > 5 ? 0.667 : 0, frame: 0.08 })
+  wall(f, rect(0, 0, 11.86, 4.85), 0, 0.46, [...windows.map(({ l, r }) => rect(l, 1.54, r, 3.13)), door])
+  for (const { l, r, shut, over } of windows) {
+    sash(f, [l, 1.54, r, 3.13], -0.36, { rows: 3, curtain: l > 5 ? 0.667 : 0, frame: 0.075 })
     // A single long stone for the lintel, and a thinner one to sit under the sill.
-    block(f, (l + r) / 2, 3.17, 0.012, r - l + 0.5, 0.46, 0.11)
-    block(f, (l + r) / 2, 1.3, 0.06, r - l + 0.34, 0.17, 0.3)
-    shutter(f, shut[0], 1.55, l - 0.03, 3.14, true)
-    shutter(f, r + 0.03, 1.55, shut[1], 3.14, true)
+    block(f, over, 3.15, 0.012, 2.06, 0.49, 0.11)
+    block(f, over - 0.02, 1.33, 0.06, 1.88, 0.21, 0.3)
+    shutter(f, shut[0], 1.55, l - 0.02, 3.13, true)
+    shutter(f, r + 0.03, 1.55, shut[1], 3.13, true)
   }
-  course(f, 0.72, 3.3)
-  course(f, 8.45, 11.84)
+  joints(f, [0.63, 1.5, 2.28, 2.78, 3.3, 3.65, 4.32, 5.17, 5.93])
+  joints(f, [8.44, 8.85, 9.6, 10.25, 10.52, 11.05])
+  block(f, 11.45, 0.32, -0.018, 0.8, 0.41, 0.12)
   loose(f, [
-    [1.32, 1.62, 0.42, 0.2],
-    [1.15, 0.24, 0.5, 0.17],
-    [9.4, 0.22, 1.1, 0.26],
+    [1.36, 1.51, 0.55, 0.25],
+    [1.98, 0.05, 0.62, 0.25],
+    [11.62, 0, 0.46, 0.27],
   ])
   quoins(f)
 
   // Doorway, a plank door folded back into a dark hall, and the name over it.
-  room(f, [5.95, 0.75, 8, 3.2], -0.42, 1.5)
+  room(f, [5.95, sill, 8, 3.2], -0.46, 1.5)
   f.at(7.86, 0, -0.4, 84, () => {
     f.use('plaster', blue, 0.92)
-    f.box(-0.5, 0.78, 0, 0.9, 2.3, 0.05, 0.006)
+    f.box(-0.5, sill + 0.03, 0, 0.9, 2.42, 0.05, 0.006)
     f.paint(blue)
-    for (const y of [1.0, 1.85, 2.75]) f.box(-0.5, y, 0.03, 0.86, 0.11, 0.03, 0.006)
+    for (const y of [0.9, 1.8, 2.75]) f.box(-0.5, y, 0.03, 0.86, 0.11, 0.03, 0.006)
   })
   // Its name stands on the long lintel, small and close under the tie of the porch (A47993).
   block(f, 6.95, 3.07, 0.012, 3.4, 0.48, 0.12)
   f.use('plaster', 0x2b2a2c)
   letters(f, 'BRETAGNE', 7.14, 3.235, 0.076, 1.3, 0.165, 0.022, 0.04)
 }
-// Granite at the north-west corner, long and short by turns (plate II-60).
+// Granite at the north-west corner, with the course carried round it and a heavy stone at the foot
+// (plate II-60 for both sides, A45689S for the front).
 function quoins(f: Form) {
-  let y = 0.42
-  for (const [h, long] of [
-    [0.36, 0.9],
-    [0.44, 0.56],
-    [0.42, 0.78],
-    [0.36, 0.5],
-  ]) {
-    block(f, long / 2 - 0.03, y, -(1.34 - long) / 2 + 0.03, long, h - 0.02, 1.34 - long)
-    y += h
-  }
+  for (const [y, h, west, north, proud] of [
+    [0, 0.45, 0.78, 0.86, 0.06],
+    [0.46, 0.27, 0.62, 0.77, 0.035],
+    [0.74, 0.37, 0.75, 0.38, 0.03],
+    [1.12, 0.61, 0.44, 0.7, 0.03],
+    [1.74, 0.44, 0.6, 0.42, 0.03],
+  ])
+    block(f, west / 2 - proud, y, proud - north / 2, west, h - 0.012, north)
 }
 
 // Steps climb beside the wall to a landing behind the parapet. The front roof runs
@@ -388,39 +396,42 @@ function porch(f: Form) {
   const { rise, tread, count, first } = bretagne.steps
   const floor = rise * count
   f.use('stone', 0xa5a097)
+  // The first step runs out in front of the carved stone, the others end behind the parapet.
   for (let i = 0; i < count - 1; i++) {
     f.paint(granite[(i * 3) % granite.length], 1.06)
-    f.box(
-      first + i * tread + (4.72 - first - i * tread) / 2,
-      0,
-      0.88,
-      4.72 - first - i * tread,
-      rise * (i + 1),
-      1.72,
-      0.016,
-    )
+    const x = first + i * tread
+    f.box((x + 6.2) / 2, 0, 0.82, 6.2 - x, rise * (i + 1), 1.62, 0.016)
+    if (!i) f.box(x + 0.14, 0, 1.79, 0.28, rise, 0.42, 0.016)
   }
   f.paint(0x9b968c)
-  f.box(6.5, 0, 0.86, 3.6, floor, 1.72, 0.01)
+  f.box(
+    (first + tread * (count - 1) + 8.3) / 2,
+    0,
+    0.82,
+    8.3 - first - tread * (count - 1),
+    floor,
+    1.62,
+    0.01,
+  )
   // Parapet: roughcast, a granite coping and big stones at the corner.
   f.use('patchy', cream)
-  f.box(7.02, 0, 1.9, 2.7, 1.36, 0.34)
-  f.box(8.22, 0, 0.9, 0.34, 1.36, 1.8)
+  f.box(7.02, 0, 1.8, 2.7, 1.27, 0.34)
+  f.box(8.22, 0, 0.85, 0.34, 1.27, 1.7)
   f.use('stone')
-  let x = 5.7
-  for (const w of [0.95, 0.8, 0.98]) {
-    block(f, x + w / 2, 1.35, 1.9, w - 0.012, 0.17, 0.44)
+  let x = 5.78
+  for (const w of [0.76, 1.06, 0.8]) {
+    block(f, x + w / 2, 1.26, 1.8, w - 0.012, 0.23, 0.42)
     x += w
   }
-  block(f, 8.22, 1.35, 0.86, 0.44, 0.17, 1.64)
+  block(f, 8.22, 1.26, 0.8, 0.42, 0.23, 1.54)
+  // Up from the ground: how high, how far along the front and how far back along the side.
   let y = 0
   for (const [h, w, d] of [
-    [0.36, 1.25, 0.5],
-    [0.27, 0.62, 1.05],
-    [0.25, 0.95, 0.55],
-    [0.42, 0.72, 0.8],
+    [0.51, 0.38, 0.88],
+    [0.32, 0.8, 0.43],
+    [0.42, 0.48, 0.72],
   ]) {
-    block(f, 8.42 - w / 2, y, 2.09 - d / 2, w, h - 0.015, d)
+    block(f, 8.42 - w / 2, y, 1.99 - d / 2, w, h - 0.015, d)
     y += h
   }
   carving(f)
@@ -444,7 +455,7 @@ function porch(f: Form) {
     f.bar([x, eave - 0.05, out - 0.02], [x, head - 0.05, 0.34], 0.05, 0.1)
   // Two frames of a post, a tie and a brace, measured on A47993 and A45689S. The tie
   // runs out to the rafter just over the name. The post ends in a collar and a round foot.
-  for (const x of [5.97, 8.3]) {
+  for (const x of [6, 8.32]) {
     f.box(x, 2.1, 0.11, 0.17, 2.3, 0.17, 0.012)
     f.bar([x, 3.45, 0.1], [x, 3.45, 1.36], 0.13, 0.17)
     f.bar([x, 2.3, 0.14], [x, 3.4, 1.26], 0.13, 0.17)
@@ -490,11 +501,11 @@ const carved = {
   tone: Uint8Array.from(atob(relief.tone), (c) => c.charCodeAt(0)),
 }
 function carving(f: Form) {
-  const [l, r, b, t, z] = [4.72, 5.71, 0.1, 1.59, 2.09]
-  block(f, 5.21, 0, 1.83, 1.12, 0.12, 0.6)
+  const [l, r, b, t, z] = [4.87, 5.82, 0.16, 1.61, 1.99]
+  block(f, 5.35, 0, 1.73, 1.02, 0.18, 0.6)
   f.use('stone', 0xb9b2a3)
-  f.box((l + r) / 2, b, 1.82, r - l, t - b, 0.32, 0.02)
-  const [L, R, B, T] = [l + 0.105, l + 0.79, b + 0.09, t - 0.175]
+  f.box((l + r) / 2, b, z - 0.23, r - l, t - b, 0.32, 0.02)
+  const [L, R, B, T] = [l + 0.11, r - 0.11, b + 0.07, t - 0.14]
   rim(f, rect(l, b, r, t), rect(L, B, R, T), z, 0.07)
   const { width: w, height: h, rise, tone } = carved
   const at = (i: number, j: number): XYZ => {
@@ -535,20 +546,20 @@ function carving(f: Form) {
 
 // The long dormer over the porch, under a hipped roof of its own.
 function lucarne(f: Form) {
-  const [l, r, b, t, z] = [5.68, 10.4, 5.11, 6.42, -0.08]
+  const [l, r, b, t, z] = [5.77, 10.47, 5.11, 6.42, -0.08]
   const back = (y: number) => top.z + (top.y - y) / 1.1
   f.use('plaster', blue)
   // Sill board, posts and rail, then the two pairs of casements.
   f.box((l + r) / 2, b - 0.03, z + 0.03, r - l + 0.12, 0.1, 0.24, 0.012)
   f.box((l + r) / 2, b - 0.14, z + 0.06, r - l + 0.3, 0.05, 0.14, 0.008)
-  for (const x of [l + 0.07, (l + r) / 2, r - 0.07])
-    f.box(x, b, z - 0.06, 0.15, t - b + 0.24, 0.16, 0.012)
-  f.box((l + r) / 2, t - 0.06, z - 0.06, r - l, 0.12, 0.15, 0.01)
+  for (const x of [l + 0.1, (l + r) / 2, r - 0.1]) f.box(x, b, z - 0.12, 0.2, t - b + 0.24, 0.28, 0.012)
+  f.box((l + r) / 2, t - 0.14, z - 0.08, r - l - 0.02, 0.2, 0.15, 0.01)
+  f.box((l + r) / 2, b, z - 0.08, r - l - 0.02, 0.21, 0.15, 0.01)
   f.use('roughcast', pale)
   f.box((l + r) / 2, t + 0.06, z - 0.1, r - l, 0.2, 0.1)
   const m = (l + r) / 2
-  sash(f, [l + 0.14, b + 0.07, m - 0.07, t - 0.06], z - 0.05, { rows: 2, cols: 2, dim: 0.7 })
-  sash(f, [m + 0.07, b + 0.07, r - 0.14, t - 0.06], z - 0.05, { rows: 2, cols: 2, dim: 0.7 })
+  sash(f, [l + 0.2, b + 0.21, m - 0.1, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
+  sash(f, [m + 0.1, b + 0.21, r - 0.2, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
   // Cheeks down to the slates.
   f.use('roughcast', pale)
   for (const [x, s] of [
@@ -620,11 +631,11 @@ function lucarne(f: Form) {
 function northFront(f: Form) {
   f.at(0, 0, 0, 90, () => {
     const arches = [
-      [-5.43, 1.18],
-      [-9.15, 1.22],
+      [-5.69, 1.32],
+      [-9.2, 1.29],
       [-12.65, 1.28],
     ]
-    const [sill, spring, crown] = [1.78, 2.6, 3.7]
+    const [sill, spring, crown] = [1.69, 2.5, 3.7]
     const arched = arches.map(([x, half]) => arch(x, half, sill, spring, crown, 24))
     const { l, b, r, t } = streetWindow
     const small = rect(l, b, r, t)
@@ -659,34 +670,46 @@ function northFront(f: Form) {
     coping(f, [-5.12, 10.58], [-7.98, 7.18], 0.05)
     coping(f, [-13.7, 7.2], [-16.35, 12.78], 0.05)
     coping(f, [-16.35, 12.78], [-19.15, 7.12], 0.05)
-    course(f, -17.7, -1.35, 0.5, 0.29)
+    course(f, -17.7, -3.4, 0.48, 0.27)
+    joints(f, [-3.4, -1.93, -1.35, -0.77], 0.49, 0.26)
     arches.forEach(([x, half], i) => {
       const inner = arch(x, half - 0.075, sill + 0.075, spring, crown - 0.075, 24)
       f.use('plaster', 0x868fae)
-      rim(f, arched[i], inner, -0.2, 0.08)
+      rim(f, arched[i], inner, -0.27, 0.08)
       const span = (u: number) =>
         spring + (crown - spring - 0.075) * Math.sqrt(Math.max(0, 1 - (u / (half - 0.075)) ** 2))
-      for (let k = -2; k <= 2; k++) {
-        const u = k * half * 0.36
-        f.box(
-          x + u,
-          sill + 0.05,
-          -0.24,
-          k ? 0.032 : 0.085,
-          span(u) - sill - 0.05,
-          k ? 0.04 : 0.07,
-          0.004,
-        )
-      }
-      for (const y of [2.2, 2.62, 3.02])
-        f.box(x, y, -0.24, 2 * half * (y > 3 ? 0.9 : 0.97), y === 3.02 ? 0.1 : 0.032, 0.05)
+      // A pair of casements of two panes between stiles, a narrow light at each side, and the head
+      // of the arch over a transom (plate II-60; A48000 for the third).
+      for (const [u, w, d] of [
+        [0, 0.12, 0.07],
+        [-0.65 * half, 0.1, 0.07],
+        [0.65 * half, 0.1, 0.07],
+        [-0.325 * half, 0.026, 0.036],
+        [0.325 * half, 0.026, 0.036],
+      ])
+        f.box(x + u, sill + 0.05, -0.31, w, span(u) - sill - 0.05, d, 0.004)
+      for (const [y, h, d] of [
+        [2.12, 0.026, 0.034],
+        [2.55, 0.026, 0.034],
+        [2.99, 0.12, 0.066],
+      ])
+        f.box(x, y, -0.31, 2 * half * (y > 2.9 ? 0.9 : 0.97), h, d)
       f.use('pane', 0x9aa8a8)
       f.slab(
         arched[i].map((p) => [...p]),
-        -0.246,
+        -0.316,
         0.001,
       )
-      room(f, [x - half, sill, x + half, crown], -0.42, 1)
+      room(f, [x - half, sill, x + half, crown], -0.46, 1)
+      // The stones beside the opening turn into it.
+      for (const s of [-1, 1])
+        for (const [y, h] of [
+          [sill, 0.285],
+          [sill + 0.3, 0.31],
+        ]) {
+          f.use('stone', streetGranite[(i + (y > 1.8 ? 2 : 0)) % streetGranite.length], f.vary(0.05))
+          f.box(x + s * (half + 0.02), y, -0.13, 0.05, h, 0.27, 0.004)
+        }
       block(f, x, sill - 0.2, 0.05, 2 * half + 0.34, 0.19, 0.3, streetGranite)
       // Two dark stones on each side of an opening, over the sill.
       loose(
@@ -694,20 +717,20 @@ function northFront(f: Form) {
         [
           [x - half - 0.35, sill, 0.7, 0.29],
           [x - half - 0.31, sill + 0.3, 0.62, 0.32],
-          [x + half + (i ? 0.2 : 0.3), sill, i ? 0.4 : 0.6, 0.29],
-          [x + half + (i ? 0.17 : 0.24), sill + 0.3, i ? 0.34 : 0.48, 0.32],
+          [x + half + (i ? 0.2 : 0.13), sill, i ? 0.4 : 0.26, 0.29],
+          [x + half + (i ? 0.17 : 0.2), sill + 0.3, i ? 0.34 : 0.4, 0.32],
         ],
         streetGranite,
       )
-      if (!i) loose(f, [[x + half + 0.34, 1.1, 0.4, 0.4]], streetGranite)
+      if (!i) loose(f, [[x + half + 0.34, 1.27, 0.54, 0.4]], streetGranite)
     })
     sash(f, [l, b, r, t], -0.24, { rows: 4, curtain: 1 })
     surrounds(f)
-    sash(f, [-5.83, 5.62, -4.54, 7.2], -0.2, { rows: 4 })
+    sash(f, [-5.83, 5.62, -4.54, 7.2], -0.3, { rows: 4 })
     block(f, -5.18, 5.45, 0.05, 1.7, 0.17, 0.26)
     shutter(f, -6.57, 5.62, -5.86, 7.24, false)
     shutter(f, -4.51, 5.62, -3.77, 7.24, false)
-    sash(f, [-17.28, 5.62, -16.01, 7.52], -0.2, { rows: 4 })
+    sash(f, [-17.28, 5.62, -16.01, 7.52], -0.3, { rows: 4 })
     block(f, -16.64, 5.45, 0.05, 1.7, 0.17, 0.26)
     shutter(f, -17.8, 5.62, -17.3, 7.52, false)
     shutter(f, -15.99, 5.62, -15.49, 7.52, false)
@@ -741,27 +764,39 @@ function northFront(f: Form) {
     // Plate under it, whose words no photograph shows, and the carved band with two rows of small ornament.
     f.use('plaster', pale)
     f.box(-11.05, 4.4, 0.015, 1.5, 0.57, 0.04, 0.008)
-    f.use('plaster', 0xcfc7b4)
-    f.box(-1.25, 2.38, 0.008, 1.23, 0.94, 0.035, 0.006)
-    for (const y of [2.46, 3.12])
+    // Little proud of the wall and nearly as pale, with its corners cut off (plate II-60).
+    f.use('plaster', 0xa9a498)
+    const field = [
+      [-1.9, 2.6],
+      [-1.74, 2.38],
+      [-0.86, 2.38],
+      [-0.7, 2.6],
+      [-0.7, 3.04],
+      [-0.86, 3.26],
+      [-1.74, 3.26],
+      [-1.9, 3.04],
+    ]
+    f.slab(field, -0.01, 0.022)
+    f.paint(0x9a9587)
+    for (const y of [2.6, 3.03]) f.box(-1.3, y, 0.012, 1.18, 0.012, 0.012)
+    for (const y of [2.43, 3.08])
       for (let i = 0; i < 9; i++) {
-        const x = -1.77 + i * 0.13
-        f.paint(0xa79f8c)
+        const x = -1.7 + i * 0.1
+        f.paint(0x7f7a6e)
         rim(
           f,
-          ellipse(x, y + 0.06, 0.055, 0.06, 10),
-          ellipse(x, y + 0.06, 0.032, 0.036, 10),
-          0.036,
+          ellipse(x, y + 0.06, 0.046, 0.06, 10),
+          ellipse(x, y + 0.06, 0.026, 0.036, 10),
+          0.024,
           0.012,
         )
-        f.box(x, y + 0.045, 0.034, 0.03, 0.03, 0.012, 0.005)
+        f.box(x, y + 0.045, 0.022, 0.026, 0.03, 0.012, 0.005)
       }
     loose(f, [
-      [-2.72, 1.5, 0.42, 0.34],
-      [-3.1, 1.12, 0.62, 0.42],
-      [-1.7, 1.58, 0.34, 0.32],
-      [-2.2, 0.2, 0.7, 0.18],
-      [-7.4, 0.16, 0.6, 0.2],
+      [-2.63, 1.93, 0.43, 0.32],
+      [-2.3, 1.52, 0.76, 0.39],
+      [-1.44, 1.99, 0.45, 0.29],
+      [-3.9, 0.05, 0.45, 0.16],
     ])
   })
 }
@@ -1264,10 +1299,10 @@ function roofs(f: Form) {
   pipe(
     f,
     [
-      [0.1, west(0.42) - 0.08, 0.5],
-      [0.1, west(0.42) - 0.4, 0.36],
-      [0.1, west(0.42) - 0.75, 0.1],
-      [0.1, 0.02, 0.1],
+      [0.42, west(0.42) - 0.08, 0.5],
+      [0.42, west(0.42) - 0.4, 0.36],
+      [0.42, west(0.42) - 0.75, 0.1],
+      [0.42, 0.02, 0.1],
     ],
     [0.4, 1.6, 2.9],
   )
@@ -1295,9 +1330,9 @@ function roofs(f: Form) {
     f,
     [
       [deep - 0.07, north(deep) - 0.06, g1 + 0.02],
-      [eave + 0.1, foot - 0.35, g1 + 0.1],
-      [-0.09, foot - 0.7, g1 + 0.12],
-      [-0.09, 0.02, g1 + 0.12],
+      [eave + 0.1, foot - 0.35, g1 + 0.2],
+      [-0.09, foot - 0.7, g1 + 0.45],
+      [-0.09, 0.02, g1 + 0.45],
     ],
     [0.4, 2.2, 4.3],
   )
