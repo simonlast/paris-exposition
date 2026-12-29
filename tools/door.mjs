@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { digest, folder } from './library.mjs'
 import { keyOf } from './shown.mjs'
+import { withStands } from './together/file.mjs'
 
 /** One way of drawing in a file of shaders, by all that it is made of. */
 export const markOf = (way) => digest(JSON.stringify(way)).slice(0, 16)
@@ -42,13 +43,16 @@ export function behindOf({ ways }, read, { drawn, ever, standing }) {
 }
 
 /** Writes the file of shaders once more in that order, and tells where it lies from there. */
-export function withDoor(file, behind) {
-  if (!file || !behind?.length) return file
-  const kept = JSON.parse(readFileSync(join(folder, 'shade', file)))
-  if (!kept.ahead) return file
-  const ahead = doorOf(kept.ahead, behind)
+export function withDoor(file, behind, stands) {
+  if (!file || !(behind?.length || stands)) return file
+  const read = (name) => JSON.parse(readFileSync(join(folder, 'shade', name)))
+  const plain = read(file)
+  if (!plain.ahead) return file
+  const inOrder = { ...plain, ahead: doorOf(plain.ahead, behind ?? []) }
+  const kept = stands ? withStands(inOrder, read(stands)) : inOrder,
+    { ahead } = kept
   if (ahead.door === ahead.ways.length) return file
-  const text = JSON.stringify({ ...kept, ahead })
+  const text = JSON.stringify(kept)
   const name = `shaders-door-${digest(text).slice(0, 12)}.json`
   mkdirSync(join(folder, 'door'), { recursive: true })
   writeFileSync(join(folder, 'door', name), text)
