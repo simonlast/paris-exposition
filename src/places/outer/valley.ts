@@ -423,15 +423,16 @@ export function valleyPlants() {
     })),
   )
   for (const [x, z, wide, tall] of [
-    [-213.5, -159.95, 0.85, 0.5],
-    [-213.1, -160.2, 0.95, 0.62],
-    [-212.75, -160.35, 0.8, 0.54],
-    [-213.15, -159.7, 0.75, 0.4],
+    [-213.5, -159.95, 0.85, 0.36],
+    [-213.1, -160.15, 0.95, 0.42],
+    [-212.7, -160.3, 0.85, 0.38],
+    [-213.15, -159.65, 0.75, 0.3],
   ])
-    leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 9 * x + z, {
+    // Grey-green, every leaf in sight: anything darker is a black hole before the sunlit house.
+    leafyMound('bigleaf', [x, low(x, z), z], [wide, tall, wide], 9 * x + z, {
       step: 0.09,
-      long: 0.17,
-      shade: 0.5,
+      long: 0.16,
+      shade: 0.2,
       ground: low,
     })
   // Behind the bed at the corner of the house an airy dark shrub of small leaves, 2.4 m high, whose
