@@ -692,23 +692,33 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "ba82e42906dd87ee",
+    "shape": "bcc57fb33d7e07b5",
+    "excepted": "bcc57fb33d7e07b5",
     "verdict": "fail",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: head too upright with a sharp fringe, the raised hand a lump among the roses, garland thin and wormy, near leg a long tube, small breasts and bare stone without grain. Better than an empty plinth: outline, pose and mass hold at a walker's distance. A first critic gave 3",
+    "date": "2026-12-29",
     "human": true,
     "ratios": {
       "plate": "A47965S",
       "head": [
-        14.4,
-        14.3
+        13.6,
+        14.0
       ],
       "headWidth": [
-        12.9,
-        13.3
+        12.1,
+        12.6
       ]
     },
-    "bad": 3.5,
-    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
-    "date": "2026-12-22"
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",

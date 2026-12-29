@@ -75,8 +75,10 @@ export const gains = (row, cast) =>
 // asking me questions unless you're truly stuck. I expect you to make these decisions … Keep shipping".
 // The woman left of the door of class 7 came on 29 December 2026 under the same words, decided by the
 // coordinator: her plinth stood empty, and the critic called her clearly better than that.
+// The woman with the garland on the lawn followed the same day, at the bar the coordinator set for the
+// others of this court: 2.5 or better from a fresh critic, and clearly better than her empty plinth.
 const excepted =
-  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun|court-door-woman)$/
+  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun|court-door-woman|court-garland)$/
 export const except = (cast, row, shape) => excepted.test(cast) && !!shape && row?.excepted === shape
 
 // Each fault is one line that says what to do about it.
