@@ -1057,7 +1057,7 @@ export const swedishPots = {
   soil: 0.33,
 }
 export function ironPot(f: Form, x: number, y: number, z: number) {
-  // A goblet on a narrow stem and a spreading foot, with two raised bands and a flat rim. A45691 at 2000
+  // A goblet on a narrow stem and a spreading foot, with two faint bands and a flat rim. A45691 at 2000
   // pixels.
   f.use('metal', 0x24221f)
   f.lathe(
@@ -1074,12 +1074,12 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
       [0.12, 0.13],
       [0.16, 0.148],
       [0.21, 0.158],
-      [0.214, 0.164],
-      [0.224, 0.164],
+      [0.217, 0.1605],
+      [0.222, 0.1605],
       [0.228, 0.16],
       [0.29, 0.164],
-      [0.294, 0.17],
-      [0.306, 0.17],
+      [0.297, 0.1665],
+      [0.304, 0.1665],
       [0.31, 0.166],
       [0.348, 0.172],
       [0.36, 0.188],
@@ -1273,12 +1273,35 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
   })
 }
 
+// Fresh stone on the fronts of the three steps, top step first, traced from the museum's large scan of
+// A45691: metres from the right end, from and to, then the share of the riser's height, low and high.
+const freshStone = [
+  [
+    [6.33, 5.96, 0.12, 0.55],
+    [5.95, 5.46, 0.42, 0.6],
+    [5.42, 4.75, 0.45, 0.58],
+    [4.16, 3.97, 0.2, 0.85],
+    [3.3, 3.19, 0.35, 0.62],
+  ],
+  [
+    [3.24, 2.71, 0.04, 0.3],
+    [2.51, 2.11, 0.1, 0.78],
+    [1.96, 1.79, 0.1, 0.85],
+    [1.55, 1.46, 0.1, 0.62],
+    [1.42, 1.06, 0.1, 0.88],
+    [0.89, 0.18, 0.08, 0.74],
+  ],
+  [
+    [7.41, 6.87, 0.34, 0.97],
+    [4.58, 4.2, 0.34, 0.88],
+  ],
+]
 function forecourt(f: Form) {
   const { landing, pool } = sweden
   const g = -landing
   // Three worn steps of long blocks from the porch down to the paving. In A45691 the treads
   // are pale and rubbed, the risers a dull grey brown, and the edge has lost its crust in places.
-  const course = (y: number, h: number, w: number, back: number, front: number) => {
+  const course = (y: number, h: number, w: number, back: number, front: number, fresh: number[][]) => {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
     const depth = front - back
     // Solid behind the risers, so that nothing dark shows under the treads from the side.
@@ -1286,7 +1309,8 @@ function forecourt(f: Form) {
     f.box((left + right) / 2, y, (back + front - 0.3) / 2, w - 0.006, h - nose, depth - 0.3)
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
-      f.use('stone', 0x7b7772, f.vary(0.12))
+      // Half as bright as the treads above them, measured on the museum's large scan.
+      f.use('stone', 0x55524d, f.vary(0.16))
       f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
       // A tread, with a piece or two that broke and show fresh stone.
       const cuts = [0, long]
@@ -1300,19 +1324,37 @@ function forecourt(f: Form) {
           x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
           x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
         ]
-        f.use('stone', 0x908e88, f.vary(0.1))
+        f.use('stone', 0x97948c, f.vary(0.1))
         f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
-        f.use('stone', fresh ? 0xadaba5 : 0x96948e, f.vary(0.05))
+        f.use('stone', fresh ? 0xb1aea6 : 0x9d9a92, f.vary(0.05))
         f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
       }
       x += long
+    }
+    // Where the crust broke off the riser fresh stone shows, ragged and close to flush.
+    for (const [from, to, low, high] of fresh) {
+      const [u, v, tall] = [right - from, right - to, h - nose - 0.002]
+      f.use('stone', 0x9b978e, f.vary(0.08))
+      const n = Math.max(3, Math.round((v - u) / 0.055))
+      const edge = (k: number, base: number, sign: number) => {
+        const t = k / n
+        const swell = Math.min(1, 0.4 + 4 * Math.min(t, 1 - t))
+        const at = (low + high) / 2 + sign * (base / 2) * swell * (0.35 + 0.95 * f.random())
+        return [
+          u + (v - u) * t + (k % n ? 0.03 * (f.random() - 0.5) : 0),
+          y + tall * Math.min(1, Math.max(0.01, at)),
+        ]
+      }
+      const under = Array.from({ length: n + 1 }, (_, k) => edge(k, high - low, -1))
+      const over = Array.from({ length: n + 1 }, (_, k) => edge(n - k, high - low, 1))
+      f.slab([...under, ...over], front - 0.0055, 0.0045, [], true)
     }
   }
   const steps = 3,
     h = (landing - 0.1 - sweden.floor) / steps
   for (let i = 0; i < steps; i++) {
     const front = 0.69 + i * 0.577
-    course(-sweden.floor - (i + 1) * h, h, 9.02 + i * 0.2, i ? front - 0.8 : -0.25, front)
+    course(-sweden.floor - (i + 1) * h, h, 9.02 + i * 0.2, i ? front - 0.8 : -0.25, front, freshStone[i])
   }
   // Floor of the porch.
   const [wide, rows, across] = [9.86, 2, 9]
@@ -1344,6 +1386,22 @@ function forecourt(f: Form) {
   f.box(pool.right + 0.05, g - 0.5, cz, 0.1, 0.52, d)
   f.box(cx, g - 0.5, pool.near - 0.05, w, 0.52, 0.1)
   f.box(cx, g - 0.5, pool.far + 0.05, w, 0.52, 0.1)
+  // The edges of the slabs are as stained: less than half as bright as their tops on the large scan
+  // of A45691. One length of stone for each slab.
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? pool.left : pool.right
+    for (let k = 0; k < 5; k++) {
+      const long = (pool.far - 1) / 5
+      const from = Math.max(pool.near, 1 + k * long) + 0.002
+      const to = 1 + (k + 1) * long - 0.002
+      f.use('stone', 0x45433d, f.vary(0.12))
+      f.box(side, g + 0.004, (from + to) / 2, 0.008, 0.094, to - from)
+    }
+  }
+  for (const z of [pool.near, pool.far]) {
+    f.use('stone', 0x45433d, f.vary(0.12))
+    f.box(cx, g + 0.004, z, w, 0.094, 0.008)
+  }
   // The Näfveqvarn iron urn between the two pavilions.
   const [ux, uz] = [-0.13, 16.86]
   f.use('stone', stone)

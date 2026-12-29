@@ -98,63 +98,65 @@ export function spottedLaurel(w: Weave) {
   }
 }
 
-// A loose clump by the walk, 0.5 m high: thin leafy stems, most with a small round head of dull pink flowers at
-// the end. What it was nobody can tell from the plate, only its size, its scattered heads and their colour.
+// A loose clump by the walk, 0.65 m high: upright stems with narrow leaves, each with an open, ragged head of
+// dull pink flowers as wide as a hand at the end. What it was nobody can tell from the plate, only its size,
+// its heads that stand apart and their colour.
 export function pinkHeads(w: Weave) {
-  const old: Rgb = [0.075, 0.095, 0.05],
-    young: Rgb = [0.22, 0.26, 0.14]
-  const stems = 26
+  const old: Rgb = [0.06, 0.078, 0.04],
+    young: Rgb = [0.17, 0.2, 0.1]
+  const stems = 13
   for (let k = 0; k < stems; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.6),
       s = Math.sqrt((k + 0.5) / stems)
     const out = V(Math.cos(a), 0, Math.sin(a))
-    const tall = (0.52 - 0.2 * s * s) * (0.75 + 0.4 * w.rnd())
+    const tall = (0.62 - 0.14 * s * s) * (0.72 + 0.42 * w.rnd())
     const stem = shoot(
       w,
-      V(0.12 * s * out.x, 0, 0.12 * s * out.z),
-      V(0.55 * s * out.x, 1, 0.55 * s * out.z),
+      V(0.16 * s * out.x, 0, 0.16 * s * out.z),
+      V(0.32 * s * out.x, 1, 0.32 * s * out.z),
       tall,
-      5,
-      0.1,
-      0.05 + 0.08 * s,
+      6,
+      0.08,
+      0.03 + 0.05 * s,
     )
-    if (w.coarse < 3) w.stem(stem, 0.003, 0.0015, [0.14, 0.15, 0.07], 0.5, 0.25)
-    for (let i = 0; i < 15; i++) {
+    if (w.coarse < 3) w.stem(stem, 0.0042, 0.0026, [0.13, 0.14, 0.065], 0.5, 0.25)
+    for (let i = 0; i < 20; i++) {
       if (!w.keep()) continue
-      const t = 0.15 + (0.78 * (i + w.rnd())) / 15
+      const t = 0.06 + (0.78 * (i + w.rnd())) / 20
       const b = i * 2.39996 + a
       w.oval(
         stem[Math.min(stem.length - 1, Math.round(t * (stem.length - 1)))]
           .clone()
           .add(V(0, w.jit(0.05), 0)),
-        V(Math.cos(b), 0.35 - 0.7 * w.rnd(), Math.sin(b)).normalize(),
+        V(Math.cos(b), 0.45 - 0.9 * w.rnd(), Math.sin(b)).normalize(),
         V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-        0.075 + 0.04 * w.rnd(),
-        0.022 + 0.01 * w.rnd(),
+        (0.15 - 0.07 * t) * (0.75 + 0.5 * w.rnd()),
+        0.024 + 0.01 * w.rnd(),
         mix(old, young, w.rnd() * (0.4 + 0.6 * t)),
-        0.2 + 0.8 * smooth(t),
+        0.15 + 0.85 * smooth(1.1 * t),
         0.25,
       )
     }
-    if (w.rnd() > 0.8) continue
+    if (w.rnd() > 0.85) continue
     const top = stem[stem.length - 1]
-    for (let i = 0; i < 16; i++) {
+    const wide = 0.75 + 0.4 * w.rnd()
+    for (let i = 0; i < 34; i++) {
       if (!w.keep()) continue
-      // Spread over the upper half of a ball as wide as an egg.
-      const up = 1 - (1.15 * (i + 0.5)) / 16,
-        b = i * 2.39996
-      const flat = Math.sqrt(Math.max(0, 1 - up * up))
-      const way = V(flat * Math.cos(b), up, flat * Math.sin(b))
-      const light = 0.75 + 0.5 * w.rnd()
+      // Petals spring from the middle outwards, the lowest a little down, so that the outline is a star.
+      const up = 0.95 - (1.25 * (i + 0.5)) / 34 + w.jit(0.12),
+        b = i * 2.39996 + w.jit(0.3)
+      const flat = Math.sqrt(Math.max(0.05, 1 - up * up))
+      const way = V(flat * Math.cos(b), up, flat * Math.sin(b)).normalize()
+      const light = 0.6 + 0.6 * w.rnd()
       w.oval(
-        top.clone().addScaledVector(way, 0.028),
-        V(-way.z, 0.15, way.x).normalize(),
+        top.clone().addScaledVector(way, 0.012 + 0.02 * w.rnd()),
         way,
-        0.032,
-        0.021,
-        [0.5 * light, 0.2 * light, 0.31 * light],
-        0.95,
+        V(-way.x * up + w.jit(0.3), 1, -way.z * up + w.jit(0.3)).normalize(),
+        0.046 * wide * (0.75 + 0.5 * w.rnd()),
+        0.021 * wide,
+        [0.35 * light, 0.135 * light, 0.285 * light],
+        0.55 + 0.45 * smooth(up + 0.6),
         0.3,
       )
     }

@@ -221,6 +221,19 @@ const free = (x: number, z: number, room = 0) => {
     )
   })
 }
+// The bed along the walk, from the gangway up (A45450), and how far a point lies from it.
+const bedLine = [
+  [-211.05, -162.3],
+  [-207.35, -168.9],
+] as const
+function toBed(x: number, z: number) {
+  const [[a, b], [c, d]] = bedLine
+  const t = Math.min(
+    1,
+    Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)),
+  )
+  return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)
+}
 function rocks(f: Form) {
   for (const { line, level } of waters)
     line.forEach((a, i) => {
@@ -232,7 +245,10 @@ function rocks(f: Form) {
           a[1] + ((b[1] - a[1]) * t) / long + 0.5 * (f.random() - 0.5),
         ]
         if (!free(x, z)) continue
-        rock(f, x, level - 0.16, z, 0.2 + 0.36 * f.random() ** 2)
+        const size = 0.2 + 0.36 * f.random() ** 2
+        // Under the flowers of the walk they stay small and low, for A45450 shows none there.
+        if (toBed(x, z) < 1.3) rock(f, x, level - 0.24, z, Math.min(size, 0.24))
+        else rock(f, x, level - 0.16, z, size)
       }
     })
   // The upper pond runs over a low dam of stones into the next one. East of the fall they lie in
@@ -274,7 +290,10 @@ function rocks(f: Form) {
     if (waters.some(({ line }) => inside(line, x, z)) || (x > -214 && f.random() < 0.6)) continue
     // The fall has its own.
     if (x > west - 0.7 && x < east + 1 && z > top - 0.5 && z < foot + 1) continue
-    rock(f, x, y - 0.08, z, 0.35 + 0.45 * f.random())
+    const size = 0.35 + 0.45 * f.random()
+    // None in the flower bed along the walk: A45450 shows only leaves there.
+    if (toBed(x, z) < 1.4) continue
+    rock(f, x, y - 0.08, z, size)
   }
 }
 function steps(f: Form) {
@@ -517,29 +536,23 @@ export function valleyPlants() {
   // A low bed along the walk: dull pink heads by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {
-    const [from, to] = [
-      [-211.05, -162.3],
-      [-207.35, -168.9],
-    ]
+    const [from, to] = bedLine
     return [from[0] + (to[0] - from[0]) * t - 0.87 * back, from[1] + (to[1] - from[1]) * t - 0.49 * back]
   }
   const along = (n: number, from: number, to: number, deep: number) =>
     Array.from({ length: n }, (_, i) => bed(from + ((to - from) * (i + r())) / n, deep * r()))
-  // The pink heads stand loose and scattered, most of them by the gangway.
+  // The pink heads stand knee high and apart, most of them by the gangway, over a fringe of low leaves.
   grow(
     'pinkHeads',
-    [...along(22, 0, 0.4, 0.8), ...along(12, 0.4, 0.8, 0.9)].map(([x, z], i) => ({
-      x,
-      y: low(x, z),
-      z,
-      size: (i < 22 ? 0.95 : 0.8) + 0.3 * r(),
-      turn: 6.3 * r(),
-    })),
+    [...along(22, 0.02, 0.42, 0.55), ...along(5, 0.45, 0.8, 0.6)].map(([x, z], i) => {
+      const [X, Z] = [x - 0.87 * 0.12, z - 0.49 * 0.12]
+      return { x: X, y: low(X, Z), z: Z, size: (i < 22 ? 1.12 : 0.9) + 0.3 * r(), turn: 6.3 * r() }
+    }),
   )
-  for (const [x, z] of along(17, 0.2, 1, 0.8))
-    leafyMound('darkSprig', [x, low(x, z), z], [0.62, 0.26 + 0.2 * r(), 0.62], 9 * x + z, {
-      step: 0.14,
-      long: 0.24,
+  for (const [x, z] of [...along(18, 0, 1, 0.12), ...along(14, 0.35, 1, 0.9)])
+    leafyMound('darkSprig', [x, low(x, z), z], [0.5, 0.08 + 0.12 * r(), 0.5], 9 * x + z, {
+      step: 0.1,
+      long: 0.13,
       shade: 0.85,
       ground: low,
     })

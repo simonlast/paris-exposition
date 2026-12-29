@@ -92,25 +92,30 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
 
 // Window of three lights, dark red, with rounded heads.
 function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x3c2219) {
-  f.use('pane', 0x767d79)
-  f.quad(
-    [x - w / 2, y, z - 0.02],
-    [x + w / 2, y, z - 0.02],
-    [x + w / 2, y + h, z - 0.02],
-    [x - w / 2, y + h, z - 0.02],
-  )
-  // A dark room, with a drawn curtain behind the first light and half of the last (A46141S).
+  // Under the eaves a pane mirrors their dark underside and no sky, so nothing pale stands before
+  // the room: only its dark and the drawn curtains show (A46141S, A48004S).
+  if (y < 7) {
+    f.use('pane', 0x767d79)
+    f.quad(
+      [x - w / 2, y, z - 0.02],
+      [x + w / 2, y, z - 0.02],
+      [x + w / 2, y + h, z - 0.02],
+      [x - w / 2, y + h, z - 0.02],
+    )
+  }
   f.use('cloth', 0x191613)
   f.box(x, y - 0.05, z - 0.15, w + 0.4, h + 0.1, 0.04)
   if (n === 3) {
-    f.use('cloth', 0x5f5a4e)
+    // Each light has its curtain drawn back from the left, so that its own dark edge shows.
+    f.use('plaster', 0x5e6257)
     for (const [a, b] of [
-      [0.02, 0.27],
-      [0.8, 0.98],
+      [0.16, 0.33],
+      [0.38, 0.65],
+      [0.7, 0.98],
     ])
-      for (let i = 0; i < 8; i++) {
-        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 8)
-        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.02 : 0)
+      for (let i = 0; i < 10; i++) {
+        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 10)
+        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.012 : 0)
         f.quad(
           [at(i), y, deep(i)],
           [at(i + 1), y, deep(i + 1)],
@@ -150,7 +155,10 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-const glaze = [0x3e4534, 0x494d38, 0x363e2e, 0x52533c, 0x3a4637]
+// Tile by tile it leans a little to blue-black, green or ochre there, and the worn end tiles vary most.
+const glaze = [0x2f362e, 0x373e2d, 0x28322e, 0x3f3f2e, 0x2e3834, 0x363a2b]
+const lips = [0x4c4b38, 0x414735, 0x55513c, 0x3a4039]
+const any = (f: Form, from: readonly number[]) => from[Math.floor(f.random() * from.length)]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -166,7 +174,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const far = (u: number) => Math.min(out, a < 0 ? u : out, b < 0 ? long - u : out)
   const n = Math.max(1, Math.round((ends[1] - ends[0]) / pitch)),
     p = (ends[1] - ends[0]) / n
-  const tone = () => f.use('tile', glaze[Math.floor(f.random() * 5)], f.vary(0.16))
+  const tone = () => f.use('tile', any(f, glaze), f.vary(0.2))
   for (let i = 0; i < n; i++) {
     const u = ends[0] + (i + 0.5) * p,
       d0 = near(u),
@@ -192,7 +200,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
         // Its lip is worn to the pale body of the tile.
-        f.use('tile', 0x4c4d3c, f.vary(0.3))
+        f.use('tile', any(f, lips), f.vary(0.3))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
