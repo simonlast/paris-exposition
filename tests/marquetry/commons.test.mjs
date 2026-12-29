@@ -93,6 +93,21 @@ test('A list gets its lots with every piece that is drawn, in the order the stor
   assert.equal(all.lots(8, pieces, [[1]]), undefined)
 })
 
+test('A step is found in the store only if all its pieces lie in parts that are there', () => {
+  const all = commonsOf(told, whereOf)
+  const here = () => true
+  assert.deepEqual(all.row(7, 2, 5, here), [
+    { part: 0, from: 0, which: [2, 3] },
+    { part: 1, from: 3, which: [4] },
+  ])
+  assert.equal(
+    all.row(7, 2, 5, (part) => part !== 1),
+    undefined,
+  )
+  assert.equal(all.row(7, 5, 8, here), undefined)
+  assert.equal(all.row(8, 0, 1, here), undefined)
+})
+
 const settle = (ms = 20) => new Promise((done) => setTimeout(done, ms))
 test('Parts side by side come with one request, those on the disk with none, and all to who asked', async () => {
   const parts = [0, 1, 2, 3].map((i) => ({ file: i > 2 ? 1 : 0, from: i > 2 ? 0 : 10 * i, size: 10 }))

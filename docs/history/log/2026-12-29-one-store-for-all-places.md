@@ -45,3 +45,28 @@ That is why hiding counts more than any order. The card alone tells only the nex
 **Found on the way:** `visitor` in `joined.ts` is the first camera that ever draws, and in the fair that is the sun's. So `expect` measures what is missing at a place ahead with the wrong lens, seven times too coarse. Left as it is until it can be timed by itself.
 
 Switch: `renderProbe.unforeseen` asks step by step as before.
+
+## The first times on the Mac mini, and the queue
+
+whole-2, first jump 5 s after the door, 100 Mbit/s: Moser whole after 12.2 and 14.7 s where the live way took 9.3, Simon's spot by the pool after 10 for 1.6. **Not size: order.** By the lists and with 120 MB laid in, Moser lacks 3 MB until nothing is plainly rough and 11 to 13 until it is whole.
+
+What held it up, all in `library.worker.ts`:
+
+- Pieces of a place had the lowest rank of all in the one queue of what is read. Thousands of steps for the sun, mirrors and surroundings went before.
+- Those had up to 96 requests on the line beside it.
+- A place waited until the rush for outlines was over, up to 3 s.
+- Rough forms came first only where more than 12 MB were missing.
+
+**Now** the place has a queue of its own, only six other requests share the line until it is there (3 s at most), it waits for no rush, what is plainly missed sets out before the page has asked, and rough forms come first from 4 MB on. What the card asks for step by step comes from the store as well where all pieces of the step are on the disk: by count a third of all steps after 120 MB, and nothing they are written against has to be read.
+
+**A leap without a card:** the real fetching and reading in Node, a line of 100 Mbit/s, 120 MB laid in, up to 4,000 steps of neighbouring places asked for beside it. All readers share one thread there.
+
+|                            | before | now, nothing plainly rough | now, whole |
+| -------------------------- | ------ | -------------------------- | ---------- |
+| Moser                      | 10.0 s | 1.3                        | 2.5        |
+| by the pool                | 15.7   | 2.2                        | 3.9        |
+| a listed place, (120,-127) | 17.6   | 1.0                        | 1.0        |
+
+The right lens in `expect` is out again: it asks for more outlines in the rush, and nobody has timed it by itself. Where a list tells what a place needs, `foreseen.ts` no longer looks as well.
+
+Switch: `renderProbe.stepwise` has single steps come from the library only.

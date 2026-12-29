@@ -11,9 +11,17 @@ import { packUp, type Parcel } from './packed.ts'
 type Bytes = Uint8Array<ArrayBuffer>
 /** Where a shape lies in the library, as its index has it. */
 export type Where = number[]
+/** The number that stands for the store of what places share. */
+export const shared = -1
 /** What a reader is told, and what it gets when it asked for something itself. */
 export type Order =
-  | { read: number; where: Where; step: number }
+  /** With `lies` its pieces are in the store of what places share, each written alone (commons.ts). */
+  | {
+      read: number
+      where: Where
+      step: number
+      lies?: { part: number; from: number; which: number[] }[]
+    }
   /** The same for pieces from the file of a place. */
   | { read: number; where: Where; cut: Cut }
   /** Steps that will be asked for later on, so that they are read by then. */
@@ -25,7 +33,7 @@ export type Order =
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
-  /** A part of the file of the place with that number. */
+  /** A part of the file of the place with that number, or with `shared` of the store of what places share. */
   | { need: number; part: number; of: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
@@ -193,6 +201,16 @@ export function steps({
     const { told } = await shapeOf(where)
     return handed(readAlone(told, which, await partOf(of, part), from), told)
   }
+  /** A step whose pieces lie there: nothing that it is written against has to be read. */
+  async function aloneOf(where: Where, cuts: { part: number; from: number; which: number[] }[]) {
+    const { told } = await shapeOf(where)
+    const some = await Promise.all(
+      cuts.map(async ({ part, from, which }) =>
+        readAlone(told, which, await partOf(shared, part), from),
+      ),
+    )
+    return handed(some.flat(), told)
+  }
   function handed(list: Piece[], told: Pieces): Read {
     if (packs) {
       const parcel = packUp(list, told)
@@ -254,9 +272,11 @@ export function steps({
         )
         .finally(() => tell({ read: id }))
     }
-    const { step } = order
+    const { step, lies } = order
     const name = `${where[0]} ${step}`
-    const read = early.get(name) ?? stepOf(where, step)
+    const read =
+      early.get(name) ??
+      (lies ? aloneOf(where, lies).catch(() => stepOf(where, step)) : stepOf(where, step))
     early.delete(name)
     read
       .then(

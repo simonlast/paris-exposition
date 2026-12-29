@@ -123,6 +123,23 @@ export function commonsOf(told: Told, whereOf: (mark: Mark) => number[] | undefi
   return {
     parts,
     add,
+    /** Where some pieces of a shape lie that follow each other, if all of them do in parts that `here` tells of. */
+    row(where: number, from: number, to: number, here: (part: number) => boolean) {
+      const has = own.get(where)
+      const cuts: { part: number; from: number; which: number[] }[] = []
+      let end = -1
+      for (let i = from; i < to; i++) {
+        const one = has?.get(i)
+        if (!one) return
+        const [part, at, long] = one
+        const last = cuts.at(-1)
+        if (last && last.part === part && at === end) last.which.push(i)
+        else if (here(part)) cuts.push({ part, from: at, which: [i] })
+        else return
+        end = at + long
+      }
+      return cuts.length ? cuts : undefined
+    },
     /**
      * The lots of a shape for one picture after the other, each with the steps it needs. Nothing if a
      * piece of it isn't here, as in a list that is newer than the store.
@@ -162,7 +179,7 @@ export type Commons = ReturnType<typeof commonsOf>
 
 /** What a view shows that is so many times rougher than it may be. Whoever waits for more than `long` bytes sees that first. */
 export const rough = 4
-export const long = 12e6
+export const long = 4e6
 
 type Bytes = Uint8Array<ArrayBuffer>
 /** The bytes from one place in a file to another, and where they are kept. */

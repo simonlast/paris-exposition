@@ -3158,9 +3158,8 @@ export function* joining(
      */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
-      const eye = probe?.firstLens ? visitor : (walker ?? visitor)
-      if (!eye) return false
-      const slope = slopeFor(eye)
+      if (!visitor) return false
+      const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
         return off < near ? error / (slope * Math.max(1, off)) : undefined
@@ -3169,11 +3168,10 @@ export function* joining(
     },
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
-      const eye = probe?.firstLens ? visitor : (walker ?? visitor)
-      if (!views || !eye || !going) return
+      if (!views || !visitor || !going) return
       frames++
       store?.load(4e6, 2)
-      lookAhead(eye)
+      lookAhead(visitor)
       gl.flush()
     },
     /**

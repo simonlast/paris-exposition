@@ -20,8 +20,8 @@ export interface Switches {
   unforeseen?: boolean
   /** The same, but as if nothing hid anything, for a page without a card. */
   seenThrough?: boolean
-  /** What a leap needs is judged with the lens of the very first picture, which may be a light's. */
-  firstLens?: boolean
+  /** What the card asks for step by step never comes from the store of what places share. */
+  stepwise?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

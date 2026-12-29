@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
-import { reader, readPieces } from '../../src/marquetry/file.ts'
+import { alone, reader, readPieces } from '../../src/marquetry/file.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { unpacked } from '../../src/marquetry/packed.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
-import { sharer, steps } from '../../src/marquetry/steps.ts'
+import { shared, sharer, steps } from '../../src/marquetry/steps.ts'
 
 const jobs = [1, 5, 9].map((radius) => prepare(new T.IcosahedronGeometry(radius, 40)).job)
 const cuts = await Promise.all(jobs.map((job) => cutShape(job)))
@@ -149,4 +150,62 @@ test('A block that came broken is fetched anew by whoever asks again', async () 
   assert.ok(once.some((got) => !got))
   const again = await Promise.all(wanted.map(({ where, step }) => all.read(where, step)))
   assert.ok(again.every(Boolean))
+})
+
+test('A step that lies in the store of what places share is read from there, and from the library if that fails', async () => {
+  await MeshoptEncoder.ready
+  const { library } = await apart(1, false)
+  const where = library.all()[2]
+  const { head, source } = library.at(where)
+  const pieces = readPieces(head)
+  const step = pieces.begin.length - 2,
+    from = pieces.begin[step],
+    to = pieces.begin[step + 1]
+  const right = await reader()(pieces, source)(step)
+  const half = right.length >> 1
+  assert.ok(half)
+  const parts = [right.slice(0, half), right.slice(half)].map((some) =>
+    gzipSync(Buffer.concat(some.map((piece) => Buffer.from(alone(piece, pieces, MeshoptEncoder))))),
+  )
+  const lies = [
+    { part: 0, from: 0, which: Array.from({ length: half }, (_, i) => from + i) },
+    { part: 1, from: 0, which: Array.from({ length: to - from - half }, (_, i) => from + half + i) },
+  ]
+  for (const there of [true, false]) {
+    const needs = []
+    const got = await new Promise((done) => {
+      const obey = steps({
+        async tell(need) {
+          if ('read' in need) return
+          needs.push(need)
+          const bytes =
+            'head' in need
+              ? new Uint8Array(library.at(need.head).head.buffer)
+              : 'part' in need
+                ? there && new Uint8Array(parts[need.part])
+                : 'block' in need
+                  ? await library.block(need.file, need.block)
+                  : await library.at(need.where).source(need.from, need.to)
+          obey({ got: need.need, bytes: bytes || undefined })
+        },
+        give: (_, read) => done(read.pieces),
+        unpack,
+        blocks: (file) => !!blocks[file]?.length,
+      })
+      obey({ read: 0, where, step, lies })
+    })
+    assert.deepEqual(
+      needs.flatMap(({ part, of }) => (of === shared ? [part] : [])),
+      [0, 1],
+    )
+    assert.equal(
+      needs.some((need) => 'block' in need || 'where' in need),
+      !there,
+    )
+    assert.equal(got.length, right.length)
+    for (const [k, { rows, corner }] of right.entries()) {
+      assert.deepEqual(got[k].rows, rows)
+      assert.deepEqual(got[k].corner, corner)
+    }
+  }
 })

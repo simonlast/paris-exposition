@@ -18,7 +18,7 @@ import {
   type Told,
 } from './commons.ts'
 import { muchOf, stepsIn } from './places.ts'
-import { sharer, type Need, type Order, type Where } from './steps.ts'
+import { shared, sharer, type Need, type Order, type Where } from './steps.ts'
 import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
@@ -41,7 +41,7 @@ export type Ask =
   /** So many bytes, first what most places need, if there is a store of that. */
   | { ahead: number }
   /** Where that store lies (commons.ts). Places then have lists (places.ts) and no files of their own. */
-  | { commons: string; its: string[]; rest?: string }
+  | { commons: string; its: string[]; rest?: string; stepwise?: boolean }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
@@ -103,6 +103,11 @@ async function serve(port: MessagePort, need: Need) {
     return void under.delete(need.read)
   }
   if ('part' in need) {
+    if (need.of === shared) {
+      const all = await commons!
+      const bytes = await shelf?.get(keyOf(all, need.part), all.parts[need.part].size)
+      return port.postMessage({ got: need.need, bytes })
+    }
     const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
       need.part,
     )
@@ -127,6 +132,9 @@ async function serve(port: MessagePort, need: Need) {
 
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
+// What the place shows where somebody arrives. It has a queue of its own: as one of the others it stood behind
+// thousands of steps for the sun, mirrors and surroundings, and a second of line took ten.
+const placed = wishes(256)
 let around: ReturnType<typeof nearby> | undefined
 // How many parts that somebody waits for are on the line.
 let onLine = 0
@@ -203,6 +211,9 @@ async function putDown({ file, first, last }: Part, long: number[]) {
 // What many places show, each piece once for all (commons.ts), where the site has that.
 type Store = Commons & { files: string[] }
 let commons: Promise<Store> | undefined
+let opened: Store | undefined
+// Whether single steps come from the library only.
+let stepwise = false
 const keyOf = ({ files, parts }: Store, part: number) =>
   `${files[parts[part].file]} at ${parts[part].from}`
 const lies = (all: Store, part: number) => !!shelf?.has(keyOf(all, part), all.parts[part].size)
@@ -281,6 +292,9 @@ async function goToCommon(list: string | Listed, of: number, mine: NonNullable<t
   const all = await commons!
   shelf = await store
   const { signal } = mine.stop
+  // Few others share the line until the place is there, but not for ever on a slow one.
+  fetched.atATime(beside)
+  setTimeout(() => goal === mine && fetched.atATime(Infinity), briefly)
   const { drawn } = await lotsOf(typeof list === 'string' ? await listAt(list, signal) : list, all)
   if (goal !== mine) return
   // Those of the first picture come before all others, and among them what is missed most.
@@ -314,8 +328,10 @@ async function goToCommon(list: string | Listed, of: number, mine: NonNullable<t
   // Where a visit begins the page asks only once its scene stands, seconds later. Nothing is there yet, so all
   // of it is wanted.
   if (!roams) for (const n of rank.keys()) void part(n)
-  // Later it asks for all it lacks in one go. It may lack nothing.
-  else await Promise.race([mine.asked, new Promise((done) => setTimeout(done, 400))])
+  // Later the page asks for all it lacks in one go. It may lack nothing. It has much to do just then, so
+  // what is plainly missed and not on the disk sets out before.
+  else for (const n of first) if (!lies(all, n)) void part(n)
+  if (roams) await Promise.race([mine.asked, new Promise((done) => setTimeout(done, 400))])
   await new Promise((done) => setTimeout(done, 20))
   await comes.all((part) => first.has(part))
   post({ complete: of })
@@ -553,9 +569,9 @@ async function goTo(place: string, of: number, later = false, listed?: Listed) {
   onLine++
   try {
     const { signal } = mine.stop
-    await rush
     if (commons && listed) return await goToCommon(listed, of, mine)
     if (commons && place.includes('.json')) return await goToCommon(place, of, mine)
+    await rush
     const line = later ? inTwo(picture, released, lasting()) : lasting()
     const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
@@ -577,6 +593,7 @@ async function goTo(place: string, of: number, later = false, listed?: Listed) {
   } finally {
     onLine--
     if (mine.common) mine.whole = true
+    if (!goal || goal === mine) fetched.atATime(Infinity)
     post({ there: of })
   }
 }
@@ -616,7 +633,12 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   }
   if ('commons' in data) {
     restOf = data.rest
+    stepwise = !!data.stepwise
     commons = openCommons(data.commons, data.its)
+    commons.then(
+      (all) => (opened = all),
+      () => {},
+    )
     commons.catch((error) => console.warn(`No store of what places share: ${error}`))
     return
   }
@@ -668,7 +690,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     if (where) places.set(shape, where)
     if ('step' in data) asked.set(id, [shape, data.step])
     const add = () =>
-      wanted.add(id, by, () =>
+      ('cut' in data && data.cut.of ? placed : wanted).add(id, by, () =>
         bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
       )
     if ('cut' in data && data.cut.of && data.cut.of === goal?.of) {
@@ -678,7 +700,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     // There are more outlines than may be under way, so they take their turn once they are here.
     if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
     else add()
-  } else if (wanted.rank(id, by)) {
+  } else if (wanted.rank(id, by) || placed.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
   }
@@ -700,6 +722,15 @@ async function readEarly(steps: Steps) {
   for (const [where, some] of all) share.done(where, some.length)
   shares.forEach((early, i) => early.length && readers[i].postMessage({ early } satisfies Order))
 }
+const begins = new Map<number, ArrayLike<number>>()
+/** Where a step lies in the store of what places share, if that is there already and nothing need come. */
+async function onDisk(where: Where, step: number) {
+  const all = opened
+  if (!all || !roams || stepwise || missing.has(where[0])) return
+  let begin = begins.get(where[0])
+  if (!begin) begins.set(where[0], (begin = readPieces((await library!).at(where).head).begin))
+  return all.row(where[0], begin[step], begin[step + 1], (part) => lies(all, part))
+}
 const bring = (id: number, shape: number, what: number | Cut) =>
   new Promise<void>((done) => {
     under.set(id, done)
@@ -712,8 +743,9 @@ const bring = (id: number, shape: number, what: number | Cut) =>
           done()
         })
         const one = { read: id, where }
-        reader.postMessage(
-          (typeof what === 'number' ? { ...one, step: what } : { ...one, cut: what }) satisfies Order,
+        if (typeof what !== 'number') return reader.postMessage({ ...one, cut: what } satisfies Order)
+        void onDisk(where, what).then((lies) =>
+          reader.postMessage({ ...one, step: what, lies } satisfies Order),
         )
       },
       () => {

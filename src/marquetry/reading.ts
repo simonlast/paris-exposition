@@ -40,6 +40,7 @@ export function readingApart(
       commons: whole(commons[0]),
       its: commons[1].map(whole),
       rest: commons[2] ? whole(commons[2]) : undefined,
+      stepwise: probe?.stepwise,
     })
   first.then(
     (first) => post({ first }),
