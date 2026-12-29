@@ -10,7 +10,9 @@ import { yard } from './courtSites.ts'
 
 const stone = 0xfaf8f3,
   low = 0xece8e1,
-  joint = 0xb5a78f
+  joint = 0xb5a78f,
+  // Below the ledge the piers are of the same tan stone as the wall under the paintings (A46173S).
+  tan = 0xcbc3b4
 const { floor } = yard
 // Half the width of a pier, and the heights of its base and of the slab on its head.
 const side = 0.956,
@@ -129,7 +131,7 @@ export function pier() {
     band(opening, inner, 0.02, front + 0.012, stone),
     band(inner, outer, front - 0.05, front + 0.002, low),
     slab(0, base, 0, 0.7, 3.2, 0.02, 0xd2ccc2),
-    slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, low),
+    slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, tan),
     slab(0, head, front / 2, 2 * side + 0.06, 0.13, front + 0.08, stone),
     slab(0, head + 0.13, 0.14, 2 * side, 0.8, 0.28, stone),
     // The body behind the carving, and a fillet up either side of the pier.
@@ -137,7 +139,7 @@ export function pier() {
       slab(s * 0.63, base, 0.16, 0.65, head - base, 0.31, low),
       slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe9e2d6),
       slab(s * 1.02, base, 0.13, 0.055, 4.4, 0.3, stone),
-      slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, low),
+      slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, tan),
     ]),
     // Cheeks and head of the niche, 36 cm deep. A47125S shows its left side and its head in
     // shade and the back in light.
