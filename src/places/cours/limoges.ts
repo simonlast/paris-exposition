@@ -999,7 +999,7 @@ export function limogesGarden() {
         size: 0.42 + 0.22 * r(),
         height: 0.4 + 0.22 * r(),
         turn: 6.3 * r(),
-        colour: [0xf3f0a8, 0xe6e79a, 0xfaf3b4][Math.floor(3 * r())],
+        colour: [0xdcd48c, 0xcdca7e, 0xe6dc9c][Math.floor(3 * r())],
       })
     }
   }
@@ -1050,7 +1050,7 @@ export function limogesGarden() {
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.5 + 0.35 * (1 - up) ** 2 : 0.55,
+        shade: outer ? 0.68 + 0.2 * (1 - up) ** 2 : 0.65,
       })
     }
   }
@@ -1061,9 +1061,9 @@ export function limogesGarden() {
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
       // Bay in a ball broader than high: the sprigs stand up and add a hand above it. A47895S, A45563S.
-      profile.push([0.325 * Math.sin(a) ** 0.8, 1.35 - 0.13 * Math.cos(a)])
+      profile.push([0.36 * Math.sin(a) ** 0.7, 1.34 - 0.12 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.2, 'baySprig')
+    shorn(u, 0.04, v, profile, 0.3, true, 0.36)
   }
   // Leaves over the pot by the café's door.
   grow(
