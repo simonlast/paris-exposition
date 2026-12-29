@@ -63,9 +63,9 @@ function aged(f: Form) {
     // What is darker is browner too: rests of bark, not soot.
     const brown = 0.3 * broad + 0.4 * run + 0.75 * bark
     const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (0.99 - 0.05 * grey)
+    oak.c[3 * i] *= k * (1.05 - 0.05 * grey)
     oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.06 * brown)
-    oak.c[3 * i + 2] *= k * (0.93 + 0.1 * grey - 0.18 * brown)
+    oak.c[3 * i + 2] *= k * (0.85 + 0.12 * grey - 0.2 * brown)
   }
 }
 
@@ -247,12 +247,13 @@ function bay(f: Form, a: P, b: P) {
   const w = Math.hypot(dx, dz) - 0.2
   f.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, (Math.atan2(dz, dx) * 180) / Math.PI, () => {
     const [rail, top] = [1.8, head - 0.02]
-    f.use('glass', 0x20262b)
+    // Nearly black by day, before a room without lamps (A47139).
+    f.use('glass', 0x0d1013)
     f.quad([-w / 2, rail, -0.01], [w / 2, rail, -0.01], [w / 2, top, -0.01], [-w / 2, top, -0.01])
     f.at(0, 0, -0.0095, 0, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
     // The same leads from within, where the open door shows them.
     f.at(0, 0, -0.0125, 180, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
-    f.use('glass', 0x2c343a)
+    f.use('glass', 0x14181b)
     f.quad([w / 2, rail, -0.012], [-w / 2, rail, -0.012], [-w / 2, top, -0.012], [w / 2, top, -0.012])
     f.board([1, 0, 0], () => {
       f.use('oak', honey, f.vary(0.08))
@@ -260,6 +261,9 @@ function bay(f: Form, a: P, b: P) {
     })
     f.use('stucco', 0xd9d8cf)
     f.box(0, floor, 0, w + 0.06, rail - floor, 0.05)
+    // Within, the plate shows no white through the open door, only the dark.
+    f.use('mud', 0x211a14)
+    f.box(0, floor, -0.035, w + 0.06, rail - floor, 0.02)
     flowers(f, w, rail)
   })
 }
@@ -290,7 +294,7 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
     f.quad(A, B, [b[0] + p, b[1] + q, 0], [a[0] + p, a[1] + q, 0])
   }
   // Old lead: it hardly shows in the shade and turns pale where the sun touches it (A47139).
-  f.use('metal', 0x6b7071)
+  f.use('metal', 0x34383a)
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
       if (i < nx) lead(knots[j][i], knots[j][i + 1])
@@ -326,7 +330,7 @@ function flowers(f: Form, w: number, rail: number) {
       blue = (i + (turn > 0 ? 1 : 0)) % 2
     for (let j = 0; j < 6; j++) {
       const a = ((j + 0.3) * Math.PI) / 3
-      f.use('stucco', blue ? [0x76859b, 0x66768f][j % 2] : [0xb3b9ba, 0x9aa6ae][j % 2])
+      f.use('stucco', blue ? [0x868f9c, 0x7a8595][j % 2] : [0xb3b9ba, 0x9aa6ae][j % 2])
       lens(x + 0.033 * k * Math.sin(a), y + 0.033 * k * Math.cos(a), a, 0.066 * k, 0.034 * k, 0.6)
     }
     f.use('stucco', blue ? 0xc9b98a : 0xbd9a62)
