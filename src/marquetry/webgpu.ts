@@ -107,6 +107,7 @@ export async function openWebGPU(
     translating: told,
     /** What was drawn with so far, for a file that spares the next page the work. */
     keep() {
+      over.writeSmall()
       const all = new Map(known)
       const names = new Map([...known].map(([name, wgsl]) => [wgsl, name]))
       const ahead = over.makes.ways((wgsl) => {

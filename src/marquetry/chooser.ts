@@ -1520,10 +1520,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
       shows,
-      draw(group: number, keep = false) {
+      /** `triangles` says how many the group had when that was last told. */
+      draw(group: number, keep = false, triangles = 0) {
         const kept = keep && lists.again && { by: lists.again, as: group, shows }
         const inBlocks = (blocks[group >> 5] & (1 << (group & 31))) !== 0
-        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks)
+        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks, triangles)
         // It may wait for its program.
         if (!kept || drawn === undefined || bares[group] < 0) return
         bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
@@ -2265,7 +2266,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       serves: (sight: Sight) => !!last && !!lists.shows?.last && holds(sight),
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
-      draw: (group: number, keep = false) => lists.draw(group, keep),
+      draw: (group: number, keep = false) => lists.draw(group, keep, told.counts[group] / 3),
       /** Its draws, written down and repeated. `likely` names numbers that change with the camera. */
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
