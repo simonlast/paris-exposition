@@ -30,7 +30,11 @@ if __name__=='__main__':
     from fig import at;HY=at([(600,1345)])[0,1];print('fork',HY)
     M=dict(np.load('o/marks.npz'));from fig import at;from scipy.spatial.transform import Rotation as Ro;M['Rh']=M['Rh']@Ro.from_euler('y',-24,degrees=True).as_matrix();W=lambda p:world(np.asarray(p))
     wide=lambda D:np.where(D>.026,nd.distance_transform_edt(D>0).astype('f4')*h,D).astype('f4')
-    B=field('o/bodyw.npz');hp=np.load('o/hip.npz')
+    # the marble's own hair stands 36 mm further back than the plate's: the back of the head is drawn in
+    z=np.load('o/body.npz');l=(z['v']-M['hc'])@M['Rh'];top=l[:,1].max();s_=l[(abs(l[:,1]-top+.085)<.008)];c=np.array([(s_[:,0].min()+s_[:,0].max())/2,top-.095,(s_[:,2].min()+s_[:,2].max())/2]);r_=np.array([np.ptp(s_[:,0])/2,.095,np.ptp(s_[:,2])/2]);print('skull',c.round(3),r_.round(3))
+    Rw=R0@M['Rh'];hw=W(M['hc']+M['Rh']@c);kb=1-.060/r_[2];print('kept',kb)
+    z=dict(np.load('o/bodyw.npz'));l=(z['v']-hw)@Rw;q=sm((l[:,1]+.115)/.05)*sm(-l[:,2]/.03+.2);l[:,2]*=1-(1-kb)*q;l[:,0]*=1-.09*q;p_=l@Rw.T;q=sm((l[:,1]+.135)/.07)[:,None];hs,hd=.975,np.array([0,-.010,0]);z['v']=p_*(1+(hs-1)*q)+hw+hd*q;hw=hw+hd;r_=r_*hs;np.savez('o/bodyh.npz',**z) # and the whole head a trifle smaller and lower
+    B=field('o/bodyh.npz');hp=np.load('o/hip.npz')
     def rod(a,b,ra,rb):a,b=np.array(a),np.array(b);u=b-a;t=np.clip(((X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2])/(u@u),0,1);return (np.sqrt((X-a[0]-t*u[0])**2+(Y-a[1]-t*u[1])**2+(Z-a[2]-t*u[2])**2)-ra-t*(rb-ra)).astype('f4')
     neck=W(M['neck']);
     # shoulders close what the marble's arms left
@@ -48,9 +52,8 @@ if __name__=='__main__':
     J=su(J,rod(neck+[0,-.02,0],W(M['hc']+M['Rh']@np.array([0,-.16,-.035])),.058,.054),.02)
     t=(sm((Y-1.345)/.04)*sm((1.475-Y)/.03)*sm((11.30-Z)/.03)).astype('f4');J=J*(1-t)+nd.gaussian_filter(J,4)*t
     # hair: a short bob, parted from the face; its axes are the bowed head's own
-    z=np.load('o/body.npz');l=(z['v']-M['hc'])@M['Rh'];top=l[:,1].max();s_=l[(abs(l[:,1]-top+.085)<.008)];c=np.array([(s_[:,0].min()+s_[:,0].max())/2,top-.095,(s_[:,2].min()+s_[:,2].max())/2]);r_=np.array([np.ptp(s_[:,0])/2,.095,np.ptp(s_[:,2])/2]);print('skull',c.round(3),r_.round(3))
-    Rw=R0@M['Rh'];hw=W(M['hc']+M['Rh']@c);L=[(X-hw[0])*Rw[0,i]+(Y-hw[1])*Rw[1,i]+(Z-hw[2])*Rw[2,i] for i in range(3)]
-    sw,up_,fw=L;hair=(np.sqrt(((fw-.012)/(r_[2]-.030))**2+(sw/(r_[0]+.003))**2+(up_/(r_[1]+.012))**2)-1)*r_[0];hair=su(hair.astype('f4'),((np.sqrt((sw/(r_[0]+.014))**2+((up_+.055)/.075)**2+((fw-.004)/(r_[2]*.66))**2)-1)*.07).astype('f4'),.03)
+    L=[(X-hw[0])*Rw[0,i]+(Y-hw[1])*Rw[1,i]+(Z-hw[2])*Rw[2,i] for i in range(3)]
+    sw,up_,fw=L;fw=np.where(fw<0,fw/kb,fw);hair=(np.sqrt(((fw-.012)/(r_[2]-.030))**2+(sw/(r_[0]-.007))**2+(up_/(r_[1]+.012))**2)-1)*r_[0];hair=su(hair.astype('f4'),((np.sqrt((sw/(r_[0]-.002))**2+((up_+.055)/.075)**2+((fw-.004)/(r_[2]*.66))**2)-1)*.07).astype('f4'),.03)
     line=.048-.060*sm((-sw-.02)/.05)*sm((.045-up_)/.05)+.55*np.maximum(up_-.030,0)-.30*np.maximum(-up_-.02,0);hair=-su(-hair,-(fw-line).astype('f4'),.008);hair=-su(-hair,(up_+.128-.25*np.maximum(-fw-.03,0)).astype('f4'),.014)
     np.savez('o/hair.npz',c=hw,R=Rw,r=r_)
     np.savez('o/her.npz',d=J[::2,::2,::2].astype('f2'),lo=lo,h=2*h);HR=su(J,hair,.010);np.savez('o/skin.npz',d=np.minimum(J,hair)[::2,::2,::2].astype('f2'),lo=lo,h=2*h)
@@ -65,7 +68,7 @@ if __name__=='__main__':
     # room for both feet on the block, and a calm top without a peak
     rm=np.maximum.reduce(np.broadcast_arrays(X+1.665+.0*Y,Y-.225,10.985-Z,Z-11.320)).astype('f4');G=-su(-G,rm,.025)
     t=(sm((Y-1.44)/.05)*sm((X+1.62)/.05)).astype('f4');G=G*(1-t)+(nd.gaussian_filter(G,(10,12,10))+.012*sm((Y-1.50)/.08))*t
-    g_=np.load('o/armLf-grip.npz');c=W((g_['tips'].mean(0)+g_['base'].mean(0)+g_['thumb'])/3);ax=W(g_['base'][0])-W(g_['base'][3]);ax/=np.linalg.norm(ax);e=c-ax*.055+np.array([.05,.0,.02]);print('grip',c.round(3),ax.round(2));G=su(G,su(rod(c+ax*.036,c,.012,.013),rod(c,e,.013,.028),.01),.02);G=su(G,rod(e,e+np.array([.05,-.05,.0]),.030,.04),.03);b_=neck+[.075,.045,.0];e2=np.array([-1.665,1.485,11.285]);G=su(G,su(rod(b_,e2,.040,.045),rod(e2,c+[.030,-.010,.0],.045,.030),.03),.03);G=np.maximum(G,.0025-aL) # the roll in her grip
+    g_=np.load('o/armLf-grip.npz');c=W((g_['tips'].mean(0)+g_['base'].mean(0)+g_['thumb'])/3);ax=W(g_['base'][0])-W(g_['base'][3]);ax/=np.linalg.norm(ax);e=c-ax*.055+np.array([.05,.0,.02]);print('grip',c.round(3),ax.round(2));G=su(G,su(rod(c+ax*.036,c,.012,.013),rod(c,e,.013,.028),.01),.02);G=su(G,rod(e,e+np.array([.05,-.05,.0]),.030,.04),.03);G=su(G,rod(c+[.055,-.055,.035],[c[0]+.090,1.07,c[2]+.025],.050,.046),.07);b_=neck+[.075,.045,.0];e2=np.array([-1.665,1.485,11.285]);G=su(G,su(rod(b_,e2,.040,.045),rod(e2,c+[.030,-.010,.0],.045,.030),.03),.03);G=np.maximum(G,.0025-aL) # the roll in her grip
     def close(J,r,w):
         o=J<0;q=np.where(w.max((0,2))>.01)[0];a,b=max(q[0]-14,0),q[-1]+15;s=np.s_[:,a:b];d=nd.distance_transform_edt(~o[s])*h;d=(r-nd.distance_transform_edt(d<r)*h).astype('f4');d=nd.gaussian_filter(d,1.6)+.0015
         K=J.copy();w_=w[s];K[s]=J[s]*(1-w_)+su(J[s],d,.012)*w_;return K

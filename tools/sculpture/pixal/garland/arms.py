@@ -1,5 +1,5 @@
 """arms.py : both arms hanging behind her, from the open body model Anny (Apache 2.0): the right one on its pixels in A47983, the left one is hidden and mirrors it"""
-import sys,numpy as np,trimesh;sys.path.insert(0,'../../body')
+import sys,numpy as np,trimesh;sys.path.insert(0,__import__('os').environ['BODY'])
 from person import Person,bones,bone,turn,T
 P=Person('woman')
 import torch
@@ -33,6 +33,6 @@ def arm(s_,S,E,W,out,hand=None,palm=None,bend=None):
 from fig import at,world
 Y_=np.radians(57);TWF=np.array([[np.cos(Y_),0,-np.sin(Y_)],[0,1,0],[np.sin(Y_),0,np.cos(Y_)]])
 p=lambda c,z:np.r_[at([c],z)[0],z]
-arm('L',p((705,625),.135),p((712,915),.205),p((764,600),.255),'o/armLf.npz',hand=(.22,1,.12),palm=(1,-.15,-.05),bend=(.35,1.0,.7))
+arm('L',p((705,625),.135),p((712,915),.205),p((728,565),.250),'o/armLf.npz',hand=(.55,.80,.12),palm=(.8,-.6,-.05),bend=(.35,1.0,.7))
 z=dict(np.load('o/armLf.npz'));z['v']=world(z['v']);np.savez('o/armLw.npz',**z)
 np.savez('o/armLm.npz',S=world(np.array([p((705,625),.135)]))[0],E=world(np.array([p((712,915),.205)]))[0])
