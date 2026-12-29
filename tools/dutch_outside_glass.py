@@ -50,16 +50,16 @@ for sheet in (left, right):
     edge[0] = edge[-1] = 1
     edge[:, 0] = edge[:, -1] = 1
     away = cv2.GaussianBlur(cv2.distanceTransform(1 - edge, cv2.DIST_L2, 5), (0, 0), 2.4)
-    lead = 1 / (1 + np.exp((away - 5.6) * 1.1))[..., None]
+    lead = 1 / (1 + np.exp((away - 4.1) * 1.1))[..., None]
     # Every piece takes one colour, the plate's own, darker where the plate is darkest.
     ids = pieces.ravel()
     n = np.maximum(np.bincount(ids), 1)
     mix = np.stack([np.bincount(ids, big[..., c].ravel()) / n for c in range(3)], 1)
     deep = np.bincount(ids, level.ravel()) / n
-    tint = np.clip((mix / (mix.mean(1, keepdims=True) + 1e-3)) ** 2.2, 0.5, 1.6)
-    glass = (tint * np.clip(0.27 + 0.13 * deep, 0.1, 0.36)[:, None])[pieces]
+    tint = np.array([1.12, 0.98, 0.92]) * np.clip((mix / (mix.mean(1, keepdims=True) + 1e-3)) ** 2.2, 0.5, 1.6)
+    glass = (tint * np.clip(0.24 + 0.12 * deep, 0.08, 0.32)[:, None])[pieces]
     glass = cv2.GaussianBlur(glass.astype(np.float32), (0, 0), 1.2)
-    shine = 0.74 + 0.05 * np.sin(away / 2)[..., None]
-    sheets.append(glass * (1 - lead) + np.array([0.95, 1, 1]) * shine * lead)
+    shine = 0.6 + 0.05 * np.sin(away / 2)[..., None]
+    sheets.append(glass * (1 - lead) + np.array([1, 1, 0.98]) * shine * lead)
 out = (np.clip(np.vstack(sheets), 0, 1) * 255).astype(np.uint8)
 cv2.imwrite(sys.argv[2], out, [cv2.IMWRITE_WEBP_QUALITY, 80])

@@ -331,7 +331,7 @@ export function dutchWindows() {
       ),
       [0, o, 1, o, 1, O, 0, O],
       [0, 1, 2, 0, 2, 3],
-      { tone: 0x7a7a72 },
+      { tone: 0x5e5f5e },
     )
   }
 }

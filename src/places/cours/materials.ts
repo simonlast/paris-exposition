@@ -122,8 +122,8 @@ const shades = `
       joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,inner),.24,far);
       float shade=mix((1.-smoothstep(.002,.004+.5*wide,abs(in_.y-.0085)))*clamp(.6+6.*rough.x+.6*(kiln.z-.5),0.,1.),.12,far);
       vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.011);
-      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(1.-.17*smoothstep(.42,.62,texture2D(weather,vMapUv*.23).r),fract(kiln.w*7.3+kiln.x*3.1))*near;
-      fired=dye*(.52+.4*kiln.x)*mix(vec3(.98,.9,1.),vec3(1.1,.99,.68),kiln.y)*(1.+1.8*rough.x);
+      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(1.-.17*smoothstep(.3,.5,texture2D(weather,vMapUv*.23).r),fract(kiln.w*7.3+kiln.x*3.1))*near;
+      fired=dye*(.52+.4*kiln.x)*mix(vec3(1.,.88,.93),vec3(1.1,.97,.64),kiln.y)*(1.+1.8*rough.x);
       fired*=mix(1.,.82,smoothstep(.88,.98,kiln.w)*near);
       // The paint comes in after this, and the mortar has none of it.
       diffuseColor.rgb=mix(fired,vec3(.44,.375,.295)/max(vColor.rgb,.04),joint*.88)*(1.-.6*shade)*mix(vec3(1.),vec3(.42,.3,.19),hole*(.5+.5*kiln.z));
