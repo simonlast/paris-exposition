@@ -26,8 +26,9 @@ import { deck, facing } from './tousShell.ts'
 
 // The inn La Potée Lorraine: rough render the colour of sand, wide openings without glass over a
 // low wall, a deep cove under the street eave, orange doors and windows and ochre shutters.
-export const render = 0xa3a097
-const ochre = 0xa88b4c
+// Read off A45436X, A45441 and A45619S beside the white wall across the avenue.
+export const render = 0xa69e89
+const ochre = 0x97743a
 const slab = 0x8e8a80
 const { thick } = wall
 const plain = (f: Form): Skin => ({ f, curve: () => 0, tone: worn })
