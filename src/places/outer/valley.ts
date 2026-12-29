@@ -471,7 +471,7 @@ export function valleyPlants() {
       leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 5 * x + z, {
         step: 0.17,
         long: 0.42,
-        shade: 0.7,
+        shade: 0.95,
         ground: low,
       })
   // The dark thicket before the wall of the street, which A45450 sees as one deep shade down to the ground.
@@ -497,17 +497,17 @@ export function valleyPlants() {
   }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
-    [-211.05, -164.05, 0.8, 1.25],
-    [-210.4, -164.6, 0.95, 1.6],
+    [-211.05, -164.05, 0.95, 1.75],
+    [-210.4, -164.6, 1.0, 2.0],
     [-209.8, -165.15, 0.9, 1.25],
   ])
     leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 3 * x + z, {
       step: 0.16,
       long: 0.36,
-      shade: 0.75,
+      shade: 0.95,
       ground: low,
     })
-  // A low bed along the walk: pink heads close by the gangway, then leaves with few flowers, knee
+  // A low bed along the walk: dull pink heads by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {
     const [from, to] = [
@@ -520,20 +520,20 @@ export function valleyPlants() {
     Array.from({ length: n }, (_, i) => bed(from + ((to - from) * (i + r())) / n, deep * r()))
   grow(
     'rhododendron',
-    [...along(19, 0, 0.34, 0.75), ...along(6, 0.4, 1, 0.8)].map(([x, z], i) => ({
+    [...along(12, 0, 0.42, 0.75), ...along(4, 0.45, 1, 0.8)].map(([x, z], i) => ({
       x,
-      y: low(x, z) + (i < 19 ? 0.16 : 0),
+      y: low(x, z) + (i < 12 ? 0.16 : 0),
       z,
-      size: (i < 19 ? 0.66 : 0.52) + 0.2 * r(),
+      size: (i < 12 ? 0.54 : 0.46) + 0.24 * r(),
       turn: 6.3 * r(),
-      colour: [0xc793a6, 0xd3a9b6, 0xb57d94][i % 3],
+      colour: [0x9d7d88, 0xa98d95, 0x8c6a78][i % 3],
     })),
   )
   for (const [x, z] of along(17, 0.2, 1, 0.8))
     leafyMound('darkSprig', [x, low(x, z), z], [0.62, 0.26 + 0.2 * r(), 0.62], 9 * x + z, {
       step: 0.14,
       long: 0.24,
-      shade: 0.5,
+      shade: 0.85,
       ground: low,
     })
 }
