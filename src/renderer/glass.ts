@@ -83,7 +83,13 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // Only what one thing hides behind another is missing then, and the grain grows coarser. This
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
-const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 6, gone: 0.18 } }
+const lag = {
+  small: { missing: 12, gone: 0.12 },
+  large: { missing: 6, gone: 0.18 },
+  // Silvered glass that looks large sends back all of the light, so there every missing dot shows. It
+  // is drawn anew at nearly every step, but only for whoever stands right before it.
+  silver: { missing: 1, gone: 0.02 },
+}
 // That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
 // what is wrong in it is as faint. So there a window may lag by up to these times as much.
 const faint = { missing: 4, gone: 2 }
@@ -925,7 +931,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
       // where a pane has come nearer to the edge, so it is drawn again once the eye has
       // turned a little, or rests.
-      const small = (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
+      const silver = s.coat && across > plain.coat
+      const small = !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
       // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
       // far away see hardly anything of a step.
       const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
@@ -933,7 +940,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const shift = tall / Math.max(near, 1e-3)
       // And how far the nearest of it against the farthest, which its depth can't make good.
       const parted = apart(tall, near)
-      const lagging = lags(s, panes, from, moved, lens[5], small ? lag.small : lag.large)
+      const lagging = lags(
+        s,
+        panes,
+        from,
+        moved,
+        lens[5],
+        lag[small ? 'small' : silver ? 'silver' : 'large'],
+      )
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
