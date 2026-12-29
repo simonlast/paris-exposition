@@ -99,3 +99,43 @@ test('Sheets that touch share a picture, unless one asks for its own', () => {
     [5.5, 8.5],
   ])
 })
+
+test('Each strip of a mirror on the way has the plants that stand in it, as large as in the whole', () => {
+  addWater(new T.PlaneGeometry(6, 20).rotateX(-Math.PI / 2), new T.Matrix4().makeTranslation(0, 0, -600))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene),
+    asked = []
+  for (let i = 0; i < 60; i++) {
+    eye.position.set(6 + 0.02 * i, 1.6, -594)
+    eye.lookAt(0.02 * i, 0, -600)
+    eye.updateMatrixWorld()
+    const frustum = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    pools.step({
+      renderer,
+      scene,
+      eye,
+      frustum,
+      light: 'day',
+      still: false,
+      busy: false,
+      full: false,
+      hidden: () => false,
+      plant: (_eye, view, forPool) => forPool === 'mirror' && asked.push(view.clone()),
+    })
+  }
+  const strips = asked.slice(0, 4)
+  assert.equal(strips.length, 4)
+  // How far it opens to the sides, and from top to bottom.
+  const opens = ({ planes }, a) => Math.PI - planes[a].normal.angleTo(planes[a + 1].normal)
+  const wide = strips.map((s) => opens(s, 0))
+  assert(Math.max(...wide) < 0.6, `${wide}`)
+  for (const s of strips) assert(Math.abs(opens(s, 2) - Math.PI / 3) < 1e-3)
+  // Whatever one of them leaves out at its edge the next one has.
+  for (let i = 1; i < 4; i++) {
+    const [right, left] = [strips[i - 1].planes[0], strips[i].planes[1]]
+    assert(right.normal.clone().add(left.normal).length() < 1e-3)
+  }
+})

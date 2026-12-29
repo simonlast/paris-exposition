@@ -538,6 +538,7 @@ const survey = new T.ShaderMaterial({
 // out. The true ones stand in for near and far.
 const fine = new T.PerspectiveCamera(72, 1, 0.1, 10)
 const sight = new T.Frustum(),
+  strait = new T.Frustum(),
   narrow = new T.Frustum(),
   clip = new T.Matrix4()
 function sightOf(lens: T.PerspectiveCamera) {
@@ -867,8 +868,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     around.value = null
     behind(eye, above, pool.level, glass)
     clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
-    plant(glass.position, sight.setFromProjectionMatrix(clip), 'mirror')
+    sight.setFromProjectionMatrix(clip)
     aimAt(eye, pool, part)
+    // Leaves are millions of triangles, so a strip has only those of the trees that stand in it. How
+    // large they look goes by the upper and the lower edge of the whole view, so those stay.
+    clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
+    const { planes } = strait.setFromProjectionMatrix(clip)
+    for (const side of [0, 1]) sight.planes[side].copy(planes[side])
+    plant(glass.position, sight, 'mirror')
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)
     renderer.setRenderTarget(target)
