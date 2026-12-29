@@ -14,6 +14,8 @@ export interface Switches {
   unhidden?: boolean
   // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
+  /** What most places need does not come first of all that comes ahead (larder.ts). */
+  unstocked?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

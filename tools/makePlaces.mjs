@@ -35,6 +35,16 @@ for (const view of views) {
   if (!close || Math.abs(near[3] - view.yaw) > 8)
     places.push(Object.assign([view.x, view.y, view.z, view.yaw], { view }))
 }
+// Only these, beside what the list has: --spots='[[183.6,1.62,-182.9,268,-6]]'
+const spots = process.argv.find((a) => a.startsWith('--spots='))?.slice(8)
+if (spots)
+  places.splice(
+    0,
+    Infinity,
+    ...JSON.parse(spots).map(([x, y, z, yaw, pitch = 0]) =>
+      Object.assign([x, y, z, yaw], { view: { x, y, z, yaw, pitch } }),
+    ),
+  )
 places.length = Math.min(places.length, number('only', Infinity))
 console.log(`${places.length} places for ${views.length} views`)
 // Without a card nothing is drawn, and what only serves to draw is left out, as in makeFirst.mjs.
@@ -68,5 +78,6 @@ const library = await openLibrary(
 keepPlaces(
   library,
   places.map(({ view }, i) => ({ view, steps: found[i] })),
+  !!spots,
 )
 process.exit()

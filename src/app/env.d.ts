@@ -84,6 +84,8 @@ declare module 'virtual:library' {
   export const outlines: string
   /** Where a list tells what the view needs (src/marquetry/places.ts). */
   export const places: import('../marquetry/places').Place[]
+  /** What most of these places need (src/marquetry/larder.ts), or an empty string. */
+  export const stock: string
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
   /** Those that hang only on what nobody sees from there. */

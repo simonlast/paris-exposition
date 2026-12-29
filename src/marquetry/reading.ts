@@ -55,6 +55,8 @@ export function readingApart(
   let places = 0
   // Who points at a photograph and then opens it asks twice for the same file.
   let last: { file: string; known: Promise<Known> } | undefined
+  let laidIn = () => {}
+  const stocked = new Promise<void>((done) => (laidIn = done))
   let way = Promise.resolve(),
     arrived = () => {},
     seen = way,
@@ -69,6 +71,7 @@ export function readingApart(
     if ('there' in data) return void (data.there === places && (complete(), arrived()))
     if ('opened' in data) return hand({ all: data.opened, late: data.late, room: data.room })
     if ('filled' in data) return fill(data.filled)
+    if ('stocked' in data) return laidIn()
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -187,7 +190,13 @@ export function readingApart(
     free: () => way,
     /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
     near: (files: string[]) => post({ near: files.map(whole) }),
-    /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
-    ahead: (bytes: number) => post({ ahead: bytes }),
+    /** Ends once what most places need is there. */
+    stocked,
+    /**
+     * Fetch so many bytes while nothing else is asked for: first those that most places need, where a
+     * list tells that (larder.ts), then the roughest steps.
+     */
+    ahead: (bytes: number, stock?: string) =>
+      post({ ahead: bytes, stock: stock ? whole(stock) : undefined }),
   }
 }

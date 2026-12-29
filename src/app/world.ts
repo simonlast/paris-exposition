@@ -87,6 +87,7 @@ import pieces, {
   covered,
   half,
   places as knownPlaces,
+  stock,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -285,6 +286,7 @@ export async function world(
       came: Promise.resolve(expected).then(apart.complete),
       whole: Promise.resolve(expected).then(apart.free),
       ahead: apart.ahead,
+      stocked: apart.stocked,
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
@@ -1437,15 +1439,21 @@ export async function world(
     if (meanwhile && !meanwhile.goes()) setTimeout(() => shows?.(), 400)
     else shows()
     aroundPools.ready(renderer)
-    // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
-    // on the disk of this machine, nobody who flies there waits for the line.
-    // The outlines come before that.
+    // Most of what any place needs is what others need as well. With that on the disk of this machine
+    // nobody who goes there waits for the line, so it comes from the moment the door opens.
+    const inOrder = !thrifty && !probe?.unstocked && !!stock
+    if (inOrder) {
+      library.ahead(600e6, stock)
+      void library.stocked.then(() => probe?.mark?.('stock laid in'))
+    }
+    // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. The outlines
+    // come before that.
     outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))]).then(
       async () => {
         await seesAll()
       },
     )
-    void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
+    if (!inOrder) void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
   void finishes.groundMaps
