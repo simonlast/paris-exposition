@@ -12,6 +12,7 @@ import { atOnce as inOneGo } from '../marquetry/turns.ts'
 import * as T from 'three'
 import { boxRound, plainNumbers } from '../geometry/numbers.ts'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
+import { makeRoom } from './emptyRoom.ts'
 import { inTurn } from './inTurn.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
@@ -621,7 +622,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         if (!kinds.size) image.close()
       }
     }
-    for (const one of maps) renderer.initTexture(one)
+    for (const one of maps)
+      if (sent) makeRoom(renderer, one)
+      else renderer.initTexture(one)
     if (sent) {
       // three.js has made the room. What was sent goes there within the card.
       const sizes = Math.floor(Math.log2(Math.max(width, height))) + 1

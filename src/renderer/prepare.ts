@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { turn } from '../marquetry/turns.ts'
 import { groundHeight, rad, type View } from '../world/model.ts'
+import { makeRoom } from './emptyRoom.ts'
 import { atOnce, roomToSend, sendTurn } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
@@ -74,8 +75,8 @@ export async function compileInTurns(
 }
 
 // Compile the surfaces of the opening view. The promise settles when they can
-// be drawn, with a function that compiles the others and sends the pictures. Call that after the first
-// frame: the driver works through its queue in order, and the first frame would
+// be drawn, with a function that compiles the others, says so, and sends the pictures. Call that after the
+// first frame: the driver works through its queue in order, and the first frame would
 // wait for programs it does not draw. A visitor who turns at once may wait for
 // one of them, but nobody waits for them all.
 export async function prepareSurfaces(
@@ -86,19 +87,20 @@ export async function prepareSurfaces(
 ) {
   if (!opening) {
     await renderer.compileAsync(scene, camera)
-    return async () => {}
+    return async (_made?: () => void) => {}
   }
   // A program also depends on the kind of target it draws to.
   const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
   await compileInTurns(renderer, scene, camera, near)
-  return async () => {
+  return async (made?: () => void) => {
     const bound = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     const rest = compileInTurns(renderer, scene, camera, far, 8)
     renderer.setRenderTarget(bound)
     await rest
     await settle(renderer)
+    made?.()
     await sendPictures(renderer, scene)
   }
 }
@@ -187,7 +189,7 @@ async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: numb
   // three.js makes the room, and nothing is told yet: the picture may be closed then.
   source.dataReady = false
   picture.onUpdate = null
-  renderer.initTexture(picture)
+  makeRoom(renderer, picture)
   const card = (properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture
   const utils = new T.WebGLUtils(gl, renderer.extensions)
   const [kind, unit] = [utils.convert(format, colorSpace), utils.convert(type)] as number[]

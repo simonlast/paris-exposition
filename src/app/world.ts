@@ -658,7 +658,7 @@ export async function world(
   probe?.begin('pictures to the card', gl)
   if (over && joined) await sendAhead(renderer, scene)
   probe?.mark?.('first pictures sent')
-  let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
+  let [prepareRest]: [((made?: () => void) => Promise<void>) | undefined, ...unknown[]] = await ready
   probe?.mark?.('programs ready')
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
@@ -760,6 +760,9 @@ export async function world(
   }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
+  // Whether its shaders are. Pictures follow one a frame, two hundred of them for whoever comes back and
+  // has all shapes at once. A pool doesn't wait for those with its true mirror, or it shows stripes for 8 s.
+  let making = arriving
   // Whether the card still makes what only photographs need. To draw one now would hold the page
   // for as long as that takes, so it waits, and the page stays alive.
   let unprepared = !!(over && opening)
@@ -828,7 +831,7 @@ export async function world(
       frustum,
       light,
       still,
-      busy: arriving || !!joined?.landing(),
+      busy: making || !!joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
@@ -987,8 +990,8 @@ export async function world(
         ? 1
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
-          : ratioFor(w, h, devicePixelRatio, still, stage)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
+          : ratioFor(w, h, devicePixelRatio, true)
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -1291,10 +1294,14 @@ export async function world(
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
-      void prepareRest()
+      void prepareRest(() => {
+        making = false
+        probe?.mark?.('other programs ready')
+      })
         .catch((e) => console.warn(e))
         .finally(() => {
-          arriving = false
+          arriving = making = false
+          probe?.mark?.('other pictures sent')
           renewWindows()
           if (over)
             void risen
