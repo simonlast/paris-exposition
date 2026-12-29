@@ -28,7 +28,7 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     pools = poolPictures(scene)
   eye.position.set(6, 1.6, 6)
   eye.lookAt(0, 0, 0)
-  const look = (full, step = 0) => {
+  const look = (full, step = 0, still = false) => {
     eye.position.x += step
     eye.updateMatrixWorld()
     frustum.setFromProjectionMatrix(
@@ -40,7 +40,7 @@ test('Who stands by a pool has its picture at the first step, also once somethin
       eye,
       frustum,
       light: 'day',
-      still: false,
+      still,
       busy: false,
       full,
       hidden: () => false,
@@ -60,13 +60,27 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     look(true, i > 5 ? 0.01 : 0)
     assert.equal(shown(), 1, `${i} pictures after something new came`)
   }
-  // Whoever stops sees the true mirror soon, and it fades at the first step.
-  const { mirrorShown } = aroundUniforms
-  assert.equal(mirrorShown.value, 0)
-  let still = 0
-  while (mirrorShown.value < 1 && still < 100) look(false, still++ ? 0 : 0.01)
-  assert.ok(still <= 25, `${still} pictures until the true mirror`)
+  // Whoever walks has the true mirror as well, and it neither leaves when they stop nor when they go on.
+  const { mirrorShown, mirrorMoved, mirrorPart } = aroundUniforms
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(mirrorMoved.value, 1)
+  for (let i = 0; i < 60; i++) {
+    look(false)
+    assert.equal(mirrorShown.value, 1, `${i} pictures after a stop`)
+    assert.ok(mirrorPart.value[0].z > 0)
+  }
+  // That of somebody at rest is seen from their own place, and no ray has to be followed in it.
+  assert.equal(mirrorMoved.value, 0)
   look(false, 0.01)
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(mirrorMoved.value, 1)
+  // A photograph has its own, at once, and gives the walk back what it had.
+  look(false, 0, true)
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(mirrorMoved.value, 0)
+  look(false, 0.01)
+  // A leap leaves it behind.
+  for (let i = 0; i < 6; i++) look(false, i ? 0.01 : 3)
   assert.ok(mirrorShown.value < 1)
 })
 
