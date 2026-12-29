@@ -24,6 +24,7 @@ test('the walks round the Cour des Métiers have one eye, and the hall before th
   for (const at of [
     { x: 9.14, y: 2.35, z: 531.08 },
     { x: -11.05, y: 2.26, z: 530.6 },
+    { x: 12.55, y: 2.26, z: 529.47 },
     { x: 12.4, y: 2.3, z: 540 },
   ])
     assert.equal(roomEye(at).share, 0, JSON.stringify(at))
