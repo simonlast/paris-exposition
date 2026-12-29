@@ -177,12 +177,12 @@ const thrifty =
 /**
  * The bytes that pictures of statues, walls and paintings may take on the card. The views at the
  * entrance and on the avenue need 750 MB each, and with less than both together whoever comes back
- * has them unpacked and sent anew. A computer with 16 GB of memory or less, or one that doesn't say,
+ * has them unpacked and sent anew. A computer with 8 GB of memory or less, or one that doesn't say,
  * keeps only what it needs where it is.
  */
 function roomForPictures() {
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
-  return deviceMemory > 16 ? 1.5e9 : undefined
+  return deviceMemory > 8 ? 1.5e9 : undefined
 }
 
 export async function world(

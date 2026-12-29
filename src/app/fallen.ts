@@ -16,3 +16,15 @@ export function startsAgain(now = Date.now(), keeps?: Keeps) {
     return false
   }
 }
+
+/** Where the card has stopped in the last hour, the page asks for as little of it as on a small computer. */
+export function treadsLightly(now = Date.now(), keeps?: Keeps, computer: object = navigator) {
+  try {
+    keeps ??= sessionStorage
+    if (now - Number(keeps.getItem(key) ?? -Infinity) > 3_600_000) return false
+    Object.defineProperty(computer, 'deviceMemory', { value: 8, configurable: true })
+    return true
+  } catch {
+    return false
+  }
+}
