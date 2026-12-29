@@ -31,6 +31,7 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 
 ## Traps
 
+- What a step uncovers isn't in the mirror's picture, and the glass fills it with what stands beside that edge. **Take it two or three dots away from the edge:** the last dots before it already hold some of the thing itself, because edges are smoothed. Taken from there, the dark houses opposite grew over the sky by a letter and a half of Cécil's sign before the next picture came, and posts showed twice (Simon, 29 December 2026: "really crazy and bad when you move laterally"). A picture that has just been drawn never shows it, so look at a pane half a metre after its picture.
 - A mirror image that cannot come from where the pane stands says that the pane stands otherwise. In A45499S the cut corner of Place Clichy mirrors a nude that a flat pane would never show: the window is two panes that meet in a point.
 - Reflections look strong where the shop behind is dark and weak where it is lit. Fix the light in the shop, not the glass.
 - A reflection is evidence. The plate of Fers émaillés (CNAM-XI-17) shows a bridge lamp over the left pots and dark rounded masses, probably trees, reaching two thirds up the glass under a pale sky. Ours has the lamp at the far left and a low, distant river bank. So the shop may have stood nearer a bank than we have it.

@@ -187,8 +187,9 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   vec3 straight=reflect(sight,n);
   vec4 a=project*vec4(from,1.),b=project*vec4(straight,0.),flat14=a+14.*b,bent=project*vec4(from+ray*14.,1.);
   vec3 first=a.xyz/max(a.w,1e-4)*.5+.5,last=b.xyz/max(b.w,1e-4)*.5+.5;
-  float many=clamp(ceil(length((last.xy-first.xy)*part.xy/part.zw)*.4),1.,32.);
-  float thick=1.5*abs(last.z-first.z)/many,before=0.,beside=1.,met=-1.;
+  // Half dots between the two.
+  float apart=length((last.xy-first.xy)*part.xy/part.zw),many=clamp(ceil(apart*.4),1.,32.);
+  float stride=abs(last.z-first.z)/many,before=0.,beside=1.,met=-1.;
   bool hidden=false;
   for(int i=1;i<=32;i++){
     if(float(i)>many) break;
@@ -201,12 +202,21 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
       if(p.z<deep(p.xy)) before=m; else far=m;
     }
     p=mix(first,last,far);
-    if(p.z-deep(p.xy)<thick){ met=far; break; }
-    if(!hidden) beside=before;
+    // A ray that meets something comes upon it gently. Far behind it at once, it has passed its edge.
+    // With a whole stride allowed, houses grew over the sky beside them until the next picture.
+    if(p.z-deep(p.xy)<.04*stride+.03*abs(last.z-p.z)){ met=far; break; }
+    // The last dots before the edge already hold some of the thing itself. Taken from there, a
+    // dark house grew over the sky with every step.
+    if(!hidden) beside=max(0.,before-5./max(apart,1e-3));
     hidden=true; before=k;
   }
   // What stands behind that edge isn't in the picture. What shows next to it is the best guess.
   if(met<0.) met=hidden?beside:1.;
+  // An edge of something nearer that ends right here has mixed its colour in, and would be left as a
+  // hair where that thing stood.
+  float off=min(3.,.5*apart)/max(apart,1e-3),here=deep(mix(first,last,met).xy),slack=.03*abs(1.-here)+1e-5;
+  if(here-deep(mix(first,last,met+off).xy)>slack) met-=off;
+  else if(here-deep(mix(first,last,met-off).xy)>slack) met+=off;
   vec2 seen=mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w);
   vec2 rim=min(seen,1.-seen)*part.xy/part.zw;
   has=smoothstep(-6.,0.,min(rim.x,rim.y));
