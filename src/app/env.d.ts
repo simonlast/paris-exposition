@@ -86,4 +86,8 @@ declare module 'virtual:library' {
   export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
+  /** Those that hang only on what nobody sees from there. */
+  export const covered: string[]
+  /** The other half of the first file, if that is only the early one (src/marquetry/halves.ts), or an empty string. */
+  export const half: string
 }

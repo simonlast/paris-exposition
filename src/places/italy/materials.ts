@@ -80,16 +80,24 @@ const street: Record<StreetFinish, Patch> = {
     float joint=(1.-smoothstep(.3,1.5,min(edge.x+step(.5,vUp)*9.,edge.y+step(.5,vUp)*9.)))*wide;
     float fine=texture2D(grain,vPlan*vec2(1.25,1.6)+tone*7.).g-.245;
     float broad=texture2D(grain,vPlan*.19+tone).g-.245;
-    float sand=texture2D(grain,vPlan*4.3).g-.245;
-    float cloud=texture2D(weather,vPlan*vec2(.21,.27)).r-.35;
-    // Clouds as broad as the trowel's reach, some cream and some cold grey. In June the piers
-    // send back four fifths of what the white trim does (A45523S, A45525).
-    float swept=texture2D(weather,vPlan.yx*vec2(.09,.13)+.61).r-.35;
-    float veins=texture2D(weather,vPlan*vec2(.55,.8)+tone*5.).r;
+    // Sand, computed: its picture came back every 23 cm and laid a grid over the wall.
+    float px=max(fwidth(vPlan.x),fwidth(vPlan.y));
+    float sand=.17*(value(vPlan*vec2(38.,42.))-.5)*(1.-smoothstep(.02,.05,px))+.1*(value(vPlan*vec2(11.,13.))-.5)*(1.-smoothstep(.07,.16,px));
+    float cloud=texture2D(weather,vPlan*vec2(.21,.27)).r;
+    // At 2000 pixels A47919S shows one fine even grain, hardly lighter here and darker there over
+    // a metre or two. In June the piers send back four fifths of what the white trim does (A45523S, A45525).
+    float swept=texture2D(weather,vPlan.yx*vec2(.09,.13)+.61).r-.18;
+    float veins=texture2D(weather,vPlan*vec2(.41,.61)+.3).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.+.02*(tone-.5)+1.9*fine+1.5*sand+.6*broad-.55*cloud-.5*swept)*vec3(.6,.607,.605);
-    c*=mix(vec3(1.),vec3(1.03,1.,.95),clamp(3.*swept,-1.,1.));
+    vec3 c=diffuseColor.rgb*(1.09+.02*(tone-.5)+.5*fine+sand+.3*broad-.2*(cloud-.15)-.28*swept)*vec3(.6,.607,.605);
+    c*=mix(vec3(1.),vec3(1.03,1.,.95),clamp(3.*(swept-.17),-1.,1.));
     c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
+    // Where the finish has lifted, thin crooked rims stand in patches between smooth stretches,
+    // dark on one side and pale on the other. They fade before they get finer than a pixel.
+    float rim=.045+.9*fwidth(veins),off=(veins-.2)/rim;
+    float scar=(1.-smoothstep(0.,1.,abs(off)))*.42-.15*smoothstep(0.,1.,off)*(1.-smoothstep(1.,3.,off));
+    // The panels below the band are almost plain.
+    c*=1.-scar*.045/rim*mix(.3,1.,smoothstep(7.,9.,vSite.y))*smoothstep(.06,.14,cloud)*step(abs(vUp),.5);
     c*=1.-.16*pit;c*=1.-.07*joint;
     c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
   },

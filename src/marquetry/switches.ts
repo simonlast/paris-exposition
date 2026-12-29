@@ -24,6 +24,8 @@ export interface Switches {
   apart?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
+  /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
+  parted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
   turns?: number
   // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.

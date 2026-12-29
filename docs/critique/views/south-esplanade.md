@@ -3395,7 +3395,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 7. The plaster of the roof is over-clean, and the ends of its beams stick out
 8. The near jar stands too far to the right
 
-**Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
+**Next:** The rims of the basins and the fountain post are still nearly white in the sun. Terrace and steps are a little darker than before.
 
 ## A46334S
 

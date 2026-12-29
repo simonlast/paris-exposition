@@ -12,15 +12,15 @@ Everything is laid out in the village's own frame, in `src/places/jouet/plan.ts`
 
 ## Settled
 
-| Part | Size or place | From |
-|---|---|---|
-| Shops, south row | 3.08 m apart | Plan |
-| Shops, north row | Two pairs wall to wall, ridges 2.65 m apart, others 3.3 to 3.6 m (`pairs` in `plan.ts`) | A47188S, A47198S |
-| All shops | Ridge 4.43 m, awning lip 2.3 m, window 1.95 m wide | A47188S, A47198S |
-| Arches | 6.6 m wide, 5.9 m high, two steps deep | A47245S laid flat |
-| Lamps | Mast 5.5 m, four lanterns | Five plates |
-| Pavilion | Platform 0.29 m, canopy 3.44 m, four columns | A47198S, A47186S, A47224S |
-| Mill | Cap 12.5 m high, 3.4 m wide, bands 7.2 to 8.1 m | A47247 |
+| Part             | Size or place                                                                                      | From                      |
+| ---------------- | -------------------------------------------------------------------------------------------------- | ------------------------- |
+| Shops, south row | 3.08 m apart                                                                                       | Plan                      |
+| Shops, north row | Two pairs wall to wall, ridges 2.65 m apart, others 3.3 to 3.6 m (`pairs` in `plan.ts`)            | A47188S, A47198S          |
+| All shops        | Ridge 4.43 m, awning lip 2.3 m, window 1.95 m wide                                                 | A47188S, A47198S          |
+| Arches           | 6.6 m wide, 5.9 m high, two steps deep                                                             | A47245S laid flat         |
+| Lamps            | Mast 5.5 m, four lanterns                                                                          | Five plates               |
+| Pavilion         | Platform 0.29 m, stained cement in two steps (`cement` in `court.ts`), canopy 3.44 m, four columns | A47198S, A47186S, A47224S |
+| Mill             | Cap 12.5 m high, 3.4 m wide, bands 7.2 to 8.1 m                                                    | A47247                    |
 
 - The flowers on the arches, the oval paintings and the window displays are copied from the plates, see [paintings](../../research/paintings.md).
 - The mill's sails follow the October plates. In July they stood at 45 degrees.

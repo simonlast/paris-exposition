@@ -958,6 +958,35 @@
       "whole": "no"
     }
   },
+  "lambert-woman": {
+    "shape": "b5d2f14ba652d5a6",
+    "excepted": "b5d2f14ba652d5a6",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "fifth critic, 28 December, on the version before: a square fist, a bared breast flatter than the plate's, a shelf across the upper back, a foot with a slit. The breast and the back are mended since and not judged again",
+    "date": "2026-12-28",
+    "human": true,
+    "ratios": {
+      "plate": "A45591S",
+      "head": [
+        13.9,
+        13.6
+      ],
+      "headWidth": [
+        11,
+        10.9
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
     "verdict": "fail",
@@ -967,12 +996,13 @@
     "before": "9e530365a0455d6f"
   },
   "limoges-peacock": {
-    "shape": "1be19bad36b75901",
+    "shape": "6a4e84d0234e6288",
+    "excepted": "6a4e84d0234e6288",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "7: holes at the foot of the support, a leg like a stick, head without an eye",
-    "animal": true,
-    "date": "2026-12-23"
+    "bad": 2.5,
+    "worst": "6: the back of the pillar, which no photograph shows, is a plain slab, and rock and lower scroll are soft. Judged 28 December without the fringe and the grooves in the feathers, added since. Pose, neck, basin and outline match the plate",
+    "date": "2026-12-28",
+    "animal": true
   },
   "limoges-women": {
     "shape": "9e84df7e773ea1c1",
@@ -983,19 +1013,20 @@
     "date": "2026-12-23"
   },
   "moser-faun": {
-    "shape": "f498525b52fb8810",
+    "shape": "ef1b3420ccb7d472",
+    "excepted": "ef1b3420ccb7d472",
     "verdict": "fail",
     "bad": 3,
-    "worst": "two critics said no to every part beside photographs of the later casts, but called pose and side outline right. Blank chest without collarbones, arms without elbows, square knees, folds instead of locks over the hooves",
+    "worst": "fifth critic, beside photographs of the later casts: whole figure yes at two metres, no close up. Face too smooth with thick-rimmed eyes, neck thick in profile, thigh ridge and the hollow behind it too shallow, knees like bark, horns too plain. Yes for shoulders, arms and hooves, and for the hands at two metres. Since then, not judged again: hair as a thick cap clear of face and neck, chin further forward. The small knob low on his back is his tail (A45406S), not a fault",
     "date": "2026-12-28",
     "human": true,
     "parts": {
       "face-neck": "no",
-      "chest": "no",
+      "chest": "yes",
       "waist-hips": "no",
       "knees": "no",
-      "ankles-feet": "no",
-      "hands": "no",
+      "ankles-feet": "yes",
+      "hands": "yes",
       "whole": "no"
     }
   },

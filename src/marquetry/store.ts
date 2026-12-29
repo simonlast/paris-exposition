@@ -124,7 +124,7 @@ const aLittle = 2.5e5
 const inPassing = 192
 // What a shape has drawn for nothing, in bytes and by all its copies, from which on its gaps don't wait for
 // the card to be `burdened` either: about 250,000 triangles. The card tells only of triangles that make a
-// dot, so it never told of 17 million in a sprig with 20,000 copies, seen from the air. When the fair opens, a
+// dot, so it never told of 17 million in a sprig with 20,000 copies, seen from the air. When a large scene opens, a
 // hundred of 860 shapes with gaps are above it. They have 98 % of the waste and 5 of the 72 MB in gaps.
 const dear = 5e6
 // They go before all but an outline that somebody plainly misses.
@@ -329,6 +329,7 @@ export function storeOf(
     used: 0,
     sent: 0,
     add,
+    expect,
     ask,
     remove,
     use,
@@ -427,6 +428,8 @@ export function storeOf(
     over = 0
   // Bytes of all steps of all shapes.
   let whole = 0
+  // The same of shapes that are still to come (`expect`).
+  let expected = 0
   let away = 0,
     starved = false,
     // What the reader had told when there was no room.
@@ -996,9 +999,11 @@ export function storeOf(
     needed += sizeOf(0, many)
     // As large at once as all of it may need. To grow later would mean to copy it in the
     // middle of a walk.
-    whole += needed - before + bytes.reduce((a, b) => a + b, 0)
+    const mine = needed - before + bytes.reduce((a, b) => a + b, 0)
+    whole += mine
+    expected = Math.max(0, expected - mine)
     let high = rows
-    while (high < limit && high * line < whole) high *= 2
+    while (high < limit && high * line < whole + expected) high *= 2
     lay()
     if (high > rows) resize(Math.min(limit, high))
     await ready
@@ -1006,6 +1011,10 @@ export function storeOf(
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
+  }
+  /** Shapes with so many bytes come later, and may find the room for them then. */
+  function expect(bytes: number) {
+    expected += bytes
   }
   /** Give back all that a shape has. It must not be drawn any more. */
   function remove(shape: Shape) {

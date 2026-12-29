@@ -2592,7 +2592,26 @@ export function* joining(
     const place = type === 'float' ? type : type !== 'short' ? undefined : one > 1 ? type : 'whole'
     return place && { place, moves: !still, closed: culls, mirrored: mesh.scale.x < 0 }
   }
-  function exchange(group: Group, laid: Map<Place, Shape>) {
+  // So many copies take the page about a millisecond.
+  const portion = 5000
+  // Copies of shapes that come behind the first view, and the group that they belong to.
+  type Awaited = {
+    place: Place
+    ready: Ready
+    group: Group
+    item: Item
+    thing: number
+    copies: Omit<Stood, 'shape'>
+  }
+  let awaited: Awaited[] = []
+  // Whether nothing shines through it, and its shader leaves every vertex in its place.
+  const hides = (group: Group) => group.solid && group.sheet!.layout.fields[0].type === 'float'
+  /** What has no shape in `laid` yet joins the group once it has (`fillIn`). */
+  function exchange(
+    group: Group,
+    laid: Map<Place, Shape | undefined>,
+    waits: Map<Place, Ready> = new Map(),
+  ) {
     const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
     if (!mine.length) return
     const data = (table.value as T.DataTexture).image.data as Float32Array
@@ -2600,8 +2619,9 @@ export function* joining(
     const copies: Stood[] = [],
       begins: number[] = []
     let before = 0
+    const lacking: [number, Omit<Stood, 'shape'>][] = []
     const items = mine.map((item, n): Item => {
-      const shape = laid.get(item.whole)!
+      const shape = laid.get(item.whole)
       const { moves, bends, massed, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
       begins.push(before)
@@ -2616,9 +2636,13 @@ export function* joining(
         if (chooser) {
           const from = 4 * Math.abs(base)
           const step = 4 * wide
-          const some = { shape, data, from, step, many, base, moves, bends, massed, travels, item: n }
-          if (!travels) stand(some)
-          copies.push(some)
+          const some = { data, from, step, many, base, moves, bends, massed, travels, item: n }
+          if (!shape) {
+            lacking.push([n, some])
+            continue
+          }
+          if (!travels) stand({ ...some, shape })
+          copies.push({ ...some, shape })
           before += many
           shape.copies = (shape.copies ?? 0) + many
           continue
@@ -2630,7 +2654,7 @@ export function* joining(
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
           for (const cut of cuts) box.union(boxMoved(cut.box, place, round))
-          const at = placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005))
+          const at = placedAt(place, shape!, Math.sign(base) * row, box.expandByScalar(0.005))
           steps.push({ ...at, moves, bends })
         }
       }
@@ -2664,14 +2688,16 @@ export function* joining(
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
-      made.number = chooser.add(
-        copies,
-        group.solid && group.sheet!.layout.fields[0].type === 'float',
-        stillIn(group),
-      )
+      made.number = chooser.add(copies, hides(group), stillIn(group))
+      for (const [n, some] of lacking) {
+        const thing = first + n
+        some.item = thing
+        const [item, place] = [items[n], items[n].whole]
+        awaited.push({ place, ready: waits.get(place)!, group: made, item, thing, copies: some })
+      }
       let travelling = false
       items.forEach((item, n) => {
-        if (!item.carried && !item.refill) return
+        if (!item.held || (!item.carried && !item.refill)) return
         travelling = true
         travellers.set(item, { group: made.number!, copy: begins[n], thing: first + n })
       })
@@ -2694,6 +2720,60 @@ export function* joining(
     shown.add(made)
     scene.add(mesh)
     return made
+  }
+  /**
+   * Takes in what was left for behind the first view, now that the library has it. Copies join their
+   * group in large portions, as every time costs the card a new choice.
+   */
+  async function fillIn() {
+    const mine = awaited
+    awaited = []
+    const found = new Map<Place, Promise<Shape>>()
+    // Somebody walks by now, so it takes little of each picture.
+    const rest = resting(3)
+    const byGroup = new Map<Group, Awaited[]>()
+    for (const one of mine) {
+      const some = byGroup.get(one.group)
+      if (some) some.push(one)
+      else byGroup.set(one.group, [one])
+    }
+    for (const [group, some] of byGroup) {
+      let copies: Stood[] = [],
+        before = 0
+      const begins = new Map<Item, { copy: number; thing: number }>()
+      const join = () => {
+        if (!copies.length) return
+        const at = chooser!.join(group.number!, copies, hides(group), stillIn(group))
+        for (const [item, { copy, thing }] of begins)
+          travellers.set(item, { group: group.number!, copy: at + copy, thing })
+        if (begins.size) travel()
+        begins.clear()
+        copies = []
+        before = 0
+      }
+      for (const { place, ready, item, thing, copies: one } of some) {
+        const pause = rest()
+        if (pause) await pause
+        if (item.gone || !shown.has(group)) continue
+        const { later, source } = ready
+        if (!found.has(place)) found.set(place, store!.add(later!(), source, place.everywhere))
+        const shape = await found.get(place)!
+        // Somebody may have taken it out meanwhile.
+        if (item.gone || !shown.has(group)) continue
+        item.held = shape
+        if (!one.travels) stand({ ...one, shape })
+        else if (!begins.has(item)) begins.set(item, { copy: before, thing })
+        copies.push({ ...one, shape })
+        before += one.many
+        if (before > portion) join()
+      }
+      join()
+    }
+    const used = new Set([...shown].flatMap(({ items }) => items.map(({ held }) => held)))
+    for (const coming of found.values()) {
+      const shape = await coming
+      if (!used.has(shape)) store!.remove(shape)
+    }
   }
   // Nothing of a group is left. What it had on the card can go, unless others use it.
   function dissolve(group: Group) {
@@ -2895,13 +2975,15 @@ export function* joining(
       passing.camera = undefined
     },
     // Cut the shapes into pieces that follow the distance, one group at a time.
-    async refine(cut: Cutter, together = false) {
+    // `later` is how many bytes of shapes come behind the first view (`fillIn`).
+    async refine(cut: Cutter, together = false, later = 0) {
       atOnce = together
       const fixed = standing()
       const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
+      store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
@@ -2926,12 +3008,22 @@ export function* joining(
       const rest = resting()
       await Promise.all(
         [...alike.values()].map(async (some) => {
-          const found = new Map<Place, Shape>()
+          const found = new Map<Place, Shape | undefined>()
+          const waits = new Map<Place, Ready>()
+          const wait = (place: Place, ready: Ready) => {
+            if (!chooser) throw Error('Only a card can take in a shape later')
+            found.set(place, undefined)
+            waits.set(place, ready)
+          }
           for (const place of new Set(some.flatMap(({ items }) => items.map(({ whole }) => whole)))) {
             const pause = rest()
             if (pause) await pause
             if (place.ready) {
-              const { head, source } = place.ready
+              const { head, source, later } = place.ready
+              if (later) {
+                wait(place, place.ready)
+                continue
+              }
               found.set(place, await store!.add(head, source, place.everywhere))
               continue
             }
@@ -2939,13 +3031,19 @@ export function* joining(
             shapes.delete(place)
             if (!made) continue
             const { head, body, source = (from: number, to: number) => body.subarray(from, to) } = made
+            const { later } = made as Partial<Ready>
+            if (later) {
+              wait(place, { head, source, later })
+              continue
+            }
             found.set(place, await store!.add(head, source, place.everywhere))
           }
           const sheet = some[0].sheet!
           const then = function* () {
             const spare = new Set<Shape | undefined>(found.values())
+            spare.delete(undefined)
             for (const group of some) {
-              for (const { held } of exchange(group, found)?.items ?? []) spare.delete(held)
+              for (const { held } of exchange(group, found, waits)?.items ?? []) spare.delete(held)
               yield
             }
             // Some may have been taken out in the meantime. Seldom, and only then is it worth
@@ -2998,10 +3096,11 @@ export function* joining(
     begin: budget.begin,
     /** What the shapes in pieces take on the card. */
     store: () => store,
-    /** Takes steps of shapes from a library before any view asks for them (first.ts). */
+    fillIn,
     /** Takes in the outlines of the whole scene as their file comes. */
     outline: ({ drawn }: Known) =>
       void (drawn && store?.bringDrawn(0, ({ source }) => drawn.get(source.where?.[0] ?? -1))),
+    /** Takes steps of shapes from a library before any view asks for them (first.ts). */
     async bring({ steps, drawn, of: file = 1 }: Known, keep = false) {
       if (!store) return
       const of = ({ source }: Shape) => source.where?.[0] ?? -1

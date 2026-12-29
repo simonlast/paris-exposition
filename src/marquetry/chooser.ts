@@ -2721,6 +2721,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     add(some: Stood[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
+      begins[group] = 0
+      begins[group] = this.join(group, some, opaque, still)
+      return group
+    },
+    /** More copies for a group, which has to be as `opaque` and as `still` as it was. Tells their first place in it. */
+    join(group: number, some: Stood[], opaque = false, still?: Still) {
       stale++
       solid[group] = opaque
       facing[group] = !still?.closed || still.moves ? 'both' : still.mirrored ? 'mirrored' : 'front'
@@ -2737,7 +2743,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         many,
         some.some(({ travels }) => travels),
       )
-      begins[group] = at
       let chunksOf = 0
       const about = some.map(({ shape }) => known.get(shape) ?? learn(shape))
       some.forEach(({ bends }, k) => bends && bend(about[k], bends))
@@ -2780,7 +2785,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           list[2 * to + 1] = about[of[i]].chunks + k
         },
       )
-      return group
+      return at - begins[group]
     },
     /**
      * Copies of a group, from the `n`th on as they were added, stand elsewhere from now on.
