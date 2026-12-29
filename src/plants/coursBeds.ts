@@ -40,7 +40,7 @@ export function coursBeds() {
   within(frames.sweden, () => {
     const potted = swedishPots.rows.map((z, i) => ({
       x: swedishPots.x,
-      y: 0.06 - sweden.landing + swedishPots.soil,
+      y: 0.08 - sweden.landing + swedishPots.soil,
       z,
       size: [0.95, 0.9, 1.08, 1.0, 1.22, 1.1][i],
       height: [0.92, 0.88, 1.12, 1.14, 1.12, 1][i],
