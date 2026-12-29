@@ -116,6 +116,35 @@
     many = window.repeats ?? many; await go(window.repeats ? 1 : 8); return go(many)
   }
   const plain = () => ({})
+  // What in a finish costs? The same finish without some of its parts: what they read, or whole functions, which then give a plain number.
+  const closing = (text, at, open, shut) => { let n = 0; for (let i = at; i < text.length; i++) { if (text[i] === open) n++; else if (text[i] === shut && !--n) return i } return -1 }
+  const withoutReads = (text, calls) => {
+    const deep = new Set([...text.matchAll(/var\s+(\w+)\s*:\s*texture_depth/g)].map((x) => x[1])); let out = '', from = 0
+    const seek = /\b(texture(?:Sample|Gather)\w*)\(/g
+    for (let m; (m = seek.exec(text)); ) { if (!calls.test(m[1])) continue
+      const end = closing(text, m.index, '(', ')'), of = text.slice(seek.lastIndex).match(/^\s*(\w+)/)[1]
+      out += text.slice(from, m.index) + (/Gather/.test(m[1]) ? 'vec4<f32>(.6)' : /Compare/.test(m[1]) || deep.has(of) ? '(.6)' : 'vec4<f32>(.6)'); from = seek.lastIndex = end + 1 }
+    return out + text.slice(from) }
+  const withoutWork = (text, names) => {
+    let out = '', from = 0; const seek = /\nfn (\w+?)(?:_u0028\w*)?\(([^)]*)\)(?:\s*->\s*([\w<>]+))?\s*\{/g
+    for (let m; (m = seek.exec(text)); ) { if (/^(main|main_1|joined_main)$/.test(m[1]) || !names.test(m[1])) continue
+      const at = seek.lastIndex - 1, end = closing(text, at, '{', '}'), kind = m[3]
+      const gives = !kind ? '' : kind === 'bool' ? 'return true;' : kind === 'f32' ? 'return .6;' : /^vec[234]<f32>$/.test(kind) ? `return ${kind}(.6);` : undefined
+      if (gives === undefined) continue
+      out += text.slice(from, at) + '{' + gives + '}'; from = seek.lastIndex = end + 1 }
+    return out + text.slice(from) }
+  const every = /./, partsLess = {
+    'no reads': (t) => withoutReads(t, every),
+    'no shadow reads': (t) => withoutReads(t, /Compare/),
+    'no picture reads': (t) => withoutReads(t, /^textureSample(?!Compare)/),
+    'no functions': (t) => withoutWork(t, every),
+    'no functions, no reads': (t) => withoutReads(withoutWork(t, every), every),
+    'no air': (t) => withoutWork(t, /^(throughAir|inMist|veilLight|horizonLight|hazeDepth)/),
+    'no sun': (t) => withoutWork(t, /^(sunShadow|sunSame|siteLight|bandLight|throughGlass|shadeFraction|getDirectionalLightInfo)/),
+    'no gloss': (t) => withoutWork(t, /^(RE_IndirectSpecular|getIBLRadiance|BRDF_GGX|RE_Direct|computeMultiscattering)/),
+    'no light around': (t) => withoutWork(t, /^(bounced|lightAround|plainBounce|plainSky|inRoom|roomHolds|softLight|getIBLIrradiance|RE_IndirectDiffuse)/),
+  }
+  window.partsLess = partsLess
   // Other finishes for the same draws: one colour, or one colour that still takes all numbers handed on from the corners.
   const kinds = new Map()
   async function other(kind) {
@@ -129,6 +158,7 @@
         const sum = some.map(([, , n, , a, b]) => (a || b ? `dot(${n},vec${a || b}f(.01))` : `f32(${n})*.01`)).join('+') || '0.'
         text = `@fragment fn f(${some.map(([, at, n, t]) => `${at} ${n}:${t}`).join(',')})->@location(0) vec4f{return vec4f(vec3f(${sum}),1.);}` }
       const { constants, ...frag } = way.fragment
+      if (partsLess[kind]) { jobs.push(device.createRenderPipelineAsync({ ...way, fragment: { ...way.fragment, module: device.createShaderModule({ code: partsLess[kind](code) }) } }).then((p) => made.set(a[0], p), (e) => { made.set(a[0], a[0]); (window.refused ??= []).push(kind + ': ' + String(e.message).slice(0, 300)) })); continue }
       jobs.push(device.createRenderPipelineAsync({ ...way, fragment: { ...frag, module: device.createShaderModule({ code: text }), entryPoint: 'f' } }).then((p) => made.set(a[0], p), (e) => (window.refused = (window.refused ?? []).concat(String(e.message).slice(0, 300)))))
     }
     await Promise.all(jobs); kinds.set(kind, made); return made
@@ -177,6 +207,8 @@
       for (const [n, h] of Object.entries({ whole: {}, 'eight rows': { strip: true }, quarter: { quarter: true }, nothing: { empty: true } })) await put('bare alone: ' + n, () => h, { alone: f.bare })
       say?.(round)
     }
+    if (window.parts) for (let round = 0; round < 2; round++) for (const kind of ['', ...Object.keys(partsLess), 'flat']) { const made = kind ? await other(kind) : undefined; await put('main without: ' + (kind || 'nothing'), () => (made ? { pipe: (p) => made.get(p) } : {}), { alone: f.main }) }
+    out.refused = window.refused
     if (short) return out
     const all = await time(() => ({ less: new Set() }), { alone: f.main }), ids = Object.keys(out.main_).map(Number)
     out.less = {}; for (const id of ids) out.less[id] = +(all[0] - (await time(() => ({ less: new Set([id]) }), { alone: f.main }, 16))[0]).toFixed(3)

@@ -1,7 +1,7 @@
 // What each step of one picture truly costs the card. Flies, walks or zooms as a visitor does, keeps one picture with all that
 // it hands to the card, stops the page and draws that picture again and again, whole, step by step and with parts left out.
 // Nothing is timed inside a picture, and the card is never idle in between, so it runs at its full speed throughout.
-//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners] [--mirror|--dry]
+//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners] [--mirror|--dry] [--parts]
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
@@ -57,6 +57,7 @@ for (const [name, at, how, mirror] of places) {
     if (how === 'w') await page.keyboard.up('w')
     if (!got) { console.log(name, 'no fitting picture'); continue }
     console.log(name, error, await page.evaluate(() => location.hash), 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
+    if (process.argv.includes('--parts')) await page.evaluate(() => (window.parts = true))
     const told = await page.evaluate((short) => measure(undefined, short), process.argv.includes('--short'))
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
