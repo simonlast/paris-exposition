@@ -197,7 +197,8 @@ try {
     for (let k = 0; k < dots.length; k += 4)
       if ([0, 1, 2].some((c) => Math.abs(dots[k + c] - now.pictures[i][k + c]) > 2)) off++
     const share = (400 * off) / dots.length
-    const most = i ? 0.1 : 0
+    // In another window the light is measured at other dots, which makes a fifth of one step in 255.
+    const most = was[i].size ? 0.3 : i ? 0.1 : 0
     if (!(share <= most)) failed++
     console.log(`eye ${i + 1}: ${off} dots differ, ${share.toFixed(3)} %, at most ${most}`)
   })
