@@ -3,6 +3,8 @@
 export interface Switches {
   /** Has programs draw for others wherever they can (stands.ts). 'never': nowhere. */
   stands?: 'always' | 'never'
+  /** Those that may, instead of what the file of shaders has, while that file is made. */
+  standsBy?: import('./stands.ts').Stand[]
   // Pack all pieces before the card gets them, also those that no worker has read.
   packs?: boolean
   // How far off a piece may be, in pixels.
