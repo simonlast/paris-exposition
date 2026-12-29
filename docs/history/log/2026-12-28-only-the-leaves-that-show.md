@@ -32,6 +32,8 @@ For the beds, all of them too little for what they cost in looks:
 - The time on the Mac mini. `renderProbe.turns = 1` draws everything whole, for pieces and trees, to hold it against.
 - It needs a pack from the mini, as the text of the bare draws changed.
 
-## Later: off
+## Later: only on foot
 
-29 December: on the Mac mini a walk in the garden of the birds takes 18.0 ms with and without it. In a rise over Moser's garden finding out what shows went from 5.45 to 6.60 ms with the release that has it. The likely reason: whatever the eye passes quickly is drawn in all its sixteen parts, sixteen small copies for one. So copies are drawn whole again. `renderProbe.parted = true` has it back, for trials and for the test in motion.
+29 December, on the Mac mini. In a rise from 10 to 80 m over Moser's garden the leaves in parts made finding out what shows slower, 6.60 ms for 5.55. Whatever the eye passes by more than 8 dots in a picture is drawn in all its sixteen parts, sixteen small copies for one, and with a metre from picture to picture that is everything nearer than a hundred. On foot in the garden of the birds they win: 15.25 ms a picture for 17.62 in the first pair of runs.
+
+So copies are drawn in parts while the eye goes less than 25 cm from one picture to the next (`stride` in `shows.ts`). A quick walk goes 11 cm at 60 pictures a second and 22 at 30. `renderProbe.unparted = true` has them whole always.

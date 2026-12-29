@@ -296,6 +296,9 @@ export const pastOf = ({ view, projection: p }: Eye, size: number[]) => [
 export const partsOf = 16
 // A part shows or doesn't, and what showed longer ago seldom does again.
 const partSpan = 6
+// So far the eye may go from picture to picture, or copies are drawn whole. Whoever flies or rises passes
+// nearly all by so many dots that each would be drawn in all its parts, which is far dearer.
+const stride = 0.25
 const copyBits = 28,
   allParts = 2 ** partsOf - 1
 // Which ball a copy has.
@@ -866,7 +869,11 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           )
         : 0
       parts =
-        !!last && !!look && Array.from(look.view).some((n, i) => Math.abs(n - last!.view[i]) > 1e-6)
+        !probe?.unparted &&
+        moves < stride &&
+        !!last &&
+        !!look &&
+        Array.from(look.view).some((n, i) => Math.abs(n - last!.view[i]) > 1e-6)
       nth++
       goes.fill(0)
       list.forEach(({ wide, first, triangles, copies, shift, balls, shared }, i) => {
