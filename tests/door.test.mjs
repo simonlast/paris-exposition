@@ -121,7 +121,7 @@ test('what a picture lacks is made first, and whoever waits has more made at a t
   const turn = (ms = 20) => new Promise((done) => setTimeout(done, ms))
   await makes.ahead({ layouts: file.layouts, ways: names.map(wayOf), door: 0 }, (name) => name)
   assert.deepEqual(asked, [])
-  const drawn = (name) =>
+  const asks = (name) =>
     makes.pipeline(
       {
         ...wayOf(name),
@@ -130,11 +130,19 @@ test('what a picture lacks is made first, and whoever waits has more made at a t
       },
       true,
     )
+  const drawn = (name) => {
+    const way = asks(name)
+    // Nobody stands in for it (stands.ts), so the picture lacks it.
+    if (isComing(way)) makes.leave(way)
+    return way
+  }
   let ended = 0
   const end = () => ended++
   void makes.behind(1).then(end)
   await turn()
   assert.deepEqual(asked, ['a'])
+  // What a picture lacks goes before what another program draws for the time being.
+  asks('e').stood = true
   const lacked = drawn('g')
   assert.ok(isComing(lacked))
   made.shift()()
@@ -143,7 +151,7 @@ test('what a picture lacks is made first, and whoever waits has more made at a t
   // Somebody waits: three at a time, and all at once.
   void makes.behind(3, true).then(end)
   await turn()
-  assert.deepEqual(asked, ['a', 'g', 'b', 'c'])
+  assert.deepEqual(asked, ['a', 'g', 'e', 'b'])
   while (made.length) {
     for (const one of made.splice(0)) one()
     await turn()

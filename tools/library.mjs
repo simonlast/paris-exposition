@@ -85,6 +85,22 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
+/** What decides on the programs that stand in for several (makeStands.mjs), besides those. */
+export const standers = () => {
+  const { shaders } = JSON.parse(readFileSync(shadeList))
+  return digest(
+    [
+      ...['blend', 'dots', 'gl', 'glsl', 'stands'].map((name) => `src/marquetry/${name}.ts`),
+      ...['door', 'makeStands', 'together/file', 'together/index'].map((name) => `tools/${name}.mjs`),
+      'tools/standsPage.js',
+      'tools/together/lay.ts',
+    ]
+      .map(digestOf)
+      .join() +
+      shaders +
+      firstNeeds('behind').join(),
+  )
+}
 // What the first view needs, in one file (makeFirst.mjs). It tells shapes by where they lie in the
 // first file of the library, which is named by all that is in it. What decides which are needed and
 // how they are written is told apart, as a list may come from another machine.
@@ -253,11 +269,29 @@ export function library() {
             code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
           )
         })
+      // The door opens sooner with them, and without them as it always did.
+      if (
+        !near &&
+        !process.env.CI &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        !process.env.WITHOUT_FIRST &&
+        shadeOf().standsBy !== standers()
+      )
+        await new Promise((resolve) => {
+          const child = fork(join(root, 'tools/makeStands.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) => {
+            if (code !== 0) console.warn('No program stands in for others in this build')
+            resolve()
+          })
+        })
       const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
-      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'))
+      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'), texts.stands)
       const drawn = squares.map((file) => 'shade/' + file)
       const rough = drawn.length
         ? roughShade(

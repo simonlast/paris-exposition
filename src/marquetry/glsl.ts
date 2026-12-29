@@ -468,6 +468,8 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
+/** Said by a text whose dots already work out what they can (dots.ts). */
+const isLean = /^\s*#pragma leaned\b/m
 /** Said by a finish whose small triangles may be finished at their corners. */
 export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 export function toVulkan(
@@ -878,7 +880,11 @@ ${s.replace(read, `depth_${name}(`)}`
     !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
   const isBare = alone || (taken && !taken.picked)
   const [first, second] =
-    atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
+    atItsCorners && !isBare
+      ? atItsCorners
+      : lean && !atItsCorners && !isLean.test(fragment)
+        ? leaner(...texts, !!usual)
+        : texts
   // A corner may ask where its dot lies when no dot does.
   const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
   // Its numbers and attributes keep the places that the whole program gives them.

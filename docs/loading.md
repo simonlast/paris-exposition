@@ -16,6 +16,8 @@ The page itself names the scripts, helpers and shaders that every visit needs, s
 
 The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. They are made once one can walk, and what needs one is left out until then. What a picture lacks is made first. A photograph shows once its own view lacks none, and asks for its shapes meanwhile. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
 
+Nor does it wait for each of those: where programs are alike, one stands in for up to 30 of them ([stands.ts](../src/marquetry/stands.ts)) until the card has made them behind the open door. Every build on a Mac lays their finished texts together by itself ([makeStands.mjs](../tools/makeStands.mjs)), so whoever writes a finish needs to know nothing of it. A program that changed since has nobody to stand in for it, and the door waits for it. `node tests/marquetry/stands.mjs` draws small scenes both ways and compares them, and `renderProbe.stands = 'never'` or `'always'` switches it on a page.
+
 ## Adding pictures and shapes
 
 New detail should not make anyone wait at the main gate. For pictures this happens by itself:

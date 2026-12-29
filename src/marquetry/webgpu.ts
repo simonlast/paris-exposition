@@ -10,6 +10,7 @@ import { answersOf, keep, nameOf, reader, type Kept } from './kept.ts'
 import { layingOut } from './packed.ts'
 import { programsOn, type Program } from './programs.ts'
 import { programs as showing } from './shows.ts'
+import { probe } from './switches.ts'
 import { learn, learned } from './told.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
@@ -96,7 +97,8 @@ export async function openWebGPU(
   if (kept) learn(answersOf(kept))
   const { compile, known, told } = await translator(kept)
   const ways = kept?.ahead && { ways: kept.ahead, text: compile.recall }
-  const over = await glOver(canvas, compile, { known: ways, ...options })
+  const stands = probe?.standsBy ?? kept?.stands
+  const over = await glOver(canvas, compile, { known: ways, stands, ...options })
   const { mark, farthest, ...others } = showing()
   // Pictures have one dot a point or four, and depth in them is 1 near by.
   const each = [1, 4].flatMap((samples) => [mark(samples), farthest(samples, true)])
@@ -114,7 +116,8 @@ export async function openWebGPU(
         if (!name) all.set((name = nameOf(wgsl, 'wgsl')), wgsl)
         return name
       })
-      return keep(all, ahead, learned())
+      const stands = over.stands()
+      return { ...keep(all, ahead, learned()), ...(stands.length && { stands }) }
     },
   })
 }
