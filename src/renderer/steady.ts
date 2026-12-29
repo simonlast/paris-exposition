@@ -39,6 +39,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
   const uniforms = {
     ...shared,
     past: { value: past.texture },
+    // What was drawn, sample by sample (`ofSamples` in src/marquetry/gl.ts).
+    apart: shared.drawn,
     // From this frame's clip space to that of the last one.
     back: { value: new T.Matrix4() },
     fresh: { value: 1 },
@@ -57,8 +59,9 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       depthTest: false,
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
-   uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
+      defines: { samplesReach: '.3', alongEdges: '.5' },
+      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2DMS apart;uniform highp sampler2D calm;
+   uniform vec2 depth,pixels,dots;uniform float fresh,gain,scarce;
    ${squeezing}
    ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame.
@@ -74,13 +77,61 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      +vec4(textureLod(past,vec2(m.x,r.y),0.).rgb,1.)*w.x*e.y;
     return vec4(max(vec3(0.),sum.rgb/sum.a),middle.a);
    }
-   // A picture that was laid out larger is squeezed already, and holds the roots.
-   vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
+   // Where the four samples of a dot lie, as the card has it.
+   const vec2 places[4]=vec2[4](vec2(.375,.125),vec2(.875,.375),vec2(.125,.625),vec2(.625,.875));
+   float pressed(vec3 c){float l=grey(c);return l/(1.+l);}
+   // The scene has fewer dots than the picture, but each holds four samples that lie apart, and together
+   // they are more. So what one dot of the picture shows is told by the samples around it, and an edge
+   // is as fine as in a picture that was drawn that large. Also tells what else there is around, for the
+   // pictures before, and how near the nearest sample lies, from 1 down.
+   float gather(out vec3 here,out vec3 mean,out vec3 spread){
+    vec2 size=vec2(textureSize(drawn,0)),p=gl_FragCoord.xy*dots*size;
+    ivec2 last=ivec2(size)-1,own=ivec2(p);
+    vec3 c=texelFetch(drawn,clamp(own,ivec2(0),last),0).rgb,
+     e=texelFetch(drawn,clamp(own+ivec2(1,0),ivec2(0),last),0).rgb,w=texelFetch(drawn,clamp(own-ivec2(1,0),ivec2(0),last),0).rgb,
+     n=texelFetch(drawn,clamp(own+ivec2(0,1),ivec2(0),last),0).rgb,s=texelFetch(drawn,clamp(own-ivec2(0,1),ivec2(0),last),0).rgb;
+    vec4 light=vec4(pressed(e),pressed(w),pressed(n),pressed(s));
+    float middle=pressed(c),sum=middle+dot(light,vec4(1.)),differ=middle*middle+dot(light,light)-sum*sum/5.;
+    here=mean=squeeze(c);spread=vec3(0.);
+    // Plain sky or wall: the samples have nothing to add.
+    if(differ<1e-7)return 1.;
+    // The samples never lie evenly round a place, so along a clean edge those farther off count too, or
+    // it would be dotted. On one the slope tells most of the light, among leaves next to nothing.
+    vec2 lean=light.xz-light.yw;
+    float clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
+    vec2 across=lean/max(length(lean),1e-6);
+    // How much less a sample counts for each way it is off, in dots of the scene.
+    float along=1./(samplesReach+alongEdges*clean),more=1./samplesReach-along,best=9.,count=1.;
+    vec3 square=mean*mean;
+    vec4 all=vec4(0.);
+    ivec2 first=ivec2(floor(p-.5));
+    for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+     ivec2 one=first+ivec2(x,y),at=clamp(one,ivec2(0),last);
+     for(int k=0;k<4;k++){
+      vec2 off=vec2(one)-p+places[k];
+      float far=dot(off,across),near=1.-dot(off,off)*along-far*far*more;
+      best=min(best,dot(off,off));
+      if(near>0.){
+       vec3 found=texelFetch(apart,at,k).rgb;
+       all+=vec4(found,1.)*near*near;
+       found=squeeze(found);mean+=found;square+=found*found;count+=1.;
+      }
+     }
+    }
+    here=squeeze(all.rgb/max(all.a,1e-6));
+    e=squeeze(e);w=squeeze(w);n=squeeze(n);s=squeeze(s);
+    mean+=.5*(e+w+n+s);square+=.5*(e*e+w*w+n*n+s*s);count+=2.;
+    mean/=count;spread=sqrt(max(vec3(0.),square/count-mean*mean))*1.7;
+    return exp(-2.*best/(size.x*dots.x*size.x*dots.x));
+   }
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
-    vec4 dot_=texelFetch(drawn,at,0);
-    vec3 here=light(dot_.rgb),plain=scarce>0.?expand(here):dot_.rgb;
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(past,0)-1;
+    vec3 here,mean,spread;
+    float sure=1.;
+    if(scarce>0.)sure=gather(here,mean,spread);
+    else here=squeeze(texelFetch(drawn,at,0).rgb);
+    vec3 plain=expand(here);
     vec4 told=textureLod(calm,st,0.);
     float dim=mix(told.x,1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*told.y;
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
@@ -90,17 +141,19 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     vec2 u=was.xy;
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
-    float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
+    float part=scarce>0.?scarce*sure:freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
-    vec3 sum=here,square=here*here;
-    // Four looks between the dots take in all nine.
-    for(int k=0;k<4;k++){
-     vec3 c=light(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
-     sum+=c;square+=c*c;
+    if(scarce<=0.){
+     vec3 sum=here,square=here*here;
+     // Four looks between the dots take in all nine.
+     for(int k=0;k<4;k++){
+      vec3 c=squeeze(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
+      sum+=c;square+=c*c;
+     }
+     mean=sum/5.;spread=sqrt(max(vec3(0.),square/5.-mean*mean))*1.5;
     }
-    vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*(scarce>0.?1.7:1.5);
     vec4 kept=seen(u,vec2(last+1));
     vec3 old=squeeze(kept.rgb);
     // What the surroundings do not show was hidden or has moved.

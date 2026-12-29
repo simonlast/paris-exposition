@@ -24,7 +24,6 @@ import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { housed } from './shadow.ts'
-import { stretched } from './stretched.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -247,7 +246,7 @@ export function contactPass() {
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
-    // The scene laid out over all dots of the picture, and the size of one of those.
+    // The scene as it was drawn, and the size of a dot of the picture.
     drawn: { value: target.texture },
     dots: { value: new T.Vector2() },
     crisp: { value: 0 },
@@ -699,7 +698,6 @@ export function contactPass() {
   }
   const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms)
-  const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
@@ -756,7 +754,7 @@ export function contactPass() {
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width: wide, height: high } = renderer.domElement
-    const fewer = larger.can(renderer) ? Math.min(1, across) : 1
+    const fewer = renderer.getContext().getExtension('MARQUETRY_card') ? Math.min(1, across) : 1
     const width = Math.floor(wide * fewer),
       height = Math.floor(high * fewer)
     // Only the near-field contact pass samples the resolved depth.
@@ -839,8 +837,7 @@ export function contactPass() {
       uniforms.opened.value = next.texture
       eyes.reverse()
     }
-    uniforms.drawn.value =
-      width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
+    uniforms.drawn.value = target.texture
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
     uniforms.crisp.value = steady.crisp()
     renderer.setRenderTarget(null)

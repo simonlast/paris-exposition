@@ -258,3 +258,18 @@ void main(){color=vec4(lone(near,vec2(9.))>.5 ? 1. : soft(near,vec3(.5)));}`,
     assert.match(naga.writeWgsl(module, naga.validate(module)), /textureLoad\(near_t/)
   }
 })
+
+test('the samples of a dot are read one by one', async () => {
+  await naga.init(readFileSync(new URL(import.meta.resolve('naga-wasm/naga_bg.wasm'))))
+  const { stages, reflection } = toVulkan(
+    '#version 300 es\nin vec3 position;void main(){gl_Position=vec4(position,1.);}',
+    `#version 300 es
+precision highp float;
+uniform highp sampler2DMS apart; out vec4 color;
+void main(){vec4 sum=vec4(0.);for(int k=0;k<4;k++)sum+=texelFetch(apart,ivec2(gl_FragCoord.xy),k);color=sum*.25;}`,
+  )
+  assert.equal(reflection.pictures[0].type, 'sampler2DMS')
+  const module = naga.parseSpirv(glslang().compileGLSL(stages[1], 'fragment'))
+  const text = naga.writeWgsl(module, naga.validate(module))
+  assert.match(text, /apart_t: texture_multisampled_2d<f32>[^]*textureLoad\(apart_t/)
+})
