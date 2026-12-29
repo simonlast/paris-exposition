@@ -1617,7 +1617,8 @@ function forecourt(f: Form) {
     })
   // One iron bench without a back at the edge of the paving, its ends solid and spread at the
   // foot. Only the near end is in A45691; the other repeats it.
-  f.use('metal', 0x2b2c2c)
+  // Dark bronze grey, with a small roll along each end of the seat.
+  f.use('stone', 0x17191b)
   for (const z of [5.8, 7.35]) {
     const side = [
       [0, 0.33],
@@ -1640,6 +1641,15 @@ function forecourt(f: Form) {
   }
   f.box(4.6, top + 0.53, 6.58, 0.56, 0.045, 1.86, 0.014)
   f.box(4.6, top + 0.49, 6.58, 0.46, 0.05, 1.62, 0.006)
+  for (const z of [5.67, 7.49])
+    f.tube(
+      [
+        [4.32, top + 0.6, z],
+        [4.88, top + 0.6, z],
+      ],
+      0.036,
+      10,
+    )
   // It turns its back to the lawn, beside the cauldron at the avenue door.
   bench(f, 8.85, g, -2.95, 193)
   // Bare pine mast at the edge of the paving, its rope made fast at chest height

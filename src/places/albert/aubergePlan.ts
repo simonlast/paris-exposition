@@ -131,12 +131,18 @@ export const outside: readonly (readonly [x: number, z: number, turn: number])[]
   [-18.9, 3.55, 70],
   [-18.6, 1.75, 20],
 ]
+// Two old casks served as tables on the river walk, a chair or two drawn up to them (A45440).
+export const casks = [
+  [-27.25, 17.86],
+  [-22.62, 17.9],
+] as const
 const box = (x: number, z: number, l: number, r: number, n: number, s: number, pad: number) =>
   x > l - pad && x < r + pad && z > n - pad && z < s + pad
 export function aubergeHit(x: number, z: number, pad: number) {
   if (x < -34 || x > -17.5 || z < -1 || z > 19.5) return false
   const slim = Math.min(pad, 0.26)
   for (const [a, b] of outside) if (Math.hypot(x - a, z - b) < 0.42 + slim) return true
+  for (const [a, b] of casks) if (Math.hypot(x - a, z - b) < 0.33 + slim) return true
   const { east, west, far, back, north, south } = wall
   // In through the gap of the low wall, and round the tables.
   const gate = z > open.gap[1] + slim && z < open.gap[0] - slim

@@ -220,7 +220,7 @@ export function turfed(
       if (move) at.push([x + move[0], z + move[1]])
     }
   if (!at.length) at.push(...narrow)
-  blades(at, height, wild, 0.96, 1, tint)
+  blades(at, height, wild, 0.96, mown, tint)
   fringe(line, height, 0.02, wild, undefined, tint)
 }
 type Ring = readonly (readonly [x: number, z: number])[]
@@ -298,7 +298,15 @@ export function grassPlot(
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
   // `tint` is for a lawn that the photographs show deeper than others.
-  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[]; tint?: number } = {},
+  // `mown` is how high its blades stand, 1 for most.
+  options: {
+    wild?: boolean
+    tile?: number
+    fine?: number
+    bare?: readonly Ring[]
+    tint?: number
+    mown?: number
+  } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)
@@ -675,9 +683,9 @@ export function shorn(
   close = 0.5,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : close,
+  const fine = laurel ? 2 * close : close,
     // Bunches of laurel reach further out than tufts of box.
-    under = laurel ? 0.1 : 0.06 * close
+    under = laurel ? 0.2 * close : 0.06 * close
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -711,7 +719,7 @@ export function shorn(
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / (laurel ? 0.0165 : 0.108 * close ** 3))
+    const n = Math.ceil(area / (laurel ? 0.066 * close ** 2 : 0.108 * close ** 3))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,

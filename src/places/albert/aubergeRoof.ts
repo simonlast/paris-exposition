@@ -85,7 +85,8 @@ function boards(f: Form, n: number, s: number) {
     ]
     plank(f, p, q, wide, 0.035, hex, 0.1)
     f.use('stucco', lead)
-    f.bar([p[0], p[1] + 0.02, p[2]], [q[0], q[1] + 0.02, q[2]], 0.13, 0.08)
+    // High enough that no corner of a tile pokes through it.
+    f.bar([p[0], p[1] + 0.036, p[2]], [q[0], q[1] + 0.036, q[2]], 0.13, 0.112)
   }
   edge(E, eave.z, n + 0.02, 0.085, honey)
   edge(W, eave.z, ridge.z)

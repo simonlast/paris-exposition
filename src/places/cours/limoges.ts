@@ -756,7 +756,7 @@ function fountain(f: Form) {
       }
     }
     // Slime darkens the walls the water runs over, most where it stood longest.
-    f.use('stone', from < 1 ? 0x918c70 : 0x7c795f)
+    f.use('stone', from < 1 ? 0x76735a : 0x5c5b45)
     f.box(
       to - (to < end ? 0.09 : wall / 2),
       0,
@@ -767,7 +767,7 @@ function fountain(f: Form) {
       0.012,
     )
     // Slime and dust darken the floor.
-    f.use('stone', 0x45442f)
+    f.use('stone', 0x24251a)
     f.box((from + to) / 2, 0, 0, to - from, water - 0.2, 2 * (half - wall))
     from = to
   }
@@ -820,7 +820,7 @@ function fountainFaces() {
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.computeVertexNormals()
-  paintedForm('limoges-basin', g, 0x9f8f88)
+  paintedForm('limoges-basin', g, 0x82746d)
 }
 
 // Half-round stones along the lawns, about a metre long.
@@ -967,15 +967,19 @@ export function limogesGarden() {
     )
   fountainFaces()
   kioskTiles()
+  // Clipped close and deep green: about .6 of the paving on the plate, and the golden rows stand out
+  // of it (A47895S).
+  const turf = { tint: 0xb0b0ac, mown: 0.6 }
   for (const s of sides) {
     grassPlot(
       'limoges-lawn-' + s,
       lawn.map(([u, v]): P => [u, s * v]),
       () => 0.045,
+      turf,
     )
     hedge(0.4, s * 3.52, 0.58, 2.95, 0.62)
   }
-  grassPlot('limoges-island', island, () => 0.045)
+  grassPlot('limoges-island', island, () => 0.045, turf)
   const r = dice(74)
   const row: Seedling[] = []
   // Low rows of a yellow-leaved edging plant, a metre apart. Each runs straight across its lawn
@@ -995,7 +999,7 @@ export function limogesGarden() {
         size: 0.42 + 0.22 * r(),
         height: 0.4 + 0.22 * r(),
         turn: 6.3 * r(),
-        colour: [0xf3f0a8, 0xe6e79a, 0xfaf3b4][Math.floor(3 * r())],
+        colour: [0xdcd48c, 0xcdca7e, 0xe6dc9c][Math.floor(3 * r())],
       })
     }
   }
@@ -1028,9 +1032,9 @@ export function limogesGarden() {
       false,
       0.3,
     )
-    for (let i = 0; i < 116; i++) {
+    for (let i = 0; i < 96; i++) {
       const outer = i >= 60,
-        n = outer ? 56 : 60,
+        n = outer ? 36 : 60,
         k = outer ? i - 60 : i
       const turn = 2.39996 * i,
         up = 1 - (k + 0.5) / n,
@@ -1046,7 +1050,7 @@ export function limogesGarden() {
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.5 + 0.35 * (1 - up) ** 2 : 0.55,
+        shade: outer ? 0.8 + 0.12 * (1 - up) ** 2 : 0.82,
       })
     }
   }
@@ -1057,9 +1061,9 @@ export function limogesGarden() {
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
       // Bay in a ball broader than high: the sprigs stand up and add a hand above it. A47895S, A45563S.
-      profile.push([0.325 * Math.sin(a) ** 0.8, 1.35 - 0.13 * Math.cos(a)])
+      profile.push([0.36 * Math.sin(a) ** 0.7, 1.34 - 0.12 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.05, 'baySprig')
+    shorn(u, 0.04, v, profile, 0, true, 0.42)
   }
   // A low bank of dark leaves hides the rock under the peacock, thickest under the
   // basin. A47895S, A47896S.

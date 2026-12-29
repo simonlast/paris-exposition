@@ -4,19 +4,10 @@
 // its bands, dark squares and great oval window follow pc-esplanade-night, which
 // looks down on it from the wine tower.
 import * as T from 'three'
+import { grow } from '../../plants/bedding.ts'
 import { heap } from '../../plants/flowerBeds.ts'
 import { backedPane, beam, box, drum, relief } from '../../kit/kit.ts'
-import {
-  clamp,
-  dice,
-  fuse,
-  painted,
-  planting,
-  sheet,
-  slab,
-  turned,
-  type V3,
-} from '../../kit/southKit.ts'
+import { clamp, dice, fuse, painted, sheet, slab, turned, type V3 } from '../../kit/southKit.ts'
 import { front, room } from './mulhouseFront.ts'
 import { tiledFace, type Edge } from './roofTiles.ts'
 
@@ -693,15 +684,45 @@ function walls(glazed = false) {
   for (const s of [-1, 1]) {
     const front = cz + s * 6.65,
       back = cz + s * 3.55
-    // Ribs of plaster to the height of a man, smooth above, and rafter ends under the eaves.
-    for (let x = -30.12; x < -19; x += 0.137) {
-      const inWing = Math.abs(x - wx) < wingHalf
-      const z = inWing ? front : back
-      if (inWing && Math.abs(x - wx) < bay.half + 0.06) continue
-      parts.push(slab(x, 0.1, z + s * 0.018, 0.07, 1.78, 0.07, 0xf7f4ee))
-      // The hollow between two ribs. The plate shows it at half of the ribs' light even in the shade.
-      parts.push(slab(x + 0.0685, 0.1, z + s * 0.004, 0.067, 1.77, 0.02, 0xb9b7b1))
+    // To the height of a man the render is sunk by a finger's width, with slim round ribs left
+    // standing in it. The large scan of A45500 shows the ribs as thin bright lines in the sun, and
+    // in the shade as hairlines under a dashed one, all of one white. Rafter ends under the eaves.
+    const step = 0.143
+    // On the wing towards the garden they are bolder, and the hollows between them see less of the sky.
+    const sunk = (from: number, to: number, z: number, top: number, left: number, right: number) => {
+      const wing = z === front,
+        deep = wing ? 0.05 : 0.028,
+        half = wing ? 0.03 : 0.024
+      parts.push(
+        slab((from + to) / 2, 0.1, z + s * 0.001, to - from, 1.78, 0.008, wing ? 0xc6c4be : 0xe3e1da),
+      )
+      const coat = (x0: number, x1: number, y0: number, y1: number) =>
+        parts.push(slab((x0 + x1) / 2, y0, z + s * (deep / 2), x1 - x0, y1 - y0, deep, plaster))
+      coat(from, to, 1.88, top)
+      if (left) coat(from, from + left, 0.1, 1.88)
+      if (right) coat(to - right, to, 0.1, 1.88)
+      const a = from + left,
+        n = Math.round((to - right - a) / step)
+      for (let i = left ? 1 : 0; i < n; i++) {
+        const x = a + (i * (to - right - a)) / n
+        parts.push(
+          sheet(
+            6,
+            1,
+            (u, v): V3 => {
+              const q = Math.PI * (s > 0 ? 1 - u : u)
+              return [x + half * Math.cos(q), 0.1 + 1.78 * v, z + s * (deep * Math.sin(q))]
+            },
+            () => plaster,
+          ),
+        )
+      }
     }
+    const [west, east] = [wx - wingHalf, wx + wingHalf]
+    sunk(ends.wall + 0.02, west, back, 3.4, 0.17, 0)
+    sunk(east, -19, back, 3.4, 0, 0.1)
+    sunk(west, wx - bay.half - 0.06, front, 2.84, 0.15, 0.1)
+    sunk(wx + bay.half + 0.06, east, front, 2.84, 0.1, 0.15)
     for (let x = -30.06; x < -19; x += 0.48) {
       const inWing = Math.abs(x - wx) < wingHalf
       const z = inWing ? front : back
@@ -854,11 +875,24 @@ export function house() {
   box(-19.4, 10.72, cz, 0.36, 0.13, 0.012, 0x49524f)
   beam(-19.95, 10.78, cz, -19.58, 10.78, cz, 0.02, 0.02, 0x49524f)
   // Nothing taller than the border grows before the front. A47222, A45522S.
-  for (const [x, z, h, w] of [
-    [-19.9, 346.6, 2.2, 1.1],
-    [-26.8, 346.4, 3.1, 1.4],
-  ])
-    planting('cone', x, 0, z, w, h, w)
+  // Two young firs stand at the corners of the wing, dark against the white. A45500.
+  grow(
+    'plume',
+    [
+      [-20.37, 344.62, 1.95],
+      [-20.33, 344.6, 1.7],
+      [-26.02, 344.62, 1.85],
+      [-26.05, 344.6, 1.6],
+    ].map(([x, z, h], i) => ({
+      x,
+      y: -0.03,
+      z,
+      size: h / 6.4,
+      height: h / 6,
+      turn: 5 * x + 1.3 * i,
+      shade: 0.32,
+    })),
+  )
   for (let x = -21.2; x < -18.6; x += 0.8)
     heap('marigold', x, 347.6, 1.1, 1, {
       y: 0,
