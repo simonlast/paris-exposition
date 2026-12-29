@@ -23,6 +23,19 @@ const shared = new Set([...often].filter(([n, k]) => k >= 40 && !/^(joined_)?mai
 const light = /^(roomHolds|sunShadow|indirectLight|stairLine|throughAir|siteLight|softLight|bandLight|RE_|inRoom|sunRing|sunSame|deckFraction|BRDF_|throughGlass|shadeFraction|inMist|roomNear|computeMulti|getIBL|basinSegment|pixelRun|hazeDepth|horizonLight|plainBounce|getShadow|V_GGX|deckSpace|alongMap|roomStreet|getHemi|veilLight|EnvironmentBRDF)/
 const names = { rooms: /^(roomHolds|roomStreet)/, sun: /^(sunShadow|stairLine|sunRing|sunSame|getShadow)/, bounce: /^indirectLight/, air: /^(throughAir|hazeDepth|inMist|deckFraction|shadeFraction|deckSpace|basinSegment|veilLight)/, light }
 const empty = (code, what) => { for (const [n, t] of split(code)) if (what.test(n)) { const r = /\)\s*->\s*([^{]+?)\s*\{/.exec(t)?.[1]; const head = t.slice(0, t.indexOf('{\n') + 2); code = code.replace(t, () => head + (r ? `    return ${r}();\n}` : '}')) } return code }
+/** Only the finish itself: ends where the light begins and hands out what the surface is, as one sum here so that nothing falls away. */
+const headOnly = (code) => {
+  const all = split(code), main = [...all].find(([n]) => n.startsWith('joined_main'))
+  if (!main) return code
+  const [, t] = main, i = t.indexOf('geometryPosition_n0 = ')
+  if (i < 0 || !/specularColor/.test(code)) return code
+  const has = (v) => new RegExp(`var ${v}:`).test(t), at = t.lastIndexOf('\n', i)
+  const soft = has('softGot_n0') ? ' + softGot_n0.xyz' : '', flat = has('nonPerturbedNormal_n0') ? ' + nonPerturbedNormal_n0' : ''
+  const F90 = /specularF90_?/.exec(code)?.[0]
+  code = code.replace(t, () => t.slice(0, at) + `\n    pc_fragColor = vec4<f32>(normal_n0${flat}${soft} + diffuseColor_n0.xyz + totalEmissiveRadiance_n0 + ${/var<private> eyeOffset/.test(code) ? 'eyeOffset' : 'vViewPosition'} + material_n0.specularColor, material_n0.roughness${F90 ? ' + material_n0.' + F90 : ''});\n    return;\n}`)
+  for (let gone = true; gone; ) { gone = false; for (const [n, body] of split(code)) if (n !== 'main' && code.split(n + '(').length === 2) { code = code.replace(body, ''); gone = true } }
+  return code
+}
 const salted = (code, salt) => {
   const m = /@(vertex|fragment)\s*\nfn main\(([^]*?)\) -> ([^{]+?) \{\n/.exec(code)
   if (!m) return code
@@ -36,19 +49,21 @@ const paints = (p) => (O[p].args[0].fragment?.targets ?? []).some((t) => t?.form
 const bodies = new Map()
 /** What to make: the text of each module, and the ways to draw. */
 function job(kind, salt) {
-  const list = kind === 'one' ? pipes.filter(paints).sort((a, b) => used.get(b) - used.get(a)).slice(0, 1) : kind === 'outlines' ? pipes.filter((p) => !paints(p)) : kind === 'paint' ? pipes.filter(paints) : pipes
-  const what = names[kind], modules = {}, need = {}
+  const bySize = pipes.filter(paints).sort((a, b) => textOf(O[a].args[0].fragment).length - textOf(O[b].args[0].fragment).length)
+  const list = /^each/.test(kind) ? bySize.filter((_, i) => i % 6 === 0) : kind === 'one' ? pipes.filter(paints).sort((a, b) => used.get(b) - used.get(a)).slice(0, 1) : kind === 'outlines' ? pipes.filter((p) => !paints(p)) : kind === 'paint' ? pipes.filter(paints) : pipes
+  const heads = /heads/.test(kind), whole = kind === 'heads' && O[pipes.filter(paints).sort((a, b) => textOf(O[a].args[0].fragment).length - textOf(O[b].args[0].fragment).length)[60]].args[0].fragment.module.$
+  const what = /light/.test(kind) ? names.light : names[kind], modules = {}, need = {}
   const plain = (v) => { if (v && typeof v === 'object') { if ('$' in v) see(v.$); else Object.values(v).forEach(plain) } }
   const see = (id) => {
     if (need[id]) return
     const e = O[id]
     need[id] = { kind: e.kind, how: e.how, by: e.by, args: e.args }
-    if (e.kind === 'ShaderModule') need[id].args = [{ code: salted(what ? empty(e.args[0].code, what) : e.args[0].code, salt) }]
+    if (e.kind === 'ShaderModule') need[id].args = [{ code: salted(what ? empty(e.args[0].code, what) : heads && id !== whole ? headOnly(e.args[0].code) : e.args[0].code, salt) }]
     else (e.args ?? []).forEach(plain)
     if (e.by) see(e.by)
   }
   list.forEach(see)
-  return JSON.stringify({ need, list, limits: F.limits, features: F.features, beside: kind === 'four' ? 4 : 1e9 })
+  return JSON.stringify({ need, list, limits: F.limits, features: F.features, beside: kind === 'four' ? 4 : /^each/.test(kind) ? 1 : 1e9 })
 }
 const server = createServer((q, a) => { const b = bodies.get(q.url); if (b) return a.end(b); a.setHeader('Content-Type', 'text/html'); a.end('<p>') })
 await new Promise((d) => server.listen(0, '127.0.0.1', d))
@@ -80,10 +95,11 @@ async function time(kind, own = ++salt) {
   await browser.close()
   const n = r.each.length, at = (q) => (r.each[Math.min(n - 1, Math.floor(q * n))] / 1000).toFixed(2)
   console.log(`${kind.padEnd(9)} ${String(n).padStart(3)} ways, ${(text.length / 1e6).toFixed(1).padStart(5)} MB text: all after ${at(1)} s, half ${at(0.5)}, a tenth ${at(0.1)}${r.errors.length ? '  ERRORS ' + r.errors.length + ' ' + r.errors[0] : ''}`)
+  if (/^each/.test(kind)) { const j = JSON.parse(text); console.log('   kB of text and s, one after another:', j.list.map((p, i) => `${(j.need[j.need[p].args[0].fragment.module.$].args[0].code.length / 1000) | 0}: ${((r.each[i] - (r.each[i - 1] ?? 0)) / 1000).toFixed(2)}`).join(', ')) }
   return own
 }
 console.log('programs that paint:', pipes.filter(paints).length, 'of', pipes.length, 'ways to draw; functions in 40 or more of them:', shared.size)
-const kinds = option('only')?.split(',') ?? ['all', 'outlines', 'paint', 'rooms', 'sun', 'bounce', 'air', 'light', 'four', 'one']
+const kinds = option('only')?.split(',') ?? ['all', 'outlines', 'paint', 'rooms', 'sun', 'bounce', 'air', 'light', 'heads', 'four', 'one']
 for (let i = 0; i < rounds; i++) for (const k of i % 2 ? [...kinds].reverse() : kinds) await time(k)
 if (!option('only')) { console.log('the same again, known to macOS:'); await time('all', await time('all')) }
 server.close()

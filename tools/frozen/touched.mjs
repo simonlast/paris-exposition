@@ -2,7 +2,8 @@
 // Prints bytes of vertices, places and pictures; writes FOLDER/touched.json: each piece that is drawn (where its
 // vertices begin in the store, how many, the first texels as they lie there, its box in the world), each picture that is
 // bound, and the cells of the light volumes in which something that is drawn stands.
-import { openSync, readSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, openSync, readSync, readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 const dir = process.argv[2]
 const F = JSON.parse(readFileSync(join(dir, 'frame.json'))), O = F.objects
@@ -145,3 +146,48 @@ for (const [id, m] of stores) console.log(`store ${id}: ${MB(16 * sum(m))} of ${
 for (const [id, m] of tables) console.log(`places ${id}: ${MB(16 * sum(m))} of ${MB(whole(id).length)} read`)
 console.log('pictures bound:', seen.size, MB(out.pictures.reduce((s, p) => s + p.bytes, 0)), 'of all', Object.values(O).filter((e) => e.kind === 'texture').length)
 console.log('cells of 2 m with something drawn in them:', cells.size)
+
+// ---- the same record with nothing in it that the last picture does not read: small.json and small.gz
+{
+  const need = new Set()
+  const plain = (v) => { if (v && typeof v === 'object') { if ('$' in v) see(v.$); else for (const x of Object.values(v)) plain(x) } }
+  const cmds = (list) => { for (const [, a, inner] of list) { plain(a); if (inner) cmds(inner) } }
+  const see = (id) => { if (need.has(+id)) return; need.add(+id); const e = O[id]; if (e.by) see(e.by); plain(e.args); if (e.cmds) cmds(e.cmds) }
+  const last = F.frames.at(-1), used = new Set()
+  for (const [k, a] of last) if (k === 'submit') a.forEach(see); else plain(a)
+  const G = { ...F, frames: [last], order: F.order.filter((id) => need.has(+id)), objects: Object.fromEntries(Object.entries(O).filter(([id]) => need.has(+id))), parts: [], at: [...F.at] }
+  const seeData = (v) => { if (v && typeof v === 'object') { if (typeof v.d === 'number') used.add(v.d); else for (const x of Object.values(v)) seeData(x) } }
+  seeData(last)
+  const data = readFileSync(join(dir, 'data')), pieces = []
+  let to = 0
+  G.at = F.at.map(([a, n], i) => { if (!used.has(i)) return [0, 0]; pieces.push(data.subarray(a, a + n)); const r = [to, n]; to += n; return r })
+  writeFileSync(join(dir, 'small.data.gz'), gzipSync(Buffer.concat(pieces), { level: 6 }))
+  // Which bytes of an index buffer any draw names.
+  const ranges = new Map()
+  for (const d of draws) { const m = ranges.get(d.index) ?? ranges.set(d.index, []).get(d.index); m.push([d.off + d.count[2] * d.wide, d.off + (d.count[2] + d.count[0]) * d.wide]) }
+  const other = new Set()
+  for (const id of G.order) if (O[id].kind === 'BindGroup') for (const x of O[id].args[0].entries) if (x.resource?.buffer) other.add(x.resource.buffer.$)
+  const file = join(dir, 'small.gz')
+  writeFileSync(file, '')
+  let from = 0, zipped = 0
+  for (const p of F.parts) {
+    if (!need.has(p.id)) continue
+    const b = Buffer.alloc(p.bytes)
+    readSync(all, b, 0, p.bytes, p.from)
+    const m = stores.get(p.id) ?? tables.get(p.id) ?? stores.get(String(p.id)) ?? tables.get(String(p.id))
+    if (m && !p.mip && !p.z) { const first = (p.y * p.row) / 16; for (let i = 0; i < p.bytes / 16; i++) if (!m[first + i]) b.fill(0, 16 * i, 16 * i + 16) }
+    const r = ranges.get(p.id)
+    if (r && !other.has(p.id)) { const keep = new Uint8Array(p.bytes); for (const [a, z] of r) keep.fill(1, Math.max(0, a - p.at), Math.max(0, z - p.at)); for (let i = 0; i < p.bytes; i++) if (!keep[i]) b[i] = 0 }
+    if (!b.some((x) => x)) continue
+    const z = gzipSync(b, { level: 6 })
+    appendFileSync(file, z)
+    G.parts.push({ ...p, from, zip: [zipped, z.length] })
+    from += p.bytes
+    zipped += z.length
+  }
+  writeFileSync(join(dir, 'small.json.gz'), gzipSync(JSON.stringify(G)))
+  console.log('small.gz:', MB(zipped), 'for', MB(from), 'in', G.parts.length, 'parts,', G.order.length, 'objects')
+  const by = {}
+  for (const p of G.parts) { const e = O[p.id], k = e.kind === 'buffer' ? `buffer ${(e.args[0].size / 1e6).toFixed(1)} MB` : `${e.args[0].format} ${sizeOf(e.args[0]).join('x')}`; (by[k] ??= [0, 0, new Set()])[0] += p.zip[1]; by[k][1] += p.bytes; by[k][2].add(p.id) }
+  console.log(Object.entries(by).sort((a, b) => b[1][0] - a[1][0]).slice(0, 40).map(([k, [z, n, s]]) => `  ${k} (${s.size}): ${MB(z)} of ${MB(n)}`).join('\n'))
+}
