@@ -1858,7 +1858,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 03 bracket | fail | fail | overhanging bars |
 | 04 mat and step | fail | fail | basketweave for cord |
 
-**Next:** The bronze is less mottled than in the photograph.
+**Next:** The lattice is of one even tone, and the lower panels lie in a slight haze.
 
 ## A47989S
 
@@ -2294,7 +2294,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | <img src="../../public/photos/thumbs/A48004S.webp" width="300" alt="Photograph A48004S"> | <img src="../../docs/critique/pictures/A48004S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score | 64 |
 
-**Next:** Nobody has judged this view yet. Closer views of the same front show that its carving is still too soft.
+**Next:** The two trees are denser and darker than in the photograph, where the sky shows through them.
 
 ## CNAM-II-55
 

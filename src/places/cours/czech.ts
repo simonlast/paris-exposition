@@ -1,7 +1,7 @@
 import { chair } from '../../kit/furniture/index.ts'
 import { grassPlot } from '../../plants/gardens.ts'
-import { Color, Vector3 } from 'three'
-import { lion } from './czechLion.ts'
+import { Vector3 } from 'three'
+import { czechLion } from './czechLion.ts'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
 import { czechSite } from './plan.ts'
@@ -10,63 +10,42 @@ import { czechSite } from './plan.ts'
 // XCIII of the official report, about 2 px each. The origin lies on the axis
 // under the prow, x runs right and z comes towards the visitor. The long
 // exhibition hall behind is known only from the plan and slivers of its sides.
-const v = new Vector3(),
-  glass = new Color()
-const cement = 0x9b9f9d,
-  dark = 0x7f8385,
-  bead = 0xd8d8d2,
+const v = new Vector3()
+const cement = 0xaeb0b0,
+  dark = 0x8b8d8d,
+  bead = 0xc3c4c2,
   shadow = 0x1b1a18,
   bronze = 0xa89670
-// Against the grey beside it, the glass sends back a third as much green as red (A45401S).
-const coral = [0xa9502a, 0x9e4724, 0xb0582f, 0x943f20]
+// Beside the grey boards of A45401S the glass is a deep rust, .38 of their green and .13 of their blue.
+const coral = [0xc05f2f, 0xb8572a, 0xc56636, 0xb05125]
 // Both prow faces fall back by this angle from the front.
 const rake = 31.6
 const slope = Math.cos((rake * Math.PI) / 180)
 const body = { half: 3.52, arris: -1.55, back: -9 }
 const hall = { half: 5.17, back: -31.5, height: 8.2 }
 const foot = 0.27,
-  // 32 courses on the pier and 23 on the walls beside it, counted on A45401S and A46201.
-  course = 0.231
+  // Nine courses from the plinth to the grey board in A45401S, of tiles about as wide as high.
+  course = 0.207
 
 // Courses of coral glass, each leaning out over the one below. Coordinates
 // run along a wall, as x from a to b.
-function coralGlass(f: Form, a: number, b: number, y0: number, y1: number, z = 0) {
-  const lip = 0.045
-  // Dark backing, or the sun shines through the joints and dots the wall behind the pier.
-  f.use('tile', 0x3a150a)
-  f.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z])
-  for (let j = Math.floor((y0 - foot) / course + 0.01); ; j++) {
-    // The lowest course is cut where it meets a slab.
+function coralGlass(f: Form, a: number, b: number, y0: number, y1: number, z = 0, shade = 1) {
+  const lip = 0.034
+  for (let j = Math.floor((y0 - foot) / course + 0.02); ; j++) {
     const y = Math.max(y0, foot + j * course)
     if (y > y1 - 0.05) break
     const top = Math.min(y1, foot + (j + 1) * course)
-    const n = Math.max(1, Math.round((b - a) / 0.44)),
+    const n = Math.max(1, Math.round((b - a) / 0.225)),
       p = (b - a) / n
-    // Every other course starts with a half piece, as shingles are laid (inferred: no plate is sharp
-    // enough for the upright joints).
-    const half = j % 2
-    for (let i = 0; i < n + half; i++) {
-      f.use('tile')
-      const l = Math.max(a, a + (i - half / 2) * p) + 0.003,
-        r = Math.min(b, a + (i + 1 - half / 2) * p) - 0.003
-      const out = z + lip + 0.006 * f.random()
-      // Rain washes the lip and leaves soot under the course above.
-      const own = glass.set(coral[Math.floor(f.random() * 4)]).multiplyScalar(f.vary(0.05)),
-        washed = [own.r, own.g, own.b] as XYZ,
-        [m, k] = [0.52 + 0.3 * f.random(), 0.52 + 0.3 * f.random()],
-        sooty = (t: number): XYZ => [own.r * t, own.g * t * 0.94, own.b * t * 0.9]
-      const [A, B, C, D]: XYZ[] = [
-        [l, y, out],
-        [r, y, out],
-        [r, top - 0.022, z + 0.008],
-        [l, top - 0.022, z + 0.008],
-      ]
-      f.tri(A, B, C, undefined, undefined, [washed, washed, sooty(m)])
-      f.tri(A, C, D, undefined, undefined, [washed, sooty(m), sooty(k)])
+    for (let i = 0; i < n; i++) {
+      f.use('tile', coral[Math.floor(f.random() * 4)], f.vary(0.09) * shade)
+      const [l, r] = [a + i * p + 0.001, a + (i + 1) * p - 0.001]
+      const out = z + lip + 0.002 * f.random()
+      f.quad([l, y, out], [r, y, out], [r, top - 0.016, z + 0.008], [l, top - 0.016, z + 0.008])
       f.use('tile', 0x4a1a0c)
       f.quad(
-        [l, top - 0.022, z + 0.004],
-        [r, top - 0.022, z + 0.004],
+        [l, top - 0.016, z + 0.004],
+        [r, top - 0.016, z + 0.004],
         [r, top, z + 0.004],
         [l, top, z + 0.004],
       )
@@ -81,49 +60,12 @@ function coralGlass(f: Form, a: number, b: number, y0: number, y1: number, z = 0
 }
 // Grey stone-faced board with a pale bead let in near its edges.
 function board(f: Form, a: number, b: number, y0: number, y1: number, z: number, thick: number) {
-  f.use('stone', cement, 0.8)
+  f.use('stone', cement)
   f.box((a + b) / 2, y0, z + thick / 2, b - a, y1 - y0, thick, 0.01)
-}
-// A face of the grey render from a to b in plan, clouded and stained as seen on both plates.
-// `rain` darkens it down from its upper edge.
-function stained(f: Form, a: [number, number], b: [number, number], y0: number, y1: number, rain = 0) {
-  const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
-    n = Math.max(2, Math.round(long / 0.34)),
-    m = Math.max(2, Math.round((y1 - y0) / 0.32)),
-    grey = new Color(cement),
-    seed = 3.1 * a[0] + 1.7 * b[1] + y0
-  const at = (i: number, j: number): XYZ => [
-    a[0] + ((b[0] - a[0]) * i) / n,
-    y0 + ((y1 - y0) * j) / m,
-    a[1] + ((b[1] - a[1]) * i) / n,
-  ]
-  const tone = (i: number, j: number): XYZ => {
-    const [x, y] = [(long * i) / n, y0 + ((y1 - y0) * j) / m]
-    const cloud =
-      Math.sin(1.9 * x + seed) * Math.sin(2.3 * y + 1.4 * x + seed) +
-      0.6 * Math.sin(5.3 * x - 3.7 * y + seed)
-    const run = Math.max(0, Math.sin(7.9 * x + 2 * seed) + 0.5 * Math.sin(17 * x + seed)) * (j / m) ** 2
-    const t = 0.98 + 0.05 * cloud - rain * run
-    return [grey.r * t, grey.g * t, grey.b * t * 0.97]
-  }
-  f.use('stucco', cement)
-  for (let j = 0; j < m; j++)
-    for (let i = 0; i < n; i++) {
-      f.tri(at(i, j), at(i + 1, j), at(i + 1, j + 1), undefined, undefined, [
-        tone(i, j),
-        tone(i + 1, j),
-        tone(i + 1, j + 1),
-      ])
-      f.tri(at(i, j), at(i + 1, j + 1), at(i, j + 1), undefined, undefined, [
-        tone(i, j),
-        tone(i + 1, j + 1),
-        tone(i, j + 1),
-      ])
-    }
 }
 function beads(f: Form, z: number, lines: [number, number, number, number][]) {
   f.use('plaster', bead)
-  for (const [x0, y0, x1, y1] of lines) f.bar([x0, y0, z], [x1, y1, z], 0.05, 0.03)
+  for (const [x0, y0, x1, y1] of lines) f.bar([x0, y0, z], [x1, y1, z], 0.035, 0.03)
 }
 
 function prow(f: Form) {
@@ -153,13 +95,6 @@ function prow(f: Form) {
       board(f, a, b, 5.68, 8.2, 0, 0.2)
       board(f, c, d, 2.25, 5.7, 0, 0.2)
       const x = (v: number) => (s > 0 ? v : long - v)
-      // Rough render within the beads, smooth stone in the margin round them.
-      const render = (d: number, e: number, y0: number, y1: number) => {
-        const [l, r] = run(d, e)
-        stained(f, [l, 0.203], [r, 0.203], y0, y1)
-      }
-      render(0.3, 4.24, 5.9, 7.84)
-      render(0.3, 2.66, 2.46, 5.9)
       beads(f, 0.2, [
         [x(0.42), 7.84, x(4.24), 7.84],
         [x(4.24), 5.86, x(4.24), 7.84],
@@ -175,7 +110,6 @@ function prow(f: Form) {
     f.at(s * body.half, 0, s > 0 ? turn : body.back, -s * 90, () => {
       coralGlass(f, 0, depth, foot, 5.9)
       board(f, s > 0 ? -0.08 : 0, s > 0 ? depth : depth + 0.08, 5.68, 8.2, 0, 0.2)
-      stained(f, [0.1, 0.203], [depth - 0.1, 0.203], 5.9, 7.84)
       beads(f, 0.2, [
         [0.1, 7.84, depth - 0.1, 7.84],
         [0.1, 5.9, depth - 0.1, 5.9],
@@ -196,12 +130,6 @@ function prow(f: Form) {
   ]
   f.use('stone', cement, 0.97)
   prism(f, eaves, 8.18, 9.12)
-  // Its faces have weathered in runs down from the zinc.
-  const face = eaves.map(([x, z]): [number, number] => [x * 1.0008, z + 0.004])
-  stained(f, face[0], face[1], 8.18, 9.12, 0.09)
-  stained(f, face[4], face[0], 8.18, 9.12, 0.09)
-  stained(f, face[1], face[2], 8.18, 9.12, 0.09)
-  stained(f, face[3], face[4], 8.18, 9.12, 0.09)
   f.use('plaster', 0xc6c2b6)
   prism(
     f,
@@ -215,7 +143,7 @@ function prow(f: Form) {
     if (i !== 2) f.bar([a[0], 9.125, a[1]], [b[0], 9.125, b[1]], 0.05, 0.02)
   }
   // Pier of the same glass on the arris, running back above the roof.
-  f.at(0, 0, -0.38, 0, () => coralGlass(f, -0.335, 0.335, 2.24, 9.78))
+  f.at(0, 0, -0.38, 0, () => coralGlass(f, -0.335, 0.335, 2.24, 9.78, 0, 0.8))
   for (const s of [-1, 1]) f.at(s * 0.335, 0, -0.38, -s * 90, () => sidePier(f, s))
   f.use('stone', cement)
   f.box(0, 9.78, -1.2, 0.78, 0.53, 1.92, 0.012)
@@ -233,8 +161,7 @@ function prow(f: Form) {
     foot,
   )
   f.box(0, 0, -0.93, 2.14, 2.25, 0.72, 0.012)
-  f.use('stone', cement, 1.04)
-  lion(f, -0.57)
+  czechLion(f, -0.57, 2.25, cement)
 }
 function sidePier(f: Form, s: number) {
   if (s > 0) coralGlass(f, 0, 1.75, 2.24, 9.78)
@@ -371,12 +298,32 @@ function wings(f: Form) {
   })
   f.use('stone', shadow)
   f.box(-4.55, 0.14, -7, 2, 2.29, 4)
-  // Leaning end piers of the porch.
+  // The porch's inner pier bends over into its ceiling, the outer one spreads towards the ground.
   f.use('stone', dark)
-  for (const z of [front - 0.25, body.back + 0.25]) {
-    f.bar([-5.62, 0.14, z], [-6.05, 2.45, z], 0.3, 0.3)
-    f.bar([-6.95, 0.14, z], [-6.85, 2.45, z], 0.24, 0.3)
-  }
+  const inner = [
+    [-5.42, 0.14],
+    [-5.42, 2.46],
+    [-6.86, 2.46],
+    [-6.77, 2.41],
+    [-6.5, 2.36],
+    [-6.2, 2.23],
+    [-6.02, 2.07],
+    [-5.86, 1.85],
+    [-5.74, 1.62],
+    [-5.68, 1.4],
+    [-5.65, 1.1],
+    [-5.64, 0.14],
+  ]
+  const outer = [
+    [-7.03, 0.14],
+    [-6.22, 0.14],
+    [-6.4, 0.95],
+    [-6.6, 1.65],
+    [-6.77, 2.46],
+    [-7.03, 2.46],
+  ]
+  for (const z of [front - 0.4, body.back + 0.1])
+    for (const pier of [inner, outer]) f.slab(pier, z, 0.3, [], true)
 }
 
 // Exhibition hall. Its sides keep the prow's grey boards in long panels.
@@ -496,64 +443,98 @@ function above(f: Form) {
 // The older fountain in front, white marble on four clustered columns.
 function fountain(f: Form) {
   const { x, z } = czechSite.fountain
-  // Buff and weathered beside the paler figure (A45401S).
-  const marble = 0xcabca4
+  const marble = 0xd0bf9f
   f.at(x, 0, z, 45, () => {
     const half = 1.52
-    f.use('plaster', marble)
+    f.use('stone', marble)
     for (let k = 0; k < 4; k++)
       f.at(0, 0, 0, k * 90, () => {
         const d = half
-        f.use('plaster', marble)
+        f.use('stone', marble)
         f.box(0, 0, d - 0.17, 2 * d, 0.2, 0.34, 0.02)
         f.box(0, 0.2, d - 0.21, 2 * d - 0.08, 0.27, 0.22, 0.012)
         f.box(0, 0.47, d - 0.19, 2 * d - 0.04, 0.06, 0.28, 0.02)
-        f.box(0, 0.53, d - 0.17, 2 * d + 0.04, 0.13, 0.38, 0.035)
+        f.box(0, 0.53, d - 0.18, 2 * d, 0.045, 0.32, 0.02)
+        f.box(0, 0.575, d - 0.17, 2 * d + 0.04, 0.02, 0.36, 0.004)
+        f.box(0, 0.595, d - 0.17, 2 * d + 0.08, 0.065, 0.42, 0.012)
         // Corner blocks under the bowls.
-        f.box(d - 0.24, 0, d - 0.24, 0.5, 0.52, 0.5, 0.02)
+        f.box(d - 0.22, 0, d - 0.22, 0.56, 0.18, 0.56, 0.02)
+        f.box(d - 0.24, 0.18, d - 0.24, 0.5, 0.35, 0.5, 0.012)
+        f.box(d - 0.22, 0.53, d - 0.22, 0.54, 0.05, 0.54, 0.02)
+        f.box(d - 0.22, 0.58, d - 0.22, 0.6, 0.082, 0.6, 0.012)
         bowl(f, d - 0.22, 0.66, d - 0.22)
       })
     f.use('glass', 0x2c332b)
     f.quad([-1.3, 0.4, 1.3], [1.3, 0.4, 1.3], [1.3, 0.4, -1.3], [-1.3, 0.4, -1.3])
   })
-  f.at(x, 0, z, 12, () => {
+  // The pillar: four thin columns close about a square core, a mask on each side between their blocks.
+  f.at(x, 0, z, 44, () => {
     f.use('stone', marble)
-    f.box(0, 0.3, 0, 1.5, 0.32, 1.5, 0.02)
-    f.box(0, 0.62, 0, 1.12, 0.2, 1.12, 0.02)
-    f.box(0, 0.82, 0, 0.3, 1.32, 0.3, 0.01)
-    f.box(0, 0.82, 0, 0.84, 0.08, 0.84, 0.015)
+    f.box(0, 0.3, 0, 1.16, 0.34, 1.16, 0.02)
+    f.box(0, 0.64, 0, 0.86, 0.13, 0.86, 0.015)
+    f.box(0, 0.77, 0, 0.64, 0.11, 0.64, 0.012)
+    f.box(0, 0.88, 0, 0.21, 1.3, 0.21, 0.01)
     for (const [i, j] of [
       [-1, -1],
       [1, -1],
       [1, 1],
       [-1, 1],
     ]) {
+      f.use('stone', marble)
       f.lathe(
-        i * 0.29,
-        j * 0.29,
+        i * 0.19,
+        j * 0.19,
         [
-          [0.9, 0.125],
-          [0.93, 0.125],
-          [0.95, 0.105],
-          [0.97, 0.098],
-          [1.5, 0.092],
-          [1.92, 0.086],
-          [1.93, 0.1],
-          [1.96, 0.1],
-          [1.97, 0.088],
-          [2.02, 0.09],
-          [2.08, 0.135],
-          [2.12, 0.135],
+          [0.88, 0.09],
+          [0.905, 0.09],
+          [0.92, 0.076],
+          [0.935, 0.07],
+          [1.4, 0.069],
+          [1.72, 0.065],
+          [1.725, 0.067],
+          [1.74, 0.067],
+          [1.745, 0.064],
+          [1.86, 0.063],
+          [1.87, 0.074],
+          [1.89, 0.08],
+          [1.91, 0.08],
         ],
-        16,
+        20,
       )
-      // A mask looks out over each capital.
-      f.ball(i * 0.36, 2.03, j * 0.36, 0.075, 26, [marble, 0xdcd2bf], 0.045)
+      f.box(i * 0.19, 1.905, j * 0.19, 0.17, 0.255, 0.17, 0.008)
     }
+    f.box(0, 1.93, 0, 0.36, 0.23, 0.36)
+    for (let k = 0; k < 4; k++)
+      f.at(0, 0, 0, k * 90, () => {
+        const head: Limb[] = [
+          [[0, 0.52, 0.08], [0, 0.36, 0.1], 0.17, 0.12],
+          [[-0.07, 0.56, 0.2], [0.07, 0.56, 0.2], 0.035, 0.035],
+          [[0, 0.52, 0.235], [0, 0.44, 0.27], 0.018, 0.03],
+          [[-0.035, 0.365, 0.215], [0.035, 0.365, 0.215], 0.018, 0.018],
+          [[-0.028, 0.335, 0.215], [0.028, 0.335, 0.215], 0.018, 0.018],
+          [[0, 0.27, 0.19], [0, 0.26, 0.17], 0.04, 0.04],
+        ]
+        for (const s of [-1, 1]) {
+          head.push([[s * 0.085, 0.43, 0.17], [s * 0.07, 0.36, 0.15], 0.045, 0.04])
+          // Hair in heavy waves to both sides.
+          for (let i = 0; i < 6; i++) {
+            const y = 0.68 - 0.075 * i,
+              out = 0.13 + 0.035 * Math.min(i, 3)
+            head.push(
+              [[s * 0.01, 0.7 - 0.01 * i, 0.12 - 0.012 * i], [s * out, y + 0.02, 0.13], 0.04, 0.045],
+              [[s * out, y + 0.02, 0.13], [s * (out + 0.11), y - 0.035, 0.07], 0.045, 0.036],
+              [[s * (out + 0.11), y - 0.035, 0.07], [s * (out + 0.16), y - 0.01, 0], 0.03, 0.018],
+            )
+          }
+        }
+        sculpt(f, head, [0, 1.79, 0.185], 0.51, 0.011)
+      })
     f.use('stone', marble)
-    f.box(0, 2.08, 0, 0.8, 0.12, 0.8, 0.012)
-    f.box(0, 2.2, 0, 0.94, 0.06, 0.94, 0.02)
-    f.box(0, 2.26, 0, 0.9, 0.05, 0.9, 0.012)
+    f.box(0, 2.16, 0, 0.64, 0.05, 0.64, 0.01)
+    f.box(0, 2.21, 0, 0.62, 0.05, 0.62, 0.01)
+    f.box(0, 2.26, 0, 0.52, 0.05, 0.52, 0.01)
+  })
+  f.at(x, 0, z, 12, () => {
     const pose = standing(
       [
         [-0.2, 0.93, 0.015],
@@ -582,7 +563,7 @@ function fountain(f: Form) {
       [[-0.1, 0.005, 0.02], [0.11, 0.005, 0], 0.045, 0.05],
       [[-0.03, 0.012, 0.09], [0.06, 0.004, -0.11], 0.04, 0.045],
     )
-    f.use('stone', 0xddd3be)
+    f.use('stone', 0xe0d1b2)
     sculpt(f, pose, [0, 2.36, 0], 1.98, 0.0115)
   })
 }
@@ -631,7 +612,9 @@ export function czechLawn() {
   const height = (px: number, pz: number) => {
     const a = (Math.atan2(px - x, pz - z) + 2 * Math.PI) % (Math.PI / 2)
     const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
-    return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+    const inwards = Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+    // The turf runs out level with the gravel, so no cut side shows.
+    return 0.02 + 0.055 * Math.min(1, inwards / 0.08) + rise * inwards
   }
   grassPlot('czech-lawn', edge, height)
 }
@@ -640,24 +623,13 @@ function lawn(f: Form) {
   const edge = bed()
   // Turf under the blades, closing the bed down to the walk.
   f.use('stone', 0x59643a)
+  const inner = edge.map(([u, w]) => [x + (u - x) * 0.92, z + (w - z) * 0.92])
+  const shoulder = 0.05 + 0.08 * rise
   for (let k = 0; k < edge.length; k++) {
-    const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
-    f.quad([a[0], -0.1, a[1]], [b[0], -0.1, b[1]], [b[0], 0.05, b[1]], [a[0], 0.05, a[1]])
-    f.tri([x, 0.05 + rise, z], [a[0], 0.05, a[1]], [b[0], 0.05, b[1]])
-  }
-  // Thin iron stakes with a wire between them.
-  f.use('metal', 0x34332f)
-  for (let k = 0; k < edge.length; k += 2) {
-    const [a, b] = [edge[k], edge[(k + 2) % edge.length]]
-    f.tube(
-      [
-        [a[0], 0, a[1]],
-        [a[0], 0.34, a[1]],
-      ],
-      0.009,
-      5,
-    )
-    f.bar([a[0], 0.32, a[1]], [b[0], 0.32, b[1]], 0.006)
+    const n = (k + 1) % edge.length
+    const [a, b, c, d] = [edge[k], edge[n], inner[n], inner[k]]
+    f.quad([a[0], -0.02, a[1]], [b[0], -0.02, b[1]], [c[0], shoulder, c[1]], [d[0], shoulder, d[1]])
+    f.tri([x, 0.05 + rise, z], [d[0], shoulder, d[1]], [c[0], shoulder, c[1]])
   }
 }
 // Sales kiosk under a flat canopy, seen at the left of A46201. Its name hangs
@@ -678,7 +650,7 @@ function kiosk(f: Form) {
   f.use('wood', 0x4a3324)
   for (let i = 0; i < 11; i++) f.box(x - 1.43 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
   // Round bed at the foot of a mast beside it.
-  const [u, w] = [x + 0.85, z + 2.9]
+  const { x: u, z: w } = czechSite.mast
   f.use('stone', 0xb5ab99)
   f.lathe(
     u,
@@ -692,7 +664,7 @@ function kiosk(f: Form) {
     ],
     28,
   )
-  f.use('wood', 0x6b655b)
+  f.use('metal', 0x9da09c)
   f.lathe(
     u,
     w,
@@ -705,8 +677,8 @@ function kiosk(f: Form) {
 }
 // Two folding chairs by the south wall.
 export function czechChairs() {
-  chair('slat', 2.35, 10, 200, 0)
-  chair('slat', 2.85, 9.95, 110, 0)
+  chair('slat', 2.38, 9.95, 186, 0, 0x6f5f4c)
+  chair('slat', 2.86, 9.75, 286, 0, 0x77664f)
 }
 export function czechPavilion() {
   const f = new Form(6812)

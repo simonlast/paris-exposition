@@ -140,6 +140,16 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
   { x: 270.5, z: -130.9, as: { height: 14.9, width: 0.73, high: true } },
   { x: 266, z: -130.3, as: { height: 14.5, width: 0.75, high: true } },
+  // Not sheared like its row: A45414S was taken from under it, and its boughs hang down the right
+  // edge only, fitted to that outline.
+  {
+    x: 260.7,
+    z: -129.6,
+    as: { height: 11.74, width: 0.511, angle: 1.526, wall: false, round: true, exact: true },
+  },
+  // The sheared face runs on beside the Czech garden (A45401S, right edge).
+  { x: 303.2, z: -134.7, as: { height: 14.4, width: 0.95, angle: 0.0997, wall: true } },
+  { x: 307.7, z: -135.2, as: { height: 14.5, width: 0.95, angle: 3.2413, wall: true } },
   // On the open side of the walk before Provence. In A46192S the sun stands 33 degrees up behind
   // them and the whole arcade lies in their shade but for a few flecks, so their crowns close up
   // to 15 m. No leaf of theirs hangs into the picture.

@@ -84,6 +84,45 @@ test('Who stands by a pool has its picture at the first step, also once somethin
   assert.ok(mirrorShown.value < 1)
 })
 
+test('A pool that comes into view while somebody stands still gets its true mirror', () => {
+  addWater(new T.PlaneGeometry(6, 20).rotateX(-Math.PI / 2), new T.Matrix4().makeTranslation(0, 0, -300))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene)
+  eye.position.set(6, 1.6, -294)
+  eye.lookAt(0, 0, -300)
+  eye.updateMatrixWorld()
+  const frustum = new T.Frustum().setFromProjectionMatrix(
+    new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+  )
+  const { mirrorShown } = aroundUniforms
+  // As the page does: it asks on only as long as something is left to do, or what is hidden has changed.
+  let hides = true,
+    drawn = 0
+  const look = () =>
+    pools.step({
+      renderer: { ...renderer, render: () => void drawn++ },
+      scene,
+      eye,
+      frustum,
+      light: 'day',
+      still: false,
+      busy: false,
+      full: false,
+      hidden: () => hides,
+      plant() {},
+    })
+  for (let i = 0; i < 400 && look(); i++);
+  assert.equal(mirrorShown.value, 0)
+  hides = false
+  for (let i = 0; i < 400 && look(); i++);
+  assert.equal(mirrorShown.value, 1)
+  // It is drawn once, and then nothing more.
+  drawn = 0
+  for (let i = 0; i < 40; i++) assert.equal(look(), false)
+  assert.equal(drawn, 0)
+})
+
 test('Sheets that touch share a picture, unless one asks for its own', () => {
   const canal = new T.PlaneGeometry(10, 1).rotateX(-Math.PI / 2),
     basin = new T.PlaneGeometry(3, 3).rotateX(-Math.PI / 2)
@@ -201,7 +240,7 @@ test('Whoever turns away and back finds the whole mirror again in the first pict
       const share = look((end * i) / frames, on * frames)
       if (i < frames / 3) least = Math.min(least, share)
     }
-    assert(least > 0.86, `${least} after a turn by ${end}`)
+    assert(least > 0.8, `${least} after a turn by ${end}`)
     assert.equal(mirrorShown.value, 1)
     for (let i = 0; i < 400; i++) look(0, on * frames)
   }

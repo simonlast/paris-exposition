@@ -186,7 +186,8 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
   assert.ok(many > 5 && many < 40, `${many} pictures in 120 steps`)
   // Every picture is kept with its distances.
   assert.ok(sheets.every((s) => s.material.uniforms.depths.value === s.target.depthTexture))
-  // Clear glass sends back so little that windows of this size share the street for good.
+  // Clear glass sends back so little that windows of this size share one mirror for each front, three
+  // at most, and each is drawn, in two parts, only every half metre or more.
   const clear = street(...far)
   const walk = drawnBy(windowMirrors(clear.scene, clear.sheets))
   const step = () =>
@@ -200,7 +201,7 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
     eye.position.x += 0.045
     step()
   }
-  assert.equal(renderer.drawn.length, 0)
+  assert.ok(renderer.drawn.length <= 3 * 5 * 4, `${renderer.drawn.length} parts in 120 steps`)
 })
 
 test('A window at the edge of the screen is not drawn in every frame of a turn', () => {

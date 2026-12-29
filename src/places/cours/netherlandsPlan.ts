@@ -10,7 +10,7 @@ export const holland = {
   floor: 0.25,
   wall: 5.45,
   sill: 2.69,
-  box: { half: 3.98, out: 0.84, low: 1.575, top: 4.3 },
+  box: { half: 3.98, out: 0.84, low: 1.695, top: 4.3 },
   eave: { low: 4.3, top: 4.56, half: 5.47, out: 2.86 },
   gable: { front: -9.45, back: -10.3, foot: 4.3, half: 4.62, spring: 12.74, neck: 2.21, apex: 13.84 },
   annex: { back: -11.9, inner: 2.65, low: 0.42, top: 3.06 },

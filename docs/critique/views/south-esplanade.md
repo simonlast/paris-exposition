@@ -2033,7 +2033,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick
 6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
 
-**Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
+**Next:** The figures in the far bed are missing. Those beside the door stand (A47983).
 
 ## A47973
 
@@ -2138,7 +2138,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The planting glows acid yellow, and a black cube lies in the bed
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
-**Next:** The five statues, two beside the door and three in the garden, are the subject of the photograph. One has been carved, but it does not look right from every side yet, so all five places are empty.
+**Next:** The paving is laid in large clean slabs. Here it looks nearly seamless and dusty.
 
 ## CNAM-II-57
 
@@ -3939,7 +3939,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** Close up the frieze still has mitten hands, and its bare ground lacks the fine tooling of the plaster.
+**Next:** The bare ground of the frieze lacks the fine tooling of the plaster, and the shadow under its cornice breaks into steps.
 
 ## CNAM-II-33
 

@@ -381,10 +381,6 @@ export function airLightGLSL() {
     softWay=way.xyz*2.-1.;
     // Light from above is bluer than what walls and ground throw back (TILT in air.py).
     light.gb=clamp(light.gb+(way.w-.5)*.5*n.y*vec2(-.5,1.),0.,1.);
-    // What ground and walls throw back was traced with the warm sun of the photographs, and the walk's is whiter
-    // (walkSun). In the plates white plaster under a roof is hardly warmer than in the open. So half of what is
-    // redder and less blue than white goes, at the same brightness.
-    light.gb-=.5*vec2(max(light.g-.4,0.),min(light.b-.4,0.));
     // Against light traced for every dot, shade was too dark and too blue in 20 of 22 places, by this much:
     // a cell takes the mean of what stands in it, and warm light from a wall close by is thinned out.
     got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)}*vec3(1.08,1.06,1.005);

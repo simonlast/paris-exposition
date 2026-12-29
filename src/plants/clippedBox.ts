@@ -42,12 +42,12 @@ export function clippedBox(
   frames: Record<'czech' | 'gate' | 'monaco' | 'sweden', T.Matrix4>,
   sweden: { landing: number; tubs: readonly Pair[]; edging: readonly Pair[] },
   gate: { bays: readonly Pair[]; tubs: readonly Pair[] },
-  czech: { fountain: Spot; kiosk: Spot },
+  czech: { fountain: Spot; mast: Spot },
 ) {
   const { landing, tubs, edging } = sweden
   within(frames.sweden, () => {
     // Close and even, a little wider than its tub. A45526.
-    for (const [x, z] of tubs) shorn(x, 0.58 - landing, z, round(0.37, 0.74), 0.4, false, 0.38)
+    for (const [x, z] of tubs) shorn(x, 0.63 - landing, z, round(0.4, 0.8), 0.43, false, 0.41)
     // The low box edging of the long grass and the path that crosses it. The
     // grass is in swedenGrounds.ts.
     // It stops just past the tub, where the gravel of the path comes in. A45526.
@@ -84,7 +84,7 @@ export function clippedBox(
   })
   within(frames.czech, () => {
     // Pink flowers in the four bowls round the fountain, and red in the round bed.
-    const { fountain, kiosk } = czech
+    const { fountain, mast } = czech
     group(fountain.x, 0, fountain.z, 45, () => {
       for (let k = 0; k < 4; k++)
         group(0, 0, 0, 90 * k, () =>
@@ -107,9 +107,9 @@ export function clippedBox(
       Array.from({ length: 12 }, (_, i) => {
         const q = 0.55 * Math.sqrt((i + 0.6) / 12)
         return {
-          x: kiosk.x + 0.85 + q * Math.cos(2.4 * i),
+          x: mast.x + q * Math.cos(2.4 * i),
           y: 0.1,
-          z: kiosk.z + 2.9 + q * Math.sin(2.4 * i),
+          z: mast.z + q * Math.sin(2.4 * i),
           size: 0.95,
           height: 1.05 - 0.4 * q,
           turn: 1.7 * i,

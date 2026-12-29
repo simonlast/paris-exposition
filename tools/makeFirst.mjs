@@ -23,6 +23,9 @@ const shown = [2, 1.5]
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
 process.env.WITHOUT_PLACES = '1'
+// Where others stand in, the ways that they stand for are never seen, and the door would wait for all
+// (door.mjs).
+process.env.WITHOUT_STANDS = '1'
 // So that the page asks for full pictures as a visitor's does (tools/smallPictures.mjs).
 process.env.SMALL_PICTURES = '1'
 const begun = Date.now()
@@ -112,14 +115,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, halved, behind, covered, late } = told
+    const { pictures, halved, small, behind, covered, late } = told
     if (told.of === of)
       return {
         steps: told.steps.map(([head, some, , much]) => [head, some, much]),
-        ...{ pictures, halved, behind, covered, late },
+        ...{ pictures, halved, small, behind, covered, late },
       }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, halved, behind, covered, late }
+    if (steps) return { steps, pictures, halved, small, behind, covered, late }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -215,9 +218,18 @@ function joined(one, other) {
   const halved = { ...one.halved }
   for (const [name, times] of Object.entries(other.halved))
     halved[name] = Math.min(times, halved[name] ?? Infinity)
-  return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
+  const both = (what) => [...new Set([...one[what], ...other[what]])].sort()
+  return { steps, pictures: both('pictures'), halved, small: both('small') }
 }
-async function write({ steps, pictures = [], halved = {}, behind = [], covered = [], late = [] }) {
+async function write({
+  steps,
+  pictures = [],
+  halved = {},
+  small = [],
+  behind = [],
+  covered = [],
+  late = [],
+}) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -239,6 +251,7 @@ async function write({ steps, pictures = [], halved = {}, behind = [], covered =
       file,
       pictures,
       halved,
+      small,
       behind,
       covered,
       late,
@@ -259,6 +272,10 @@ if (process.argv.includes('--covered')) {
   process.exit()
 }
 const found = (await look()) ?? {}
+// Once a page that handed over nothing passed for one that had.
+if (card && !found.steps) throw Error('The page handed over no list of the first view.')
+if (found.uncut)
+  throw Error(`${found.uncut} shapes are not among those that were cut, and the door waits for them.`)
 await write(found)
 if (card && found.steps) {
   // Once more with that file, as whoever visits will.

@@ -61,8 +61,6 @@ type Look = {
   tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
-  // Laid over that picture.
-  dye?: number
   // Painted another colour below this height, in metres.
   low?: { under: number; colour: number; hollow?: number }
 }
@@ -107,8 +105,8 @@ export const stuffs = {
   },
   // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
   coated: {
-    colour: 0xc9c4b7,
-    bloom: 0xd0cbbf,
+    colour: 0xcbc7c0,
+    bloom: 0xd2cec7,
     hollow: 0x8f8878,
     roughness: 0.88,
     metalness: 0,
@@ -116,12 +114,31 @@ export const stuffs = {
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
-    colour: 0xbdb6a8,
-    bloom: 0xd2ccbf,
-    hollow: 0x5f594e,
+    colour: 0xa29a8b,
+    bloom: 0xb5ae9f,
+    hollow: 0x7d7566,
     roughness: 0.9,
     metalness: 0,
-    weather: 0.85,
+    weather: 0.6,
+  },
+  // The woman left of the door of class 7: tan beside her plinth, both in the shade (A47983).
+  warmStone: {
+    colour: 0xaa9d88,
+    bloom: 0xbeb3a0,
+    hollow: 0x6b5c4a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
+  },
+  // The three in the garden of the decorators' court: ochre, measured beside their pale plinths (A47983).
+  ochreStone: {
+    colour: 0xb09d7e,
+    bloom: 0xc4b396,
+    hollow: 0x705b42,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.5,
+    tooth: 0.0012,
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
@@ -446,7 +463,17 @@ export const stuffs = {
     weather: 0.2,
     painted: true,
   },
-  // Against the wall in the sun .39 in A46141S.
+  // Against the wall in the sun .39 in A46141S, where green pools in the low places and the high
+  // ones are worn to ochre.
+  ridgeGlaze: {
+    colour: 0x343d2c,
+    bloom: 0x7a6c44,
+    hollow: 0x14180f,
+    roughness: 0.42,
+    metalness: 0,
+    weather: 0.85,
+  },
+  // The glaze of the carvings of Colonial Art.
   moss: {
     colour: 0x53543b,
     bloom: 0x787556,
@@ -474,16 +501,16 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
   },
+  // The panel's paint is its own picture, dark enough to come out less than half as bright as
+  // the sunlit wall (A45446S, A46141S). A glossier coat hid the dragon under a grey sheen of sky.
   celadon: {
     colour: 0x55625d,
-    bloom: 0x8a9d97,
-    hollow: 0x1a2927,
-    roughness: 0.5,
+    bloom: 0x647c73,
+    hollow: 0x101b1a,
+    roughness: 0.95,
     metalness: 0,
-    weather: 0.1,
+    weather: 0.04,
     painted: true,
-    // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0x69737e,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -533,12 +560,12 @@ export const stuffs = {
     weather: 0,
     runs: 0.001,
   },
-  // Two of the smaller ones, dark and grey green against the wall of Indochina (A46141S).
+  // Two of the smaller ones, dark blue green against the wall of Indochina (A46141S).
   verdigris: {
-    colour: 0x59655f,
-    bloom: 0x59655f,
+    colour: 0x36474c,
+    bloom: 0x36474c,
     hollow: 0x161c1b,
-    roughness: 0.3,
+    roughness: 0.55,
     metalness: 0,
     weather: 0,
     runs: 0.001,
@@ -616,6 +643,18 @@ export type Site = {
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 // The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
+  // Dust in the hollows, from its own shape (tools/sculpture/washed.py): our sun only grazes it.
+  'alpes-grapes',
+  'court-door-woman',
+  'court-garland',
+  'court-trunk',
+  'court-door-right',
+  'court-garden-left',
+  'court-garden-middle',
+  'court-garden-right',
+  'bernard-round-left',
+  'bernard-round-middle',
+  'bernard-round-right',
   'bernard-left',
   'bernard-middle',
   'bernard-right',
@@ -941,7 +980,7 @@ const placed: Site[] = [
     cast: 'sweden-triton',
     stuff: 'seaBronze',
     x: 157.07,
-    y: 0.773,
+    y: 0.949,
     z: -115.944,
     facing: 85,
     reach: 30,
@@ -1009,7 +1048,7 @@ const placed: Site[] = [
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored, wide }): Site => {
     const [x, z] = fromAsie(u, v)
     const stuff = cast.startsWith('ridge')
-      ? 'moss'
+      ? 'ridgeGlaze'
       : cast === 'dragon'
         ? 'celadon'
         : cast.startsWith('porch')
@@ -1125,7 +1164,6 @@ const resting = new Set([
   'kuna-rytm',
   'clichy-marble',
   'club-centre',
-  'court-garland',
   'petit-venus',
   'concorde-bordeaux',
   'concorde-nantes',
@@ -1190,7 +1228,10 @@ function riviera(): Site[] {
   ])
   const back = pier.apothem - 0.088
   return [
-    site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+    {
+      ...site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+      stuff: 'greystone',
+    },
     ...round.map(([a, x, z]) =>
       site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a),
     ),
@@ -1278,10 +1319,10 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, stuff, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
-    stuff: 'greystone',
+    stuff,
     x: middle + x,
     y: foot + height,
     z: north + z,

@@ -23,8 +23,9 @@ plates = {
     'A47995': (24.500, -4.116, 1.555, -2.716, 2849.506, 1513.375, -0.008),
 }
 blur = lambda a, s: cv2.GaussianBlur(np.float32(a), (0, 0), s)
+# The blue is as dull beside the wall as in the sun of A47995, seen through the scene's film.
 # The figures are the render of the wall (`ochre` in src/places/albert/tousShell.ts).
-OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((168, 157, 139), (74, 85, 134), (172, 173, 174)))
+OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((168, 157, 139), (57, 63, 97), (146, 143, 142)))
 
 
 def flat(plate, start, along, u0, u1, y0, y1, ppm):

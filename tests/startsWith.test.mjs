@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
@@ -88,6 +89,28 @@ test('the page asks for its first script only once', () => {
   assert.equal(handler(html, {}), undefined)
 })
 
+test('what nothing waits for before the bridge stands is asked for as less urgent', () => {
+  const [soon, late] = ['finishes', 'pavilions'].map((name) => join(process.cwd(), name + '.bin'))
+  for (const path of [soon, late]) opening.scene.add(path)
+  opening.behind.add(late)
+  const files = Object.fromEntries(
+    ['finishes', 'pavilions'].map((name) => [
+      name,
+      { type: 'asset', fileName: `assets/${name}-12345678.bin` },
+    ]),
+  )
+  try {
+    const { handler } = startsWith(contents).transformIndexHtml
+    const { children } = handler('', { bundle: { ...bundle, ...files } }).at(-1)
+    const [, urgent, others] = /ask\(\[(.*)\], 'high'\), \.\.\.ask\((.*?)\)\]/.exec(children)
+    assert.ok(urgent.includes('finishes') && !urgent.includes('pavilions'))
+    assert.ok(others.includes('pavilions') && !others.includes('finishes'))
+  } finally {
+    for (const path of [soon, late]) opening.scene.delete(path)
+    opening.behind.clear()
+  }
+})
+
 test('the page asks for what the scene is built from where the scene will', async () => {
   const { handler } = startsWith(contents).transformIndexHtml
   const said = (bundle) => handler('', { bundle }).at(-1).children
@@ -146,10 +169,17 @@ test('the page asks for the trees once half of what the scene is built from is h
   await new Promise((done) => setTimeout(done, 1600))
   const scene = [...asked.keys()].filter((url) => !before.has(url))
   assert.ok(scene.length > 8)
-  // Building doesn't begin without them, but for these two.
+  // Building doesn't begin without them, but for these.
   assert.deepEqual(
     scene.filter((url) => !urgent.has(url)).map((url) => url.replace(/[-?].*/, '')),
-    ['./assets/cloth', './city/houses.bin'],
+    [
+      './assets/cloth',
+      './city/houses.bin',
+      './bridge/facade.webp',
+      './bridge/facade',
+      './south/stone',
+      './south/plaster',
+    ],
   )
   const here = { ok: true, headers: new Headers(), arrayBuffer: async () => new ArrayBuffer(0) }
   const trees = `./${fileName}`

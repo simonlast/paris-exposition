@@ -203,7 +203,7 @@ if behind is not None:
 if a.ground < 1:
     # A bare upright wall comes out at 0.85, so that ledges can be lighter than it.
     s = np.clip(s * 1.7 / (1 + a.ground), 0, 1)
-s = 1 - (1 - ndimage.gaussian_filter(s, 0.6)) * a.halo
+s = np.clip(1 - (1 - ndimage.gaussian_filter(s, 0.6)) * a.halo, 0, 1)
 if 'tone' in d:
     s = s * np.clip((fit(d['tone'], sw, sh) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)

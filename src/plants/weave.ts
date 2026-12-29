@@ -506,7 +506,7 @@ export class Weave {
     if (this.coarse > 1 && swing && !this.needled) {
       // As much as the outline that it takes over from: up close a slim leaf, as an oleander's, is fuller
       // than the others (tests/steady).
-      const wide = (!this.steady || broad || round ? 1.36 : width < 0.18 * length ? 1.75 : 1.57) * w
+      const wide = (!this.steady || broad || round ? 1.36 : width < 0.13 * length ? 2.1 : width < 0.18 * length ? 1.75 : 1.57) * w
       return this.spray(at, along, side, n, l, wide, c, access, swing, [-0.42, 0.55])
     }
     const mid = at.clone().addScaledVector(along, 0.46 * l)

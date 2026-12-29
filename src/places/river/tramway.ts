@@ -5,6 +5,7 @@ import {
   both,
   drum,
   finish,
+  flagstone,
   groundBox,
   group,
   placement,
@@ -14,6 +15,7 @@ import {
   trim,
   within,
 } from '../../kit/kit.ts'
+import { mortar, parapetStone } from '../../ground/parapet.ts'
 import { lcg } from '../city/haze.ts'
 import { keepTiers } from '../../renderer/tiers.ts'
 import { farBank } from '../../world/model.ts'
@@ -286,9 +288,11 @@ function streetWall(a: number, b: number, from: number, to: number) {
     quayBox(long / 2, -9, -0.25, long, 8.99, 1.06, 0xc9bda7)
     quayBox(long / 2, -2.75, 0.3, long, 0.32, 0.36, trim)
     quayBox(long / 2, -0.62, 0.2, long, 0.22, 0.3, 0xc9bda7)
+    mortar(0, long, -0.42, 0.85, 0, 0.78)
     for (let x = 0; x < long - 0.1; x += 2.05) {
-      const w = Math.min(2.04, long - x)
-      box(x + w / 2, -0.42, 0, w, 0.86 + 0.004 * Math.sin((a + x) * 7), 0.78, stone)
+      const w = Math.min(2.045, long - x)
+      const paint = parapetStone[Math.floor((a + x) * 1.37) % parapetStone.length]
+      flagstone(x + w / 2, -0.42, 0, w, 0.86 + 0.004 * Math.sin((a + x) * 7), 0.78, paint)
     }
   })
 }

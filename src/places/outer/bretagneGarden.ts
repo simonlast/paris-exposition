@@ -17,6 +17,8 @@ type P = [number, number]
 const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x86604f
+// The pots on the low wall are old and stained, darker than those on the beam (A45440).
+const aged = 0x755645
 const line = 16.88
 // A45440 sees the shelf, the troughs and the ledges of the piers all .17 m higher than bricks on a low
 // foot would be: the walk lies lower there, against a tarred base.
@@ -46,6 +48,19 @@ function brick(f: Form, x: number, z: number, w: number, d: number, from: number
     const [long, out] = k % 2 ? [d / 2, w / 2] : [w / 2, d / 2]
     f.at(x, 0, z, k * 90, () =>
       f.at(0, 0, out, 0, () => brickwork(f, -long, long, from, to, [], 1, limewash)),
+    )
+  }
+}
+// The last course of the low wall, bricks laid across it and washed over: worn round, and no two
+// at one height. The pots stand on them in A45440.
+function capped(f: Form, x: number, a: number, b: number, h: number) {
+  const n = Math.max(2, Math.round((a - b) / 0.118)),
+    w = (a - b) / n
+  for (let i = 0; i < n; i++) {
+    const long = 0.302 + 0.008 * f.random()
+    f.use('stucco', limewash.bricks[0], 0.95 * f.vary(0.035))
+    f.at(x + 0.006 * (f.random() - 0.5), 0, b + (i + 0.5) * w, 1.2 * (f.random() - 0.5), () =>
+      f.box(0, h - 0.022, 0, long, 0.024 + 0.006 * f.random(), w - 0.006 - 0.007 * f.random(), 0.011),
     )
   }
 }
@@ -99,7 +114,7 @@ function blade(f: Form, [x, y, z]: XYZ, r: number, facing: Vector3, spin: number
 }
 // The climbers were thin and pale, a wall seen through them (A45440).
 const pales = [0x7e8c5c, 0x8a9868, 0x72814f, 0x93a06c]
-const greens = [0x5e7440, 0x6b8049, 0x526a3a, 0x788a50, 0x657a3c]
+const greens = [0x4e6138, 0x5a6c40, 0x455931, 0x667546, 0x556835]
 const green = (f: Form) => f.use('leaf', greens[Math.floor(f.random() * greens.length)], f.vary(0.12))
 // A pelargonium drawn up by the shade: a few bare stems, leaves near their ends and
 // one or two heads of flower (A45611S).
@@ -123,7 +138,7 @@ function pelargonium(f: Form, x: number, y: number, z: number, r: number) {
       green(f)
       f.tube([p, tip], 0.0016, 3)
       // Leaves of five to seven centimetres, against pots of thirty-five (A45440).
-      if (f.random() < 0.14) f.use('leaf', 0x96a04c, f.vary(0.1))
+      if (f.random() < 0.08) f.use('leaf', 0x8a9148, f.vary(0.1))
       blade(f, tip, 0.019 + 0.017 * f.random(), new Vector3(0.6 * Math.cos(b), 1, 0.6 * Math.sin(b)), b)
     }
     if (i % 3 === 0) {
@@ -187,7 +202,7 @@ function runner(f: Form, x: number, y: number, z: number, top: number, lean: num
 }
 // Round tea table on three thin legs, painted like the chairs.
 function table(f: Form, x: number, z: number) {
-  f.use('metal', 0x763f36)
+  f.use('metal', 0x77493f)
   f.lathe(
     x,
     z,
@@ -221,7 +236,7 @@ function marguerites(f: Form) {
     for (let i = 0; i < stems; i++) {
       const a = i * 2.4,
         out = wide * Math.sqrt((i + 0.5) / stems)
-      const top = tall * (1 - 0.38 * (out / wide) ** 2) * f.vary(0.07)
+      const top = tall * (1 - 0.3 * (out / wide) ** 2) * f.vary(0.13)
       const at = (t: number): XYZ => [
         x + Math.cos(a) * (0.02 + out * t ** 1.3),
         y + top * t,
@@ -229,7 +244,7 @@ function marguerites(f: Form) {
       ]
       f.use('leaf', 0x5c5238)
       f.tube([0, 0.35, 0.7, 1].map(at), 0.0028, 4)
-      for (let k = 0; k < 64; k++) {
+      for (let k = 0; k < 84; k++) {
         const p = at(0.3 + 0.66 * f.random())
         const [b, long] = [6.3 * f.random(), 0.03 + 0.035 * f.random()]
         const tip: XYZ = [p[0] + long * Math.cos(b), p[1] + 0.6 * long, p[2] + long * Math.sin(b)]
@@ -239,9 +254,10 @@ function marguerites(f: Form) {
         f.tri(p, [mid[0] + u, mid[1], mid[2] + v], tip)
         f.tri(p, tip, [mid[0] - u, mid[1], mid[2] - v])
       }
-      for (let k = 0; k < 5; k++) {
+      // Single small flowers with green between them, each stem ending where it likes.
+      for (let k = 0; k < 4; k++) {
         const p = at(0.84)
-        const [b, reach] = [6.3 * f.random(), 0.065 * f.random()]
+        const [b, reach] = [6.3 * f.random(), 0.085 * f.random()]
         const head: XYZ = [
           p[0] + reach * Math.cos(b),
           y + top * (1 + 0.06 * f.random()) - 0.25 * k * reach,
@@ -252,7 +268,7 @@ function marguerites(f: Form) {
         flower(
           f,
           head,
-          0.022 + 0.007 * f.random(),
+          0.017 + 0.007 * f.random(),
           0.9 * Math.cos(a) * (out / wide) + 0.7 * (f.random() - 0.5),
           0.9 * Math.sin(a) * (out / wide) + 0.7 * (f.random() - 0.5),
         )
@@ -260,7 +276,7 @@ function marguerites(f: Form) {
     }
   }
   bush(daisies.x, daisies.y + 0.17, daisies.z, 0.3, 0.56, 52)
-  pot(f, 17.18, 0.4, -22.64, 0.085)
+  pot(f, 17.18, 0.4, -22.64, 0.085, aged)
   bush(17.18, 0.53, -22.64, 0.12, 0.5, 14)
 }
 // Ten narrow petals round a yellow eye, leaning by tx and tz.
@@ -289,7 +305,10 @@ function bricks(f: Form) {
     [-21.4, -21.97, 0.62],
     [-21.97, -23.38, 0.4],
   ]
-  for (const [a, b, h] of low) brick(f, 17.2, (a + b) / 2, 0.3, a - b, sunk, h)
+  for (const [a, b, h] of low) {
+    brick(f, 17.2, (a + b) / 2, 0.3, a - b, sunk, h)
+    capped(f, 17.2, a, b, h)
+  }
   brick(f, 17.27, -21.3, 0.17, 0.17, 0.38, 0.63)
   piers.forEach((z) => {
     brick(f, line, z, 0.38, 0.38, 0.42, 2.14)
@@ -340,12 +359,12 @@ function bricks(f: Form) {
   // Only its front board runs on past the first pier.
   f.box(line, 2.14, -27.18, 0.34, 0.14, 7.54, 0.008)
   f.box(line + 0.16, 2.12, -26.7, 0.065, 0.18, 8.5, 0.005)
-  // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S against the sun.
-  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.038, 0.2)
-  pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r)
+  // Small round bulbs along its edge: a bright string against the shade in A45440, dark rings in A45611S against the sun.
+  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.031, 0.2)
+  pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r, aged)
   marguerites(f)
   for (const [x, y, z, r] of pots) {
-    pot(f, x, y - 0.03, z, r)
+    pot(f, x, y - 0.03, z, r, x === line ? clay : aged)
     pelargonium(f, x, y + r * 1.5, z, r)
   }
   // Card on the first pier.

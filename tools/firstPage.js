@@ -1,5 +1,5 @@
 // Opens the fair as for a visitor and tells which steps of which shapes were there when the
-// curtain could rise, and are needed for that, and which pictures it waited for in full. What else had come by then is not in the list, as
+// curtain could rise, and are needed for that, and which pictures it waited for in full or asked for in their small version. What else had come by then is not in the list, as
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
@@ -56,7 +56,7 @@ export async function handOver() {
       }
       console.info(`first: ${w} x ${h}, ${count(most)} steps`)
     }
-    list = await listOf(probe, begun, most)
+    list = { ...(await listOf(probe, begun, most)), uncut }
     if (!ever) return
     for (const [w, h] of windows) {
       Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` })
@@ -68,7 +68,10 @@ export async function handOver() {
     const { drawn, showed } = await window.shown.told()
     list.shows = { drawn, ever, standing: showed }
   }
-  const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
+  // What is not among the shapes that were cut the page cuts itself, and every visitor waits for that.
+  let uncut = 0
+  const missing = () => uncut++
+  const probe = { begin, end: none, frame: none, present: none, unseen: true, door, missing }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
@@ -155,5 +158,13 @@ async function listOf(probe, begun, most) {
     .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse), one])
     .filter(([where, steps]) => where !== undefined && steps.length)
     .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
-  return { steps, pictures: [...askedFirst].sort(), halved: Object.fromEntries([...halvedFirst].sort()) }
+  const { askedSmall } = await import('/src/loading/smallPictures.ts')
+  // Not at the top: it brings the page's own files in before `renderProbe` is set, and they would miss it.
+  const { ofFarStatue } = await import('/tools/farStatues.js')
+  return {
+    steps,
+    pictures: [...askedFirst].sort(),
+    halved: Object.fromEntries([...halvedFirst].sort()),
+    small: [...askedSmall].filter((name) => !ofFarStatue(name)).sort(),
+  }
 }

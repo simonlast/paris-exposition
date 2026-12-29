@@ -271,8 +271,9 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number, flor
 // A45691: a few bare woody stems, leaves only towards the ends and a head or
 // two at different stages. 62 cm high before scaling.
 export function leggy(w: Weave) {
-  const dark: Rgb = [0.056, 0.08, 0.04],
-    fresh: Rgb = [0.185, 0.225, 0.115]
+  // In full sun they are half as bright as the steps behind them (A45691).
+  const dark: Rgb = [0.046, 0.066, 0.033],
+    fresh: Rgb = [0.115, 0.142, 0.07]
   w.part(0)
   const stems = 4 + Math.floor(2 * w.rnd())
   const first = w.rnd() * 6.3
@@ -339,7 +340,7 @@ export function leggy(w: Weave) {
       .clone()
       .lerp(top, 0.55)
       .add(V(w.jit(0.012), 0.012, w.jit(0.012)))
-    w.stem([p, bow, top], 0.0028, 0.0022, stalk, 0.95, 0.7)
+    w.stem([p, bow, top], 0.0036, 0.003, stalk, 0.95, 0.7)
     // One head is still opening.
     umbel(w, 20 + k, top, bearing(b, 1.8).normalize(), k === 1 ? 0 : 0.35 + 0.65 * w.rnd())
   }

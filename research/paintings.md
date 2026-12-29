@@ -245,7 +245,9 @@ What was filled or guessed:
 
 ## Stained glass of the Dutch pavilion · Richard Roland Holst
 
-`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/kit/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
+`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/kit/paintings.ts` makes the picture glow as glass does with daylight behind it. The drawings do not say which window stood where.
+
+From outside the glass is dark and the leads are pale. `holland-outside.webp` has that side, piece by piece from the museum's scan of A45414S by `tools/dutch_outside_glass.py`. The brick screen hides the foot of the right window, its last light and a corner of the left one: there the net goes on plainly, inferred. It is far finer than the designs show.
 
 ## Pictures of the Provence pavilion
 

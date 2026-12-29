@@ -13,7 +13,7 @@ import { expectShapes } from '../loading/workshop/arrivals.ts'
 import { openWorkshop } from '../loading/workshop/index.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from '../plants/bedding.ts'
 import { loadForms } from '../places/architectureForms'
-import { pavilions, promenade } from '../places/district'
+import { pavilions, planted, promenade } from '../places/district'
 import { passageLight } from '../places/quays/quay'
 import { masonryLayer } from '../renderer/sunlight'
 import { loadGilding } from '../kit/gilding'
@@ -30,7 +30,7 @@ import crownParts from 'virtual:crowns'
 import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
-import { foliageTexture, grownTrees } from '../plants/foliage'
+import { foliageTexture, grownTrees, leafAtlas } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
@@ -42,6 +42,7 @@ import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
+import { stirWaves } from '../renderer/ripples.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { allPainted } from '../renderer/painted.ts'
@@ -107,7 +108,10 @@ import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
+import { facadeLater } from '../renderer/facadeLater.ts'
+import { expectPictures } from '../renderer/pictures'
+import { makeAhead, type HowMade } from '../loading/waysAhead'
+import { openSmallPictures } from '../loading/smallPictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -134,17 +138,29 @@ async function openCard(canvas: HTMLCanvasElement) {
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
   await cardThere()
-  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+  // How many the card makes at once is decided here.
+  const over = await openWebGPU(canvas, {
+    show: !probe?.unseen,
+    kept: kept && { ...kept, ahead: undefined },
+  })
+  return Object.assign(over, {
+    // Half of the cores, as `atOnce` has it, left the line empty for 5 s and the door shut for 3.5 more.
+    prepared: makeAhead(over.makes, kept, {
+      most: 16,
+      ...(probe as { makes?: HowMade } | undefined)?.makes,
+    }),
+  })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
 // hundred programs, made one after the other while the page stands still. So the card makes them
-// once the visitor walks, a few at a time.
-async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4) {
+// once the visitor walks, a few at a time (`behind`). Here it only learns which they are, and from
+// then on leaves out of a picture what isn't made yet.
+async function learnLater(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
-  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), most)
+  if (ways) await over.makes.ahead({ ...ways, door: 0 }, (name) => over.shaders.get(name))
 }
 
 // Tell whoever times the opening when something it waits for has come.
@@ -202,10 +218,8 @@ export async function world(
   // What the view from the entrance needs is known, and comes first.
   const fromTheGate =
     !!opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
-  if (opening) {
-    openWithoutFinePlants()
-    openSmall(smallPictures.url, smallPictures.places, smallPictures.more, fromTheGate)
-  }
+  if (opening) openWithoutFinePlants()
+  const openRest = opening ? openSmallPictures(smallPictures, fromTheGate) : () => {}
   // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
   // long to prepare. The trees are large, and what is needed later comes behind them. They wait for
   // all but the finishes, whose many small files leave most of the line free for seconds.
@@ -213,7 +227,10 @@ export async function world(
   const building = new Promise<void>((done) => (begun = done))
   const { plan, houses } = loadCity()
   void there('houses', houses)
-  const surfaces = there('finishes', streetMaterials())
+  // The scans of the walls are 4 MB, and nothing reads them before the first picture.
+  const scans = facadeLater()
+  void there('scans', scans.filled)
+  const surfaces = there('finishes', streetMaterials(Promise.resolve(scans.facade)))
   const few = Promise.all([
     there('gilding', loadGilding()),
     there('forms', loadForms()),
@@ -338,8 +355,15 @@ export async function world(
         volumes,
       ]),
     )
+  // Once all that the page is built from is here, the line is free for the finer shapes of the first view.
+  // On a fast one that is seconds before the last house stands, and they are unpacked meanwhile.
+  if (fromTheGate)
+    void Promise.all([opened, begins, growing, ground, fair, carved, houses, volumes, scans.filled])
+      .then(([library]) => library?.rest())
+      .catch(() => {})
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, ground, fair, carved, opened, volumes, scans.filled])
+    one.catch(() => {})
   // The shade of the whole fair, asked for early: the first pictures need it, and the line is half empty now.
   const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   probe?.begin('renderer')
@@ -359,8 +383,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = building.then(() => foliageTexture(renderer, growing))
-  green.catch(() => {})
+  const painted = building.then(leafAtlas)
+  const green = building.then(() => foliageTexture(renderer, growing, painted))
+  for (const one of [painted, green]) one.catch(() => {})
   // The two shops with a light of their own stand far from the gate.
   const later = fromTheGate && loadLighting === loadWalkLighting
   const lighting = reverse
@@ -434,11 +459,16 @@ export async function world(
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  const leaves = await green
-  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs, houses])
+  const [casts, atlas] = await Promise.all([carved, painted, workshop.done, iron.arrived(), houses])
   probe?.end()
   upstream()
-  const advanceTrees = await inTurns(pavilions(scene, finishes, leaves, built))
+  // The trees are a large file. What needs none is built until they are there.
+  const { shops } = await inTurns(pavilions(scene, finishes, atlas, built))
+  probe?.begin('trees wait')
+  const leaves = await green
+  await leaves.limbs
+  probe?.end()
+  const advanceTrees = await inTurns(planted(scene, finishes, leaves, shops))
   const statues = sculpture(scene, casts)
   await turn()
   probe?.begin('iron wait')
@@ -461,6 +491,7 @@ export async function world(
   probe?.begin('volumes wait')
   const [shelter, bounce] = await volumes
   const install = await lighting
+  await scans.filled
   probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -530,18 +561,20 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
-  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
+  // The page is built, so nothing that it is built from is still to come, whatever became of it.
   if (fromTheGate) library?.rest()
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
   // that is in view and that the door waits for has come.
   // Nor does it come beside a photograph that somebody waits for.
+  let sharpened = () => {}
+  const picturesThere = new Promise<void>((done) => (sharpened = done))
   const mayOutline = fromTheGate
-    ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
+    ? Promise.all([library?.whole, leavesLit, picturesThere]).then(() => photographShown())
     : undefined
   // Who walks on from the gate gets near what only had to be tiny from there.
-  void mayOutline?.then(bringMore)
+  void mayOutline?.then(openRest)
   const outlining =
     library && opening && outlineFile && !thrifty
       ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))
@@ -633,6 +666,7 @@ export async function world(
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
   await Promise.all([ground, allPainted()])
   if (sharp) void sharp.then(() => probe?.mark?.('sharp pictures there'))
+  void Promise.resolve(sharp).then(sharpened, sharpened)
   // Without its file the first picture would ask for all that it lacks, piece by piece, and take the
   // line from that very file.
   // Its first part has a complete picture, a few times rougher. For whoever is held back that is enough, as
@@ -646,7 +680,22 @@ export async function world(
     })
   const goesIn = () => !!meanwhile?.held?.() && stands && !joined?.store()?.begins()
   const full = unlessGone(Promise.all([sharp, filed])).then(() => void (filled = true))
-  while (!filled && !goesIn()) await Promise.race([full, new Promise((done) => setTimeout(done, 50))])
+  full.catch(() => {})
+  const orGoesIn = async (there: Promise<unknown>, passing?: () => Promise<void>) => {
+    let done = false
+    const ends = there.then(() => void (done = true))
+    // What is there already is known a turn later.
+    await Promise.race([ends, turn()])
+    while (!done && !goesIn()) {
+      await passing?.()
+      await Promise.race([ends, new Promise((next) => setTimeout(next, 50))])
+    }
+  }
+  // The pictures go to the card before the last shapes have come, and the first look at every surface comes
+  // meanwhile too (`rehearse`). Without a library nothing comes after this.
+  if (library && opening) await orGoesIn(unlessGone(Promise.resolve(sharp)))
+  // With all of the file here the page has enough to do already.
+  if (!library || !opening || stands) await orGoesIn(full)
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
@@ -727,6 +776,7 @@ export async function world(
   // A photograph opened right behind the door asks for its own before the others may come.
   const setStatues = () =>
     (statuesSet ??= (async () => {
+      openRest()
       late.add(...inTurn(lateStatues(statues, renderer, prepare, kept || undefined)))
       await late.start()
     })())
@@ -763,11 +813,18 @@ export async function world(
   // Whether its shaders are. Pictures follow one a frame, two hundred of them for whoever comes back and
   // has all shapes at once. A pool doesn't wait for those with its true mirror, or it shows stripes for 8 s.
   let making = arriving
-  // Whether the card still makes what only photographs need. To draw one now would hold the page
-  // for as long as that takes, so it waits, and the page stays alive.
+  // Whether the page doesn't know yet what only photographs need. To draw one now would hold it for as
+  // long as the card makes that, so it waits, and the page stays alive.
   let unprepared = !!(over && opening)
-  // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
-  let hurried: Promise<void> | undefined
+  let learnt: Promise<void> | undefined
+  const learn = () =>
+    (learnt ??= (over ? learnLater(over) : Promise.resolve())
+      .catch((e) => console.warn(e))
+      .finally(() => {
+        unprepared = false
+        probe?.mark?.('photographs can be drawn')
+        window.dispatchEvent(new Event('picture'))
+      }))
   let behindDoor = !!opening && !!library
   // Whether that door is still shut, and whether something in view has no shade from far away yet.
   let doorShut = behindDoor,
@@ -878,6 +935,8 @@ export async function world(
     before = 0
   // Whether the one light of the fair is set, which happens with the first picture.
   let lit = false,
+    // Whether this picture is one of those that nobody sees and that only bring everything to the card.
+    rehearses = false,
     // The clouds and the water. They stand still beside a photograph and go on from there.
     seconds = 0,
     // The photograph for whose whole frame the eye has opened. A part of it keeps that.
@@ -1029,7 +1088,7 @@ export async function world(
     selectAerialDetail(v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = 'walk'
-    const relit = !lit
+    const relit = !lit || rehearses
     if (relit) {
       lit = true
       const lighting = parisLight()
@@ -1091,7 +1150,7 @@ export async function world(
       renewSite()
     }
     // Until every shape has its outline, only the shade that is seen comes from the files.
-    if (behindDoor) {
+    if (behindDoor && !rehearses) {
       const seen = shadeInView(
         site.uniforms,
         sun.position.clone().sub(sun.target.position).normalize(),
@@ -1115,7 +1174,8 @@ export async function world(
     }
     // The large map gets its shapes a part at a time, once the view has its own.
     if (!lens) shaded = false
-    siteWaits = !shaded && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
+    siteWaits =
+      !shaded && !rehearses && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
     if (settled) stale.push(...keptShadows)
     else if (!stale.length)
@@ -1123,8 +1183,8 @@ export async function world(
     // Nobody sees a photograph's view before it is shown, so there all may come at once.
     if (!shown) for (const draw of stale.splice(0)) draw()
     const { x, y, z } = camera.position
-    soft?.follow([x, y, z], !shown || (!!probe && !probe.asVisited))
-    if (joined) {
+    if (!rehearses) soft?.follow([x, y, z], !shown || (!!probe && !probe.asVisited))
+    if (joined && !rehearses) {
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
       // the trees otherwise than the crisp one, and the change is plain to see.
       const fresh = doorShut && !!fromTheGate
@@ -1145,7 +1205,8 @@ export async function world(
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
     updateShadow(v, lens?.fov ?? fov)
-    drawShadow(renderer, camera, recast)
+    // What a rehearsal drew lacks most of what throws a shadow.
+    drawShadow(renderer, camera, recast || relit)
     // Shapes that were on their way when a mirror was drawn.
     const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
@@ -1162,8 +1223,14 @@ export async function world(
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
-    // What stands round the nearest pools, for the water to mirror.
-    if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
+    // Nor does a basin stir in a picture that is only drawn ahead.
+    if (!rehearses) stirWaves(renderer, seconds, camera, frustum, !!lens, hidden)
+    // What stands round the nearest pools, for the water to mirror. Those begin with pictures that are fetched.
+    if (
+      !probe?.withoutMirrors &&
+      !rehearses &&
+      (moved || relit || poolsLeft || aroundPools.came({ eye: camera, frustum, hidden }))
+    ) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens || !!v.rested, seconds, hidden)
@@ -1182,6 +1249,7 @@ export async function world(
       anew: again,
       opening: arriving,
       landing: joined?.landing(),
+      quiet: rehearses,
       hidden,
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
@@ -1253,7 +1321,7 @@ export async function world(
       }
     }
     unmirrored = hides
-    if (!lens) riverGlimpse.watch(camera)
+    if (!lens && !rehearses) riverGlimpse.watch(camera)
     // For trials, light that was traced for every dot of this view.
     const plate = tracedLight()
     const { smoke, mist } = air.uniforms
@@ -1266,7 +1334,7 @@ export async function world(
       scene,
       camera,
       1,
-      !lens ? 'eases' : crop && metered === lens.id ? 'stays' : 'at once',
+      !lens ? (relit ? 'at once' : 'eases') : crop && metered === lens.id ? 'stays' : 'at once',
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
       time,
@@ -1293,6 +1361,7 @@ export async function world(
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
+    if (rehearses) return
     if (prepareRest)
       void prepareRest(() => {
         making = false
@@ -1305,15 +1374,12 @@ export async function world(
           renewWindows()
           if (over)
             void risen
+              .then(() => allMade)
               .then(() => behindTheDoor(over))
-              .then(() => prepareLater(over))
+              .then(learn)
+              .then(() => over.makes.behind())
+              .then(() => behindTheDoor(over))
               .catch((e) => console.warn(e))
-              .then(() => hurried)
-              .finally(() => {
-                unprepared = false
-                probe?.mark?.('photographs can be drawn')
-                window.dispatchEvent(new Event('picture'))
-              })
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
@@ -1325,10 +1391,12 @@ export async function world(
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
-  const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
-    await allMade
-    probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
-    if (!makes.told.left) return
+  let leftBefore = 0
+  const behindTheDoor = ({ makes }: NonNullable<typeof over>) => {
+    const { left } = makes.told
+    probe?.mark?.(`other ways to draw made: ${left} draws left out`)
+    if (left === leftBefore) return
+    leftBefore = left
     complete = true
     window.dispatchEvent(new Event('picture'))
   }
@@ -1388,6 +1456,28 @@ export async function world(
       }),
   )
   if (unlit.size) void risen.then(() => Promise.race([lightAsked, lineFree])).then(lightRooms)
+  // What a picture uses for the first time takes the card and the page far longer than ever again: every
+  // surface, the sun's shadows, the mirrors of the shops. While the last shapes of the first view are on the
+  // line there is time for that. Such a picture asks for nothing, as it lacks nearly all, and the first
+  // real one makes everything anew.
+  const rehearsals = 2
+  let rehearsed = 0
+  const rehearse = async () => {
+    const store = joined?.store()
+    if (!store || !over || !opening || stands || rehearsed === rehearsals) return
+    if (!rehearsed++) joined!.unseen(true, camera)
+    shapesFirst = store.quiet = rehearses = true
+    probe?.begin('rehearsal')
+    draw(opening, performance.now())
+    probe?.end()
+    rehearses = lit = false
+    // The next picture counts as the first look from there.
+    previousHeight = 0
+    renewWindows()
+    await over.idle()
+  }
+  if (library && opening && !filled) await orGoesIn(full, rehearse)
+  if (rehearsed) probe?.mark?.(`${rehearsed} rehearsed`)
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -1417,7 +1507,12 @@ export async function world(
     shapesFirst = true
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => filledIn.then(() => joined?.outline(known)))
-    await wait('first pictures', (n) => n < answers)
+    await wait('first pictures', (n) => {
+      // The first one after a rehearsal still takes for visible what a wall hides that has only just come.
+      const store = joined?.store()
+      if (n && store) store.quiet = false
+      return n < answers
+    })
     await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
     void Promise.resolve(mayOutline).then(library.allOutlines)
@@ -1522,7 +1617,9 @@ export async function world(
     stills = 0,
     since = 0,
     smooth: number | undefined,
-    asked = false
+    asked = false,
+    // Whether the last picture of a photograph lacked what the card still makes.
+    unmade = false
   // What a visitor's view needs, once they have stood there for a moment.
   let noting = 0,
     noted = ''
@@ -1580,20 +1677,38 @@ export async function world(
     if (part !== lastPart) stills = 0
     lastPart = part
     if (lens && unprepared) {
-      if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
+      void risen.then(learn)
       waitsFor('ways to draw')
       hush(besides)
       since = performance.now()
       return
     }
+    const left = over?.makes.told.left
     draw(...now)
+    // The card first makes what this view lacks, and more at a time, as nothing else moves on the page.
+    // Meanwhile its shapes come. Shade and mirrors that were drawn without it are drawn once more.
+    if (!shown && over && over.makes.told.left !== left) {
+      if (!unmade) void risen.then(() => over.makes.behind(12, true))
+      unmade = true
+      stills = 0
+      since = performance.now()
+    } else if (unmade) {
+      unmade = false
+      complete = true
+    }
     if (!shown) {
       joined?.store()?.load(64e6)
-      const lacks = lacking()
+      const lacks = unmade ? 'ways to draw' : lacking()
       waitsFor(lacks)
       shown = !lacks
       // Mirrors and the shade that isn't in view come once its own shapes stand.
-      hush(shown ? [] : lacks === 'first pictures' || lacks === 'shapes' ? besides : besides.slice(0, 3))
+      hush(
+        shown
+          ? []
+          : ['ways to draw', 'first pictures', 'shapes'].includes(lacks!)
+            ? besides
+            : besides.slice(0, 3),
+      )
     }
     if (!library && shown) return
     // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.

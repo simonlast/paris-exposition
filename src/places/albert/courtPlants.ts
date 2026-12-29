@@ -228,7 +228,13 @@ export function courtPlants() {
     hedge(-3.4, 9.75, 10.2, 0.6, 0.85, 0.05)
     hedge(17, 9.85, 17.4, 0.6, 0.85, 0.05)
     for (const [i, [x, z]] of poplars.entries())
-      poplar(x, z, 10.2 + 0.9 * dice(i + 3), 1.14 + 0.14 * dice(i + 30))
+      // The two before Colonial Art are measured on A48004S, the others follow them.
+      poplar(
+        x,
+        z,
+        [12, 12.9][i] ?? 11.4 + 1.2 * dice(i + 3),
+        [0.98, 1.42][i] ?? 1.02 + 0.14 * dice(i + 30),
+      )
     // Colonial Art: plants along the galleries by the entrance, and at the foot
     // of the walls (A46139S, A46140S).
     for (const s of [-1, 1]) {

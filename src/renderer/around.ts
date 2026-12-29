@@ -65,13 +65,14 @@ const calmParts = { first: 8, least: 4, most: 16 },
 // it fetched and put back with every part, all its samples: 3.9 ms a frame in Moser's garden. The first
 // mirror has to come sooner, as until then the round picture shows, which breaks up what stands close
 // to the water.
-const wayStrips = { many: 4, pace: 4 }
+const wayStrips = { many: 6, pace: 3 }
 // Where the mirrors there are show less of the water in view than this, a strip comes with every frame.
 // Whoever glances aside while walking on has left their place by more than `gone` when they look back.
 const bare = 0.9
-// Metres that the eye may be from where a mirror was drawn. Beyond `worn` the next one is begun, and
-// beyond `gone` too much of what one thing hid behind another would be missing.
-const worn = 0.04,
+// Metres that the eye may be from where a mirror was drawn. Beyond `worn` the next one is begun: soon
+// after a rest, as that mirror was drawn for where the eye stood, later on the way, as those are drawn
+// for where it goes. Beyond `gone` too much of what one thing hid behind another would be missing.
+const worn = { rest: 0.04, way: 0.3 },
   gone = 1.2
 // Metres from one frame to the next that nobody walks or flies.
 const leap = 3
@@ -434,15 +435,59 @@ export const aroundGLSL = `
     seen=aroundLight(look,aroundFar(look,slot,layer),slot,layer);
     return aroundFrom[slot].w;
   }
+  // Water that jets stir. Its waves send each ray elsewhere, and followed one by one they fall
+  // apart into dots. So the long waves alone tell how far things are, closing in on them in a few
+  // looks, and the finer ones only turn the ray. Level water told it with straight edges. \`rough\` is the steepness of waves too
+  // small for a pixel, which spread what it sees.
+  float poolRough(vec3 at,vec3 ray,vec3 bent,float rough,out vec3 seen){
+    seen=vec3(0.);
+    int slot=-1;
+    for(int i=0;i<${slots};i++){
+      vec2 off=abs(at.xz-aroundOver[i].xy)-aroundOver[i].zw;
+      if(slot<0&&aroundFrom[i].w>0.&&max(off.x,off.y)<.3&&at.y>aroundLevel[i].x&&at.y<aroundLevel[i].y) slot=i;
+    }
+    if(slot<0) return 0.;
+    vec3 from=at-aroundFrom[slot].xyz,look=ray;
+    float off=length(from),b=dot(from,ray),far=0.,mean=0.;
+    for(int k=0;k<3;k++){
+      float s=max(aroundFar(look,slot,0),off+.01);
+      far=sqrt(max(0.,b*b-off*off+s*s))-b;
+      mean+=1./max(.3,far);
+      look=normalize(from+ray*far);
+    }
+    // The mean of the looks, so that the edge of a house is no edge in the water.
+    far=3./mean;
+    look=normalize(from+bent*far);
+    vec2 p=aroundPlace(look,${f(zenith)})*vec2(${wide}.,${high}.),wider=vec2(.95)+rough*vec2(${f(wide / Math.PI)},${f((2 * high) / Math.PI)});
+    for(int k=0;k<6;k++){
+      float turn=2.4*float(k)+.7;
+      vec2 o=p+wider*sqrt(float(k)+.5)*vec2(cos(turn),sin(turn));
+      seen+=textureLod(around,vec2(o.x/${wide}.,(clamp(o.y,.5,${high}.-.5)+float(slot*${tall}))/${storeHigh}.),0.).rgb;
+    }
+    seen/=6.;
+    return aroundFrom[slot].w;
+  }
+  float poolWith(vec3 still,float calm,vec3 traced,float known,out vec3 seen){
+    float whole=known+(1.-known)*calm;
+    seen=mix(traced*known,still,calm)/max(1e-4,whole);
+    return whole;
+  }
   float poolAround(vec3 at,vec3 ray,int steps,out vec3 seen){
-    vec3 still=vec3(0.);
+    vec3 still=vec3(0.),traced;
     float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,ray,still) : 0.;
     if(calm>=1.){ seen=still; return 1.; }
-    float known=poolTraced(at,ray,steps,seen);
-    if(calm<=0.) return known;
-    float whole=known+(1.-known)*calm;
-    seen=mix(seen*known,still,calm)/max(1e-4,whole);
-    return whole;
+    float known=poolTraced(at,ray,steps,traced);
+    if(calm<=0.){ seen=traced; return known; }
+    return poolWith(still,calm,traced,known,seen);
+  }
+  // The same for stirred water: \`ray\` as the long waves alone throw it back, \`bent\` as all do.
+  float poolStirred(vec3 at,vec3 ray,vec3 bent,float rough,out vec3 seen){
+    vec3 still=vec3(0.),traced;
+    float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,bent,still) : 0.;
+    if(calm>=1.){ seen=still; return 1.; }
+    float known=poolRough(at,ray,bent,rough,traced);
+    if(calm<=0.){ seen=traced; return known; }
+    return poolWith(still,calm,traced,known,seen);
   }`
 
 // Copies one side into the round picture, with distances.
@@ -496,11 +541,23 @@ const copy = new T.ShaderMaterial({
   },
   vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `uniform sampler2D picture,depth;uniform vec2 from;uniform vec4 part;uniform mat4 back;
+    // One over how far in front of the eye it is, and 0 for the sky.
+    float nearness(vec2 p){
+      p=clamp(p,part.xy+.5,part.xy+part.zw-.5);
+      float d=texelFetch(depth,ivec2(p),0).r;
+      return d<1.?(back*vec4(vec3((p-part.xy)/part.zw,d)*2.-1.,1.)).w:0.;
+    }
     void main(){
       vec2 p=gl_FragCoord.xy-from;
-      float d=texelFetch(depth,ivec2(p),0).r;
-      // How far in front of the eye it is.
-      float w=d<1.?(back*vec4(vec3((p-part.xy)/part.zw,d)*2.-1.,1.)).w:0.;
+      float w=nearness(p);
+      // The dots along the edge of a thing hold some of its colour, so they count as part of it.
+      // Followed with what lies behind, they left its edge in steps while one walked.
+      float most=0.;
+      for(int k=0;k<8;k++){
+        float by=k<4?1.:2.;
+        most=max(most,nearness(p+(k%2==0?vec2(by,0.):vec2(0.,by))*(k%4<2?1.:-1.)));
+      }
+      if(most>1.05*w) w=most;
       gl_FragColor=vec4(clamp(texelFetch(picture,ivec2(p),0).rgb,0.,400.),w>1./60000.?1./w:60000.);
     }`,
 })
@@ -1023,7 +1080,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
    * on the way reaches past the screen, so half a pool can have as many as the whole.
    */
   function putAside(eye: T.PerspectiveCamera, jobs: Mirror[]) {
-    const near = (one?: Row) => !!one?.pools.length && one.stood.distanceTo(eye.position) < 0.3
+    const near = (one?: Row) => !!one?.pools.length && one.stood.distanceTo(eye.position) < worn.way
     const now = rowNow()
     if (near(other) && near(now)) {
       const rows = [now, other!]
@@ -1280,7 +1337,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (coming && poor) coming.pace = 1
     if (!coming && pools.length) {
       const has = aroundUniforms.mirrorShown.value > 0 && mirrorPart.value[0].z > 0
-      if (has && strays(update.eye) < worn && covered(update.eye, pools)) return
+      if (has && strays(update.eye) < (ahead ? worn.way : worn.rest) && covered(update.eye, pools))
+        return
       const pace = has && !poor ? wayStrips.pace : 1
       // It serves from when it is whole until the next one is, so it is drawn for the middle of that.
       const eye = later(update.eye, 1.5 * wayStrips.many * pace)
@@ -1305,10 +1363,12 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (coming) drawStrip(update, pools)
   }
   let rested = 0,
+    // The pools that somebody at rest has been given a mirror for.
+    asked: Water[] = [],
     lit = '',
     outdated = false
   function atRest(update: AroundUpdate, wanted: { pool: Water }[]) {
-    const { eye, frustum, light, hidden } = update,
+    const { eye, light } = update,
       shown = aroundUniforms.mirrorShown
     looks.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     if (!looks.equals(seen)) {
@@ -1325,9 +1385,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     // Until the shapes are there a slow, fine mirror would have to be drawn again.
     rested = update.landing ? Math.min(rested + 1, patience - 1) : rested + 1
     follow(eye)
-    const pools = wanted
-      .map((w) => w.pool)
-      .filter((pool) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box))
+    const pools = wanted.map((w) => w.pool).filter((pool) => inView(pool, update))
     aroundUniforms.mirrorMoved.value = strays(eye) > 1e-4 ? 1 : 0
     if (rested < patience) {
       turnBack(eye, pools)
@@ -1353,7 +1411,12 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       return wanted.length > 0
     }
     leapt = 0
-    if (rested === patience && !(shown.value && mirrored.equals(seen))) {
+    // What hid a pool can be known a little later, or go. Asked for in one frame only, its mirror never
+    // came, and the round picture stayed until the next step.
+    const came = !slow && rested > patience && pools.some((pool) => !asked.includes(pool))
+    if (rested === patience) asked = pools
+    else if (came) asked = [...asked, ...pools]
+    if (came || (rested === patience && !(shown.value && mirrored.equals(seen)))) {
       dropSlow()
       dropComing()
       if (!shown.value) dropMirrors()
@@ -1380,6 +1443,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     return shown.value < 1
   }
 
+  const inView = (
+    pool: Water,
+    { eye, frustum, hidden }: Pick<AroundUpdate, 'eye' | 'frustum' | 'hidden'>,
+  ) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box)
   // The share of a picture that the water of a pool fills.
   function fills(pool: Water, eye: T.PerspectiveCamera) {
     const away = Math.max(0.1, distance(pool, eye.position)),
@@ -1425,6 +1492,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
 
   return {
     pools: all,
+    /** Whether a pool has come into view, from behind what hid it, since somebody stopped. */
+    came: (update: Pick<AroundUpdate, 'eye' | 'frustum' | 'hidden'>) =>
+      rested >= patience &&
+      all.some(
+        (pool) =>
+          !asked.includes(pool) && distance(pool, update.eye.position) < call && inView(pool, update),
+      ),
     /** Whether somebody who stands still waits for a mirror, so that frames should not idle. */
     waiting: () =>
       !!slow ||

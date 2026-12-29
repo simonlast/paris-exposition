@@ -1768,7 +1768,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45414S.webp" width="300" alt="Photograph A45414S"> | <img src="../../docs/critique/pictures/A45414S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** A bough of the chestnut two metres from the camera hangs before the gable. In the photograph its leaves stay at the right edge.
+**Next:** The two groups of figures on the piers are cut in broad planes, and the photograph shows more of their hands and folds.
 
 ## A45545
 
@@ -1779,7 +1779,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45545.webp" width="300" alt="Photograph A45545"> | <img src="../../docs/critique/pictures/A45545/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** The figures on the piers are blurred in every photograph, so they are still rough.
+**Next:** The figures on the piers have their right outlines from the back, where the photograph is sharp. Their fronts are plainer than the real ones.
 
 ## A45546
 
@@ -1790,7 +1790,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../docs/critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** From afar the courses of the roof show less of a shadow line than in the photograph.
 
 ## A45631S
 
