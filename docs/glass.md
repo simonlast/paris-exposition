@@ -20,6 +20,8 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 
 - Windows of houses and pavilions are too many and too small for a true mirror. Use `backedPane` from `src/kit/kit.ts`, or name a painted shape `glazed window …` and leave its frame out of it. Both carry `src/renderer/houseGlass.ts`.
+- Glass inside a dark room must not mirror the street or carry painted streaks. In Pomone's hall (`src/places/pomone/hallGlass.ts`) each dot of the show cases and the pool sends one ray to the few windows that light the hall. Streaks painted on them glowed ten times as bright as the room and stood still while one walked by.
+- The long hall of Austria mirrors its glass roof almost as bright as the roof itself. That is right: photograph 259250 of the museum in Vienna shows it so.
 
 ## How it works
 
