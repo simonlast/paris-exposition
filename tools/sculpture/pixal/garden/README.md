@@ -17,4 +17,6 @@ A gap between body and cloth deeper than 4 cm turns into a black outline in the 
 
 Inferred: faces, hands, strands and folds, everything from behind.
 
-Critics, 29 December: left 2, middle 2, right 2.5 of 5, each clearly better than an empty plinth. Left to mend: the right one's near arm and the holes beside her neck, feet, hands, bright specks on edges in grazing sun, the middle one's hair fuller.
+Second round, 29 December: `../snap.py` lays face, ears and toes back on the marble's skin after joining, `sole` in `join.py` closes the marble's open feet, `../shade.py` puts the sky each point sees into the paleness (weaker, `.30`, for the middle and right one, else their hollows turn black). Copy both beside `join.py`. `OFF` is how far the computed depth lies before the body: .05 left, .34 middle, .142 right. With a wrong one the cloth is lost. Between the feet the cloth stays behind the heels, and the opening at the right one's far arm is a shallow hollow, as in the photograph.
+
+Blind critics, 29 December, second version against the first: left 2.5 against 3, middle 2 against 2.5, right 2.5 against 3, each slightly preferred. Left to mend: hands, the right one's arms, the left one's neck, web between the shins, the middle one's hair fuller, bright specks on edges in grazing sun.
