@@ -20,6 +20,16 @@ test('out of doors and over a roof the view sets the eye', () => {
     assert.equal(roomEye(at).share, 0, JSON.stringify(at))
 })
 
+test('the walks round the Cour des Métiers have one eye, and the hall before them its own', () => {
+  for (const at of [
+    { x: 9.14, y: 2.35, z: 531.08 },
+    { x: -11.05, y: 2.26, z: 530.6 },
+    { x: 12.4, y: 2.3, z: 540 },
+  ])
+    assert.equal(roomEye(at).share, 0, JSON.stringify(at))
+  assert.equal(roomEye({ x: 0, y: 2, z: 524 }).share, 1)
+})
+
 test('on the way in or out a room comes little by little', () => {
   for (const { x, z, floor, rows } of read('roomEyes').halls) {
     const row = rows.length >> 1
