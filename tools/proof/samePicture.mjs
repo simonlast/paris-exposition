@@ -42,25 +42,35 @@ await page.addInitScript((switches) => {
   const ask = window.requestAnimationFrame
   let canvas
   const big = () => canvas?.isConnected && canvas.width > 900 ? canvas : (canvas = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0])
-  // The picture is taken in the frame that drew it, before it goes to the screen.
-  let drewAt = 0
-  window.requestAnimationFrame = (call) =>
-    ask.call(window, (now) => {
-      call(now)
-      if (drewAt === now) return
+  // The picture is taken right after it was handed to the screen: later the canvas reads as black. A page at rest
+  // draws nothing more, so the last one is kept, and it is the picture once nothing came for 40 ms.
+  let latest
+  const give = (t) => {
+    while (latest && same.wanted.length && same.wanted[0].at <= t) {
+      const { name } = same.wanted.shift(), from = latest
+      const shot = (same.shots[name] = { dots: from.w * from.h, w: from.w, h: from.h, t: performance.now() })
+      from.used = true
+      shot.ready = from.ready.then((b) => void (shot.bitmap = b))
+    }
+  }
+  const texture = GPUCanvasContext.prototype.getCurrentTexture
+  let asked = false
+  GPUCanvasContext.prototype.getCurrentTexture = function () {
+    if (!asked && this.canvas === big()) {
+      asked = true
       queueMicrotask(() => {
-        if (drewAt === now) return
-        drewAt = now
-        const c = big(), t = performance.now()
-        if (!c) return
+        asked = false
+        const c = big(), t = performance.now(), old = latest
         if (same.watch) same.sizes.push([t, c.width * c.height])
-        while (same.wanted.length && same.wanted[0].at <= t) {
-          const { name } = same.wanted.shift()
-          const shot = (same.shots[name] = { dots: c.width * c.height, w: c.width, h: c.height, t })
-          shot.ready = createImageBitmap(c).then((b) => void (shot.bitmap = b))
-        }
+        latest = { w: c.width, h: c.height, t, ready: createImageBitmap(c) }
+        if (old && !old.used) void old.ready.then((b) => b.close())
+        give(t)
       })
-    })
+    }
+    return texture.call(this)
+  }
+  const look = () => { ask.call(window, look); if (latest && performance.now() - latest.t > 40) give(performance.now()) }
+  ask.call(window, look)
   same.next = () => new Promise((d) => ask.call(window, d))
   same.want = (list) => {
     const from = performance.now()

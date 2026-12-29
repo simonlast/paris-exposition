@@ -32,21 +32,22 @@ await page.addInitScript((switches) => {
   if (Object.keys(switches).length) window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {}, ...switches }
   const film = (window.film = { shots: [], on: false, down: 0 })
   addEventListener('keydown', () => (film.down ||= performance.now()), true)
-  const ask = window.requestAnimationFrame
-  let canvas, drew = 0
-  window.requestAnimationFrame = (call) =>
-    ask.call(window, (now) => {
-      call(now)
-      if (!film.on || drew === now) return
+  // Right after a picture was handed to the screen: later the canvas reads as black.
+  const texture = GPUCanvasContext.prototype.getCurrentTexture
+  let asked = false
+  GPUCanvasContext.prototype.getCurrentTexture = function () {
+    const canvas = this.canvas
+    if (!asked && film.on && canvas.width > 900) {
+      asked = true
       queueMicrotask(() => {
-        if (drew === now || !film.on) return
-        drew = now
-        canvas ??= [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]
+        asked = false
         const shot = { t: performance.now(), w: canvas.width, h: canvas.height }
         film.shots.push(shot)
         shot.ready = createImageBitmap(canvas).then((b) => (shot.bitmap = b))
       })
-    })
+    }
+    return texture.call(this)
+  }
   film.picture = async (i) => {
     const { bitmap, ready, w, h } = film.shots[i]
     const c = new OffscreenCanvas(w, h)

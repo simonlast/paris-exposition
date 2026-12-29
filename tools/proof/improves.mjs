@@ -100,34 +100,35 @@ function watching(switches) {
       return begin.apply(this, arguments)
     }
   }
-  const ask = window.requestAnimationFrame
-  let canvas
-  const big = () =>
-    canvas?.isConnected && canvas.width > 400
-      ? canvas
-      : (canvas = [...document.querySelectorAll('canvas')].sort(
-          (a, b) => b.width * b.height - a.width * a.height,
-        )[0])
-  let last = 0
-  window.requestAnimationFrame = (call) =>
-    ask.call(window, (now) => {
-      call(now)
-      if (last === now) return
-      last = now
+  // Right after a picture was handed to the screen: later the canvas reads as black. A page at rest draws
+  // nothing more, so the last one is kept, and it is the picture once nothing came for 40 ms.
+  let latest, asked = false
+  const give = (t) => {
+    while (latest && seen.wanted.length && seen.wanted[0] <= t) {
+      latest.used = true
+      seen.shots.push({ s: (seen.wanted.shift() - seen.from) / 1000, dots: latest.dots, map: latest.map })
+    }
+  }
+  const texture = GPUCanvasContext.prototype.getCurrentTexture
+  GPUCanvasContext.prototype.getCurrentTexture = function () {
+    const c = this.canvas
+    if (!asked && c.width > 400 && seen.from < Infinity) {
+      asked = true
       queueMicrotask(() => {
-        const t = performance.now()
-        if (seen.wanted.length && seen.wanted[0] <= t) {
-          const when = seen.wanted.shift(),
-            c = big()
-          if (c)
-            seen.shots.push({
-              s: (when - seen.from) / 1000,
-              dots: c.width * c.height,
-              map: createImageBitmap(c),
-            })
-        }
+        asked = false
+        const old = latest
+        latest = { t: performance.now(), dots: c.width * c.height, map: createImageBitmap(c) }
+        if (old && !old.used) void old.map.then((b) => b.close())
+        give(latest.t)
       })
-    })
+    }
+    return texture.call(this)
+  }
+  const look = () => {
+    requestAnimationFrame(look)
+    if (latest && performance.now() - latest.t > 40) give(performance.now())
+  }
+  requestAnimationFrame(look)
 }
 /** In the page: compares all pictures with the last, and adds up what was at work. */
 async function told(moments) {
