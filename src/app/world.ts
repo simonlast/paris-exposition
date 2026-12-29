@@ -292,6 +292,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      pause: apart.pause,
       leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
@@ -1776,6 +1777,8 @@ export async function world(
       expect(v)
     },
     foresee,
+    /** Nothing goes on that nobody asked for. What is on its way still arrives. */
+    pause: (on: boolean) => library?.pause(on),
     /** Whether somebody holds a key to go on. */
     push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */

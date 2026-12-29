@@ -350,6 +350,7 @@ const quiet = {
   picture: (_: number) => {},
   drew: (_: Drawn) => {},
   card: (_: number) => {},
+  pause: (_: boolean) => {},
   fell: (_: string) => {},
 }
 export type Logbook = typeof quiet
@@ -421,14 +422,15 @@ export function keepLog(where: () => string): Logbook {
     last: number | undefined,
     pauses = 0,
     ticked = performance.now(),
-    drawn = 0
+    drawn = 0,
+    paused = false
   const pace = paces()
   addEventListener('pagehide', () => drawn && visit.pace(pace.text()))
   setInterval(() => {
     const time = performance.now()
     const late = time - ticked - 1000
     ticked = time
-    if (document.hidden) {
+    if (document.hidden || paused) {
       last = undefined
       return
     }
@@ -451,6 +453,11 @@ export function keepLog(where: () => string): Logbook {
       pace.drew(picture)
     },
     card: pace.card,
+    pause(on) {
+      paused = on
+      last = undefined
+      if (on) visit.second(`${since()}nobody looks, paused`)
+    },
     /** One turn of the page's own clock, whether it drew something or not. */
     picture(time) {
       pictures++

@@ -30,6 +30,32 @@ if (process.env.CI) {
 const errors = []
 mkdirSync('.test', { recursive: true })
 
+/** Has the page draw on a recorder of camera poses in place of the 3D scene. */
+async function standIn(page) {
+  await page.route(/\/world-[^/]*\.js/, async (r) => {
+    // The bundler names the exports, and wraps them once another page shares the file.
+    const names = /export\s*\{([^{}]*)\}\s*;?\s*$/.exec(await (await r.fetch()).text())?.[1] ?? 'world'
+    const as = names.split(',').map((n) =>
+      n
+        .trim()
+        .split(/\s+as\s+/)
+        .at(-1),
+    )
+    // It counts its frames, and asks for some more while it draws, as pictures on their way do.
+    const body = `window.drawn = window.wanted = 0
+const paint = document.getElementById('view').getContext('2d')
+// Like the renderer it puts its picture on the page once the page's own work is done.
+const draw = (view, time) => {
+  window.clock = time
+  paint.clearRect(0, 0, 9999, 9999)
+  Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
+  window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
+const world = async () => Object.assign(draw, { expect() {}, push() {}, part: () => 1, idle: async () => {}, pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
+export { ${as.map((n) => `world as ${n}`).join(', ')} }`
+    await r.fulfill({ contentType: 'text/javascript', body })
+  })
+}
+
 async function exercise(mobile, part = 'all') {
   const page = await browser.newPage({
     viewport: mobile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
@@ -41,28 +67,7 @@ async function exercise(mobile, part = 'all') {
     isMobile: mobile,
   })
   page.setDefaultTimeout(process.env.CI ? 300000 : 45000)
-  if (quick)
-    await page.route(/\/world-[^/]*\.js/, async (r) => {
-      // The bundler names the exports, and wraps them once another page shares the file.
-      const names = /export\s*\{([^{}]*)\}\s*;?\s*$/.exec(await (await r.fetch()).text())?.[1] ?? 'world'
-      const as = names.split(',').map((n) =>
-        n
-          .trim()
-          .split(/\s+as\s+/)
-          .at(-1),
-      )
-      // It counts its frames, and asks for some more while it draws, as pictures on their way do.
-      const body = `window.drawn = window.wanted = 0
-const paint = document.getElementById('view').getContext('2d')
-// Like the renderer it puts its picture on the page once the page's own work is done.
-const draw = () => {
-  paint.clearRect(0, 0, 9999, 9999)
-  Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
-  window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
-export { ${as.map((n) => `world as ${n}`).join(', ')} }`
-      await r.fulfill({ contentType: 'text/javascript', body })
-    })
+  if (quick) await standIn(page)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     // Large scans come from the museum's own server. The held copy stays if one fails.
@@ -673,6 +678,85 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     assert.ok(await page.isHidden('#pair'))
   }
 }
+/** Nothing is drawn while another tab or window is the active one, and then it goes on from there. */
+async function lookAway() {
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } })
+  await standIn(page)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => {
+    // As in a visitor's browser. A page that a test drives goes on whoever looks.
+    Object.defineProperty(navigator, 'webdriver', { get: () => false })
+    window.active = true
+    window.pauses = []
+    document.hasFocus = () => window.active
+  })
+  const turn = (active) =>
+    page.evaluate((active) => {
+      window.active = active
+      dispatchEvent(new Event(active ? 'focus' : 'blur'))
+    }, active)
+  const now = () =>
+    page.evaluate(() => {
+      const paint = document.getElementById('view').getContext('2d')
+      const { drawn, clock, pauses } = window
+      return { drawn, clock, pauses, dot: [...paint.getImageData(5, 5, 1, 1).data], at: location.hash }
+    })
+  // Whoever leaves while it opens finds it open, and waiting.
+  await page.goto(url + '#0,0.4,-220,1.62,180,6,0,-1,explore', { waitUntil: 'commit' })
+  await page.waitForFunction(() => window.active)
+  await turn(false)
+  await page.waitForSelector('#poster.ready', { state: 'attached' })
+  await page.waitForTimeout(200)
+  const opened = await now()
+  assert.deepEqual(opened.pauses, [true])
+  await page.waitForTimeout(500)
+  assert.equal((await now()).drawn, opened.drawn, 'nothing is drawn behind another window')
+  await turn(true)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(600)
+  const walking = await now()
+  assert.ok(walking.drawn > opened.drawn + 5, 'it goes on')
+  await turn(false)
+  await page.waitForTimeout(100)
+  const left = await now()
+  await page.waitForTimeout(1500)
+  const later = await now()
+  assert.equal(later.drawn, left.drawn, 'nothing is drawn while nobody looks')
+  assert.deepEqual(later.dot, [153, 170, 187, 255], 'the last picture stays')
+  // Another size empties the canvas, so it is drawn for as long as that takes.
+  await page.setViewportSize({ width: 700, height: 500 })
+  await page.waitForTimeout(1500)
+  const resized = await now()
+  assert.ok(resized.drawn > later.drawn)
+  assert.deepEqual(resized.dot, [153, 170, 187, 255], 'a window of another size keeps its picture')
+  await page.waitForTimeout(500)
+  assert.equal((await now()).drawn, resized.drawn, 'then it rests again')
+  // Back and forth quickly, it still draws one picture a turn. Held keys were let go.
+  for (let i = 0; i < 10; i++) {
+    await turn(false)
+    await page.waitForTimeout(5)
+    await turn(true)
+  }
+  await page.evaluate(() => (window.wanted = 1e9))
+  const [turns, drawn] = await page.evaluate(async () => {
+    const before = window.drawn
+    let turns = 0
+    while (turns < 30) await new Promise((next) => requestAnimationFrame(() => next(turns++)))
+    return [turns, window.drawn - before]
+  })
+  assert.ok(drawn <= turns + 2, `one picture a turn, not ${drawn} in ${turns}`)
+  const back = await now()
+  assert.equal(back.at, resized.at, 'nobody walks on by themselves')
+  // 1.5 s, 0.5 s and 0.5 s without a look are no time for clouds and leaves.
+  const passed = back.clock - left.clock
+  const spent = (await page.evaluate(() => performance.now())) - left.clock
+  assert.ok(
+    passed < spent - 2000,
+    `the clock stood still, ${Math.round(passed)} of ${Math.round(spent)} ms`,
+  )
+  await page.close()
+  console.log('pausing passed')
+}
 try {
   console.log('Checking', url)
   const options = process.argv.slice(2).filter((x) => !['--live', '--quick'].includes(x))
@@ -688,6 +772,7 @@ try {
   if (!suite || suite === '--touch') runs.push([true])
   // Its pages differ on a phone, so this part runs on both.
   if (part === 'notes') runs.push([true, part])
+  if (quick && !suite) await lookAway()
   if (quick) await Promise.all(runs.map((r) => exercise(...r)))
   else for (const r of runs) await exercise(...r)
   assert.deepEqual(errors, [])

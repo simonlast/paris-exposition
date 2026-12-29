@@ -9,6 +9,7 @@ import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
+import { attention, staysAwake } from './attention.ts'
 import { startsAgain, treadsLightly } from './fallen.ts'
 import { keepLog } from './logbook.ts'
 import { bookmark, parseBookmark } from './bookmark'
@@ -402,15 +403,39 @@ const pictures = inTime(
 // pictures that follow each other tell how fast they come.
 let held = false,
   previous: { began: number; page: number } | undefined
+// While nobody looks no picture is drawn, once the door is open. `left` is when the last look was.
+let paused = false,
+  left = 0
+const looked = attention(attend, { always: staysAwake() })
+function attend() {
+  if (!ready || paused === !looked()) return
+  paused = !paused
+  draw?.pause(paused)
+  log.pause(paused)
+  if (paused) {
+    left = performance.now()
+    cancelAnimationFrame(turn)
+    pictures.then(undefined)
+    stride.stop()
+    return
+  }
+  // Clouds, leaves and water go on from where they stood, and so does whoever was on their way.
+  begun += performance.now() - left
+  lastTime = previous = undefined
+  next()
+}
+let turn = 0
+function next() {
+  // Whoever asks, there is one picture under way at a time.
+  cancelAnimationFrame(turn)
+  turn = requestAnimationFrame(frame)
+}
 function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   if (draw && pictures.full(time)) {
     held = true
-    const turn = requestAnimationFrame(frame)
-    pictures.then(() => {
-      cancelAnimationFrame(turn)
-      frame(performance.now())
-    })
+    next()
+    pictures.then(() => frame(performance.now()))
     return
   }
   pictures.then(undefined)
@@ -483,7 +508,7 @@ function frame(time: number) {
     }
   }
   held = false
-  requestAnimationFrame(frame)
+  next()
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {
@@ -670,6 +695,8 @@ function open() {
   poster.classList.add('ready')
   log.event('open, may enter')
   if (called) enter()
+  // Whoever went elsewhere meanwhile finds it open, and waiting.
+  attend()
 }
 again(() => import('./world'))
   .then(async ({ world }) => {
