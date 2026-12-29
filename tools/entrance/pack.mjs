@@ -8,14 +8,24 @@ import { join } from 'node:path'
 import { constants, gzipSync } from 'node:zlib'
 import { write } from '../../src/loading/entrance/numbers.ts'
 import { drawnOf } from '../../src/loading/entrance/eye.ts'
-import { farOf, lastOf, lensOf } from './lens.mjs'
+import { farOf, lastOf, lensOf, sceneOf } from './lens.mjs'
 import { asideOf, namesOf } from './aside.mjs'
+import { neededOf } from './needed.mjs'
 import { recordOf } from './read.mjs'
 
 const [from, to, matched] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const record = recordOf(from)
 const found = matched ? JSON.parse(readFileSync(matched)) : {}
-const { objects, canvas, bytesOf } = record
+const { canvas, bytesOf } = record
+const size = [canvas.width, canvas.height]
+const all = { objects: record.objects, frame: record.frames.at(-1) }
+const far = farOf(all)
+const last = lastOf(all)
+const { objects, frame } = neededOf({
+  ...all,
+  keeps: [...last.flat(), ...(far ? [far.id, far.depth] : [])],
+  sizes: [size, sceneOf(all)].map(String),
+})
 
 /** Bytes a number and numbers a dot. */
 const kinds = {
@@ -74,7 +84,7 @@ function writtenOf(put, bytes) {
   return shortest(bytes, ways)
 }
 
-const { found: names, lists } = namesOf(objects, record.frames.at(-1))
+const { found: names, lists } = namesOf(objects, frame)
 /**
  * What the card works out for each picture anew: what a step writes that looks for the pieces in
  * view. The lists of corners are not among it, as some of them stand there from the beginning.
@@ -123,18 +133,17 @@ function* mended(put, bytes, mends) {
     yield [part, { ...put, x, y, row: 2 * size, size: [size, size], late: true }]
   }
 }
-const { limits, order, frames, at: places } = record
+const { limits, at: places } = record
+const order = record.order.filter((id) => objects[id])
 /** What a buffer held before the picture, for the numbers that it leaves alone. */
-let last
+let lately
 function held(id, at, many) {
   const part = record.parts.find((p) => p.id === id && at >= p.at && at + many <= p.at + p.bytes)
   if (!part) return
-  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
-  return last.bytes.subarray(at - part.at, at - part.at + many)
+  if (lately?.part !== part) lately = { part, bytes: bytesOf(part) }
+  return lately.bytes.subarray(at - part.at, at - part.at + many)
 }
-const size = [canvas.width, canvas.height]
-const far = farOf({ objects, frame: frames.at(-1) })
-const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size, far })
+const lens = lensOf({ objects, frame, runs: places, data: record.data, held, size, far })
 /** Pictures as large as the screen or the scene hold what was drawn before, and are drawn anew. */
 const drawnAnew = new Set()
 {
@@ -165,7 +174,7 @@ const close = () => {
 }
 let made = 0
 for (const part of record.parts) {
-  if (drawnAnew.has(part.id)) continue
+  if (!objects[part.id] || drawnAnew.has(part.id)) continue
   const file = found[`${part.id} ${part.z}`]
   if (file) {
     // The steps down are made from it.
@@ -218,8 +227,8 @@ const told = {
   canvas,
   objects,
   order,
-  frame: frames.at(-1),
-  last: lastOf({ objects, frame: frames.at(-1) }),
+  frame,
+  last,
   far,
   places,
   lens,

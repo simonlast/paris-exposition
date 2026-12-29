@@ -319,6 +319,19 @@ export function lensOf({ objects, frame, runs, data, held, size, far = farOf({ o
   }
 }
 
+/** How many dots the scene is drawn with: the only picture with several samples that the canvas comes from. */
+export function sceneOf({ objects, frame }) {
+  let size
+  for (const [name, args] of frame)
+    if (name === 'submit')
+      for (const id of args)
+        for (const [name, [pass]] of objects[id].cmds) {
+          const view = name === 'beginRenderPass' && pass.depthStencilAttachment?.view.$
+          const own = view && objects[objects[view].by].args[0]
+          if (own?.sampleCount > 1) size = own.size.slice(0, 2)
+        }
+  return size
+}
 /**
  * The picture of how far one saw the time before, as the steps that choose read it, and the depth of the
  * scene that it is made of.

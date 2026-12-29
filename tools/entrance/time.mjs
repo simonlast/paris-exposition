@@ -40,6 +40,32 @@ for (let visit = 1; visit <= visits; visit++) {
       const steps = []
       const tell = (what) => steps.push([what, Math.round(performance.now() - began)])
       const { play } = await import('/play.js')
+      // How long each step takes on the card, where it can tell.
+      const can = GPUAdapter.prototype.requestDevice
+      GPUAdapter.prototype.requestDevice = function (how) {
+        const more = this.features.has('timestamp-query') ? ['timestamp-query'] : []
+        return can.call(this, { ...how, requiredFeatures: [...how.requiredFeatures, ...more] })
+      }
+      let clock
+      for (const name of ['beginRenderPass', 'beginComputePass']) {
+        const old = GPUCommandEncoder.prototype[name]
+        GPUCommandEncoder.prototype[name] = function (pass = {}) {
+          if (!clock) return old.call(this, pass)
+          const from = 2 * clock.names.length
+          const depth = pass.depthStencilAttachment && !pass.colorAttachments.some(Boolean)
+          clock.names.push(
+            pass.label ?? (name === 'beginRenderPass' ? (depth ? 'depth' : 'picture') : 'sums'),
+          )
+          return old.call(this, {
+            ...pass,
+            timestampWrites: {
+              querySet: clock.set,
+              beginningOfPassWriteIndex: from,
+              endOfPassWriteIndex: from + 1,
+            },
+          })
+        }
+      }
       const canvas = document.querySelector('#view')
       const { device, card, wrong, told } = await play(
         canvas,
@@ -76,6 +102,33 @@ for (let visit = 1; visit <= visits; visit++) {
       }
       paces.sort((a, b) => a - b)
       const pace = [0.5, 0.95].map((x) => paces[Math.floor(x * paces.length)].toFixed(1))
+      // And what of it takes how long.
+      let passes
+      if (device.features.has('timestamp-query')) {
+        const sums = []
+        const many = 512
+        const set = device.createQuerySet({ type: 'timestamp', count: many })
+        const buffer = device.createBuffer({ size: 8 * many, usage: 0x204 })
+        for (let i = 0; i < 30; i++) {
+          clock = { set, names: [] }
+          moving(i)
+          const { names } = clock
+          clock = undefined
+          const back = device.createBuffer({ size: 8 * many, usage: 9 })
+          const encoder = device.createCommandEncoder()
+          encoder.resolveQuerySet(set, 0, 2 * names.length, buffer, 0)
+          encoder.copyBufferToBuffer(buffer, 0, back, 0, 8 * many)
+          device.queue.submit([encoder.finish()])
+          await back.mapAsync(1)
+          const at = new BigInt64Array(back.getMappedRange())
+          names.forEach((name, k) => {
+            sums[k] ??= [k, name, 0]
+            sums[k][2] += Number(at[2 * k + 1] - at[2 * k]) / 30e6
+          })
+          back.destroy()
+        }
+        passes = sums.sort((a, b) => b[2] - a[2]).slice(0, 14)
+      }
       // As the fair came there: with the same step before each picture, and then at rest.
       const step = told.lens.before?.map((x, i) => own.view[i] - x)
       const comes = () => {
@@ -115,7 +168,7 @@ for (let visit = 1; visit <= visits; visit++) {
       }
       const looks = [await look(comes, compares && '/picture.raw')]
       if (rest) looks.push(await look(stands, '/rest.raw'))
-      return { steps, took, pace, wrong, looks }
+      return { steps, took, pace, passes, wrong, looks }
     },
     [!!record, rest],
   )
@@ -125,6 +178,11 @@ for (let visit = 1; visit <= visits; visit++) {
   console.log(
     `  pictures took ${told.took.join(' ')} ms one by one, moving every ${told.pace.join(' ms, 95 % within ')} ms, faults: ${told.wrong.length} ${told.wrong.slice(0, 3).join(' | ')}`,
   )
+  if (told.passes)
+    console.log(
+      '  ms on the card while moving:',
+      told.passes.map(([k, name, ms]) => `${k} ${name} ${ms.toFixed(2)}`).join(', '),
+    )
   for (const [i, { picture, off }] of told.looks.entries()) {
     const name = i ? 'at rest' : 'moving'
     if (off)
