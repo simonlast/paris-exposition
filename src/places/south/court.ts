@@ -523,37 +523,46 @@ function coffers(run: number, at: number[]) {
   return fuse(...parts)
 }
 // One repeat of the carving on the cornice: three roses, and between the clusters pointed
-// leaves that overlap like scales, each hollowed under its tip. Outlines are the mean of
+// leaves that overlap like scales, each open toward its tip. Outlines are the mean of
 // thirty repeats in A47127S, A47131S and A47169S, seen square on, and of six in A46179S,
-// seen from below at an angle. Rims and hollows follow six repeats on the large scan of A47170. x along the wall, y up the slope.
+// seen from below at an angle. Petals and throats follow six repeats on the large scan of A47170. x along the wall, y up the slope.
 const rosette = { step: 0.585, rise: 0.408 }
 const roses = () => {
   const { step, rise } = rosette
-  // A leaf by its tip, with its foot straight below. `lift` lays the front ones on top. A thin rim
-  // runs round it, and behind the tip it is hollowed like a spoon.
+  // A leaf by its tip, with its foot straight below. `lift` lays the front ones on top. It is a flat blade
+  // with steep flanks, and from the middle to the tip a groove opens in it like a throat.
   const leaf = (x: number, y: number, tip: number, foot: number, w: number, lift: number) => {
     const t = (tip - y) / (tip - foot)
     if (t < 0 || t > 1) return 0
-    const wide = w * (t < 0.62 ? (t / 0.62) ** 0.82 : 1 - ((t - 0.62) / 0.38) ** 2),
+    const wide = w * (t < 0.5 ? (t / 0.5) ** 0.55 : 1 - ((t - 0.5) / 0.5) ** 2),
       out = Math.abs(x)
     if (out > wide) return 0
-    const near = Math.min(1, (wide - out) / 0.011)
-    if (near < 1) return lift + 0.0135 * Math.sqrt(near)
-    const mouth = Math.min(1, Math.max(0, (t - 0.05) / 0.12)),
-      brim = Math.min(1, Math.max(0, (0.56 - t - 0.12 * Math.min(out / w, 1)) / 0.06)),
-      k = Math.min(1, out / Math.max(wide - 0.012, 1e-4))
-    return lift + 0.0135 - 0.019 * mouth * brim * (1 - k ** 2.2)
+    const throat = (0.036 * Math.max(0, 0.62 - t) * Math.min(1, Math.max(0.5, t / 0.06))) / 0.5,
+      groove = throat > 0.001 ? Math.max(0, 1 - out / throat) ** 0.8 : 0
+    return lift + 0.0095 * Math.sqrt(Math.min(1, (wide - out) / 0.01)) * (1 - 0.4 * t) - 0.0125 * groove
   }
   const rose = (x: number, y: number, r: number) => {
     const q = Math.hypot(x, y) / r
     if (q > 1) return 0
-    // Petals lie in rings round a bud, each ring turned against the last. Their number
-    // is inferred: the plates show arcs, too faint to count.
-    const t = Math.atan2(y, x),
-      ring = Math.min(3, Math.floor(q * 3.6)),
-      swell = 0.1 * Math.cos(3 * t + ring * 2.1 + r * 40),
-      f = (((q + swell * q * (1 - q)) * 3.6) % 1) ** 2
-    return 0.024 * Math.sqrt(1 - q ** 9) - 0.0075 * f * (1 - q ** 8)
+    // Broad petals in three rings round the middle, each with one side on the next. Their number is
+    // inferred: the plates show arcs, too faint to count.
+    const t = Math.atan2(y, x)
+    let petals = 0
+    for (const [ring, n, turn, size] of [
+      [0.8, 7, 0.3, 0.42],
+      [0.5, 5, 0.9, 0.36],
+      [0.22, 3, 0.2, 0.26],
+    ])
+      for (let i = 0; i < n; i++) {
+        const a = turn + r * 37 + (i * 2 * Math.PI) / n,
+          d = Math.hypot(x / r - 0.62 * ring * Math.cos(a), y / r - 0.62 * ring * Math.sin(a)) / size
+        if (d < 1)
+          petals = Math.max(
+            petals,
+            (0.35 + 0.65 * (1 - d ** 4)) * (0.72 + 0.28 * Math.cos(t - a + 1.1)) + 0.25 * (0.8 - ring),
+          )
+      }
+    return 0.0135 * Math.sqrt(1 - q ** 8) + 0.0085 * petals * (1 - q ** 6)
   }
   const high = (u: number, y: number) => {
     // The cluster stands in the middle of the piece, half the leaves at either end.
@@ -562,11 +571,12 @@ const roses = () => {
     const cluster = Math.max(rose(x - 0.097, y + 0.094, 0.098), rose(x, y - 0.094, 0.103))
     return Math.max(
       cluster,
-      leaf(e, y, 0.057, -0.14, 0.07, 0.011),
-      leaf(e + 0.078, y, 0.192, -0.03, 0.072, 0.006),
-      leaf(e - 0.078, y, 0.192, -0.03, 0.072, 0.006),
-      leaf(e + 0.128, y, 0.05, -0.17, 0.07, 0.002),
-      leaf(e + 0.165, y, 0.192, 0, 0.06, 0.0015),
+      leaf(e, y, 0.057, -0.14, 0.074, 0.0115),
+      leaf(e + 0.078, y, 0.2, -0.03, 0.07, 0.007),
+      leaf(e - 0.078, y, 0.2, -0.03, 0.07, 0.007),
+      leaf(e + 0.128, y, 0.05, -0.17, 0.07, 0.0035),
+      leaf(e + 0.165, y, 0.2, 0, 0.05, 0.002),
+      leaf(e, y, 0.2, 0.05, 0.045, 0.003),
     )
   }
   // Up the slope of the cornice, facing down and out.

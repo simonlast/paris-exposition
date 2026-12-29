@@ -20,9 +20,9 @@ type Kind = 'band' | 'dark' | 'margin' | 'field' | 'pale'
 const tones: Record<Kind, number> = {
   band: 0xcdc8bd,
   pale: 0xd0cbc0,
-  margin: 0xbbb4a8,
-  field: 0xa39a8d,
-  dark: 0x8a8175,
+  margin: 0xc0b9ad,
+  field: 0xb1a99d,
+  dark: 0x9a9185,
 }
 
 // What lies at a place inside a panel, by its distance in tiles from the line round it.

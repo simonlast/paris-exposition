@@ -35,6 +35,10 @@ function under({ x: x0, z: z0, floor, rows }: (typeof kept.halls)[number], { x, 
   return tall * T.MathUtils.lerp(across(i), across(i + 1), x - x0 - i)
 }
 
+// The box of this room reaches over the covered walk behind it, on the side of the planted court. There one looks
+// out, and the eye of the dim hall left its paintings half as light as those of the walks beside it.
+const lastPiers = { name: 'Vestibule of the Cour des Métiers', z: 530 }
+
 /** How far the eye opens at a place indoors, and how much that counts there, from 0 out of doors to 1. */
 export function roomEye(point: Point) {
   let most = 0,
@@ -47,7 +51,11 @@ export function roomEye(point: Point) {
   }
   // Porches and covered walks have no number. One looks out from them, so the view sets the eye.
   const rooms: Record<string, number> = kept.rooms
-  for (const { name, share } of roomsAround(point)) if (rooms[name]) add(share, rooms[name])
+  for (const { name, share } of roomsAround(point)) {
+    const { z } = lastPiers,
+      inside = name === lastPiers.name ? 1 - T.MathUtils.smoothstep(point.z, z - 0.8, z + 0.5) : 1
+    if (rooms[name]) add(share * inside, rooms[name])
+  }
   for (const hall of kept.halls) add(under(hall, point), hall.opened)
   return { share: most, opened: all ? 2 ** (sum / all) : 1 }
 }
