@@ -47,6 +47,8 @@ Both splayed sides, with four angels, were carved from two photographs each: one
 
 ## Which version
 
+A47901SX looks in on the last row of pews. It has a plain closed back 0.82 m high and leaves 0.98 m between its ends. A pale bar lies across the gap at 0.55 m, and a notice of 39 by 30 cm stands on a post, its foot 1.74 m up. These hold for pews 3 m behind the front, where the plan has them. The glazed sides of the porch end 1.92 m from its middle, 7 cm over the piers.
+
 Plate II-25 shows open floor before the rail. The pews of the plan start two rows closer. We follow the plate. The pulpit stands beside the arch in one photograph of the ministry and is absent from the plate, so it is left out.
 
 The side chapels were first drawn about a metre too low. Their heights come from sight lines of A47985 to the corner of plan IX, 18.6 m from the camera. The same lines put a wide light in the canted wall, a narrow one in the short wall towards the tower, and the downpipe in the corner by the nave. The museum's scan is wider than the photo on the site, so cut it to the photo's frame before measuring with the photo's camera.

@@ -7,7 +7,7 @@ import { block } from './block.ts'
 
 // The review's sign writer used one brush: round O and C, a low bar on A and R,
 // a high one on E and F, and small letters for the second lines.
-function brush(c: string, w: number, h: number, t: number): Form[] {
+export function brush(c: string, w: number, h: number, t: number): Form[] {
   const e = t / 2,
     r = w - e,
     top = h - e
@@ -91,6 +91,8 @@ function brush(c: string, w: number, h: number, t: number): Form[] {
           [r, h],
         ),
       ]
+    case 'Z':
+      return [rect(0, 0, w, t), rect(0, h - t, w, h), pull([e, e], [r, h - e])]
     case 'V':
       return [
         poly(
@@ -151,6 +153,10 @@ function brush(c: string, w: number, h: number, t: number): Form[] {
         ...[e + q, e + 3 * q].map((x) => pull(...arc(x, h - e - q, q, q, 180, 0, 12), [x + q, 0])),
       ]
     }
+    case 'b':
+      return [ring(half + e * 0.4, mid, half - e * 1.4, v), stem(e, 0, h * 1.36)]
+    case 'n':
+      return [stem(e), pull(...arc(half, h * 0.58, half - e, h * 0.42 - e, 172, 0, 14), [r, 0])]
     case 'o':
       return [ring(half, mid, half - e, v)]
     case 'p':

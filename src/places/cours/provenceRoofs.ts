@@ -128,7 +128,7 @@ export function ridgeTiles(f: Form, a: XYZ, b: XYZ, r = 0.105) {
 // Rows of tile ends in mortar that carry the eave out from the wall, each
 // further out than the one below. The wall face is z = 0 and the top row ends
 // at y = 0. Returns how far the eave stands out.
-export function genoise(f: Form, from: number, to: number, count: number) {
+export function genoise(f: Form, from: number, to: number, count: number, tone = 1) {
   const high = 0.125,
     reach = 0.095
   const n = Math.round((to - from) / 0.19),
@@ -137,11 +137,11 @@ export function genoise(f: Form, from: number, to: number, count: number) {
   for (let j = 0; j < count; j++) {
     const y = -(count - j) * high,
       out = reach * (j + 1)
-    f.use('plaster', mortar, 0.86)
+    f.use('plaster', mortar, 0.86 * tone)
     f.quad([from, y + high, 0], [from, y + high, out], [to, y + high, out], [to, y + high, 0])
     for (let i = 0; i < n; i++) {
       const s = from + (i + 0.5) * w
-      f.use('tile', clays[Math.floor(f.random() * clays.length)], 0.92 * f.vary(0.16))
+      f.use('tile', clays[Math.floor(f.random() * clays.length)], 0.92 * tone * f.vary(0.16))
       const at = (k: number, z: number, r: number): XYZ => {
         const a = (k / sides) * Math.PI
         return [s + r * Math.cos(a), y + 0.02 + 0.98 * r * Math.sin(a), z]
@@ -152,17 +152,64 @@ export function genoise(f: Form, from: number, to: number, count: number) {
         f.quad(at(k, out, r), at(k + 1, out, r), at(k + 1, out, r + 0.014), at(k, out, r + 0.014))
       }
       // Mortar above the arch of the tile.
-      f.use('plaster', mortar, 0.92 * f.vary(0.05))
+      f.use('plaster', mortar, 0.92 * tone * f.vary(0.05))
       for (let k = 0; k < sides; k++) {
         const [a, b] = [at(k, out - 0.004, w / 2), at(k + 1, out - 0.004, w / 2)]
         f.quad(a, [a[0], y + high, a[2]], [b[0], y + high, b[2]], b)
       }
     }
-    f.use('plaster', mortar, 0.8)
+    f.use('plaster', mortar, 0.8 * tone)
     f.quad([from, y, 0], [from, y, out], [from, y + high, out], [from, y + high, 0])
     f.quad([to, y, out], [to, y, 0], [to, y + high, 0], [to, y + high, out])
   }
   return reach * count
+}
+
+// The half-round gutter of brown zinc before an eave, whose line is z = 0 and y = 0 (A45671S, A45647S).
+export function gutter(f: Form, from: number, to: number) {
+  const r = 0.068,
+    n = 8
+  const at = (x: number, k: number, q = r): XYZ => {
+    const a = Math.PI + (k * Math.PI) / n
+    return [x, 0.012 + q * Math.sin(a), 0.045 + q * Math.cos(a)]
+  }
+  for (let k = 0; k < n; k++) {
+    f.use('metal', 0x6d5443)
+    f.quad(at(to, k), at(to, k + 1), at(from, k + 1), at(from, k))
+    f.use('metal', 0x4a3a31)
+    f.quad(
+      at(from, k, r - 0.004),
+      at(from, k + 1, r - 0.004),
+      at(to, k + 1, r - 0.004),
+      at(to, k, r - 0.004),
+    )
+    f.use('metal', 0x6d5443)
+    f.tri([from, 0.012, 0.045], at(from, k), at(from, k + 1))
+    f.tri([to, 0.012, 0.045], at(to, k + 1), at(to, k))
+  }
+  // Rolled lip.
+  f.bar([from, 0.014, 0.045 + r], [to, 0.014, 0.045 + r], 0.018)
+}
+// Small lamps on short stems in a row under the eave, seen in A45671S on the house and the tower.
+export function eaveLamps(f: Form, from: number, to: number, y: number, z: number) {
+  const n = Math.round((to - from) / 0.4)
+  for (let i = 0; i < n; i++) {
+    const x = from + ((i + 0.5) * (to - from)) / n
+    f.use('metal', 0x5a4c40)
+    f.bar([x, y + 0.02, z], [x, y - 0.075, z], 0.014)
+    f.use('glaze', 0xd9d6ca)
+    f.lathe(
+      x,
+      z,
+      [
+        [y - 0.07, 0.012],
+        [y - 0.088, 0.021],
+        [y - 0.106, 0.016],
+        [y - 0.115, 0],
+      ],
+      8,
+    )
+  }
 }
 
 // A wall topped with tiles that fall to both sides. The wall runs along x.

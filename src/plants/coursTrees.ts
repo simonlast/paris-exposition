@@ -17,7 +17,6 @@ const open = (x: number, z: number) =>
 // ring are placed by their feet. The crowns seen between the piers are set
 // back along their line of sight until a tree of ordinary height fits.
 const gate: [number, number, number, number][] = [
-  [317.2, -147.2, 16.6, 0.86],
   [317, -133.2, 12.8, 0.7],
   [301.5, -161.9, 12.3, 0.8],
   [356, -127.7, 8.4, 1.05],
@@ -72,6 +71,12 @@ export function coursTrees(): Planting[] {
     // Only A46128S has this one.
     [268, -147.5],
   ]
+  // Two chestnuts frame the well in A45647S, their boughs across its upper corners. In A45671S
+  // their round crowns stand no higher than the end of the roof. Fitted to both.
+  const frame: Record<number, Partial<Planting>> = {
+    44.6: { height: 11.43, width: 0.536, angle: 3.527 },
+    49.8: { height: 10.92, width: 0.436, angle: 1.664 },
+  }
   for (const [i, u] of provence.trees.entries()) {
     const foot = feet[i - 1]
     trees.push({
@@ -80,8 +85,9 @@ export function coursTrees(): Planting[] {
       height: i < 4 && foot ? 15.06 : 14.2 + 1.8 * wave(i + 90),
       width: 1,
       angle: i < 4 && foot ? 0 : 6.283 * wave(i + 104),
-      traced: (5 + ((i + 2) % 3)) as 5 | 6 | 7,
+      ...(frame[u] ?? { traced: (5 + ((i + 2) % 3)) as 5 | 6 | 7 }),
       ...(foot && { exact: true, seen: true }),
+      ...(frame[u] && { exact: true }),
     })
   }
   // The row before the house of Franche-Comté and the two that shade the

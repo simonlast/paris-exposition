@@ -3,7 +3,8 @@ import type { P } from '../outer/alsace.ts'
 // The church of the French village in its own frame: metres from the middle of its front,
 // x to the right of someone facing it from inside, z out towards the river. The walls are
 // traced from plate IX of the official plans, the heights from A47985 and A47107.
-export const porch = { half: 1.85, door: 0.9, back: -1.2, head: 2.99, lip: 3.27 }
+// The tower's bay is 1.85 m to each side. The glazed sides of the porch reach 1.92 (A47901SX).
+export const porch = { half: 1.85, wide: 1.92, door: 0.9, back: -1.2, head: 2.99, lip: 3.27 }
 export const tower = {
   half: 2.8,
   upper: 2.2,
@@ -50,10 +51,20 @@ export const roof = (x: number, z: number) =>
 export const pews = Array.from({ length: 5 }, (_, i) => {
   const z = -7.2 + i * 1.0
   return [-1, 1].map((s) => {
-    const wide = i === 4 ? 2.75 : 3.35
-    return { x: s * (0.32 + wide / 2), z, w: wide, d: 0.44 }
+    // A47901SX looks in on the last row: it leaves 98 cm between its ends, not 64.
+    const [near, wide] = i === 4 ? [0.49, 2.58] : [0.32, 3.35]
+    return { x: s * (near + wide / 2), z, w: wide, d: 0.44 }
   })
 }).flat()
+// Behind it a pale bar closed the way, laid from pew to pew, and a notice on a post sent
+// visitors to the right. Heights from the same plate. `z` is the back of the pews.
+export const lastPew = { z: -3, rail: 0.455 }
+export const barrier = {
+  z: -2.93,
+  bar: { l: -0.6, r: 0.53, y: 0.545 },
+  post: 0.47,
+  board: { l: 0.28, r: 0.67, b: 1.74, t: 2.04 },
+}
 // Inside. The walls are 0.34 m thick, so the stepped plan gives three nested openings:
 // the choir arch, a shoulder and the nave. Choir measured on plate CNAM-II-25.
 export const inner = { arch: 2.4, shoulder: 3.36, side: 4.36, back: -13.76, dado: 3.02 }
@@ -112,7 +123,7 @@ export const egliseHit = (x: number, z: number, pad: number) =>
 // Height of the floor for a visitor, above the road.
 export function egliseLevel(x: number, z: number) {
   const ax = Math.abs(x)
-  if (z < 0.7 && z > 0 && ax < 2.2) return rise
+  if (z < 0.7 && z > 0 && ax < 1.92) return rise
   if (z <= 0 && z > -10.9 && ax < 4.7)
     return rise + (z < sanctuary.step && ax < 3.4 ? sanctuary.level : floor)
   return 0
