@@ -19,7 +19,7 @@ for _ in range(30):G=.5*G+.5*(A@G)
 nn=n.copy()
 for _ in range(60):nn=A@nn
 nn/=np.linalg.norm(nn,axis=1)[:,None];hh=np.where(hh<2,2+(hh-2)*.55,hh)*(1-.85*sm((y-1.50)/.08)*sm((x+1.70)/.04));q=hh*G
-v=v+nn*(q*.0019)[:,None]
+v=v+nn*(q*.0013)[:,None]
 for _ in range(1):v=v+(A@v-v)*(.15*G)[:,None]
 n=np.array(trimesh.Trimesh(v,f,process=False).vertex_normals);u=v.copy();c=0*x;body=(1-G)>.5
 for i in range(1,321): # hollows darker, crests paler: petals and lids, leaves, folds
