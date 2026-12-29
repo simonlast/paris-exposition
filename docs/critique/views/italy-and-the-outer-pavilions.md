@@ -1858,7 +1858,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 03 bracket | fail | fail | overhanging bars |
 | 04 mat and step | fail | fail | basketweave for cord |
 
-**Next:** The bronze is less mottled than in the photograph.
+**Next:** The lattice is of one even tone, and the lower panels lie in a slight haze.
 
 ## A47989S
 
