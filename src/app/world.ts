@@ -108,7 +108,8 @@ import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { facadeLater } from '../renderer/facadeLater.ts'
-import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
+import { expectPictures } from '../renderer/pictures'
+import { openSmallPictures } from '../loading/smallPictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -201,10 +202,8 @@ export async function world(
   // What the view from the entrance needs is known, and comes first.
   const fromTheGate =
     !!opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
-  if (opening) {
-    openWithoutFinePlants()
-    openSmall(smallPictures.url, smallPictures.places, smallPictures.more, fromTheGate)
-  }
+  if (opening) openWithoutFinePlants()
+  const openRest = opening ? openSmallPictures(smallPictures, fromTheGate) : () => {}
   // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
   // long to prepare. The trees are large, and what is needed later comes behind them. They wait for
   // all but the finishes, whose many small files leave most of the line free for seconds.
@@ -548,7 +547,7 @@ export async function world(
     ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
     : undefined
   // Who walks on from the gate gets near what only had to be tiny from there.
-  void mayOutline?.then(bringMore)
+  void mayOutline?.then(openRest)
   const outlining =
     library && opening && outlineFile && !thrifty
       ? Promise.resolve(mayOutline).then(() => library.outlines(outlineFile))
@@ -746,6 +745,7 @@ export async function world(
   // A photograph opened right behind the door asks for its own before the others may come.
   const setStatues = () =>
     (statuesSet ??= (async () => {
+      openRest()
       late.add(...inTurn(lateStatues(statues, renderer, prepare, kept || undefined)))
       await late.start()
     })())

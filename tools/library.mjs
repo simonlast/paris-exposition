@@ -98,6 +98,7 @@ export const firstMark = () =>
       'tools/drawnFile.mjs',
       'tools/togetherFile.mjs',
       'tools/door.mjs',
+      'tools/farStatues.js',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
       'tools/shown.mjs',
