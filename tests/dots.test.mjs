@@ -3,9 +3,9 @@ import test from 'node:test'
 import { drawnAt, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
-test('a MacBook gets all of its dots at rest, and as many as before in motion', () => {
+test('a MacBook gets all of its dots at rest, and a third of them in motion', () => {
   assert.equal(ratioFor(1512, 982, 2, true), 2)
-  assert.equal(dots(1512, 982, 2, false), 2.4)
+  assert.equal(dots(1512, 982, 2, false), 2.1)
   assert.equal(dots(3008, 1692, 2, true), 8.3)
 })
 test('a screen with one dot for each never changes', () => {
@@ -67,7 +67,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     return stages.stage()
   }
   const across = (stage) => Math.round(100 * drawnAt(stage, 1512, 982, 2) ** 0.5) / 100
-  assert.equal(across(stages.stage()), 0.64)
+  assert.equal(across(stages.stage()), 0.59)
   assert.equal(
     walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
     1,
