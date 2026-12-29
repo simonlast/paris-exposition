@@ -129,7 +129,6 @@ export const decorators = {
   plinths: [
     [-2.62, 0.27, 0.456, 0.69, 0.456, 0.05],
     [2.52, 0.3, 0.456, 0.72, 0.456, 0.05],
-    [-4.06, 6.79, 0.44, 0.5, 0.44, 0.14],
     [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
     [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
     [5.35, 3.95, 0.42, 0.6, 0.42, 0.14],
@@ -154,6 +153,21 @@ export const decorators = {
       blocks: [
         [0, -0.037, 0.4, 0.4],
         [0.0565, -0.034, 0.293, 0.7],
+      ],
+    },
+    // Beside her the woman who leans on a tree trunk, a little turned.
+    {
+      cast: 'court-trunk',
+      stuff: 'greystone' as const,
+      x: -4.198,
+      z: 7.586,
+      foot: 0.12,
+      height: 0.488,
+      scale: 1,
+      facing: 7.75,
+      blocks: [
+        [0.029, -0.054, 0.582, 0.392],
+        [0.0775, -0.0025, 0.285, 0.545],
       ],
     },
     // The woman left of the door, on the first plinth above.
