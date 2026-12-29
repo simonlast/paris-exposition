@@ -402,12 +402,14 @@ function crown(f: Form) {
         ) as unknown as P
       })
     }
-    const [a, b] = [even([[1.7, 2.9], ...outer, [4.26, 2.9]]), even(inner)]
+    const [a, b] = [even([[1.74, 2.9], [1.768, 3.0], ...outer, [4.454, 3.03], [4.44, 2.9]]), even(inner)]
     for (let i = 0; i < n; i++) {
       const [p, q, r, s] = [a[i], a[i + 1], b[i + 1], b[i]]
-      const at = ([x, y]: P, z: number): XYZ => [x, y, z]
+      // A hair before the board under the eave, which it crosses at both feet.
+      const at = ([x, y]: P, z: number): XYZ => [x, y, z && z + 0.004]
       f.quad(at(s, out), at(r, out), at(q, out), at(p, out))
-      f.quad(at(p, out), at(q, out), at(q, 0), at(p, 0))
+      // Behind its edge the tiles begin.
+      f.quad(at(p, out), at(q, out), at(q, out - 0.05), at(p, out - 0.05))
       // The hood narrows a little towards the wall.
       f.paint(cream, 0.94)
       const deep = ([x, y]: P): XYZ => [x + (3.18 - x) * 0.1, y - 0.05 * Math.max(0, (y - 3) / 2), 0]
@@ -436,10 +438,10 @@ function crown(f: Form) {
       0.02,
     )
     // The trough for flowers comes to a point below.
-    const { from, to, top, face, tip, out: far } = flowers
+    const { from, to, top, face, tip, out: far, side } = flowers
     f.use('stucco', cream)
     const mid = (from + to) / 2
-    const [l, r] = [from + 0.16, to - 0.16]
+    const [l, r] = [from + side, to - side]
     const F = (x: number, y: number, z: number): XYZ => [x, y, z]
     f.quad(F(l, face, far), F(r, face, far), F(r, top, far), F(l, top, far))
     f.quad(F(from, face, 0), F(l, face, far), F(l, top, far), F(from, top, 0))
@@ -461,8 +463,8 @@ function crown(f: Form) {
       f.bar([p[0], p[1] - 0.01, p[2] - 0.02], [q[0], q[1] - 0.01, q[2] - 0.02], 0.05, 0.02)
     // A ball of thick glass lies among the flowers.
     f.use('pane', 0xb9c4bd)
-    const [gy, gr] = [3.45, 0.225]
-    f.at(2.98, 0, 0.17, 0, () =>
+    const [gy, gr] = [3.627, 0.235]
+    f.at(3.05, 0, 0.25, 0, () =>
       f.lathe(
         0,
         0,
@@ -474,11 +476,11 @@ function crown(f: Form) {
       ),
     )
     f.lathe(
-      2.98,
-      0.17,
+      3.05,
+      0.25,
       [
-        [3.16, 0.05],
-        [3.25, 0.05],
+        [3.28, 0.05],
+        [3.42, 0.05],
       ],
       10,
     )
