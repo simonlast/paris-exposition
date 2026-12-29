@@ -274,6 +274,8 @@ if (process.argv.includes('--covered')) {
 const found = (await look()) ?? {}
 // Once a page that handed over nothing passed for one that had.
 if (card && !found.steps) throw Error('The page handed over no list of the first view.')
+if (found.uncut)
+  throw Error(`${found.uncut} shapes are not among those that were cut, and the door waits for them.`)
 await write(found)
 if (card && found.steps) {
   // Once more with that file, as whoever visits will.
