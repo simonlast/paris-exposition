@@ -71,7 +71,7 @@ function towerFront(f: Form) {
   const head: P[] = [
     [half, 12.3],
     [half, shoulder],
-    [upper, shoulder + 0.62],
+    [upper, shoulder + tower.ramp],
     [upper, eaves],
     [0, top],
   ]
@@ -165,9 +165,16 @@ function towerBody(f: Form) {
       cut(f, [0, 0, w, shoulder], [], 0, worn(5 + s, 0, [[0, w, shoulder - 0.1, 1.8]]), lime),
     )
     facing(f, ...at(upper), (w) =>
-      cut(f, [0, shoulder + 0.55, w, eaves], [], 0, worn(8 + s, 0, [[0, w, eaves - 0.5, 1.6]]), lime),
+      cut(
+        f,
+        [0, shoulder + tower.ramp - 0.07, w, eaves],
+        [],
+        0,
+        worn(8 + s, 0, [[0, w, eaves - 0.5, 1.6]]),
+        lime,
+      ),
     )
-    slope(f, [s * upper, shoulder + 0.62], [s * half, shoulder], back, 0, 0.055)
+    slope(f, [s * upper, shoulder + tower.ramp], [s * half, shoulder], back, 0, 0.055)
     // The eaves above, on rows of tile ends.
     facing(f, ...at(upper), (w) => scales(f, w, eaves - 0.02, 4))
     slope(f, [0, top], [s * upper, eaves], back - 0.02, 0.02, 0.2)
@@ -176,7 +183,7 @@ function towerBody(f: Form) {
     const line: P[] = [
       [half, 9],
       [half, shoulder],
-      [upper, shoulder + 0.62],
+      [upper, shoulder + tower.ramp],
       [upper, eaves],
       [0, top],
     ]
@@ -319,7 +326,7 @@ function naveWalls(f: Form) {
         const [p, q] = [chapel.near - 0.25, chapel.far + 0.25]
           .map((z) => Math.abs(z - from[1]))
           .sort((m, n) => m - n)
-        areas.splice(0, 1, [0, 0, p, low], [q, 0, w, low], [p, 7.95, q, low])
+        areas.splice(0, 1, [0, 0, p, low], [q, 0, w, low], [p, chapel.eaves + 0.5, q, low])
       }
       for (const area of areas) cut(f, area, holes, 0.2, tone, lime, 0xb9b1a2)
       // A dark face in the middle of the wall, turned inwards, or the day shows through the
@@ -373,6 +380,10 @@ function naveWalls(f: Form) {
             tileEnd(f, t, y(t) + 0.0, 0.05, 0.09, 0.115)
           }
         }
+      } else if (from[1] === porch.back && to[1] === porch.back) {
+        // The short wall beside the tower has only a thin coping (A47107, A47985).
+        f.use('spatter', lime, 0.9)
+        f.box(w / 2, low - 0.02, -0.02, w + 0.1, 0.09, 0.22, 0.012)
       } else scales(f, w, low + 0.02, 4)
     })
   }
@@ -391,7 +402,7 @@ const choirLights = (from: number, to: number) =>
     })
     .filter(() => from !== to)
 
-// The low chapels at the sides, with canted corners, five tall lights and a sloping roof.
+// The low chapels at the sides, with canted corners, seven tall lights and a sloping roof.
 function chapels(f: Form) {
   for (const s of [-1, 1])
     for (let i = 1; i < bay.length; i++) {
@@ -404,7 +415,7 @@ function chapels(f: Form) {
               [-p[0], p[1]],
             ]
       facing(f, a, b, (w) => {
-        const holes = bayLights(i, w, s).map(([l, r]) => box(l, 4.72, r, 7.02))
+        const holes = bayLights(i, w, s).map(([l, r]) => box(l, chapel.sill, r, chapel.head))
         cut(
           f,
           [0, 0, w, chapel.eaves],
@@ -412,7 +423,7 @@ function chapels(f: Form) {
           0.17,
           worn(31 + i + s, 0, [
             [0, w, chapel.eaves, 1.4],
-            ...holes.map((h) => [h[0][0], h[1][0], 4.7, 1.5] as const),
+            ...holes.map((h) => [h[0][0], h[1][0], chapel.sill - 0.02, 1.5] as const),
           ]),
           lime,
           0xbdb5a6,
@@ -425,22 +436,22 @@ function chapels(f: Form) {
           // Sills that slope out of the wall.
           f.use('plaster', 0xbcb4a5)
           f.quad(
-            [l - 0.05, 4.6, 0.09],
-            [r + 0.05, 4.6, 0.09],
-            [r + 0.05, 4.74, -0.17],
-            [l - 0.05, 4.74, -0.17],
+            [l - 0.05, chapel.sill - 0.12, 0.09],
+            [r + 0.05, chapel.sill - 0.12, 0.09],
+            [r + 0.05, chapel.sill + 0.02, -0.17],
+            [l - 0.05, chapel.sill + 0.02, -0.17],
           )
           f.quad(
-            [l - 0.05, 4.54, 0.09],
-            [r + 0.05, 4.54, 0.09],
-            [r + 0.05, 4.6, 0.09],
-            [l - 0.05, 4.6, 0.09],
+            [l - 0.05, chapel.sill - 0.18, 0.09],
+            [r + 0.05, chapel.sill - 0.18, 0.09],
+            [r + 0.05, chapel.sill - 0.12, 0.09],
+            [l - 0.05, chapel.sill - 0.12, 0.09],
           )
           f.quad(
-            [l - 0.05, 4.54, -0.02],
-            [r + 0.05, 4.54, -0.02],
-            [r + 0.05, 4.54, 0.09],
-            [l - 0.05, 4.54, 0.09],
+            [l - 0.05, chapel.sill - 0.18, -0.02],
+            [r + 0.05, chapel.sill - 0.18, -0.02],
+            [r + 0.05, chapel.sill - 0.18, 0.09],
+            [l - 0.05, chapel.sill - 0.18, 0.09],
           )
         }
         scales(f, w, chapel.eaves + 0.12, 4)
@@ -450,17 +461,17 @@ function chapels(f: Form) {
         f.use('plaster', 0xbdb7aa)
         f.tube(
           [
-            [s * 5.62, 0.1, chapel.near + 0.1],
-            [s * 5.62, 6.62, chapel.near + 0.1],
-            [s * 5.68, 6.78, chapel.near + 0.05],
-            [s * 5.7, 6.95, chapel.near - 0.02],
+            [s * 4.79, 0.1, chapel.near + 0.1],
+            [s * 4.79, chapel.eaves - 0.68, chapel.near + 0.1],
+            [s * 4.85, chapel.eaves - 0.52, chapel.near + 0.05],
+            [s * 4.88, chapel.eaves - 0.35, chapel.near - 0.02],
           ],
           0.045,
           9,
         )
         for (const y of [1.6, 3.5, 5.4])
           f.lathe(
-            s * 5.62,
+            s * 4.79,
             chapel.near + 0.1,
             [
               [y, 0.045],
@@ -475,8 +486,11 @@ function chapels(f: Form) {
 }
 export function bayLights(i: number, w: number, s: number): P[] {
   if (i === 3) return [0.42, 1.6, 2.78].map((x) => [x - 0.3 + (s < 0 ? 0 : 0), x + 0.3])
-  if (i === 2 || i === 4) return [[w / 2 - 0.28, w / 2 + 0.28]]
-  return []
+  if (i === 2 || i === 4) return [[w / 2 - 0.41, w / 2 + 0.41]]
+  // A narrow one beside the downpipe, 13 cm from the nave (A47985, west side towards the tower).
+  // The other three such walls repeat it.
+  const c = (i === 1) === s > 0 ? 0.41 : w - 0.41
+  return [[c - 0.28, c + 0.28]]
 }
 
 // Tiled planes. Each is a hump-and-hollow sheet cut to the outline below it.
@@ -562,7 +576,7 @@ function roofs(f: Form) {
         ])
     }
   // Roofs of the chapels: three slopes that lean on the gable.
-  const high = 8.35
+  const high = chapel.eaves + 0.95
   for (const s of [-1, 1]) {
     const foot = bay.map(([x, z]): XYZ => {
       const [cx, cz] = [5.2, -5.95]
