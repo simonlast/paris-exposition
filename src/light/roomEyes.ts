@@ -53,7 +53,7 @@ export function roomEye(point: Point) {
   const rooms: Record<string, number> = kept.rooms
   for (const { name, share } of roomsAround(point)) {
     const { z } = lastPiers,
-      inside = name === lastPiers.name ? 1 - T.MathUtils.smoothstep(point.z, z - 0.8, z + 0.5) : 1
+      inside = name === lastPiers.name ? 1 - T.MathUtils.smoothstep(point.z, z - 2.1, z - 0.9) : 1
     if (rooms[name]) add(share * inside, rooms[name])
   }
   for (const hall of kept.halls) add(under(hall, point), hall.opened)

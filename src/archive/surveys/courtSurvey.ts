@@ -135,6 +135,26 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'West walk, three panels, cornice, coffers and rails',
   },
   {
+    id: 'A46173S',
+    ev: 1.9,
+    name: 'Cour des Métiers · East walk',
+    stop: 5,
+    ref: '1',
+    y: 1.62,
+    // Solved on the pedestals and rails of the east walk and the paintings of the south wall.
+    x: 12.554,
+    z: 529.467,
+    eye: 1.562,
+    yaw: 178.771,
+    pitch: 0.511,
+    roll: -0.399,
+    fov: 31.387,
+    shift: 0.058,
+    aspect: wide,
+    scope:
+      'East walk with its tiled floor, piers, rails and coffers, and the south wall · bronzes missing',
+  },
+  {
     id: 'A47125S',
     ev: 0.5,
     name: 'Le Théâtre · Painting by Octave Guillonnet',
