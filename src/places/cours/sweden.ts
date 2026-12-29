@@ -32,10 +32,14 @@ export const lawns: [number, number, number, number][] = [
   // Outside the box edging, down to the path between the two pavilions. A45526.
   [-10.5, 6.3, 21.2, 22.9],
 ]
-const white = 0xf2f1ec,
-  blue = 0xcbd4e5,
-  band = 0xa3a5a7,
-  stone = 0xcfc8b9,
+// Tones beside each other as in A45691: sunlit blue .7 of the columns, stone .4, the reliefs .3 of the
+// blue, the foot of the walls a quarter of the wall. Paler, all of it bleached into one white. The walls
+// and piers are fine roughcast, half as bright as the smooth columns in the same sun (A45526 too).
+const white = 0xe0dfda,
+  coat = 0xb0afab,
+  blue = 0x7d89a4,
+  band = 0x77787a,
+  stone = 0xb6b0a3,
   iron = 0x2b2826,
   // The urn, near black. A45526.
   weathered = 0x262322
@@ -88,16 +92,16 @@ function exedra(f: Form, s: number) {
       face(at(i, inner, y0), at(i + 1, inner, y0), at(i + 1, outer, y0), at(i, outer, y0))
     }
   }
-  f.use('plaster', white)
+  f.use('stucco', coat)
   ring(r, r + parapet, 0.22, crown - 0.08)
   f.use('stone', band)
   ring(r - 0.01, r + parapet, -g, 0.22)
-  f.use('plaster', white)
+  f.use('stucco', coat)
   ring(r - 0.07, r + parapet + 0.06, crown - 0.08, crown)
   // Square ends stand above the eaves with a thin moulded top.
   for (const z of [bay.from + 0.45, bay.to - 0.45]) {
     const [x, w] = [half - 0.75, 1.5]
-    f.use('plaster', white)
+    f.use('stucco', coat)
     f.box(s * x, sweden.wall, z, w, crown - 0.08 - sweden.wall, 0.9, 0.012)
     f.box(s * x, crown - 0.08, z, w + 0.12, 0.08, 1.02, 0.01)
   }
@@ -391,7 +395,7 @@ function portico(f: Form) {
   const pier = 0.69
   const [door, high] = [0.635, 3.88]
   // Lower body behind the portico, split around the open hall.
-  f.use('plaster', white)
+  f.use('stucco', coat)
   const deep = 4
   const { from, to } = bay
   // Core around the open hall, clear of the two curved recesses.
@@ -436,7 +440,7 @@ function portico(f: Form) {
   }
   // Square piers and the long side walls.
   for (const s of [-1, 1]) {
-    f.use('plaster', white)
+    f.use('stucco', coat)
     f.box(s * (half - pier / 2), 0.22, -0.35, pier, wall - 0.22, 0.7, 0.012)
     // Runs over the back edge of the pier, or the sun draws a line in the joint. A73813X
     // shows one smooth flank.
@@ -455,7 +459,7 @@ function portico(f: Form) {
     f.box(-2.7, 3.62, 0.012, 0.94, 0.66, 0.02)
   })
   // Beam, ceiling and the thin dark roof reaching well past the walls.
-  f.use('plaster', white)
+  f.use('stucco', coat)
   f.box(0, wall, (back - 0.1) / 2, 2 * half, 0.14, -back + 0.1)
   f.box(0, wall - 0.12, -0.3, 2 * half, 0.2, 0.6, 0.01)
   // Behind the beam the ceiling has the blue of the wall: in A45691 no edge parts the two.
@@ -501,7 +505,7 @@ function portico(f: Form) {
   f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
-const bronze = 0x887d76
+const bronze = 0x5a534e
 // Winged youths stoop to kneeling girls. Relief in fired clay, four different groups, drawn
 // limb by limb over the scan of A45526: the numbers are its points, enlarged 4.4 times, with
 // the middle and the top of the ledge given for each. `lift` raises a limb off the wall by a
@@ -808,7 +812,8 @@ function dressing(f: Form) {
   ] as const)
     pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xf0eeea)
+  // No brighter than the shaded wall about her: in white she stands before it like a cut-out.
+  f.use('stone', 0x9d9d98)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],
@@ -842,7 +847,7 @@ function dressing(f: Form) {
   for (const s of [-1, 1]) {
     const x = s * 3.33,
       z = -0.3
-    const clay = 0xddd6c8
+    const clay = 0xbfb9ad
     f.use('stone', clay)
     // The foot is open in the middle of each side.
     for (let k = 0; k < 4; k++)
@@ -1216,11 +1221,11 @@ function forecourt(f: Form) {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
     const depth = front - back
     // Solid behind the risers, so that nothing dark shows under the treads from the side.
-    f.use('stone', 0x9b9790)
+    f.use('stone', 0x7b7772)
     f.box((left + right) / 2, y, (back + front - 0.3) / 2, w - 0.006, h - nose, depth - 0.3)
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
-      f.use('stone', 0x9b9790, f.vary(0.12))
+      f.use('stone', 0x7b7772, f.vary(0.12))
       f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
       // A tread, with a piece or two that broke and show fresh stone.
       const cuts = [0, long]
@@ -1234,9 +1239,9 @@ function forecourt(f: Form) {
           x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
           x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
         ]
-        f.use('stone', 0xcbc8c1, f.vary(0.07))
+        f.use('stone', 0xa19f99, f.vary(0.07))
         f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
-        f.use('stone', fresh ? 0xe2dfd9 : 0xd0cdc6, f.vary(0.05))
+        f.use('stone', fresh ? 0xb4b2ad : 0xa5a39d, f.vary(0.05))
         f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
       }
       x += long
@@ -1251,7 +1256,7 @@ function forecourt(f: Form) {
   const [wide, rows, across] = [9.86, 2, 9]
   for (let i = 0; i < rows; i++)
     for (let k = 0; k < across; k++) {
-      f.use('stone', 0xcbc8c1, f.vary(0.08))
+      f.use('stone', 0xa19f99, f.vary(0.08))
       const [p, q] = [wide / across, 1.95 / rows]
       f.box(-wide / 2 + (k + 0.5) * p, -0.13, -2.2 + (i + 0.5) * q, p - 0.004, 0.13, q - 0.004, 0.003)
     }

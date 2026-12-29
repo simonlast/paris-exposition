@@ -11,9 +11,9 @@ import { Form, raised, type XYZ } from './form.ts'
 // the colours are inferred. The air photograph A-144_0025 shows the flat roof and its
 // skylight. The west side follows the ministry's photograph 159555 and the left edge of
 // CNAM-III-5, solved together. The kiosk hides its southern half, which repeats the
-// northern one. Nobody photographed the east side and the back. The plan draws shut walls
-// there with a pier at every corner: they carry on the plain wall, the cornice and the
-// piers of the west side.
+// northern one. The east side shows far off on A47891, left of the mausoleum: a plain wall under
+// the same cornice with a row of tall windows as high as the front's. Nobody photographed the
+// back, which carries on the plain wall, the cornice and the piers.
 // Plumet's winged figures on the patterned walls are missing until they can be carved.
 const { top, block, columns, step, hall, apse, wing, annex, barrier, pots, potsAt } = elegance
 const lime = 0xeee6d6
@@ -63,8 +63,19 @@ const west = {
   // Foot of the upper floor, over the ground floor that lies back.
   foot: 3.95,
 }
-// Faces of the outline that are not plain: the front, the wing and the wall on both sides of it.
-const face = { front: 0, north: 9, wing: 11, south: 13 }
+// The windows of the east wall, in metres back from its front corner. A47891 shows two and the edge
+// of a third between the trees, and 2.85 m before them a low one that the picture cuts off. Its sill
+// is hidden and taken from the west side. More than 4.6 m of wall lie before the tall ones: that they
+// stand in the middle of the wall is inferred.
+const east = { first: 6.5, each: 2.75, wide: 2.2, count: 3, low: [2.2, 3.65, 0.9, 2.4] }
+const panes = Array.from({ length: east.count }, (_, i) => {
+  const u = east.first + i * east.each
+  return box(u, window.sill, u + east.wide, window.head)
+})
+panes.push(box(east.low[0], east.low[2], east.low[1], east.low[3]))
+// Faces of the outline that are not plain: the front, the east wall, the wing and the wall on both
+// sides of it.
+const face = { front: 0, east: 3, north: 9, wing: 11, south: 13 }
 
 function walls(f: Form) {
   const n = outline.length
@@ -88,13 +99,16 @@ function walls(f: Form) {
           ? [wide(west.window), ...sides.map((s) => along(west.loggia, s))]
           : i === face.north || i === face.south
             ? [west.high, west.low].map((hole) => along(hole, i === face.north ? -1 : 1))
-            : []
+            : i === face.east
+              ? panes
+              : []
     f.at(x, 0, z, (Math.atan2(Z - z, X - x) * 180) / Math.PI, () => {
       f.use('limewash', lime)
       f.slab(box(0, foot, long, frieze), -0.3, 0.3, holes)
       if (hung) f.box(long / 2, block.under, -0.24, long, 0.55, 0.48)
       // A lining behind the shut walls. It casts their shadow right up to their foot.
       if (i > 2 && i < face.north) f.slab(box(0.05, foot, long - 0.05, 8), -0.7, 0.04)
+      if (i === face.east) panes.forEach((pane) => eastWindow(f, pane))
     })
   })
   // The cornice is one moulding, mitred at every corner.
@@ -289,6 +303,19 @@ function porch(f: Form) {
     f.use('roughcast', 0x4a3f30)
     f.box(x, step.rise + 0.45, potsAt, 0.38, 0.01, 0.38)
   }
+}
+
+// Pale blinds behind glass and thin iron: one strong upright, a rail high up and close thin bars.
+function eastWindow(f: Form, [[x0, y0], , [x1, y1]]: number[][]) {
+  f.use('plaster', 0xb9b6aa)
+  f.slab(box(x0, y0, x1, y1), -0.27, 0.01)
+  f.use('pane', 0xdfe8e6)
+  f.slab(box(x0, y0, x1, y1), -0.19, 0.006)
+  f.use('metal', 0x3a3b3c)
+  const [wide, high] = [x1 - x0, y1 - y0]
+  for (const t of [0.01, 0.31, 0.99]) f.box(x0 + wide * t, y0, -0.17, 0.05, high, 0.06)
+  for (let i = 1; i < 12; i++) f.box(x0 + (wide * i) / 12, y0, -0.176, 0.016, high, 0.02)
+  for (const y of [y0, y0 + 0.62 * high, y1 - 0.05]) f.box((x0 + x1) / 2, y, -0.168, wide, 0.05, 0.062)
 }
 
 // Wide window with pale blinds, and the bowed balcony before it.

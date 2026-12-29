@@ -42,6 +42,7 @@ import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
+import { stirWaves } from '../renderer/ripples.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { allPainted } from '../renderer/painted.ts'
@@ -1205,6 +1206,8 @@ export async function world(
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
+    // Nor does a basin stir in a picture that is only drawn ahead.
+    if (!rehearses) stirWaves(renderer, seconds, frustum, !!lens, hidden)
     // What stands round the nearest pools, for the water to mirror. Those begin with pictures that are fetched.
     if (!probe?.withoutMirrors && !rehearses && (moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)

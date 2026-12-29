@@ -24,6 +24,7 @@ import { fit, garden, hall, piers } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
 import { sevresGarden } from './sevresGarden.ts'
 import { blondat, cutout, oval } from './blondat.ts'
+import { figureTone } from './sevresOval.ts'
 
 const wide = hall.long / 2,
   half = hall.deep / 2
@@ -51,13 +52,22 @@ const run = (path: P2[]) => {
     at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   return at
 }
-// Lime wash over staff, a little darker where rain runs off the ledge. The
-// joints, threads of rain and grain belong to the finish `cast`: painted on
-// this coarse mesh they turned into blurred smudges.
+// A fresh coat of lime takes hardly any stain: paint without alpha, see paintedStone.ts. The
+// plates show one even wall here, and the usual stains veined it like marble (A47976).
+function limed(g: T.BufferGeometry) {
+  const c = g.attributes.color
+  for (let i = 0; i < c.count; i++) c.setW(i, 0)
+  return g
+}
+// Lime wash over staff, a little darker where rain runs off the ledge and at the foot.
 function wash(s: number, y: number, ledge: number) {
   const below = ledge - y
   const run = below > 0 ? 0.08 * noise(s * 3.1, 3) * Math.exp(-below * 1.6) : 0
-  return mix(0xeeece7, 0x8f887a, run + 0.03 * noise(s * 0.6, y * 0.9))
+  return mix(
+    0xeeece7,
+    0x8f887a,
+    run + 0.03 * noise(s * 0.6, y * 0.9) + 0.14 * Math.exp(-Math.max(0, y) * 5),
+  )
 }
 // A wall that follows `path`. `piece` is the length between two joints, nothing for none.
 function along(
@@ -98,18 +108,20 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   if (down) g.scale(1, -1, 1).index!.array.reverse()
   return painted(g.translate(0, y, 0), paint)
 }
-// Narrow upright strips between thin pale fillets that stand out from them. The plates
-// show no level joints. `at` gives the place for a distance along the wall, a height and
-// how far out it stands.
+// Narrow upright tiles between thin pale fillets that stand out from them. Laid flat, A47088S
+// shows their level joints too: 26 cm apart, in every other strip 5.5 cm lower, and not half as
+// strong as the upright ones. `at` gives
+// the place for a distance along the wall, a height and how far out it stands.
 function bond(
   at: (q: number, y: number, out: number) => [number, number, number],
   count: number,
   pitch: number,
   high: number,
   back = false,
+  course = { tall: 0.26, step: 0.055, from: 0.08 },
 ) {
   const fillet = 0.015,
-    proud = 0.011,
+    proud = 0.007,
     pale = 0xf4f1ec,
     parts: T.BufferGeometry[] = []
   const patch = (
@@ -140,7 +152,7 @@ function bond(
   const rows = [0, 0.5, high].filter((y) => y <= high)
   for (let i = 0; i < count; i++) {
     const q = i * pitch
-    const own = mix(0xd0cabf, 0xc9c3b7, noise(i * 5.3, 2.2))
+    const own = mix(0xdcd8cf, 0xd5d0c7, noise(i * 5.3, 2.2))
     patch([q + fillet, 0], [q + pitch, 0], (y) => mix(own, 0x8f887b, 0.25 * ease(0.5, 0, y)), rows)
     for (const [a, b] of [
       [0, 0.003],
@@ -148,12 +160,14 @@ function bond(
       [fillet - 0.003, fillet],
     ])
       patch([q + a, a ? proud : 0], [q + b, b < fillet ? proud : 0], () => pale, [0, high])
+    for (let y = high - course.from - (i % 2) * course.step; y > 0.05; y -= course.tall)
+      patch([q + fillet, 0.003], [q + pitch, 0.003], () => mix(own, pale, 0.65), [y - 0.006, y + 0.006])
   }
   return fuse(...parts)
 }
 // The corners towards the garden, and the long sides, are tiled to `dado`. There and at
 // 1.82 m every second tile stands out a little and catches the light (A47066, A47088S).
-function tiledWalls(path: P2[], skip: (x: number, z: number) => boolean) {
+function tiledWalls(path: P2[], skip: (x: number, z: number) => boolean, high = dado) {
   const parts: T.BufferGeometry[] = []
   for (let i = 1; i < path.length; i++) {
     const [a, b] = [path[i - 1], path[i]],
@@ -163,17 +177,33 @@ function tiledWalls(path: P2[], skip: (x: number, z: number) => boolean) {
       pitch = l / count
     const [tx, tz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
     parts.push(
-      bond((q, y, out) => [a[0] + tx * q - tz * out, y, a[1] + tz * q + tx * out], count, pitch, dado),
+      bond(
+        (q, y, out) => [a[0] + tx * q - tz * out, y, a[1] + tz * q + tx * out],
+        count,
+        pitch,
+        high,
+        false,
+        // Here each joint lies half a tile beside its neighbours (A47088S, at the left edge).
+        { tall: 0.34, step: 0.17, from: 0.17 },
+      ),
     )
-    for (const y of [1.82, dado])
-      for (let k = 0; k < count; k += 2) {
-        const q = (k + 0.54) * pitch
-        parts.push(
-          slab(0, 0, 0, pitch * 0.92, 0.035, 0.05, 0xf4f1ec)
-            .rotateY(Math.atan2(-tz, tx))
-            .translate(a[0] + tx * q, y - 0.02, a[1] + tz * q),
-        )
-      }
+    // On the street one straight edge ends them, without the little ledges (A47976).
+    if (high < dado)
+      parts.push(
+        slab(0, 0, 0, l, 0.03, 0.04, 0xeeece7)
+          .rotateY(Math.atan2(-tz, tx))
+          .translate((a[0] + b[0]) / 2, high - 0.01, (a[1] + b[1]) / 2),
+      )
+    else
+      for (const y of [1.82, high])
+        for (let k = 0; k < count; k += 2) {
+          const q = (k + 0.54) * pitch
+          parts.push(
+            slab(0, 0, 0, pitch * 0.92, 0.035, 0.05, 0xf4f1ec)
+              .rotateY(Math.atan2(-tz, tx))
+              .translate(a[0] + tx * q, y - 0.02, a[1] + tz * q),
+          )
+        }
   }
   return fuse(...parts)
 }
@@ -184,18 +214,21 @@ const mouth = { half: 1.52, turn: 0.3, field: 1.82, relief: 4.22, up: 2.75 }
 // The bowed line of a front, out from the middle of the hall.
 const bow = (z: number) => wide + 0.42 * (1 - Math.min(1, (z / (half - hall.cut[1])) ** 2))
 function shell(side: number) {
-  // The bowed fronts are made apart. A47976 shows the cut corners on the street smooth.
+  // The bowed fronts are made apart. On the street the tiles of the cut corners end a little lower,
+  // under the thin line that A47976 shows there.
   const front = (x: number, _z: number) => Math.abs(x) > wide - 0.02
   const long = (x: number, z: number) => front(x, z) || Math.abs(z) > half - 0.02
   const street = (x: number, z: number) => front(x, z) || (!long(x, z) && x > 0)
   const tiled = (x: number, z: number) => long(x, z) || x < 0
+  const low = 2.48
   const face = outline(),
     edge = outline(0.36),
     inner = outline(-0.24)
   const g = fuse(
     tiledWalls(face, street),
     along(face, dado, lip, lip, 0, street),
-    along(face, 0, lip, lip, 0, tiled),
+    tiledWalls(face, tiled, low),
+    along(face, low, lip, lip, 0, tiled),
     // The ledge throws the shadow line; the fascia stands flush with the wall.
     along(edge, lip, lip + brim, lip + brim, 0),
     openFront(true),
@@ -219,7 +252,7 @@ function shell(side: number) {
     },
     0xe6e4df,
   )
-  const whole = fuse(g, cap)
+  const whole = limed(fuse(g, cap))
   whole.name = 'jointed shell'
   return whole
 }
@@ -247,7 +280,8 @@ function openFront(court: boolean) {
   )
   const parts = [front]
   // Upright strips between raised fillets. A47066 counts 24 of them across a field, with
-  // three very slight swells of eight strips each.
+  // three swells of eight strips each. In A47088S the last strips of a swell look half as wide as the
+  // first, so its ends turn 17 degrees away: it stands out 4.5 cm.
   const arc = mouth.field - mouth.turn + (mouth.turn * Math.PI) / 2
   const n = Math.round(arc / 0.083),
     pitch = arc / n
@@ -276,7 +310,7 @@ function openFront(court: boolean) {
     const at = (q: number, y: number, proud: number): [number, number, number] => {
       const { p, n: out } = path(q)
       const t = ((q / pitch) % 8) / 8
-      const lift = proud + (q < long ? 0.006 + 0.012 * (1 - (2 * t - 1) ** 2) : 0.006)
+      const lift = proud + (q < long ? 0.006 + 0.045 * (1 - (2 * t - 1) ** 2) : 0.006)
       return [p[0] + out[0] * lift, y, p[1] + out[1] * lift]
     }
     parts.push(bond(at, total, pitch, lip, s > 0))
@@ -379,8 +413,9 @@ function openPorch(side: number) {
 }
 // The street side. A47976 shows the northern half of the west hall's: four steps up to
 // a dark opening, and beside it an oval over a white post without a vase. The drawing
-// in the oval can't be read there, so it stays a plain disc within its line. The other
+// in the oval is only a tone there, a curled figure, and it is copied as that. The other
 // half and the east hall repeat it. No plate shows a room behind, so the doors are shut.
+const streetOval = { w: 0.84, h: 1.14 }
 function streetSide() {
   const y = garden.floor * fit.scale,
     w = mouth.half,
@@ -407,19 +442,28 @@ function streetSide() {
     relief(
       'sevres-oval',
       () =>
-        sheet(
-          72,
-          24,
-          (u, v) => {
-            const a = u * 2 * Math.PI,
-              groove = Math.exp(-(((v - 0.93) / 0.012) ** 2))
-            return [
-              -oval.w * v * Math.cos(a),
-              oval.h * v * Math.sin(a),
-              0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
-            ]
-          },
-          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf1efeb, 0.35),
+        limed(
+          sheet(
+            96,
+            40,
+            (u, v) => {
+              const a = u * 2 * Math.PI,
+                groove = Math.exp(-(((v - 0.93) / 0.012) ** 2))
+              return [
+                -streetOval.w * v * Math.cos(a),
+                streetOval.h * v * Math.sin(a),
+                0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
+              ]
+            },
+            (px, py) => {
+              const light = figureTone(px / streetOval.w, py / streetOval.h)
+              return mix(
+                mix(wash(px + 3, py + 2, 9), 0xf1efeb, 0.35),
+                light < 1 ? 0x000000 : 0xffffff,
+                Math.abs(light - 1),
+              )
+            },
+          ),
         ),
       bow(z) - 0.004,
       mouth.up,
@@ -451,7 +495,7 @@ function attic() {
         },
         (px, py) => wash(px + 5, py, h),
       )
-      return fuse(...[0, 1, 2, 3].map((i) => side.clone().rotateY((i * Math.PI) / 2)))
+      return limed(fuse(...[0, 1, 2, 3].map((i) => side.clone().rotateY((i * Math.PI) / 2))))
     },
     x,
     top + 0.6,
@@ -470,11 +514,13 @@ function round(p: P2[]) {
   return line.getPoints(p.length * 4).map((q): P2 => [Math.max(0, q.x), q.y])
 }
 function post() {
-  return fuse(
-    slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
-      mix(0xe9e7e2, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+  return limed(
+    fuse(
+      slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
+        mix(0xe9e7e2, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+      ),
+      slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xe9e7e2),
     ),
-    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xe9e7e2),
   )
 }
 // A blue stoneware vase on a square post at the edge of the pool, before each relief.

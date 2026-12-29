@@ -387,7 +387,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · 
 | 06 brown base | fail | fail | Flat red paint |
 | 07 edge fence and trees | fail | fail | The trunk before the fence is missing |
 
-**Next:** The wall is smooth cream. The photograph shows coarse, pebbled render.
+**Next:** A branch hides the upper left of the wall. The photograph has none there.
 
 ## A45553
 

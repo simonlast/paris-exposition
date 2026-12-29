@@ -33,7 +33,7 @@ export function bargeQuay() {
       const d = westEdge(mid) - 0.062 - 0.014 * f.random()
       const turn = (Math.atan2(westEdge(mid - 0.3) - westEdge(mid + 0.3), 0.6) * 180) / Math.PI
       const damp = Math.min(1, Math.max(0, wet + 0.5 * (f.random() - 0.5) * wet))
-      const colour = new Color(0x9a948a).lerp(new Color(0x5a5c4d), damp)
+      const colour = new Color(0xb9b2a5).lerp(new Color(0x5a5c4d), damp)
       f.use('stone', colour.getHex(), f.vary(0.13))
       f.at(mid, low, d, turn, () => f.box(0, 0, 0, long - 0.009, top - low, 0.05))
       a -= long
@@ -47,7 +47,7 @@ export function bargeQuay() {
       const t = (i / 24) * 2 * Math.PI
       return [ring.r * Math.cos(t), ring.r * Math.sin(t)]
     })
-    f.use('stone', 0x948e84)
+    f.use('stone', 0xb0a99c)
     f.slab(
       [
         [-0.51, -0.31],
@@ -72,7 +72,7 @@ export function bargeQuay() {
     )
   })
   // Joints of the coping, across its top and down its face.
-  f.use('stone', 0x6b655b)
+  f.use('stone', 0x55503f)
   for (let a = to - 1.1; a > from; a -= 1.45 + 0.5 * f.random()) {
     f.box(a, -6.25, westEdge(a) - 0.196, 0.008, 0.521, 0.006)
     f.box(a, -5.7295, westEdge(a), 0.008, 0.001, 0.39)

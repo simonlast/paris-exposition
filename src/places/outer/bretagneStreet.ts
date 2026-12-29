@@ -1,16 +1,17 @@
-import { raised, type Form } from '../cours/form.ts'
+import { raised, type Form, type XYZ } from '../cours/form.ts'
 import { block as letter } from '../../kit/signs/block.ts'
 import { arc, line, shift, smooth, type Form as Drawing, type Pt } from '../../kit/signs/pen.ts'
 import { arch } from './alsace.ts'
-import { rubble } from './masonry.ts'
+import { Color } from 'three'
+import { grain, rubble } from './masonry.ts'
 import { bretagne } from './plan.ts'
 
 // The side of Ti Breiz to the village street, from A48000 and ministry notice 00159581: dressed
 // granite round the door and the windows, the stairs with their parapet, and the sign of the inn
 // by Szabo. Drawn on the front itself: x runs along it to the west, z comes out to the street.
-const granite = [0x757676, 0x6d6e6e, 0x7b7c7c, 0x68696a, 0x727373]
+export const granite = [0x757676, 0x6d6e6e, 0x7b7c7c, 0x68696a, 0x727373]
 const stone = (f: Form, l: number, r: number, b: number, t: number, out = 0.035, back = 0.1) =>
-  rubble(f, (l + r) / 2, b, r - l - 0.014, t - b - 0.014, out, back, granite)
+  rubble(f, (l + r) / 2, b, r - l - 0.014, t - b - 0.014, out, back, granite, 0.8)
 
 export const streetDoor = { x: -18.76, half: 0.54, foot: 0.75, spring: 2.55, crown: 3.5 } as const
 export const streetWindow = { l: -16.96, b: 1.87, r: -15.68, t: 3.26 } as const
@@ -46,12 +47,33 @@ export function surrounds(f: Form) {
     const [from, to] = [parts[i] + 0.7, parts[i + 1] - 0.7]
     const deep = i === 3 ? 0.46 : i % 2 ? 0.31 : 0.36
     const edge = (k: number, up: number) =>
-      Array.from({ length: 7 }, (_, j): [number, number] => {
-        const a = ((from + ((to - from) * j) / 6) * Math.PI) / 180
+      Array.from({ length: 9 }, (_, j): [number, number] => {
+        const a = ((from + ((to - from) * j) / 8) * Math.PI) / 180
         return [x + (half + k) * Math.cos(a), spring + (crown - spring + up) * Math.sin(a)]
       })
-    f.use('stone', granite[i % granite.length], f.vary(0.06))
-    f.slab([...edge(0, 0), ...edge(deep * 0.92, deep).reverse()], -0.24, 0.27 + 0.012 * f.random())
+    const [light, proud] = [f.vary(0.06), 0.27 + 0.012 * f.random()]
+    f.use('stone', granite[i % granite.length], light)
+    f.slab([...edge(0, 0), ...edge(deep * 0.92, deep).reverse()], -0.24, proud)
+    // Its face, as mottled as the jambs.
+    const paint = new Color(granite[i % granite.length]).multiplyScalar(light)
+    const [near, far] = [edge(0.006, 0.006), edge(deep * 0.92 - 0.006, deep - 0.006)]
+    const rows = 9
+    const at = (j: number, k: number): XYZ => [
+      near[j][0] + ((far[j][0] - near[j][0]) * k) / rows,
+      near[j][1] + ((far[j][1] - near[j][1]) * k) / rows,
+      proud - 0.238,
+    ]
+    const tone = ([px, py]: XYZ): XYZ => {
+      const [hand, thumb] = grain(px, py, i * 3.7)
+      const k = Math.max(0.4, 1 + 0.48 * hand + 0.9 * thumb)
+      return [paint.r * k, paint.g * k, paint.b * k]
+    }
+    for (let j = 0; j < near.length - 1; j++)
+      for (let k = 0; k < rows; k++) {
+        const [p, q, r, s] = [at(j, k), at(j, k + 1), at(j + 1, k + 1), at(j + 1, k)]
+        f.tri(p, q, r, undefined, undefined, [p, q, r].map(tone))
+        f.tri(p, r, s, undefined, undefined, [p, r, s].map(tone))
+      }
   }
   // The stones run through from the door to the window beside it.
   stone(f, l - 0.98, l, 1.87, 2.26)
@@ -82,7 +104,7 @@ function hewn(
   for (const turn of [0, 180]) {
     const s = turn ? -1 : 1
     f.at(0, 0, z + s * (deep / 2 - 0.007), turn, () =>
-      rubble(f, (s * (a + b)) / 2, y + 0.002, b - a - 0.004, h - 0.006, 0.011, 0.02, worn),
+      rubble(f, (s * (a + b)) / 2, y + 0.002, b - a - 0.004, h - 0.006, 0.011, 0.02, worn, 1),
     )
   }
 }
@@ -96,7 +118,7 @@ function coursed(f: Form, l: number, r: number, z: number, deep: number, top: nu
     const h = (top - low) / n
     for (let a = l, k = 0; a < r - 0.01; k++) {
       // A47999: a short block at the end of each course, then long worn ones.
-      let b = a + (k ? 1.05 : j % 2 ? 0.44 : 0.37) * f.vary(0.08)
+      let b = a + (k ? 1.6 : j % 2 ? 0.44 : 0.37) * f.vary(0.08)
       if (r - b < 0.3) b = r
       hewn(f, a, b, low + j * h, h, z, deep)
       a = b
@@ -125,6 +147,35 @@ export function stoop(f: Form) {
       wide,
       0.018,
     )
+    // Worn treads and risers, with the dirt of a summer in the corner behind each tread.
+    const [y, high, deep] = [rise * (i + 1), i ? rise : rise + 0.02, i < count - 1 ? tread : 0.5]
+    const steps = [0x9f9b90, 0x98948a, 0xa5a196]
+    f.at(foot - 0.001, 0, wide / 2, -90, () =>
+      rubble(f, 0, y - high, wide - 0.01, high, 0.006, 0.004, steps, 0.7),
+    )
+    f.at((foot + stop) / 2, 0, wide - 0.001, 0, () =>
+      rubble(f, 0, y - high, foot - stop - 0.01, high, 0.006, 0.004, steps, 0.7),
+    )
+    // The part of the second step that runs on in front of the post.
+    if (i === 1) {
+      const [from, to] = [stop + 0.005, foot - tread]
+      f.at(
+        (from + to) / 2,
+        y - 0.001,
+        wide,
+        0,
+        () => rubble(f, 0, 0.005, to - from, wide - inner - 0.01, 0.006, 0.004, steps, 0.6),
+        -Math.PI / 2,
+      )
+    }
+    f.at(
+      foot - deep / 2,
+      y - 0.001,
+      wide / 2,
+      0,
+      () => rubble(f, 0, -wide / 2 + 0.005, deep, wide - 0.01, 0.006, 0.004, steps, 0.6),
+      -Math.PI / 2,
+    )
   }
   // The landing runs on into the corner beside the bakery.
   f.box(
@@ -147,15 +198,22 @@ export function stoop(f: Form) {
     post.z1 - post.z0,
     0.025,
   )
+  // Its faces are as mottled as the blocks beside it (A48000).
+  for (const [x, z, w, turn] of [
+    [post.r, (post.z0 + post.z1) / 2, post.z1 - post.z0, -90],
+    [(post.l + post.r) / 2, post.z1, post.r - post.l, 0],
+    [(post.l + post.r) / 2, post.z0, post.r - post.l, 180],
+  ])
+    f.at(x, 0, z, turn, () => rubble(f, 0, 0, w, post.top - 0.012, 0.005, 0.02, [cement], 0.8))
   f.use('stucco', cement, 0.95)
   const mid = (post.z1 + post.z1 - parapet.deep) / 2
   coursed(f, back, post.l, mid, parapet.deep, parapet.top - 0.18)
-  // The coping is jointed.
+  // The coping is smooth, jointed, and stands out from the wall.
   const joints = [back - 0.01, back + 0.42, back + 1.12, post.l + 0.01]
   for (let i = 0; i < 3; i++) {
     const [a, b] = [joints[i], joints[i + 1]]
-    f.use('stucco', 0x9a968d, f.vary(0.06))
-    f.box((a + b) / 2, parapet.top - 0.18, mid, b - a - 0.006, 0.2, parapet.deep + 0.05, 0.022)
+    f.use('gypsum', 0xa5a197, f.vary(0.05))
+    f.box((a + b) / 2, parapet.top - 0.18, mid, b - a - 0.008, 0.2, parapet.deep + 0.09, 0.012)
   }
   // The wall across the end of the landing.
   const [a, z] = [-0.8, post.z1 - parapet.deep]

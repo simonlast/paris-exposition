@@ -48,6 +48,8 @@ export type Shape = Pieces & {
    * (`fill`). Nothing for a shape that has all pieces of its steps.
    */
   lean?: Uint8Array
+  /** How many copies of it stand in the scene, if that was told. */
+  copies?: number
 }
 type Inner = Shape & {
   number: number
@@ -120,6 +122,11 @@ const settled = 60
 const shareOfGaps = 1 / 4
 const aLittle = 2.5e5
 const inPassing = 192
+// What a shape has drawn for nothing, in bytes and by all its copies, from which on its gaps don't wait for
+// the card to be `burdened` either: about 250,000 triangles. The card tells only of triangles that make a
+// dot, so it never told of 17 million in a sprig with 20,000 copies, seen from the air. When a large scene opens, a
+// hundred of 860 shapes with gaps are above it. They have 98 % of the waste and 5 of the 72 MB in gaps.
+const dear = 5e6
 // They go before all but an outline that somebody plainly misses.
 const gapsGo = 0.9 * foremost
 // Of the room for views, how much both may fill together. A full store has only small parts free.
@@ -312,6 +319,8 @@ export function storeOf(
     mends: true,
     /** Whether far more is drawn than shows, as it is where many shapes have gaps. */
     burdened: false,
+    /** Whether a new place still comes. What it lacks goes before the gaps that have too much drawn. */
+    arriving: false,
     /** Whether nobody is heard, as in a picture that is only drawn to have everything on the card. */
     quiet: false,
     /** Who asks in vain, while others are waited for. */
@@ -923,28 +932,40 @@ export function storeOf(
     }
   }
   const mending = new Set<number>()
-  let heavy: Inner[] = [],
+  let heavy: [Inner, number][] = [],
     weighed = -1
-  /** Shapes that are drawn finer than anyone needs because of their gaps, those first that waste most. */
-  function wasteful(reader: Reader) {
+  /**
+   * Shapes that are drawn finer than anyone needs because of their gaps, those first that waste most.
+   * Every copy is drawn that fine: a sprig with 20,000 of them wastes more than any house. Of those
+   * that are needed so fine it is only certain that one is.
+   */
+  function wasteful(reader: Reader, least = 0) {
     if (reader.heard() !== weighed) {
       weighed = reader.heard()
-      const waste = new Map<Inner, number>()
+      const waste: [Inner, number][] = []
       for (const shape of gappy) {
         let sum = 0
-        shape.lean?.forEach((on, s) => on && !reader.uses(shape, s) && (sum += shape.bytes[s]))
-        if (sum) waste.set(shape, sum)
+        const { bytes, copies = 1 } = shape
+        shape.lean?.forEach(
+          (on, s) => on && (sum += bytes[s] * (reader.uses(shape, s) ? copies - 1 : copies)),
+        )
+        if (sum) waste.push([shape, sum])
       }
-      heavy = [...waste].sort((a, b) => b[1] - a[1]).map(([shape]) => shape)
+      heavy = waste.sort((a, b) => b[1] - a[1])
     }
-    return heavy
+    const some = least ? heavy.filter(([, sum]) => sum >= least) : heavy
+    return some.map(([shape]) => shape)
   }
   function fillGaps(bytes: number) {
     if (!gappy.size || probe?.gaps) return
-    if (store.burdened && store.reader) {
+    const wasting =
+      store.reader && (store.burdened || (store.mends && !store.arriving))
+        ? wasteful(store.reader, store.burdened ? 0 : dear)
+        : []
+    if (store.burdened || wasting.length) {
       if (mending.size >= inPassing) return
       const from = asked.length
-      mend(Math.max(aLittle, Math.min(1e6, shareOfGaps * bytes)), wasteful(store.reader), gapsGo)
+      mend(Math.max(aLittle, Math.min(1e6, shareOfGaps * bytes)), wasting, gapsGo)
       // They don't stand in line with the others.
       let roomy = true
       for (const one of asked.splice(from))

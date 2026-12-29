@@ -366,15 +366,59 @@ export const aroundGLSL = `
     seen=aroundLight(look,aroundFar(look,slot,layer),slot,layer);
     return aroundFrom[slot].w;
   }
+  // Water that jets stir. Its waves send each ray elsewhere, and followed one by one they fall
+  // apart into dots. So the long waves alone tell how far things are, closing in on them in a few
+  // looks, and the finer ones only turn the ray. Level water told it with straight edges. \`rough\` is the steepness of waves too
+  // small for a pixel, which spread what it sees.
+  float poolRough(vec3 at,vec3 ray,vec3 bent,float rough,out vec3 seen){
+    seen=vec3(0.);
+    int slot=-1;
+    for(int i=0;i<${slots};i++){
+      vec2 off=abs(at.xz-aroundOver[i].xy)-aroundOver[i].zw;
+      if(slot<0&&aroundFrom[i].w>0.&&max(off.x,off.y)<.3&&at.y>aroundLevel[i].x&&at.y<aroundLevel[i].y) slot=i;
+    }
+    if(slot<0) return 0.;
+    vec3 from=at-aroundFrom[slot].xyz,look=ray;
+    float off=length(from),b=dot(from,ray),far=0.,mean=0.;
+    for(int k=0;k<3;k++){
+      float s=max(aroundFar(look,slot,0),off+.01);
+      far=sqrt(max(0.,b*b-off*off+s*s))-b;
+      mean+=1./max(.3,far);
+      look=normalize(from+ray*far);
+    }
+    // The mean of the looks, so that the edge of a house is no edge in the water.
+    far=3./mean;
+    look=normalize(from+bent*far);
+    vec2 p=aroundPlace(look,${f(zenith)})*vec2(${wide}.,${high}.),wider=vec2(.95)+rough*vec2(${f(wide / Math.PI)},${f((2 * high) / Math.PI)});
+    for(int k=0;k<6;k++){
+      float turn=2.4*float(k)+.7;
+      vec2 o=p+wider*sqrt(float(k)+.5)*vec2(cos(turn),sin(turn));
+      seen+=textureLod(around,vec2(o.x/${wide}.,(clamp(o.y,.5,${high}.-.5)+float(slot*${tall}))/${storeHigh}.),0.).rgb;
+    }
+    seen/=6.;
+    return aroundFrom[slot].w;
+  }
+  float poolWith(vec3 still,float calm,vec3 traced,float known,out vec3 seen){
+    float whole=known+(1.-known)*calm;
+    seen=mix(traced*known,still,calm)/max(1e-4,whole);
+    return whole;
+  }
   float poolAround(vec3 at,vec3 ray,int steps,out vec3 seen){
-    vec3 still=vec3(0.);
+    vec3 still=vec3(0.),traced;
     float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,ray,still) : 0.;
     if(calm>=1.){ seen=still; return 1.; }
-    float known=poolTraced(at,ray,steps,seen);
-    if(calm<=0.) return known;
-    float whole=known+(1.-known)*calm;
-    seen=mix(seen*known,still,calm)/max(1e-4,whole);
-    return whole;
+    float known=poolTraced(at,ray,steps,traced);
+    if(calm<=0.){ seen=traced; return known; }
+    return poolWith(still,calm,traced,known,seen);
+  }
+  // The same for stirred water: \`ray\` as the long waves alone throw it back, \`bent\` as all do.
+  float poolStirred(vec3 at,vec3 ray,vec3 bent,float rough,out vec3 seen){
+    vec3 still=vec3(0.),traced;
+    float calm=mirrorShown>0. ? mirrorShown*poolMirror(at,bent,still) : 0.;
+    if(calm>=1.){ seen=still; return 1.; }
+    float known=poolRough(at,ray,bent,rough,traced);
+    if(calm<=0.){ seen=traced; return known; }
+    return poolWith(still,calm,traced,known,seen);
   }`
 
 // Copies one side into the round picture, with distances.

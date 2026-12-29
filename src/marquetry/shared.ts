@@ -1,3 +1,5 @@
+import { probe } from './switches.ts'
+
 // While it is found out what shows, each triangle has to say its number. A corner that
 // several triangles share can say only one, and drawing every corner by itself makes the card
 // work out each of them again and again. But a card takes such a number from the first corner
@@ -56,7 +58,7 @@ export function sharedCorners(list: ArrayLike<number>, first: number, corners: n
  * If a list is the same thing so many times, one after the other and each with vertices of its own:
  * how many triangles one has, and in the upper half how many vertices. Otherwise nothing.
  */
-export function partIn(list: ArrayLike<number>, first: number, corners: number, parts: number) {
+export function evenParts(list: ArrayLike<number>, first: number, corners: number, parts: number) {
   const one = corners / parts
   if (!Number.isInteger(one / 3) || !one) return
   const step = list[first + one] - list[first]
@@ -65,3 +67,10 @@ export function partIn(list: ArrayLike<number>, first: number, corners: number, 
     if (i < first + one ? list[i] >= step : list[i] !== list[i - one] + step) return
   return one / 3 + 65536 * step
 }
+
+/**
+ * The same for whoever wants copies drawn in parts while the eye moves (`partsOf` in shows.ts). Off
+ * otherwise: it won nothing on foot, and a rise over many trees seems to pay for it.
+ */
+export const partIn = (...what: Parameters<typeof evenParts>) =>
+  probe?.parted ? evenParts(...what) : undefined

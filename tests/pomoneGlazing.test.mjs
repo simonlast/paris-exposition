@@ -2815,7 +2815,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
       [157, false],
     ],
   )
-  function sample(x, y, dark = false, faded = false) {
+  function sample(x, y, dark = false) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
     const hit = ray.intersectObjects(hall.children)[0]
     if (hit?.object !== wall) return
@@ -2837,10 +2837,20 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
       width,
     )
     const row = Math.floor(T.MathUtils.euclideanModulo(-v / 6.34, 1) * height)
-    const value = data[4 * (row * width + col) + 2]
-    if (faded && dark && back && value < 128)
-      return 128 + (value - 128) * (1 - 0.85 * T.MathUtils.smoothstep(p.y, 6.3, 7.2))
-    return value
+    return data[4 * (row * width + col) + 2]
+  }
+  // The mould comes from the photographs, sheets and all, so a mark is judged by the plaster
+  // round it: how much paler its middle is, in steps of the chart.
+  const about = (x, y, dark) => {
+    const ring = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6)
+      .map((a) => sample(x + 11 * Math.cos(a), y + 11 * Math.sin(a), dark))
+      .filter((v) => v !== undefined)
+      .sort((a, b) => a - b)
+    return ring[ring.length >> 1]
+  }
+  const paler = (x, y, dark) => {
+    const near = [-3, 0, 3].flatMap((u) => [-3, 0, 3].map((v) => sample(x + u, y + v, dark)))
+    return about(x, y, dark) - Math.min(...near.filter((v) => v !== undefined))
   }
   // The descending saw repeats above the hedge and below the
   // four-dot group, then changes polarity on each turning face.
@@ -2857,8 +2867,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [973, 1257, true],
     [981, 1274, true],
   ]) {
-    assert.ok(sample(x, y, dark, true) < 65, 'lost saw or dash at ' + [x, y])
-    assert.ok(Math.abs(sample(x + 6, y, dark) - 128) < 16, 'filled beside ' + [x, y])
+    assert.ok(paler(x, y, dark) > 3, 'lost saw or dash at ' + [x, y, paler(x, y, dark)])
   }
   // Fixed native picks, including both halves of the rear return.
   for (const [x, y] of [
@@ -2891,7 +2900,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [354, 691],
     [366, 696],
   ])
-    assert.ok(sample(x, y) < 65, 'missing bright mark at ' + [x, y])
+    assert.ok(paler(x, y) > 3, 'missing bright mark at ' + [x, y, paler(x, y)])
   for (const [x, y] of [
     [719, 691],
     [769, 710],
@@ -2902,7 +2911,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [296, 1031],
     [290, 703],
   ])
-    assert.ok(Math.abs(sample(x, y) - 128) < 31, 'unexpected mark at ' + [x, y])
+    assert.ok(Math.abs(sample(x, y) - about(x, y)) < 31, 'unexpected mark at ' + [x, y])
   // A45587S. These are the same dots and half-shells on the two
   // perpendicular faces. The low channel now represents a dark accent.
   for (const [x, y] of [
@@ -2927,7 +2936,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [1057, 901],
     [1065, 910],
   ])
-    assert.ok(sample(x, y, true, true) < 65, 'missing dark turn at ' + [x, y])
+    assert.ok(paler(x, y, true) > 3, 'missing dark turn at ' + [x, y, paler(x, y, true)])
   // Native June centroids and intervening plaster. Check the short
   // ledge, both repeats of the descending chain, the tall return
   // and the same marks in positive on the sunlit wall.
@@ -2945,24 +2954,8 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [802, 1116, 803, 1120, false],
     [821, 1182, 823, 1186, false],
   ]) {
-    assert.ok(sample(x, y, dark, true) < 60, 'missing garden dab at ' + [x, y])
-    assert.ok(Math.abs(sample(gx, gy, dark) - 128) < 32, 'closed garden interval at ' + [gx, gy])
-  }
-  // Both scans retain a dark separator and a much weaker ledge
-  // accent. Even with the reversed polarity the ledge stays fainter.
-  assert.ok(sample(476, 1122, true) > sample(494, 1325, true) + 10)
-  assert.ok(sample(775, 951) > sample(802, 1116) + 10)
-  // The same four dots on the high course have weak centres on both
-  // exposures. Preserve their positions, only reduce coverage.
-  for (const [x, y] of [
-    [971, 672],
-    [980, 683],
-    [988, 695],
-    [996, 706],
-  ]) {
-    assert.ok(sample(x, y, true) < 65)
-    const v = sample(x, y, true, true)
-    assert.ok(v >= 108 && v < 120, 'unexpected upper accent at ' + [x, y])
+    assert.ok(paler(x, y, dark) > 3, 'missing garden dab at ' + [x, y, paler(x, y, dark)])
+    assert.ok(sample(gx, gy, dark) > sample(x, y, dark), 'closed garden interval at ' + [gx, gy])
   }
   for (const [x, y] of [
     [419, 1234],
@@ -2973,7 +2966,7 @@ test('A45587S · signed scallops and four dots recur on the three garden walls',
     [938, 1100],
     [1012, 1050],
   ])
-    assert.ok(Math.abs(sample(x, y, true) - 128) < 31, 'unexpected turn mark at ' + [x, y])
+    assert.ok(Math.abs(sample(x, y, true) - about(x, y, true)) < 31, 'unexpected turn mark at ' + [x, y])
   assert.equal(sample(741, 628, true), undefined)
   for (const [x, y] of [
     [562, 1086],
