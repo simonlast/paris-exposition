@@ -488,6 +488,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbled, scale: [3.3, 3.3], tone: [0.75, 0.46], relief: 1.25 },
     { roughness: 0.95 },
   )
+  // The same in clots of 2 to 3 cm, on the column there and the piers between its windows.
+  const clotted = finish(
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.75, 0.46], relief: 1.5 },
+    { roughness: 0.95 },
+  )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: slowField('daub', daub), relief: 1.9 })
   const limewash = render(0.385, 0.2, 0, 0.94, {
@@ -622,6 +627,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     gypsum,
     roughcast,
     tyrol,
+    clotted,
     mud,
     stucco,
     spatter,

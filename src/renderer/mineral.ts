@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
-import { pebbles } from './pebbles.ts'
+import { looseStones, pebbles } from './pebbles.ts'
 import { settStones } from '../ground/settStones.ts'
 import { porchFloors } from '../ground/porch.ts'
 import {
@@ -417,7 +417,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles + looseStones}${settStones}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -437,6 +437,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         vec2 dx=dFdx(p),dy=dFdy(p);
         vec3 zone=zoneAt(surfacePoint.xz);
 ${village}
+        float wide_=min(length(dx),length(dy));
         // Far off, one round footprint costs less than a long one.
         // Setts keep theirs, or their courses blur away.
         if(range>12.&&zone.y>.1){
@@ -478,11 +479,11 @@ ${village}
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
         // So did some courts, and the street of the village in July.
-        float chips_=max(gallery_,.75*village),toned_=1.;
+        float chips_=max(gallery_,.75*village),toned_=1.,court_=village;
         ${looseGravel
           .map(
             ([x, z, w, d, tone]) =>
-              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); float here_=smoothstep(-1.5,1.5,min(in_.x,in_.y)); chips_=max(chips_,here_); toned_*=mix(1.,${tone.toFixed(2)},here_); }`,
+              `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); float here_=smoothstep(-1.5,1.5,min(in_.x,in_.y)); chips_=max(chips_,here_); court_=max(court_,here_); toned_*=mix(1.,${tone.toFixed(2)},here_); }`,
           )
           .join('\n        ')}
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
@@ -501,8 +502,12 @@ ${village}
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
+          // The stones are drawn one by one there, and the street of the village is trodden flatter.
+          if(!upright&&court_>.5+.4*(midWear.b-.5)) laid=gravelled(p,dx,dy,wide_,-normalize(toEye),sunLean,1.-.2*village);
+          else {
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
           if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
+          }
           laid.colour*=toned_;
         }`
         }
@@ -769,7 +774,7 @@ ${soil}
         // The street of the village was a dry, warm grey, like its walls, with broad soft stains. Fresh in
         // July it was as light as gravel elsewhere and darker than any wall (A45617), by September
         // trodden to half of that (A47987S, A47996S).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.01,1.02,1.03)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.645,.62)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}
         ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),max(brown_,.4*aviary_))*mix(vec3(1.),vec3(1.12,1.18,1.2),nivet_);'}
