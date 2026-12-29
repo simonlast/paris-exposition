@@ -64,6 +64,10 @@ All of it is measured in turn on one page, in a new order every round, so this i
 
 `node tools/proof.mjs arriving --new=<commit> --gpu` says how much a visitor sees arriving. It flies over the fair at 40 m a second and walks at 8, always the same way, keeps a picture each half second, then goes back to each of them, waits until everything is there and counts the dots that differ. The same count between two whole pictures is the floor: less than that means nothing. The worst four are kept side by side. Then it leaps to eight places and counts the seconds until the picture stays. Files come from the same machine, so the network has no part in it. Targets: nothing above the floor, and half a second. `--part=flight,walk,leaps` takes some of it.
 
+## Memory
+
+`node tools/proof/memory.mjs` comes as a new visitor, walks, turns and leaps, and fails when the card's process, the page's or what the page asks the card for ever goes over the limits at its top. A computer with little room fails at the highest point, so memory at rest proves nothing. Run it for every release on the Mac mini. The limits only go down. Without a graphics card `--pretend` counts only what the page asks for.
+
 ## The stretch
 
 `node tools/proof/stretch.mjs --url=https://simonlast.org/paris-exposition/ --name=<release>` measures the bars Simon
