@@ -162,6 +162,11 @@ export type Card = {
    * need no finish (`reuse`). To be told in every picture, also if there is nothing to go on with.
    */
   goesOn(from: Known): void
+  /**
+   * After the see-through things of the same picture. Those lie on the dots that were taken over as well, and
+   * the picture before held them already.
+   */
+  wentOn(): void
 }
 /** What earlier pictures showed, for the next one. */
 export type Known = {
@@ -933,7 +938,13 @@ export async function glOver(
    * whatever stands before it is still drawn. Each sample is looked up by itself, or leaves and
    * all other edges, which cost most, would never be taken over.
    */
-  function reuse(pass: GPURenderPassEncoder, into: Frame, { picture, back, turn }: Known, shows: Shows) {
+  function reuse(
+    pass: GPURenderPassEncoder,
+    into: Frame,
+    { picture, back, turn }: Known,
+    shows: Shows,
+    last = false,
+  ) {
     const depths = shows.depths(),
       from = picture as Picture | undefined,
       [to] = into.color
@@ -941,7 +952,7 @@ export async function glOver(
     const { format } = to.picture
     const around = turned(into)
     const pipeline = helper(
-      `reuse ${format} ${around}`,
+      `reuse ${format} ${around} ${last}`,
       `struct Was{back:mat4x4f,turn:u32}
       @group(0) @binding(0) var now:texture_depth_multisampled_2d;@group(0) @binding(1) var before:texture_depth_multisampled_2d;
       @group(0) @binding(2) var past:texture_2d<f32>;@group(0) @binding(3) var<uniform> was:Was;
@@ -974,7 +985,8 @@ export async function glOver(
         depthStencil: {
           format: into.depth!.picture.format,
           depthWriteEnabled: true,
-          depthCompare: 'always',
+          // Whatever solid came to stand before it since stays.
+          depthCompare: !last ? 'always' : around ? 'greater-equal' : 'less-equal',
         },
       },
     )
@@ -1005,6 +1017,7 @@ export async function glOver(
     from.used = epoch
   }
   let showed: Known | undefined
+  let laid: { from: Known; shows: Shows; into: Frame } | undefined
   // Pictures of four bytes a dot, which may be packed once nobody changes them any more.
   const loose = new Set<Picture>()
   const wrote = (p: Picture) => {
@@ -3318,6 +3331,16 @@ export async function glOver(
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
       goesOn: (from: Known) => void (showed = from),
+      wentOn() {
+        if (!laid || laid.into !== s.draw) return
+        const pass = openPass(s.draw),
+          [x, y, wide, high] = s.viewport
+        pass.setViewport(x, y, wide, high, 0, 1)
+        pass.setScissorRect(0, 0, ...(sizeOf(s.draw) as [number, number]))
+        reuse(pass, s.draw, laid.from, laid.shows, true)
+        laid = undefined
+        set = {}
+      },
       straight(on: boolean) {
         if (on && (!shows || keeps)) return false
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
@@ -3468,7 +3491,10 @@ export async function glOver(
         const pass = openPass(s.draw)
         ask(pass)
         frame(pass)
-        if (showed && shows) reuse(pass, s.draw, showed, shows)
+        if (showed && shows) {
+          reuse(pass, s.draw, showed, shows)
+          laid = { from: showed, shows, into: s.draw }
+        }
         if (shows) showed = undefined
         if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
         single(pass, false)

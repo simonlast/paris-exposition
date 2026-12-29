@@ -826,6 +826,7 @@ export function contactPass() {
     if (fewer < 1 && !switches?.afresh)
       (gl.getExtension('MARQUETRY_card') as Card | null)?.goesOn?.(steady.known(renderer, camera))
     renderStatic(renderer, scene, camera)
+    ;(gl.getExtension('MARQUETRY_card') as Card | null)?.wentOn?.()
     drawGrain(1)
     probe?.end()
     if (plate) {
