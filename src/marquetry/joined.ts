@@ -2348,7 +2348,6 @@ export function* joining(
   /** Goes on taking shapes in until the next picture, in small parts so that it isn't late. */
   function feedOn() {
     clearTimeout(feeding)
-    if (probe?.unfed) return
     const until = performance.now() + 100
     const next = () => {
       feeding = undefined

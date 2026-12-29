@@ -480,3 +480,38 @@ test('A tiled roof has its tiles in the file of outlines, though it is off by li
     [more.steps],
   )
 })
+
+test('What a view asked for is not fetched again once the file of the place has brought it', async () => {
+  const { drawn, part, whole } = await open()
+  await whole
+  const { store, shape } = await shop(async ({ part: n, from, which }) =>
+    readAlone(pieces, which, await part(n), from),
+  )
+  store.mends = false
+  const read = []
+  shape.source.steps = undefined
+  shape.read = async (s) => (read.push(s), stepOf(s))
+  // The line is full with others at first.
+  const free = []
+  const later = Object.assign(
+    (from, to) =>
+      from ? new Promise((done) => free.push(() => done(inMemory(from, to)))) : inMemory(from, to),
+    {},
+  )
+  const others = []
+  while (others.length * all.length < 700) others.push(await store.add(head.slice(), later))
+  for (const one of others) for (const s of all) store.ask(one, s, 9)
+  for (const s of all) store.ask(shape, s, 2)
+  store.bringDrawn(1, (one) => (one === shape ? drawn.get(7) : undefined))
+  await settled(store)
+  assert.ok(all.every((s) => shape.here[s]) && store.gaps())
+  // Now there is room on the line.
+  others.forEach((one) => store.remove(one))
+  while (free.length) {
+    free.splice(0).forEach((done) => done())
+    await settled(store)
+  }
+  assert.deepEqual(read, [])
+  assert.ok(store.gaps())
+  store.reader = undefined
+})

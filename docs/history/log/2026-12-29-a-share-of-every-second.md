@@ -10,4 +10,6 @@ On a page three times slower the wood of a cedar at the entrance was missed for 
 
 The tests in `drawn.test.mjs` hold the first and third: fifty shapes of a file against one that a view misses, with a clock that only moves by what is laid in. Before, the first picture asked for none of its ten steps.
 
+**Fetched once.** As a view now asks sooner, more of it stands in line when the file of a place comes. The file leaves out what nobody would draw there, and what stood in line was then fetched all the same and brought the rest. What has come meanwhile is now passed over. Only what is being read at that moment still brings all of its step. The hard case `only the pieces that a place draws` had relied on hardly anything being on its way. It now makes sure of it.
+
 Open: what it brings on the Mac mini with a slowed page, and whether pictures stay as even as they were.
