@@ -1954,16 +1954,27 @@ export async function glOver(
   }
   const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
   const pipelines = new Map<string, GPURenderPipeline | Coming>()
+  type Shown = 'bare' | 'numbered' | 'small' | 'taken'
   /**
-   * The one of this name, which `make` makes if there is none. Where the draw may be left out for
+   * The one of this name for the present draw, made if there is none. Where the draw may be left out for
    * now, it may still be on its way.
    */
-  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined) {
+  function pipelineBy(key: string, waits: boolean, p: Program, mode: number, as?: Shown) {
     let made = pipelines.get(key)
     if (!made || (isComing(made) && (made.over || !waits))) {
-      const way = make()
+      const f = s.draw
+      const wayOf = (p: Program) => pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), as)
+      const way = wayOf(p)
+      if (standsAlways && p.standsFor && way) {
+        const { program } = p.standsFor,
+          was = feed
+        feed = feedOf(program, s.vertices)
+        const own = wayOf(program)
+        feed = was
+        if (own) makes.pair(own, way)
+      }
       // One that stands in saves time only where the card has it already.
-      const none = drawing?.standsFor && way && !standsAlways && !makes.has(way)
+      const none = p.standsFor && way && !standsAlways && !makes.has(way)
       made = none ? absent : way && makes.pipeline(way, waits)
       if (made) pipelines.set(key, made)
     }
@@ -2154,6 +2165,7 @@ export async function glOver(
     handOn(p, q)
     drawing = q
     insteadOf = until
+    if (until) until.stood = true
     const pass = readyFor(q, mode, true)
     if (!pass) drawing = p
     return pass
@@ -2215,20 +2227,19 @@ export async function glOver(
     ) {
       const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
-      const make = () => pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
-        may = waits || samplesOf(f) > 1,
+      const may = waits || samplesOf(f) > 1,
         other = !p.standsFor && standOf(p)
       if (other && standsAlways) {
         const pass = readyInstead(p, mode)
         if (pass) return pass
       }
-      let made = pipelineBy(key, may || !!other, make)
+      let made = pipelineBy(key, may || !!other, p, mode)
       if (made && isComing(made)) {
         const pass = other && readyInstead(p, mode, made)
         if (pass) return pass
         if (p.standsFor) return
-        if (may) return void makes.leave()
-        made = pipelineBy(key, false, make)
+        if (may) return void makes.leave(made)
+        made = pipelineBy(key, false, p, mode)
       }
       if (!made || isComing(made)) return
       pipeline = made
@@ -2364,12 +2375,7 @@ export async function glOver(
       ![C.BLEND, C.STENCIL_TEST, C.SAMPLE_ALPHA_TO_COVERAGE].some((x) => on.has(x))
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
-    const f = s.draw
-    const made = pipelineBy(key, true, () =>
-      pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
-    )
-    if (made && isComing(made)) makes.leave()
-    return made
+    return pipelineBy(key, true, p, C.TRIANGLES, as)
   }
   // Buffers that a program looks its vertices up in.
   const lookedUps = new Map<string, GPUBindGroupLayout>()
@@ -2514,13 +2520,11 @@ export async function glOver(
     const shift = Math.ceil(Math.log2(Math.max(2, vertices)))
     if (!(copies * 2 ** shift <= 2 ** 32) || shift > 31) return false
     const bare = bareOf('numbered')
+    if (bare && isComing(bare) && !p.standsFor) makes.leave(bare)
     if (!bare || isComing(bare)) return false
     const key = 'taken ' + pipelineOfWhat.join(' ')
-    const f = s.draw
-    const whole = pipelineBy(key, true, () =>
-      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), 'taken'),
-    )
-    if (whole && isComing(whole)) makes.leave()
+    const whole = pipelineBy(key, true, p, mode, 'taken')
+    if (whole && isComing(whole) && !p.standsFor) makes.leave(whole)
     if (!whole || isComing(whole)) return false
     const index = type ? s.vertices.index! : undefined
     if (index) index.used = epoch
@@ -2695,7 +2699,7 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
-    as?: 'bare' | 'numbered' | 'small' | 'taken',
+    as?: Shown,
   ): WayToDraw | undefined {
     const bare = as === 'bare',
       bareLike = bare || as === 'numbered',
@@ -3300,7 +3304,7 @@ export async function glOver(
         if (lacking) {
           p = program.standsFor ? undefined : readyInstead(program, C.TRIANGLES, lacking)
           // As if it had no program yet.
-          if (!p) return undefined
+          if (!p) return void makes.leave(lacking)
           program = drawing!
           bare = kept?.shows && bareOf()
           small = inBlocks && bare && bareOf('small')

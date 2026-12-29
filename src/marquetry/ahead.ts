@@ -22,9 +22,17 @@ export type Ways = {
   ways: Told<string>[]
   /** How many of them, from the first on, a page can't be shown without. All, if it doesn't say. */
   door?: number
+  /** While stand-ins draw all they can (stands.ts): a way that a program needs, and which of `ways` drew. */
+  pairs?: [way: Told<string>, instead: number][]
 }
 /** Stands for a way that the card has yet to make. Whoever draws with it is left out meanwhile. */
-export type Coming = { over: boolean; /** A picture lacks it. */ missed?: boolean }
+export type Coming = {
+  over: boolean
+  /** A picture lacks it. */
+  missed?: boolean
+  /** A stand-in draws for it. */
+  stood?: boolean
+}
 export const isComing = (way: GPURenderPipeline | Coming): way is Coming => 'over' in way
 
 function named<A, B>({ vertex, fragment, ...way }: Told<A>, name: (m: A) => B): Told<B> {
@@ -67,6 +75,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0 }
   const asked = new Set<string>()
   const coming = new Map<string, Coming>()
+  const pairs = new Map<string, { plain: Told<number>; by: string }>()
   // Those that nobody waited for, in the order in which they are made unless a picture lacks one.
   const queue: { key: string; whole: WayToDraw; waits: Coming }[] = [],
     atWork = new Set<Promise<void>>()
@@ -78,8 +87,9 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   async function makeRest(after: number) {
     await new Promise((done) => setTimeout(done, after))
     while (queue.length) {
-      const missed = queue.findIndex(({ waits }) => waits.missed)
-      const [one] = queue.splice(Math.max(0, missed), 1)
+      const missed = queue.findIndex(({ waits }) => waits.missed),
+        next = missed < 0 ? queue.findIndex(({ waits }) => waits.stood) : missed
+      const [one] = queue.splice(Math.max(0, next), 1)
       // It may have been drawn since with something that could not wait.
       if (!used.has(one.key)) await make(one)
       coming.delete(one.key)
@@ -163,10 +173,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       let made = used.get(key)?.made
       if (made) return made
       const still = waits && coming.get(key)
-      if (still) {
-        still.missed = true
-        return still
-      }
+      if (still) return still
       const found = early.get(key)
       early.delete(key)
       if (found) told.taken++
@@ -182,7 +189,15 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       return used.has(key) || early.has(key)
     },
     /** Has it that the draw is left out for now. */
-    leave: () => void told.left++,
+    leave(way?: Coming) {
+      if (way) way.missed = true
+      told.left++
+    },
+    /** Notes with which way a stand-in drew what `way` would have. */
+    pair(way: WayToDraw, instead: WayToDraw) {
+      const plain = tell(way)
+      pairs.set(JSON.stringify(plain), { plain, by: JSON.stringify(tell(instead)) })
+    },
     /**
      * Asks for what a file knows, and ends when the card has made what the door waits for. `text`
      * gives a shader by its name there. A few at a time, as the page stands still while more is
@@ -253,6 +268,12 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     ways: (name: (code: string) => string): Ways => ({
       layouts: texts,
       ways: [...used.values()].map(({ plain }) => named(plain, (n) => name(codes[n]))),
+      ...(pairs.size && {
+        pairs: [...pairs.values()].map(({ plain, by }) => [
+          named(plain, (n) => name(codes[n])),
+          [...used.keys()].indexOf(by),
+        ]),
+      }),
     }),
   }
 }
