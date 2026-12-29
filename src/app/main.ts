@@ -1,7 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import { outlook } from '../loading/outlook'
+import { runsEvenly } from './evenly.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
@@ -52,11 +52,6 @@ import { pair } from '../archive/pair'
 import { photoOrbs } from '../archive/photoOrbs'
 import { shell } from './shell'
 import { createStride } from './stride'
-
-declare global {
-  /** Tells the head of the page (tools/startsWith.mjs) that the entrance hangs in pictures, or that none are to come. */
-  var hung: (() => void) | undefined
-}
 
 // Before anybody asks for a card, and before the page takes the computer for a smaller one.
 const log = keepLog(
@@ -486,7 +481,8 @@ function toScene() {
   change('explore')
 }
 bindKeys(keys, {
-  exploring: () => screen === 'explore',
+  // Behind the poster nobody sees where the keys take them.
+  exploring: () => screen === 'explore' && poster.classList.contains('gone'),
   home: () => fly(entrance),
   step(by) {
     if (matched) align(plates.step(by))
@@ -632,7 +628,6 @@ function displayError(text: string) {
   if (failed) return
   failed = true
   draw = undefined
-  round?.leave()
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
@@ -651,36 +646,6 @@ canvas.addEventListener('webglcontextlost', () => {
   save()
   location.reload()
 })
-// Until the scene is there, one looks about in pictures of it and takes the first steps there.
-// Whoever wants to go further waits for the scene.
-const round = called
-  ? undefined
-  : outlook(entrance, open, (x, z) => {
-      Object.assign(view, { x, z })
-      dirty = true
-    })
-// The head of the page holds back what the scene is built from until these pictures hang.
-void Promise.resolve(round?.near).then(() => globalThis.hung?.())
-const looking = () => screen === 'explore' && !matched
-const goes = () =>
-  !looking() ||
-  !!flying ||
-  height !== undefined ||
-  keys.has('e') ||
-  keys.has('q') ||
-  (!!keys.size && !round?.walks())
-// Whether the pictures have held somebody back. From then on they wait for the scene, also in a moment
-// without a key.
-let held = false
-function lookRound() {
-  if (draw || !round) return
-  held ||= goes()
-  const [f, r] = heading()
-  const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
-  round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
-  requestAnimationFrame(lookRound)
-}
-lookRound()
 function open() {
   el('load').hidden = true
   ready = true
@@ -691,38 +656,22 @@ function open() {
 again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
-    const [from, meanwhile] = round
-      ? [{ ...entrance }, { view: () => view, goes, held: () => held }]
-      : matched
-        ? [view, { view: () => view, goes: () => !!matched }]
-        : [view]
-    // The pictures are asked for at the same moment as all that the fair is built from, and on a line that
-    // both share they came after 4 s in place of a half. They are small, so the rest waits for them.
-    if (round) await Promise.race([round.near, new Promise((done) => setTimeout(done, 1500))])
-    const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
-    if (round) {
-      // It changes over once the scene has what is to be seen this way, or somebody wants to go. The
-      // card tells what is missing some pictures late. Whoever still looks as they came waits for
-      // nothing, as the scene was made ready for that. Its last fine steps come as they look.
-      const until = performance.now() + 800
-      const turned = (['x', 'z', 'yaw', 'pitch'] as const).some((k) => view[k] !== entrance[k])
-      // Some metres on another view is in front, whose fine shapes take seconds and come on the way.
-      const walked = Math.hypot(view.x - entrance.x, view.z - entrance.z) > 3
-      const most = walked ? 2 : turned ? 8 : 1
-      for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
-        scene(view, 0)
-        await new Promise(requestAnimationFrame)
-        whole = walked || !turned || scene.clear() ? whole + 1 : 0
-      }
-      round.leave(() => view, usual)
-      // Whoever walks goes on at the same speed.
-      stride.step(1, ...heading(), keys.has('shift'))
-      // The clouds go on from where they stand in the pictures.
-      begun = performance.now()
-    }
+    const meanwhile = matched && { view: () => view, goes: () => !!matched }
+    const scene = await world(canvas, photoOrbs(align), undefined, view, meanwhile)
     draw = scene
     log.event('scene made')
     frame(performance.now())
+    // Nobody is let in before the fair itself moves with them. The first pictures still take long, so
+    // they pass behind the poster.
+    if (!matched)
+      await runsEvenly(async () => {
+        dirty = true
+        // A page that nobody looks at gets no pictures.
+        await Promise.race([
+          new Promise(requestAnimationFrame).then(() => scene.idle()),
+          new Promise((done) => setTimeout(done, 500)),
+        ])
+      })
     open()
   })
   .catch((e) => {
