@@ -3,13 +3,13 @@
 // longer. So the rest of them come as soon as the eye rests.
 
 /** While one moves: so many at most, and so many to a dot of the page. */
-const moving = { dots: 2.4e6, ratio: 1.5 }
+const moving = { dots: 2.1e6, ratio: 1.5 }
 /**
  * The stages: where the card falls behind, as before, and where it has time to spare. In the first the
- * scene is drawn with half as many dots as the picture has. Each holds four samples that lie apart, and
+ * scene is drawn with six tenths of those. Each holds four samples that lie apart, and
  * the picture is made of these (stretched.ts), which looks finer than half the dots do.
  */
-const more = [{ ...moving, drawn: 0.5 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
+const more = [{ ...moving, drawn: 0.6 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
 /** Where it begins. */
 const usual = 1
 /** At rest. As many as a 4K screen has. */
@@ -22,8 +22,14 @@ export function ratioFor(w: number, h: number, screen: number, rests: boolean, s
   const { dots, ratio } = rests ? resting : (more[stage] ?? resting)
   return Math.min(screen, ratio, Math.sqrt(dots / (w * h)))
 }
-/** With how many of its dots the scene is drawn for one of the picture's. */
-export const drawnAt = (stage: number) => (more[stage] as { drawn?: number })?.drawn ?? 1
+/**
+ * With how many dots the scene is drawn for each of the picture's while one moves, by area. The
+ * picture has all dots of the screen, as at rest, so nothing gets coarser when one sets off.
+ */
+export function drawnAt(stage: number, w: number, h: number, screen: number) {
+  const { drawn = 1 } = (more[stage] ?? {}) as { drawn?: number }
+  return Math.min(1, drawn * (ratioFor(w, h, screen, false, stage) / ratioFor(w, h, screen, true)) ** 2)
+}
 /**
  * Follows an eye by its numbers, once a picture. Tells whether it rests, and whether it soon may.
  * Whoever `pushes` on doesn't rest, even if a wall holds them.

@@ -1,5 +1,6 @@
 // Large pictures on their way to the card, a part a frame.
 import * as T from 'three'
+import { makeRoom } from './emptyRoom.ts'
 import type { Plain } from './halved.ts'
 
 /**
@@ -59,7 +60,8 @@ export function carrier(renderer: T.WebGLRenderer) {
     const target = new T.WebGLRenderTarget(width, height, {
       colorSpace: T.SRGBColorSpace,
       minFilter: T.LinearMipmapLinearFilter,
-      generateMipmaps: true,
+      // By hand below. three.js would do it twice, first before anything is drawn.
+      generateMipmaps: false,
       depthBuffer: false,
     })
     const [bound, face, size] = [
@@ -71,6 +73,8 @@ export function carrier(renderer: T.WebGLRenderer) {
     renderer.setRenderTarget(target)
     renderer.render(sheet, eye)
     renderer.setRenderTarget(bound, face, size)
+    state.bindTexture(gl.TEXTURE_2D, cardOf(target.texture))
+    gl.generateMipmap(gl.TEXTURE_2D)
     sheet.material.uniforms.plain.value = null
     return target
   }
@@ -85,7 +89,7 @@ export function carrier(renderer: T.WebGLRenderer) {
     }
     plain.source.dataReady = false
     plain.needsUpdate = true
-    renderer.initTexture(plain)
+    makeRoom(renderer, plain)
     const { width, height } = image
     return { image, width, height, colour, row: 0, plain }
   }

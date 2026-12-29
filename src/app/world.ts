@@ -978,8 +978,8 @@ export async function world(
         ? 1
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
-          : ratioFor(w, h, devicePixelRatio, still, stage)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage)
+          : ratioFor(w, h, devicePixelRatio, true)
+    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
