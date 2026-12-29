@@ -269,7 +269,9 @@ export const aroundGLSL = `
   }
   // How far in front of the mirror's eye the first thing at this place of its picture is.
   float mirrorDeep(vec2 u,int i,vec2 grain){
-    return textureLod(around,mirrorPart[i].xy+clamp(u*mirrorPart[i].zw,grain,mirrorPart[i].zw-grain),0.).a;
+    // Not a mean of its neighbours: between a pillar and what is far behind it lies nothing halfway, and
+    // rays that met it there gave the pillar teeth.
+    return texelFetch(around,ivec2((mirrorPart[i].xy+clamp(u*mirrorPart[i].zw,grain,mirrorPart[i].zw-grain))*.5/grain),0).a;
   }
   // What the true mirror of this pool shows, and how much of it counts. It ends where nobody had looked.
   // The way that level water would send the ray is followed until it goes behind something.
@@ -291,7 +293,7 @@ export const aroundGLSL = `
         vec2 first=from.xy/from.w*.5+.5,last=away.xy/away.w*.5+.5;
         vec4 flat14=from+14.*away;
         // Dots between the two.
-        float apart=length((last-first)*mirrorPart[i].zw*size),many=clamp(ceil(apart*.4),1.,32.),near=1./from.w;
+        float apart=length((last-first)*mirrorPart[i].zw*size),many=clamp(ceil(apart),1.,32.),near=1./from.w;
         float before=0.,beside=1.,met=-1.;
         bool hidden=false;
         for(int k=1;k<=32;k++){
