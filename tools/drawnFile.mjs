@@ -1,20 +1,23 @@
-import { gzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { drawnOf, standing, writeDrawn } from '../src/marquetry/drawn.ts'
+import { drawnOf, standing } from '../src/marquetry/drawn.ts'
 import { reader, readPieces, ready } from '../src/marquetry/file.ts'
+import { writeTogether } from './togetherFile.mjs'
 
 await Promise.all([ready, MeshoptEncoder.ready])
 
-/** Count this up when files made by it from the same list are other ones. */
+/**
+ * Count this up when files made by it from the same list are other ones. Those that stand at the shapes'
+ * home from before `writeTogether` are larger, but the page reads both, so they need not be sent anew.
+ */
 export const form = 1
 
 // The first picture is so many times rougher than the full one, or more where it would take longer
 // than most of a second on a line of 100 Mbit/s.
 const rough = 4,
-  firstBytes = 9e6
+  firstBytes = 6.4e6
 // What a vertex and a triangle take in such a file, about.
 export const bytesOf = ({ vertices, count, stride }, i) =>
-  (8.5 * vertices[i] * stride) / 32 + 0.19 * count[i]
+  (6 * vertices[i] * stride) / 32 + 0.19 * count[i]
 
 /**
  * Whether a shape that comes roughly first and then as `then` sends more than a third as much twice as
@@ -105,5 +108,5 @@ export async function drawnFile(library, steps, shown = []) {
     }
   }
   lots.sort((a, b) => a.order - b.order || b.by - a.by)
-  return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
+  return writeTogether(lots)
 }

@@ -94,7 +94,9 @@ export const firstMark = () =>
     [
       'src/marquetry/chooser.ts',
       'src/marquetry/drawn.ts',
+      'src/marquetry/once.ts',
       'tools/drawnFile.mjs',
+      'tools/togetherFile.mjs',
       'tools/door.mjs',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
