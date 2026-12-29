@@ -386,7 +386,7 @@ export function valleyPlants() {
     conifer(x, z, w, h, earth(x, z))
   const low = (x: number, z: number) => earth(x, z) - 0.02
   // A broad low clump of bamboo on the rocks of the fall.
-  grow('lowBamboo', [{ x: -216.2, y: -1.62, z: -160.35, size: 1.02, turn: 0.4 }])
+  grow('lowBamboo', [{ x: -216.2, y: -1.62, z: -160.35, size: 1.08, turn: 0.4 }])
   // Arching tufts by the bow of the boat and at the foot of the gangway, a few irises among them.
   grow(
     'archedSwords',
@@ -413,9 +413,9 @@ export function valleyPlants() {
   grow(
     'spottedLaurel',
     [
-      [-214.75, -159.25, 0.95],
-      [-214.25, -159.2, 1.12],
-      [-213.85, -159.35, 0.95],
+      [-214.62, -159.25, 0.86],
+      [-214.28, -159.15, 1.12],
+      [-213.95, -159.3, 0.9],
     ].map(([x, z, size]) => ({
       x,
       y: lower.level + 0.02,
@@ -525,15 +525,15 @@ export function valleyPlants() {
   }
   const along = (n: number, from: number, to: number, deep: number) =>
     Array.from({ length: n }, (_, i) => bed(from + ((to - from) * (i + r())) / n, deep * r()))
+  // The pink heads stand loose and scattered, most of them by the gangway.
   grow(
-    'rhododendron',
-    [...along(12, 0, 0.42, 0.75), ...along(4, 0.45, 1, 0.8)].map(([x, z], i) => ({
+    'pinkHeads',
+    [...along(15, 0, 0.36, 0.7), ...along(9, 0.36, 0.8, 0.9)].map(([x, z], i) => ({
       x,
-      y: low(x, z) + (i < 12 ? 0.16 : 0),
+      y: low(x, z),
       z,
-      size: (i < 12 ? 0.54 : 0.46) + 0.24 * r(),
+      size: (i < 15 ? 0.95 : 0.8) + 0.3 * r(),
       turn: 6.3 * r(),
-      colour: [0x9d7d88, 0xa98d95, 0x8c6a78][i % 3],
     })),
   )
   for (const [x, z] of along(17, 0.2, 1, 0.8))

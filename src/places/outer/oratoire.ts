@@ -51,21 +51,22 @@ export function oratoire() {
 // .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
-  f.divide('oak', 0.45)
+  f.divide('oak', 0.24)
   const step = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)))
   for (let i = 0; i < oak.count; i++) {
     const [x, y, z] = oak.p.subarray(3 * i, 3 * i + 3)
     const u = x * 1.31 + z * 1.13 + 60
     const broad = step(0.36, 0.64, cloud(u * 0.9, y * 0.7 + 4)),
-      run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
+      run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.6 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
-      bark = step(0.52, 0.62, cloud(u * 6.1 + 3, y * 5.3 + 31))
-    // What is darker is browner too: rests of bark, not soot.
-    const brown = 0.3 * broad + 0.4 * run + 0.75 * bark
-    const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (1.05 - 0.05 * grey)
+      bark = step(0.52, 0.62, cloud(u * 5.1 + 3, y * 2.1 + 31))
+    // What is darker is browner too: rests of bark, not soot. The beams stay darker than the logs.
+    const brown = 0.42 * broad + 0.34 * run + 0.4 * bark
+    const k =
+      (1.14 - 0.62 * brown - 0.16 * step(1.1, 0.62, y)) * (1 - 0.2 * step(head - 0.08, head + 0.05, y))
+    oak.c[3 * i] *= k * (1.07 - 0.07 * grey)
     oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.06 * brown)
-    oak.c[3 * i + 2] *= k * (0.85 + 0.12 * grey - 0.2 * brown)
+    oak.c[3 * i + 2] *= k * (0.82 + 0.13 * grey - 0.22 * brown)
   }
 }
 
@@ -247,13 +248,14 @@ function bay(f: Form, a: P, b: P) {
   const w = Math.hypot(dx, dz) - 0.2
   f.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, (Math.atan2(dz, dx) * 180) / Math.PI, () => {
     const [rail, top] = [1.8, head - 0.02]
-    // Nearly black by day, before a room without lamps (A47139).
-    f.use('glass', 0x0d1013)
+    // Nearly black by day, before a room without lamps (A47139). Small old panes, each a little askew, are dull
+    // from afar, so they don't mirror the trees as one sheet would.
+    f.use('metal', 0x0c0f14)
     f.quad([-w / 2, rail, -0.01], [w / 2, rail, -0.01], [w / 2, top, -0.01], [-w / 2, top, -0.01])
     f.at(0, 0, -0.0095, 0, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
     // The same leads from within, where the open door shows them.
     f.at(0, 0, -0.0125, 180, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
-    f.use('glass', 0x14181b)
+    f.use('metal', 0x101418)
     f.quad([w / 2, rail, -0.012], [-w / 2, rail, -0.012], [-w / 2, top, -0.012], [w / 2, top, -0.012])
     f.board([1, 0, 0], () => {
       f.use('oak', honey, f.vary(0.08))
@@ -293,8 +295,8 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
     f.quad([a[0] - p, a[1] - q, 0], [b[0] - p, b[1] - q, 0], B, A)
     f.quad(A, B, [b[0] + p, b[1] + q, 0], [a[0] + p, a[1] + q, 0])
   }
-  // Old lead: it hardly shows in the shade and turns pale where the sun touches it (A47139).
-  f.use('metal', 0x34383a)
+  // Old lead, a pale net on the dark, brightest where the sun touches it (A47139).
+  f.use('metal', 0x8b9191)
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
       if (i < nx) lead(knots[j][i], knots[j][i + 1])
