@@ -1,4 +1,4 @@
-import { CatmullRomCurve3, Vector3 } from 'three'
+import { CatmullRomCurve3, MathUtils, Vector3 } from 'three'
 import { bankHeight } from '../../ground/bank.ts'
 import type { Move, Solid } from './solid.ts'
 
@@ -124,3 +124,5 @@ export const moves: Record<string, Move> = {
 }
 // Top of the hanging signs of the terrace. Their boards and their letters both use it.
 export const bannerTop = 7.33
+// Their lower edge, measured from that top: level at both ends, with a belly between.
+export const bannerFoot = (x: number) => -0.49 + 0.17 * MathUtils.smoothstep(Math.abs(x), 0.1, 0.95)
