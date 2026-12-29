@@ -119,3 +119,5 @@ The Mac mini's lists showed shapes 5 to 30 m from the eye without a single step 
 | all that the list names                        | 13.9 s | 7.9 s |
 
 The Mac mini has not timed it yet. It draws 25 to 60 pictures a second, so it gains less than that.
+
+whole-5, with the blades but the small shares, was timed meanwhile: Moser all right after 10.4 and 11.6 s, the live way 7.5. Its second look came at .85 s, when little of the list was on the card, and a new list drops what is left of the one before. Now it waits until the list is in.

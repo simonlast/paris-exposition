@@ -1649,7 +1649,12 @@ export async function world(
     if ((awaited && !awaited.there) || !(joined.told()?.missed || probe?.seenThrough)) return
     looking = true
     try {
-      if (nearest(knownPlaces, v)) await library.free()
+      // Another list takes the place of the one before it, and what of that isn't on the card yet would be
+      // read a second time.
+      if (nearest(knownPlaces, v)) {
+        await library.free()
+        if (joined.store()?.arrives()) return
+      }
       const list = here === last ? await joined.foresee() : undefined
       if (here !== last || !list) return
       seenFrom = here
