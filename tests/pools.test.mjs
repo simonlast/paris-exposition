@@ -28,7 +28,7 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     pools = poolPictures(scene)
   eye.position.set(6, 1.6, 6)
   eye.lookAt(0, 0, 0)
-  const look = (full, step = 0) => {
+  const look = (full, step = 0, still = false) => {
     eye.position.x += step
     eye.updateMatrixWorld()
     frustum.setFromProjectionMatrix(
@@ -40,7 +40,7 @@ test('Who stands by a pool has its picture at the first step, also once somethin
       eye,
       frustum,
       light: 'day',
-      still: false,
+      still,
       busy: false,
       full,
       hidden: () => false,
@@ -74,6 +74,11 @@ test('Who stands by a pool has its picture at the first step, also once somethin
   look(false, 0.01)
   assert.equal(mirrorShown.value, 1)
   assert.equal(mirrorMoved.value, 1)
+  // A photograph has its own, at once, and gives the walk back what it had.
+  look(false, 0, true)
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(mirrorMoved.value, 0)
+  look(false, 0.01)
   // A leap leaves it behind.
   for (let i = 0; i < 6; i++) look(false, i ? 0.01 : 3)
   assert.ok(mirrorShown.value < 1)
