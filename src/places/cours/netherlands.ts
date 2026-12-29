@@ -15,7 +15,9 @@ import { dice } from '../../kit/southKit.ts'
 export const clay = 0x876f5f
 const deepClay = 0x84654c
 const paleClay = 0xc8b798
-// Read off A45414S beside the white stone of the figures, and again on the sunlit gable.
+// Hue read off A45414S (red over green, linear: gable 1.45, low wall 1.65; 0xae8868 drew 1.40 and 1.42).
+// Beside its white figures the plate's gable is about a third darker than that drew; this goes part of
+// the way, set by eye, because the plate may have burnt out the white.
 const rosy = 0xa37a5c
 const white = 0xdedcd2
 export const slate = 0x5c6a80
