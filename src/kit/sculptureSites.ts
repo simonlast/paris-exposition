@@ -107,8 +107,8 @@ export const stuffs = {
   },
   // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
   coated: {
-    colour: 0xc9c4b7,
-    bloom: 0xd0cbbf,
+    colour: 0xcbc7c0,
+    bloom: 0xd2cec7,
     hollow: 0x8f8878,
     roughness: 0.88,
     metalness: 0,
@@ -618,6 +618,9 @@ export type Site = {
 export const toned = new Set<string>([
   // Dust in the hollows, from its own shape (tools/sculpture/washed.py): our sun only grazes it.
   'alpes-grapes',
+  'bernard-round-left',
+  'bernard-round-middle',
+  'bernard-round-right',
   'bernard-left',
   'bernard-middle',
   'bernard-right',

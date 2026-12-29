@@ -440,41 +440,41 @@
     }
   },
   "bernard-round-left": {
-    "shape": "38f3e25fa138f922",
+    "shape": "58f0e09ac019a019",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the standing woman's chest is flat with a hard ledge below it, and the neighbour's raised hands have no fingers",
-    "date": "2026-12-23",
+    "worst": "judged beside A45579S: every figure on its place; the shadow under the cornice is broken into steps, and the faces are softer than the marble",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "f9b3121f75eb5499",
-      "bad": 4.5
+      "shape": "38f3e25fa138f922",
+      "bad": 4
     },
     "relief": true
   },
   "bernard-round-middle": {
-    "shape": "8a9f31419f9e1277",
+    "shape": "d6f25f4626eac764",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "15: the cymbal player's face is broken by gouges round eye and mouth, and the winged dancer's body is flat",
-    "date": "2026-12-23",
+    "bad": 2.5,
+    "worst": "judged beside A45579S: the skirt of the winged dancer is lumpy like rock, and the raised child is cut at the panel edge",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "075e6a912638639e",
-      "bad": 3.5
+      "shape": "8a9f31419f9e1277",
+      "bad": 4
     },
     "relief": true
   },
   "bernard-round-right": {
-    "shape": "3b57700d1c377758",
+    "shape": "bd74754fc2f8a483",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "14: the second dancer's eye is a dark hole and her far hand a mitten, the women behind have scarred chests, the children are melted",
-    "date": "2026-12-23",
+    "worst": "judged beside A45579S: heads look blotchy from far below, and the end of the panel is inferred",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "a80023b4d17b93ec",
-      "bad": 3.5
+      "shape": "3b57700d1c377758",
+      "bad": 4
     },
     "relief": true
   },
