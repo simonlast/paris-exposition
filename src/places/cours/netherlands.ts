@@ -15,8 +15,10 @@ import { dice } from '../../kit/southKit.ts'
 export const clay = 0x876f5f
 const deepClay = 0x84654c
 const paleClay = 0xc8b798
-// Read off A45414S beside the white stone of the figures.
-const rosy = 0xae8868
+// Hue read off A45414S (red over green, linear: gable 1.45, low wall 1.65; 0xae8868 drew 1.40 and 1.42).
+// Beside its white figures the plate's gable is about a third darker than that drew; this goes part of
+// the way, set by eye, because the plate may have burnt out the white.
+const rosy = 0xa37a5c
 const white = 0xdedcd2
 export const slate = 0x5c6a80
 // Dark slates without a blue cast, by A45546 and A45545.
@@ -273,8 +275,9 @@ function walls(f: Form) {
   f.use('stone', 0x8d8f90)
   f.box(0, 0.02, porch.out / 2 - 0.05, 2 * porch.clear + 0.1, floor - 0.012, porch.out + 0.1)
   // Row of stamped slabs of glass on the projecting front, each row lapping
-  // the one below, with an ochre bar at every joint.
-  const rows = 7,
+  // the one below. Two thin ochre laths run along every joint, with a dark gap under them. Nine rows of
+  // 29 cm, by their lines in A45545 and A45546, which agree to 3 cm.
+  const rows = 9,
     h = (box.top - box.low) / rows
   const joints = [
     -3.98, -3.5, -3.01, -2.52, -2.02, -1.5, -1, -0.5, 0, 0.5, 1, 1.45, 1.93, 2.42, 2.93, 3.45, 3.98,
@@ -292,8 +295,8 @@ function walls(f: Form) {
         [b - 0.004, y + h - 0.008, out],
         [a + 0.004, y + h - 0.008, out],
       )
-      f.use('metal', 0x6b7280)
-      f.box(b, y + 0.006, out, 0.013, h - 0.006, 0.012)
+      f.use('metal', 0x8b929c)
+      f.box(b, y + 0.012, out + 0.003, 0.006, h - 0.02, 0.012)
     }
     for (const [a, b] of y < 2.9
       ? [
@@ -302,9 +305,9 @@ function walls(f: Form) {
         ]
       : [[-3.99, 3.99]]) {
       f.use('metal', ochre)
-      f.box((a + b) / 2, y - 0.004, out + 0.012, b - a, 0.017, 0.03)
-      f.use('metal', 0x39424f)
-      f.box((a + b) / 2, y + 0.007, out + 0.008, b - a, 0.01, 0.026)
+      for (const up of [-0.006, 0.02]) f.box((a + b) / 2, y + up, out + 0.014, b - a, 0.011, 0.03)
+      f.use('metal', 0x2b2f38)
+      f.box((a + b) / 2, y - 0.018, out + 0.004, b - a, 0.05, 0.03)
     }
     for (const s of [-1, 1]) {
       f.use('tile', slab, 0.9)
@@ -425,13 +428,15 @@ function porch(f: Form) {
   capitals(f, 'PAYSBAS', -1.0 + board.pitch, floor + 2.222, out - 0.012, board)
 }
 
-const bleached = [0xbfa488, 0xc3a787, 0xbc9f85, 0xc4a98b, 0xbba38c, 0xc0a184]
+// On A45546 the roof is red over green 1.39 and red over blue 1.93, linear, nearly as light as the eave.
+const bleached = [0xcfaa8c, 0xd4ad8b, 0xcca589, 0xd5af8f, 0xcba990, 0xd1a788]
 // Rain and dust shade a big roof in soft clouds, a few metres wide.
 const cloud = (across: number, course: number) =>
   1 + 0.045 * Math.sin(1.3 * across + 0.21 * course) + 0.04 * Math.sin(0.55 * across - 0.13 * course + 2)
 type Ring = { x: number; z: number; y: number }
-// Flat clay tiles in level courses round three sides, each lapping the next.
-function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) {
+// Flat clay tiles in level courses round three sides, each lapping the next. The courses repeat
+// every 10.5 cm and the joints every 16.7 cm, by the beat of their lines in A45545 and A45546.
+function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.105) {
   const fine = 400
   let length = 0
   const run = [0]
@@ -448,7 +453,7 @@ function tiles(f: Form, ring: (t: number) => Ring, back: number, pitch = 0.118) 
     if (i < 1) i = 1
     return ring((i - 1 + (s - run[i - 1]) / (run[i] - run[i - 1] || 1)) / fine)
   }
-  const wide = 0.185
+  const wide = 0.167
   const roll = dice(67)
   for (let k = 0; k < n; k++) {
     const a = at(k),
@@ -577,9 +582,9 @@ function roof(f: Form) {
     f.tube(
       Array.from({ length: 25 }, (_, i): XYZ => {
         const [k, y] = curve(i / 24)
-        return [s * (half - 0.115 - 2.23 * k), y - 0.012, out - 0.115 - 1.98 * k]
+        return [s * (half - 0.11 - 2.23 * k), y - 0.012, out - 0.11 - 1.98 * k]
       }),
-      0.034,
+      0.024,
       6,
     )
   // White fascia round three sides and the boarded soffit.
@@ -595,8 +600,9 @@ function roof(f: Form) {
   f.use('zinc', 0x8d8a80)
   f.box(0, top - 0.02, out - 0.1, 2 * half - 0.02, 0.02, 0.2)
   for (const s of [-1, 1]) f.box(s * (half - 0.1), top - 0.02, (out + back) / 2, 0.2, 0.02, long)
-  // Lamps in cobalt holders hang in a row under the eaves.
-  for (let i = 0; i < 17; i++) lamp(f, -4 + i * 0.5, low + 0.03, 1.3, 0)
+  // Lamps in cobalt holders hang in a row under the eaves and shine on the slabs. Fifteen of them,
+  // sighted in A45545 and A45546.
+  for (let i = 0; i < 15; i++) lamp(f, -3.48 + i * 0.497, low + 0.03, 1.54, 0)
   for (const s of [-1, 1]) for (let i = 0; i < 20; i++) lamp(f, s * 4.95, low + 0.03, 0.2 - i * 0.5, s)
   // End of the roof towards the gable, hung with the same clay.
   f.use('brick', 0x7f6153)
@@ -612,7 +618,7 @@ function roof(f: Form) {
         [-3.18, 10.2],
         [3.18, 10.2],
         [3.18, 10.43],
-        [0, 11.7],
+        [0, 11.92],
         [-3.18, 10.43],
       ],
       -0.02,
@@ -624,15 +630,21 @@ function roof(f: Form) {
   const X = 3.14,
     Z = 0.78
   f.use('plaster', white)
-  f.box(0, 9.45, Z - 0.03, 2 * X, 0.16, 0.07, 0.006)
-  for (const s of [-1, 1])
-    f.box(s * (X - 0.03), 9.45, (Z + back) / 2 - 0.03, 0.07, 0.16, Z - back, 0.006)
+  // Two bands, the upper one a hand further out (A45545, A45546).
+  for (const [low, high, d] of [
+    [9.47, 0.14, 0.06],
+    [9.61, 0.145, 0],
+  ]) {
+    f.box(0, low, Z - d - 0.035, 2 * (X + 0.035 - d), high, 0.07, 0.006)
+    for (const s of [-1, 1])
+      f.box(s * (X - d), low, (Z + back) / 2 - 0.035, 0.07, high, Z - back - 0.07, 0.006)
+  }
   f.use('zinc', 0x6e7678)
   f.box(0, 9.47, (Z + back) / 2, 2 * X - 0.1, 0.02, Z - back - 0.1)
   f.use('wood', 0xb07a52)
-  for (let i = 0; i < 7; i++) f.box(-2.62 + i * 0.873, 9.6, Z - 0.05, 0.13, 0.1, 0.16, 0.004)
+  for (let i = 0; i < 7; i++) f.box(-2.62 + i * 0.873, 9.7, Z - 0.05, 0.14, 0.13, 0.17, 0.004)
   for (const s of [-1, 1])
-    for (let i = 0; i < 11; i++) f.box(s * (X - 0.05), 9.6, Z - 0.7 - i * 0.9, 0.16, 0.1, 0.13, 0.004)
+    for (let i = 0; i < 11; i++) f.box(s * (X - 0.05), 9.7, Z - 0.7 - i * 0.9, 0.17, 0.13, 0.14, 0.004)
   const inner = 0.42
   f.use('glass', 0x7d8b98)
   f.quad(
@@ -658,14 +670,16 @@ function roof(f: Form) {
     f.box(-X + inner + (i * 2 * (X - inner)) / 10, 9.48, Z - inner, 0.03, 0.54, 0.03)
   for (const s of [-1, 1])
     for (let i = 1; i <= 18; i++) f.box(s * (X - inner), 9.48, Z - inner - i * 0.53, 0.03, 0.54, 0.03)
-  // The cap leans out over it. Tiles hang on its edge too.
-  const e = { x: 3.2, z: 0.85, y: 10.2 }
-  f.use('plaster', 0xa9aca8)
+  // The cap leans out over it and hides the glass from below. Tiles hang on its edge too. Edge
+  // and ridge were sighted from both corners.
+  const e = { x: 3.2, z: 0.8, y: 10.15 }
+  const sill = 9.9
+  f.use('plaster', 0x716a61)
   const [i, j] = [X - inner, Z - inner]
-  f.quad([-i, 10.02, j], [i, 10.02, j], [e.x, e.y, e.z], [-e.x, e.y, e.z])
-  f.quad([i, 10.02, j], [i, 10.02, back], [e.x, e.y, back], [e.x, e.y, e.z])
-  f.quad([-i, 10.02, back], [-i, 10.02, j], [-e.x, e.y, e.z], [-e.x, e.y, back])
-  const ridge = { y: 11.72, z: -2.3 }
+  f.quad([-i, sill, j], [i, sill, j], [e.x, e.y, e.z], [-e.x, e.y, e.z])
+  f.quad([i, sill, j], [i, sill, back], [e.x, e.y, back], [e.x, e.y, e.z])
+  f.quad([-i, sill, back], [-i, sill, j], [-e.x, e.y, e.z], [-e.x, e.y, back])
+  const ridge = { y: 11.95, z: -1.95 }
   tiles(
     f,
     (t) =>
@@ -677,7 +691,7 @@ function roof(f: Form) {
             y: e.y + 0.24 + ((ridge.y - e.y - 0.24) * (t - 0.07)) / 0.93,
           },
     back,
-    0.12,
+    0.105,
   )
   f.use('stone', 0x94675a)
   for (let k = 0; k < 24; k++) {
@@ -696,7 +710,7 @@ function roof(f: Form) {
 }
 function lamp(f: Form, x: number, y: number, z: number, side: number) {
   f.use('metal', cobalt)
-  const [dx, dz] = side ? [side * 0.1, 0] : [0, 0.1]
+  const [dx, dz] = side ? [-side * 0.1, 0] : [0, -0.1]
   f.box(x, y - 0.045, z, side ? 0.26 : 0.09, 0.05, side ? 0.09 : 0.26, 0.006)
   f.tube(
     [

@@ -286,7 +286,7 @@ function roofs(f: Form) {
         [wall.east - 0.1, r.south],
         [r.east, r.south],
         [r.east, r.north],
-        [wall.east - 0.1, r.north],
+        [wall.east - 0.1, r.inner],
       ],
       r.under,
       r.top,
@@ -301,7 +301,7 @@ function roofs(f: Form) {
         [wall.east, r.south - 0.004],
         [r.east - 0.004, r.south - 0.004],
         [r.east - 0.004, r.north + 0.004],
-        [wall.east, r.north + 0.004],
+        [wall.east, r.inner + 0.004],
       ],
       r.under - 0.004,
       r.under + 0.004,
@@ -309,7 +309,7 @@ function roofs(f: Form) {
   eaves(f, [porch.east, wall.south], [porch.east, porch.north], low.under)
   eaves(f, [porch.east, porch.north], [wall.east - 0.13, porch.in], low.under)
   eaves(f, [wall.east + 0.05, wall.south], [porch.east, wall.south], low.under)
-  eaves(f, [high.east - 0.42, wall.south], [high.east - 0.42, high.north + 0.45], high.under)
+  eaves(f, [high.east - 0.42, wall.south], [high.east - 0.42, high.north], high.under)
   eaves(f, [wall.east + 0.05, wall.south], [high.east - 0.42, wall.south], high.under)
 }
 function eaves(f: Form, a: P, b: P, y: number) {

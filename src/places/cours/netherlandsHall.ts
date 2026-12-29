@@ -320,18 +320,18 @@ export function dutchWindows() {
         lit: 0.7,
       },
     )
-    // Seen from the garden the glass is pale and the leads are dark.
+    // Seen from the garden the glass is dark and the leads are pale: a dense net of small pieces,
+    // taken one by one from A45414S by tools/dutch_outside_glass.py. It is far finer than the
+    // chalk designs show, and the two are not reconciled.
+    const [o, O] = row ? [0, 0.5] : [0.5, 1]
     paper(
-      'holland-windows',
+      'holland-outside',
       [b, low, 0, a, low, 0, a, top, 0, b, top, 0].map((q, i) =>
         i % 3 === 1 ? q + y : i % 3 ? back + 0.03 : q,
       ),
-      [1, v, 0, v, 0, V, 1, V],
+      [0, o, 1, o, 1, O, 0, O],
       [0, 1, 2, 0, 2, 3],
-      {
-        tone: 0x7c8088,
-        lit: -0.75,
-      },
+      { tone: 0x5e5f5e },
     )
   }
 }

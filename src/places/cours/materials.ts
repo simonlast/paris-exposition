@@ -108,25 +108,41 @@ const shades = `
     }
     diffuseColor.rgb=mix(fired,lime,joint);
     // Dutch brick, laid by hand: two stretchers and a header, half a repeat on in every other
-    // course, in pale flush mortar, with a thin shade under each brick and a hole here and there
-    // (A45414S).
+    // course, in pale mortar, with a thin shade under each brick and a hole here and there (A45414S
+    // at full size).
     if(tone.x<0.){
-      float along=vMapUv.x/.56+.5*mod(row,2.)+.012*sin(row*12.9898),run=fract(along)*.56;
-      float which=step(.225,run)+step(.45,run),long_=which>1.5?.11:.225;
-      vec2 own=vec2(floor(along)*3.+which,row),in_=vec2(run-which*.225,part.y*.055);
+      // No course runs quite level and no two bricks are of one length.
+      vec2 hand=vMapUv+vec2(.003*sin(vMapUv.y*60.+vMapUv.x*5.),
+        .0014*(sin(vMapUv.x*5.+vMapUv.y*3.7)+sin(vMapUv.x*11.7-vMapUv.y*5.3+1.7)+.3*sin(vMapUv.x*31.+vMapUv.y*9.)));
+      row=floor(hand.y/.055);
+      float along=hand.x/.56+.5*mod(row,2.)+.012*sin(row*12.9898)+.02*sin(row*7.3+1.),
+        run=fract(along)*.56,third=floor(along)*3.;
+      vec4 ends=vec4(0.,.225,.45,.56)+.05*(fract(sin((third+vec4(0.,1.,2.,3.))*91.7+row*47.3)*43758.5453)-.5);
+      float which=-1.;
+      vec2 span_=vec2(ends.x-.11,ends.x);
+      if(run>=ends.w){ which=3.; span_=vec2(ends.w,ends.w+.225); }
+      else if(run>=ends.z){ which=2.; span_=ends.zw; }
+      else if(run>=ends.y){ which=1.; span_=ends.yz; }
+      else if(run>=ends.x){ which=0.; span_=ends.xy; }
+      float long_=span_.y-span_.x;
+      vec2 own=vec2(third+which,row),in_=vec2(run-span_.x,fract(hand.y/.055)*.055);
       kiln=mix(vec4(.5),fract(sin(vec4(dot(own,vec2(127.1,311.7)),dot(own,vec2(269.5,183.3)),
         dot(own,vec2(419.2,371.9)),dot(own,vec2(71.7,157.3))))*vec4(43758.5453,22578.1459,19642.349,31471.71)),near);
       float far=smoothstep(.018,.045,wide);
-      vec2 side=min(in_,vec2(long_,.055)-in_)+.02*rough.x-.0015*kiln.zy;
-      float inner=.014-length(max(.014-side,0.));
-      joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,inner),.24,far);
-      float shade=mix((1.-smoothstep(.002,.004+.5*wide,abs(in_.y-.0085)))*clamp(.6+6.*rough.x+.6*(kiln.z-.5),0.,1.),.12,far);
-      vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.011);
-      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(.93,fract(kiln.w*7.3+kiln.x*3.1))*near;
-      fired=dye*(.68+.26*kiln.x)*mix(vec3(.97,.95,1.1),vec3(1.07,1.,.85),kiln.y)*(1.+1.8*rough.x);
-      fired*=mix(1.,.82,smoothstep(.88,.98,kiln.w)*near);
-      // The paint comes in after this, and the mortar has none of it.
-      diffuseColor.rgb=mix(fired,vec3(.44,.375,.295)/max(vColor.rgb,.04),joint*.88)*(1.-.4*shade)*mix(vec3(1.),vec3(.3,.22,.15),hole);
+      vec2 side=min(in_,vec2(long_,.055)-in_)+.024*rough.x-vec2(.004,.0035)*kiln.zy;
+      float inner=.016-length(max(.016-side,0.));
+      joint=mix(1.-smoothstep(.003-.5*wide,.0065+.5*wide,inner),.24,far);
+      // The light comes from the upper left on most plates: a thin shade below and to the right.
+      vec2 rim=1.-smoothstep(vec2(.002),vec2(.004+.5*wide),abs(vec2(long_-in_.x-.007,in_.y-.007)));
+      float shade=mix(max(.7*rim.x,rim.y)*clamp(.45+6.*rough.x+1.1*(kiln.z-.5),0.,1.),.13,far);
+      vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.014);
+      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(1.-.2*smoothstep(.3,.5,texture2D(weather,vMapUv*.23).r),fract(kiln.w*7.3+kiln.x*3.1))*near;
+      vec3 bond=vec3(.47,.39,.28)*(1.+1.4*rough.x);
+      fired=dye*(.68+.24*kiln.x)*mix(vec3(1.02,.86,.87),vec3(1.09,.93,.66),kiln.y)*(1.+2.2*rough.x);
+      fired*=mix(1.,.8,smoothstep(.86,.98,kiln.w)*near);
+      // The paint comes in after this, and the mortar has none of it. Some was wiped over the bricks.
+      float wiped=max(joint*.82,.3*smoothstep(.55,1.,kiln.z)*near);
+      diffuseColor.rgb=mix(fired,bond/max(vColor.rgb,.04),wiped)*(1.-.68*shade)*mix(vec3(1.),vec3(.3,.2,.12),hole);
     }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
@@ -466,10 +482,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.75, 0.48], relief: 1.15 },
     { roughness: 0.95 },
   )
-  // Roughcast flicked from a machine in even clots of 2 cm, close together, as on the Maison de
-  // Tous (A45438).
+  // Roughcast flicked from a machine in even clots of 1 to 2 cm, close together, as on the Maison de
+  // Tous (A45438, A47995).
   const tyrol = finish(
-    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.75, 0.46], relief: 1.5 },
+    { kind: 'thrown', map: pebbled, scale: [3.3, 3.3], tone: [0.75, 0.46], relief: 1.25 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.

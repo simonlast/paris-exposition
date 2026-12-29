@@ -4,6 +4,9 @@
 // not the grown ones of the avenue.
 // A47107 looks straight across the place at 7.5 and finds no tree there.
 // As [x, z, height of the stem, height of the crown above it, radius of the foot, turn, width].
+// The two behind the Maison de Tous are full grown in A47995, over its roof. Their height, width,
+// turn and form were searched until their leaves cover what is dark there. A47106S has their shade
+// on the river wall.
 const row = [
   [0.84, 6.3, 2.95, 6.1, 0.125, 0.9, 0.62],
   [-3.65, 7.05, 3.5, 8.4, 0.135, 2.8, 0.6],
@@ -11,8 +14,8 @@ const row = [
   [17.2, 6.6, 3.2, 7.4, 0.13, 0.9, 0.56],
   [-8.2, 7.0, 3.7, 7.8, 0.13, 1.9, 0.58],
   [-13.0, 6.6, 3.8, 8.6, 0.14, 3.6, 0.6],
-  [-17.6, 7.4, 4.6, 7.2, 0.135, 0.5, 0.52],
-  [-22.4, 7.6, 4.2, 8.0, 0.14, 2.2, 0.55],
+  [-17.6, 7.4, 4.6, 9.27, 0.17, 3.349, 0.688, 'high'],
+  [-22.4, 7.6, 4.2, 14.48, 0.21, 5.225, 1.038, 'round'],
   [-27.2, 6.6, 3.4, 8.2, 0.135, 4.0, 0.62],
   [-32.1, 6.9, 3.6, 7.6, 0.13, 5.8, 0.64],
   [-37.0, 7.2, 3.3, 8.6, 0.14, 1.2, 0.62],
@@ -48,11 +51,12 @@ export const stems = row.map(([x, z, high, , foot], i) => ({
     [high * 0.86, 2.2 + i, 0.018],
   ],
 }))
-export const crowns = row.map(([x, z, high, height, , angle, width]) => ({
+export const crowns = row.map(([x, z, high, height, , angle, width, form]) => ({
   x,
   z,
   height,
   angle,
   width,
   lift: high - 0.35,
+  ...(form && { exact: true, [form]: true }),
 }))
