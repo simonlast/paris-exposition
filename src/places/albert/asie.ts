@@ -150,9 +150,9 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-// Tile by tile it runs from blue-black over green to ochre there, and the worn end tiles vary most.
-const glaze = [0x35403a, 0x475039, 0x2c393b, 0x5b5639, 0x384a49, 0x454732]
-const lips = [0x5d573c, 0x47503d, 0x6c6446, 0x3d4943]
+// Tile by tile it leans a little to blue-black, green or ochre there, and the worn end tiles vary most.
+const glaze = [0x2f362e, 0x373e2d, 0x28322e, 0x3f3f2e, 0x2e3834, 0x363a2b]
+const lips = [0x4c4b38, 0x414735, 0x55513c, 0x3a4039]
 const any = (f: Form, from: readonly number[]) => from[Math.floor(f.random() * from.length)]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r

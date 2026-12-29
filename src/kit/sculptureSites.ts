@@ -439,9 +439,9 @@ export const stuffs = {
   // Against the wall in the sun .39 in A46141S, where green pools in the low places and the high
   // ones are worn to ochre.
   ridgeGlaze: {
-    colour: 0x3f4a36,
-    bloom: 0x8b7e50,
-    hollow: 0x20261a,
+    colour: 0x3a4230,
+    bloom: 0x9c8650,
+    hollow: 0x14180f,
     roughness: 0.42,
     metalness: 0,
     weather: 0.85,
@@ -476,14 +476,14 @@ export const stuffs = {
   },
   celadon: {
     colour: 0x55625d,
-    bloom: 0x8a9d97,
-    hollow: 0x1a2927,
-    roughness: 0.5,
+    bloom: 0x647c73,
+    hollow: 0x101b1a,
+    roughness: 0.6,
     metalness: 0,
     weather: 0.1,
     painted: true,
     // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0x54626b,
+    dye: 0x324247,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
