@@ -153,9 +153,9 @@ export function pinkHeads(w: Weave) {
         top.clone().addScaledVector(way, 0.012 + 0.02 * w.rnd()),
         way,
         V(-way.x * up + w.jit(0.3), 1, -way.z * up + w.jit(0.3)).normalize(),
-        0.052 * wide * (0.8 + 0.4 * w.rnd()),
+        0.046 * wide * (0.75 + 0.5 * w.rnd()),
         0.021 * wide,
-        [0.43 * light, 0.23 * light, 0.3 * light],
+        [0.35 * light, 0.135 * light, 0.285 * light],
         0.55 + 0.45 * smooth(up + 0.6),
         0.3,
       )
