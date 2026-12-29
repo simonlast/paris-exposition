@@ -3,7 +3,6 @@
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
-import { ofFarStatue } from '/tools/farStatues.js'
 
 export async function handOver() {
   const none = () => {}
@@ -157,6 +156,8 @@ async function listOf(probe, begun, most) {
     .filter(([where, steps]) => where !== undefined && steps.length)
     .map(([where, steps, one]) => [where, steps, missedBy(one, steps)])
   const { askedSmall } = await import('/src/loading/smallPictures.ts')
+  // Not at the top: it brings the page's own files in before `renderProbe` is set, and they would miss it.
+  const { ofFarStatue } = await import('/tools/farStatues.js')
   return {
     steps,
     pictures: [...askedFirst].sort(),

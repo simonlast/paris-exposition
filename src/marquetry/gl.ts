@@ -22,7 +22,7 @@ import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
 import { ofItself, standing, type Stand, type Standing } from './stands.ts'
-import { once as answered } from './told.ts'
+import { answerTo, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
@@ -1603,8 +1603,13 @@ export async function glOver(
     if (found) return found
     const stage = key === 'cover' || key === 'small dots' ? 'fragment' : 'vertex'
     let wgsl: string | undefined
-    const words = p.standsFor ? [p.standsFor.name] : textsOf(p)
-    const [name] = answered([key, also, ...words].join('\n// and\n'), () => {
+    const words = [key, also, ...(p.standsFor ? [p.standsFor.name] : textsOf(p))].join('\n// and\n')
+    // One that stands in has no texts, only what the file knows of it. For any other draw nobody stands in.
+    if (p.standsFor && !p.sources.length) {
+      const [name] = answerTo(words) ?? []
+      if (!name || compile.recall?.(name) === undefined) return
+    }
+    const [name] = answered(words, () => {
       const written = text()
       wgsl = compile(written, stage)
       return [nameOf(written, stage)]
@@ -1985,7 +1990,7 @@ export async function glOver(
         if (own) makes.pair(own, way)
       }
       // One that stands in saves time only where the card has it already.
-      const none = p.standsFor && way && !standsAlways && !makes.has(way)
+      const none = p.standsFor && !standsAlways && !(way && makes.has(way))
       made = none ? absent : way && makes.pipeline(way, waits)
       if (made) pipelines.set(key, made)
     }
