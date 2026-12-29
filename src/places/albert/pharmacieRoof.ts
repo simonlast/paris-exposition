@@ -134,6 +134,8 @@ export function tiles(
     }
   }
 }
+const swell = (t: number) =>
+  0.5 + 0.5 * Math.cos(2 * Math.PI * (t - 0.4 - 0.08 * Math.sin(2 * Math.PI * t)))
 // Black caps along a line. Each swells in the middle, so that the ridge runs in waves.
 export function caps(f: Form, line: readonly XYZ[], r = 0.06, pitch = 0.36) {
   const run = [0]
@@ -149,7 +151,8 @@ export function caps(f: Form, line: readonly XYZ[], r = 0.06, pitch = 0.36) {
     while (k < run.length - 1 && run[k] < s) k++
     const t = (s - run[k - 1]) / (run[k] - run[k - 1])
     const [a, b] = [line[k - 1], line[k]]
-    const hump = Math.abs(Math.sin((i / n) * waves * Math.PI))
+    // Each cap rises slowly from the one below and drops at its upper end (A45698S).
+    const hump = swell((i / n) * waves)
     points.push([
       a[0] + (b[0] - a[0]) * t,
       a[1] + (b[1] - a[1]) * t + 0.034 + 0.026 * hump,
@@ -157,11 +160,7 @@ export function caps(f: Form, line: readonly XYZ[], r = 0.06, pitch = 0.36) {
     ])
   }
   f.use('tile', black)
-  f.tube(
-    points,
-    (t) => (t < 0.001 || t > 0.999 ? 0.004 : r + 0.024 * Math.abs(Math.sin(t * waves * Math.PI))),
-    12,
-  )
+  f.tube(points, (t) => (t < 0.001 || t > 0.999 ? 0.004 : r + 0.018 * swell(t * waves)), 12)
 }
 
 const { east, south, west } = shop
@@ -198,11 +197,11 @@ export function shopRoof(f: Form) {
     return lipAt(y(s) - climb * back, side)
   }
   const crown = (top - eave) / (rise / steep - (climb * inEast) / steep)
-  tiles(f, front, hip, (s) => Math.max(hip(s), meet(s, 0) + 0.02), crown)
+  tiles(f, front, hip, (s) => Math.max(hip(s), meet(s, 0) + 0.08), crown)
   tiles(
     f,
     front,
-    (s) => Math.min(far - hip(s), meet(s, 1) - 0.02),
+    (s) => Math.min(far - hip(s), meet(s, 1) - 0.08),
     (s) => far - hip(s),
     crown,
   )
@@ -256,7 +255,8 @@ export function shopRoof(f: Form) {
     const slope: Slope = (u, s, lift) => {
       const back = way ? u : -u
       const [[d, h], [nx, ny]] = place(Math.min(s, run[run.length - 1]))
-      return [east + out - back, h + climb * back + (0.02 + lift) * ny, south - d - (0.02 + lift) * nx]
+      // The tiles lie behind the pale band and no higher, so that its edge stands against the sky.
+      return [east + out - back, h + climb * back + (lift - 0.06) * ny, south - d - (lift - 0.06) * nx]
     }
     // How far back this slope runs before it meets the roof behind.
     const depth = (s: number) => {
@@ -278,22 +278,19 @@ export function shopRoof(f: Form) {
     for (let i = 0; i < n; i++) {
       const [a, b] = [(i / n) * run[run.length - 1], ((i + 1) / n) * run[run.length - 1]]
       const q = (u: number, s: number, lift: number) => slope(way ? u : -u, s, lift)
-      const [p0, p1, p2, p3] = [q(0, a, 0.072), q(0.07, a, 0.072), q(0.07, b, 0.072), q(0, b, 0.072)]
+      const [p0, p1, p2, p3] = [q(0, a, 0.064), q(0.09, a, 0.072), q(0.09, b, 0.072), q(0, b, 0.064)]
       if (way) f.quad(p0, p1, p2, p3)
       else f.quad(p1, p0, p3, p2)
-      const [e0, e1] = [q(0, a, -0.07), q(0, b, -0.07)]
-      if (way) f.quad(e0, p0, p3, e1)
-      else f.quad(p0, e0, e1, p3)
     }
   }
-  const crest = (back: number): XYZ => [east + out - back, top + climb * back + 0.02, south - 3.18]
+  const crest = (back: number): XYZ => [east + out - back, top + climb * back - 0.04, south - 3.18]
   const end = (top - eave) / (rise / inEast - climb)
-  caps(f, [crest(-0.02), crest(end + 0.1)], 0.085, 0.4)
+  caps(f, [crest(0.08), crest(end + 0.1)], 0.075, 0.62)
   const peak: XYZ = [east + out - inEast, ridge, south + out - inSouth]
-  caps(f, [[east + out - 0.05, eave + 0.05, south + out - 0.09], peak])
-  caps(f, [[east + out - 0.05, eave + 0.05, shop.north - out + 0.09], peak])
+  caps(f, [[east + out - 0.05, eave + 0.05, south + out - 0.09], peak], 0.075, 0.62)
+  caps(f, [[east + out - 0.05, eave + 0.05, shop.north - out + 0.09], peak], 0.075, 0.62)
   caps(f, [peak, [houseEdge(ridge) - 0.2, ridge, peak[2]]])
-  caps(f, [crest(end - 0.05), peak], 0.075, 0.4)
+  caps(f, [crest(end - 0.05), peak], 0.075, 0.62)
 }
 
 // Where the tall house's roof stands at a height, as x. Its right side runs down to the shop.

@@ -93,7 +93,8 @@ export const gable: { outer: readonly P[]; inner: readonly P[]; loft: readonly P
     [3.68, 3.03],
   ],
 }
-export const flowers = { from: 2.0, to: 3.2, top: 3.22, face: 3.0, tip: 2.72, out: 0.44 }
+// The trough under the gable: its sides run back to the wall at 45 degrees. Sighted in A45698S.
+export const flowers = { from: 2.36, to: 3.6, top: 3.32, face: 3.08, tip: 2.8, out: 0.44, side: 0.4 }
 // Shelves seen through the window.
 export const shelves = { x: 62.12, from: 16.1, to: 20.9 }
 
