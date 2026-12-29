@@ -648,13 +648,13 @@ const siteLight = `
 // The sun is a disc, half a degree wide. A shadow is crisp behind its leaf and
 // spreads with the distance the light has travelled since. Three comparisons
 // ask whether the caster stands at least 1, 3 and 7 m towards the sun, and the
-// filter widens to suit. The widest radius is twice what the disc alone gives,
-// since the crowns cast from fewer, larger leaves, and wind and a long
-// exposure soften the dapples in the 1925 plates further.
+// filter widens to suit, as far as the disc itself spreads: 5 mm for each metre, and
+// the last stands for a crown about 11 m up. Twice that made wide smears of the flecks,
+// where A47139 and A47891 have small bright ones.
 export const sunEdges = [
-  { beyond: 1, radius: 0.022 },
-  { beyond: 3, radius: 0.052 },
-  { beyond: 7, radius: 0.1 },
+  { beyond: 1, radius: 0.011 },
+  { beyond: 3, radius: 0.025 },
+  { beyond: 7, radius: 0.052 },
 ]
 // A disc whose weights sink to the rim spreads a shadow as far as an even one if it is this much wider.
 const soften = Math.sqrt(1.5).toFixed(3)

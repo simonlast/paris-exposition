@@ -473,7 +473,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 6. The flower border under the hedge is a flat, even band of pale mint
 7. The recess on the upper right block is nearly black
 
-**Next:** The relief on the walls reads as a thin line drawing without a cut edge.
+**Next:** The mould lies flat on the wall. Its raised edges catch no light of their own.
 
 ## A47206S
 
@@ -867,7 +867,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 6. Some bars of the great screen end in mid-air, and its scraps of glass look scattered
 7. The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence
 
-**Next:** The marble is too smooth, and its drawing looks printed. The photograph's cut lines are crisp.
+**Next:** The thin outlines of the sheets are weaker than in the photograph.
 
 ## A45532S
 

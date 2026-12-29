@@ -69,10 +69,23 @@ function aged(f: Form) {
 
 function ground(f: Form) {
   steps.forEach(({ y, z, half }, i) => {
-    f.use('stone', stone, f.vary(0.04))
+    f.use('stone', 0xa09e94, f.vary(0.04))
     f.box(0, 0, z / 2 + 0.4, 2 * half, y, z - 0.8, 0.012)
     if (!i) return
   })
+  // Grey cement, uneven like cloth that has been wet and dried, and darker where a riser meets the tread
+  // below, for dust and rain stay there (A47139).
+  f.divide('stone', 0.12)
+  const cement = f.parts.get('stone')!
+  for (let i = 0; i < cement.count; i++) {
+    const [x, y, z] = cement.p.subarray(3 * i, 3 * i + 3)
+    const foot = [0, ...steps.map((s) => s.y)].reduce((a, b) => (b < y - 0.004 && b > a ? b : a), 0)
+    const grime = Math.max(0, 1 - (y - foot) / 0.05)
+    const wide = cloud(1.3 * x + 40, 1.7 * z + 3 * y + 11),
+      fine = cloud(5.1 * x + 9, 6.3 * z + 9 * y + 27)
+    const k = 0.68 + 0.5 * wide + 0.2 * fine - 0.12 * grime
+    for (let c = 0; c < 3; c++) cement.c[3 * i + c] *= k
+  }
   f.use('stone', 0x8f8674)
   const around = Array.from({ length: 25 }, (_, i): [number, number] => {
     const a = Math.PI + (i * Math.PI) / 24
@@ -162,7 +175,8 @@ function log(f: Form, x: number, z: number, r: number) {
     }
   }
   // Three leaves go round, each of seven leaflets that fill the height of the band. A leaflet is
-  // hollow between its raised edges and the rib.
+  // hollow between its raised edges and the rib, bends to one side, and has side veins cut aslant.
+  // On the museum's large scan a leaflet is a good quarter of the log wide and touches the next.
   const middle = (band.low + band.high) / 2
   const ribs = [
     [-1, 0],
@@ -173,34 +187,36 @@ function log(f: Form, x: number, z: number, r: number) {
     [0.86, 0.011],
     [1, 0],
   ]
+  const veins = 16
   for (let i = 0; i < 3; i++) {
     const a = ((i + 2 * k) / 3) * 2 * Math.PI,
       y = middle + 0.05 * (f.random() - 0.5),
       lean = (f.random() - 0.5) * 1.6
     for (let j = 0; j < 7; j++) {
-      const way = lean + (j - 3) * 0.83 + 0.12 * (f.random() - 0.5)
+      const way = lean + (j - 3) * 0.83 + 0.12 * (f.random() - 0.5),
+        bend = (0.12 + 0.2 * f.random()) * (j < 3 ? -1 : 1)
       const [c, s] = [Math.cos(way), Math.sin(way)]
       const free = (c > 0 ? band.high - y : y - band.low) - 0.004
-      const long = Math.min(0.2 - 0.012 * Math.abs(j - 3), free / Math.max(0.05, Math.abs(c)))
-      const wide = 0.047 * Math.min(1, 0.45 + long / 0.3)
-      const on = (t: number, [side, out]: number[]): XYZ => {
-        // Broadest beyond the middle, pointed at the tip.
-        const half = wide * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.35)), 0.8) + 0.003 * (1 - t)
-        const [u, v] = [s * long * t + c * half * side, c * long * t - s * half * side]
-        const R = sunk + 0.0005 + out * Math.min(1, 6 * t + 0.6) * Math.min(1, 5 * (1 - t))
+      const long = Math.min(0.2 - 0.01 * Math.abs(j - 3), (1.14 * free) / Math.max(0.05, Math.abs(c)))
+      const wide = 0.056 * Math.min(1, 0.5 + long / 0.3)
+      const on = (q: number, [side, out]: number[]): XYZ => {
+        // Broadest beyond the middle, pointed at the tip. The veins run outward from the rib.
+        const inner = Math.sin((Math.PI * q) / veins),
+          t = q / veins + 0.07 * Math.abs(side) * inner,
+          cut = q % 2 && Math.abs(side) === 0.45 ? -0.0022 : 0
+        const half =
+            wide * Math.pow(Math.sin(Math.PI * Math.pow(q / veins, 1.4)), 0.7) + 0.003 * (1 - t),
+          over = half * side + bend * long * t * t
+        const [u, v] = [s * long * t + c * over, c * long * t - s * over]
+        const R = sunk + 0.0012 + (out + cut) * Math.min(1, 6 * t + 0.6) * Math.min(1, 5 * (1 - t))
         const b = a + u / r
         const h = Math.min(band.high - 0.002, Math.max(band.low + 0.002, y + v))
         return [x + Math.sin(b) * R, h, z + Math.cos(b) * R]
       }
       f.use('oak', honey, 1.02 + 0.08 * f.random())
-      for (let q = 0; q < 6; q++)
+      for (let q = 0; q < veins; q++)
         for (let e = 0; e < 6; e++)
-          f.quad(
-            on(q / 6, ribs[e]),
-            on(q / 6, ribs[e + 1]),
-            on((q + 1) / 6, ribs[e + 1]),
-            on((q + 1) / 6, ribs[e]),
-          )
+          f.quad(on(q, ribs[e]), on(q, ribs[e + 1]), on(q + 1, ribs[e + 1]), on(q + 1, ribs[e]))
     }
   }
 }
@@ -423,7 +439,10 @@ function porchGable(f: Form) {
   hoop(arch.y, arch.r + 0.02, 0.018, 0.105, 0, Math.PI)
   hoop(arch.y, arch.r - 0.02, 0.014, 0.105, 0, Math.PI)
   f.use('oak', 0x807055)
-  hoop(eye.y, eye.r, 0.026, 0.055, 0, 2.03 * Math.PI)
+  hoop(eye.y, eye.r, 0.026, 0.055, 0, 2.12 * Math.PI)
+  // Its side is boarded too, darker inwards.
+  f.use('oak', dark, 1.15)
+  f.slab(round(0, eye.y, eye.r + 0.01, 32), z - 0.17, 0.225, [round(0, eye.y, eye.r - 0.02, 32)], true)
   // A cross with a ray in every corner, before the dark.
   f.board([0, 1, 0], () => {
     f.use('oak', pale, 1.08)
@@ -456,64 +475,77 @@ function porchGable(f: Form) {
       }
     }
   })
-  // Round stones stand out of the plaster, hardly darker than it is: a double row along the arch, and
-  // over it rings of small ones about a larger pale one. Two rows run along the foot.
+  // Round stones stand out of the plaster: one row along the arch, and on it three flowers to a side, six
+  // stones about a larger pale one. The crown stays bare, and a row runs along the foot outside.
   const pebble = (u: number, v: number, size = 0.025, tone?: number) => {
     if (v > slope(u) - 0.1 || Math.hypot(u, v - eye.y) < eye.r + 0.05) return
     cobble(f, u, v, z + 0.058, size, tone)
   }
-  for (const [row, n] of [
-    [0.105, 34],
-    [0.18, 36],
-  ] as const)
-    for (let i = 0; i < n; i++) {
-      const a = (Math.PI * (i + 0.5)) / n,
-        r = arch.r + row + 0.008 * (f.random() - 0.5)
-      pebble(r * Math.cos(a), arch.y + r * Math.sin(a))
+  for (let i = 0; i < 38; i++) {
+    const a = (Math.PI * (i + 0.5)) / 38,
+      r = arch.r + 0.1 + 0.012 * (f.random() - 0.5)
+    pebble(r * Math.cos(a), arch.y + r * Math.sin(a), 0.029)
+  }
+  for (const s of [-1, 1]) {
+    for (const [deg, off] of [
+      [7, 0.21],
+      [37, 0.2],
+      [69, 0.22],
+    ]) {
+      const a = (deg * Math.PI) / 180,
+        r = arch.r + off
+      const [u, v] = [s * r * Math.cos(a), arch.y + r * Math.sin(a)]
+      pebble(u, v, 0.036, 0xb4b3ab)
+      for (let j = 0; j < 6; j++) {
+        const b = (j * Math.PI) / 3 + 0.5 + 0.15 * (f.random() - 0.5)
+        const [p, q] = [u + 0.095 * Math.cos(b), v + 0.095 * Math.sin(b)]
+        // Where a flower meets the row, the row's own stones close it.
+        if (Math.hypot(p, q - arch.y) > arch.r + 0.15 && q > beam + 0.03) pebble(p, q, 0.028)
+      }
     }
-  for (let i = 0; i < 9; i++) {
-    const a = (Math.PI * (i + 0.5)) / 9,
-      [u, v] = [(arch.r + 0.33) * Math.cos(a), arch.y + (arch.r + 0.33) * Math.sin(a)]
-    pebble(u, v, 0.037, 0xb4b3ab)
-    for (let j = 0; j < 7; j++) {
-      const b = a + (j * 2 * Math.PI) / 7
-      pebble(u + 0.092 * Math.cos(b), v + 0.092 * Math.sin(b), 0.021)
+    for (let i = 0; i < 5; i++) {
+      pebble(s * (arch.r + 0.12 + i * 0.09), beam + 0.05, 0.028)
+      if (i > 1) pebble(s * (arch.r + 0.08 + i * 0.09), beam + 0.135, 0.026)
     }
   }
-  for (const s of [-1, 1])
-    for (let i = 0; i < 8; i++)
-      for (const k of [0, 1]) pebble(s * (arch.r + 0.2 + i * 0.088), beam + 0.06 + k * 0.085)
+  // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
+  f.board([0, 1, 0], () => {
+    f.use('oak', dark, 0.6)
+    const foot = beam
+    const half = (slope(0) - foot) / small.fall
+    f.slab(
+      [
+        [-half, foot],
+        [half, foot],
+        [0, slope(0)],
+      ],
+      porch.back + 0.04,
+      0.03,
+      [],
+      true,
+    )
+  })
   barge(f, small, 0.21)
-  // Purlins carry the roof out over the gable, each on a rounded bracket.
+  // Purlins carry the roof out over the gable: stout timbers, rounded below on the side of the arch. Under
+  // the roof the plate shows only rafters.
   for (const s of [-1, 1])
     for (const x of [1.12, 2.0]) {
-      const y = small.ridge - 0.3 - small.fall * x
+      const y = small.ridge - 0.28 - small.fall * x
+      const [wide, high, r] = [x > 1.5 ? 0.1 : 0.13, 0.25, 0.1]
+      // From the inner upper corner down round the inner lower one.
+      const edge: P[] = [
+        [-wide, y],
+        ...round(-wide + r, y - high + r, r, 8, Math.PI, 1.5 * Math.PI),
+        [wide, y - high],
+        [wide, y - 0.14],
+      ]
+      const line = edge.map(([u, v]) => [s * (x + u), v])
+      if (s < 0) line.reverse()
       f.board([0, 0, 1], () => {
-        // Pale where it comes out of the plaster, dark behind it, under the roof.
-        const back = porch.back + 0.03,
-          out = small.front - 0.03
-        f.use('oak', honey, 0.95)
-        f.box(s * x, y - 0.12, (z + out) / 2, 0.2, 0.2, out - z, 0.012)
-        f.use('oak', dark, 0.9)
-        f.box(s * x, y - 0.12, (back + z) / 2, 0.2, 0.2, z - back, 0.012)
+        // The lower ones lie in the shade of the eaves.
+        f.use('oak', x > 1.5 ? dark : honey, x > 1.5 ? 1.25 : 0.88)
+        f.slab(line, z, small.front - 0.03 - z, [], true)
       })
-      f.use('oak', dark)
-      f.at(s * x, 0, z + 0.05, -90, () =>
-        f.slab(
-          [
-            [0, y - 0.12],
-            [0.36, y - 0.12],
-            [0.34, y - 0.2],
-            [0.24, y - 0.27],
-            [0.13, y - 0.3],
-            [0, y - 0.42],
-          ],
-          -0.05,
-          0.1,
-          [],
-          true,
-        ),
-      )
     }
 }
 // Two boards on the edge of a roof, one over the other.
@@ -1114,36 +1146,31 @@ function doors(f: Form) {
         f.board([0, 1, 0], () => {
           f.use('oak', honey, f.vary(0.06))
           if (i < 3) f.box(x + (w - 0.18) / 8, rails[1], 0, 0.075, rails[2] - rails[1], 0.036, 0.004)
-          // Spindles sawn out of boards above and below.
+          // Spindles sawn out of boards above and below, in line with the bars.
           for (const [y, Y] of [
             [0.085, 0.3],
             [h - 0.345, h - 0.085],
-          ]) {
-            const m = (y + Y) / 2
-            f.slab(
-              [
-                [x - 0.018, y],
-                [x + 0.018, y],
-                [x + 0.052, m],
-                [x + 0.018, Y],
-                [x - 0.018, Y],
-                [x - 0.052, m],
-              ],
-              -0.014,
-              0.028,
-              [],
-              true,
-            )
-          }
+          ])
+            if (i < 3) {
+              const side = (e: number) =>
+                Array.from({ length: 9 }, (_, k) => {
+                  const t = e > 0 ? k / 8 : 1 - k / 8
+                  return [
+                    x + (w - 0.18) / 8 + e * (0.014 + 0.036 * Math.sin(Math.PI * t)),
+                    y + (Y - y) * t,
+                  ]
+                })
+              f.slab([...side(1), ...side(-1)], -0.014, 0.028, [], true)
+            }
         })
       }
-      // Turned rings between the bars, as pale as they are (A47139).
-      f.use('oak', 0x928264)
+      // Turned rings held between the bars, as pale as they are (A47139).
+      f.use('oak', honey, 0.86)
       for (let i = 0; i < 4; i++)
-        for (const y of [0.62, 1.02, 1.42, 1.82, 2.22]) {
+        for (const y of [0.19, 0.62, 1.02, 1.42, 1.82, 2.22, h - 0.215]) {
           const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
-          f.at(x, y + (i % 2) * 0.12, 0, 0, () =>
-            f.slab(round(0, 0, 0.04, 16), -0.007, 0.014, [round(0, 0, 0.03, 14)], true),
+          f.at(x, y + (y > 0.5 && y < 2.3 ? (i % 2) * 0.12 : 0), 0, 0, () =>
+            f.slab(round(0, 0, 0.06, 20), -0.009, 0.018, [round(0, 0, 0.045, 18)], true),
           )
         }
     })
@@ -1155,7 +1182,7 @@ const potted = [
 ] as const
 function pots(f: Form) {
   for (const [x, z] of potted) {
-    f.use('stucco', 0xa98a70)
+    f.use('stucco', 0x927a64)
     f.lathe(
       x,
       z,

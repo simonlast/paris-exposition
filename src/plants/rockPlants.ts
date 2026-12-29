@@ -44,30 +44,32 @@ export function lowBamboo(w: Weave) {
   }
 }
 
-// An evergreen with long pale leaves in whorls at the ends of upright shoots, 0.75 m high and 1.1 m
+// An evergreen with long pale leaves in whorls at the ends of its shoots, a close mound 0.75 m high and 1.1 m
 // wide: a spotted laurel, by its look. The leaves are lighter than anything else in the garden.
 export function spottedLaurel(w: Weave) {
   const deep: Rgb = [0.1, 0.13, 0.06],
-    pale: Rgb = [0.46, 0.48, 0.3]
-  const heads = 38
+    pale: Rgb = [0.35, 0.38, 0.2]
+  const heads = 84
   for (let k = 0; k < heads; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.4),
       s = Math.sqrt((k + 0.5) / heads)
-    const tall = (0.7 - 0.5 * s * s) * (0.85 + 0.25 * w.rnd())
+    // Leafy to the ground: the outer shoots hang low.
+    const reach = Math.sin(1.7 * s) * (0.88 + 0.2 * w.rnd()),
+      tall = 0.13 + 0.54 * Math.cos(1.5 * s) + w.jit(0.06)
     const [x, z] = [Math.cos(a), Math.sin(a)]
-    const top = V(0.46 * s * x, tall, 0.46 * s * z)
-    const up = V(0.7 * s * x + w.jit(0.15), 1, 0.7 * s * z + w.jit(0.15)).normalize()
+    const top = V(0.48 * reach * x, tall, 0.48 * reach * z)
+    const up = V(1.1 * s * x + w.jit(0.2), 1 - 0.5 * s * s, 1.1 * s * z + w.jit(0.2)).normalize()
     if (w.coarse < 3)
       w.stem(
-        [V(0.12 * s * x, 0, 0.12 * s * z), V(0.36 * s * x, 0.5 * tall, 0.36 * s * z), top],
+        [V(0.08 * x, 0, 0.08 * z), V(0.28 * reach * x, 0.6 * tall + 0.08, 0.28 * reach * z), top],
         0.005,
         0.003,
         [0.16, 0.17, 0.08],
         0.5,
         0.1,
       )
-    const leaves = 11
+    const leaves = 10
     for (let i = 0; i < leaves; i++) {
       if (!w.keep()) continue
       // Young ones stand up in the middle, the lower ones lie open.
@@ -84,10 +86,10 @@ export function spottedLaurel(w: Weave) {
           .clone()
           .add(V(w.jit(0.25), 0, w.jit(0.25)))
           .normalize(),
-        0.17 + 0.06 * w.rnd(),
-        0.06 + 0.014 * w.rnd(),
-        mix(deep, pale, Math.min(1, 0.25 + 0.75 * w.rnd() * (1.2 - 0.5 * open))),
-        0.35 + 0.65 * smooth(1.1 - 0.6 * open),
+        0.115 + 0.055 * w.rnd(),
+        0.038 + 0.014 * w.rnd(),
+        mix(deep, pale, Math.min(1, 0.12 + 0.95 * w.rnd() ** 1.6 * (1.2 - 0.5 * open))),
+        (0.3 + 0.7 * smooth(1.1 - 0.6 * open)) * (1 - 0.3 * s * s),
         0.12,
       )
     }
