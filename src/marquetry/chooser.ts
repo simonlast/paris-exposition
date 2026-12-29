@@ -79,6 +79,12 @@ export const coarse = 4
 // A copy that goes further than this between two pictures, in metres, is chosen for anew at once.
 const leap = 0.1
 
+// A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
+const plainly = 2
+// After a leap thousands come at once. So many are told, and so many copies are looked at.
+const mostLanded = 4096
+const mostLooks = 20000
+
 // A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
 const carries = 1000
 /** What is known of where the vertices of a group stand. */
@@ -931,6 +937,11 @@ type Known = {
   /** The logarithm of each chunk's error, and which tiles of pairs have copies of it (ranges.ts). */
   fine: Float32Array
   tiles: Set<number>
+  /**
+   * Where its copies stand: how many from which number on in the table they were given in, so many numbers
+   * apart. Or for those that travel, from which place on in the list of copies.
+   */
+  stands: { from: number; step: number; many: number; travels?: boolean }[]
 }
 
 /** Its programs, by what they do, for `programsOn`. */
@@ -1143,6 +1154,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let stale = 0
   // Views that want to know when something they missed has come.
   const waiting = new Set<(step: number) => void>()
+  // Steps that have come since `arrived` was last asked.
+  let landed: { one: Known; s: number; at: number }[] = []
   store.reader = {
     moved(shape, i) {
       const one = known.get(shape)
@@ -1164,6 +1177,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       steps.change(one.step + s)
       // What has just come is not the first to go.
       if (state < 2 || was >= 2) return
+      if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
       cameAt[one.step + s] = heard
     },
@@ -1347,6 +1361,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       how: 0,
       fine: new Float32Array(chunksIn(shape)),
       tiles: new Set(),
+      stands: [],
     }
     places.add(many)
     one.chunks = shapes.add(one.many)
@@ -2632,8 +2647,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const of = new Uint32Array(many),
         sizes = new Float32Array(many)
       let i = 0
-      some.forEach(({ moves, data, from, step, many, base, massed, item }, k) => {
+      some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
         const one = about[k]
+        one.stands.push(travels ? { from: at + i, step: 1, many, travels } : { from, step, many })
         const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
         const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
         if (!one.how && how) {
@@ -2711,6 +2727,42 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     },
     view,
+    /**
+     * Tells the ball of each step that has come since this was last asked, for all copies that were more
+     * than `plainly` times too rough without it for an eye there. `table` is the one they were given in,
+     * as it is by now. What came after the choice `chosen` shows only with the next one, and is told then.
+     */
+    arrived(
+      chosen: number,
+      table: ArrayLike<number>,
+      eye: ArrayLike<number>,
+      slope: number,
+      tell: (x: number, y: number, z: number, reach: number) => void,
+    ) {
+      let looks = mostLooks
+      const now = landed.filter(({ at }) => at < chosen)
+      landed = landed.filter(({ at }) => at >= chosen)
+      for (const { one, s } of now) {
+        const { step, stands } = one
+        const at = 8 * (step + s)
+        const [bx, by, bz, wide, error] = steps.real().subarray(at, at + 5)
+        for (const { from, step: apart, many, travels } of stands) {
+          const block = travels ? copies.holds(from) : undefined
+          if (travels && !block) continue
+          const m = block?.real ?? table
+          let k = block ? 16 * (from - block.at) : from
+          for (let i = 0; i < many && looks > 0; i++, looks--, k += block ? 16 : apart) {
+            const most = block ? m[k + 12] : stretchOf(m, k)
+            if (!most) continue
+            const x = m[k] * bx + m[k + 1] * by + m[k + 2] * bz + m[k + 3],
+              y = m[k + 4] * bx + m[k + 5] * by + m[k + 6] * bz + m[k + 7],
+              z = m[k + 8] * bx + m[k + 9] * by + m[k + 10] * bz + m[k + 11]
+            const away = Math.hypot(x - eye[0], y - eye[1], z - eye[2]) - wide * most
+            if (error * most > plainly * slope * Math.max(0, away)) tell(x, y, z, wide * most)
+          }
+        }
+      }
+    },
     /** Something was taken out, so nothing that was chosen before may be drawn. */
     lost: () => void stale++,
     /**

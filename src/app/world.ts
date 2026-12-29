@@ -110,6 +110,7 @@ import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
+import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
@@ -509,7 +510,8 @@ export async function world(
   }))
   const keptShadows = keptMaps.map(({ draw }) => draw)
   const stale: (() => void)[] = []
-  let siteWaits = false
+  let siteWaits = false,
+    shadeComes = false
   // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
   let shown = true
   // Who may not ask for shapes just now, see `hush`.
@@ -601,6 +603,7 @@ export async function world(
           .catch((error) => console.warn('What is out of sight from the gate did not come', error))
     }
   }
+  comers.ask = (eye, time) => joined?.arriving(eye, time, shadeComes)
   await turn()
   // By now every finish has been looked at.
   const sharp =
@@ -1123,6 +1126,7 @@ export async function world(
     if (!lens) shaded = false
     siteWaits = !shaded && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
+    shadeComes = siteWaits || !!recast
     if (settled) stale.push(...keptShadows)
     else if (!stale.length)
       for (const { late, draw } of keptMaps) if (late(camera.position, !!lens)) stale.push(draw)

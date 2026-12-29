@@ -226,13 +226,17 @@ export function contactPass() {
   })
   // Every fourth depth in metres. Wide samples land far apart, and reading
   // them from the full buffer misses the cache of a tile-based card.
-  const coarse = new T.WebGLRenderTarget(1, 1, {
-    format: T.RedFormat,
-    type: T.FloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
+  // Those of the last picture tell what stood where (steady.ts).
+  const coarse = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        format: T.RedFormat,
+        type: T.FloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
   // Contact, and one over the depth to tell faces apart when it is smoothed.
   const shade = new T.WebGLRenderTarget(1, 1, {
     format: T.RGFormat,
@@ -282,7 +286,8 @@ export function contactPass() {
     shade: { value: shade.texture },
     calm: { value: calm.texture },
     veil: { value: veil.texture },
-    coarse: { value: coarse.texture },
+    coarse: { value: coarse[0].texture },
+    stood: { value: coarse[1].texture },
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
@@ -838,8 +843,11 @@ export function contactPass() {
     }
     probe?.begin('contact', gl)
     if (strength > 0) {
-      coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
-      renderer.setRenderTarget(coarse)
+      coarse.reverse()
+      coarse[0].setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+      uniforms.coarse.value = coarse[0].texture
+      uniforms.stood.value = coarse[1].texture
+      renderer.setRenderTarget(coarse[0])
       renderer.render(reduce, screen)
       shade.setSize(width, height)
       renderer.setRenderTarget(shade)

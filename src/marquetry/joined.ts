@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { arrivalsOf } from './arrivals.ts'
 import { roundTheEye } from './roundTheEye.ts'
 import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
@@ -1467,6 +1468,9 @@ export function* joining(
   // Sets that choose between meshes with distance. Three asks them while it draws,
   // which is after the pieces are chosen.
   const swaps = new Set<T.LOD>()
+  // What has just come, and what `arriving` was last asked for.
+  const arrivals = arrivalsOf(),
+    shownFrom = new T.Matrix4()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
   const joint = new WeakSet<T.Object3D>()
@@ -3237,6 +3241,26 @@ export function* joining(
       if (!chooser) return true
       const { frame, plain, seen } = views?.close?.told ?? { frame: 0, plain: 0, seen: 0 }
       return chooser.surrounded() && (!unseen || (frame > 0 && plain <= 0.002 * seen))
+    },
+    /**
+     * Where in the picture of this eye something has just come that one would see change, for each tile
+     * (arrivals.ts). Asked once for each picture, before it is chosen. `more` says that light or shade has come too.
+     */
+    arriving(eye: T.PerspectiveCamera, now: number, more = false) {
+      if (!chooser) return
+      const { position: at, projectionMatrix: lens } = eye
+      chooser.arrived(
+        views!.eye.told.chosen,
+        (table.value as T.DataTexture).image.data as Float32Array,
+        [at.x, at.y, at.z],
+        slopeFor(eye),
+        (x, y, z, reach) => arrivals.mark(x, y, z, reach, now),
+      )
+      if (more) arrivals.markAll(now)
+      e.multiplyMatrices(lens, eye.matrixWorldInverse)
+      const still = e.equals(shownFrom)
+      shownFrom.copy(e)
+      return arrivals.show(e.elements, [lens.elements[0], lens.elements[5]], now, still)
     },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
