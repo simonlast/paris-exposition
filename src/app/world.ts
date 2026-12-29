@@ -884,7 +884,8 @@ export async function world(
       frustum,
       light,
       still,
-      busy: making || !!joined?.landing(),
+      busy: making,
+      landing: joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
