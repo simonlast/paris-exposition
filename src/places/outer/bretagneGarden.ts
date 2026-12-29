@@ -17,8 +17,8 @@ type P = [number, number]
 const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x86604f
-// The pots on the low wall are old and stained, half as bright as those on the beam (A45440).
-const aged = 0x65493b
+// The pots on the low wall are old and stained, darker than those on the beam (A45440).
+const aged = 0x755645
 const line = 16.88
 // A45440 sees the shelf, the troughs and the ledges of the piers all .17 m higher than bricks on a low
 // foot would be: the walk lies lower there, against a tarred base.
@@ -359,8 +359,8 @@ function bricks(f: Form) {
   // Only its front board runs on past the first pier.
   f.box(line, 2.14, -27.18, 0.34, 0.14, 7.54, 0.008)
   f.box(line + 0.16, 2.12, -26.7, 0.065, 0.18, 8.5, 0.005)
-  // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S against the sun.
-  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.034, 0.2, 'pane')
+  // Small round bulbs along its edge: a bright string against the shade in A45440, dark rings in A45611S against the sun.
+  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.031, 0.2)
   pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r, aged)
   marguerites(f)
   for (const [x, y, z, r] of pots) {
