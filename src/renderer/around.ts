@@ -532,11 +532,23 @@ const copy = new T.ShaderMaterial({
   },
   vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `uniform sampler2D picture,depth;uniform vec2 from;uniform vec4 part;uniform mat4 back;
+    // One over how far in front of the eye it is, and 0 for the sky.
+    float nearness(vec2 p){
+      p=clamp(p,part.xy+.5,part.xy+part.zw-.5);
+      float d=texelFetch(depth,ivec2(p),0).r;
+      return d<1.?(back*vec4(vec3((p-part.xy)/part.zw,d)*2.-1.,1.)).w:0.;
+    }
     void main(){
       vec2 p=gl_FragCoord.xy-from;
-      float d=texelFetch(depth,ivec2(p),0).r;
-      // How far in front of the eye it is.
-      float w=d<1.?(back*vec4(vec3((p-part.xy)/part.zw,d)*2.-1.,1.)).w:0.;
+      float w=nearness(p);
+      // The dots along the edge of a thing hold some of its colour, so they count as part of it.
+      // Followed with what lies behind, they left its edge in steps while one walked.
+      float most=0.;
+      for(int k=0;k<8;k++){
+        float by=k<4?1.:2.;
+        most=max(most,nearness(p+(k%2==0?vec2(by,0.):vec2(0.,by))*(k%4<2?1.:-1.)));
+      }
+      if(most>1.05*w) w=most;
       gl_FragColor=vec4(clamp(texelFetch(picture,ivec2(p),0).rgb,0.,400.),w>1./60000.?1./w:60000.);
     }`,
 })
