@@ -10,6 +10,7 @@ import { comparisonViews, departure } from '../src/archive/matches.ts'
 import { readPieces } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
 import { form } from './drawnFile.mjs'
+import { sharedBy } from '../src/marquetry/larder.ts'
 import { muchOf, nearest, stepsIn } from '../src/marquetry/places.ts'
 
 const kept = join(import.meta.dirname, 'places/steps.json.gz')
@@ -99,13 +100,17 @@ export async function placeFiles(start, folder, files, there) {
   const away =
     files && !there && process.env.SHAPES && existsSync(sent) ? JSON.parse(readFileSync(sent)) : {}
   const made = [],
-    jobs = []
+    jobs = [],
+    needs = []
   // Those of the build before stay if nothing about them is new, even if other shapes are.
   for (const [i, { at, steps }] of places.entries()) {
     const own = steps.flatMap(([mark, runs, much]) => {
       const one = found[mark]
       return one && runs.at(-2) + runs.at(-1) <= one.most ? [[one, runs, much]] : []
     })
+    needs.push(
+      own.map(([{ mark }, runs, much]) => [library.where(mark), stepsIn(runs), much && muchOf(much)]),
+    )
     const file = join(folder, `${i}.json`)
     writeFileSync(file, JSON.stringify(own.map(([{ head }, runs]) => [head, runs])))
     const one = { at, file }
@@ -123,7 +128,10 @@ export async function placeFiles(start, folder, files, there) {
     }
     made.push(one)
   }
-  const now = new Set(made.flatMap(({ file, steps }) => [file, steps]))
+  // What most of them need comes to every visitor behind the door.
+  made.stock = join(folder, 'stock.json')
+  writeFileSync(made.stock, JSON.stringify(sharedBy(library, needs)))
+  const now = new Set([made.stock, ...made.flatMap(({ file, steps }) => [file, steps])])
   for (const name of readdirSync(folder)) if (!now.has(join(folder, name))) rmSync(join(folder, name))
   if (jobs.length) await allFiles(jobs, { files })
   return made
