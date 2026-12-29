@@ -288,7 +288,7 @@ export async function world(
         .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
-    const { all, late, room } = await apart.opened
+    const { all, late } = await apart.opened
     // What neither shows from the gate nor stands near it comes once the first view is there. Whoever
     // begins elsewhere, or draws without the card's lists, needs all of it now.
     const bringRest = () => again(() => unzipBeside(half)).then(apart.fill)
@@ -299,7 +299,7 @@ export async function world(
     })
     return {
       ...library,
-      later: waits ? { room, bring: () => bringRest().then(library.refill) } : undefined,
+      later: waits ? { bring: () => bringRest().then(library.refill) } : undefined,
       known: expected ?? apart.known,
       came: Promise.resolve(expected).then(apart.complete),
       whole: Promise.resolve(expected).then(apart.free),
@@ -611,7 +611,7 @@ export async function world(
         // Taken over here and not in shape.ts: a change to that file has all shapes cut anew.
         return owned(await (workers ??= cutters(first)).cut(job))
       }
-      refined = joined.refine(cut, first, library?.later?.room).finally(() => workers?.end())
+      refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
       const store = joined.store()
       if (library && opening && store) store.mends = false

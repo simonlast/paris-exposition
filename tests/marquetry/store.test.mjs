@@ -728,3 +728,32 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
   assert.equal(missing(), 0)
   assert.equal(shape.lean, undefined)
 })
+
+test('The room grows only as far as somebody needs it', async () => {
+  // As much as this card takes in one picture. Both shapes fill nine tenths of it.
+  const limit = 2 ** 22
+  const sizes = {}
+  for (const needed of [false, true]) {
+    const store = storeOf(card(), 31, limit)
+    const shapes = []
+    for (let i = 0; i < 2; i++) shapes.push(await store.add(head.slice(), inMemory))
+    let heard = 0
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses: () => needed,
+      heard: () => heard,
+      wants: () => ({ above: new Float64Array(notches + 1), floor: 1, around: new Float64Array(99) }),
+    }
+    assert.ok(store.size() <= limit / 4 + 2 ** 17)
+    for (const one of shapes) {
+      heard++
+      for (const s of one.here.keys()) store.ask(one, s, 60)
+      store.load(1e9)
+    }
+    sizes[needed] = store.size()
+    if (needed) assert.ok(shapes.every(({ here }) => here.every(Boolean)))
+  }
+  assert.ok(sizes.false <= 0.51 * limit, `${sizes.false}`)
+  assert.ok(sizes.true > sizes.false, `${sizes.true}`)
+})
