@@ -2196,10 +2196,9 @@ function garden() {
         // One feathery conifer by the gallery walk is taller than the pergola. A45489.
         // Its foot hides the cut edge of the ground round the sunken garden.
         // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
-        // for a dark cone.
-        if (k === 0 && s < 0) {
-          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24)
-        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
+        // for a dark cone on either side and shows the white wing to its foot (A45500).
+        if (k === 0) hedge(s < 0 ? -6.38 : 6.23, half + 0.32, s < 0 ? 4.74 : 5.04, 0.78, 1.36, -0.24)
+        else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
       }
     })
   curtain()
