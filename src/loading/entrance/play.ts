@@ -1,5 +1,6 @@
 import { cardOf } from './card.ts'
 import { drawnOf, halfOf } from './eye.ts'
+import { found } from './shelf.ts'
 import { atRest, fit, type Size, type Sizes } from './size.ts'
 export { seenBy } from './eye.ts'
 export { eyeAt } from './stand.ts'
@@ -20,13 +21,18 @@ export async function play(
     change = (_: Entrance) => {},
     size = undefined as Size | undefined,
     across = undefined as number | undefined,
+    list = 'entrance.json.gz',
   } = {},
 ) {
   const unzipped = async (name: string) =>
-    new Response((await fetch(url(name))).body!.pipeThrough(new DecompressionStream('gzip')))
-  const numbers = unzipped('entrance.data.gz').then((r) => r.arrayBuffer())
+    new Response(
+      (await found(new URL(url(name), location.href).href)).body!.pipeThrough(
+        new DecompressionStream('gzip'),
+      ),
+    )
   const asked = navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
-  const told: Entrance = await (await unzipped('entrance.json.gz')).json()
+  const told: Entrance = await (await unzipped(list)).json()
+  const numbers = unzipped(told.numbers ?? 'entrance.data.gz').then((r) => r.arrayBuffer())
   change(told)
   const own = told.lens.eye
   const was: Sizes = [own.size!, drawnOf(own.size!, own.across)]
@@ -47,12 +53,13 @@ export async function play(
   }
   const rest = (own.across ?? 1) < 1 ? atRest(told, sizes) : undefined
   tell('told')
-  const work: Work[] = told.groups.map(([from, many], group) => ({
-    ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },
+  const work: Work[] = told.groups.map(([from, many, name], group) => ({
+    ...{ group, url: new URL(url(name ?? 'entrance.bin'), location.href).href },
+    ...(!name && { part: [from, many] as [number, number] }),
     puts: told.puts.filter((p): p is Raw => 'in' in p && p.in[0] === group),
   }))
   told.files.forEach((name, file) => {
-    const from = new URL(files(name), location.href).href
+    const from = new URL((told.numbers ? url : files)(name), location.href).href
     const square = told.puts.find((p): p is Square => 'square' in p && p.square === file)
     if (square) work.push({ square, url: from })
     else

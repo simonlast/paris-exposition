@@ -2,6 +2,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { firstSight } from './firstSight.ts'
+import { entranceKept, keepEntrance } from './readyFiles.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
@@ -641,7 +642,7 @@ const round = called
         Object.assign(view, { x, z })
         dirty = true
       },
-      probe?.entrance,
+      entranceKept(),
     )
 // The head of the page holds back what the scene is built from until these pictures hang.
 void Promise.resolve(round?.near).then(() => globalThis.hung?.())
@@ -707,6 +708,8 @@ again(() => import('./world'))
     draw = scene
     frame(performance.now())
     open()
+    // What hung in front this time was the pictures, and next time it is the entrance itself.
+    keepEntrance(() => !flying && !keys.size && scene.clear())
   })
   .catch((e) => {
     console.error(e)

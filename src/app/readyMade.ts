@@ -1,7 +1,7 @@
 import { inFront } from '../loading/outlook.ts'
 import { drawnAt, ratioFor, usual } from '../renderer/dots.ts'
 
-/** The ready-made entrance from the files at `home`, in front of the scene until that is there. */
+/** The ready-made entrance from the files at `home`, a folder or a list, in front of the scene until that is there. */
 export function readyMade(
   home: string,
   ready: () => void,
@@ -18,7 +18,8 @@ export function readyMade(
     canvas,
     size,
     across,
-    url: new URL(home, document.baseURI).href,
+    url: new URL('.', new URL(home, document.baseURI)).href,
+    list: /[^/]*$/.exec(home)![0] || undefined,
     files: new URL('.', document.baseURI).href,
     begun: performance.timeOrigin + begun,
   })

@@ -16,6 +16,7 @@ export type Hello = {
   size: Size
   across: number
   url: string
+  list?: string
   files: string
   begun: number
 }
@@ -36,12 +37,12 @@ onmessage = ({ data }: MessageEvent<Hello | Order>) => {
   }
 }
 
-async function show({ canvas, size, across: few, url, files, begun }: Hello) {
+async function show({ canvas, size, across: few, url, list, files, begun }: Hello) {
   const { card, device, told, wrong, across } = await play(
     canvas,
     { url: (name) => url + name, files: (name) => files + name },
     undefined,
-    { size, across: few },
+    { size, across: few, list },
   )
   void device.lost.then(() => page.postMessage('failed'))
   const view: View = { ...entrance }

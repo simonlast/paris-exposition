@@ -66,10 +66,13 @@ export type Entrance = {
   far?: { id: number; depth: number }
   puts: Put[]
   files: string[]
-  groups: [from: number, many: number][]
+  /** Parts of one file, or files of their own. */
+  groups: [from: number, many: number, name?: string][]
+  /** The file of what the card is told in numbers, if it has a name of its own. */
+  numbers?: string
 }
 export type Work =
-  | { group: number; url: string; from: number; many: number; puts: Raw[] }
+  | { group: number; url: string; part?: [from: number, many: number]; puts: Raw[] }
   | { file: number; url: string; puts: Pictured[] }
   | { square: Square; url: string }
 export type Done =

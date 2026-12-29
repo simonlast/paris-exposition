@@ -95,6 +95,14 @@ Some places have the shapes themselves in one file too (`src/marquetry/drawn.ts`
 
 On trial, and off unless `renderProbe.entrance` names the address of its files. `node tools/entrance/make.mjs <address of a build> <its checkout> <folder>` makes them on a Mac: it writes down one picture at the door with all that the card holds for it, names what is a file of the site already, draws it from many spots within ten metres to see what is needed, and packs only that. A worker of its own (`src/app/readyMade.worker.ts`) draws it in front of the page (`src/loading/entrance`), while that builds the fair.
 
+Its files are too many for a first visit. So whoever is inside and stands still gets them then, one after the other, and the browser keeps them for the next visit ([shelf.ts](../src/loading/entrance/shelf.ts)). Three steps give a release its entrance, after its shader pack, as nothing in `src`, `public` or `tools/shade` may change any more:
+
+1. `node tools/entrance/make.mjs <address> <checkout> <folder>`, and look at the pictures it saves.
+2. `node tools/entrance/lay.mjs <folder> <checkout>` names the files by what is in them and writes `tools/entrance/made.json`. Commit that.
+3. `bash tools/entrance/send.sh` in the checkout pushes them on a branch of their own, from which a job sends them to the shapes' home. It must be done before the release goes live.
+
+A build whose fair is another than the one `made.json` was made of leaves the entrance out, so that nobody sees one thing change into another. `renderProbe.entranceList` tries a list at another address, with all that a second visit does.
+
 - **Every number that hangs on the eye must have a name that `lens.mjs` knows.** A new uniform that tells of the eye, the size of the picture or the picture before needs a line there, and in `seenBy` in `eye.ts`. `node tests/entrance/again.mjs` draws a small scene with the fair's own last steps both ways and compares them, at rest, moving and in a window of another size. It needs no Mac and takes five minutes.
 - What `steady.ts` and `rougherFor` in `joined.ts` do while one moves is done in `eye.ts` too. Change them together.
 - `make.mjs` ends with how many dots differ from the fair, moving and at rest.

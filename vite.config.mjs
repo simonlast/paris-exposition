@@ -4,7 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { library } from './tools/library.mjs'
-import { away, builtAway } from './tools/home.mjs'
+import { away, builtAway, entranceAway } from './tools/home.mjs'
 import { lightHome } from './tools/lightHome.mjs'
 import { outlook } from './tools/outlook.mjs'
 import { crownParts, lightParts, treeFile } from './tools/packedFiles.mjs'
@@ -35,11 +35,14 @@ function contents(root) {
 let output
 export default defineConfig(({ command, isPreview }) => {
   const building = command === 'build' && !isPreview
+  const entrance = building ? entranceAway(import.meta.dirname) : []
   return {
     define: {
       __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}),
       // Where pictures and lists of numbers stand, if not in the site (tools/home.mjs).
       __HOME__: JSON.stringify((building && process.env.SHAPES?.replace(/\/+$/, '')) || ''),
+      // The ready-made entrance, whose files stand there too.
+      __ENTRANCE__: JSON.stringify(entrance.at(-1) ?? ''),
       // Such a site draws with Marquetry. See src/renderer/cutting.ts.
       __PIECES__: JSON.stringify(building && process.env.MARQUETRY === '1'),
     },

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/shapes.yml', 'tools/publish/*.sh']
+    paths: ['.github/workflows/shapes.yml', 'tools/publish/*.sh', 'dist-shapes/**']
 permissions:
   contents: read
 jobs:
@@ -14,6 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash tools/publish/home.sh
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  # Files that a Mac has made and pushed on a branch of their own, such as a ready-made entrance.
+  made:
+    needs: look
+    if: contains(github.event.head_commit.message, '[send made]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash tools/publish/shapes.sh
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

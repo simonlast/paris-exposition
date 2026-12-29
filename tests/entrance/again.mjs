@@ -10,6 +10,7 @@ import { createServer } from 'vite'
 import { entrance } from '../../src/app/flight.ts'
 import { seenBy } from '../../src/loading/entrance/eye.ts'
 import { around, written } from '../../tools/entrance/around.mjs'
+import { laid } from '../../tools/entrance/laid.mjs'
 import { openBrowser } from '../../tools/entrance/browser.mjs'
 import { serve } from '../../tools/entrance/serve.mjs'
 import { sheet } from '../marquetry/browser.mjs'
@@ -20,6 +21,17 @@ const server = await createServer({
   cacheDir: '.test/perf/vite-entrance',
   optimizeDeps: { entries: ['tests/entrance/scene.js'] },
   logLevel: 'error',
+  // From a server for real, as a page made up here may ask no other server at home.
+  plugins: [
+    {
+      name: 'layer',
+      configureServer: ({ middlewares }) =>
+        void middlewares.use('/layer.html', (_, answer) => {
+          answer.setHeader('content-type', 'text/html')
+          answer.end('<!doctype html><body><canvas id="view"></canvas>')
+        }),
+    },
+  ],
   server: { host: 'localhost', hmr: false, watch: null, fs: { strict: false } },
 })
 await server.listen()
@@ -163,13 +175,21 @@ try {
       writeFileSync(join(out, `eye-${i + 1}.png`), sheet(dots, now.pictures[i], ...size)),
     )
   // As a layer over the page, drawn by a worker: it comes up, one walks in it, and it ends where its
-  // files do.
+  // files do. It draws from what an earlier visit has left in the browser, with nothing on the line.
   const layer = await browser.newPage({ viewport: { width: 480, height: 270 } })
   hears(layer)
-  await layer.route('**/layer.html', (r) =>
-    r.fulfill({ contentType: 'text/html', body: '<!doctype html><body><canvas id="view"></canvas>' }),
-  )
   await layer.goto(server.resolvedUrls.local[0] + 'layer.html')
+  const apart = await serve(folder, join(folder, 'laid'))
+  const list = apart.url + laid(folder, folder, join(folder, 'laid')).files.at(-1)
+  const kept = await layer.evaluate(async (list) => {
+    const { fetchFor, stands } = await import('/src/loading/entrance/shelf.ts')
+    const before = await stands(list)
+    await fetchFor(list, async () => {})
+    return !before && (await stands(list))
+  }, list)
+  if (!kept) console.log((failed++, 'It is not kept for the next visit'))
+  apart.server.closeAllConnections()
+  apart.server.close()
   const walked = await layer.evaluate(async (home) => {
     const { readyMade } = await import('/src/app/readyMade.ts')
     const { entrance } = await import('/src/app/flight.ts')
@@ -189,7 +209,7 @@ try {
     made.leave()
     await new Promise((done) => setTimeout(done, 600))
     return { came, far: Math.max(...ways), left: !document.querySelector('#entrance') }
-  }, url)
+  }, list)
   console.log('as a layer:', JSON.stringify(walked))
   if (!walked.came || !walked.left || !(walked.far > 5 && walked.far <= 10.01)) failed++
   was.forEach(({ dots }, i) => {

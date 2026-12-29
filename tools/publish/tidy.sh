@@ -35,6 +35,8 @@ grep -oE "$name" "$work/cuts.json" | sort -u > "$work/of"
 echo "The list of cuts names $(wc -l < "$work/of") files"
 cat "$work/of" >> "$work/named"
 grep -v '^#' "$here/tidy.keep.txt" >> "$work/named"
+# The entrance that was made ready, which the page names only by its list.
+cat "$here/../entrance/made.json" 2> /dev/null | grep -oE "$name" >> "$work/named" || true
 sort -u "$work/named" -o "$work/named"
 
 aws s3api list-objects-v2 --bucket "$bucket" "${home[@]}" --query 'Contents[].[Key,Size,LastModified]' \

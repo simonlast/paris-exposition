@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { madeFor } from './entrance/made.mjs'
 import { addressOf, moves } from '../src/loading/files.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -60,6 +61,13 @@ export function builtAway(name, { type, hostType }) {
   return `${home()}/${name}`
 }
 
+let ready = []
+/** The addresses of the ready-made entrance, whose files were sent before (tools/entrance/lay.mjs). */
+export function entranceAway(root) {
+  ready = home() ? madeFor(root) : []
+  return ready.map((name) => `${home()}/${name}`)
+}
+
 /** `contents` gives the marks of the files in public/. */
 export function away(contents = () => ({})) {
   let out
@@ -95,6 +103,7 @@ export function away(contents = () => ({})) {
         lay(join(root, 'public', name), to)
         names.push(to)
       }
+      names.push(...ready)
       // For tools/publish/warm.sh, as the scripts put some of these addresses together themselves.
       writeFileSync(
         join(out, 'away.txt'),

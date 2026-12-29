@@ -86,6 +86,8 @@ export interface Switches {
   queued?: number
   /** Where the files of a ready-made entrance lie (src/loading/entrance). */
   entrance?: string
+  /** The list of one that is fetched for the next visit and hangs in that (src/app/readyFiles.ts). */
+  entranceList?: string
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
