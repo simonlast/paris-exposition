@@ -104,7 +104,7 @@ function ground(f: Form) {
       [k < 3 ? rings[k + 1].r - 0.06 : 1.0, y],
     ]
     for (let i = 0; i < n; i++) {
-      f.use('stone', 0x9d9585, 1 + 0.05 * sin(i * 1.7) * sin(i * 0.61))
+      f.use('stone', 0x746c5e, 1 + 0.05 * sin(i * 1.7) * sin(i * 0.61))
       for (let j = 1; j < section.length; j++) {
         const [[a, ya], [b, yb]] = [section[j - 1], section[j]]
         f.quad(
@@ -139,7 +139,7 @@ function ground(f: Form) {
     )
     f.box((w(t, 1) + w(t, -1)) / 2, y - 0.04, z - 0.01, w(t, 1) - w(t, -1), 0.04, 0.05, 0.012)
     if (i === flight.n - 1) continue
-    f.use('stone', 0x6f695e, f.vary(0.05))
+    f.use('stone', 0x5e584d, f.vary(0.05))
     f.quad(
       [w(t, -1), y - rise, z],
       [w(u, -1), y - rise, Z],
@@ -978,22 +978,30 @@ function room(f: Form) {
   // The foot of the lantern would shine pale in the corners over the door, so a dark board hides it.
   f.use('plaster', 0x221f1a)
   f.quad([-1.4, 3.3, 1.27], [1.4, 3.3, 1.27], [1.4, 3.62, 1.27], [-1.4, 3.62, 1.27])
+  // The pillar is lit at its foot and goes up into the dark, on the plate without an end.
+  const shaft: [number, number][] = [
+    [sole, 0.62],
+    [sole + 0.03, 0.54],
+    [sole + 0.09, 0.46],
+    [sole + 0.18, 0.4],
+    [sole + 0.32, 0.36],
+    [sole + 0.6, 0.335],
+  ]
   f.use('plaster', 0x4a443b)
-  f.lathe(
-    0,
-    axis,
-    [
-      [sole, 0.62],
-      [sole + 0.03, 0.54],
-      [sole + 0.09, 0.46],
-      [sole + 0.18, 0.4],
-      [sole + 0.32, 0.36],
-      [sole + 0.6, 0.335],
-      [2.6, 0.325],
-      [3.46, 0.33],
-    ],
-    28,
-  )
+  f.lathe(0, axis, shaft, 28)
+  for (let k = 0; k < 12; k++) {
+    const [y, Y] = [k, k + 1].map((i) => sole + 0.6 + ((3.46 - sole - 0.6) * i) / 12)
+    f.use('plaster', 0x4a443b, 1 - 0.78 * Math.min(1, k / 10))
+    f.lathe(
+      0,
+      axis,
+      [
+        [y, 0.335 - 0.0008 * k],
+        [Y, 0.335 - 0.0008 * (k + 1)],
+      ],
+      28,
+    )
+  }
 }
 
 export function reimsPlants() {

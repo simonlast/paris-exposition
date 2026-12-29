@@ -1166,7 +1166,10 @@ function riviera(): Site[] {
   ])
   const back = pier.apothem - 0.088
   return [
-    site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+    {
+      ...site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+      stuff: 'greystone',
+    },
     ...round.map(([a, x, z]) =>
       site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a),
     ),
