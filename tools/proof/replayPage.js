@@ -51,6 +51,8 @@
       const main = passes.findLastIndex((p) => p.kind === 'D' && / x4$/.test(nameOf(p)) && !/shows/.test(nameOf(p)) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
       const bare = names.findIndex((n) => /^shows: bare/.test(n))
       const mirror = passes.some((p, k) => k !== main && p.kind === 'D' && / x4$/.test(names[k]) && !/shows/.test(names[k]) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
+      // Two pictures can come in one go; each ends with one step onto the page.
+      if (names.filter((n) => /bgra8unorm/.test(n)).length !== 1 || !/bgra8unorm/.test(names.at(-1))) continue
       if (main < 0 || bare < 0 || (wantsMirror !== undefined && mirror !== wantsMirror && i < most - 20)) continue
       frozen = true; on = false; frame = { seq: f, passes, names, main, bare, mirror }
       passes.forEach((p, i) => (p.i = i)); for (let k = 0; k < 5; k++) await later()
