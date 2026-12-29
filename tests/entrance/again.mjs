@@ -135,6 +135,36 @@ try {
     was.forEach(({ dots }, i) =>
       writeFileSync(join(out, `eye-${i + 1}.png`), sheet(dots, now.pictures[i], 480, 270)),
     )
+  // As a layer over the page, drawn by a worker: it comes up, one walks in it, and it ends where its
+  // files do.
+  const layer = await browser.newPage()
+  hears(layer)
+  await layer.route('**/layer.html', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<!doctype html><body><canvas id="view"></canvas>' }),
+  )
+  await layer.goto(server.resolvedUrls.local[0] + 'layer.html')
+  const walked = await layer.evaluate(async (home) => {
+    const { readyMade } = await import('/src/loading/entrance/beside.ts')
+    const { entrance } = await import('/src/app/flight.ts')
+    const ways = []
+    const made = readyMade(
+      home,
+      () => {},
+      (x, z) => ways.push(Math.hypot(x - entrance.x, z - entrance.z)),
+    )
+    made.look(entrance, 55)
+    await made.near
+    const came = made.shows()
+    for (let i = 0; i < 300 && !made.ends(); i++) {
+      made.look(entrance, 55, [8, 0])
+      await new Promise((done) => setTimeout(done, 50))
+    }
+    made.leave()
+    await new Promise((done) => setTimeout(done, 600))
+    return { came, far: Math.max(...ways), left: !document.querySelector('#entrance') }
+  }, url)
+  console.log('as a layer:', JSON.stringify(walked))
+  if (!walked.came || !walked.left || !(walked.far > 5 && walked.far <= 10.01)) failed++
   was.forEach(({ dots }, i) => {
     let off = 0
     for (let k = 0; k < dots.length; k += 4)

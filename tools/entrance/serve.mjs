@@ -17,6 +17,9 @@ export async function serve(folder, pictures, more = () => {}) {
   const server = createServer(async (ask, answer) => {
     const name = decodeURIComponent(ask.url.slice(1).split('?')[0])
     answer.setHeader('content-type', types[name.split('.').at(-1)] ?? 'application/octet-stream')
+    answer.setHeader('access-control-allow-origin', '*')
+    answer.setHeader('access-control-allow-headers', '*')
+    if (ask.method === 'OPTIONS') return answer.end()
     // Kept from one visit to the next, as on the site.
     answer.setHeader('cache-control', 'public, max-age=31536000')
     if (!name) {
