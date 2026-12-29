@@ -179,7 +179,8 @@ export function dado(w: number) {
     [0.276, floor, low],
   )
   // The stone is tan beside the plaster, with brown clouds that grow toward the foot, runs of rust
-  // under the arms of the rail and fine upright joints (A46179S). The place of each cloud is ours.
+  // under the arms of the rail and fine upright joints (A46179S), all of it faint in A47171. The place of each
+  // cloud is ours.
   const arms = [-1.083, 1.083, 0.11 - w / 2, w / 2 - 0.11]
   const wave = (x: number, y: number) =>
     Math.sin(x * 2.3 + 1.6 * Math.sin(y * 3.1)) * Math.sin(y * 4.7 + 1.3 * Math.sin(x * 1.7)) +
@@ -195,8 +196,8 @@ export function dado(w: number) {
       if (fall > -0.03) rust = Math.max(rust, ease(0.09 + 0.1 * fall, 0, off) * ease(0.75, 0, fall))
     }
     const foot = ease(floor + 0.12, floor, y),
-      dark = 1 - (z < 0.09 ? 0 : 0.4 + 0.22 * cloud + 0.22 * rust + 0.14 * foot),
-      warm = 1 - (z < 0.09 ? 0 : 0.09 + 0.1 * cloud + 0.17 * rust + 0.03 * foot)
+      dark = 1 - (z < 0.09 ? 0 : 0.36 + 0.1 * cloud + 0.13 * rust + 0.1 * foot),
+      warm = 1 - (z < 0.09 ? 0 : 0.08 + 0.05 * cloud + 0.11 * rust + 0.03 * foot)
     const c = new T.Color(tone)
     return c.setRGB(c.r * dark, c.g * dark * (0.4 + 0.6 * warm), c.b * dark * warm * warm).getHex()
   }
