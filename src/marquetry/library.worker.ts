@@ -290,8 +290,11 @@ async function goToCommon(list: string, of: number, mine: NonNullable<typeof goa
   mine.asked = new Promise((done) => (began = done))
   mine.begins = began
   post({ steps: new Map(), drawn, of })
-  // The page asks for all it lacks in one go. It may lack nothing.
-  await Promise.race([mine.asked, new Promise((done) => setTimeout(done, 400))])
+  // Where a visit begins the page asks only once its scene stands, seconds later. Nothing is there yet, so all
+  // of it is wanted.
+  if (!roams) for (const n of rank.keys()) void part(n)
+  // Later it asks for all it lacks in one go. It may lack nothing.
+  else await Promise.race([mine.asked, new Promise((done) => setTimeout(done, 400))])
   await new Promise((done) => setTimeout(done, 20))
   await comes.all((part) => first.has(part))
   post({ complete: of })
@@ -305,6 +308,8 @@ const inStock = 24,
   setsOut = 3000,
   stockRun = 1e6
 let setOut = -Infinity
+// Whether the first view is there.
+let roams = false
 // What is on the line of it can be 24 MB, two seconds of a line of 100 Mbit/s. Whoever sets out has that at once.
 let spare = new AbortController()
 function setsOutNow() {
@@ -619,6 +624,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return void bringLikely()
   }
   if ('ahead' in data) {
+    roams = true
     // The first view is there. What it did not ask for need not be held.
     for (const port of readers) port.postMessage({ late: true } satisfies Order)
     return void ahead(data.ahead).catch(() => {})
