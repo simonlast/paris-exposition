@@ -812,7 +812,8 @@ function dressing(f: Form) {
   ] as const)
     pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xf0eeea)
+  // No brighter than the shaded wall about her: in white she stands before it like a cut-out.
+  f.use('stone', 0x9d9d98)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],

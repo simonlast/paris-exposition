@@ -108,7 +108,7 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
             half = across / 2 + out
           const n = Math.round((2 * half) / pitch),
             w = (2 * half) / n
-          f.use('plaster', 0xc9ad92, 0.9)
+          f.use('plaster', 0xc9ad92, 0.42)
           f.quad(
             [-half, y + high, 0],
             [-half, y + high, out],
@@ -124,7 +124,7 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
             const [r, R] = [w / 2 - 0.013, w / 2]
             const shade = f.vary(0.14)
             for (let k = 0; k < sides; k++) {
-              f.use('tile', 0xbd9c82, 0.62 * shade)
+              f.use('tile', 0xbd9c82, 0.3 * shade)
               f.quad(at(k + 1, 0, r), at(k, 0, r), at(k, out, r), at(k + 1, out, r))
               f.use('tile', 0xd2b69d, shade)
               f.quad(at(k, out, r), at(k, out, R), at(k + 1, out, R), at(k + 1, out, r))
@@ -1662,18 +1662,19 @@ export function alpesGarden() {
         { y: terrace + h - 0.03, size: 0.88, depth: 0.2, colours: [0xd9a9c4, 0xe6cfd6, 0xc48fb4] },
       )
     }
-  // Under the relief low evergreens of small round leaves, close as cushions, without a flower (A46198).
-  for (const [x, wide, seed] of [
-    [-14.6, 0.72, 3],
-    [-14.05, 0.6, 8],
-    [-11.95, 0.66, 13],
-    [-11.4, 0.8, 21],
+  // Under the relief low evergreens of round leaves, loose and dark between them, which stay inside
+  // their boxes and hold no flower (A46198).
+  for (const [x, wide, tall, seed] of [
+    [-14.62, 0.46, 0.2, 3],
+    [-14.2, 0.44, 0.26, 8],
+    [-11.78, 0.44, 0.24, 13],
+    [-11.36, 0.48, 0.28, 21],
   ])
-    leafyMound('box', [x, terrace + 0.24, -5.6], [wide, 0.27, 0.34], seed, {
-      step: 0.06,
-      long: 0.1,
-      reach: 0.04,
-      shade: 0.15,
+    leafyMound('bigleaf', [x, terrace + 0.27, -5.63], [wide, tall, 0.2], seed, {
+      step: 0.07,
+      long: 0.12,
+      shade: 0.4,
+      ground: () => terrace + 0.28,
     })
   for (const [x, z, foot] of alpes.jars) {
     thicket('foliage', [x - 0.06, z], [x + 0.06, z], 9, { y: foot + 0.9, size: 0.62, depth: 0.2 })
