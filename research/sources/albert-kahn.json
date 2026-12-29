@@ -166,6 +166,9 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/db843e97f10867e8f67bbc9c8aa64f54",
   "supports": [
    "67"
+  ],
+  "files": [
+   "paintings/holland-outside.webp"
   ]
  },
  "A45415": {
