@@ -190,7 +190,9 @@ export function oppositePictures(taken: TakenStreet[] = []) {
     opposite: { value: null as T.Texture | null },
     oppositeSpots: { value: null as T.DataTexture | null },
   }
-  let atlas: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
+  let atlas: T.WebGLRenderTarget | undefined,
+    sheet: T.WebGLRenderTarget | undefined,
+    flat: T.WebGLRenderTarget | undefined
   const fetched: { half: Half; picture: ImageBitmap }[] = []
   let under = 0,
     now = 0
@@ -369,18 +371,21 @@ export function oppositePictures(taken: TakenStreet[] = []) {
       depthBuffer: false,
       generateMipmaps: false,
     })
-    const corner = copy.material.uniforms.corner.value as T.Vector2
-    corner.set((half.tile % across) * wide, Math.floor(half.tile / across) * high)
-    atlas.viewport.set(corner.x, corner.y, wide, high)
-    atlas.scissor.copy(atlas.viewport)
-    atlas.scissorTest = true
-    const clears = renderer.autoClear
-    renderer.autoClear = false
-    uniforms.opposite.value = null
-    renderer.setRenderTarget(atlas)
+    renderer.initRenderTarget(atlas)
+    // Drawn on a sheet of its own and laid into the large one. Drawn right into that, the card fetched
+    // and stored all 23 million dots of it for these 92,000, 3 to 6 ms for every picture that came.
+    sheet ??= new T.WebGLRenderTarget(wide, high, { depthBuffer: false, generateMipmaps: false })
+    renderer.setRenderTarget(sheet)
     renderer.render(copy, lens)
+    const gl = renderer.getContext() as WebGL2RenderingContext,
+      { state, properties } = renderer
+    const { __webglTexture: into } = properties.get(atlas.texture) as { __webglTexture: WebGLTexture }
+    state.bindTexture(gl.TEXTURE_2D, into)
+    const x = (half.tile % across) * wide,
+      y = Math.floor(half.tile / across) * high
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x, y, 0, 0, wide, high)
+    state.unbindTexture()
     renderer.setRenderTarget(null)
-    renderer.autoClear = clears
     uniforms.opposite.value = atlas.texture
     half.light = light
     half.stale = false
