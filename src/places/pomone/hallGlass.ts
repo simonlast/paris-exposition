@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { siteOf } from '../../renderer/site.ts'
 import { pomoneFront } from '../../world/model.ts'
 
 // The show cases and the pool of Pomone's hall. The hall is dark, so all that its glass gives back
@@ -116,7 +117,8 @@ export function hallGlass(frame: T.Matrix4) {
       s.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-        vHall=(intoHall*modelMatrix*vec4(transformed,1.)).xyz;
+        vec3 inFair;${siteOf('inFair', 'transformed')}
+        vHall=(intoHall*vec4(inFair,1.)).xyz;
         vHallEye=(intoHall*vec4(cameraPosition,1.)).xyz;`,
       )
     s.fragmentShader =
