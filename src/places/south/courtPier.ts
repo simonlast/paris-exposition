@@ -66,6 +66,9 @@ const carved = (x: number, y: number) => {
     99
   )
 }
+const lit = new T.Color(0xdcd6cb),
+  deep = new T.Color(0xa99e8d),
+  shade = new T.Color()
 function lining() {
   const [w, y, t, topped] = opening
   const line: [number, number][] = [
@@ -82,7 +85,7 @@ function lining() {
       1,
       1,
       (u, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, u ? 0.01 : front],
-      () => low,
+      (_, __, z) => (z > 0.1 ? low : 0xbdb3a3),
     )
   })
 }
@@ -115,7 +118,7 @@ export function pier() {
       const e = edge(x, y)
       if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xdfd8ca : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xdcd4c7 : k < 0.6 ? 0xece6dc : stone
+      return k < 0.3 ? 0xe8e2d7 : k < 0.6 ? 0xf2ede5 : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.
@@ -133,7 +136,13 @@ export function pier() {
     face,
     band(opening, inner, 0.02, front + 0.012, stone),
     band(inner, outer, front - 0.05, front + 0.002, low),
-    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd2ccc2),
+    // The back, in soft shade along the cheeks and under the head (A46173S).
+    sheet(
+      14,
+      40,
+      (u, v) => [(u - 0.5) * 0.7, base + 3.2 * v, 0.02],
+      (x, y) => shade.lerpColors(lit, deep, ease(-0.17, 0.01, beyond(x, y, opening))).getHex(),
+    ),
     slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, tan),
     slab(0, head, front / 2, 2 * side + 0.06, 0.13, front + 0.08, stone),
     slab(0, head + 0.13, 0.14, 2 * side, 0.8, 0.28, stone),
