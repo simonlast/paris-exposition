@@ -75,8 +75,8 @@ export async function compileInTurns(
 }
 
 // Compile the surfaces of the opening view. The promise settles when they can
-// be drawn, with a function that compiles the others and sends the pictures. Call that after the first
-// frame: the driver works through its queue in order, and the first frame would
+// be drawn, with a function that compiles the others, says so, and sends the pictures. Call that after the
+// first frame: the driver works through its queue in order, and the first frame would
 // wait for programs it does not draw. A visitor who turns at once may wait for
 // one of them, but nobody waits for them all.
 export async function prepareSurfaces(
@@ -87,19 +87,20 @@ export async function prepareSurfaces(
 ) {
   if (!opening) {
     await renderer.compileAsync(scene, camera)
-    return async () => {}
+    return async (_made?: () => void) => {}
   }
   // A program also depends on the kind of target it draws to.
   const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
   await compileInTurns(renderer, scene, camera, near)
-  return async () => {
+  return async (made?: () => void) => {
     const bound = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     const rest = compileInTurns(renderer, scene, camera, far, 8)
     renderer.setRenderTarget(bound)
     await rest
     await settle(renderer)
+    made?.()
     await sendPictures(renderer, scene)
   }
 }
