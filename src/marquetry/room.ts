@@ -14,8 +14,7 @@ const lists = exact + 32
 const large = 512
 
 export function roomIn(rows: number) {
-  // There is no room yet, see `grow`.
-  let parts = 0
+  const parts = (rows * across) / part
   // The free runs, by number from 1 on: where each begins, how long it is, and who is before and
   // behind it in the list of its length.
   let from = new Int32Array(1024),
@@ -25,7 +24,7 @@ export function roomIn(rows: number) {
   let many = 1
   const unused: number[] = []
   // The number of the free run at its first and at its last part.
-  let ends = new Int32Array(0)
+  const ends = new Int32Array(parts)
   const first = new Int32Array(lists),
     last = new Int32Array(lists)
   // A bit for each list with something in it.
@@ -77,24 +76,8 @@ export function roomIn(rows: number) {
     }
     return lists
   }
-  /** So many rows from now on, never fewer than before. */
-  function grow(rows: number) {
-    const start = parts,
-      end = (rows * across) / part
-    if (end <= start) return
-    const more = new Int32Array(end)
-    more.set(ends)
-    ends = more
-    parts = end
-    // What was free at the end goes on.
-    const last = start && ends[start - 1]
-    const begin = last ? from[last] : start
-    if (last) leave(last)
-    enter(begin, end - begin)
-  }
-  grow(rows)
+  enter(0, parts)
   return {
-    grow,
     /** The texels that so many take up. */
     size: (texels: number) => part * Math.ceil(texels / part),
     /** Where so many texels may go, or nothing. */
