@@ -30,21 +30,29 @@ export function tousGarden() {
   // Old plants one beside the other on bare stems, orange red over grey green leaves (A47995).
   const box = (length: number) => {
     const n = Math.max(2, Math.round(length / 0.21))
+    const plants = Array.from({ length: n }, (_, i): Seedling => {
+      const size = 0.62 + 0.26 * r()
+      return {
+        x: ((i + 0.5 + 0.5 * (r() - 0.5)) / n - 0.5) * length,
+        y: 0.14,
+        z: -0.03 + 0.04 * (r() - 0.5),
+        size,
+        height: size * (0.95 + 0.25 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.05 + 0.25 * r()).normalize(),
+        colour: orange[Math.floor(orange.length * r())],
+      }
+    })
+    // Every other one is between two flushes and has leaves only.
     grow(
       'leggy',
-      Array.from({ length: n }, (_, i): Seedling => {
-        const size = 0.62 + 0.26 * r()
-        return {
-          x: ((i + 0.5 + 0.5 * (r() - 0.5)) / n - 0.5) * length,
-          y: 0.14,
-          z: -0.03 + 0.04 * (r() - 0.5),
-          size,
-          height: size * (0.95 + 0.25 * r()),
-          turn: 6.3 * r(),
-          tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.05 + 0.25 * r()).normalize(),
-          colour: orange[Math.floor(orange.length * r())],
-        }
-      }),
+      plants.filter((_, i) => i % 2 === 0),
+    )
+    grow(
+      'foliage',
+      plants
+        .filter((_, i) => i % 2 === 1)
+        .map((p) => ({ ...p, size: 1.15 * p.size!, height: 1.45 * p.height! })),
     )
   }
   for (const [a, b] of upper.east)
@@ -77,12 +85,12 @@ export function tousGarden() {
     [saw[7], saw[8], saw[9]],
     [saw[9], saw[10], saw[11]],
   ])
-    for (let i = 0; i < 11; i++) {
-      const t = 0.24 + (0.52 * (i + r())) / 11,
+    for (let i = 0; i < 19; i++) {
+      const t = 0.24 + (0.52 * (i + r())) / 19,
         deep = 0.08 + 0.3 * r()
       const at = (p: 0 | 1) => (a[p] * (1 - t) + b[p] * t) * (1 - deep) + tip[p] * deep
-      const size = 1.25 + 0.5 * (1 - Math.abs(4 * t - 2)) + 0.3 * r()
-      ;(r() < 0.1 ? flowering : leaves).push({
+      const size = 0.72 + 0.3 * (1 - Math.abs(4 * t - 2)) + 0.25 * r()
+      ;(r() < 0.06 ? flowering : leaves).push({
         x: at(0),
         y: 0.14,
         z: at(1),
