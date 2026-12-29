@@ -18,7 +18,7 @@ import { shrub } from './shrub.ts'
 // II-69 and the photographs of the café terrace and of the glass house.
 const laurel = [0x26391f, 0x31482a, 0x3d5733, 0x4b663e, 0x5f7a4d]
 const cane = 0xb0966c
-const wood = 0x6d5b45
+const wood = 0x54442f
 const linen = 0xf0ebdf
 const earth = 0x3d2f24
 
@@ -27,7 +27,7 @@ function tub(f: Form, x: number, y: number, z: number, r = 0.25, h = 0.42) {
   f.use('wood', wood)
   const sides = 14
   for (let i = 0; i < sides; i++) {
-    const [a, b] = [(i / sides) * 2 * Math.PI + 0.02, ((i + 1) / sides) * 2 * Math.PI - 0.02]
+    const [a, b] = [(i / sides) * 2 * Math.PI + 0.004, ((i + 1) / sides) * 2 * Math.PI - 0.004]
     const at = (e: number, k: number, u: number): XYZ => [
       x + Math.sin(e) * r * k,
       y + u,

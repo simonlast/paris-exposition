@@ -171,7 +171,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -171.2, z: -99.2, as: { height: 14.4, width: 0.72, high: true } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.
-  { x: 91.9, z: -93.5, as: { x: 91.2, z: -92.9, height: 11, width: 0.5 } },
+  { x: 91.9, z: -93.5, as: { x: 91.2, z: -92.9, height: 13, width: 0.42, high: true } },
   { x: 77.7, z: -91.9, as: { height: 15, width: 0.5 } },
   { x: 84.5, z: -92.7, as: { height: 15.5, width: 0.46 } },
   { x: 99.4, z: -94.2, as: { height: 13, width: 0.5 } },
