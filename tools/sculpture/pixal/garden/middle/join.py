@@ -6,12 +6,15 @@ from solid import fair
 h=.003;lo=np.array([-.345,-.01,-.27]);n=np.ceil((np.array([.345,1.765,.315])-lo)/h).astype(int);X,Y,Z=np.meshgrid(*[(lo[i]+np.arange(n[i])*h).astype('f4') for i in range(3)],indexing='ij',sparse=True)
 sm=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1))
 def su(a,b,k):t=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-t)+a*t-k*t*(1-t)
-def field(p,BW=.03,at=.5):
+def field(p,BW=.03,at=.5,sole=None):
     z=np.load(p);v,f=np.asfortranarray(z['v'].astype(float)),np.asfortranarray(z['f'].astype('i4'));near=np.zeros(tuple(n),bool);s=trimesh.sample.sample_surface(trimesh.Trimesh(v,f,process=False),400000,seed=1)[0];i=np.round((np.vstack([v,s])-lo)/h).astype(int);i=i[((i>=0)&(i<n)).all(1)];near[tuple(i.T)]=1
     near=nd.binary_dilation(near,iterations=int(BW/h));k=np.zeros(tuple(n),bool)
     # inside or outside by winding on a grid four times coarser, exact beside the skin: holes close by themselves
     g=np.stack(np.meshgrid(*[lo[i]+np.arange(0,n[i],3)*h for i in range(3)],indexing='ij'),-1);c=igl.fast_winding_number(v,f,np.asfortranarray(g.reshape(-1,3))).reshape(g.shape[:3]).astype('f4');W=nd.zoom(c,[n[i]/c.shape[i] for i in range(3)],order=1)[:n[0],:n[1],:n[2]] if False else nd.map_coordinates(c,np.stack(np.meshgrid(*[np.arange(n[i])/3 for i in range(3)],indexing='ij')).astype('f4'),order=1,mode='nearest')
-    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>at;d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
+    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>(at if sole is None else np.where(Y<sole[1]+.045,.36,at))
+    if sole is not None: # the marble's feet are open below: each toe goes straight down from where it is whole
+        a,b=[int(round((y-lo[1])/h)) for y in sole];ins[:,a:b]|=ins[:,b:b+1]
+    d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
     # where the skin has a hole the distance jumps; even it out from both sides
     e=ins!=nd.binary_erosion(ins);e|=~ins&nd.binary_dilation(ins);far=e&(np.abs(D)>2.2*h)
     if far.any():
@@ -24,7 +27,7 @@ def even(v,f,rim,r=.026):
     x=spsolve((Q[u][:,u]+1e-7*ss.eye(len(u))).tocsc(),-(Q[u][:,k]@v[k])+1e-7*v[u]);v[u]=x;print('evened',len(u));return v
 if __name__=='__main__':
     from fig import *
-    B=su(field('o/carved.npz'),field('o/footL.npz')+np.maximum(Y-.245,0)*.45,.030);M=np.load('o/marks.npz');hc=M['hc']
+    y0_=np.load('o/carved.npz')['v'][:,1].min();SO=(y0_-.020,y0_+.008);B=su(field('o/carved.npz',sole=SO),field('o/footL.npz',sole=SO)+np.maximum(Y-.245,0)*.45,.030);M=np.load('o/marks.npz');hc=M['hc']
     def rod(a,b,ra,rb):a,b=np.array(a),np.array(b);u=b-a;t=np.clip(((X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2])/(u@u),0,1);return (np.sqrt((X-a[0]-t*u[0])**2+(Y-a[1]-t*u[1])**2+(Z-a[2]-t*u[2])**2)-ra-t*(rb-ra)).astype('f4')
     def egg(c,r):c,r=np.array(c),np.array(r);return ((np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)-1)*r.min()).astype('f4')
     # shoulders, breast muscle and flank close what the marble's arms left
@@ -47,6 +50,8 @@ if __name__=='__main__':
     # the cloth lies over both hands
     HA=np.minimum(*HA)<.006;hf=np.where(HA.any(2),zz[len(zz)-1-HA[:,:,::-1].argmax(2)],-.2);hf=nd.gaussian_filter(nd.maximum_filter(hf,7),4);up=sm((yy-1.335)/.03)*sm((1.455-yy)/.05);up=up*(1-m_*(np.abs(xx-.01)<.09))
     hf=hf+.012;t=np.clip(.5+(hf-Wf)/.04,0,1);W2=Wf*(1-t)+hf*t+.02*t*(1-t);Wf=Wf*(1-up)+np.maximum(Wf,W2)*up;Wf=nd.gaussian_filter(Wf,1.)
+    # between the feet the cloth hangs behind the heels, no thin leaf of stone stands there
+    bk=np.where(IB.any(2),zz[IB.argmax(2)],np.nan);k=nd.distance_transform_edt(np.isnan(bk),return_distances=False,return_indices=True);bk=nd.gaussian_filter(bk[tuple(k)],3);lw=m_*sm((.275-yy)/.04);Wf=Wf*(1-lw)+np.minimum(Wf,bk+.015)*lw
     # the cloth behind her: from the shoulders it falls over whatever stands out furthest and on to the slab
     b_=np.where(IB.any(2),zz[IB.argmax(2)],np.nan);b_[:,yy[0]>1.46]=np.nan;k=nd.distance_transform_edt(np.isnan(b_),return_distances=False,return_indices=True)
     b_=b_[tuple(k)];b_=np.minimum.accumulate(b_[:,::-1],1)[:,::-1];b_=nd.gaussian_filter(b_,(10,14));b_=np.minimum(b_,-.105)
@@ -55,13 +60,13 @@ if __name__=='__main__':
     t=(1+sd/.07).clip(0,1);hb=Wf-.03-.095*np.sqrt(1-t**2);hd=nd.gaussian_filter(np.broadcast_to(sm((yy-1.42)/.10),Wf.shape),3);Wb=Wb*(1-hd)+hb*hd;Wb=nd.gaussian_filter(Wb,(1,2.5))
     R_=np.maximum(np.maximum((Z-Wf[:,:,None])*.8,(Wb[:,:,None]-Z)*.8),sd[:,:,None]).astype('f4')
     np.savez('o/her.npz',d=J[::2,::2,::2].astype('f2'),lo=lo,h=2*h)
-    hair=su(egg(hc+[0,-.004,-.014],(.093,.090,.106)),su(egg([.018,1.50,-.060],(.098,.150,.060)),egg([.016,1.41,-.090],(.080,.13,.040)),.03),.04);hair=np.maximum(hair,(Z-hc[2]-.050-.75*np.maximum(Y-hc[1],0)).astype('f4'));J=su(J,hair,.022)
+    hair=su(egg(hc+[0,-.004,-.014],(.093,.090,.106)),su(egg([.018,1.50,-.060],(.098,.150,.060)),egg([.016,1.41,-.090],(.080,.13,.040)),.03),.04);hair=np.maximum(hair,(Z-hc[2]-.050-.75*np.maximum(Y-hc[1],0)).astype('f4'));J=su(J,hair,.040)
     R_=np.maximum(R_,.11-Y).astype('f4');J=np.maximum(J,.03-Y).astype('f4');J=su(J,R_,.006)
     # narrow clefts between the legs, round the feet and in the folded arms stay stone, as a carver leaves them
     def close(J,r,w):
         o=J<0;q=np.where(w.max((0,2))>.01)[0];a,b=max(q[0]-14,0),q[-1]+15;s=np.s_[:,a:b];d=nd.distance_transform_edt(~o[s])*h;d=(r-nd.distance_transform_edt(d<r)*h).astype('f4');d=nd.gaussian_filter(d,1.6)+.0015
         K=J.copy();w_=w[s];K[s]=J[s]*(1-w_)+su(J[s],d,.012)*w_;return K
-    J=close(J,.030,(sm((.50-Y)/.14)*sm((Y-.10)/.03)*np.ones_like(J)).astype('f4'))
+    J=close(J,.030,(sm((.50-Y)/.14)*sm((Y-.225)/.06)*np.ones_like(J)).astype('f4'))
     J=close(J,.020,(sm((Y-1.04)/.05)*sm((1.43-Y)/.04)*sm((np.abs(X-.0)-.06)/.03)*np.ones_like(J)).astype('f4'))
     top=at([(290,1345)])[0,1];bot=at([(290,1452)])[0,1];xl,xr=at([(140,1400),(450,1400)])[:,0];print('slab',xl,xr,bot,top);from fig import _c,_s;wz,wx=_c*X-_s*Z,_s*X+_c*Z;slab=np.maximum(np.maximum(np.abs(wz-.012)-.187,np.abs(wx-.035)-.20),np.maximum(Y-top,-Y)).astype('f4');J=su(J,slab,.008)
     J=nd.gaussian_filter(J,.7);v,f,_,_=marching_cubes(np.pad(J,1,constant_values=.03),0);m=trimesh.Trimesh((v-1)*h+lo,f,process=False);m=max(m.split(only_watertight=False),key=lambda p:len(p.faces));m.invert() if m.volume<0 else None
@@ -71,4 +76,9 @@ if __name__=='__main__':
     e=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);S_=ss.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v),)*2).tocsr();S_.data[:]=1;S_=ss.diags(1/np.asarray(S_.sum(1)).ravel())@S_;hd_=np.load('o/her.npz');q_=sm((nd.map_coordinates(hd_['d'].astype('f4'),((v-lo)/(2*h)).T,order=1,mode='nearest')-.004)/.008)*sm((v[:,1]-.14)/.01)
     for _ in range(30):v=v+q_[:,None]*.6*(S_@v-v);v=v-q_[:,None]*.57*(S_@v-v)
     for _ in range(6):v=v+q_[:,None]*.5*(S_@v-v)
-    np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)
+    # what the 3 mm grid took from the marble comes back: face, ears, toes
+    from snap import snap
+    nr=np.linalg.norm;gh=lambda p:sm((nd.map_coordinates(np.minimum(hair,R_),((p-lo)/h).T,order=1,mode='nearest')-.002)/.004)
+    for p in('o/carved.npz','o/footL.npz'):z=np.load(p);v,f=snap(v,f,z['v'],z['f'],lambda p:(p[:,1]<y0_+.10)&(p[:,1]>top+.001),lambda p:gh(p)*sm((y0_+.095-p[:,1])/.03))
+    z=np.load('o/carved.npz');v,f=snap(v,f,z['v'],z['f'],lambda p:nr(p-hc,axis=1)<.155,lambda p:gh(p)*sm((.150-nr(p-hc,axis=1))/.03)*sm((p[:,1]-hc[1]+.115)/.02))
+    v=fair(v,f,.0015);np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)

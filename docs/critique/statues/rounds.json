@@ -713,11 +713,47 @@
     "animal": true
   },
   "court-garden-left": {
-    "shape": "49365e0c46c4352b",
+    "shape": "fca481cca360ece6",
     "verdict": "fail",
-    "excepted": "49365e0c46c4352b",
+    "excepted": "fca481cca360ece6",
+    "bad": 2.5,
+    "worst": "blind critic of the second version, 29 December: hand at the waist a blocky lump, drapery ragged at the right edge, neck too long over sloping shoulders, lumpy shins, plain post of cloth. Slightly preferred to the version before it, which got 3 beside it: feet with ankles, crisper hair and face. Clearly better than an empty plinth",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "yes"
+    }
+  },
+  "court-garden-middle": {
+    "shape": "9d0e3ed24054b09c",
+    "verdict": "fail",
+    "excepted": "9d0e3ed24054b09c",
     "bad": 2,
-    "worst": "second critic, 29 December: jagged bright specks along the sunlit thigh and drapery, feet like roots, the hand at the waist a mitten, soft cloth on the lower legs, crisp face on a softer body. Clearly better than an empty plinth: pose, outline, face, hair, back and drapery hold. A first critic gave the shape before it 3",
+    "worst": "blind critic of the second version, 29 December: muddy web between the shins, lump between the ankles, hair a smooth cap where the photograph has it fuller, blank sides of the cloak, bright jagged edges at hip and arm. Slightly preferred to the version before it, which got 2.5 beside it: separate feet with toes. Clearly better than an empty plinth",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "yes",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "yes"
+    }
+  },
+  "court-garden-right": {
+    "shape": "965a5e126a4eb4b2",
+    "verdict": "fail",
+    "excepted": "965a5e126a4eb4b2",
+    "bad": 2.5,
+    "worst": "blind critic of the second version, 29 December: upper arms dissolve into hollow pouches of cloth, hands are lumps, toes long prongs with black gaps, waxy surface. Slightly preferred to the version before it, which got 3 beside it: the hole at the raised hand is closed, cloth meets the shoulder, better hair. Clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
     "parts": {
@@ -727,43 +763,7 @@
       "knees": "yes",
       "ankles-feet": "no",
       "hands": "no",
-      "whole": "no"
-    }
-  },
-  "court-garden-middle": {
-    "shape": "a59ee3341435cd6e",
-    "verdict": "fail",
-    "excepted": "a59ee3341435cd6e",
-    "bad": 2,
-    "worst": "second critic, 29 December: shins melt into a web, ragged feet, bright jagged edge at forearm and hip, mitten hands, plain cloak sides; the plate's head tilts more, with fuller hair. Clearly better than an empty plinth: pose, tapering outline, torso, cloak folds hold. A first critic gave the shape before it 2.5",
-    "date": "2026-12-29",
-    "human": true,
-    "parts": {
-      "face-neck": "no",
-      "chest": "yes",
-      "waist-hips": "yes",
-      "knees": "no",
-      "ankles-feet": "no",
-      "hands": "no",
-      "whole": "no"
-    }
-  },
-  "court-garden-right": {
-    "shape": "548fe70adef4812e",
-    "verdict": "fail",
-    "excepted": "548fe70adef4812e",
-    "bad": 2.5,
-    "worst": "second critic, 29 December: dark holes between neck and raised hand, right arm an ear-like flap, chest modelled on one side only, stub feet, blank face from afar. Clearly better than an empty plinth: hip sway, head, hair, belly, back folds hold. A first critic gave the shape before it 3",
-    "date": "2026-12-29",
-    "human": true,
-    "parts": {
-      "face-neck": "no",
-      "chest": "no",
-      "waist-hips": "yes",
-      "knees": "no",
-      "ankles-feet": "no",
-      "hands": "no",
-      "whole": "no"
+      "whole": "yes"
     }
   },
   "court-garland": {
