@@ -15,7 +15,25 @@ const told = JSON.parse(gunzipSync(readFileSync(join(to, 'entrance.json.gz'))))
 const packed = readFileSync(join(to, 'entrance.bin'))
 const bytesOf = ({ zip: [at, many] }) => gunzipSync(all.subarray(at, at + many))
 const nameOf = ({ id, at, mip, z, y }) => [id, at, mip, z, y].join()
-const parts = new Map(record.parts.map((part) => [nameOf(part), part]))
+const parts = new Map()
+for (const part of record.parts) {
+  if (!parts.has(part.id)) parts.set(part.id, [])
+  parts.get(part.id).push(part)
+}
+let last
+/** The same bytes in the record. */
+function was(put, many) {
+  const part = parts
+    .get(put.id)
+    .find((p) =>
+      put.at === undefined
+        ? p.mip === put.mip && p.z === put.z && put.y >= p.y && put.y < p.y + p.size[1]
+        : put.at >= p.at && put.at < p.at + p.bytes,
+    )
+  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
+  const from = put.at === undefined ? (put.y - part.y) * part.row : put.at - part.at
+  return last.bytes.subarray(from, from + many)
+}
 let same = 0,
   off = 0
 if (!process.argv.includes('--pictures'))
@@ -25,7 +43,7 @@ if (!process.argv.includes('--pictures'))
       if (put.in?.[0] !== g) continue
       const some = new Uint8Array(group.subarray(put.in[1], put.in[1] + put.in[2]))
       const back = put.how ? read(some, put.how) : some
-      if (Buffer.compare(back, bytesOf(parts.get(nameOf(put))))) {
+      if (Buffer.compare(back, was(put, back.length))) {
         if (off++ < 9) console.log('differs:', nameOf(put), JSON.stringify(put.how))
       } else same++
     }

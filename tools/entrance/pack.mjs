@@ -75,6 +75,55 @@ const drawnAnew = (id) => {
   const { size } = objects[id].args[0]
   return objects[id].kind === 'texture' && size[0] === canvas.width && size[1] === canvas.height
 }
+/**
+ * What the card works out for each picture anew: what a step writes that looks for the pieces in
+ * view. With `--whole` it stays in.
+ */
+const madeAnew = new Set()
+if (!process.argv.includes('--whole')) {
+  const see = (commands, state) => {
+    for (const [name, args, inner] of commands) {
+      if (inner) see(inner, { groups: [] })
+      else if (name === 'setPipeline') state.pipeline = args[0].$
+      else if (name === 'setBindGroup') state.groups[args[0]] = args[1]?.$
+      else if (name.startsWith('dispatch')) {
+        const { compute } = objects[state.pipeline].args[0]
+        const { code } = objects[compute.module.$].args[0]
+        for (const [, group, binding, name] of code.matchAll(
+          /@group\((\d+)\)\s*@binding\((\d+)\)\s*var<storage,\s*read_write>\s*(\w+)/g,
+        )) {
+          const entry = objects[state.groups[group]].args[0].entries.find((e) => e.binding === +binding)
+          if (lists.includes(name)) madeAnew.add(entry.resource.buffer.$)
+        }
+      }
+    }
+  }
+  const lists = ['out', 'seen', 'work', 'rows']
+  for (const [name, args] of record.frames.at(-1))
+    if (name === 'submit') for (const id of args) see(objects[id].cmds, { groups: [] })
+}
+/** Only the rows of a picture, or the stretches of a buffer, in which there is anything. A new one is all nought. */
+function* filled(put, bytes) {
+  const row = put.row ?? 65536
+  const many = Math.ceil(bytes.length / row)
+  const any = (y) => bytes.subarray(y * row, (y + 1) * row).some((x) => x)
+  if (objects[put.id].args[0].format?.startsWith('depth')) return yield [bytes, put]
+  for (let y = 0; y < many; y++) {
+    if (!any(y)) continue
+    const first = y
+    // A row or two without anything are cheaper than another part.
+    let last = y
+    while (y + 1 < many && y - last < 4) if (any(++y)) last = y
+    const part = bytes.subarray(first * row, (last + 1) * row)
+    yield [
+      part,
+      put.at === undefined
+        ? { ...put, y: put.y + first, size: [put.size[0], last + 1 - first] }
+        : { ...put, at: put.at + first * row },
+    ]
+    y = last
+  }
+}
 mkdirSync(to, { recursive: true })
 const out = openSync(join(to, 'entrance.bin'), 'w')
 const puts = [],
@@ -105,16 +154,18 @@ for (const part of record.parts) {
     made++
     continue
   }
+  if (madeAnew.has(part.id)) continue
   const { zip, from: _, bytes: __, ...put } = part
   void zip
-  const bytes = bytesOf(part),
-    how = writtenOf(put, bytes)
-  const packed = how ? write(bytes, how) : bytes
-  puts.push({ ...put, ...(how && { how }), in: [groups.length, open.many, packed.length] })
-  open.parts.push(packed)
-  open.puts.push([part.id, packed.length])
-  open.many += packed.length
-  if (open.many > 8e6) close()
+  for (const [bytes, own] of filled(put, bytesOf(part))) {
+    const how = writtenOf(own, bytes)
+    const packed = how ? write(bytes, how) : bytes
+    puts.push({ ...own, ...(how && { how }), in: [groups.length, open.many, packed.length] })
+    open.parts.push(packed)
+    open.puts.push([part.id, packed.length])
+    open.many += packed.length
+    if (open.many > 8e6) close()
+  }
 }
 close()
 closeSync(out)
