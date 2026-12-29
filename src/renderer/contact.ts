@@ -13,6 +13,7 @@ import {
   walkWhites,
 } from '../light/look.ts'
 import type { LightPlate } from '../light/truth.ts'
+import { drawGrain } from './grain.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
@@ -374,12 +375,18 @@ export function contactPass() {
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
+     // Across an upright or level edge, not along it: the little that differs from row to row there would
+     // stand out as dots.
+     vec2 slope=vec2(dot(e-w,e-w),dot(n-s,n-s));
+     float edge=(slope.x-slope.y)/(slope.x+slope.y+1e-5);
+     vec2 way=1.-smoothstep(.6,.95,vec2(-edge,edge));
+     vec3 own=.25*(way.x*(2.*c-e-w)+way.y*(2.*c-n-s));
      // Only as much as earlier frames have softened it.
      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
      float kept=scarce>0.?1.:(1.-freshly((was.xy-st)/pixels))/.84;
      // And as much as it lacks where the scene has fewer dots than the picture.
      kept+=${lacking.toFixed(1)}*lacked;
-     source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
+     source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -764,7 +771,9 @@ export function contactPass() {
     uniforms.dots.value.set(1 / wide, 1 / high)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
+    drawGrain(fewer)
     renderStatic(renderer, scene, camera)
+    drawGrain(1)
     probe?.end()
     if (plate) {
       bare.setSize(width, height)
