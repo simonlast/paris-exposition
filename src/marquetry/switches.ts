@@ -57,6 +57,8 @@ export interface Switches {
   noAhead?: boolean
   /** Tells the milliseconds, where pictures are drawn slower than a visitor's. */
   clock?: () => number
+  /** Every dot gets its finish in every picture, also where the one before showed the same. */
+  afresh?: boolean
   /** Asks for nothing that the eye sees only in a second. */
   noForward?: boolean
   /** Whether room in the store is only made when something needs it, and not with a choice before. */

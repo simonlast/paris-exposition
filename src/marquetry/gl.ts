@@ -157,6 +157,20 @@ export type Card = {
    * if somebody wants to read it afterwards.
    */
   straight(on: boolean): boolean
+  /**
+   * For the next `repeat`: what earlier pictures showed, so that half of the dots which it still fits
+   * need no finish (`reuse`). To be told in every picture, also if there is nothing to go on with.
+   */
+  goesOn(from: Known): void
+}
+/** What earlier pictures showed, for the next one. */
+export type Known = {
+  /** The picture, of any size, in light. Without one nothing is taken over yet. */
+  picture?: WebGLTexture
+  /** From the next picture's clip space to that of the one before, as WebGL has it. */
+  back: ArrayLike<number>
+  /** Goes up by one with each picture. Its last bit tells which half of the dots is taken over. */
+  turn: number
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
 /** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
@@ -912,6 +926,85 @@ export async function glOver(
     doomed.push(uniform)
     from.picture.used = to.picture.used = epoch
   }
+  /**
+   * Before a scene gets its finishes: gives half of its dots, in blocks of two by two that change with every
+   * picture, the light that they had in the picture before. That is right wherever the same thing
+   * was seen there. It lies a hair nearer than what is drawn next, so that costs nothing there, and
+   * whatever stands before it is still drawn. Each sample is looked up by itself, or leaves and
+   * all other edges, which cost most, would never be taken over.
+   */
+  function reuse(pass: GPURenderPassEncoder, into: Frame, { picture, back, turn }: Known, shows: Shows) {
+    const depths = shows.depths(),
+      from = picture as Picture | undefined,
+      [to] = into.color
+    if (!depths || !from?.gpu || !to || into.color.length > 1 || to.picture.samples !== 4) return
+    const { format } = to.picture
+    const around = turned(into)
+    const pipeline = helper(
+      `reuse ${format} ${around}`,
+      `struct Was{back:mat4x4f,turn:u32}
+      @group(0) @binding(0) var now:texture_depth_multisampled_2d;@group(0) @binding(1) var before:texture_depth_multisampled_2d;
+      @group(0) @binding(2) var past:texture_2d<f32>;@group(0) @binding(3) var<uniform> was:Was;
+      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
+      struct Out{@location(0) light:vec4f,@builtin(frag_depth) deep:f32}
+      @fragment fn f(i:V,@builtin(sample_index) s:u32)->Out{
+        let own=vec2u(i.p.xy);
+        if((((own.x>>1u)+(own.y>>1u)+was.turn)&1u)>0u){discard;}
+        let size=vec2f(textureDimensions(now));
+        let deep=textureLoad(now,own,s);
+        // How far it is, as the share of the nearest that one can see.
+        let near=${around ? 'deep' : '1.-deep'};
+        if(near<=0.){discard;}
+        let seen=was.back*vec4f((vec2f(own)+places[s])/size*2.-1.,1.-2.*near,1.);
+        let at=(seen.xy/seen.w*.5+.5)*size;
+        if(seen.w<=0.||any(at<vec2f(0.))||any(at>=size)){discard;}
+        let there=.5-.5*seen.z/seen.w;
+        let dot_=vec2u(at);
+        // All of the dot must have shown this face, or a light spot from beyond its edge comes along.
+        for(var j=0;j<4;j++){
+          let had=${around ? 'textureLoad(before,dot_,j)' : '1.-textureLoad(before,dot_,j)'};
+          if(abs(had-there)>.015*there){discard;}
+        }
+        let nearer=min(1.,near*1.0002441);
+        return Out(vec4f(textureLoad(past,vec2u(at/size*vec2f(textureDimensions(past))),0).rgb,1.),${around ? 'nearer' : '1.-nearer'});
+      }`,
+      {
+        fragment: { targets: [{ format }] } as Any,
+        multisample: { count: 4 },
+        depthStencil: {
+          format: into.depth!.picture.format,
+          depthWriteEnabled: true,
+          depthCompare: 'always',
+        },
+      },
+    )
+    const uniform = device.createBuffer({
+      size: 80,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    })
+    const numbers = uniform.getMappedRange()
+    new Float32Array(numbers).set(back)
+    new Uint32Array(numbers)[16] = turn
+    uniform.unmap()
+    pass.setPipeline(pipeline)
+    pass.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: depths.now.createView() },
+          { binding: 1, resource: depths.before.createView() },
+          { binding: 2, resource: sideView({ picture: from, level: 0, layer: 0 }) },
+          { binding: 3, resource: { buffer: uniform } },
+        ],
+      }),
+    )
+    pass.draw(3)
+    doomed.push(uniform)
+    from.used = epoch
+  }
+  let showed: Known | undefined
   // Pictures of four bytes a dot, which may be packed once nobody changes them any more.
   const loose = new Set<Picture>()
   const wrote = (p: Picture) => {
@@ -3224,6 +3317,7 @@ export async function glOver(
       fresh,
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
+      goesOn: (from: Known) => void (showed = from),
       straight(on: boolean) {
         if (on && (!shows || keeps)) return false
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
@@ -3345,6 +3439,7 @@ export async function glOver(
           // Written down apart and handed over first. So the pass that is open can stay so: to
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
+          if (showed) shows.remember()
           shows.alone(alone.map(({ draw }) => draw))
           const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
           frame(pass)
@@ -3373,6 +3468,8 @@ export async function glOver(
         const pass = openPass(s.draw)
         ask(pass)
         frame(pass)
+        if (showed && shows) reuse(pass, s.draw, showed, shows)
+        if (shows) showed = undefined
         if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
         single(pass, false)
         singly(pass, false)

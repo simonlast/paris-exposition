@@ -632,6 +632,11 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
     listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
+  // The depths of the picture before, if somebody goes on with what it showed (`remember`).
+  let earlier: { depth: GPUTexture; looks: GPUBindGroup[]; fits: boolean } | undefined,
+    remembers = false,
+    // Whether those of this one stay.
+    stays = false
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
   const lens = make(16, GPUBufferUsage.UNIFORM | COPY_DST)
@@ -944,23 +949,33 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     },
     /** Begin the pass for the bare draws. With `turned`, near is 1. */
     begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
+      const { RENDER_ATTACHMENT, TEXTURE_BINDING } = GPUTextureUsage
+      const size = { size: [width, height], sampleCount: samples }
+      const deep = () =>
+        device.createTexture({
+          ...size,
+          format: names.depth,
+          usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
+        })
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
-        drop(picture, depth)
-        const { RENDER_ATTACHMENT, TEXTURE_BINDING } = GPUTextureUsage
-        const size = { size: [width, height], sampleCount: samples }
+        drop(picture, depth, earlier?.depth)
+        earlier = undefined
         picture = device.createTexture({
           ...size,
           format: names.format,
           usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
         })
-        depth = device.createTexture({
-          ...size,
-          format: names.depth,
-          usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
-        })
+        depth = deep()
         binds = []
         looks = []
+      } else if (remembers) {
+        const { depth: other, looks: theirs } = earlier ?? { depth: deep(), looks: [] }
+        earlier = { depth: depth!, looks, fits: stays }
+        depth = other
+        looks = theirs
       }
+      stays = remembers
+      remembers = false
       around = turned
       measured = false
       if (sifts) sift(encoder, 0)
@@ -974,10 +989,14 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           view: depth!.createView(),
           depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
-          depthStoreOp: look ? 'store' : 'discard',
+          depthStoreOp: look || stays ? 'store' : 'discard',
         },
       })
     },
+    /** The depths of the next picture stay until the one after it is drawn. */
+    remember: () => void (remembers = true),
+    /** The depths of this picture and of the one before, if both stayed. */
+    depths: () => (stays && earlier?.fits ? { now: depth!, before: earlier.depth } : undefined),
     /** Whether copies with balls are looked at, so that those left over come in a second pass. */
     get sifts() {
       return sifts

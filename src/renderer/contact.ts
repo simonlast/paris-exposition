@@ -14,6 +14,7 @@ import {
 } from '../light/look.ts'
 import type { LightPlate } from '../light/truth.ts'
 import { drawGrain } from './grain.ts'
+import { probe as switches } from '../marquetry/switches.ts'
 import type { Card } from '../marquetry/gl.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -822,6 +823,8 @@ export function contactPass() {
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     drawGrain(fewer)
+    if (fewer < 1 && !switches?.afresh)
+      (gl.getExtension('MARQUETRY_card') as Card | null)?.goesOn?.(steady.known(renderer, camera))
     renderStatic(renderer, scene, camera)
     drawGrain(1)
     probe?.end()

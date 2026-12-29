@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Known } from '../marquetry/gl.ts'
 
 export const squeezing = `
    // Compare and blend in display-like brightness. In linear light one glint
@@ -123,11 +124,18 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     facing = new T.Quaternion()
   // Milliseconds in which two thirds of a finer picture have come. At once, far leaves would jump.
   const easing = 80
-  let known = false,
+  let nth = 0,
+    known = false,
     crisp = 0,
     finer = -Infinity,
     drawn = 0,
-    then = 0
+    then = 0,
+    // Whether the scene that comes next took something over.
+    takes = false
+  // A long step or a turn of 30 degrees within one frame is a cut too.
+  const cuts = (camera: T.PerspectiveCamera) =>
+    eye.distanceTo(camera.position) > 3 + camera.position.y * 0.2 ||
+    facing.angleTo(camera.quaternion) > 0.52
   return {
     uniforms: {
       back: uniforms.back,
@@ -138,6 +146,21 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     // Forget the past, after a photograph or any other cut.
     reset: () => (known = false),
     crisp: () => crisp,
+    /** Before the scene is drawn: what it may take over for half of its dots, see `Card.goesOn`. */
+    known(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera): Known {
+      view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      const goesOn = known && !cuts(camera) && !before.equals(view)
+      const { __webglTexture: picture } = renderer.properties.get(past.texture) as {
+        __webglTexture?: WebGLTexture
+      }
+      nth++
+      takes = goesOn && !!picture
+      const back = new T.Matrix4()
+        .copy(camera.matrixWorld)
+        .multiply(camera.projectionMatrixInverse)
+        .premultiply(before)
+      return { picture: goesOn ? picture : undefined, back: back.elements, turn: nth }
+    },
     render(
       renderer: T.WebGLRenderer,
       camera: T.PerspectiveCamera,
@@ -157,13 +180,9 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       if (size > drawn) finer = time
       drawn = size
       // The same samples again tell nothing new.
-      uniforms.scarce.value = scarce ? (stands ? 0.05 : 0.25) : 0
-      // A long step or a turn of 30 degrees within one frame is a cut too.
-      if (
-        eye.distanceTo(camera.position) > 3 + camera.position.y * 0.2 ||
-        facing.angleTo(camera.quaternion) > 0.52
-      )
-        known = false
+      uniforms.scarce.value = scarce ? (stands ? 0.05 : takes ? 0.4 : 0.25) : 0
+      if (cuts(camera)) known = false
+      takes = false
       uniforms.back.value
         .copy(camera.matrixWorld)
         .multiply(camera.projectionMatrixInverse)
