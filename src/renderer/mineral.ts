@@ -13,8 +13,8 @@ import {
   villageCourt,
 } from '../ground/layout.ts'
 import { wornGLSL } from './worn.ts'
-import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
-import { provence } from '../places/cours/provencePlan.ts'
+import { nearLine, stretchGLSL } from '../geometry/nearLine.ts'
+import { provenceSite, provenceStrip } from '../world/provenceSite.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
@@ -41,11 +41,11 @@ const limogesPaths = [limoges.x + 9.4 * Math.cos(limogesTurn), limoges.z - 9.4 *
 
 // The edge of the grass along the house of Provence, towards the drive, on the site.
 const provenceTurn = (5.71 * Math.PI) / 180
-const provenceGrass = provence.mas.lawns.strip
+const provenceGrass = provenceStrip
   .slice(1, 9)
   .map(([u, v]) => [
-    provence.site.x + u * Math.cos(provenceTurn) + v * Math.sin(provenceTurn),
-    provence.site.z - u * Math.sin(provenceTurn) + v * Math.cos(provenceTurn),
+    provenceSite.x + u * Math.cos(provenceTurn) + v * Math.sin(provenceTurn),
+    provenceSite.z - u * Math.sin(provenceTurn) + v * Math.cos(provenceTurn),
   ])
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with

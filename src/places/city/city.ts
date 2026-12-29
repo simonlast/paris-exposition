@@ -1,4 +1,4 @@
-import { nearLine, stretchGLSL } from '../../ground/nearLine.ts'
+import { nearLine, stretchGLSL } from '../../geometry/nearLine.ts'
 import { courtGround, courtPaving } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
