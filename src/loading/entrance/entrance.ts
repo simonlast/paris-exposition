@@ -1,0 +1,52 @@
+import type { Written } from './numbers.ts'
+
+// The view from the entrance as the card was told it when the site was built, in small files
+// (tools/entrance/pack.mjs). A worker draws it from them while the page puts the fair together.
+
+/** Where the bytes of a part lie: in which group, from where on, and how many. */
+type Place = [group: number, from: number, many: number]
+/** Part of a buffer, or of one step of a picture. */
+export type Raw = { id: number; in: Place; how?: Written; bytes?: number } & (
+  | { at: number; mip?: undefined }
+  | { at?: undefined; mip: number; z: number; y: number; row: number; size: [number, number] }
+)
+/** A picture that a file of the site decodes to, from the row `y` on. Its smaller steps are made from it. */
+export type Pictured = {
+  id: number
+  z: number
+  size: [number, number]
+  file: number
+  y: number
+  flip: number
+}
+export type Put = Raw | Pictured
+
+/** A thing on the card, and how it was asked for. */
+export type Thing = { kind: string; how: string; by?: number; args?: any[]; cmds?: Command[] }
+export type Command = [name: string, args: any[], inner?: Command[]]
+export type Entrance = {
+  features: string[]
+  limits: Record<string, number>
+  canvas: {
+    width: number
+    height: number
+    format: GPUTextureFormat
+    usage: number
+    alphaMode: GPUCanvasAlphaMode
+  }
+  objects: Record<string, Thing>
+  /** In which order they were made. */
+  order: number[]
+  /** What the card is told for one picture. */
+  frame: [name: string, args: any[]][]
+  /** Where each run of numbers lies among those of the picture. */
+  places: [from: number, many: number][]
+  puts: Put[]
+  files: string[]
+  groups: [from: number, many: number][]
+}
+export type Work =
+  | { group: number; url: string; from: number; many: number; puts: Raw[] }
+  | { file: number; url: string; puts: Pictured[] }
+export type Done =
+  { bytes: Uint8Array<ArrayBuffer>[]; puts: Raw[] } | { map: ImageBitmap; puts: Pictured[] }

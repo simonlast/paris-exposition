@@ -1,0 +1,78 @@
+import { cardOf } from './card.ts'
+import type { Done, Entrance, Pictured, Raw, Work } from './entrance.ts'
+
+/** Loads the entrance and draws it on a canvas. `tell` hears of each step. */
+export async function play(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  { url, files }: { url: (name: string) => string; files: (name: string) => string },
+  tell: (what: string) => void = () => {},
+  { most = 16, hands = Math.min(8, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)) } = {},
+) {
+  const unzipped = async (name: string) =>
+    new Response((await fetch(url(name))).body!.pipeThrough(new DecompressionStream('gzip')))
+  const numbers = unzipped('entrance.data.gz').then((r) => r.arrayBuffer())
+  const asked = navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
+  const told: Entrance = await (await unzipped('entrance.json.gz')).json()
+  tell('told')
+  const work: Work[] = told.groups.map(([from, many], group) => ({
+    ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },
+    puts: told.puts.filter((p): p is Raw => 'in' in p && p.in[0] === group),
+  }))
+  told.files.forEach((name, file) =>
+    work.push({
+      ...{ file, url: new URL(files(name), location.href).href },
+      puts: told.puts.filter((p): p is Pictured => 'file' in p && p.file === file),
+    }),
+  )
+  // What comes before there is a card waits here.
+  let take = (done: Done) => void early.push(done)
+  const early: Done[] = []
+  const left = work.values()
+  const unpacked = Promise.all(
+    Array.from({ length: hands }, async () => {
+      const worker = new Worker(new URL('./unpack.worker.ts', import.meta.url), { type: 'module' })
+      for (const one of left) {
+        worker.postMessage(one)
+        const done = await new Promise<Done>((done, fail) => {
+          worker.onmessage = ({ data }) => done(data)
+          worker.onerror = ({ message }) => fail(Error(message))
+        })
+        take(done)
+      }
+      worker.terminate()
+    }),
+  )
+  const adapter = (await asked)!
+  const limits: Record<string, number> = {}
+  for (const [name, own] of Object.entries(told.limits)) {
+    const can = (adapter.limits as unknown as Record<string, number>)[name]
+    if (can !== undefined && !/subgroup/i.test(name))
+      limits[name] = name.startsWith('min') ? Math.max(own, can) : Math.min(own, can)
+  }
+  const device = await adapter.requestDevice({
+    requiredFeatures: told.features.filter((f) => adapter.features.has(f)) as GPUFeatureName[],
+    requiredLimits: limits,
+  })
+  const wrong: string[] = []
+  device.addEventListener('uncapturederror', ({ error }) => {
+    if (wrong.length < 20) wrong.push(error.message.slice(0, 400))
+  })
+  const { width, height, ...how } = told.canvas
+  Object.assign(canvas, { width, height })
+  const context = canvas.getContext('webgpu') as unknown as GPUCanvasContext
+  context.configure({ device, ...how })
+  tell('card')
+  const card = cardOf(device, told, new Uint8Array(await numbers), () => context.getCurrentTexture())
+  const ways = card.ways(most).then(() => tell('ways to draw'))
+  take = (done) => {
+    if ('map' in done) {
+      for (const put of done.puts) card.paint(put, done.map)
+      done.map.close()
+    } else done.bytes.forEach((bytes, i) => card.put(done.puts[i], bytes))
+  }
+  early.splice(0).forEach(take)
+  await unpacked
+  tell('handed over')
+  await ways
+  return { device, card, told, wrong }
+}

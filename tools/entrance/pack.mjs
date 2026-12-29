@@ -1,0 +1,151 @@
+// Turns a record of all that the card was told for the view from the entrance into small files
+// (src/loading/entrance): pictures that a file of the site decodes to, to the last dot, are named by
+// that file, and all else is written in as few bytes as it comes back from unchanged.
+//   node tools/entrance/pack.mjs <folder of the record> <folder for the files> [found.json]
+import { createHash } from 'node:crypto'
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs'
+import { join } from 'node:path'
+import { constants, gunzipSync, gzipSync } from 'node:zlib'
+import { write } from '../../src/loading/entrance/numbers.ts'
+
+const [, , from, to, matched] = process.argv
+const record = JSON.parse(readFileSync(join(from, 'small.json')))
+const all = readFileSync(join(from, 'small.gz'))
+const found = matched ? JSON.parse(readFileSync(matched)) : {}
+const { objects, canvas } = record
+const bytesOf = ({ zip: [at, many] }) => gunzipSync(all.subarray(at, at + many))
+
+/** Bytes a number and numbers a dot. */
+const kinds = {
+  rgba8unorm: [1, 4],
+  'rgba8unorm-srgb': [1, 4],
+  r8unorm: [1, 1],
+  rg8unorm: [1, 2],
+  rgba16float: [2, 4],
+  rg16float: [2, 2],
+  depth16unorm: [2, 1],
+  depth32float: [4, 1],
+  r32float: [4, 1],
+  rg11b10ufloat: [4, 1],
+  rgba32float: [4, 4],
+  rgba32uint: [4, 4],
+}
+const quick = { level: constants.Z_BEST_SPEED }
+/** A few pieces out of the middle that stand for the whole. */
+const sample = (bytes, row) => {
+  if (bytes.length < 4 * row * 64 || bytes.length < 1 << 19) return bytes
+  const some = row * Math.max(1, Math.round(60000 / row))
+  const starts = [0.2, 0.45, 0.7].map((x) => row * Math.floor((x * bytes.length) / row))
+  return Buffer.concat(starts.map((at) => bytes.subarray(at, at + some)))
+}
+function shortest(bytes, ways) {
+  let best
+  for (const how of [undefined, ...ways]) {
+    const row = how ? how.size * how.across * how.wide : 4
+    if (bytes.length % row) continue
+    const some = sample(bytes, row)
+    const many = gzipSync(how ? write(some, how) : some, quick).length
+    // The plain one is the quickest to read.
+    if (!best || many < 0.93 * best.many) best = { how, many }
+  }
+  return best.how
+}
+function writtenOf(put, bytes) {
+  const o = objects[put.id]
+  if (o.kind === 'buffer') {
+    const rows = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 16, 20]
+    return shortest(
+      bytes,
+      rows.map((across) => ({ size: 4, across, wide: 1, by: 'above' })),
+    )
+  }
+  const [size, across] = kinds[o.args[0].format]
+  const way = { size, across, wide: put.row / (size * across), by: 'corner' }
+  const ways = [way, { ...way, by: 'none' }]
+  if (size > 1 && size < 4) {
+    const n = new Uint16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length))
+    const list = new Set(n).size
+    if (list <= 256) return { ...way, list: list * size }
+  }
+  return shortest(bytes, ways)
+}
+
+// Pictures as large as the screen hold what was drawn before, and are drawn anew.
+const drawnAnew = (id) => {
+  const { size } = objects[id].args[0]
+  return objects[id].kind === 'texture' && size[0] === canvas.width && size[1] === canvas.height
+}
+mkdirSync(to, { recursive: true })
+const out = openSync(join(to, 'entrance.bin'), 'w')
+const puts = [],
+  files = [],
+  groups = [],
+  spent = {}
+let open = { puts: [], parts: [], many: 0 },
+  at = 0
+const close = () => {
+  if (!open.many) return
+  const zip = gzipSync(Buffer.concat(open.parts), { level: 9 })
+  writeSync(out, zip)
+  for (const [id, many] of open.puts) spent[id] = (spent[id] ?? 0) + (zip.length * many) / open.many
+  groups.push([at, zip.length])
+  at += zip.length
+  open = { puts: [], parts: [], many: 0 }
+}
+let made = 0
+for (const part of record.parts) {
+  if (drawnAnew(part.id)) continue
+  const file = found[`${part.id} ${part.z}`]
+  if (file) {
+    // The steps down are made from it.
+    if (part.mip || part.y) continue
+    const [name, y, flip] = file
+    if (!files.includes(name)) files.push(name)
+    puts.push({ id: part.id, z: part.z, size: part.size, file: files.indexOf(name), y, flip })
+    made++
+    continue
+  }
+  const { zip, from: _, bytes: __, ...put } = part
+  void zip
+  const bytes = bytesOf(part),
+    how = writtenOf(put, bytes)
+  const packed = how ? write(bytes, how) : bytes
+  puts.push({ ...put, ...(how && { how }), in: [groups.length, open.many, packed.length] })
+  open.parts.push(packed)
+  open.puts.push([part.id, packed.length])
+  open.many += packed.length
+  if (open.many > 8e6) close()
+}
+close()
+closeSync(out)
+const { features, limits, order, frames, at: places } = record
+const data = readFileSync(join(from, 'small.data.gz'))
+const told = {
+  features,
+  limits,
+  canvas,
+  objects,
+  order,
+  frame: frames.at(-1),
+  places,
+  puts,
+  files,
+  groups,
+}
+const text = gzipSync(JSON.stringify(told), { level: 9 })
+writeFileSync(join(to, 'entrance.json.gz'), text)
+writeFileSync(join(to, 'entrance.data.gz'), data)
+const MB = (n) => (n / 1e6).toFixed(2)
+console.log(
+  `${made} pictures from ${files.length} files, ${puts.length - made} other parts in ${groups.length} groups`,
+)
+console.log(`${MB(at)} MB, ${MB(text.length)} of commands, ${MB(data.length)} of numbers`)
+for (const [id, many] of Object.entries(spent)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 24)) {
+  const { size, format } = objects[id].args[0]
+  console.log(
+    `${id} ${format ?? 'buffer'} ${size} ${MB(many)} ${JSON.stringify(puts.find((p) => p.id === +id).how ?? 'plain')}`,
+  )
+}
+console.log(createHash('sha1').update(text).digest('hex').slice(0, 12))
