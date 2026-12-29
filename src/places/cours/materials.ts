@@ -100,12 +100,22 @@ const shades = `
       *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
     fired*=mix(.965,mix(1.,.62,smoothstep(.84,.97,kiln.w)),near);
     fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
+    vec3 dye=diffuseColor.rgb;
     vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
     if(moulded){
       fired=diffuseColor.rgb*(.95+.1*kiln.x)*mix(vec3(1.),vec3(1.02,1.,.965),kiln.y)*(1.+.5*rough.x+.35*(texture2D(map,vMapUv*.8).g-.245));
       lime=diffuseColor.rgb*tone.x;
     }
     diffuseColor.rgb=mix(fired,lime,joint);
+    // The Dutch raked out their level joints and struck the upright ones flush, so a wall is ruled
+    // with dark lines, however far off (A45414S).
+    if(tone.x<0.){
+      float ruled=mix(1.-smoothstep(.0045-.5*wide,.0075+.5*wide,edge.y+.004*rough.x),.21,smoothstep(.018,.045,wide));
+      float upright=mix(1.-smoothstep(.0025-.5*wide,.0055+.5*wide,edge.x),.03,smoothstep(.008,.026,wide));
+      joint=ruled;
+      fired=mix(dye,fired,.7)*mix(vec3(.95,.98,1.1),vec3(1.06,1.,.88),kiln.y);
+      diffuseColor.rgb=mix(mix(fired,lime*1.5,.55*upright),lime*vec3(.6,.52,.46),ruled);
+    }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
@@ -559,8 +569,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
   // Pale bricks of asbestos cement, as on Guimard's town hall. The tone is that of the joint.
   const cladding = finish({ kind: 'brick', tone: [0.6, 0] }, { roughness: 0.88 })
+  // Level joints raked out, as on Staal's pavilion.
+  const raked = finish({ kind: 'brick', tone: [-1, 0] }, { roughness: 0.92 })
   return packed({
     brick,
+    raked,
     cladding,
     plaster,
     limewash,
