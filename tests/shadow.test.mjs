@@ -58,12 +58,13 @@ function fixture(size) {
   const sun = new T.DirectionalLight()
   sun.shadow.mapSize.set(size, size)
   scene.add(sun, sun.target, mesh)
-  const { update } = streetShadows(scene, sun)
+  const { update, draw: cast } = streetShadows(scene, sun)
   const shader = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
   mat.onBeforeCompile(shader)
   assert.match(shader.fragmentShader, /shadowFocus\.z\*length\(uv-shadowFocus\.xy\)/)
   assert.match(shader.fragmentShader, /farWeight\(vDirectionalShadowCoord\[ i \]\.xy\)/)
   const focus = shader.uniforms.shadowFocus.value
+  const shift = shader.uniforms.shadowShift.value
   const direction = sunAt(169, 17, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
   function draw(v) {
@@ -74,7 +75,7 @@ function fixture(size) {
     }
     return refresh
   }
-  return { sun, direction, draw, focus }
+  return { sun, direction, draw, focus, shift, cast }
 }
 
 for (const size of [1024, 2048])
@@ -155,4 +156,62 @@ test('Drawn grain takes no sun that its face does not have, and leaves still let
     assert.equal(share(0, face), 1)
     assert.ok(share(1, face) * 1 <= times * face + 1e-9)
   }
+})
+
+test('A walk brings new shade in short pieces, and always before it is seen', () => {
+  const { draw, sun, focus, shift, cast } = fixture(2048)
+  const side = 2048 / 16
+  let drawn = []
+  const renderer = {
+    shadowMap: {},
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    initRenderTarget() {},
+    resetState() {},
+    render() {
+      drawn.push(sun.shadow.map.scissor.clone())
+      this.shadowMap.needsUpdate = false
+    },
+    properties: { get: () => ({}) },
+    getContext: () => ({
+      getExtension: () => null,
+      bindFramebuffer() {},
+      framebufferTexture2D() {},
+      bindTexture() {},
+      texImage2D() {},
+    }),
+  }
+  const eye = new T.PerspectiveCamera()
+  // Which spot each square of the picture was last drawn for, as the sun sees it.
+  const held = []
+  let most = 0,
+    pieces = 0
+  // Six metres a second, at 60 pictures a second.
+  for (let i = 0; i < 1200; i++) {
+    draw({ x: 11 + 0.07 * i, z: -4 + 0.07 * i, y: 1.72, yaw: 0, pitch: 0 })
+    drawn = []
+    cast(renderer, eye)
+    if (i) {
+      assert.ok(drawn.length <= 1, drawn.length + ' pieces in one picture')
+      for (const { z, w } of drawn) most = Math.max(most, (z * w) / side ** 2)
+      pieces += drawn.length
+    }
+    const back = sun.shadow.matrix.clone().invert()
+    const within = (n) => ((n % 1) + 1) % 1
+    for (let k = 0; k < 256; k++) {
+      const [a, b] = [k % 16, Math.floor(k / 16)]
+      const at = new T.Vector3(within((a + 0.5) / 16 - shift.x), within((b + 0.5) / 16 - shift.y), 0.5)
+      const away = Math.hypot(at.x - focus.x, at.y - focus.y) * focus.z
+      const spot = at.applyMatrix4(back)
+      const fresh = drawn.some(
+        ({ x, y, z, w }) => a * side >= x && a * side < x + z && b * side >= y && b * side < y + w,
+      )
+      if (fresh) held[k] = spot
+      // Half of a square's diagonal lies nearer than its middle.
+      else if (away < (38 / 6 + 0.71) / 16)
+        assert.ok(held[k].distanceTo(spot) < 1e-6, 'square ' + k + ' lacks its shade in picture ' + i)
+    }
+  }
+  assert.ok(most <= 4, most + ' squares in one piece')
+  assert.ok(pieces > 60, pieces + ' pieces')
 })

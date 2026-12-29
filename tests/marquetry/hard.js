@@ -5,7 +5,7 @@ import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { movesAlone, stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 import { depthReader } from '/src/marquetry/depthPictures.ts'
-import { byParts } from '/src/marquetry/joined.ts'
+import { byParts, renderWith } from '/src/marquetry/joined.ts'
 
 const wide = 480,
   high = 300
@@ -387,6 +387,53 @@ export const cases = {
       told['at rest'] = { rested: !parts.at(-1).MB, crowded: store.crowded(), parts }
     }
     return { 'at rest': await it.picture() }
+  },
+  // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
+  // only while something that it lacked comes, and mirrors don't wait for it.
+  async 'a small map that stays'(plain, told) {
+    const it = await open(plain, { trees: 12, grass: 200 })
+    await it.ready
+    const { renderer, joined } = it
+    const { scene, camera } = it.world
+    look(camera, 0, 9, 0)
+    const target = new T.WebGLRenderTarget(wide, high)
+    const sun = new T.OrthographicCamera(-16, 16, 10, -10, 0.1, 80)
+    sun.position.set(20, 30, 25)
+    sun.lookAt(0, 1, 0)
+    sun.updateMatrixWorld()
+    const finish = new T.MeshNormalMaterial()
+    const drawMap = () => {
+      renderer.setRenderTarget(target)
+      renderer.clear()
+      renderWith(renderer, scene, sun, finish)
+      renderer.setRenderTarget(null)
+    }
+    // The first camera that draws is the visitor's.
+    it.draw()
+    await it.turn()
+    drawMap()
+    if (joined) {
+      const again = []
+      let mirrors = 0
+      for (let k = 0; k < 300; k++) {
+        if (joined.mapLate(sun)) {
+          again.push(k)
+          drawMap()
+        }
+        if (joined.mirrorsLate()) mirrors++
+        // Turns all the time, so that other shapes come and go.
+        look(camera, 0, 9, 0.02 * k)
+        it.draw()
+        await it.turn()
+      }
+      Object.assign(told, { again, mirrors })
+      if (!again.length || again.length > 12) throw Error(`Drawn again ${again.length} times`)
+      if (again.at(-1) > 240) throw Error('Still drawn again after ' + again.at(-1) + ' pictures')
+      if (mirrors) throw Error('It had the mirrors drawn again')
+    }
+    const picture = new Uint8Array(4 * wide * high)
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+    return { 'the map': Array.from(picture) }
   },
   async 'walking with too little memory'(plain, told) {
     const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })
