@@ -692,16 +692,17 @@ again(() => import('./world'))
       // Some metres on another view is in front, whose fine shapes take seconds and come on the way.
       const walked = Math.hypot(view.x - entrance.x, view.z - entrance.z) > 3
       const most = walked ? 2 : turned ? 8 : 1
+      // The clouds go on from where they stand in what hangs in front.
+      const clock = () => performance.now() - (round.begun() ?? performance.now())
       for (let whole = 0; whole < most && !goes() && performance.now() < until;) {
-        scene(view, 0)
+        scene(view, clock())
         await new Promise(requestAnimationFrame)
         whole = walked || !turned || scene.clear() ? whole + 1 : 0
       }
       round.leave(() => view, usual)
       // Whoever walks goes on at the same speed.
       stride.step(1, ...heading(), keys.has('shift'))
-      // The clouds go on from where they stand in the pictures.
-      begun = performance.now()
+      begun = performance.now() - clock()
     }
     draw = scene
     frame(performance.now())

@@ -7,7 +7,8 @@ import { eyeAt } from './stand.ts'
 // The ready-made entrance in front of the page while that puts the fair together: one looks about and
 // walks in it. It has an own line of work, so the page may be as busy as it likes.
 
-export type Hello = { canvas: OffscreenCanvas; url: string; files: string }
+/** `begun` is when the scene's clock stood at nought, by the clock of the computer. */
+export type Hello = { canvas: OffscreenCanvas; url: string; files: string; begun: number }
 const page = self as unknown as { postMessage(what: Answer): void }
 /** So far from where one starts it has all that is to be seen (tools/entrance/around.mjs). */
 const reach = 10
@@ -25,7 +26,7 @@ onmessage = ({ data }: MessageEvent<Hello | Order>) => {
   }
 }
 
-async function show({ canvas, url, files }: Hello) {
+async function show({ canvas, url, files, begun }: Hello) {
   const { card, device, told } = await play(canvas, {
     url: (name) => url + name,
     files: (name) => files + name,
@@ -76,7 +77,8 @@ async function show({ canvas, url, files }: Hello) {
     const lens = Array.from(told.lens.eye.lens)
     lens[5] = 1 / Math.tan((wanted.fov / 2) * rad)
     lens[0] = (lens[5] * wanted.height) / wanted.width
-    card.draw(eyeAt(at, -now.yaw * rad, now.pitch * rad, lens))
+    const clock = Math.max(0, performance.timeOrigin + performance.now() - begun) / 1000
+    card.draw({ ...eyeAt(at, -now.yaw * rad, now.pitch * rad, lens), seconds: clock })
     busy++
     void device.queue.onSubmittedWorkDone().then(() => busy--)
     if (!shown && ++drawn > 2) {

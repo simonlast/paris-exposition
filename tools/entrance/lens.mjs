@@ -73,6 +73,10 @@ function fieldsOf(type, told) {
   return told.fields.get(type)
 }
 
+/** What the scene tells its clock to (src/app/world.ts), and other single numbers. */
+const clocks = new Set(['clock', 'summerTime', 'breeze'])
+const numbers = new Set([...clocks, 'slope', 'phase'])
+
 /** Every block of numbers that a picture reads: the buffer, where in it, and before which step. */
 function blocksOf(objects, frame) {
   const out = new Map()
@@ -173,7 +177,7 @@ export function lensOf({ objects, frame, runs, data, held }) {
   const all = blocksOf(objects, frame).map((block) => ({
     ...block,
     fields: block.fields.flatMap((field) => {
-      if (!/^(mat[34]|vec[34]|array<vec4)/.test(field.type) && field.name !== 'slope') return []
+      if (!/^(mat[34]|vec[34]|array<vec4)/.test(field.type) && !numbers.has(field.name)) return []
       const at = block.at + field.at
       const { bytes, place } = lying(block.buffer, at, field.size, block.step)
       if (!bytes || bytes.length < field.size) return []
@@ -224,6 +228,8 @@ export function lensOf({ objects, frame, runs, data, held }) {
         if (!kind && name === 'modelViewMatrix' && ours) kind = 'stands'
       } else if (type.startsWith('mat3x3')) kind = name === 'normalMatrix' && ours && 'turns'
       // They may be wider than the view, to serve while one turns (src/marquetry/serves.ts).
+      else if (clocks.has(name)) kind = 'clock'
+      else if (name === 'phase') kind = type.startsWith('vec2') && 'drift'
       else if (name === 'slope') kind = ofEye && 'slope'
       else if (name === 'sides') kind = ofEye && 'sides'
       else if (type.startsWith('vec4') && /^(lens|pastLens)$/.test(name))
@@ -236,10 +242,15 @@ export function lensOf({ objects, frame, runs, data, held }) {
           kind,
           ...place,
           ...(more && { more }),
-          ...(['stands', 'turns', 'way', 'slope'].includes(kind) && { was }),
+          ...(['stands', 'turns', 'way', 'slope', 'clock', 'drift'].includes(kind) && { was }),
         })
     }
   }
-  return { eye, marks: [...marks.values()], others: Object.fromEntries(others) }
+  const seconds = [...marks.values()].find(({ kind }) => kind === 'clock')?.was[0]
+  return {
+    eye: { ...eye, ...(seconds !== undefined && { seconds }) },
+    marks: [...marks.values()],
+    others: Object.fromEntries(others),
+  }
 }
 export { inverse, times }

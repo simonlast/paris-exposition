@@ -1,9 +1,16 @@
+import { cloudDrift } from '../../light/drift.ts'
+
 // The numbers of the entrance that hang on the visitor's eye, for any other eye.
 
 /** Columns first, as the card has them. */
 export type Matrix = ArrayLike<number>
 /** From the scene to the eye, and from there to the picture. */
-export type Eye = { view: Matrix; lens: Matrix }
+export type Eye = {
+  view: Matrix
+  lens: Matrix
+  /** What the clock of the scene says, by which leaves, flags and clouds move. */
+  seconds?: number
+}
 export const kinds = [
   ...(['view', 'lens', 'clip', 'world', 'fromLens', 'fromClip'] as const),
   /** Of the picture before. */
@@ -16,6 +23,8 @@ export const kinds = [
   'across',
   /** What a dot is wide in a metre's distance. */
   'slope',
+  /** The clock, and how far the clouds have gone by then. */
+  ...(['clock', 'drift'] as const),
 ] as const
 export type Kind = (typeof kinds)[number]
 /**
@@ -90,6 +99,8 @@ export function seenBy(eye: Eye, first: Eye, before: Eye = eye) {
   return (kind: Kind, was: number[] = []): ArrayLike<number> => {
     if (kind === 'stands') return times(turn, was)
     if (kind === 'way') return [...turned(was[0], was[1], was[2]), ...was.slice(3)]
+    if (kind === 'clock') return [eye.seconds ?? was[0]]
+    if (kind === 'drift') return eye.seconds === undefined ? was : cloudDrift(eye.seconds)
     if (kind === 'slope') return [(was[0] * first.lens[5]) / eye.lens[5]]
     // Three columns of three, each with a number more that nobody reads.
     if (kind === 'turns')

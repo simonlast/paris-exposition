@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { cloudDrift } from '../light/drift.ts'
 import type { airLight } from './air'
 
 const rad = Math.PI / 180
@@ -56,12 +57,6 @@ export function skyChart(panorama: T.Texture) {
   }
 }
 
-// How far the clouds have moved, in heights of the cloud layer. A closed path
-// round the scan's own place avoids a reset or a visible change of direction.
-export function cloudDrift(seconds: number): [number, number] {
-  const t = (seconds * Math.PI) / 240
-  return [0.2 * Math.sin(t), 0.09 * Math.sin(2 * t)]
-}
 // Cosines from the sun between which the clouds come to rest.
 export const stay = [-0.5, 1]
 
