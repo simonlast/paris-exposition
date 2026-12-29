@@ -164,7 +164,8 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
-  // Thrown mortar dries in faint patches and takes up earth at the foot of the wall.
+  // Thrown mortar dries in faint patches and takes up earth at the foot of the wall. A fine coat
+  // stays clean down to the grass (A45671S, A45638S).
   // Close to, A47999 and A48000 show an even tone with a fine relief, no stains.
   if(finish==8){
     float coat=mix(texture2D(map,vMapUv).r,texture2D(map,vMapUv.yx*.43+.31).r,.3);
@@ -192,7 +193,7 @@ const shades = `
     // The clots of the village church stand on one even tone (A47985).
     float cloudy=tone.y<.3||relief>2.?.28:tone.y>.305&&tone.y<.33?2.4:1.;
     diffuseColor.rgb*=1.-cloudy*(.22*(damp-.35)+.14*(blotch-.56));
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*(tone.y<.3?.12:.8));
   }
   if(skin>0.){
     vec3 out_=normalize(vNormal)*mat3(viewMatrix);
@@ -202,6 +203,7 @@ const shades = `
     isTrowelled=finish==1&&tone.y<.9?1.:0.;
     // Fine roughcast is one even sheet, without clouds (A45637, A45638S, A47999).
     if(finish==8&&(tone.y<.3||relief>2.)) stainShare=.08;
+    if(finish==8&&tone.y<.3) usedShare=.15;
     stoneSkin(stoneScans,wear,vSite,out_,vec2(0.),skin,diffuseColor.rgb,skinBump,skinDull);
     skinDull*=skin;
     // Edges lose their paint first, and here and there a corner of plaster.
