@@ -65,10 +65,11 @@ const calmParts = { first: 8, least: 4, most: 16 },
 // it fetched and put back with every part, all its samples: 3.9 ms a frame in Moser's garden. The first
 // mirror has to come sooner, as until then the round picture shows, which breaks up what stands close
 // to the water.
-const wayStrips = { many: 4, pace: 4 }
-// Metres that the eye may be from where a mirror was drawn. Beyond `worn` the next one is begun, and
-// beyond `gone` too much of what one thing hid behind another would be missing.
-const worn = 0.04,
+const wayStrips = { many: 6, pace: 3 }
+// Metres that the eye may be from where a mirror was drawn. Beyond `worn` the next one is begun: soon
+// after a rest, as that mirror was drawn for where the eye stood, later on the way, as those are drawn
+// for where it goes. Beyond `gone` too much of what one thing hid behind another would be missing.
+const worn = { rest: 0.04, way: 0.3 },
   gone = 1.2
 // How far past the screen a mirror for the way reaches, in halves of the screen.
 const margin = 0.3
@@ -979,6 +980,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         since: number
       }
     | undefined
+  // Whether the mirrors that show were drawn on the way.
+  let ahead = false
   const drop = (target?: T.WebGLRenderTarget) => {
     target?.depthTexture?.dispose()
     target?.dispose()
@@ -1019,6 +1022,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     )
     other = kept
     serve(jobs, eye)
+    ahead = false
     mirrored.copy(seen)
     aroundUniforms.mirrorMoved.value = strays(update.eye) > 1e-4 ? 1 : 0
     dropSlow()
@@ -1052,6 +1056,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (strips.some(({ target }) => !target)) return
     copyMirrors(update.renderer, jobs, strips)
     serve(jobs, eye)
+    ahead = true
     mirrored.makeScale(0, 0, 0)
     aroundUniforms.mirrorMoved.value = strays(update.eye) > 1e-4 ? 1 : 0
     dropComing()
@@ -1167,7 +1172,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   function onTheWay(update: AroundUpdate, pools: Water[]) {
     if (!coming && pools.length) {
       const has = aroundUniforms.mirrorShown.value > 0 && mirrorPart.value[0].z > 0
-      if (has && strays(update.eye) < worn && covered(update.eye, pools)) return
+      if (has && strays(update.eye) < (ahead ? worn.way : worn.rest) && covered(update.eye, pools))
+        return
       const pace = has ? wayStrips.pace : 1
       // It serves from when it is whole until the next one is, so it is drawn for the middle of that.
       const eye = later(update.eye, 1.5 * wayStrips.many * pace)
