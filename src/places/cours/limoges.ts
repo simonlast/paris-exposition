@@ -831,15 +831,23 @@ function borders(f: Form) {
       const b = line[(i + 1) % line.length]
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
         n = Math.max(1, Math.round(long / 1.05))
+      // The corners turn as round as the stones themselves.
+      f.use('stone', kerb, 0.97)
+      const round = Array.from({ length: 7 }, (_, j): [number, number] => {
+        const t = (j / 12) * Math.PI
+        return [0.03 + 0.075 * Math.sin(t), 0.085 * Math.cos(t)]
+      })
+      for (const [u, v] of open.includes((i + 1) % line.length) ? [a, b] : [a])
+        f.lathe(u, v, [[0, 0.085], ...round], 20)
       f.at(a[0], 0, a[1], (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, () => {
         for (let k = 0; k < n; k++) {
           f.use('stone', kerb, f.vary(0.05))
           const [p, q] = [
-            (k * long) / n + (k ? 0.003 : -0.07),
-            ((k + 1) * long) / n + (k < n - 1 ? -0.003 : 0.07),
+            (k * long) / n + (k ? 0.003 : 0),
+            ((k + 1) * long) / n + (k < n - 1 ? -0.003 : 0),
           ]
-          const arch = Array.from({ length: 7 }, (_, j) => {
-            const t = (j / 6) * Math.PI
+          const arch = Array.from({ length: 13 }, (_, j) => {
+            const t = (j / 12) * Math.PI
             return [0.085 * Math.cos(t), 0.03 + 0.075 * Math.sin(t)]
           })
           f.at(p, 0, 0, -90, () => f.slab([[0.085, 0], ...arch, [-0.085, 0]], 0, q - p, [], true))
@@ -982,8 +990,9 @@ export function limogesGarden() {
         x: u,
         y: 0.035,
         z: w,
-        size: 0.42 + 0.22 * r(),
-        height: 0.4 + 0.22 * r(),
+        // A hand high and wide, and ragged: A47895S shows them stand up from the grass.
+        size: 0.56 + 0.26 * r(),
+        height: 0.7 + 0.4 * r(),
         turn: 6.3 * r(),
         colour: [0xf3f0a8, 0xe6e79a, 0xfaf3b4][Math.floor(3 * r())],
       })
@@ -1001,41 +1010,42 @@ export function limogesGarden() {
   // Low round shrubs of small leaves with cream edges, dark inside and under the brim. A45563S.
   const [twigs, rosettes]: Seedling[][] = [[], []]
   for (const [u, v] of balls) {
-    // Close dark twigs make the body, the pale leaves only stand on it.
+    // Close dark twigs make the body, the edged leaves only stand on it. Hardly paler than the box behind
+    // them in A47895S, 35 cm wide in both photographs.
     shorn(
       u,
       0.04,
       v,
       [
-        [0.09, 0],
-        [0.15, 0.05],
-        [0.165, 0.11],
-        [0.12, 0.18],
-        [0, 0.21],
+        [0.075, 0],
+        [0.125, 0.045],
+        [0.138, 0.1],
+        [0.1, 0.165],
+        [0, 0.19],
       ],
       0.45,
       false,
       0.3,
     )
-    for (let i = 0; i < 84; i++) {
-      const outer = i >= 34,
-        n = outer ? 50 : 34,
-        k = outer ? i - 34 : i
+    for (let i = 0; i < 116; i++) {
+      const outer = i >= 60,
+        n = outer ? 56 : 60,
+        k = outer ? i - 60 : i
       const turn = 2.39996 * i,
         up = 1 - (k + 0.5) / n,
         out = Math.sqrt(1 - up * up)
-      const reach = outer ? 0.165 + 0.025 * r() : 0.15
+      const reach = outer ? 0.132 + 0.022 * r() : 0.128
       const tilt = new T.Vector3(out * Math.cos(turn), up + 0.15, out * Math.sin(turn)).normalize()
-      const size = outer ? 0.34 + 0.18 * r() : 0.4 + 0.15 * r()
+      const size = outer ? 0.24 + 0.12 * r() : 0.36 + 0.14 * r()
       ;(outer ? rosettes : twigs).push({
         x: u + reach * out * Math.cos(turn),
-        y: 0.05 + reach * 1.05 * up,
+        y: 0.045 + reach * 1.05 * up,
         z: v + reach * out * Math.sin(turn),
         size,
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.26 + 0.44 * (1 - up) ** 2 : 0.55,
+        shade: outer ? 0.5 + 0.35 * (1 - up) ** 2 : 0.55,
       })
     }
   }
