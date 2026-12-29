@@ -3939,7 +3939,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** Close up the frieze still has mitten hands, and its bare ground lacks the fine tooling of the plaster.
+**Next:** The bare ground of the frieze lacks the fine tooling of the plaster, and the shadow under its cornice breaks into steps.
 
 ## CNAM-II-33
 
