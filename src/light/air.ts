@@ -149,8 +149,9 @@ export function expectAir({ x, z }: { x: number; z: number }) {
 /**
  * How many blocks go to the card in a frame, and in how many seconds a level comes in. `after` is how long ago he
  * last flew. Until the fine levels stand, a room has the coarsest cells, and those hold the day outside as well:
- * up to six times too much light in the Polish hall. So whoever lands gets them almost at once, and only what
- * comes later than that comes slowly.
+ * up to six times too much light in the Polish hall. So whoever lands gets them almost at once, however late they
+ * come, and only what comes once that place was whole comes slowly. (Until 29 December that began two seconds after
+ * landing, and light that came later took four more.)
  */
 export const paceOf = (leaps: boolean, flies: boolean, after: number) =>
   leaps
@@ -263,6 +264,9 @@ export function airWalk(renderer: T.WebGLRenderer) {
   let wanted = 0
   // Before anything was drawn, all that has come goes to the card at once.
   let begun = false
+  // Whether the light of the place where he came down has not been whole yet. Until then he has seen no light
+  // of it that could change, and so what comes after two seconds isn't late, but the first.
+  let lands = true
   const was = new T.Vector3()
   return {
     follow([x, y, z]: number[], all = false) {
@@ -270,9 +274,12 @@ export function airWalk(renderer: T.WebGLRenderer) {
       const step = Math.min(now - then, 0.1)
       const far = was.distanceTo(new T.Vector3(x, y, z))
       const flies = far > 12 * Math.max(now - then, 0.001)
-      if (flies) flew = now
+      if (flies) {
+        flew = now
+        lands = true
+      }
       // Farther in one frame than anybody flies.
-      const pace = paceOf(all || !begun || far > 60, flies, now - flew)
+      const pace = paceOf(all || !begun || far > 60, flies, lands ? 0 : now - flew)
       was.set(x, y, z)
       then = now
       airUniforms.airEye.value.set(x, z)
@@ -315,6 +322,7 @@ export function airWalk(renderer: T.WebGLRenderer) {
       spread(x, z, step, pace.slowly)
       const at = !flies || far > 60 ? { x, z } : heading
       const lit = reach.slice(0, last).every(({ y }) => y >= 1)
+      if (lit && !wanted) lands = false
       const stops =
         !at || lit || y > 6 || Math.hypot(at.x - x, at.z - z) > 40 ? 0 : tooBright(at.x, at.z)
       dim(at && stops ? { ...at, stops } : undefined)
