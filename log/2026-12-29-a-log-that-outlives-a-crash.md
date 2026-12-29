@@ -11,4 +11,4 @@ The card is watched from outside, by what is asked of it, so the renderer and it
 
 Tested by ending the browser's card process twice: both falls stand in the log with their last seconds. Chrome no longer opens `chrome://gpucrash` from a script, so the test ends the process that `SystemInfo.getProcessInfo` names.
 
-It goes live with release 55.69, on top of the smaller store and the poster that stays.
+It goes live with release 55.68.
