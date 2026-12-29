@@ -7,6 +7,12 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './marquetry/browser.mjs'
 
+const gpu = process.argv.includes('--gpu') || process.argv.includes('--webgpu')
+mkdirSync('.test/mirrors', { recursive: true })
+const keep = (pictures) => {
+  for (const [name, picture] of Object.entries(pictures))
+    writeFileSync(`.test/mirrors/${name.replaceAll(' ', '-')}.jpg`, Buffer.from(picture, 'base64'))
+}
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-mirrors',
@@ -30,11 +36,9 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
   const { panes, pictures } = await page.evaluate(
     async (gpu) => (await import('/tests/mirrors.js')).walkPast(gpu),
-    process.argv.includes('--gpu') || process.argv.includes('--webgpu'),
+    gpu,
   )
-  mkdirSync('.test/mirrors', { recursive: true })
-  for (const [name, picture] of Object.entries(pictures))
-    writeFileSync(`.test/mirrors/${name}.jpg`, Buffer.from(picture, 'base64'))
+  keep(pictures)
   for (const { name, strays, dark, pale } of panes) {
     const most = Math.max(...strays)
     ok(most < 0.04, `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`)
@@ -43,6 +47,28 @@ try {
     // frosted glass round them, and the houses are half as bright. Live they were 0 and white.
     ok(pale < 1.35, `silvered: the sky is ${pale.toFixed(2)} times as pale as the frosted glass`)
     ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
+  }
+  const pool = await page.evaluate(
+    async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu),
+    gpu,
+  )
+  keep(pool.pictures)
+  // One dot in a hundred lies at an edge that a photograph draws sharper. Before both mirrors were laid
+  // into one sheet, 1.5 to 1.7 % changed at once.
+  for (const { name, wrong, came } of pool.ways) {
+    const share = (v) => (100 * v).toFixed(1) + ' %'
+    const mean = wrong.reduce((sum, v) => sum + v, 0) / wrong.length
+    ok(
+      Math.max(...wrong) < 0.03,
+      `${name}: ${share(Math.max(...wrong))} of the water wrong at most, ${share(mean)} on average`,
+    )
+    ok(Math.max(...came) < 0.014, `${name}: ${share(Math.max(...came))} changes at once in one picture`)
+    if (process.argv.includes('--each'))
+      console.log(
+        wrong.map((v) => (100 * v).toFixed(1)).join(' '),
+        '\n',
+        came.map((v) => (100 * v).toFixed(1)).join(' '),
+      )
   }
 } finally {
   await browser.close()
