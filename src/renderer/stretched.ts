@@ -7,9 +7,8 @@ import * as T from 'three'
  */
 export function stretched() {
   const larger = new T.WebGLRenderTarget(1, 1, {
-    // Its last channel tells how much each dot counts (steady.ts). Every dot of the screen is written
-    // and read several times, so it takes four bytes for eight, see `stretch`.
-    internalFormat: 'RGB10_A2',
+    // Its last channel tells how much each dot counts (steady.ts).
+    type: T.HalfFloatType,
     depthBuffer: false,
   })
   return {

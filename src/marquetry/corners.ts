@@ -128,8 +128,6 @@ export function atCorners(vertex: string, fragment: string): [string, string] | 
     .replace(/\bgl_FrontFacing\b/g, 'front_')
     .replace(/\b(?:dFdx|dFdy)\s*\(/g, 'level_(')
     .replace(/\bfwidth\s*\(/g, 'broad_(')
-    // A corner has no size of a dot, so nothing to add to it.
-    .replace(/,\s*dotGrain\s*\.\s*y\s*\)/g, ')')
     .replace(/\btexture\s*\(/g, 'whole_(')
   second = steady(second)
   const helpers =

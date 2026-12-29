@@ -103,7 +103,6 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 
 - Walls, floors and ceilings that only touch edge to edge let light through, really and in the shadow map. Run each past the next by 8 cm, and give a wall that stands in the sun some thickness.
 - A face that the sun only grazes shades itself in saw teeth unless it is sampled from further out. `grazing` in `shadow.ts` does that.
-- Grain that is drawn by leaning the normal casts no shade, so on a face the sun only grazes, or that is turned from it, single grains would catch the sun as white dots that change with every step. `grainSun` in `shadow.ts` gives grain at most two and a half times the sun of its face, and none where the face has none. Leaves and petals are left out, as they let light through.
 - The bake throws away a probe that mostly sees the backs of faces, as if it lay inside stone. A room that stays black in a new bake may be built inside out. Vertex colours that hold data instead of paint need `userData.toned`, as on the quay stone.
 - A name in `shelter.ts` can clash with one in a finish. The material then vanishes and only the browser's console says so.
 

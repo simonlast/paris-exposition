@@ -283,7 +283,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
         else diffuseColor.rgb*=vec3(.095,.079,.054);
       #else
         // Average the fine cutouts a fraction of a mip earlier in motion.
-        diffuseColor*=texture(map,vMapUv,.35);
+        diffuseColor*=texture2D(map,vMapUv,.35);
       #endif`,
       )
       .replace(
