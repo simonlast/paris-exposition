@@ -15,12 +15,12 @@ test('Bazaar · walls hold', () => {
   for (const at of [[52, 16], [54, 18], [49, 21.5], [51.5, 22], alongStreet(5, -0.1)])
     assert(!walkable(...site(at)), `open at ${at}`)
 })
-test('Bazaar · no point is broken, and the tower is the highest', () => {
+test('Bazaar · no point is broken, and its roof blocks stay low (A47985)', () => {
   let top = 0
   for (const [finish, part] of bazar().parts)
     for (let i = 0; i < part.count * 3; i++) {
       assert(Number.isFinite(part.p[i]), finish)
       if (i % 3 === 1) top = Math.max(top, part.p[i])
     }
-  assert(top > 11.2 && top < 11.6, `${top}`)
+  assert(top > 10.65 && top < 10.85, `${top}`)
 })
