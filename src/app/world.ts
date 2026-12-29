@@ -1516,11 +1516,13 @@ export async function world(
     for (const one of (hushed = which)) deaf.add(one)
   }
   // Whoever leaps far lacks most of what is in view. Until that is there, only it asks for shapes, and
-  // nothing comes that nobody asked for. Mirrors and shadows are in view as well, so they still ask.
+  // nothing comes that nobody asked for. Mirrors are in view as well, so they still ask. The sun waits
+  // while something in view is plainly wrong: what one sees casts its shadow from what is there of it.
   const unseenYet = besides.slice(0, 3)
+  const waiting = () => (rough() && probe?.unheld !== 'sun' ? [...unseenYet, 'sun'] : unseenYet)
   let leapt: { since: number; there?: number } | undefined
   function leap() {
-    if (!roams || probe?.unheld) return
+    if (!roams || probe?.unheld === true) return
     const mine = (leapt = { since: performance.now() })
     library?.hold(true)
     // Where there is no room for all of it, or no picture is drawn any more, it ends all the same.
@@ -1536,10 +1538,8 @@ export async function world(
   function landed(lens: boolean) {
     if (!leapt) return
     const now = performance.now()
-    if (awaited?.there && !leapt.there) {
-      leapt.there = now
-      if (shown) hush(unseenYet)
-    }
+    if (awaited?.there) leapt.there ??= now
+    if (leapt.there && shown) hush(waiting())
     const { there } = leapt
     if (lens || (there && now - there > 300 && !rough() && !plain())) letAll()
   }
@@ -1558,7 +1558,7 @@ export async function world(
       since = performance.now()
       smooth = undefined
       shown = !lens
-      if (shown) hush(leapt?.there ? unseenYet : [])
+      if (shown) hush(leapt?.there ? waiting() : [])
       // Its light comes beside its shapes, and not only once these stand.
       if (lens) {
         askForLight(v)
