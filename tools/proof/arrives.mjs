@@ -25,6 +25,13 @@ const ways = option('ways', 'open,again').split(',')
 
 // A line of so many megabits, as the other tools have it.
 let free = 0
+// A plain server knows only paths, not whole addresses.
+const own = (bytes) => {
+  const text = bytes.toString('latin1')
+  return /^[A-Z]+ http:\/\//.test(text)
+    ? Buffer.from(text.replace(/^([A-Z]+) http:\/\/[^/ ]+/, '$1 '), 'latin1')
+    : bytes
+}
 const line = createServer((from) => {
   from.once('data', (head) => {
     const text = head.toString('latin1')
@@ -32,9 +39,13 @@ const line = createServer((from) => {
     const [, plain, plainPort = 80] = /^[A-Z]+ http:\/\/([^/: ]+):?(\d+)?/.exec(text) ?? []
     if (!host && !plain) return from.destroy()
     const to = connect(+(port ?? plainPort), host ?? plain, () =>
-      host ? from.write('HTTP/1.1 200 OK\r\n\r\n') : to.write(head),
+      host ? from.write('HTTP/1.1 200 OK\r\n\r\n') : to.write(own(head)),
     )
-    from.pipe(to)
+    if (host) from.pipe(to)
+    else {
+      from.on('data', (bytes) => to.write(own(bytes)))
+      from.on('end', () => to.end())
+    }
     to.on('data', (bytes) => {
       const now = performance.now()
       free = Math.max(free, now) + (bytes.length * 8) / (mbits * 1000)
@@ -100,34 +111,25 @@ function watching(switches) {
       return begin.apply(this, arguments)
     }
   }
-  const ask = window.requestAnimationFrame
-  let canvas
-  const big = () =>
-    canvas?.isConnected && canvas.width > 400
-      ? canvas
-      : (canvas = [...document.querySelectorAll('canvas')].sort(
-          (a, b) => b.width * b.height - a.width * a.height,
-        )[0])
-  let last = 0
-  window.requestAnimationFrame = (call) =>
-    ask.call(window, (now) => {
-      call(now)
-      if (last === now) return
-      last = now
-      queueMicrotask(() => {
-        const t = performance.now()
-        if (seen.wanted.length && seen.wanted[0] <= t) {
-          const when = seen.wanted.shift(),
-            c = big()
-          if (c)
-            seen.shots.push({
-              s: (when - seen.from) / 1000,
-              dots: c.width * c.height,
-              map: createImageBitmap(c),
-            })
-        }
-      })
-    })
+  // Only the picture just drawn can be read, right after it was handed to the card: a frame later it is blank.
+  let drawn
+  const take = GPUCanvasContext.prototype.getCurrentTexture,
+    hand = GPUQueue.prototype.submit
+  GPUCanvasContext.prototype.getCurrentTexture = function () {
+    if (this.canvas.width > 400) drawn = this.canvas
+    return take.apply(this, arguments)
+  }
+  GPUQueue.prototype.submit = function () {
+    hand.apply(this, arguments)
+    const t = performance.now(),
+      c = drawn
+    if (!c) return
+    drawn = undefined
+    if (seen.wanted.length && seen.wanted[0] <= t) {
+      const when = seen.wanted.shift()
+      seen.shots.push({ s: (when - seen.from) / 1000, dots: c.width * c.height, map: createImageBitmap(c) })
+    }
+  }
 }
 /** In the page: compares all pictures with the last, and adds up what was at work. */
 async function told(moments) {
