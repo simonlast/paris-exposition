@@ -1,11 +1,12 @@
 // What a jump waits for, second by second: the line, the readers, the card or the order. And whether the
 // sun's crisp shadows from files (src/renderer/nearShade.ts) take most of that away.
 //   node tools/proof/bold.mjs --url=http://… --bake            keeps the tiles of the places in .test/near
-//   node tools/proof/bold.mjs --url=http://… [moser esplanade light] [--after=4000] [--rounds=2] [--ways=before,eye,near]
-// Ways: `before` as on the live site, `eye` with what the eye moves up, `near` with the tiles as well, and
-// `sunless`, which leaves out all that the sun asks for: the most that any store of shadows could win.
+//   node tools/proof/bold.mjs --url=http://… [moser esplanade light] [--after=5,15] [--rounds=2] [--ways=before,stock,near,all]
+// Ways: `before` as on the live site; `stock` with what most places need laid in first (src/marquetry/larder.ts),
+// `eye` with what the eye moves up, `near` with the tiles, `file` with a file for Moser as well (see below); `all`
+// together; and `sunless`, which leaves out all that the sun asks for: the most that any tiles could win.
 // The live site has a file with all shapes of the light place and the esplanade, but none for Moser. `file` has
-// one there too (tools/makePlaces.mjs --spots, then build again), and `both` the tiles beside it.
+// one there too (tools/makePlaces.mjs --spots, then build again).
 // Everything goes to .test/bold/<place>-<way>-<round>.json, with pictures at 1, 3 and 5 s.
 import { chromium } from 'playwright'
 import { createServer, connect } from 'node:net'
@@ -217,11 +218,21 @@ async function bake() {
   )
 }
 
-const before = { impatient: true, unraised: true }
-const ways = { before, eye: {}, near: {}, file: {}, both: {}, sunless: {} }
-const withTiles = ['near', 'both'],
-  withFile = ['file', 'both']
-async function jump(place, way, round) {
+const before = { impatient: true, unraised: true, unstocked: true }
+const ways = {
+  before,
+  // One change each.
+  stock: { ...before, unstocked: false },
+  eye: { unstocked: true },
+  near: before,
+  file: before,
+  sunless: before,
+  // And all of them together.
+  all: {},
+}
+const withTiles = ['near', 'all'],
+  withFile = ['file', 'all']
+async function jump(place, way, round, after) {
   const files = withTiles.includes(way)
     ? JSON.parse(readFileSync(join(folder, 'index.json'), 'utf8'))
     : undefined
@@ -234,7 +245,7 @@ async function jump(place, way, round) {
     files,
     true,
   )
-  await page.waitForTimeout(+option('after', 4000))
+  await page.waitForTimeout(after * 1000)
   await page.evaluate(
     ({ hash, sunless, long }) => {
       const { joined } = window.renderProbe,
@@ -288,7 +299,7 @@ async function jump(place, way, round) {
   for (const at of [1000, 3000, 5000]) {
     await wait(Math.max(0, at - (performance.now() - from)))
     await page.screenshot({
-      path: `.test/bold/${place}-${way}-${round}-${at / 1000}s.jpg`,
+      path: `.test/bold/${place}-${way}${after}-${round}-${at / 1000}s.jpg`,
       type: 'jpeg',
       quality: 92,
     })
@@ -297,7 +308,7 @@ async function jump(place, way, round) {
   clearInterval(clock)
   const rows = await page.evaluate(() => window.rows)
   await browser.close()
-  writeFileSync(`.test/bold/${place}-${way}-${round}.json`, JSON.stringify({ rows, onLine }))
+  writeFileSync(`.test/bold/${place}-${way}${after}-${round}.json`, JSON.stringify({ rows, onLine }))
   // Since when fewer than one in 500 pieces in view were too rough, and none came back.
   const since = (is) => {
     const bad = rows.findLastIndex((row) => !row.seen || !is(row))
@@ -324,8 +335,8 @@ async function jump(place, way, round) {
   }
   const end = rows.at(-1)
   console.log(
-    `${place} ${way} ${round}: nothing plain after ${since((r) => r.plain <= 0.002 * r.seen)} s, nothing rough after ${since((r) => r.rough <= 0.002 * r.seen)} s, ` +
-      `${(lineAt(1e9) / 1e6).toFixed(0)} MB on the line (${[1, 3, 5, 10].map((s) => (lineAt(1000 * s) / 1e6).toFixed(0)).join(', ')} at 1, 3, 5, 10 s), ` +
+    `${place} ${way} ${after} s after the door, ${round}: nothing plain after ${since((r) => r.plain <= 0.002 * r.seen)} s, nothing rough after ${since((r) => r.rough <= 0.002 * r.seen)} s, ` +
+      `${(first / 1e6).toFixed(0)} MB before the jump, ${(lineAt(1e9) / 1e6).toFixed(0)} after it (${[1, 3, 5, 10].map((s) => (lineAt(1000 * s) / 1e6).toFixed(0)).join(', ')} at 1, 3, 5, 10 s), ` +
       `to the card ${JSON.stringify(end.sent)}, seconds waited for ${JSON.stringify(Object.fromEntries(Object.entries(why).map(([k, v]) => [k, +v.toFixed(1)])))}, ` +
       `pictures over 20 ms ${rows.reduce((sum, r) => sum + r.late, 0)}, longest ${Math.max(...rows.map((r) => r.longest))} ms`,
   )
@@ -336,7 +347,8 @@ else {
   mkdirSync('.test/bold', { recursive: true })
   for (let round = 1; round <= +option('rounds', 2); round++)
     for (const place of places)
-      for (const way of option('ways', 'before,eye,near').split(',')) await jump(place, way, round)
+      for (const way of option('ways', 'before,stock,near,all').split(','))
+        for (const after of option('after', '5').split(',')) await jump(place, way, round, +after)
 }
 line.close()
 process.exit()
