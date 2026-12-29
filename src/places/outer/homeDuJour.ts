@@ -796,6 +796,14 @@ function boat(f: Form) {
     f.quad(a, b, c, d)
     f.quad(d, c, b, a)
   }
+  // The corners where the planks end, or light shows between their laps.
+  f.use('oak', 0x74451f)
+  for (const e of [1, -1])
+    f.tube(
+      range(0, planks, 2 * planks).map((k) => hull(0, k, e)),
+      0.02,
+      6,
+    )
   f.use('wood', 0xa06a36)
   for (let i = 8; i < ts.length; i++) {
     const [s, t] = [ts[i - 1], ts[i]]
@@ -831,8 +839,8 @@ function boat(f: Form) {
     z0,
   ]
   rope(f, at(0.86), [-1.55, -0.62, z0 + 0.14], 0.02, 0.009)
-  rope(f, at(0.8), [0.35, -0.8, z0 + 0.42], 0.01, 0.008)
-  rope(f, at(0.8), [-0.4, -0.8, z0 - 0.42], 0.01, 0.008)
+  rope(f, at(0.8), hull(0.48, 0, 1), 0.01, 0.008)
+  rope(f, at(0.8), hull(0.21, 0, -1), 0.01, 0.008)
   // A small flag that hangs down along the mast. Its colours don't show.
   f.use('cloth', 0xa9a196)
   for (let i = 0; i < 9; i++) {
