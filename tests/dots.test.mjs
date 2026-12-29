@@ -66,7 +66,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     stages.setsOff(1512, 982, 2, now, { x, z: 0 })
     return stages.stage()
   }
-  const across = (stage) => Math.round(100 * drawnAt(stage, 1512, 982, 2)) / 100
+  const across = (stage) => Math.round(100 * drawnAt(stage, 1512, 982, 2) ** 0.5) / 100
   assert.equal(across(stages.stage()), 0.64)
   assert.equal(
     walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
@@ -83,7 +83,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     1,
     'only once',
   )
-  assert.equal(across(walk(() => 21, 41_000)), 0.32)
+  assert.equal(across(walk(() => 21, 41_000)), 0.45)
   walk(() => 17, 43_000)
   assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
   assert.equal(setsOff(51_000, 16), 1)
