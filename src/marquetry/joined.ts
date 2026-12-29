@@ -1321,8 +1321,17 @@ export function* joining(
     one.used = frames
     return one.seen
   }
+  // The small maps that `override` draws: when `mapLate` last had each drawn, how often since anything
+  // came for it, and whether it was rough when its view was let go.
+  const maps = new WeakMap<T.Camera, { at: number; tries: number; rough: boolean }>()
+  const isMap = (camera: T.Camera) => !(camera instanceof T.PerspectiveCamera)
   function letGo(camera: T.Camera) {
-    views!.others.get(camera)!.seen.end()
+    const { seen } = views!.others.get(camera)!
+    if (isMap(camera)) {
+      const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
+      maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
+    }
+    seen.end()
     views!.others.delete(camera)
   }
   /**
@@ -1966,6 +1975,19 @@ export function* joining(
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
   const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
+  // The sets that are filled again and drawn in pieces, and what they are made of.
+  const refilling = new WeakMap<T.Object3D, Item[]>()
+  // By how many metres a shape is off with the steps that are there, and when that was looked at.
+  const offNow = new WeakMap<Shape, { version: number; by: number }>()
+  function offOf(shape: Shape) {
+    let known = offNow.get(shape)
+    if (known?.version === store!.version) return known.by
+    let by = 0
+    for (let s = 0; s < shape.here.length; s++)
+      if (!shape.here[s]) by = Math.max(by, shape.steps[5 * s + 4])
+    offNow.set(shape, (known = { version: store!.version, by }))
+    return by
+  }
   /** Without `sets`, those that are filled again wait: what leaves one is in another then. */
   function travel(sets = true) {
     for (const [item, { group, copy, thing }] of travellers) {
@@ -2212,6 +2234,11 @@ export function* joining(
     }
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
+  // How many pictures a shadow that could be finer waits at least. Whoever has just leapt, or waits for
+  // the door, sees the first shadows from what little was there: a tree throws that of a block. So there
+  // they are drawn again as soon as the last ones are through.
+  const soonest = () =>
+    unseen || (frames - landed < 300 && !probe?.sameRank) ? 15 : store!.waits() ? 120 : 30
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
@@ -2672,6 +2699,11 @@ export function* joining(
     hook(made)
     for (const { left } of parts) if (left.has(group)) left.add(made)
     if (chooser) {
+      for (const item of items)
+        if (item.refill) {
+          const { set } = item.refill
+          refilling.set(set, [...(refilling.get(set) ?? []).filter(({ gone }) => !gone), item])
+        }
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
@@ -2818,6 +2850,8 @@ export function* joining(
     // How often mirrors were drawn again since the eye came to where it rests.
     mirrorings = 0
   const mirroredFrom = new T.Vector3()
+  // What `shapeless` said last, and when.
+  let lacking: { so: boolean; frame: number } | undefined
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
   const budget = budgetOf()
@@ -3118,6 +3152,43 @@ export function* joining(
       })
       return !!store?.urges()
     },
+    /**
+     * How many times rougher than one can see a set that is filled again would be if it were drawn now,
+     * from so many metres away. Infinity as long as nothing of it is there.
+     */
+    offBy(set: T.Object3D, away: number) {
+      const items = visitor && refilling.get(set)
+      if (!items) return 0
+      const slope = slopeFor(visitor!) * away
+      return items.reduce((most, { held }) => Math.max(most, held ? offOf(held) / slope : Infinity), 0)
+    },
+    /** Asks for the steps it lacks for that, before it is drawn. `share` tells how much it is missed. */
+    wish(set: T.Object3D, away: number, share: number, enough: number) {
+      const items = visitor && refilling.get(set)
+      if (!items) return
+      const slope = slopeFor(visitor!) * away
+      for (const { held } of items) {
+        if (!held || offOf(held) <= enough * slope) continue
+        for (let s = 0; s < held.here.length; s++) {
+          const by = held.steps[5 * s + 4] / slope
+          if (!held.here[s] && by > enough) store!.ask(held, s, share * by, 'forms')
+        }
+      }
+    },
+    /**
+     * Whether something close by lacks its outline, or any tree does: it would throw the shadow of a
+     * block. They are asked for, unless `quiet`.
+     */
+    shapeless(x: number, y: number, z: number, quiet: boolean) {
+      if (!chooser || !store) return false
+      // Going through them takes a while where much is missing, and nothing comes within a picture.
+      if (lacking && frames - lacking.frame < 6 && frames >= lacking.frame) return lacking.so
+      const so = store.shapeless((shape) => awayFrom(shape, x, y, z) < 48, quiet)
+      lacking = { so, frame: frames }
+      return so
+    },
+    /** Whether the card hasn't said yet what the last shadows lacked. */
+    shadeUntold: () => !!views && views.sun.told.frame !== views.sun.told.chosen,
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
       if (!views || !visitor || !going) return
@@ -3221,15 +3292,30 @@ export function* joining(
       // way. With a full store what comes for one part of the scene may push out that of
       // another, so there it gets ever more seldom.
       const often = store!.crowded() ? 2 ** Math.min(8, Math.max(0, recasts - 6)) : 1
-      // Whoever has just leapt, or waits for the door, sees the first shadows from what little was there: a tree throws that of a
-      // block. So there they are drawn again as soon as the last ones are through.
-      const lands = unseen || (frames - landed < 300 && !probe?.sameRank)
-      const pause = told.short ? 3 : (lands ? 15 : store!.waits() ? 120 : 30) * often
+      const pause = told.short ? 3 : soonest() * often
       if (frames - recastAt < pause) return false
       recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
       recastAt = frames
       told.came = 0
       told.short = false
+      return true
+    },
+    /**
+     * Whether a small map that `override` drew should be drawn again now: something that it lacked has
+     * come, or it is rough and what it needs is on its way for others. As nobody tells when that is
+     * here, it is then looked at ever more seldom.
+     */
+    mapLate(camera: T.Camera) {
+      if (!views || unfinished()) return false
+      const told = views.others.get(camera)?.seen.told
+      if (told && told.frame !== told.chosen) return false
+      const last = maps.get(camera) ?? { at: -Infinity, tries: 0, rough: false }
+      const came = !!told && behindOf(told)
+      if (!came && !(told ? told.rough > 0 : last.rough)) return false
+      const pause = told?.short ? 3 : soonest() * (came ? 1 : 2 ** Math.min(6, last.tries))
+      if (frames - last.at < pause) return false
+      if (told) Object.assign(told, { short: false, came: 0 })
+      maps.set(camera, { at: frames, tries: came ? 0 : last.tries + 1, rough: false })
       return true
     },
     /**
@@ -3240,8 +3326,8 @@ export function* joining(
     mirrorsLate(still = false) {
       let short = false
       const waits = !!store?.waits()
-      for (const { seen, used } of views?.others.values() ?? []) {
-        if (frames - used > 200) continue
+      for (const [camera, { seen, used }] of views?.others ?? []) {
+        if (frames - used > 200 || isMap(camera)) continue
         short ||= seen.told.short
         // What was drawn meanwhile may lack something, and its view is let go before all is there.
         owed ||= behindOf(seen.told) || (waits && frames - used < 2)
@@ -3262,12 +3348,13 @@ export function* joining(
       owed = waits
       mirrorings++
       mirroredAt = frames
-      for (const { seen } of views!.others.values()) Object.assign(seen.told, { short: false, came: 0 })
+      for (const [camera, { seen }] of views!.others)
+        if (!isMap(camera)) Object.assign(seen.told, { short: false, came: 0 })
       return true
     },
     // Draw the scene with one finish for everything.
     override(camera: T.Camera, material: T.Material) {
-      const { overrideMaterial } = scene
+      const { overrideMaterial, background } = scene
       const { autoClear } = renderer
       const others = scene.children
       try {
@@ -3275,6 +3362,8 @@ export function* joining(
         scene.overrideMaterial = material
         renderer.render(scene, camera)
         renderer.autoClear = false
+        // Three clears the picture for a colour behind the scene, whatever autoClear says.
+        scene.background = null
         const kinds = new Map<string, Group[]>()
         for (const group of shown) {
           const { mesh, sheet } = group
@@ -3293,6 +3382,7 @@ export function* joining(
         }
       } finally {
         scene.children = others
+        scene.background = background
         renderer.autoClear = autoClear
         scene.overrideMaterial = overrideMaterial
         joined.done()

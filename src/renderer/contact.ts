@@ -13,6 +13,8 @@ import {
   walkWhites,
 } from '../light/look.ts'
 import type { LightPlate } from '../light/truth.ts'
+import { drawGrain } from './grain.ts'
+import type { Card } from '../marquetry/gl.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
@@ -92,6 +94,15 @@ const farSun = `
      // Of the four dots around each has its say, by how near it is. With the nearest alone a thin edge
      // comes and goes along its length, and its shadow breaks up into dashes.
      vec2 low=floor(spot-.5),along=spot-.5-low;
+     #ifdef MARQUETRY
+     // The same for all four at one look: where they are, and how each stands to this face.
+     vec4 share=vec4(1.-along.x,along.x,along.x,1.-along.x)*vec4(along.yy,1.-along.yy);
+     vec4 z4=1./(depth.x*textureGather(zBuffer,(low+1.)*pixels,0)+depth.y);
+     vec4 x4=(ray.x*(low.x+vec4(.5,1.5,1.5,.5))*pixels.x+ray.z)*z4,y4=(ray.y*(low.y+vec4(1.5,1.5,.5,.5))*pixels.y+ray.w)*z4;
+     vec4 out4=n.x*(x4-p.x)+n.y*(y4-p.y)+n.z*(-z4-p.z),over4=-z4-q.z;
+     hid+=.8*dot(share,smoothstep(vec4(least),vec4(2.*least),out4)*smoothstep(vec4(0.),vec4(least),over4)
+      *(1.-smoothstep(vec4(mix(.12,.5,beyond)),vec4(mix(.25,.9,beyond)),over4)));
+     #else
      for(int k=0;k<4;k++){
       vec2 to=vec2(k&1,k>>1),share=mix(1.-along,along,to);
       vec3 there=point((low+to+.5)*pixels);
@@ -99,6 +110,7 @@ const farSun = `
       float out_=dot(n,there-p),over=there.z-q.z;
       hid+=.8*share.x*share.y*(smoothstep(least,2.*least,out_)*smoothstep(0.,least,over)*(1.-smoothstep(mix(.12,.5,beyond),mix(.25,.9,beyond),over)));
      }
+     #endif
     }
     hid=min(1.,hid);
     // What sky and walls give, against that and the sun.
@@ -125,6 +137,26 @@ const contactShade = `
    // Average the block of four by four in which every turn of the samples occurs
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
+   #ifdef MARQUETRY
+   // The card hands over four dots at one look, so eight looks tell all that takes twenty one by one.
+   float settled(){
+    vec2 size=vec2(textureSize(shade,0)),at=floor(st*size);
+    vec4 deep=textureGather(shade,(at+1.)/size,1);
+    if(deep.w<1./160.)return 1.;
+    vec4 left=textureGather(shade,(at+vec2(-1.,1.))/size,1),below=textureGather(shade,(at+vec2(1.,-1.))/size,1);
+    float l=deep.w-left.z,r=deep.z-deep.w,d=deep.w-below.x,u=deep.x-deep.w;
+    vec2 slope=vec2(abs(l)<abs(r)?l:r,abs(d)<abs(u)?d:u);
+    float sum=0.,count=0.;
+    for(int k=0;k<4;k++){
+     vec2 way=vec2(k&1,k>>1)*2.-1.,from=(at+way)/size;
+     vec4 other=k==3?deep:k==2?left:k==1?below:textureGather(shade,from,1);
+     vec4 off=other-deep.w-slope.x*(way.x+vec4(-1.,0.,0.,-1.))-slope.y*(way.y+vec4(0.,0.,-1.,-1.));
+     vec4 same=step(abs(off),vec4(.006*deep.w));
+     sum+=dot(textureGather(shade,from,0),same);count+=dot(same,vec4(1.));
+    }
+    return sum/count;
+   }
+   #else
    float settled(){
     ivec2 last=textureSize(shade,0)-1,at=ivec2(st*vec2(last+1));
     vec2 here=texelFetch(shade,at,0).xy;
@@ -143,6 +175,7 @@ const contactShade = `
     }
     return sum/count;
    }
+   #endif
 `
 // What the later steps need of each dot of the scene, found once for it and not for every dot of the
 // screen: the contact shade, smoothed, the share of the sun that `farSun` leaves, and one over the
@@ -155,8 +188,15 @@ const calming = `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D
    void main(){
     ivec2 last=textureSize(zBuffer,0)-1,at=ivec2(gl_FragCoord.xy);
     float z=1.;
+    #ifdef MARQUETRY
+    for(int k=0;k<4;k++){
+     vec4 four=textureGather(zBuffer,vec2(at+ivec2(k&1,k>>1))/vec2(last+1),0);
+     four.xy=min(four.xy,four.zw);z=min(z,min(four.x,four.y));
+    }
+    #else
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
      z=min(z,texelFetch(zBuffer,clamp(at+ivec2(i,j),ivec2(0),last),0).x);
+    #endif
     gl_FragColor=vec4(settled(),farSun(texelFetch(frame,at,0).rgb),depth.x*z+depth.y,1.);
    }`
 const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
@@ -249,6 +289,8 @@ export function contactPass() {
     // The scene laid out over all dots of the picture, and the size of one of those.
     drawn: { value: target.texture },
     dots: { value: new T.Vector2() },
+    // Which way up the last picture is drawn.
+    over: { value: 1 },
     crisp: { value: 0 },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
@@ -295,9 +337,11 @@ export function contactPass() {
       uniforms,
       depthTest: false,
       depthWrite: false,
-      vertexShader: `varying vec2 st;uniform float walk;uniform highp sampler2D meter,opened;
+      // It is turned over where it goes right onto the page.
+      side: T.DoubleSide,
+      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
   flat out float iris;flat out vec3 glare;
-  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
    uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
@@ -363,29 +407,42 @@ export function contactPass() {
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec4 held=textureLod(steady,st,0.);
     vec3 source=held.rgb;
+    float shade=-1.;
     if(crisp>0.){
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(dots.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(dots.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,dots.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,dots.y),0.).rgb);
+     vec4 right=textureLod(steady,st+vec2(dots.x,0.),0.),left=textureLod(steady,st-vec2(dots.x,0.),0.);
+     vec4 above=textureLod(steady,st+vec2(0.,dots.y),0.),below=textureLod(steady,st-vec2(0.,dots.y),0.);
+     vec3 e=squeeze(right.rgb),w=squeeze(left.rgb),n=squeeze(above.rgb),s=squeeze(below.rgb);
+     // With fewer dots in the scene the shade is as wide as those, and these reads tell it as well.
+     if(scarce>0.)shade=.25*held.a+.1875*(right.a+left.a+above.a+below.a);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
+     // Across an upright or level edge, not along it: the little that differs from row to row there would
+     // stand out as dots.
+     vec2 slope=vec2(dot(e-w,e-w),dot(n-s,n-s));
+     float edge=(slope.x-slope.y)/(slope.x+slope.y+1e-5);
+     vec2 way=1.-smoothstep(.6,.95,vec2(-edge,edge));
+     vec3 own=.25*(way.x*(2.*c-e-w)+way.y*(2.*c-n-s));
      // Only as much as earlier frames have softened it.
-     vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
-     float kept=scarce>0.?1.:(1.-freshly((was.xy-st)/pixels))/.84;
+     float kept=1.;
+     if(scarce<=0.){
+      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+      kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     }
      // And as much as it lacks where the scene has fewer dots than the picture.
      kept+=${lacking.toFixed(1)}*lacked;
-     source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
+     source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=walk>0.?shaded():mix(textureLod(calm,st,0.).x,1.,lit*.7);
+     rgb*=walk>0.?(shade>=0.?shade:shaded()):mix(textureLod(calm,st,0.).x,1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -764,7 +821,9 @@ export function contactPass() {
     uniforms.dots.value.set(1 / wide, 1 / high)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
+    drawGrain(fewer)
     renderStatic(renderer, scene, camera)
+    drawGrain(1)
     probe?.end()
     if (plate) {
       bare.setSize(width, height)
@@ -839,7 +898,14 @@ export function contactPass() {
       telling ??= teller(uniforms)
       telling.material.uniforms.light.value = probe.tells === 'light'
       renderer.render(telling, screen)
-    } else renderer.render(quad, screen)
+    } else {
+      // Photographs may be read, and little else is as large as this picture. So nothing copies the rest.
+      const card = gl.getExtension('MARQUETRY_card') as Card | null
+      const straight = uniforms.walk.value > 0 && !!card?.straight(true)
+      uniforms.over.value = straight ? -1 : 1
+      renderer.render(quad, screen)
+      if (straight) card!.straight(false)
+    }
     probe?.end()
   }
 }

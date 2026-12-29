@@ -9,6 +9,7 @@ import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
+import { startsAgain, treadsLightly } from './fallen.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -56,6 +57,7 @@ declare global {
   var hung: (() => void) | undefined
 }
 
+treadsLightly()
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
@@ -615,7 +617,13 @@ keepAsking()
 
 poster.onclick = enter
 
+// After a card has stopped twice the browser refuses it to this page for two minutes, also when the page
+// reloads itself. So the text asks for the browser's own button.
+let failed = false
 function displayError(text: string) {
+  // What went wrong first is the cause of what follows.
+  if (failed) return
+  failed = true
   draw = undefined
   round?.leave()
   poster.classList.add('gone')
@@ -623,10 +631,12 @@ function displayError(text: string) {
   el('load').textContent = text
   el('load').onclick = () => location.reload()
 }
-// Start again where the visitor stands, unless it was lost right after a start.
+// Start again where the visitor stands, unless it was lost a moment ago as well.
 canvas.addEventListener('webglcontextlost', () => {
-  if (performance.now() < 60_000)
-    return displayError('3D connection lost. Click to restart the exhibition.')
+  if (!startsAgain())
+    return displayError(
+      'The graphics card stopped twice. Reload the page with the button of the browser to start again.',
+    )
   save()
   location.reload()
 })
@@ -706,9 +716,10 @@ again(() => import('./world'))
     console.error(e)
     const none = e instanceof Error && e.message === noWebGPU
     if (none && goOld()) return
+    if (!none && startsAgain()) return location.reload()
     displayError(
       none
         ? 'This exhibition needs a browser with WebGPU.'
-        : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+        : `Unable to start 3D. Reload the page with the button of the browser to try again. (${e instanceof Error ? e.message : e})`,
     )
   })

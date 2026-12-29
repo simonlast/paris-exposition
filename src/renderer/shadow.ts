@@ -749,6 +749,17 @@ const sunShadow = `
       return facing>0. ? 1. : 0.;
     #endif
   }
+  // Grain is drawn by leaning the normal and casts no shade of its own. On a face that the sun only
+  // grazes, or that is turned from it, single grains would still catch the sun: white dots that come
+  // and go with every step. In truth the grain before them keeps it off. So grain gets at most
+  // two and a half times the sun of the face it lies on, and none where that face has none.
+  float grainSun(vec3 grain,vec3 face,vec3 sun){
+    #ifdef USE_CLEARCOAT
+      return 1.;
+    #else
+      return clamp(2.5*dot(face,sun)/max(dot(grain,sun),1e-4),0.,1.);
+    #endif
+  }
   // Metres towards the sun that the surface answers for itself. A leaf knows the
   // shade of its own crown, and the map holds that crown again.
   #ifdef SUN_CLEAR
@@ -1109,9 +1120,12 @@ function bindFade(
   // there. Leaves and petals let light through from behind and always ask.
   const distant = (through: boolean, fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
-    const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
+    const lit = through
+      ? '1.'
+      : 'facesSun(min(dot(geometryNormal, directLight.direction), dot(nonPerturbedNormal, directLight.direction)))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
+    const grain = through ? '' : 'grainSun(geometryNormal, nonPerturbedNormal, directLight.direction)*'
     // The soft light that was traced ahead (docs/soft-light.md). The sun is always live.
     const soft = `
       vec4 softGot = vec4(0.);
@@ -1136,7 +1150,7 @@ function bindFade(
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `CROWN_SUN >= 0. ? CROWN_SUN : throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
+        `${grain}(CROWN_SUN >= 0. ? CROWN_SUN : throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))))`,
       )
     )
   }
@@ -1342,7 +1356,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   /**
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the
    * rim, where the map of the whole site still has all the weight. So one patch a frame will
-   * do, unless the visitor is so fast that a tile is needed at once.
+   * do, unless the visitor is so fast that a tile is needed at once. A whole strip through old
+   * trees costs the card 10 ms and more, so it comes in short pieces.
    */
   const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
     const { x: size } = shadow.mapSize
@@ -1382,7 +1397,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       const [first] = wanted
       complete = first === undefined
       if (complete) break
-      const most = missing.length ? tiles : tiles / 2
+      const most = !missing.length ? tiles / 2 : near ? tiles : tiles / 4
       // As many squares side by side, then as many rows, as go together.
       const goes = (k: number, i: number, j: number) => {
         const [x, y] = at(k)

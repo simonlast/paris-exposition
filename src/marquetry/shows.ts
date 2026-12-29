@@ -8,6 +8,7 @@
 
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
+import { onePass } from './onePass.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
 import { inTurn, past, placeOf, rowsFor, rowWords } from './recalled.ts'
@@ -634,7 +635,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
   const lens = make(16, GPUBufferUsage.UNIFORM | COPY_DST)
-  let far: { picture: GPUTexture; all: GPUTextureView; steps: GPUTextureView[] } | undefined,
+  let far:
+      { size: string; picture: GPUTexture; all: GPUTextureView; steps: GPUTextureView[] } | undefined,
+    // How many such pictures were made.
+    fars = 0,
     looks: GPUBindGroup[] = [],
     look: Eye | undefined,
     last: { view: Float32Array; projection: Float32Array; size: number[] } | undefined,
@@ -698,18 +702,20 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     if (!looks.length) {
       // Powers of two, so that a step holds all of the one before.
       const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
-      const label = 'farthest ' + size
-      if (far?.picture.label !== label) {
+      if (far?.size !== '' + size) {
         drop(far?.picture)
         const mipLevelCount = 1 + Math.log2(Math.max(...size))
         const picture = device.createTexture({
-          label,
+          // Whoever keeps groups with it goes by its name. One of the same size as an earlier one, which is
+          // gone by now, must not be taken for that.
+          label: `farthest ${size}, ${++fars}`,
           size,
           mipLevelCount,
           format: 'r32float',
           usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
         })
         far = {
+          size: '' + size,
           picture,
           all: picture.createView(),
           steps: Array.from({ length: mipLevelCount }, (_, i) =>
@@ -1025,12 +1031,12 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         ]
       }
       encoder.clearBuffer(bits!)
+      const row = onePass(encoder, 'shows')
       const run = (i: number, label: string, go: (pass: GPUComputePassEncoder) => void) => {
-        const pass = encoder.beginComputePass({ label: 'shows: ' + label })
+        const pass = row.step(label)
         pass.setPipeline(jobs[i])
         pass.setBindGroup(0, binds[i])
         go(pass)
-        pass.end()
       }
       if (sifts && probe?.sifted) {
         const back = make(theirs!.args.size, COPY_DST | GPUBufferUsage.MAP_READ)
@@ -1057,7 +1063,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       if (several.length) {
         const { pick, picks, pickParts, partPicks } = names.alone()
         const { its, out, draws: into, picks: known } = theirs!
-        const pass = encoder.beginComputePass({ label: 'shows: pick' })
+        const pass = row.step('pick')
         several.forEach(({ index, triangles, copies, balls, shared }, i) => {
           const tells = sifts && parts && balls && shared?.part
           pass.setPipeline(tells ? pickParts : pick)
@@ -1092,8 +1098,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           pass.setBindGroup(0, group, [256 * i])
           pass.dispatchWorkgroups(Math.ceil((triangles * copies) / block))
         })
-        pass.end()
       }
+      row.end()
       listens?.(encoder)
       listens = undefined
       if (!look) return void (last = undefined)
