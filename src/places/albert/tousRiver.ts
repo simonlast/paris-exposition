@@ -3,7 +3,8 @@ import { river, slits, wall } from './tousPlan.ts'
 import { cement, facing, flowerBox } from './tousShell.ts'
 
 const black = 0x2a292b
-const red = 0x5f3426
+// Red brown in the light, by the leaf that stands open in A47106S.
+const red = 0x744a39
 const enamel = 0xdcd8cc
 const south = wall.south
 
@@ -104,7 +105,9 @@ function leaf(
       ])
         box(w / 2, y, w - 0.18, h)
       box(w / 2, glass.bar + 0.04, 0.045, glass.top - glass.bar - 0.04, 0.02)
+      f.use('oak', black)
       box(w / 2, low + 0.1, w - 0.18, 0.17, 0.008, face * 0.5)
+      f.use('oak', colour)
       if (!handle) continue
       // A long plate of white enamel with pointed ends, and a round grip on two arms.
       const s = Math.sign(face),
@@ -135,7 +138,7 @@ function leaf(
     }
     // Lozenge: from the middle of the head to the stiles and down to the middle of the foot.
     const middle = (glass.foot + glass.bar - 0.04) / 2
-    f.use('oak', Math.abs(turn) > 90 ? red : black)
+    f.use('oak', black)
     for (const s of [-1, 1])
       for (const y of [glass.bar - 0.05, glass.foot + 0.01])
         f.bar(

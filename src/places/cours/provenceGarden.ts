@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { grow, pottedPelargoniums, thicket, type Seedling } from '../../plants/bedding.ts'
-import { ball, conifer, climber, grassPlot } from '../../plants/gardens.ts'
+import { globe, conifer, climber, grassPlot } from '../../plants/gardens.ts'
 import { group, groundSheet } from '../../kit/kit.ts'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
@@ -244,8 +244,9 @@ export function provenceGarden() {
   // lawn east of the drive with clipped balls on it. A45671S and A45647S.
   grassPlot('provence-porch', mas.lawns.strip, () => 0.05)
   grassPlot('provence-round', mas.lawns.round, () => 0.06)
-  ball(50.35, -14.6, 0.05, 2.7)
-  ball(50.7, -18.6, 0.05, 2.3)
+  // Both photographs show the two behind each other, which places them.
+  globe(50.72, -16.5, 0.72, 0.58, 0.05)
+  globe(50.1, -12, 0.8, 0.62, 0.05)
 
   // Loose green in the iron stand by the gate.
   grow(
@@ -443,5 +444,5 @@ export function provenceGarden() {
   }
   grow('lobelia', edge)
   // Clipped bays in the third arch of the porch.
-  for (const z of [-11.15, -12.95]) ball(43.55, z, 0.62, 1.7)
+  for (const z of mas.bays) globe(mas.bay, z, 0.48, 0.43, mas.porch.sill + 0.58)
 }

@@ -1,6 +1,7 @@
 import { setLine } from './block.ts'
-import { line, poly, rect, type Form } from './pen.ts'
+import { line, poly, rect, type Form, type Pt } from './pen.ts'
 import type { Sign } from './relief.ts'
+import { brush } from './report.ts'
 import { roman } from './roman.ts'
 
 // Letters of the village church (A47901SX). Edges are pixels of the plate, counted from
@@ -248,3 +249,71 @@ export const giversRule = (): Sign => ({
 })
 // Where the two panels hang in the frame of the church: the corner their pixels count from.
 export const panels = { makers: { x: -2.831, y: 2.531 }, givers: { x: 2.103, y: 2.591 }, z: 0.0135 }
+
+// The notice on a post behind the last pews, 39 by 30 cm, brushed in dark blue. Edges are
+// shares of its width, read from A47901SX.
+const noticeRow = (text: string, l: number, r: number, y: number, h: number, t: number): Form[] => {
+  const wide = (c: string) =>
+    c === ' '
+      ? 0.45
+      : c === 'L' || c === 'F' || c === 'f'
+        ? 0.75
+        : c === 'm'
+          ? 1.4
+          : c === 'l' || c === 'I'
+            ? 0.35
+            : 1
+  const all = [...text].reduce((n, c) => n + wide(c) + 0.22, -0.22)
+  const k = (r - l) / all
+  let x = l
+  return [...text].flatMap((c) => {
+    const at = x
+    x += (wide(c) + 0.22) * k
+    if (c === ' ') return []
+    return brush(c === 'é' ? 'e' : c, wide(c) * k, h, t)
+      .concat(
+        c === 'é'
+          ? [
+              line(
+                [
+                  [0.4 * k, 1.2 * h],
+                  [0.75 * k, 1.5 * h],
+                ],
+                t,
+              ),
+            ]
+          : [],
+      )
+      .map((f) => f.map((q) => q.map(([p, v]): Pt => [p + at, v + y])))
+  })
+}
+export const notice = (): Sign => ({
+  forms: [
+    ...noticeRow('P', 0.02, 0.045, 0.222, 0.05, 0.0075),
+    ...noticeRow('RENEZ', 0.052, 0.185, 0.222, 0.042, 0.007),
+    ...noticeRow('LA', 0.195, 0.23, 0.222, 0.026, 0.0045),
+    ...noticeRow('D', 0.24, 0.266, 0.222, 0.05, 0.0075),
+    ...noticeRow('ROITE', 0.273, 0.37, 0.222, 0.042, 0.007),
+    rect(0.055, 0.174, 0.32, 0.181),
+    poly([0.315, 0.163], [0.35, 0.1775], [0.315, 0.192]),
+    ...noticeRow('D', 0.022, 0.048, 0.106, 0.044, 0.0055),
+    ...noticeRow('éfense', 0.054, 0.172, 0.106, 0.03, 0.0055),
+    ...noticeRow('A', 0.19, 0.216, 0.106, 0.044, 0.0055),
+    ...noticeRow('bsolue', 0.222, 0.37, 0.106, 0.03, 0.0055),
+    ...noticeRow('de', 0.05, 0.098, 0.038, 0.03, 0.0055),
+    ...noticeRow('F', 0.118, 0.142, 0.038, 0.048, 0.008),
+    ...noticeRow('umer', 0.152, 0.31, 0.038, 0.032, 0.008),
+  ],
+  depth: 0,
+  cover: 0.9,
+  paint: 0x1d2947,
+  fine: 1100,
+})
+// Black on the pale lower rail of the last pew: the maker's name, as on the panel beside the door.
+export const pewName = (): Sign => ({
+  forms: setLine('STELLA', 0, 0.26, 0, 0.036, { s: 0.007 }, 0.35),
+  depth: 0,
+  cover: 0.85,
+  paint: 0x2a2420,
+  fine: 900,
+})

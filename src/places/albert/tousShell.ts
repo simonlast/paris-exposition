@@ -17,6 +17,9 @@ import {
 } from './tousPlan.ts'
 
 export const ochre = 0xaa9d86
+// The wall to the river was a golden ochre: beside the grey tower of the church in A47106S its red
+// over green is 1.29 times, and its green over blue 1.43 times the tower's.
+const gold = 0xab9671
 export const concrete = 0xaea596
 // The undersides of the roofs, which every plate shows in deep shade.
 const soffit = 0x4b443b
@@ -195,6 +198,7 @@ function river(f: Form) {
     high: roof.under,
     gaps: [...openings.slice(1), ...holes],
     tone: rain(33, 0.18),
+    colour: gold,
     drips: [[slits[1][0] + 0.05 - west, slits[1][2] - 0.02, 0.5]],
     thick: 0.34,
   })
@@ -202,6 +206,7 @@ function river(f: Form) {
     low: 0.35,
     high: porch.roofs[0].under,
     gaps: [gap(0, 0.42, slits[0][2], slits[0][3])],
+    colour: gold,
     tone: rain(34, 0.18),
     drips: [
       [0.04, slits[0][2] - 0.02, 0.25],
@@ -280,7 +285,28 @@ function roofs(f: Form) {
     [bay.from, wall.north],
   ]
   inner.slice(1).forEach((b, i) => eaves(f, inner[i], b, roof.under))
-  eaves(f, [wall.west, wall.south], [wall.east, wall.south], roof.under)
+  // Towards the river the moulding is as dark as the soffit, and a smooth board closes the slab.
+  eaves(f, [wall.west, wall.south], [wall.east, wall.south], roof.under, 0.4)
+  f.use('plaster', concrete)
+  f.box(
+    (wall.west + wall.east + roof.out) / 2,
+    roof.under - 0.004,
+    wall.south + roof.river + 0.004,
+    wall.east + roof.out - wall.west,
+    roof.top - roof.under + 0.004,
+    0.012,
+  )
+  // Where the porch roofs run past the corner, their short ends have the paint of the wall.
+  f.use('plaster', gold)
+  for (const r of porch.roofs)
+    f.box(
+      wall.east - 0.103,
+      r.under - 0.004,
+      (wall.south + r.south) / 2,
+      0.01,
+      r.top - r.under + 0.004,
+      r.south - wall.south + 0.002,
+    )
   for (const r of porch.roofs) {
     f.use('stucco', concrete)
     deck(
@@ -315,9 +341,9 @@ function roofs(f: Form) {
   eaves(f, [high.east - 0.42, wall.south], [high.east - 0.42, high.north], high.under)
   eaves(f, [wall.east + 0.05, wall.south], [high.east - 0.42, wall.south], high.under)
 }
-function eaves(f: Form, a: P, b: P, y: number) {
+function eaves(f: Form, a: P, b: P, y: number, tone = 0.95) {
   facing(f, a, b, (w) => {
-    f.use('stucco', concrete, 0.95)
+    f.use('stucco', concrete, tone)
     f.box(w / 2, y - 0.06, 0.05, w + 0.1, 0.06, 0.1, 0.008)
     f.box(w / 2, y - 0.105, 0.024, w + 0.05, 0.045, 0.05, 0.008)
     const n = Math.max(1, Math.round(w / 0.27))

@@ -267,9 +267,9 @@ export const stuffs = {
     colour: 0x4f659c,
     bloom: 0x8a97b0,
     hollow: 0x1f2a48,
-    roughness: 0.3,
+    roughness: 0.5,
     metalness: 0,
-    weather: 0.12,
+    weather: 0.03,
     painted: true,
   },
   // Buff carved render of the church tower, with its own tones.
