@@ -52,13 +52,14 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
                 ? `// Tight joints, some of them opened, and a tone for each piece.
             float pw=max(length(wx),length(wy));
             if(vSeams.w<0.){
-              // Flutes, or a net of studs where both counts run. Drawn as a
-              // slope, they melt into an even tone with distance instead of
-              // breaking into rings.
-              vec2 wide=abs(vSeams.yw),turn=6.28318*vSeams.xz,crest=.5-.5*cos(turn);
-              float seen=1.-smoothstep(.22,.5,pw/min(wide.x,wide.y));
-              carved=-(normalize(cross(vec3(0.,1.,0.),out_))*sin(turn.x)*crest.y+vec3(0.,1.,0.)*sin(turn.y)*crest.x)*.62*seen;
-              hollow=mix(.30,1.-crest.x*crest.y,seen);
+              // Flutes, or a net of studs where both counts run. Drawn as a slope, they melt with
+              // distance instead of breaking into rings. Each wave fades by how many of its own turns a dot
+              // spans, and into its own average: by the longer side of the dot, and into a lighter
+              // tone, shade wandered over the bowls of Sèvres' urns with every step.
+              vec2 turn=6.28318*vSeams.xz,gx=dFdx(vSeams.xz),gy=dFdy(vSeams.xz);
+              vec2 seen=exp(-6.*(gx*gx+gy*gy)),crest=.5-.5*cos(turn)*seen,slope_=sin(turn)*seen;
+              carved=-(normalize(cross(vec3(0.,1.,0.),out_))*slope_.x*crest.y+vec3(0.,1.,0.)*slope_.y*crest.x)*.62;
+              hollow=1.-crest.x*crest.y;
             }else{
             vec2 piece=floor(vSeams.xz),near_=abs(fract(vSeams.xz-.5)-.5)*vSeams.yw;
             // No joint is even: it widens where the lips have crumbled.
