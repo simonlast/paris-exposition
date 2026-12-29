@@ -676,9 +676,9 @@ export function shorn(
   close = 0.5,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : close,
+  const fine = laurel ? 2 * close : close,
     // Bunches of laurel reach further out than tufts of box.
-    under = laurel ? 0.1 : 0.06 * close
+    under = laurel ? 0.2 * close : 0.06 * close
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -712,7 +712,7 @@ export function shorn(
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / (laurel ? 0.0165 : 0.108 * close ** 3))
+    const n = Math.ceil(area / (laurel ? 0.066 * close ** 2 : 0.108 * close ** 3))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,
