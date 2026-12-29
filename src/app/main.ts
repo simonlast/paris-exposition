@@ -9,6 +9,7 @@ import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
+import { startsAgain } from './fallen.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -623,10 +624,12 @@ function displayError(text: string) {
   el('load').textContent = text
   el('load').onclick = () => location.reload()
 }
-// Start again where the visitor stands, unless it was lost right after a start.
+// Start again where the visitor stands, unless it was lost a moment ago as well.
 canvas.addEventListener('webglcontextlost', () => {
-  if (performance.now() < 60_000)
-    return displayError('3D connection lost. Click to restart the exhibition.')
+  if (!startsAgain())
+    return displayError(
+      'The graphics card stopped twice. Quit the browser, open it again and come back.',
+    )
   save()
   location.reload()
 })
@@ -706,9 +709,10 @@ again(() => import('./world'))
     console.error(e)
     const none = e instanceof Error && e.message === noWebGPU
     if (none && goOld()) return
+    if (!none && startsAgain()) return location.reload()
     displayError(
       none
         ? 'This exhibition needs a browser with WebGPU.'
-        : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+        : `Unable to start 3D. Quit the browser, open it again and come back. (${e instanceof Error ? e.message : e})`,
     )
   })
