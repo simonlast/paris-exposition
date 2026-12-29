@@ -113,7 +113,7 @@ const shades = `
     if(tone.x<0.){
       // No course runs quite level and no two bricks are of one length.
       vec2 hand=vMapUv+vec2(.003*sin(vMapUv.y*60.+vMapUv.x*5.),
-        .0022*(sin(vMapUv.x*11.+vMapUv.y*3.7)+sin(vMapUv.x*23.7-vMapUv.y*5.3+1.7)+.6*sin(vMapUv.x*41.+vMapUv.y*9.)));
+        .0014*(sin(vMapUv.x*5.+vMapUv.y*3.7)+sin(vMapUv.x*11.7-vMapUv.y*5.3+1.7)+.3*sin(vMapUv.x*31.+vMapUv.y*9.)));
       row=floor(hand.y/.055);
       float along=hand.x/.56+.5*mod(row,2.)+.012*sin(row*12.9898)+.02*sin(row*7.3+1.),
         run=fract(along)*.56,third=floor(along)*3.;

@@ -428,7 +428,8 @@ function porch(f: Form) {
   capitals(f, 'PAYSBAS', -1.0 + board.pitch, floor + 2.222, out - 0.012, board)
 }
 
-const bleached = [0xbfa488, 0xc3a787, 0xbc9f85, 0xc4a98b, 0xbba38c, 0xc0a184]
+// On A45546 the roof is red over green 1.39 and red over blue 1.93, linear, nearly as light as the eave.
+const bleached = [0xcfaa8c, 0xd4ad8b, 0xcca589, 0xd5af8f, 0xcba990, 0xd1a788]
 // Rain and dust shade a big roof in soft clouds, a few metres wide.
 const cloud = (across: number, course: number) =>
   1 + 0.045 * Math.sin(1.3 * across + 0.21 * course) + 0.04 * Math.sin(0.55 * across - 0.13 * course + 2)
