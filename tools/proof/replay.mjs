@@ -1,7 +1,7 @@
 // What each step of one picture truly costs the card. Flies, walks or zooms as a visitor does, keeps one picture with all that
 // it hands to the card, stops the page and draws that picture again and again, whole, step by step and with parts left out.
 // Nothing is timed inside a picture, and the card is never idle in between, so it runs at its full speed throughout.
-//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4]
+//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners]
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
@@ -27,8 +27,18 @@ const page = await browser.newPage({ viewport: { width: wide, height: high }, de
 page.setDefaultTimeout(9e5)
 page.on('pageerror', (e) => console.log('ERROR', e.message.slice(0, 300)))
 page.on('console', (m) => m.type() !== 'log' && /error|valid|lost/i.test(m.text()) && console.log(m.type(), m.text().slice(0, 300)))
-await page.addInitScript(() => { window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {} } })
+// With --corners every finish but the garden's, which has it already, is worked out at the corners of its triangles and not at its dots.
+const atCorners = process.argv.includes('--corners') ? ["", "Flagstones", "Galerie des boutiques", "House balconies", "House fronts", "MeshBasicMaterial", "MeshStandardMaterial", "Paris houses", "Quay masonry", "Sèvres marble", "cours-brick", "cours-cladding", "cours-cloth", "cours-drugget", "cours-glass", "cours-glaze", "cours-gypsum", "cours-leaf", "cours-limewash", "cours-metal", "cours-milk", "cours-mud", "cours-oak", "cours-plaster", "cours-roughcast", "cours-spatter", "cours-stone", "cours-stucco", "cours-tile", "cours-tyrol", "cours-weave", "cours-wood", "cours-zinc", "horizon", "house glass", "italy-bowl", "italy-brick", "italy-bronze", "italy-carrara", "italy-cipollino", "italy-frieze", "italy-gilded", "italy-gilt", "italy-glaze", "italy-glow", "italy-gold", "italy-inlay", "italy-iron", "italy-marble", "italy-olive", "italy-patina", "italy-plaster", "italy-pool", "italy-shade", "italy-sienna", "italy-silver", "italy-tile", "italy-tiles", "italy-travertine", "italy-velvet", "italy-voussoir", "italy-walnut", "monument", "old gilding", "painted house glass", "sculpture arcadePlaster", "sculpture blackStone", "sculpture bronze", "sculpture buff", "sculpture carvedLime", "sculpture celadon", "sculpture clubRender", "sculpture coated", "sculpture coolPlaster", "sculpture courtGilt", "sculpture doorBronze", "sculpture drip", "sculpture faience", "sculpture frieze", "sculpture galleryMarble", "sculpture gatePanel", "sculpture giltRed", "sculpture glazed", "sculpture hallStaff", "sculpture jade", "sculpture lampBronze", "sculpture limestone", "sculpture moss", "sculpture mud", "sculpture nancyPlaster", "sculpture olive", "sculpture paperPorch", "sculpture paperStaff", "sculpture patina", "sculpture pondBronze", "sculpture pylonStone", "sculpture sooty", "sculpture terracotta", "sculpture tousTile", "sculpture travertine", "sculpture treacle", "sculpture turnerGilt", "sculpture verdigris", "sculpture welcome", "sculpture white", "sculpture wornBronze"] : []
+await page.addInitScript((names) => { window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {}, ...Object.fromEntries(names.map((n) => ['corners=' + n, true])) } }, atCorners)
 await page.addInitScript({ content: readFileSync(new URL('./replayPage.js', import.meta.url), 'utf8') })
+// Three finishes in a hundred were refused at the corners on 55.54: names that both stages have. Mended in corners.ts since.
+if (process.argv.includes('--corners')) await page.route('**/assets/webgpu-*.js', async (r) => {
+  const a = await r.fetch(), text = await a.text()
+  const old = /for\(let e of (\w)\)(\w)\.has\(e\)&&!(\w)\.has\(e\)&&\((\w)=\4\.replace\(RegExp\(`\(\?<!\\\\\.\\\\s\*\)\\\\b\$\{e\}\\\\b`,`g`\),e\+`_dot`\)\);/
+  if (!old.test(text)) console.log('The page has no such text, finishes at corners stay as they are')
+  const headers = { ...a.headers() }; delete headers['content-encoding']; delete headers['content-length']
+  await r.fulfill({ status: 200, headers, body: text.replace(old, (_, own, taken, numbers, second) => `{const ps=(e)=>e.split(',').map(x=>x.trim().replace(/\\W.*/s,'')),ws=new Set(${second}.match(/[A-Za-z_]\\w*/g)),hers=new Set([...t.matchAll(/\\buniform\\s+(?:\\w+p\\s+)?\\w+\\s+([^;{]+);/g)].flatMap(x=>ps(x[1])));for(const x of e.matchAll(/\\buniform\\s+(?:\\w+p\\s+)?[iu]?sampler\\w+\\s+([^;{]+);/g))for(const n of ps(x[1]))if(ws.has(n)&&!hers.has(n)){${own}.add(n);${numbers}.delete(n)}const pp=${second}.split(/(\\bstruct\\s+\\w+\\s*\\{[^}]*\\})/);for(const e of ${own})if(${taken}.has(e)&&!${numbers}.has(e)){const c=RegExp('(?<!\\\\.\\\\s*)\\\\b'+e+'\\\\b','g');for(let i=0;i<pp.length;i+=2)pp[i]=pp[i].replace(c,e+'_dot')}${second}=pp.join('')}`) })
+})
 await page.goto(`${url}#0,0,400,1.62,180,0,0`, { waitUntil: 'commit' })
 await page.waitForSelector('#poster.ready', { state: 'attached' }); await page.click('#poster', { force: true }).catch(() => {})
 await page.waitForSelector('#outlook', { state: 'detached' }); console.log('open'); await wait(slow * 5000)
