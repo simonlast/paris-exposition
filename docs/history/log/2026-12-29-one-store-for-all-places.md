@@ -70,3 +70,25 @@ What held it up, all in `library.worker.ts`:
 The right lens in `expect` is out again: it asks for more outlines in the rush, and nobody has timed it by itself. Where a list tells what a place needs, `foreseen.ts` no longer looks as well.
 
 Switch: `renderProbe.stepwise` has single steps come from the library only.
+
+## The second times, and what a browser does that Node doesn't
+
+whole-3 on the Mac mini: Moser whole after 13.1 s, the live way 7.5 to 8.0; the pool .1 and 5.2 for .6 to .8. The list of all that was on the line showed the store's pieces going out 32 at a time, each back after 25 ms, and then nothing for a third of a second: 15.5 MB took 6.3 s. In Node the disk is a table in memory, so the leap there had no such pause. `leapPage.mjs` plays it in Chromium with the real workers and the real shelf, and has it.
+
+**Why.** The worker that fetches also reads the disk, and that holds it up. What a place has there already lies in thousands of small parts. Meanwhile it hears no answer from the line, and with only 32 requests out the line runs dry. The library has 96 out and doesn't notice.
+
+**Now**
+
+- Reads take parts together that lie within 256 KB (64 before), up to 2 MB, and after 12 ms the others have their turn. In small portions of 3 MB, first asked first read, it was slower: neighbours no longer came in one read.
+- 96 requests at a time.
+- One message for all pieces of a shape's lot. There were 10,844 at Moser, each with five trips between page, fetcher and reader; now 1,172.
+- The page asks in the order of what is missed, not shape by shape.
+
+**Tried and out:** the fine pieces wait until the rough ones are off the disk. The same stretch is then read twice, and the rough ones took twice as long.
+
+In Chromium on four cores that also play the server, 100 Mbit/s, 120 MB laid in, 512 other steps wanted at any time:
+
+| whole after | whole-3 | now        |
+| ----------- | ------- | ---------- |
+| Moser       | 8.5 s   | 3.0 to 3.7 |
+| the pool    | 9.4 s   | 3.8        |

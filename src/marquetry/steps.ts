@@ -3,7 +3,6 @@
 // shapes of its own (steps.worker.ts). One other worker fetches for all of them and says what
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
-import type { Cut } from './drawn.ts'
 import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
@@ -11,6 +10,10 @@ import { packUp, type Parcel } from './packed.ts'
 type Bytes = Uint8Array<ArrayBuffer>
 /** Where a shape lies in the library, as its index has it. */
 export type Where = number[]
+/** Pieces that lie in a part one behind the other: where the first begins, and which those are. */
+export type Few = { part: number; from: number; which: number[] }
+/** A lot (drawn.ts) as whoever reads it is told: the file of which place, and what to take from it. */
+export type Cut = { of: number; chunks: Few[] }
 /** The number that stands for the store of what places share. */
 export const shared = -1
 /** What a reader is told, and what it gets when it asked for something itself. */
@@ -20,7 +23,7 @@ export type Order =
       read: number
       where: Where
       step: number
-      lies?: { part: number; from: number; which: number[] }[]
+      lies?: Few[]
     }
   /** The same for pieces from the file of a place. */
   | { read: number; where: Where; cut: Cut }
@@ -29,12 +32,17 @@ export type Order =
   /** What was read early and not asked for can go. */
   | { late: true }
   | { got: number; bytes?: Bytes }
+  /** The same for several at once. */
+  | { all: [got: number, bytes?: Bytes][] }
 /** What a reader asks of the one that fetches, and what it tells it. */
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
-  /** A part of the file of the place with that number, or with `shared` of the store of what places share. */
-  | { need: number; part: number; of: number }
+  /**
+   * Parts of the file of the place with that number, or with `shared` of the store of what places share. They
+   * are answered together: a place has ten thousand pieces, and a message for each held up all others.
+   */
+  | { parts: [need: number, part: number][]; of: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
@@ -96,11 +104,7 @@ export function steps({
   const waiting = new Map<number, [done: (bytes: Bytes) => void, failed: (error: Error) => void]>()
   // Each kind of need has a number put in, by which its answer is known.
   const get = (
-    what:
-      | { head: Where }
-      | { part: number; of: number }
-      | { file: number; block: number }
-      | { where: Where; from: number; to: number },
+    what: { head: Where } | { file: number; block: number } | { where: Where; from: number; to: number },
   ) =>
     new Promise<Bytes>((done, failed) => {
       const need = needs++
@@ -141,12 +145,22 @@ export function steps({
       () => get({ file, block }),
       () => tell({ broken: [file, block] }),
     )
-  const partOf = (of: number, part: number) =>
-    kept(
-      `part ${of} ${part}`,
-      () => get({ part, of }),
-      () => {},
+  function partsOf(of: number, chunks: Few[]) {
+    const parts: [need: number, part: number][] = []
+    const all = chunks.map(({ part }) =>
+      kept(
+        `part ${of} ${part}`,
+        () =>
+          new Promise<Bytes>((done, failed) => {
+            waiting.set(needs, [done, failed])
+            parts.push([needs++, part])
+          }),
+        () => {},
+      ),
     )
+    if (parts.length) tell({ parts, of })
+    return Promise.all(all)
+  }
   /** Bytes of a shape's body, from one place to another. */
   const bodyOf = (where: Where) => async (from: number, to: number) => {
     const out = new Uint8Array(to - from)
@@ -197,19 +211,12 @@ export function steps({
     return handed(await read(step), told)
   }
   /** Pieces from the file of a place. Nothing is written against them, so none stay. */
-  async function cutOf(where: Where, { of, part, from, which }: Cut) {
-    const { told } = await shapeOf(where)
-    return handed(readAlone(told, which, await partOf(of, part), from), told)
-  }
-  /** A step whose pieces lie there: nothing that it is written against has to be read. */
-  async function aloneOf(where: Where, cuts: { part: number; from: number; which: number[] }[]) {
-    const { told } = await shapeOf(where)
-    const some = await Promise.all(
-      cuts.map(async ({ part, from, which }) =>
-        readAlone(told, which, await partOf(shared, part), from),
-      ),
+  async function cutOf(where: Where, { of, chunks }: Cut) {
+    const [{ told }, parts] = await Promise.all([shapeOf(where), partsOf(of, chunks)])
+    return handed(
+      chunks.flatMap(({ from, which }, i) => readAlone(told, which, parts[i], from)),
+      told,
     )
-    return handed(some.flat(), told)
   }
   function handed(list: Piece[], told: Pieces): Read {
     if (packs) {
@@ -253,12 +260,15 @@ export function steps({
     await Promise.all(Array.from({ length: 16 }, next))
   }
 
+  function got(need: number, bytes?: Bytes) {
+    const [done, failed] = waiting.get(need)!
+    waiting.delete(need)
+    if (bytes) done(bytes)
+    else failed(Error('It did not come'))
+  }
   return (order: Order) => {
-    if ('got' in order) {
-      const [done, failed] = waiting.get(order.got)!
-      waiting.delete(order.got)
-      return order.bytes ? done(order.bytes) : failed(Error('It did not come'))
-    }
+    if ('got' in order) return got(order.got, order.bytes)
+    if ('all' in order) return order.all.forEach((one) => got(...one))
     if ('early' in order) return void readEarly(order.early)
     if ('late' in order) return early.clear()
     const { read: id, where } = order
@@ -276,7 +286,9 @@ export function steps({
     const name = `${where[0]} ${step}`
     const read =
       early.get(name) ??
-      (lies ? aloneOf(where, lies).catch(() => stepOf(where, step)) : stepOf(where, step))
+      (lies
+        ? cutOf(where, { of: shared, chunks: lies }).catch(() => stepOf(where, step))
+        : stepOf(where, step))
     early.delete(name)
     read
       .then(

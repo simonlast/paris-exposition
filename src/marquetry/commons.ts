@@ -200,7 +200,7 @@ const window = 1.5e6,
  * lie on the disk come from there, the others side by side over at most `many` requests at a time, the
  * lowest rank first.
  */
-export function taker({ parts }: Pick<Commons, 'parts'>, line: Line, many = 32) {
+export function taker({ parts }: Pick<Commons, 'parts'>, line: Line, many = 96) {
   type One = { part: number; rank: number; done: (bytes?: Bytes) => void }
   const asked = new Map<number, Promise<Bytes | undefined>>()
   let queue: One[] = [],

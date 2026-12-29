@@ -48,6 +48,14 @@ const settled = async (store) => {
     await new Promise((done) => setTimeout(done))
   }
 }
+const cutFrom =
+  (part) =>
+  async ({ chunks }) =>
+    (
+      await Promise.all(
+        chunks.map(async ({ part: n, from, which }) => readAlone(pieces, which, await part(n), from)),
+      )
+    ).flat()
 async function shop(cut) {
   const store = storeOf(card(), 31, 512 * 2 ** 20)
   store.reader = {
@@ -112,10 +120,10 @@ test('Where a visit begins, nobody waits for the last touch', async () => {
   const come = []
   const go = [0, 1, 2].map((i) => new Promise((done) => (come[i] = done)))
   let asked = 0
-  const roundOf = drawn.get(7).flatMap(({ round, chunks }) => chunks.map(() => round))
-  const { store, shape } = await shop(async ({ part: n, from, which }) => {
+  const roundOf = drawn.get(7).map(({ round }) => round)
+  const { store, shape } = await shop(async (all) => {
     await go[roundOf[asked++]]
-    return readAlone(pieces, which, await part(n), from)
+    return cutFrom(part)(all)
   })
   store.bringDrawn(1, () => drawn.get(7))
   const told = () => [store.begins(), store.lacks(), store.arrives()]
@@ -137,9 +145,9 @@ test('Where a visit begins, nobody waits for the last touch', async () => {
 test('A shape comes from the file of a place, and whatever breaks off comes as ever', async () => {
   const { drawn, part } = await open()
   let broken = false
-  const cut = async ({ part: n, from, which }) => {
+  const cut = async (all) => {
     if (broken) throw Error('It broke off')
-    return readAlone(pieces, which, await part(n), from)
+    return cutFrom(part)(all)
   }
   const { store, shape } = await shop(cut)
   store.bringDrawn(1, () => drawn.get(7), true)
@@ -168,9 +176,9 @@ test('The outlines of all come beside the file of a place, and nobody has to wai
   const { drawn, part } = await open()
   let hand = () => {}
   const late = new Promise((done) => (hand = done))
-  const { store, shape } = await shop(async ({ of, part: n, from, which }) => {
-    if (!of) await late
-    return readAlone(pieces, which, await part(n), from)
+  const { store, shape } = await shop(async (all) => {
+    if (!all.of) await late
+    return cutFrom(part)(all)
   })
   const outlines = [drawn.get(7)[0]]
   store.bringDrawn(0, () => outlines)
@@ -187,9 +195,7 @@ test('The outlines of all come beside the file of a place, and nobody has to wai
   assert.ok(all.every((s) => shape.here[s]))
 
   // By themselves they are there as well, and what was asked for one by one does no harm.
-  const other = await shop(async ({ part: n, from, which }) =>
-    readAlone(pieces, which, await part(n), from),
-  )
+  const other = await shop(cutFrom(part))
   other.store.bringDrawn(0, () => outlines)
   other.store.bring(() => rough.slice(0, 1))
   await settled(other.store)
@@ -200,9 +206,9 @@ test('The outlines of all come beside the file of a place, and nobody has to wai
 test('Whoever asks again for the same file loses nothing of what is on its way', async () => {
   const { drawn, part } = await open()
   let cuts = 0
-  const { store, shape } = await shop(async ({ part: n, from, which }) => {
+  const { store, shape } = await shop((all) => {
     cuts++
-    return readAlone(pieces, which, await part(n), from)
+    return cutFrom(part)(all)
   })
   store.bringDrawn(1, () => drawn.get(7))
   const once = cuts
@@ -282,9 +288,7 @@ test('Gaps that have too much drawn are filled whatever else is missing, but onl
     [true, true],
     [false, false],
   ]) {
-    const { store, shape } = await shop(async ({ part: n, from, which }) =>
-      readAlone(pieces, which, await part(n), from),
-    )
+    const { store, shape } = await shop(cutFrom(part))
     let heard = 0
     // With `near` all of it is needed as fine as it is drawn.
     Object.assign(store.reader, { uses: () => near, heard: () => heard })
@@ -314,7 +318,7 @@ test('Gaps that have too much drawn are filled whatever else is missing, but onl
 test('What many copies draw too fine is mended first, even if one of them is needed so fine', async () => {
   const { drawn, part } = await open()
   for (const near of [false, true]) {
-    const cut = async ({ part: n, from, which }) => readAlone(pieces, which, await part(n), from)
+    const cut = cutFrom(part)
     const { store, shape: house } = await shop(cut)
     const sprig = await store.add(head.slice(), Object.assign(inMemory.bind(null), { cut }))
     sprig.copies = 20_000
@@ -347,9 +351,7 @@ test('What very many copies draw too fine does not wait until the card tells of 
     [20_000, true, true],
     [20_000, false, false],
   ]) {
-    const { store, shape } = await shop(async ({ part: n, from, which }) =>
-      readAlone(pieces, which, await part(n), from),
-    )
+    const { store, shape } = await shop(cutFrom(part))
     let heard = 0
     Object.assign(store.reader, { heard: () => heard })
     Object.assign(store, { mends, arriving })

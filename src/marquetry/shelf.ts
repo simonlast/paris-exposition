@@ -16,8 +16,11 @@ type Bytes = Uint8Array<ArrayBuffer>
 type Place = { at: number; size: number; sum: number }
 // A read takes a third of a millisecond however short it is, and one a hundred times as long only
 // six times that. So parts that lie this close together are read in one go, so many bytes at most.
-const gap = 1 << 16
-const run = 1 << 20
+const gap = 1 << 18
+const run = 1 << 21
+// Reading holds up whoever does it. 40 MB in one go took a third of a second, in which no answer from the line
+// was heard and nothing new was asked for. So after so many milliseconds others have their turn.
+const atOnce = 12
 
 // Each part has a line in a list: a name of 64 bits, where it lies, how long it is, and a sum
 // over it. The machine may stop between the two, and then the sum is wrong.
@@ -124,7 +127,13 @@ export function shelf(
   function readAll() {
     const now = asked.sort((a, b) => a.place.at - b.place.at)
     asked = []
+    const until = performance.now() + atOnce
     for (let i = 0; i < now.length;) {
+      if (performance.now() > until) {
+        // What is asked for meanwhile is put in order with them, as parts side by side come in one read.
+        asked = now.slice(i)
+        return soon(readAll)
+      }
       const from = now[i].place.at,
         some: Ask[] = []
       let to = from

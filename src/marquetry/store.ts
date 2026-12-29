@@ -1,6 +1,7 @@
 import type * as T from 'three'
 import type { Ranked } from './commons.ts'
-import { drawnOf, needs, type Cut, type Lot } from './drawn.ts'
+import { drawnOf, needs, type Lot } from './drawn.ts'
+import type { Cut } from './steps.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
@@ -839,6 +840,8 @@ export function storeOf(
     if (of && of !== comesOf) for (const one of [...coming]) if (one.of) giveUp(one)
     if (of) comesOf = of
     const comes = new Set(coming.flatMap((one) => (one.of === of ? [one.shape] : [])))
+    // Asked for in their order: some hundred are read at once, and the first of them are those asked for first.
+    const asks: { rank: number; ask: () => void }[] = []
     for (const shape of shapes) {
       const cut = shape.source.cut
       const told = (!shape.gone && cut && drawn(shape)) || []
@@ -865,23 +868,22 @@ export function storeOf(
           continue
         }
         let at = 0
-        const parts = lot.chunks.map(async ([part, from, many]) => {
-          const which = all.slice(at, (at += many))
-          // As the file has them. What the views miss far too much goes before.
-          return {
-            which,
-            pieces: await cut(
-              { of, part, from, which },
-              (of ? 1 : beforehand) + 1 / (1 + ((lot as Ranked).rank ?? part)),
-            ),
-          }
-        })
-        Promise.all(parts).then(
-          (pieces) => void (one.pieces[n] = pieces),
-          () => giveUp(one),
-        )
+        const chunks = lot.chunks.map(([part, from, many]) => ({
+          part,
+          from,
+          which: all.slice(at, (at += many)),
+        }))
+        // As the file has them. What the views miss far too much goes before.
+        const rank = (lot as Ranked).rank ?? lot.chunks[0]?.[0] ?? 0
+        const ask = () =>
+          void cut({ of, chunks }, (of ? 1 : beforehand) + 1 / (1 + rank)).then(
+            (pieces) => void (one.pieces[n] = [{ which: all, pieces }]),
+            () => giveUp(one),
+          )
+        asks.push({ rank, ask })
       }
     }
+    for (const { ask } of asks.sort((a, b) => a.rank - b.rank)) ask()
   }
   /** What has not come of it can be asked for by whoever misses it. */
   function giveUp(one: Lots) {

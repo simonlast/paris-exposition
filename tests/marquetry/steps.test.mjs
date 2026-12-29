@@ -178,14 +178,16 @@ test('A step that lies in the store of what places share is read from there, and
         async tell(need) {
           if ('read' in need) return
           needs.push(need)
+          if ('parts' in need)
+            return obey({
+              all: need.parts.map(([id, part]) => [id, there ? new Uint8Array(parts[part]) : undefined]),
+            })
           const bytes =
             'head' in need
               ? new Uint8Array(library.at(need.head).head.buffer)
-              : 'part' in need
-                ? there && new Uint8Array(parts[need.part])
-                : 'block' in need
-                  ? await library.block(need.file, need.block)
-                  : await library.at(need.where).source(need.from, need.to)
+              : 'block' in need
+                ? await library.block(need.file, need.block)
+                : await library.at(need.where).source(need.from, need.to)
           obey({ got: need.need, bytes: bytes || undefined })
         },
         give: (_, read) => done(read.pieces),
@@ -195,7 +197,7 @@ test('A step that lies in the store of what places share is read from there, and
       obey({ read: 0, where, step, lies })
     })
     assert.deepEqual(
-      needs.flatMap(({ part, of }) => (of === shared ? [part] : [])),
+      needs.flatMap(({ parts, of }) => (of === shared ? parts.map(([, part]) => part) : [])),
       [0, 1],
     )
     assert.equal(

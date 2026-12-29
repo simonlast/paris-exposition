@@ -1,4 +1,4 @@
-import { firstRound, readDrawn, type ComingDrawn, type Cut, type Drawn } from './drawn.ts'
+import { firstRound, readDrawn, type ComingDrawn, type Drawn } from './drawn.ts'
 import { readPieces, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
@@ -18,7 +18,7 @@ import {
   type Told,
 } from './commons.ts'
 import { muchOf, stepsIn } from './places.ts'
-import { shared, sharer, type Need, type Order, type Where } from './steps.ts'
+import { shared, sharer, type Cut, type Need, type Order, type Where } from './steps.ts'
 import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
@@ -102,16 +102,20 @@ async function serve(port: MessagePort, need: Need) {
     under.get(need.read)?.()
     return void under.delete(need.read)
   }
-  if ('part' in need) {
-    if (need.of === shared) {
-      const all = await commons!
-      const bytes = await shelf?.get(keyOf(all, need.part), all.parts[need.part].size)
-      return port.postMessage({ got: need.need, bytes })
-    }
-    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
-      need.part,
+  if ('parts' in need) {
+    const { of } = need
+    const from = of ? (of === goal?.of ? goal.coming : undefined) : outlines
+    const partOf = (part: number) =>
+      of === shared
+        ? shelf?.get(keyOf(opened!, part), opened!.parts[part].size)
+        : from?.part(part)?.catch(() => undefined)
+    const all = await Promise.all(
+      need.parts.map(async ([id, part]): Promise<[number, Uint8Array<ArrayBuffer>?]> => [
+        id,
+        await partOf(part),
+      ]),
     )
-    return port.postMessage({ got: need.need, bytes })
+    return port.postMessage({ all } satisfies Order)
   }
   const all = await library!
   if ('block' in need) around?.touch(need.file)
@@ -329,8 +333,8 @@ async function goToCommon(list: string | Listed, of: number, mine: NonNullable<t
   // of it is wanted.
   if (!roams) for (const n of rank.keys()) void part(n)
   // Later the page asks for all it lacks in one go. It may lack nothing. It has much to do just then, so
-  // what is plainly missed and not on the disk sets out before.
-  else for (const n of first) if (!lies(all, n)) void part(n)
+  // what is plainly missed sets out before, those first that are missed most.
+  else for (const n of first) void part(n)
   if (roams) await Promise.race([mine.asked, new Promise((done) => setTimeout(done, 400))])
   await new Promise((done) => setTimeout(done, 20))
   await comes.all((part) => first.has(part))
@@ -694,12 +698,14 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
         bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
       )
     if ('cut' in data && data.cut.of && data.cut.of === goal?.of) {
-      goal.common?.(data.cut.part)
+      for (const { part } of data.cut.chunks) goal.common?.(part)
       goal.begins?.()
     }
     // There are more outlines than may be under way, so they take their turn once they are here.
-    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
-    else add()
+    if ('cut' in data && !data.cut.of) {
+      const { part } = outlines ?? {}
+      if (part) void Promise.all(data.cut.chunks.map((one) => part(one.part))).then(add)
+    } else add()
   } else if (wanted.rank(id, by) || placed.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
