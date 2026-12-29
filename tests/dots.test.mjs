@@ -10,6 +10,7 @@ test('a MacBook gets all of its dots at rest, and as many as before in motion', 
 })
 test('a screen with one dot for each never changes', () => {
   for (const rests of [true, false]) assert.equal(ratioFor(1920, 1080, 1, rests), 1)
+  assert.equal(drawnAt(1, 1920, 1080, 1), 1)
 })
 test('the eye rests a moment after its last change', () => {
   const rests = restOf()
@@ -65,7 +66,8 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     stages.setsOff(1512, 982, 2, now, { x, z: 0 })
     return stages.stage()
   }
-  assert.equal(drawnAt(stages.stage()), 1)
+  const across = (stage) => Math.round(100 * drawnAt(stage, 1512, 982, 2)) / 100
+  assert.equal(across(stages.stage()), 0.64)
   assert.equal(
     walk((i) => (i % 80 < 35 ? 33 : 16.7), 0, 400),
     1,
@@ -81,12 +83,7 @@ test('where the card falls behind for long, half the dots are drawn, and all aga
     1,
     'only once',
   )
-  assert.equal(drawnAt(walk(() => 21, 41_000)), 0.5)
-  assert.equal(
-    ratioFor(1512, 982, 2, false, 0),
-    ratioFor(1512, 982, 2, false, 1),
-    'the picture stays as large',
-  )
+  assert.equal(across(walk(() => 21, 41_000)), 0.32)
   walk(() => 17, 43_000)
   assert.equal(setsOff(50_000, 5), 0, 'not at every stop')
   assert.equal(setsOff(51_000, 16), 1)

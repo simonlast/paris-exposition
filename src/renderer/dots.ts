@@ -22,8 +22,14 @@ export function ratioFor(w: number, h: number, screen: number, rests: boolean, s
   const { dots, ratio } = rests ? resting : (more[stage] ?? resting)
   return Math.min(screen, ratio, Math.sqrt(dots / (w * h)))
 }
-/** With how many of its dots the scene is drawn for one of the picture's. */
-export const drawnAt = (stage: number) => (more[stage] as { drawn?: number })?.drawn ?? 1
+/**
+ * With how many dots the scene is drawn for one of the picture's, along each side, while one moves. The
+ * picture has all dots of the screen, as at rest, so nothing gets coarser when one sets off.
+ */
+export function drawnAt(stage: number, w: number, h: number, screen: number) {
+  const { drawn = 1 } = (more[stage] ?? {}) as { drawn?: number }
+  return Math.min(1, (drawn * ratioFor(w, h, screen, false, stage)) / ratioFor(w, h, screen, true))
+}
 /**
  * Follows an eye by its numbers, once a picture. Tells whether it rests, and whether it soon may.
  * Whoever `pushes` on doesn't rest, even if a wall holds them.
