@@ -838,7 +838,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       // Parts are added to it one after another.
       storeMultisampledColorBuffer: kept,
       storeMultisampledDepthBuffer: kept,
-      depthTexture: deep ? new T.DepthTexture(across, along, T.FloatType) : undefined,
+      depthTexture: deep ? new T.DepthTexture(across, along, T.FloatType) : null,
     })
     target.scissorTest = true
     return target
