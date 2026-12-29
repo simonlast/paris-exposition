@@ -147,12 +147,13 @@ async function openCard(canvas: HTMLCanvasElement) {
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
 // hundred programs, made one after the other while the page stands still. So the card makes them
-// once the visitor walks, a few at a time.
-async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4) {
+// once the visitor walks, a few at a time (`behind`). Here it only learns which they are, and from
+// then on leaves out of a picture what isn't made yet.
+async function learnLater(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
-  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), most)
+  if (ways) await over.makes.ahead({ ...ways, door: 0 }, (name) => over.shaders.get(name))
 }
 
 // Tell whoever times the opening when something it waits for has come.
@@ -787,11 +788,18 @@ export async function world(
   }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
-  // Whether the card still makes what only photographs need. To draw one now would hold the page
-  // for as long as that takes, so it waits, and the page stays alive.
+  // Whether the page doesn't know yet what only photographs need. To draw one now would hold it for as
+  // long as the card makes that, so it waits, and the page stays alive.
   let unprepared = !!(over && opening)
-  // While somebody waits for a photograph nothing else moves on the page, so more go at a time.
-  let hurried: Promise<void> | undefined
+  let learnt: Promise<void> | undefined
+  const learn = () =>
+    (learnt ??= (over ? learnLater(over) : Promise.resolve())
+      .catch((e) => console.warn(e))
+      .finally(() => {
+        unprepared = false
+        probe?.mark?.('photographs can be drawn')
+        window.dispatchEvent(new Event('picture'))
+      }))
   let behindDoor = !!opening && !!library
   // Whether that door is still shut, and whether something in view has no shade from far away yet.
   let doorShut = behindDoor,
@@ -1329,15 +1337,12 @@ export async function world(
           renewWindows()
           if (over)
             void risen
+              .then(() => allMade)
               .then(() => behindTheDoor(over))
-              .then(() => prepareLater(over))
+              .then(learn)
+              .then(() => over.makes.behind())
+              .then(() => behindTheDoor(over))
               .catch((e) => console.warn(e))
-              .then(() => hurried)
-              .finally(() => {
-                unprepared = false
-                probe?.mark?.('photographs can be drawn')
-                window.dispatchEvent(new Event('picture'))
-              })
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
@@ -1349,10 +1354,12 @@ export async function world(
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
-  const behindTheDoor = async ({ makes }: NonNullable<typeof over>) => {
-    await allMade
-    probe?.mark?.(`other ways to draw made: ${makes.told.left} draws left out`)
-    if (!makes.told.left) return
+  let leftBefore = 0
+  const behindTheDoor = ({ makes }: NonNullable<typeof over>) => {
+    const { left } = makes.told
+    probe?.mark?.(`other ways to draw made: ${left} draws left out`)
+    if (left === leftBefore) return
+    leftBefore = left
     complete = true
     window.dispatchEvent(new Event('picture'))
   }
@@ -1565,7 +1572,9 @@ export async function world(
     stills = 0,
     since = 0,
     smooth: number | undefined,
-    asked = false
+    asked = false,
+    // Whether the last picture of a photograph lacked what the card still makes.
+    unmade = false
   // What a visitor's view needs, once they have stood there for a moment.
   let noting = 0,
     noted = ''
@@ -1623,20 +1632,38 @@ export async function world(
     if (part !== lastPart) stills = 0
     lastPart = part
     if (lens && unprepared) {
-      if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
+      void risen.then(learn)
       waitsFor('ways to draw')
       hush(besides)
       since = performance.now()
       return
     }
+    const left = over?.makes.told.left
     draw(...now)
+    // The card first makes what this view lacks, and more at a time, as nothing else moves on the page.
+    // Meanwhile its shapes come. Shade and mirrors that were drawn without it are drawn once more.
+    if (!shown && over && over.makes.told.left !== left) {
+      if (!unmade) void risen.then(() => over.makes.behind(12, true))
+      unmade = true
+      stills = 0
+      since = performance.now()
+    } else if (unmade) {
+      unmade = false
+      complete = true
+    }
     if (!shown) {
       joined?.store()?.load(64e6)
-      const lacks = lacking()
+      const lacks = unmade ? 'ways to draw' : lacking()
       waitsFor(lacks)
       shown = !lacks
       // Mirrors and the shade that isn't in view come once its own shapes stand.
-      hush(shown ? [] : lacks === 'first pictures' || lacks === 'shapes' ? besides : besides.slice(0, 3))
+      hush(
+        shown
+          ? []
+          : ['ways to draw', 'first pictures', 'shapes'].includes(lacks!)
+            ? besides
+            : besides.slice(0, 3),
+      )
     }
     if (!library && shown) return
     // What comes with the file of the place goes to the card with the pictures, so they go on until it is in.
