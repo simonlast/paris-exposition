@@ -342,6 +342,7 @@ export function storeOf(
     fill,
     bringDrawn,
     outline,
+    shapeless,
     outlinesNow,
     makeRoom,
     /** Whether an outline is on its way that all else waits for. */
@@ -1139,6 +1140,18 @@ export function storeOf(
       ask(shape, step, by < glaring ? by : foremost + by, 'outline')
       if (by >= glaring) urges = true
     }
+  }
+  /** Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline. They are asked for, unless `quiet`. */
+  function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
+    let some = false
+    for (const { shape, step, off } of withoutOutline()) {
+      if (shape.state[step] === 2) continue
+      if (shape.everywhere?.outline === undefined && !counts(shape)) continue
+      some = true
+      if (quiet) break
+      ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    return some
   }
   /** The same for all shapes there are, a few at a time while there is room. */
   function outlineAll() {

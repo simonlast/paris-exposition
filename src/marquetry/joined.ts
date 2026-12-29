@@ -1975,6 +1975,19 @@ export function* joining(
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
   const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
+  // The sets that are filled again and drawn in pieces, and what they are made of.
+  const refilling = new WeakMap<T.Object3D, Item[]>()
+  // By how many metres a shape is off with the steps that are there, and when that was looked at.
+  const offNow = new WeakMap<Shape, { version: number; by: number }>()
+  function offOf(shape: Shape) {
+    let known = offNow.get(shape)
+    if (known?.version === store!.version) return known.by
+    let by = 0
+    for (let s = 0; s < shape.here.length; s++)
+      if (!shape.here[s]) by = Math.max(by, shape.steps[5 * s + 4])
+    offNow.set(shape, (known = { version: store!.version, by }))
+    return by
+  }
   /** Without `sets`, those that are filled again wait: what leaves one is in another then. */
   function travel(sets = true) {
     for (const [item, { group, copy, thing }] of travellers) {
@@ -2686,6 +2699,11 @@ export function* joining(
     hook(made)
     for (const { left } of parts) if (left.has(group)) left.add(made)
     if (chooser) {
+      for (const item of items)
+        if (item.refill) {
+          const { set } = item.refill
+          refilling.set(set, [...(refilling.get(set) ?? []).filter(({ gone }) => !gone), item])
+        }
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
@@ -2832,6 +2850,8 @@ export function* joining(
     // How often mirrors were drawn again since the eye came to where it rests.
     mirrorings = 0
   const mirroredFrom = new T.Vector3()
+  // What `shapeless` said last, and when.
+  let lacking: { so: boolean; frame: number } | undefined
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
   const budget = budgetOf()
@@ -3132,6 +3152,43 @@ export function* joining(
       })
       return !!store?.urges()
     },
+    /**
+     * How many times rougher than one can see a set that is filled again would be if it were drawn now,
+     * from so many metres away. Infinity as long as nothing of it is there.
+     */
+    offBy(set: T.Object3D, away: number) {
+      const items = visitor && refilling.get(set)
+      if (!items) return 0
+      const slope = slopeFor(visitor!) * away
+      return items.reduce((most, { held }) => Math.max(most, held ? offOf(held) / slope : Infinity), 0)
+    },
+    /** Asks for the steps it lacks for that, before it is drawn. `share` tells how much it is missed. */
+    wish(set: T.Object3D, away: number, share: number, enough: number) {
+      const items = visitor && refilling.get(set)
+      if (!items) return
+      const slope = slopeFor(visitor!) * away
+      for (const { held } of items) {
+        if (!held || offOf(held) <= enough * slope) continue
+        for (let s = 0; s < held.here.length; s++) {
+          const by = held.steps[5 * s + 4] / slope
+          if (!held.here[s] && by > enough) store!.ask(held, s, share * by, 'forms')
+        }
+      }
+    },
+    /**
+     * Whether something close by lacks its outline, or any tree does: it would throw the shadow of a
+     * block. They are asked for, unless `quiet`.
+     */
+    shapeless(x: number, y: number, z: number, quiet: boolean) {
+      if (!chooser || !store) return false
+      // Going through them takes a while where much is missing, and nothing comes within a picture.
+      if (lacking && frames - lacking.frame < 6 && frames >= lacking.frame) return lacking.so
+      const so = store.shapeless((shape) => awayFrom(shape, x, y, z) < 48, quiet)
+      lacking = { so, frame: frames }
+      return so
+    },
+    /** Whether the card hasn't said yet what the last shadows lacked. */
+    shadeUntold: () => !!views && views.sun.told.frame !== views.sun.told.chosen,
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
       if (!views || !visitor || !going) return
