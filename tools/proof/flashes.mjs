@@ -1,6 +1,6 @@
 // Does loading only sharpen the picture, or do shapes, shadows and light change on the way?
 //   node tools/proof/flashes.mjs [--url=…] [--only=walk,moser] [--slow=3] [--out=.test/flashes]
-// A first visit: from the door ahead on foot, then leaps to places that were never seen. Each picture is held
+// A first visit: from the door ahead on foot, a look behind and back, then leaps to places that were never seen. Each picture is held
 // against the finished one from the same spot, after both were blurred until nothing finer than about 24 points is
 // left. What still differs is no lack of sharpness: something is missing, has another shape, or stands in another
 // light. `off` is how much of the picture that is, in per cent, `flash` the sum over time in per cent seconds, and
@@ -245,6 +245,21 @@ async function finished() {
   await wait(700)
   return [right, await take()]
 }
+/** Drags the view round by so many degrees in about a second, in strokes that fit any window. */
+async function turn(degrees) {
+  const strokes = 4,
+    moves = 12,
+    wide = -degrees / 0.19 / strokes
+  for (let s = 0; s < strokes; s++) {
+    await page.mouse.move(250 - wide / 2, 200)
+    await page.mouse.down()
+    for (let i = 1; i <= moves; i++) {
+      await page.mouse.move(250 - wide / 2 + (wide * i) / moves, 200)
+      await wait(16)
+    }
+    await page.mouse.up()
+  }
+}
 const all = {}
 async function tell(name) {
   const { rows, spots, sheet, whole } = await page.evaluate(compare, { limit: 8 })
@@ -271,7 +286,12 @@ if (!only || only.includes('walk')) {
   await page.keyboard.down('w')
   await wait(+option('walk', 7000))
   await page.keyboard.up('w')
-  await wait(3000)
+  await wait(1500)
+  // Look behind and back again: nothing may be lost by it.
+  for (const way of [180, -180]) {
+    await turn(way)
+    await wait(1500)
+  }
   await end()
   // The same spots again, once everything is there.
   const views = await page.evaluate(() => flashes.shots.map(({ view }) => view))
