@@ -35,7 +35,13 @@
     return size === undefined ? f.call(this, b, at, data, from) : f.call(this, b, at, data, from, size) })
   // The page's own pictures, held back while one is drawn again.
   const ask = window.requestAnimationFrame.bind(window), held = []
-  window.requestAnimationFrame = (g) => (frozen ? held.push(g) : ask((t) => (frozen ? held.push(g) : g(t))))
+  // With `goSlow` the page's clock moves 16.7 ms a picture, so every visit takes the same way and keeps its n-th picture at the same spot.
+  const real = performance.now.bind(performance); let slow = false, clock = 0, shift = 0, shared
+  performance.now = () => (slow ? clock : real() + shift)
+  window.goSlow = () => { clock = performance.now(); slow = true }
+  window.goReal = () => { shift = clock - real(); slow = false }
+  const tick = (g, t) => { if (!slow) return g(t + shift); if (shared !== t) { shared = t; clock += 1000 / 60 } g(clock) }
+  window.requestAnimationFrame = (g) => (frozen ? held.push(g) : ask((t) => (frozen ? held.push(g) : tick(g, t))))
   const raw = { enc: D.createCommandEncoder, sub: Q.submit, wb: Q.writeBuffer }
   const later = () => new Promise((r) => ask(r))
   const sizeOf = (v) => { const e = views.get(v) ?? { t: v }; const l = e.d?.baseMipLevel ?? 0; return { e, w: Math.max(1, e.t.width >> l), h: Math.max(1, e.t.height >> l), f: e.t.format, s: e.t.sampleCount } }
@@ -43,7 +49,7 @@
   const flat = (steps) => { const out = []; for (const [m, a] of steps) if (m === 'executeBundles') for (const b of a[0]) out.push(['reset'], ...(bundles.get(b) ?? []), ['reset']); else out.push([m, a]); return out }
   let frame
   /** Waits for a picture that `fits`, keeps it and stops the page. */
-  window.record = async (wantsMirror, most = 240) => {
+  window.record = async (wantsMirror, most = 240, from = 0) => {
     on = true; await later()
     for (let i = 0; i < most; i++) {
       seq = []; await later(); await new Promise((r) => setTimeout(r)); const f = seq
@@ -52,7 +58,9 @@
       const bare = names.findIndex((n) => /^shows: bare/.test(n))
       const mirror = passes.some((p, k) => k !== main && p.kind === 'D' && / x4$/.test(names[k]) && !/shows/.test(names[k]) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
       // Two pictures can come in one go; each ends with one step onto the page.
-      if (names.filter((n) => /bgra8unorm/.test(n)).length !== 1 || !/bgra8unorm/.test(names.at(-1))) continue
+      const onPage = passes.map((p, i) => p.kind === 'D' && ((window.endsWith ?? / bgra8unorm$/).test(names[i]) || [...p.d.colorAttachments].some((c) => c && shown.has(sizeOf(c.resolveTarget ?? c.view).e.t))))
+      if (onPage.filter(Boolean).length !== 1 || !onPage.at(-1)) continue
+      if (i < from) continue
       if (main < 0 || bare < 0 || (wantsMirror !== undefined && mirror !== wantsMirror && i < most - 20)) continue
       frozen = true; on = false; frame = { seq: f, passes, names, main, bare, mirror }
       passes.forEach((p, i) => (p.i = i)); for (let k = 0; k < 5; k++) await later()
@@ -73,6 +81,7 @@
       d.colorAttachments = d.colorAttachments.map((c) => c && { ...c, view: swapped(c.view, quarter), ...(c.resolveTarget ? { resolveTarget: swapped(c.resolveTarget, quarter) } : {}) })
       if (d.depthStencilAttachment) d.depthStencilAttachment = { ...d.depthStencilAttachment, view: swapped(d.depthStencilAttachment.view, quarter) }
     }
+    if (how.into && p.kind === 'C') { for (const [m, a] of p.steps) how.into[m](...a); return }
     const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
     if (how.empty) return void pass.end()
     const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less
@@ -89,19 +98,21 @@
     pass.end()
   }
   // `how(pass)` says how to draw it: false leaves it out. With `before`, only what comes before that pass. With `alone`, nothing else.
-  function once(how, { before = Infinity, alone } = {}) {
+  function once(how, { before = Infinity, alone, joined } = {}) {
     const q = device.queue
     if (alone !== undefined) { const e = raw.enc.call(device); for (const i of [alone].flat()) plays(frame.passes[i], how(frame.passes[i]) || {}, e); return raw.sub.call(q, [e.finish()]) }
     for (const s of frame.seq) {
       if (s.kind === 'W') { raw.wb.call(q, s.b, s.at, s.data); continue }
-      const e = raw.enc.call(device); let stop = false
-      for (const o of s.ops) { if (o.kind === 'X') { e[o.m](...o.a); continue } if (o.i >= before) { stop = true; break } const h = how(o); if (h !== false) plays(o, h ?? {}, e) }
-      raw.sub.call(q, [e.finish()]); if (stop) return
+      const e = raw.enc.call(device); let stop = false, into
+      for (const o of s.ops) { if (joined && o.kind === 'C' && !(o.i >= before)) { into ??= e.beginComputePass(); if (how(o) !== false) plays(o, { into }, e); continue }
+        into?.end(); into = undefined
+        if (o.kind === 'X') { e[o.m](...o.a); continue } if (o.i >= before) { stop = true; break } const h = how(o); if (h !== false) plays(o, h ?? {}, e) }
+      into?.end(); raw.sub.call(q, [e.finish()]); if (stop) return
     }
   }
   /** Milliseconds a picture, many drawn right after each other, so that the card runs at its full speed and overlaps what it can. */
   async function time(how, what, many = window.repeats ?? 24) {
-    const go = async (n) => { let t = performance.now(), page = 0; for (let i = 0; i < n; i++) { const a = performance.now(); once(how, what); page += performance.now() - a; if (i % 8 === 7) await device.queue.onSubmittedWorkDone() } await device.queue.onSubmittedWorkDone(); return [(performance.now() - t) / n, page / n] }
+    const go = async (n) => { let t = real(), page = 0; for (let i = 0; i < n; i++) { const a = real(); once(how, what); page += real() - a; if (i % 8 === 7) await device.queue.onSubmittedWorkDone() } await device.queue.onSubmittedWorkDone(); return [(real() - t) / n, page / n] }
     many = window.repeats ?? many; await go(window.repeats ? 1 : 8); return go(many)
   }
   const plain = () => ({})
@@ -148,6 +159,14 @@
       await put('whole', plain)
       await put('whole, one at a time', plain, {}, 1)
       await put('all steps, nothing in them', () => ({ empty: true }))
+      // Computing steps that follow each other without a copy between them, as one step.
+      await put('whole, computing joined', plain, { joined: true })
+      // The river's mirror and what is chosen for it: all before the last boxes, if there is one.
+      const end = f.names.lastIndexOf('pieces: boxes'), wet = f.names.findIndex((n) => /^1024x384/.test(n))
+      if (wet >= 0 && end > wet) await put('whole, without the mirror', (p) => (p.i < end ? false : {}))
+      // The soft glow: the picture made smaller, again and again.
+      await put('whole, without the glow', (p) => (p.i > f.main + 1 && p.kind === 'D' && / rg11b10ufloat$/.test(f.names[p.i]) && !f.names[p.i].startsWith(f.names[f.names.length - 2].split(' ')[0]) ? false : {}))
+      await put('whole, once more', plain)
       await put('main: one colour', only(f.main, { pipe: (p) => flatOnes.get(p) }))
       await put('main: numbers handed on, one colour', only(f.main, { pipe: (p) => handed.get(p) }))
       await put('main: eight rows', only(f.main, { strip: true }))

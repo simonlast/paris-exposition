@@ -1,7 +1,7 @@
 // What each step of one picture truly costs the card. Flies, walks or zooms as a visitor does, keeps one picture with all that
 // it hands to the card, stops the page and draws that picture again and again, whole, step by step and with parts left out.
 // Nothing is timed inside a picture, and the card is never idle in between, so it runs at its full speed throughout.
-//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners]
+//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners] [--mirror|--dry]
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
@@ -47,10 +47,13 @@ for (const [name, at, how, mirror] of places) {
   for (const error of errors) {
     await page.evaluate((e) => { if (e) renderProbe.error = e; else delete renderProbe.error }, +error)
     await page.evaluate((h) => (location.hash = h), `#0,${at},explore`); await wait(slow * 12000)
+    const steady = !software && how === 'w'
+    if (steady) await page.evaluate(() => goSlow())
     if (how === 'w') await page.keyboard.down('w')
     else { await page.mouse.move(wide / 2, high / 2); for (let i = 0; i < 40 && !(+(await page.evaluate(() => location.hash.split(',')[3])) > 30); i++) { await page.mouse.wheel(0, -160); await wait(120) } }
-    if (how === 'w') await wait(2500)
-    const got = await page.evaluate((m) => record(m), mirror)
+    if (how === 'w' && !steady) await wait(2500)
+    // The same picture of the same way in every visit: the 150th, or the first after it that fits.
+    const got = await page.evaluate(([m, from]) => record(m, 400, from), [mirror ?? (process.argv.includes('--mirror') ? true : process.argv.includes('--dry') ? false : undefined), steady ? 150 : 0])
     if (how === 'w') await page.keyboard.up('w')
     if (!got) { console.log(name, 'no fitting picture'); continue }
     console.log(name, error, await page.evaluate(() => location.hash), 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
@@ -59,7 +62,7 @@ for (const [name, at, how, mirror] of places) {
     for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     console.log('page, ms to hand it over', told.page)
-    await page.evaluate(() => goOn()); await wait(slow * 1500)
+    await page.evaluate((s) => { goOn(); if (s) goReal() }, steady); await wait(slow * 1500)
   }
 }
 await browser.close()
