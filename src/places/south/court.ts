@@ -593,7 +593,7 @@ const roses = () => {
     return Math.min(1, Math.max(0, deep + 0.05))
   }
   const raised = new T.Color(0xfcfaf6),
-    sunk = new T.Color(0x8f8371),
+    sunk = new T.Color(0xb3a998),
     tone = new T.Color()
   // Up the slope of the cornice, facing down and out.
   const long = Math.hypot(0.38, 0.15),
