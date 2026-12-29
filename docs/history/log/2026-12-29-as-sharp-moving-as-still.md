@@ -12,6 +12,7 @@ Simon, 29 December: "when you turn and turn back it loses then regains detail." 
 - The contact shade, the small shadows of far fronts and the nearest depth around are found once for each dot of the scene (`calming` in `src/renderer/contact.ts`), and the wide veil of light at an eighth of it. That is from a version of 27 December that was never timed. About 35 reads are left for a dot of the screen where there were 95.
 
 - What a dot's surroundings show is told by four looks between the dots in place of eight, and which way an edge runs by five in place of nine. Same picture, nine reads fewer.
+- The scene is drawn with 2.1 million dots in motion, for 2.4. As earlier pictures fill in, the contrast is .95 to .98 of the view at rest. With 1.6 million thin posts get rough.
 
 ## Measured
 
