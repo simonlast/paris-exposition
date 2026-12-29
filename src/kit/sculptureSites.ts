@@ -606,6 +606,8 @@ export type Site = {
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 // The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
+  // Dust in the hollows, from its own shape (tools/sculpture/washed.py): our sun only grazes it.
+  'alpes-grapes',
   'bernard-left',
   'bernard-middle',
   'bernard-right',
