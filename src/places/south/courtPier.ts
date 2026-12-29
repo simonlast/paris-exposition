@@ -95,8 +95,11 @@ export function pier() {
     if (e < 0.105) return front - 0.014
     if (e < 0.135) return front - 0.002
     if (e < 0.155) return front - 0.018
-    // Hardly raised: in A46179S the carving shows as a breath of tone, no more.
-    return front - 0.017 + 0.011 * carved(x, y)
+    // Low, yet clear in the side light of A47170. Beside the moulding of the niche it runs out into a flat margin,
+    // or the shadow of the moulding would be ragged.
+    return (
+      front - 0.018 + 0.016 * T.MathUtils.lerp(0.5, carved(x, y), ease(0.012, 0.04, beyond(x, y, outer)))
+    )
   }
   const nx = 2 * Math.round((side / cell[0]) * 17),
     ny = Math.round(((head - base) / cell[1]) * 27)
@@ -112,7 +115,7 @@ export function pier() {
       const e = edge(x, y)
       if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xdfd8ca : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xefeae1 : k < 0.6 ? 0xf5f1eb : stone
+      return k < 0.3 ? 0xdcd4c7 : k < 0.6 ? 0xece6dc : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.
