@@ -16,7 +16,8 @@ const cement = 0xaeb0b0,
   bead = 0xc3c4c2,
   shadow = 0x1b1a18,
   bronze = 0xa89670
-const coral = [0xce7a44, 0xc8733e, 0xd2804a, 0xc36d39]
+// Beside the grey boards of A45401S the glass is a deep rust, .38 of their green and .13 of their blue.
+const coral = [0xc05f2f, 0xb8572a, 0xc56636, 0xb05125]
 // Both prow faces fall back by this angle from the front.
 const rake = 31.6
 const slope = Math.cos((rake * Math.PI) / 180)
@@ -643,7 +644,7 @@ function kiosk(f: Form) {
   f.use('wood', 0x4a3324)
   for (let i = 0; i < 11; i++) f.box(x - 1.43 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
   // Round bed at the foot of a mast beside it.
-  const [u, w] = [x + 0.85, z + 2.9]
+  const { x: u, z: w } = czechSite.mast
   f.use('stone', 0xb5ab99)
   f.lathe(
     u,
@@ -670,8 +671,8 @@ function kiosk(f: Form) {
 }
 // Two folding chairs by the south wall.
 export function czechChairs() {
-  chair('slat', 2.35, 10, 200, 0)
-  chair('slat', 2.85, 9.95, 110, 0)
+  chair('slat', 2.38, 9.95, 186, 0, 0x6f5f4c)
+  chair('slat', 2.86, 9.75, 286, 0, 0x77664f)
 }
 export function czechPavilion() {
   const f = new Form(6812)

@@ -147,6 +147,9 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
     z: -129.6,
     as: { height: 11.74, width: 0.511, angle: 1.526, wall: false, round: true, exact: true },
   },
+  // The sheared face runs on beside the Czech garden (A45401S, right edge).
+  { x: 303.2, z: -134.7, as: { height: 14.4, width: 0.95, angle: 0.0997, wall: true } },
+  { x: 307.7, z: -135.2, as: { height: 14.5, width: 0.95, angle: 3.2413, wall: true } },
   // On the open side of the walk before Provence. In A46192S the sun stands 33 degrees up behind
   // them and the whole arcade lies in their shade but for a few flecks, so their crowns close up
   // to 15 m. No leaf of theirs hangs into the picture.
