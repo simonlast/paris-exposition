@@ -2423,23 +2423,23 @@ export function pelargoniumTub(
     )
   }
   // Its sides, leafy down to the rim and dark at the foot.
-  const m = Math.round(42 * radius)
+  const m = Math.round(52 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
     add(a, 0.9, rim, 0.66 + 0.2 * r(), 0.32 + 0.2 * r(), 0.22, 0.45 + 0.4 * patch(a, 1))
   }
-  // A short fringe of leaves over the rim, thin in places: the painted zigzag below it is in
-  // full sight on both tubs.
-  const hem = Math.round(20 * radius)
+  // Leaves close over the rim, so that its edge shows nowhere, and end where the painted zigzag
+  // begins, which is in full sight on both tubs.
+  const hem = Math.round(46 * radius)
   for (let i = 0; i < hem; i++) {
     const a = ((i + 0.8 * r()) / hem) * 2 * Math.PI
-    add(a, 0.91, rim, 0.36 + 0.16 * r(), 0.9 + 0.6 * r(), 0.15, -1)
+    add(a, 0.94, rim, 0.3 + 0.2 * r(), 0.7 + 1.1 * r(), 0.15, -0.02)
   }
   // One heavy cascade, in flower, and a longer sprig or two elsewhere.
   const fall = Math.round(7 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
-    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.3 + 1.6 * r(), 0.12 * r(), 0.8)
+    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.3 + 1.6 * r(), 0.12 * r(), 0.45)
   }
   for (const a of [crest + 1.5, crest + 3.7, crest + 3.85])
     add(a, 0.95, rim - 0.01, 0.6, 1.8 + r(), 0.1, -1)

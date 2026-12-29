@@ -967,15 +967,19 @@ export function limogesGarden() {
     )
   fountainFaces()
   kioskTiles()
+  // Clipped close and deep green: about .6 of the paving on the plate, and the golden rows stand out
+  // of it (A47895S).
+  const turf = { tint: 0xb0b0ac, mown: 0.6 }
   for (const s of sides) {
     grassPlot(
       'limoges-lawn-' + s,
       lawn.map(([u, v]): P => [u, s * v]),
       () => 0.045,
+      turf,
     )
     hedge(0.4, s * 3.52, 0.58, 2.95, 0.62)
   }
-  grassPlot('limoges-island', island, () => 0.045)
+  grassPlot('limoges-island', island, () => 0.045, turf)
   const r = dice(74)
   const row: Seedling[] = []
   // Low rows of a yellow-leaved edging plant, a metre apart. Each runs straight across its lawn
@@ -1059,7 +1063,7 @@ export function limogesGarden() {
       // Bay in a ball broader than high: the sprigs stand up and add a hand above it. A47895S, A45563S.
       profile.push([0.325 * Math.sin(a) ** 0.8, 1.35 - 0.13 * Math.cos(a)])
     }
-    shorn(u, 0.04, v, profile, 0.05, 'baySprig')
+    shorn(u, 0.04, v, profile, 0.2, 'baySprig')
   }
   // Leaves over the pot by the café's door.
   grow(

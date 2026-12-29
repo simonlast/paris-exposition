@@ -220,7 +220,7 @@ export function turfed(
       if (move) at.push([x + move[0], z + move[1]])
     }
   if (!at.length) at.push(...narrow)
-  blades(at, height, wild, 0.96, 1, tint)
+  blades(at, height, wild, 0.96, mown, tint)
   fringe(line, height, 0.02, wild, undefined, tint)
 }
 type Ring = readonly (readonly [x: number, z: number])[]
@@ -298,7 +298,15 @@ export function grassPlot(
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
   // `tint` is for a lawn that the photographs show deeper than others.
-  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[]; tint?: number } = {},
+  // `mown` is how high its blades stand, 1 for most.
+  options: {
+    wild?: boolean
+    tile?: number
+    fine?: number
+    bare?: readonly Ring[]
+    tint?: number
+    mown?: number
+  } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)
