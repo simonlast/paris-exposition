@@ -1,0 +1,3 @@
+# Water right after a jump, 29 December
+
+After a jump to a pool its mirror was torn: at 1 s on a second visit, at 100 Mbit/s still at 3 s. Now the pool shows plain sky for the first moment and its true mirror from 0.3 s, on the Mac mini, at the pool at (60, 511.5) and at Lalique's. Turning away and back is as before. The longest picture in the first 3 s grew from 61 to 69 ms at that pool, from 71 to 89 ms at Lalique's and from 92 to 94 ms at Moser (single runs). `src/renderer/around.ts` makes no shape and no shader text changed, so the stored shades still hold and only the file's mark in `tools/shade/made.json` was renewed.
