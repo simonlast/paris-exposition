@@ -348,6 +348,12 @@ export async function world(
         volumes,
       ]),
     )
+  // Once all that the page is built from is here, the line is free for the finer shapes of the first view.
+  // On a fast one that is seconds before the last house stands, and they are unpacked meanwhile.
+  if (fromTheGate)
+    void Promise.all([opened, begins, growing, ground, fair, carved, houses, volumes, scans.filled])
+      .then(([library]) => library?.rest())
+      .catch(() => {})
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, volumes, scans.filled])
     one.catch(() => {})
@@ -545,15 +551,17 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
-  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
+  // The page is built, so nothing that it is built from is still to come, whatever became of it.
   if (fromTheGate) library?.rest()
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
   // that is in view and that the door waits for has come.
   // Nor does it come beside a photograph that somebody waits for.
+  let sharpened = () => {}
+  const picturesThere = new Promise<void>((done) => (sharpened = done))
   const mayOutline = fromTheGate
-    ? Promise.all([library?.whole, leavesLit]).then(() => photographShown())
+    ? Promise.all([library?.whole, leavesLit, picturesThere]).then(() => photographShown())
     : undefined
   // Who walks on from the gate gets near what only had to be tiny from there.
   void mayOutline?.then(openRest)
@@ -648,6 +656,7 @@ export async function world(
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
   await Promise.all([ground, allPainted()])
   if (sharp) void sharp.then(() => probe?.mark?.('sharp pictures there'))
+  void Promise.resolve(sharp).then(sharpened, sharpened)
   // Without its file the first picture would ask for all that it lacks, piece by piece, and take the
   // line from that very file.
   // Its first part has a complete picture, a few times rougher. For whoever is held back that is enough, as
