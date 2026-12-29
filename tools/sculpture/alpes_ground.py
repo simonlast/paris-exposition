@@ -47,7 +47,10 @@ for x, y in ((500, 250), (290, 120), (350, 560), (45, 150), (85, 150)):
         ground |= part == own
 ground = ndimage.binary_fill_holes(ground)
 ground = ndimage.binary_opening(ground, iterations=2)
-ground = blur(ndimage.binary_dilation(ground, iterations=4), 3) > 0.5
+ground = blur(ndimage.binary_dilation(ground, iterations=4), 5) > 0.5
+# It runs on behind the frame of the tablet.
+ground[:, -16:] |= ground[:, -17:-16]
+ground[:, :12] |= ground[:, 12:13]
 deep = ndimage.distance_transform_edt(np.pad(ground, 1, mode='edge'))[1:-1, 1:-1].astype('f4')
 
 # The slab reaches to three quarters of the width and stops short of the arch.
@@ -55,7 +58,18 @@ yy, xx = np.mgrid[:h, :w]
 slab = (xx < 0.755 * w) & (yy > 0.167 * h)
 level = np.where(slab, 0.03, 0.012).astype('f4')
 level = blur(level, 1.2)
-wall = np.clip(deep / 6, 0, 1)
+wall = np.clip(deep / 5, 0, 1)
+
+# Along the cut the faces are too large to follow it and would leave teeth, so they are quartered
+# twice. Their new corners lie on the old edges, so nothing opens up beside them.
+border = ndimage.distance_transform_edt(~ground) + ndimage.distance_transform_edt(ground)
+for reach in (11, 6):
+    at = lambda m: m[np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]
+    cut = np.flatnonzero((at(border)[idx] < reach).any(1))
+    joined, idx = trimesh.remesh.subdivide(np.hstack([p, uv, vn]), idx, face_index=cut)
+    p, uv, vn = joined[:, :3], joined[:, 3:5], joined[:, 5:]
+count, faces = len(p), 3 * len(idx)
+print('corners', count, 'faces', len(idx))
 
 pick = lambda m: m[np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]
 q = p.copy()
@@ -91,6 +105,7 @@ seen = np.where(ground, np.minimum(seen, 1) * dim, seen)
 size = Image.open(source + '-shade.webp').size
 Image.fromarray(np.uint8(255 * np.clip(blur(seen, 0.8), 0, 1))).resize(size, Image.LANCZOS).save(out + '-shade.webp', quality=88)
 
+vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-3)
 vn = np.where(inside[:, None], np.stack([pick(n[..., c]) for c in range(3)], -1), vn)
 # The light version also casts the shadow, so its edges follow the figure closely.
 # Reduced with its depth pressed flat, or the steep edges stop it early.
