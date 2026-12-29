@@ -82,5 +82,6 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 | [Marquetry](../src/marquetry/README.md)                | The renderer library                                                         |
 | [One way of drawing](one-way-of-drawing.md)            | What Marquetry does not draw yet, ranked                                     |
 | [Benchmark](bench.md), [proof](proof.md)               | Whether one version draws faster, or looks better, than another              |
+| [Release check](release-check.md)                      | One command on the Mac mini that says yes or no to a release                 |
 | [Opening times](opening-times.md)                      | Of each release                                                              |
 | [History](history/README.md)                           | The closed archive: old plans, the work log, what was tried                  |

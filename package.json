@@ -16,6 +16,8 @@
     "check:own": "node tools/checkAssets.mjs --own",
     "check:assets": "node tools/checkAssets.mjs",
     "check:ready": "node tests/readyShapes.mjs",
+    "check:release": "node tools/proof/release.mjs",
+    "test:release-check": "node tests/releaseCheck.mjs",
     "check:drawn": "node tools/checkDrawn.mjs",
     "perf:check": "node tools/perfCheck.mjs",
     "bench": "node tools/bench.mjs",

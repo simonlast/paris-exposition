@@ -1,0 +1,64 @@
+<!doctype html>
+<title>A page with the parts of ours that the release check touches</title>
+<style>
+  body {
+    margin: 0;
+    background: #000;
+  }
+  #view,
+  #poster {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #poster.gone {
+    display: none;
+  }
+</style>
+<canvas id="view"></canvas>
+<div id="outlook"></div>
+<div id="load" hidden></div>
+<button id="poster"></button>
+<script>
+  // ?fault= says what is wrong with it.
+  const fault = new URLSearchParams(location.search).get('fault')
+  const view = { x: 0, z: 0, y: 1.6, yaw: 0 }
+  const canvas = document.querySelector('#view'),
+    poster = document.querySelector('#poster')
+  const brush = canvas.getContext('2d'),
+    keys = new Set()
+  onkeydown = (e) => keys.add(e.key)
+  onkeyup = (e) => keys.delete(e.key)
+  const draw = () => {
+    if (fault === 'slow') for (const until = performance.now() + 40; performance.now() < until;);
+    if (keys.has('w') && fault !== 'stuck') view.z += 0.15
+    if (fault !== 'black') {
+      brush.fillStyle = '#cde'
+      brush.fillRect(0, 0, 300, 150)
+      brush.fillStyle = '#453'
+      brush.fillRect(20, 60 + (view.z % 20), 60, 60)
+    }
+    renderProbe.frame(view)
+    renderProbe.present(1, 1)
+    requestAnimationFrame(draw)
+  }
+  poster.onclick = () => {
+    poster.classList.add('gone')
+    setTimeout(() => document.querySelector('#outlook').remove(), 50)
+    if (fault === 'refused') console.error('Destroyed texture used in a submit')
+    if (fault === 'again' && !sessionStorage.again) {
+      sessionStorage.again = 1
+      setTimeout(() => location.reload(), 300)
+    }
+  }
+  if (fault === 'stopped') {
+    poster.classList.add('gone')
+    const text = document.querySelector('#load')
+    text.hidden = false
+    text.textContent = 'The graphics card stopped twice.'
+  } else {
+    setTimeout(() => poster.classList.add('ready'), fault === 'late' ? 1500 : 100)
+    requestAnimationFrame(draw)
+  }
+</script>
