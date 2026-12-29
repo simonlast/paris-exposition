@@ -119,6 +119,7 @@ import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
+import { cardThere } from '../marquetry/support.ts'
 import { sunCircle } from '../renderer/sunCircle'
 import { shadeFromFiles, shadeNear } from '../renderer/farShade'
 import { shadeAround, shadeInView } from '../renderer/shadeInView'
@@ -136,6 +137,7 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('../marquetry/webgpu.ts'),
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
+  await cardThere()
   // How many the card makes at once is decided here.
   const over = await openWebGPU(canvas, {
     show: !probe?.unseen,
