@@ -376,3 +376,80 @@ test('Whoever glances aside while walking on has the mirror back within a few fr
   // 6 frames before a strip came with every frame.
   assert(lost / ways < 2, `${lost / ways} frames without it`)
 })
+
+test('After a leap the water shows the plain sky, and its own mirror a few frames later', () => {
+  const at = new T.Vector3(0, 0, -1080)
+  addWater(new T.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(at))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene)
+  const { mirrorShown, mirrorPart, mirrorProject, aroundFrom } = aroundUniforms
+  const { pool } = pools.pools
+    .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
+    .reduce((a, b) => (b.away < a.away ? b : a))
+  const inside = (m, x, z) => {
+    const p = new T.Vector4(x, pool.level, z, 1).applyMatrix4(m)
+    return p.w > 0 && Math.abs(p.x) <= p.w && Math.abs(p.y) <= p.w
+  }
+  // The share of the water in view that a true mirror shows.
+  const shown = (clip) => {
+    let all = 0,
+      got = 0
+    for (let x = -14.9; x < 15; x += 0.4)
+      for (let z = -1085.9; z < -1074; z += 0.4) {
+        if (!inside(clip, x, z)) continue
+        all++
+        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+      }
+    return all ? got / all : 1
+  }
+  const look = (turn, on = 0, landing = false, far = 0) => {
+    eye.position.set(on, 1.62, -1072 + far)
+    eye.rotation.set(-0.15, turn, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    pools.step({
+      renderer,
+      scene,
+      eye,
+      frustum: new T.Frustum().setFromProjectionMatrix(clip),
+      light: 'day',
+      still: false,
+      busy: false,
+      landing,
+      full: false,
+      hidden: () => false,
+      plant() {},
+    })
+    return shown(clip)
+  }
+  // How much of the round picture shows at the seat of this pool.
+  const round = () =>
+    Math.max(...aroundFrom.value.map((v) => (Math.hypot(v.x, v.z + 1080) < 9 ? v.w : 0)))
+  for (let i = 0; i < 400; i++) look(0)
+  assert.equal(round(), 1)
+  for (const [turn, on, landing] of [
+    [0, 0, 90],
+    [0.5, -4, 30],
+    [-0.5, 5, 0],
+  ]) {
+    // From another place at the same pool, and from far away.
+    for (const [side, far] of [
+      [on > 0 ? -6 : 6, 0],
+      [0, 500],
+    ]) {
+      for (let i = 0; i < 100; i++) look(turn, side, false, far)
+      let first = Infinity
+      for (let i = 0; i < landing + 60; i++) {
+        const share = look(turn, on, i < landing)
+        const own = share * mirrorShown.value
+        if (own < 0.9) assert(i < 11 && round() * (1 - mirrorShown.value) < 0.05, `${own} after ${i}`)
+        else first = Math.min(first, i)
+        if (i > first) assert(own > 0.9, `the mirror goes again after ${i}`)
+      }
+      assert(first < 11, `${first} frames without a mirror`)
+      for (let i = 0; i < 300; i++) look(turn, on)
+      assert.equal(mirrorShown.value, 1)
+    }
+  }
+})

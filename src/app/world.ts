@@ -142,7 +142,11 @@ async function openCard(canvas: HTMLCanvasElement) {
     kept: kept && { ...kept, ahead: undefined },
   })
   return Object.assign(over, {
-    prepared: makeAhead(over.makes, kept, (probe as { makes?: HowMade } | undefined)?.makes),
+    // Half of the cores, as `atOnce` has it, left the line empty for 5 s and the door shut for 3.5 more.
+    prepared: makeAhead(over.makes, kept, {
+      most: 16,
+      ...(probe as { makes?: HowMade } | undefined)?.makes,
+    }),
   })
 }
 
@@ -880,7 +884,8 @@ export async function world(
       frustum,
       light,
       still,
-      busy: making || !!joined?.landing(),
+      busy: making,
+      landing: joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
