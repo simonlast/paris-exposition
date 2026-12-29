@@ -86,8 +86,8 @@ import pieces, {
   pictures as firstPictures,
   covered,
   half,
-  places as knownPlaces,
-  stock,
+  places as listedPlaces,
+  commons,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -122,7 +122,7 @@ import { shadeAround, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
 import type { Known } from '../marquetry/first.ts'
-import { likely, nearest, stepsAt } from '../marquetry/places.ts'
+import { likely, nearest, stepsAt, type Place } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -167,6 +167,12 @@ function roomForPictures() {
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
   return deviceMemory > 8 ? 1.5e9 : undefined
 }
+
+// Without the store of what places share a list only tells which steps to ask for.
+const shared = probe?.uncommon ? undefined : commons
+const knownPlaces = shared
+  ? listedPlaces
+  : listedPlaces.map((place): Place => [...place.slice(0, 5)] as unknown as Place)
 
 export async function world(
   canvas: HTMLCanvasElement,
@@ -252,7 +258,7 @@ export async function world(
     const first = unzipBeside(pieces[0])
     // Some places have a file with all that is drawn there.
     const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
-    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists)
+    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists, shared)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     const go = async (place: string): Promise<Known> => {
@@ -1441,9 +1447,9 @@ export async function world(
     aroundPools.ready(renderer)
     // Most of what any place needs is what others need as well. With that on the disk of this machine
     // nobody who goes there waits for the line, so it comes from the moment the door opens.
-    const inOrder = !thrifty && !probe?.unstocked && !!stock
+    const inOrder = !thrifty && !!shared
     if (inOrder) {
-      library.ahead(600e6, stock)
+      library.ahead(600e6)
       void library.stocked.then(() => probe?.mark?.('stock laid in'))
     }
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. The outlines

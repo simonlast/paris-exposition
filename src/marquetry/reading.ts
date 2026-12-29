@@ -18,6 +18,8 @@ export function readingApart(
   first: Promise<Uint8Array<ArrayBuffer>>,
   /** Whether the card lays packed pieces out by itself. */
   packs = false,
+  /** What many places show, each piece once for all (commons.ts): what is in it, and its files. */
+  commons?: [index: string, files: string[]],
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
@@ -32,6 +34,7 @@ export function readingApart(
   })
   const whole = (file: string) => new URL(file, document.baseURI).href
   post({ files: files.map(whole), readers: ports }, ports)
+  if (commons) post({ commons: whole(commons[0]), its: commons[1].map(whole) })
   first.then(
     (first) => post({ first }),
     () => [worker, ...readers].forEach((one) => one.terminate()),
@@ -193,10 +196,9 @@ export function readingApart(
     /** Ends once what most places need is there. */
     stocked,
     /**
-     * Fetch so many bytes while nothing else is asked for: first those that most places need, where a
-     * list tells that (larder.ts), then the roughest steps.
+     * Fetch so many bytes while nothing else is asked for: first those that most places need, where
+     * there is a store of that, then the roughest steps.
      */
-    ahead: (bytes: number, stock?: string) =>
-      post({ ahead: bytes, stock: stock ? whole(stock) : undefined }),
+    ahead: (bytes: number) => post({ ahead: bytes }),
   }
 }

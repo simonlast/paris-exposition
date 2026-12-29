@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import type { Ranked } from './commons.ts'
 import { drawnOf, needs, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
@@ -869,7 +870,10 @@ export function storeOf(
           // As the file has them. What the views miss far too much goes before.
           return {
             which,
-            pieces: await cut({ of, part, from, which }, (of ? 1 : beforehand) + 1 / (1 + part)),
+            pieces: await cut(
+              { of, part, from, which },
+              (of ? 1 : beforehand) + 1 / (1 + ((lot as Ranked).rank ?? part)),
+            ),
           }
         })
         Promise.all(parts).then(
