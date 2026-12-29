@@ -305,9 +305,16 @@ const used = [
     ),
     'src/world/fair.ts',
     'src/archive/matches.ts',
-    ...['cutBefore', 'library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
-      (name) => `tools/${name}.mjs`,
-    ),
+    ...[
+      'cutBefore',
+      'library',
+      'libraryPage',
+      'light',
+      'makeLibrary',
+      'packedFiles',
+      'pieces',
+      'shapes',
+    ].map((name) => `tools/${name}.mjs`),
     'package-lock.json',
   ]),
 ].filter((file) => !draws.has(file))
