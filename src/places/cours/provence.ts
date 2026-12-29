@@ -652,7 +652,7 @@ function greenDoor(f: Form, x: number, w: number, y: number, apex: number, z: nu
 // The doors beside the fireplace: two leaves with solid panels below, two by three panes above and a
 // boarded head, in the green of A47900S. The panes mirror the bright court.
 function courtDoor(f: Form, x: number, w: number, y: number, apex: number, z: number) {
-  const paint = 0x4d6863,
+  const paint = 0x4b6064,
     R = w / 2,
     [sill, top, rail] = [1.16, 2.05, 2.22]
   const board = (x0: number, x1: number, y0: number, y1: number, d: number, tone = 1) => {
@@ -671,7 +671,7 @@ function courtDoor(f: Form, x: number, w: number, y: number, apex: number, z: nu
     const mid = (0.095 + R - 0.105) / 2
     board(...at(mid - 0.012, mid + 0.012), sill, top, 0.035)
     for (const h of [1.46, 1.84]) board(...at(0.095, R - 0.105), h - 0.012, h + 0.012, 0.034)
-    f.use('glass', 0x59656a)
+    f.use('glass', 0xa3afb4)
     const [l, r] = at(0.095, R - 0.105)
     f.quad([l, sill, z + 0.012], [r, sill, z + 0.012], [r, top, z + 0.012], [l, top, z + 0.012])
   }
