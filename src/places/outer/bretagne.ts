@@ -551,20 +551,30 @@ function carving(f: Form) {
 
 // The long dormer over the porch, under a hipped roof of its own.
 function lucarne(f: Form) {
-  const [l, r, b, t, z] = [5.77, 10.47, 5.11, 6.42, -0.08]
+  const [l, r, b, t, z] = [5.77, 10.47, 5.0, 6.42, -0.08]
   const back = (y: number) => top.z + (top.y - y) / 1.1
   f.use('plaster', blue)
   // Sill board, posts and rail, then the two pairs of casements.
   f.box((l + r) / 2, b - 0.03, z + 0.03, r - l + 0.12, 0.1, 0.24, 0.012)
-  f.box((l + r) / 2, b - 0.14, z + 0.06, r - l + 0.3, 0.05, 0.14, 0.008)
-  for (const x of [l + 0.1, (l + r) / 2, r - 0.1]) f.box(x, b, z - 0.12, 0.2, t - b + 0.24, 0.28, 0.012)
+  f.box((l + r) / 2, 4.8, z + 0.01, r - l + 0.06, 0.3, 0.22)
+  for (const x of [l + 0.1, (l + r) / 2, r - 0.1]) f.box(x, b, z - 0.12, 0.2, 6.92 - b, 0.28, 0.012)
   f.box((l + r) / 2, t - 0.14, z - 0.08, r - l - 0.02, 0.2, 0.15, 0.01)
-  f.box((l + r) / 2, b, z - 0.08, r - l - 0.02, 0.21, 0.15, 0.01)
+  f.box((l + r) / 2, b, z - 0.08, r - l - 0.02, 0.14, 0.15, 0.01)
+  // A pale apron sheds the rain on to the slates (A45689S).
+  f.use('zinc', 0xa3abb8)
+  const [ay, az] = [4.94, z + 0.13]
+  f.quad(
+    [l - 0.07, west(az + 0.07) + 0.03, az + 0.07],
+    [r + 0.07, west(az + 0.07) + 0.03, az + 0.07],
+    [r + 0.06, ay, az],
+    [l - 0.06, ay, az],
+  )
+  // The wall runs up behind the rafters, so that no gap shows under the eaves.
   f.use('roughcast', pale)
-  f.box((l + r) / 2, t + 0.06, z - 0.1, r - l, 0.2, 0.1)
+  f.box((l + r) / 2, t + 0.06, z - 0.12, r - l, 6.95 - t - 0.06, 0.1)
   const m = (l + r) / 2
-  sash(f, [l + 0.2, b + 0.21, m - 0.1, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
-  sash(f, [m + 0.1, b + 0.21, r - 0.2, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
+  sash(f, [l + 0.2, b + 0.14, m - 0.1, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
+  sash(f, [m + 0.1, b + 0.14, r - 0.2, t - 0.12], z - 0.17, { rows: 2, cols: 2, dim: 0.6 })
   // Cheeks down to the slates.
   f.use('roughcast', pale)
   for (const [x, s] of [
@@ -572,12 +582,12 @@ function lucarne(f: Form) {
     [r - 0.02, 1],
   ]) {
     const a: XYZ = [x, west(z) - 0.05, z],
-      c: XYZ = [x, 6.62, z],
-      d: XYZ = [x, 6.62, back(6.62) - 0.05]
+      c: XYZ = [x, 6.93, z],
+      d: XYZ = [x, 6.93, back(6.93) - 0.05]
     if (s > 0) f.tri(a, d, c)
     else f.tri(a, c, d)
   }
-  const [x0, x1, x2, y0, y1, e, k] = [5.01, 11.12, 8.03, 6.63, 8.7, 0.43, -1.5]
+  const [x0, x1, x2, y0, y1, e, k] = [5.01, 11.12, 8.03, 6.49, 8.56, 0.43, -1.5]
   const soffit = { ...roofing, under: 0x8b97ab }
   slates(
     f,
