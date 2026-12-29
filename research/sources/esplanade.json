@@ -1424,7 +1424,19 @@
    "sculpture/bernard-right.bin",
    "sculpture/bernard-right-normal.webp",
    "sculpture/bernard-right-shade.webp",
-   "sculpture/bernard-right-tone.webp"
+   "sculpture/bernard-right-tone.webp",
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-left-normal.webp",
+   "sculpture/bernard-round-left-shade.webp",
+   "sculpture/bernard-round-left-tone.webp",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-middle-normal.webp",
+   "sculpture/bernard-round-middle-shade.webp",
+   "sculpture/bernard-round-middle-tone.webp",
+   "sculpture/bernard-round-right.bin",
+   "sculpture/bernard-round-right-normal.webp",
+   "sculpture/bernard-round-right-shade.webp",
+   "sculpture/bernard-round-right-tone.webp"
   ]
  },
  "bernard-danse-nantes": {
@@ -1442,15 +1454,7 @@
    "8"
   ],
   "files": [
-   "sculpture/bernard-round-left.bin",
-   "sculpture/bernard-round-left-normal.webp",
-   "sculpture/bernard-round-left-shade.webp",
-   "sculpture/bernard-round-middle.bin",
-   "sculpture/bernard-round-middle-normal.webp",
-   "sculpture/bernard-round-middle-shade.webp",
    "sculpture/bernard-round-right.bin",
-   "sculpture/bernard-round-right-normal.webp",
-   "sculpture/bernard-round-right-shade.webp",
    "sculpture/bernard-left.bin",
    "sculpture/bernard-left-normal.webp",
    "sculpture/bernard-left-shade.webp",
@@ -1476,9 +1480,6 @@
    "8"
   ],
   "files": [
-   "sculpture/bernard-round-left.bin",
-   "sculpture/bernard-round-middle.bin",
-   "sculpture/bernard-round-right.bin",
    "sculpture/bernard-middle.bin",
    "sculpture/bernard-middle-normal.webp",
    "sculpture/bernard-middle-shade.webp",

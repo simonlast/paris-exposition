@@ -107,8 +107,8 @@ export const stuffs = {
   },
   // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
   coated: {
-    colour: 0xc9c4b7,
-    bloom: 0xd0cbbf,
+    colour: 0xcbc7c0,
+    bloom: 0xd2cec7,
     hollow: 0x8f8878,
     roughness: 0.88,
     metalness: 0,
@@ -616,6 +616,9 @@ export type Site = {
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 // The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
+  'bernard-round-left',
+  'bernard-round-middle',
+  'bernard-round-right',
   'bernard-left',
   'bernard-middle',
   'bernard-right',
