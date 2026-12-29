@@ -19,7 +19,8 @@ const paleClay = 0xc8b798
 const rosy = 0xae8868
 const white = 0xdedcd2
 export const slate = 0x5c6a80
-const slab = 0xa4b0c8
+// Dark slates without a blue cast, by A45546 and A45545.
+const slab = 0x868992
 const steel = 0x8f9cab
 const ochre = 0xc08a34
 const cobalt = 0x2a50a8
@@ -424,7 +425,7 @@ function porch(f: Form) {
   capitals(f, 'PAYSBAS', -1.0 + board.pitch, floor + 2.222, out - 0.012, board)
 }
 
-const bleached = [0xbfa99d, 0xc3ac9c, 0xbca49a, 0xc4aea0, 0xbba8a1, 0xc0a698]
+const bleached = [0xbfa488, 0xc3a787, 0xbc9f85, 0xc4a98b, 0xbba38c, 0xc0a184]
 // Rain and dust shade a big roof in soft clouds, a few metres wide.
 const cloud = (across: number, course: number) =>
   1 + 0.045 * Math.sin(1.3 * across + 0.21 * course) + 0.04 * Math.sin(0.55 * across - 0.13 * course + 2)

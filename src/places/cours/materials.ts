@@ -107,21 +107,25 @@ const shades = `
       lime=diffuseColor.rgb*tone.x;
     }
     diffuseColor.rgb=mix(fired,lime,joint);
-    // Dutch brick, laid by hand: buff mortar flush in the upright joints and thin along the
-    // beds, with a broken line of shade under each course and a hole here and there (A45414S).
+    // Dutch brick, laid by hand: two stretchers and a header, half a repeat on in every other
+    // course, in pale flush mortar, with a thin shade under each brick and a hole here and there
+    // (A45414S).
     if(tone.x<0.){
-      float torn=.5+3.*rough.x,far=smoothstep(.018,.045,wide);
-      float under=part.y>.5?edge.y:.055;
-      float upright=mix(1.-smoothstep(.004-.5*wide,.007+.5*wide,edge.x+.006*rough.x),.055,smoothstep(.02,.05,wide));
-      float level=mix(1.-smoothstep(.004-.5*wide,.007+.5*wide,edge.y+.004*rough.x),.2,far);
-      float shade=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,under),.11,far)*mix(clamp(.35+.9*torn+.5*(kiln.z-.5),.2,1.),.7,far);
-      float hole=smoothstep(.9,.97,fract(kiln.w*7.3+kiln.x*3.1))*near*step(part.x,.34)*(1.-smoothstep(.006,.014,under));
-      joint=max(upright,level);
-      fired=dye*(.73+.4*kiln.x)*mix(vec3(.94,.96,1.1),vec3(1.06,1.,.88),kiln.y)*(1.+1.5*rough.x);
-      fired*=mix(1.,.72,smoothstep(.86,.98,kiln.w)*near);
-      vec3 buff=vec3(.4,.335,.255);
-      diffuseColor.rgb=mix(fired,buff,max(upright*.9,level*.68));
-      diffuseColor.rgb*=1.-.62*max(shade,hole);
+      float along=vMapUv.x/.56+.5*mod(row,2.)+.012*sin(row*12.9898),run=fract(along)*.56;
+      float which=step(.225,run)+step(.45,run),long_=which>1.5?.11:.225;
+      vec2 own=vec2(floor(along)*3.+which,row),in_=vec2(run-which*.225,part.y*.055);
+      kiln=mix(vec4(.5),fract(sin(vec4(dot(own,vec2(127.1,311.7)),dot(own,vec2(269.5,183.3)),
+        dot(own,vec2(419.2,371.9)),dot(own,vec2(71.7,157.3))))*vec4(43758.5453,22578.1459,19642.349,31471.71)),near);
+      float far=smoothstep(.018,.045,wide);
+      vec2 side=min(in_,vec2(long_,.055)-in_)+.02*rough.x-.0015*kiln.zy;
+      float inner=.014-length(max(.014-side,0.));
+      joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,inner),.24,far);
+      float shade=mix((1.-smoothstep(.002,.004+.5*wide,abs(in_.y-.0085)))*clamp(.6+6.*rough.x+.6*(kiln.z-.5),0.,1.),.12,far);
+      vec2 gap=(in_-vec2(.012+.05*kiln.x,.004))/vec2(.02+.016*kiln.y,.011);
+      float hole=(1.-smoothstep(.5,1.2,length(gap)))*step(.93,fract(kiln.w*7.3+kiln.x*3.1))*near;
+      fired=dye*(.71+.24*kiln.x)*mix(vec3(.97,.95,1.1),vec3(1.07,1.,.85),kiln.y)*(1.+1.8*rough.x);
+      fired*=mix(1.,.82,smoothstep(.88,.98,kiln.w)*near);
+      diffuseColor.rgb=mix(fired,vec3(.53,.445,.355),joint*.88)*(1.-.4*shade)*mix(vec3(1.),vec3(.3,.22,.15),hole);
     }
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
