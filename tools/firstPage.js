@@ -66,8 +66,8 @@ export async function handOver() {
         await new Promise((done) => setTimeout(done, 16))
       }
     }
-    const { drawn, showed } = await window.shown.told()
-    list.shows = { drawn, ever, standing: showed }
+    const { drawn, showed, few } = await window.shown.told()
+    list.shows = { drawn, ever, standing: showed, few }
   }
   const probe = { begin, end: none, frame: none, present: none, unseen: true, door }
   window.renderProbe = probe

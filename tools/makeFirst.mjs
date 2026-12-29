@@ -138,7 +138,10 @@ async function countWays() {
   const { shaders } = JSON.parse(readFileSync(join(folder, 'shade/made.json')))
   const kept = JSON.parse(readFileSync(join(folder, 'shade', shaders)))
   const behind = behindOf(kept.ahead, reader(kept), told.shows)
-  say(`${behind.length} of ${kept.ahead.ways.length} ways of drawing show nothing at the gate`)
+  const spots = Object.keys(told.shows.few ?? {}).length
+  say(
+    `${behind.length} of ${kept.ahead.ways.length} ways of drawing show nothing at the gate, or no more than a spot (${spots})`,
+  )
   const list = join(folder, 'first/steps.json')
   writeFileSync(list, JSON.stringify({ ...JSON.parse(readFileSync(list)), behind }))
 }

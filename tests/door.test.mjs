@@ -44,6 +44,12 @@ test('what a Mac counted decides on what comes behind the door', () => {
     standing: keys(0, 1),
   }
   assert.deepEqual(behindOf({ ways }, read, count), [ways[3], ways[2], ways[5]].map(markOf))
+  // Those that paint no more than a spot come first of all, the largest before the others.
+  const few = Object.fromEntries(keys(0, 1).map((key, i) => [key, [30, 200][i]]))
+  assert.deepEqual(
+    behindOf({ ways }, read, { ...count, few }),
+    [ways[1], ways[0], ways[3], ways[2], ways[5]].map(markOf),
+  )
   // A count that knows them by other names is of no use.
   assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })

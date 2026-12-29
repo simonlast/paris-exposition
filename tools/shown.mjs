@@ -29,18 +29,28 @@ export function keyOf({ vertex, fragment, layout, label, ...way }, codeOf) {
 }
 
 /**
+ * So many dots of a picture are few: a spot of ten by ten, four to a dot of the screen, among six
+ * million. Whoever paints no more than that at the gate may come while the door still fades.
+ */
+export const few = 400
+
+/**
  * Runs in the page before all else. The card is asked for every draw how many dots passed, and
  * what a list of draws holds is drawn one by one for that. `window.shown.told()` ends once all
- * answers are there and gives the keys of all that was drawn with, and of those that showed.
+ * answers are there and gives the keys of all that was drawn with, of those that showed, and of those
+ * that never painted more than a `few` dots of one picture, with how many.
  */
-export function watching(keyOf) {
+export function watching(keyOf, few) {
   const codes = new WeakMap(),
     ways = new WeakMap(),
     lists = new WeakMap(),
     devices = new WeakMap()
   const drawn = new Set(),
     showed = new Set(),
-    answers = new Set()
+    answers = new Set(),
+    // How many dots at most in one picture, until they are more than a few.
+    dotsOf = new Map()
+  const many = (way) => showed.has(way) && !(dotsOf.get(way) <= few)
   // A set has no room for more. What finds none counts as if it showed.
   const most = 4096
   const loosely = /^diagnostic\([^\n]*\n/
@@ -204,9 +214,10 @@ export function watching(keyOf) {
           const pass = passes.get(this)
           const { way } = pass
           drawn.add(way)
-          if (showed.has(way)) return was.apply(this, what)
+          if (many(way)) return was.apply(this, what)
           if (pass.theirs || pass.next === most) {
             showed.add(way)
+            dotsOf.set(way, Infinity)
             return was.apply(this, what)
           }
           pass.asked.push(way)
@@ -253,9 +264,17 @@ export function watching(keyOf) {
     (was) =>
       function (...what) {
         was.apply(this, what)
+        const here = new Map()
         for (const { made, read, asked } of waiting.splice(0)) {
           const answer = read.mapAsync(GPUMapMode.READ).then(() => {
-            new BigUint64Array(read.getMappedRange()).forEach((dots, i) => dots && showed.add(asked[i]))
+            new BigUint64Array(read.getMappedRange()).forEach((dots, i) => {
+              if (!dots) return
+              const way = asked[i],
+                sum = (here.get(way) ?? 0) + Number(dots)
+              here.set(way, sum)
+              showed.add(way)
+              dotsOf.set(way, Math.max(sum, dotsOf.get(way) ?? 0))
+            })
             read.destroy()
             made.destroy()
             answers.delete(answer)
@@ -267,14 +286,16 @@ export function watching(keyOf) {
   window.shown = {
     async told() {
       while (answers.size) await Promise.all(answers)
-      return { drawn: [...drawn], showed: [...showed] }
+      const fewDots = [...dotsOf].filter(([, dots]) => dots <= few)
+      return { drawn: [...drawn], showed: [...showed], few: Object.fromEntries(fewDots) }
     },
     /** From here on it counts anew. */
     async anew() {
       while (answers.size) await Promise.all(answers)
       showed.clear()
+      dotsOf.clear()
     },
   }
 }
 /** The script for the page (`before` in visit.mjs). */
-export const watcher = () => `(${watching})(${keyOf});`
+export const watcher = () => `(${watching})(${keyOf}, ${few});`

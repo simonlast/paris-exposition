@@ -22,23 +22,28 @@ export function doorOf({ layouts, ways }, behind) {
 /**
  * The marks of those that a page need not wait for, by what a Mac counted (shown.mjs): `drawn` is
  * all that it drew with, `ever` what put a dot anywhere, `standing` what did so while one stands at
- * the open door. First what the walk from there needs, then what is hidden at the gate.
+ * the open door, and `few` how many dots those painted that painted hardly any. These come first, the
+ * largest before all, then what the walk from there needs, then what is hidden at the gate.
  */
-export function behindOf({ ways }, read, { drawn, ever, standing }) {
+export function behindOf({ ways }, read, { drawn, ever, standing, few = {} }) {
   const [all, before, there] = [drawn, ever, standing].map((keys) => new Set(keys))
   const told = ways.map((way) => ({ way, key: keyOf(way, read) }))
   // With other names for them the door would open on nothing.
   if (told.filter(({ key }) => there.has(key)).length < ways.length / 4) return []
   const waits = ({ way: { vertex, multisample }, key }) => {
-    if (multisample?.count > 1) return !there.has(key)
+    if (multisample?.count > 1) return !there.has(key) || key in few
     // What has one sample a dot may be drawn only once, such as shade. Only a joined group is left
     // out of such a picture. The page would make any other on the spot.
     return !before.has(key) && read(vertex.module).includes('joinedShift')
   }
   const last = told.filter(waits)
-  return [...last.filter(({ key }) => !all.has(key)), ...last.filter(({ key }) => all.has(key))].map(
-    ({ way }) => markOf(way),
-  )
+  const spots = last.filter(({ key }) => key in few).sort((a, b) => few[b.key] - few[a.key])
+  const unseen = last.filter(({ key }) => !(key in few))
+  return [
+    ...spots,
+    ...unseen.filter(({ key }) => !all.has(key)),
+    ...unseen.filter(({ key }) => all.has(key)),
+  ].map(({ way }) => markOf(way))
 }
 
 /** Writes the file of shaders once more in that order, and tells where it lies from there. */
