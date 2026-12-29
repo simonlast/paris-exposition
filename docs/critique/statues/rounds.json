@@ -807,21 +807,21 @@
     }
   },
   "court-trunk": {
-    "shape": "b6cdbbc136da6645",
-    "excepted": "b6cdbbc136da6645",
+    "shape": "13e2d32dc8e47a5c",
+    "excepted": "13e2d32dc8e47a5c",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "second critic, 29 December: ragged flank where she meets the trunk, a thin sliver behind the near knee, bark still a little wormy, near arm a straight post with a shapeless hand, crown like a mushroom from behind. Better than an empty plinth: outline, front, face, chest and belly hold. A first critic gave the shape before it 2",
+    "bad": 2,
+    "worst": "critic of the second version, 29 December: the head tips back a little and its crown dissolves into the arm, a thin dark slit with a ragged seam from waist to heel, lumpy flank, small soft feet. Clearly preferred to the first version, which got 3 beside it, and clearly better than an empty plinth",
     "date": "2026-12-29",
     "human": true,
     "parts": {
       "face-neck": "no",
       "chest": "yes",
-      "waist-hips": "no",
-      "knees": "no",
+      "waist-hips": "yes",
+      "knees": "yes",
       "ankles-feet": "no",
       "hands": "no",
-      "whole": "no"
+      "whole": "yes"
     }
   },
   "dejean-accueil": {

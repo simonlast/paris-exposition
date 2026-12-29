@@ -7,7 +7,7 @@ z=np.load('o/even.npz');v0,f=z['v'].astype(float),z['f'];use=np.zeros(len(v0),bo
 cy=lambda c:at([(600,c)])[0,1]
 Y=PC([.05,.105,.205,.505,.838,1.033,1.23,1.40,1.70],[cy(2440),cy(2370),cy(2265),cy(1800),cy(1345),cy(1095),cy(742),cy(585),cy(230)])
 S=1.13;YAW=-57.;V=(v0-[0,0,.03])*S;V[:,1]=Y(v0[:,1]);V1=V.copy();V=Ro.from_euler('y',YAW,degrees=True).apply(V)
-ns={};exec(open('../three/bodyref/slave.py').read().split('da,dl=cap')[0],ns);cap,LEGS=ns['cap'],ns['LEGS'];ll,lr=cap(v0,LEGS[1:]),cap(v0,LEGS[:1])
+ns={};exec(open('../right/body.py').read().split('da,dl=cap')[0],ns);cap,LEGS=ns['cap'],ns['LEGS'];ll,lr=cap(v0,LEGS[1:]),cap(v0,LEGS[:1])
 near=z['left'].astype(float);leg=(z['left']|z['right'])*sm((.98-v0[:,1])/.30)*(1-(1-sm(z['s']/.055))*sm((v0[:,1]-.77)/.06))
 def edges(k,ys,p):
     E=np.array([np.percentile(V[k&(abs(V[:,1]-y)<.012)][:,0],p) if (k&(abs(V[:,1]-y)<.012)).sum()>8 else [np.nan]*2 for y in ys]);g=np.isfinite(E[:,0]);return np.array([gf(np.interp(ys,ys[g],E[g,j]),2) for j in(0,1)]).T
