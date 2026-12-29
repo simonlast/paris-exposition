@@ -822,14 +822,22 @@ export async function glOver(
    * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
    * told by the mean of each dot, which has to be there already. The last channel tells how near the
    * nearest sample lies, from 1 down.
+   *
+   * A picture of ten bits holds the root of each colour, pressed below 1 by its brightness (`squeeze` in
+   * renderer/steady.ts), and rounds how near by chance, so that it is right on the whole.
    */
   function stretch(from: Side, mean: Side, to: Side, size: number[]) {
     const format = to.picture.format
+    const lean = format === 'rgb10a2unorm'
+    const told = lean
+      ? `vec4f(sqrt(c/(1.+dot(c,vec3f(.2126,.7152,.0722)))),floor(a*3.+fract(52.9829189*fract(dot(i.p.xy,vec2f(.06711056,.00583715)))))/3.)`
+      : 'vec4f(c,a)'
     const pipeline = helper(
       `stretch ${format}`,
       `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;@group(0) @binding(2) var means:texture_2d<f32>;
       // Where the four samples of a dot lie, as WebGPU has it.
       const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
+      fn tell(i:V,c:vec3f,a:f32)->vec4f{return ${told};}
       @fragment fn f(i:V)->@location(0) vec4f{
         let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
         // The slope of the light over five dots, and how much they differ.
@@ -843,7 +851,7 @@ export async function glOver(
         }
         let differ=square-sum*sum/5.;
         // Plain sky or wall: the samples have nothing to add.
-        if(differ<1e-7){return vec4f(textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
+        if(differ<1e-7){return tell(i,textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
         // On a clean edge the slope tells most of it, among leaves next to nothing.
         let clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
         let across=lean/max(length(lean),1e-6);
@@ -860,7 +868,7 @@ export async function glOver(
             if(near>0.){all+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;}
           }
         }}
-        return vec4f(all.rgb/max(all.a,1e-6),exp(-2.*best*scale*scale));
+        return tell(i,all.rgb/max(all.a,1e-6),exp(-2.*best*scale*scale));
       }`,
       { fragment: { targets: [{ format }] } as Any },
     )

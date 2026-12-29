@@ -74,10 +74,13 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      +vec4(textureLod(past,vec2(m.x,r.y),0.).rgb,1.)*w.x*e.y;
     return vec4(max(vec3(0.),sum.rgb/sum.a),middle.a);
    }
+   // A picture that was laid out larger is squeezed already, and holds the roots.
+   vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
     ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
-    vec3 plain=texelFetch(drawn,at,0).rgb,here=squeeze(plain);
+    vec4 dot_=texelFetch(drawn,at,0);
+    vec3 here=light(dot_.rgb),plain=scarce>0.?expand(here):dot_.rgb;
     vec4 told=textureLod(calm,st,0.);
     float dim=mix(told.x,1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*told.y;
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
@@ -87,14 +90,14 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     vec2 u=was.xy;
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
-    float part=scarce>0.?scarce*texelFetch(drawn,at,0).a:freshly((u-st)/pixels);
+    float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
     vec3 sum=here,square=here*here;
     // Four looks between the dots take in all nine.
     for(int k=0;k<4;k++){
-     vec3 c=squeeze(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
+     vec3 c=light(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
      sum+=c;square+=c*c;
     }
     vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*(scarce>0.?1.7:1.5);

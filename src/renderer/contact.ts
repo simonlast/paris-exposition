@@ -13,6 +13,7 @@ import {
   walkWhites,
 } from '../light/look.ts'
 import type { LightPlate } from '../light/truth.ts'
+import { drawGrain } from './grain.ts'
 import { daylight } from '../light/daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
@@ -764,7 +765,9 @@ export function contactPass() {
     uniforms.dots.value.set(1 / wide, 1 / high)
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
+    drawGrain(fewer)
     renderStatic(renderer, scene, camera)
+    drawGrain(1)
     probe?.end()
     if (plate) {
       bare.setSize(width, height)
