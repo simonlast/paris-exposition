@@ -24,13 +24,14 @@ gone=collections.Counter();n=set()
 for f,b in text:
   for m in re.finditer(rb'(?<![0-9a-f])([0-9a-f]{20})(?![0-9a-f])(.{0,8})',b,re.S):
     h=m[1].decode();n.add(h)
-    if h not in hashes: gone[(f[-60:],b[max(0,m.start()-30):m.end()])]+=1
+    if h not in hashes: gone[(h,f[-50:],b[max(0,m.start()-24):m.start()])]+=1
 paths=set()
 for f,b in text: paths|={x.decode() for x in re.findall(rb'(?:shapes|public|sculpture|paintings|assets|surfaces|light|plates)/[\w./-]+?\.(?:bin|webp|jpe?g|png|light|ktx2)',b)}
 lost=[p for p in paths if p not in keys and os.path.basename(p) not in own and p.split('/',1)[-1] not in keys]
 print(commit[:8],len(n),'hashes named, gone',len(gone),'| paths',len(paths),'neither here nor there',len(lost))
-odd=sorted({k[1][-20:].decode() for k in gone if len(set(k[1][-20:]))>9})
-print('   not in the bucket, and random enough to be a name:',odd,[k for k in gone if k[1][-20:].decode() in odd][:8])
+odd=[k for k in gone if len(set(k[0]))>9]
+print('   random enough to be a name:',len(odd))
+for k in odd[:30]: print('   ',k)
 P
 done < "$work/live"
 echo "Bucket:"; awk -F'\t' '{n++;s+=$2} $3>"2026-12-29T16:46"{l++;t+=$2} END{print n,"files",s/1e6,"MB; sent since the cleanup",l,t/1e6,"MB"}' "$work/there"
