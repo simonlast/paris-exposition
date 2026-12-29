@@ -5,7 +5,7 @@
 // Prints the times of each stage and how far the two pictures differ. Files in --out.
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, createReadStream, statSync, rmSync, openSync, writeSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createReadStream, statSync, rmSync, openSync, writeSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
@@ -33,7 +33,7 @@ const server = createServer((q, a) => {
     const all = []
     q.on('data', (x) => all.push(x))
     q.on('end', () => {
-      if (name !== 'all') return writeFileSync(join(out, name.replaceAll(/[^\w.-]/g, '')), Buffer.concat(all)), a.end('ok')
+      if (name !== 'all') return (+new URL(q.url, 'http://x').searchParams.get('at') ? appendFileSync : writeFileSync)(join(out, name.replaceAll(/[^\w.-]/g, '')), Buffer.concat(all)), a.end('ok')
       const from = grown
       file ??= openSync(join(out, 'all'), 'w')
       for (const x of all) for (let n = 0; n < x.length; ) { const m = writeSync(file, x, n); n += m; grown += m }
@@ -84,7 +84,12 @@ if (only !== 'play') {
     await page.waitForTimeout(300)
   } else await page.waitForFunction(() => window.ready)
   const told = await page.evaluate(async ([base, many]) => {
-    const send = async (n, b) => (await fetch(base + n, { method: 'POST', body: b })).text()
+    const post = async (n, b) => (await fetch(base + n, { method: 'POST', body: new Blob([b]) })).text()
+    // In pieces, and as blobs: the driver hears every other body as a text, and none may be longer than 512 MB.
+    const send = async (n, b) => {
+      if (n === 'all' || b.length <= 32 << 20) return post(n, b)
+      for (let i = 0; i < b.length; i += 32 << 20) await post(n + '?at=' + i, b.subarray(i, i + (32 << 20)))
+    }
     const s = performance.now()
     window.renderProbe.anew = true
     for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
@@ -100,7 +105,7 @@ if (only !== 'play') {
       const out = []
       for (const [i, to] of [[-2, 1.2, 7, -0.3, -0.1], [3, 0.4, 5, 0.7, 0.05]].entries()) {
         const { V, P, p } = await window.at(...to)
-        await fetch(base + 'pose-' + i + '.raw', { method: 'POST', body: p.bytes })
+        await fetch(base + 'pose-' + i + '.raw', { method: 'POST', body: new Blob([p.bytes]) })
         out.push({ V, P })
       }
       return out
@@ -136,9 +141,9 @@ for (const visit of ['first', 'later', 'later again']) {
   const poses = visit !== 'later' ? undefined : existsSync(join(out, 'poses.json')) ? JSON.parse(readFileSync(join(out, 'poses.json'))) : 'some'
   const r = await page.evaluate(async ([base, again, poses]) => {
     const { picture, ...r } = await play(base, { again, poses })
-    for (const [i, p] of (r.looks?.pictures ?? []).entries()) await fetch(base + 'look-' + i + '.raw', { method: 'POST', body: p })
+    for (const [i, p] of (r.looks?.pictures ?? []).entries()) await fetch(base + 'look-' + i + '.raw', { method: 'POST', body: new Blob([p]) })
     if (r.looks) delete r.looks.pictures
-    await fetch(base + 'played.raw', { method: 'POST', body: picture })
+    await fetch(base + 'played.raw', { method: 'POST', body: new Blob([picture]) })
     return r
   }, [base, visit === 'first' ? 0 : 30, poses])
   if (r.looks) {
