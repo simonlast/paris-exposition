@@ -239,8 +239,13 @@ function held(id, at, many) {
 const size = [canvas.width, canvas.height]
 const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size })
 // The page asks for whatever the card can do. A card that lacks what nothing here uses will do.
-const packed = Object.values(objects).some((o) => o.kind === 'texture' && /^bc\d/.test(o.args[0].format))
-const features = record.features.filter((f) => packed || f !== 'texture-compression-bc')
+const uses = (kind, what) =>
+  Object.values(objects).some((o) => o.kind === kind && what.test(o.args[0].format ?? o.args[0].code))
+const spare = {
+  'texture-compression-bc': !uses('texture', /^bc\d/),
+  'primitive-index': !uses('ShaderModule', /primitive_index/),
+}
+const features = record.features.filter((f) => !spare[f])
 const told = {
   features,
   limits,

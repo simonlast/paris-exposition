@@ -30,7 +30,7 @@ for (let visit = 1; visit <= visits; visit++) {
     const tell = (what) => steps.push([what, Math.round(performance.now() - began)])
     const { play } = await import('/play.js')
     const canvas = document.querySelector('#view')
-    const { device, card, wrong } = await play(
+    const { device, card, wrong, told } = await play(
       canvas,
       { url: (n) => '/' + n, files: (n) => '/' + n },
       tell,
@@ -46,7 +46,26 @@ for (let visit = 1; visit <= visits; visit++) {
       if (i === 1 || i === 8) tell('picture ' + i)
       await new Promise(requestAnimationFrame)
     }
-    card.draw()
+    // How fast it goes for somebody who moves, with two pictures under way as in the page.
+    const own = told.lens.eye
+    const beside = { ...own, view: own.view.map((x, i) => x + (i === 12 ? 0.001 : 0)) }
+    let time = 1
+    const moving = (i) => card.draw({ ...(i % 2 ? own : beside), time: (time += 1 / 60) })
+    const paces = []
+    let busy = 0
+    for (let i = 0, from = performance.now(); i < 180; i++) {
+      while (busy > 1) await new Promise((done) => setTimeout(done))
+      moving(i)
+      busy++
+      device.queue.onSubmittedWorkDone().then(() => busy--)
+      await new Promise(requestAnimationFrame)
+      const now = performance.now()
+      if (i > 60) paces.push(now - from)
+      from = now
+    }
+    paces.sort((a, b) => a - b)
+    const pace = [0.5, 0.95].map((x) => paces[Math.floor(x * paces.length)].toFixed(1))
+    moving(1)
     const picture = await new Promise((done) => {
       canvas.toBlob((blob) => {
         const reader = new FileReader()
@@ -58,7 +77,8 @@ for (let visit = 1; visit <= visits; visit++) {
     if (compares) {
       // As it stood on the canvas: blue first.
       const was = new Uint8Array(await (await fetch('/picture.raw')).arrayBuffer())
-      card.draw()
+      moving(0)
+      moving(1)
       const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext('2d')
       copy.drawImage(canvas, 0, 0)
       const { data } = copy.getImageData(0, 0, canvas.width, canvas.height)
@@ -69,13 +89,13 @@ for (let visit = 1; visit <= visits; visit++) {
         return ((400 * many) / data.length).toFixed(3)
       })
     }
-    return { steps, took, wrong, picture, off }
+    return { steps, took, pace, wrong, picture, off }
   }, !!record)
   console.log(
     `visit ${visit}: ${told.steps.map(([what, ms]) => `${what} ${(ms / 1000).toFixed(2)}`).join(', ')}`,
   )
   console.log(
-    `  pictures took ${told.took.join(' ')} ms, faults: ${told.wrong.length} ${told.wrong.slice(0, 3).join(' | ')}`,
+    `  pictures took ${told.took.join(' ')} ms one by one, moving every ${told.pace.join(' ms, 95 % within ')} ms, faults: ${told.wrong.length} ${told.wrong.slice(0, 3).join(' | ')}`,
   )
   if (told.off)
     console.log(

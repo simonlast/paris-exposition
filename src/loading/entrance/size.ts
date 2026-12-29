@@ -49,14 +49,22 @@ export function fit(told: Entrance, to: Size) {
     args![0].mipLevelCount = most
     steps.set(+id, most)
   }
-  for (const { kind, by, args } of Object.values(told.objects)) {
+  // Steps smaller than a dot, which a small window has none of.
+  const none = new Set<number>()
+  for (const [id, { kind, by, args }] of Object.entries(told.objects)) {
     const most = kind === 'view' ? steps.get(by!) : undefined
     if (!most || !args?.[0]) continue
     const { baseMipLevel: first = 0, mipLevelCount: many } = args[0]
     if (many) args[0].mipLevelCount = Math.max(1, Math.min(many, most - first))
-    if (first >= most) args[0].baseMipLevel = most - 1
+    if (first < most) continue
+    args[0].baseMipLevel = most - 1
+    none.add(+id)
   }
   const see = (commands: Command[]) => {
+    const idle = ([name, [pass]]: Command) =>
+      name === 'beginRenderPass' &&
+      pass.colorAttachments.some((a: { view: { $: number } } | null) => a && none.has(a.view.$))
+    for (let i = commands.length - 1; i >= 0; i--) if (idle(commands[i])) commands.splice(i, 1)
     for (const [name, args, inner] of commands) {
       if (inner) see(inner)
       else if ((name === 'setViewport' || name === 'setScissorRect') && !args[0] && !args[1]) {
@@ -66,4 +74,6 @@ export function fit(told: Entrance, to: Size) {
     }
   }
   for (const { cmds } of Object.values(told.objects)) if (cmds) see(cmds)
+  // What they held was drawn for the other size. The first pictures fill them anew.
+  told.puts = told.puts.filter(({ id }) => !steps.has(id))
 }
