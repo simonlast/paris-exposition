@@ -1386,6 +1386,22 @@ function forecourt(f: Form) {
   f.box(pool.right + 0.05, g - 0.5, cz, 0.1, 0.52, d)
   f.box(cx, g - 0.5, pool.near - 0.05, w, 0.52, 0.1)
   f.box(cx, g - 0.5, pool.far + 0.05, w, 0.52, 0.1)
+  // The edges of the slabs are as stained: less than half as bright as their tops on the large scan
+  // of A45691. One length of stone for each slab.
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? pool.left : pool.right
+    for (let k = 0; k < 5; k++) {
+      const long = (pool.far - 1) / 5
+      const from = Math.max(pool.near, 1 + k * long) + 0.002
+      const to = 1 + (k + 1) * long - 0.002
+      f.use('stone', 0x45433d, f.vary(0.12))
+      f.box(side, g + 0.004, (from + to) / 2, 0.008, 0.094, to - from)
+    }
+  }
+  for (const z of [pool.near, pool.far]) {
+    f.use('stone', 0x45433d, f.vary(0.12))
+    f.box(cx, g + 0.004, z, w, 0.094, 0.008)
+  }
   // The Näfveqvarn iron urn between the two pavilions.
   const [ux, uz] = [-0.13, 16.86]
   f.use('stone', stone)
