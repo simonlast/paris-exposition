@@ -1,6 +1,6 @@
 // What of the shapes is never chosen around the entrance (around.mjs) is laid aside, so that it takes no
 // room when zipped: copies without a size, pieces whose ball is in no view, the rows of the table that place
-// those copies, and the vertices and corners of those pieces.
+// those copies, and the vertices and corners of those pieces. What stays of the last lies together.
 
 /** What the steps that choose read and write, by the names they have there. */
 export function namesOf(objects, frame) {
@@ -76,12 +76,24 @@ export function asideOf({ found, objects, whole, file }) {
     mark(table.bits, at + 3, many - 3)
   })
   for (const [i, unused] of none.entries()) table.bits[i] |= ~unused
-  const held = dots(found.held)
+  // The pieces that stay move together, four dots at a time as a piece's place is told in fours. All of
+  // them would take gigabytes of the card's memory, next to the fair itself.
+  const [wide] = objects[found.held].args[0].size
   const lies = new Uint32Array(whole(found.places).buffer)
   const own = new Uint32Array(whole(found.pieces).buffer)
-  for (let i = 0; 8 * i < own.length; i++)
-    if (has(pieces, i))
-      mark(held.bits, 4 * lies[i], own[8 * i + 7] + Math.ceil((own[8 * i + 6] & 65535) / 8))
+  const was = new Uint32Array(whole(found.held).buffer)
+  const many = (i) => own[8 * i + 7] + Math.ceil((own[8 * i + 6] & 65535) / 8)
+  const moved = new Uint32Array(lies.length)
+  const stays = Array.from({ length: own.length / 8 }, (_, i) => i).filter((i) => has(pieces, i))
+  let next = 0
+  for (const i of stays) {
+    moved[i] = next
+    next += Math.ceil(many(i) / 4)
+  }
+  const high = Math.max(1, Math.ceil((4 * next) / wide))
+  const held = { id: found.held, size: [wide, high, 1], bytes: new Uint8Array(16 * wide * high) }
+  const now = new Uint32Array(held.bytes.buffer)
+  for (const i of stays) now.set(was.subarray(16 * lies[i], 16 * lies[i] + 4 * many(i)), 16 * moved[i])
   /** Lays aside what a part of the record has too much. */
   const laid = (part, bytes) => {
     const buffer = { [found.copies]: [64, copies], [found.pieces]: [32, pieces] }[part.id]
@@ -93,11 +105,14 @@ export function asideOf({ found, objects, whole, file }) {
         if (each === 32) bytes.set(nowhere, i * each)
       }
     }
-    const picture = { [found.table]: table, [found.held]: held }[part.id]
-    if (picture && !part.mip)
+    if (part.id === found.places)
+      bytes.set(
+        new Uint8Array(moved.buffer, part.at, Math.min(bytes.length, 4 * moved.length - part.at)),
+      )
+    if (part.id === found.table && !part.mip)
       for (let i = 0; i < bytes.length / 16; i++)
-        if (!has(picture.bits, part.y * picture.wide + i)) bytes.fill(0, 16 * i, 16 * i + 16)
+        if (!has(table.bits, part.y * table.wide + i)) bytes.fill(0, 16 * i, 16 * i + 16)
     return bytes
   }
-  return { laid, placed }
+  return { laid, placed, held }
 }

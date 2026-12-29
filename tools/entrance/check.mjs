@@ -15,7 +15,7 @@ const record = recordOf(from)
 const { bytesOf, wholeOf, objects } = record
 // What is never seen from there was laid aside.
 const used = process.argv.find((a) => a.startsWith('--used='))
-const { laid = (_, bytes) => bytes } = used
+const { laid = (_, bytes) => bytes, held } = used
   ? asideOf({
       ...{ objects, whole: wholeOf, file: readFileSync(used.slice(7)) },
       found: namesOf(objects, record.frames.at(-1)).found,
@@ -32,6 +32,7 @@ for (const part of record.parts) {
 let last
 /** The same bytes in the record. */
 function was(put, many) {
+  if (put.id === held?.id) return held.bytes.subarray(put.y * put.row, put.y * put.row + many)
   const part = parts
     .get(put.id)
     .find((p) =>

@@ -96,7 +96,11 @@ const madeAnew = new Set(
     : lists.filter(([name]) => ['seen', 'work', 'rows'].includes(name)).map(([, id]) => id),
 )
 const used = process.argv.find((a) => a.startsWith('--used='))
-const { laid = (_, bytes) => bytes, placed } = used
+const {
+  laid = (_, bytes) => bytes,
+  placed,
+  held: together,
+} = used
   ? asideOf({ found: names, objects, whole: record.wholeOf, file: readFileSync(used.slice(7)) })
   : {}
 /** Only the rows of a picture, or the stretches of a buffer, in which there is anything. A new one is all nought. */
@@ -173,8 +177,29 @@ const close = () => {
   open = { puts: [], parts: [], many: 0 }
 }
 let made = 0
+/** Some rows at a time. */
+function* rowsOf({ id, size: [wide, high], bytes }) {
+  const row = 16 * wide
+  for (let y = 0; y < high; y += 256) {
+    const some = Math.min(256, high - y)
+    yield [bytes.subarray(y * row, (y + some) * row), { id, mip: 0, z: 0, y, row, size: [wide, some] }]
+  }
+}
+function add([bytes, own]) {
+  const how = writtenOf(own, bytes)
+  const packed = how ? write(bytes, how) : bytes
+  puts.push({ ...own, ...(how && { how }), in: [groups.length, open.many, packed.length] })
+  open.parts.push(packed)
+  open.puts.push([own.id, packed.length])
+  open.many += packed.length
+  if (open.many > 8e6) close()
+}
+if (together) {
+  objects[together.id].args[0].size = together.size
+  for (const one of rowsOf(together)) add(one)
+}
 for (const part of record.parts) {
-  if (!objects[part.id] || drawnAnew.has(part.id)) continue
+  if (part.id === together?.id || !objects[part.id] || drawnAnew.has(part.id)) continue
   const file = found[`${part.id} ${part.z}`]
   if (file) {
     // The steps down are made from it.
@@ -197,17 +222,10 @@ for (const part of record.parts) {
       })
       made++
     })
-  for (const [bytes, own] of squares
+  for (const one of squares
     ? mended(put, bytesOf(part), squares.mends)
-    : filled(put, laid(part, bytesOf(part)))) {
-    const how = writtenOf(own, bytes)
-    const packed = how ? write(bytes, how) : bytes
-    puts.push({ ...own, ...(how && { how }), in: [groups.length, open.many, packed.length] })
-    open.parts.push(packed)
-    open.puts.push([part.id, packed.length])
-    open.many += packed.length
-    if (open.many > 8e6) close()
-  }
+    : filled(put, laid(part, bytesOf(part))))
+    add(one)
 }
 close()
 if (placed) puts.push({ id: names.table, copies: names.copies })
