@@ -2033,7 +2033,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. A lamp post at the right stands before the tree where the photograph has none, and the trunk is too thick
 6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
 
-**Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
+**Next:** The two figures on the lawn, the one right of the door and those in the far bed are missing. The woman left of the door stands (A47983).
 
 ## A47973
 
@@ -2138,7 +2138,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The planting glows acid yellow, and a black cube lies in the bed
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
-**Next:** The five statues, two beside the door and three in the garden, are the subject of the photograph. One has been carved, but it does not look right from every side yet, so all five places are empty.
+**Next:** The paving is laid in large clean slabs. Here it looks nearly seamless and dusty.
 
 ## CNAM-II-57
 
