@@ -55,6 +55,25 @@ export function inParts(shapes: { places: Map<number, number[]>; bytes: (piece: 
     .map(({ shape, pieces }) => ({ shape, pieces }))
 }
 
+/**
+ * Puts what no list names into parts, in the order of the steps, since steps that a view needs lie in
+ * runs: parts of 12 KB have a third more than is needed, of 24 KB two thirds.
+ */
+export function inRow(pieces: number[], bytes: (piece: number) => number, most = 12e3) {
+  const parts: number[][] = []
+  let size = Infinity
+  for (const i of pieces) {
+    const own = bytes(i)
+    if (size + own > most) {
+      parts.push([])
+      size = 0
+    }
+    parts.at(-1)!.push(i)
+    size += own
+  }
+  return parts
+}
+
 /** One piece as it lies in a part. */
 export const written = (piece: Piece, pieces: Pieces, encoder: Encoder) => alone(piece, pieces, encoder)
 
@@ -77,28 +96,33 @@ export const partOf = (
 export function commonsOf(told: Told, whereOf: (mark: Mark) => number[] | undefined) {
   const parts: { file: number; from: number; size: number }[] = []
   const own = new Map<number, Map<number, [part: number, at: number, long: number]>>()
-  const all = told.shapes.flatMap(([mark, some]) => {
-    const where = whereOf(mark)
-    return where ? some.map((part) => ({ where: where[0], part })) : []
-  })
-  all.sort(({ part: a }, { part: b }) => a[0] - b[0] || a[1] - b[1])
-  for (const {
-    where,
-    part: [file, from, size, runs, long],
-  } of all) {
-    const pieces = own.get(where) ?? new Map()
-    own.set(where, pieces)
-    let at = 0,
-      n = 0
-    for (let i = 0; i < runs.length; i += 2)
-      for (let k = 0; k < runs[i + 1]; k++, n++) {
-        pieces.set(runs[i] + k, [parts.length, at, long[n]])
-        at += long[n]
-      }
-    parts.push({ file, from, size })
+  /** Further parts, whose numbers follow. Their files come after those there are. */
+  function add({ shapes }: Told) {
+    const all = shapes.flatMap(([mark, some]) => {
+      const where = whereOf(mark)
+      return where ? some.map((part) => ({ where: where[0], part })) : []
+    })
+    all.sort(({ part: a }, { part: b }) => a[0] - b[0] || a[1] - b[1])
+    for (const {
+      where,
+      part: [file, from, size, runs, long],
+    } of all) {
+      const pieces = own.get(where) ?? new Map()
+      own.set(where, pieces)
+      let at = 0,
+        n = 0
+      for (let i = 0; i < runs.length; i += 2)
+        for (let k = 0; k < runs[i + 1]; k++, n++) {
+          pieces.set(runs[i] + k, [parts.length, at, long[n]])
+          at += long[n]
+        }
+      parts.push({ file, from, size })
+    }
   }
+  add(told)
   return {
     parts,
+    add,
     /**
      * The lots of a shape for one picture after the other, each with the steps it needs. Nothing if a
      * piece of it isn't here, as in a list that is newer than the store.

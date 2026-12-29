@@ -19,7 +19,7 @@ import { join } from 'node:path'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { inParts, partOf, rough, written } from '../src/marquetry/commons.ts'
+import { inParts, inRow, partOf, rough, written } from '../src/marquetry/commons.ts'
 import { drawnOf, standing } from '../src/marquetry/drawn.ts'
 import { reader, readPieces, ready } from '../src/marquetry/file.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
@@ -37,6 +37,9 @@ export function drawnFor(pieces, steps, much) {
   const rest = all.filter((s) => !has.has(s))
   return new Set([...drawnOf(pieces, all), ...drawnOf(pieces, first), ...drawnOf(pieces, rest, first)])
 }
+
+/** All pieces but the simplest, which come with the first file. */
+const byStep = ({ begin }) => Array.from({ length: begin.at(-1) - begin[0] }, (_, i) => begin[0] + i)
 
 /** The places one behind the other, each beside the last, so that neighbours share stretches of a file. */
 function along(at) {
@@ -60,41 +63,53 @@ function along(at) {
  * `places` has for each where it is and what it needs: a shape's mark, steps, and how much each is missed.
  * `files` are the library's. Gives the paths of the list of contents and of the files.
  */
-export async function commonsFiles(library, places, files, folder) {
+export async function commonsFiles(library, places, files, folder, whole = true) {
   await Promise.all([ready, MeshoptEncoder.ready])
   const begun = Date.now()
   mkdirSync(join(folder, 'pieces'), { recursive: true })
   const number = along(places.map(({ at }) => at))
   const shapes = new Map()
+  const shapeOf = (mark, where) => {
+    const { head } = library.at(where)
+    // Two shapes can have the same head and other vertices, as two leaves of a kind do.
+    const sum = createHash('sha256')
+      .update(`form ${form} ${JSON.stringify(mark)}`)
+      .update(head)
+      .digest('hex')
+      .slice(0, 24)
+    return { mark, where, pieces: readPieces(head), sum, places: new Map() }
+  }
   for (const [n, { needs }] of places.entries())
     for (const [mark, steps, much] of needs) {
       const where = library.where(mark)
       let one = shapes.get(where[0])
-      if (!one) {
-        const { head } = library.at(where)
-        // Two shapes can have the same head and other vertices, as two leaves of a kind do.
-        const sum = createHash('sha256')
-          .update(`form ${form} ${JSON.stringify(mark)}`)
-          .update(head)
-          .digest('hex')
-          .slice(0, 24)
-        shapes.set(where[0], (one = { mark, where, pieces: readPieces(head), sum, places: new Map() }))
-      }
+      if (!one) shapes.set(where[0], (one = shapeOf(mark, where)))
       for (const i of drawnFor(one.pieces, steps, much)) {
         const by = one.places.get(i) ?? []
         one.places.set(i, by)
         by.push(number[n])
       }
     }
+  const listed = shapes.size
+  // All else of the library too, for whoever goes where nobody has made a list.
+  if (whole)
+    for (const [mark, where] of library.named()) {
+      let one = shapes.get(where[0])
+      if (!one) shapes.set(where[0], (one = shapeOf(mark, where)))
+      one.every = true
+    }
   const all = [...shapes.values()]
   for (const one of all) for (const by of one.places.values()) by.sort((a, b) => a - b)
   const fileOf = ({ sum }) => join(folder, 'pieces', `${sum}.bin`)
   const jobs = all.flatMap((one) => {
-    const wanted = [...one.places.keys()].sort((a, b) => a - b)
+    const wanted = one.every
+      ? byStep(one.pieces)
+      : [...one.places.keys()].sort((a, b) => a - b)
     if (existsSync(fileOf(one))) {
       const has = new Set(contents(fileOf(one)).map(([i]) => i))
       if (wanted.every((i) => has.has(i))) return []
-      wanted.push(...[...has].filter((i) => !one.places.has(i)))
+      const more = new Set(wanted)
+      wanted.push(...[...has].filter((i) => !more.has(i)))
       wanted.sort((a, b) => a - b)
     }
     return [{ file: fileOf(one), where: one.where, wanted }]
@@ -113,7 +128,7 @@ export async function commonsFiles(library, places, files, folder) {
     if (bodies.size > 400) bodies.delete(bodies.keys().next().value)
     return body
   }
-  const told = all.map(({ mark }) => [mark, []])
+  let told = all.map(() => [])
   const made = []
   let open = [],
     size = 0,
@@ -127,14 +142,14 @@ export async function commonsFiles(library, places, files, folder) {
     open = []
     size = 0
   }
-  for (const { shape, pieces } of parts) {
+  const write = ({ shape, pieces }) => {
     const own = pieces.map((i) => inside[shape].get(i))
     const body = bodyOf(shape)
     const packed = gzipSync(Buffer.concat(own.map(([at, long]) => body.subarray(at, at + long))), {
       level: 9,
     })
     if (size + packed.length > fileSize) close()
-    told[shape][1].push(
+    told[shape].push(
       partOf(
         made.length,
         size,
@@ -147,16 +162,36 @@ export async function commonsFiles(library, places, files, folder) {
     size += packed.length
     sum += packed.length
   }
-  close()
-  const list = gzipSync(JSON.stringify({ shapes: told }), { level: 9 })
-  const index = join(folder, `list-${createHash('sha256').update(list).digest('hex').slice(0, 20)}.bin`)
-  writeFileSync(index, list)
-  const now = new Set([index, ...made, join(folder, 'pieces')])
+  const listOf = () => {
+    close()
+    const shapes = told.flatMap((parts, n) => (parts.length ? [[all[n].mark, parts]] : []))
+    const list = gzipSync(JSON.stringify({ shapes }), { level: 9 })
+    const path = join(folder, `list-${createHash('sha256').update(list).digest('hex').slice(0, 20)}.bin`)
+    writeFileSync(path, list)
+    told = all.map(() => [])
+    console.log(
+      `commons: ${(sum / 1e6).toFixed(0)} MB in ${made.length} files by now, list ${(list.length / 1e6).toFixed(2)} MB`,
+    )
+    return path
+  }
+  for (const part of parts) write(part)
+  const index = listOf()
+  let rest
+  if (whole) {
+    for (const [shape, { pieces, places, sum: mark }] of all.entries()) {
+      const left = byStep(pieces).filter((i) => !places.has(i))
+      for (const some of inRow(left, (i) => inside[shape].get(i)[1])) write({ shape, pieces: some })
+      // Files end after certain shapes, or one that has changed would shift all that come behind it.
+      if (size > fileSize / 4 && parseInt(mark.slice(0, 2), 16) < 16) close()
+    }
+    rest = listOf()
+  }
+  const now = new Set([index, rest, ...made, join(folder, 'pieces')])
   for (const name of readdirSync(folder)) if (!now.has(join(folder, name))) rmSync(join(folder, name))
   console.log(
-    `commons: ${parts.length} parts, ${(sum / 1e6).toFixed(0)} MB in ${made.length} files, list ${(list.length / 1e6).toFixed(2)} MB, ${Math.round((Date.now() - begun) / 1000)} s`,
+    `commons: ${listed} shapes on lists, ${all.length} in all, ${(sum / 1e6).toFixed(0)} MB in ${made.length} files, ${Math.round((Date.now() - begun) / 1000)} s`,
   )
-  return { index, files: made }
+  return { index, rest, files: made }
 }
 
 /** What lies in the file of a shape: a piece, where it begins, how long it is. */
