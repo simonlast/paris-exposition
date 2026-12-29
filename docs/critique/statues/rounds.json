@@ -118,13 +118,13 @@
     }
   },
   "asie-dragon": {
-    "shape": "c58efe3c0866d9e8",
+    "shape": "a7a59abf61ebcef8",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: soft foliage without a carved edge",
-    "date": "2026-12-23",
+    "worst": "15: the square blocks of the border have lost their edges, and pale triangles float between the studs",
+    "date": "2026-12-29",
     "instead": {
-      "shape": "e07fbdb02b8025b9",
+      "shape": "c58efe3c0866d9e8",
       "bad": 3
     }
   },
