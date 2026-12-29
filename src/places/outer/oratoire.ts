@@ -45,7 +45,8 @@ export function oratoire() {
 
 // The plate shows the timber uneven: warm where the bark came off, grey where rain ran, darker at
 // the foot. A grey stain drawn from corner to corner looks like smoke on the wood.
-// The steps being grey, the logs are 1.36 times as red as green. Paint above
+// Against the plaster in the same shade the logs are 1.22 times as red and .67 times as blue as
+// green (middle of three logs and the gable, A47139), olive rather than honey. Paint above
 // .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
@@ -59,11 +60,11 @@ function aged(f: Form) {
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
     // What is darker is browner too: rests of bark, not soot.
-    const brown = 0.35 * broad + 0.35 * run + 0.5 * bark
+    const brown = 0.35 * broad + 0.4 * run + 0.62 * bark
     const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (1.26 - 0.1 * grey)
-    oak.c[3 * i + 1] *= k * (0.92 + 0.04 * grey - 0.14 * brown)
-    oak.c[3 * i + 2] *= k * (0.66 + 0.2 * grey - 0.24 * brown)
+    oak.c[3 * i] *= k * (1.18 - 0.1 * grey)
+    oak.c[3 * i + 1] *= k * (0.93 + 0.03 * grey - 0.1 * brown)
+    oak.c[3 * i + 2] *= k * (0.72 + 0.18 * grey - 0.24 * brown)
   }
 }
 
@@ -83,7 +84,7 @@ function ground(f: Form) {
     const grime = Math.max(0, 1 - (y - foot) / 0.05)
     const wide = cloud(1.3 * x + 40, 1.7 * z + 3 * y + 11),
       fine = cloud(5.1 * x + 9, 6.3 * z + 9 * y + 27)
-    const k = 0.68 + 0.5 * wide + 0.2 * fine - 0.12 * grime
+    const k = 0.58 + 0.5 * wide + 0.2 * fine - 0.12 * grime
     for (let c = 0; c < 3; c++) cement.c[3 * i + c] *= k
   }
   f.use('stone', 0x8f8674)
@@ -509,8 +510,10 @@ function porchGable(f: Form) {
     }
   }
   // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
+  // Nearly black, as on the plate, where little light comes in under the roof.
   f.board([0, 1, 0], () => {
-    f.use('oak', dark, 0.6)
+    // Matt, for the sheen of planed oak turned them pale from below.
+    f.use('mud', 0x15110c)
     const foot = beam
     const half = (slope(0) - foot) / small.fall
     f.slab(

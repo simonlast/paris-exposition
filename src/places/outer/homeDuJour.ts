@@ -1,3 +1,5 @@
+import { cloud } from './greceStain.ts'
+import { wear } from './wear.ts'
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { paper } from '../../kit/paintings.ts'
@@ -755,7 +757,7 @@ function boat(f: Form) {
   const ts = range(0, 0.999, 18)
   for (const e of [1, -1])
     for (let k = 0; k < planks; k++) {
-      f.use('wood', k ? 0xb08a54 : 0x8f4a26, f.vary(0.05))
+      f.use('oak', k ? 0x9a7443 : 0x74451f, f.vary(0.08))
       for (let i = 1; i < ts.length; i++) {
         const [s, t] = [ts[i - 1], ts[i]]
         const lap = (p: XYZ, d: number): XYZ => [p[0], p[1], p[2] + e * d]
@@ -859,7 +861,22 @@ export function homeDuJour() {
   deck(f)
   bridge(f)
   boat(f)
+  stained(f)
   return f
+}
+// The white terrace is no longer clean on the plate: grey clouds, splashes of earth at the foot of each
+// wall and under the planters, and rain that ran from the edges.
+function stained(f: Form) {
+  const step = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+  for (const finish of ['limewash', 'stone'] as const)
+    wear(f, finish, 0.16, (x, y, z, up) => {
+      const u = x * 1.13 + z * 1.37 + 40
+      const wide = step(0.42, 0.7, cloud(u * 1.6, y * 1.9 + 5))
+      const fine = step(0.5, 0.72, cloud(u * 7.3 + 29, y * 6.1 + 17))
+      const run = step(0.46, 0.7, cloud(u * 6.5 + 13, y * 0.8 + 3))
+      const wall = 1 - Math.min(1, Math.abs(up) * 1.4)
+      return 1.0 - 0.22 * wide - 0.2 * fine - 0.28 * run * wall
+    })
 }
 // Violets and pansies in the planters, more leaf than flower, and roses up the posts.
 export function homePlants() {
@@ -883,6 +900,7 @@ export function homePlants() {
         size: 0.55 + 0.25 * r(),
         height: 0.8 + 0.55 * r(),
         turn: 6.3 * r(),
+        shade: 0.35 + 0.3 * r(),
         colour: violet[i % 4],
       })),
   )
@@ -896,7 +914,7 @@ export function homePlants() {
         z,
         size: 0.46 + 0.22 * r(),
         height: 0.6 + 0.4 * r(),
-        shade: 0.6,
+        shade: 0.7 + 0.3 * r(),
         turn: 6.3 * r(),
       })),
   )
@@ -909,7 +927,7 @@ export function homePlants() {
         y: y + 0.02,
         z: z + 0.04,
         size: 0.5 + 0.3 * r(),
-        shade: 0.5,
+        shade: 0.6 + 0.35 * r(),
         turn: 6.3 * r(),
       })),
   )
@@ -928,7 +946,7 @@ export function homePlants() {
       const across = (i ? 0.2 : 0.26) * (1.25 - 0.7 * t) * (r() - 0.5) - (i ? 0 : 0.055)
       const [x, y, z] = rim(seat.r + 0.13 - 1.2 * Math.abs(across), a + across, -0.2 + (high + 0.2) * t)
       grow('ivy', [
-        { x, y, z, size: 0.3 + 0.2 * r(), shade: 0.6 * r(), turn: 0.9 * (r() - 0.5) - across },
+        { x, y, z, size: 0.3 + 0.2 * r(), shade: 0.35 + 0.5 * r(), turn: 0.9 * (r() - 0.5) - across },
       ])
     }
   })

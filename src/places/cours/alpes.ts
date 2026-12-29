@@ -1567,11 +1567,11 @@ export function alpesGarden() {
         })
       }
     // A round bush stands between the pillars of the front pair and, inferred, of the others.
-    leafyMound('ivyGreen', [x, terrace, z], [0.5, 0.52 + 0.08 * r(), 0.5], 31 * i, {
+    leafyMound('box', [x, terrace + 0.16, z], [0.42, 0.4 + 0.05 * r(), 0.42], 31 * i, {
       step: 0.075,
-      long: 0.13,
-      reach: 0.14,
-      shade: 0.55,
+      long: 0.07,
+      reach: 0.04,
+      shade: 0.6,
     })
   }
   alpesClimbers()
