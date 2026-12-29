@@ -73,6 +73,8 @@ const bare = 0.9
 // beyond `gone` too much of what one thing hid behind another would be missing.
 const worn = 0.04,
   gone = 1.2
+// Metres from one frame to the next that nobody walks or flies.
+const leap = 3
 // How much more the mirror of where somebody stood and looked counts than one of the way when one of
 // both has to go: the one that shows now, and the one from before. People turn back to what they looked
 // at, and most often to what they saw last.
@@ -574,6 +576,11 @@ export type AroundUpdate = {
   hidden: (box: T.Box3) => boolean
   /** Other work is still under way. Begin nothing new. */
   busy: boolean
+  /**
+   * The eye has just leapt here, and the shapes of the place still come. Only the pools in view get a
+   * quick mirror. A finer one follows once they are there.
+   */
+  landing?: boolean
   /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
   full?: boolean
   /**
@@ -1209,10 +1216,18 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     before = { place: new T.Vector3(), way: new T.Quaternion() },
     turned = new T.Quaternion(),
     axis = new T.Vector3()
+  // Frames that the first mirror after a leap may still take, not counting those of the landing.
+  let leapt = 0
   function follow({ position, quaternion }: T.PerspectiveCamera) {
     step.place.subVectors(position, before.place)
     step.way.copy(quaternion).multiply(before.way.invert())
-    // A leap tells nothing about the way.
+    // A leap tells nothing about the way, and no mirror from before it is of any use.
+    if (step.place.length() > leap) {
+      step.way.identity()
+      dropComing()
+      if (stood.distanceTo(position) >= gone) dropMirrors()
+      leapt = 40
+    }
     if (step.place.length() > 0.5) step.place.set(0, 0, 0)
     before.place.copy(position)
     before.way.copy(quaternion)
@@ -1307,7 +1322,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     }
     lit = light
     outdated = false
-    rested++
+    // Until the shapes are there a slow, fine mirror would have to be drawn again.
+    rested = update.landing ? Math.min(rested + 1, patience - 1) : rested + 1
     follow(eye)
     const pools = wanted
       .map((w) => w.pool)
@@ -1319,14 +1335,24 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       // One that was large enough stays so for a while, or it would come and go at the limit.
       const large = pools.filter((pool) => fills(pool, eye) > (mine.includes(pool) ? 2e-3 : 3e-3))
       dropSlow()
-      if (rested < 3) onTheWay(update, large)
+      const there = () => mirrorPart.value[0].z > 0 && strays(eye) < gone
+      // Where there is none, the quick one is finished for whoever stands as well.
+      if (rested < 3 || !there() || (update.landing && coming)) onTheWay(update, large)
       else dropComing()
-      const has = mirrorPart.value[0].z > 0 && strays(eye) < gone
+      const has = there()
+      // After a leap the plain sky shows until then, as the round picture breaks up pillars.
+      if ((has && shown.value === 1) || !large.length) leapt = 0
+      else if (leapt && !update.landing) leapt--
+      if (leapt)
+        held.forEach((own, slot) => {
+          if (own && large.includes(own.pool)) aroundUniforms.aroundFrom.value[slot].w = 0
+        })
       // Where no water is in view nothing has to fade, and what is there may serve for a moment more.
       if (pools.length) shown.value = T.MathUtils.clamp(shown.value + (has ? appears : -appears), 0, 1)
       if (!shown.value && !has) dropMirrors()
       return wanted.length > 0
     }
+    leapt = 0
     if (rested === patience && !(shown.value && mirrored.equals(seen))) {
       dropSlow()
       dropComing()
@@ -1344,6 +1370,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         }
     }
     if (slow) {
+      if (mirrorPart.value[0].z > 0 && strays(eye) < gone)
+        shown.value = Math.min(1, shown.value + appears)
       drawSlowly(update)
       return true
     }
@@ -1459,7 +1487,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
-      const { renderer, scene, eye, frustum, light, busy, hidden, plant } = update
+      const { renderer, scene, eye, frustum, light, hidden, plant } = update,
+        busy = update.busy || !!update.landing
       frame++
       const from = eye.position
       const wanted = all
@@ -1487,7 +1516,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         aroundUniforms.around.value = store?.texture ?? null
       }
       half = false
-      const resting = !busy && atRest(update, wanted)
+      const resting = !update.busy && atRest(update, wanted)
       // One thing at a time.
       if (slow) return true
       let fading = resting
@@ -1537,7 +1566,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
             if (++own.parts === whole) drawMap(renderer, slot)
           }
           return true
-        } else if (shown.w < 1) {
+        } else if (shown.w < 1 && !leapt) {
           shown.w = Math.min(1, shown.w + 0.05)
           fading ||= shown.w < 1
         }
