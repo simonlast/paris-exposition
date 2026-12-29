@@ -45,6 +45,13 @@ export function addressOfPublic(name, marks) {
   return address === `${name}?${marks[name]}` ? './' + address : address
 }
 
+/** Lays a file out there by its contents, also one that no page asks for, and gives its name. */
+export function layAway(path) {
+  const name = nameAway(path)
+  lay(path, name)
+  return name
+}
+
 function lay(from, name) {
   const to = join(apart, name)
   if (existsSync(to)) return

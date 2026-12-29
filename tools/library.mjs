@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { halfFiles } from './halfFiles.mjs'
-import { apart, nameAway } from './home.mjs'
+import { apart, layAway } from './home.mjs'
 import { firstThings } from './leanFiles.mjs'
 import { outlineFile } from './outlineFile.mjs'
 import { opening } from './packedFiles.mjs'
@@ -320,13 +320,14 @@ export function library() {
         ...names,
         ...[...lean.map(({ file }) => file), ...drawn].map((file) => join(folder, file)),
       ].map((file) => JSON.stringify(file + '?url&no-inline'))
-      // So that the next machine need not cut them again (cutBefore.mjs).
+      // So that the next machine need not cut them again (cutBefore.mjs). The page reads the first
+      // file in halves, but that machine needs it whole.
       const cuts = join(folder, 'cuts.json')
       if (process.env.SHAPES && existsSync(cuts)) {
         const told = JSON.parse(readFileSync(cuts))
         writeFileSync(
           apart + '.json',
-          JSON.stringify({ ...told, files: told.files.map((file) => nameAway(join(folder, file))) }),
+          JSON.stringify({ ...told, files: told.files.map((file) => layAway(join(folder, file))) }),
         )
       }
       const places = process.env.WITHOUT_PLACES

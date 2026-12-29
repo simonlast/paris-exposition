@@ -25,6 +25,9 @@ echo "$(wc -l < /tmp/here) files, $missing missing"
 [ "$missing" = 0 ]
 # Where each shape lies in them, for the next machine that would cut it (tools/cutBefore.mjs).
 if [ -f dist-shapes.json ]; then
+  # A list that names a file which is not there is no use: every shape would be cut again.
+  absent=$(grep -oE '[0-9a-f]{20}\.bin' dist-shapes.json | LC_ALL=C sort -u | LC_ALL=C comm -23 - /tmp/there | wc -l)
+  [ "$absent" = 0 ] || { echo "::error::The list of cut shapes names $absent files that are not there"; exit 1; }
   aws s3 cp dist-shapes.json "s3://$bucket/cuts.json" "${home[@]}" --only-show-errors \
     --content-type application/json --cache-control no-cache ||
     echo 'The list of cut shapes could not be sent. The next build cuts them again.'
