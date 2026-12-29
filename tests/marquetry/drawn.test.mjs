@@ -513,5 +513,23 @@ test('What a view asked for is not fetched again once the file of the place has 
   }
   assert.deepEqual(read, [])
   assert.ok(store.gaps())
+})
+test('Whatever is given up can be asked for again, however late the clock is looked at', async (t) => {
+  // It goes on while the queue is gone through, as a real one does.
+  let now = 0
+  t.mock.method(performance, 'now', () => (now += 0.01))
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 1400) shapes.push(await store.add(head.slice(), never))
+  for (const shape of shapes) {
+    for (const s of all) store.ask(shape, s, 9)
+    now += 3
+  }
+  for (let i = 0; i < 1000; i++) (store.load(4e6), (now += 2))
+  assert.ok(store.forgotten > 0)
+  const { asked, away, came } = store.queue()
+  const marked = shapes.reduce((sum, { state }) => sum + state.filter((v) => v === 1).length, 0)
+  assert.equal(marked, asked + away + came, 'steps that say they come and are on no list')
   store.reader = undefined
 })

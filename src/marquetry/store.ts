@@ -1362,7 +1362,9 @@ export function storeOf(
     // tenth finer takes a fifth more room at the most.
     else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
-    const nobody = ({ call, at }: Asked) => calls - call > patience && performance.now() - at > patient
+    // By one look at the clock: whatever leaves the queue has to be forgotten, or nobody can ask for it again.
+    const now = performance.now()
+    const nobody = ({ call, at }: Asked) => calls - call > patience && now - at > patient
     const old = asked.filter(nobody)
     if (old.length) {
       asked = asked.filter((one) => !nobody(one))
