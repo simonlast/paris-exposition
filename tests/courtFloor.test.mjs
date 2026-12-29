@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { courtBorder } from '../src/places/south/courtPaving.ts'
+import { bay, square, tile } from '../src/places/south/courtTiles.ts'
 import { pool } from '../src/places/south/court.ts'
 import { yard } from '../src/places/south/courtSites.ts'
 
@@ -60,4 +61,26 @@ test('Court · one cannot look through the inner walls of the corner basins', ()
     assert(round.length >= 8, name)
     for (const w of round) assert(w.out[0] * (x - w.x) + w.out[2] * (z - w.z) > 0, name)
   }
+})
+
+test('Court · the tiles of the walk close at the corners, and the border has a tooth on every other tile', () => {
+  const middles = (g) => {
+    const p = g.getAttribute('position'),
+      out = []
+    for (let i = 0; i < p.count; i += 4)
+      out.push([(p.getX(i) + p.getX(i + 1)) / 2, (p.getZ(i) + p.getZ(i + 2)) / 2])
+    return out
+  }
+  const south = middles(bay(false, true, 0)).map(([x, z]) => [x + 111 * tile, z])
+  // The corner's own square starts where the last tiles before it end.
+  const reach = Math.max(...south.map(([x]) => x)) + tile / 2,
+    start = yard.half - Math.max(...middles(square()).map(([x]) => x)) - tile / 2
+  assert.ok(Math.abs(reach - start) < 0.02, `${reach} against ${start}`)
+  // Where the south walk lies over the edge of the east one, only one of them has tiles.
+  const east = middles(bay(false, true, 1)).filter(
+    ([x, z]) => x + 111 * tile > yard.half - 63 * tile + 0.1 && z > 54 * tile,
+  )
+  assert.equal(east.length, 0)
+  // Rows end at the steps.
+  assert.ok(Math.abs(63 * tile - (yard.half - yard.steps[3])) < 0.01)
 })

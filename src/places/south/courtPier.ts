@@ -10,7 +10,9 @@ import { yard } from './courtSites.ts'
 
 const stone = 0xfaf8f3,
   low = 0xece8e1,
-  joint = 0xb5a78f
+  joint = 0xb5a78f,
+  // Below the ledge the piers are of the same tan stone as the wall under the paintings (A46173S).
+  tan = 0xcbc3b4
 const { floor } = yard
 // Half the width of a pier, and the heights of its base and of the slab on its head.
 const side = 0.956,
@@ -64,6 +66,9 @@ const carved = (x: number, y: number) => {
     99
   )
 }
+const lit = new T.Color(0xdcd6cb),
+  deep = new T.Color(0xa99e8d),
+  shade = new T.Color()
 function lining() {
   const [w, y, t, topped] = opening
   const line: [number, number][] = [
@@ -80,7 +85,7 @@ function lining() {
       1,
       1,
       (u, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, u ? 0.01 : front],
-      () => low,
+      (_, __, z) => (z > 0.1 ? low : 0xbdb3a3),
     )
   })
 }
@@ -93,8 +98,11 @@ export function pier() {
     if (e < 0.105) return front - 0.014
     if (e < 0.135) return front - 0.002
     if (e < 0.155) return front - 0.018
-    // Hardly raised: in A46179S the carving shows as a breath of tone, no more.
-    return front - 0.017 + 0.011 * carved(x, y)
+    // Low, yet clear in the side light of A47170. Beside the moulding of the niche it runs out into a flat margin,
+    // or the shadow of the moulding would be ragged.
+    return (
+      front - 0.018 + 0.016 * T.MathUtils.lerp(0.5, carved(x, y), ease(0.012, 0.04, beyond(x, y, outer)))
+    )
   }
   const nx = 2 * Math.round((side / cell[0]) * 17),
     ny = Math.round(((head - base) / cell[1]) * 27)
@@ -110,7 +118,7 @@ export function pier() {
       const e = edge(x, y)
       if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xdfd8ca : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xefeae1 : k < 0.6 ? 0xf5f1eb : stone
+      return k < 0.3 ? 0xe8e2d7 : k < 0.6 ? 0xf2ede5 : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.
@@ -128,8 +136,14 @@ export function pier() {
     face,
     band(opening, inner, 0.02, front + 0.012, stone),
     band(inner, outer, front - 0.05, front + 0.002, low),
-    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd2ccc2),
-    slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, low),
+    // The back, in soft shade along the cheeks and under the head (A46173S).
+    sheet(
+      14,
+      40,
+      (u, v) => [(u - 0.5) * 0.7, base + 3.2 * v, 0.02],
+      (x, y) => shade.lerpColors(lit, deep, ease(-0.17, 0.01, beyond(x, y, opening))).getHex(),
+    ),
+    slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, tan),
     slab(0, head, front / 2, 2 * side + 0.06, 0.13, front + 0.08, stone),
     slab(0, head + 0.13, 0.14, 2 * side, 0.8, 0.28, stone),
     // The body behind the carving, and a fillet up either side of the pier.
@@ -137,7 +151,7 @@ export function pier() {
       slab(s * 0.63, base, 0.16, 0.65, head - base, 0.31, low),
       slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe9e2d6),
       slab(s * 1.02, base, 0.13, 0.055, 4.4, 0.3, stone),
-      slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, low),
+      slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, tan),
     ]),
     // Cheeks and head of the niche, 36 cm deep. A47125S shows its left side and its head in
     // shade and the back in light.
@@ -179,7 +193,8 @@ export function dado(w: number) {
     [0.276, floor, low],
   )
   // The stone is tan beside the plaster, with brown clouds that grow toward the foot, runs of rust
-  // under the arms of the rail and fine upright joints (A46179S). The place of each cloud is ours.
+  // under the arms of the rail and fine upright joints (A46179S), all of it faint in A47171. The place of each
+  // cloud is ours.
   const arms = [-1.083, 1.083, 0.11 - w / 2, w / 2 - 0.11]
   const wave = (x: number, y: number) =>
     Math.sin(x * 2.3 + 1.6 * Math.sin(y * 3.1)) * Math.sin(y * 4.7 + 1.3 * Math.sin(x * 1.7)) +
@@ -195,8 +210,8 @@ export function dado(w: number) {
       if (fall > -0.03) rust = Math.max(rust, ease(0.09 + 0.1 * fall, 0, off) * ease(0.75, 0, fall))
     }
     const foot = ease(floor + 0.12, floor, y),
-      dark = 1 - (z < 0.09 ? 0 : 0.4 + 0.22 * cloud + 0.22 * rust + 0.14 * foot),
-      warm = 1 - (z < 0.09 ? 0 : 0.09 + 0.1 * cloud + 0.17 * rust + 0.03 * foot)
+      dark = 1 - (z < 0.09 ? 0 : 0.36 + 0.1 * cloud + 0.13 * rust + 0.1 * foot),
+      warm = 1 - (z < 0.09 ? 0 : 0.08 + 0.05 * cloud + 0.11 * rust + 0.03 * foot)
     const c = new T.Color(tone)
     return c.setRGB(c.r * dark, c.g * dark * (0.4 + 0.6 * warm), c.b * dark * warm * warm).getHex()
   }
