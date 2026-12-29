@@ -18,6 +18,10 @@ export interface Switches {
   impatient?: boolean
   /** What the sun asked for first waits at its rank, also if the eye misses it more. Before the scene opens. */
   unraised?: boolean
+  /** What most places need does not come first of all that comes ahead (larder.ts). */
+  unstocked?: boolean
+  /** A flight or leap goes to a place of which nobody has told what it needs. */
+  unlisted?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

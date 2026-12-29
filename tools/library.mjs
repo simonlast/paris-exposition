@@ -169,7 +169,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const roughShade = ""\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const outlines = ""\nexport const pictures = []\nexport const places = []\nexport const stock = ""'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -293,6 +293,10 @@ export function library() {
                 : '',
           ])
           .join('') +
+        (places.stock
+          ? `import stock from ${JSON.stringify(places.stock + '?url&no-inline')}\n`
+          : 'const stock = ""\n') +
+        'export { stock }\n' +
         `export const places = [${places.map(({ at, steps, url }, i) => `[${at}, p${i}${steps || url ? `, s${i}` : ''}]`)}]\n` +
         `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
