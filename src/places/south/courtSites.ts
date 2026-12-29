@@ -137,7 +137,10 @@ export const solids: Record<string, Solid[]> = {
       ...front.pairs.map((x) => F.at(s * x, front.columnZ, 0.5, 0.5)),
       ...[4.9, 15.3].map((x) => F.at(s * x, 523, 3.1, 7.7)),
       ...both.flatMap((t) => [
-        Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4),
+        // The north-east doorway is open.
+        ...(s > 0 && t < 0
+          ? []
+          : [Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4)]),
         Y.at(s * 4.3, yard.centre + t * yard.hedge, 6.4, 0.85),
         // Shorter than the hedge, so the gateways leave room for A47122S and A47125S.
         Y.at(s * yard.hedge, yard.centre + t * 4.74, 0.85, 5.76),

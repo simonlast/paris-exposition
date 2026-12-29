@@ -1423,8 +1423,10 @@ function corners() {
         bearing = t > 0 ? (s > 0 ? 135 : 225) : s > 0 ? 45 : 315
       group(axis + s * m, 0, yard.centre + t * m, bearing, () => {
         const w = yard.cut * Math.SQRT2
-        box(0, yard.floor, 0.1, w, 5.4 - yard.floor, 0.2, 0x2b2622)
         box(0, 5.1, 0.25, w, 1.3, 0.3, shade)
+        // The camera of A46173S stood in the one at the north-east, so that one was open.
+        if (s > 0 && t < 0) return
+        box(0, yard.floor, 0.1, w, 5.4 - yard.floor, 0.2, 0x2b2622)
         box(0, yard.floor, 0.26, 0.34, 5.1 - yard.floor, 0.24, 0x322c27)
         for (const q of both) {
           for (let i = 0; i < 9; i++)
