@@ -171,7 +171,7 @@ export function eastLight(
 // chevrons, paler, with a stud at every end. The knot in the oval is too small to read and stays plain.
 export function westDoor(f: Form) {
   const [l, r, b, t, head] = [-0.68, 0.68, floor, 3.3, 2.6]
-  const [frame, boards, leaf, line] = [0x7b838c, 0x868d95, 0x4a5162, 0x7d8798]
+  const [frame, boards, leaf, line] = [0x7b838c, 0x868d95, 0x525a6c, 0x949eae]
   f.use('plaster', frame)
   for (const x of [l + 0.03, r - 0.03]) f.box(x, b, -0.2, 0.06, t - b, 0.1, 0.006)
   f.box(0, head, -0.2, r - l, 0.07, 0.1, 0.006)
@@ -235,8 +235,8 @@ export function westDoor(f: Form) {
     f.use('plaster', line)
     const [cx, bend, turn] = [0.3, up(0.79), 0.125]
     for (const [r, wide] of [
-      [turn, 0.011],
-      [turn - 0.05, 0.008],
+      [turn, 0.017],
+      [turn - 0.05, 0.012],
     ]) {
       const arc = Array.from({ length: 13 }, (_, i) => {
         const a = Math.PI * (1 - i / 12)
@@ -244,24 +244,24 @@ export function westDoor(f: Form) {
       })
       ridge([at(cx - r, up(0.62)), ...arc, at(cx + r, up(0.7)), at(cx + r * 0.72, up(0.51))], wide)
     }
-    ridge([at(0.075, up(0.5)), at(0.075, up(0.94))], 0.009)
-    ridge([at(0.125, up(0.5)), at(0.125, up(0.82))], 0.007)
+    ridge([at(0.075, up(0.5)), at(0.075, up(0.94))], 0.014)
+    ridge([at(0.125, up(0.5)), at(0.125, up(0.82))], 0.011)
     const [x, y] = [0.275, up(0.343)]
     const ring = (r: number) =>
       Array.from({ length: 33 }, (_, i) =>
         at(x + r * Math.cos((i * Math.PI) / 16), y + r * Math.sin((i * Math.PI) / 16)),
       )
-    ridge(ring(0.215), 0.011)
-    ridge(ring(0.18), 0.007)
+    ridge(ring(0.215), 0.018)
+    ridge(ring(0.165), 0.012)
     // The boss swells a little within its ring.
     f.use('plaster', leaf, 1.12)
     const dome = (r: number, a: number): XYZ => {
-      const lift = 0.004 + 0.018 * (1 - (r / 0.17) ** 2)
+      const lift = 0.004 + 0.018 * (1 - (r / 0.15) ** 2)
       return [middle + s * x + r * Math.cos(a), y + r * Math.sin(a), face + lift]
     }
     for (let k = 0; k < 4; k++)
       for (let i = 0; i < 24; i++) {
-        const [r0, r1] = [(k * 0.17) / 4, ((k + 1) * 0.17) / 4]
+        const [r0, r1] = [(k * 0.15) / 4, ((k + 1) * 0.15) / 4]
         const [a0, a1] = [(i * Math.PI) / 12, ((i + 1) * Math.PI) / 12]
         if (k) f.quad(dome(r0, a0), dome(r1, a0), dome(r1, a1), dome(r0, a1))
         else f.tri(dome(0, 0), dome(r1, a0), dome(r1, a1))

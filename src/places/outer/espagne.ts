@@ -874,14 +874,15 @@ function arcade(f: Form, x: number, s: 1 | -1, glazed: number[]) {
     for (const x of at) {
       f.at(x, 0, -0.08, 0, () => rail(f, 0.28, low + 0.1, 0, 5))
       if (glazed === blues) continue
-      // Trough for plants with a tiled lip that slopes out under each arch.
+      // Trough for plants with a tiled lip that slopes out under each arch, a hand and a half below the
+      // feet of the columns (plate II-75, RP-F-2012-96-156).
       f.use('stucco', white, 0.97)
       f.box(x, low - 0.02, 0.36, 0.74, 0.16, 0.26, 0.02)
-      f.at(x, low - 0.05, 0.47, 0, () => {
+      f.at(x, low - 0.3, 0.5, 0, () => {
         f.use('plaster', 0x2b2d2a)
         f.quad([-0.4, -0.02, 0], [0.4, -0.02, 0], [0.4, -0.17, 0.33], [-0.4, -0.17, 0.33])
       })
-      f.at(x, low - 0.2, 0.8, 0, () => pantiles(f, 0.4, 0.43, () => 0.36))
+      f.at(x, low - 0.45, 0.83, 0, () => pantiles(f, 0.4, 0.43, () => 0.36))
     }
     if (glazed !== blues) for (const x of [1.32, -1.32]) urn(f, x, low, x * e > 0 ? 0.1 : 0.12, 0.92)
   })

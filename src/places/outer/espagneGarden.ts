@@ -31,8 +31,8 @@ const hydrangeas = [
   [10.2, -1.5, 0.45, 0.36],
   [1.2, -11.9, 0.45, 0.42],
   // In flower at the corner of the west wall, at the end of the hedge (plate II-75).
-  [-7.95, -1.25, 0.42, 0.5],
-  [-7.9, -0.55, 0.42, 0.46],
+  [-8.2, -1.5, 0.46, 0.52],
+  [-8.2, -0.8, 0.46, 0.48],
 ] as const
 const broad = [0x35502d, 0x45653a, 0x587a48, 0x6d8d58]
 export function furniture(f: Form) {
@@ -64,6 +64,19 @@ export function furniture(f: Form) {
         whites,
       )
     }
+    // By the west wall they cover the side to the lawn as well (plate II-75, A45634S).
+    if (x === -8.2)
+      for (let i = 0; i < 34; i++) {
+        const a = Math.PI * (0.55 + 0.9 * ((i * 0.618034) % 1)),
+          up = (i * 0.7548777) % 1,
+          out = r * (1.42 - 0.62 * up ** 2)
+        bloom(
+          f,
+          [x + out * Math.cos(a), 0.14 + 0.92 * h * up, z + out * Math.sin(a)],
+          0.05 + 0.025 * f.random(),
+          whites,
+        )
+      }
   }
 }
 
@@ -82,8 +95,6 @@ function kerb(f: Form, [x0, z0]: P, [x1, z1]: P) {
 // Clipped hedges against the walls, and the low scrolls of box in the grass.
 function hedges(f: Form) {
   for (const [x, z, rx, rz, h] of [
-    [-8.35, -9.0, 0.5, 1.0, 0.5],
-    [-8.3, -3.0, 0.5, 1.35, 0.48],
     [-7.6, 0.75, 0.9, 0.45, 0.42],
     [-2.9, 0.35, 0.7, 0.42, 0.5],
     [3.0, 0.35, 0.75, 0.42, 0.5],
@@ -107,8 +118,7 @@ function hedges(f: Form) {
   // A low bed of broad leaves along the west wing and round its corner, a clipped cube
   // by the young tree, and the same planting west of the steps (RP-F-2012-96-156).
   for (const [x, z, rx, rz, h] of [
-    [-8.05, -0.9, 0.6, 0.8, 0.34],
-    [-8.1, 0.1, 0.6, 0.6, 0.34],
+    [-8.1, 0.15, 0.6, 0.5, 0.34],
     [-7.5, 0.65, 0.95, 0.55, 0.32],
     [-3.6, 1.0, 1.25, 0.55, 0.36],
   ])
@@ -426,7 +436,7 @@ function clippedBows() {
       return [cx + q * Math.cos(a), cz + q * Math.sin(a)]
     })
   const curls = [
-    [-10.4, -2.2],
+    [-9.9, -1.25],
     [-6.2, 2.2],
   ].flatMap(([x, z]) =>
     [-1, 1].flatMap((s) => [
@@ -534,15 +544,16 @@ export function espagneGarden() {
   // Dark climbers up both sides of the openings on the west terrace, thickest at the one by the
   // front (plate II-75; thin still in RP-F-2012-96-156).
   for (const [z, thick, high] of [
-    [-0.93, 0.95, 2.1],
-    [-1.9, 0.6, 1.1],
+    [-0.93, 0.9, 1.75],
+    [-1.9, 0.5, 0.75],
   ])
-    group(-7.12, 0, z, -90, () => {
-      climber(-0.32, 5.3, 0, 0.36, high, thick)
-      climber(0.34, 5.3, 0, 0.34, 0.8 * high, thick)
+    group(-6.67, 0, z, -90, () => {
+      climber(-0.34, 5.3, 0, 0.3, high, thick)
+      climber(0.34, 5.3, 0, 0.3, 0.9 * high, thick)
     })
   // Clipped along the foot of the west wall, from the steps to the flowers (plate II-75).
-  privetHedge(-half - 0.3, -4.55, -1.75, 0.42, 0.5)
+  privetHedge(-half - 0.3, -4.55, -1.95, 0.42, 0.5)
+  privetHedge(-half - 0.3, -10.1, -8.1, 0.42, 0.5)
   for (const [x, z, r, y] of bays)
     shorn(
       x,
@@ -581,8 +592,12 @@ export function espagneGarden() {
       [-10, 4.0],
       [-12.6, 3.0],
       [-13.2, 0],
-      [-13.0, -4.2],
-      [-12, -4.7],
+      // Along the gravel before the side door, and a strip under the hedge (plate II-75).
+      [-12.9, -2.6],
+      [-10.7, -2.45],
+      [-9.1, -2.55],
+      [-8.85, -3.0],
+      [-8.8, -4.7],
       [-half - 0.1, -4.7],
     ],
     flat,
@@ -590,8 +605,16 @@ export function espagneGarden() {
   grassPlot(
     'espagne-north-west',
     [
+      // It swells out before the door, round the bronze animal, with gravel between it and the steps.
       [-half - 0.1, -8.1],
-      [-12, -8.1],
+      [-8.85, -8.0],
+      [-8.9, -6.2],
+      [-9.3, -5.3],
+      [-10.1, -4.85],
+      [-11, -4.8],
+      [-11.6, -5.2],
+      [-11.85, -6.6],
+      [-12.1, -8.1],
       [-12.8, -9],
       [-12.6, -12.6],
       [-6, -13],
