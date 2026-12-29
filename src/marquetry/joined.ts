@@ -2945,9 +2945,12 @@ export function* joining(
             if (rough > leapt * seen) roughAt = frames
             // Whoever has just come down looks about, so there it is the same as in motion.
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
-            const least = 2 + 2 * eager
-            const long = even ? Math.min(1.75 * part, budget.left(inTime, least) / 2) : 1.75 * part
-            store?.load(even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part, long)
+            const pace = probe?.untimed ? 1 : budget.pace()
+            const least = (2 + 2 * eager) * pace
+            const usual = 1.75 * part * pace
+            const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
+            const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
+            store?.load(bytes * pace, long)
             if (rough > leapt * seen || comes) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
