@@ -173,7 +173,7 @@ export function lensOf({ objects, frame, runs, data, held }) {
   const all = blocksOf(objects, frame).map((block) => ({
     ...block,
     fields: block.fields.flatMap((field) => {
-      if (!/^(mat[34]|vec[34]|array<vec4)/.test(field.type)) return []
+      if (!/^(mat[34]|vec[34]|array<vec4)/.test(field.type) && field.name !== 'slope') return []
       const at = block.at + field.at
       const { bytes, place } = lying(block.buffer, at, field.size, block.step)
       if (!bytes || bytes.length < field.size) return []
@@ -214,6 +214,8 @@ export function lensOf({ objects, frame, runs, data, held }) {
     const ours = own
       ? like(own.is, view)
       : fields.some((f) => f.type.startsWith('mat4') && like(f.is, lens))
+    // What the chooser asks for this eye, not for the sun or a mirror.
+    const ofEye = like(fields.find((f) => f.name === 'eye')?.is ?? [], is('at'), 1e-5)
     for (const { name, type, place, more, is: was } of fields) {
       let kind
       if (name === 'past') kind = was.some((x) => x) && 'past'
@@ -222,8 +224,10 @@ export function lensOf({ objects, frame, runs, data, held }) {
         if (!kind && name === 'modelViewMatrix' && ours) kind = 'stands'
       } else if (type.startsWith('mat3x3')) kind = name === 'normalMatrix' && ours && 'turns'
       // They may be wider than the view, to serve while one turns (src/marquetry/serves.ts).
-      else if (name === 'sides')
-        kind = like(fields.find((f) => f.name === 'eye')?.is ?? [], is('at'), 1e-5) && 'sides'
+      else if (name === 'slope') kind = ofEye && 'slope'
+      else if (name === 'sides') kind = ofEye && 'sides'
+      else if (type.startsWith('vec4') && /^(lens|pastLens)$/.test(name))
+        kind = like(was, is('across')) && 'across'
       else if (type.startsWith('vec3') && like(was, is('at'), 1e-5)) kind = 'at'
       else if (type.startsWith('vec') && (name === 'sun' || (name === 'direction' && ours))) kind = 'way'
       if (!kind && /^mat4|^array/.test(type)) others.set(name, (others.get(name) ?? 0) + 1)
@@ -232,7 +236,7 @@ export function lensOf({ objects, frame, runs, data, held }) {
           kind,
           ...place,
           ...(more && { more }),
-          ...(['stands', 'turns', 'way'].includes(kind) && { was }),
+          ...(['stands', 'turns', 'way', 'slope'].includes(kind) && { was }),
         })
     }
   }

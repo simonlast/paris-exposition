@@ -1,7 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import { outlook } from '../loading/outlook'
+import { firstSight } from '../loading/firstSight.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
@@ -634,10 +634,15 @@ canvas.addEventListener('webglcontextlost', () => {
 // Whoever wants to go further waits for the scene.
 const round = called
   ? undefined
-  : outlook(entrance, open, (x, z) => {
-      Object.assign(view, { x, z })
-      dirty = true
-    })
+  : firstSight(
+      entrance,
+      open,
+      (x, z) => {
+        Object.assign(view, { x, z })
+        dirty = true
+      },
+      probe?.entrance,
+    )
 // The head of the page holds back what the scene is built from until these pictures hang.
 void Promise.resolve(round?.near).then(() => globalThis.hung?.())
 const looking = () => screen === 'explore' && !matched

@@ -1,0 +1,91 @@
+import { entrance, move } from '../../app/flight.ts'
+import { eyeLevel, rad, type View } from '../../world/model.ts'
+import type { Answer, Order } from '../outlook.worker.ts'
+import { play } from './play.ts'
+import { eyeAt } from './stand.ts'
+
+// The ready-made entrance in front of the page while that puts the fair together: one looks about and
+// walks in it. It has an own line of work, so the page may be as busy as it likes.
+
+export type Hello = { canvas: OffscreenCanvas; url: string; files: string }
+const page = self as unknown as { postMessage(what: Answer): void }
+/** So far from where one starts it has all that is to be seen (tools/entrance/around.mjs). */
+const reach = 10
+
+let wanted: Exclude<Order, { canvas: unknown }> | undefined
+let begun = false
+onmessage = ({ data }: MessageEvent<Hello | Order>) => {
+  if (!('canvas' in data)) wanted = data
+  else if (!begun) {
+    begun = true
+    show(data as Hello).catch((error: unknown) => {
+      console.warn('No entrance made ready', error)
+      page.postMessage('failed')
+    })
+  }
+}
+
+async function show({ canvas, url, files }: Hello) {
+  const { card, device, told } = await play(canvas, {
+    url: (name) => url + name,
+    files: (name) => files + name,
+  })
+  void device.lost.then(() => page.postMessage('failed'))
+  const view: View = { ...entrance }
+  const speed = [0, 0]
+  let now: { yaw: number; pitch: number } | undefined
+  let last = 0
+  let said = ''
+  // The card still works at that many pictures.
+  let busy = 0
+  function walk(seconds: number, yaw: number, [ahead, right]: [number, number]) {
+    const ease = 1 - Math.exp(-seconds / 0.09)
+    const a = yaw * rad
+    speed[0] += (Math.sin(a) * ahead + Math.cos(a) * right - speed[0]) * ease
+    speed[1] += (Math.sin(a) * right - Math.cos(a) * ahead - speed[1]) * ease
+    if (Math.hypot(...speed) < 0.01) return
+    const { x, z } = view
+    move(view, speed[0] * seconds, speed[1] * seconds)
+    const wide = Math.hypot(view.x - entrance.x, view.z - entrance.z) > reach
+    if (wide) Object.assign(view, { x, z })
+    const text = [view.x.toFixed(3), view.z.toFixed(3), wide].join()
+    if (text !== said) page.postMessage({ eye: [view.x, eyeLevel(view), view.z], wide })
+    said = text
+  }
+  const step = (time: number) => {
+    requestAnimationFrame(step)
+    if (!wanted || busy > 1) return
+    now ??= { yaw: wanted.yaw, pitch: wanted.pitch }
+    const seconds = Math.min(0.1, (time - last) / 1000)
+    last = time
+    // The page tells of a movement late and in leaps. This follows it evenly. Beside the scene, which
+    // shows by now, it must not lag.
+    const share = wanted.eye ? 1 : 1 - Math.exp(-seconds / 0.045)
+    now.yaw += (wanted.yaw - now.yaw) * share
+    now.pitch += (wanted.pitch - now.pitch) * share
+    let at: [number, number, number]
+    if (wanted.eye) {
+      at = [...wanted.eye]
+      // Once it leads, it goes on from there.
+      Object.assign(view, { x: at[0], z: at[2] })
+    } else {
+      walk(seconds, now.yaw, wanted.go)
+      at = [view.x, eyeLevel(view), view.z]
+    }
+    // The canvas keeps its size and is stretched over the window, whose shape the lens has.
+    const lens = Array.from(told.lens.eye.lens)
+    lens[5] = 1 / Math.tan((wanted.fov / 2) * rad)
+    lens[0] = (lens[5] * wanted.height) / wanted.width
+    card.draw(eyeAt(at, -now.yaw * rad, now.pitch * rad, lens))
+    busy++
+    void device.queue.onSubmittedWorkDone().then(() => busy--)
+    if (!shown && ++drawn > 2) {
+      shown = true
+      void device.queue.onSubmittedWorkDone().then(() => page.postMessage('ready'))
+    }
+  }
+  // The first pictures don't know yet what hides what.
+  let drawn = 0
+  let shown = false
+  requestAnimationFrame(step)
+}

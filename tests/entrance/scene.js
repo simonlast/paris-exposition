@@ -61,7 +61,9 @@ const draw = () => {
   joined.done()
 }
 /** Stands somewhere, waits until nothing changes there, and tells the eye. */
-window.at = async (x, y, z, yaw, pitch) => {
+window.at = async (x, y, z, yaw, pitch, wide = 50) => {
+  camera.fov = wide
+  camera.updateProjectionMatrix()
   camera.position.set(x, y, z)
   camera.rotation.set(pitch, yaw, 0, 'YXZ')
   camera.updateMatrixWorld()

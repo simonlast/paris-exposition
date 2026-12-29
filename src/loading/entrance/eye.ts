@@ -12,6 +12,10 @@ export const kinds = [
   ...(['stands', 'turns', 'way'] as const),
   /** Where the eye is, and the six sides of what it sees. */
   ...(['at', 'sides'] as const),
+  /** How wide the lens is and where its middle lies, as the chooser asks for it. */
+  'across',
+  /** What a dot is wide in a metre's distance. */
+  'slope',
 ] as const
 export type Kind = (typeof kinds)[number]
 /**
@@ -81,10 +85,12 @@ export function seenBy(eye: Eye, first: Eye, before: Eye = eye) {
     past: before.view,
     at: world.subarray(12, 15),
     sides: sides(clip),
+    across: [eye.lens[0], eye.lens[5], eye.lens[8], eye.lens[9]],
   }
   return (kind: Kind, was: number[] = []): ArrayLike<number> => {
     if (kind === 'stands') return times(turn, was)
     if (kind === 'way') return [...turned(was[0], was[1], was[2]), ...was.slice(3)]
+    if (kind === 'slope') return [(was[0] * first.lens[5]) / eye.lens[5]]
     // Three columns of three, each with a number more that nobody reads.
     if (kind === 'turns')
       return [0, 4, 8].flatMap((c) => [...turned(was[c], was[c + 1], was[c + 2]), was[c + 3] ?? 0])

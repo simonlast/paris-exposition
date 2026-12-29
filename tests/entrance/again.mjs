@@ -27,6 +27,8 @@ const eyes = [
   [-2, 1.2, 6, -0.4, -0.05],
   [3, 0.7, 4, 0.8, 0.05],
   [0, 5, 9, 0, -0.5],
+  // Through a wider lens.
+  [-1, 1, 5, 0.3, 0, 65],
 ]
 let failed = 0
 // From below, as `sheet` takes them.

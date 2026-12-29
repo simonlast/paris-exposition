@@ -84,6 +84,8 @@ export interface Switches {
   listsFrom?: number
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
+  /** Where the files of a ready-made entrance lie (src/loading/entrance). */
+  entrance?: string
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).

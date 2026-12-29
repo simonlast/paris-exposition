@@ -1,0 +1,47 @@
+import type { View } from '../world/model.ts'
+import { readyMade } from './entrance/beside.ts'
+import { outlook } from './outlook.ts'
+
+/**
+ * What hangs in front until the scene is there: pictures all round, and once it has come the ready-made
+ * entrance from the files at `home`, in which one can go further.
+ */
+export function firstSight(
+  from: View,
+  ready: () => void,
+  went: (x: number, z: number) => void,
+  home?: string,
+) {
+  const pictures = outlook(from, ready, went)
+  if (!pictures || !home) return pictures
+  let stands = false
+  const made = readyMade(
+    home,
+    () => {
+      stands = true
+      made.follows(false)
+      ready()
+      pictures.leave(
+        () => seen,
+        () => lens,
+      )
+    },
+    went,
+  )
+  made.follows(true)
+  let seen = from
+  let lens = 55
+  return {
+    near: pictures.near,
+    look(view: View | undefined, fov: number, go: [number, number] = [0, 0]) {
+      if (view) [seen, lens] = [view, fov]
+      made.look(view, fov, go)
+      if (!stands) pictures.look(view, fov, go)
+    },
+    walks: () => (stands && made.shows() ? made.walks() : pictures.walks()),
+    leave(view?: () => View, fov?: () => number) {
+      made.leave(view, fov)
+      if (!stands) pictures.leave(view, fov)
+    },
+  }
+}

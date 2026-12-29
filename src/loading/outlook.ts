@@ -8,48 +8,48 @@ import { eyeLevel, type View } from '../world/model'
  * first steps, until the scene itself is there and shows the same. Nothing where the pictures were
  * not made. `went` hears where a step has led.
  */
-export function outlook(from: View, ready: () => void, went: (x: number, z: number) => void) {
-  if (!small || typeof OffscreenCanvas === 'undefined' || !('gpu' in navigator)) return
+/**
+ * A canvas in front of the scene that a worker draws on until the scene is there. `ready` hears that it
+ * shows something, `went` where one has gone in it.
+ */
+export function inFront(
+  id: string,
+  worker: Worker,
+  hello: (canvas: OffscreenCanvas) => object,
+  ready: () => void,
+  went: (x: number, z: number) => void,
+) {
   const canvas = document.createElement('canvas')
-  canvas.id = 'outlook'
+  canvas.id = id
   canvas.style.cssText =
     'position:fixed;width:100%;height:100%;pointer-events:none;transition:opacity .2s linear'
-  const worker = new Worker(new URL('./outlook.worker.ts', import.meta.url), { type: 'module' })
-  const say = (order: Order, hand: Transferable[] = []) => worker.postMessage(order, hand)
-  const whole = (url: string) => new URL(url, document.baseURI).href
   let come = () => {}
   const near = new Promise<void>((done) => (come = done))
+  let gone = false
   const end = () => {
+    gone = true
     worker.terminate()
     canvas.remove()
     come()
   }
   worker.onerror = end
   let wide = false,
-    leads = true
+    leads = true,
+    shows = false
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-    if (data === 'ready') return (come(), ready())
-    if (data === 'failed') return end()
-    if (!leads) return
-    wide = data.wide
-    went(data.eye[0], data.eye[2])
+    if (data === 'ready') {
+      shows = true
+      come()
+      ready()
+    } else if (data === 'failed') end()
+    else if (leads) {
+      wide = data.wide
+      went(data.eye[0], data.eye[2])
+    }
   }
   document.querySelector('#view')!.after(canvas)
   const own = canvas.transferControlToOffscreen()
-  say(
-    {
-      canvas: own,
-      faces: faces.map(whole),
-      small: whole(small),
-      yaw: from.yaw,
-      way: way && {
-        ...way,
-        far: whole(way.far),
-        steps: way.steps.map((step) => ({ ...step, sight: whole(step.sight), far: whole(step.far) })),
-      },
-    },
-    [own],
-  )
+  worker.postMessage(hello(own), [own])
   let told = ''
   /**
    * Look that way, as the scene would with this lens, and go ahead or to the right by so many
@@ -66,15 +66,18 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
       ...(leads ? {} : { eye: [view.x, eyeLevel(view), view.z] }),
     }
     const text = JSON.stringify(order)
-    if (text !== told) say(order)
+    if (text !== told) worker.postMessage(order)
     told = text
   }
   return {
     look,
-    /** Once the first pictures hang, or never will. Until then little else should be on the line. */
+    /** Once it shows something, or never will. Until then little else should be on the line. */
     near,
-    /** Whether one can go on in it, or has come to the end of what the pictures show. */
-    walks: () => !!way && !wide,
+    shows: () => shows && !gone,
+    /** Goes where the page goes, or leads again from there. */
+    follows: (on: boolean) => (leads = !on),
+    /** Whether one has come to the end of what it can show. */
+    ends: () => wide,
     /** Give way to the scene, which stands behind it by now, and follow it while fading. */
     leave(view?: () => View, fov?: () => number) {
       leads = false
@@ -88,4 +91,23 @@ export function outlook(from: View, ready: () => void, went: (x: number, z: numb
       follow()
     },
   }
+}
+
+export function outlook(from: View, ready: () => void, went: (x: number, z: number) => void) {
+  if (!small || typeof OffscreenCanvas === 'undefined' || !('gpu' in navigator)) return
+  const worker = new Worker(new URL('./outlook.worker.ts', import.meta.url), { type: 'module' })
+  const whole = (url: string) => new URL(url, document.baseURI).href
+  const hello = (canvas: OffscreenCanvas): Order => ({
+    canvas,
+    faces: faces.map(whole),
+    small: whole(small),
+    yaw: from.yaw,
+    way: way && {
+      ...way,
+      far: whole(way.far),
+      steps: way.steps.map((step) => ({ ...step, sight: whole(step.sight), far: whole(step.far) })),
+    },
+  })
+  const pictures = inFront('outlook', worker, hello, ready, went)
+  return { ...pictures, walks: () => !!way && !pictures.ends() }
 }
