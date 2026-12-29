@@ -5,6 +5,7 @@
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
+import { merge } from './merge.mjs'
 const { chromium } = await import('playwright').catch(() => createRequire('/tmp/w/steps/package.json')('playwright'))
 const option = (n, or) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? or
 const soft = process.argv.includes('--soft'), rounds = +option('rounds', 2)
@@ -27,10 +28,10 @@ const empty = (code, what) => { for (const [n, t] of split(code)) if (what.test(
 const headOnly = (code) => {
   const all = split(code), main = [...all].find(([n]) => n.startsWith('joined_main'))
   if (!main) return code
-  const [, t] = main, i = t.indexOf('geometryPosition_n0 = ')
+  const [, t] = main, s = t.indexOf('softGot_n0 = '), g = t.indexOf('geometryPosition_n0 = '), i = s > 0 && s < g ? s : g
   if (i < 0 || !/specularColor/.test(code)) return code
   const has = (v) => new RegExp(`var ${v}:`).test(t), at = t.lastIndexOf('\n', i)
-  const soft = has('softGot_n0') ? ' + softGot_n0.xyz' : '', flat = has('nonPerturbedNormal_n0') ? ' + nonPerturbedNormal_n0' : ''
+  const soft = '', flat = has('nonPerturbedNormal_n0') ? ' + nonPerturbedNormal_n0' : ''
   const F90 = /specularF90_?/.exec(code)?.[0]
   code = code.replace(t, () => t.slice(0, at) + `\n    pc_fragColor = vec4<f32>(normal_n0${flat}${soft} + diffuseColor_n0.xyz + totalEmissiveRadiance_n0 + ${/var<private> eyeOffset/.test(code) ? 'eyeOffset' : 'vViewPosition'} + material_n0.specularColor, material_n0.roughness${F90 ? ' + material_n0.' + F90 : ''});\n    return;\n}`)
   for (let gone = true; gone; ) { gone = false; for (const [n, body] of split(code)) if (n !== 'main' && code.split(n + '(').length === 2) { code = code.replace(body, ''); gone = true } }
@@ -47,10 +48,28 @@ const salted = (code, salt) => {
 }
 const paints = (p) => (O[p].args[0].fragment?.targets ?? []).some((t) => t?.format === 'rg11b10ufloat') && textOf(O[p].args[0].fragment).length > 30000
 const bodies = new Map()
+/** The finishes in so many programs, each with the light once, and all that is not a finish as it is. */
+function joinedJob(kind, salt) {
+  const into = +/\d+/.exec(kind)[0], list = pipes.filter(paints), can = [], others = []
+  const physical = (p) => { const c = textOf(O[p].args[0].fragment); return headOnly(c) !== c && /fn main\([^]*?\) -> @location\(0\) vec4<f32> \{/.test(c) }
+  const seen = new Map()
+  for (const p of list) if (physical(p)) { const id = O[p].args[0].fragment.module.$; if (!seen.has(id)) { seen.set(id, p); can.push(p) } } else others.push(p)
+  can.sort((a, b) => headOnly(textOf(O[b].args[0].fragment)).length - headOnly(textOf(O[a].args[0].fragment)).length)
+  // The longest go to whichever has least, so that all are about as long.
+  const groups = Array.from({ length: into }, () => ({ kB: 0, of: [] }))
+  for (const p of can) { const g = groups.sort((a, b) => a.kB - b.kB)[0]; g.of.push(p); g.kB += headOnly(textOf(O[p].args[0].fragment)).length / 1000 }
+  const light = [...can].sort((a, b) => textOf(O[a].args[0].fragment).length - textOf(O[b].args[0].fragment).length).at(can.length >> 1)
+  const texts = groups.map(({ of }) => merge(of.map((p) => headOnly(textOf(O[p].args[0].fragment))), textOf(O[light].args[0].fragment), [...of, light].map((p) => O[p].args[0].fragment.constants), soft ? 11 : 99))
+  if (!joinedJob.said?.has(kind)) { (joinedJob.said ??= new Set()).add(kind); console.log(`${can.length} finishes in ${into} programs, ${others.length} others as they are; kB ${texts.map((t) => (t.code.length / 1000) | 0)}; pictures ${texts.map((t) => t.pictures)}; varyings ${texts.map((t) => t.varyings)}`) }
+  const rest = kind.startsWith('only') ? [] : [...pipes.filter((p) => !paints(p)), ...others]
+  const base = JSON.parse(job('all', salt, rest))
+  return JSON.stringify({ ...base, merged: texts.map((t) => t.code.replace('  var o = vec4<f32>();', `  var o = vec4<f32>();\n  if (i.p.x == ${-123456 - salt}f) { discard; }`)) })
+}
 /** What to make: the text of each module, and the ways to draw. */
-function job(kind, salt) {
+function job(kind, salt, these) {
+  if (/join/.test(kind)) return joinedJob(kind, salt)
   const bySize = pipes.filter(paints).sort((a, b) => textOf(O[a].args[0].fragment).length - textOf(O[b].args[0].fragment).length)
-  const list = /^each/.test(kind) ? bySize.filter((_, i) => i % 6 === 0) : kind === 'one' ? pipes.filter(paints).sort((a, b) => used.get(b) - used.get(a)).slice(0, 1) : kind === 'outlines' ? pipes.filter((p) => !paints(p)) : kind === 'paint' ? pipes.filter(paints) : pipes
+  const list = these ? these : /^each/.test(kind) ? bySize.filter((_, i) => i % 6 === 0) : kind === 'one' ? pipes.filter(paints).sort((a, b) => used.get(b) - used.get(a)).slice(0, 1) : kind === 'outlines' ? pipes.filter((p) => !paints(p)) : kind === 'paint' ? pipes.filter(paints) : pipes
   const heads = /heads/.test(kind), whole = kind === 'heads' && O[pipes.filter(paints).sort((a, b) => textOf(O[a].args[0].fragment).length - textOf(O[b].args[0].fragment).length)[60]].args[0].fragment.module.$
   const what = /light/.test(kind) ? names.light : names[kind], modules = {}, need = {}
   const plain = (v) => { if (v && typeof v === 'object') { if ('$' in v) see(v.$); else Object.values(v).forEach(plain) } }
@@ -78,7 +97,7 @@ async function time(kind, own = ++salt) {
   page.setDefaultTimeout(600000)
   await page.goto(base)
   const r = await page.evaluate(async (soft) => {
-    const { need, list, limits: L, features, beside } = await (await fetch('/job')).json()
+    const { need, list, limits: L, features, beside, merged = [] } = await (await fetch('/job')).json()
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), limits = {}
     for (const k in L) if (adapter.limits[k] !== undefined && !/Subgroup/i.test(k)) limits[k] = soft ? (/^min/.test(k) ? Math.max : Math.min)(L[k], adapter.limits[k]) : L[k]
     const d = await adapter.requestDevice({ requiredFeatures: features.filter((f) => adapter.features.has(f)), requiredLimits: limits })
@@ -87,9 +106,9 @@ async function time(kind, own = ++salt) {
     const O = new Map()
     const live = (v) => { if (v === null || typeof v !== 'object') return v; if ('$' in v) return get(v.$); if (Array.isArray(v)) return v.map(live); const o = {}; for (const k in v) o[k] = live(v[k]); return o }
     const get = (id) => { if (O.has(id)) return O.get(id); const e = need[id], o = (e.by ? get(e.by) : d)[e.how](...(e.args ?? []).map(live)); O.set(id, o); return o }
-    const s = performance.now(), each = [], left = [...list]
-    const work = async () => { for (let id; (id = left.shift()) !== undefined; ) { const e = need[id]; try { await d[e.how + 'Async'](...e.args.map(live)) } catch (x) { errors.push(String(x.message).slice(0, 300)) } each.push(performance.now() - s) } }
-    await Promise.all(Array.from({ length: Math.min(beside, list.length) }, work))
+    const s = performance.now(), each = [], left = [...merged.map((code) => ({ code })), ...list]
+    const work = async () => { for (let id; (id = left.shift()) !== undefined; ) { const e = need[id]; try { if (id.code) { const module = d.createShaderModule({ code: id.code }); await d.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'placed' }, fragment: { module, entryPoint: 'painted', targets: [{ format: 'rg11b10ufloat' }] }, primitive: { cullMode: 'back' }, multisample: { count: 4 }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater-equal' } }) } else await d[e.how + 'Async'](...e.args.map(live)) } catch (x) { errors.push(String(x.message).slice(0, 300)) } each.push(performance.now() - s) } }
+    await Promise.all(Array.from({ length: Math.min(beside, left.length) }, work))
     return { each, errors }
   }, soft)
   await browser.close()
@@ -99,7 +118,7 @@ async function time(kind, own = ++salt) {
   return own
 }
 console.log('programs that paint:', pipes.filter(paints).length, 'of', pipes.length, 'ways to draw; functions in 40 or more of them:', shared.size)
-const kinds = option('only')?.split(',') ?? ['all', 'outlines', 'paint', 'rooms', 'sun', 'bounce', 'air', 'light', 'heads', 'four', 'one']
+const kinds = option('only')?.split(',') ?? ['all', 'outlines', 'paint', 'rooms', 'sun', 'bounce', 'air', 'light', 'heads', 'joined8', 'joined16', 'four', 'one']
 for (let i = 0; i < rounds; i++) for (const k of i % 2 ? [...kinds].reverse() : kinds) await time(k)
 if (!option('only')) { console.log('the same again, known to macOS:'); await time('all', await time('all')) }
 server.close()
