@@ -188,6 +188,7 @@ untouched.needsUpdate = true
 // down them (A47154, A47195), nor down a new bronze (A45593S). Old stone and marble keep theirs.
 const unrained = new Set<Stuff>([
   'limestone',
+  'warmStone',
   'coated',
   'terracotta',
   'staff',

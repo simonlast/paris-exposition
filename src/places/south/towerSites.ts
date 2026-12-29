@@ -125,10 +125,10 @@ export const decorators = {
     [5.52, 2.95, 2.85, 3],
     [5.52, 14.45, 2.85, 3],
   ],
-  // x, z, width, height, depth and foot. Two stand by the door.
+  // x, z, width, height, depth and foot. Two stand by the door, sized on A47983 and A47966S together.
   plinths: [
-    [-2.45, 0.42, 0.52, 0.83, 0.52, 0.05],
-    [2.55, 0.42, 0.52, 0.86, 0.52, 0.05],
+    [-2.62, 0.27, 0.456, 0.69, 0.456, 0.05],
+    [2.52, 0.3, 0.456, 0.72, 0.456, 0.05],
     [-4.06, 6.79, 0.44, 0.5, 0.44, 0.14],
     [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
     [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
@@ -144,6 +144,7 @@ export const decorators = {
   figures: [
     {
       cast: 'court-garland',
+      stuff: 'greystone' as const,
       x: -4.127,
       z: 10.995,
       foot: 0.14,
@@ -154,6 +155,18 @@ export const decorators = {
         [0, -0.05, 1.1, 0.349],
         [-0.175, 0.137, 0.713, 0.175],
       ],
+    },
+    // The woman left of the door, on the first plinth above.
+    {
+      cast: 'court-door-woman',
+      stuff: 'warmStone' as const,
+      x: -2.62,
+      z: 0.27,
+      foot: 0.05,
+      height: 0.69,
+      scale: 1.01,
+      facing: 0,
+      blocks: [],
     },
   ],
   // Low wire fences along the lawns, with the bay in the western one.

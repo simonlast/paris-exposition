@@ -123,6 +123,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.85,
   },
+  // The woman left of the door of class 7: tan beside her plinth, both in the shade (A47983).
+  warmStone: {
+    colour: 0xaa9d88,
+    bloom: 0xbeb3a0,
+    hollow: 0x6b5c4a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
+  },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
     colour: 0xc6c2ba,
@@ -616,6 +625,7 @@ export type Site = {
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 // The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
+  'court-door-woman',
   'bernard-round-left',
   'bernard-round-middle',
   'bernard-round-right',
@@ -1281,10 +1291,10 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, stuff, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
-    stuff: 'greystone',
+    stuff,
     x: middle + x,
     y: foot + height,
     z: north + z,

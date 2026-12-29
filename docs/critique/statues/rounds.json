@@ -646,6 +646,35 @@
       "bad": 3.5
     }
   },
+  "court-door-woman": {
+    "shape": "4a0567f3fed04aa2",
+    "excepted": "4a0567f3fed04aa2",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "first critic, 29 December, on a version before: the vine like melted coral, soft body planes, a generic face under a grooved cap of hair, hand melting into the bundle. Called clearly better than an empty plinth. Vine, planes and hair are mended since and not judged again",
+    "date": "2026-12-29",
+    "human": true,
+    "ratios": {
+      "plate": "A47983 for the head, A47966S for its width",
+      "head": [
+        12.5,
+        13.1
+      ],
+      "headWidth": [
+        11.8,
+        11.9
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
   "court-elephant": {
     "shape": "c836b4aeee6151f6",
     "verdict": "pass",
