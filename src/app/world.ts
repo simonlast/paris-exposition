@@ -1625,14 +1625,15 @@ export async function world(
     seenFrom = ''
   /**
    * Whoever comes to a stand gets all that they see at once, down to the last leaf, and not step by step.
-   * Where a list tells that beforehand it has nearly all, and the card asks for the rest.
+   * Where a list tells that beforehand it comes first, and this is for what it lacks: shapes that have changed
+   * since, and the blades of a lawn, which are laid anew around whoever stands there.
    */
   async function seeWhole(v: View, here: string) {
     if (!shared || !library || !joined || looking || seenFrom === here || pictures < 3 || !isOpen) return
     if ((awaited && !awaited.there) || !(joined.told()?.missed || probe?.seenThrough)) return
-    if (nearest(knownPlaces, v)) return
     looking = true
     try {
+      if (nearest(knownPlaces, v)) await library.free()
       const list = here === last ? await joined.foresee() : undefined
       if (here !== last || !list) return
       seenFrom = here

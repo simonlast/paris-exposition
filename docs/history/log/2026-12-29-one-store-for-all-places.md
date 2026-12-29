@@ -92,3 +92,13 @@ In Chromium on four cores that also play the server, 100 Mbit/s, 120 MB laid in,
 | ----------- | ------- | ---------- |
 | Moser       | 8.5 s   | 3.0 to 3.7 |
 | the pool    | 9.4 s   | 3.8        |
+
+## The third times: what a list of a place can't hold
+
+whole-4 on the Mac mini: at Moser 8 % of the shapes in view were wrong after 2 s, 27 % the live way, but the last of them came after 13.8 s, not 7.5. The pool is right after .1 s. Stills show what comes late: the blades of the lawn, stubs until 8 s.
+
+**Why.** Blades are laid anew around whoever stands there (`src/plants/lawns.ts`). `foreseen.ts` read the places of copies from the shared table and passed over everything that travels, and it did not look at all where a place has a list.
+
+**Now** it takes the places of such a set from the set itself (`rowsIn`), and carried things from where they are just then. Where a list is known it waits until that is in and then asks for what the list lacks. In a small scene with a set that is laid once the page stands, it names 30 of its 40 steps in front of the eye and none behind it; before, it named nothing.
+
+**Not done:** letting every step that is plainly wrong go beside the pieces of the place. The sun's map and mirrors name thousands of those, which is what made whole-2 slow.

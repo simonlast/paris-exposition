@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { deepen, foreseen, seer } from '../../src/marquetry/foreseen.ts'
+import { deepen, foreseen, rowsIn, seer } from '../../src/marquetry/foreseen.ts'
 import { atOnce } from '../../src/marquetry/turns.ts'
 
 const camera = new T.PerspectiveCamera(60, 1, 0.1, 500)
@@ -61,4 +61,19 @@ test('a view needs the steps that it misses, sees, and that belong to things tha
   assert.deepEqual(needs([[0, 16, 1, 1]], { shown: [1] }), [], 'not drawn')
   const [[, , much]] = atOnce(foreseen([[shape, [[0, 16, 1, 0]]]], data, eye))
   assert.ok(Math.abs(much[0] - 0.5 / (1e-3 * (Math.hypot(5, 20) - 1))) < 0.01)
+})
+
+test('copies that are laid anew around a visitor are found where their set has them', () => {
+  const shape = { steps: Float32Array.of(0, 0, 0, 1, 0.5) }
+  const set = new T.InstancedMesh(new T.BufferGeometry(), undefined, 3)
+  set.setMatrixAt(0, new T.Matrix4().makeRotationY(1).setPosition(0, 0, 20))
+  set.setMatrixAt(1, new T.Matrix4().makeRotationY(2).setPosition(-5, 1, -20))
+  const own = rowsIn(set.instanceMatrix.array, 2)
+  const m = set.instanceMatrix.array.slice(16, 32)
+  assert.deepEqual([...own.slice(12, 16)], [m[0], m[4], m[8], m[12]])
+  assert.deepEqual([own[15], own[19], own[23]], [-5, 1, -20])
+  const eye = { sides, eye: [0, 0, 0], slope: 1e-3 }
+  const needs = (many) => atOnce(foreseen([[shape, [[0, 12, many, 0, own]]]], [], eye)).length
+  assert.equal(needs(1), 0, 'the one behind the eye')
+  assert.equal(needs(2), 1)
 })

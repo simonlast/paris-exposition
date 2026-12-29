@@ -73,8 +73,19 @@ export function seer({ view: m, projection: p, size, levels }: Depths) {
   }
 }
 
-/** Copies of a shape in a table of places: where the first begins, how far apart they are, how many, and of which thing. */
-export type Rows = [from: number, step: number, many: number, item: number][]
+/**
+ * Copies of a shape in a table of places: where the first begins, how far apart they are, how many, and of which
+ * thing. Those that are laid anew around a visitor have a table of their own.
+ */
+export type Rows = [from: number, step: number, many: number, item: number, own?: ArrayLike<number>][]
+/** The places of a set as such a table has them: its matrices lie by columns. */
+export function rowsIn(matrices: ArrayLike<number>, many: number) {
+  const rows = new Float32Array(12 * many)
+  for (let n = 0; n < many; n++)
+    for (let row = 0; row < 3; row++)
+      for (let k = 0; k < 4; k++) rows[12 * n + 4 * row + k] = matrices[16 * n + 4 * k + row]
+  return rows
+}
 export type Eye = {
   /** The four or more sides of what is in view, each a direction and a distance. */
   sides: ArrayLike<number>
@@ -89,7 +100,7 @@ export type Eye = {
 /** For each shape the steps that this eye needs, there or not, and how many times rougher than it may be all is without. */
 export function* foreseen(
   stood: Iterable<[Shape, Rows]>,
-  data: ArrayLike<number>,
+  table: ArrayLike<number>,
   { sides, eye: [ex, ey, ez], slope, shown, sees }: Eye,
 ): Turns<[shape: Shape, steps: number[], much: number[]][]> {
   const all: [Shape, number[], number[]][] = []
@@ -115,7 +126,7 @@ export function* foreseen(
         if (sides[i] * x + sides[i + 1] * y + sides[i + 2] * z + sides[i + 3] < -r) return false
       return true
     }
-    for (const [from, step, copies, item] of rows) {
+    for (const [from, step, copies, item, data = table] of rows) {
       if (shown && !((shown[item >> 5] >> (item & 31)) & 1)) continue
       for (let c = 0, k = from; c < copies; c++, k += step) {
         if (!(++n & 1023)) yield

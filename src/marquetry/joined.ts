@@ -19,7 +19,7 @@ import {
 } from './aim.ts'
 import { chooserOf, soft, type Chooser, type Still } from './chooser.ts'
 import type { Listed as Needed } from './commons.ts'
-import { depthsOf, foreseen, seer, type Rows } from './foreseen.ts'
+import { depthsOf, foreseen, rowsIn, seer, type Rows } from './foreseen.ts'
 import type { Balls, Card } from './gl.ts'
 import { layerOf, packUp } from './packed.ts'
 import { runsOf, toldMuch } from './places.ts'
@@ -3120,14 +3120,37 @@ export function* joining(
         .planes.flatMap(({ normal, constant }) => [...normal.toArray(), constant])
       const eye = new T.Vector3().setFromMatrixPosition(view.invert()).toArray()
       const data = (table.value as T.DataTexture).image.data as Float32Array
+      // What is carried, or laid anew around the visitor like the blades of a lawn, is where it is just now.
+      const near = [...travellers].flatMap(
+        ([{ held, gone, refill, carried }, { thing }]): [Shape, Rows][] => {
+          if (!held || gone) return []
+          const { instanceMatrix, count } = refill?.set ?? { instanceMatrix: undefined, count: 1 }
+          const places = instanceMatrix?.array ?? carried!.world.elements
+          return count ? [[held, [[0, 12, count, thing, rowsIn(places, count)]]]] : []
+        },
+      )
       const found = await inTurns(
-        foreseen(rowsOf, data, { sides, eye, slope, shown: bits, sees: depths && seer(depths) }),
+        foreseen([...rowsOf, ...near], data, {
+          sides,
+          eye,
+          slope,
+          shown: bits,
+          sees: depths && seer(depths),
+        }),
         4,
       )
-      return found.flatMap(([{ source, state }, steps, much]): Needed => {
+      // The same shape may stand in several groups, and a list has it once.
+      const lacks = new Map<number, Map<number, number>>()
+      for (const [{ source, state }, steps, much] of found) {
         const where = source.where?.[0]
-        if (where === undefined || !source.cut || steps.every((s) => state[s] === 2)) return []
-        return [[where, runsOf(steps), toldMuch(much.map((by) => by / soft))]]
+        if (where === undefined || !source.cut || steps.every((s) => state[s] === 2)) continue
+        const all = lacks.get(where) ?? new Map<number, number>()
+        lacks.set(where, all)
+        steps.forEach((s, i) => all.set(s, Math.max(all.get(s) ?? 0, much[i])))
+      }
+      return [...lacks].map(([where, all]) => {
+        const steps = [...all.keys()].sort((a, b) => a - b)
+        return [where, runsOf(steps), toldMuch(steps.map((s) => all.get(s)! / soft))]
       })
     },
     /** Takes in the outlines of the whole scene as their file comes. */
