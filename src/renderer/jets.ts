@@ -345,7 +345,7 @@ const splashMaterial = (shared: Shared) =>
       // Its place in the picture ends softly, or a square shows where the melting takes from outside.
       vec2 in_=fract(vec2(vShown.x*${(long / cell).toFixed(3)},(vShown.y-${((heart + stray) / tall).toFixed(5)})*${(tall / cell).toFixed(3)}));
       vec2 edge=smoothstep(vec2(0.),vec2(.16,.1),min(in_,1.-in_));
-      wet=texture2D(jetWater,vShown.xy,.9*(vShown.z-1.)).xyz*min(1.,vJet.x)*mix(1.,edge.x*edge.y,min(1.,vShown.z-1.));
+      wet=texture(jetWater,vShown.xy,.9*(vShown.z-1.)).xyz*min(1.,vJet.x)*mix(1.,edge.x*edge.y,min(1.,vShown.z-1.));
       wet.z*=(.7+.3*vShown.z)*vShown.w;
     }
     else{
