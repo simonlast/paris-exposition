@@ -788,7 +788,7 @@ export const villageCourt = {
   z: -63.4,
   bearing: -5.54,
   from: [-62, -13],
-  to: [68, 27],
+  to: [90, 40],
 } as const
 
 // Courts of loose gravel, raked or fresh, whose chips show one by one: middle and half size, along
