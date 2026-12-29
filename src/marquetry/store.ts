@@ -1444,7 +1444,12 @@ export function storeOf(
     }
     // To ask for something takes no time, so it never waits for what is being laid in. Only what is at
     // hand already goes to the card right here.
-    while (goes() && !full && !over()) full = !fetch(asked.pop()!)
+    while (goes() && !full && !over()) {
+      const next = asked.pop()!
+      // The file of a place may have brought it while it waited, and then its gaps can wait as well.
+      if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
+      else full = !fetch(next)
+    }
     // What was asked for and the files of whole places share the time.
     if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
     const filed = store.sent
