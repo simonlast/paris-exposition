@@ -8,14 +8,20 @@ import { lime } from './egliseShell.ts'
 // The entrance: a hood of half-round tiles, a ceiling of glazed ware with three pale ovals,
 // the gold panel with the verse, and the step. All from A47901SX and A47902S. The angels and
 // the splayed walls are casts, and the letters are in src/kit/signs/eglise.ts.
-const blue = 0x46588f
-const gold = 0x8d7d58
+const blue = 0x34457c
+const gold = 0x6f6248
 // The tiles of the hood had lime washed over them: paler and greyer than the roofs.
 const bleached = [0xb3a698, 0xa89a8b, 0xbdb0a2, 0x9f9183]
 export function entrance(f: Form) {
   hood(f)
   ceiling(f)
   lintel(f)
+  // Outside the casts the glaze runs on over the corner of the wall, in one plain strip.
+  f.use('glaze', blue, 0.8)
+  for (const s of [-1, 1]) f.box(s * 1.873, 0, -0.02, 0.094, porch.head, 0.05, 0.006)
+  // Worn threshold between the porch and the nave.
+  f.use('stone', 0x6f665a, 0.8)
+  f.box(0, 0, -1.56, 1.8, floor + 0.012, 0.16, 0.006)
   panelsBeside(f)
   step(f)
 }
@@ -24,7 +30,7 @@ function hood(f: Form) {
   const { foot, head, out } = lift
   const half = 1.985
   // A board of grey render hangs from the hood across the whole opening.
-  f.use('plaster', 0x8a918f)
+  f.use('plaster', 0x6f7777)
   f.box(0, foot, out - 0.035, 2 * half - 0.1, head - foot, 0.05, 0.004)
   f.use('plaster', 0x7d827c, 0.8)
   f.quad(
@@ -86,7 +92,7 @@ function tile(f: Form, x: number, y: number, way: number, pitch: number) {
 }
 // The plan of the splayed opening at the head of the walls.
 const splay: P[] = [
-  [-1.85, 0],
+  [-1.92, 0],
   [-1.56, 0],
   [-1.6, -0.34],
   [-1.2, -0.81],
@@ -99,11 +105,11 @@ function ceiling(f: Form) {
   const ovals = [-0.87, 0, 0.87].map((x) => ellipse(x, -0.45, 0.39, 0.3))
   const rims = [-0.87, 0, 0.87].map((x) => ellipse(x, -0.45, 0.425, 0.345))
   const under = (pts: P[], h: number, holes: P[][] = []) => lay(f, pts, h, holes)
-  f.use('glaze', 0x6d5b4a, 0.82)
+  f.use('glaze', 0x5a4b3e, 0.7)
   under(
     [
-      [-1.87, 0.12],
-      [1.87, 0.12],
+      [-1.93, 0.12],
+      [1.93, 0.12],
       [1.62, -0.36],
       [1.2, -0.84],
       [-1.2, -0.84],
@@ -240,9 +246,14 @@ function lintel(f: Form) {
   f.use('wood', 0x3a3228, 0.9)
   f.box(0, 2.628, face - 0.05, 1.8, 0.034, 0.1, 0.004)
   f.use('glaze', blue)
-  f.box(0, 2.58, (face + back) / 2, 1.8, 0.05, face - back + 0.02, 0.012)
+  f.box(0, 2.592, face - 0.02, 1.8, 0.036, 0.06, 0.008)
+  // A pale fillet closes it below, and all behind is dark (A47901SX).
+  f.use('plaster', 0xb9b3a4)
+  f.box(0, 2.578, face - 0.022, 1.8, 0.014, 0.05, 0.003)
+  f.use('wood', 0x2b251e, 0.9)
+  f.box(0, 2.582, (face - 0.05 + back) / 2, 1.8, 0.05, face - 0.05 - back, 0.004)
   // Frame of the door.
-  f.use('wood', 0x54442f)
+  f.use('wood', 0x342b20)
   for (const s of [-1, 1]) f.box(s * 0.875, floor, back - 0.03, 0.05, 2.58 - floor, 0.09, 0.004)
   f.box(0, 2.53, back - 0.03, 1.8, 0.05, 0.09, 0.004)
 }
@@ -272,7 +283,7 @@ function panelsBeside(f: Form) {
 }
 function step(f: Form) {
   // One long step of cement with rounded ends, then the worn floor of the porch.
-  const [w, d, h] = [2.2, 0.72, 0.004]
+  const [w, d, h] = [1.92, 0.72, 0.004]
   const front: P[] = [[w - 0.12, 0]]
   for (let i = 0; i <= 6; i++) {
     const a = (i * Math.PI) / 12

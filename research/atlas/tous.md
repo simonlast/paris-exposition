@@ -28,7 +28,7 @@ The street side was solved from A47987S, A47995 and a postcard together, in the 
 | Tall windows | 1.23 to 1.31 wide, 4.46 to 5.87 |
 | Slits | 0.47 wide, 1.85 high, each 0.36 above the last |
 
-The glazed figures are flat layers. Laid flat, A47987S and A47995 show level surfaces that meet the wall in a crisp edge, a dark line where a blouse ends, and heads without eyes, nose or mouth. So the panels have none. The wall is a sandy grey, near 0.35 in linear light.
+The glazed figures are flat layers. Laid flat, A47987S and A47995 show level surfaces that meet the wall in a crisp edge, a dark line where a blouse ends, and heads without eyes, nose or mouth. So the panels have none. The wall is a sandy grey, near 0.35 in linear light. The river side is a golden ochre: in A47106S it was measured against the lime of the church tower beside it.
 
 ## Makers
 

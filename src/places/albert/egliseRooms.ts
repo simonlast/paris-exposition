@@ -3,7 +3,7 @@ import type { P } from '../outer/alsace.ts'
 import { cut, plate, worn } from '../outer/espagneTile.ts'
 import { bay, chapel, floor, inner, pews, porch, sanctuary, table, vault } from './eglisePlan.ts'
 import { bayLights, facing, lights } from './egliseShell.ts'
-import { choirThings, chapelThings, pew } from './egliseFittings.ts'
+import { choirThings, chapelThings, closed, pew } from './egliseFittings.ts'
 
 // Inside the village church. The choir is measured on plate CNAM-II-25, the paintings are
 // hung by src/places/albert/egliseArt.ts. The nave follows plate IX in plan. Its two nested arches
@@ -22,6 +22,7 @@ export function rooms(f: Form) {
   sanctuaryWalls(f)
   doorway(f)
   for (const p of pews) pew(f, p)
+  closed(f)
   choirThings(f)
   chapelThings(f)
 }

@@ -1,7 +1,8 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
-import { coping, genoise, ridgeTiles, tileRoof } from './provenceRoofs.ts'
+import { chequer, chequers, towerWindow } from './provenceArms.ts'
+import { coping, eaveLamps, genoise, gutter, ridgeTiles, tileRoof } from './provenceRoofs.ts'
 import { crookedStems, jarAt, ledgePots, vineStems } from './provenceGarden.ts'
 import { provenceHearth } from './provenceHearth.ts'
 
@@ -18,7 +19,8 @@ export const green = 0x6a837d
 const shutter = 0x587565
 const flag = 0x9d978c
 const timber = 0x5b4a3b
-const downpipe = 0xa08c79
+const downpipe = 0xc4b6a4
+const elbow = 0x7d5a47
 // Under the deep eave the boards are nearly black in A46192S, a quarter of the shaded stone below them.
 const sooty = 0x3a3029
 const { floor, court, range, hearth, passage, gallery, mas, well } = provence
@@ -1055,11 +1057,12 @@ function window(f: Form, x: number, y0: number, y1: number, half: number, opened
   if (!opened) return
   for (const s of [-1, 1]) {
     const c = x + s * (half * 1.5 + 0.03)
+    // A frame round one sunk panel, as the scans of A45671S and A45647S show.
+    const [foot, high] = [y0 - 0.04, y1 - y0 + 0.08]
     f.use('wood', shutter, f.vary(0.05))
-    f.box(c, y0 - 0.04, 0.035, half, y1 - y0 + 0.08, 0.034, 0.004)
-    f.use('wood', shutter, 0.86)
-    for (const t of [0.14, 0.86])
-      f.box(c, y0 + (y1 - y0) * t - 0.05, 0.062, half - 0.05, 0.09, 0.024, 0.004)
+    f.box(c, foot, 0.028, half, high, 0.02, 0.003)
+    for (const q of [-1, 1]) f.box(c + q * (half / 2 - 0.03), foot, 0.043, 0.06, high, 0.022, 0.004)
+    for (const h of [foot, foot + high - 0.07]) f.box(c, h, 0.043, half - 0.12, 0.07, 0.022, 0.004)
     f.use('metal', 0x3a3d3a)
     for (const t of [0.14, 0.86])
       f.box(x + s * (half + 0.02), y0 + (y1 - y0) * t - 0.02, 0.06, 0.05, 0.04, 0.03)
@@ -1093,7 +1096,9 @@ function house(f: Form) {
     // Half of the second arch is closed by a parapet.
     slab(f, wash, square(-mas.parapet, -arches[1][0] + 0.02, 0, porch.sill), -0.35, 0.35)
     for (const [z, h] of upper) window(f, -z, 5.28, 6.46, h)
-    f.at(0, eave, 0, 0, () => genoise(f, 0, -north, 2))
+    f.at(0, eave, 0, 0, () => genoise(f, 0, -north, 2, sooted))
+    eaveLamps(f, 0.2, -north - 0.2, eave - 0.25, 0.07)
+    f.at(0, eave, 0.24, 0, () => gutter(f, -0.18, -north + 0.18))
     rails(f)
     trellis(f)
   })
@@ -1150,22 +1155,28 @@ function house(f: Form) {
   )
   f.use('plaster', 0xcdbfae)
   f.quad([porch.back, 4.15, 0], [porch.back, 4.15, north], [east, 4.15, north], [east, 4.15, 0])
-  for (const z of [-11.15, -12.95]) {
-    f.use('tile', 0xa9765a)
+  for (const z of mas.bays) {
+    const { sill, floor } = porch
+    // What carries the pots is hidden by the parapet: a plain post, inferred.
+    f.use('wood', 0x4f4234)
+    f.box(mas.bay - 0.06, floor, z, 0.26, sill - floor, 0.3)
+    f.use('tile', 0x4a3a30)
     f.lathe(
-      43.55,
+      mas.bay,
       z,
       [
-        [porch.floor, 0.17],
-        [porch.floor + 0.4, 0.23],
-        [porch.floor + 0.4, 0.25],
-        [porch.floor + 0.47, 0.25],
-        [porch.floor + 0.47, 0],
+        [sill, 0],
+        [sill, 0.13],
+        [sill + 0.03, 0.13],
+        [sill + 0.05, 0.15],
+        [sill + 0.52, 0.2],
+        [sill + 0.52, 0.215],
+        [sill + 0.6, 0.215],
+        [sill + 0.6, 0.18],
+        [sill + 0.56, 0],
       ],
-      20,
+      24,
     )
-    f.use('wood', 0x4f4234)
-    f.bar([43.55, porch.floor + 0.4, z], [43.55, 0.95, z], 0.03)
   }
   // South end of the porch is open to the avenue through another arch.
   const doorway = arch(39.9, 41.7, 0, 2.7)
@@ -1274,29 +1285,89 @@ function house(f: Form) {
       thick: 0.07,
     })
   })
-  f.at(0, porch.eave + 0.06, porch.north, 180, () => genoise(f, -east, -porch.back, 1))
-  f.use('metal', downpipe)
+  f.at(0, porch.eave + 0.06, porch.north, 180, () => genoise(f, -east, -porch.back, 1, sooted))
+  f.at(0, porch.eave + 0.06, porch.north - 0.22, 180, () => gutter(f, -east - 0.08, -porch.back + 0.05))
+  front(() => verge(f))
+  // Pipes limewashed with the wall, their elbows bare.
   for (const [x, z, y] of [
     [east + 0.06, porch.north + 0.07, porch.eave - 0.1],
     [east + 0.06, north + 0.05, eave - 0.32],
-  ])
+  ]) {
+    const foot = z < -14 ? 0 : porch.top + 0.1
+    f.use('metal', elbow)
     f.tube(
       [
-        [x + 0.17, y + 0.22, z - 0.1],
-        [x + 0.1, y + 0.05, z],
-        [x, y - 0.12, z],
-        [x, z < -14 ? 0 : porch.top + 0.1, z],
+        [x + 0.19, y + 0.26, z - 0.08],
+        [x + 0.17, y + 0.12, z - 0.05],
+        [x + 0.04, y - 0.06, z],
+        [x, y - 0.2, z],
       ],
-      0.045,
-      8,
+      0.043,
+      10,
     )
+    f.use('plaster', wash, 0.96)
+    f.tube(
+      [
+        [x, y - 0.18, z],
+        [x, foot, z],
+      ],
+      0.047,
+      10,
+    )
+    for (const h of [y - 0.24, y - 1.9])
+      if (h > foot)
+        f.tube(
+          [
+            [x, h, z],
+            [x, h + 0.07, z],
+          ],
+          0.054,
+          10,
+        )
+  }
   towerOf(f, tower)
 }
 const mortarUnder = 0x8d7f70
+// The tile ends under the eaves had gone dark brown (A45671S).
+const sooted = 0.55
+
+// The slanting edge of the porch roof on the east front: one row of tile ends under a smooth band of plaster.
+function verge(f: Form) {
+  const { north, porch } = mas
+  const surface = (x: number) =>
+    porch.eave +
+    0.06 +
+    ((-porch.north + 0.22 - x) * (porch.top - porch.eave)) / (north - porch.north + 0.22)
+  const [a, b] = [-north + 0.02, -porch.north + 0.1]
+  const [low, high] = [-0.11, 0.075]
+  f.use('plaster', wash)
+  const q = (x: number, up: number, z: number): XYZ => [x, surface(x) + up, z]
+  const out = 0.125
+  f.quad(q(a, low, out), q(b, low, out), q(b, high, out), q(a, high, out))
+  f.quad(q(a, high, out), q(b, high, out), q(b, high + 0.03, -0.12), q(a, high + 0.03, -0.12))
+  f.quad(q(a, low, 0), q(b, low, 0), q(b, low, out), q(a, low, out))
+  f.quad(q(b, low, out), q(b, low, -0.1), q(b, high + 0.03, -0.1), q(b, high, out))
+  const pitch = 0.16
+  const n = Math.floor((b - a) / pitch)
+  for (let i = 0; i < n; i++) {
+    const x = a + (i + 0.5) * pitch
+    f.use('tile', 0xa98a76, 0.8 * f.vary(0.2))
+    const at = (k: number, r: number, z: number): XYZ => {
+      const g = (k * Math.PI) / 6
+      return [x + r * Math.cos(g), surface(x) + low - 0.08 + r * Math.sin(g), z]
+    }
+    for (let k = 0; k < 6; k++) {
+      f.quad(at(k, 0.072, out), at(k + 1, 0.072, out), at(k + 1, 0.072, 0), at(k, 0.072, 0))
+      f.quad(at(k, 0.054, out), at(k, 0.072, out), at(k + 1, 0.072, out), at(k + 1, 0.054, out))
+      f.quad(at(k, 0.054, 0), at(k + 1, 0.054, 0), at(k + 1, 0.054, out), at(k, 0.054, out))
+    }
+  }
+}
 
 function towerOf(f: Form, { west, south, top, stage, high }: typeof mas.tower) {
   const { back, north } = mas.porch
   // The east face of the tower, with its window in chequered tiles.
+  const [l, r, b, t] = chequers.window
   f.at(back, 0, 0, -90, () => {
     slab(
       f,
@@ -1310,14 +1381,13 @@ function towerOf(f: Form, { west, south, top, stage, high }: typeof mas.tower) {
       ],
       -0.35,
       0.35,
-      [square(12.66, 13.42, 8.18, 9.22)],
+      [square(l, r, b, t)],
     )
-    f.use('plaster', 0x2c2f2f)
-    f.quad([12.66, 8.18, -0.3], [13.42, 8.18, -0.3], [13.42, 9.22, -0.3], [12.66, 9.22, -0.3])
-    f.use('metal', 0xb9b7ae)
-    f.bar([13.2, 8.18, -0.12], [13.2, 9.22, -0.12], 0.03)
+    towerWindow(f)
     chequer(f, -south, -north)
-    f.at(0, top, 0, 0, () => genoise(f, -south, -north, 2))
+    f.at(0, top, 0, 0, () => genoise(f, -south, -north, 2, sooted))
+    eaveLamps(f, -south + 0.2, -north - 0.1, top - 0.25, 0.07)
+    f.at(0, top, 0.24, 0, () => gutter(f, -south - 0.16, -north + 0.16))
   })
   f.at(west, 0, 0, 90, () =>
     slab(f, wash, square(north, south, 0, high), -0.35, 0.35, [square(-13.6, -12.8, 7.4, 8.7)]),
@@ -1362,7 +1432,8 @@ function towerOf(f: Form, { west, south, top, stage, high }: typeof mas.tower) {
   )
   f.at(stage, 0, 0, -90, () => {
     slab(f, wash, square(-south, -north, top, high), -0.3, 0.3)
-    f.at(0, high, 0, 0, () => genoise(f, -south, -north, 1))
+    f.at(0, high, 0, 0, () => genoise(f, -south, -north, 1, sooted))
+    f.at(0, high, 0.16, 0, () => gutter(f, -south - 0.16, -north + 0.16))
   })
   // Lower pitch in front, the main one above it.
   f.at(back + 0.24, top, 0, -90, () =>
@@ -1397,79 +1468,11 @@ function towerOf(f: Form, { west, south, top, stage, high }: typeof mas.tower) {
   )
 }
 
-// Glazed tiles in blues and greens, read one by one where A45671S shows them.
-const glazes = [0x3d4877, 0x5a6795, 0x83833f, 0x5c683f, 0x4f5c4e, 0x7781a3, 0x6c7340, 0x353e60]
-function chequer(f: Form, south: number, north: number) {
-  const size = 0.247
-  const cell = (x: number, y: number) => {
-    f.use('tile', glazes[Math.floor(f.random() * glazes.length)], f.vary(0.14))
-    f.box(x + size / 2, y + 0.004, 0.012, size - 0.012, size - 0.012, 0.03, 0.004)
-  }
-  f.use('plaster', 0x9a988c)
-  f.box((south + 0.68 + north) / 2, 7.46, 0.004, north - south - 0.68, 0.76, 0.012)
-  for (const [x0, x1, y0, y1] of [
-    [12.095, 12.66, 8.2, 9.78],
-    [13.42, 13.835, 8.2, 9.78],
-    [12.66, 13.42, 9.22, 9.78],
-  ])
-    f.box((x0 + x1) / 2, y0, 0.004, x1 - x0, y1 - y0, 0.012)
-  // The band runs across the whole tower. Its ends turn the corner.
-  for (let i = 0; i < 17; i++) for (let j = 0; j < 3; j++) cell(north - (i + 1) * size, 7.47 + j * size)
-  for (let i = 0; i < 7; i++)
-    for (let j = 0; j < 6; j++) {
-      const x = 12.1 + i * size
-      const y = 8.21 + j * size + (j ? 0.02 : 0)
-      if (x + size > 12.67 && x < 13.41 && y < 9.2) continue
-      cell(x, y)
-    }
-  f.use('tile', 0x33406f)
-  f.box(north + 0.03, 7.47, -0.1, 0.05, 0.74, 0.26, 0.004)
-  // Four painted shields under the band: three towns and Provence below.
-  const crest = (x: number, y: number, field: number, h: number) => {
-    const w = h * 0.7
-    const shape = (k: number) => [
-      [x - (w / 2) * k, y + (h / 2) * k],
-      [x - (w / 2) * k, y - 0.12 * h * k],
-      [x - 0.3 * w * k, y - 0.36 * h * k],
-      [x, y - (h / 2) * k],
-      [x + 0.3 * w * k, y - 0.36 * h * k],
-      [x + (w / 2) * k, y - 0.12 * h * k],
-      [x + (w / 2) * k, y + (h / 2) * k],
-    ]
-    f.use('plaster', 0xb9a27a)
-    f.slab(shape(1.07), 0, 0.006)
-    f.use('plaster', field)
-    f.slab(shape(1), 0.005, 0.006)
-    // The mural crown.
-    f.use('plaster', 0x94643e)
-    const b = y + h * 0.62
-    f.box(x, b, 0.006, w * 0.9, 0.035, 0.01)
-    for (let i = -2; i <= 2; i++)
-      f.box(x + i * w * 0.23, b + 0.03, 0.006, 0.045, 0.085 - 0.012 * Math.abs(i), 0.01)
-  }
-  crest(12.36, 6.78, 0xa4683f, 0.42)
-  crest(12.98, 6.78, 0xa9b9c9, 0.42)
-  crest(13.58, 6.78, 0xb9c0cc, 0.42)
-  crest(12.97, 5.95, 0xa9b6c6, 0.5)
-  f.use('plaster', 0x5e4a3c)
-  f.box(12.36, 6.6, 0.012, 0.03, 0.34, 0.004)
-  f.box(12.98, 6.6, 0.012, 0.045, 0.38, 0.004)
-  f.box(12.98, 6.78, 0.012, 0.28, 0.045, 0.004)
-  f.use('plaster', 0xc09a3e)
-  f.slab(oval(13.58, 6.77, 0.055, 0.13), 0.011, 0.004)
-  f.use('plaster', 0x9a4a3a)
-  for (const [x, y] of [
-    [12.86, 6.02],
-    [13.08, 6.02],
-    [12.97, 5.86],
-    [12.97, 6.09],
-  ])
-    f.slab(oval(x, y, 0.045, 0.06), 0.011, 0.004)
-}
-
 // Green railings in the second and third arch.
 function rails(f: Form) {
   const { arches, parapet, porch } = mas
+  // Fresher green than the boards above them: A45671S.
+  f.use('wood', 0x5a8a75)
   for (const [a, b] of [
     [-parapet + 0.02, -arches[1][0]],
     [-arches[2][1], -arches[2][0]],
@@ -1486,26 +1489,29 @@ function rails(f: Form) {
 
 // The zigzag of green boards over the arches, and the trellis behind it.
 function trellis(f: Form) {
-  const { arches } = mas
-  const [low, high] = [3.42, 4.42]
-  const outs = [0.12, 0.5, 0.88]
+  const outs = [0.1, 0.4, 0.7]
   const slat = (a: XYZ, b: XYZ, w = 0.05, d = 0.028) => beam(f, a, b, w, d)
-  // Laths on the wall: two long rails with uprights that follow the zigzag.
-  const line: number[][] = [[0.78, low]]
-  arches.forEach(([n, s], i) => {
-    const c = -(n + s) / 2,
-      flat = 0.74
-    line.push([c - flat, high], [c + flat, high])
-    const end = i < 2 ? (-n - arches[i + 1][1]) / 2 : -n + 0.72
-    line.push([end - 0.16, low])
-    if (i < 2) line.push([end + 0.16, low])
-  })
+  // Laths on the wall: two long rails with uprights that follow the zigzag. Its corners were
+  // sighted from both sides, in A45671S and A45647S, and agree within 10 cm for an outer rail 0.7 m out.
+  const line: number[][] = [
+    [1, 3.24],
+    [2.05, 4.3],
+    [4, 4.3],
+    [5.32, 3.27],
+    [6.5, 4.28],
+    [8.42, 4.28],
+    [9.74, 3.27],
+    [10.85, 4.28],
+    [12.95, 4.28],
+    [14.22, 3.27],
+  ]
+  const foot = (i: number) => i % 3 === 0
   const level = (x: number) => {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]]
       if (x <= b[0]) return a[1] + ((b[1] - a[1]) * Math.max(0, x - a[0])) / (b[0] - a[0])
     }
-    return low
+    return line[line.length - 1][1]
   }
   const [x0, x1] = [0.75, 14.2]
   // The top rail follows the porch roof at its north end.
@@ -1517,6 +1523,15 @@ function trellis(f: Form) {
     const x = x0 + ((x1 - x0) * i) / 27
     slat([x, Math.min(level(x) - 0.12, crown(x) - 0.3), 0.045], [x, crown(x), 0.045], 0.035, 0.022)
   }
+  // Shorter laths close the field at each foot of the zigzag.
+  const every = (x1 - x0) / 27
+  for (const [i, [x]] of line.entries()) {
+    if (!foot(i)) continue
+    const k = Math.round((x - x0) / every)
+    const at = (j: number) => x0 + Math.min(27, Math.max(0, k + j)) * every
+    slat([at(-1), 3.14, 0.04], [at(1), 3.14, 0.04])
+    slat([at(-2), 3.72, 0.04], [at(2), 3.72, 0.04])
+  }
   // Three rails that rise and fall, tied by broad boards at every turn.
   for (const z of outs)
     for (let i = 1; i < line.length; i++) {
@@ -1524,17 +1539,31 @@ function trellis(f: Form) {
       f.use('wood', green, f.vary(0.05))
       f.bar([a[0], a[1], z], [b[0], b[1], z], 0.05, 0.095)
     }
+  // The boards stand on edge under the rails. Their outer lower corner is cut round.
+  const board = (x: number, y: number) => {
+    f.use('wood', green, f.vary(0.05))
+    f.at(x, y - 0.045, 0, 90, () => {
+      const [w, h, r] = [0.76, 0.145, 0.12]
+      const bow = Array.from({ length: 7 }, (_, k): number[] => {
+        const a = (k * Math.PI) / 12
+        return [w - r + r * Math.cos(a), -(h - r + r * Math.sin(a))]
+      })
+      f.slab([[0, 0], [w, 0], ...bow, [0, -h]], -0.018, 0.036, [], true)
+    })
+  }
   line.forEach(([x, y], i) => {
-    const up = y === high
-    f.use('wood', green, up ? 0.96 : 0.86)
-    f.box(x + (up ? (i % 4 === 1 ? 0.12 : -0.12) : 0), y - 0.07, 0.5, up ? 0.2 : 0.18, 0.03, 0.98, 0.006)
+    if (foot(i)) {
+      // One on each leg.
+      if (i) board(x - 0.13, y + 0.1)
+      if (i < line.length - 1) board(x + 0.13, y + 0.1)
+    } else board(x + (i % 3 === 1 ? 0.05 : -0.05), y)
   })
 }
 
 // The well, with its wrought bracket and pulley, before the first arch.
 function wellHead(f: Form) {
   const { x, z, r, step } = well
-  f.use('stone', 0x9b958a)
+  f.use('stone', 0x89847a)
   f.lathe(
     x,
     z,
@@ -1546,7 +1575,7 @@ function wellHead(f: Form) {
     ],
     40,
   )
-  f.use('roughcast', 0x7d776d)
+  f.use('roughcast', 0x66625a)
   f.lathe(
     x,
     z,
@@ -1556,7 +1585,7 @@ function wellHead(f: Form) {
     ],
     32,
   )
-  f.use('stone', 0x86807a)
+  f.use('stone', 0x706c64)
   f.lathe(
     x,
     z,

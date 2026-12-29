@@ -86,6 +86,9 @@ export const provence = {
       [-13.62, -10.45, 3.6],
     ],
     parapet: -7.2,
+    // Pots with clipped bays behind the rail of the third arch, as wide apart as in A45671S.
+    bay: 43.88,
+    bays: [-10.74, -13.3],
     lawns: {
       strip: [
         [44.32, -5.6],

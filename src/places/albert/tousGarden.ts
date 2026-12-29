@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { random } from '../../plants/weave.ts'
 import type { Form } from '../cours/form.ts'
-import { climber, cone, mound, sapling } from '../../plants/gardens.ts'
+import { cone, mound, sapling } from '../../plants/gardens.ts'
 import { grow, type Seedling } from '../../plants/bedding.ts'
 import { group } from '../../kit/kit.ts'
 import { chair } from '../outer/alsace.ts'
@@ -62,17 +62,37 @@ export function tousGarden() {
   group(porch.east - 0.08, loggia.top + 0.04, (loggia.wall[0] + loggia.wall[1]) / 2, -90, () => box(1))
   group(20.2, 1.6, 16.78, 0, () => box(0.55))
   group(20.86, 1.22, 16.78, 0, () => box(0.55))
-  // Shoots hang from the boxes in the slits (A47106S).
-  for (const [l, r, foot] of slits)
-    group((l + r) / 2, 0, wall.south + 0.01, 0, () => climber(0, foot - 0.22, 0, r - l, 0.5, 0.45))
-  for (const [x, z, h] of vases)
-    mound(x, z, 0.13, {
-      y: river.show.sill + h - 0.05,
-      rim: river.show.sill + h,
-      rise: 0.2,
-      drop: 0.04,
-      flowers: 'pale',
-    })
+  // Thin shoots climb out of the boxes in the slits and trail over the next one down. Between
+  // their small leaves the wall shows (A47106S).
+  const shoots: Seedling[] = []
+  for (const [l, right, foot] of slits)
+    for (let i = 0; i < 15; i++) {
+      const t = r()
+      shoots.push({
+        x: l + 0.04 + (right - l + 0.16) * t,
+        y: foot + 0.42 * (1 - t) * r() + 0.05 - 0.5 * t * r(),
+        z: wall.south + 0.02 + 0.09 * r(),
+        size: 0.3 + 0.22 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.9 * (r() - 0.4), 0.7, 0.5 * r()).normalize(),
+        shade: 0.15 * r(),
+      })
+    }
+  grow('vineTuft', shoots)
+  // Small nosegays that leave the dolls in sight.
+  grow(
+    'silver',
+    vases.flatMap(([x, z, h]) =>
+      [0, 1, 2].map((i) => ({
+        x: x + 0.02 * Math.cos(2.1 * i),
+        y: river.show.sill + h - 0.03,
+        z: z + 0.02 * Math.sin(2.1 * i),
+        size: 0.3,
+        height: 0.36,
+        turn: 2.1 * i,
+      })),
+    ),
+  )
   // In the troughs broad pale leaves stand close together, and hardly a flower shows. The plants
   // are largest in the middle (A47995, A47987S).
   const leaves: Seedling[] = [],
@@ -103,7 +123,20 @@ export function tousGarden() {
     }
   grow('foliage', leaves)
   grow('pelargonium', flowering)
-  for (const [x, z] of tubs) {
+  // Before the quay stands a bamboo, whose bare canes show under its leaves (A47106S).
+  const [quay, ...others] = tubs
+  grow(
+    'bamboo',
+    [0, 1, 2].map((i) => ({
+      x: quay[0] + 0.1 * Math.cos(2.1 * i),
+      y: 0.6,
+      z: quay[1] + 0.1 * Math.sin(2.1 * i),
+      size: 0.46,
+      height: 0.48 - 0.05 * i,
+      turn: 1.7 * i,
+    })),
+  )
+  for (const [x, z] of others) {
     sapling(x, z, 1.95, 0.62, 0.6)
     sapling(x + 0.09, z - 0.07, 1.6, 0.6, 0.6)
     sapling(x - 0.1, z + 0.05, 1.4, 0.65, 0.6)

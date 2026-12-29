@@ -1,7 +1,17 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { plate } from '../outer/espagneTile.ts'
-import { chapelRail, floor, inner, maquette, retable, sanctuary, table } from './eglisePlan.ts'
+import {
+  barrier,
+  chapelRail,
+  floor,
+  inner,
+  lastPew,
+  maquette,
+  retable,
+  sanctuary,
+  table,
+} from './eglisePlan.ts'
 
 // What stands in the village church. The choir follows plate CNAM-II-25: the altar with its
 // striped cloth, the posts round Desvallières's panels, the iron rail by his brother Richard,
@@ -20,12 +30,21 @@ export function pew(f: Form, { x, z, w, d }: { x: number; z: number; w: number; 
     const at = x + s * (w / 2 - 0.03)
     f.use('wood', oak, dim * f.vary(0.06))
     f.box(at, y, z - d / 2 + 0.03, 0.045, 0.43, 0.045, 0.005)
-    f.box(at, y, back, 0.05, 0.92, 0.045, 0.005)
+    f.box(at, y, back, 0.05, z > -3.5 ? 0.82 : 0.92, 0.045, 0.005)
     f.box(at, y + 0.12, z, 0.03, 0.04, d - 0.07, 0.004)
     f.box(at, y + 0.38, z, 0.03, 0.05, d - 0.07, 0.004)
   }
   f.use('wood', oak, dim * 1.08)
   for (const k of [-1, 0, 1]) f.box(x, y + 0.43, z + k * 0.135 - 0.01, w, 0.026, 0.128, 0.006)
+  if (z > -3.5) {
+    // The last row has a plain closed back and a pale rail under the seat (A47901SX).
+    f.use('wood', oak, dim)
+    f.box(x, y + 0.53, back, w, 0.27, 0.03, 0.006)
+    f.box(x, y + 0.79, back, w, 0.035, 0.05, 0.008)
+    f.use('wood', 0xa39783, dim)
+    f.box(x, lastPew.rail, back + 0.013, w - 0.02, 0.043, 0.02, 0.004)
+    return
+  }
   // An open back of upright slats between two rails.
   f.use('wood', oak, dim)
   f.box(x, y + 0.9, back, w, 0.09, 0.036, 0.008)
@@ -35,6 +54,18 @@ export function pew(f: Form, { x, z, w, d }: { x: number; z: number; w: number; 
     f.use('wood', oak, dim * f.vary(0.08))
     f.box(x - w / 2 + (i * w) / n, y + 0.6, back, 0.034, 0.31, 0.016, 0.003)
   }
+}
+// The bar across the aisle and the notice "Prenez la droite" on its post (A47901SX).
+export function closed(f: Form) {
+  const { z, bar, post, board } = barrier
+  f.use('wood', 0xcfc6b2)
+  f.box((bar.l + bar.r) / 2, bar.y, z, bar.r - bar.l, 0.042, 0.03, 0.004)
+  f.use('wood', oak, dim)
+  f.box(post, floor, z + 0.022, 0.032, board.t - 0.03 - floor, 0.022, 0.003)
+  f.box(post, floor, z + 0.022, 0.26, 0.04, 0.05, 0.005)
+  f.box(post, floor, z + 0.03, 0.05, 0.04, 0.3, 0.005)
+  f.use('plaster', 0xe9e6dc)
+  f.box((board.l + board.r) / 2, board.b, z + 0.038, board.r - board.l, board.t - board.b, 0.01, 0.002)
 }
 export function choirThings(f: Form) {
   altar(f)

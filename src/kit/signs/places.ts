@@ -17,12 +17,21 @@ import {
   polandGate,
 } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
-import { rise } from '../../places/albert/eglisePlan.ts'
+import { barrier, lastPew, rise } from '../../places/albert/eglisePlan.ts'
 import { outerFrames } from '../../places/outer/frames.ts'
 import { britishFrame } from '../../places/britain/metal.ts'
 import { floor, gallery, hall, opening } from '../../places/britain/plan.ts'
 import { bayLetter } from './britain.ts'
-import { givers, giversRule, makers, panels, verseBlue, verseRed } from './eglise.ts'
+import {
+  givers,
+  giversRule,
+  makers,
+  notice as churchNotice,
+  panels,
+  pewName,
+  verseBlue,
+  verseRed,
+} from './eglise.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../../places/outer/tourism.ts'
 import { kiosks } from '../furniture/sites.ts'
@@ -104,6 +113,9 @@ function eglise() {
       inscribe('eglise-makers', makers, panels.makers.x, panels.makers.y, z)
       inscribe('eglise-givers', givers, panels.givers.x, panels.givers.y, z)
       inscribe('eglise-givers-rule', giversRule, panels.givers.x + 0.5, panels.givers.y - 0.949, z)
+      const { board, z: post } = barrier
+      inscribe('eglise-notice', churchNotice, board.l, board.b, post + 0.0445)
+      inscribe('eglise-pew-name', pewName, -1.06, lastPew.rail + 0.003, lastPew.z + 0.0325)
     }),
   )
 }

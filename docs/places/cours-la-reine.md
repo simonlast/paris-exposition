@@ -73,7 +73,7 @@ The order to take these in is in [the record](../critique/views/cours-la-reine.m
 - The ceiling of the Swedish porch is blue like its wall (A45691).
 - A second mast is missing beside the Swedish pool (A45526).
 - The Dutch hall: which of Roland Holst’s windows hung where, and the floor pattern are inferred. Tapestry and carpets are plain, and Raedecker's head and the bronze St Anne are left out, until a picture shows them clearly. The drawings A to D and I, J are not used yet. The figures outside need the statue method.
-- Provence, inferred: the north side, and the walls beside the fireplace. No plate shows them. Four of the five salons stand empty; A45649S shows the table in the last.
+- Provence, inferred: the post under the potted bays in the third arch, the north side, and the walls beside the fireplace. No plate shows them. Four of the five salons stand empty; A45649S shows the table in the last.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
 - The library of Reims behind the well (`src/places/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The yellow board of the Lyon fair and all lettering are in `src/kit/signs/reims.ts`. The bronze goat on its plinth (A45402) is missing.
 - The gravel drive east of the Provence house follows A45671S and A45672S (`provenceDrive` in `src/ground/layout.ts`). Its reach behind the photographer is inferred.

@@ -63,9 +63,15 @@ function towerFront(f: Form) {
   rough(f)
   // Piers, then the head of the wall above them.
   for (const s of [-1, 1])
-    f.at(s * 2.325, 0, 0, 0, () =>
-      cut(f, [-0.475, 0, 0.475, 12.3], [], 0, (x, y) => tone(x + s * 2.3, y), lime),
-    )
+    f.at(s * 2.325, 0, 0, 0, () => {
+      const pier = (l: number, b: number, r: number, t: number) =>
+        cut(f, [l, b, r, t], [], 0, (x, y) => tone(x + s * 2.3, y), lime)
+      // Beside the porch the glazed ware runs a little over its edge.
+      const inner = porch.wide - 2.325
+      if (s > 0) pier(inner, 0, 0.475, porch.head)
+      else pier(-0.475, 0, -inner, porch.head)
+      pier(-0.475, porch.head, 0.475, 12.3)
+    })
   f.use('spatter', lime, 0.97)
   const { upper, eaves, top } = tower
   const head: P[] = [
@@ -120,7 +126,7 @@ function towerFront(f: Form) {
   // Plinth of dressed render, and the pier's inner side.
   for (const s of [-1, 1]) {
     f.use('plaster', 0xbab2a3, 0.94)
-    f.box(s * 2.325, 0, -0.62, 1.04, 0.62, 1.33, 0.025)
+    f.box(s * 2.373, 0, -0.62, 0.945, 0.62, 1.33, 0.025)
   }
 }
 // Four rows of cut blocks that step out from the wall to carry the cross.
