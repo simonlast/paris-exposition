@@ -60,7 +60,12 @@ export async function drawPools(canvas, context, read) {
     eye.position.x = 1
     eye.updateMatrixWorld()
     renderer.setRenderTarget(null)
+    // A walker has a true mirror by now, and this is about the pictures below it.
+    const { mirrorShown } = aroundUniforms,
+      shown = mirrorShown.value
+    mirrorShown.value = 0
     renderStatic(renderer, scene, eye)
+    mirrorShown.value = shown
     return Array.from(await read(wide, high))
   }
   // With fewer dots than in the fair, as software takes most of a minute for those.
@@ -86,7 +91,8 @@ export async function drawPools(canvas, context, read) {
   kept.ready(renderer)
   let sides = 0
   const from = await show({
-    step: (now) => kept.step({ ...now, plant: () => void sides++ }),
+    step: (now) =>
+      kept.step({ ...now, plant: (_eye, _view, forPool) => void (sides += Number(forPool === 'side')) }),
   })
   if (sides) console.error(`The fair was drawn ${sides} times for a pool that has its files`)
   let most = 0,
