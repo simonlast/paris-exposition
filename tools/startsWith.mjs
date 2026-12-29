@@ -9,12 +9,7 @@ import { opening as packed } from './packedFiles.mjs'
 /** Never part of an ordinary visit: opened by an address of its own (src/app/start.ts). */
 const apart = /archive\/scoring\/study/
 /** What the first scripts ask for, before the scene's own is there. */
-const opening = [
-  'dm-sans-latin-wght-normal',
-  'cormorant-garamond-latin-wght-normal',
-  'outlook.worker',
-  'shaders',
-]
+const opening = ['dm-sans-latin-wght-normal', 'cormorant-garamond-latin-wght-normal', 'shaders']
 /** What the scene's scripts ask for by themselves on every visit. A build that lacks one stops. */
 const helpers = [
   ...['build', 'cast', 'make', 'cloth', 'paris', 'trees', 'crowns', 'crowding', 'depth'].map(
@@ -74,10 +69,7 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // to the end, so that the browser keeps it for whoever asks next. The scene's own script is the largest, and on a
 // slow line the rest would only hold it up. It runs for half a second before it calls its helpers, and in
 // that time they arrive.
-// The first thing a visitor sees is the entrance in pictures (src/loading/outlook.ts). On a line that they had to
-// share they came a second later, so all that is large waits until they are there, at most 1.5 s. They are
-// asked for here too, as the script that hangs them runs half a second later. Then what the scene is
-// built from comes at once, and the browser keeps it until the scene asks. Building begins when the last of
+// What the scene is built from comes at once, and the browser keeps it until the scene asks. Building begins when the last of
 // it is here, so the few files that are needed later are asked for as less urgent. The soft light goes first,
 // as its list tells what else to ask for. The trees, which come later still, are asked for once half of all
 // that is here: the last few files alone fill only half of the line. A browser keeps no file of their size for
@@ -87,7 +79,7 @@ const near = (names) => JSON.stringify(names.map((name) => './' + name))
 // the site alone (src/light/name.ts).
 const light = softLight.air?.endsWith('.light') ? [softLight.home + softLight.air] : []
 /** For the head of the page. `first` and `scene` are asked for beside the modules, and `next` once those are there. */
-const script = (first, next, scene, trees, views) => {
+const script = (first, next, scene, trees) => {
   const soon = JSON.stringify(scene.filter((url) => !behind.test(url)))
   const later = JSON.stringify(scene.filter((url) => behind.test(url)))
   return `{
@@ -99,9 +91,7 @@ const script = (first, next, scene, trees, views) => {
       })
       ask(${near(first)})
       const near = /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)
-      const views = location.hash ? [] : ${JSON.stringify(views)}.map((name) => fetch(name).then((file) => file.arrayBuffer()))
-      const opened = new Promise((done) => { hung = done; setTimeout(done, 1500); if (views.length) Promise.all(views).then(done, () => {}) })
-      const scene = opened.then(() => half([...ask([...(near ? [] : ${JSON.stringify(light)}), ...${soon}], 'high'), ...ask(${later})]))
+      const scene = half([...ask([...(near ? [] : ${JSON.stringify(light)}), ...${soon}], 'high'), ...ask(${later})])
       early = Object.fromEntries(${JSON.stringify(trees)}.map((url) => [new URL(url, location).href, scene.then(() => fetch(url, { priority: 'low' })).then((file) => (file.ok && !file.headers.get('content-encoding') ? file.blob() : undefined)).catch(() => {})]))
       const scripts = [...document.querySelectorAll('link[rel=modulepreload]')]
       Promise.all(scripts.map((link) => new Promise((done) => (link.onload = link.onerror = done)))).then(() => ask(${near(next)}))
@@ -120,14 +110,6 @@ export function sceneIn(bundle, marks) {
     }),
     ...beside.map((name) => addressOfPublic(name, marks)),
   ]
-}
-
-/** The pictures that the entrance hangs in first: the small one, and what is in view from there without turning far. */
-export function viewsIn(bundle) {
-  const names = Object.values(bundle).map(({ fileName }) => fileName)
-  return ['small', 'ahead', 'right', 'left'].flatMap((name) =>
-    names.filter((file) => new RegExp(`^assets/${name}-.{8}\\.webp$`).test(file)).map(addressOfBuilt),
-  )
 }
 
 /** `contents` gives the marks of the files in public/. */
@@ -153,7 +135,7 @@ export function startsWith(contents) {
             })),
           {
             tag: 'script',
-            children: script(first, next, scene, trees, viewsIn(bundle)),
+            children: script(first, next, scene, trees),
             injectTo: 'head',
           },
         ]

@@ -175,7 +175,7 @@ export async function world(
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
   // Where the visitor starts. Without it, every shader is ready before the first view.
   opening?: View,
-  // Someone who looks about in pictures meanwhile: which way, whether they want to go, and whether the
+  // Someone who looks at a photograph or at pictures meanwhile: which way, whether they want to go, and whether the
   // pictures have held them back before.
   meanwhile?: { view: () => View; goes: () => boolean; held?: () => boolean },
 ) {
@@ -1392,7 +1392,7 @@ export async function world(
   // they turn round is there at least a little coarser.
   if (library && opening) {
     // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
-    // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
+    // missing then, and nobody should see them come. A file that never comes holds the door for two minutes.
     const begun = performance.now()
     // For how many pictures the leaves have had their own light.
     let leafy = 0
@@ -1400,7 +1400,7 @@ export async function world(
       const told = joined?.told()
       return !told || told.rough > 0.02 * told.seen
     }
-    const late = () => performance.now() - begun > (meanwhile && broken() ? 300_000 : 30_000)
+    const late = () => performance.now() - begun > (broken() ? (meanwhile ? 300_000 : 120_000) : 30_000)
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
@@ -1443,7 +1443,7 @@ export async function world(
     doorShut = false
     entered()
     // Now mirrors, shadows out of view and all that is behind one ask at once, 5 MB on the line. That can
-    // wait until the pictures have faded, unless somebody moves (`leave` in src/loading/outlook.ts).
+    // wait a moment for whoever looks at a photograph.
     shows = () => {
       shows = undefined
       shapesFirst = false
