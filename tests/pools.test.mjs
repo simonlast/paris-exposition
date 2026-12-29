@@ -178,3 +178,70 @@ test('Each strip of a mirror on the way has the plants that stand in it, as larg
     assert(right.normal.clone().add(left.normal).length() < 1e-3)
   }
 })
+
+test('Whoever turns away and back finds the whole mirror again in the first picture', () => {
+  const at = new T.Vector3(0, 0, -900)
+  addWater(new T.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(at))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene)
+  const { mirrorShown, mirrorPart, mirrorProject } = aroundUniforms
+  const { pool } = pools.pools
+    .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
+    .reduce((a, b) => (b.away < a.away ? b : a))
+  const inside = (m, x, z) => {
+    const p = new T.Vector4(x, pool.level, z, 1).applyMatrix4(m)
+    return p.w > 0 && Math.abs(p.x) <= p.w && Math.abs(p.y) <= p.w
+  }
+  // The share of the water in view that a true mirror shows.
+  const shown = (clip) => {
+    let all = 0,
+      got = 0
+    for (let x = -5.9; x < 6; x += 0.4)
+      for (let z = -905.9; z < -894; z += 0.4) {
+        if (!inside(clip, x, z)) continue
+        all++
+        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+      }
+    return all ? got / all : 1
+  }
+  const look = (turn, on = 0) => {
+    eye.position.set(on, 1.62, -892)
+    eye.rotation.set(-0.15, turn, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    pools.step({
+      renderer,
+      scene,
+      eye,
+      frustum: new T.Frustum().setFromProjectionMatrix(clip),
+      light: 'day',
+      still: false,
+      busy: false,
+      full: false,
+      hidden: () => false,
+      plant() {},
+    })
+    return shown(clip)
+  }
+  for (let i = 0; i < 400; i++) look(0)
+  assert.equal(mirrorShown.value, 1)
+  assert.equal(look(0), 1)
+  for (const [end, frames, rest, on] of [
+    [1.3, 40, 60, 0],
+    [-1.1, 90, 0, 0],
+    [2.6, 30, 10, 0],
+    [0.7, 60, 80, 0.004],
+  ]) {
+    for (let i = 1; i <= frames; i++) look((end * i) / frames, on * i)
+    for (let i = 0; i < rest; i++) look(end, on * frames)
+    let least = 1
+    for (let i = frames; i >= 0; i--) {
+      const share = look((end * i) / frames, on * frames)
+      if (i < frames / 3) least = Math.min(least, share)
+    }
+    assert(least > 0.9, `${least} after a turn by ${end}`)
+    assert.equal(mirrorShown.value, 1)
+    for (let i = 0; i < 400; i++) look(0, on * frames)
+  }
+})

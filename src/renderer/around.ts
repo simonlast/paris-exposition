@@ -987,6 +987,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     part: T.Vector4[]
     over: T.Vector4[]
     levels: number[]
+    /** Where the eye stood for them, its lens, and whether it was on the way. */
+    stood: T.Vector3
+    lens: T.Matrix4
+    ahead: boolean
   }
   let row = 0,
     mine: Water[] = [],
@@ -1000,19 +1004,69 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     part: mirrorPart.value.map((v) => v.clone()),
     over: mirrorOver.value.map((v) => v.clone()),
     levels: [...mirrorLevel.value],
+    stood: stood.clone(),
+    lens: lens.clone(),
+    ahead,
   })
-  /** Whoever turned back sees the mirrors from before, if those now are of water out of view. */
-  function turnBack(frustum: T.Frustum) {
-    const sees = (pools: Water[]) => pools.some(({ box }) => frustum.intersectsBox(box))
-    if (!other || sees(mine) || !sees(other.pools)) return
+  // How much of the water in view these mirrors show, counted at nine by nine places of each pool.
+  const spots = Array.from({ length: 81 }, (_, k) => [(k % 9) / 8, Math.floor(k / 9) / 8]),
+    within = ({ x, y, w }: T.Vector4) => w > 0 && Math.abs(x) <= w && Math.abs(y) <= w
+  function shows(
+    eye: T.PerspectiveCamera,
+    pools: Water[],
+    rows: Pick<Row, 'pools' | 'project' | 'part'>[],
+  ) {
+    clipNow.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    const got = rows.map(() => 0),
+      at = new T.Vector4()
+    let all = 0
+    for (const pool of pools)
+      for (const [u, v] of spots) {
+        const { min, max } = pool.box
+        const place = () =>
+          at.set(min.x + u * (max.x - min.x), pool.level, min.z + v * (max.z - min.z), 1)
+        if (!within(place().applyMatrix4(clipNow))) continue
+        all++
+        rows.forEach(({ pools: has, project, part }, k) => {
+          const i = has.indexOf(pool)
+          if (i >= 0 && part[i].z && within(place().applyMatrix4(project[i]))) got[k]++
+        })
+      }
+    return { all, got }
+  }
+  /** Whoever turned back sees the mirrors from before, if those show more of the water. */
+  function turnBack(eye: T.PerspectiveCamera, pools: Water[]) {
+    if (!other || other.stood.distanceTo(eye.position) >= gone) return
+    const now = { pools: mine, project: mirrorProject.value, part: mirrorPart.value }
+    const { all, got } = shows(eye, pools, [now, other])
+    // From the same place they look the same. From another it has to be worth the change.
+    const nearer = other.stood.distanceTo(eye.position) < strays(eye) + 0.05
+    if (got[1] <= got[0] + all * (nearer ? 0.01 : 0.1)) return
     const was = rowNow()
-    ;({ row, pools: mine } = other)
+    ;({ row, pools: mine, ahead } = other)
+    stood.copy(other.stood)
+    lens.copy(other.lens)
     mirrored.copy(other.view)
     other.project.forEach((m, i) => mirrorProject.value[i].copy(m))
     other.part.forEach((v, i) => mirrorPart.value[i].copy(v))
     other.over.forEach((v, i) => mirrorOver.value[i].copy(v))
     mirrorLevel.value = other.levels
     other = was
+    dropComing()
+  }
+  /**
+   * Makes a row free for new mirrors, and gives those that stay in the other one. Whoever turns away
+   * soon sees only a corner of the water. The mirror of that must not take the place of the whole
+   * one, or the round picture shows when they turn back.
+   */
+  function putAside(eye: T.PerspectiveCamera) {
+    const near = (one?: Row) => !!one?.pools.length && one.stood.distanceTo(eye.position) < worn.way
+    const size = ({ part }: Row) => part.reduce((sum, { z, w }) => sum + z * w, 0)
+    const now = rowNow()
+    if (near(other) && !(near(now) && size(now) >= size(other!))) return other
+    if (!near(now)) return
+    row = 1 - row
+    return now
   }
 
   // For somebody who stands still they are put together a part at a time, so that no frame
@@ -1069,8 +1123,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     Object.assign(own, { job: job + 1, done: 0, of: next, late: false })
     if (own.job < jobs.length) return
     // Those from before serve again if the eye turns back.
-    const kept = drawnFrom(eye) && mine.length ? rowNow() : undefined
-    if (kept) row = 1 - row
+    const kept = putAside(eye)
     copyMirrors(
       update.renderer,
       jobs,
@@ -1107,7 +1160,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     lens.copy(eye.projectionMatrix)
   }
   // Draws the next strip of a mirror for somebody on the way.
-  function drawStrip(update: AroundUpdate) {
+  function drawStrip(update: AroundUpdate, pools: Water[]) {
     const own = coming!,
       { jobs, strips, eye } = own
     if (++own.since < own.pace) return
@@ -1117,10 +1170,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     drawMirror({ ...update, eye }, strip.target, strip, 0, { part: 0, of: 1 })
     strip.back = glass.projectionMatrixInverse.clone()
     if (strips.some(({ target }) => !target)) return
+    const kept = putAside(eye)
     copyMirrors(update.renderer, jobs, strips)
+    other = kept
     serve(jobs, eye)
     ahead = true
     mirrored.makeScale(0, 0, 0)
+    // Begun while the eye turned away, and it may be back already.
+    turnBack(update.eye, pools)
     aroundUniforms.mirrorMoved.value = strays(update.eye) > 1e-4 ? 1 : 0
     dropComing()
   }
@@ -1258,27 +1315,20 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       })
       coming = { jobs, strips, eye, pace, since: pace }
     }
-    if (coming) drawStrip(update)
+    if (coming) drawStrip(update, pools)
   }
   let rested = 0,
     // The pools that somebody at rest has been given a mirror for.
     asked: Water[] = [],
-    turns = false,
     lit = '',
     outdated = false
-  const drawnFrom = (eye: T.PerspectiveCamera) =>
-    aroundUniforms.mirrorShown.value > 0 &&
-    stood.distanceTo(eye.position) < 1e-4 &&
-    lens.equals(eye.projectionMatrix)
   function atRest(update: AroundUpdate, wanted: { pool: Water }[]) {
-    const { eye, frustum, light } = update,
+    const { eye, light } = update,
       shown = aroundUniforms.mirrorShown
     looks.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     if (!looks.equals(seen)) {
       seen.copy(looks)
       rested = 0
-      // What water mirrors hangs on where one stands, and not on where one looks.
-      turns = drawnFrom(eye)
     } else if (light !== lit || outdated) {
       // Seen from the same place, the old mirror stays until the new one is whole.
       rested = shown.value ? patience - 1 : 0
@@ -1292,7 +1342,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     const pools = wanted.map((w) => w.pool).filter((pool) => inView(pool, update))
     aroundUniforms.mirrorMoved.value = strays(eye) > 1e-4 ? 1 : 0
     if (rested < patience) {
-      if (turns) turnBack(frustum)
+      turnBack(eye, pools)
+      aroundUniforms.mirrorMoved.value = strays(eye) > 1e-4 ? 1 : 0
       // One that was large enough stays so for a while, or it would come and go at the limit.
       const large = pools.filter((pool) => fills(pool, eye) > (mine.includes(pool) ? 2e-3 : 3e-3))
       dropSlow()
