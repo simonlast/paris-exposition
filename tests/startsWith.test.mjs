@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
-import { sceneIn, startOf, startsWith, viewsIn } from '../tools/startsWith.mjs'
+import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -64,7 +64,6 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/main-12345678.css',
     'assets/dm-sans-latin-wght-normal-12345678.woff2',
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
-    'assets/outlook.worker-1-_45678.js',
   ])
   assert.equal(next.length, 17)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
@@ -117,8 +116,6 @@ test('the page asks for what the scene is built from where the scene will', asyn
   assert.match(said(bundle), /"\.\/assets\/cloth-1_-45678\.bin"/)
   assert.ok(said(bundle).includes(String.raw`/^(localhost|127\.0\.0\.1|\[::1\])$/`))
   assert.match(said(bundle), /"\.\/city\/houses\.bin\?0123456789"/)
-  // Not before the entrance hangs in pictures, which would come a second later.
-  assert.match(said(bundle), /hung = done.*\n.*const scene = opened\.then/)
   assert.throws(() => sceneIn(bundle, {}), /public\/city\/houses/)
   const { cloth: _, ...lacks } = bundle
   assert.throws(() => sceneIn(lacks, contents()), /cloth/)
@@ -158,16 +155,10 @@ test('the page asks for the trees once half of what the scene is built from is h
   page.toString = () => page.href
   const document = { querySelectorAll: () => [] }
   const settle = () => new Promise((done) => setTimeout(done))
-  new Function('fetch', 'location', 'document', 'live', 'hung', 'early', head.children)(
-    fetch,
-    page,
-    document,
-  )
+  new Function('fetch', 'location', 'document', 'live', 'early', head.children)(fetch, page, document)
   await settle()
-  const before = new Set(asked.keys())
-  // Whatever hangs the entrance in pictures would say so. Here the page waits its 1.5 s.
-  await new Promise((done) => setTimeout(done, 1600))
-  const scene = [...asked.keys()].filter((url) => !before.has(url))
+  const later = /(\/cloth-|houses\.bin|\/facade|\/stone|\/plaster)/
+  const scene = [...asked.keys()].filter((url) => urgent.has(url) || later.test(url))
   assert.ok(scene.length > 8)
   // Building doesn't begin without them, but for these.
   assert.deepEqual(
@@ -188,19 +179,6 @@ test('the page asks for the trees once half of what the scene is built from is h
     asked.get(url)(here)
     await settle()
   }
-})
-
-test('the page asks for the pictures of the entrance before its scripts do', () => {
-  const pictures = ['small', 'ahead', 'right', 'left', 'behind', 'ahead-far'].map((name) => ({
-    type: 'asset',
-    fileName: `assets/${name}-1_-45678.webp`,
-  }))
-  assert.deepEqual(
-    viewsIn({ ...bundle, ...pictures }),
-    ['small', 'ahead', 'right', 'left'].map((name) => `./assets/${name}-1_-45678.webp`),
-  )
-  // Not every site has them.
-  assert.deepEqual(viewsIn(bundle), [])
 })
 
 test('what the page asked for early is read from memory, and once', async () => {
