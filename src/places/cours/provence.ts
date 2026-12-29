@@ -20,6 +20,8 @@ const shutter = 0x587565
 const flag = 0x9d978c
 const timber = 0x5b4a3b
 const downpipe = 0xc4b6a4
+// The boards over the arches, greyer and darker than the paint of the doors (A45671S).
+const boards = 0x566c61
 const elbow = 0x7d5a47
 // Under the deep eave the boards are nearly black in A46192S, a quarter of the shaded stone below them.
 const sooty = 0x3a3029
@@ -1305,7 +1307,7 @@ function house(f: Form) {
       0.043,
       10,
     )
-    f.use('plaster', wash, 0.96)
+    f.use('plaster', wash, 0.84)
     f.tube(
       [
         [x, y - 0.18, z],
@@ -1521,7 +1523,11 @@ function trellis(f: Form) {
   slat([x0, 4.62, 0.04], [12.2, 4.62, 0.04])
   for (let i = 0; i <= 27; i++) {
     const x = x0 + ((x1 - x0) * i) / 27
-    slat([x, Math.min(level(x) - 0.12, crown(x) - 0.3), 0.045], [x, crown(x), 0.045], 0.035, 0.022)
+    // Near a foot they reach down to the short laths there.
+    const off =
+      Math.min(...line.filter((_, k) => foot(k)).map(([p]) => Math.abs(p - x))) / ((x1 - x0) / 27)
+    const low = off < 1.55 ? 3.115 : off < 2.55 ? 3.695 : 9
+    slat([x, Math.min(level(x) - 0.12, crown(x) - 0.3, low), 0.045], [x, crown(x), 0.045], 0.035, 0.022)
   }
   // Shorter laths close the field at each foot of the zigzag.
   const every = (x1 - x0) / 27
@@ -1536,12 +1542,12 @@ function trellis(f: Form) {
   for (const z of outs)
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]]
-      f.use('wood', green, f.vary(0.05))
+      f.use('wood', boards, f.vary(0.05))
       f.bar([a[0], a[1], z], [b[0], b[1], z], 0.05, 0.095)
     }
   // The boards stand on edge under the rails. Their outer lower corner is cut round.
   const board = (x: number, y: number) => {
-    f.use('wood', green, f.vary(0.05))
+    f.use('wood', boards, f.vary(0.05))
     f.at(x, y - 0.045, 0, 90, () => {
       const [w, h, r] = [0.76, 0.145, 0.12]
       const bow = Array.from({ length: 7 }, (_, k): number[] => {
