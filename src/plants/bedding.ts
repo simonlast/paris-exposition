@@ -2426,7 +2426,7 @@ export function pelargoniumTub(
   const m = Math.round(52 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    add(a, 0.9, rim, 0.66 + 0.2 * r(), 0.32 + 0.2 * r(), 0.22, 0.45 + 0.4 * patch(a, 1))
+    add(a, 0.9, rim, 0.66 + 0.2 * r(), 0.24 + 0.16 * r(), 0.22, 0.45 + 0.4 * patch(a, 1))
   }
   // Leaves close over the rim, so that its edge shows nowhere, and end where the painted zigzag
   // begins, which is in full sight on both tubs.
@@ -2439,7 +2439,7 @@ export function pelargoniumTub(
   const fall = Math.round(7 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
-    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.3 + 1.6 * r(), 0.12 * r(), 0.45)
+    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.1 + 1.3 * r(), 0.12 * r(), 0.25)
   }
   for (const a of [crest + 1.5, crest + 3.7, crest + 3.85])
     add(a, 0.95, rim - 0.01, 0.6, 1.8 + r(), 0.1, -1)

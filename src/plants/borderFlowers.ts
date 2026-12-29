@@ -737,7 +737,7 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
     const { p } = along(path, 0.55 + 0.4 * w.rnd())
     const lift = bearing(a + w.jit(1.2), 1.3)
       .normalize()
-      .multiplyScalar(0.05 + 0.045 * w.rnd())
+      .multiplyScalar(0.034 + 0.034 * w.rnd())
     const top = p.clone().add(lift)
     w.stem(
       [
