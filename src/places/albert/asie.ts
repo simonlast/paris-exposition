@@ -150,7 +150,10 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-const glaze = [0x3e4534, 0x494d38, 0x363e2e, 0x52533c, 0x3a4637]
+// Tile by tile it runs from blue-black over green to ochre there, and the worn end tiles vary most.
+const glaze = [0x35403a, 0x475039, 0x2c393b, 0x5b5639, 0x384a49, 0x454732]
+const lips = [0x5d573c, 0x47503d, 0x6c6446, 0x3d4943]
+const any = (f: Form, from: readonly number[]) => from[Math.floor(f.random() * from.length)]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -166,7 +169,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const far = (u: number) => Math.min(out, a < 0 ? u : out, b < 0 ? long - u : out)
   const n = Math.max(1, Math.round((ends[1] - ends[0]) / pitch)),
     p = (ends[1] - ends[0]) / n
-  const tone = () => f.use('tile', glaze[Math.floor(f.random() * 5)], f.vary(0.16))
+  const tone = () => f.use('tile', any(f, glaze), f.vary(0.2))
   for (let i = 0; i < n; i++) {
     const u = ends[0] + (i + 0.5) * p,
       d0 = near(u),
@@ -192,7 +195,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
         // Its lip is worn to the pale body of the tile.
-        f.use('tile', 0x4c4d3c, f.vary(0.3))
+        f.use('tile', any(f, lips), f.vary(0.3))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [

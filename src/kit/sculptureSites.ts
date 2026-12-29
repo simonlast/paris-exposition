@@ -436,7 +436,17 @@ export const stuffs = {
     weather: 0.2,
     painted: true,
   },
-  // Against the wall in the sun .39 in A46141S.
+  // Against the wall in the sun .39 in A46141S, where green pools in the low places and the high
+  // ones are worn to ochre.
+  ridgeGlaze: {
+    colour: 0x3f4a36,
+    bloom: 0x8b7e50,
+    hollow: 0x20261a,
+    roughness: 0.42,
+    metalness: 0,
+    weather: 0.85,
+  },
+  // The glaze of the carvings of Colonial Art.
   moss: {
     colour: 0x53543b,
     bloom: 0x787556,
@@ -990,7 +1000,7 @@ const placed: Site[] = [
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored, wide }): Site => {
     const [x, z] = fromAsie(u, v)
     const stuff = cast.startsWith('ridge')
-      ? 'moss'
+      ? 'ridgeGlaze'
       : cast === 'dragon'
         ? 'celadon'
         : cast.startsWith('porch')
