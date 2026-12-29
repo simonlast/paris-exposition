@@ -25,7 +25,7 @@ const cream = 0x989590
 const pale = 0xb9b6af
 // Woodwork against the wall beside it in A45689S and A47993. The shutters have faded.
 const blue = 0x76819f
-const faded = 0x8790ad
+const faded = 0x929ab4
 const granite = [0x8f8e8b, 0x858481, 0x969591, 0x898885, 0x91908c]
 // Blue-grey, against the sunlit coping of the ridge in A45611S. The joints hardly show there.
 const slate = [0x7d8086, 0x82848a, 0x797c83, 0x888a8f, 0x7f8288, 0x7b7e85]
@@ -302,7 +302,6 @@ function coping(f: Form, a: P, b: P, z: number, d = 0.28, up = 0.09) {
 function chimney(f: Form, x: number, z: number, w: number, d: number, foot: number, crown: number) {
   const shoulder = crown - 0.72
   f.use('patchy', cream)
-  f.box(x, foot, z, w, shoulder - foot, d, 0.02)
   const [a, b] = [
     [w / 2, d / 2],
     [w / 2 - 0.17, d / 2 - 0.17],
@@ -313,7 +312,9 @@ function chimney(f: Form, x: number, z: number, w: number, d: number, foot: numb
     [x + k[0], y, z - k[1]],
     [x - k[0], y, z - k[1]],
   ]
-  const [p, q] = [ring(a, shoulder), ring(b, crown)]
+  // One skin from the roof to the top: a rounded box left a bright slit under the cap.
+  const [o, p, q] = [ring(a, foot), ring(a, shoulder), ring(b, crown)]
+  for (let i = 0; i < 4; i++) f.quad(o[i], o[(i + 1) % 4], p[(i + 1) % 4], p[i])
   for (let i = 0; i < 4; i++) f.quad(p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i])
   f.quad(q[0], q[1], q[2], q[3])
   // Square vents under the shoulder, dark inside a pale edge.
