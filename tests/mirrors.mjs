@@ -1,8 +1,8 @@
 // Whether what windows mirror moves rightly with whoever walks past sideways. A made-up street, a
 // silvered pane and a clear one. After each step the picture is held against one whose mirrors were
-// all drawn from that very place. Needs a browser, but neither the fair nor a card: 20 seconds. `--webgpu`
+// all drawn from that very place. Needs a browser, but neither the fair nor a card: a minute or so. `--webgpu`
 // draws as a Mac does, `--gpu` on its card.
-//   node tests/mirrors.mjs [--webgpu] [--gpu]
+//   node tests/mirrors.mjs [--webgpu] [--gpu] [--only=windows|pools] [--each]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './marquetry/browser.mjs'
@@ -34,24 +34,28 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mirrors</title>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
-  const { panes, pictures } = await page.evaluate(
-    async (gpu) => (await import('/tests/mirrors.js')).walkPast(gpu),
-    gpu,
-  )
-  keep(pictures)
-  for (const { name, strays, dark, pale } of panes) {
-    const most = Math.max(...strays)
-    ok(most < 0.04, `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`)
-    if (name !== 'silvered') continue
-    // On the plate of Chaussures Cécil the sky in the letters is 1.1 to 1.2 times as pale as the
-    // frosted glass round them, and the houses are half as bright. Live they were 0 and white.
-    ok(pale < 1.35, `silvered: the sky is ${pale.toFixed(2)} times as pale as the frosted glass`)
-    ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
+  const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
+  for (const front of only === 'pools' ? [] : [false, true]) {
+    const { panes, pictures } = await page.evaluate(
+      async ([gpu, front]) => (await import('/tests/mirrors.js')).walkPast(gpu, front),
+      [gpu, front],
+    )
+    keep(pictures)
+    for (const { name, strays, dark, pale } of panes) {
+      const most = Math.max(...strays)
+      ok(most < 0.04, `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`)
+      if (process.argv.includes('--each')) console.log(strays.map((v) => (100 * v).toFixed(1)).join(' '))
+      if (name !== 'silvered') continue
+      // On the plate of Chaussures Cécil the sky in the letters is 1.1 to 1.2 times as pale as the
+      // frosted glass round them, and the houses are half as bright. Live they were 0 and white.
+      ok(pale < 1.35, `silvered: the sky is ${pale.toFixed(2)} times as pale as the frosted glass`)
+      ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
+    }
   }
-  const pool = await page.evaluate(
-    async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu),
-    gpu,
-  )
+  const pool =
+    only === 'windows'
+      ? { pictures: {}, ways: [] }
+      : await page.evaluate(async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu), gpu)
   keep(pool.pictures)
   // One dot in a hundred lies at an edge that a photograph draws sharper. Before both mirrors were laid
   // into one sheet, 1.5 to 1.7 % changed at once.

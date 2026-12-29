@@ -55,6 +55,8 @@ const counted = 1000
 const least = 2.5
 // From here on it shows what stands opposite and nothing of the plain daylight.
 const full = 2.4 * least
+// From here on it asks for the picture of the street. Smaller ones show a plain sheen.
+const glimpse = 20
 // Pixels across, from which a window begins to show a mirror of its own, and from which it
 // shows nothing else. Below that it takes the picture of the street that its neighbours share.
 // Clear glass sends back so little that this can hardly be told from a mirror until it is large.
@@ -72,8 +74,8 @@ const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
-// A nearer window that still waits for its picture mirrors dim surroundings instead, as
-// under trees or between houses. Plain daylight made it shine like a lamp.
+// Bent glass that still waits for its picture mirrors dim surroundings instead, as under trees or
+// between houses. Plain daylight made it shine like a lamp.
 const dim = 0.12
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
@@ -242,6 +244,9 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   for(int i=0;i<8;i++){ float turn=.7854*float(i),far=i%2==0?1.:.5; sum+=sqrt(light(seen+far*(cos(turn)*u+sin(turn)*v))); }
   return sum*sum/64.;
 }
+// A window whose picture has not come yet shows none taken elsewhere, only how the light falls off from
+// the open sky down to the shade opposite. That is the same from everywhere.
+vec3 sheen(vec3 ray){ return daylight*mix(.17,.85,smoothstep(.1,.62,ray.y)); }
 void main(){${bend}
   vec3 mirrored=daylight;
   float shows=shown;
@@ -254,7 +259,7 @@ void main(){${bend}
     has=trust>1.?1.:has*trust;
     if(has<1.){
       vec3 street=oppositeLight(at,ray,int(spot+.5),known);
-      seen=mix(mix(daylight*${dim.toFixed(3)},street,known),seen,has);
+      seen=mix(mix(sheen(ray),street,known),seen,has);
     }
     mirrored=mix(daylight,seen,shows);
   }${pane}
@@ -893,7 +898,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       lens = eye.projectionMatrix.elements
     const jobs: Job[] = []
     const ask = (panes: Pane[]) => {
-      for (const p of panes) street.want(p.spot, p.box.getCenter(middle), from, frame)
+      for (const p of panes)
+        if (span([p], from) * size > glimpse) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
     // A still picture shows even these with what they mirror.
     const size = eye.projectionMatrix.elements[5] * counted * 0.5

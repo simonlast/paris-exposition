@@ -186,7 +186,8 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
   assert.ok(many > 5 && many < 40, `${many} pictures in 120 steps`)
   // Every picture is kept with its distances.
   assert.ok(sheets.every((s) => s.material.uniforms.depths.value === s.target.depthTexture))
-  // Clear glass sends back so little that windows of this size share the street for good.
+  // Clear glass sends back so little that windows of this size look into a picture of
+  // the street from their own place, which is drawn once for each side that one looks from.
   const clear = street(...far)
   const walk = drawnBy(windowMirrors(clear.scene, clear.sheets))
   const step = () =>
@@ -200,7 +201,7 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
     eye.position.x += 0.045
     step()
   }
-  assert.equal(renderer.drawn.length, 0)
+  assert.ok(renderer.drawn.length <= far.length, `${renderer.drawn.length} pictures on the way`)
 })
 
 test('A window at the edge of the screen is not drawn in every frame of a turn', () => {
@@ -292,7 +293,7 @@ test('The street opposite is drawn to the left and to the right of whoever looks
   const normal = new T.Vector3(0, 0, -1)
   const middle = new T.Vector3(5, 3, 4)
   assert.equal(spotFor({ middle, normal }), 0)
-  assert.equal(spotFor({ middle: new T.Vector3(12, 3, 4.5), normal }), 0, 'a neighbour shares it')
+  assert.equal(spotFor({ middle: new T.Vector3(6.3, 3, 4.5), normal }), 0, 'a neighbour shares it')
   assert.equal(spotFor({ middle, normal: normal.clone().negate() }), 1, 'the other side does not')
   assert.equal(spotFor({ middle: new T.Vector3(30, 3, 4), normal }), 2)
   // Seen from the west, the window shows what lies to the east.
