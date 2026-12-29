@@ -14,3 +14,5 @@ On the Mac mini's card, walking at Moser:
 - Still open: strips under 4 ms.
 
 The second point is mended in the same release. While one turned away, the mirror of the last corner of water in view took the place of the whole one, and on turning back the coarse round picture showed. Now the mirror that shows more of the water stays, and one that was begun while turning away no longer replaces it. In a test that turns away and back in four ways, 95 % and more of the water in view has a true mirror in the last third of the way back, 48 % before.
+
+A pool wider than the picture needed one step more: a mirror begun while turning away reaches past the screen, so by its dots it looked as large as the whole one and pushed it out. The row now stays that shows most water besides the new one. Of 140 turns in a test, a pool 30 m wide showed a gap in 92 before and in none now, one 50 m wide in 103 and 15, those at its far edge.
