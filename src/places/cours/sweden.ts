@@ -372,10 +372,14 @@ function capital(f: Form, top: number) {
     top + outline[i][1] * (1 - 0.14 * waist(t)),
     deep * t,
   ]
+  // The roll behind the face lies in its own shade, deepest in the hollow under the scroll, and only the lip of
+  // the face is as white as the shaft (A45691).
+  const shaded = (i: number) => (i > 20 && i < n - 20 ? 0.36 : 0.56)
   const lengths = 8
   for (let k = 0; k < lengths; k++)
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n
+      f.use('gypsum', white, shaded(i))
       const [t, T] = [(2 * k) / lengths - 1, (2 * k + 2) / lengths - 1]
       const [a, b] = [normal(i), normal(j)]
       f.tri(at(i, t), at(j, T), at(j, t), [a, b, b])
@@ -383,11 +387,13 @@ function capital(f: Form, top: number) {
     }
   for (const turn of [0, 180])
     f.at(0, 0, 0, turn, () => {
+      f.use('gypsum', white, 0.66)
       f.slab(
         outline.map(([u, y]) => [u, top + y]),
         deep - 0.012,
         0,
       )
+      f.use('gypsum', white)
       f.tube(
         [...outline, outline[0]].map(([u, y]): XYZ => [u * 0.98, top - 0.004 + y * 0.98, deep - 0.003]),
         0.013,
@@ -471,7 +477,8 @@ function portico(f: Form) {
   // Behind the beam the ceiling has the blue of the wall: in A45691 no edge parts the two.
   f.use('gypsum', blue)
   f.box(0, wall - 0.03, (back - 0.6) / 2, 2 * hollow, 0.04, -back - 0.6)
-  f.use('plaster', 0xd8d8d6)
+  // Its underside is far darker than the beam on the plate, more than its own shade explains.
+  f.use('plaster', 0x8f8d88)
   f.box(0, wall + 0.12, -1.15, 2 * half + 1.1, 0.05, 3.3)
   roof(f)
   // Slender fluted shafts under broad rolled capitals.
