@@ -155,7 +155,12 @@ const pane = `
   // and the figures below stand clear.
   float bright=dot(mirrored,vec3(.2126,.7152,.0722)),open=smoothstep(.08,.26,ray.y)*smoothstep(.1,.32,bright);
   // Blue sky comes back nearly as pale as cloud, so its edges never cut through the goods.
-  mirrored=mix(mirrored,3.*pow(bright,.55)*vec3(.97,1.,1.04),.8*open);
+  vec3 veiled=mix(mirrored,3.*pow(bright,.55)*vec3(.97,1.,1.04),.8*open);
+  // Silvered letters keep the plate's gentle contrast: sky a little paler than the frosted ground
+  // round them, houses half as bright. In full they went from black to white with every step.
+  float middle=.65*dot(daylight,vec3(.2126,.7152,.0722));
+  vec3 calm=mix(mirrored,vec3(bright),.75)*pow(max(bright,1e-4)/middle,-.4);
+  mirrored=mix(veiled,calm,coat);
   // Both faces of the sheet reflect, and again inside it: 4 percent each by the book, seen
   // head-on. We take 3. The shops here get less light than real ones, where the street
   // shines in and is thrown about, so at full strength the sunlit side of the bridge stands
@@ -185,6 +190,7 @@ flat varying float faded;
 #endif
 ${oppositeGLSL}
 float deep(vec2 p){ return textureLod(depths,clamp(p*part.xy,part.zw,part.xy-part.zw),0.).r; }
+vec3 light(vec2 p){ return textureLod(reflection,clamp(p*part.xy,part.zw,part.xy-part.zw),0.).rgb; }
 // What the window's own mirror shows, and in \`has\` whether that place is in it.
 vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   // A pane set back from the shared plane keeps the direction of its ray.
@@ -226,7 +232,15 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   vec2 seen=mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w);
   vec2 rim=min(seen,1.-seen)*part.xy/part.zw;
   has=smoothstep(-6.,0.,min(rim.x,rim.y));
-  return textureLod(reflection,clamp(seen*part.xy,part.zw,part.xy-part.zw),0.).rgb;
+  if(coat<.5) return light(seen);
+  // Silver behind old glass is never quite even: an edge is about a centimetre wide in the letters.
+  vec3 side=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
+  vec4 c=project*vec4(straight+.004*side,0.),d=project*vec4(straight+.004*cross(n,side),0.);
+  vec2 u=.5*(c.xy/c.w-b.xy/b.w),v=.5*(d.xy/d.w-b.xy/b.w);
+  vec3 sum=vec3(0.);
+  // By their roots, or the sky would grow over every dark edge.
+  for(int i=0;i<8;i++){ float turn=.7854*float(i),far=i%2==0?1.:.5; sum+=sqrt(light(seen+far*(cos(turn)*u+sin(turn)*v))); }
+  return sum*sum/64.;
 }
 void main(){${bend}
   vec3 mirrored=daylight;

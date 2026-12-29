@@ -15,7 +15,8 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 - An arched window can still have a true mirror: one upright rectangle in the wall's thickness, its upper corners hidden by the wall (the house of Alsace).
 - A pane needs a plain `quad`. A `slab` keeps the house glass, because its triangles do not form a rectangle for `panes.ts`.
 - Trees are mirrored as rough masses of 360 plates. Where they stand close before a great window, add the window to `greatWindows` in `src/plants/treeCrown.ts`, and they are mirrored leaf by leaf.
-- Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners.
+- Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners. It is a true mirror with the gentle contrast of the plate: sky a little paler than the frosted ground, houses half as bright, and edges about a centimetre wide. In full contrast the letters went from black to white with every step.
+- `npm run test:mirrors` walks past a silvered and a clear pane and holds every step against the truth. It needs neither the fair nor a card, and takes 20 seconds.
 - Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 
