@@ -756,7 +756,7 @@ function fountain(f: Form) {
       }
     }
     // Slime darkens the walls the water runs over, most where it stood longest.
-    f.use('stone', from < 1 ? 0x918c70 : 0x7c795f)
+    f.use('stone', from < 1 ? 0x76735a : 0x5c5b45)
     f.box(
       to - (to < end ? 0.09 : wall / 2),
       0,
@@ -767,7 +767,7 @@ function fountain(f: Form) {
       0.012,
     )
     // Slime and dust darken the floor.
-    f.use('stone', 0x45442f)
+    f.use('stone', 0x24251a)
     f.box((from + to) / 2, 0, 0, to - from, water - 0.2, 2 * (half - wall))
     from = to
   }
@@ -820,7 +820,7 @@ function fountainFaces() {
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.computeVertexNormals()
-  paintedForm('limoges-basin', g, 0x9f8f88)
+  paintedForm('limoges-basin', g, 0x82746d)
 }
 
 // Half-round stones along the lawns, about a metre long.
@@ -1032,9 +1032,9 @@ export function limogesGarden() {
       false,
       0.3,
     )
-    for (let i = 0; i < 116; i++) {
+    for (let i = 0; i < 96; i++) {
       const outer = i >= 60,
-        n = outer ? 56 : 60,
+        n = outer ? 36 : 60,
         k = outer ? i - 60 : i
       const turn = 2.39996 * i,
         up = 1 - (k + 0.5) / n,
@@ -1050,7 +1050,7 @@ export function limogesGarden() {
         height: size * (0.8 + 0.3 * r()),
         turn: 6.3 * r(),
         tilt,
-        shade: outer ? 0.68 + 0.2 * (1 - up) ** 2 : 0.65,
+        shade: outer ? 0.8 + 0.12 * (1 - up) ** 2 : 0.82,
       })
     }
   }
