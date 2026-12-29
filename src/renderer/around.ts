@@ -1439,7 +1439,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           row?.project.map((project) => ({
             project,
             counts: row.counts,
-            id: (row as any).id,
             ahead: row.ahead,
           })) ?? [],
       ),
