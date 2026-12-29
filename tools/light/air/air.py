@@ -37,6 +37,11 @@ INDOORS = dict(places=16, rays=64, dark=.003, room=True)
 # At Saint-Pons the light on the inner wall strayed by .30 of a stop as it is asked outdoors and by .20 like this.
 # Those are the cells with less light than `under`, where open ground has 1 of the sky alone.
 UNDER, COVERED = .35, dict(places=16, rays=64, dark=.003)
+# So are those whose places tell different things, where a wall or an edge stands in them. Britain's niche had round
+# spots a third of a stop too dark. So far may the mean of a cell be off by chance, in stops.
+STRAY = .22
+# Under a roof the finest cells go on to so high above the feet. The wider ones hold half the day above it.
+ROOFED = 6.
 EYE = 1.62
 
 
@@ -112,6 +117,8 @@ def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
     that of the room."""
     rng = np.random.default_rng(seed)
     total, weight = np.zeros((len(low), 6, 3)), np.zeros((len(low), 6))
+    # How many places counted, the sum of their brightness in stops, and that of its squares.
+    told_ = np.zeros((3, len(low)))
     for turn in range(places):
         for part, k in enumerate(np.array_split(np.arange(len(low)), max(1, len(low) * rays // 4_800_000))):
             asked = low[k] + rng.random((len(k), 3)) * cell
@@ -125,7 +132,36 @@ def lit(at, low, cell, seed, places, rays=RAYS, dark=.02, room=False):
             w = np.where((backs > .1) | (open_ < .2) | hollow, 0, open_ ** 2)[:, None] * (stands + .003)
             total[k] += got * w[..., None]
             weight[k] += w
-    return total, weight
+            stops = np.log2(np.maximum(got.mean((1, 2)), 1e-4))
+            told_[:, k] += np.where(w.any(-1), [np.ones(len(k)), stops, stops ** 2], 0)
+    many = np.maximum(told_[0], 1)
+    stray = np.sqrt(np.maximum(told_[2] / many - (told_[1] / many) ** 2, 0) / many)
+    return total, weight, stray
+
+
+def roofed(at, eyes, x, z, side):
+    """Which of the finest cells above ABOVE stand under a roof."""
+    import drjit as dr
+    import finish
+    import mitsuba as mi
+
+    cell = CELLS[0]
+    many = int(side / cell)
+    c, y = (np.arange(many) + .5) * cell, LOW + (np.arange(BLOCK) + .5) * cell
+    to = np.stack(np.meshgrid(x + c, z + c, indexing='ij'), -1).reshape(-1, 2)
+    out = np.zeros((many * many, BLOCK), '?')
+    far, which = cKDTree(eyes[:, [0, 2]]).query(to)
+    k = np.flatnonzero(far < BESIDE[0])
+    if len(k):
+        feet = eyes[which[k], 1] - EYE
+        from_ = np.stack([to[k, 0], feet + EYE, to[k, 1]], 1).astype('f4')
+        si = at.solid.ray_intersect(mi.Ray3f(mi.Point3f(from_.T), mi.Vector3f(0, 1, 0)), mi.RayFlags.Minimal, coherent=False, active=True)
+        leaf = np.array(at.finish(si, si.is_valid())[0] == finish.LEAF)
+        top = np.where(np.array(si.is_valid()) & ~leaf, np.array(si.t) + EYE, 0)
+        # Half a cell over the ceiling, so that the ceiling itself has light. A low roof is held already.
+        high = np.where((top > ABOVE - cell) & (top < ROOFED + 2), np.minimum(top + cell, ROOFED), 0)
+        out[k] = (y > (feet + ABOVE)[:, None]) & (y < (feet + high)[:, None])
+    return out.reshape(many, many, BLOCK).transpose(0, 2, 1)
 
 
 def calm(total, weight):
@@ -226,19 +262,24 @@ def main(eyes, file):
     out = {}
     for level, cell in enumerate(CELLS):
         keep = wanted(level, eyes, x, z, side)
+        if not level:
+            more = roofed(at, eyes, x, z, side) & ~keep
+            print(f'{more.sum()} cells more under roofs')
+            keep |= more
         k = np.flatnonzero(keep)
         if len(k):
-            total, weight = np.zeros((keep.size, 6, 3)), np.zeros((keep.size, 6))
+            total, weight, stray = np.zeros((keep.size, 6, 3)), np.zeros((keep.size, 6)), np.zeros(len(k))
             low = np.stack(np.unravel_index(k, keep.shape), 1) * cell + [x, LOW, z]
             room = indoors(low + cell / 2, cell / 2)
-            total[k[~room]], weight[k[~room]] = lit(at, low[~room], cell, 11 + level, PLACES[level])
+            total[k[~room]], weight[k[~room]], stray[~room] = lit(at, low[~room], cell, 11 + level, PLACES[level])
             if room.any():
-                total[k[room]], weight[k[room]] = lit(at, low[room], cell, 31 + level, **INDOORS)
+                total[k[room]], weight[k[room]], stray[room] = lit(at, low[room], cell, 31 + level, **INDOORS)
             if cell <= 1:
                 dim = ~room & (weight[k].sum(-1) > 0)
-                dim[dim] = total[k[dim]].sum(1) @ LUMA / weight[k[dim]].sum(-1) < UNDER
+                dim[dim] = (total[k[dim]].sum(1) @ LUMA / weight[k[dim]].sum(-1) < UNDER) | (stray[dim] > STRAY)
+                print(f'{dim.sum()} of {len(k)} cells asked again, {(~room & (stray > STRAY)).sum()} as they stray')
                 if dim.any():
-                    total[k[dim]], weight[k[dim]] = lit(at, low[dim], cell, 51 + level, **COVERED)
+                    total[k[dim]], weight[k[dim]], _ = lit(at, low[dim], cell, 51 + level, **COVERED)
             a = told(*calm(total.reshape(*keep.shape, 6, 3), weight.reshape(*keep.shape, 6)), keep)
             out[f'level{level}'] = a
             print(f'{cell} m: {len(k)} cells, light', np.round(np.percentile(2 ** (a[..., 0].ravel()[k] / 255 * 12 - 9), [5, 25, 50, 75, 95]), 3), flush=True)
@@ -334,14 +375,10 @@ def unpacked(data, wide, high, deep):
     return (out[:, 1:, 1:, 1:].transpose(3, 2, 1, 0) / STEPS).astype('f4')
 
 
-def both(old, new, most=21):
-    """Two traces of the same cells. A cell on a wall that stands aslant can by chance be asked only behind it, in a
-    dark room. It is then up to thirty times too dark and shows as a round spot (four on Pomone, A45587S). Chance
-    strikes one trace and true shade shows in both. So the second counts, but where the first is over a stop
-    brighter that one does."""
-    known = new[..., 3] > 0
-    first = ~known | (old[..., 3] > 0) & (old[..., 0].astype('i4') > new[..., 0].astype('i4') + most)
-    return np.where(first[..., None], old, new)
+def both(old, new):
+    """Two traces of the same cells: the second counts. Where the first was over a stop brighter it was light let through
+    a wall 19 times of 20 (traced at 14,000 points in Pomone and Britain, 28 December)."""
+    return np.where(new[..., 3:4] > 0, new, old)
 
 
 def lay(folder, start, store, *files):
@@ -424,9 +461,9 @@ def join(folder, *files):
                         one[l - i * BLOCK:r - i * BLOCK, :, t - j * BLOCK:b - j * BLOCK] = a[l - x:r - x, :, t - z:b - z]
             for (i, j), one in sorted(many.items()):
                 if one.any():
-                    begin = out.tell()
+                    start = out.tell()
                     out.write(gzip.compress(bytes_of(one), 9, mtime=0))
-                    blocks.append([level, i, j, begin, out.tell()])
+                    blocks.append([level, i, j, start, out.tell()])
             if level < last:
                 print(f'{CELLS[level]} m: {len(many)} blocks,', round(sum(b - a for l, *_, a, b in blocks if l == level) / 1e6, 2), 'MB')
     file = hashlib.sha256(open(f'{folder}/air.bin', 'rb').read()).hexdigest()[:20] + '.light'
