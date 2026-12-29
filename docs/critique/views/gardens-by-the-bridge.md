@@ -67,7 +67,7 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 7. Light on the lawn and lean-to is flatter and greyer than in 19.1
 8. Missing: clipped dark hedge behind the border, dark climber beside the shafts
 
-**Next:** The figure in front has no face, and arms that melt into the body. The photograph shows a face, arms at the sides and cut drapery.
+**Next:** The figure in front is computed from this photograph and three others. Her face, fingers, toes, back and the arm behind her are inferred, and close up her fist, her foot and the cloth behind her are still rough.
 
 ## A45593S
 
@@ -948,7 +948,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
 3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
 
-**Next:** The two statues are smooth and simple. The photograph shows draped figures with folds.
+**Next:** The figure with the bowl is smooth and simple. The photograph shows a draped figure with folds. The other one is computed from this photograph and three more (A45591S).
 
 ## A45568S
 

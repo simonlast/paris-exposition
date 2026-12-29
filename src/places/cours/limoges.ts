@@ -1050,6 +1050,26 @@ export function limogesGarden() {
     }
     shorn(u, 0.04, v, profile, 0.05, 'baySprig')
   }
+  // A low bank of dark leaves hides the rock under the peacock, thickest under the
+  // basin. A47895S, A47896S.
+  const bank: Seedling[] = []
+  for (let i = 0; i < 72; i++) {
+    const outer = i % 2
+    const a = (i / 72) * 2 * Math.PI + 0.12 * r()
+    const far = (outer ? 0.9 : 0.74) + 0.2 * (r() - 0.5)
+    const size = (outer ? 0.5 : 1.05) * (0.7 + 0.6 * r())
+    bank.push({
+      x: peacock.x + 0.19 + far * Math.cos(a),
+      y: 0,
+      z: peacock.z - 0.41 + far * Math.sin(a),
+      size,
+      height: size,
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.18 * (r() - 0.5), 1, 0.18 * (r() - 0.5)).normalize(),
+      colour: [0xc4cdb4, 0xa9b598, 0x8f9c80][i % 3],
+    })
+  }
+  grow('foliage', bank)
   // Leaves over the pot by the café's door.
   grow(
     'ivyGreen',
@@ -1062,8 +1082,7 @@ export function limogesGarden() {
       turn: 6.3 * r(),
     })),
   )
-  // Chairs under the parasols, the stacks beside the trunk and four left in a row. A47895S. The leaves
-  // round the peacock's fountain wait for the fountain: alone they were loose twigs on the lawn.
+  // Chairs under the parasols, the stacks beside the trunk and four left in a row. A47895S.
   for (const [u, v, way] of [
     [-3.95, 10.35, 70],
     [-2.9, 10.55, -60],

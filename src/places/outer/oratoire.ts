@@ -38,12 +38,15 @@ export function oratoire() {
   pots(f)
   shrubs(f)
   fence(f)
+  bed(f)
   aged(f)
   return f
 }
 
-// The plate shows the timber blotched all over: warm where the bark came off, grey and greenish
-// where rain ran, dark in streaks and in spots of bast. Large faces are divided so that the blotches find corners.
+// The plate shows the timber uneven: warm where the bark came off, grey where rain ran, darker at
+// the foot. A grey stain drawn from corner to corner looks like smoke on the wood.
+// The steps being grey, the logs are 1.36 times as red as green. Paint above
+// .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
   f.divide('oak', 0.45)
@@ -55,10 +58,12 @@ function aged(f: Form) {
       run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
       bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
-    const k = 1.24 - 0.22 * broad - 0.36 * run - 0.42 * bark
-    oak.c[3 * i] *= k * (1.08 - 0.06 * grey)
-    oak.c[3 * i + 1] *= k * (0.96 + 0.03 * grey)
-    oak.c[3 * i + 2] *= k * (0.8 + 0.22 * grey)
+    // What is darker is browner too: rests of bark, not soot.
+    const brown = 0.35 * broad + 0.35 * run + 0.5 * bark
+    const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
+    oak.c[3 * i] *= k * (1.26 - 0.1 * grey)
+    oak.c[3 * i + 1] *= k * (0.92 + 0.04 * grey - 0.14 * brown)
+    oak.c[3 * i + 2] *= k * (0.66 + 0.2 * grey - 0.24 * brown)
   }
 }
 
@@ -1190,33 +1195,8 @@ function pots(f: Form) {
     }
   }
 }
-// Shrubs whose leaves the plate shows one by one. At the left a low broad dome of aucuba spreads
-// over its bare foot, and box grows behind the tree. At the right of the porch a taller one stands
-// before a close dark thicket.
+// Box behind the tree, small-leaved and close. The laurels beside it are in oratoirePlants().
 function shrubs(f: Form) {
-  const broad = [0x435438, 0x506345, 0x5f7253, 0x495b40]
-  for (const [x, z, r, y, h] of [
-    [-3.6, 1.35, 0.8, 0.2, 0.72],
-    [-2.85, 1.85, 0.62, 0.2, 0.62],
-    [-3.9, 0.65, 0.75, 0.16, 0.8],
-    [2.95, 2.2, 0.7, 0.35, 1.35],
-    [3.85, 2.55, 0.65, 0.25, 1.1],
-  ])
-    shrub(f, {
-      x,
-      z,
-      y,
-      rx: r,
-      rz: r,
-      h,
-      square: 2.2,
-      crown: 0.85,
-      foot: 0.75,
-      leaf: 0.12,
-      density: 210,
-      colours: broad,
-      hang: 0.7,
-    })
   shrub(f, {
     x: -2.2,
     z: 2.2,
@@ -1231,14 +1211,45 @@ function shrubs(f: Form) {
   })
 }
 // Low wire netting before the beds on both sides. At the left it passes behind the chestnut.
+const left: P[] = [
+  [-4.5, 0.2],
+  [-4.5, 1.6],
+  [-4.0, 2.3],
+  [-3.2, 2.45],
+  [-2.25, 2.75],
+]
+// Dark earth under the bush at the left, from the plinth to the netting: the plate has it nearly
+// black there.
+function bed(f: Form) {
+  const across = 6,
+    along = 20,
+    [from, to] = [Math.PI, Math.atan2(2.4, -2.0)]
+  const rows = Array.from({ length: along + 1 }, (_, i) => {
+    const t = i / along,
+      k = Math.min(left.length - 2, Math.floor(t * (left.length - 1))),
+      part = t * (left.length - 1) - k,
+      a = from + (to - from) * t,
+      // It thins out short of the netting, now more, now less, and draws no line.
+      short = i % along ? 0.88 + 0.09 * f.random() : 0.9
+    const [p, q] = [left[k], left[k + 1]]
+    const rim = [p[0] + (q[0] - p[0]) * part, p[1] + (q[1] - p[1]) * part],
+      wall = [Math.cos(a) * 3.05, ring.z + Math.sin(a) * 3.05]
+    return Array.from({ length: across + 1 }, (_, j): XYZ => {
+      const s = j / across
+      return [
+        wall[0] + (rim[0] - wall[0]) * s * short,
+        j === across ? -0.01 : 0.14 - 0.08 * s + 0.03 * (f.random() - 0.5),
+        wall[1] + (rim[1] - wall[1]) * s * short,
+      ]
+    })
+  })
+  for (let i = 0; i < along; i++)
+    for (let j = 0; j < across; j++) {
+      f.use('stucco', 0x443a2e, f.vary(0.14))
+      f.quad(rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])
+    }
+}
 function fence(f: Form) {
-  const left: P[] = [
-    [-4.5, 0.2],
-    [-4.5, 1.6],
-    [-4.0, 2.3],
-    [-3.2, 2.45],
-    [-2.25, 2.75],
-  ]
   const right: P[] = [
     [2.2, 3.05],
     [3.3, 3.3],
@@ -1287,6 +1298,41 @@ export function oratoirePlants() {
       size: 0.95 + 0.1 * Math.sin(3 * i),
       height: h / 2.4,
       turn: 1.7 * i,
+    })),
+  )
+  // Broad-leaved bushes whose leaves the plate shows one by one. At the left one close low mound, which
+  // hangs over the netting with the dark beneath it. At the right of the porch a looser and darker one,
+  // as high as a man, before the thicket.
+  const mound = [
+    [-3.75, 1.75, 0.27, 1.25],
+    [-3.0, 1.95, 0.2, 1.1],
+    [-3.4, 1.95, 0.26, 1.05],
+    [-4.1, 1.05, 0.27, 1.3],
+    [-3.3, 1.35, 0.36, 1.25],
+    [-3.95, 0.4, 0.3, 1.3],
+    [-2.75, 1.45, 0.2, 1.05],
+    [-3.6, 0.7, 0.38, 1.25],
+  ]
+  const tall = [
+    [2.95, 2.25, 0.05, 1.05],
+    [3.1, 1.9, 0.5, 1.15],
+    [3.5, 2.5, 0.1, 1.15],
+    [3.55, 2.1, 0.65, 1.2],
+    [4.05, 2.6, 0.15, 1.1],
+    [4.1, 2.2, 0.55, 1.15],
+    [3.3, 1.75, 0.95, 1.0],
+    [3.75, 1.9, 1.15, 1.05],
+  ]
+  grow(
+    'overhangingLaurel',
+    [...mound, ...tall].map(([x, z, y, size], i) => ({
+      x,
+      y,
+      z,
+      size,
+      height: size * 0.85,
+      turn: 1.9 * i,
+      shade: i < mound.length ? 0 : 0.7,
     })),
   )
   const roll = dice(80, 3)

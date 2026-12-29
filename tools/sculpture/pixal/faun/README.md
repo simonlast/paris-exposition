@@ -16,4 +16,4 @@ The scripts expect the photographs in `dl/`, results in `o/`.
 8. `clay.py shape.npz out.jpg x0 y0 x1 y1`: that photograph and our clay through the same camera, pixel for pixel. Look at this after every change: it shows in a minute what a critic says in a page.
 9. `../../pack.py out.npz moser-faun --height .5717 --faces 38000 --far 7000 --map 2048`.
 
-His back follows the photographs of 1925. The curls beside his ears come from the casts. The space between his chest and his knees is in shade everywhere and is kept plain.
+His back follows the photographs of 1925. The knob low on it is his tail: critics who see only the casts call it a fault, and it was once taken off for that. Check the print first. The curls beside his ears come from the casts. The space between his chest and his knees is in shade everywhere and is kept plain.

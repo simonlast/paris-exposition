@@ -268,6 +268,7 @@ export async function openLibrary(
     spans,
     unpack,
     kept,
+    late = [],
   }: {
     keep?: number
     reads?: Reads
@@ -275,6 +276,8 @@ export async function openLibrary(
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
     /** Where packed blocks stay for the next visit (shelf.ts). */
     kept?: Promise<BlockStore | undefined>
+    /** Where the shapes begin that the first file has only a gap for, until `refill` (halves.ts). */
+    late?: number[]
   } = {},
 ) {
   // Whole files, or blocks of them.
@@ -381,7 +384,8 @@ export async function openLibrary(
       )
     await Promise.all(some)
   }
-  const begin = opened(await fetched(0))
+  let begin = opened(await fetched(0))
+  const gaps = new Set(late)
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
   const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
   // Files that another machine laid out may be older than the blocks. They are read whole.
@@ -430,10 +434,21 @@ export async function openLibrary(
       const where = closest(shapes, mark)
       return where?.length ? this.at(where) : undefined
     },
-    /** The same from where it lies, as the index has it. */
-    at(where: number[]): { head: Uint32Array<ArrayBuffer>; source: Source } {
+    /** Takes the first file without its gaps. */
+    refill(all: Uint8Array<ArrayBuffer>) {
+      if (all.length !== begin.length) throw Error('This is the first file of another library')
+      begin = all
+      gaps.clear()
+    },
+    /** The same from where it lies, as the index has it. `later` gives the head of one that is a gap still. */
+    at(where: number[]): {
+      head: Uint32Array<ArrayBuffer>
+      source: Source
+      later?: () => Uint32Array<ArrayBuffer>
+    } {
       const [start, long, ...parts] = where
-      const head = new Uint32Array(begin.slice(skip + start, skip + start + 4 * long).buffer)
+      const headOf = () => new Uint32Array(begin.slice(skip + start, skip + start + 4 * long).buffer)
+      const gap = gaps.has(start)
       const source: Source = async (from, to) => {
         const out = new Uint8Array(to - from)
         const wanted: Promise<unknown>[] = []
@@ -453,7 +468,7 @@ export async function openLibrary(
         source.cut = source.steps.cut
       }
       source.where = where
-      return { head, source }
+      return gap ? { head: new Uint32Array(0), source, later: headOf } : { head: headOf(), source }
     },
   }
 }

@@ -164,6 +164,18 @@ vec3 breccia(vec2 at, vec2 dx, vec2 dy, float bias, float fleck, float smear, fl
   float thread = smoothstep(.66, .80, a.r) * (1. - piece * .6);
   return mix(c, vec3(.46, .40, .345), .55 * thread);
 }`
+// The posts have a picture of their own stone, lifted from A45594S and A45595S. It has every tone
+// from a brown ground through dim pieces to a few near white: cut into two, it looked like
+// camouflage. The scan breaks up what the picture blurs at 3 mm to a pixel.
+const pillar = /* glsl */ `
+vec3 pillar(vec2 at, vec2 dx, vec2 dy, float grey, float fleck, float smear) {
+  vec4 a = textureGrad(stoneScans, at * .9 + .31, dx * .9, dy * .9);
+  vec4 b = textureGrad(stoneScans, at * .37 + .77, dx * .37, dy * .37);
+  float t = (grey - .135) / .36 + .81 * (a.r - .5) + .49 * (b.r - .5) + .12 * fleck;
+  vec3 ground = mix(vec3(.044, .019, .012), vec3(.170, .082, .054), clamp(.45 + 1.1 * (b.b - .5) + .9 * smear + .25 * fleck, 0., 1.));
+  vec3 c = mix(ground, vec3(.220, .138, .112), smoothstep(0., .5, t));
+  return mix(c, vec3(.46, .405, .38), smoothstep(.4, 1.05, t));
+}`
 export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'red post' | 'grey post') {
   material.onBeforeCompile = (s) => {
     s.uniforms.stoneScans = polishScans
@@ -171,7 +183,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
       `#define POLISH ${kind === 'red post' ? '.042' : '.034'}\n#define GLANCE ${kind === 'wall' ? '.75' : '.955'}\n#define DUST ${kind === 'wall' ? '.003' : '0.'}\nuniform sampler2D stoneScans;\n` +
       scanGLSL +
       '\n' +
-      breccia +
+      (kind === 'red post' ? pillar : breccia) +
       '\n' +
       s.fragmentShader
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + body)
@@ -187,9 +199,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
           ${stone}
           ${
             kind === 'red post'
-              ? // A breccia: dark red ground, pale broken pieces with crisp edges
-                // (A46158S, A45594S), much darker in the shade of A45557S.
-                `c = breccia(polishUv, polishDx, polishDy, .55 * (grey - .27) + .012, fleck, smear, .5);`
+              ? 'c = pillar(polishUv, polishDx, polishDy, grey, fleck, smear);'
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
