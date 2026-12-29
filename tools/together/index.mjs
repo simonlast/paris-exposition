@@ -120,7 +120,7 @@ const roomy = [16, 26, 16]
  * several have at most `longest` letters, as all wait for the longest, and at most `most`
  * statements differ from one to the next.
  */
-export function together(programs, { longest = 110000, most = 400 } = {}) {
+export function together(programs, { longest = 150000, most = 700 } = {}) {
   const known = new Map()
   for (const { named, vertex, fragment } of programs) {
     if (known.has(named) || /^[ \t]*#define FINISH_AT_CORNERS\b/m.test(vertex + '\n' + fragment))
