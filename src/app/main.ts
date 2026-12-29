@@ -9,7 +9,7 @@ import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
-import { startsAgain } from './fallen.ts'
+import { startsAgain, treadsLightly } from './fallen.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -57,6 +57,7 @@ declare global {
   var hung: (() => void) | undefined
 }
 
+treadsLightly()
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
