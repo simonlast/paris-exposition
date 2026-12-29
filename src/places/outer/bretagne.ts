@@ -23,8 +23,10 @@ import { slates } from './slates.ts'
 // their glass. See research/atlas/bretagne.md.
 const cream = 0x989590
 const pale = 0xb9b6af
-const blue = 0xa2a7b9
-const granite = [0x7b7a77, 0x737270, 0x82817d, 0x777673, 0x7d7c79]
+// Woodwork against the wall beside it in A45689S and A47993. The shutters have faded.
+const blue = 0x76819f
+const faded = 0x8790ad
+const granite = [0x8f8e8b, 0x858481, 0x969591, 0x898885, 0x91908c]
 // Blue-grey, against the sunlit coping of the ridge in A45611S. The joints hardly show there.
 const slate = [0x7d8086, 0x82848a, 0x797c83, 0x888a8f, 0x7f8288, 0x7b7e85]
 const zinc = 0x8b9196
@@ -176,10 +178,10 @@ function cafe(f: Form, l: number, r: number, b: number, t: number, z: number) {
 function shutter(f: Form, l: number, b: number, r: number, t: number, round: boolean, z = 0.03) {
   const [x, y] = [(l + r) / 2, t - 0.27]
   const hole = round ? ellipse(x, y, 0.075, 0.075, 18) : rect(x - 0.1, y - 0.11, x + 0.1, y + 0.11)
-  f.use('plaster', blue)
+  f.use('plaster', faded)
   // Three boards with a shallow groove between them.
   wall(f, rect(l, b, r, t), z + 0.03, 0.03, [hole])
-  f.use('plaster', 0x66749c)
+  f.use('plaster', 0x5f6b90)
   for (const k of [1, 2]) {
     const g = l + ((r - l) * k) / 3
     if (Math.abs(g - x) > 0.11) f.box(g, b + 0.005, z + 0.0305, 0.006, t - b - 0.01, 0.002)
@@ -194,7 +196,7 @@ function shutter(f: Form, l: number, b: number, r: number, t: number, round: boo
     ] as [XYZ, XYZ, XYZ, XYZ]),
   )
   // A board across the foot. No strap or stay shows on any of the photographs.
-  f.use('plaster', blue, 0.95)
+  f.use('plaster', faded, 0.95)
   f.box(x, b, z + 0.036, r - l - 0.004, 0.2, 0.012, 0.003)
 }
 // A half-round gutter between two points, on straps every 60 cm.
@@ -676,7 +678,7 @@ function northFront(f: Form) {
     joints(f, [-3.4, -1.93, -1.35, -0.77], 0.49, 0.26)
     arches.forEach(([x, half], i) => {
       const inner = arch(x, half - 0.075, sill + 0.075, spring, crown - 0.075, 24)
-      f.use('plaster', 0x868fae)
+      f.use('plaster', blue)
       rim(f, arched[i], inner, -0.27, 0.08)
       const span = (u: number) =>
         spring + (crown - spring - 0.075) * Math.sqrt(Math.max(0, 1 - (u / (half - 0.075)) ** 2))
