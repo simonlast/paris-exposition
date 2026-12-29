@@ -1458,13 +1458,19 @@ export async function world(
     void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
-  // The relief of the ground is a third of the picture for whoever has just come in, so it waits only for the
-  // shapes in view and not for all that could still get finer, which took up to ten seconds.
-  const inView = () => Promise.race([library?.whole, new Promise((done) => setTimeout(done, 3000))])
+  // The relief of the ground is a third of the picture for whoever has just come in, so it waits only until no
+  // shape in view is plainly wrong any more. On a later visit that is after a second. On a first one the shapes
+  // have the line for themselves until then, for ten seconds at most: anything beside them may hold them up.
+  const viewRight = async () => {
+    const begun = performance.now()
+    await Promise.race([library?.whole, new Promise((done) => setTimeout(done, 10_000))])
+    while (library && (!joined?.told() || plain(0.005)) && performance.now() - begun < 10_000)
+      await new Promise((done) => setTimeout(done, 100))
+  }
   void finishes.groundMaps
     .sharpen(() => {
       void seesAll().then(setFree)
-      return inView()
+      return viewRight()
     })
     .then(() => window.dispatchEvent(new Event('picture')))
     .catch((error) => console.warn('The ground stays soft', error))
@@ -1482,8 +1488,8 @@ export async function world(
     const quiet = () => performance.now() - movedAt > 1000 && !joined?.landing()
     setTimeout(() => clearUp(quiet), 10_000)
   })
-  // The statues close by come as soon as the shapes in view are there. The others wait for `sendRest`.
-  if (opening) void inView().then(setStatues)
+  // The statues close by come as soon as the shapes in view are right. The others wait for `sendRest`.
+  if (opening) void viewRight().then(setStatues)
   rise()
   // What a photograph's view still waits for before it may be seen, if anything. It shows once it
   // stands and has its light, and what is only finer comes while one looks. Nothing holds it up
