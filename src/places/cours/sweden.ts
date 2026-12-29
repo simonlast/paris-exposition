@@ -9,12 +9,16 @@ import { flashing, ribbedRoof } from './roof.ts'
 // sets the scale. See research/atlas/cours-la-reine.md.
 export const sweden = {
   half: 5.405,
-  landing: 0.52,
+  // From y = 0, the level the walls are read from, down to the lawn. The floor of the porch lies `floor`
+  // lower than that: both solved from the feet of the columns, the three steps, the paving and the
+  // corners of the basin in A45691 and A45526 together, to a pixel or two.
+  landing: 0.73,
+  floor: 0.12,
   wall: 6.87,
   back: -2.1,
   // To the west wall. Its eave falls on z = -22.23 in A-144_0025 and D-117_0024 alike.
   length: 21.78,
-  pool: { left: -2.33, right: 2.19, near: 2.7, far: 15.06 },
+  pool: { left: -2.45, right: 2.36, near: 2.55, far: 14.97 },
   paving: { half: 4.62, far: 18.6 },
   mast: { x: 4.84, z: 10.5 },
 }
@@ -37,7 +41,7 @@ export const lawns: [number, number, number, number][] = [
 // and piers are fine roughcast, half as bright as the smooth columns in the same sun (A45526 too).
 const white = 0xe0dfda,
   coat = 0xb0afab,
-  blue = 0x7d89a4,
+  blue = 0x828ca1,
   band = 0x77787a,
   stone = 0xb6b0a3,
   iron = 0x2b2826,
@@ -163,14 +167,15 @@ function exedra(f: Form, s: number) {
   for (const [i, reach] of [2.25, 1.9, 1.55].entries())
     f.box(
       half - 1.3 + (reach + 1.3) / 2,
-      -g + (i * g) / 3,
+      -g + (i * (g - sweden.floor)) / 3,
       bite.z,
       reach + 1.3,
-      g / 3 + (i === 2 ? 0.004 : 0),
+      (g - sweden.floor) / 3,
       bay.from - bay.to + [0.9, 0.6, -1.4][i],
       0.012,
     )
-  for (const z of [bay.from - 0.15, bay.to + 0.15]) cauldron(f, half + 0.95, -g / 3, z)
+  for (const z of [bay.from - 0.15, bay.to + 0.15])
+    cauldron(f, half + 0.95, -sweden.floor - (g - sweden.floor) / 3, z)
   // Tall dark door and the niche over it, towards the avenue only. Nothing
   // shows whether the river side had one.
   f.at(half - bay.sag + 0.27, 0, bite.z - 0.3, -90, () => {
@@ -489,7 +494,7 @@ function portico(f: Form) {
   const leaf = back - 0.13
   f.use('stone', band)
   f.box(0, 0, back - 0.08, 2 * door, 0.05, 0.3)
-  f.use('wood', 0x8d857a)
+  f.use('wood', 0x46443f)
   for (const s of [-1, 1]) {
     f.box(s * (door - 0.035), 0.05, leaf, 0.07, high - 0.05, 0.07, 0.006)
     f.box(s * 0.038, 0.05, leaf, 0.07, high - 0.05, 0.06, 0.006)
@@ -997,62 +1002,71 @@ function dressing(f: Form) {
 }
 
 // An iron cup on a small foot. coursBeds.ts plants it.
-export const swedishPots = { x: -5.02, rows: [3.5, 5.55, 7.7, 10.1, 12.7, 14.6], soil: 0.4 }
+export const swedishPots = {
+  x: -4.76,
+  rows: [2.6, 4.6, 6.95, 9.5, 12.2, 14.75],
+  lamps: [6.35, 8.75, 11.1],
+  soil: 0.33,
+}
 export function ironPot(f: Form, x: number, y: number, z: number) {
-  // A bell on a small spreading foot, its lip turned out. A45691 at 2000 pixels.
-  f.use('metal', 0x2a2927)
+  // A goblet on a narrow stem and a spreading foot, with two raised bands and a flat rim. A45691 at 2000
+  // pixels.
+  f.use('metal', 0x24221f)
   f.lathe(
     x,
     z,
     [
-      [0, 0.112],
-      [0.012, 0.112],
-      [0.05, 0.094],
-      [0.075, 0.084],
-      [0.082, 0.09],
-      [0.095, 0.112],
-      [0.12, 0.137],
-      [0.155, 0.157],
-      [0.2, 0.17],
-      [0.25, 0.177],
-      [0.31, 0.18],
-      [0.36, 0.184],
-      [0.4, 0.194],
-      [0.428, 0.208],
-      [0.436, 0.21],
-      [0.442, 0.206],
-      [0.436, 0.193],
-      [0.4, 0.178],
-      [0.36, 0.17],
-      [0.36, 0],
+      [0, 0.1],
+      [0.012, 0.1],
+      [0.03, 0.082],
+      [0.048, 0.062],
+      [0.06, 0.06],
+      [0.072, 0.072],
+      [0.09, 0.103],
+      [0.12, 0.13],
+      [0.16, 0.148],
+      [0.21, 0.158],
+      [0.214, 0.164],
+      [0.224, 0.164],
+      [0.228, 0.16],
+      [0.29, 0.164],
+      [0.294, 0.17],
+      [0.306, 0.17],
+      [0.31, 0.166],
+      [0.348, 0.172],
+      [0.36, 0.188],
+      [0.374, 0.188],
+      [0.374, 0.172],
+      [0.31, 0.155],
+      [0.31, 0],
     ].map(([h, r]) => [y + h, r]),
     36,
   )
-  // A strap rolled up like a scroll stands on the lip at either side.
+  // A strap rolled up tight stands on the rim at either side, as wide as a thumb is long.
   for (const s of [-1, 1])
     f.at(x, y, z, -43, () => {
-      for (const side of [-0.021, 0, 0.021])
-        f.tube(
-          Array.from({ length: 16 }, (_, i): XYZ => {
-            const a = -2.2 + (i / 15) * 6.6,
-              r = 0.026 - 0.011 * (i / 15)
-            return [side, 0.466 + r * Math.sin(a), s * (0.212 + r * Math.cos(a))]
-          }),
-          0.0115,
-          6,
-        )
+      f.tube(
+        [
+          [-0.03, 0.392, s * 0.184],
+          [0.03, 0.392, s * 0.184],
+        ],
+        0.024,
+        10,
+      )
+      f.box(0, 0.33, s * 0.178, 0.05, 0.05, 0.014, 0.004)
     })
   f.use('wood', 0x2e241b)
   f.lathe(
     x,
     z,
     [
-      [y + 0.4, 0.172],
-      [y + 0.405, 0],
+      [y + 0.33, 0.156],
+      [y + 0.335, 0],
     ],
     16,
   )
 }
+
 // Clipped box in a moulded terracotta tub, with a rolled lip, a scalloped cord and a
 // small scrolled tree on each side. A45526 shows it 5 m from the camera.
 // Turn round the tub and height of each point of a roll.
@@ -1183,9 +1197,10 @@ export function tub(f: Form, x: number, y: number, z: number) {
     }
 }
 export const swedishTubs = [
-  [5.24, 21.65],
-  [-5, 21.65],
+  [5.24, 21.2],
+  [-5, 21.2],
 ]
+export const tubSize = 1.08
 // Edging of the lawn along the avenue, turning the corner to the door (A46147S).
 export const edging: [number, number][] = [
   [9.62, 17.3],
@@ -1215,7 +1230,7 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
 function forecourt(f: Form) {
   const { landing, pool } = sweden
   const g = -landing
-  // Four worn steps of long blocks from the landing down to the paving. In A45691 the treads
+  // Three worn steps of long blocks from the porch down to the paving. In A45691 the treads
   // are pale and rubbed, the risers a dull grey brown, and the edge has lost its crust in places.
   const course = (y: number, h: number, w: number, back: number, front: number) => {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
@@ -1239,31 +1254,40 @@ function forecourt(f: Form) {
           x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
           x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
         ]
-        f.use('stone', 0xa19f99, f.vary(0.07))
+        f.use('stone', 0x908e88, f.vary(0.1))
         f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
-        f.use('stone', fresh ? 0xb4b2ad : 0xa5a39d, f.vary(0.05))
+        f.use('stone', fresh ? 0xadaba5 : 0x96948e, f.vary(0.05))
         f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
       }
       x += long
     }
   }
-  const steps = 3
-  for (let i = 0; i <= steps; i++) {
-    const [h, front] = [landing / (steps + 1), 0.75 + i * 0.35]
-    course(g + (steps - i) * h, h, 9.05 + i * 0.36, i ? front - 0.6 : -0.25, front)
+  const steps = 3,
+    h = (landing - 0.1 - sweden.floor) / steps
+  for (let i = 0; i < steps; i++) {
+    const front = 0.69 + i * 0.577
+    course(-sweden.floor - (i + 1) * h, h, 9.02 + i * 0.2, i ? front - 0.8 : -0.25, front)
   }
   // Floor of the porch.
   const [wide, rows, across] = [9.86, 2, 9]
   for (let i = 0; i < rows; i++)
     for (let k = 0; k < across; k++) {
-      f.use('stone', 0xa19f99, f.vary(0.08))
+      f.use('stone', 0x908e88, f.vary(0.08))
       const [p, q] = [wide / across, 1.95 / rows]
-      f.box(-wide / 2 + (k + 0.5) * p, -0.13, -2.2 + (i + 0.5) * q, p - 0.004, 0.13, q - 0.004, 0.003)
+      f.box(
+        -wide / 2 + (k + 0.5) * p,
+        -0.13 - sweden.floor,
+        -2.2 + (i + 0.5) * q,
+        p - 0.004,
+        0.13,
+        q - 0.004,
+        0.003,
+      )
     }
   // swedenGrounds.ts lays the slabs around the basin.
   const top = g + 0.1
-  // Basin walls, seen above and through the water.
-  f.use('stone', 0x6d6a5e)
+  // Basin walls, seen above and through the water: stained dark by it in both photographs.
+  f.use('stone', 0x2d2c25)
   const [w, d, cx, cz] = [
     pool.right - pool.left,
     pool.far - pool.near,
@@ -1275,11 +1299,11 @@ function forecourt(f: Form) {
   f.box(cx, g - 0.5, pool.near - 0.05, w, 0.52, 0.1)
   f.box(cx, g - 0.5, pool.far + 0.05, w, 0.52, 0.1)
   // The Näfveqvarn iron urn between the two pavilions.
-  const [ux, uz] = [-0.17, 16.95]
+  const [ux, uz] = [-0.13, 16.86]
   f.use('stone', stone)
-  f.box(ux, top - 0.02, uz, 1.42, 0.2, 2.2, 0.018)
+  f.box(-0.21, top - 0.02, 16.76, 1.6, 0.185, 1.4, 0.018)
   // Cast in dark iron with all but no rust. Every outline is read off A45526 at 2000 pixels.
-  f.at(ux, top + 0.18, uz, 0, () => {
+  const urn = () => {
     // Bare cast iron, weathered dull: it takes the grain of stone and none of the shine of metal.
     f.use('stone', weathered)
     f.box(0, 0, 0, 0.74, 0.135, 0.74, 0.006)
@@ -1376,30 +1400,42 @@ function forecourt(f: Form) {
           else f.tri(mid, q, p)
         }
     }
-  })
-  // Geraniums line the lawn.
-  for (const z of swedishPots.rows) {
-    ironPot(f, swedishPots.x, g + 0.06, z)
-    if (z > 5) {
-      f.use('metal', iron)
-      f.lathe(
-        -4.72,
-        z - 1.05,
-        [
-          [g, 0.02],
-          [g + 0.13, 0.075],
-          [g + 0.13, 0],
-        ],
-        4,
-      )
-    }
   }
+  // On its true ground it stands a little nearer the basin and is a tenth smaller than it was read before.
+  f.at(ux, top + 0.165, uz, 0, urn, 0, 0.885)
+  // Geraniums line the lawn, and between them small black lamps with their mouths turned up to the
+  // front, each a hand high on its edge in the grass (A45691).
+  for (const z of swedishPots.rows) ironPot(f, swedishPots.x, top - 0.02, z)
+  f.use('metal', 0x1f1f1f)
+  for (const z of swedishPots.lamps)
+    f.at(
+      -4.77,
+      top - 0.02,
+      z,
+      200,
+      () =>
+        f.lathe(
+          0,
+          0,
+          [
+            [0, 0.03],
+            [0.02, 0.045],
+            [0.21, 0.125],
+            [0.21, 0.112],
+            [0.05, 0],
+          ],
+          4,
+        ),
+      0.42,
+    )
   // Two iron vessels stand by the mast. The tub hides the foot of the nearer one, and the nearer
   // one the top of the other, which is therefore only a plain dome. A45526.
   f.use('metal', 0x3a322f)
+  // Both are read from the camera of A45526 on the true ground. The jar hides the foot of the bell, which
+  // A45691 does not show by the bench, so it stands close behind the jar.
+  const [near, bell, grown] = [[4.41, 9.73] as const, [4.16, 8.9] as const, 1.15]
   f.lathe(
-    4.52,
-    12,
+    ...near,
     [
       [0, 0.2],
       [0.03, 0.2],
@@ -1421,21 +1457,28 @@ function forecourt(f: Form) {
       [0.812, 0.085],
       [0.72, 0.07],
       [0.7, 0],
-    ].map(([h, r]) => [top + h, r]),
+    ].map(([h, r]) => [top + grown * h, grown * r]),
     40,
   )
   for (let k = 0; k < 4; k++)
-    f.at(4.52, top, 12, 20 + k * 90, () => {
-      const ear: XYZ[] = []
-      for (let i = 0; i <= 12; i++) {
-        const a = -0.5 + (i / 12) * 4.1
-        ear.push([0, 0.65 + 0.05 * Math.sin(a), 0.19 + 0.05 * Math.cos(a)])
-      }
-      f.tube(ear, 0.016, 7)
-    })
+    f.at(
+      near[0],
+      top,
+      near[1],
+      20 + k * 90,
+      () => {
+        const ear: XYZ[] = []
+        for (let i = 0; i <= 12; i++) {
+          const a = -0.5 + (i / 12) * 4.1
+          ear.push([0, 0.65 + 0.05 * Math.sin(a), 0.19 + 0.05 * Math.cos(a)])
+        }
+        f.tube(ear, 0.016, 7)
+      },
+      0,
+      grown,
+    )
   f.lathe(
-    4.22,
-    10,
+    ...bell,
     [
       [0, 0.262],
       [0.02, 0.262],
@@ -1449,11 +1492,11 @@ function forecourt(f: Form) {
       [0.5, 0.09],
       [0.52, 0.04],
       [0.525, 0],
-    ].map(([h, r]) => [top + h, r]),
+    ].map(([h, r]) => [top + grown * h, grown * r]),
     32,
   )
   // The box in them and the low edgings are planted in clippedBox.ts.
-  for (const [x, z] of swedishTubs) tub(f, x, g, z)
+  for (const [x, z] of swedishTubs) f.at(x, g, z, 0, () => tub(f, 0, 0, 0), 0, tubSize)
   // Folding iron guards at the ends of the steps.
   f.use('metal', iron)
   for (const [x, z, w] of [
@@ -1471,7 +1514,7 @@ function forecourt(f: Form) {
   // One iron bench without a back at the edge of the paving, its ends solid and spread at the
   // foot. Only the near end is in A45691; the other repeats it.
   f.use('metal', 0x2b2c2c)
-  for (const z of [5.7, 7.9]) {
+  for (const z of [5.8, 7.35]) {
     const side = [
       [0, 0.33],
       [0.03, 0.32],
@@ -1483,7 +1526,7 @@ function forecourt(f: Form) {
     ]
     for (let i = 1; i < side.length; i++) {
       const [[h0, w0], [h1, w1]] = [side[i - 1], side[i]]
-      const at = (h: number, w: number, d: number): XYZ => [4.44 + w, top - 0.02 + h, z + d]
+      const at = (h: number, w: number, d: number): XYZ => [4.6 + w, top - 0.02 + h, z + d]
       for (const s of [-1, 1]) {
         const d = 0.022 * s
         f.quad(at(h0, -w0 * s, d), at(h0, w0 * s, d), at(h1, w1 * s, d), at(h1, -w1 * s, d))
@@ -1491,8 +1534,8 @@ function forecourt(f: Form) {
       }
     }
   }
-  f.box(4.44, top + 0.53, 6.8, 0.56, 0.045, 2.44, 0.014)
-  f.box(4.44, top + 0.49, 6.8, 0.46, 0.05, 2.2, 0.006)
+  f.box(4.6, top + 0.53, 6.58, 0.56, 0.045, 1.86, 0.014)
+  f.box(4.6, top + 0.49, 6.58, 0.46, 0.05, 1.62, 0.006)
   // It turns its back to the lawn, beside the cauldron at the avenue door.
   bench(f, 8.85, g, -2.95, 193)
   // Bare pine mast at the edge of the paving, its rope made fast at chest height
@@ -1534,6 +1577,11 @@ export function swedenPavilion(f: Form) {
   portico(f)
   for (const s of [-1, 1]) exedra(f, s)
   dressing(f)
+  // The porch stands on its true floor: what was read from the level of the walls goes down with it, and
+  // the shafts, posts and jambs up to a man's height take up the difference.
+  for (const { p, count } of f.parts.values())
+    for (let i = 1; i < 3 * count; i += 3)
+      if (p[i] > -0.001) p[i] -= sweden.floor * Math.min(1, Math.max(0, 1.9 - p[i]))
   forecourt(f)
   return f
 }

@@ -956,7 +956,7 @@ const placed: Site[] = [
     cast: 'sweden-triton',
     stuff: 'seaBronze',
     x: 157.07,
-    y: 0.773,
+    y: 0.949,
     z: -115.944,
     facing: 85,
     reach: 30,

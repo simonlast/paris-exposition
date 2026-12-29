@@ -56,10 +56,17 @@
     "animal": true
   },
   "alpes-grapes": {
-    "shape": "18fb49890365e185",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
+    "shape": "e994f0e97406219f",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "16: the flanks of arm, hair and drapery towards the wall look combed; blank eyes, a mitten of a hand and feet without toes, as before",
+    "date": "2026-12-29",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "18fb49890365e185",
+      "bad": 2.5
+    },
     "ratios": {
       "plate": "A46198",
       "head": [
@@ -71,8 +78,15 @@
         18
       ]
     },
-    "date": "2026-12-23",
-    "before": "18fb49890365e185"
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
