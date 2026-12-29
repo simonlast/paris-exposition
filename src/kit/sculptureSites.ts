@@ -61,8 +61,6 @@ type Look = {
   tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
-  // Laid over that picture.
-  dye?: number
   // Painted another colour below this height, in metres.
   low?: { under: number; colour: number; hollow?: number }
 }
@@ -474,16 +472,16 @@ export const stuffs = {
     weather: 0.1,
     painted: true,
   },
+  // The panel's paint is its own picture, a third as bright as the sunlit wall (A45446S, A46141S). A
+  // glossier coat hid the dragon under one grey sheen of sky.
   celadon: {
     colour: 0x55625d,
     bloom: 0x647c73,
     hollow: 0x101b1a,
-    roughness: 0.6,
+    roughness: 0.86,
     metalness: 0,
-    weather: 0.1,
+    weather: 0.04,
     painted: true,
-    // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
-    dye: 0x324247,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -533,12 +531,12 @@ export const stuffs = {
     weather: 0,
     runs: 0.001,
   },
-  // Two of the smaller ones, dark and grey green against the wall of Indochina (A46141S).
+  // Two of the smaller ones, dark blue green against the wall of Indochina (A46141S).
   verdigris: {
-    colour: 0x59655f,
-    bloom: 0x59655f,
+    colour: 0x36474c,
+    bloom: 0x36474c,
     hollow: 0x161c1b,
-    roughness: 0.3,
+    roughness: 0.55,
     metalness: 0,
     weather: 0,
     runs: 0.001,

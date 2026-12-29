@@ -229,7 +229,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     m.aoMap = maps.shade
     if (maps.colour) {
       m.map = maps.colour
-      m.color.set('dye' in s ? s.dye : 0xffffff)
+      m.color.set(0xffffff)
     }
   }
   const hollow = new T.Color(s.hollow),

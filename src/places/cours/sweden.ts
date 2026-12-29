@@ -1273,12 +1273,35 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
   })
 }
 
+// Fresh stone on the fronts of the three steps, top step first, traced from the museum's large scan of
+// A45691: metres from the right end, from and to, then the share of the riser's height, low and high.
+const freshStone = [
+  [
+    [6.33, 5.96, 0.12, 0.55],
+    [5.95, 5.46, 0.42, 0.6],
+    [5.42, 4.75, 0.45, 0.58],
+    [4.16, 3.97, 0.2, 0.85],
+    [3.3, 3.19, 0.35, 0.62],
+  ],
+  [
+    [3.24, 2.71, 0.04, 0.3],
+    [2.51, 2.11, 0.1, 0.78],
+    [1.96, 1.79, 0.1, 0.85],
+    [1.55, 1.46, 0.1, 0.62],
+    [1.42, 1.06, 0.1, 0.88],
+    [0.89, 0.18, 0.08, 0.74],
+  ],
+  [
+    [7.41, 6.87, 0.34, 0.97],
+    [4.58, 4.2, 0.34, 0.88],
+  ],
+]
 function forecourt(f: Form) {
   const { landing, pool } = sweden
   const g = -landing
   // Three worn steps of long blocks from the porch down to the paving. In A45691 the treads
   // are pale and rubbed, the risers a dull grey brown, and the edge has lost its crust in places.
-  const course = (y: number, h: number, w: number, back: number, front: number) => {
+  const course = (y: number, h: number, w: number, back: number, front: number, fresh: number[][]) => {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
     const depth = front - back
     // Solid behind the risers, so that nothing dark shows under the treads from the side.
@@ -1287,25 +1310,8 @@ function forecourt(f: Form) {
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
       // Half as bright as the treads above them, measured on the museum's large scan.
-      f.use('stone', 0x59544d, f.vary(0.16))
+      f.use('stone', 0x55524d, f.vary(0.16))
       f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
-      // Where the crust broke off the riser fresh stone shows, a finger to a hand wide, close under the edge.
-      for (let k = Math.floor(2.6 * f.random()); k > 0; k--) {
-        const wide = 0.03 + 0.11 * f.random() ** 2,
-          high = 0.012 + 0.022 * f.random(),
-          at = x + wide + 0.02 + (long - 2 * wide - 0.04) * f.random(),
-          mid = y + (h - nose) * (0.55 + 0.3 * f.random())
-        f.use('stone', 0xa19e96, f.vary(0.1))
-        const chip = Array.from({ length: 11 }, (_, j) => {
-          const a = (j * 2 * Math.PI) / 11
-          const r = 0.75 + 0.45 * f.random()
-          return [
-            at + wide * r * Math.cos(a),
-            Math.min(y + h - nose - 0.002, mid + high * r * Math.sin(a)),
-          ]
-        })
-        f.slab(chip, front - 0.006, 0.0035, [], true)
-      }
       // A tread, with a piece or two that broke and show fresh stone.
       const cuts = [0, long]
       if (f.random() < 0.55) {
@@ -1325,12 +1331,30 @@ function forecourt(f: Form) {
       }
       x += long
     }
+    // Where the crust broke off the riser fresh stone shows, ragged and close to flush.
+    for (const [from, to, low, high] of fresh) {
+      const [u, v, tall] = [right - from, right - to, h - nose - 0.002]
+      f.use('stone', 0x9b978e, f.vary(0.08))
+      const n = Math.max(3, Math.round((v - u) / 0.055))
+      const edge = (k: number, base: number, sign: number) => {
+        const t = k / n
+        const swell = Math.min(1, 0.4 + 4 * Math.min(t, 1 - t))
+        const at = (low + high) / 2 + sign * (base / 2) * swell * (0.35 + 0.95 * f.random())
+        return [
+          u + (v - u) * t + (k % n ? 0.03 * (f.random() - 0.5) : 0),
+          y + tall * Math.min(1, Math.max(0.01, at)),
+        ]
+      }
+      const under = Array.from({ length: n + 1 }, (_, k) => edge(k, high - low, -1))
+      const over = Array.from({ length: n + 1 }, (_, k) => edge(n - k, high - low, 1))
+      f.slab([...under, ...over], front - 0.0055, 0.0045, [], true)
+    }
   }
   const steps = 3,
     h = (landing - 0.1 - sweden.floor) / steps
   for (let i = 0; i < steps; i++) {
     const front = 0.69 + i * 0.577
-    course(-sweden.floor - (i + 1) * h, h, 9.02 + i * 0.2, i ? front - 0.8 : -0.25, front)
+    course(-sweden.floor - (i + 1) * h, h, 9.02 + i * 0.2, i ? front - 0.8 : -0.25, front, freshStone[i])
   }
   // Floor of the porch.
   const [wide, rows, across] = [9.86, 2, 9]
