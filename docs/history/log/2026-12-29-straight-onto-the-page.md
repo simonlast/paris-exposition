@@ -10,3 +10,5 @@ Now the last step of a walk's picture goes right onto the page (`straight` in `s
 - It has to be the only thing drawn to the page. All else in the fair goes into pictures of its own.
 
 In the test garden both ways show the same: brightness 158.48 and 158.48 of 255, .1 to .2 apart on average, as two runs of the same way are. Card time: open, only the Mac mini can tell.
+
+Two steps that fill a whole picture, the smaller sizes of the scene and its depth with one sample a dot, first fetched what they then painted over. They no longer do.

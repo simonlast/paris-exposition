@@ -801,8 +801,14 @@ export async function glOver(
     })
     new Float32Array(uniform.getMappedRange()).set([a[0] / w, a[1] / h, a[2] / w, a[3] / h])
     uniform.unmap()
+    // What is covered whole need not be fetched first.
+    const whole =
+      !b[0] &&
+      !b[1] &&
+      b[2] >= Math.max(1, to.picture.w >> to.level) &&
+      b[3] >= Math.max(1, to.picture.h >> to.level)
     const p = begin().beginRenderPass({
-      colorAttachments: [{ view: sideView(to), loadOp: 'load', storeOp: 'store' }],
+      colorAttachments: [{ view: sideView(to), loadOp: whole ? 'clear' : 'load', storeOp: 'store' }],
     })
     p.setPipeline(pipeline)
     p.setBindGroup(
@@ -3909,7 +3915,8 @@ export async function glOver(
             colorAttachments: [],
             depthStencilAttachment: {
               view: sideView(to),
-              depthLoadOp: 'load',
+              depthLoadOp: !ax && !ay && w >= to.picture.w && h >= to.picture.h ? 'clear' : 'load',
+              depthClearValue: 0,
               depthStoreOp: 'store',
               ...(format.includes('stencil')
                 ? { stencilLoadOp: 'load' as const, stencilStoreOp: 'store' as const }
