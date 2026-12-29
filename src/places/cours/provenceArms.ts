@@ -13,12 +13,12 @@ export const chequers = {
   window: [12.53, 13.41, 8.23, 9.23],
 } as const
 const glazes: Record<string, number> = {
-  D: 0x323f7a, // dark blue
-  L: 0x6a7ab0, // pale blue
-  T: 0x40586a, // blue green
-  G: 0x434b32, // dark olive
-  M: 0x465940, // green
-  Y: 0x81812f, // yellow green
+  D: 0x2b3669, // dark blue
+  L: 0x4e5a82, // pale blue
+  T: 0x364a59, // blue green
+  G: 0x383f2a, // dark olive
+  M: 0x3b4b36, // green
+  Y: 0x6c6c27, // yellow green
 }
 const band = ['TGYLMTYDLMDMYDTMYML', 'MLMDGYMGTMYDMLMYDMY', 'DGTYDGYDYTMGMYDGTYM']
 const frame = ['GYTMYDGY', 'DLGYTGMT', 'GY....YD', 'LM....GY', 'DT....LM', 'MY....YT']
@@ -112,25 +112,25 @@ function arms(f: Form) {
   // Aix.
   const aix = 12.1
   paint(0x6f4a35, 0, shield(aix))
-  paint(0xa36a35, 1, shield(aix, 0.012))
+  paint(0x7a5028, 1, shield(aix, 0.012))
   for (const i of [-1.5, -0.5, 0.5, 1.5]) {
     const x = aix + i * 0.1
-    paint(0x8c4029, 2, box(x - 0.024, x + 0.024, Math.abs(i) > 1 ? 6.745 : 6.7, 6.99))
+    paint(0x703321, 2, box(x - 0.024, x + 0.024, Math.abs(i) > 1 ? 6.745 : 6.7, 6.99))
   }
   paint(0x716863, 2, box(aix - 0.213, aix - 0.08, 7, 7.143))
   paint(0xbabfcb, 2, box(aix - 0.076, aix + 0.07, 7, 7.143))
   paint(0xaaa5a2, 2, box(aix + 0.076, aix + 0.213, 7, 7.143))
   // The white cross.
   const cross = 12.753
-  paint(0x74797c, 0, shield(cross))
-  paint(0x868a8a, 1, shield(cross, 0.01))
+  paint(0x686d70, 0, shield(cross))
+  paint(0x767979, 1, shield(cross, 0.01))
   paint(0xb7bcca, 2, box(cross - 0.043, cross + 0.047, 6.68, 7.145))
   paint(0xb7bcca, 2, box(cross - 0.215, cross + 0.215, 6.905, 6.975))
   // Arles.
   const arles = 13.4
   paint(0x8f95a2, 0, shield(arles))
   paint(0xb4bac8, 1, shield(arles, 0.01))
-  const hide = 0x8a7848
+  const hide = 0x635634
   paint(hide, 2, [
     [13.35, 7.04],
     [13.39, 7.048],
@@ -167,9 +167,9 @@ function arms(f: Form) {
     [13.3, 6.8],
     [13.27, 6.796],
   ])
-  mural(paint, 12.095, 0x93794f, 0.115)
-  mural(paint, 12.755, 0x92835a, 0.115)
-  mural(paint, 13.4, 0x796e5a, 0.175)
+  mural(paint, 12.095, 0x6a5739, 0.115)
+  mural(paint, 12.755, 0x695e41, 0.115)
+  mural(paint, 13.4, 0x5b5244, 0.175)
   // Provence: gold lily and red label on blue, in an oval.
   const [cx, cy] = [12.775, 6.06]
   const egg = (k: number): P[] =>
