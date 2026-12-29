@@ -325,19 +325,17 @@ function flowers(f: Form, w: number, rail: number) {
       blue = (i + (turn > 0 ? 1 : 0)) % 2
     for (let j = 0; j < 6; j++) {
       const a = ((j + 0.3) * Math.PI) / 3
-      f.use('stucco', blue ? [0x9aa6b4, 0x8f9db0][j % 2] : [0xc9ccca, 0xb9c1c6][j % 2])
-      lens(x + 0.033 * k * Math.sin(a), y + 0.033 * k * Math.cos(a), a, 0.056 * k, 0.025 * k, 0.6)
+      f.use('stucco', blue ? [0x76859b, 0x66768f][j % 2] : [0xb3b9ba, 0x9aa6ae][j % 2])
+      lens(x + 0.033 * k * Math.sin(a), y + 0.033 * k * Math.cos(a), a, 0.066 * k, 0.034 * k, 0.6)
     }
     f.use('stucco', blue ? 0xc9b98a : 0xbd9a62)
     lens(x, y - 0.021, 0, 0.042, 0.017, 0.6)
     if (y - 0.27 < floor) break
     f.use('stucco', 0x544a45)
-    stick(x - 0.026 * side, y - 0.175, x - 0.004 * side, y - 0.082)
+    stick(x - 0.026 * side, y - 0.175, x - 0.004 * side, y - 0.104)
     stick(x - 0.008 * side, y - 0.275, x - 0.03 * side, y - 0.187)
-    // The leaf is split by a pale rib.
-    f.use('stucco', 0x5b5a4b)
-    for (const o of [-1, 1])
-      lens(x + (0.05 * side + 0.003 * o) * k, y - 0.28, 0.34 * side + 0.09 * o, 0.185, 0.028 * k)
+    f.use('stucco', 0x44463a)
+    lens(x + 0.036 * side * k, y - 0.28, 0.34 * side, 0.2, 0.044 * k)
   }
 }
 function walls(f: Form) {
@@ -1185,7 +1183,7 @@ const potted = [
 ] as const
 function pots(f: Form) {
   for (const [x, z] of potted) {
-    f.use('stucco', 0x927a64)
+    f.use('stucco', 0x877a69)
     f.lathe(
       x,
       z,

@@ -33,9 +33,11 @@ export const lawns: [number, number, number, number][] = [
   [-10.5, 6.3, 21.2, 22.9],
 ]
 // Tones beside each other as in A45691: sunlit blue .7 of the columns, stone .4, the reliefs .3 of the
-// blue, the foot of the walls a quarter of the wall. Paler, all of it bleached into one white.
+// blue, the foot of the walls a quarter of the wall. Paler, all of it bleached into one white. The walls
+// and piers are fine roughcast, half as bright as the smooth columns in the same sun (A45526 too).
 const white = 0xe0dfda,
-  blue = 0x9ca3b1,
+  coat = 0xb0afab,
+  blue = 0x7d89a4,
   band = 0x77787a,
   stone = 0xb6b0a3,
   iron = 0x2b2826,
@@ -90,16 +92,16 @@ function exedra(f: Form, s: number) {
       face(at(i, inner, y0), at(i + 1, inner, y0), at(i + 1, outer, y0), at(i, outer, y0))
     }
   }
-  f.use('plaster', white)
+  f.use('stucco', coat)
   ring(r, r + parapet, 0.22, crown - 0.08)
   f.use('stone', band)
   ring(r - 0.01, r + parapet, -g, 0.22)
-  f.use('plaster', white)
+  f.use('stucco', coat)
   ring(r - 0.07, r + parapet + 0.06, crown - 0.08, crown)
   // Square ends stand above the eaves with a thin moulded top.
   for (const z of [bay.from + 0.45, bay.to - 0.45]) {
     const [x, w] = [half - 0.75, 1.5]
-    f.use('plaster', white)
+    f.use('stucco', coat)
     f.box(s * x, sweden.wall, z, w, crown - 0.08 - sweden.wall, 0.9, 0.012)
     f.box(s * x, crown - 0.08, z, w + 0.12, 0.08, 1.02, 0.01)
   }
@@ -393,7 +395,7 @@ function portico(f: Form) {
   const pier = 0.69
   const [door, high] = [0.635, 3.88]
   // Lower body behind the portico, split around the open hall.
-  f.use('plaster', white)
+  f.use('stucco', coat)
   const deep = 4
   const { from, to } = bay
   // Core around the open hall, clear of the two curved recesses.
@@ -438,7 +440,7 @@ function portico(f: Form) {
   }
   // Square piers and the long side walls.
   for (const s of [-1, 1]) {
-    f.use('plaster', white)
+    f.use('stucco', coat)
     f.box(s * (half - pier / 2), 0.22, -0.35, pier, wall - 0.22, 0.7, 0.012)
     // Runs over the back edge of the pier, or the sun draws a line in the joint. A73813X
     // shows one smooth flank.
@@ -457,7 +459,7 @@ function portico(f: Form) {
     f.box(-2.7, 3.62, 0.012, 0.94, 0.66, 0.02)
   })
   // Beam, ceiling and the thin dark roof reaching well past the walls.
-  f.use('plaster', white)
+  f.use('stucco', coat)
   f.box(0, wall, (back - 0.1) / 2, 2 * half, 0.14, -back + 0.1)
   f.box(0, wall - 0.12, -0.3, 2 * half, 0.2, 0.6, 0.01)
   // Behind the beam the ceiling has the blue of the wall: in A45691 no edge parts the two.
@@ -810,7 +812,8 @@ function dressing(f: Form) {
   ] as const)
     pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xf0eeea)
+  // No brighter than the shaded wall about her: in white she stands before it like a cut-out.
+  f.use('stone', 0x9d9d98)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],

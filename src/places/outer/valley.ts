@@ -125,6 +125,8 @@ function ground(f: Form) {
         )
     }
 }
+// Between the bush at the gangway and the walk A45450 shows only grass, no stones.
+const lawnside = (x: number, z: number) => x > -214.4 && x < -211.6 && z > -160.4 && z < -157.6
 // A stone of the rockery: a ball cut by a dozen planes, with worn edges and a rough skin, wider than
 // it is tall.
 function rock(f: Form, x: number, y: number, z: number, size: number, flat = 1, hex?: number) {
@@ -176,9 +178,10 @@ function rock(f: Form, x: number, y: number, z: number, size: number, flat = 1, 
   }
   f.use(
     'stone',
-    hex ?? [0x8d8674, 0x9c9583, 0x7b7565, 0xa59c86][Math.floor(4 * f.random())],
+    hex ?? [0x6d6858, 0x787262, 0x5f5a4d, 0x807968][Math.floor(4 * f.random())],
     f.vary(0.12),
   )
+  if (lawnside(x, z)) return
   for (let j = 0; j < m; j++)
     for (let i = 0; i < n; i++)
       for (const t of [
@@ -250,14 +253,14 @@ function rocks(f: Form) {
     }
   // Those that stand out in A45450, dry and pale: the pile under the bamboo, and a block by itself.
   for (const [x, y, z, size, flat, hex] of [
-    [-216.15, -1.86, -160.2, 0.58, 0.5, 0x8d8674],
-    [-216.95, -1.72, -160.35, 0.27, 0.9, 0x8d8674],
-    [-215.85, -1.66, -160.5, 0.3, 0.9, 0x7b7565],
-    [-216.4, -1.72, -160.55, 0.4, 0.7, 0x7b7565],
-    [-217.1, -1.57, -161.2, 0.22, 0.5, 0xa59c86],
-    [-216.65, -2.14, -159.65, 0.36, 0.5, 0x8d8674],
+    [-216.15, -1.86, -160.2, 0.58, 0.5, 0x6f6a5a],
+    [-216.95, -1.72, -160.35, 0.27, 0.9, 0x6f6a5a],
+    [-215.85, -1.66, -160.5, 0.3, 0.9, 0x605b4e],
+    [-216.4, -1.72, -160.55, 0.4, 0.7, 0x605b4e],
+    [-217.1, -1.57, -161.2, 0.22, 0.5, 0x8b8471],
+    [-216.65, -2.14, -159.65, 0.36, 0.5, 0x6f6a5a],
     [-215.95, -2.22, -159.2, 0.25, 1.2, 0xc4bca6],
-    [-215.35, -2.24, -159.15, 0.2, 0.7, 0xa59c86],
+    [-215.35, -2.24, -159.15, 0.2, 0.7, 0x8b8471],
   ] as const)
     rock(f, x, y, z, size, flat, hex)
   // Larger ones up the banks, more on the west side, where the plan draws a wall of them.
@@ -468,7 +471,7 @@ export function valleyPlants() {
       leafyMound('darkSprig', [x, low(x, z), z], [wide, 0.86 * tall, wide], 5 * x + z, {
         step: 0.17,
         long: 0.42,
-        shade: 0.7,
+        shade: 0.95,
         ground: low,
       })
   // The dark thicket before the wall of the street, which A45450 sees as one deep shade down to the ground.
@@ -494,17 +497,17 @@ export function valleyPlants() {
   }
   // It is close at its foot, so that the low yellow block behind it stands in leaves.
   for (const [x, z, wide, tall] of [
-    [-211.05, -164.05, 0.8, 1.25],
-    [-210.4, -164.6, 0.95, 1.6],
+    [-211.05, -164.05, 0.95, 1.75],
+    [-210.4, -164.6, 1.0, 2.0],
     [-209.8, -165.15, 0.9, 1.25],
   ])
     leafyMound('darkSprig', [x, low(x, z), z], [wide, tall, wide], 3 * x + z, {
       step: 0.16,
       long: 0.36,
-      shade: 0.75,
+      shade: 0.95,
       ground: low,
     })
-  // A low bed along the walk: pink heads close by the gangway, then leaves with few flowers, knee
+  // A low bed along the walk: dull pink heads by the gangway, then leaves with few flowers, knee
   // high and loose, out over the strip of grass.
   const bed = (t: number, back: number): Spot => {
     const [from, to] = [
@@ -517,20 +520,20 @@ export function valleyPlants() {
     Array.from({ length: n }, (_, i) => bed(from + ((to - from) * (i + r())) / n, deep * r()))
   grow(
     'rhododendron',
-    [...along(19, 0, 0.34, 0.75), ...along(6, 0.4, 1, 0.8)].map(([x, z], i) => ({
+    [...along(12, 0, 0.42, 0.75), ...along(4, 0.45, 1, 0.8)].map(([x, z], i) => ({
       x,
-      y: low(x, z) + (i < 19 ? 0.16 : 0),
+      y: low(x, z) + (i < 12 ? 0.16 : 0),
       z,
-      size: (i < 19 ? 0.66 : 0.52) + 0.2 * r(),
+      size: (i < 12 ? 0.54 : 0.46) + 0.24 * r(),
       turn: 6.3 * r(),
-      colour: [0xc793a6, 0xd3a9b6, 0xb57d94][i % 3],
+      colour: [0x9d7d88, 0xa98d95, 0x8c6a78][i % 3],
     })),
   )
   for (const [x, z] of along(17, 0.2, 1, 0.8))
     leafyMound('darkSprig', [x, low(x, z), z], [0.62, 0.26 + 0.2 * r(), 0.62], 9 * x + z, {
       step: 0.14,
       long: 0.24,
-      shade: 0.5,
+      shade: 0.85,
       ground: low,
     })
 }

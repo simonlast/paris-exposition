@@ -108,7 +108,7 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
             half = across / 2 + out
           const n = Math.round((2 * half) / pitch),
             w = (2 * half) / n
-          f.use('plaster', 0xc9ad92, 0.9)
+          f.use('plaster', 0xc9ad92, 0.42)
           f.quad(
             [-half, y + high, 0],
             [-half, y + high, out],
@@ -124,7 +124,7 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
             const [r, R] = [w / 2 - 0.013, w / 2]
             const shade = f.vary(0.14)
             for (let k = 0; k < sides; k++) {
-              f.use('tile', 0xbd9c82, 0.62 * shade)
+              f.use('tile', 0xbd9c82, 0.3 * shade)
               f.quad(at(k + 1, 0, r), at(k, 0, r), at(k, out, r), at(k + 1, out, r))
               f.use('tile', 0xd2b69d, shade)
               f.quad(at(k, out, r), at(k, out, R), at(k + 1, out, R), at(k + 1, out, r))
@@ -681,7 +681,7 @@ function pools(f: Form) {
     for (let k = 0; k < 8; k++) {
       const [a, b, c, d] = [eight(out, k), eight(out, k + 1), eight(pool.r, k), eight(pool.r, k + 1)]
       const mid = (p: P, q: P, t: number): P => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
-      f.use('stone', 0xcfc9bc, f.vary(0.05))
+      f.use('stone', 0xb7b2a7, f.vary(0.05))
       // Rounded coping, one stone to a side, all read from A46198.
       const profile = [
         [0, terrace],
@@ -776,7 +776,7 @@ function pools(f: Form) {
         } else wall(low, 0.153, from + 0.004, to - 0.004, 0.004, 0.03 * (f.random() - 0.5))
         from = to
       }
-      f.use('stone', 0x6c6a55, 0.6)
+      f.use('stone', 0x3f3e34, 0.6)
       f.tri([0, terrace - 0.1, 0], [c[0], terrace - 0.1, c[1]], [d[0], terrace - 0.1, d[1]])
     }
     // The heap of rough stones in the middle stands a hand above the water.
@@ -1024,7 +1024,8 @@ const archOf = (r: number, spring: number, rise: number, foot: number): number[]
 function tablet(f: Form) {
   const { x, z, foot, deep } = niche
   f.at(x, foot, z, 0, () => {
-    f.use('limewash', 0xe9e1cf)
+    // Rough grey stone, on the plate hardly brighter than the tawny wall in the same light.
+    f.use('stone', 0xbab5ab)
     const front = 0.075
     const block = [
       [0.865, 0],
@@ -1054,11 +1055,11 @@ function tablet(f: Form) {
   })
   f.at(x, terrace, z, 0, () => {
     // Trough at the foot, planted, its middle stone standing forward.
-    f.use('stone', stone)
+    f.use('stone', 0xa9a498)
     f.box(0, 0, 0.21, 1.86, 0.2, 0.52, 0.014)
     f.box(0, 0.2, 0.08, 1.74, 0.052, 0.2, 0.008)
     for (const s of [-1, 1]) {
-      f.use('stone', stone, f.vary(0.04))
+      f.use('stone', 0xa9a498, f.vary(0.04))
       f.box(s * 1.5, 0, 0.36, 1.16, 0.25, 0.1, 0.012)
       f.box(s * 2.03, 0, 0.17, 0.1, 0.25, 0.3, 0.012)
       f.use('roughcast', 0x4a3f30)
@@ -1590,7 +1591,7 @@ export function alpesGarden() {
       taken.add(spot)
       const patch = Math.sin(1.7 * x + 2.1 * Math.sin(1.3 * z)) + Math.sin(2.3 * z - 0.9 * x + 1)
       const lush = 0.5 + 0.2 * patch - 0.03 * x + (Math.min(t, long - t) < 0.05 ? 0.2 : 0)
-      if (r() > lush + 0.14) continue
+      if (r() > lush + 0.24) continue
       const size = 0.48 + 0.32 * r() + 0.25 * Math.max(0, lush - 0.4)
       joints.push({
         x,
@@ -1661,19 +1662,20 @@ export function alpesGarden() {
         { y: terrace + h - 0.03, size: 0.88, depth: 0.2, colours: [0xd9a9c4, 0xe6cfd6, 0xc48fb4] },
       )
     }
-  // Under the relief dense mounds of leaves with few heads (A46198).
-  thicket('pelargonium', [-14.9, -5.6], [-13.95, -5.6], 13, {
-    y: terrace + 0.18,
-    size: 0.95,
-    depth: 0.2,
-    colours: [0xb79ac8, 0xe8dcd2, 0x6f7a48, 0x6f7a48],
-  })
-  thicket('pelargonium', [-12, -5.6], [-11.05, -5.6], 13, {
-    y: terrace + 0.18,
-    size: 0.95,
-    depth: 0.2,
-    colours: [0xb79ac8, 0xe8dcd2, 0x6f7a48, 0x6f7a48],
-  })
+  // Under the relief low evergreens of round leaves, loose and dark between them, which stay inside
+  // their boxes and hold no flower (A46198).
+  for (const [x, wide, tall, seed] of [
+    [-14.62, 0.46, 0.2, 3],
+    [-14.2, 0.44, 0.26, 8],
+    [-11.78, 0.44, 0.24, 13],
+    [-11.36, 0.48, 0.28, 21],
+  ])
+    leafyMound('bigleaf', [x, terrace + 0.27, -5.63], [wide, tall, 0.2], seed, {
+      step: 0.07,
+      long: 0.12,
+      shade: 0.4,
+      ground: () => terrace + 0.28,
+    })
   for (const [x, z, foot] of alpes.jars) {
     thicket('foliage', [x - 0.06, z], [x + 0.06, z], 9, { y: foot + 0.9, size: 0.62, depth: 0.2 })
   }
