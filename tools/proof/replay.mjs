@@ -1,7 +1,7 @@
 // What each step of one picture truly costs the card. Flies, walks or zooms as a visitor does, keeps one picture with all that
 // it hands to the card, stops the page and draws that picture again and again, whole, step by step and with parts left out.
 // Nothing is timed inside a picture, and the card is never idle in between, so it runs at its full speed throughout.
-//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners] [--mirror|--dry] [--parts]
+//   cp /mnt/project-files/proof/passes/{replay.mjs,replayPage.js} tools/proof/ && node tools/proof/replay.mjs --url=https://… --out=<folder> [--only=air,…] [--errors=,1,2,4] [--corners] [--mirror|--dry] [--parts] [--direct]
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const option = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or
@@ -30,6 +30,15 @@ page.on('console', (m) => m.type() !== 'log' && /error|valid|lost/i.test(m.text(
 // With --corners every finish but the garden's, which has it already, is worked out at the corners of its triangles and not at its dots.
 const atCorners = process.argv.includes('--corners') ? ["", "Flagstones", "Galerie des boutiques", "House balconies", "House fronts", "MeshBasicMaterial", "MeshStandardMaterial", "Paris houses", "Quay masonry", "Sèvres marble", "cours-brick", "cours-cladding", "cours-cloth", "cours-drugget", "cours-glass", "cours-glaze", "cours-gypsum", "cours-leaf", "cours-limewash", "cours-metal", "cours-milk", "cours-mud", "cours-oak", "cours-plaster", "cours-roughcast", "cours-spatter", "cours-stone", "cours-stucco", "cours-tile", "cours-tyrol", "cours-weave", "cours-wood", "cours-zinc", "horizon", "house glass", "italy-bowl", "italy-brick", "italy-bronze", "italy-carrara", "italy-cipollino", "italy-frieze", "italy-gilded", "italy-gilt", "italy-glaze", "italy-glow", "italy-gold", "italy-inlay", "italy-iron", "italy-marble", "italy-olive", "italy-patina", "italy-plaster", "italy-pool", "italy-shade", "italy-sienna", "italy-silver", "italy-tile", "italy-tiles", "italy-travertine", "italy-velvet", "italy-voussoir", "italy-walnut", "monument", "old gilding", "painted house glass", "sculpture arcadePlaster", "sculpture blackStone", "sculpture bronze", "sculpture buff", "sculpture carvedLime", "sculpture celadon", "sculpture clubRender", "sculpture coated", "sculpture coolPlaster", "sculpture courtGilt", "sculpture doorBronze", "sculpture drip", "sculpture faience", "sculpture frieze", "sculpture galleryMarble", "sculpture gatePanel", "sculpture giltRed", "sculpture glazed", "sculpture hallStaff", "sculpture jade", "sculpture lampBronze", "sculpture limestone", "sculpture moss", "sculpture mud", "sculpture nancyPlaster", "sculpture olive", "sculpture paperPorch", "sculpture paperStaff", "sculpture patina", "sculpture pondBronze", "sculpture pylonStone", "sculpture sooty", "sculpture terracotta", "sculpture tousTile", "sculpture travertine", "sculpture treacle", "sculpture turnerGilt", "sculpture verdigris", "sculpture welcome", "sculpture white", "sculpture wornBronze"] : []
 await page.addInitScript((names) => { window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {}, ...Object.fromEntries(names.map((n) => ['corners=' + n, true])) } }, atCorners)
+// With --direct the main picture draws every triangle of the blocks that aren't hidden, not only those that show in some dot. That is
+// what it would cost without the bare step: compare (main + bare step + 'shows' steps) of a usual run with main of this one.
+if (process.argv.includes('--direct')) await page.addInitScript(() => {
+  const make = GPUDevice.prototype.createShaderModule, old = 'if(((bits[i>>5u]>>(i&31u))&1u)==0u){continue;}\n    let small=two'
+  GPUDevice.prototype.createShaderModule = function (d) {
+    if (d.code.includes(old)) { window.direct = (window.direct ?? 0) + 1; d = { ...d, code: d.code.replace(old, 'let small=two') } }
+    return make.call(this, d)
+  }
+})
 await page.addInitScript({ content: readFileSync(new URL('./replayPage.js', import.meta.url), 'utf8') })
 // Three finishes in a hundred were refused at the corners on 55.54: names that both stages have. Mended in corners.ts since.
 if (process.argv.includes('--corners')) await page.route('**/assets/webgpu-*.js', async (r) => {
@@ -61,6 +70,7 @@ for (const [name, at, how, mirror] of places) {
     const told = await page.evaluate((short) => measure(undefined, short), process.argv.includes('--short'))
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     console.log('page, ms to hand it over', told.page)
     await page.evaluate((s) => { goOn(); if (s) goReal() }, steady); await wait(slow * 1500)
