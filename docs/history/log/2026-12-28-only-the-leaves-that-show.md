@@ -31,3 +31,7 @@ For the beds, all of them too little for what they cost in looks:
 
 - The time on the Mac mini. `renderProbe.turns = 1` draws everything whole, for pieces and trees, to hold it against.
 - It needs a pack from the mini, as the text of the bare draws changed.
+
+## Later: off
+
+29 December: on the Mac mini a walk in the garden of the birds takes 18.0 ms with and without it. In a rise over Moser's garden finding out what shows went from 5.45 to 6.60 ms with the release that has it. The likely reason: whatever the eye passes quickly is drawn in all its sixteen parts, sixteen small copies for one. So copies are drawn whole again. `renderProbe.parted = true` has it back, for trials and for the test in motion.

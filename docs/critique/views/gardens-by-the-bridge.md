@@ -473,7 +473,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 6. The flower border under the hedge is a flat, even band of pale mint
 7. The recess on the upper right block is nearly black
 
-**Next:** The relief on the walls reads as a thin line drawing without a cut edge.
+**Next:** The mould lies flat on the wall. Its raised edges catch no light of their own.
 
 ## A47206S
 

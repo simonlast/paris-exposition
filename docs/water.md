@@ -34,7 +34,11 @@ Water that falls into a basin moves all of it: rings run out from every place wh
 - **Single drops:** `src/renderer/rippleLoop.ts`, a loop of small rings 1.6 m wide and 1.6 s long, only where drops land.
 - **Small round basins:** `stirredBasin` in `fountainWater.ts` has rings of five wavelengths that run in and out from the circle where the threads land, and those the rim sends back.
 
-A worker makes the pictures once, when somebody first comes within 150 m: about seven seconds in a container with one core. They take some 28 MB on the card. A dot of the basin's water takes 12 samples of them, and 4 more near by for the light on the floor. `fountainRipples` in `src/places/south/fountainWater.ts` holds the plan and numbers for Lalique's basin.
+- **Hard landings:** `src/renderer/froth.ts` is one picture of foam and bubbles. `churned` in `fountainWater.ts` lays it where jets land: closed in the middle, torn into lace as it rides outwards, over a pale cloud of bubbles. The jets add spray and mist by how fast they land (`force` in `jets.ts`). Keep the cloud small: when it reached a metre and a half the whole basin went milky.
+
+A worker makes the pictures once, when somebody first comes within 150 m: about seven seconds in a container with one core. They take some 25 MB on the card. Once a frame, and only while the basin is in sight, `stirWaves` in `src/renderer/ripples.ts` adds all waves up into one picture of 512 dots a side: slope, dome and the square of the slope, by which far water knows how rough it is. So a dot of water reads one place for all waves. When every dot added them up by itself, 12 looks and 4 more for the floor, the Mac mini took 3.5 ms more at 11 m, and the basin had to wait.
+
+Stirred water doesn't follow each mirrored ray either (`poolRough` in `around.ts`): the long waves alone say how far away the mirrored thing is, in three looks, and the rings of drops only turn the ray. Taken from level water instead, the distance jumped at the edge of every mast and house, and drew straight upright lines through the waves. Rays followed one by one through steep waves broke up into dots.
 
 Tried and dropped: rings painted with sines over a whole basin (they look like contour lines or syrup), faint rings of single drops everywhere (it seems to rain), and a random chop away from the jets, which has nothing to do with them.
 
