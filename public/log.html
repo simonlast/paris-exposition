@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="robots" content="noindex" />
+  <title>Paris 1925 · Log</title>
+  <style>
+    pre {
+      font:
+        12px/1.5 ui-monospace,
+        Menlo,
+        monospace;
+      white-space: pre-wrap;
+    }
+  </style>
+  <pre></pre>
+  <script>
+    // Written by src/app/logbook.ts. Only this browser has it.
+    const shelf = 'paris-log'
+    let text
+    try {
+      text = JSON.parse(localStorage.getItem(shelf) ?? '[]')
+        .reverse()
+        .map(({ id, fell, left }) => {
+          const own = Object.keys(localStorage).filter((k) => k.startsWith(`${shelf} ${id} `))
+          const part = (name) => localStorage.getItem(`${shelf} ${id} ${name}`)
+          const seconds = own
+            .filter((k) => /\d\d$/.test(k) && !/(start|later|pace)$/.test(k))
+            .map((k) => localStorage.getItem(k))
+            .sort((a, b) => parseFloat(a) - parseFloat(b))
+          return [
+            `VISIT ${id}${fell ? ', FELL' : left ? '' : ', still open or crashed'}`,
+            part('start'),
+            part('later') && '...\n' + part('later'),
+            part('pace') && 'Frame rate while moving, slowest place first:\n' + part('pace'),
+            seconds.length && 'The last seconds:',
+            ...seconds,
+          ]
+            .filter(Boolean)
+            .join('\n')
+        })
+        .join('\n\n')
+    } catch (e) {
+      text = `This browser keeps no log. (${e})`
+    }
+    document.querySelector('pre').textContent = text || 'Nothing yet. Open the exposition first.'
+  </script>
+</html>

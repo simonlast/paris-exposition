@@ -110,8 +110,10 @@ const someday = 2
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
-// After so many frames, what still waits is asked for anew, by whoever still misses it.
-const patience = 30
+// What nobody has missed for so many frames, and so many milliseconds, is given up while it waits. By frames
+// alone a slow page gave up what it still missed before its turn came.
+const patience = 30,
+  patient = 2000
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
@@ -281,7 +283,9 @@ export function storeOf(
     shape: Inner
     step: number
     by: number
+    /** The frame in which it was last missed, and when that was. */
     call: number
+    at: number
     who: string
     /** Whether it is being read. */
     reads?: boolean
@@ -289,7 +293,8 @@ export function storeOf(
   let asked: Asked[] = []
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
-  const want = (one: Asked) => {
+  const want = (wish: Omit<Asked, 'at'>) => {
+    const one = { ...wish, at: performance.now() }
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
   }
@@ -344,6 +349,7 @@ export function storeOf(
     fill,
     bringDrawn,
     outline,
+    shapeless,
     outlinesNow,
     makeRoom,
     /** Whether an outline is on its way that all else waits for. */
@@ -1064,7 +1070,7 @@ export function storeOf(
       // to need waits in the measure of its list until somebody is there.
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
-      if (one.call < calls) one.call = calls
+      if (one.call < calls) [one.call, one.at] = [calls, performance.now()]
       if (by <= 1.001 * one.by) return
       one.by = by
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
@@ -1141,6 +1147,18 @@ export function storeOf(
       ask(shape, step, by < glaring ? by : foremost + by, 'outline')
       if (by >= glaring) urges = true
     }
+  }
+  /** Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline. They are asked for, unless `quiet`. */
+  function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
+    let some = false
+    for (const { shape, step, off } of withoutOutline()) {
+      if (shape.state[step] === 2) continue
+      if (shape.everywhere?.outline === undefined && !counts(shape)) continue
+      some = true
+      if (quiet) break
+      ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    return some
   }
   /** The same for all shapes there are, a few at a time while there is room. */
   function outlineAll() {
@@ -1346,9 +1364,10 @@ export function storeOf(
     // tenth finer takes a fifth more room at the most.
     else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
-    const old = asked.filter(({ call }) => calls - call > patience)
+    const nobody = ({ call, at }: Asked) => calls - call > patience && performance.now() - at > patient
+    const old = asked.filter(nobody)
     if (old.length) {
-      asked = asked.filter(({ call }) => calls - call <= patience)
+      asked = asked.filter((one) => !nobody(one))
       for (const one of old) forget(one)
       store.forgotten += old.length
       store.version++
@@ -1411,9 +1430,13 @@ export function storeOf(
     return true
   }
   function send(bytes: number, until: number) {
-    const before = store.sent
+    const before = store.sent,
+      begun = performance.now()
     let full = false
-    takeIn(() => store.sent - before >= bytes || performance.now() > until)
+    // Whatever else there is to do, each picture gets something done.
+    const over = (share = 1) =>
+      store.sent > before &&
+      (store.sent - before >= share * bytes || performance.now() - begun > share * (until - begun))
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
@@ -1421,16 +1444,18 @@ export function storeOf(
       if (!asked.length) return false
       return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
     }
-    while ((came.length || goes()) && store.sent - before < bytes && !full) {
-      if (performance.now() > until) break
-      const next = came.pop()
-      if (next) {
-        full = !land(next.shape, next.step, next.pieces)
-        if (!full) counted(next)
-        continue
-      }
-      full = !fetch(asked.pop()!)
+    // To ask for something takes no time, so it never waits for what is being laid in. Only what is at
+    // hand already goes to the card right here.
+    while (goes() && !full && !over()) full = !fetch(asked.pop()!)
+    // What was asked for and the files of whole places share the time.
+    if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
+    const filed = store.sent
+    while (came.length && !full && (store.sent === filed || !over())) {
+      const next = came.pop()!
+      full = !land(next.shape, next.step, next.pieces)
+      if (!full) counted(next)
     }
+    if (!full) takeIn(over)
     lay()
     // What is still wanted will be asked for again.
     if (full) {
