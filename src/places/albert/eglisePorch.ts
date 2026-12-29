@@ -1,6 +1,6 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
-import { plate, worn } from '../outer/espagneTile.ts'
+import { plate } from '../outer/espagneTile.ts'
 import { weathered } from '../outer/masonry.ts'
 import { floor, porch, rise } from './eglisePlan.ts'
 import { lime } from './egliseShell.ts'
@@ -299,6 +299,19 @@ function panelsBeside(f: Form) {
     )
   }
 }
+// The share of light that is left on the cement: z is 0 at the wall, 0.7 at the lip and -1.5 at the
+// door. A darker fan, trodden grey, spreads from the door over the right half of the step. Its left
+// side frays out in streaks (A47901SX). It is dry.
+function trodden(x: number, z: number) {
+  const t = Math.min(1, Math.max(0, (z + 1.45) / 2.1))
+  const [l, r] = [0.35 - 1.1 * Math.sqrt(t), 0.6 + 1.05 * t]
+  const frayed = 0.07 * Math.sin(3.1 * x + 14 * z) + 0.05 * Math.sin(6.7 * x - 23 * z + 1)
+  const streaks = 0.3 * Math.max(0, Math.sin(2.3 * x + 31 * z) * Math.sin(1.7 * x - 11 * z + 2))
+  const inside = Math.min(x - l + streaks, r - x + 0.4 * frayed) + frayed
+  const k = Math.min(1, Math.max(0, inside / 0.16 + 0.5))
+  const wear = 0.04 * Math.sin(5.3 * x + 9.1 * z) + 0.03 * Math.sin(13.7 * x - 7.9 * z + 2)
+  return (1 - 0.66 * k * k * (3 - 2 * k)) * (0.93 + 2 * wear)
+}
 function step(f: Form) {
   // One long step of cement with rounded ends, then the worn floor of the porch.
   const [w, d, h] = [1.92, 0.72, 0.004]
@@ -313,24 +326,63 @@ function step(f: Form) {
     ...[...front.slice(1)].reverse().map(([x, z]): P => [-x, z]),
     [-w, 0],
   ]
-  const tone = worn(17)
-  f.use('plaster', 0xb9ae9d)
+  f.use('plaster', 0x9c9281, 0.85)
   const arris = 0.022
   const shrink = (p: P, k: number): P => [p[0] - Math.sign(p[0]) * k, p[1] === 0 ? 0 : p[1] - k]
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i], line[i + 1]],
       [c, e] = [shrink(a, arris), shrink(b, arris)]
-    f.quad([b[0], -rise, b[1]], [a[0], -rise, a[1]], [a[0], h - arris, a[1]], [b[0], h - arris, b[1]])
+    if (a[1] !== b[1])
+      f.quad([b[0], -rise, b[1]], [a[0], -rise, a[1]], [a[0], h - arris, a[1]], [b[0], h - arris, b[1]])
     f.quad([b[0], h - arris, b[1]], [a[0], h - arris, a[1]], [c[0], h, c[1]], [e[0], h, e[1]])
   }
+  // Earth thrown up from the street clings to its foot in an uneven line.
+  weathered(
+    f,
+    [0.12 - w, -rise, w - 0.12, h - arris],
+    d,
+    0x9c9281,
+    [],
+    (x, y) =>
+      y > -0.03
+        ? 0.95
+        : y > -0.07
+          ? 0.78 + 0.13 * Math.sin(2.9 * x + 1) * Math.sin(7.1 * x)
+          : 0.5 + 0.08 * Math.sin(11 * x),
+    0.045,
+  )
   const top = line.map((p) => shrink(p, arris))
-  f.at(0, h, 0, 0, () => plate(f, top.map(([x, z]): P => [x, -z]).reverse(), 0, 0), -Math.PI / 2)
+  // The worn top, with its rounded corners in one tone.
+  const across = w - 0.12
+  f.use('plaster', 0x9c9281, 0.95)
+  f.at(
+    0,
+    h,
+    0,
+    0,
+    () => {
+      for (const s of [-1, 1]) {
+        const end = top.filter(([x]) => s * x > across - 0.03).map(([x, z]): P => [x, -z])
+        plate(f, [...end, [s * (across - 0.022), 0] as P].reverse(), 0, 0)
+      }
+      weathered(
+        f,
+        [0.022 - across, arris - d, across - 0.022, 0],
+        0,
+        0x9c9281,
+        [],
+        (x, y) => trodden(x, -y),
+        0.05,
+      )
+    },
+    -Math.PI / 2,
+  )
   f.at(
     0,
     floor - 0.006,
     0,
     0,
-    () => weathered(f, [-1.85, 0, 1.85, 1.6], 0, 0xb3a896, [], tone),
+    () => weathered(f, [-1.85, 0, 1.85, 1.6], 0, 0x968c7c, [], (x, y) => trodden(x, -y), 0.05),
     -Math.PI / 2,
   )
   f.quad(

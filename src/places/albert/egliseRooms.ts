@@ -43,7 +43,6 @@ function paving(f: Form) {
   const stretches = [
     [4.52, -10.7, -2.47],
     [3.52, -2.47, -1.37],
-    [2.6, -1.37, 0],
   ]
   const tones = Array.from({ length: 22 * 18 }, () => shade * f.vary(0.05))
   const lay = (front: number, y: number, l: number, r: number, back: number) =>
@@ -60,6 +59,9 @@ function paving(f: Form) {
     f.use('plaster', 0x7d7467, 0.8)
     if (front < 0) lay(front, floor - 0.004, -half, half, back)
   }
+  // The porch has a floor of its own, of cement (eglisePorch.ts). This only closes what lies under it.
+  f.use('plaster', 0x7d7467, 0.8)
+  lay(0, floor - 0.012, -2.6, 2.6, -1.37)
   // One long step to the choir, with a rounded edge, and the low stage of the altar.
   const { step, level, stage } = sanctuary
   f.use('stone', 0xc4baa8, shade * 0.95)

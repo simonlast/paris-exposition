@@ -13,6 +13,8 @@ import {
   villageCourt,
 } from '../ground/layout.ts'
 import { wornGLSL } from './worn.ts'
+import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
+import { provence } from '../places/cours/provencePlan.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { origin, parterre } from '../places/outer/villePlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
@@ -36,6 +38,15 @@ const limogesTurn = (limogesDegrees * Math.PI) / 180
 const limogesPaths = [limoges.x + 9.4 * Math.cos(limogesTurn), limoges.z - 9.4 * Math.sin(limogesTurn)]
   .map((v) => v.toFixed(2))
   .join(',')
+
+// The edge of the grass along the house of Provence, towards the drive, on the site.
+const provenceTurn = (5.71 * Math.PI) / 180
+const provenceGrass = provence.mas.lawns.strip
+  .slice(1, 9)
+  .map(([u, v]) => [
+    provence.site.x + u * Math.cos(provenceTurn) + v * Math.sin(provenceTurn),
+    provence.site.z - u * Math.sin(provenceTurn) + v * Math.cos(provenceTurn),
+  ])
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
 // its own tone, worn edges and dirt packed in the joints (A47096S).
@@ -417,7 +428,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles + looseStones}${settStones}${wheelMarks}${bank ? porchFloors : ''}
+      ${groundPars}${wornGLSL}${hexTiling}${dustRoad}${edge ? '' : pebbles + looseStones}${settStones}${stretchGLSL('toGrass')}${wheelMarks}${bank ? porchFloors : ''}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
@@ -486,6 +497,14 @@ ${village}
               `{ vec2 in_=vec2(${w.toFixed(1)},${d.toFixed(1)})-abs(p-vec2(${x.toFixed(1)},${z.toFixed(1)})); float here_=smoothstep(-1.5,1.5,min(in_.x,in_.y)); chips_=max(chips_,here_); court_=max(court_,here_); toned_*=mix(1.,${tone.toFixed(2)},here_); }`,
           )
           .join('\n        ')}
+        // The drive east of the house of Provence was trodden sand, grey and fine, with a band of dark
+        // earth along the grass by the house (A45671S).
+        vec2 mas_=vec2(31.,23.)-abs(p-vec2(315.,-174.))+2.*(midWear.rb-.5);
+        float drive_=smoothstep(-1.,1.,min(mas_.x,mas_.y)),earth_=0.;
+        if(drive_>0.){
+          earth_=drive_*(1.-smoothstep(.7,2.1,${nearLine('toGrass', 'p', provenceGrass)}+1.4*(midWear.b-.5)+.7*(slowWear.g-.5)));
+          toned_*=mix(1.,.46*(1.-.55*earth_),drive_);
+        }
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
         // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
         vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
@@ -499,6 +518,9 @@ ${village}
         float yard_=max(aviary_,nivet_);
         float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-max(brown_,yard_))+.2*chips_-.1*village+.16*max(brown_,yard_), uneven_=.7+.8*max(chips_,yard_);
         vec2 along_=p.yx*1.3;
+        // Carts went along the drive of Provence, from the house to the street, and packed it hard.
+        if(drive_>.5) along_=1.3*vec2(dot(p,vec2(.91,.41)),dot(p,vec2(-.41,.91)));
+        more_-=.1*drive_;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
         if(strewn){
@@ -508,12 +530,12 @@ ${village}
           if(!upright&&max(court_,walk_)>.5+.4*(midWear.b-.5)){
             // Their stones are smaller, and nearly as pale and grey as the road.
             float fine_=court_>.5?1.:1.5;
-            laid=gravelled(p*fine_,dx*fine_,dy*fine_,wide_*fine_,-normalize(toEye),sunLean,court_>.5?1.-.2*village:.75);
-            if(court_<=.5) laid.colour=.97*mix(laid.colour,vec3(dot(laid.colour,vec3(.3,.6,.1))),.6);
+            laid=gravelled(p*fine_,dx*fine_,dy*fine_,wide_*fine_,-normalize(toEye),sunLean,fine_>1.?.75:1.-.2*village);
+            if(fine_>1.) laid.colour=.97*mix(laid.colour,vec3(dot(laid.colour,vec3(.3,.6,.1))),.6);
           }
           else {
           laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);
-          if(!upright) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
+          if(!upright&&drive_<.5) strew(laid,p*size_,-normalize(toEye),sunLean,size_*min(length(dFdx(p)),length(dFdy(p))),max(chips_,yard_));
           }
           laid.colour*=toned_;
         }`
