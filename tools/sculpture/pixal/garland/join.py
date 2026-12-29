@@ -6,12 +6,15 @@ from solid import fair
 h=.003;lo=np.array([-2.02,-.112,10.74]);n=np.ceil((np.array([-1.36,1.80,11.58])-lo)/h).astype(int);X,Y,Z=np.meshgrid(*[(lo[i]+np.arange(n[i])*h).astype('f4') for i in range(3)],indexing='ij',sparse=True)
 sm=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1))
 def su(a,b,k):t=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-t)+a*t-k*t*(1-t)
-def field(p,BW=.03,at=.5):
+def field(p,BW=.03,at=.5,sole=None):
     z=np.load(p);v,f=np.asfortranarray(z['v'].astype(float)),np.asfortranarray(z['f'].astype('i4'));near=np.zeros(tuple(n),bool);s=trimesh.sample.sample_surface(trimesh.Trimesh(v,f,process=False),400000,seed=1)[0];i=np.round((np.vstack([v,s])-lo)/h).astype(int);i=i[((i>=0)&(i<n)).all(1)];near[tuple(i.T)]=1
     near=nd.binary_dilation(near,iterations=int(BW/h));k=np.zeros(tuple(n),bool)
     # inside or outside by winding on a grid four times coarser, exact beside the skin: holes close by themselves
     g=np.stack(np.meshgrid(*[lo[i]+np.arange(0,n[i],3)*h for i in range(3)],indexing='ij'),-1);c=igl.fast_winding_number(v,f,np.asfortranarray(g.reshape(-1,3))).reshape(g.shape[:3]).astype('f4');W=nd.zoom(c,[n[i]/c.shape[i] for i in range(3)],order=1)[:n[0],:n[1],:n[2]] if False else nd.map_coordinates(c,np.stack(np.meshgrid(*[np.arange(n[i])/3 for i in range(3)],indexing='ij')).astype('f4'),order=1,mode='nearest')
-    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>at;d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
+    q=np.argwhere(near);p_=np.asfortranarray(lo+q*h);w=igl.fast_winding_number(v,f,p_);W[near]=w;ins=np.abs(W)>(at if sole is None else np.where(Y<.085,.36,at))
+    if sole is not None: # the marble's feet are open below: each toe goes straight down from where it is whole
+        a,b=[int(round((y-lo[1])/h)) for y in sole];ins[:,a:b]|=ins[:,b:b+1]
+    d=np.sqrt(igl.point_mesh_squared_distance(p_,v,f.astype('i8'))[0]);D=np.full(tuple(n),BW,'f4');D[near]=d.clip(0,BW);D=np.where(ins,-D,D)
     # where the skin has a hole the distance jumps; even it out from both sides
     e=ins!=nd.binary_erosion(ins);e|=~ins&nd.binary_dilation(ins);far=e&(np.abs(D)>2.2*h)
     if far.any():
@@ -34,12 +37,13 @@ if __name__=='__main__':
     z=np.load('o/body.npz');l=(z['v']-M['hc'])@M['Rh'];top=l[:,1].max();s_=l[(abs(l[:,1]-top+.085)<.008)];c=np.array([(s_[:,0].min()+s_[:,0].max())/2,top-.095,(s_[:,2].min()+s_[:,2].max())/2]);r_=np.array([np.ptp(s_[:,0])/2,.095,np.ptp(s_[:,2])/2]);print('skull',c.round(3),r_.round(3))
     Rw=R0@M['Rh'];hw=W(M['hc']+M['Rh']@c);kb=1-.060/r_[2];print('kept',kb)
     z=dict(np.load('o/bodyw.npz'));l=(z['v']-hw)@Rw;q=sm((l[:,1]+.115)/.05)*sm(-l[:,2]/.03+.2);l[:,2]*=1-(1-kb)*q;l[:,0]*=1-.09*q;p_=l@Rw.T;q=sm((l[:,1]+.135)/.07)[:,None];hs,hd=.975,np.array([0,-.010,0]);z['v']=p_*(1+(hs-1)*q)+hw+hd*q;hw=hw+hd;r_=r_*hs;np.savez('o/bodyh.npz',**z) # and the whole head a trifle smaller and lower
-    B=field('o/bodyh.npz');hp=np.load('o/hip.npz')
+    B=field('o/bodyh.npz',sole=(.018,.039));hp=np.load('o/hip.npz')
     def rod(a,b,ra,rb):a,b=np.array(a),np.array(b);u=b-a;t=np.clip(((X-a[0])*u[0]+(Y-a[1])*u[1]+(Z-a[2])*u[2])/(u@u),0,1);return (np.sqrt((X-a[0]-t*u[0])**2+(Y-a[1]-t*u[1])**2+(Z-a[2]-t*u[2])**2)-ra-t*(rb-ra)).astype('f4')
     neck=W(M['neck']);
     # shoulders close what the marble's arms left
     U=field('o/arm.npz');V_=field('o/handR.npz');aR=su(np.maximum(U,.880-Y),np.maximum(V_,Y-.905),.024);aL=field('o/armLw.npz')-.003
-    q=np.load('o/armLm.npz');SL,EL=q['S'],q['E']
+    q=np.load('o/armLm.npz');SL,EL=q['S'],q['E'];WL=W(np.r_[at([(728,565)],.25)[0],.25]);g_=np.load('o/armLf-grip.npz');KL=W(g_['base'].mean(0))
+    aL=su(aL,su(rod(EL+[0,.012,0],EL+(WL-EL)*.45,.037,.031),rod(EL+(WL-EL)*.45,WL,.031,.027),.02),.025);aL=su(aL,rod(WL,WL+(KL-WL)*.6,.027,.024),.03)
     A_=[]
     for a,S,E,side in((aR,[-1.672,1.385,10.985],[-1.712,1.120,10.903],-1),(aL,SL,EL,1)):
         S,E=np.array(S),np.array(E);i_=(neck-S)*[1,0,1];i_/=np.linalg.norm(i_);f_=np.array([-1.,0,0]);b=a
@@ -54,7 +58,8 @@ if __name__=='__main__':
     # hair: a short bob, parted from the face; its axes are the bowed head's own
     L=[(X-hw[0])*Rw[0,i]+(Y-hw[1])*Rw[1,i]+(Z-hw[2])*Rw[2,i] for i in range(3)]
     sw,up_,fw=L;fw=np.where(fw<0,fw/kb,fw);hair=(np.sqrt(((fw-.012)/(r_[2]-.030))**2+(sw/(r_[0]-.007))**2+(up_/(r_[1]+.012))**2)-1)*r_[0];hair=su(hair.astype('f4'),((np.sqrt((sw/(r_[0]-.002))**2+((up_+.055)/.075)**2+((fw-.004)/(r_[2]*.66))**2)-1)*.07).astype('f4'),.03)
-    line=.048-.060*sm((-sw-.02)/.05)*sm((.045-up_)/.05)+.55*np.maximum(up_-.030,0)-.30*np.maximum(-up_-.02,0);hair=-su(-hair,-(fw-line).astype('f4'),.008);hair=-su(-hair,(up_+.128-.25*np.maximum(-fw-.03,0)).astype('f4'),.014)
+    e_=np.sqrt(((np.abs(sw)-.071)/.045)**2+((up_+.045)/.062)**2+((fw-.040)/.060)**2);hair=su(hair,((e_-1)*.036).astype('f4'),.014) # a full lock over each ear, as in the plate
+    line=np.interp(up_,[-.100,-.078,-.049,-.019,.0,.03,.10],[.030,.056,.076,.091,.097,.100,.140])*(.45+.55*sm(np.abs(sw)/.045))-.055*sm(-sw/.03);hair=-su(-hair,-(fw-line).astype('f4'),.008);hair=-su(-hair,(up_+.103+.014*sm((.02-fw)/.05)-.25*np.maximum(-fw-.03,0)).astype('f4'),.014)
     np.savez('o/hair.npz',c=hw,R=Rw,r=r_)
     np.savez('o/her.npz',d=J[::2,::2,::2].astype('f2'),lo=lo,h=2*h);HR=su(J,hair,.010);np.savez('o/skin.npz',d=np.minimum(J,hair)[::2,::2,::2].astype('f2'),lo=lo,h=2*h)
     # the garlands: the calm mass of the computed shape, with room for her
@@ -69,15 +74,24 @@ if __name__=='__main__':
     rm=np.maximum.reduce(np.broadcast_arrays(X+1.665+.0*Y,Y-.225,10.985-Z,Z-11.320)).astype('f4');G=-su(-G,rm,.025)
     t=(sm((Y-1.44)/.05)*sm((X+1.62)/.05)).astype('f4');G=G*(1-t)+(nd.gaussian_filter(G,(10,12,10))+.012*sm((Y-1.50)/.08))*t
     g_=np.load('o/armLf-grip.npz');c=W((g_['tips'].mean(0)+g_['base'].mean(0)+g_['thumb'])/3);ax=W(g_['base'][0])-W(g_['base'][3]);ax/=np.linalg.norm(ax);e=c-ax*.055+np.array([.05,.0,.02]);print('grip',c.round(3),ax.round(2));G=su(G,su(rod(c+ax*.036,c,.012,.013),rod(c,e,.013,.028),.01),.02);G=su(G,rod(e,e+np.array([.05,-.05,.0]),.030,.04),.03);G=su(G,rod(c+[.055,-.055,.035],[c[0]+.090,1.07,c[2]+.025],.050,.046),.07);b_=neck+[.075,.045,.0];e2=np.array([-1.665,1.485,11.285]);G=su(G,su(rod(b_,e2,.040,.045),rod(e2,c+[.030,-.010,.0],.045,.030),.03),.03);G=np.maximum(G,.0025-aL) # the roll in her grip
+    # through the plate's camera: beside her near foot the garland's foot begins where the plate shows its edge
+    from fig import P0,C0,K;w_=P0[2,0]*X+P0[2,1]*Y+P0[2,2]*Z+P0[2,3];qx=((P0[0,0]*X+P0[0,1]*Y+P0[0,2]*Z+P0[0,3])/w_-C0[0])*K;qy=((P0[1,0]*X+P0[1,1]*Y+P0[1,2]*Z+P0[1,3])/w_-C0[1])*K;zf=(X-O[0])*R0[0,2]+(Z-O[2])*R0[2,2]
+    ct=np.maximum((qx-np.interp(qy,[2140,2200,2240,2273,2300,2353,2460],[703,714,714,706,687,679,676]))*.00076,-.02-zf);ct=np.maximum(ct,Y-.20).astype('f4');G=-su(-G,ct,.012)
     def close(J,r,w):
         o=J<0;q=np.where(w.max((0,2))>.01)[0];a,b=max(q[0]-14,0),q[-1]+15;s=np.s_[:,a:b];d=nd.distance_transform_edt(~o[s])*h;d=(r-nd.distance_transform_edt(d<r)*h).astype('f4');d=nd.gaussian_filter(d,1.6)+.0015
         K=J.copy();w_=w[s];K[s]=J[s]*(1-w_)+su(J[s],d,.012)*w_;return K
     J=su(HR,G,.008)
-    J=close(J,.022,(sm((.42-Y)/.14)*sm((Y-.16)/.06)*np.ones_like(J)).astype('f4'))
+    J=close(J,.022,(sm((.92-Y)/.12)*sm((Y-.16)/.06)*np.ones_like(J)).astype('f4'))
     bx=np.maximum.reduce(np.broadcast_arrays(-1.882-X,X+1.55,10.99-Z,Z-11.305,Y-.022,-.0835-Y)).astype('f4');t=sm((.03-Y)/.008)*sm((-1.76-X)/.02);J=J*(1-t)+np.maximum(J,-1.882-X)*t;J=np.where((X<-1.80)&(Y<.022)&(Z>10.99)&(Z<11.305),bx,np.minimum(J,bx))
     J=np.maximum(J,-.0835-Y);J=nd.gaussian_filter(J,.7);a,_=nd.label(J>0);J=np.where((J>0)&(a!=a[0,-1,0]),-.003,J)
     v,f,_,_=marching_cubes(np.pad(J,1,constant_values=.03),0);m=trimesh.Trimesh((v-1)*h+lo,f,process=False);m=max(m.split(only_watertight=False),key=lambda p:len(p.faces));m.invert() if m.volume<0 else None
     v=np.array(m.vertices);f=np.array(m.faces);z=np.load('o/bodyw.npz');F=z['f'];e=np.sort(np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1);o,c=np.unique(e,axis=0,return_counts=True);rim=z['v'][np.unique(o[c==1])];rim=rim[(rim[:,1]>.12)&(rim[:,1]<1.45)]
     v=even(v,f,rim[rim[:,1]>1.15],.025);v=even(v,f,rim[rim[:,1]<=1.15],.022);v=fair(v,f,.008)
+    # what the 3 mm grid took from the marble comes back: face, ears, toes lie on the carved skin again
+    from snap import snap
+    z=np.load('o/bodyh.npz');lh=lambda p:(p-hw)@Rw;mo=np.array([0, -0.085, 0.102])
+    v,f=snap(v,f,z['v'],z['f'],lambda p:(p[:,1]<.155)&(p[:,1]>.024)&(p[:,0]<-1.60)&(p[:,2]>10.98)&(p[:,2]<11.36)|(np.linalg.norm(p-hw,axis=1)<.17),
+        lambda p:sm((nd.map_coordinates(np.minimum(hair,G),((p-lo)/h).T,order=1,mode='nearest')-.002)/.004)*np.where(p[:,1]>1,sm((.160-np.linalg.norm(p-hw,axis=1))/.03)*sm((.045-lh(p)[:,1])/.02)*(1-.85*np.exp(-(np.linalg.norm((lh(p)-mo)*[.6,1.3,1],axis=1)/.014)**2)),sm((.150-p[:,1])/.03)))   # lips stay as the grid has them: their cleft is too fine
+    v=fair(v,f,.0015)
     np.savez(sys.argv[1],v=v,f=f);print(len(v),m.volume)
     np.savez('o/jf.npz',v=(v-O)@R0,f=f)
