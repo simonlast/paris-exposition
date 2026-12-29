@@ -363,12 +363,16 @@ export function contactPass() {
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec4 held=textureLod(steady,st,0.);
     vec3 source=held.rgb;
+    float shade=-1.;
     if(crisp>0.){
      // Reading the last frame between its pixels softens the picture a little.
      // The result stays between its neighbours, or every leaf before the sky
      // gets a black rim.
-     vec3 e=squeeze(textureLod(steady,st+vec2(dots.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(dots.x,0.),0.).rgb);
-     vec3 n=squeeze(textureLod(steady,st+vec2(0.,dots.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,dots.y),0.).rgb);
+     vec4 right=textureLod(steady,st+vec2(dots.x,0.),0.),left=textureLod(steady,st-vec2(dots.x,0.),0.);
+     vec4 above=textureLod(steady,st+vec2(0.,dots.y),0.),below=textureLod(steady,st-vec2(0.,dots.y),0.);
+     vec3 e=squeeze(right.rgb),w=squeeze(left.rgb),n=squeeze(above.rgb),s=squeeze(below.rgb);
+     // With fewer dots in the scene the shade is as wide as those, and these reads tell it as well.
+     if(scarce>0.)shade=.25*held.a+.1875*(right.a+left.a+above.a+below.a);
      vec3 c=squeeze(source);
      vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
@@ -381,8 +385,11 @@ export function contactPass() {
      vec2 way=1.-smoothstep(.6,.95,vec2(-edge,edge));
      vec3 own=.25*(way.x*(2.*c-e-w)+way.y*(2.*c-n-s));
      // Only as much as earlier frames have softened it.
-     vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
-     float kept=scarce>0.?1.:(1.-freshly((was.xy-st)/pixels))/.84;
+     float kept=1.;
+     if(scarce<=0.){
+      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+      kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     }
      // And as much as it lacks where the scene has fewer dots than the picture.
      kept+=${lacking.toFixed(1)}*lacked;
      source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
@@ -391,7 +398,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=walk>0.?shaded():mix(textureLod(calm,st,0.).x,1.,lit*.7);
+     rgb*=walk>0.?(shade>=0.?shade:shaded()):mix(textureLod(calm,st,0.).x,1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
