@@ -32,10 +32,12 @@ export const lawns: [number, number, number, number][] = [
   // Outside the box edging, down to the path between the two pavilions. A45526.
   [-10.5, 6.3, 21.2, 22.9],
 ]
-const white = 0xf2f1ec,
-  blue = 0xcbd4e5,
-  band = 0xa3a5a7,
-  stone = 0xcfc8b9,
+// Tones beside each other as in A45691: sunlit blue .7 of the columns, stone .4, the reliefs .3 of the
+// blue, the foot of the walls a quarter of the wall. Paler, all of it bleached into one white.
+const white = 0xe0dfda,
+  blue = 0x9ca3b1,
+  band = 0x77787a,
+  stone = 0xb6b0a3,
   iron = 0x2b2826,
   // The urn, near black. A45526.
   weathered = 0x262322
@@ -501,7 +503,7 @@ function portico(f: Form) {
   f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
-const bronze = 0x887d76
+const bronze = 0x5a534e
 // Winged youths stoop to kneeling girls. Relief in fired clay, four different groups, drawn
 // limb by limb over the scan of A45526: the numbers are its points, enlarged 4.4 times, with
 // the middle and the top of the ledge given for each. `lift` raises a limb off the wall by a
@@ -842,7 +844,7 @@ function dressing(f: Form) {
   for (const s of [-1, 1]) {
     const x = s * 3.33,
       z = -0.3
-    const clay = 0xddd6c8
+    const clay = 0xbfb9ad
     f.use('stone', clay)
     // The foot is open in the middle of each side.
     for (let k = 0; k < 4; k++)
@@ -1216,11 +1218,11 @@ function forecourt(f: Form) {
     const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
     const depth = front - back
     // Solid behind the risers, so that nothing dark shows under the treads from the side.
-    f.use('stone', 0x9b9790)
+    f.use('stone', 0x7b7772)
     f.box((left + right) / 2, y, (back + front - 0.3) / 2, w - 0.006, h - nose, depth - 0.3)
     for (let x = left; x < right - 0.01;) {
       const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
-      f.use('stone', 0x9b9790, f.vary(0.12))
+      f.use('stone', 0x7b7772, f.vary(0.12))
       f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
       // A tread, with a piece or two that broke and show fresh stone.
       const cuts = [0, long]
@@ -1234,9 +1236,9 @@ function forecourt(f: Form) {
           x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
           x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
         ]
-        f.use('stone', 0xcbc8c1, f.vary(0.07))
+        f.use('stone', 0xa19f99, f.vary(0.07))
         f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
-        f.use('stone', fresh ? 0xe2dfd9 : 0xd0cdc6, f.vary(0.05))
+        f.use('stone', fresh ? 0xb4b2ad : 0xa5a39d, f.vary(0.05))
         f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
       }
       x += long
@@ -1251,7 +1253,7 @@ function forecourt(f: Form) {
   const [wide, rows, across] = [9.86, 2, 9]
   for (let i = 0; i < rows; i++)
     for (let k = 0; k < across; k++) {
-      f.use('stone', 0xcbc8c1, f.vary(0.08))
+      f.use('stone', 0xa19f99, f.vary(0.08))
       const [p, q] = [wide / across, 1.95 / rows]
       f.box(-wide / 2 + (k + 0.5) * p, -0.13, -2.2 + (i + 0.5) * q, p - 0.004, 0.13, q - 0.004, 0.003)
     }
