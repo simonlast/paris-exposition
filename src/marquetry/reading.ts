@@ -1,3 +1,4 @@
+import type { Listed } from './commons.ts'
 import type { Piece } from './file.ts'
 import type { Known, Steps } from './first.ts'
 import type { Reads } from './library.ts'
@@ -19,7 +20,7 @@ export function readingApart(
   /** Whether the card lays packed pieces out by itself. */
   packs = false,
   /** What many places show, each piece once for all (commons.ts): what is in it, and its files. */
-  commons?: [index: string, files: string[]],
+  commons?: [index: string, files: string[], rest?: string],
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
@@ -34,7 +35,12 @@ export function readingApart(
   })
   const whole = (file: string) => new URL(file, document.baseURI).href
   post({ files: files.map(whole), readers: ports }, ports)
-  if (commons) post({ commons: whole(commons[0]), its: commons[1].map(whole) })
+  if (commons)
+    post({
+      commons: whole(commons[0]),
+      its: commons[1].map(whole),
+      rest: commons[2] ? whole(commons[2]) : undefined,
+    })
   first.then(
     (first) => post({ first }),
     () => [worker, ...readers].forEach((one) => one.terminate()),
@@ -147,9 +153,10 @@ export function readingApart(
     /**
      * Fetches the file of a place somebody goes to, and tells what it has as soon as that is known.
      * Another one takes its place, and what is still asked of the one before fails. The same one
-     * goes on coming. With `later` no more than its first complete picture comes before `rest`.
+     * goes on coming. With `later` no more than its first complete picture comes before `rest`. With
+     * `listed` it has no file: that is what it needs, for the store of what places share.
      */
-    goTo(file: string, later = false) {
+    goTo(file: string, later = false, listed?: Listed) {
       if (last?.file === file) return last.known
       const known = new Promise<Known>((done) => {
         goals.set(++places, done)
@@ -157,7 +164,7 @@ export function readingApart(
         arrived()
         seen = new Promise((done) => (complete = done))
         way = new Promise((done) => (arrived = done))
-        post({ place: whole(file), of: places, later })
+        post({ place: listed ? file : whole(file), of: places, later, listed })
       })
       const mine = (last = { file, known })
       // One that didn't come is asked for again.

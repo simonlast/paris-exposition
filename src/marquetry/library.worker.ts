@@ -41,11 +41,11 @@ export type Ask =
   /** So many bytes, first what most places need, if there is a store of that. */
   | { ahead: number }
   /** Where that store lies (commons.ts). Places then have lists (places.ts) and no files of their own. */
-  | { commons: string; its: string[] }
+  | { commons: string; its: string[]; rest?: string }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
-  | { place: string; of: number; later?: boolean }
+  | { place: string; of: number; later?: boolean; listed?: Listed }
   /**
    * A file like those has the outlines of the whole scene, and goes by the number 0. What is furthest
    * off without comes at once, the rest with `true`.
@@ -197,6 +197,16 @@ let commons: Promise<Store> | undefined
 const keyOf = ({ files, parts }: Store, part: number) =>
   `${files[parts[part].file]} at ${parts[part].from}`
 const lies = (all: Store, part: number) => !!shelf?.has(keyOf(all, part), all.parts[part].size)
+// The list of all else that lies there. It is long, and no first view needs it.
+let restOf: string | undefined
+async function openRest() {
+  const all = await commons
+  if (!all || !restOf) return
+  const answer = await fetch(restOf)
+  if (!answer.ok) throw Error(String(answer.status))
+  const told = await unpackSmall(new Uint8Array(await answer.arrayBuffer()))
+  all.add(JSON.parse(new TextDecoder().decode(told)) as Told)
+}
 async function openCommons(index: string, files: string[]): Promise<Store> {
   const answer = await fetch(index)
   if (!answer.ok) throw Error(String(answer.status))
@@ -218,10 +228,12 @@ const fromTo = async (all: Store, file: number, from: number, to: number, init: 
   return own
 }
 /** What a list needs of it, as lots (drawn.ts), those first that are missed most. */
-async function lotsOf(list: string, all: Store, signal?: AbortSignal) {
+async function listAt(list: string, signal?: AbortSignal) {
   const answer = await fetch(list, { signal, priority: 'high' })
   if (!answer.ok) throw Error(String(answer.status))
-  const told = (await answer.json()) as Listed
+  return (await answer.json()) as Listed
+}
+async function lotsOf(told: Listed, all: Store) {
   const { all: wheres, at } = await library!
   await firstWhole
   const known = new Map(wheres().map((where) => [where[0], where]))
@@ -256,11 +268,11 @@ async function lotsOf(list: string, all: Store, signal?: AbortSignal) {
   const drawn = missing > long ? lots(({ first, steps }) => [first, steps]) : listed
   return { drawn, parts: partsIn(drawn) }
 }
-async function goToCommon(list: string, of: number, mine: NonNullable<typeof goal>) {
+async function goToCommon(list: string | Listed, of: number, mine: NonNullable<typeof goal>) {
   const all = await commons!
   shelf = await store
   const { signal } = mine.stop
-  const { drawn } = await lotsOf(list, all, signal)
+  const { drawn } = await lotsOf(typeof list === 'string' ? await listAt(list, signal) : list, all)
   if (goal !== mine) return
   // Those of the first picture come before all others, and among them what is missed most.
   const rank = new Map<number, number>()
@@ -394,7 +406,15 @@ async function bringLikely() {
     else if (commons && likely[0].includes('.json')) {
       const file = likely[0]
       const all = await commons.catch(() => undefined)
-      const parts = all ? [...(await lotsOf(file, all).catch(() => ({ parts: [] }))).parts] : []
+      const parts = all
+        ? [
+            ...(
+              await listAt(file)
+                .then((list) => lotsOf(list, all))
+                .catch(() => ({ parts: [] }))
+            ).parts,
+          ]
+        : []
       // Whoever sets out meanwhile has the line for themselves, and another list may have come.
       for (const part of parts) {
         while (onLine) await new Promise((done) => setTimeout(done, 20))
@@ -519,7 +539,7 @@ async function outline(file: string) {
     onLine--
   }
 }
-async function goTo(place: string, of: number, later = false) {
+async function goTo(place: string, of: number, later = false, listed?: Listed) {
   setsOutNow()
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
@@ -527,6 +547,7 @@ async function goTo(place: string, of: number, later = false) {
   try {
     const { signal } = mine.stop
     await rush
+    if (commons && listed) return await goToCommon(listed, of, mine)
     if (commons && place.includes('.json')) return await goToCommon(place, of, mine)
     const line = later ? inTwo(picture, released, lasting()) : lasting()
     const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
@@ -587,11 +608,12 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('commons' in data) {
+    restOf = data.rest
     commons = openCommons(data.commons, data.its)
     commons.catch((error) => console.warn(`No store of what places share: ${error}`))
     return
   }
-  if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('place' in data) return void goTo(data.place, data.of, data.later, data.listed)
   if ('looks' in data) return looks()
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
@@ -627,6 +649,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     roams = true
     // The first view is there. What it did not ask for need not be held.
     for (const port of readers) port.postMessage({ late: true } satisfies Order)
+    void openRest().catch((error) => console.warn(`No list of the rest: ${error}`))
     return void ahead(data.ahead).catch(() => {})
   }
   if ('known' in data) return void readEarly(data.known).catch(() => {})

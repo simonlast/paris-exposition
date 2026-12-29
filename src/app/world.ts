@@ -795,7 +795,9 @@ export async function world(
       await new Promise((done) => setTimeout(done, 100))
   }
   // Ends soon after the door has opened, and later for whoever jumps in that moment.
-  let setFree = () => {}
+  let setFree = () => {},
+    // Whether the first view is there and somebody may walk.
+    isOpen = false
   const lineFree = new Promise<void>((done) => (setFree = done))
   // Ends once every shape has its outline. What is only finer waits for that.
   let outlined: Promise<unknown> = Promise.resolve()
@@ -1448,6 +1450,7 @@ export async function world(
     // Most of what any place needs is what others need as well. With that on the disk of this machine
     // nobody who goes there waits for the line, so it comes from the moment the door opens.
     const inOrder = !thrifty && !!shared
+    isOpen = true
     if (inOrder) {
       library.ahead(600e6)
       void library.stocked.then(() => probe?.mark?.('stock laid in'))
@@ -1576,6 +1579,7 @@ export async function world(
       return
     }
     draw(...now)
+    if (!lens && !probe?.unforeseen) void seeWhole({ ...v }, here).catch(() => {})
     if (!shown) {
       joined?.store()?.load(64e6)
       const lacks = lacking()
@@ -1605,6 +1609,31 @@ export async function world(
       window.dispatchEvent(new Event('picture'))
     }
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
+  }
+  let looking = false,
+    looks = 0,
+    seenFrom = ''
+  /**
+   * Whoever comes to a stand gets all that they see at once, down to the last leaf, and not step by step.
+   * Where a list tells that beforehand it comes first, and this is for what it lacks.
+   */
+  async function seeWhole(v: View, here: string) {
+    if (!shared || !library || !joined || looking || seenFrom === here || stills < 3 || !isOpen) return
+    if ((awaited && !awaited.there) || !joined.told()?.missed) return
+    looking = true
+    try {
+      if (nearest(knownPlaces, v)) await library.free()
+      const list = here === last ? await joined.foresee() : undefined
+      if (here !== last || !list) return
+      seenFrom = here
+      probe?.mark?.(`foreseen: ${list.length} shapes`)
+      if (!list.length) return
+      broughtFor = v
+      const known = await library.goTo(`seen ${++looks}`, false, list)
+      if (here === last && known.drawn) void joined.bring(known, true)
+    } finally {
+      looking = false
+    }
   }
   let going: typeof awaited
   // Where the file of a place was last fetched for, and from how many metres on it is of no more use.

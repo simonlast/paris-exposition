@@ -318,10 +318,10 @@ export function library() {
           .map(({ file }, i) => `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`)
           .join('') +
         (places.commons
-          ? [places.commons.index, ...places.commons.files]
+          ? [places.commons.index, ...places.commons.files, places.commons.rest]
               .map((file, i) => `import c${i} from ${JSON.stringify(file + '?url&no-inline')}\n`)
               .join('') +
-            `export const commons = [c0, [${places.commons.files.map((_, i) => 'c' + (i + 1))}]]\n`
+            `export const commons = [c0, [${places.commons.files.map((_, i) => 'c' + (i + 1))}], c${places.commons.files.length + 1}]\n`
           : 'export const commons = undefined\n') +
         // The list serves twice: by itself, and for what to take from the store.
         `export const places = [${places.map(({ at }, i) => `[${at}, p${i}${places.commons ? `, p${i}` : ''}]`)}]\n` +

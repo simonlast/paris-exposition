@@ -16,6 +16,8 @@ export interface Switches {
   sameRank?: boolean
   /** Places have no store of what they share (commons.ts), so all comes step by step. */
   uncommon?: boolean
+  /** What somebody sees who comes to a stand is asked for step by step, and not all at once (foreseen.ts). */
+  unforeseen?: boolean
   /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */

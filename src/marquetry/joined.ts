@@ -17,9 +17,12 @@ import {
   type Stood,
   type View,
 } from './aim.ts'
-import { chooserOf, type Chooser, type Still } from './chooser.ts'
+import { chooserOf, soft, type Chooser, type Still } from './chooser.ts'
+import type { Listed as Needed } from './commons.ts'
+import { depthsOf, foreseen, seer, type Rows } from './foreseen.ts'
 import type { Balls, Card } from './gl.ts'
 import { layerOf, packUp } from './packed.ts'
+import { runsOf, toldMuch } from './places.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
@@ -2553,6 +2556,14 @@ export function* joining(
   }
   // Where the copies of shapes stand that need steps for their outline: the middle of each, and how
   // far it reaches from there.
+  // The same of all copies, for whoever goes through them without the card.
+  const rowsOf = new Map<Shape, Rows>()
+  function note({ shape, from, step, many, item, travels }: Stood) {
+    if (travels) return
+    const rows = rowsOf.get(shape)
+    if (rows) rows.push([from, step, many, item])
+    else rowsOf.set(shape, [[from, step, many, item]])
+  }
   function stand({ shape, data, from, step, many }: Stood) {
     let one = spots.get(shape)
     if (!one) {
@@ -2679,7 +2690,10 @@ export function* joining(
     if (chooser) {
       const first = all.add(items)
       cards.push(made)
-      for (const one of copies) one.item += first
+      for (const one of copies) {
+        one.item += first
+        note(one)
+      }
       made.number = chooser.add(copies, hides(group), stillIn(group))
       for (const [n, some] of lacking) {
         const thing = first + n
@@ -2755,6 +2769,7 @@ export function* joining(
         item.held = shape
         if (!one.travels) stand({ ...one, shape })
         else if (!begins.has(item)) begins.set(item, { copy: before, thing })
+        note({ ...one, shape })
         copies.push({ ...one, shape })
         before += one.many
         if (before > portion) join()
@@ -3087,6 +3102,33 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     fillIn,
+    /**
+     * All that the last picture shows and lacks, down to the finest steps, as a list like those of places.
+     * Nothing where no picture tells how far one sees.
+     */
+    async foresee(): Promise<Needed | undefined> {
+      const last = views?.eye.shows?.last
+      if (!last || !card || !visitor || !store) return
+      const slope = slopeFor(visitor)
+      const { bits } = all.showing(visitor.layers)
+      const depths = await depthsOf(card.device, last)
+      const view = new T.Matrix4().fromArray(depths.view),
+        seen = new T.Matrix4().fromArray(depths.projection).multiply(view)
+      const sides = new T.Frustum()
+        .setFromProjectionMatrix(seen)
+        .planes.flatMap(({ normal, constant }) => [...normal.toArray(), constant])
+      const eye = new T.Vector3().setFromMatrixPosition(view.invert()).toArray()
+      const data = (table.value as T.DataTexture).image.data as Float32Array
+      const found = await inTurns(
+        foreseen(rowsOf, data, { sides, eye, slope, shown: bits, sees: seer(depths) }),
+        4,
+      )
+      return found.flatMap(([{ source, state }, steps, much]): Needed => {
+        const where = source.where?.[0]
+        if (where === undefined || !source.cut || steps.every((s) => state[s] === 2)) return []
+        return [[where, runsOf(steps), toldMuch(much.map((by) => by / soft))]]
+      })
+    },
     /** Takes in the outlines of the whole scene as their file comes. */
     outline: ({ drawn }: Known) =>
       void (drawn && store?.bringDrawn(0, ({ source }) => drawn.get(source.where?.[0] ?? -1))),
