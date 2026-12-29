@@ -9,3 +9,6 @@ surfaces/8aaebf7e90501fcabb85.light
 surfaces/551228eae39a4c902866.light
 surfaces/583c39777474504eb8dd.light
 surfaces/85cf77718f3cd025ed43.light
+surfaces/a8bae9602e8aa4f32675.light
+surfaces/ba63fab4350bbbfee713.light
+surfaces/8500e6c96797fa7c1eb0.light
