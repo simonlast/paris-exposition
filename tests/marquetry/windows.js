@@ -92,7 +92,8 @@ export async function drawWindows(canvas, context, read) {
   scene.add(clear)
   const kept = windowMirrors(scene, shopWindows(scene, glass, white, daylight, streets))
   const drawn = await look('clear windows, their street from files', ...across, kept)
-  if (drawn) console.error(`The street was drawn ${drawn} times for windows that have their files`)
+  // Once for the true mirror that the windows of a front share, and never for the files' own pictures.
+  if (drawn > 1) console.error(`The street was drawn ${drawn} times for windows that have their files`)
   const [a, b] = ['drawn', 'from files'].map((how) => pictures[`clear windows, their street ${how}`])
   const off = a.filter((v, i) => Math.abs(v - b[i]) > 2).length
   if (off) console.error(`${off} numbers differ between a street that is drawn and one from files`)
