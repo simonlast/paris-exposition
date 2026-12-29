@@ -1,5 +1,5 @@
 import { CylinderGeometry, ExtrudeGeometry, Shape, Vector2 } from 'three'
-import { beam, box, relief, both, group } from '../../kit/kit.ts'
+import { beam, box, relief, both, finish, group } from '../../kit/kit.ts'
 import { foyer, glassX } from './maitriseSites.ts'
 import { Facets, shade } from './maitriseGoods.ts'
 import { clamp, dice } from '../../kit/southKit.ts'
@@ -33,6 +33,7 @@ const parts: [from: number, to: number, bar: boolean][] = [
 ]
 const boss = 0.36
 const marble = 0xf0ece2,
+  groove = 0xb0aca4,
   white = 0xf3efe5
 function sunburst() {
   const f = new Facets(),
@@ -298,6 +299,13 @@ export function frontGlass() {
       // Reeded marble jamb with two files of bronze studs.
       // It stands forward of the hall, and A47095 shows its flank reeded too.
       box(s * 2.206, 1.462, -0.249, 0.632, pier, 0.622, marble)
+      // Little light reaches down between two reeds.
+      finish('coat', () => {
+        for (let i = 0; i < 5; i++)
+          box(s * 2.516, 1.468, -0.456 + i * 0.1075, 0.02, pier - 0.03, 0.02, groove)
+        for (let i = 0; i < 4; i++)
+          box(s * 2.206 + (i - 1.5) * 0.124, 1.468, 0.056, 0.02, pier - 0.03, 0.02, groove)
+      })
       for (let i = 0; i < 6; i++) {
         const z = -0.51 + i * 0.1075
         relief('maitrise-reed', reed, s * 2.518, 1.468, z, 0.05, pier - 0.03, 0.05, marble, s * -90)
