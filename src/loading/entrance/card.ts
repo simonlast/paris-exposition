@@ -1,4 +1,4 @@
-import { seenBy, type Eye } from './eye.ts'
+import { crispFor, seenBy, type Eye } from './eye.ts'
 import type { Command, Entrance, Pictured, Raw, Thing } from './entrance.ts'
 
 const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -161,10 +161,11 @@ export function cardOf(
   let before: Eye | undefined
   const seen = new DataView(data.buffer, data.byteOffset)
   function look(eye: Eye) {
+    eye = { ...eye, size: [told.canvas.width, told.canvas.height], crisp: crispFor(eye, before) }
     const is = seenBy(eye, told.lens.eye, before)
     before = eye
     for (const mark of told.lens.marks) {
-      const value = is(mark.kind, mark.was)
+      const value = is(mark.kind, mark.was, mark.of)
       if (mark.run === undefined)
         device.queue.writeBuffer(get(mark.id), mark.at, Float32Array.from(value))
       else {
@@ -232,6 +233,15 @@ export function cardOf(
             run(encoder, told.objects[id].cmds!)
             queue.submit([encoder.finish()])
           }
+      const encoder = device.createCommandEncoder()
+      for (const [drawn, read] of told.last) {
+        const texture = get(drawn) as GPUTexture
+        encoder.copyTextureToTexture({ texture }, { texture: get(read) }, [
+          texture.width,
+          texture.height,
+        ])
+      }
+      queue.submit([encoder.finish()])
       return picture as GPUTexture | undefined
     },
   }

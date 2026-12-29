@@ -1,4 +1,5 @@
 import { cloudDrift } from '../../light/drift.ts'
+import { resized, type Part, type Size } from './size.ts'
 
 // The numbers of the entrance that hang on the visitor's eye, for any other eye.
 
@@ -10,6 +11,12 @@ export type Eye = {
   lens: Matrix
   /** What the clock of the scene says, by which leaves, flags and clouds move. */
   seconds?: number
+  /** When it looks, in seconds. By that it gets used to the light. */
+  time?: number
+  /** How many dots the picture has. */
+  size?: Size
+  /** How much the picture is sharpened, from the ones before. */
+  crisp?: number
 }
 export const kinds = [
   ...(['view', 'lens', 'clip', 'world', 'fromLens', 'fromClip'] as const),
@@ -25,6 +32,15 @@ export const kinds = [
   'slope',
   /** The clock, and how far the clouds have gone by then. */
   ...(['clock', 'drift'] as const),
+  /** Where the eye is on the ground, how it is turned, and what the last steps ask of its lens. */
+  ...(['flat', 'turned', 'ray', 'focal'] as const),
+  /** A part of the window, or one over it. */
+  'dots',
+  /**
+   * What the last steps ask about the picture before: where a dot was in it, whether there is none, how
+   * much of it to leave at least, how sharp to draw, and how long ago it was.
+   */
+  ...(['back', 'fresh', 'rest', 'crisp', 'lapse'] as const),
 ] as const
 export type Kind = (typeof kinds)[number]
 /**
@@ -33,9 +49,13 @@ export type Kind = (typeof kinds)[number]
  * some of them in place itself (src/marquetry/again.ts), so they stand in `more` as well: where each
  * one lies in another run, or -1.
  */
-export type Mark = { kind: Kind; at: number; was?: number[]; more?: [run: number, at: number[]] } & (
-  { run: number; id?: undefined } | { id: number; run?: undefined }
-)
+export type Mark = {
+  kind: Kind
+  at: number
+  was?: number[]
+  of?: (Part | null)[]
+  more?: [run: number, at: number[]]
+} & ({ run: number; id?: undefined } | { id: number; run?: undefined })
 
 export function times(a: Matrix, b: Matrix) {
   const out = new Float64Array(16)
@@ -77,31 +97,55 @@ function sides(clip: Matrix) {
     return p.map((x) => x / long)
   })
 }
+const same = (a: Matrix, b: Matrix) => Array.prototype.every.call(a, (x, i) => x === b[i])
+/** The picture settles once the eye rests, as in src/renderer/steady.ts. */
+export function crispFor(eye: Eye, before?: Eye) {
+  if (!before) return 0
+  if (!same(eye.view, before.view) || !same(eye.lens, before.lens)) return 0.7
+  const last = before.crisp ?? 0
+  return last < 0.02 ? 0 : last * 0.6
+}
 /** Says what a number is for `eye`, if `first` is the eye of the record. */
-export function seenBy(eye: Eye, first: Eye, before: Eye = eye) {
+export function seenBy(eye: Eye, first: Eye, before?: Eye) {
   const world = inverse(eye.view)
   const clip = times(eye.lens, eye.view)
   const turn = times(eye.view, inverse(first.view))
   const turned = (x: number, y: number, z: number) =>
     [0, 1, 2].map((r) => turn[r] * x + turn[4 + r] * y + turn[8 + r] * z)
+  const m = inverse(eye.lens)
   const known = {
     view: eye.view,
     lens: eye.lens,
     clip,
     world,
-    fromLens: inverse(eye.lens),
+    fromLens: m,
     fromClip: inverse(clip),
-    past: before.view,
+    past: (before ?? eye).view,
     at: world.subarray(12, 15),
     sides: sides(clip),
     across: [eye.lens[0], eye.lens[5], eye.lens[8], eye.lens[9]],
+    flat: [world[12], world[14]],
+    turned: [0, 4, 8].flatMap((c) => [world[c], world[c + 1], world[c + 2], 0]),
+    ray: [2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5]],
   }
-  return (kind: Kind, was: number[] = []): ArrayLike<number> => {
+  return (kind: Kind, was: number[] = [], of: (Part | null)[] = []): ArrayLike<number> => {
     if (kind === 'stands') return times(turn, was)
     if (kind === 'way') return [...turned(was[0], was[1], was[2]), ...was.slice(3)]
     if (kind === 'clock') return [eye.seconds ?? was[0]]
     if (kind === 'drift') return eye.seconds === undefined ? was : cloudDrift(eye.seconds)
     if (kind === 'slope') return [(was[0] * first.lens[5]) / eye.lens[5]]
+    if (kind === 'dots')
+      return eye.size && first.size ? was.map((x, i) => resized(x, of[i], first.size!, eye.size!)) : was
+    if (kind === 'focal') return [(eye.lens[5] * (eye.size ?? first.size!)[1]) / 2]
+    if (kind === 'back') return times(before ? times(before.lens, before.view) : clip, known.fromClip)
+    if (kind === 'fresh') return [+!before]
+    if (kind === 'rest')
+      return [before && same(eye.view, before.view) && same(eye.lens, before.lens) ? 0.5 : 0]
+    if (kind === 'crisp') return [eye.crisp ?? 0]
+    if (kind === 'lapse') {
+      const past = (eye.time ?? 0) - (before?.time ?? 0)
+      return [before && past > 0 && past <= 1 ? past : -1]
+    }
     // Three columns of three, each with a number more that nobody reads.
     if (kind === 'turns')
       return [0, 4, 8].flatMap((c) => [...turned(was[c], was[c + 1], was[c + 2]), was[c + 3] ?? 0])

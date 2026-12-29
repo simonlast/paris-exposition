@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { openWebGPU } from '/src/marquetry/webgpu.ts'
 import { joinParts } from '/src/marquetry/joined.ts'
+import { contactPass } from '/src/renderer/contact.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 import { entrance } from '/src/app/flight.ts'
 import { cloudDrift } from '/src/light/drift.ts'
@@ -80,18 +81,27 @@ const flag = new T.Mesh(
 flag.position.set(-1, 3, -7)
 place.add(flag)
 scene.updateMatrixWorld(true)
+const towards = new T.Vector3()
+towards
+  .setFromMatrixPosition(sun.matrixWorld)
+  .sub(new T.Vector3().setFromMatrixPosition(sun.target.matrixWorld))
+  .normalize()
 scene.matrixWorldAutoUpdate = false
 
 const joined = joinParts(renderer, scene, { fine: true })
 while (joined.send(48e6));
 await joined.refine((job) => cutShape(job))
+// The last steps of the fair: contact shade, an eye that gets used to the light, and a picture that
+// leans on the one before, which keeps thin things steady.
+const contact = contactPass()
+let time = 0
 const draw = () => {
+  time += 100
   joined.prepare(camera, () => false, false)
-  renderer.render(scene, camera)
+  contact(renderer, scene, camera, 1, 'eases', towards, 1, time)
   joined.done()
 }
-/** Stands somewhere, waits until nothing changes there, and tells the eye. */
-window.at = async (x, y, z, yaw, pitch, wide = 50, seconds = 9) => {
+function look(x, y, z, yaw, pitch, wide = 50, seconds = 9) {
   wind.summerTime.value = seconds
   wind.phase.value.set(...cloudDrift(seconds))
   camera.fov = wide
@@ -99,16 +109,37 @@ window.at = async (x, y, z, yaw, pitch, wide = 50, seconds = 9) => {
   camera.position.set(x, y, z)
   camera.rotation.set(pitch, yaw, 0, 'YXZ')
   camera.updateMatrixWorld()
+  const { matrixWorldInverse: view, projectionMatrix: lens } = camera
+  return { view: [...view.elements], lens: [...lens.elements], seconds }
+}
+/** Stands somewhere, waits until nothing changes there, and tells the eye. */
+window.at = async (...where) => {
+  const eye = look(...where)
   for (let still = 0, k = 0; still < 3; k++) {
     if (k > 200) throw Error('The pieces never settle')
     const from = joined.store().sent
     draw()
     await over.idle()
-    still = k < 12 || joined.store().waits() || joined.store().sent > from ? 0 : still + 1
+    still = k < 20 || joined.store().waits() || joined.store().sent > from ? 0 : still + 1
   }
-  const { matrixWorldInverse: view, projectionMatrix: lens } = camera
-  return { view: [...view.elements], lens: [...lens.elements], seconds }
+  return eye
 }
+/** Turns and walks on from there, with one picture at each step, and tells the eyes. */
+window.along = async (steps) => {
+  const eyes = []
+  for (const step of steps) {
+    eyes.push(look(...step))
+    draw()
+    await over.idle()
+  }
+  return eyes
+}
+window.sized = (wide, high) => {
+  renderer.setSize(wide, high, false)
+  camera.aspect = wide / high
+}
+/** What stands in the picture, from below. */
+window.stands = async () => [...(await over.read()).rows]
 /** What one more picture shows, from below. */
 window.shown = async () => {
   draw()

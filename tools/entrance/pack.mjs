@@ -7,7 +7,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync 
 import { join } from 'node:path'
 import { constants, gzipSync } from 'node:zlib'
 import { write } from '../../src/loading/entrance/numbers.ts'
-import { lensOf } from './lens.mjs'
+import { lastOf, lensOf } from './lens.mjs'
 import { recordOf } from './read.mjs'
 
 const [from, to, matched] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -236,7 +236,8 @@ function held(id, at, many) {
   if (last?.part !== part) last = { part, bytes: bytesOf(part) }
   return last.bytes.subarray(at - part.at, at - part.at + many)
 }
-const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held })
+const size = [canvas.width, canvas.height]
+const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held, size })
 const told = {
   features,
   limits,
@@ -244,6 +245,7 @@ const told = {
   objects,
   order,
   frame: frames.at(-1),
+  last: lastOf({ objects, frame: frames.at(-1) }),
   places,
   lens,
   puts,

@@ -43,7 +43,7 @@ export async function around(folder, pictures, eyes) {
       {
         change(told) {
           const { objects } = told
-          let lists
+          const goes = []
           // After each step that chooses, one that marks.
           for (const [name, args] of told.frame)
             if (name === 'submit')
@@ -64,20 +64,24 @@ export async function around(folder, pictures, eyes) {
                   }
                   const seen = at('read_write>\\s*seen')
                   if (!seen) continue
-                  lists = { seen, copies: at('read>\\s*copies'), pieces: at('read>\\s*pieces') }
+                  const lists = { seen, copies: at('read>\\s*copies'), pieces: at('read>\\s*pieces') }
                   lists.tally = at('read_write>\\s*tally')
+                  // In two goes each has its own lists.
+                  let nth = goes.findIndex((l) => l.seen === seen && l.tally === lists.tally)
+                  if (nth < 0) nth = goes.push(lists) - 1
                   cmds.splice(i + 1, 0, [
                     'beginComputePass',
                     [{}],
                     [
                       ['setPipeline', [{ $: own + 3 }]],
-                      ['setBindGroup', [0, { $: own + 5 }]],
+                      ['setBindGroup', [0, { $: own + 5 + nth }]],
                       ['dispatchWorkgroups', [Math.ceil(objects[seen].args[0].size / 16 / 64)]],
                       ['end', []],
                     ],
                   ])
                 }
               }
+          const [lists] = goes
           const many = (id, each) => Math.ceil(objects[id].args[0].size / each / 32)
           sizes = [many(lists.copies, 64), many(lists.pieces, 32)]
           const code = `@group(0) @binding(0) var<storage,read> seen:array<vec4u>;
@@ -95,11 +99,13 @@ export async function around(folder, pictures, eyes) {
           add(2, 'createShaderModule', [{ code }])
           add(3, 'createComputePipeline', [{ layout: 'auto', compute: { module: { $: own + 2 } } }])
           add(4, 'getBindGroupLayout', [0], own + 3)
-          const entries = [lists.seen, lists.tally, own, own + 1].map(($, binding) => ({
-            binding,
-            resource: { buffer: { $ } },
-          }))
-          add(5, 'createBindGroup', [{ layout: { $: own + 4 }, entries }])
+          goes.forEach(({ seen, tally }, i) => {
+            const entries = [seen, tally, own, own + 1].map(($, binding) => ({
+              binding,
+              resource: { buffer: { $ } },
+            }))
+            add(5 + i, 'createBindGroup', [{ layout: { $: own + 4 }, entries }])
+          })
         },
       },
     )

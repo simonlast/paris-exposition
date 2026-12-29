@@ -35,8 +35,8 @@ const eyes = [
 ]
 let failed = 0
 // From below, as `sheet` takes them.
-const upright = (dots) =>
-  Array.from({ length: 270 }, (_, y) => dots.slice(1920 * (269 - y), 1920 * (270 - y))).flat()
+const upright = (dots, [w, h] = [480, 270]) =>
+  Array.from({ length: h }, (_, y) => dots.slice(4 * w * (h - 1 - y), 4 * w * (h - y))).flat()
 const hears = (page) => {
   page.on('pageerror', (e) => console.log((failed++, e.message)))
   page.on(
@@ -70,6 +70,21 @@ try {
   })
   const was = []
   for (const eye of eyes.slice(1)) was.push(await seen(eye))
+  // While one turns and walks, where each picture leans on the one before.
+  const start = await page.evaluate((eye) => window.at(...eye), eyes[1])
+  const steps = Array.from({ length: 6 }, (_, i) => [-2 + 0.05 * i, 1.2, -1, -0.4 + 0.02 * i, -0.05])
+  const moves = {
+    eye: start,
+    along: await page.evaluate((steps) => window.along(steps), steps),
+    dots: await page.evaluate(() => window.stands()),
+  }
+  // In a window of another size.
+  const size = [637, 302]
+  await page.evaluate((size) => window.sized(...size), size)
+  // The eye takes a while to get used to the light from the place before.
+  for (let i = 0; i < 3; i++) await page.evaluate((eye) => window.at(...eye), eyes[2])
+  const other = { ...(await seen(eyes[2])), size }
+  await page.evaluate(() => window.sized(480, 270))
   await seen(eyes[0])
   const told = await page.evaluate(async () => {
     window.renderProbe = { ...window.renderProbe, anew: true }
@@ -97,12 +112,13 @@ try {
   const { lens } = JSON.parse(gunzipSync(readFileSync(join(folder, 'entrance.json.gz'))))
   const [x] = seenBy(lens.eye, lens.eye)('at')
   was.unshift(await seen([entrance.x - x, ...eyes[0].slice(1)]))
+  was.push(moves, other)
   await page.close()
   // Only what is chosen for one of these eyes.
   const used = await around(
     folder,
     folder,
-    was.map((w) => w.eye),
+    was.flatMap((w) => [w.eye, ...(w.along ?? [])]),
   )
   writeFileSync(join(folder, 'used.bin'), written(used))
   console.log(
@@ -110,40 +126,45 @@ try {
   )
   tool('tools/entrance/pack.mjs', folder, folder, `--used=${join(folder, 'used.bin')}`)
   const { url } = await serve(folder, folder)
-  const other = await browser.newPage()
-  hears(other)
-  await other.goto(url)
-  const now = await other.evaluate(
+  const plain = await browser.newPage()
+  hears(plain)
+  await plain.goto(url)
+  const now = await plain.evaluate(
     async (eyes) => {
       const { play } = await import('/play.js')
-      const canvas = document.querySelector('canvas')
-      const { card, wrong, device } = await play(canvas, {
-        url: (name) => '/' + name,
-        files: (name) => '/' + name,
-      })
       const pictures = []
-      for (const eye of eyes) {
-        // What was hidden in the picture before comes in the next.
-        for (let i = 0; i < 4; i++) card.draw(eye)
+      const wrongs = []
+      let canvas, card, device, wrong
+      let time = 0
+      for (const { eye, along = [], size } of eyes) {
+        if (!card || size) {
+          canvas = document.body.appendChild(document.createElement('canvas'))
+          const url = (name) => '/' + name
+          ;({ card, wrong, device } = await play(canvas, { url, files: url }, undefined, { size }))
+          wrongs.push(wrong)
+        }
+        // What was hidden in the picture before comes in the next, and it settles.
+        for (const one of [...Array(24).fill(eye), ...along]) card.draw({ ...one, time: (time += 0.1) })
         const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext('2d')
         copy.drawImage(canvas, 0, 0)
         pictures.push([...copy.getImageData(0, 0, canvas.width, canvas.height).data])
         await device.queue.onSubmittedWorkDone()
       }
-      return { pictures, wrong }
+      const faults = wrongs.flat()
+      return { pictures, wrong: faults }
     },
-    was.map((w) => w.eye),
+    was.map(({ eye, along, size }) => ({ eye, along, size })),
   )
   for (const wrong of now.wrong) console.log((failed++, wrong))
-  now.pictures = now.pictures.map(upright)
+  now.pictures = now.pictures.map((dots, i) => upright(dots, was[i].size))
   const out = process.argv.find((a) => a.startsWith('--out='))?.slice(6)
   if (out)
-    was.forEach(({ dots }, i) =>
-      writeFileSync(join(out, `eye-${i + 1}.png`), sheet(dots, now.pictures[i], 480, 270)),
+    was.forEach(({ dots, size = [480, 270] }, i) =>
+      writeFileSync(join(out, `eye-${i + 1}.png`), sheet(dots, now.pictures[i], ...size)),
     )
   // As a layer over the page, drawn by a worker: it comes up, one walks in it, and it ends where its
   // files do.
-  const layer = await browser.newPage()
+  const layer = await browser.newPage({ viewport: { width: 480, height: 270 } })
   hears(layer)
   await layer.route('**/layer.html', (r) =>
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><body><canvas id="view"></canvas>' }),
@@ -161,7 +182,7 @@ try {
     made.look(entrance, 55)
     await made.near
     const came = made.shows()
-    for (let i = 0; i < 300 && !made.ends(); i++) {
+    for (let i = 0; i < 1200 && !made.ends(); i++) {
       made.look(entrance, 55, [8, 0])
       await new Promise((done) => setTimeout(done, 50))
     }

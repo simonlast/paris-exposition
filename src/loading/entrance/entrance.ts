@@ -55,6 +55,8 @@ export type Entrance = {
   places: [from: number, many: number][]
   /** Whose eye it is, and which numbers hang on it. */
   lens: { eye: Eye; marks: Mark[] }
+  /** Pictures that are read in the next one: what was drawn, and where it is looked for. */
+  last: [drawn: number, read: number][]
   puts: Put[]
   files: string[]
   groups: [from: number, many: number][]

@@ -1,11 +1,12 @@
 import { cardOf } from './card.ts'
+import { fit, type Size } from './size.ts'
 export { seenBy } from './eye.ts'
 export { eyeAt } from './stand.ts'
 import type { Done, Entrance, Pictured, Raw, Square, Work } from './entrance.ts'
 
 /**
  * Loads the entrance and draws it on a canvas. `tell` hears of each step. A tool may `change` what
- * the card is told.
+ * the card is told. The picture has `size` dots, or as many as when it was written down.
  */
 export async function play(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -15,6 +16,7 @@ export async function play(
     most = 16,
     hands = Math.min(8, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)),
     change = (_: Entrance) => {},
+    size = undefined as Size | undefined,
   } = {},
 ) {
   const unzipped = async (name: string) =>
@@ -23,6 +25,7 @@ export async function play(
   const asked = navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
   const told: Entrance = await (await unzipped('entrance.json.gz')).json()
   change(told)
+  fit(told, size ?? [told.canvas.width, told.canvas.height])
   tell('told')
   const work: Work[] = told.groups.map(([from, many], group) => ({
     ...{ group, url: new URL(url('entrance.bin'), location.href).href, from, many },
