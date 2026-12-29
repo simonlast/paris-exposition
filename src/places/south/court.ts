@@ -544,25 +544,21 @@ const roses = () => {
   const rose = (x: number, y: number, r: number) => {
     const q = Math.hypot(x, y) / r
     if (q > 1) return 0
-    // Broad petals in three rings round the middle, each with one side on the next. Their number is
-    // inferred: the plates show arcs, too faint to count.
+    // Three rings of petals round the middle. Each rises to a scalloped lip and drops to the next. Their
+    // number is inferred: the plates show arcs, too faint to count.
     const t = Math.atan2(y, x)
-    let petals = 0
-    for (const [ring, n, turn, size] of [
-      [0.8, 7, 0.3, 0.42],
-      [0.5, 5, 0.9, 0.36],
-      [0.22, 3, 0.2, 0.26],
-    ])
-      for (let i = 0; i < n; i++) {
-        const a = turn + r * 37 + (i * 2 * Math.PI) / n,
-          d = Math.hypot(x / r - 0.62 * ring * Math.cos(a), y / r - 0.62 * ring * Math.sin(a)) / size
-        if (d < 1)
-          petals = Math.max(
-            petals,
-            (0.35 + 0.65 * (1 - d ** 4)) * (0.72 + 0.28 * Math.cos(t - a + 1.1)) + 0.25 * (0.8 - ring),
-          )
-      }
-    return 0.0135 * Math.sqrt(1 - q ** 8) + 0.0085 * petals * (1 - q ** 6)
+    let from = 0,
+      lip = 0
+    for (const [ring, n, turn, dent] of [
+      [0.3, 3, 0.3, 0.3],
+      [0.63, 5, 0.9, 0.17],
+      [1, 7, 0.2, 0.07],
+    ]) {
+      const to = ring * (1 - dent * Math.cos((n * (t - turn - r * 37)) / 2) ** 4)
+      if (q >= from && q < to) lip = ((q - from) / (to - from)) ** 1.6 * Math.min(1, (to - q) / 0.05)
+      from = to
+    }
+    return 0.011 * Math.sqrt(1 - q ** 8) + 0.0105 * lip + 0.003 * (1 - q * q)
   }
   const high = (u: number, y: number) => {
     // The cluster stands in the middle of the piece, half the leaves at either end.
@@ -579,6 +575,26 @@ const roses = () => {
       leaf(e, y, 0.2, 0.05, 0.045, 0.003),
     )
   }
+  // Light from the court hardly tells these hollows apart, and on the plates they are dark. So each takes its tone
+  // from how far it lies below the carving round it, close by and at two centimetres.
+  const hollow = (x: number, y: number) => {
+    const h = high(x, y)
+    let deep = 0
+    for (const [reach, full] of [
+      [0.009, 0.004],
+      [0.024, 0.01],
+    ]) {
+      let mean = 0
+      for (let i = 0; i < 8; i++)
+        mean +=
+          high(x + reach * Math.cos((i * Math.PI) / 4), y + reach * Math.sin((i * Math.PI) / 4)) / 8
+      deep += Math.min(1, Math.max(-0.3, (mean - h) / full)) / 2
+    }
+    return Math.min(1, Math.max(0, deep + 0.05))
+  }
+  const raised = new T.Color(0xfcfaf6),
+    sunk = new T.Color(0x8f8371),
+    tone = new T.Color()
   // Up the slope of the cornice, facing down and out.
   const long = Math.hypot(0.38, 0.15),
     c = 0.38 / long,
@@ -592,7 +608,7 @@ const roses = () => {
         h = high(x, y) + 0.001
       return [x, 5.81 + y * q - h * c, 0.31 + y * c + h * q]
     },
-    (x, y, z) => (high(x, (z - 0.31) * c + (y - 5.81) * q) > 0.003 ? 0xfcfaf6 : 0xeae6df),
+    (x, y, z) => tone.lerpColors(raised, sunk, hollow(x, (z - 0.31) * c + (y - 5.81) * q)).getHex(),
   )
 }
 // One side of the cloister in its own frame: wall along x, court toward +z.
