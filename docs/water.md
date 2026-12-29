@@ -64,6 +64,8 @@ In a photograph, and for whoever has a pool before them, every pool gets a true 
 
 The copy of a mirror counts the two dots round the edge of a thing as part of that thing (`copy` in `around.ts`). They hold some of its colour, smoothed. Followed with what lies behind, they left every pillar with steps and a thorn at its top as one walked. Following each edge dot four times mended a third of it at four times the work, this most of it for next to nothing.
 
+**Turning away and back.** There is room for two rows of mirrors. Of two that were drawn near by, the one that shows more water beyond what the new one shows stays, and a mirror of where somebody stood and looked counts nine times one of the way (`putAside`). Counted in dots, half a pool drawn on the way passed for the whole, and a glance away of one second still cost the left half its mirror. In each frame the row that shows more counts (`turnBack`). Whoever glances aside while walking on has left both behind. Where a tenth of the water in view lacks a mirror, the next one therefore gets a strip with every frame (`bare`), and out of sight nothing fades. Until 29 December 2026 the mirror of the last corner in view replaced the whole one, and whoever turned back saw the round picture, combs of stripes and all, for half a second. Simon had named it.
+
 A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
 
 `src/renderer/water.ts` holds the look: how much comes back at each angle, the bottom, the murk, and a breath of wind now and then.
