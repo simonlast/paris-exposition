@@ -5,15 +5,15 @@
 import { createHash } from 'node:crypto'
 import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs'
 import { join } from 'node:path'
-import { constants, gunzipSync, gzipSync } from 'node:zlib'
+import { constants, gzipSync } from 'node:zlib'
 import { write } from '../../src/loading/entrance/numbers.ts'
+import { lensOf } from './lens.mjs'
+import { recordOf } from './read.mjs'
 
-const [, , from, to, matched] = process.argv
-const record = JSON.parse(readFileSync(join(from, 'small.json')))
-const all = readFileSync(join(from, 'small.gz'))
+const [from, to, matched] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+const record = recordOf(from)
 const found = matched ? JSON.parse(readFileSync(matched)) : {}
-const { objects, canvas } = record
-const bytesOf = ({ zip: [at, many] }) => gunzipSync(all.subarray(at, at + many))
+const { objects, canvas, bytesOf } = record
 
 /** Bytes a number and numbers a dot. */
 const kinds = {
@@ -23,6 +23,7 @@ const kinds = {
   rg8unorm: [1, 2],
   rgba16float: [2, 4],
   rg16float: [2, 2],
+  rg16uint: [2, 2],
   depth16unorm: [2, 1],
   depth32float: [4, 1],
   r32float: [4, 1],
@@ -77,7 +78,8 @@ const drawnAnew = (id) => {
 }
 /**
  * What the card works out for each picture anew: what a step writes that looks for the pieces in
- * view. With `--whole` it stays in.
+ * view. The lists of corners are not among it, as some of them stand there from the beginning.
+ * With `--whole` it stays in.
  */
 const madeAnew = new Set()
 if (!process.argv.includes('--whole')) {
@@ -93,12 +95,12 @@ if (!process.argv.includes('--whole')) {
           /@group\((\d+)\)\s*@binding\((\d+)\)\s*var<storage,\s*read_write>\s*(\w+)/g,
         )) {
           const entry = objects[state.groups[group]].args[0].entries.find((e) => e.binding === +binding)
-          if (lists.includes(name)) madeAnew.add(entry.resource.buffer.$)
+          if (entry && lists.includes(name)) madeAnew.add(entry.resource.buffer.$)
         }
       }
     }
   }
-  const lists = ['out', 'seen', 'work', 'rows']
+  const lists = ['seen', 'work', 'rows']
   for (const [name, args] of record.frames.at(-1))
     if (name === 'submit') for (const id of args) see(objects[id].cmds, { groups: [] })
 }
@@ -155,8 +157,7 @@ for (const part of record.parts) {
     continue
   }
   if (madeAnew.has(part.id)) continue
-  const { zip, from: _, bytes: __, ...put } = part
-  void zip
+  const { zip: _, from: __, bytes: ___, ...put } = part
   for (const [bytes, own] of filled(put, bytesOf(part))) {
     const how = writtenOf(own, bytes)
     const packed = how ? write(bytes, how) : bytes
@@ -170,7 +171,16 @@ for (const part of record.parts) {
 close()
 closeSync(out)
 const { features, limits, order, frames, at: places } = record
-const data = readFileSync(join(from, 'small.data.gz'))
+const data = gzipSync(record.data, { level: 9 })
+/** What a buffer held before the picture, for the numbers that it leaves alone. */
+let last
+function held(id, at, many) {
+  const part = record.parts.find((p) => p.id === id && at >= p.at && at + many <= p.at + p.bytes)
+  if (!part) return
+  if (last?.part !== part) last = { part, bytes: bytesOf(part) }
+  return last.bytes.subarray(at - part.at, at - part.at + many)
+}
+const lens = lensOf({ objects, frame: frames.at(-1), runs: places, data: record.data, held })
 const told = {
   features,
   limits,
@@ -179,6 +189,7 @@ const told = {
   order,
   frame: frames.at(-1),
   places,
+  lens,
   puts,
   files,
   groups,

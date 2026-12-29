@@ -6,14 +6,14 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright'
 import { read } from '../../src/loading/entrance/numbers.ts'
+import { recordOf } from './read.mjs'
 import { serve } from './serve.mjs'
 
 const [, , from, to, pictures] = process.argv
-const record = JSON.parse(readFileSync(join(from, 'small.json')))
-const all = readFileSync(join(from, 'small.gz'))
+const record = recordOf(from)
+const { bytesOf } = record
 const told = JSON.parse(gunzipSync(readFileSync(join(to, 'entrance.json.gz'))))
 const packed = readFileSync(join(to, 'entrance.bin'))
-const bytesOf = ({ zip: [at, many] }) => gunzipSync(all.subarray(at, at + many))
 const nameOf = ({ id, at, mip, z, y }) => [id, at, mip, z, y].join()
 const parts = new Map()
 for (const part of record.parts) {

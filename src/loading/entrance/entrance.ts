@@ -1,3 +1,4 @@
+import type { Eye, Mark } from './eye.ts'
 import type { Written } from './numbers.ts'
 
 // The view from the entrance as the card was told it when the site was built, in small files
@@ -41,6 +42,8 @@ export type Entrance = {
   frame: [name: string, args: any[]][]
   /** Where each run of numbers lies among those of the picture. */
   places: [from: number, many: number][]
+  /** Whose eye it is, and which numbers hang on it. */
+  lens: { eye: Eye; marks: Mark[] }
   puts: Put[]
   files: string[]
   groups: [from: number, many: number][]

@@ -4,22 +4,22 @@ import { createHash } from 'node:crypto'
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { gunzipSync } from 'node:zlib'
 import { chromium } from 'playwright'
+import { recordOf } from './read.mjs'
 
 const [, , from, pictures, to] = process.argv
-const { objects, parts } = JSON.parse(readFileSync(join(from, 'small.json')))
-const all = readFileSync(join(from, 'small.gz'))
+const { objects, parts, bytesOf } = recordOf(from)
 const across = { rgba8unorm: 4, 'rgba8unorm-srgb': 4, r8unorm: 1, rg8unorm: 2 }
 const wanted = {}
 const own = new Map()
-for (const { id, mip, y, z, size, zip } of parts) {
+for (const part of parts) {
+  const { id, mip, y, z, size } = part
   const { kind, args } = objects[id]
   if (kind !== 'texture' || mip || y) continue
   const [w, h] = size
   const many = across[args[0].format]
   if (!many || w !== args[0].size[0] || h !== args[0].size[1] || w * h < 1024) continue
-  const bytes = gunzipSync(all.subarray(zip[0], zip[0] + zip[1]))
+  const bytes = bytesOf(part)
   if (bytes.length !== w * h * many) continue
   const list = (wanted[w] ??= [])
   if (!list.some((x) => x[0] === h && x[1] === many)) list.push([h, many])

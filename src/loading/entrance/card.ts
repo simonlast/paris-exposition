@@ -1,3 +1,4 @@
+import { seenBy, type Eye } from './eye.ts'
 import type { Command, Entrance, Pictured, Raw, Thing } from './entrance.ts'
 
 const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -122,8 +123,8 @@ export function cardOf(
     device.queue.writeTexture({ texture: plain }, bytes, { bytesPerRow: (few ? 2 : 4) * w }, [w, h])
     const pipeline = helper(
       'depth ' + texture.format,
-      `@group(0) @binding(0) var t:texture_2d<${few ? 'u32' : 'f32'}>;@group(0) @binding(1) var<uniform> from:vec4i;
-      @fragment fn f(i:V)->@builtin(frag_depth) f32{let v=textureLoad(t,vec2i(i.p.xy)-from.xy,0).r;return ${few ? 'f32(v)/65535.' : 'v'};}`,
+      `@group(0) @binding(0) var t:texture_2d<${few ? 'u32' : 'f32'}>;@group(0) @binding(1) var<uniform> begin:vec4i;
+      @fragment fn f(i:V)->@builtin(frag_depth) f32{let v=textureLoad(t,vec2i(i.p.xy)-begin.xy,0).r;return ${few ? 'f32(v)/65535.' : 'v'};}`,
       { depthStencil: { format: texture.format, depthWriteEnabled: true, depthCompare: 'always' } },
       [],
     )
@@ -155,6 +156,22 @@ export function cardOf(
     device.queue.submit([encoder.finish()])
     plain.destroy()
     from.destroy()
+  }
+
+  let before: Eye | undefined
+  const seen = new DataView(data.buffer, data.byteOffset)
+  function look(eye: Eye) {
+    const is = seenBy(eye, told.lens.eye, before)
+    before = eye
+    for (const mark of told.lens.marks) {
+      const value = is(mark.kind, mark.was)
+      if (mark.run === undefined)
+        device.queue.writeBuffer(get(mark.id), mark.at, Float32Array.from(value))
+      else {
+        const from = told.places[mark.run][0] + mark.at
+        for (let i = 0; i < value.length; i++) seen.setFloat32(from + 4 * i, value[i], true)
+      }
+    }
   }
 
   return {
@@ -195,8 +212,10 @@ export function cardOf(
       )
       if (texture.mipLevelCount > 1) steps(texture, z)
     },
-    draw() {
+    /** Draws it for the eye of the record, or for another one. */
+    draw(eye = told.lens.eye) {
       picture = undefined
+      look(eye)
       const { queue } = device
       for (const [name, args] of told.frame)
         if (name === 'writeBuffer') queue.writeBuffer(get(args[0].$), args[1], real(args[2]))
