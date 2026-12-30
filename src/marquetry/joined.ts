@@ -2417,7 +2417,7 @@ export function* joining(
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
     const moves = drawn && soon.moves && !unseen && !landing
-    const turn = turnOf(moves, busy, chooser!.roundWhole(), soon.step.length())
+    const turn = turnOf(moves, busy, chooser!.roundWhole(), soon.step.length() / metre)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })
     if (!turn || turn === 'about') return
