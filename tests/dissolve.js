@@ -7,13 +7,15 @@ const wide = 640,
   high = 400
 const wall = 12,
   post = 4
+const stems = [0.9, 1.3, 1.7]
 
 /** What an eye at x sees: a post before a wall, both in stripes that stand still. */
 function sight(eye, bright) {
   const [sx, sy] = [eye.projectionMatrix.elements[0], eye.projectionMatrix.elements[5]]
   const away = (i, w) => {
     const x = eye.position.x + ((((i + 0.5) / w) * 2 - 1) / sx) * post
-    return Math.abs(x) < 0.4 ? post : wall
+    // A post, and beside it stems no wider than a dot or two.
+    return Math.abs(x) < 0.4 || stems.some((at) => Math.abs(x - at) < 0.007) ? post : wall
   }
   const picture = (w, h, dot, filter = T.NearestFilter) => {
     const dots = new Float32Array(4 * w * h)
@@ -42,7 +44,6 @@ function sight(eye, bright) {
       (i) => [1, 1, 1 / Math.min(...[-1, 0, 1].map((k) => away(i + k, wide))), 1],
       T.LinearFilter,
     ),
-    coarse: picture(wide / 4, high / 4, (i) => [away(4 * i + 1.5, wide), 0, 0, 1]),
   }
 }
 
@@ -50,7 +51,7 @@ function sight(eye, bright) {
  * Somebody stands or walks sideways past a post, and the wall behind it turns brighter in one picture, as
  * finer shapes do. Tells how bright its open part is in each picture after that, and what the post uncovers.
  */
-export async function come(gpu, { step, reach, told = true }) {
+export async function come(gpu, { step, reach, told = true, turns = true }) {
   const canvas = Object.assign(document.createElement('canvas'), { width: wide, height: high })
   const over =
     gpu && (await (await import('/src/marquetry/webgpu.ts')).openWebGPU(canvas, { show: false }))
@@ -60,7 +61,6 @@ export async function come(gpu, { step, reach, told = true }) {
   const uniforms = {
     drawn: { value: null },
     calm: { value: null },
-    coarse: { value: null },
     stood: { value: null },
     depth: { value: new T.Vector2() },
     pixels: { value: new T.Vector2(1 / wide, 1 / high) },
@@ -97,7 +97,7 @@ export async function come(gpu, { step, reach, told = true }) {
     clip.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     return told ? arrivals.show(clip.elements, [lens[0], lens[5]], now) : undefined
   }
-  const [open, bare] = [[], []]
+  const [open, bare, beside] = [[], [], []]
   let time = 1e6,
     stood
   for (let n = 0; n < 12; n++) {
@@ -106,14 +106,13 @@ export async function come(gpu, { step, reach, told = true }) {
     if (n === 4) arrivals.mark(0, 0, reach.z, reach.wide, time)
     eye.position.x = -0.3 + step * n
     eye.updateMatrixWorld()
-    const seen = sight(eye, late ? 0.6 : 0.2)
+    const seen = sight(eye, late && turns ? 0.6 : 0.2)
     const m = eye.projectionMatrixInverse.elements
     uniforms.depth.value.set(2 * m[11], m[15] - m[11])
     uniforms.drawn.value = seen.drawn
     uniforms.calm.value = seen.calm
-    uniforms.coarse.value = seen.coarse
-    uniforms.stood.value = stood ?? seen.coarse
-    stood = seen.coarse
+    uniforms.stood.value = stood ?? seen.calm
+    stood = seen.calm
     copy.material.uniforms.t.value = pass.render(renderer, eye, wide, high, time)
     renderer.setRenderTarget(null)
     renderer.render(copy, screen)
@@ -129,7 +128,9 @@ export async function come(gpu, { step, reach, told = true }) {
     }
     open.push(mean(20, 80))
     bare.push(mean(edge + 2, edge + 4))
+    const from = edge + 8
+    beside.push(Array.from({ length: 220 }, (_, i) => mean(from + i, from + i + 1)))
   }
   comers.ask = undefined
-  return { open, bare }
+  return { open, bare, beside }
 }
