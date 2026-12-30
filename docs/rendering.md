@@ -20,7 +20,7 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 
 ## A picture for every turn of the screen
 
-While one moves the card gets two or three turns of the screen for a picture, and the newest one is moved to where the eye is at each turn. `renderProbe.every = 1` draws one at every turn instead, for trials ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
+**Off since 30 December, evening:** Simon saw looking around and rising jitter. Every picture is drawn, unless a trial sets `renderProbe.every` to 0, 2 or 3 ([why](history/log/2026-12-30-only-drawn-pictures.md)). With it the card gets two or three turns of the screen for a picture, and the newest one is moved to where the eye is at each turn ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
 
 - `src/marquetry/patient.ts` holds back what goes to the card and lets it go in parts. The answers wait as well, and so does what is destroyed.
 - `src/marquetry/between.ts` keeps the last two pictures with their depth and shows them for another projection. What one lacks the other has, as long as the eye is between the two.
