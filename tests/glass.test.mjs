@@ -158,18 +158,24 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
     })
     return [renderer.drawn.length, more]
   }
+  /** The eye stays for so many pictures that it counts as at rest. */
+  const rest = (x) => {
+    const all = Array.from({ length: 8 }, () => frame(x))
+    return [all.reduce((sum, [n]) => sum + n, 0), all.at(-1)[1]]
+  }
   assert.deepEqual(frame(0), [1, false])
   assert.deepEqual(frame(0.1), [0, true], 'a little further round it is as good')
-  assert.deepEqual(frame(0.1), [1, false], 'and is made sharp at rest')
+  assert.deepEqual(frame(0.1), [0, true], 'one picture without a move is no rest')
+  assert.deepEqual(rest(0.1), [1, false], 'and is made sharp at rest')
   assert.deepEqual(frame(0.1), [0, false])
   assert.deepEqual(frame(0.1, { anew: true }), [1, false], 'finer shapes have come')
   assert.deepEqual(frame(1.5), [0, true], 'further round it is still sharp enough')
-  assert.deepEqual(frame(1.5), [1, false])
+  assert.deepEqual(rest(1.5), [1, false])
   assert.deepEqual(frame(7), [1, false], 'near the edge of the screen it would not be')
   assert.deepEqual(frame(1.5), [1, false], 'and more of it comes in on the way back')
   eye.position.x += 0.01
   assert.deepEqual(frame(1.5), [0, true], 'a small step only shifts what it shows')
-  assert.deepEqual(frame(1.5), [1, false], 'and at rest it is made sharp again')
+  assert.deepEqual(rest(1.5), [1, false], 'and at rest it is made sharp again')
   eye.position.x += 0.3
   assert.deepEqual(frame(1.5), [1, false], 'a wide step shows what stood hidden')
 })
@@ -235,7 +241,7 @@ test('A window at the edge of the screen is not drawn in every frame of a turn',
     const frustum = look(eye, [7 * Math.tan(a), 1.7, 4])
     const more = update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
     if (i <= 40) drawn += renderer.drawn.length
-    else assert.deepEqual([renderer.drawn.length, more], [i === 41 ? 1 : 0, false], `at rest, ${i}`)
+    else assert.deepEqual([renderer.drawn.length, more], [i === 48 ? 1 : 0, i < 48], `at rest, ${i}`)
   }
   assert.ok(drawn <= 9, `${drawn} times in 41 frames`)
 })
@@ -264,6 +270,29 @@ test('A window is drawn again in a turn only once it would look soft, and not by
   }
   assert.ok(renderer.drawn.length <= 3, `${renderer.drawn.length} times in 25 pictures`)
   assert.ok(softest > 0.84, `down to ${softest}`)
+})
+
+test('A turn draws no more windows if some of its pictures show the same eye twice', () => {
+  // The two glass doors of the Polish hall, from two metres. A mouse moves less often than the screen turns.
+  const drawnIn = (times) => {
+    const { scene, sheets } = street(
+      [2.3, 1.55, 0.3, 0.63, 2.1, Math.PI + 0.3],
+      [2.1, 1.55, -1.6, 0.63, 2.1, -0.3],
+    )
+    const eye = new T.PerspectiveCamera(55, 1.54, 0.12, 2500)
+    eye.position.set(0, 1.62, 0)
+    const renderer = recorder()
+    const update = drawnBy(windowMirrors(scene, sheets))
+    for (let k = 0; k < 180 * times; k++) {
+      const a = (Math.floor(k / times) * Math.PI) / 90
+      const frustum = look(eye, [Math.sin(a), 1.62, -Math.cos(a)])
+      update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+    }
+    return renderer.drawn.length
+  }
+  const once = drawnIn(1)
+  assert.ok(once > 1 && once < 20, `${once} in one turn`)
+  for (const times of [2, 3]) assert.equal(drawnIn(times), once)
 })
 
 test('Small windows far away are left alone while what they show stays put', () => {

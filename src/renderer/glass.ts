@@ -122,6 +122,9 @@ const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
+// Pictures with the same eye until it counts as at rest. Between two moves of a hand on the mouse there often
+// is one more picture, and each of those had every window in view drawn as sharp as it gets.
+const settles = 8
 // How sharp a picture has to be still for an eye that turns, against one that is drawn now.
 const enough = { small: 0.7, large: 0.85 }
 // Bent glass that still waits for its picture mirrors dim surroundings instead, as under trees or
@@ -961,14 +964,17 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     half: number | undefined,
     // Frames since the last small mirror, and since the last picture of the street.
     since = { mirror: 0, street: 0, landing: 0, silver: 0 },
-    left = false
+    left = false,
+    // How many pictures the eye has been where it is.
+    stands = 0
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
     const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
     const { allowance = freely } = update
     frame++
-    const rests = last.equals(eye.matrixWorld)
+    stands = last.equals(eye.matrixWorld) ? stands + 1 : 0
+    const rests = stands >= settles
     last.copy(eye.matrixWorld)
     let dull = false
     half = undefined
