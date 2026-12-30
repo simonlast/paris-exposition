@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beatsOn, foreseen, middleOf } from '../../src/marquetry/beats.ts'
+import { beatsOn, evenBeats, foreseen, middleOf } from '../../src/marquetry/beats.ts'
 
 /** A way to the card whose parts are names, and turns that say what was done in each. */
 function stage(every) {
@@ -76,4 +76,18 @@ test('a picture that breaks leaves nothing held back', () => {
   }
   assert.throws(() => beats.turn([], { draw }), /broke/)
   assert.equal(held, false)
+})
+test('on a screen that is quicker than the card every second turn counts, and they come evenly', () => {
+  for (const [rate, expected] of [
+    [60, 60],
+    [75, 75],
+    [120, 60],
+    [144, 72],
+  ]) {
+    const beat = evenBeats()
+    const counted = Array.from({ length: rate }, (_, i) => (1000 * i) / rate).filter((time) =>
+      beat(time),
+    )
+    assert.equal(counted.length, expected)
+  }
 })

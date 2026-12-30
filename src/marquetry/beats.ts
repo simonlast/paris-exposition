@@ -79,3 +79,16 @@ export function foreseen(was: number[], by: number) {
   const now = was[was.length - 1]
   return was.length < 2 ? now : now + ((now - was[0]) / (was.length - 1)) * by
 }
+
+/**
+ * Tells whether a turn of the screen counts. Up to 80 a second all do, and of more every second or third, so
+ * that they come evenly and a part of a picture has time in between.
+ */
+export function evenBeats(shortest = 12) {
+  let last = -Infinity
+  return (time: number) => {
+    if (time - last < shortest) return false
+    last = time
+    return true
+  }
+}

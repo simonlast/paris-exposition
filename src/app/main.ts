@@ -2,6 +2,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { runsEvenly } from './evenly.ts'
+import { evenBeats } from '../marquetry/beats.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
@@ -570,20 +571,27 @@ function attend() {
   lastTime = previous = undefined
   next()
 }
+const beat = evenBeats()
 let turn = 0
 function next() {
   // Whoever asks, there is one picture under way at a time.
   cancelAnimationFrame(turn)
-  turn = requestAnimationFrame(frame)
+  turn = requestAnimationFrame((time) => frame(time))
 }
-function frame(time: number) {
+/** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
+function frame(time: number, late = false) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   if (draw && pictures.full(time)) {
     held = true
+    if (!late) beat(time)
     next()
-    pictures.then(() => frame(performance.now()))
+    pictures.then(() => frame(performance.now(), true))
     return
   }
+  // A screen with 120 turns a second asks for more than the card can put between two parts of a picture.
+  // Every second of them comes evenly, and what is moved in between would only be late in the others.
+  const every = matched || behind ? undefined : draw?.turns()
+  if (every && !late && !beat(time)) return next()
   pictures.then(undefined)
   log.picture(time)
   const began = performance.now(),
@@ -615,7 +623,6 @@ function frame(time: number) {
     if (dirty) settling = matched ? 0 : 8
     const news = dirty || settling > 0 || (motion && (sky || water) && time - renderTime >= idleMs)
     // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
-    const every = matched || behind ? undefined : draw.turns()
     if (every) {
       if (news || draw.turning()) {
         previous = earlier
