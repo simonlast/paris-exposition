@@ -47,9 +47,19 @@ const plain = (name: string) => name.replace(/\W.*/s, '')
 const passes = (way: string) =>
   RegExp(`(?<=^|[;}\\n])\\s*(?:(?:flat|smooth|centroid)\\s+)?${way}\\s+(\\w+)\\s+([^;(){}]+);`, 'g')
 
+/**
+ * Shapes in pieces look their numbers up, and have each name of one stand for that (sheet.ts). That also calls
+ * the part of a kind by another name, such as the colour of a light, and the second stage knows it by its own.
+ */
+const membersOf = (text: string) =>
+  text
+    .replace(/\bstruct\s+\w+\s*\{[^}]*\}/g, (kind) => kind.replace(/\bjoinedIn_/g, ''))
+    .replace(/(\.\s*)joinedIn_(?=\w)/g, '$1')
+
 /** Both stages after `preprocess`. Gives nothing for a finish that leaves dots out. */
 export function atCorners(vertex: string, fragment: string, wise = false): [string, string] | undefined {
   if (/\bdiscard\b|\bgl_FragDepth\b/.test(fragment)) return
+  vertex = membersOf(vertex)
   // What the first stage hands on, it now keeps.
   const handed = new Set<string>()
   let first = outside(vertex, (part) =>
