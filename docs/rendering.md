@@ -20,12 +20,12 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 
 ## A picture for every turn of the screen
 
-Where the card needs two or three turns of the screen for a picture, the newest one can be moved to where the eye is at each turn. Off until it has been judged on a card, on with `renderProbe.every = 2` ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
+While one moves the card gets two or three turns of the screen for a picture, and the newest one is moved to where the eye is at each turn. `renderProbe.every = 1` draws one at every turn instead, for trials ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
 
 - `src/marquetry/patient.ts` holds back what goes to the card and lets it go in parts. The answers wait as well, and so does what is destroyed.
-- `src/marquetry/between.ts` keeps a picture with its depth and shows it for another projection.
+- `src/marquetry/between.ts` keeps the last two pictures with their depth and shows them for another projection. What one lacks the other has, as long as the eye is between the two.
 - `src/marquetry/beats.ts` says what each turn does. First comes what one sees, then the card's next part.
-- `src/app/moved.ts` foresees where the eye will be, and has a little more drawn beyond each edge.
+- `src/app/moved.ts` foresees by the clock where the eye will be in the last turn that shows a picture, has a little more drawn beyond each edge, and lets the eye no farther than was drawn.
 - A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
 - Moved pictures are never told as drawn ones, in no log and no measurement.
 

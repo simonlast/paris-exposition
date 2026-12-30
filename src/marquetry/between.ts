@@ -3,9 +3,9 @@ import type { Card } from './gl.ts'
 // Shows the newest picture again, as it looks from where the eye is by now. A card that needs two turns of the
 // screen for a picture shows something new at every turn that way, and what one sees follows the hand at once.
 //
-// Where a dot stood comes from its depth. What was hidden and comes out from behind something is filled with
-// what lies beside it, farther away. For that to stay narrow, a picture is best drawn for an eye in the middle
-// of those that it will be shown for.
+// Where a dot stood comes from its depth. What was hidden and comes out from behind something is looked for in
+// the picture before. So a picture is best drawn for the last eye that it will be shown for: whatever one passes
+// was still in sight in the one before. What neither has is made of what lies beside it, farther away.
 //
 // It knows nothing of what is drawn: a picture, its depth and two projections are all it takes.
 
@@ -54,72 +54,113 @@ const spreading = `${corners}
  }}
  return vec4f(m,0.,1.);
 }`
+/** Looking for a dot in one of the two pictures. */
+const search = (its: string, to: string, dots: string) => `
+fn stood${its}(u:vec2f)->f32{
+ return textureLoad(depth${its},clamp(vec2i(floor(u*told.${dots})),vec2i(0),vec2i(told.${dots})-1),0).x;
+}
+// Where a place of the kept picture lies now, and how far off it is.
+fn goes${its}(u:vec2f,z:f32)->vec3f{
+ let q=told.${to}*vec4f(u*2.-1.,z*2.-1.,1.);
+ return vec3f(q.xy/q.w*.5+.5,q.w);
+}
+// The other way: what lies here now, if so far off, was where? Over a plane of one depth that is a plain change
+// of view, and its inverse is made of its columns.
+fn back${its}(p:vec2f,z:f32)->vec2f{
+ let m=told.${to};let here=vec3f(p*2.-1.,1.);
+ let a=m[0].xyw;let b=m[1].xyw;let c=(m[2]*(z*2.-1.)+m[3]).xyw;
+ let q=vec3f(dot(cross(b,c),here),dot(cross(c,a),here),dot(cross(a,b),here));
+ return q.xy/q.z*.5+.5;
+}
+fn around${its}(q:vec2f)->vec2f{
+ return textureLoad(tiles${its},vec2i(clamp(floor(q*told.${dots}),vec2f(0.),told.${dots}-1.))/${tile},0).xy;
+}
+// What shows here lies in the kept picture on the way between where the nearest thing around would have stood
+// and where the farthest would. The first thing on that way that comes to lie here is it.
+fn find${its}(p:vec2f)->Found{
+ var m=around${its}(back${its}(p,around${its}(p).y));
+ let nearer=around${its}(back${its}(p,m.x));
+ m=vec2f(min(m.x,nearer.x),max(m.y,nearer.y));
+ let n=back${its}(p,m.x);let f=back${its}(p,m.y);let way=f-n;
+ let long=length(way*told.${dots});
+ var q=.5*(n+f);var best=0.;
+ if(long<.5){
+  q=back${its}(p,stood${its}(q));
+  best=length((goes${its}(q,stood${its}(q)).xy-p)*told.${dots});
+ }
+ else{
+  let many=clamp(ceil(long*2.)+2.,3.,${most}.);
+  best=1e9;
+  for(var i=-1.;i<=many;i+=1.){
+   let u=n+way*(i/(many-1.));
+   let off=length((goes${its}(u,stood${its}(u)).xy-p)*told.${dots});
+   if(off<best){best=off;q=u;}
+   if(off<=.5){break;}
+  }
+  if(best<1.){
+   let u=back${its}(p,stood${its}(q));
+   if(abs(stood${its}(u)-stood${its}(q))<(m.y-m.x)*.2){q=u;}
+  }
+ }
+ if(any(q<vec2f(0.))||any(q>vec2f(1.))){best=1e9;}
+ return Found(q,best,f,way/max(long,.001),m,long);
+}
+// Dots at the rim of what stands before it hold some of its colour. They stay with it.
+fn apart${its}(q:vec2f,long:f32)->vec2f{
+ // Where all around moves alike nothing parts.
+ if(long<.5){return q;}
+ let z=stood${its}(q);let moved=goes${its}(q,z).xy-q;
+ var push=vec2f(0.);
+ for(var k=0;k<4;k++){
+  let d=select(vec2f(0.,f32(k*2-5)),vec2f(f32(k*2-1),0.),k<2)/told.${dots};
+  let near=stood${its}(q+d);
+  if(near<z&&length((goes${its}(q+d,near).xy-q-d-moved)*told.${dots})>.6){push-=d;}
+ }
+ return q+1.2*push;
+}`
 const moving = `${corners}
-struct Told{to:mat4x4f,size:vec2f,dots:vec2f}
+struct Told{to:mat4x4f,before:mat4x4f,size:vec2f,dots:vec2f,had:vec2f,known:f32}
+/** Where it was, how many dots off, and if nowhere: where what is farthest would have been, and the way there. */
+struct Found{at:vec2f,off:f32,far:vec2f,step:vec2f,around:vec2f,long:f32}
 @group(0) @binding(0) var colour:texture_2d<f32>;
 @group(0) @binding(1) var depth:texture_2d<f32>;
 @group(0) @binding(2) var tiles:texture_2d<f32>;
-@group(0) @binding(3) var smooth_:sampler;
-@group(0) @binding(4) var<uniform> told:Told;
-fn stood(u:vec2f)->f32{
- return textureLoad(depth,clamp(vec2i(floor(u*told.dots)),vec2i(0),vec2i(told.dots)-1),0).x;
-}
-// Where a place of the kept picture lies now, and how far off it is.
-fn goes(u:vec2f,z:f32)->vec3f{
- let q=told.to*vec4f(u*2.-1.,z*2.-1.,1.);
- return vec3f(q.xy/q.w*.5+.5,q.w);
-}
+@group(0) @binding(3) var colourBefore:texture_2d<f32>;
+@group(0) @binding(4) var depthBefore:texture_2d<f32>;
+@group(0) @binding(5) var tilesBefore:texture_2d<f32>;
+@group(0) @binding(6) var smooth_:sampler;
+@group(0) @binding(7) var<uniform> told:Told;
+${search('', 'to', 'dots')}
+${search('Before', 'before', 'had')}
 // A sharp cubic in five reads. A plain one would blur every second picture, and that is seen as a flicker.
-fn seen(u:vec2f)->vec3f{
+fn seen(from_:texture_2d<f32>,u:vec2f)->vec3f{
  let p=u*told.size;let c=floor(p-.5)+.5;let f=p-c;
  let a=.5*f*(-1.+f*(2.-f));let b=1.+f*f*(-2.5+1.5*f);let d=f*(.5+f*(2.-1.5*f));let e=.5*f*f*(f-1.);
  let w=b+d;let m=(c+d/w)/told.size;let l=(c-1.)/told.size;let r=(c+2.)/told.size;
- let sum=vec4f(textureSampleLevel(colour,smooth_,vec2f(m.x,l.y),0.).rgb,1.)*w.x*a.y
-  +vec4f(textureSampleLevel(colour,smooth_,vec2f(l.x,m.y),0.).rgb,1.)*a.x*w.y
-  +vec4f(textureSampleLevel(colour,smooth_,m,0.).rgb,1.)*w.x*w.y
-  +vec4f(textureSampleLevel(colour,smooth_,vec2f(r.x,m.y),0.).rgb,1.)*e.x*w.y
-  +vec4f(textureSampleLevel(colour,smooth_,vec2f(m.x,r.y),0.).rgb,1.)*w.x*e.y;
+ let sum=vec4f(textureSampleLevel(from_,smooth_,vec2f(m.x,l.y),0.).rgb,1.)*w.x*a.y
+  +vec4f(textureSampleLevel(from_,smooth_,vec2f(l.x,m.y),0.).rgb,1.)*a.x*w.y
+  +vec4f(textureSampleLevel(from_,smooth_,m,0.).rgb,1.)*w.x*w.y
+  +vec4f(textureSampleLevel(from_,smooth_,vec2f(r.x,m.y),0.).rgb,1.)*e.x*w.y
+  +vec4f(textureSampleLevel(from_,smooth_,vec2f(m.x,r.y),0.).rgb,1.)*w.x*e.y;
  return sum.rgb/sum.a;
 }
 @fragment fn dots(@builtin(position) at:vec4f)->@location(0) vec4f{
  let p=vec2f(at.x,told.size.y-at.y)/told.size;
- let m=textureLoad(tiles,vec2i(floor(p*told.dots))/${tile},0).xy;
- // What shows here lies in the kept picture on the way between where the nearest thing around would have
- // stood and where the farthest would. The first thing on that way that comes to lie here is it.
- let n=2.*p-goes(p,m.x).xy;let f=2.*p-goes(p,m.y).xy;let way=f-n;
- let long=length(way*told.dots);
- var q=.5*(n+f);
- if(long<.5){q+=p-goes(q,stood(q)).xy;}
- else{
-  let many=clamp(ceil(long*2.)+2.,3.,${most}.);
-  var best=1e9;
-  for(var i=-1.;i<=many;i+=1.){
-   let u=n+way*(i/(many-1.));
-   let off=length((goes(u,stood(u)).xy-p)*told.dots);
-   if(off<best){best=off;q=u;}
-   if(off<=.5){break;}
-  }
-  let deep=m.y-m.x;
-  if(best<1.){
-   let u=q+p-goes(q,stood(q)).xy;
-   if(abs(stood(u)-stood(q))<deep*.2){q=u;}
-  }else{
-   // Nothing does. It was hidden, so what lies behind goes on here, from past the rim of what hid it.
-   q=f;
-   let back=way/long;
-   for(var i=0;i<${most / 2};i++){if(stood(q)>=m.y-deep*.3){break;}q-=back;}
-   q-=1.5*back;
-  }
+ let now=find(p);
+ if(now.off<1.){return vec4f(seen(colour,apart(now.at,now.long)),1.);}
+ if(told.known>0.){
+  let was=findBefore(p);
+  if(was.off<1.){return vec4f(seen(colourBefore,apartBefore(was.at,was.long)),1.);}
  }
- // Dots at the rim of what stands before it hold some of its colour. They stay with it.
- let z=stood(q);let moved=goes(q,z).xy-q;
- var push=vec2f(0.);
- for(var k=0;k<4;k++){
-  let d=select(vec2f(0.,f32(k*2-5)),vec2f(f32(k*2-1),0.),k<2)/told.dots;
-  let near=stood(q+d);
-  if(near<z&&length((goes(q+d,near).xy-q-d-moved)*told.dots)>.6){push-=d;}
- }
- return vec4f(seen(q+1.2*push),1.);
+ // Neither has it. What lies behind goes on here, as if mirrored at the rim of what hides it: one place of the
+ // rim for all would make a streak.
+ let deep=now.around.y-(now.around.y-now.around.x)*.3;
+ var rim=now.far;
+ for(var i=0;i<${most / 2};i++){if(stood(rim)>=deep){break;}rim-=now.step;}
+ rim-=1.5*now.step;
+ var q=2.*rim-now.far;
+ if(stood(q)<deep){q=rim;}
+ return vec4f(seen(colour,clamp(q,vec2f(0.),vec2f(1.))),1.);
 }`
 
 /** From one projection to another, both by columns: what the first made a place of, the second makes this. */
@@ -174,26 +215,46 @@ export function betweenOn({
     move = make(moving, page.format)
   const smooth = device.createSampler({ magFilter: 'linear', minFilter: 'linear' })
   const numbers = device.createBuffer({
-    size: 80,
+    size: 160,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   })
-  type Own = { depth: GPUTexture; rough: GPUTexture; tiles: GPUTexture }
-  let own: Own | undefined
-  let newest: { projection: Float64Array; colour: GPUTexture; own: Own; group: GPUBindGroup } | undefined
-  const sized = (w: number, h: number) => {
-    if (own?.depth.width === w && own.depth.height === h) return own
-    const picture = (format: GPUTextureFormat, w: number, h: number) =>
-      device.createTexture({
-        size: [w, h],
-        format,
-        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
-      })
-    const [a, b] = [w, h].map((n) => Math.ceil(n / tile))
+  /** Two pictures are kept, and the older one makes room for the next. */
+  type Kept = {
+    colour: GPUTexture
+    depth: GPUTexture
+    rough: GPUTexture
+    tiles: GPUTexture
+    projection: ArrayLike<number>
+  }
+  let newest: Kept | undefined, before: Kept | undefined
+  // Those that are written down, but not yet with the card.
+  const coming = new Set<GPUTexture>()
+  const picture = (format: GPUTextureFormat, w: number, h: number) =>
+    device.createTexture({
+      size: [w, h],
+      format,
+      usage:
+        GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
+    })
+  const fits = (was: Kept | undefined, colour: GPUTexture, depth: GPUTexture) =>
+    was?.colour.width === colour.width &&
+    was.colour.height === colour.height &&
+    was.colour.format === colour.format &&
+    was.depth.width === depth.width &&
+    was.depth.height === depth.height
+  const roomFor = (colour: GPUTexture, depth: GPUTexture) => {
+    const [w, h] = [depth.width, depth.height],
+      [a, b] = [w, h].map((n) => Math.ceil(n / tile))
     return {
+      colour: picture(colour.format, colour.width, colour.height),
       depth: picture('r32float', w, h),
       rough: picture('rg32float', a, b),
       tiles: picture('rg32float', a, b),
     }
+  }
+  const drop = (old?: Kept) => {
+    if (old && coming.has(old.colour)) return
+    for (const t of old ? [old.colour, old.depth, old.rough, old.tiles] : []) t.destroy()
   }
   const pass = (
     to: GPUCommandEncoder,
@@ -216,40 +277,53 @@ export function betweenOn({
     })
   return {
     keep({ colour, depth, projection }) {
-      const before = own
-      const { depth: flat, rough, tiles } = (own = sized(depth.width, depth.height))
-      const to = encoder(true)
-      pass(to, copy, groupOf(copy, depth.createView({ aspect: 'depth-only' })), flat)
-      pass(to, reduce, groupOf(reduce, flat.createView()), rough)
-      pass(to, spread, groupOf(spread, rough.createView()), tiles)
+      // The older one is shown until this one is there, and nothing is written into it before.
+      const again = !coming.size && fits(before, colour, depth)
       const next = {
+        ...(again ? before! : roomFor(colour, depth)),
         projection: Float64Array.from(projection),
-        colour,
-        own,
-        group: groupOf(move, ...[colour, flat, tiles].map((t) => t.createView()), smooth, {
-          buffer: numbers,
-        }),
       }
+      const to = encoder(true)
+      to.copyTextureToTexture({ texture: colour }, { texture: next.colour }, [
+        colour.width,
+        colour.height,
+      ])
+      pass(to, copy, groupOf(copy, depth.createView({ aspect: 'depth-only' })), next.depth)
+      pass(to, reduce, groupOf(reduce, next.depth.createView()), next.rough)
+      pass(to, spread, groupOf(spread, next.rough.createView()), next.tiles)
+      coming.add(next.colour)
       after(() =>
         way.then(() => {
+          drop(before)
+          coming.delete(next.colour)
+          before = newest
           newest = next
-          // Until now the picture before was shown with them.
-          if (before && before !== next.own) for (const old of Object.values(before)) old.destroy()
         }),
       )
     },
     show(projection) {
       if (!newest) return false
-      const { colour, group, own } = newest
-      const told = new Float32Array(20)
+      // One of another size has other dots, and what it shows is not where these are looked for.
+      const was = before && before.colour.width === newest.colour.width ? before : undefined
+      const { colour, depth } = newest,
+        other = was ?? newest
+      const told = new Float32Array(40)
       told.set(fromTo(newest.projection, projection))
-      told.set([colour.width, colour.height, own.depth.width, own.depth.height], 16)
+      told.set(fromTo(other.projection, projection), 16)
+      told.set([colour.width, colour.height, depth.width, depth.height], 32)
+      told.set([other.depth.width, other.depth.height, was ? 1 : 0], 36)
       way.now.writeBuffer(numbers, 0, told)
       const to = device.createCommandEncoder()
+      const views = [newest, other].flatMap((one) => [one.colour, one.depth, one.tiles])
+      const group = groupOf(move, ...views.map((t) => t.createView()), smooth, { buffer: numbers })
       pass(to, move, group, page.next())
       way.now.submit([to.finish()])
       return true
     },
-    forget: () => void (newest = undefined),
+    forget() {
+      drop(newest)
+      drop(before)
+      newest = before = undefined
+    },
   }
 }

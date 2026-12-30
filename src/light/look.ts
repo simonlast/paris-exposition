@@ -95,6 +95,15 @@ export function exposureOf(middle: number, bright: number) {
   return (even ** -4 + (hold / bright) ** -4) ** -0.25
 }
 
+/**
+ * From where to where a picture is seen, left, bottom, right and top, if it is this part of the window
+ * (src/app/world.ts). Where it goes on beyond the edges nobody sees it, and the eye must not open for that.
+ */
+export function seenOf(part: { x: number; y: number; z: number; w: number }) {
+  const at = (edge: number, from: number, size: number) => Math.min(1, Math.max(0, (edge - from) / size))
+  return [0, 1].flatMap((edge) => [at(edge, part.x, part.z), at(edge, part.y, part.w)])
+}
+
 const f = (v: number) => v.toFixed(5)
 // From exposed linear light to linear light on the screen. `open` is 1 in the open air and 0 indoors.
 export const filmGLSL = `

@@ -69,7 +69,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
-import { movedOn } from './moved.ts'
+import { edgeOf, movedOn, widen } from './moved.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -881,10 +881,12 @@ export async function world(
   let shapesFirst = false
   let pushes = false
   // Whether pictures are moved in between now.
-  let turned = false
+  let turned = false,
+    // What the last turn showed was asked for from here.
+    went: View | undefined
   const eyeRests = restOf(),
-    // With 0 the scene finds out by itself whether pictures are moved in between.
-    stages = paceOf(() => !!mover && probe?.every === 0)
+    // Only a trial says how many turns of the screen a picture gets.
+    stages = paceOf(() => !!mover && !probe?.every)
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     // Of the picture's dots, how large a share the scene was last drawn with.
@@ -972,12 +974,6 @@ export async function world(
     )
     return false
   }
-  /** Has a camera take in as much more at each edge. */
-  function widen(camera: T.PerspectiveCamera, edge: number) {
-    const { width, height } = canvas
-    camera.aspect = width / height
-    camera.fov = (2 / rad) * Math.atan((Math.tan((camera.fov * rad) / 2) * height) / (height - 2 * edge))
-  }
   const mover =
     card &&
     movedOn(card, (to, v, fov, edge) => {
@@ -987,7 +983,7 @@ export async function world(
       to.far = camera.far
       to.fov = fov ?? (w < h ? 70 : 55)
       to.aspect = w / h
-      if (edge) widen(to, edge)
+      widen(to, canvas, edge)
       to.updateProjectionMatrix()
       to.position.set(v.x, eyeLevel(v), v.z)
       to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
@@ -1064,7 +1060,7 @@ export async function world(
           : ratioFor(w, h, devicePixelRatio, true)
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     part = drawn
-    const edge = every > 1 ? mover!.edge(w * ratio) : 0
+    const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
@@ -1072,6 +1068,7 @@ export async function world(
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
+    const inner = widen(camera, canvas, edge)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -1084,7 +1081,6 @@ export async function world(
       )
     } else {
       if (camera.view?.enabled) camera.clearViewOffset()
-      if (edge) widen(camera, edge)
       camera.updateProjectionMatrix()
       if (lens || framed) camera.projectionMatrix.elements[9] = lens ? lens.shift * 2 : framed!.rise
     }
@@ -1270,7 +1266,7 @@ export async function world(
     const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
     const rests = !moved && !relit && !again && !elsewhere && !mirrored
     elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests, undefined, inner)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1294,7 +1290,8 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored)
+        advanceTrees(seconds, camera.position, frustum, hidden, undefined, undefined, undefined, inner)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -1421,25 +1418,33 @@ export async function world(
    */
   const step = (
     v: View,
+    /** That of leaves and water, which may stand still, and that of the turn. */
     time: number,
+    now: number,
     fov: number | undefined,
     every: number,
     news: boolean,
+    full: boolean,
     handed: (drew: boolean) => void,
   ) => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       ratio = ratioFor(w, h, devicePixelRatio, true),
-      edge = mover!.edge(w * ratio)
-    const whole = !fits(w, h, ratio, edge, true) || !turned
-    const draws = news && (whole || mover!.free())
+      edge = edgeOf(w * ratio, ratio)
+    const whole = !fits(w, h, ratio, edge, true) || !turned || mover!.leaps(v)
+    const draws = news && !full && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true
-    const camera = mover!.turn(v, fov, edge, every, {
+    // Only a row of turns in which one moves tells whether the screen missed any.
+    const moves = !!went && (['x', 'y', 'z', 'yaw', 'pitch'] as const).some((k) => went![k] !== v[k])
+    went = { ...v }
+    stages.turned(moves && !joined?.landing() ? now : undefined, full)
+    const camera = mover!.turn(v, now, fov, edge, every, {
       draw: draws
-        ? (v, turns) => drawn(v, time + (turns * 1000) / 60, undefined, undefined, fov, undefined, every)
+        ? (v, ms) => drawn(v, time + ms, undefined, undefined, fov, undefined, every)
         : undefined,
       whole,
+      full,
       handed,
     })
     markers?.(camera)

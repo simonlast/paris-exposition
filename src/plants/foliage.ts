@@ -501,12 +501,18 @@ export function* grove(
     rests = false,
     /** Set when this is for a pool's picture, so that all goes back to the visitor soon. */
     forPool?: ForPool,
+    /** How much of the view's height the window shows. The rest makes nothing look smaller. */
+    inner = 1,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const now = T.MathUtils.clamp(
+      (inner * Math.tan(field / 2)) / Math.tan((27.5 * Math.PI) / 180),
+      0.12,
+      1.4,
+    )
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
