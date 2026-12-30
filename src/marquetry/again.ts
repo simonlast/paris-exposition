@@ -109,7 +109,10 @@ type Known = {
   /** Which draws are watched for each name, or nothing if that has to be found out anew. */
   watched?: (Kept[] | undefined)[]
   few: boolean
+  apart: Apart[]
 }
+/** Of a name whose values came apart: how often, when last, and when they are held together again. */
+type Apart = { times: number; last: number; until: number } | undefined
 /** What a name does: nobody saw it change, it changes for all alike, or for one alone. */
 const still = 0,
   shared = 1,
@@ -128,6 +131,8 @@ const often = 3
 const settled = 20
 const block = 64
 const rest = 600
+/** Values may come apart so often, each time within `rest` frames of the last, before draws keep a name for themselves. */
+const patience = 3
 
 /** Where a value is among the numbers of its stage, in words. */
 function* wordsOf({ offset, stride, count, rows, columns }: Span) {
@@ -209,6 +214,10 @@ export function againOn(
     for (const name of likely) ways[idOf(name)] = shared
     /** The draws that are watched for a name. */
     let watched: (Kept[] | undefined)[] = from?.watched ?? []
+    const apart: Apart[] = [...(from?.apart ?? [])]
+    /** When all were last asked for a name that nobody watches, and how long that is not done again. */
+    let asked = -rest,
+      pause = settled
     let numbers = from?.numbers ?? new Int32Array(1 << 16),
       used = from?.used ?? 0,
       turn = 0,
@@ -589,6 +598,21 @@ export function againOn(
       wholeNext = true
       for (const k of kept.values()) k.asks = false
     }
+    /**
+     * Draws that held one value for a name have several from now on. It may have been for a single picture, as when
+     * something came between two draws, or one of them moves by itself. So whoever told of it goes its own way
+     * for a while, and all others are asked. Only a name that comes apart again and again is left to each draw, and
+     * not for good: what nobody watches stays as it was until a draw has its turn, a second or two after a leap.
+     */
+    function tear(id: number, by: Kept[]) {
+      const had = apart[id]
+      const times = had && frame - had.last < rest ? had.times + 1 : 1
+      const alone = times > patience
+      apart[id] = { times, last: frame, until: alone ? frame + rest : 0 }
+      if (alone) ways[id] = single
+      else for (const k of by) k.leaves = true
+      watching = joined = false
+    }
     // Carry over what changed.
     function carry() {
       /** By name: each value that changed, as it was and as it is. */
@@ -618,8 +642,8 @@ export function againOn(
         for (const k of here)
           if (!changeOf(k, id) && all.some(({ at }) => stands(k, id, at))) torn = true
         if (torn) {
-          ways[id] = single
-          watching = joined = false
+          tear(id, here)
+          unsaid[id] = true
         } else news[id] = all
       })
       for (const k of found) {
@@ -639,6 +663,13 @@ export function againOn(
             continue
           // Those that are watched did not come, so this may be a change for all.
           if (unsaid[id] && !all) continue
+          // Nobody watches such a name, so the others may have changed as well.
+          if (ways[id] === single && !k.own && !k.asked && frame - asked >= pause) {
+            // Where they really move one by one, asking tells little, so it is done ever more seldom.
+            pause = frame - asked < rest ? Math.min(rest, 2 * pause) : settled
+            asked = frame
+            unsaid[id] = true
+          }
           if (ways[id]) k.leaves = true
           else {
             ways[id] = shared
@@ -757,6 +788,11 @@ export function againOn(
           k.asks = false
           k.ripe = true
           if (before !== repeated(k)) anewWith(k.part)
+        })
+        apart.forEach((one, id) => {
+          if (ways[id] !== single || frame < one!.until) return
+          ways[id] = shared
+          watching = joined = false
         })
         if (!watching) watch()
         if (whole) joined = false
@@ -972,6 +1008,7 @@ export function againOn(
           empty: places,
           watched: same,
           few,
+          apart,
         })
       },
       /** Drop one, as it will be drawn in another way. The others go on. */

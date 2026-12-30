@@ -257,6 +257,52 @@ test('Values that draws hold together split and stay right', () => {
   assert.equal(list.told.own, 0)
 })
 
+test('Numbers that came apart in one picture are right again after it, also when one leaps', () => {
+  // As when something comes between two draws of one picture. Then all is as before.
+  let odd = false
+  const count = 300
+  const s = stage(count, undefined, (n) => odd && n % 2 === 1)
+  const world = { view: [1, 2, 3], time: 0, looks: new Array(count).fill(5), list: {} }
+  const frames = (many) => Array.from({ length: many }, () => s.frame(world))
+  frames(90)
+  odd = true
+  world.view = [4, 5, 6]
+  frames(1)
+  odd = false
+  const settles = frames(20)
+  assert.deepEqual(settles.filter(({ wrong }) => wrong).length, 0, 'the very next picture is right')
+  for (let leap = 1; leap < 4; leap++) {
+    world.view = [1000 * leap, 7, leap]
+    const after = frames(100)
+    assert.equal(
+      after.filter(({ wrong }) => wrong).length,
+      0,
+      `leap ${leap}: no draw keeps the old view`,
+    )
+    const usual = after.reduce((sum, one) => sum + one.usual, 0) / after.length
+    assert.ok(usual < 0.1 * count, `leap ${leap}: ${usual} of ${count} are drawn the usual way`)
+  }
+})
+
+test('A name that comes apart again and again does not have all drawn the usual way', () => {
+  const count = 300
+  const s = stage(count)
+  const looks = new Array(count).fill(5)
+  const world = { view: [1, 2, 3], time: 0, looks, list: {} }
+  let usual = 0
+  const many = 1200
+  for (let i = 0; i < many; i++) {
+    // Every few pictures another one begins to move by itself, and goes on.
+    for (let n = 0; n < Math.min(100, i / 10); n++) looks[3 * n] = i + n
+    usual += s.frame(world).usual
+  }
+  assert.ok(usual / many < 0.5 * count, `${usual / many} of ${count} in a picture`)
+  // And once nothing moves any more, a leap finds all of them right.
+  for (let i = 0; i < 700; i++) s.frame(world)
+  world.view = [9, 8, 7]
+  for (let i = 0; i < 100; i++) assert.equal(s.frame(world).wrong, 0)
+})
+
 test('Draws that stay away for a while are repeated again once they are back', () => {
   for (const away of [() => true, (n) => n < 3, (n) => n % 2, (n) => n % 64 === 5]) {
     const { frame, list } = stage(300)

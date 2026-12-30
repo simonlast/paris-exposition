@@ -2,6 +2,7 @@ import * as T from 'three'
 import { arrivalsOf } from './arrivals.ts'
 import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
+import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
@@ -2362,7 +2363,10 @@ export function* joining(
     if (going && (frames > going.until || at.distanceTo(going.to) < metre)) going = undefined
     const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
     // One leap is no movement.
-    if (moved >= leap) landed = frames
+    if (moved >= leap) {
+      landed = frames
+      shadows.leapt()
+    }
     soon.moves = moved > 0.001 * metre && moved < leap
     if (moved && moved < leap) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
@@ -2881,10 +2885,9 @@ export function* joining(
     const turn = (mesh: T.Mesh) => retired.get(mesh)?.turn ?? -1
     for (const mesh of [...out].sort((a, b) => turn(b) - turn(a))) restore(mesh)
   }
-  // When the sun's view was last drawn again, and how often in a row.
-  let recastAt = 0,
-    recasts = 0,
-    mirroredAt = 0,
+  // When the sun's view was last drawn again.
+  const shadows = renewals()
+  let mirroredAt = 0,
     owed = false,
     // How often mirrors were drawn again since the eye came to where it rests.
     mirrorings = 0
@@ -3267,7 +3270,8 @@ export function* joining(
       // are drawn once and stay, so they are drawn again now and ask.
       for (const { told } of [views.sun, ...[...views.others.values()].map(({ seen }) => seen)])
         told.came++
-      recastAt = mirroredAt = -Infinity
+      shadows.forget()
+      mirroredAt = -Infinity
     },
     /**
      * Whether another map has the shade close by for now. Then the sun's shapes can wait: before the door
@@ -3353,20 +3357,15 @@ export function* joining(
      * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
      */
     shadeLacks: () =>
-      !!views && (store!.brings('sun') || views.sun.told.came > 0 || frames - recastAt < 10),
+      !!views && (store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
       if (!told || !(behindOf(told) || (unseen && views!.sun.lacks()))) return false
       // One that was cut short for want of room has holes, so it is drawn again as soon as
       // there is more. What came late only makes it finer: that waits while more is on its
-      // way. With a full store what comes for one part of the scene may push out that of
-      // another, so there it gets ever more seldom.
-      const often = store!.crowded() ? 2 ** Math.min(8, Math.max(0, recasts - 6)) : 1
-      const pause = told.short ? 3 : soonest() * often
-      if (frames - recastAt < pause) return false
-      recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
-      recastAt = frames
+      // way.
+      if (!shadows.due(frames, told.short ? 3 : soonest(), store!.crowded(), told.short)) return false
       told.came = 0
       told.short = false
       return true
