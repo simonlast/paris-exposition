@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { shaderTexts, textsIn } from '../tools/shaderTexts.mjs'
+import { ownWay, shaderTexts, textsIn } from '../tools/shaderTexts.mjs'
 
 test('A changed line of a shader is noticed, a changed line of code beside it is not', () => {
   const file = (line, code) => `
@@ -22,4 +23,13 @@ test('The mirror of the pools is among the shaders of the fair', () => {
   assert.ok(all.size > 60, `${all.size} files`)
   // The postcards curl on a sheet of their own, so a change there leaves the scene's shaders as they are.
   assert.ok(![...all.keys()].some((name) => name.startsWith('src/archive/')))
+})
+
+test('Only what makes its own programs is left out, and nothing in it goes through three', () => {
+  const all = new Map(shaderTexts(fileURLToPath(new URL('..', import.meta.url))))
+  for (const name of ownWay) {
+    const code = readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
+    assert.ok(!all.has(name) && code.includes('createShaderModule'), name)
+    assert.ok(!/from 'three'|onBeforeCompile|ShaderMaterial/.test(code), name)
+  }
 })
