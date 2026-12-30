@@ -468,3 +468,19 @@ test('What the water shows is laid out once a picture, on a sheet no larger than
   for (let i = 0; i < 60; i++) look(18, 2.01)
   assert.equal(look(18, 2.01).length, 0)
 })
+
+test('The first mirror of all is a tiny one that is drawn before anybody comes', () => {
+  addWater(new T.PlaneGeometry(9, 5).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(0, 0, -3080))
+  const scene = new T.Scene(),
+    pools = poolPictures(scene)
+  let onto
+  const drawn = []
+  const card = {
+    ...renderer,
+    setRenderTarget: (target) => (onto = target),
+    render: (what) => what === scene && drawn.push([onto.width, onto.height]),
+  }
+  pools.ready(card)
+  pools.ready(card)
+  assert.deepEqual(drawn, [[2, 2]])
+})
