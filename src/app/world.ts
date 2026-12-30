@@ -881,7 +881,9 @@ export async function world(
   let shapesFirst = false
   let pushes = false
   // Whether pictures are moved in between now.
-  let turned = false
+  let turned = false,
+    // What the last turn showed was asked for from here.
+    went: View | undefined
   const eyeRests = restOf(),
     // Only a trial says how many turns of the screen a picture gets.
     stages = paceOf(() => !!mover && !probe?.every)
@@ -1433,6 +1435,10 @@ export async function world(
     const draws = news && !full && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true
+    // Only a row of turns in which one moves tells whether the screen missed any.
+    const moves = !!went && (['x', 'y', 'z', 'yaw', 'pitch'] as const).some((k) => went![k] !== v[k])
+    went = { ...v }
+    stages.turned(moves && !joined?.landing() ? now : undefined, full)
     const camera = mover!.turn(v, now, fov, edge, every, {
       draw: draws
         ? (v, ms) => drawn(v, time + ms, undefined, undefined, fov, undefined, every)
