@@ -80,8 +80,8 @@ export interface Switches {
   queued?: number
   /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
-   * moved in between (beats.ts), with 1 none is. Without it, or with 0, the page finds out by itself how many are
-   * needed. Can change any time.
+   * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
+   * none is moved. Can change any time.
    */
   every?: number
   // After how many pictures without use a view gives its room back (600).
