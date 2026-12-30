@@ -1431,7 +1431,7 @@ export async function world(
       h = canvas.clientHeight,
       ratio = ratioFor(w, h, devicePixelRatio, true),
       edge = edgeOf(w * ratio, ratio)
-    const whole = !fits(w, h, ratio, edge, true) || !turned
+    const whole = !fits(w, h, ratio, edge, true) || !turned || mover!.leaps(v)
     const draws = news && !full && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true

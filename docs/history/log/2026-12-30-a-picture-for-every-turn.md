@@ -55,3 +55,7 @@ At rest the whole picture also lay one dot to the right and one down: 61 dots mo
 the page, and the browser puts pictures on whole ones. `edgeOf` takes a number that fits (62 at two dots a pixel).
 
 **Hitches.** With all shapes there, pictures more than 34 ms apart did not get fewer. Two causes stood in the code. While the card had more than one turn's work before it, the page let the whole turn go, also the moved picture that costs next to nothing. Now only the next part of a picture waits for that (`full` in `beats.ts`). And a photograph that arrived sent all that waited to the card at once, a whole picture in one go. Now it is read into a room of its own and copied from there when its turn comes (`patient.ts`). On the Mac mini, beside the live site, new views a second went from 56 to 60 at the court, from 50 and 53 to 60 at Moser and from 50 to 59 in flight, and gaps over 34 ms from six to two (one run each).
+
+After two of four leaps to one place the last picture of the old one stood for half a second, for 0.14 at the most
+without moved pictures. There is nothing to move from one place to another, so the first picture there is now drawn
+at once and not in parts (`leaps`). Whether that was all of it the Mac mini tells.

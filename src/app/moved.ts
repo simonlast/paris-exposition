@@ -94,9 +94,12 @@ export function way() {
   const goes = follows()
   let last: View | undefined,
     yaw = 0
+  const leaps = (v: View) => !!last && apart(last, v) > leap
   return {
+    /** Whether this is no way from the last one, but another place. */
+    leaps,
     was(v: View, time: number) {
-      if (last && apart(last, v) > leap) goes.forget()
+      if (leaps(v)) goes.forget()
       // It goes on past north.
       yaw = last ? yaw + round(last.yaw, v.yaw) : v.yaw
       last = { ...v }
@@ -135,6 +138,12 @@ export function movedOn(
     new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).elements
   return {
     free: beats.free,
+    /**
+     * Whether nothing drawn so far shows anything of what is seen from here. Then there is nothing to move, and
+     * the first picture is better drawn at once: in parts, each would wait for the one before on a card that has
+     * a whole new place to take in.
+     */
+    leaps: goes.leaps,
     /** Whether something is on its way to the screen. */
     owes: () => unseen || !beats.free(),
     /** To be called while a picture is drawn: keeps it with the camera and view it was drawn with. */
