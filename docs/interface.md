@@ -25,6 +25,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - A plain visit opens on the 1925 poster in `index.html` (the archive's copy as it is; the original was printed without a border at the bottom, and Simon wants it that way, 24 December 2026), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visitors stay on the ground of the fair, the outline in `src/world/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which knows neither the edge nor the lawns.
 - Visits start on foot in front of the Porte d'Honneur.
+- While its tab is hidden or another window is the active one, the fair rests: no pictures, no fetching ahead, and its clock stands still (`src/app/attention.ts`). New work that goes on without pictures must stop there too (`attend` in `src/app/main.ts`).
 - Every picture shown must link to the page it came from, on every screen size.
 - The address bar always holds the current view, in place of a share button. An open comparison is named in it within half a second. Old links must keep working.
 - `npm run build && npm run test:browser -- --quick` tests every control in about a minute. `tests/photoOrbs.test.mjs` checks that every orb can be seen. `tests/orbs.mjs` does so in the real scene and takes more than eight minutes in a container.

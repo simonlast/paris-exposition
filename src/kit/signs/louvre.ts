@@ -1,5 +1,5 @@
-import { block, setLine } from './block.ts'
-import { arc, line, poly, rect, type Form } from './pen.ts'
+import { block } from './block.ts'
+import { arc, line, poly, rect, type Form, type Pt } from './pen.ts'
 import type { Sign } from './relief.ts'
 
 // STUDIUM-LOUVRE over the door. Tall narrow letters with one broad and one thin
@@ -104,29 +104,56 @@ export function louvreName(): Sign {
 }
 
 // The curved boards under the eave, from A46181X. Pale sign-writer's capitals.
+// Left and right edge of each letter from A45551 laid flat on the board.
+const banner: [string, number, number][] = [
+  ['G', -1.567, -1.422],
+  ['R', -1.384, -1.248],
+  ['A', -1.188, -1.023],
+  ['N', -0.968, -0.806],
+  ['D', -0.759, -0.615],
+  ['S', -0.572, -0.436],
+  ['M', -0.292, -0.105],
+  ['A', -0.058, 0.101],
+  ['G', 0.152, 0.309],
+  ['A', 0.36, 0.53],
+  ['S', 0.585, 0.717],
+  ['I', 0.772, 0.819],
+  ['N', 0.862, 1.027],
+  ['S', 1.074, 1.206],
+]
 export const louvreBanner = (): Sign => ({
   forms: [
-    ...setLine('GRANDS MAGASINS', -1.43, 1.17, -0.29, 0.155, { s: 0.028, t: 0.024 }, 0.42),
-    ...setLine('DU', 1.265, 1.44, -0.285, 0.075, { s: 0.018, t: 0.016 }, 0.3),
-    rect(1.265, -0.175, 1.44, -0.16),
+    ...banner.flatMap(([c, l, r]) => block(c, l, r, -0.226, 0.178, { s: 0.038, t: 0.032 })),
+    ...block('D', 1.32, 1.427, -0.233, 0.11, { s: 0.028, t: 0.024 }),
+    ...block('U', 1.448, 1.55, -0.233, 0.11, { s: 0.028, t: 0.024 }),
+    rect(1.32, -0.089, 1.554, -0.06),
   ],
   depth: 0,
   paint: 0xc6baa0,
   cover: 1,
 })
-export const louvreBannerName = (): Sign => {
-  const h = 0.245,
-    y = -0.575
+// The feet of LOUVRE follow the curved edge of the board, 3 cm above it, so L and E are shorter
+// than U and V and their feet slant. Edges from A45551 laid flat, checked on A46181X.
+export const louvreBannerName = (edge: (x: number) => number): Sign => {
+  const head = -0.283,
+    clear = 0.033
   const at: [string, number, number][] = [
-    ['L', -0.64, -0.49],
-    ['O', -0.46, -0.24],
-    ['U', -0.19, 0.0],
-    ['V', 0.03, 0.235],
-    ['R', 0.275, 0.44],
-    ['E', 0.49, 0.63],
+    ['L', -0.694, -0.54],
+    ['O', -0.514, -0.273],
+    ['U', -0.252, -0.027],
+    ['V', 0.002, 0.236],
+    ['R', 0.265, 0.465],
+    ['E', 0.49, 0.648],
   ]
+  const h = 0.29
+  const hung = ([x, y]: Pt): Pt => {
+    const foot = edge(x) + clear
+    return [x, foot + (y / h) * (head - foot)]
+  }
   return {
-    forms: at.flatMap(([c, l, r]) => block(c, l, r, y, h, { s: 0.051, t: 0.045 })),
+    forms: at.flatMap(([c, l, r]) =>
+      block(c, l, r, 0, h, { s: 0.051, t: 0.045 }).map((f) => f.map((k) => k.map(hung))),
+    ),
     depth: 0,
     paint: 0xe4dcc6,
     cover: 1,

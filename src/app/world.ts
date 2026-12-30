@@ -35,6 +35,7 @@ import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
+import { forms, good } from '../renderer/standIns'
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
@@ -291,6 +292,7 @@ export async function world(
       goTo: apart.goTo,
       rest: apart.rest,
       rush: apart.rush,
+      pause: apart.pause,
       leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
@@ -564,6 +566,8 @@ export async function world(
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
   if (joined) {
+    forms.off = joined.offBy
+    forms.wish = (set, away, share) => joined.wish(set, away, share, good)
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
@@ -875,6 +879,8 @@ export async function world(
     stages = stagesOf()
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
+    // Of the picture's dots, how large a share the scene was last drawn with.
+    part = 1,
     before = 0
   // Whether the one light of the fair is set, which happens with the first picture.
   let lit = false,
@@ -1008,6 +1014,7 @@ export async function world(
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    part = drawn
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
       renderer.setDrawingBufferSize(w, h, ratio)
     camera.aspect = w / h
@@ -1145,14 +1152,19 @@ export async function world(
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
       // the trees otherwise than the crisp one, and the change is plain to see.
       const fresh = doorShut && !!fromTheGate
-      const lacks = circle.moves() && joined.shadeLacks()
-      const ready = !fresh || shadeStands()
-      const share = circle.share(performance.now(), { fresh, ready, lacks })
+      const lacks = circle.moves() && (joined.shadeLacks() || joined.shadeUntold())
+      const stands = shadeStands()
+      // Whoever walks has all outlines long since. Only behind the door and after a leap some are missing.
+      const crude =
+        (fresh || circle.moves() || doorShut || joined.landing()) &&
+        joined.shapeless(x, y, z, doorShut && stands)
+      const share = circle.share(performance.now(), { fresh, ready: stands, lacks, crude })
       // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
       // those went before what is in view. If they don't come it asks after all.
       if (fresh) freshSince ??= performance.now()
       const comes = fresh && !!madeShade && performance.now() - freshSince! < 2500
-      joined.shadeHeld(!share || comes)
+      // With nothing on the large map either, the sun has to ask.
+      joined.shadeHeld((!share && !(crude && !stands)) || comes)
       hush(hushed)
       crispness(share)
       if (!share !== circleShut) {
@@ -1775,12 +1787,15 @@ export async function world(
   }
   return Object.assign(drawn, {
     settled: () => refined,
+    part: () => part,
     kept,
     expect(v: View) {
       letGo(v)
       expect(v)
     },
     foresee,
+    /** Nothing goes on that nobody asked for. What is on its way still arrives. */
+    pause: (on: boolean) => library?.pause(on),
     /** Whether somebody holds a key to go on. */
     push: (on: boolean) => void (pushes = on),
     /** Whether the photograph's view drawn last is ready to be seen. */

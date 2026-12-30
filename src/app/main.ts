@@ -9,6 +9,7 @@ import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
 import { inTime, waiting } from './ahead.ts'
+import { attention, staysAwake } from './attention.ts'
 import { startsAgain, treadsLightly } from './fallen.ts'
 import { keepLog } from './logbook.ts'
 import { bookmark, parseBookmark } from './bookmark'
@@ -555,19 +556,52 @@ let lastTime: number | undefined,
 const pictures = inTime(
   () => draw?.idle(),
   () => (probe?.queued ?? waiting) || Infinity,
+  (ms) => log.card(ms),
 )
+// For the log: whether this picture had to wait for the card, and when the one before was begun. Only
+// pictures that follow each other tell how fast they come.
+let held = false,
+  previous: { began: number; page: number } | undefined
+// While nobody looks no picture is drawn, once the door is open. `left` is when the last look was.
+let paused = false,
+  left = 0
+const looked = attention(attend, { always: staysAwake() })
+function attend() {
+  if (!ready || paused === !looked()) return
+  paused = !paused
+  draw?.pause(paused)
+  log.pause(paused)
+  if (paused) {
+    left = performance.now()
+    cancelAnimationFrame(turn)
+    pictures.then(undefined)
+    stride.stop()
+    return
+  }
+  // Clouds, leaves and water go on from where they stood, and so does whoever was on their way.
+  begun += performance.now() - left
+  lastTime = previous = undefined
+  next()
+}
+let turn = 0
+function next() {
+  // Whoever asks, there is one picture under way at a time.
+  cancelAnimationFrame(turn)
+  turn = requestAnimationFrame(frame)
+}
 function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   if (draw && pictures.full(time)) {
-    const turn = requestAnimationFrame(frame)
-    pictures.then(() => {
-      cancelAnimationFrame(turn)
-      frame(performance.now())
-    })
+    held = true
+    next()
+    pictures.then(() => frame(performance.now()))
     return
   }
   pictures.then(undefined)
   log.picture(time)
+  const began = performance.now(),
+    earlier = previous
+  previous = undefined
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
@@ -617,6 +651,14 @@ function frame(time: number) {
           behind?.at,
         )
         pictures.handed()
+        previous = { began, page: performance.now() - began }
+        if (earlier && news && !matched)
+          log.drew({
+            ...{ x: view.x, z: view.z, aloft: view.y > 3, held },
+            gap: began - earlier.began,
+            page: earlier.page,
+            dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw.part())} % of them drawn`,
+          })
       }
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
@@ -632,7 +674,8 @@ function frame(time: number) {
       renderTime = time
     }
   }
-  requestAnimationFrame(frame)
+  held = false
+  next()
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {
@@ -835,6 +878,8 @@ function open() {
   poster.classList.add('ready')
   log.event('open, may enter')
   if (called) enter()
+  // Whoever went elsewhere meanwhile finds it open, and waiting.
+  attend()
 }
 again(() => import('./world'))
   .then(async ({ world }) => {
