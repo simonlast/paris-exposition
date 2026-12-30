@@ -139,7 +139,7 @@ export function tour(host: {
     for (const [n, b] of [...part('tourStops').children].entries()) {
       b.setAttribute('aria-current', String(n === at))
     }
-    teller.about(stop.id, stop.text)
+    teller.about(stop.id)
     if (aloud) arrive()
     else paint()
     host.changed()

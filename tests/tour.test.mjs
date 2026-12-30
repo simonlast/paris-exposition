@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { departure, findMatch, thumbPath } from '../src/archive/matches.ts'
 import { stops } from '../src/archive/tour/stops.ts'
-import { british, sentences } from '../src/archive/tour/british.ts'
+import { mark } from '../tools/tour/mark.mjs'
 import { walkable } from '../src/world/model.ts'
 
 test('Every stop of the tour has a photograph, a source and a story of about a minute', () => {
@@ -29,20 +29,11 @@ test('One can walk off from every stop', () => {
   }
 })
 
-test('A browser reads with its best British voice, and in sentences', () => {
-  const voices = (...names) => names.map((name) => ({ name, lang: 'en-GB' }))
-  const pick = (...names) =>
-    british([{ name: 'Samantha (Premium)', lang: 'en-US' }, ...voices(...names)])?.name
-  assert.equal(
-    pick('Grandma', 'Daniel', 'Google UK English Female', 'Google UK English Male'),
-    'Google UK English Male',
-  )
-  assert.equal(pick('Eddy', 'Daniel'), 'Daniel')
-  assert.equal(pick('Daniel', 'Serena (Premium)'), 'Serena (Premium)')
-  assert.equal(
-    pick('Microsoft George', 'Microsoft Sonia Online (Natural)'),
-    'Microsoft Sonia Online (Natural)',
-  )
-  assert.equal(pick(), undefined)
-  for (const s of stops) assert.equal(sentences(s.text).join(' '), s.text.join(' '), s.id)
+test('Every story is recorded in the words it has now', () => {
+  const recorded = JSON.parse(readFileSync('public/tour/recorded.json', 'utf8'))
+  for (const s of stops) {
+    // .github/workflows/voice.yml records what changed and hands it back as an artifact.
+    assert.equal(recorded[s.id], mark(s.text), s.id)
+    assert(existsSync(`public/tour/${s.id}.mp3`), s.id)
+  }
 })
