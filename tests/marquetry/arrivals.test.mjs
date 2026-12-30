@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { arrivalsOf, lasts, missed, tiles } from '../../src/marquetry/arrivals.ts'
+import { arrivalsOf, lasts, missed, partsOf, tiles } from '../../src/marquetry/arrivals.ts'
 
 const eye = new T.PerspectiveCamera(50, 1.6, 0.1, 500)
 eye.updateMatrixWorld()
@@ -13,11 +13,16 @@ function tileOf(x, y, z) {
   return Math.floor((at.y / 2 + 0.5) * tiles[1]) * tiles[0] + Math.floor((at.x / 2 + 0.5) * tiles[0])
 }
 
+/** Of each tile how much time is left, and how far off it may show. */
+const times = (shown) => shown?.filter((_, k) => !(k % 2))
+const fars = (shown) => shown?.filter((_, k) => k % 2)
+const farOf = (code) => (code === 255 ? 1e9 : 2 ** (code / 16) / 8)
+
 test('What has come is told where it shows, and nowhere else', () => {
   const arrivals = arrivalsOf()
   assert.equal(arrivals.show(clip, lens, 0), undefined)
   arrivals.mark(3, 1, -20, 0.5, 1000)
-  const now = arrivals.show(clip, lens, 1000)
+  const now = times(arrivals.show(clip, lens, 1000))
   // The whole ball, and its upper left is where the lowest row comes first.
   for (const [x, y] of [
     [3, 1],
@@ -34,7 +39,7 @@ test('What has come is told where it shows, and nowhere else', () => {
 test('It is over in its time, and what comes later has its own', () => {
   const arrivals = arrivalsOf()
   arrivals.mark(3, 1, -20, 0.5, 1000)
-  const share = (at, now) => (arrivals.show(clip, lens, now)?.[at] ?? 0) / 255
+  const share = (at, now) => (times(arrivals.show(clip, lens, now))?.[at] ?? 0) / 255
   const [first, second] = [tileOf(3, 1, -20), tileOf(-3, 1, -20)]
   assert.ok(Math.abs(share(first, 1000 + lasts / 2) - 0.5) < 0.01)
   arrivals.mark(-3, 1, -20, 0.5, 1000 + lasts / 2)
@@ -46,16 +51,79 @@ test('It is over in its time, and what comes later has its own', () => {
 test('What is behind the eye shows nowhere, and whoever stands in it has it all round', () => {
   const arrivals = arrivalsOf()
   arrivals.mark(0, 0, 20, 0.5, 0)
-  assert.ok(!arrivals.show(clip, lens, 0).some(Boolean))
+  assert.ok(!times(arrivals.show(clip, lens, 0)).some(Boolean))
   arrivals.mark(0, 0, 1, 3, 0)
-  assert.ok(arrivals.show(clip, lens, 0).every((v) => v === 255))
+  assert.ok(times(arrivals.show(clip, lens, 0)).every((v) => v === 255))
 })
 
 test('Light that comes may pass over anywhere, but only for an eye at rest', () => {
   const arrivals = arrivalsOf()
   arrivals.markAll(0)
   assert.equal(arrivals.show(clip, lens, 10), undefined)
-  assert.ok(arrivals.show(clip, lens, 0, true).every((v) => v === 255))
+  assert.ok(times(arrivals.show(clip, lens, 0, true)).every((v) => v === 255))
+})
+
+test('How far off it may show is told too, in the tiles beside it as well, and never too near', () => {
+  const arrivals = arrivalsOf()
+  arrivals.mark(3, 1, -20, 0.5, 0)
+  const far = fars(arrivals.show(clip, lens, 0)),
+    left = times(arrivals.show(clip, lens, 0))
+  const at = tileOf(3, 1, -20)
+  assert.ok(farOf(far[at]) >= 20.5 && farOf(far[at]) < 20.5 * 1.05, `${farOf(far[at])}`)
+  left.forEach((v, k) => {
+    const [i, j] = [k % tiles[0], Math.floor(k / tiles[0])]
+    let near = false
+    for (let y = -1; y <= 1; y++)
+      for (let x = -1; x <= 1; x++)
+        near ||= !!(i + x >= 0 && i + x < tiles[0] && left[(j + y) * tiles[0] + i + x])
+    assert.equal(!!far[k], near, `${i}, ${j}`)
+  })
+  // What ends before a hill leaves the hill alone, though it is all round the eye.
+  arrivals.mark(0, 0, 0, 5, 0)
+  assert.ok(farOf(fars(arrivals.show(clip, lens, 0))[0]) < 5.3)
+  arrivals.markAll(0)
+  assert.ok(fars(arrivals.show(clip, lens, 0, true)).every((v) => v === 255))
+})
+
+test('What is told comes in few rectangles that cover the picture once', () => {
+  const arrivals = arrivalsOf()
+  for (const at of [
+    [3, 1, -20, 0.5],
+    [-4, 2, -30, 2],
+    [-3, 1.5, -25, 1],
+  ])
+    arrivals.mark(...at, 0)
+  const shown = arrivals.show(clip, lens, 0),
+    parts = partsOf(shown)
+  const met = new Uint8Array(tiles[0] * tiles[1])
+  parts.forEach((all, comes) => {
+    for (const [x0, y0, x1, y1] of all)
+      for (let j = y0; j < y1; j++)
+        for (let i = x0; i < x1; i++) {
+          met[j * tiles[0] + i]++
+          assert.equal(+!!shown[2 * (j * tiles[0] + i) + 1], comes)
+        }
+  })
+  assert.ok(met.every((n) => n === 1))
+  assert.ok(parts[1].length <= 6 && parts[0].length < 20, `${parts.map((p) => p.length)}`)
+})
+
+test('A small change all round the eye is none, as nothing stands that close', () => {
+  const table = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+  const told = (error, closest) => {
+    let n = 0
+    missed(
+      [0, 0, 0, 5, error],
+      table,
+      { from: 0, step: 12, many: 1, most: 1 },
+      [0, 0, 1],
+      0.001,
+      () => n++,
+      closest,
+    )
+    return n
+  }
+  assert.deepEqual([told(0.0004, 0), told(0.0004, 0.5), told(0.0006, 0.5)], [1, 0, 1])
 })
 
 test('Of thousands of copies those are told that somebody would have seen change, and the others cost next to nothing', () => {
