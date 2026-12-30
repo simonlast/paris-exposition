@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
+import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -642,8 +643,8 @@ export type AroundUpdate = {
    * quick mirror. A finer one follows once they are there.
    */
   landing?: boolean
-  /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
-  full?: boolean
+  /** What is asked before something is drawn that could come later. Without it, all may come. */
+  allowance?: Allowance
   /**
    * Puts out all plants, seen from this point, and keeps what is ready for the visitor. A side of
    * the surroundings is seen from the pool, a mirror from the visitor's own image under the water.
@@ -718,8 +719,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   const whole = sides * parts
   const seat = new T.Vector3()
   let frame = 0,
-    // How many pictures a side has waited for shapes to be sent.
-    late = 0,
     // Whether somebody stands by a pool whose picture for the way is not whole yet.
     half = false
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
@@ -1117,13 +1116,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Draws the next strip, and puts all in their place once they are whole.
   function drawStrip(update: AroundUpdate, poor: boolean) {
-    const { jobs, strips, eye, ahead, pace } = coming!
+    const { jobs, strips, eye, ahead, pace } = coming!,
+      { allowance = freely } = update
     const strip = strips.find(({ target }) => !target)
     if (strip) {
-      if (++coming!.since < pace) return
+      if (++coming!.since < pace || !(poor || allowance.may())) return
       coming!.since = 0
       strip.target = mirrorTarget([strip], true)
-      drawMirror({ ...update, eye }, strip.target, strip)
+      allowance.run(() => drawMirror({ ...update, eye }, strip.target!, strip))
       strip.back = glass.projectionMatrixInverse.clone()
       if (strips.some(({ target }) => !target)) return
     }
@@ -1537,7 +1537,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
-      const { renderer, scene, eye, frustum, light, hidden, plant } = update,
+      const { renderer, scene, eye, frustum, light, hidden, plant, allowance = freely } = update,
         busy = update.busy || !!update.landing
       frame++
       const from = eye.position
@@ -1605,13 +1605,11 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           // the first step.
           const stands = rested >= patience
           half = stands
-          if (update.full && !stands && late < (away < 12 ? 3 : 12)) late++
-          else if (stands || frame % (away < 12 ? 2 : 3) === 0) {
-            late = 0
+          if (stands || (frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
-            drawSide(renderer, scene, slot, plant, turn, own.parts % parts)
+            allowance.run(() => drawSide(renderer, scene, slot, plant, turn, own.parts % parts))
             if (++own.parts === whole) drawMap(renderer, slot)
           }
           return true

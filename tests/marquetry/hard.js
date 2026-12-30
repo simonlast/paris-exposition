@@ -391,6 +391,48 @@ export const cases = {
     }
     return { 'at rest': await it.picture() }
   },
+  // Twenty windows, each with a camera of its own. Only so many cameras are known at a time, and each
+  // but the first begins with the draws that another one knows. To draw all of them the usual way for
+  // each would make one late picture after another.
+  async 'mirrors one after another'(plain, told) {
+    const it = await open(plain, { trees: 12, grass: 200, houses: 8 })
+    await it.ready
+    const { camera, scene } = it.world
+    const { renderer, joined } = it
+    look(camera, 0, 9, 0)
+    await it.rest()
+    const target = new T.WebGLRenderTarget(wide, high, { samples: 4 })
+    const usual = []
+    const pictures = {}
+    for (let k = 0; k < 20; k++) {
+      const eye = new T.PerspectiveCamera(50, wide / high, 0.1, 400)
+      eye.position.set(12 * Math.cos(k), 1.7 + ground(0, 9), 9 + 12 * Math.sin(k))
+      eye.rotation.y = 0.4 * k
+      let most = 0
+      for (let n = 0; n < (plain ? 1 : 8); n++) {
+        renderer.setRenderTarget(target)
+        renderer.clear()
+        joined?.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined?.done()
+        renderer.setRenderTarget(null)
+        const { usual = 0, repeated = 0 } = joined?.repeats(eye) ?? {}
+        most = Math.max(most, usual / (usual + repeated))
+        await it.turn()
+      }
+      usual.push(+most.toFixed(2))
+      if (k !== 3 && k !== 19) continue
+      const picture = new Uint8Array(4 * wide * high)
+      await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+      pictures['mirror ' + k] = Array.from(picture)
+    }
+    if (joined) {
+      Object.assign(told, { usual })
+      const late = usual.slice(1)
+      if (late.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
+    }
+    return pictures
+  },
   // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
   // only while something that it lacked comes, and mirrors don't wait for it.
   async 'a small map that stays'(plain, told) {
