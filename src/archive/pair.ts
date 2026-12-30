@@ -9,12 +9,7 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 // They share one zoom, so any detail can be compared.
 export function pair(
   canvas: HTMLCanvasElement,
-  {
-    changed,
-    enter,
-    close,
-    follow,
-  }: { changed: () => void; enter: () => void; close: () => void; follow: (id: string) => void },
+  { changed, close, follow }: { changed: () => void; close: () => void; follow: (id: string) => void },
 ) {
   const frame = el('frame'),
     photo = el<HTMLImageElement>('original')
@@ -155,7 +150,6 @@ export function pair(
     return comparisonViews[(comparisonViews.indexOf(match!) + by + n) % n]
   }
   el('closePair').onclick = close
-  el('fromHere').onclick = enter
   for (const pane of [frame, canvas]) {
     const at = (e: MouseEvent) => {
       const b = pane.getBoundingClientRect()

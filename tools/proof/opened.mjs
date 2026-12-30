@@ -184,6 +184,7 @@ try {
       })),
     ])
     await page.click('#closePair')
+    await page.click('#closePhoto')
   }
 } finally {
   await browser.close()
