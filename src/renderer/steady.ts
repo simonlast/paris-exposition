@@ -32,6 +32,34 @@ export const comers: {
   ask?: (eye: T.PerspectiveCamera, time: number) => Uint8Array<ArrayBuffer> | undefined
 } = {}
 
+/** The picture as a square for each of its tiles. */
+function quadsOf([wide, high]: readonly [number, number]) {
+  const at: number[] = [],
+    uv: number[] = [],
+    tile: number[] = [],
+    index: number[] = []
+  for (let j = 0; j < high; j++)
+    for (let i = 0; i < wide; i++) {
+      const n = tile.length / 2
+      for (const [x, y] of [
+        [i, j],
+        [i + 1, j],
+        [i, j + 1],
+        [i + 1, j + 1],
+      ]) {
+        at.push((2 * x) / wide - 1, (2 * y) / high - 1, 0)
+        uv.push(x / wide, y / high)
+        tile.push(i, j)
+      }
+      index.push(n, n + 1, n + 2, n + 2, n + 1, n + 3)
+    }
+  const squares = new T.BufferGeometry()
+  squares.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  squares.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  squares.setAttribute('tile', new T.Float32BufferAttribute(tile, 2))
+  return squares.setIndex(index)
+}
+
 // Leaves, blades of grass and window bars thinner than a pixel light up and go
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
@@ -67,8 +95,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     forth: { value: new T.Matrix4() },
     walks: { value: false },
   }
-  // What passes over costs every dot of a picture, whether anything has come or not. So that has a
-  // program of its own.
+  // To pass over costs half a millisecond for a whole picture, and while one walks something comes nearly always,
+  // but only here and there. So each program draws the tiles of the picture that are its own, and none is drawn twice.
   const [plain, passing] = [false, true].map(
     (comes) =>
       new T.ShaderMaterial({
@@ -76,7 +104,18 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
         defines: comes ? { COMES: 1 } : {},
         depthTest: false,
         depthWrite: false,
-        vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        vertexShader: `varying vec2 st;uniform highp sampler2D arrived;uniform float takes;attribute vec2 tile;
+   void main(){
+    // It fades out half a tile beyond where something has come.
+    float most=0.;ivec2 last=textureSize(arrived,0)-1;
+    if(takes>0.)for(int k=0;k<9;k++)most=max(most,texelFetch(arrived,clamp(ivec2(tile)+ivec2(k%3,k/3)-1,ivec2(0),last),0).r);
+#ifdef COMES
+    bool mine=most>0.;
+#else
+    bool mine=most<=0.;
+#endif
+    st=uv;gl_Position=mine?vec4(position.xy,0.,1.):vec4(2.,2.,0.,1.);
+   }`,
         fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
    uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
    ${squeezing}
@@ -99,7 +138,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    // A picture that was laid out larger is squeezed already, and holds the roots.
    vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
 #ifdef COMES
-   uniform sampler2D arrived;uniform highp sampler2D coarse,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
+   uniform highp sampler2D arrived,coarse,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
    // Whether what stood here in the last picture still stands, only elsewhere in this one: a post that one
    // walks past. Then it is no older state of what shows here now.
    bool walkedPast(vec2 u,float expected){
@@ -145,7 +184,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     // What the surroundings do not show was hidden or has moved, or it is what stood here until now.
     // That goes over evenly, in the time that is left for it.
 #ifdef COMES
-    float left=takes>0.?textureLod(arrived,st,0.).r:0.,over=step(.004,left);
+    float left=textureLod(arrived,st,0.).r,over=step(.004,left);
     if(over>0.&&walks&&walkedPast(u,was.z*told.z))over=0.;
 #endif
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
@@ -160,8 +199,10 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    }`,
       }),
   )
-  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), plain)
-  quad.frustumCulled = false
+  const quad = new T.Mesh(quadsOf(tiles), plain)
+  const some = new T.Mesh(quad.geometry, passing)
+  quad.add(some)
+  quad.frustumCulled = some.frustumCulled = false
   // Matched to the same view drawn sixteen times finer.
   const sharpen = 0.7
   const screen = new T.OrthographicCamera()
@@ -241,7 +282,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       if (known && (eases || comes))
         queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
       // The first picture after a cut takes that one as well, so that it is made before anything comes.
-      quad.material = comes || !known ? passing : plain
+      some.visible = !!comes || !known
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
