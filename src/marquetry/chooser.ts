@@ -2557,7 +2557,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let wants: Wants = { above: none(), floor: 1, around: none() }
   // Whether an answer is on its way.
   let reading = false
-  const says = (what: string) => heard < 3 && probe?.mark?.(`answer ${heard}, picture ${frame}: ${what}`)
+  const says = (what: string) =>
+    heard < 3 &&
+    (probe as { mark?: (what: string) => void })?.mark?.(`answer ${heard}, picture ${frame}: ${what}`)
   function remember(encoder: GPUCommandEncoder) {
     says('asked')
     asked = frame
