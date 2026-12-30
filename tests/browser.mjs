@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
-import { comparisonViews, departure, photoPath } from '../src/archive/matches.ts'
+import { comparisonViews, departure, findMatch, photoPath } from '../src/archive/matches.ts'
 import { walkable } from '../src/world/model.ts'
 import { publishedSite, revision, sceneFile } from '../tools/site.mjs'
 import { address } from './address.mjs'
@@ -530,8 +530,36 @@ async function exercise(mobile, part = 'all') {
     await sourced('#lightbox .credit a', single)
     await shot('photograph')
     await click('#closePhoto')
-    // One with a camera opens straight into the comparison.
+    // The tour hardly covers the fair, and its text waits to be asked for.
+    await click('#tourBtn')
+    await page.waitForSelector('#tour')
+    const strip = await page.locator('#tour').boundingBox()
+    assert.ok(strip.height < 90 && strip.x >= 0 && strip.x + strip.width <= page.viewportSize().width)
+    assert.ok(await page.isHidden('#tourText'))
+    await click('#tourRead')
+    assert.ok(await page.isVisible('#tourText'))
+    await click('#tourNext')
+    await page.waitForFunction(() => /melnikov/i.test(document.querySelector('#tourText').textContent))
+    await click('#endTour')
+    await page.waitForSelector('#tour', { state: 'detached' })
+    await click('#archiveBtn')
+    // Behind one with a camera stands the fair. Its corner turns up, its back tells more, and one steps in.
     await click('.tile[data-photo="A45530"]')
+    await page.waitForSelector('#lightbox.live')
+    if (quick) await page.waitForSelector('#lightbox.curling')
+    await sourced('#lightbox .credit a', 'A45530')
+    assert.match(await address(page), /archive&card=A45530/)
+    await click('#turnPhoto')
+    await page.waitForSelector('#lightbox.turned #cardBack')
+    await click('#goPhoto')
+    await page.waitForSelector('#lightbox', { state: 'hidden' })
+    const inside = await pose()
+    const spot = departure(findMatch('A45530'), 1).view
+    assert.ok(Math.hypot(inside.x - spot.x, inside.z - spot.z) < 0.01, 'inside the photograph')
+    assert.ok(Math.abs(inside.pitch - spot.pitch) < 0.01, 'level again')
+    await click('#archiveBtn')
+    await click('.tile[data-photo="A45530"]')
+    await click('#comparePhoto')
     await page.waitForSelector('#pair[data-photo="A45530"]')
     const start = comparisonViews.findIndex((m) => m.id === 'A45530')
     for (const m of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
@@ -664,6 +692,7 @@ async function exercise(mobile, part = 'all') {
     await click('#archiveBtn')
     await page.waitForSelector('.tile')
     await click('.tile >> nth=0')
+    await click('#comparePhoto')
     await page.waitForSelector('#pair:not([hidden])')
     await click('#closePair')
     assert.ok(await page.isVisible('#archive'))

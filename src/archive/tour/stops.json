@@ -1,0 +1,161 @@
+[
+  {
+    "id": "gate",
+    "title": "The gate that wasn’t",
+    "view": {
+      "x": 0.4,
+      "z": -220,
+      "y": 1.62,
+      "yaw": 180,
+      "pitch": 6
+    },
+    "photos": ["A46137S", "A46338S", "696"],
+    "text": [
+      "This gate is plaster, painted to pass for granite, iron and bronze.",
+      "Its architects, Henri Favier and André Ventre, drew sixteen pylons of polished granite. They wanted iron grilles between them, and bronze bowls on top, spilling over with glass that glowed at night. The official report calls what you’re looking at a full-size model (which is honest, for a front door).",
+      "Have a look at the grilles, with the same little fountain over and over. They were designed as strips of rolled iron, cut and bent by machine. The architects had a point to prove: with a clever person in charge, a machine could make something as beautiful as a hand could, and for less money.",
+      "The President opened the fair on the twenty-eighth of April 1925, in front of four thousand guests. It gave Art Deco its name, eventually. The label only stuck in the nineteen-sixties."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Cité de l’architecture",
+        "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/web_v2_paris1925.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "soviet",
+    "title": "A staircase through a glass box",
+    "photos": ["A45540S", "CNAM-II-94", "RP-F-2012-96-158"],
+    "text": [
+      "Konstantin Melnikov had a whole country to represent and a very small budget. So he built in wood and glass. The official report calls it a glazed box.",
+      "Then he ran a staircase straight through it, corner to corner, so you could look down into the rooms as you climbed.",
+      "Now look up at the boards over the stairs. They slant in opposite directions, which was supposed to let the air in and keep the rain out, whichever way it blew.",
+      "The report reads like it was written by someone who’d got wet (my guess). The stairs were hard going, it says, and the boards only partly worked. Then it gives Melnikov his due: he’d set out to build a cheap, temporary shop window that would catch people’s eye and hold it, and he’d done it.",
+      "The report calls him a very young artist. He’d already designed a sarcophagus for Lenin."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"]
+    ]
+  },
+  {
+    "id": "esprit",
+    "title": "The house with a tree in it",
+    "photos": ["CNAM-II-65"],
+    "text": [
+      "Le Corbusier turned up at a fair for decorative art with a programme of his own. It was, he wrote, to deny decorative art.",
+      "He and his cousin Pierre Jeanneret built one home out of an imaginary block of about a hundred, all identical, stacked five storeys high. Their plot had a tree on it, and they weren’t allowed to touch it. So they left a hole in the terrace ceiling and let the tree stick out of the top.",
+      "The organisers were scandalised, and put up a fence to hide part of the house. Le Corbusier appealed to the Ministry of Fine Arts, and the ministry had the fence torn down.",
+      "The house opened on the eighteenth of July, eighty-one days after the fair did. It was knocked down in 1926. If you’d like to walk through it now, there’s a copy in Bologna, built in 1977 (I don’t know about the tree)."
+    ],
+    "sources": [
+      [
+        "Fondation Le Corbusier",
+        "https://www.fondationlecorbusier.fr/en/work-architecture/achievements-esprit-nouveau-pavilion-paris-france-1924-1925/"
+      ],
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"]
+    ]
+  },
+  {
+    "id": "bridge",
+    "title": "A bridge full of shops",
+    "photos": ["A45530", "CH-Simultane", "A47154"],
+    "text": [
+      "The planners had a worry. In the full summer sun, would anyone bother to cross the river? So they bolted a shopping street onto the bridge.",
+      "The official report compares it to the Rialto in Venice (which is generous, for plaster). The visitors’ guide counted forty-four shops, each four or five metres wide, and forty-eight pylons, each eleven metres tall. Maurice Dufrène designed the street.",
+      "The front gate is plaster pretending to be granite. Dufrène let his plaster look like plaster, and the report gives him credit for owning up.",
+      "One of the shops belonged to Sonia Delaunay, the painter, and Jacques Heim, the furrier. They sold coats, scarves and bags in big, bright patterns. Some of them look like her paintings with sleeves sewn on."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Camille Napolitano, École des chartes",
+        "https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-02-2026.pdf"
+      ],
+      [
+        "Musée des Tissus, Lyon",
+        "https://museedestissus.fr/pret/227:pret-musee-des-tissus-exposition-les-tissus-simultanes-sonia-delaunay"
+      ]
+    ]
+  },
+  {
+    "id": "barges",
+    "title": "Three barges and a joke",
+    "view": {
+      "x": -19.4,
+      "z": 35.75,
+      "y": 1.62,
+      "yaw": -114.5,
+      "pitch": -4
+    },
+    "photos": ["A45420S", "A47104S"],
+    "text": [
+      "These three barges belong to Paul Poiret, one of the most famous dressmakers in Paris. They’re called Amours, Délices and Orgues: loves, delights and organs.",
+      "It’s a grammar joke. In French, all three words are masculine when there’s one of them, and feminine when there are several. (It’s funnier if you’ve had to learn it.)",
+      "Amours showed his interiors, Orgues had the fashion, and Délices did perfume and dinner. He paid for all of it himself, a year after selling his own fashion house.",
+      "It didn’t go well. Late in 1925 he sold a hundred and ten pieces from his art collection, including works by friends like Derain and Dufy.",
+      "In his memoirs he put it down as a colossal failure, and he blamed the crowd. The most he ever saw, he wrote, was a flood of concierges and workpeople between nine and eleven at night, who liked lights and noise. (They sound like good company.)"
+    ],
+    "sources": [
+      ["Apollo, September 2025", "https://apollo-magazine.com/?p=1030337"],
+      ["Académie française", "https://www.academie-francaise.fr/questions-de-langue"]
+    ]
+  },
+  {
+    "id": "primavera",
+    "title": "A roof drawn by the rules",
+    "photos": ["A47102S"],
+    "text": [
+      "This cone belongs to a department store, the Printemps, and its shape comes straight out of the rulebook.",
+      "Nothing here was allowed to spoil the view of the great dome of the Invalides. So every building had to fit under an invisible line: five metres straight up, then leaning in at forty-five degrees. The architect, Henri Sauvage, didn’t want to lose an inch, so he poured his concrete roof exactly along the line.",
+      "The official report calls it a hut (a very rich one, it adds). Those pebbles in the roof are moulded glass, and they lit up at night. Inside stood some impressive columns, which were hollow and held up nothing at all.",
+      "The columns that matter are under your feet. There’s a railway station down there, and the whole weight of this pavilion rests on four of its cast-iron columns."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Camille Napolitano, École des chartes",
+        "https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-02-2026.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "collector",
+    "title": "The man who didn’t exist",
+    "photos": ["A45494", "A46723S", "A45579S"],
+    "text": [
+      "This is the house of a rich collector. He had silver-grey damask in his oval drawing room, a bedroom in amboyna and Macassar ebony, and an armchair covered in fur. He also didn’t exist.",
+      "Jacques-Émile Ruhlmann made him up. Ruhlmann’s company was six years old and he wasn’t very well known yet, so he used the fair to show off everything he could do in one go. He roped in the architect Pierre Patout, and nearly forty artists and craftsmen.",
+      "Out in front is Diana, with a buck at her feet and a nymph on either side. Alfred Janniot carved them in limestone, two metres twenty tall, and coloured their hair.",
+      "They outlived the house. Calouste Gulbenkian bought them on the twentieth of January 1939 for his estate in Normandy, where they were never put up. They’re in Lisbon now, in his museum."
+    ],
+    "sources": [
+      [
+        "L’Histoire par l’image",
+        "https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann"
+      ],
+      ["Gulbenkian Museum", "https://gulbenkian.pt/museu/en/works/spring-homage-to-jean-goujon/"]
+    ]
+  },
+  {
+    "id": "fountain",
+    "title": "Meet me at the fountain",
+    "photos": ["A45486"],
+    "text": [
+      "If you got lost at the fair, this was the place to be found. This is René Lalique’s fountain, fifteen metres tall covered in glass, and called The Springs of France.",
+      "A hundred and twenty-eight little glass women stand on it, eight to a tier. At night it was lit from inside, and the jets of water looked like long spiders’ webs.",
+      "One critic saw a bottle rack for a pharmacy. Another saw tiny caryatids standing on the slices of a giant banana (and now you will too).",
+      "The fair closed on the eighth of November, after nearly sixteen million visitors. Lalique offered the city his fountain, and the city turned it down: it couldn’t stay here alone, facing the austere Invalides.",
+      "So he took back his little women, set each on a wooden base, and gave her a name. One of them lives in a museum in Liège. She’s called Melite, and she’s holding a fish."
+    ],
+    "sources": [
+      ["Grand Curtius, Liège", "https://www.grandcurtius.be/en/node/166"],
+      ["Musée Lalique", "https://www.musee-lalique.com/en/?p=14470"],
+      [
+        "Cité de l’architecture",
+        "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/web_v2_paris1925.pdf"
+      ]
+    ]
+  }
+]
