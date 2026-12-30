@@ -82,6 +82,8 @@ const leap = 0.1
 
 // A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
 const plainly = 2
+// Nothing one looks at stands closer to the eye, in metres. Many balls are all round it, however little they change.
+const closest = 0.5
 // After a leap thousands come at once. So many are told, and so many copies are looked at.
 const mostLanded = 4096
 const mostLooks = 20000
@@ -2755,13 +2757,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           if (looks <= 0) return
           looks -= place.many
           const block = place.travels ? copies.holds(place.from) : undefined
-          if (!place.travels) missed(ball, table, place, eye, plainly * slope, tell)
+          if (!place.travels) missed(ball, table, place, eye, plainly * slope, tell, closest * metre)
           else if (block) {
             const from = 16 * (place.from - block.at)
             let most = 0
             for (let i = 0; i < place.many; i++) most = Math.max(most, block.real[from + 16 * i + 12])
             const now = { ...place, from, step: 16, most, sized: true }
-            missed(ball, block.real, now, eye, plainly * slope, tell)
+            missed(ball, block.real, now, eye, plainly * slope, tell, closest * metre)
           }
         }
       }
