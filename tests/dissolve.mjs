@@ -64,6 +64,21 @@ try {
           ...wall.bare.map((v) => v - 0.66),
         )
         ok(ghost < 0.03, `${name}: the post leaves nothing behind it, ${ghost.toFixed(3)}`)
+        // Something comes where stems stand that every fourth dot misses. They left a row of themselves.
+        const [stems, plain] = [
+          await run({ reach: { z: -12, wide: 9 }, turns: false }),
+          await run({ reach: { z: -12, wide: 9 }, turns: false, told: false }),
+        ]
+        // A dot to each side is the stem itself, as it stood between two dots.
+        const echo = Math.max(
+          ...stems.beside.flatMap((row, n) =>
+            row.map((v, i) => v - Math.max(...plain.beside[n].slice(Math.max(0, i - 2), i + 3))),
+          ),
+        )
+        if (process.argv.includes('--each'))
+          for (const { beside } of [stems, plain])
+            console.log(beside[8].map((v) => Math.round(10 * v)).join(''))
+        ok(echo < 0.12, `${name}: nor does a stem, ${echo.toFixed(3)}`)
       }
     }
 } finally {

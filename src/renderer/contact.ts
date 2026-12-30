@@ -226,17 +226,13 @@ export function contactPass() {
   })
   // Every fourth depth in metres. Wide samples land far apart, and reading
   // them from the full buffer misses the cache of a tile-based card.
-  // Those of the last picture tell what stood where (steady.ts).
-  const coarse = [0, 1].map(
-    () =>
-      new T.WebGLRenderTarget(1, 1, {
-        format: T.RedFormat,
-        type: T.FloatType,
-        minFilter: T.NearestFilter,
-        magFilter: T.NearestFilter,
-        depthBuffer: false,
-      }),
-  )
+  const coarse = new T.WebGLRenderTarget(1, 1, {
+    format: T.RedFormat,
+    type: T.FloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
   // Contact, and one over the depth to tell faces apart when it is smoothed.
   const shade = new T.WebGLRenderTarget(1, 1, {
     format: T.RGFormat,
@@ -245,12 +241,16 @@ export function contactPass() {
     magFilter: T.NearestFilter,
     depthBuffer: false,
   })
-  const calm = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
+  // That of the last picture tells what stood where (steady.ts).
+  const calm = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        type: T.HalfFloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
   // Light spread so widely needs only one dot in eight, each way.
   const veil = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
   // One texel remembers how far the eye has opened. Two take turns.
@@ -284,10 +284,10 @@ export function contactPass() {
     // Seconds since the last frame. Below zero the eye settles at once.
     lapse: { value: -1 },
     shade: { value: shade.texture },
-    calm: { value: calm.texture },
+    calm: { value: calm[0].texture },
     veil: { value: veil.texture },
-    coarse: { value: coarse[0].texture },
-    stood: { value: coarse[1].texture },
+    coarse: { value: coarse.texture },
+    stood: { value: calm[1].texture },
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
@@ -854,18 +854,18 @@ export function contactPass() {
     }
     probe?.begin('contact', gl)
     if (strength > 0) {
-      coarse.reverse()
-      coarse[0].setSize(Math.ceil(width / 4), Math.ceil(height / 4))
-      uniforms.coarse.value = coarse[0].texture
-      uniforms.stood.value = coarse[1].texture
-      renderer.setRenderTarget(coarse[0])
+      coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+      renderer.setRenderTarget(coarse)
       renderer.render(reduce, screen)
       shade.setSize(width, height)
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
     }
-    calm.setSize(width, height)
-    renderer.setRenderTarget(calm)
+    calm.reverse()
+    calm[0].setSize(width, height)
+    uniforms.calm.value = calm[0].texture
+    uniforms.stood.value = calm[1].texture
+    renderer.setRenderTarget(calm[0])
     renderer.render(settle, screen)
     veil.setSize(Math.ceil(width / 8), Math.ceil(height / 8))
     renderer.setRenderTarget(veil)
