@@ -6,20 +6,23 @@ import { keepLooks } from '../src/renderer/looks.ts'
 
 test('Plants keep what makes them look like themselves', () => {
   const scene = new T.Scene()
-  const add = (name, called, radius, everywhere) => {
-    const mesh = new T.Mesh(new T.SphereGeometry(radius), new T.MeshStandardMaterial({ name }))
-    mesh.name = called
-    if (everywhere) mesh.geometry.userData.everywhere = everywhere
+  const add = (radius, { loose, ...says } = {}) => {
+    const mesh = new T.Mesh(new T.SphereGeometry(radius), new T.MeshStandardMaterial())
+    Object.assign(mesh.geometry.userData, says)
+    mesh.material.userData.loose = loose
     scene.add(mesh)
     return () => mesh.geometry.userData.everywhere
   }
-  const bamboo = add('Garden', 'Bedding · bamboo · distant', 2.5),
-    near = add('Garden', 'Bedding · ivy · fine', 0.5),
-    wall = add('cours-stone', 'Japan · stone', 8),
-    told = add('Garden', 'Bedding · box · far', 2, { later: 0.5 })
+  const mass = { by: 'data', at: 2 }
+  const bamboo = add(1.88, { massed: mass }),
+    near = add(0.5, { massed: mass }),
+    wall = add(8),
+    palm = add(1.5, { loose: true }),
+    told = add(2, { massed: mass, everywhere: { later: 0.5 } })
   keepLooks(scene)
   assert.equal(wall(), undefined)
   assert.equal(told().later, 0.5, 'who says so already is left alone')
+  assert.equal(palm().later, 0.2)
   // Its coarsest step is off by 18 cm, no more than that is.
   const steps = [0, 0, 0, 2.5, 0.18, 0, 0, 0, 1, 0.08]
   assert.ok(laterOf(bamboo(), { steps }) < 0.18)
