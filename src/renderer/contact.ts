@@ -773,6 +773,9 @@ export function contactPass() {
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
     // With how many dots the scene is drawn for one of the picture's, along each side.
     across = 1,
+    // Whether this picture goes to the card in parts, as many as it takes turns of the screen, and is kept
+    // with its depth to be moved (marquetry/beats.ts).
+    parted?: { parts: number; keep(depth: T.Texture): void },
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -827,7 +830,15 @@ export function contactPass() {
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     drawGrain(fewer)
+    const parting = parted && (gl.getExtension('MARQUETRY_card') as Card)
+    // To find out what shows is one part, with all mirrors and shadows. The other is the picture itself, or
+    // two with what is made of its dots.
+    parting?.submit()
+    parting?.apart(true)
     renderStatic(renderer, scene, camera)
+    parting?.submit()
+    parting?.apart(false)
+    if (parting && parted!.parts > 2) parting.way.part()
     drawGrain(1)
     probe?.end()
     if (plate) {
@@ -914,6 +925,7 @@ export function contactPass() {
       renderer.render(quad, screen)
       if (straight) card!.straight(false)
     }
+    parted?.keep(target.depthTexture!)
     probe?.end()
   }
 }

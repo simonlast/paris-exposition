@@ -43,21 +43,24 @@ const beside = (a, b) => ({
     Math.max(
       ...a.pictures.map((all, i) => all.filter((v, k) => Math.abs(v - b.pictures[i][k]) > 4).length),
     ) / a.pictures[0].length,
+  // What was taken in by the end of the way, for what stood there and for what lay ahead.
+  taken: b.told.at(-1)[1] / a.told.at(-1)[1] - 1,
 })
 try {
   const one = await draw(1, 1)
   const large = await draw(larger, larger)
   const untold = await draw(larger, 1)
   const [same, other] = [beside(one, large), beside(one, untold)]
-  const say = ({ choices, dots }) =>
-    `${choices} of ${one.rests} choices at rest differ, and ${(100 * dots).toFixed(2)} % of the dots`
+  const say = ({ choices, dots, taken }) =>
+    `${choices} of ${one.rests} choices at rest differ, and ${(100 * dots).toFixed(2)} % of the dots. Taken in: ${(100 * taken).toFixed(1)} %`
   console.log(`${larger} times larger: ${say(same)}`)
   console.log(`The same without a word about it: ${say(other)}`)
   // Two walks of the same size differ by 0.05 % of the dots.
-  if (same.choices || same.dots > 0.002) failed++
+  if (same.choices || same.dots > 0.002 || Math.abs(same.taken) > 0.02) failed++
   if (one.wrong.length || large.wrong.length) failed++
-  // Or this would say nothing.
-  if (other.dots < 0.004) failed++
+  // Or this would say nothing. Untold, each step is a leap there, and nothing is asked for ahead. The dots
+  // hardly tell, as what is missing comes within some pictures.
+  if (Math.abs(other.taken) < 0.05) failed++
 } finally {
   await browser.close()
   await server.close()

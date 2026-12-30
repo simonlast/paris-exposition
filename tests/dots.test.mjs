@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
+import { drawnAt, paceOf, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
 test('a MacBook gets all of its dots at rest, and a third of them in motion', () => {
@@ -178,4 +178,60 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
       0,
     )
   }
+})
+
+test('a card that falls behind gets two turns for a picture before it gets fewer dots', () => {
+  // `cost` is how many milliseconds a picture takes the card with the dots of a stage.
+  const walk = (cost, { can = true, metres = 400 } = {}) => {
+    const pace = paceOf(() => can)
+    const seen = []
+    let now = 0
+    for (let x = 0; x < metres; x += 10) {
+      pace.setsOff(1512, 982, 2, now, { x, z: 0 })
+      for (let i = 0; i < 100; i++) {
+        const every = pace.every()
+        // It comes with a turn of the screen, and never sooner than it was begun.
+        const ms = 16.7 * Math.max(every, Math.ceil(cost(pace.stage()) / 16.7))
+        now += ms
+        pace.took(ms, every, now, { x: x + 0.05 * i, z: 0 })
+        seen.push(`${every}, ${pace.stage()}`)
+      }
+    }
+    const last = seen.slice(-1000)
+    const most = [...new Set(last)].sort(
+      (a, b) => last.filter((v) => v === b).length - last.filter((v) => v === a).length,
+    )
+    return { most: most[0], changes: last.filter((v, i) => i && v !== last[i - 1]).length }
+  }
+  const laptop = walk((stage) => [22, 28, 32, 40][stage])
+  assert.equal(laptop.most, '2, 2', 'two turns, and more dots than before')
+  assert.ok(laptop.changes <= 6, `it stays there, ${laptop.changes} changes`)
+  assert.equal(
+    walk((stage) => [26, 38, 44, 60][stage]).most,
+    '2, 0',
+    'fewer dots where that is not enough',
+  )
+  assert.equal(walk((stage) => [9, 13, 18, 24][stage]).most, '1, 1', 'a quick card draws at every turn')
+  assert.equal(
+    walk((stage) => [14, 28, 32, 40][stage], { can: false }).most,
+    '1, 0',
+    'as before without it',
+  )
+})
+test('after a slow stretch a picture is drawn at every turn again', () => {
+  const pace = paceOf(() => true)
+  let now = 0
+  const walk = (x, slow) => {
+    pace.setsOff(1512, 982, 2, now, { x, z: 0 })
+    for (let i = 0; i < 100; i++) {
+      const every = pace.every()
+      const ms = 16.7 * Math.max(every, slow ? 2 : 1)
+      now += ms
+      pace.took(ms, every, now, { x: x + 0.05 * i, z: 0 })
+    }
+  }
+  for (let x = 0; x < 100; x += 10) walk(x, true)
+  assert.equal(pace.every(), 2)
+  for (let x = 100; x < 400; x += 10) walk(x, false)
+  assert.equal(pace.every(), 1)
 })

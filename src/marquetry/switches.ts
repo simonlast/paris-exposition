@@ -78,6 +78,11 @@ export interface Switches {
   listsFrom?: number
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
+  /**
+   * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
+   * moved in between (beats.ts), with 1 or without it none is, and with 0 the page finds out by itself where that is needed. Can change any time.
+   */
+  every?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).

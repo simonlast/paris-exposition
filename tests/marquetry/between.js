@@ -1,0 +1,260 @@
+// A garden that every turn of the screen shows anew, drawn for each turn or only for every second or third
+// and moved in between (src/marquetry/between.ts). For tests/marquetry/between.mjs.
+import * as T from 'three'
+import { betweenOn } from '/src/marquetry/between.ts'
+import { beatsOn, foreseen, middleOf, told } from '/src/marquetry/beats.ts'
+import { openWebGPU } from '/src/marquetry/webgpu.ts'
+
+/** What moving gets wrong first: thin bars, leaves, posts close by with much behind them, and water. */
+function garden() {
+  const scene = new T.Scene()
+  scene.background = new T.Color(0.55, 0.7, 0.9)
+  const sun = new T.DirectionalLight(0xfff0dd, 3)
+  sun.position.set(4, 7, 3)
+  scene.add(new T.HemisphereLight(0xcfe0ff, 0x605040, 1.6), sun)
+  let seed = 1
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const plain = (color, more) => new T.MeshStandardMaterial({ color, ...more })
+  const put = (shape, finish, x, y, z) => {
+    const mesh = new T.Mesh(shape, finish)
+    mesh.position.set(x, y, z)
+    scene.add(mesh)
+    return mesh
+  }
+  const box = (w, h, d, x, y, z, color) => put(new T.BoxGeometry(w, h, d), plain(color), x, y, z)
+  // Gravel, so that anything soft or swimming shows.
+  const size = 512,
+    grain = new Uint8Array(4 * size * size).fill(255)
+  for (let i = 0; i < grain.length; i += 4) grain.fill(130 + 100 * chance(), i, i + 3)
+  const gravel = new T.DataTexture(grain, size, size)
+  Object.assign(gravel, {
+    ...{ wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, colorSpace: T.SRGBColorSpace },
+    ...{ minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter },
+    ...{ generateMipmaps: true, anisotropy: 8, needsUpdate: true },
+  })
+  gravel.repeat.set(20, 20)
+  put(new T.PlaneGeometry(120, 120), plain(0xd8c8a8, { map: gravel }), 0, 0, 0).rotation.x = -Math.PI / 2
+  box(40, 12, 1, 0, 6, -26, 0xe8dcc4)
+  for (let i = -9; i < 10; i++) {
+    box(0.5, 11, 0.4, i * 2.1, 5.5, -25.3, 0xf5ecd8)
+    for (let k = 0; k < 3; k++) box(1, 1.9, 0.1, i * 2.1 + 1.05, 2 + k * 3.4, -25.45, 0x30404a)
+  }
+  for (let i = 0; i < 9; i++) {
+    const [x, z] = [((i % 3) - 1) * 2.2 + 0.4, -1.5 - Math.floor(i / 3) * 3]
+    put(new T.CylinderGeometry(0.09, 0.11, 1.75, 24), plain(0x7a4a2a), x, 0.87, z)
+    put(new T.SphereGeometry(0.16, 24, 16), plain(0xc9a13a), x, 1.85, z)
+  }
+  const at = new T.Matrix4()
+  const many = (shape, finish, count, place) => {
+    const mesh = new T.InstancedMesh(shape, finish, count)
+    for (let i = 0; i < count; i++) mesh.setMatrixAt(i, place(i))
+    mesh.frustumCulled = false
+    scene.add(mesh)
+    return mesh
+  }
+  many(new T.CylinderGeometry(0.009, 0.009, 1, 6), plain(0x202522), 180, (i) =>
+    at.makeTranslation(-9 + i * 0.1, 0.5, -4.2),
+  )
+  for (const y of [0.1, 1]) box(18, 0.03, 0.03, 0, y, -4.2, 0x202522)
+  const crowns = [
+    [-5, 2.6, -7, 1.4],
+    [-1.2, 3, -10, 1.8],
+    [3.2, 2.4, -6.5, 1.3],
+    [6, 3, -9, 1.6],
+    [1, 0.45, -3.2, 0.4],
+  ]
+  const turn = new T.Quaternion(),
+    one = new T.Vector3(1, 1, 1)
+  many(new T.CircleGeometry(0.05, 5), plain(0x5f8f3a, { side: T.DoubleSide }), 14000, (i) => {
+    const [x, y, z, r] = crowns[i % 5]
+    const off = new T.Vector3()
+    do off.set(...[0, 0, 0].map(() => chance() * 2 - 1))
+    while (off.length() > 1)
+    turn.setFromEuler(new T.Euler(...[0, 0, 0].map(() => 6 * chance())))
+    return at.compose(new T.Vector3(x, y, z).addScaledVector(off, r), turn, one)
+  })
+  for (const [x, , z, r] of crowns) if (r > 1) box(0.16, 2.6, 0.16, x, 1.3, z, 0x4a3526)
+  const drops = Array.from({ length: 2500 }, () => [chance(), chance() * 6.28, chance()])
+  const water = many(new T.SphereGeometry(0.018, 6, 4), plain(0xffffff), drops.length, () => at)
+  return {
+    scene,
+    pours(seconds) {
+      drops.forEach(([from, way, wide], i) => {
+        const u = ((seconds / 1.3 + from) % 1) * 1.3,
+          r = (0.35 + 0.25 * wide) * u
+        const high = 0.3 + 4.6 * (0.8 + 0.2 * wide) * u - 4.9 * u * u
+        at.makeTranslation(-2.6 + Math.cos(way) * r, high, -5.6 + Math.sin(way) * r)
+        water.setMatrixAt(i, at)
+      })
+      water.instanceMatrix.needsUpdate = true
+    },
+  }
+}
+
+const stop = 0.4
+/** Where one is and looks after so many seconds: x, z and the turn. */
+export const ways = {
+  sideways: (t) => [1.45 * t - 1, 3, 0],
+  quick: (t) => [4 * t - 1.5, 3, 0],
+  forward: (t) => [0.9, 4 - 4 * t, 0],
+  turning: (t) => [0, 2.5, 2.1 * t - 0.8],
+  // Sets off, stops and turns back, so what was foreseen is wrong.
+  // Stops, and has all dots of the screen from then on.
+  stops: (t) => [2 * Math.min(t, stop) - 1, 2.5, 1.2 * Math.min(t, stop)],
+  astray: (t) => [Math.sin(5 * t) - 0.3, 2.5, 0.5 * Math.sin(7 * t)],
+}
+
+/** How far from the edge the dots are that count. What is nearer is drawn, but nobody sees it. */
+const margin = 0.02
+
+export async function open(wide, high) {
+  const canvas = document.createElement('canvas')
+  const over = await openWebGPU(canvas, { show: false })
+  await over.prepared
+  const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
+  renderer.setSize(wide, high, false)
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  const { scene, pours } = garden()
+  const eye = new T.PerspectiveCamera(55, wide / high, 0.1, 200)
+  const drawn = new T.WebGLRenderTarget(wide, high, {
+    samples: 4,
+    depthTexture: new T.DepthTexture(wide, high),
+  })
+  const film = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { drawn: { value: drawn.texture } },
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform sampler2D drawn;void main(){
+        vec3 c=texture(drawn,gl_FragCoord.xy/vec2(${wide},${high})).rgb;
+        gl_FragColor=vec4(pow(c/(.6+c),vec3(1./2.2)),1.);}`,
+      ...{ depthTest: false, depthWrite: false },
+    }),
+  )
+  film.frustumCulled = false
+  const card = over.gl.getExtension('MARQUETRY_card')
+  const { device, way } = card
+  const shown = device.createTexture({
+    size: [wide, high],
+    format: 'bgra8unorm',
+    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+  })
+  const between = betweenOn({ ...card, page: { next: () => shown, format: 'bgra8unorm' } })
+  card.withholds(true)
+  const stands = (place) => {
+    const [x, z, turn] = place
+    eye.position.set(x, 1.62, z)
+    eye.rotation.set(-0.06, -turn, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    return new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).elements
+  }
+  function draw(name, place, seconds, parts) {
+    const projection = stands(place)
+    pours(seconds)
+    const dots = name === 'stops' && seconds < stop ? 0.75 : 1
+    drawn.setSize(wide * dots, high * dots)
+    renderer.setRenderTarget(drawn)
+    renderer.render(scene, eye)
+    card.submit()
+    if (parts > 1) way.part()
+    renderer.setRenderTarget(null)
+    renderer.render(film, eye)
+    between.keep({
+      colour: card.sheet(),
+      depth: card.textureOf(renderer.properties.get(drawn.depthTexture).__webglTexture),
+      projection,
+    })
+    card.submit()
+  }
+  const line = Math.ceil((4 * wide) / 256) * 256
+  /** What is on the page now, past all that waits. */
+  async function read() {
+    const back = device.createBuffer({ size: line * high, usage: 9 })
+    const to = device.createCommandEncoder()
+    to.copyTextureToBuffer({ texture: shown }, { buffer: back, bytesPerRow: line }, [wide, high])
+    way.now.submit([to.finish()])
+    // Its answer must not wait either.
+    await GPUBuffer.prototype.mapAsync.call(back, GPUMapMode.READ)
+    const all = new Uint8Array(back.getMappedRange())
+    const rows = new Uint8Array(4 * wide * high)
+    for (let y = 0; y < high; y++) rows.set(all.subarray(y * line, y * line + 4 * wide), 4 * wide * y)
+    back.unmap()
+    back.destroy()
+    return rows
+  }
+  const from = 0.3
+  /**
+   * So many turns of the screen. A new picture is begun every so many, for the eye that is foreseen for the
+   * middle of the time it is shown, and handed over in as many parts. `held` shows it unmoved.
+   */
+  async function run(name, turns, every, held = false) {
+    const at = (k) => ways[name](from + k / 60)
+    // What comes after a turn is on its way to the screen.
+    let after
+    const beats = beatsOn(way, between, (go) => (after = go))
+    beats.stop()
+    const pictures = []
+    let projection
+    for (let k = -3 * every; k < turns; k++) {
+      const by = every > 1 ? middleOf(every) : 0
+      const was = Array.from({ length: told + 1 }, (_, n) => at(k - told + n))
+      const next = at(k).map((_, i) =>
+        foreseen(
+          was.map((v) => v[i]),
+          by,
+        ),
+      )
+      after = undefined
+      const left = stands(at(k))
+      beats.turn(held ? (projection ?? left) : left, {
+        whole: every === 1 || k === -3 * every,
+        draw: beats.free()
+          ? () => {
+              draw(name, next, from + (k + by) / 60, every)
+              if (held) way.then(() => (projection = stands(next)))
+            }
+          : undefined,
+      })
+      if (k >= 0) pictures.push(await read())
+      after?.()
+    }
+    beats.stop()
+    return pictures
+  }
+  const grey = (rows, i) => 0.1 * rows[i] + 0.6 * rows[i + 1] + 0.3 * rows[i + 2]
+  const [edgeX, edgeY] = [wide, high].map((n) => Math.ceil(n * margin))
+  const true_ = {}
+  /** Mean difference to a picture drawn for each turn, the share of dots far off, and how much that flickers. */
+  async function judge(name, turns, every, held) {
+    const right = (true_[name] ??= await run(name, turns, 1)),
+      mine = await run(name, turns, every, held)
+    let [sum, far, flicker, count] = [0, 0, 0, 0]
+    for (let k = 0; k < turns; k++)
+      for (let y = edgeY; y < high - edgeY; y++)
+        for (let x = edgeX; x < wide - edgeX; x++) {
+          const i = 4 * (y * wide + x)
+          const off = grey(mine[k], i) - grey(right[k], i)
+          sum += Math.abs(off)
+          if (Math.abs(off) > 24) far++
+          if (k) flicker += Math.abs(off - grey(mine[k - 1], i) + grey(right[k - 1], i))
+          count++
+        }
+    const png = (rows) => {
+      const c = Object.assign(document.createElement('canvas'), { width: wide, height: high })
+      const all = new Uint8ClampedArray(rows)
+      for (let i = 0; i < all.length; i += 4) {
+        ;[all[i], all[i + 2]] = [all[i + 2], all[i]]
+        all[i + 3] = 255
+      }
+      c.getContext('2d').putImageData(new ImageData(all, wide, high), 0, 0)
+      return c.toDataURL('image/png')
+    }
+    return {
+      mean: sum / count,
+      far: (100 * far) / count,
+      flicker: flicker / count,
+      pictures: [turns - 2, turns - 1].flatMap((k) => [png(right[k]), png(mine[k])]),
+    }
+  }
+  return { judge }
+}
