@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { follows, mouse, trackpad, wheel } from '../tools/gate/hand.mjs'
 import { judge, seldomOf, spreadOf } from '../tools/gate/verdict.mjs'
+import { footprintOf } from '../tools/gate/memory.mjs'
 import { way, within } from '../src/app/moved.ts'
 import { lastOf } from '../src/marquetry/beats.ts'
 
@@ -185,4 +186,13 @@ test('The check for an uneven hand finds the fault of 55.82', () => {
     const { off } = follows(list, moved(list, every))
     assert.ok(off > 0.5, `${every}: ${off}`)
   }
+})
+
+test('Memory is what all processes hold at one moment, not each one at its own highest', () => {
+  const told = (now, peak) => `    phys_footprint: ${now} B\n    phys_footprint_peak: ${peak} B\n`
+  const text = told(10 * 2 ** 30, 11 * 2 ** 30) + told(5 * 2 ** 30, 6 * 2 ** 30)
+  assert.equal(footprintOf(text, 2), 15)
+  // One process that didn't answer would make a version look smaller.
+  assert.equal(footprintOf(text, 3), undefined)
+  assert.equal(footprintOf('', 0), undefined)
 })
