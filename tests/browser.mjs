@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
-import { comparisonViews, departure, findMatch, photoPath } from '../src/archive/matches.ts'
+import { comparisonViews, findMatch, photoPath, strolling } from '../src/archive/matches.ts'
 import { walkable } from '../src/world/model.ts'
 import { publishedSite, revision, sceneFile } from '../tools/site.mjs'
 import { address } from './address.mjs'
@@ -99,6 +99,8 @@ async function exercise(mobile, part = 'all') {
   console.log(name, part, 'starting')
   const click = (selector) => (mobile ? page.tap(selector) : page.click(selector))
   const title = () => page.textContent('#title')
+  // The next comparison has no button, only the arrow keys.
+  const other = (by) => page.keyboard.press(by > 0 ? 'ArrowRight' : 'ArrowLeft')
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -220,7 +222,7 @@ async function exercise(mobile, part = 'all') {
     assert.ok(Math.abs((await top()) - line) < 2, 'same line')
     await click(link)
     await at('A47154')
-    await click('#backNotes')
+    await page.goBack()
     await at('A45530')
     await page.waitForSelector(link)
     // One without a comparison opens over it, and both ways out lead back.
@@ -235,10 +237,12 @@ async function exercise(mobile, part = 'all') {
     await click('#openNotes')
     assert.ok(await page.isHidden('#notes'))
     // A photograph without notes has no control.
-    await click('#otherPlate')
-    await click('#otherPlate')
+    await other(1)
+    await other(1)
     await page.waitForSelector('#openNotes', { state: 'hidden' })
+    // Closing a comparison leads back to its postcard, and that to the page it lay on.
     await click('#closePair')
+    await click('#closePhoto')
     await page.waitForSelector('#pair', { state: 'hidden' })
   }
 
@@ -542,8 +546,10 @@ async function exercise(mobile, part = 'all') {
     await shot('photograph')
     await click('#closePhoto')
     // The tour hardly covers the fair, and its text waits to be asked for.
+    await click('#exploreBtn')
     await click('#tourBtn')
     await page.waitForSelector('#tour')
+    assert.ok(await page.isHidden('#tourBtn'))
     const strip = await page.locator('#tour').boundingBox()
     assert.ok(strip.height < 90 && strip.x >= 0 && strip.x + strip.width <= page.viewportSize().width)
     assert.ok(await page.isHidden('#tourText'))
@@ -551,23 +557,32 @@ async function exercise(mobile, part = 'all') {
     assert.ok(await page.isVisible('#tourText'))
     await click('#tourNext')
     await page.waitForFunction(() => /melnikov/i.test(document.querySelector('#tourText').textContent))
-    await click('#endTour')
+    // Its photographs open as postcards. Once it is quiet and one is elsewhere, only the small bar stays.
+    await click('#tourPhotos button')
+    await click('#closePhoto')
+    await click('#listen')
+    if (!mobile) {
+      await page.keyboard.down('s')
+      await page.waitForSelector('#tour', { state: 'detached' })
+      await page.keyboard.up('s')
+    } else await page.evaluate(() => (location.hash = '#0,0,94,1.62,0,0,1,-1,explore'))
     await page.waitForSelector('#tour', { state: 'detached' })
+    await page.waitForSelector('#tourBtn')
     await click('#archiveBtn')
-    // Behind one with a camera stands the fair. Its corner turns up, its back tells more, and one steps in.
+    // Behind one with a camera stands the fair. Its corner is up from the start, and one steps in there.
     await click('.tile[data-photo="A45530"]')
+    await page.waitForSelector('#lightbox.curling')
     await page.waitForSelector('#lightbox.live')
-    if (quick) await page.waitForSelector('#lightbox.curling')
     await sourced('#lightbox .credit a', 'A45530')
     assert.match(await address(page), /archive&card=A45530/)
-    await click('#turnPhoto')
-    await page.waitForSelector('#lightbox.turned #cardBack')
-    await click('#goPhoto')
+    await click('#stepIn')
     await page.waitForSelector('#lightbox', { state: 'hidden' })
     const inside = await pose()
-    const spot = departure(findMatch('A45530'), 1).view
+    const spot = strolling(findMatch('A45530'), mobile ? 70 : 55, () => true)
     assert.ok(Math.hypot(inside.x - spot.x, inside.z - spot.z) < 0.01, 'inside the photograph')
-    assert.ok(Math.abs(inside.pitch - spot.pitch) < 0.01, 'level again')
+    assert.ok(Math.abs(inside.pitch - spot.pitch) < 0.01, 'as one walks there')
+    assert.equal(inside.y, 1.62, 'at eye level')
+    assert.doesNotMatch(await address(page), /fov=/, 'with the usual lens')
     // Back returns to the card that was stepped into.
     await page.waitForFunction(() => !location.hash.includes('card='))
     await page.goBack()
@@ -581,7 +596,7 @@ async function exercise(mobile, part = 'all') {
     for (const m of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
       // The last name printed is the view that stopped the scene.
       process.stdout.write(m.id + ' ')
-      if (m.id !== 'A45530') await click('#otherPlate')
+      if (m.id !== 'A45530') await other(1)
       await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
       await page.locator('#original').evaluate((img) => img.decode())
       await page.waitForFunction(() => document.getElementById('pairCredit').textContent)
@@ -595,7 +610,7 @@ async function exercise(mobile, part = 'all') {
       assert.ok(photo.y >= close.y + close.height - 1 && scene.y + scene.height <= footer.y, m.id)
       assert.ok(footer.x >= 0 && footer.x + footer.width <= page.viewportSize().width)
     }
-    await click('#otherPlate')
+    await other(1)
     await page.waitForSelector('#pair[data-photo="A45530"]')
     await shot('match')
     // A comparison is drawn once, and as often as the scene still asks while it draws.
@@ -613,11 +628,11 @@ async function exercise(mobile, part = 'all') {
         window.wanted = Infinity
         dispatchEvent(new Event('picture'))
       })
-      await click('#otherPlate')
+      await other(1)
       const next = await page.locator('#pair').getAttribute('data-photo')
       await page.waitForFunction((id) => location.hash.includes('match=' + id), next, { timeout: 3000 })
       await page.evaluate(() => (window.wanted = 0))
-      await click('#previousPlate')
+      await other(-1)
       await page.waitForSelector('#pair[data-photo="A45530"]')
     }
     // Both sides share one zoom, which a link keeps.
@@ -676,27 +691,11 @@ async function exercise(mobile, part = 'all') {
     assert.equal(await crop(), zoomed)
     await click('#frame')
     await page.waitForSelector('body:not(.enlarged)')
-    // Going there keeps the photographer's spot, height, direction and lens.
-    const { width, height } = page.viewportSize()
-    for (const m of comparisonViews) {
-      const { view, fov } = departure(m, width / height)
-      await page.evaluate((id) => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=' + id), m.id)
-      await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
-      await click('#fromHere')
-      assert.ok(await page.isHidden('#pair'))
-      const at = await pose()
-      for (const k of ['x', 'z', 'y', 'pitch'])
-        assert.ok(Math.abs(at[k] - view[k]) < 0.01, m.id + ' ' + k)
-      const link = await page.evaluate(() => location.hash)
-      assert.ok(
-        Math.abs(Number(link.match(/fov=([\d.]+)/)?.[1]) - fov) < 0.01,
-        m.id + ' lens in ' + link,
-      )
-    }
     // Coming down from the highest one starts there, without a jump.
     await page.evaluate(() => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=A-144_0025'))
     await page.waitForSelector('#pair[data-photo="A-144_0025"]')
-    await click('#fromHere')
+    await click('#closePair')
+    await click('#closePhoto')
     const top = await pose()
     await page.evaluate(() =>
       document.getElementById('view').dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })),
@@ -711,6 +710,8 @@ async function exercise(mobile, part = 'all') {
     await click('#comparePhoto')
     await page.waitForSelector('#pair:not([hidden])')
     await click('#closePair')
+    await page.waitForSelector('#lightbox[open]')
+    await click('#closePhoto')
     assert.ok(await page.isVisible('#archive'))
     // The former comparison page and its close-ups.
     await page.evaluate(

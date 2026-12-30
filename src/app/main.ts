@@ -36,7 +36,7 @@ import {
   type Flight,
 } from './flight'
 import { el } from '../archive/icons'
-import { departure, findMatch, photoPath, type Match } from '../archive/matches'
+import { departure, findMatch, photoPath, strolling, type Match } from '../archive/matches'
 import {
   approach,
   dist,
@@ -82,8 +82,8 @@ let flying: (Flight & { time: number }) | undefined
 let saved = 0
 let height: number | undefined
 let before: { view: View; screen: string } | undefined
-// The lens of the photograph just stepped out of. It holds while looking around
-// and widens to the usual view with the first movement.
+// A lens other than the usual one, as an address may name it. It holds while looking around and widens
+// with the first movement.
 let zoom: number | undefined,
   widening = false
 const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
@@ -163,9 +163,7 @@ function fly(to: View) {
 const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
 function tabs() {
   const page = screen === 'archive' ? screen : 'explore'
-  const pressed = page === 'explore' && guide?.stop() ? 'tour' : page
-  for (const n of ['explore', 'tour', 'archive'])
-    el(n + 'Btn').setAttribute('aria-pressed', String(pressed === n))
+  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
   if (document.body.dataset.page === page) return
   document.body.dataset.page = page
 }
@@ -219,13 +217,14 @@ document.addEventListener('pointerover', (e) => {
 // A postcard lies over the page, and the walk stands behind it exactly as its photograph was taken.
 // Stepping inside straightens it up on the way.
 type Frame = ReturnType<typeof register> & { yaw: number; pitch: number }
+type Pose = Frame & { y: number }
 let behind:
   | {
       m: Match
       from: { view: View; screen: string; zoom?: number }
       at: Frame
       since: number
-      way?: { from: Frame; to: Frame; time: number; there: () => void }
+      way?: { from: Pose; to: Pose; time: number; there: () => void }
     }
   | undefined
 const wall = archive({
@@ -255,9 +254,9 @@ const wall = archive({
   enter: () =>
     new Promise<void>((there) => {
       if (!behind) return there()
-      const { view: spot, fov } = departure(behind.m, innerWidth / innerHeight)
-      const to = { fov, rise: 0, roll: 0, yaw: spot.yaw, pitch: spot.pitch }
-      behind.way = { from: { ...behind.at }, to, time: 0, there }
+      const { fov, yaw, pitch, y } = strolling(behind.m, usual(), standing)
+      const to = { fov, yaw, pitch, y, rise: 0, roll: 0 }
+      behind.way = { from: { ...behind.at, y: view.y }, to, time: 0, there }
     }),
   compare: align,
   changed: () => remember(),
@@ -282,9 +281,9 @@ const wall = archive({
 function stepIn(dt: number) {
   if (!behind?.way) return
   const { way } = behind
-  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.5))
+  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.8))
   const s = way.time * way.time * (3 - 2 * way.time)
-  const between = (key: keyof Frame) => way.from[key] + (way.to[key] - way.from[key]) * s
+  const between = (key: keyof Pose) => way.from[key] + (way.to[key] - way.from[key]) * s
   behind.at = {
     fov: between('fov'),
     rise: between('rise'),
@@ -292,10 +291,11 @@ function stepIn(dt: number) {
     yaw: between('yaw'),
     pitch: between('pitch'),
   }
-  view = { ...view, yaw: behind.at.yaw, pitch: behind.at.pitch }
+  view = { ...view, y: between('y'), yaw: behind.at.yaw, pitch: behind.at.pitch }
   zoom = behind.at.fov
   dirty = true
   if (way.time < 1) return
+  zoom = undefined
   index = behind.m.stop
   // The browser's back button returns to the card.
   save()
@@ -309,11 +309,10 @@ function stepIn(dt: number) {
 }
 const plates = pair(canvas, {
   changed: () => (dirty = true),
-  enter: () => leavePair(),
   close: closePair,
   follow,
 })
-// The guided tour. Its code and its stories are fetched when somebody asks for it.
+// The guided tour is part of the walk. Its code and its stories are fetched when somebody asks for it.
 let guide: ReturnType<(typeof import('../archive/tour/tour'))['tour']> | undefined,
   beginning = false,
   arrived: View | undefined
@@ -336,10 +335,14 @@ async function guideTo(stop?: string) {
         !!arrived &&
         dist(view, arrived) < 0.5 &&
         Math.abs(view.yaw - arrived.yaw) + Math.abs(view.pitch - arrived.pitch) < 1,
-      changed() {
-        tabs()
-        remember()
-      },
+      left: () =>
+        screen === 'explore' &&
+        !matched &&
+        !behind &&
+        !flying &&
+        !!arrived &&
+        Math.hypot(view.x - arrived.x, view.z - arrived.z, view.y - arrived.y) > 4,
+      changed: remember,
     })
     guide.start(stop)
   } catch (error) {
@@ -387,29 +390,29 @@ window.addEventListener('popstate', () => {
   if (id) wall.view(id)
   else wall.close()
 })
-// Step out of the photograph and into the scene at the same spot.
+// Whoever opened it by its address then stands where the photograph was taken.
 function leavePair() {
   if (!matched) return
-  const { view: spot, fov } = departure(matched, innerWidth / innerHeight)
-  view = spot
-  zoom = fov
-  widening = false
+  const { x, z, y, yaw, pitch } = strolling(matched, usual(), standing)
+  view = { x, z, y, yaw, pitch }
+  zoom = undefined
   matched = undefined
   uncover()
   plates.hide()
   tabs()
 }
+// Closing a comparison leads back to its postcard.
 function closePair() {
   if (!matched) return
+  const { id } = matched
   leavePair()
-  if (!before) return
-  view = { ...before.view }
-  zoom = undefined
-  change(before.screen)
+  if (before) {
+    view = { ...before.view }
+    change(before.screen)
+  }
   settle()
+  void wall.view(id)
 }
-el('previousPlate').onclick = () => align(plates.step(-1))
-el('otherPlate').onclick = () => align(plates.step(1))
 
 const sight = (p: { x: number; y: number }) =>
   [
@@ -729,14 +732,9 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 
-function toScene() {
-  if (matched) leavePair()
-  change('explore')
-}
 bindKeys(keys, {
   // Behind the poster nobody sees where the keys take them.
-  exploring: () => screen === 'explore' && !behind && poster.classList.contains('gone'),
-  home: () => fly(entrance),
+  exploring: () => screen === 'explore' && !matched && !behind && poster.classList.contains('gone'),
   step(by) {
     if (matched) align(plates.step(by))
     return !!matched
@@ -755,7 +753,7 @@ const overScene = (e: Event) =>
   screen === 'explore' &&
   !matched &&
   e.target instanceof Element &&
-  (e.target === canvas || !!e.target.closest('header, .photo-orbs'))
+  (e.target === canvas || !!e.target.closest('header, .photo-orbs, #tourBtn'))
 drag(canvas, {
   over: overScene,
   start() {
@@ -792,13 +790,10 @@ window.addEventListener(
   { passive: false },
 )
 el('exploreBtn').onclick = () => {
-  if (screen === 'explore' && !matched) guide?.end()
-  toScene()
+  if (matched) leavePair()
+  change('explore')
 }
-el('tourBtn').onclick = () => {
-  toScene()
-  void guideTo()
-}
+el('tourBtn').onclick = () => void guideTo()
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
@@ -928,7 +923,13 @@ again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const meanwhile = matched && { view: () => view, goes: () => !!matched }
-    const scene = await world(canvas, photoOrbs(align), undefined, view, meanwhile)
+    const scene = await world(
+      canvas,
+      photoOrbs((m, from) => void wall.view(m.id, from)),
+      undefined,
+      view,
+      meanwhile,
+    )
     draw = scene
     log.event('scene made')
     frame(performance.now())
