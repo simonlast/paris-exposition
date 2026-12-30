@@ -58,9 +58,9 @@
   position: absolute;
   inset: 0;
   padding: var(--border);
-  background: #fbf9f4;
+  background: var(--card);
   backface-visibility: hidden;
-  box-shadow: 0 8px 40px #0006;
+  box-shadow: 0 6px 36px #0004;
 }
 #card img {
   display: block;

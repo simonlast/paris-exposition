@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mix } from '../src/app/sounds.ts'
+import { loudness, mix } from '../src/app/sounds.ts'
 
 const at = (x, z, y = 1.62, yaw = 0) => ({ x, z, y, yaw, pitch: 0 })
 const water = [{ x: 0, y: 5, z: 491, flow: 1 }]
@@ -34,4 +34,13 @@ test('A walk along the axis has no leap in it', () => {
       assert(Math.abs(here[name] - last[name]) < 0.06, `${name} at ${z}`)
     last = here
   }
+})
+
+test('It stays in the background everywhere, right beside the largest fountain too', () => {
+  // The recordings are equally loud, so this is the share of one played in full.
+  const level = (v) => {
+    const heard = mix(v, water)
+    return Math.hypot(...Object.keys(loudness).map((name) => heard[name] * loudness[name]))
+  }
+  for (let z = -220; z < 560; z += 1) assert(level(at(0, z)) < 0.17, `${level(at(0, z))} at ${z}`)
 })

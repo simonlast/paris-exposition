@@ -11,11 +11,9 @@
   flex-direction: column;
   padding: var(--edge) var(--edge) 10px;
   color: #2a2724;
-  background: #fbf9f4;
-  border-radius: 3px;
-  box-shadow:
-    0 1px 2px #0004,
-    0 12px 40px #0005;
+  background: var(--card);
+  border-radius: 1px;
+  box-shadow: 0 6px 32px #0004;
   animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes arrive {

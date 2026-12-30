@@ -13,11 +13,16 @@ const vertex = `attribute vec2 at;void main(){gl_Position=vec4(at,0.,1.);}`
 // upside down above itself, so that a point of the window has up to three layers of paper.
 const fragment = `precision highp float;
 uniform vec2 size,low,high,along;uniform vec4 photo;uniform float dots,line,round,push;uniform sampler2D image;
-const vec3 paper=vec3(.984,.976,.957);
+// Uncoated card, the --card of the page. Its light depends on the bend alone: matte paper has no highlight.
+const vec3 paper=vec3(.953,.933,.886);
+float speck(vec2 p){return fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.5453);}
+vec3 card(vec2 p){float g=.6*speck(p*1.4)+.4*speck(p*.6+7.);return paper*(1.-vec3(.10,.105,.115)*g);}
+// How much soft light from above a sheet gets that leans by an angle with this cosine.
+float lit(float leans){return .8+.2*leans;}
 float on(vec2 p){vec2 d=min(p-low,high-p);return clamp(min(d.x,d.y)*dots+.5,0.,1.);}
 vec3 front(vec2 p){
  vec2 at=(p-photo.xy)/photo.zw,e=min(p-photo.xy,photo.xy+photo.zw-p);
- return mix(paper,texture2D(image,clamp(at,0.,1.)).rgb,clamp(min(e.x,e.y)*dots+.5,0.,1.));
+ return mix(card(p),texture2D(image,clamp(at,0.,1.)).rgb,clamp(min(e.x,e.y)*dots+.5,0.,1.));
 }
 void over(inout vec4 c,vec3 colour,float a){c=vec4(colour*a+c.rgb*(1.-a),a+c.a*(1.-a));}
 void main(){
@@ -27,8 +32,8 @@ void main(){
  // The shade of the turned part on what is under it, softer the further away.
  vec2 fold=p+along*(2.*off-half_);
  vec2 out_=max(max(low-fold,fold-high),0.);
- float spread=round*1.6+1.;
- float shade=.42*exp(-dot(out_,out_)/(spread*spread*.5));
+ float spread=round*2.2+1.;
+ float shade=.3*exp(-dot(out_,out_)/(spread*spread*.5));
  if(off<0.){
   float a=on(p);
   over(c,front(p)*(1.-shade*smoothstep(0.,round*.6,2.*round-off)),a);
@@ -42,13 +47,12 @@ void main(){
  if(off>=0.&&off<round){
   float t=asin(off/round);
   vec2 q=p+along*(off-round*t);
-  over(c,front(q)*(1.-.45*sin(t)),on(q));
+  over(c,front(q)*lit(cos(t)),on(q));
  }
  if(off<round){
   float t=off>0.?3.14159265-asin(off/round):3.14159265;
   vec2 q=off>0.?p+along*(off-round*t):fold;
-  float lit=off>0.?mix(1.02,.62,sin(t)*sin(t)*step(0.,off)):1.-.07*exp(off/(round*1.5));
-  over(c,paper*vec3(.975,.965,.94)*min(lit,1.),on(q));
+  over(c,card(q)*lit(-cos(t)),on(q));
  }
  gl_FragColor=c;
 }`

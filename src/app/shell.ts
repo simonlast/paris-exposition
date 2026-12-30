@@ -2,7 +2,7 @@ import { button, icon } from '../archive/icons'
 export const shell = `
 <header>
  <button id="brand" aria-label="Paris 1925, return to the entrance">Paris 1925</button>
- <nav><button id="exploreBtn">Explore</button><button id="tourBtn">Tour</button><button id="archiveBtn">Archive</button><button id="soundBtn"></button></nav>
+ <nav><button id="exploreBtn">Explore</button><button id="tourBtn">Tour</button><button id="archiveBtn">Archive</button></nav>
 </header>
 <main id="explore">
  <h1 id="title"></h1>
