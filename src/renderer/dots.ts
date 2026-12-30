@@ -178,3 +178,31 @@ export function stagesOf() {
     },
   }
 }
+
+/**
+ * Where the card falls behind it gets two turns of the screen for each picture, and the last one is moved
+ * along in between (marquetry/beats.ts), if `can` says so. That leaves all dots as they are, and there may
+ * be time for more. Only where two turns are not enough either it has to be fewer dots.
+ */
+export function paceOf(can: () => boolean) {
+  const whole = stagesOf(),
+    parted = stagesOf()
+  const every = () => (whole.stage() || !can() ? 1 : 2)
+  const now = () => (every() > 1 ? parted : whole)
+  return {
+    /** How many turns each picture gets. */
+    every,
+    stage: () => now().stage(),
+    setsOff(...all: Parameters<typeof whole.setsOff>) {
+      if (every() > 1) parted.setsOff(...all)
+      whole.setsOff(...all)
+    },
+    /** A picture came so long after the one before, and they were given so many turns each. */
+    took(ms: number, turns: number, ...at: [number, { x: number; z: number }?]) {
+      if (turns === 1) return whole.took(ms, ...at)
+      parted.took(ms / turns, ...at)
+      // One turn is tried again only where two leave time for many more dots than one has to do with.
+      whole.took(parted.stage() > usual ? ms / turns : Infinity, ...at)
+    },
+  }
+}
