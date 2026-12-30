@@ -865,10 +865,25 @@ async function between() {
   assert.ok(Math.abs(drawn - steps.length / 2) <= 2, `half of ${steps.length} are drawn, not ${drawn}`)
   const stood = steps.filter(([x, z], i) => i && x === steps[i - 1][0] && z === steps[i - 1][1])
   assert.ok(stood.length <= 2, `${stood.length} turns showed no step`)
-  // Then it rests, with nothing left on its way.
+  // For whoever stands still, leaves and fountains go on evenly, as fast as while one walks and in no slower steps.
   await page.waitForTimeout(1500)
-  const rested = await page.evaluate(() => [window.drawn, window.part])
-  assert.equal(rested[1], 0)
+  const stirred = await page.evaluate(async () => {
+    const before = window.drawn
+    for (let i = 0; i < 60; i++) await new Promise((next) => requestAnimationFrame(next))
+    return window.drawn - before
+  })
+  assert.ok(
+    stirred >= 17 && stirred <= 21,
+    `standing, a third of 60 turns brings a picture, not ${stirred}`,
+  )
+  // Who wants no motion gets none, and nothing is left on its way.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(500)
+  const now = () => page.evaluate(() => [window.drawn, window.part])
+  const rested = await now()
+  await page.waitForTimeout(300)
+  assert.deepEqual(await now(), [rested[0], 0])
+  await page.emulateMedia({ reducedMotion: null })
   // And it goes on the usual way.
   await page.evaluate(() => (window.every = undefined))
   await page.keyboard.down('w')
