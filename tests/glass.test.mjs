@@ -115,10 +115,10 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
 
 test('Many large windows that come into view at once are drawn three a frame, and none is forgotten', () => {
   // Fronts that step back, each on a line of its own.
-  const rows = Array.from({ length: 4 }, (_, i) => [2 * i - 3, 1.7, 4 + 0.7 * i, 1.8, 2.8, Math.PI])
+  const rows = Array.from({ length: 4 }, (_, i) => [2 * i - 3, 1.7, 4 + 0.7 * i, 2, 3.2, Math.PI])
   const { scene, sheets } = street(...rows)
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
-  eye.position.set(0, 1.7, 0)
+  eye.position.set(0, 1.7, 1)
   const frustum = look(eye, [0, 1.7, 10])
   const renderer = recorder()
   const update = drawnBy(windowMirrors(scene, sheets))
@@ -458,27 +458,22 @@ test('What glass mirrors may be coarser straight on, and not at a glancing view'
   assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })
 
-test('Whoever walks past small windows never sees one lose its own mirror between two turns', () => {
-  // Six panes, each turned a little, so that each needs a mirror of its own.
+test('Narrow panes that each stand aslant keep the one picture of their bay, near by and at rest', () => {
+  // L'Acropole from four metres: when each fold waited for its turn to be drawn, one had an old
+  // mirror mixed with the street, and what was missing in it changed at every turn.
   const { scene, sheets } = street(
-    ...[0, 1, 2, 3, 4, 5].map((i) => [2.6 * i - 6, 1.6, -9, 1.6, 2, (i - 3) * 0.011]),
+    ...[0, 1, 2, 3, 4, 5].map((i) => [1.2 * i - 3, 1.7, -4, 0.56, 1.55, i % 2 ? 0.65 : -0.65]),
   )
-  const mirrors = windowMirrors(scene, sheets),
+  const step = drawnBy(windowMirrors(scene, sheets)),
     renderer = recorder(),
     eye = new T.PerspectiveCamera(50, 1.54, 0.12, 2500)
-  renderer.domElement = { width: 3024, height: 1964 }
-  const step = (x) => {
+  for (let i = 0; i <= 90; i++) {
+    // Two metres a second, and a second of rest.
+    const x = Math.min(i, 60) / 30 - 1
     eye.position.set(x, 1.62, 0)
     const frustum = look(eye, [x, 1.62, -9])
-    drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
-  }
-  for (let i = 0; i < 60; i++) step(-1)
-  const own = sheets.filter((s) => s.trust === 1)
-  assert.ok(own.length >= 3, `${own.length} windows have a mirror`)
-  // Two metres a second.
-  for (let i = 1; i <= 60; i++) {
-    step(-1 + i / 30)
-    for (const s of own) if (s.material.visible) assert.equal(s.trust, 1, `frame ${i}`)
+    step({ renderer, scene, eye, frustum, light: 'day', still: false })
+    for (const s of sheets) assert.ok(!s.target && !s.material.uniforms.trust.value, `frame ${i}`)
   }
 })
 
@@ -489,7 +484,7 @@ test('A window mirrors the same with few dots in motion and with all of them at 
     renderer = recorder(),
     eye = new T.PerspectiveCamera(55, 1.54, 0.12, 2500)
   const kinds = new Set()
-  for (let away = 6; away < 40; away += 1.5) {
+  for (let away = 0; away < 40; away += 1.5) {
     eye.position.set(-away, 1.62, -6)
     const frustum = look(eye, [6, 1.62, -9])
     // How much of its own mirror each shows, once it has settled.
@@ -507,13 +502,13 @@ test('A window mirrors the same with few dots in motion and with all of them at 
 
 test('In flight a clear window keeps its mirror for longer than a silvered one', () => {
   const passes = (shape) => {
-    // As wide as the front of a hall, seen from 45 m up while one flies towards it.
+    // As wide as the front of a hall, seen from 12 m up while one flies towards it.
     const { scene, sheets } = streetOf(shape, [[0, 4, 0, 22, 6, 0]])
     const eye = new T.PerspectiveCamera(55, 1.6, 0.45, 2500)
     const renderer = recorder()
     const update = drawnBy(windowMirrors(scene, sheets))
     for (let i = 0; i < 160; i++) {
-      eye.position.set(12, 45, 128 - 0.9 * Math.max(0, i - 80))
+      eye.position.set(6, 12, 40 - 0.2 * Math.max(0, i - 80))
       const frustum = look(eye, [0, 4, 0])
       update({ renderer, scene, eye, frustum, light: 'walk', still: false })
       if (i === 80) renderer.drawn.length = 0

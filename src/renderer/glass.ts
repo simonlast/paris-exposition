@@ -57,17 +57,37 @@ const least = 2.5
 const full = 2.4 * least
 // From here on it asks for the picture of the street. Smaller ones show a plain sheen.
 const glimpse = 20
-// Pixels across, from which a window begins to show a mirror of its own, and from which it
-// shows nothing else. Below that it takes the picture of the street that its neighbours share.
-// Clear glass sends back so little that this can hardly be told from a mirror until it is large.
-const own = { clear: [120, 180], coat: [18, 36] }
-// From here on it gets its first one as soon as a large window does.
-const plain = { clear: 180, coat: 80 }
-// How far the eye may have gone since a small window's picture was taken, for each metre to
+// Pixels that all panes in the plane of a window fill together, from which it begins to show a
+// mirror of its own, and from which it shows nothing else. Before that it keeps to the picture of the
+// street taken from its bay, which moves rightly with whoever walks by. Each fold of a bay window
+// stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
+// missing in it came from the street: smudges at L'Acropole that changed at every turn.
+const own = [7e4, 1.2e5]
+// The same for silvered glass, by how many pixels its widest pane is across. It shines too strongly
+// for the picture of the street.
+const ownCoat = [18, 36]
+// From here on silvered glass gets its first one as soon as a large window does.
+const plain = 80
+/** How many pixels all panes of a sheet fill, seen from `eye`, wherever that looks. */
+export function fills(
+  s: { normal: T.Vector3; offset: number; panes: Pane[] },
+  eye: T.Vector3,
+  size: number,
+) {
+  const ahead = eye.dot(s.normal) - s.offset
+  let sum = 0
+  for (const { corners, box } of s.panes) {
+    const area = corners[0].distanceTo(corners[1]) * corners[1].distanceTo(corners[2])
+    const away = Math.max(ahead, box.getCenter(paneAt).distanceTo(eye))
+    sum += (area * ahead) / away ** 3
+  }
+  return Math.max(0, sum) * size * size
+}
+// How far the eye may have gone since a small sign's picture was taken, for each metre to
 // the glass, before the picture of the street comes nearer the truth. A limit of a few pixels
 // let each mirror fade away between its turns, and all of them came back when one stopped.
 const outlived = 0.5
-// Frames from one small mirror to the next while the eye moves, and to the next picture of
+// Frames from one small sign to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
 const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
@@ -448,9 +468,9 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     scene,
     sheets,
     'shop windows with the street',
-    (s, size, away) => {
+    (s, size, away, eye) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
-      if (across < least || across > own[s.coat ? 'coat' : 'clear'][0]) return
+      if (across < least || (s.coat ? across > ownCoat[0] : fills(s, eye, size) > own[0])) return
       return T.MathUtils.smoothstep(across, least, full)
     },
     street,
@@ -488,7 +508,7 @@ function together(
   scene: T.Scene,
   sheets: Sheets,
   name: string,
-  shows: (s: Sheet, size: number, away: number) => number | undefined,
+  shows: (s: Sheet, size: number, away: number, eye: T.Vector3) => number | undefined,
   street?: Street,
 ) {
   const chosen = new Map<Sheet, number>()
@@ -543,7 +563,7 @@ function together(
     let changed = false,
       fading = false
     for (const s of sheets) {
-      const now = shows(s, size, s.box.distanceToPoint(eye)),
+      const now = shows(s, size, s.box.distanceToPoint(eye), eye),
         had = chosen.get(s)
       if (now === had) continue
       if (now === undefined || had === undefined) changed = true
@@ -937,11 +957,13 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const { shown, trust } = s.material.uniforms
-      const glassy = s.coat ? 'coat' : 'clear',
-        [begins, alone] = own[glassy]
       shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, full)
       if (across < least && !still) continue
-      const most = still ? 1 : T.MathUtils.smoothstep(across, begins, alone)
+      const most = still
+        ? 1
+        : s.coat
+          ? T.MathUtils.smoothstep(across, ownCoat[0], ownCoat[1])
+          : T.MathUtils.smoothstep(fills(s, from, size), own[0], own[1])
       if (most < 1) ask(panes)
       if (!most) {
         trust.value = s.trust = 0
@@ -954,8 +976,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
       // where a pane has come nearer to the edge, so it is drawn again once the eye has
       // turned a little, or rests.
-      const silver = s.coat && across > plain.coat
-      const small = !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
+      const silver = s.coat && across > plain
+      const small =
+        s.coat && !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
       // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
       // far away see hardly anything of a step.
       const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
@@ -1000,7 +1023,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         pixels: w * h,
         // Its picture only lags. Drawn all at every step, two signs took 1.9 ms of each frame.
         turn: !rests && !still && silver && kept && panes.every((p) => s.shows.has(p)),
-        must: still || !small || (!fresh && across > plain[glassy]),
+        must: still || !small || (!fresh && across > plain),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
         panes: drawn,
