@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { arrivalsOf, lasts, tiles } from '../../src/marquetry/arrivals.ts'
+import { arrivalsOf, lasts, missed, tiles } from '../../src/marquetry/arrivals.ts'
 
 const eye = new T.PerspectiveCamera(50, 1.6, 0.1, 500)
 eye.updateMatrixWorld()
@@ -56,4 +56,59 @@ test('Light that comes may pass over anywhere, but only for an eye at rest', () 
   arrivals.markAll(0)
   assert.equal(arrivals.show(clip, lens, 10), undefined)
   assert.ok(arrivals.show(clip, lens, 0, true).every((v) => v === 255))
+})
+
+test('Of thousands of copies those are told that somebody would have seen change, and the others cost next to nothing', () => {
+  const many = 5000,
+    step = 20,
+    from = 8
+  const table = new Float32Array(from + many * step)
+  let seed = 7
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const place = new T.Matrix4()
+  let most = 0
+  for (let i = 0; i < many; i++) {
+    const size = 0.5 + 2 * random()
+    most = Math.max(most, size)
+    place.compose(
+      new T.Vector3(400 * random() - 200, 20 * random(), 400 * random() - 200),
+      new T.Quaternion().setFromEuler(new T.Euler(random(), 6 * random(), random())),
+      new T.Vector3(size, 0.7 * size, 0.4 * size),
+    )
+    const { elements } = place.transpose()
+    table.set(elements.slice(0, 12), from + i * step)
+  }
+  // Its middle, how far it reaches, and by how much the shape is off without it.
+  const ball = [0.4, 1.2, -0.3, 0.8, 0.05],
+    slope = 0.002,
+    at = [3, 1.6, -5]
+  let looks = 0
+  const counted = new Proxy(table, { get: (all, k) => (looks++, all[k]) })
+  const told = []
+  missed(ball, counted, { from, step, many, most }, at, slope, (...one) => told.push(one))
+  // The same without leaving anyone out.
+  const truth = []
+  for (let i = 0; i < many; i++) {
+    const m = table.subarray(from + i * step, from + i * step + 12)
+    const [x, y, z] = [0, 4, 8].map(
+      (k) => m[k] * ball[0] + m[k + 1] * ball[1] + m[k + 2] * ball[2] + m[k + 3],
+    )
+    const size = Math.max(...[0, 1, 2].map((c) => Math.sqrt(m[c] ** 2 + m[c + 4] ** 2 + m[c + 8] ** 2)))
+    const away = Math.hypot(x - at[0], y - at[1], z - at[2]) - ball[3] * size
+    if (ball[4] * size > slope * Math.max(0, away)) truth.push([x, y, z, ball[3] * size])
+  }
+  assert.ok(truth.length > 50 && truth.length < many / 10, `${truth.length}`)
+  assert.deepEqual(told, truth)
+  assert.ok(looks < 6 * many, `${looks / many} numbers read for a copy`)
+  // One that is not there is not told, whatever its place says.
+  const sized = new Float32Array(16)
+  sized.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0])
+  const tells = (size) => {
+    sized[12] = size
+    const all = []
+    const one = { from: 0, step: 16, many: 1, most: 1, sized: true }
+    missed([0, 0, 0, 1, 1], sized, one, [0, 0, 5], slope, (...one) => all.push(one))
+    return all.length
+  }
+  assert.deepEqual([tells(1), tells(0)], [1, 0])
 })

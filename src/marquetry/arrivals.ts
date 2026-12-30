@@ -5,12 +5,49 @@
 // All of this is in tiles of the picture, as nobody needs it finer: the change is somewhere in the
 // ball of its step.
 
+import { stretchOf } from './aim.ts'
+
 /** How many tiles the picture has across and up. */
 export const tiles = [64, 40] as const
 /** So many milliseconds the picture before takes to pass over. */
 export const lasts = 320
 /** What comes at once after a leap is far more than this. Then the last ones to come count. */
 const mostMarks = 4096
+
+/**
+ * So many copies, from this number of a table on and so many numbers apart. `most`: how far any is stretched.
+ * With `sized` the table tells that for each copy behind its place, and 0 for one that is not there.
+ */
+export type Copies = { from: number; step: number; many: number; most: number; sized?: boolean }
+/**
+ * Tells where the ball of a step (its middle, how far it reaches, and by how much a shape is off without it) is
+ * for each copy from which an eye would have seen that. `slope` is what may be off a metre away.
+ */
+export function missed(
+  [bx, by, bz, wide, error]: ArrayLike<number> & Iterable<number>,
+  table: ArrayLike<number>,
+  { from, step, many, most, sized }: Copies,
+  eye: ArrayLike<number>,
+  slope: number,
+  tell: (x: number, y: number, z: number, reach: number) => void,
+) {
+  // In flight thousands of copies are asked for every picture, and nearly all stand farther off than this.
+  const far = (most * (Math.hypot(bx, by, bz) + wide + error / slope)) ** 2
+  const [ex, ey, ez] = [eye[0], eye[1], eye[2]]
+  for (let i = 0, k = from; i < many; i++, k += step) {
+    const dx = table[k + 3] - ex,
+      dy = table[k + 7] - ey,
+      dz = table[k + 11] - ez
+    if (dx * dx + dy * dy + dz * dz > far) continue
+    const size = sized ? table[k + 12] : stretchOf(table, k)
+    if (!size) continue
+    const x = table[k] * bx + table[k + 1] * by + table[k + 2] * bz + table[k + 3],
+      y = table[k + 4] * bx + table[k + 5] * by + table[k + 6] * bz + table[k + 7],
+      z = table[k + 8] * bx + table[k + 9] * by + table[k + 10] * bz + table[k + 11]
+    const away = Math.hypot(x - ex, y - ey, z - ez) - wide * size
+    if (error * size > slope * Math.max(0, away)) tell(x, y, z, wide * size)
+  }
+}
 
 export function arrivalsOf() {
   // The middle of each ball, how far it reaches, and when it came.
