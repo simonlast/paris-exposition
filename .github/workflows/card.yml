@@ -44,6 +44,9 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         run: npm run test:renderer -- hard --gpu "$ONLY"
+      - name: What comes late
+        if: success() || failure()
+        run: npm run test:dissolve
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
