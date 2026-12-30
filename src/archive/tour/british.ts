@@ -23,4 +23,4 @@ export function british<V extends Voice>(voices: V[]): V | undefined {
 
 /** Sentence by sentence, as some browsers fall silent in the middle of a longer text. */
 export const sentences = (text: string[]) =>
-  text.flatMap((p) => p.match(/[^.!?]+[.!?]+['’”]?(?=\s|$)|[^.!?]+$/g) ?? []).map((s) => s.trim())
+  text.flatMap((p) => p.match(/[^.!?]+[.!?]+['’”)]*(?=\s|$)|[^.!?]+$/g) ?? []).map((s) => s.trim())

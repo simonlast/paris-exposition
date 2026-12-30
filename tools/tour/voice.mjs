@@ -1,15 +1,15 @@
 // Records the stories of the guided tour with ElevenLabs, into public/tour/<stop>.mp3.
 //
-//   ELEVENLABS_API_KEY=… node tools/tour/voice.mjs [stop]
+//   ELEVEN_LABS_KEY=… node tools/tour/voice.mjs [stop]
 //
 // .github/workflows/voice.yml runs it, as only GitHub holds the key. A story whose words and voice have
 // not changed since its recording is left alone: public/tour/recorded.json keeps a mark of each.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const key = process.env.ELEVENLABS_API_KEY
+const key = process.env.ELEVEN_LABS_KEY
 if (!key) {
-  console.log('::notice::There is no ELEVENLABS_API_KEY yet, so nothing was recorded.')
+  console.log('::notice::There is no ELEVEN_LABS_KEY yet, so nothing was recorded.')
   process.exit()
 }
 // George, a warm British storyteller, one of the voices that every account has.
@@ -44,6 +44,6 @@ for (const { id, text } of stops) {
   const sound = Buffer.from(await answer.arrayBuffer())
   writeFileSync(`${folder}/${id}.mp3`, sound)
   recorded[id] = mark
+  writeFileSync(list, JSON.stringify(recorded, null, 1) + '\n')
   console.log(id, Math.round(sound.length / 1024), 'KB')
 }
-writeFileSync(list, JSON.stringify(recorded, null, 1) + '\n')
