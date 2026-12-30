@@ -34,6 +34,7 @@ export function postcards(host: {
  <canvas id="cardCurl" aria-hidden="true"></canvas>
  ${button('closePhoto', 'Close', 'X')}
  <footer>
+  <small class="credit"></small>
   ${button('previousPhoto', 'Previous postcard', 'ChevronLeft')}
   <button id="turnPhoto">Turn over</button><button id="comparePhoto">Compare</button><button id="goPhoto"></button>
   ${button('nextPhoto', 'Next postcard', 'ChevronRight')}
@@ -63,8 +64,8 @@ export function postcards(host: {
       aspect = match?.aspect ?? s.w / s.h,
       narrow = innerWidth < 700
     const wide = innerWidth - (narrow ? 24 : 160),
-      top = narrow ? 58 : 44,
-      high = innerHeight - top - (narrow ? 96 : 84)
+      top = narrow ? 58 : 40,
+      high = innerHeight - top - (narrow ? 122 : 100)
     border = Math.round(Math.max(9, Math.min(wide, high) * 0.028))
     const w = Math.min(wide - 2 * border, (high - 2 * border) * aspect),
       h = w / aspect
@@ -83,7 +84,14 @@ export function postcards(host: {
     const told = stops.find((stop) => stop.photos.includes(s.id))
     const text = told ? told.text : s.shows && s.shows !== s.id ? [s.shows] : []
     return `<div><h2>${escape(told?.title ?? s.title)}</h2>${text.map((p) => `<p>${escape(p)}</p>`).join('')}</div>
- <address>${told ? `<p>${escape(s.title)}</p>` : ''}<p>Paris, 1925</p><small class="credit">${credit(s)}</small></address>`
+ <address>${told ? `<p>${escape(s.title)}</p>` : ''}${[
+   s.maker,
+   s.date,
+   s.archive.replace(/ [-–] https?:.*/, ''),
+ ]
+   .filter(Boolean)
+   .map((line) => `<p>${escape(line)}</p>`)
+   .join('')}</address>`
   }
   function stand() {
     if (match) host.stand(match, box.y + border, box.h - 2 * border)
@@ -102,6 +110,7 @@ export function postcards(host: {
     image.src = './' + s.thumb
     image.alt = s.title
     el('cardBack').innerHTML = back(s)
+    dialog.querySelector('.credit')!.innerHTML = credit(s)
     const place = s.place && places.find((p) => p.ref === s.place),
       go = el('goPhoto')
     el('comparePhoto').hidden = !match

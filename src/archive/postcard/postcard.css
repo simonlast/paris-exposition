@@ -119,17 +119,6 @@
   padding-bottom: 7px;
   border-bottom: 1px solid #0002;
 }
-#cardBack .credit {
-  font-size: 12px;
-}
-#cardBack a {
-  text-decoration: underline;
-  text-decoration-color: #0004;
-  text-underline-offset: 2px;
-}
-#cardBack :is(a):focus-visible {
-  outline-color: #2a2724;
-}
 #closePhoto {
   position: absolute;
   top: 6px;
@@ -139,12 +128,20 @@
 }
 #lightbox footer {
   position: absolute;
-  inset: auto 0 calc(14px + env(safe-area-inset-bottom));
+  inset: auto 0 calc(6px + env(safe-area-inset-bottom));
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 22px;
+  gap: 0 22px;
   transition: opacity 0.3s;
+}
+#lightbox .credit {
+  flex: 100%;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.8;
 }
 #lightbox footer button {
   min-height: 44px;
@@ -169,7 +166,7 @@
 
 @media (orientation: portrait) and (max-width: 700px) {
   #lightbox footer {
-    gap: 12px;
+    gap: 0 12px;
     justify-content: space-between;
     padding: 0 6px;
   }
