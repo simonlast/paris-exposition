@@ -287,7 +287,10 @@ export function postcards(host: {
     open(photos: Source[], i: number, from?: Element) {
       all = photos
       const start = from?.getBoundingClientRect()
+      // The card has the keys, and no ring shows around the cross.
       if (!dialog.open) dialog.showModal()
+      dialog.tabIndex = -1
+      dialog.focus()
       paper ??= curl(el<HTMLCanvasElement>('cardCurl'))
       document.body.classList.add('carded')
       show(i)

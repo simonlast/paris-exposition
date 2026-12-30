@@ -12,6 +12,7 @@
   background: none;
   color: inherit;
   perspective: 2200px;
+  outline: none;
   --veil: #161514;
 }
 #lightbox::backdrop {
