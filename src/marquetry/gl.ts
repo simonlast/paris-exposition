@@ -2826,7 +2826,9 @@ export async function glOver(
   let handed = 0,
     unread = 0
   function present() {
-    if (!encoder) return
+    // Whoever read the picture has handed its work over already. It counts all the same, or what was sent
+    // with it would be taken for unread for ever, and no shape would come any more.
+    if (!encoder) return weigh()
     rest()
     forget()
     // What went right onto the page is there.

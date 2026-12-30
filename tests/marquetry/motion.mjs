@@ -1,15 +1,15 @@
 // Whether the picture stays right in every frame while a visitor moves and files arrive. The
 // other tests look at pictures that have come to rest.
 //
-//   node tests/marquetry/motion.mjs [part of a name] [--seed=1] [--phase=0] [--show=12,13] [--all]
+//   node tests/marquetry/motion.mjs [part of a name] [--seed=1] [--phase=0] [--show=12,13] [--all] [--shard=1/3]
 //
-// A frame is wrong if a patch of it differs from the same view drawn whole.
-// Late files always leave some frames rough: hold the sums before and after a change against
-// each other there. With all at hand none may be wrong. --show saves
-// frames as pictures: as drawn, as they should be and the difference. A seed gives the
-// same way and the same delays again. --all prints every frame. Leaves are drawn whole in one
+// A frame is wrong if a patch of it differs from the same view drawn whole. --show saves frames
+// as pictures: as drawn, as they should be and the difference. A seed gives the same way and
+// the same delays again. --all prints every frame. Leaves are drawn whole in one
 // of eight frames, so --phase=0 to 7 has all of them take their turn elsewhere. --switches={"noForward":true} sets
-// what the renderer has for trials (src/marquetry/switches.ts).
+// what the renderer has for trials (src/marquetry/switches.ts). --instead={"late":[0,0]} changes the case, to tell
+// what is only late from what is wrong. {"rests":true,"every":10,"frames":26} has it come to rest at every tenth
+// place, {"room":…} gives it more room. Every pull request runs all cases (.github/workflows/pages.yml).
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -24,6 +24,9 @@ const phase = Number(option('phase') ?? 0)
 // How many frames the page may be ahead of the card.
 const behind = Number(option('behind') ?? 3)
 const all = process.argv.includes('--all')
+// 2/3 runs the second third of the cases.
+const [shard, shards] = (option('shard') ?? '1/1').split('/').map(Number)
+const instead = JSON.parse(option('instead') ?? '{}')
 const switches = JSON.parse(option('switches') ?? '{}')
 // So many dots in one patch, each at least one dot away from its edge, are easy to see.
 const most = 40
@@ -31,7 +34,8 @@ const folder = '.test/motion'
 const local = '/opt/pw-browsers/chromium'
 const cores = String(availableParallelism())
 const browser = await chromium.launch({
-  ...(existsSync(local) ? { executablePath: local } : {}),
+  // The smaller browser that a plain headless run takes has no WebGPU.
+  ...(existsSync(local) ? { executablePath: local } : { channel: 'chromium' }),
   env: { ...process.env, SWIFTSHADER_THREADS: cores, SWIFTSHADER_SUSTAINED_THREADS: cores },
   args: [
     '--use-angle=swiftshader',
@@ -75,25 +79,37 @@ try {
   const first = await open()
   const rooms = await first.evaluate(async () => {
     const { cases } = await import('/tests/marquetry/motion.js')
-    return Object.entries(cases).map(([name, { room }]) => [name, room])
+    return Object.entries(cases).map(([name, { room, begins, coarse }]) => [
+      name,
+      { room, begins, coarse },
+    ])
   })
   await first.close()
-  for (const [name, room] of rooms.filter(([n]) => n === part || n.includes(part))) {
+  for (const [name, { room, begins = 0, coarse }] of rooms.filter(
+    ([n], i) => n.includes(part) && i % shards === shard - 1,
+  )) {
     const from = Date.now()
-    const page = await open(room)
+    const page = await open(instead.room ?? room)
     const frames = await page
       .evaluate(
         async ([name, settings]) => (await import('/tests/marquetry/motion.js')).run(name, settings),
-        [name, { seed, only, behind, phase }],
+        [name, { seed, only, behind, phase, instead }],
       )
       .catch((error) => (failed++, console.log(`${name}: BROKE ${error.message.slice(0, 600)}`)))
     await page.close()
     if (!Array.isArray(frames)) continue
-    const wrong = frames.filter(({ largest }) => largest > most)
-    if (wrong.length) failed++
+    const wrong = frames.filter(
+      ({ frame, largest }) => frame >= begins && largest > (coarse?.patch ?? most),
+    )
+    const mean = Math.round(frames.reduce((n, { thick }) => n + thick, 0) / frames.length)
+    const bad = wrong.length > 0 || mean > (coarse?.frame ?? Infinity)
+    if (bad) failed++
+    const soon = frames.findLast(({ largest }) => largest > most)?.frame ?? -1
     const seconds = Math.round((Date.now() - from) / 1000)
     console.log(
-      `${wrong.length ? 'WRONG' : 'right'}  ${name} · ${wrong.length} of ${frames.length} frames · ${seconds} s`,
+      `${bad ? 'WRONG' : 'right'}  ${name} · ${wrong.length} of ${frames.length} frames · ` +
+        (begins ? `there after ${soon + 1} · ` : coarse ? `${mean} dots in each · ` : '') +
+        `${seconds} s`,
     )
     if (wrong.length) {
       const worst = wrong.reduce((a, b) => (b.largest > a.largest ? b : a))

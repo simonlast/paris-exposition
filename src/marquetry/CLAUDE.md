@@ -14,7 +14,7 @@ The renderer library: it draws any three.js scene from small pieces chosen on th
 
     npm test -- marquetry
     npm run test:renderer -- webgpu        a minute
-    npm run test:renderer -- motion        every frame, twelve ways to move; part of a name runs one
+    npm run test:renderer -- motion        every frame, 17 ways to move; part of a name runs one
     npm run test:renderer -- hard          fifteen minutes; part of a name runs one case
 
 Try things by hand in `/examples/marquetry/` under `npm run dev`.

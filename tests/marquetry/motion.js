@@ -293,19 +293,23 @@ function judge(a, b, last) {
 const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
 const circle = (r, a) => [r * Math.cos(a), r * Math.sin(a)]
 const MB = 2 ** 20
-const slow = [30, 240]
 
 /**
  * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
  * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
  * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
  * `step` may do more before a frame.
+ * In so many frames as `begins` says the picture need not be right yet. Where the card has too little room for
+ * all it never can be. There it may only be coarser all over: `coarse` is how many dots may be wrong in one
+ * patch, and in a frame on average.
  */
 export const cases = {
+  // The first three begin with nothing but outlines on the card and every file at hand, so what they show is how
+  // soon it gets there. Nobody sees a page that still waits for its files: see the two after them.
   'close to a trunk, as the page opens': {
     frames: 110,
-    late: slow,
     unrested: true,
+    begins: 40,
     at(k) {
       const a = 0.42 * 6 // the third tree of the first kind
       const [x, z] = circle(8, a)
@@ -316,8 +320,8 @@ export const cases = {
   },
   'a turn high up, soon after the page opened': {
     frames: 90,
-    late: slow,
     unrested: true,
+    begins: 40,
     at: (k) => [0, 25, 0.2 + Math.PI * smooth((k - 5) / 20), 24, -0.3],
   },
   // The same two as a visitor meets them: the page shows itself once it knows its surroundings.
@@ -370,19 +374,21 @@ export const cases = {
   // As a click on something far away does, close above the ground.
   'straight on into what is new': {
     frames: 100,
-    late: slow,
     unrested: true,
+    begins: 40,
     at: (k) => [3, 70 - 0.5 * k, 0, 2.5, 0],
   },
   'a long walk with a store too small': {
     frames: 260,
     room: 24 * MB,
     late: [2, 20],
+    coarse: { patch: 2500, frame: 350 },
     at: (k) => [...circle(11, 0.024 * k), 0.06 * k, 1.7, 0],
   },
   'fast turns with a very small store': {
     frames: 120,
     room: 14 * MB,
+    coarse: { patch: 3500, frame: 1500 },
     at: (k) => [2, 6, 3 * Math.sin(k / 9), 1.7, 0],
   },
   'the window changes on the way': {
@@ -481,9 +487,27 @@ function mirror({ joined, renderer, world: { scene, camera } }) {
   renderer.shadowMap.needsUpdate = needsUpdate
 }
 
-export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored, leafy } = cases[name]
-  const place = make?.(seed) ?? at
+export async function run(name, { seed = 1, only, behind = 3, phase = 0, instead } = {}) {
+  const {
+    frames,
+    at,
+    make,
+    step,
+    late,
+    unrested,
+    shows,
+    trades,
+    mirrored,
+    leafy,
+    rests,
+    every = 1,
+  } = {
+    late: [0, 0],
+    ...cases[name],
+    ...instead,
+  }
+  const way = make?.(seed) ?? at
+  const place = (k) => way(every * k)
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
@@ -576,6 +600,12 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     now.world.trade?.(now.world.camera.position)
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
     shown = k
+    // At rest what fits is there. What is still wrong then is no matter of time.
+    for (let i = 0, still = 0; rests && i < 60 && still < 6; i++) {
+      now.draw()
+      await turn()
+      still = joined.store().waits() ? 0 : still + 1
+    }
     if (mirrored) mirror(now)
     now.draw()
     const { rough, seen, missed, short, served } = joined.told()

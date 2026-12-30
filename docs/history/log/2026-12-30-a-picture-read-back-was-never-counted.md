@@ -1,0 +1,10 @@
+# A picture read back was never counted
+
+30 December 2026. Five of the 17 cases of `npm run test:renderer -- motion` had failed since they were made, and nothing ran them.
+
+- **Renderer, since 15a3a5b3b (24 December):** the store sends no shapes while the card has much unread. What was sent counts as unread until the card is done, and the count is taken as each picture is shown. A picture that was read back in the same turn had handed its work over by then, so it was never counted as done. After 12 MB nothing went to the card any more. Every motion test reads every picture, so none of them had ever seen shapes arrive. A visitor hardly meets it: the next picture that nobody reads puts it right. Mended in `present` of `src/marquetry/gl.ts`.
+- **"Close to a trunk", "a turn high up, soon after" and "straight on into what is new"** asked for the impossible as well: files took 30 to 240 frames in cases of 90 to 110. A page that still waits for its files isn't shown, and the two cases after them test that. They have every file at hand now and measure how soon the picture is right: after 24, 18 and 9 frames. 40 are allowed. Before the mend it was never.
+- **"A long walk with a store too small":** 145 wrong frames before the mend, 69 after. At rest 5 places of 27 stay slightly off, and nothing is missing. **"Fast turns with a very small store":** at rest 20 of 29 places stay off. The room can't hold what "right" asks for, so a coarser scene is no fault there. Both have a limit now on the largest patch and on the mean of wrong dots. Seen in pictures: the whole scene stands, in coarser forms.
+- **How to tell late from wrong:** `--instead={"late":[0,0]}` gives a case its files at once, `{"rests":true,"every":10,"frames":26}` lets it come to rest.
+- **Every pull request runs all 17** on three machines (`motion-1` to `-3` in pages.yml). They run again only when the renderer's core or their own scene changed.
+- **On the old renderer** the first three and the long walk (578 wrong dots a frame, 350 allowed) fail again. The fast turns pass there too: this fault did not touch them.
