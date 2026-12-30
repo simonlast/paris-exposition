@@ -45,12 +45,25 @@ function each(value: unknown, change: (one: ArrayBuffer | ArrayBufferView) => un
 }
 
 /**
- * Has the browser look for what nobody holds any more. A page that draws all the time is never idle
- * enough for it to do so by itself: 1.5 GB from the opening of a large scene were still there
- * minutes later. It counts room that is asked for, whether or not anything is ever written there, so
- * asking for much and giving it back at once is enough. Most of the looking goes on beside the page,
- * but the page stands still for the end of it. So it waits for a moment that is `quiet`, though not
- * for good.
+ * Has the browser look once for what nobody holds any more, and tells whether it could. A page that draws
+ * all the time is never idle enough for it to do so by itself: 1.5 GB from the opening of a large scene
+ * were still there minutes later. It counts room that is asked for, whether or not anything is ever
+ * written there, so asking for much and giving it back at once is enough. Most of the looking goes on
+ * beside the page, but the page stands still for the end of it.
+ */
+export function search() {
+  try {
+    // One alone was not always enough.
+    const asked = [new ArrayBuffer(2 ** 30), new ArrayBuffer(2 ** 30)]
+    asked.forEach(spent)
+    return true
+  } catch {
+    return false // Where there is no such room the browser looks often enough.
+  }
+}
+/**
+ * Searches until something that was held for a while is gone, but not for ever. As each search holds the page
+ * up, it waits for a moment that is `quiet`, though not for good.
  */
 export function clearUp(quiet = () => true, searches = 2, tries = 6, held?: object, waits = 60) {
   if (waits && !quiet())
@@ -60,13 +73,7 @@ export function clearUp(quiet = () => true, searches = 2, tries = 6, held?: obje
   const left = held && new WeakRef(held),
     next = {}
   held = undefined
-  try {
-    // One alone was not always enough.
-    const asked = [new ArrayBuffer(2 ** 30), new ArrayBuffer(2 ** 30)]
-    asked.forEach(spent)
-  } catch {
-    return // Where there is no such room the browser looks often enough.
-  }
+  if (!search()) return
   setTimeout(() => {
     // The first search may have begun long ago, and what was still held then stays until the next.
     const more = left && !left.deref() ? searches - 1 : searches
