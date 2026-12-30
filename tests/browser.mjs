@@ -53,7 +53,7 @@ const draw = (view, time) => {
 const world = async () => Object.assign(draw, { expect() {}, push() {}, still() {},
   // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
   turns: () => window.every, turning: () => window.part > 0,
-  step(view, time, fov, every, news, handed) {
+  step(view, time, now, fov, every, news, handed) {
     window.steps.push([view.x, view.z])
     const drew = news && !window.part
     window.part = drew ? every - 1 : Math.max(0, (window.part ?? 0) - 1)

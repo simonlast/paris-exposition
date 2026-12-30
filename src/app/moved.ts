@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Card } from '../marquetry/gl.ts'
-import { beatsOn, foreseen, middleOf, told } from '../marquetry/beats.ts'
+import { beatsOn, follows, lastOf } from '../marquetry/beats.ts'
 import { betweenOn } from '../marquetry/between.ts'
 import { walkingEye, type View } from '../world/model.ts'
 
@@ -10,43 +10,76 @@ import { walkingEye, type View } from '../world/model.ts'
 /** So much more is drawn beyond each edge, as a share of the width. Turning brings it into sight. */
 const beyond = 0.02
 /**
- * No picture is turned by more degrees than this to follow the eye. Whoever flicks the view about faster than
- * could be foreseen waits for the next one, as with every picture before, and never sees what was not drawn.
+ * So far, as an angle, a picture is moved at most beyond where it was drawn for. Whoever turns about faster than
+ * could be foreseen, or waits for a late picture, is held back that long, as with every picture before, and
+ * never sees what was not drawn.
  */
-const furthest = 4
+const furthest = 0.02
 /** A leap of so many metres is no way that one could follow. */
 const leap = 60
+const rad = Math.PI / 180
 
 /** The shorter way round from one direction to another. */
 export const round = (from: number, to: number) => ((((to - from + 180) % 360) + 360) % 360) - 180
 
-/** The view that can be shown with a picture drawn for `kept`. */
-export function within<V extends View>(v: V, kept: View): V {
-  if (Math.hypot(v.x - kept.x, v.y - kept.y, v.z - kept.z) > leap) return { ...v, ...kept }
-  const near = (a: number, b: number) => b + T.MathUtils.clamp(round(b, a), -furthest, furthest)
-  return { ...v, yaw: near(v.yaw, kept.yaw), pitch: near(v.pitch, kept.pitch) }
+/** A view as numbers that are all angles: a step moves what stands so near by about so much. */
+const nearBy = (y: number) => Math.max(3, 2 * y)
+const steps = (v: View, from: View) => {
+  const near = nearBy(from.y)
+  return [
+    ...[v.x - from.x, v.y - from.y, v.z - from.z].map((n) => n / near),
+    ...[round(from.yaw, v.yaw), v.pitch - from.pitch].map((n) => n * rad),
+  ]
+}
+const apart = (a: View, b: View) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+
+/** The view that can be shown with a picture drawn for `kept`, and the one before that. */
+export function within<V extends View>(v: V, kept: View, before = kept): V {
+  if (apart(v, kept) > leap) return { ...v, ...kept }
+  if (apart(before, kept) > leap) before = kept
+  const to = steps(v, kept),
+    back = steps(before, kept)
+  // Anywhere between the two one of them has what the other lacks.
+  const long = back.reduce((sum, n) => sum + n * n, 0)
+  const share = long && Math.min(1, Math.max(0, to.reduce((sum, n, i) => sum + n * back[i], 0) / long))
+  const from = back.map((n) => n * share)
+  const off = Math.hypot(...to.map((n, i) => n - from[i]))
+  const part = Math.min(1, furthest / Math.max(off, 1e-9))
+  const [x, y, z, yaw, pitch] = to.map((n, i) => from[i] + (n - from[i]) * part)
+  const near = nearBy(kept.y)
+  return {
+    ...v,
+    x: kept.x + x * near,
+    y: kept.y + y * near,
+    z: kept.z + z * near,
+    yaw: kept.yaw + yaw / rad,
+    pitch: kept.pitch + pitch / rad,
+  }
 }
 
-/** Remembers the last views, one a turn, and tells where one will be. */
+/** Follows the views, once a turn, and tells where one will be. */
 export function way() {
-  let last: View[] = []
+  const goes = follows()
+  let last: View | undefined,
+    yaw = 0
   return {
-    was(v: View) {
-      const before = last.at(-1)
-      if (before && Math.hypot(v.x - before.x, v.y - before.y, v.z - before.z) > leap) last = []
-      last = [...last, { ...v }].slice(-told - 1)
+    was(v: View, time: number) {
+      if (last && apart(last, v) > leap) goes.forget()
+      // It goes on past north.
+      yaw = last ? yaw + round(last.yaw, v.yaw) : v.yaw
+      last = { ...v }
+      goes.now([v.x, v.y, v.z, yaw, v.pitch], time)
     },
-    ahead(turns: number): View {
-      const v = last.at(-1)!
-      const by = (off: (was: View) => number) => foreseen(last.map(off), turns)
+    lasts: goes.lasts,
+    ahead(ms: number): View {
+      const [x, y, z, to, pitch] = goes.ahead(ms)
       return {
-        ...v,
-        x: v.x + by((was) => was.x - v.x),
-        z: v.z + by((was) => was.z - v.z),
+        ...last!,
+        ...{ x, z },
         // Nobody sinks into the ground they walk on.
-        y: Math.max(Math.min(v.y, walkingEye), v.y + by((was) => was.y - v.y)),
-        yaw: v.yaw + by((was) => round(v.yaw, was.yaw)),
-        pitch: T.MathUtils.clamp(v.pitch + by((was) => was.pitch - v.pitch), -89, 89),
+        y: Math.max(Math.min(last!.y, walkingEye), y),
+        yaw: last!.yaw + to - yaw,
+        pitch: T.MathUtils.clamp(pitch, -89, 89),
       }
     },
   }
@@ -63,6 +96,7 @@ export function movedOn(
     goes = way(),
     camera = new T.PerspectiveCamera()
   let kept: View | undefined,
+    before: View | undefined,
     // Whether the newest picture is still to be shown.
     unseen = false
   const seen = (eye: T.PerspectiveCamera) =>
@@ -79,13 +113,15 @@ export function movedOn(
       card.submit()
       const view = { ...v }
       card.way.then(() => {
+        before = kept
         kept = view
         unseen = true
       })
     },
-    /** One turn of the screen. `draw` gets the view that is foreseen, and in how many turns that is. */
+    /** One turn of the screen. `draw` gets the view that is foreseen, and in how many milliseconds that is. */
     turn(
       v: View,
+      time: number,
       fov: number | undefined,
       edge: number,
       every: number,
@@ -94,20 +130,21 @@ export function movedOn(
         whole,
         handed,
       }: {
-        draw?: (v: View, turns: number) => void
+        draw?: (v: View, ms: number) => void
         whole: boolean
         handed: (drew: boolean) => void
       },
     ) {
       card.withholds(true)
       unseen = false
-      goes.was(v)
-      const turns = whole ? 0 : middleOf(every)
-      const next = goes.ahead(turns)
-      const shown = kept && !whole ? within(v, kept) : v
+      goes.was(v, time)
+      if (whole) kept = before = undefined
+      const ms = whole ? 0 : goes.lasts(lastOf(every))
+      const next = goes.ahead(ms)
+      const shown = kept ? within(v, kept, before) : v
       aim(camera, shown, fov, edge)
       const projection = seen(camera)
-      beats.turn(projection, { draw: draw && (() => draw(next, turns)), whole, handed })
+      beats.turn(projection, { draw: draw && (() => draw(next, ms)), whole, handed })
       if (whole) unseen = false
       // Whatever lies over the scene goes by what is shown.
       aim(camera, shown, fov, 0)
@@ -116,7 +153,7 @@ export function movedOn(
     stop() {
       beats.stop()
       card.withholds(false)
-      kept = undefined
+      kept = before = undefined
       unseen = false
     },
   }

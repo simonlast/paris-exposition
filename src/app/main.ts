@@ -693,7 +693,7 @@ function shows(time: number, every: number, news: boolean) {
   draw!.push([...keys].some((key) => key !== 'shift'))
   const began = performance.now()
   const at = moves() ? Math.max(0, time - begun) : 0
-  const drew = draw!.step(view, at, zoom, every, news, (drew) => {
+  const drew = draw!.step(view, at, time, zoom, every, news, (drew) => {
     pictures.handed()
     if (drew) previous = { began, page: performance.now() - began }
   })

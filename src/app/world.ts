@@ -1421,7 +1421,9 @@ export async function world(
    */
   const step = (
     v: View,
+    /** That of leaves and water, which may stand still, and that of the turn. */
     time: number,
+    now: number,
     fov: number | undefined,
     every: number,
     news: boolean,
@@ -1435,9 +1437,9 @@ export async function world(
     const draws = news && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true
-    const camera = mover!.turn(v, fov, edge, every, {
+    const camera = mover!.turn(v, now, fov, edge, every, {
       draw: draws
-        ? (v, turns) => drawn(v, time + (turns * 1000) / 60, undefined, undefined, fov, undefined, every)
+        ? (v, ms) => drawn(v, time + ms, undefined, undefined, fov, undefined, every)
         : undefined,
       whole,
       handed,
