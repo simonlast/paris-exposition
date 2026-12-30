@@ -25,7 +25,10 @@ type Water = {
    */
   glsl: string
 }
-/** Water whose waves run by themselves, about a metre a second or 17 mm a picture. */
+/**
+ * Wide water whose waves run by themselves, about a metre a second or 17 mm a picture. Not for a basin that jets fall
+ * into: its glints are finer than a dot and broke into hard black and white ones (Lalique's, water-4m).
+ */
 export const stirring: Water = {
   uniforms: {},
   glsl: `float imageShare(vec3 at){
