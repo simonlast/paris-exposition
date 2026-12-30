@@ -85,9 +85,12 @@ export function openVisit(keeps: Keeps, id: string) {
 const late = 21
 /** Upper ends of the steps in which the gaps between pictures are counted. */
 const gaps = [9, 13, 17.5, late, 26, 34, 50, 100, Infinity]
-/** Metres of ground that count as one place, and how many of them stay. */
-const wide = 15,
-  placesKept = 30
+/**
+ * Metres of ground that count as one place, on foot and in the air, and how many of each stay. One short
+ * flight crosses more places than fit, and it must not push out those where somebody walked.
+ */
+const onFoot = { wide: 15, kept: 30 },
+  inTheAir = { wide: 60, kept: 15 }
 export type Drawn = {
   x: number
   z: number
@@ -110,12 +113,15 @@ type Place = Record<
 
 /** How fast pictures follow each other while one moves, place by place, and what made the late ones late. */
 export function paces() {
-  const places = new Map<string, Place>()
+  const walked = new Map<string, Place>(),
+    flown = new Map<string, Place>()
   let here: Place | undefined,
     // How long the card took for the last picture it is through with.
     last = 0
   return {
     drew({ x, z, aloft, gap, page, held, dots }: Drawn) {
+      const places = aloft ? flown : walked
+      const { wide, kept } = aloft ? inTheAir : onFoot
       const [i, j] = [x, z].map((v) => Math.round(v / wide) * wide)
       const name = `${i},${j}${aloft ? ' in the air' : ''}`
       here = places.get(name)
@@ -127,7 +133,7 @@ export function paces() {
         dots,
       }
       places.set(name, here)
-      if (places.size > placesKept) places.delete(places.keys().next().value!)
+      if (places.size > kept) places.delete(places.keys().next().value!)
       here.pictures++
       here.time += gap
       here.page += page
@@ -143,7 +149,7 @@ export function paces() {
       here.answers++
     },
     text() {
-      const lines = [...places].map(([name, p]) => {
+      const lines = [...walked, ...flown].map(([name, p]) => {
         const share = (part: number) => {
           let left = part * p.pictures
           return gaps[p.steps.findIndex((n) => (left -= n) <= 0)]
