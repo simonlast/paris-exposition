@@ -658,6 +658,8 @@ export const sunEdges = [
 ]
 // A disc whose weights sink to the rim spreads a shadow as far as an even one if it is this much wider.
 const soften = Math.sqrt(1.5).toFixed(3)
+// So many dots of the map a blur has to reach before the stairs of a thin bar are gone.
+const thinnest = 2.4
 const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
 // The part of the sun that such a roof lets through as a beam. The rest it scatters, and
 // the traced light holds that. In A45684S a panel in the patch is about two and a half
@@ -927,7 +929,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     vec3 lift=offSun(n,sun)*sine;
     // Even a crisp edge reads four texels, 9 cm to each side. In a corner of a room
     // those lie outdoors, so there the face is read from a little inside the room.
-    float room=1.-smoothstep(.3,1.,shadowSpan.z);
+    float room=shadowSpan.z;
     float clear=.07*grazing(n,sun);
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
@@ -941,7 +943,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     vec2 slope=(1.-SUN_STEP)*(1.-room)*fall;
     // Mostly all that is asked below gives the same, and one look tells.
     float least=radius/size.x;
-    float most=max(sunBlur+${sunEdges.at(-1)!.radius.toFixed(3)}*shadowSpan.z,SUN_STEP*pixel);
+    float most=max(max(sunBlur+${sunEdges.at(-1)!.radius.toFixed(3)},room*${thinnest.toFixed(1)}/(size.x*shadowSpan.x)),SUN_STEP*pixel);
     float around=max(least,most*shadowSpan.x);
     // How far each of them can come above or below level ground through the spot.
     vec3 level=vec3(-sunSteps.yz*size,1.);
@@ -974,11 +976,14 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     vec3 far=vec3(${sunEdges
       .map(
         ({ beyond, radius }) =>
-          `sunRing(map,s,${radius.toFixed(3)}*shadowSpan.x*shadowSpan.z,${beyond.toFixed(1)}*shadowSpan.y,k,j)`,
+          `sunRing(map,s,max(${radius.toFixed(3)}*shadowSpan.x,${beyond > 1 ? `room*${(1.2 * thinnest).toFixed(2)}/size.x` : '0.'}),${beyond.toFixed(1)}*shadowSpan.y,k,j)`,
       )
       .join(',\n      ')});
     #endif
-    float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
+    float wide=sunBlur+dot(far,vec3(${steps.join()}));
+    // The sun gets into a room from far off, past bars as thin as one or two dots of the map. The map has
+    // those as a stair, which shows through any blur narrower than a stair is high and wide.
+    wide=max(wide,room*far.y*${thinnest.toFixed(1)}/(size.x*shadowSpan.x));
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples tells whether an edge is near at all.
     bool crisp=wide<=0.;
@@ -1203,9 +1208,6 @@ function bindFade(
   })
 }
 
-// In a room the disc of the sun stays small and level. A wide one, meant for a tree far
-// outside, reaches past the thin wall in between.
-const indoors = 0.25
 // Metres by which a glass roof spreads the sun. The small old panes of the Polish
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
@@ -1216,7 +1218,8 @@ const sunSteps = { value: new T.Vector3() }
 const passages = lightKept ? ['Eastern shops of the bridge', 'Western shops of the bridge'] : []
 // How far the visitor stands inside one of the traced rooms, from 0 to 1.
 export const housed = { value: 0 }
-function spread(view: View) {
+/** Sets what the rooms around a view do to the sun, and tells how far inside one it stands. */
+function roomed(view: View) {
   let within = 0
   sunBlur.value = 0
   for (const { name, share } of roomsAround(view)) {
@@ -1225,15 +1228,15 @@ function spread(view: View) {
     sunBlur.value = Math.max(sunBlur.value, share * (glazed[name] ?? 0))
   }
   housed.value = within
-  return T.MathUtils.lerp(1, indoors, within)
+  return within
 }
 
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
   const focus = new T.Vector3()
-  // Map units per metre, across the light and along it, then how wide a shadow spreads,
+  // Map units per metre, across the light and along it, then how far the eye is inside a room,
   // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
   // leaf's shadow, which has to soften to match or it breaks up into dashes.
-  const span = new T.Vector4(0, 0, 1, 0)
+  const span = new T.Vector4()
   // Where the map begins in its picture.
   const shift = new T.Vector2()
   const site = siteSun(sun, made)
@@ -1284,7 +1287,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   }
   /** Lay the map around a view. Tells whether it moved. */
   const update = (v: View, fov = 56) => {
-    span.z = spread(v)
+    span.z = roomed(v)
     span.w = Math.tan(((fov / 2) * Math.PI) / 180) / 1100
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = incoming.distanceToSquared(direction) > 1e-16

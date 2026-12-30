@@ -4,11 +4,12 @@
 //   npm run test:renderer -- hard [name]  things added early, a full store, a lost card
 //   npm run test:renderer -- walkUp       fine ornament keeps its tone as one walks up to it
 //   npm run test:renderer -- fewerDots    fewer dots in motion, and all there on stopping
+//   npm run test:renderer -- roofGlass    sun past the thin bars of a roof light falls without stairs
 // Without a name the first two run. What follows the name is handed on.
 import { spawnSync } from 'node:child_process'
 
 const [name, ...more] = process.argv.slice(2)
-const all = ['motion', 'webgpu', 'hard', 'walkUp', 'fewerDots']
+const all = ['motion', 'webgpu', 'hard', 'walkUp', 'fewerDots', 'roofGlass']
 if (name && !all.includes(name)) {
   console.error('Choose one of: ' + all.join(', '))
   process.exit(1)
