@@ -2412,7 +2412,8 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
-    const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy, chooser!.roundWhole())
+    const moves = drawn && soon.moves && !unseen && !landing
+    const turn = turnOf(moves, busy, chooser!.roundWhole(), soon.step.length())
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })
     if (!turn || turn === 'about') return
