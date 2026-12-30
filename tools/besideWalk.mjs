@@ -4,6 +4,8 @@
 // Each photograph gives <id>-walk.jpg. With --both also <id>-comparison.jpg, in the light that was
 // traced for the photograph's own hour. A place of your own, to look at a thing from another side,
 // is written name@x,eye,z,yaw,pitch,fov and gives <name>-walk.jpg.
+// --look=evening=hour:19/beams=beams:1 draws each place in those looks as well, in the words of `?look=`
+// (src/app/tuning/settings.ts), and gives <id>-evening.jpg. In the old way only.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../src/archive/matches.ts'
@@ -100,14 +102,18 @@ await page.evaluate(async (job) => {
   }
   fit(job.width, job.height)
   const still = await stills(canvas, job.lens)
-  window.both = async ({ lens, walk, width, height, wide, high, fov, both }) => {
+  window.both = async ({ lens, walk, width, height, wide, high, fov, both, look }) => {
+    if (look !== undefined) {
+      const { lookOf, parts, read } = await import('/src/app/tuning/settings.ts')
+      await still.tune(look ? parts(lookOf(read(look))) : undefined)
+    }
     fit(width, height)
     const comparison = both && (await asJpeg(await still(lens, lens), 0.92))
     // What came late, such as shadows, needs some frames. Small ones do. The card's own way rests
     // by itself.
     if (!new URLSearchParams(location.search).has('core')) {
       fit(160, 120)
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < (look ? 20 : 60); i++) {
         await still(walk, undefined, undefined, fov)
         await new Promise((done) => setTimeout(done, 25))
       }
@@ -125,11 +131,23 @@ await page.evaluate(async (job) => {
     return { ...(both && { comparison }), walk: await asJpeg(cut, 0.92) }
   }
 }, jobs[0])
-for (const job of jobs) {
-  const pictures = await page.evaluate((j) => window.both(j), { ...job, both: args.includes('--both') })
-  for (const [name, picture] of Object.entries(pictures))
-    writeFileSync(join(folder, `${job.id}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
-  console.log(job.id, Math.round(process.uptime()) + ' s')
-}
+const looks = option('look', '')
+  .split('/')
+  .filter(Boolean)
+  .map((one) => [one.slice(0, one.indexOf('=')), one.slice(one.indexOf('=') + 1)])
+for (const job of jobs)
+  for (const [called, look] of [['', looks.length ? '' : undefined], ...looks]) {
+    const pictures = await page.evaluate((j) => window.both(j), {
+      ...job,
+      both: !called && args.includes('--both'),
+      look,
+    })
+    for (const [name, picture] of Object.entries(pictures))
+      writeFileSync(
+        join(folder, `${job.id}-${called || name}.jpg`),
+        Buffer.from(picture.split(',')[1], 'base64'),
+      )
+    console.log(job.id, called, Math.round(process.uptime()) + ' s')
+  }
 await close()
 process.exit()

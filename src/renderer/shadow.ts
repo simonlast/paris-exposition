@@ -159,6 +159,8 @@ function shadowTarget(
 // 2 cm over the fair, and keep the map as light as one half its size.
 const siteSize = 8192
 const share = 0.75
+/** Where the fair lies in that map, from below. */
+export const fairBand: [from: number, height: number] = [0, share]
 const fairCorners = outline.flatMap(([x, z]) => [new T.Vector3(x, -9, z), new T.Vector3(x, 36, z)])
 const cityCorners = [-1500, 1100].flatMap((x) =>
   [-1200, 1500].flatMap((z) => [new T.Vector3(x, -9, z), new T.Vector3(x, 60, z)]),
@@ -1213,6 +1215,8 @@ function bindFade(
 // lantern lie in lead, each a little askew, and A45684S has no hard edge anywhere.
 const glazed: Record<string, number> = { 'Polish painted hall': 0.3 }
 const sunBlur = { value: 0 }
+/** Metres by which every edge of a shadow out of doors is softer than the sun makes it. */
+export const hazySun = { value: 0 }
 const sunSteps = { value: new T.Vector3() }
 // Nobody gets into the shops of the bridge. Whoever stands in their row stands in one of its open arches, so the
 // eye there is that of the street. The older light of the walk was judged without that.
@@ -1229,6 +1233,7 @@ function roomed(view: View) {
     sunBlur.value = Math.max(sunBlur.value, share * (glazed[name] ?? 0))
   }
   housed.value = within
+  sunBlur.value += hazySun.value * (1 - within)
   return within
 }
 

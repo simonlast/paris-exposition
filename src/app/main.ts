@@ -351,6 +351,21 @@ async function guideTo(stop?: string) {
     beginning = false
   }
 }
+// The panel that turns light, air and colour. Nothing of it is fetched before somebody presses L, or opens an
+// address with `?look=` in it, which shows that look without the panel.
+let tuner: ReturnType<(typeof import('./tuning/panel'))['panel']> | undefined
+async function tune(look?: string) {
+  if (!draw) return
+  const { tune: turn, rests } = draw
+  try {
+    const { panel } = await again(() => import('./tuning/panel'))
+    tuner ??= panel({ turn, rests, pose: address })
+    if (look === undefined) tuner.toggle()
+    else tuner.show(look)
+  } catch (error) {
+    console.warn('The look could not be tuned', error)
+  }
+}
 function align(m: Match) {
   // Closing returns to wherever the photograph was opened.
   if (!matched) before = { view: flying ? { ...flying.to } : { ...view }, screen }
@@ -552,7 +567,10 @@ let lastTime: number | undefined,
 const pictures = inTime(
   () => draw?.idle(),
   () => (probe?.queued ?? waiting) || Infinity,
-  (ms) => log.card(ms),
+  (ms) => {
+    log.card(ms)
+    tuner?.took(ms)
+  },
 )
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
 // pictures that follow each other tell how fast they come.
@@ -735,12 +753,14 @@ document.addEventListener('visibilitychange', () => {
 bindKeys(keys, {
   // Behind the poster nobody sees where the keys take them.
   exploring: () => screen === 'explore' && !matched && !behind && poster.classList.contains('gone'),
+  tune: () => void tune(),
   step(by) {
     if (matched) align(plates.step(by))
     return !!matched
   },
   escape() {
     if (matched) closePair()
+    else if (screen === 'explore' && tuner?.close()) return
     else if (screen === 'archive') change('explore')
     else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
     else guide?.end()
@@ -916,6 +936,8 @@ function open() {
   poster.classList.add('ready')
   log.event('open, may enter')
   if (called) enter()
+  const look = new URLSearchParams(location.search).get('look')
+  if (look) void tune(look)
   // Whoever went elsewhere meanwhile finds it open, and waiting.
   attend()
 }
