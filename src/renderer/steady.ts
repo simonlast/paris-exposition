@@ -67,15 +67,18 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     forth: { value: new T.Matrix4() },
     walks: { value: false },
   }
-  const quad = new T.Mesh(
-    new T.PlaneGeometry(2, 2),
-    new T.ShaderMaterial({
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past,arrived;uniform highp sampler2D calm,coarse,stood;uniform highp mat4 forth;uniform bool walks;
-   uniform vec2 depth,pixels;uniform float fresh,gain,scarce,takes;
+  // What passes over costs every dot of a picture, whether anything has come or not. So that has a
+  // program of its own.
+  const [plain, passing] = [false, true].map(
+    (comes) =>
+      new T.ShaderMaterial({
+        uniforms,
+        defines: comes ? { COMES: 1 } : {},
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
+   uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
    ${squeezing}
    ${freshness}
    // A sharp cubic in five reads. A plain one blurs a little more each frame, and even this one does. In
@@ -95,6 +98,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    }
    // A picture that was laid out larger is squeezed already, and holds the roots.
    vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
+#ifdef COMES
+   uniform sampler2D arrived;uniform highp sampler2D coarse,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
    // Whether what stood here in the last picture still stands, only elsewhere in this one: a post that one
    // walks past. Then it is no older state of what shows here now.
    bool walkedPast(vec2 u,float expected){
@@ -109,6 +114,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     for(int k=0;k<4;k++)if(abs(texelFetch(coarse,clamp(at+ivec2(k&1,k>>1),ivec2(0),most),0).x-far)<.03*far)return true;
     return false;
    }
+#endif
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
     ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
@@ -138,16 +144,23 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     vec3 old=squeeze(kept.rgb);
     // What the surroundings do not show was hidden or has moved, or it is what stood here until now.
     // That goes over evenly, in the time that is left for it.
+#ifdef COMES
     float left=takes>0.?textureLod(arrived,st,0.).r:0.,over=step(.004,left);
     if(over>0.&&walks&&walkedPast(u,was.z*told.z))over=0.;
+#endif
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
-    old=mix(mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z)))),old,over);
-    float held=mix(clamp(kept.a,dim-.35,dim+.35),kept.a,over);
+    vec3 bound=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
+    float held=clamp(kept.a,dim-.35,dim+.35);
+#ifdef COMES
+    bound=mix(bound,old,over);held=mix(held,kept.a,over);
     part=mix(part,min(1.,takes/max(left,.004)),over);
+#endif
+    old=bound;
     gl_FragColor=vec4(expand(mix(old,here,part)),mix(held,dim,part));
    }`,
-    }),
+      }),
   )
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), plain)
   quad.frustumCulled = false
   // Matched to the same view drawn sixteen times finer.
   const sharpen = 0.7
@@ -227,6 +240,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       // Pictures come slowly to an eye at rest, so ask for the next one until all is in.
       if (known && (eases || comes))
         queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
+      // The first picture after a cut takes that one as well, so that it is made before anything comes.
+      quad.material = comes || !known ? passing : plain
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
