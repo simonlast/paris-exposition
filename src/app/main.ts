@@ -648,15 +648,9 @@ function frame(time: number, late = false) {
     advance(dt)
     stepIn(dt)
     widen(dt)
-    // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
-    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
     const motion = !matched && moves()
-    const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
-    const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
-    // Within the channel, glints change much faster than the drifting sky.
-    const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
-    const news = dirty || settling > 0 || (motion && (sky || water) && time - renderTime >= idleMs)
+    const news = dirty || settling > 0 || (motion && time - renderTime >= stirs)
     // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
     if (every) {
       if (news || draw.turning()) {
@@ -724,6 +718,11 @@ function frame(time: number, late = false) {
   held = false
   next()
 }
+/**
+ * For whoever stands still, leaves, jets, water and clouds get a new picture after so many milliseconds: every
+ * second turn of the screen at most. With ten a second they went in steps that one sees.
+ */
+const stirs = 32
 /** Whether leaves, clouds and water go on. */
 const moves = () => !reduceMotion.matches
 // Turns of the screen since the last picture was begun.
