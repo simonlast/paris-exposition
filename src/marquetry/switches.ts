@@ -84,6 +84,11 @@ export interface Switches {
    * none is moved. Can change any time.
    */
   every?: number
+  /**
+   * Whether each picture stays for as many turns of the screen as the last while one moves (beats.ts). Without it
+   * that goes by how long the card needs. Can change any time.
+   */
+  steady?: boolean
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).

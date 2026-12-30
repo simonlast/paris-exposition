@@ -72,6 +72,8 @@ import type { FinishLook } from '../renderer/finish/look.ts'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
 import { edgeOf, movedOn, widen } from './moved.ts'
+import { onTheBeat } from './onTheBeat.ts'
+import { strained } from '../marquetry/beats.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -890,7 +892,10 @@ export async function world(
   // Whether pictures are moved in between now.
   let turned = false,
     // What the last turn showed was asked for from here.
-    went: View | undefined
+    went: View | undefined,
+    // Whether pictures are begun and shown on a beat now.
+    onBeat = false
+  const hard = strained()
   const eyeRests = restOf(),
     // Only a trial says how many turns of the screen a picture gets.
     // Moving pictures in between is off unless a trial asks for it (docs/rendering.md): on a card that needs
@@ -1022,21 +1027,26 @@ export async function world(
     )
     return false
   }
-  const mover =
-    card &&
-    movedOn(card, (to, v, fov, edge) => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight
-      to.near = nearFrom(v.y)
-      to.far = camera.far
-      to.fov = fov ?? (w < h ? 70 : 55)
-      to.aspect = w / h
-      widen(to, canvas, edge)
-      to.updateProjectionMatrix()
-      to.position.set(v.x, eyeLevel(v), v.z)
-      to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
-      to.updateMatrixWorld()
-    })
+  /** Puts a camera where a view has it, with so many more dots at each edge. */
+  const aim = (to: T.PerspectiveCamera, v: View, fov: number | undefined, edge: number) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    to.near = nearFrom(v.y)
+    to.far = camera.far
+    to.fov = fov ?? (w < h ? 70 : 55)
+    to.aspect = w / h
+    widen(to, canvas, edge)
+    to.updateProjectionMatrix()
+    to.position.set(v.x, eyeLevel(v), v.z)
+    to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
+    to.updateMatrixWorld()
+  }
+  const mover = card && movedOn(card, aim)
+  // For what lies over the scene, as it is shown and not as it is drawn next.
+  const looks = new T.PerspectiveCamera()
+  const beat = card?.page && onTheBeat(card, async () => card.device.queue.onSubmittedWorkDone())
+  /** Whether each picture is shown for as many turns of the screen as the last. */
+  const steady = () => !!beat && (probe?.steady ?? hard.on())
   const textureOf = (picture: T.Texture) =>
     card!.textureOf(
       (renderer.properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture,
@@ -1472,7 +1482,7 @@ export async function world(
     if (!lens) metered = undefined
     else if (!crop && !rough()) metered = lens.id
     riverGlimpse.stop()
-    if (every === 1) markers?.(camera)
+    if (every === 1 && !onBeat) markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest(() => {
@@ -1541,6 +1551,37 @@ export async function world(
     })
     markers?.(camera)
     return draws
+  }
+  /**
+   * One turn of the screen where the card needs longer than that for a picture. They follow each other on an even
+   * beat (onTheBeat.ts), each as it was drawn. Tells whether a new one was begun.
+   */
+  const stepped = (
+    v: View,
+    time: number,
+    now: number,
+    fov: number | undefined,
+    news: boolean,
+    handed: (page: number) => void,
+  ) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    const whole =
+      !fits(w, h, ratioFor(w, h, devicePixelRatio, true), 0, true) || !onBeat || beat!.leaps(v)
+    if (whole && !news) return false
+    onBeat = true
+    const { drew, shown } = beat!.turn(v, now, {
+      draw: news ? (v) => drawn(v, time, undefined, undefined, fov) : undefined,
+      whole,
+      counts: !rested && !joined?.landing(),
+      handed,
+    })
+    if (shown && markers) {
+      // Whatever lies over the scene goes by what is shown.
+      aim(looks, shown, fov, 0)
+      markers(looks)
+    }
+    return drew
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
@@ -1989,9 +2030,17 @@ export async function world(
     },
     step,
     /** Whether something is still on its way to the screen. */
-    turning: () => turned && mover!.owes(),
+    turning: () => (turned && mover!.owes()) || (onBeat && beat!.owes()),
+    steady: () => !probe?.walkPixels && steady(),
+    stepped,
+    /** The card was at work on the last picture so long. */
+    took: (ms: number) => void (rested || hard.took(ms)),
     /** Each picture is shown as it was drawn again. */
     still() {
+      if (onBeat) {
+        onBeat = false
+        beat!.stop()
+      }
       if (!turned) return
       turned = false
       mover!.stop()

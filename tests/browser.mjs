@@ -55,7 +55,7 @@ const draw = (view, time) => {
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
 const world = async () => Object.assign(draw, { expect() {}, push() {}, still() {},
   // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
-  turns: () => window.every, turning: () => window.part > 0,
+  turns: () => window.every, turning: () => window.part > 0, steady: () => false, took() {},
   step(view, time, now, fov, every, news, full, handed) {
     window.steps.push([view.x, view.z])
     if (full) return window.fulls++, false

@@ -17,7 +17,7 @@ const beyond = 0.02
  */
 const furthest = 0.02
 /** A leap of so many metres is no way that one could follow. */
-const leap = 60
+export const leap = 60
 const rad = Math.PI / 180
 
 /** The shorter way round from one direction to another. */

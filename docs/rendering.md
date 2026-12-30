@@ -29,6 +29,14 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
 - Moved pictures are never told as drawn ones, in no log and no measurement.
 
+## Each picture stays equally long
+
+Where the card needs longer than a turn of a usual screen (16.7 ms) while one moves, pictures are begun a fixed number of turns apart and laid onto the page on that beat, however soon each was ready ([why](history/log/2026-12-30-an-even-beat.md)). Where it keeps up nothing changes.
+
+- `strained` in `src/marquetry/beats.ts` tells whether a beat is needed, `rhythm` how many turns a picture gets. Both go by what the card and the page took lately, and by nothing in the scene.
+- `src/app/onTheBeat.ts` begins and lays down. The picture waits in the card's own sheet meanwhile (`withholds`, `lays` in `gl.ts`), so there is no copy.
+- `renderProbe.steady` set to true or false decides it for a trial.
+
 ## What walls hide
 
 About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
